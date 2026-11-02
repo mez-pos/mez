@@ -13,9 +13,9 @@ WebView shell in `android-app/` around the screens the PC serves, so a
 tablet is full screen, awake, back in mez after a reboot, paired by
 scanning and not unpaired by a new address. Tasks 1 to 8 are done (5
 in three parts, ADR-416 to ADR-418; 6 in two, ADR-419 and ADR-420; 7 in
-three, ADR-421; 8 in three, ADR-422), and 9, the browser path (ADR-423); a
-real tablet on a venue's wifi is owed for every one of them, and an iPad
-for 9. `make check`
+three, ADR-421; 8 in three, ADR-422), 9, the browser path (ADR-423), and 10,
+the words; a real tablet on a venue's wifi is owed for every one of them,
+and an iPad for 9. `make check`
 never builds the app; `make android` does (a JDK and the Android SDK).
 
 Before it, **Phase 17 - Every screen at the venue's own size**,
@@ -33,27 +33,28 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 9: the browser path, for the iPad**, 2026-11-03
-(ADR-423). The till and the kitchen display as home-screen apps: a
-manifest each (`/till.webmanifest`, `/kitchen.webmanifest`), standalone,
-in their surface's canvas; the page links the till's and the kitchen
-display swaps in its own at boot (`shell/home-screen.ts`); the Apple
-tags; PNG icons drawn from the app icon (`web/terminal/public/icons/`);
-manifests served as `application/manifest+json`. Seen in Chromium: both
-read without error and installable. The iPad's walk is the human's.
+**Phase 18, Task 10: the words**, 2026-11-03. `hardware.md` is now
+printers, cash drawers and tablets: its Tablets section says how the mez
+app is installed from the PC and paired, its updates, screen pinning and
+the kiosk (the `adb` steps), the way out, the iPad's home-screen way, and
+a kiosk browser for a tablet that cannot take the app. `releasing.md`:
+the key's keeping and its public fingerprint, and what a release's app
+does at a venue (the version code only grows; one release behind walked
+before publishing). `deploy.md`'s pairing step and the README point
+Android tablets at the app. No code changed.
 
 ## Next task
 
-**Here: Phase 18 Task 10, the words.** `hardware.md`'s tablets: the app
-(installed from the Devices page, paired, made a kiosk as its device
-owner, its way out, its updates: ADR-421, ADR-422), the iPad's way
-(ADR-423: Add to Home Screen, Guided Access, Auto-Lock at Never), and the
-stopgap for a tablet that cannot take the app yet; `releasing.md`: the
-signing key, where it is kept, building the app for a release;
-`deploy.md`: a line on tablets (the phase file says what). **The
-human's:** the iPad's walk (Task 9: Add to Home Screen over plain HTTP
-opens the till full screen, and `/kitchen` the kitchen display); before
-any release carries the app, the real key's four secrets and its
+**Here: Phase 18 Task 11, a spike: the PC's own certificate** (the phase
+file says what). The LAN's plain HTTP carries PINs and tokens in clear
+(ADR-257): mez serving HTTPS on a second port with a certificate it makes
+at setup, its SHA-256 in the pairing QR, the app accepting that one in
+`onReceivedSslError`. Find whether the page, `fetch` and the WebSocket all
+go through it, and how a new certificate reaches a paired tablet. An ADR
+either way; the build, if it holds, is a later phase. It is the phase's
+last task: then the phase's "Done when", which is the human's walk at the
+venue with real tablets. **The human's:** the iPad's walk (Task 9);
+before any release carries the app, the real key's four secrets and its
 fingerprint's variable on GitHub (`docs/releasing.md`).
 The AVD `mez_tablet_33` holds a release build (609) signed with 8b's
 throwaway key, paired as "Tablet 8b" with a scratch venue, **and mez is

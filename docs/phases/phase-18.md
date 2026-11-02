@@ -378,7 +378,9 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
   full screen; with Guided Access and Auto-Lock at Never it stays there
   (iPadOS 26).
 
-- [ ] **Task 10 - The words.** `hardware.md`'s tablets: the app (install,
+- [x] **Task 10 - The words.** Done 2026-11-03: `hardware.md`'s Tablets,
+  `releasing.md`'s key and the app at a venue, `deploy.md`'s pairing step,
+  checked against the code. `hardware.md`'s tablets: the app (install,
   pair, device owner for a kiosk, the way out), the iPad's way, and the
   stopgap for a tablet that cannot take the app yet (a kiosk browser such
   as FreeKiosk or Fully Kiosk pointed at the PC's address, not `mez.local`:

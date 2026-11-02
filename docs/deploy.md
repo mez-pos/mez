@@ -158,9 +158,14 @@ Then start the server and finish in the browser:
    `http://<server address>:7777/kitchen`, a back office
    `http://<server address>:7777/backoffice`. **Reserve this computer's
    address in the router** (a DHCP reservation) before pairing them: a
-   tablet keeps its pairing for the one address it was paired at, and
-   nothing finds the server for it if that address changes
-   ([what the tablets do](#what-the-tablets-do)).
+   tablet in a browser keeps its pairing for the one address it was paired
+   at, and nothing finds the server for it if that address changes
+   ([what the tablets do](#what-the-tablets-do)). **On an Android tablet,
+   install the mez app first**, from the same code's first QR when this
+   mez carries the app: full screen
+   and awake, it finds the server again by itself, can be locked to mez,
+   and updates from this computer. An iPad goes on its home screen from
+   Safari. Both are in [`hardware.md`](hardware.md#tablets).
 4. Under **Floor plan**, make your areas and tables (**Add an area**,
    then **Add a table**); a counter-only cafe can skip this.
 5. Under **Settings**, check the venue, tax, invoice numbering, receipt and

@@ -89,7 +89,12 @@
   (less a factory reset, safe mode and a new user), let run in the lock
   while the panel is open (ADR-420's Cost); a kiosk takes a
   computer once (`adb shell dpm set-device-owner`), and its steps are in
-  ADR-420 until Task 10 puts them in `hardware.md`.
+  `hardware.md`, "Keeping it in mez" (Task 10). **Found in Task 10's
+  check of the words (2026-11-03), not changed:** on a pinned tablet,
+  after the way out's "Leave mez" or "Android's settings", pinning is not
+  asked again until mez next starts (`askedToPin` holds for the start;
+  only an update's lifting resets it), so Home brings back an unpinned
+  till; `hardware.md` says so. A kiosk locks again as it should.
 
 - **The tablet app's way out** (ADR-419, Phase 18 Task 6a; 2026-11-02).
   Seen on an Android 13 tablet emulator, two fingers through its gRPC

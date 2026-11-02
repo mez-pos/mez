@@ -1,7 +1,7 @@
-# Hardware: printers and cash drawers
+# Hardware: printers, cash drawers and tablets
 
-What mez needs from a receipt printer and a cash drawer, how it reaches
-them, and what it cannot use. Read it before buying anything.
+What mez needs from a receipt printer, a cash drawer and a tablet, how it
+reaches them, and what it cannot use. Read it before buying anything.
 
 **No printer has been printed on yet.** Everything here is taken from the
 bytes mez sends, which its tests check against the published command set,
@@ -19,6 +19,10 @@ repository, pass or fail.
 - [The cash drawer](#the-cash-drawer)
 - [When a print does not come out](#when-a-print-does-not-come-out)
 - [Finding a printer on the network](#finding-a-printer-on-the-network)
+- [Tablets](#tablets): [the mez app](#installing-the-mez-app),
+  [updates](#updates), [keeping it in mez](#keeping-it-in-mez), [the way
+  out](#the-way-out), [an iPad](#an-ipad), [a tablet that cannot take the
+  app](#a-tablet-that-cannot-take-the-app)
 - [Not supported](#not-supported)
 
 ## What a printer needs
@@ -244,6 +248,170 @@ On Linux and in Docker only the network is searched. In Docker the search
 looks at the container's network, not the venue's, and finds nothing:
 enter the address by hand.
 
+## Tablets
+
+A till or a kitchen display is any tablet or phone with a browser, open
+at the mez PC's address, as it always has been. Three ways to make one
+stay put:
+
+- **An Android tablet: the mez app.** Android 10 or later. Full screen,
+  awake through service, the kitchen chime without a tap, and it finds the
+  PC again if the router gives the PC a new address. Made a kiosk, it is
+  also back in mez after a restart, and no other app can be opened.
+  Installed from the PC itself, with no Play Store and no internet.
+- **An iPad: the browser, on the home screen.** Safari opens mez full
+  screen from an icon; Guided Access keeps it there.
+- **A tablet that cannot take the app yet**: a kiosk browser.
+
+**No real tablet has run the app yet.** What follows was walked on an
+Android 13 tablet emulator, and not every path even there (a pinned
+tablet's restart, Android 17 beyond its permission); the iPad's way has
+not been tried on an iPad. If you run either, the result is worth an
+issue on the repository, pass or fail, with the tablet's make, model and
+Android or iPadOS version.
+
+### Installing the mez app
+
+The app comes from your mez PC, when its release carries one: the
+release notes say whether it does. On the back office, **Devices**,
+**Pair a device**, a till or a kitchen display: the code shows two QR
+codes side by side, **1 · Install the app** and **2 · Pair**. A mez that
+carries no app says so there and shows the pairing code alone; use a
+browser, or a kiosk browser, below.
+
+1. Scan **1** with the tablet's camera app, or type into Chrome the
+   app's address shown beside the codes: the PC's address with
+   `/app/mez.apk` on the end.
+2. Chrome warns that the file might be harmful: download it anyway. It
+   comes from your own PC.
+3. Open it from the notification or **Downloads**. Android says the
+   tablet is not allowed to install apps from this source: **Settings**,
+   **Allow from this source**, then back, and **Install**.
+4. **Open**. The app starts on **Pair this tablet**: **Scan the code**
+   reads **2** (allow the camera when Android asks), or type the address
+   the PC shows. On Android 17 and later mez then says it needs the
+   venue's wifi: **Continue**, and allow **Nearby devices** when Android
+   asks, or the app cannot reach the PC.
+
+The app keeps the PC's address, and the pairing, as a browser would. If
+the router gives the PC a new address, the app asks for `mez.local` on
+the venue's wifi, checks that the PC answering is the one that holds this
+tablet's pairing, and goes back to the till there by itself.
+
+### Updates
+
+The app on a tablet comes from the PC, so updating mez on the PC updates
+the tablets. The app asks the PC now and then, fetches the newer app, and
+checks it is mez's, signed by the same key, before it says anything.
+
+On an ordinary tablet it waits for a quiet moment: nobody has touched the
+screen for two minutes, no order is open on the till's screen and nothing
+is on its way to the PC, no payment or drawer count is under way, and a
+kitchen display's board is clear. Then it shows **An update for mez**.
+**Update now**; Android asks you to confirm. The first time it also asks
+whether mez may install apps:
+**Settings**, **Allow from this source**, back, and tap **Update now**
+once more. On a tablet with Google Play, Play Protect may offer to scan
+mez: under **More details**, **Install without scanning**. When it is
+done Android leaves the tablet on its home screen: open mez again.
+Whoever was signed in signs in again; orders are kept on the PC. **Not
+now** asks again four hours later, or when mez next starts, and an offer
+nobody answers goes back to the till after two minutes.
+
+A kiosk (below) asks nobody: once the till has been quiet for ten
+minutes it installs the update itself, between services, and comes back
+locked.
+
+### Keeping it in mez
+
+Once the till has shown on it, the app holds the tablet to mez.
+
+**An ordinary tablet: screen pinning.** Android shows **App is pinned**:
+**Got it**. Home and the app switcher no longer leave mez, but Android's
+own gesture (swipe up and hold) unpins it, and anyone can learn that.
+
+**A kiosk: the app as the tablet's device owner.** Home, the app
+switcher and the notifications do nothing, a restart comes back to mez,
+and updates install by themselves. It is set once, with a computer:
+
+1. The tablet must have **no accounts**: a new tablet, or one reset to
+   factory settings, set up without signing in to Google.
+2. Install the mez app and pair it, as above. Once the till shows, mez
+   pins the tablet: unpin it with Android's own gesture, or the way out's
+   **Android's settings** (below), to reach Settings.
+3. **Settings**, **About tablet**: tap **Build number** seven times. Then
+   **Settings**, **System**, **Developer options**: turn on **USB
+   debugging**.
+4. On a computer with Android's platform tools (`adb`), the tablet
+   plugged in by USB and the computer allowed when the tablet asks:
+
+   ```sh
+   adb shell dpm set-device-owner com.mezpos.meztablet/.Admin
+   ```
+
+   Its answer starts with "Success". Turn **USB debugging** off again,
+   and open mez: it locks the tablet.
+
+A kiosk keeps the power menu, so it can be switched off and restarted.
+If the PC does not answer, **Can't reach the mez PC** offers **Wi-Fi
+settings**, which opens Android's Wi-Fi panel without leaving the lock.
+Factory reset, safe mode and new users are turned off while it is a
+kiosk.
+
+### The way out
+
+Hold **two fingers still anywhere for three seconds**. **Let this tablet
+out** lists who may: anyone whose role may pair and remove devices (the
+owner, and any role given that). Choose them and type their PIN; the PC
+checks it, as the till checks a manager's approval, and a wrong PIN counts
+towards the same lockout. Open, it offers **Android's settings**, **Pair
+this tablet again**, and on a locked tablet **Leave mez**. Android's
+settings and Leave mez lift the lock while you are away: a kiosk locks
+again when mez is back in front (Home brings the till back), and a
+pinned tablet is pinned again the next time mez starts. A kiosk also
+offers **Release it**: unlocked, mez no longer its device owner, and not
+pinned either; making it a kiosk again takes the computer once more. A
+way out nobody uses goes back to mez by itself after a minute.
+
+The PIN is checked by the PC: with the PC down the PIN cannot be checked,
+so the way out does not open, and the page says so. A way out with no PIN
+behind it would be one for anyone. What a tablet whose PC is down still
+offers: Android's own unpin gesture on a pinned tablet; on **Can't reach
+the mez PC**, pairing again (no PIN, since the PC may have moved) and, on
+a kiosk, **Wi-Fi settings**.
+
+### An iPad
+
+An iPad cannot take the app; Safari can make mez a home-screen app.
+
+1. In Safari, open the PC's address (`http://<the PC's address>:7777`)
+   for a till, or `/kitchen` on the end for a kitchen display.
+2. **Share**, **Add to Home Screen**. The icon is mez's, named **mez
+   Till** or **mez Kitchen**, and opens full screen.
+3. Open mez from the icon and pair it there: type the code. iOS keeps a
+   home-screen app's storage apart from Safari's, so a pairing made in
+   Safari, or by scanning the code with the camera, stays in Safari.
+4. To keep it there: **Settings**, **Accessibility**, **Guided Access**:
+   on, with a passcode. In mez, triple-click the top button (or the Home
+   button) and **Start**. Then **Settings**, **Display & Brightness**,
+   **Auto-Lock**: **Never**, so the screen stays on through service.
+
+### A tablet that cannot take the app
+
+An Android tablet older than Android 10, one its owner may not install
+apps on, or a mez that carries no app: a kiosk browser, such as FreeKiosk
+(free and open source) or Fully Kiosk Browser, does much of what the app
+does, but does not find the PC again after an address change. Set its
+start page to the PC's address, `http://<the PC's address>:7777`, or
+`/kitchen` on the end, and pair it in the page with a code. Neither has
+been tried with mez yet.
+
+Use the address, **not `mez.local`**: Chrome's **Always use secure
+connections** leaves private addresses such as `192.168.1.20` on plain
+HTTP but not names, and older Android tablets cannot look up `.local`
+names at all. Reserve the PC's address in the router, as for every tablet
+in a browser.
+
 ## Not supported
 
 - Printers that do not speak ESC/POS: Star printers in their own Star
@@ -255,6 +423,8 @@ enter the address by hand.
 - Printers shared from another computer.
 - Printing from the tablet or phone itself. Every print goes from the
   server, which is why a tablet needs no printer set up on it.
+- The mez app on Android older than 10, or from an app store. A browser
+  still works on any tablet.
 - Scripts other than Latin on paper, logos and images.
 - A second cash drawer, a drawer on pin 5, and a drawer not wired through
   the receipt printer.

@@ -20,8 +20,9 @@ somebody else's server.
   your tax and a PIN, looks for your receipt printer, and leaves you signed
   in at the till. There is no database to set up and no account to create.
 - **Every screen is a browser.** A second till, a waiter's tablet, a
-  kitchen display: open the address, type a pairing code. Nothing to
-  install on them.
+  kitchen display: open the address, type a pairing code. On an Android
+  tablet, the mez app, installed from your own PC, keeps the till full
+  screen and can lock the tablet to it.
 - **One ticket, wherever it starts.** Counter, table or kitchen: the same
   ticket, the same kitchen display, the same invoice series, the same
   night's Z-report.
@@ -223,7 +224,7 @@ proposed.
 |---|---|
 | [`docs/deploy.md`](docs/deploy.md) | Installing on Windows, Linux and Docker, a domain with HTTPS, guests ordering from their phones, backups, upgrades |
 | [`docs/running.md`](docs/running.md) | Every setting and command, the data directory, logs, the printer test |
-| [`docs/hardware.md`](docs/hardware.md) | What a receipt printer and a cash drawer need to be, and what cannot be used |
+| [`docs/hardware.md`](docs/hardware.md) | What a receipt printer, a cash drawer and a tablet need to be, the mez app for Android tablets, an iPad's way, and what cannot be used |
 | [`docs/troubleshooting.md`](docs/troubleshooting.md) | Printer not found, a tablet that cannot connect, Windows's warning, guest ordering down, a drawer that will not open |
 | [`build/relay/README.md`](build/relay/README.md) | Running a relay of your own |
 | [`docs/KNOWN.md`](docs/KNOWN.md) | What is broken, left out or not yet seen working |

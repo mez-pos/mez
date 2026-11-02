@@ -33,6 +33,25 @@ tablet that installs the app trusts this key from then on: lose it, and
 each one must uninstall the app and pair again; let it out, and someone
 else can make an "update" a tablet would take.
 
+**mez's was made on 2026-11-02** and is kept by the maintainer, outside
+the repository: the keystore and its password backed up apart from each
+other. Its fingerprint is public, and is how anyone checks that a package
+is mez's. As `keytool -list -v` writes it, the form
+`MEZ_ANDROID_KEY_SHA256` takes:
+
+```
+B0:41:3B:53:E5:BA:B5:1A:88:7E:A7:E3:3C:4E:22:1D:93:B1:29:3B:25:05:0F:F4:38:0B:F1:04:E0:8C:32:48
+```
+
+and as `apksigner verify --print-certs mez.apk` prints it, on its
+`SHA-256 digest` line:
+
+```
+b0413b53e5bab51a887ea7e33c4e221d93b1293b25050ff4380bf104e08c3248
+```
+
+For another fork, or if this one is ever lost, a key is made like this:
+
 ```sh
 keytool -genkeypair -keystore mez-release.jks -storetype PKCS12 \
   -alias mez -keyalg RSA -keysize 4096 -validity 10000 \
@@ -74,6 +93,25 @@ key: a tablet that installed one could not take the real one without
 uninstalling it. Before Google's developer verification reaches India
 (2027 at the earliest), register as a developer ($25), naming the app's
 id, `com.mezpos.meztablet`, and this key.
+
+## The tablet app at a venue
+
+A release's PC carries its app and serves it (ADR-421), and the tablets
+update from it (ADR-422): an ordinary tablet offers the update at a quiet
+moment and Android asks the person to confirm; a kiosk installs it by
+itself after ten quiet minutes. So:
+
+- **The version code only grows.** A tablet takes a higher one and
+  ignores the rest: tag on `main`, from a full clone, as above. A PC
+  restored to an older mez serves an older app, which its tablets keep
+  ignoring until the PC is updated again.
+- **Only this key.** A package signed by any other key is never offered
+  to a tablet that has this one, and Android would refuse it.
+- **One release behind is the usual case.** Before publishing a release
+  that carries the app, install its installer on a spare PC and let a
+  tablet running the last release's app take the new one from it: the
+  offer, Android's confirmation, the till again, still paired.
+  [`hardware.md`](hardware.md#updates) says what a venue sees.
 
 ## The tag
 
@@ -174,3 +212,11 @@ key on the developer's PC, the package checked with `apksigner` and
 dist` carrying it. The workflow's tablet app job, the
 secrets and the image carrying the app are as written, not as seen, and
 `actionlint` was not run on them.
+
+On 2026-11-02, once the real key was made: `make android-release` with
+it on the developer's PC (version code 521, the signer `CN=mez, O=mez-pos`
+with the fingerprint above), `make dist` carrying it and `make installer`
+from that. The updates (Phase 18 Task 8, ADR-422) were walked on an
+emulator with packages signed by throwaway keys, not this one. The
+workflow has not yet run with the secrets: until they are set, a release
+carries no app.

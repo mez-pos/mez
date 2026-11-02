@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 9: the browser path, for the iPad**, 2026-11-03
+(ADR-423). The till and the kitchen display as home-screen apps: a
+manifest each (`/till.webmanifest`, `/kitchen.webmanifest`), standalone,
+in their surface's canvas; the page links the till's and the kitchen
+display swaps in its own at boot (`shell/home-screen.ts`); the Apple
+tags; PNG icons drawn from the app icon (`web/terminal/public/icons/`);
+manifests served as `application/manifest+json`. Seen in Chromium: both
+read without error and installable. The iPad's walk is the human's.
+
 **Phase 18, Task 8c: the kiosk by itself**, 2026-11-02 (ADR-422). Task 8
 is done. As the device owner the app installs the PC's newer package
 itself, with no offer and no dialog, once the page has said quiet at
