@@ -1,5 +1,6 @@
 package com.mezpos.meztablet
 
+import android.content.pm.PackageInstaller
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -121,6 +122,48 @@ fun askDue(now: Long, lastAsked: Long?): Boolean = lastAsked == null || now - la
 
 /** Whether to offer the update now, Not now having been chosen at [declined]. */
 fun offerDue(now: Long, declined: Long?): Boolean = declined == null || now - declined >= NOT_NOW_MS
+
+/**
+ * A kiosk installs only once the page has said quiet at every ask for this
+ * long (Task 8c): between services, not in a lull mid-service.
+ */
+const val KIOSK_QUIET_MS = 10 * 60_000L
+
+/** A run of the page's quiet answers: since when, and the last of them. */
+data class QuietRun(val since: Long, val last: Long)
+
+/**
+ * The longest gap between two asks that one run spans: four of the watch's
+ * ticks. Longer, and nobody asked the page in between: the run starts again.
+ */
+const val QUIET_GAP_MS = 60_000L
+
+/**
+ * The run after the page's answer, [quiet], at [now]: it goes on; it starts,
+ * if there was none or the last ask was too long ago to vouch for the time
+ * between; or a no ends it.
+ */
+fun nextRun(run: QuietRun?, quiet: Boolean, now: Long): QuietRun? = when {
+    !quiet -> null
+    run == null || now - run.last > QUIET_GAP_MS -> QuietRun(now, now)
+    else -> QuietRun(run.since, now)
+}
+
+/** Whether a kiosk installs now: the page quiet at every ask through [run], for long enough. */
+fun kioskDue(now: Long, run: QuietRun?): Boolean = run != null && now - run.since >= KIOSK_QUIET_MS
+
+/**
+ * Whether Android's [status] for an install refuses that package for good
+ * (not a package, signed by another key, a downgrade, blocked by a rule):
+ * not fetched again this start. Anything else, as a full disk, is tried
+ * again later.
+ */
+fun refusedFor(status: Int): Boolean = status in setOf(
+    PackageInstaller.STATUS_FAILURE_INVALID,
+    PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
+    PackageInstaller.STATUS_FAILURE_CONFLICT,
+    PackageInstaller.STATUS_FAILURE_BLOCKED,
+)
 
 /**
  * Asks the page whether this is a quiet moment for an update (ADR-422): the

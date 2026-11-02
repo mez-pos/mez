@@ -11,10 +11,10 @@
 `docs/phases/phase-18.md`, opened 2026-11-01 (ADR-409): a native Kotlin
 WebView shell in `android-app/` around the screens the PC serves, so a
 tablet is full screen, awake, back in mez after a reboot, paired by
-scanning and not unpaired by a new address. Tasks 1 to 7 are done (5
+scanning and not unpaired by a new address. Tasks 1 to 8 are done (5
 in three parts, ADR-416 to ADR-418; 6 in two, ADR-419 and ADR-420; 7 in
-three, ADR-421); a real tablet on a venue's wifi is owed for every one of
-them. Task 8 is split in three (ADR-422); 8a and 8b are done. `make check`
+three, ADR-421; 8 in three, ADR-422); a real tablet on a venue's wifi is
+owed for every one of them. `make check`
 never builds the app; `make android` does (a JDK and the Android SDK).
 
 Before it, **Phase 17 - Every screen at the venue's own size**,
@@ -32,37 +32,31 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 8b: offered and installed**, 2026-11-02 (ADR-422). The
-app asks the PC's `GET /api/v1/app` when its page first shows and every
-half hour; a newer package is fetched and checked (size, SHA-256, then
-Android's reading: the app's id, the code, this app's key) before it is
-ever offered (`Update.kt`). At a quiet moment (8a) the app's page "An
-update for mez": Update now hands it to Android's installer through a
-`PackageInstaller` session (`Installer.kt`), Android confirms, and the
-first time asks whether mez may install apps; Not now waits four hours.
-Seen on the emulator: two updates, still paired; another key's refused;
-none over an open order. A kiosk is left to 8c.
+**Phase 18, Task 8c: the kiosk by itself**, 2026-11-02 (ADR-422). Task 8
+is done. As the device owner the app installs the PC's newer package
+itself, with no offer and no dialog, once the page has said quiet at
+every ask for ten minutes (`nextRun`, `kioskDue` in `Update.kt`); its
+page says it is updating; Android stops the old app, and the app's own
+`Replaced` receiver (`MY_PACKAGE_REPLACED`) starts it again, where the
+lock holds. Seen on the emulator made a kiosk: twice updated by itself,
+back in the till locked and paired within seconds.
 
 ## Next task
 
-**Here: Phase 18 Task 8c, the kiosk by itself** (ADR-422, the phase
-file says what). As the device owner the app installs the PC's newer
-package with no offer and no dialog, once the page has answered quiet at
-every ask for ten minutes, and starts itself again after
-(`MY_PACKAGE_REPLACED`), locked. 8b's path is the start: `updateTick`
-skips an owner today (`MainActivity.kt`). **Seen:** a kiosk on the
-emulator (`adb shell dpm set-device-owner com.mezpos.meztablet/.Admin`)
-updated by itself, back in the till locked. Walk with release builds
-signed by a throwaway key made in the scratchpad (`keytool`), two codes
-(`-PmezVersionCode`), the newer put in `internal/device/tabletapp/app/`
-for `make build`: the real package there is the human's, from
-2026-11-02 (code 521); keep a copy and put it back after.
-**The human's, before any release carries the app:** the real key's four
-secrets and its fingerprint's variable on GitHub (`docs/releasing.md`).
-The AVD `mez_tablet_33` holds a release build (605) signed with 8b's
-throwaway key, paired as "Tablet 8b" with a scratch venue: uninstall it
-before any other build. On a walk the offer goes back to the till after
-two minutes untouched: tap within that. Start it with `-dns-server 127.0.0.1` to walk with no internet. It is a device
+**Here: Phase 18 Task 9, the browser path, for the iPad.** A web
+manifest and icons for the till and the kitchen display,
+`apple-touch-icon` and the standalone meta, the theme colour from the
+tokens; nothing changes for the app (the phase file says what). The
+iPad's walk is the human's (Add to Home Screen, Guided Access, Auto-Lock
+at Never). **The human's, before any release carries the app:** the real
+key's four secrets and its fingerprint's variable on GitHub
+(`docs/releasing.md`).
+The AVD `mez_tablet_33` holds a release build (609) signed with 8b's
+throwaway key, paired as "Tablet 8b" with a scratch venue, **and mez is
+its device owner, a locked kiosk**: release it through the way out (two
+fingers held, a manager's PIN, "Release it") before uninstalling, which
+Android refuses meanwhile. On a walk the offer goes back to the till
+after two minutes untouched: tap within that. Start it with `-dns-server 127.0.0.1` to walk with no internet. It is a device
 owner no more; `adb shell dpm set-device-owner
 com.mezpos.meztablet/.Admin` makes it a kiosk again. Walk on it: two
 fingers through the emulator's gRPC

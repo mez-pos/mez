@@ -16893,6 +16893,21 @@ it; Android's confirmation is never started at one of mez's own screens; a sessi
 when the activity ends. Walked again after (604 to 605): the offer left alone went back to the
 till two minutes later; the next start's offer, Update now, Android's confirmation, Play Protect,
 installed, still paired.
+Seen (8c), 2026-11-02, on the Android 13 tablet emulator made a kiosk (`adb shell dpm
+set-device-owner`), with release builds signed by a throwaway key: 606 paired and locked
+(lock task mode `LOCKED`) at the till's sign-in, the PC carrying 607. Nobody touched it: at
+23:37:01, twelve minutes after it started (two to become quiet, ten of quiet), "quiet for ten
+minutes: the kiosk installs mez itself"; no offer, no dialog; Android stopped the old app at
+23:37:03, and 1.3 s later the app's own uid started its activity again (`Replaced`); version 607
+at 23:37:07, the PC taking its token that second, locked again by 23:37:17, at the till's
+sign-in. An `adb install` over it brings it back the same way. A review (2026-11-02) found the
+"updating" page carried the offer's two-minute end, which on a kiosk nobody touches could give up
+its own install; a quiet run that a gap in the asking could stretch, so one yes after a pause
+counted as ten minutes; and one failed install stopping a kiosk's updates until its next start,
+a full disk included. Now the kiosk's install has five minutes of its own and, past them, is
+tried again four hours on; a run breaks when asks are more than a minute apart; only Android's
+refusals for good (not a package, another key, a downgrade, a rule) keep a package from being
+fetched again, and a kiosk whose install failed goes straight back to the till. Walked again after (608 to 609): ready at 23:42:40, installed by itself at 23:54:40, started again by its own receiver 0.9 s after Android stopped it, the token taken at 23:54:45, locked at 23:54:47.
 Rejected: the page telling the app (`addJavascriptInterface` or `addWebMessageListener`): a
 native interface offered to the network's pages and a contract kept between releases both
 ways, where asking is one way and an older page simply answers no. The app deciding alone, by

@@ -96,6 +96,42 @@ class UpdateTest {
     }
 
     @Test
+    fun `a kiosk installs once the page has said quiet at every ask for ten minutes`() {
+        var run: QuietRun? = null
+        var now = 1_000L
+        run = nextRun(run, quiet = true, now = now)
+        assertEquals(QuietRun(1_000, 1_000), run)
+        while (now < 1_000 + KIOSK_QUIET_MS - 15_000) {
+            now += 15_000
+            run = nextRun(run, quiet = true, now = now)
+        }
+        assertFalse(kioskDue(now, run))
+        now += 15_000
+        run = nextRun(run, quiet = true, now = now)
+        assertTrue("asked every 15 s, quiet throughout", kioskDue(now, run))
+
+        assertNull("one no ends the run", nextRun(run, quiet = false, now = now + 1))
+        assertFalse(kioskDue(KIOSK_QUIET_MS * 5, null))
+    }
+
+    @Test
+    fun `a gap in the asking starts the run again`() {
+        val run = QuietRun(since = 0, last = 0)
+        assertEquals(QuietRun(0, QUIET_GAP_MS), nextRun(run, quiet = true, now = QUIET_GAP_MS))
+        val after = nextRun(run, quiet = true, now = KIOSK_QUIET_MS)
+        assertEquals("nobody asked for ten minutes: one yes is not ten minutes quiet", QuietRun(KIOSK_QUIET_MS, KIOSK_QUIET_MS), after)
+        assertFalse(kioskDue(KIOSK_QUIET_MS, after))
+    }
+
+    @Test
+    fun `a package Android refuses for good is not fetched again, a full disk is tried later`() {
+        assertTrue(refusedFor(android.content.pm.PackageInstaller.STATUS_FAILURE_CONFLICT))
+        assertTrue(refusedFor(android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE))
+        assertFalse(refusedFor(android.content.pm.PackageInstaller.STATUS_FAILURE_STORAGE))
+        assertFalse(refusedFor(android.content.pm.PackageInstaller.STATUS_FAILURE))
+    }
+
+    @Test
     fun `only the page's true is quiet`() {
         assertTrue(quietOf("true"))
         assertFalse(quietOf("false"))

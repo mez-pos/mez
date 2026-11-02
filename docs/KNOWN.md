@@ -22,7 +22,13 @@
   (More details, Install without scanning); a package that failed to
   fetch is asked for again at the next half hour; an offer nobody
   answers goes back to mez after two minutes untouched and comes again
-  four hours later; a kiosk is skipped until 8c.
+  four hours later. 8c (2026-11-02): a kiosk updates itself after ten
+  quiet minutes and starts itself again, locked, seen twice on the
+  emulator. **Not seen there:** a real kiosk; Android 14 and on, where
+  a device owner's starting itself from the receiver is not tried (if it
+  is refused, mez as the tablet's home should still come back: unseen);
+  a kitchen display's kiosk between services (its board empty 30 minutes,
+  then ten quiet).
 
 - **The tablet app's quiet moment** (ADR-422, Phase 18 Task 8a;
   2026-11-02). Seen in Chromium against a demo venue, the page's clock

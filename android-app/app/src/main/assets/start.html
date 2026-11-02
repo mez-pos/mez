@@ -440,6 +440,9 @@
     the update to Android. Confirm it on the screen Android shows.</p>
   <p class="notice" data-update-why="failed" hidden>Android didn't install the
     update. mez carries on as it was.</p>
+  <p class="notice" data-update-why="updating" hidden aria-live="polite">This
+    tablet is updating mez by itself, between services. mez is back in a
+    moment.</p>
   <a class="button secondary" href="mez-app:update-later" data-update-back hidden>Back to mez</a>
 </section>
 
@@ -543,7 +546,7 @@
   for (const el of document.querySelectorAll("[data-update-why]")) el.hidden = el.dataset.updateWhy !== why;
   const offering = !why || why === "allowed";
   for (const el of document.querySelectorAll("[data-update-offer]")) el.hidden = !offering;
-  for (const el of document.querySelectorAll("[data-update-back]")) el.hidden = offering;
+  for (const el of document.querySelectorAll("[data-update-back]")) el.hidden = offering || why === "updating";
 
   const by = params.get("by");
   for (const el of document.querySelectorAll("[data-by]")) el.textContent = by ?? "";

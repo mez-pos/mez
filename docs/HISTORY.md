@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 8b: offered and installed**, 2026-11-02 (ADR-422). The
+app asks the PC's `GET /api/v1/app` when its page first shows and every
+half hour; a newer package is fetched and checked (size, SHA-256, then
+Android's reading: the app's id, the code, this app's key) before it is
+ever offered (`Update.kt`). At a quiet moment (8a) the app's page "An
+update for mez": Update now hands it to Android's installer through a
+`PackageInstaller` session (`Installer.kt`), Android confirms, and the
+first time asks whether mez may install apps; Not now waits four hours.
+Seen on the emulator: two updates, still paired; another key's refused;
+none over an open order. A kiosk is left to 8c.
+
 **Phase 18, Task 8a: the quiet moment**, 2026-11-02 (ADR-422). Task 8
 split in three. The tablet app will update only when the page says so:
 the terminal's bundle answers `window.mezQuiet()`, true after two minutes

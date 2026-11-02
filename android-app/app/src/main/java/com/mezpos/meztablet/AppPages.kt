@@ -36,6 +36,9 @@ object AppPages {
     /** Allowed to install apps since Update now was tapped: the offer again, for one more tap. */
     const val UPDATE_ALLOWED = "allowed"
 
+    /** A kiosk updating itself (Task 8c): nobody asked, mez back in a moment. */
+    const val UPDATE_SELF = "updating"
+
     /** "Pair this tablet" when the camera is refused, or there is none. */
     const val CAMERA_REFUSED = "refused"
     const val CAMERA_NONE = "none"
@@ -99,8 +102,8 @@ object AppPages {
 
     /**
      * "An update for mez": this tablet's version [from], the PC's [to], and
-     * [why], [UPDATE_INSTALLING], [UPDATE_FAILED] or [UPDATE_ALLOWED], or
-     * null for the offer.
+     * [why], [UPDATE_INSTALLING], [UPDATE_FAILED], [UPDATE_ALLOWED] or
+     * [UPDATE_SELF], or null for the offer.
      */
     fun update(from: String, to: String, why: String? = null): String {
         val query = listOfNotNull(

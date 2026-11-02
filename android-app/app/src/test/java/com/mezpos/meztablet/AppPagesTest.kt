@@ -156,7 +156,7 @@ class AppPagesTest {
         )
         val html = File("src/main/assets/start.html").readText()
         assertTrue(html.contains("<section id=\"${AppPages.UPDATE}\">"))
-        for (why in listOf(AppPages.UPDATE_INSTALLING, AppPages.UPDATE_FAILED, AppPages.UPDATE_ALLOWED)) {
+        for (why in listOf(AppPages.UPDATE_INSTALLING, AppPages.UPDATE_FAILED, AppPages.UPDATE_ALLOWED, AppPages.UPDATE_SELF)) {
             assertTrue("start.html says nothing for update why=$why", html.contains("data-update-why=\"$why\""))
         }
     }

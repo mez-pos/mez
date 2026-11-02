@@ -298,6 +298,10 @@ class MainActivity : ComponentActivity() {
     // board, is what the screen is for.
     private val updateIdle = Runnable { updateLeftAlone() }
 
+    // A kiosk's: the page's quiet answers in a row (Task 8c), by
+    // elapsedRealtime; null once it says no, or is not asked. Main thread.
+    private var quietRun: QuietRun? = null
+
     private val shell = object : Shell {
         override val pc: String get() = this@MainActivity.pc
         override fun act(action: Action, link: String) = this@MainActivity.act(action, link)
@@ -400,6 +404,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         // What the way out lifted holds again when mez is back in front.
         left = false
+        // Not asked while behind another app: the kiosk's quiet starts again.
+        quietRun = null
         probe.stop()
         watch.stop()
         // A way out ends when the app goes behind another.
@@ -874,7 +880,7 @@ class MainActivity : ComponentActivity() {
             else -> event.pointerCount
         }
         val places = FloatArray(event.pointerCount * 2) { if (it % 2 == 0) event.getX(it / 2) else event.getY(it / 2) }
-        if (away?.page == AppPages.UPDATE) standUpdate()
+        if (away?.page == AppPages.UPDATE && updateWhy != AppPages.UPDATE_SELF) standUpdate()
         val due = hold.touch(fingers, places, event.eventTime)
         frame.removeCallbacks(holdCheck)
         if (due != null) frame.postDelayed(holdCheck, maxOf(0L, due - SystemClock.uptimeMillis()))
@@ -1003,14 +1009,17 @@ class MainActivity : ComponentActivity() {
 
     // The watch's tick, for the update (ADR-422): the PC asked which app it
     // carries when its page first shows and every half hour, and a package
-    // ready offered at a quiet moment. A release build only, signed by a key
-    // a release is; a kiosk installs by itself (Task 8c).
+    // ready offered at a quiet moment; a kiosk installs it by itself once
+    // the page has said quiet at every ask for ten minutes (Task 8c). A
+    // release build only, signed by a key a release is.
     private fun updateTick() {
-        if (BuildConfig.DEBUG || !watching || owner) return
+        if (BuildConfig.DEBUG || !watching) return
         val now = SystemClock.elapsedRealtime()
         val update = ready
         if (update != null) {
-            if (offerDue(now, declinedAt)) runOnUiThread { askQuiet(update) }
+            if (!offerDue(now, declinedAt)) return
+            val kiosk = owner
+            runOnUiThread { if (kiosk) kioskAsk(update) else askQuiet(update) }
             return
         }
         if (!askDue(now, lastAsked)) return
@@ -1073,6 +1082,40 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // A kiosk's tick with a package ready: the page asked; quiet at every
+    // ask for ten minutes, and mez installs it itself. Any no, or a page
+    // that is not the PC's, starts the ten minutes again.
+    private fun kioskAsk(update: Ready) {
+        if (!mayOffer(update)) {
+            quietRun = null
+            return
+        }
+        val url = web.url ?: return
+        web.evaluateJavascript(ASK_QUIET) { answer ->
+            val now = SystemClock.elapsedRealtime()
+            val quiet = quietOf(answer) && mayOffer(update) && web.url == url && owner
+            quietRun = nextRun(quietRun, quiet, now)
+            if (kioskDue(now, quietRun)) installSelf(update)
+        }
+    }
+
+    // The kiosk's own update: no offer and nobody asked. The page says mez
+    // is updating; Android installs it as the device owner's, stops this
+    // app to replace it, and Replaced starts it again, locked.
+    private fun installSelf(update: Ready) {
+        quietRun = null
+        Log.i(TAG, "quiet for ten minutes: the kiosk installs mez ${update.app.version} itself")
+        probe.stop()
+        offered = update.app
+        updateWhy = AppPages.UPDATE_SELF
+        away = Away(web.url ?: lastMez ?: pc, AppPages.UPDATE)
+        load(updatePage())
+        // Android takes seconds; an install not over in minutes has stuck.
+        frame.removeCallbacks(updateIdle)
+        frame.postDelayed(updateIdle, SELF_STANDS_MS)
+        hand(update)
+    }
+
     // Only over the PC's page, in front, with nothing of the app's own over
     // it and nothing under way, and not within four hours of Not now.
     private fun mayOffer(update: Ready): Boolean {
@@ -1104,6 +1147,10 @@ class MainActivity : ComponentActivity() {
     // in front then, and the person is answering Android).
     private fun updateLeftAlone() {
         if (away?.page != AppPages.UPDATE || updateWhy == AppPages.UPDATE_INSTALLING) return
+        if (updateWhy == AppPages.UPDATE_SELF) {
+            Log.w(TAG, "the kiosk's own update did not end in time; it is tried again later")
+            return notInstalled(refused = false)
+        }
         if (!inFront) return standUpdate()
         Log.i(TAG, "the update's page was left alone; back to mez")
         notNow()
@@ -1129,6 +1176,12 @@ class MainActivity : ComponentActivity() {
         askedToAllow = !packageManager.canRequestPackageInstalls()
         updateWhy = AppPages.UPDATE_INSTALLING
         load(updatePage())
+        hand(update)
+    }
+
+    // The package handed to Android on the update's thread, in a turn of its
+    // own: a session made after the turn has passed is given up.
+    private fun hand(update: Ready) {
         val mine = ++handOff
         onUpdates {
             val handed = try {
@@ -1143,7 +1196,7 @@ class MainActivity : ComponentActivity() {
                 Log.w(TAG, "the update could not be handed to Android", e)
                 false
             }
-            if (!handed) runOnUiThread { if (!isDestroyed && handOff == mine) notInstalled() }
+            if (!handed) runOnUiThread { if (!isDestroyed && handOff == mine) notInstalled(refused = false) }
         }
     }
 
@@ -1153,7 +1206,12 @@ class MainActivity : ComponentActivity() {
     private fun heard(answer: Installer.Heard) {
         if (answer.session != installing) return
         when (answer.status) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+            // A kiosk is never asked: Android should not ask the device
+            // owner, and nobody at a kiosk is there to answer.
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> if (owner) {
+                Log.w(TAG, "Android asked to confirm the kiosk's own update; it is not installed")
+                notInstalled()
+            } else {
                 confirming = answer.confirm
                 confirm(answer.confirm)
             }
@@ -1169,7 +1227,7 @@ class MainActivity : ComponentActivity() {
             else -> {
                 Log.w(TAG, "Android did not install the update: status ${answer.status}")
                 installing = null
-                notInstalled()
+                notInstalled(refused = refusedFor(answer.status))
             }
         }
     }
@@ -1236,17 +1294,25 @@ class MainActivity : ComponentActivity() {
         if (away?.page == AppPages.UPDATE) open(away?.url ?: lastMez ?: pc)
     }
 
-    // Android did not install it: not offered again this start, and the
-    // page says so; Back to mez from there.
-    private fun notInstalled() {
+    // Android did not install it. [refused] for good (another key, not a
+    // package): not fetched again this start. Otherwise (a full disk, a
+    // session that stuck) fetched and tried again four hours on. The page
+    // says so, and Back to mez; a kiosk, where nobody reads it, goes back
+    // at once.
+    private fun notInstalled(refused: Boolean = true) {
         abandon()
         ready?.let {
-            notOffered += it.app.sha256
+            if (refused) notOffered += it.app.sha256
             it.file.delete()
         }
         ready = null
+        if (!refused) declinedAt = SystemClock.elapsedRealtime()
         holdAgainAfterUpdate()
         if (away?.page != AppPages.UPDATE) return
+        if (owner) {
+            updateWhy = null
+            return open(away?.url ?: lastMez ?: pc)
+        }
         updateWhy = AppPages.UPDATE_FAILED
         load(updatePage())
         standUpdate()
@@ -1650,6 +1716,9 @@ class MainActivity : ComponentActivity() {
 
         // How long the update's page stands untouched before it goes back to mez.
         const val OFFER_STANDS_MS = 120_000L
+
+        // How long a kiosk's own update may take before it is given up.
+        const val SELF_STANDS_MS = 5 * 60_000L
 
         // How long an address that proved nothing is left alone.
         const val REFUSED_FOR_MS = 120_000L

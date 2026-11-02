@@ -315,7 +315,8 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
     tablet that has never seen mez gets the app from the PC's page and
     pairs, with the internet unplugged.
 
-- [ ] **Task 8 - Updates.** The app reads the version the PC serves and,
+- [x] **Task 8 - Updates.** Done 2026-11-02 in three parts (ADR-422).
+  The app reads the version the PC serves and,
   when it is newer, offers the update at a quiet moment (never over an open
   order: the web app tells it when it is idle, or the app asks); the person
   confirms Android's install. As device owner, the app installs it itself
@@ -357,7 +358,10 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
     still paired; not offered over an order in front; another key's
     package not offered.
 
-  - [ ] **Task 8c - The kiosk by itself.** ADR-422. As the device owner,
+  - [x] **Task 8c - The kiosk by itself.** Done 2026-11-02 (ADR-422),
+    seen on an Android 13 emulator made a kiosk: updated by itself twice
+    after ten quiet minutes, started again by its own receiver, locked,
+    still paired. ADR-422. As the device owner,
     the same session with no offer and no dialog, committed only once the
     page has answered quiet at every ask for ten minutes; mez starts
     itself again after (`MY_PACKAGE_REPLACED`) and is locked as before.

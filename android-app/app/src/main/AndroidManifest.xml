@@ -73,6 +73,17 @@
             </intent-filter>
         </activity>
 
+        <!-- A kiosk's mez starts itself again once it has updated itself
+             (ADR-422, Task 8c): nobody is at a kiosk to open it. Only Android
+             sends it, to this app alone. -->
+        <receiver
+            android:name=".Replaced"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The device admin that makes the app the tablet's device owner
              for lock task mode (ADR-420):
              adb shell dpm set-device-owner com.mezpos.meztablet/.Admin -->
