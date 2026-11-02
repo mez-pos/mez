@@ -13,9 +13,10 @@ WebView shell in `android-app/` around the screens the PC serves, so a
 tablet is full screen, awake, back in mez after a reboot, paired by
 scanning and not unpaired by a new address. Tasks 1 to 8 are done (5
 in three parts, ADR-416 to ADR-418; 6 in two, ADR-419 and ADR-420; 7 in
-three, ADR-421; 8 in three, ADR-422), 9, the browser path (ADR-423), and 10,
-the words; a real tablet on a venue's wifi is owed for every one of them,
-and an iPad for 9. `make check`
+three, ADR-421; 8 in three, ADR-422), 9, the browser path (ADR-423), 10,
+the words, and 11, the certificate spike (ADR-424). **The phase is built
+and owes its human check**: its "Done when", on the venue's own tablets
+with the internet unplugged, and an iPad for 9. `make check`
 never builds the app; `make android` does (a JDK and the Android SDK).
 
 Before it, **Phase 17 - Every screen at the venue's own size**,
@@ -33,32 +34,34 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 10: the words**, 2026-11-03. `hardware.md` is now
-printers, cash drawers and tablets: its Tablets section says how the mez
-app is installed from the PC and paired, its updates, screen pinning and
-the kiosk (the `adb` steps), the way out, the iPad's home-screen way, and
-a kiosk browser for a tablet that cannot take the app. `releasing.md`:
-the key's keeping and its public fingerprint, and what a release's app
-does at a venue (the version code only grows; one release behind walked
-before publishing). `deploy.md`'s pairing step and the README point
-Android tablets at the app. No code changed.
+**Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
+(ADR-424). It holds: on the emulator, behind a throwaway TLS front with a
+self-signed certificate, an app that pinned its SHA-256 in
+`onReceivedSslError` and in its own calls had the page, its `fetch`
+calls and its WebSocket (`wss:`, "Live") go through on one answer, came
+back over HTTPS after a reboot, and refused a new certificate everywhere.
+ADR-424 shapes the build: the certificate made at setup and kept in the
+database, HTTPS on a second port for the app, HTTP kept for browsers, a
+new certificate taken on ADR-417's proof. Nothing committed but the ADR:
+the spike's code was reverted. Phase 18 is built.
 
 ## Next task
 
-**Here: Phase 18 Task 11, a spike: the PC's own certificate** (the phase
-file says what). The LAN's plain HTTP carries PINs and tokens in clear
-(ADR-257): mez serving HTTPS on a second port with a certificate it makes
-at setup, its SHA-256 in the pairing QR, the app accepting that one in
-`onReceivedSslError`. Find whether the page, `fetch` and the WebSocket all
-go through it, and how a new certificate reaches a paired tablet. An ADR
-either way; the build, if it holds, is a later phase. It is the phase's
-last task: then the phase's "Done when", which is the human's walk at the
-venue with real tablets. **The human's:** the iPad's walk (Task 9);
-before any release carries the app, the real key's four secrets and its
-fingerprint's variable on GitHub (`docs/releasing.md`).
-The AVD `mez_tablet_33` holds a release build (609) signed with 8b's
-throwaway key, paired as "Tablet 8b" with a scratch venue, **and mez is
-its device owner, a locked kiosk**: release it through the way out (two
+**Here: nothing in Phase 18 by itself; it is built.** What it owes is
+the human's, at the venue: the phase file's "Done when" (the app installed
+from the Devices page and paired by scanning with the internet unplugged,
+a service run on it, a restart back in mez, the PC given a new address
+and every tablet back without a pairing, a browser tablet as before), the
+tablets' makes and Android versions (Open questions), the iPad's walk
+(Task 9), and before any release carries the app the real key's four
+secrets and its fingerprint's variable on GitHub (`docs/releasing.md`).
+**The certificate's build** (ADR-424) is a later phase, not opened: its
+shape is in the ADR, and the spike's patch is not in the repository. The
+next phase is the human's to choose (Open questions).
+The AVD `mez_tablet_33` holds the spike's release build (610, Task 11)
+signed with 8b's throwaway key, paired as "Tablet TLS" at a scratch TLS
+front's address that is gone, **and mez is its device owner, a locked
+kiosk**: release it through the way out (two
 fingers held, a manager's PIN, "Release it") before uninstalling, which
 Android refuses meanwhile. On a walk the offer goes back to the till
 after two minutes untouched: tap within that. Start it with `-dns-server 127.0.0.1` to walk with no internet. It is a device
@@ -245,6 +248,12 @@ Still owed from phase 11, its human check and:
 
 ## Open questions for the human
 
+**What comes after Phase 18?** (2026-11-03.) Built here and waiting on
+a choice: the HTTPS build ADR-424 shapes (a phase of its own: the
+certificate at setup, the second port, the app's pin, the proof for a new
+certificate); the Phase 17 re-run's two open P1s (TBS-21 with TILL-26,
+TILL-25, under "Out of phase" above); its 20 P2s and 35 P3s (below).
+
 **The venue's tablets** (Phase 18; Task 2 went ahead on minSdk 29, as
 made): make, model, Android version, Android System WebView's version,
 Play Store or not. They set `minSdk` and the oldest WebView the app
@@ -286,4 +295,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 14 - mez Cloud: the account, the pairing and the switch (this repo's tasks are done; 4d, 7e and 8 are `mez-cloud`'s)
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
-- [ ] 18 - The mez app for Android tablets (opened 2026-11-01, ADR-409; Tasks 1 and 2 done, ADR-412)
+- [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)

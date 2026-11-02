@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The PC's own certificate** (ADR-424, Phase 18 Task 11; 2026-11-03).
+  A spike, and nothing built: the LAN is still plain HTTP (ADR-257), for
+  the app as for browsers. Seen on the emulator through a throwaway TLS
+  front, with a spike build of the app: one pinned answer carries the page,
+  `fetch` and the WebSocket; a reboot comes back over HTTPS; a new
+  certificate is refused everywhere. **Not seen:** mez serving TLS itself;
+  a real tablet; Android other than 13; the proof for a new certificate,
+  which is designed and not made. Two of the front's handshakes were
+  refused each time the page connected, beside those that went through,
+  with nothing failing: speculative connections, it seems, not looked into.
+
 - **The till and the kitchen display as home-screen apps** (ADR-423,
   Phase 18 Task 9; 2026-11-03). Seen in Chromium on a demo venue: both
   manifests read without error, installable at `127.0.0.1`, the kitchen

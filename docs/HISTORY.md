@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 10: the words**, 2026-11-03. `hardware.md` is now
+printers, cash drawers and tablets: its Tablets section says how the mez
+app is installed from the PC and paired, its updates, screen pinning and
+the kiosk (the `adb` steps), the way out, the iPad's home-screen way, and
+a kiosk browser for a tablet that cannot take the app. `releasing.md`:
+the key's keeping and its public fingerprint, and what a release's app
+does at a venue (the version code only grows; one release behind walked
+before publishing). `deploy.md`'s pairing step and the README point
+Android tablets at the app. No code changed.
+
 **Phase 18, Task 9: the browser path, for the iPad**, 2026-11-03
 (ADR-423). The till and the kitchen display as home-screen apps: a
 manifest each (`/till.webmanifest`, `/kitchen.webmanifest`), standalone,

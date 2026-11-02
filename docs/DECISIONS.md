@@ -16982,3 +16982,71 @@ Cost: on Android, Chrome over plain HTTP offers a shortcut, not an installed app
 page is not a secure context; Android tablets have the app. A kitchen display on paper opens,
 from its icon, on the manifest's night before its page paints paper. The icons are drawn by hand
 from the SVGs: a new mark means drawing them again.
+
+## ADR-424 - The PC's own certificate, pinned by the app: it holds; the build is a later phase
+2026-11 · Status: accepted (a spike's result; nothing built). Phase 18 Task 11.
+Context: the LAN is plain HTTP (ADR-257), so a PIN typed at a till, a device's token and a
+staff session cross the venue's wifi in clear, to anyone on it. A public certificate needs a
+domain and the internet (ADR-409 rejected it), a private CA on the tablet is trusted
+device-wide, and a browser cannot be told to trust one PC's own certificate. The app can:
+WebView hands every certificate it does not trust to `onReceivedSslError`. Task 11: mez serving
+HTTPS on a second port with a certificate it makes at setup, the pairing QR carrying its
+SHA-256, the app accepting that certificate and no other. Find whether the page, `fetch` and
+the WebSocket all go through it, and how a new certificate reaches a paired tablet.
+Decision: **it holds**, and the build is a later phase, shaped as follows.
+  - **One check covers everything the page does.** WebView asks `onReceivedSslError` about the
+    page, and about every subresource, `fetch` and WebSocket whose certificate it has no
+    answer for; once the app proceeds for a certificate on a host, WebView keeps that answer
+    for the process, and the page's 25 files, its `fetch` calls and `wss:` all go through it
+    without asking again. A new process asks once more. So the app's whole rule is: proceed
+    when the certificate's SHA-256 is the pinned one, whatever the error (a self-signed one
+    is `SSL_UNTRUSTED`, 3), and cancel otherwise. The web app needs nothing: it already
+    follows the page's scheme (`streamURL`: `wss:` on `https:`) and uses relative paths.
+  - **The app's own calls pin the same certificate**: health, the proof, the way out, the
+    update's version and package go through a trust manager that accepts that SHA-256 and no
+    other, with the host name not checked, since the pin is the PC's identity and its
+    address changes (ADR-416). Lint's warnings on both are suppressed with this ADR named.
+  - **The certificate is made at setup and kept in the database**: an ECDSA key and a
+    self-signed certificate, so the backup, which copies the database (ADR-273), carries them, and a
+    restored PC keeps its certificate and its tablets go on as before. Long-lived (ten
+    years): nothing at a venue renews it.
+  - **HTTPS on a second port, HTTP kept.** Browsers and the iPad (ADR-423) stay on the first,
+    as now: a self-signed certificate in a browser is a warning page on every tablet, and a
+    browser cannot pin. The app's pairing code carries the certificate's SHA-256 in its
+    fragment beside the code, and the app keeps it with the PC's address (ADR-414).
+  - **A new certificate is taken only on proof.** Seen: a certificate that is not the pinned
+    one is refused everywhere at once, the page's WebSocket and `fetch` and the app's own
+    calls, and the till says "Server unreachable" and retries. The PC proves a new one as it
+    proves an address (ADR-417): an HMAC keyed by what it stores of the device's token, over a
+    nonce and the new certificate's SHA-256, asked over the new connection; proven, the app
+    pins the new one; not, the tablet stays refused and offers to pair again. Since the
+    certificate survives a restore, a new one means a new install, which pairing again
+    already meets.
+  - **A tablet moves from HTTP to HTTPS by ADR-416's carry**: a new port is a new origin, so
+    the pairing in localStorage is carried with ADR-417's proof. The proof names the address
+    the request reached, scheme included: mez serving TLS itself must name it `https` (seen:
+    through a TLS front that handed mez plain HTTP the proof was refused, and the tablet
+    paired afresh with its code).
+Seen, 2026-11-03, on the Android 13 tablet emulator made a kiosk, with the app's release build
+changed for the spike (never committed; the patch is the session's): a throwaway Go front made
+a self-signed ECDSA certificate (IP SANs, `mez.local`) and passed HTTPS on 7443 to the demo
+venue's mez, Host as asked. The app pinned its SHA-256. "Pair again", the HTTPS address with a
+code: the app's own health check through the pinned trust manager; WebView asked once, for the
+page, and proceeded; 25 files, `POST /api/v1/devices/pair`, the sign-in, an order and its line,
+and `wss:` to the stream ("Live") all went through, nothing asked again. The kiosk rebooted:
+back in the till over HTTPS, locked, WebView asking once in the new process. The front given a
+new certificate: WebView asked about each `wss:` and `fetch` retry, each refused; the app's
+own calls refused, and those to another address the finder heard; the till "Server
+unreachable, retrying". Two of the front's handshakes were refused each time the page
+connected, alongside those that went through (speculative connections, it seems); nothing
+failed because of them. The browser path was not tried with HTTPS: it stays on HTTP.
+Rejected: a private CA installed on the tablet (trusted by everything on it, and apps ignore
+user CAs since Android 7 unless their network security config names them); the network
+security config's own pins (fixed in the app at build time, not one per venue, and they still
+need a trusted chain); public certificates through a domain (the internet, ADR-409); HTTPS
+alone (every browser tablet and the iPad would meet a warning page); trust on first use with
+no proof for a changed certificate (an impostor that takes the PC's address would be pinned).
+Cost: a second port, and the certificate's key in the database and its backups, kept as
+close as the rest; browser tablets and the iPad keep HTTP's exposure; each app-paired tablet must be
+paired, or carried, onto HTTPS once; lint's security checks suppressed in two places, with
+reasons.

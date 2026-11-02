@@ -388,7 +388,11 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
   `releasing.md`: the signing key, where it is kept, and building the app
   for a release. `deploy.md`: a line on tablets.
 
-- [ ] **Task 11 - A spike: the PC's own certificate.** The LAN's plain HTTP
+- [x] **Task 11 - A spike: the PC's own certificate.** Done 2026-11-03
+  (ADR-424): it holds. On the emulator, one pinned answer in
+  `onReceivedSslError` carried the page, its `fetch` calls and its
+  WebSocket; a new certificate was refused everywhere, and is to be taken
+  only on ADR-417's proof. The build is a later phase. The LAN's plain HTTP
   carries PINs and tokens in clear (ADR-257). On a tablet: mez serves HTTPS
   on a second port with a certificate it makes at setup; the pairing QR
   carries its SHA-256; the app accepts that certificate and no other in
