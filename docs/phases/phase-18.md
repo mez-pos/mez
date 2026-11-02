@@ -368,7 +368,10 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
     **Seen:** a locked kiosk on an emulator updates by itself between
     services, back in the till, locked.
 
-- [ ] **Task 9 - The browser path, for the iPad.** A web manifest and icons
+- [x] **Task 9 - The browser path, for the iPad.** Done 2026-11-03
+  (ADR-423), seen in Chromium: both manifests read without error and
+  installable, the kitchen display's swapped in at boot. The iPad's walk is
+  the human's, owed. A web manifest and icons
   for the till and the kitchen display, `apple-touch-icon` and the
   standalone meta, the theme colour from the tokens. Nothing changes for the
   app. **The human's:** on an iPad over plain HTTP, Add to Home Screen opens

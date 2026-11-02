@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="../shared/brand/mez-app-icon.svg" />
+    <!--
+      The page as a home-screen app (ADR-423): Add to Home Screen on an iPad,
+      Install on Android's Chrome. The till's; the kitchen display, served
+      this page at /kitchen, swaps in its own at boot (shell/home-screen.ts).
+    -->
+    <link rel="manifest" href="/till.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/mez-180.png" />
+    <meta name="theme-color" content="#F8F3E9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="mez Till" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>mez Terminal</title>
   </head>
   <body>

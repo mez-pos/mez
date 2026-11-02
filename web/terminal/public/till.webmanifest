@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "mez Till",
+  "short_name": "mez Till",
+  "description": "The till, from this venue's mez PC.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8F3E9",
+  "theme_color": "#F8F3E9",
+  "icons": [
+    { "src": "/icons/mez-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mez-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mez-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

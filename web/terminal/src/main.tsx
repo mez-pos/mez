@@ -13,6 +13,7 @@ import { Splash } from "../../shared/screens/Splash";
 import { readPrefs, surfaceOf } from "./kitchen/board-prefs";
 import { readStation, stationKey } from "./kitchen/kitchen-logic";
 import { lazyScreen } from "./shell/lazy-screen";
+import { applyHomeScreen, homeScreenOf, paintSurface } from "./shell/home-screen";
 import { installQuiet, pageQuiet } from "./shell/quiet";
 import { anyUnsettled } from "./tender/unsettled-store";
 import "./index.css";
@@ -43,7 +44,12 @@ const kitchen = window.location.pathname === "/kitchen" || window.location.pathn
 // ADR-177). Set here, before anything is drawn, so a dark pass is never lit
 // by a flash.
 const durable = browserStorage("local");
-if (kitchen) document.documentElement.dataset.surface = surfaceOf(readPrefs(durable));
+// Its home-screen app's name, manifest and colours too (ADR-423).
+if (kitchen) {
+  const surface = surfaceOf(readPrefs(durable));
+  paintSurface(document, surface);
+  applyHomeScreen(document, homeScreenOf("kitchen", surface));
+}
 const station = kitchen ? readStation(durable) : null;
 const { store, realtime } = kitchen ? createAppAuth("kitchen", station ? [`station:${station}`] : []) : createAppAuth("terminal");
 // A screen that fails to draw is told to the server's log, as this device (TECH-8, ADR-402).

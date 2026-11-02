@@ -16927,3 +16927,58 @@ on the open-shift screen and left two minutes is lost; the answer is only as goo
 and a screen that forgets to hold can be updated over after two minutes untouched; a kitchen
 display updates only with its board empty, which a venue open late may not have until it
 closes.
+
+## ADR-423 - The browser path: the till and the kitchen display as home-screen apps
+2026-11 · Status: accepted. Phase 18 Task 9.
+Context: an iPad cannot take the mez app for Android tablets (ADR-409), and the browser stays
+a way in (the phase). Task 9: a web manifest and icons for the till and the kitchen display,
+`apple-touch-icon` and the standalone meta, the theme colour from the tokens, nothing changed
+for the app; the walk on an iPad (Add to Home Screen over plain HTTP, full screen, Guided Access
+and Auto-Lock at Never) is the human's. Both apps are one page, the terminal bundle's
+`index.html`: the till at `/`, the kitchen display at `/kitchen` (ADR-091). The LAN is plain
+HTTP (ADR-257).
+Decision:
+  - **A manifest each**, in the terminal bundle's public files: `/till.webmanifest` (`id`,
+    `start_url` and `scope` `/`) and `/kitchen.webmanifest` (`/kitchen`), `display:
+    standalone`, named "mez Till" and "mez Kitchen", their theme and background each surface's
+    canvas from `tokens.css` (parchment `#F8F3E9`; espresso night `#241C17`). A kitchen icon that
+    opened the till, or the other way, would be the one mistake a home screen can make.
+  - **The page links the till's; the kitchen display swaps in its own at boot**
+    (`terminal/src/shell/home-screen.ts`), where it already sets its surface before anything is
+    drawn: the manifest, the theme colour (its surface's, night unless the device chose paper),
+    the name under the icon, iOS's status bar (`black` on night). If Safari turns out to read
+    only the HTML as served, the server substituting the kitchen's tags in `index.html` for
+    `/kitchen` is the fallback, not built.
+  - **The Apple tags** beside the manifest: `apple-touch-icon`, `apple-mobile-web-app-capable`
+    (and `mobile-web-app-capable`), `apple-mobile-web-app-title`,
+    `apple-mobile-web-app-status-bar-style`, `theme-color`.
+  - **PNG icons, drawn from mez's app icon** (`web/shared/brand/mez-app-icon.svg`): 180 px for
+    `apple-touch-icon`, full-bleed and opaque, from a new `mez-app-icon-square.svg`, since iOS
+    rounds the corners itself and paints a transparent one black; 192 and 512 px "any", the
+    rounded icon; 512 px "maskable", full-bleed, the mark inside the safe circle. Drawn once in
+    Chromium at their sizes and committed under `web/terminal/public/icons/`; a test holds their
+    sizes and opacity to the manifests and the tags. One icon for both apps: the name tells
+    them apart.
+  - **The server serves `.webmanifest` as `application/manifest+json`** on every system: Go's
+    table does not know it, and a manifest sniffed as `text/plain` is one a browser may refuse.
+  - **No service worker**: plain HTTP is not a secure context, so a browser would refuse one,
+    and the screens need the PC anyway: offline at a venue is the PC on its wifi, which they
+    reach as before.
+Seen, 2026-11-03: Chromium against a demo venue. At `/`: the till's manifest, `#F8F3E9`, "mez
+Till", `default`, the touch icon; at `/kitchen`, after boot, the kitchen's manifest, `#241C17`,
+"mez Kitchen", `black`, on espresso night as before. Chromium parsed both manifests with no
+error (`Page.getAppManifest`) and, in an ordinary profile at `127.0.0.1`, found both installable
+(`Page.getInstallabilityErrors` empty); the manifests went out as `application/manifest+json`,
+the icons as `image/png`. The iPad is the human's. A review (2026-11-03) found the bars'
+colour left behind when the kitchen display's night is switched off and on in service: the
+surface and the bars' colours now change together (`paintSurface`), the colours only, since the
+kitchen's board is also drawn on a till, whose manifest and name stay the till's; and the test
+now holds every tag it writes to `index.html`. Seen again after: the same.
+Rejected: one manifest for both (its `start_url` cannot be both apps); the server rewriting
+`index.html` per path now (server code for what the page does at boot: the fallback); a service
+worker (refused on plain HTTP, and of no use without the PC); SVG icons (iOS takes PNG for a
+touch icon); an icon of its own for the kitchen display.
+Cost: on Android, Chrome over plain HTTP offers a shortcut, not an installed app, since the
+page is not a secure context; Android tablets have the app. A kitchen display on paper opens,
+from its icon, on the manifest's night before its page paints paper. The icons are drawn by hand
+from the SVGs: a new mark means drawing them again.

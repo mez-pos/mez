@@ -32,6 +32,7 @@ import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { AllDayStrip, BoardHeader, ComingStrip } from "./BoardHead";
 import { BoardSide } from "./BoardStats";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
+import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
 import {
   allDay,
@@ -122,7 +123,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // back to paper: the choice of station keeps the board's surface, and
   // StationBoard gives it back when the kitchen is left (KDS-18).
   useLayoutEffect(() => {
-    document.documentElement.dataset.surface = surfaceOf(prefs);
+    paintSurface(document, surfaceOf(prefs));
   }, [prefs]);
   const keep = (next: BoardPrefs) => {
     setPrefs(next);

@@ -18,6 +18,8 @@ func testBundles() map[string]fs.FS {
 			"assets/app-ab12cd.js":  {Data: []byte("console.log('" + name + "')")},
 			"assets/app-ab12cd.css": {Data: []byte("body{}")},
 			"favicon.ico":           {Data: []byte("icon")},
+			"till.webmanifest":      {Data: []byte(`{"name":"mez Till"}`)},
+			"icons/mez-180.png":     {Data: []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}},
 		}
 	}
 	return map[string]fs.FS{
@@ -157,6 +159,9 @@ func TestAssetsAreServedWithTheirOwnTypes(t *testing.T) {
 	}{
 		{"script", "/assets/app-ab12cd.js", "javascript"},
 		{"stylesheet", "/assets/app-ab12cd.css", "text/css"},
+		// A home-screen app's manifest and icon (ADR-423), on every system.
+		{"manifest", "/till.webmanifest", "application/manifest+json"},
+		{"icon", "/icons/mez-180.png", "image/png"},
 	}
 
 	s := staticServer(t)

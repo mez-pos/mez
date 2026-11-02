@@ -13,6 +13,7 @@ import { PairScreen } from "../../../shared/screens/PairScreen";
 import { Splash } from "../../../shared/screens/Splash";
 import { EmptyState, InboxIcon } from "../../../shared/ui";
 import { useMenu } from "../../../shared/use-menu";
+import { paintSurface } from "../shell/home-screen";
 import { readPrefs, surfaceOf } from "./board-prefs";
 import type { SignedIn } from "./BoardFoot";
 import { KitchenBoard } from "./KitchenBoard";
@@ -48,11 +49,11 @@ export function StationBoard({ station, onStation, signedIn }: StationBoardProps
   // is up. Leaving the kitchen gives the page back to paper: on a terminal
   // the next screen is the sign-in, which is never dark.
   useLayoutEffect(() => {
-    if (!chosen) document.documentElement.dataset.surface = surfaceOf(readPrefs(browserStorage("local")));
+    if (!chosen) paintSurface(document, surfaceOf(readPrefs(browserStorage("local"))));
   }, [chosen]);
   useLayoutEffect(
     () => () => {
-      document.documentElement.dataset.surface = "paper";
+      paintSurface(document, "paper");
     },
     [],
   );

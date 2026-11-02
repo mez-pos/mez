@@ -10,6 +10,11 @@ import (
 // indexFile is what every SPA mount falls back to.
 const indexFile = "index.html"
 
+// manifestType is a web app manifest's media type (ADR-423). Go's own table
+// does not know .webmanifest, nor does every system's: served by its content,
+// a manifest would go out as text/plain, which a browser may refuse.
+const manifestType = "application/manifest+json"
+
 // assetDir is where Vite writes its content-hashed output. Everything under it
 // can be cached forever precisely because its name changes when it changes.
 const assetDir = "assets/"
@@ -41,6 +46,9 @@ func (s *Server) spa(fsys fs.FS) http.Handler {
 		switch {
 		case err == nil && !info.IsDir():
 			setCacheControl(w, name)
+			if path.Ext(name) == ".webmanifest" {
+				w.Header().Set("Content-Type", manifestType)
+			}
 			files.ServeHTTP(w, r)
 
 		case path.Ext(name) != "":

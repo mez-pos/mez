@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 8c: the kiosk by itself**, 2026-11-02 (ADR-422). Task 8
+is done. As the device owner the app installs the PC's newer package
+itself, with no offer and no dialog, once the page has said quiet at
+every ask for ten minutes (`nextRun`, `kioskDue` in `Update.kt`); its
+page says it is updating; Android stops the old app, and the app's own
+`Replaced` receiver (`MY_PACKAGE_REPLACED`) starts it again, where the
+lock holds. Seen on the emulator made a kiosk: twice updated by itself,
+back in the till locked and paired within seconds.
+
 **Phase 18, Task 8b: offered and installed**, 2026-11-02 (ADR-422). The
 app asks the PC's `GET /api/v1/app` when its page first shows and every
 half hour; a newer package is fetched and checked (size, SHA-256, then

@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The till and the kitchen display as home-screen apps** (ADR-423,
+  Phase 18 Task 9; 2026-11-03). Seen in Chromium on a demo venue: both
+  manifests read without error, installable at `127.0.0.1`, the kitchen
+  display's swapped in at boot. **Not seen:** an iPad (the human's: Add to
+  Home Screen over plain HTTP opening full screen, whether Safari takes
+  the kitchen's manifest as swapped at boot or only the page's, Guided
+  Access and Auto-Lock at Never keeping it there); Android's Chrome over
+  plain HTTP, which gives a shortcut rather than an app (not a secure
+  context; Android tablets have the app). **Left as is:** a kitchen
+  display on paper opens from its icon on the manifest's night before its
+  page paints paper; the icons are drawn by hand from the SVGs, again
+  when the mark changes.
+
 - **The tablet app updated from the PC** (ADR-422, Phase 18 Task 8b;
   2026-11-02). Seen on the Android 13 emulator, not the device owner,
   with walk builds: two updates taken, the pairing kept; another key's

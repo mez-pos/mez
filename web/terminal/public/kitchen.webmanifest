@@ -1,0 +1,16 @@
+{
+  "id": "/kitchen",
+  "name": "mez Kitchen",
+  "short_name": "mez Kitchen",
+  "description": "The kitchen display, from this venue's mez PC.",
+  "start_url": "/kitchen",
+  "scope": "/kitchen",
+  "display": "standalone",
+  "background_color": "#241C17",
+  "theme_color": "#241C17",
+  "icons": [
+    { "src": "/icons/mez-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mez-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mez-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

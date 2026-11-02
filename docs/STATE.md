@@ -13,8 +13,9 @@ WebView shell in `android-app/` around the screens the PC serves, so a
 tablet is full screen, awake, back in mez after a reboot, paired by
 scanning and not unpaired by a new address. Tasks 1 to 8 are done (5
 in three parts, ADR-416 to ADR-418; 6 in two, ADR-419 and ADR-420; 7 in
-three, ADR-421; 8 in three, ADR-422); a real tablet on a venue's wifi is
-owed for every one of them. `make check`
+three, ADR-421; 8 in three, ADR-422), and 9, the browser path (ADR-423); a
+real tablet on a venue's wifi is owed for every one of them, and an iPad
+for 9. `make check`
 never builds the app; `make android` does (a JDK and the Android SDK).
 
 Before it, **Phase 17 - Every screen at the venue's own size**,
@@ -32,25 +33,28 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 8c: the kiosk by itself**, 2026-11-02 (ADR-422). Task 8
-is done. As the device owner the app installs the PC's newer package
-itself, with no offer and no dialog, once the page has said quiet at
-every ask for ten minutes (`nextRun`, `kioskDue` in `Update.kt`); its
-page says it is updating; Android stops the old app, and the app's own
-`Replaced` receiver (`MY_PACKAGE_REPLACED`) starts it again, where the
-lock holds. Seen on the emulator made a kiosk: twice updated by itself,
-back in the till locked and paired within seconds.
+**Phase 18, Task 9: the browser path, for the iPad**, 2026-11-03
+(ADR-423). The till and the kitchen display as home-screen apps: a
+manifest each (`/till.webmanifest`, `/kitchen.webmanifest`), standalone,
+in their surface's canvas; the page links the till's and the kitchen
+display swaps in its own at boot (`shell/home-screen.ts`); the Apple
+tags; PNG icons drawn from the app icon (`web/terminal/public/icons/`);
+manifests served as `application/manifest+json`. Seen in Chromium: both
+read without error and installable. The iPad's walk is the human's.
 
 ## Next task
 
-**Here: Phase 18 Task 9, the browser path, for the iPad.** A web
-manifest and icons for the till and the kitchen display,
-`apple-touch-icon` and the standalone meta, the theme colour from the
-tokens; nothing changes for the app (the phase file says what). The
-iPad's walk is the human's (Add to Home Screen, Guided Access, Auto-Lock
-at Never). **The human's, before any release carries the app:** the real
-key's four secrets and its fingerprint's variable on GitHub
-(`docs/releasing.md`).
+**Here: Phase 18 Task 10, the words.** `hardware.md`'s tablets: the app
+(installed from the Devices page, paired, made a kiosk as its device
+owner, its way out, its updates: ADR-421, ADR-422), the iPad's way
+(ADR-423: Add to Home Screen, Guided Access, Auto-Lock at Never), and the
+stopgap for a tablet that cannot take the app yet; `releasing.md`: the
+signing key, where it is kept, building the app for a release;
+`deploy.md`: a line on tablets (the phase file says what). **The
+human's:** the iPad's walk (Task 9: Add to Home Screen over plain HTTP
+opens the till full screen, and `/kitchen` the kitchen display); before
+any release carries the app, the real key's four secrets and its
+fingerprint's variable on GitHub (`docs/releasing.md`).
 The AVD `mez_tablet_33` holds a release build (609) signed with 8b's
 throwaway key, paired as "Tablet 8b" with a scratch venue, **and mez is
 its device owner, a locked kiosk**: release it through the way out (two
