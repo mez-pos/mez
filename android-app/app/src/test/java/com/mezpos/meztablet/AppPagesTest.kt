@@ -145,6 +145,23 @@ class AppPagesTest {
     }
 
     @Test
+    fun `the update's page, its versions and what it says besides`() {
+        assertEquals(
+            AppPages.ASSETS + "start.html?from=v0.2.0&to=v0.3.0-1-gabc%2Bx#update",
+            AppPages.update("v0.2.0", "v0.3.0-1-gabc+x"),
+        )
+        assertEquals(
+            AppPages.ASSETS + "start.html?from=a&to=b&why=failed#update",
+            AppPages.update("a", "b", AppPages.UPDATE_FAILED),
+        )
+        val html = File("src/main/assets/start.html").readText()
+        assertTrue(html.contains("<section id=\"${AppPages.UPDATE}\">"))
+        for (why in listOf(AppPages.UPDATE_INSTALLING, AppPages.UPDATE_FAILED, AppPages.UPDATE_ALLOWED)) {
+            assertTrue("start.html says nothing for update why=$why", html.contains("data-update-why=\"$why\""))
+        }
+    }
+
+    @Test
     fun `every action is under the scheme the client watches`() {
         for (action in Action.entries) {
             assertTrue(action.name, action.link.startsWith(Action.SCHEME))

@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The tablet app updated from the PC** (ADR-422, Phase 18 Task 8b;
+  2026-11-02). Seen on the Android 13 emulator, not the device owner,
+  with walk builds: two updates taken, the pairing kept; another key's
+  package refused; no offer over an order in front. **Not seen:** a real
+  tablet; Android 10 to 12, or 14 and on; Play Protect's question with
+  no internet; a pinned tablet confirming without the pinning lifted.
+  **Left as is:** on an ordinary tablet Android leaves the home screen
+  after the update and the person opens mez again (the page says so);
+  Google Play Protect asks to scan each new package on a Play tablet
+  (More details, Install without scanning); a package that failed to
+  fetch is asked for again at the next half hour; an offer nobody
+  answers goes back to mez after two minutes untouched and comes again
+  four hours later; a kiosk is skipped until 8c.
+
 - **The tablet app's quiet moment** (ADR-422, Phase 18 Task 8a;
   2026-11-02). Seen in Chromium against a demo venue, the page's clock
   moved on by Playwright: the lock screen, a blank ticket and an empty

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 8a: the quiet moment**, 2026-11-02 (ADR-422). Task 8
+split in three. The tablet app will update only when the page says so:
+the terminal's bundle answers `window.mezQuiet()`, true after two minutes
+untouched with nothing held (`terminal/src/shell/quiet.ts`). Held: an
+order in front or anything on its way, the pay screen, a payment whose
+answer was lost, the drawer count, a kitchen board with a ticket (so a
+kitchen display updates 30 minutes after its last dish). Seen in a
+browser against a demo venue, sixteen moments, each as expected.
+
 **Phase 18, Task 7c: the Devices page offers the app**, 2026-11-02
 (ADR-421). Pairing a till or a kitchen display on a build that carries
 the app: each address's band shows "1 · Install the app" beside "2 ·

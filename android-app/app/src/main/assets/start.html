@@ -220,6 +220,12 @@
   #way-out-open p.aside { margin-top: 24px; }
   .retry + p.aside { margin-top: 16px; }
   #way-out-open .actions { display: flex; flex-wrap: wrap; column-gap: 8px; }
+
+  /* The update (ADR-422): the offer's two buttons side by side. */
+  #update .actions { display: flex; flex-wrap: wrap; column-gap: 8px; }
+  #update .button.secondary { margin-left: 0; }
+  #update .actions + p.aside { margin-top: 16px; }
+  #update p.notice + .actions { margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -409,6 +415,34 @@
   <p class="aside"><a href="mez-app:way-out-back">Back to mez</a></p>
 </section>
 
+<section id="update">
+  <img src="brand/mez-mark.svg" alt="">
+  <h1>An update for mez</h1>
+  <p>The mez PC has mez <strong data-update-to></strong> for this tablet,
+    which has <strong data-update-from></strong>.</p>
+  <p>Updating restarts mez on this tablet, so whoever is signed in signs in
+    again. Orders already sent are kept on the PC.</p>
+  <p class="notice" data-update-why="allowed" hidden aria-live="polite">mez
+    may install apps now. Tap <strong>Update now</strong> once more.</p>
+  <div class="actions" data-update-offer>
+    <a class="button" href="mez-app:update-now">Update now</a>
+    <a class="button secondary" href="mez-app:update-later">Not now</a>
+  </div>
+  <p class="aside" data-update-offer>Android asks you to confirm, and the
+    first time whether mez may install apps: allow it, then go back. On a
+    tablet with Google Play, Play Protect may offer to scan mez: under
+    <strong>More details</strong>, <strong>Install without scanning</strong>
+    goes on at once.</p>
+  <p class="aside" data-update-offer>Once it is updated, Android leaves the
+    tablet on its home screen: open mez again. Not now asks again in four
+    hours.</p>
+  <p class="notice" data-update-why="installing" hidden aria-live="polite">Handing
+    the update to Android. Confirm it on the screen Android shows.</p>
+  <p class="notice" data-update-why="failed" hidden>Android didn't install the
+    update. mez carries on as it was.</p>
+  <a class="button secondary" href="mez-app:update-later" data-update-back hidden>Back to mez</a>
+</section>
+
 <script>
   // Where the app is looking for the PC, from ?pc=: set as text, never as
   // markup, though the app wrote it.
@@ -501,6 +535,15 @@
   for (const el of document.querySelectorAll("[data-lock-show]")) {
     el.hidden = el.dataset.lockShow === "any" ? !lock : el.dataset.lockShow !== lock;
   }
+
+  // The update (ADR-422): the versions, from ?from= and ?to=, as text;
+  // ?why= says it was handed to Android, or not installed.
+  for (const el of document.querySelectorAll("[data-update-from]")) el.textContent = params.get("from") ?? "";
+  for (const el of document.querySelectorAll("[data-update-to]")) el.textContent = params.get("to") ?? "";
+  for (const el of document.querySelectorAll("[data-update-why]")) el.hidden = el.dataset.updateWhy !== why;
+  const offering = !why || why === "allowed";
+  for (const el of document.querySelectorAll("[data-update-offer]")) el.hidden = !offering;
+  for (const el of document.querySelectorAll("[data-update-back]")) el.hidden = offering;
 
   const by = params.get("by");
   for (const el of document.querySelectorAll("[data-by]")) el.textContent = by ?? "";

@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -35,6 +36,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.webkit.WebViewAssetLoader
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
@@ -162,6 +165,7 @@ class MainActivity : ComponentActivity() {
     // that stops answering is looked for by name (ADR-416, Task 5c).
     private val finder = Finder(to = mdnsTo(BuildConfig.MEZ_MDNS))
     private val watch = Ticker(every = WATCH_EVERY_MS, failed = { Log.w(TAG, "the watch for the PC failed", it) }) {
+        updateTick()
         watchTick()
     }
 
@@ -238,6 +242,62 @@ class MainActivity : ComponentActivity() {
         Thread(task, "mez-proof").apply { isDaemon = true }
     }
 
+    // The update from the PC (ADR-422): the PC asked which app it carries,
+    // and a newer package fetched and checked, on a thread of their own; then
+    // offered at a quiet moment the page names, and handed to Android.
+    private val installer by lazy { Installer(this) }
+    private val updates = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "mez-update").apply { isDaemon = true }
+    }
+
+    /** The PC's newer app, fetched and checked, and where its package is. */
+    private class Ready(val app: PcApp, val file: File)
+
+    @Volatile
+    private var ready: Ready? = null
+
+    // When the PC was last asked, and when Not now was chosen, this start,
+    // by elapsedRealtime; read on the watch's thread.
+    @Volatile
+    private var lastAsked: Long? = null
+
+    @Volatile
+    private var declinedAt: Long? = null
+
+    // Packages not fetched again this start: another key's, or refused by Android.
+    private val notOffered: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // The version the update's page offers, and what it says besides the
+    // offer (handed to Android, or not installed).
+    private var offered: PcApp? = null
+    private var updateWhy: String? = null
+
+    // The session Android is installing: set on the update's thread before
+    // it is committed, so that Android's first answer finds it.
+    @Volatile
+    private var installing: Int? = null
+
+    // Screen pinning lifted for Android's confirmation, to hold again if the
+    // update is put off or fails.
+    private var liftedForUpdate = false
+
+    // Whether Android had yet to let mez install apps when Update now was
+    // tapped, so asks first (ADR-422).
+    private var askedToAllow = false
+
+    // Android's confirmation for the session, as it asked to show it: shown
+    // again if it is lost behind Android's own Settings page.
+    private var confirming: Intent? = null
+
+    // Each Update now's turn: a session made after its turn has passed (Back
+    // to mez while the package was being written) is given up, not committed.
+    @Volatile
+    private var handOff = 0
+
+    // An offer left alone goes back to mez: the till, or a kitchen display's
+    // board, is what the screen is for.
+    private val updateIdle = Runnable { updateLeftAlone() }
+
     private val shell = object : Shell {
         override val pc: String get() = this@MainActivity.pc
         override fun act(action: Action, link: String) = this@MainActivity.act(action, link)
@@ -284,6 +344,10 @@ class MainActivity : ComponentActivity() {
         keepClearOfCutoutAndKeyboard(frame)
         onBackPressedDispatcher.addCallback(this) { back() }
         seedOnce()
+        installer.listen(::heard)
+        // A package fetched before, installed since or not: fetched again if
+        // it is still newer.
+        onUpdates { File(cacheDir, UPDATE_DIR).listFiles()?.forEach(File::delete) }
     }
 
     // A debug build given an address (-PmezUrl) starts from it once, as if it
@@ -319,6 +383,7 @@ class MainActivity : ComponentActivity() {
         // latest, as does a kiosk made again after a release.
         engageIfPaired()
         lockIfDue()
+        installResumed()
     }
 
     // A prompt or a dialog over the app can bring the bars back.
@@ -348,6 +413,9 @@ class MainActivity : ComponentActivity() {
         probe.close()
         watch.close()
         proofs.shutdownNow()
+        updates.shutdownNow()
+        installer.stop()
+        abandon()
         if (::scanner.isInitialized) scanner.stop()
         // Not made if the WebView itself failed to load (one being updated).
         if (::web.isInitialized) {
@@ -573,7 +641,7 @@ class MainActivity : ComponentActivity() {
     // (ADR-417), and the till with it.
     private fun foundAt(kept: String, link: Pairing.Link, venue: String) {
         if (isDestroyed || !watching || pc != kept || carry != null || candidate != null) return
-        if (prefs.getString(VENUE, null) != venue || away?.page in setOf(AppPages.STOPPED, AppPages.WAY_OUT)) return
+        if (prefs.getString(VENUE, null) != venue || away?.page in setOf(AppPages.STOPPED, AppPages.WAY_OUT, AppPages.UPDATE)) return
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
         Log.i(TAG, "the PC answers at ${place(link.pc)}: carrying the pairing there")
         carryFrom(held, link, venue, auto = true)
@@ -622,6 +690,8 @@ class MainActivity : ComponentActivity() {
             Action.WAY_OUT_LEAVE -> if (leaving?.open == true) wayOutLeave()
             Action.WAY_OUT_RELEASE -> if (leaving?.open == true) wayOutRelease()
             Action.WIFI -> if (away?.page == AppPages.UNREACHABLE) wifiSettings()
+            Action.UPDATE_NOW -> if (away?.page == AppPages.UPDATE && updateWhy in setOf(null, AppPages.UPDATE_ALLOWED)) updateNow()
+            Action.UPDATE_LATER -> if (away?.page == AppPages.UPDATE) notNow()
         }
     }
 
@@ -723,6 +793,7 @@ class MainActivity : ComponentActivity() {
                 // Lost before the PC was asked: asked once this page loads.
                 page.page == AppPages.WAY_OUT && way != null && way.held != null && !way.asked -> wayOutAsking()
                 page.page == AppPages.WAY_OUT && way != null -> wayOutPage(way, why = null)
+                page.page == AppPages.UPDATE -> updatePage()
                 else -> AppPages.page(page.page)
             },
         )
@@ -803,6 +874,7 @@ class MainActivity : ComponentActivity() {
             else -> event.pointerCount
         }
         val places = FloatArray(event.pointerCount * 2) { if (it % 2 == 0) event.getX(it / 2) else event.getY(it / 2) }
+        if (away?.page == AppPages.UPDATE) standUpdate()
         val due = hold.touch(fingers, places, event.eventTime)
         frame.removeCallbacks(holdCheck)
         if (due != null) frame.postDelayed(holdCheck, maxOf(0L, due - SystemClock.uptimeMillis()))
@@ -825,7 +897,7 @@ class MainActivity : ComponentActivity() {
     // the PC asked who may open it; from any other, there is no PC to check a
     // PIN, and the page says so.
     private fun wayOut() {
-        if (away?.page == AppPages.WAY_OUT || carry != null || candidate != null || scanner.isRunning) return
+        if (away?.page == AppPages.WAY_OUT || away?.page == AppPages.UPDATE || carry != null || candidate != null || scanner.isRunning) return
         val url = web.url.orEmpty()
         val here = pc
         val onPc = here.isNotEmpty() && samePc(url, here) && !isCarryPage(url)
@@ -927,6 +999,278 @@ class MainActivity : ComponentActivity() {
                 show(where())
             }
         }
+    }
+
+    // The watch's tick, for the update (ADR-422): the PC asked which app it
+    // carries when its page first shows and every half hour, and a package
+    // ready offered at a quiet moment. A release build only, signed by a key
+    // a release is; a kiosk installs by itself (Task 8c).
+    private fun updateTick() {
+        if (BuildConfig.DEBUG || !watching || owner) return
+        val now = SystemClock.elapsedRealtime()
+        val update = ready
+        if (update != null) {
+            if (offerDue(now, declinedAt)) runOnUiThread { askQuiet(update) }
+            return
+        }
+        if (!askDue(now, lastAsked)) return
+        lastAsked = now
+        val at = pc
+        onUpdates { look(at) }
+    }
+
+    // A task on the update's thread.
+    private fun onUpdates(task: () -> Unit) {
+        try {
+            updates.execute(task)
+        } catch (e: RejectedExecutionException) {
+            // The activity is gone, and nobody is waiting.
+        }
+    }
+
+    // Which app the PC at [at] carries; a newer one's package fetched and
+    // checked before it is ever offered: Android must read it as this app,
+    // the version the PC said, signed by this app's key. Off the main thread,
+    // where nothing it throws may reach: the app is the till.
+    private fun look(at: String) {
+        try {
+            lookAt(at)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "the PC's app could not be looked at", e)
+        }
+    }
+
+    private fun lookAt(at: String) {
+        val app = onPc(at, APP_VERSION)?.let(Probe::fetch)?.let { pcAppOf(it.status, it.body) } ?: return
+        if (!isNewer(app, BuildConfig.VERSION_CODE.toLong()) || app.sha256 in notOffered) return
+        val from = onPc(at, APP_PACKAGE) ?: return
+        val dir = File(cacheDir, UPDATE_DIR)
+        dir.mkdirs()
+        dir.listFiles()?.forEach(File::delete)
+        val file = File(dir, "mez-${app.code}.apk")
+        if (!Fetch.download(from, app.size, app.sha256, file)) {
+            Log.w(TAG, "the PC's mez ${app.version} could not be fetched; it is asked again later")
+            return
+        }
+        val fit = fitOf(installer.archiveOf(file), app, packageName, installer.ownSigners())
+        if (fit != UpdateFit.FITS) {
+            notOffered += app.sha256
+            file.delete()
+            Log.w(TAG, "the PC's mez ${app.version} is not offered: ${fit.name.lowercase()}")
+            return
+        }
+        Log.i(TAG, "the PC's mez ${app.version} (${app.code}) is ready to offer")
+        ready = Ready(app, file)
+    }
+
+    // A package ready: the page asked whether the moment is quiet, and if it
+    // is, the update offered over it.
+    private fun askQuiet(update: Ready) {
+        if (!mayOffer(update)) return
+        val url = web.url ?: return
+        web.evaluateJavascript(ASK_QUIET) { answer ->
+            if (quietOf(answer) && mayOffer(update) && web.url == url) offer(update)
+        }
+    }
+
+    // Only over the PC's page, in front, with nothing of the app's own over
+    // it and nothing under way, and not within four hours of Not now.
+    private fun mayOffer(update: Ready): Boolean {
+        if (isDestroyed || !inFront || ready !== update || installing != null) return false
+        if (showing != Start.MEZ || away != null || carry != null || leaving != null || candidate != null) return false
+        if (!offerDue(SystemClock.elapsedRealtime(), declinedAt)) return false
+        val url = web.url ?: return false
+        return samePc(url, pc) && !isCarryPage(url)
+    }
+
+    private fun offer(update: Ready) {
+        Log.i(TAG, "offering mez ${update.app.version} at a quiet moment")
+        probe.stop()
+        offered = update.app
+        updateWhy = null
+        away = Away(web.url ?: lastMez ?: pc, AppPages.UPDATE)
+        load(updatePage())
+        standUpdate()
+    }
+
+    // The update's page stands while it is touched, and goes back to mez
+    // when it has been left alone a while.
+    private fun standUpdate() {
+        frame.removeCallbacks(updateIdle)
+        frame.postDelayed(updateIdle, OFFER_STANDS_MS)
+    }
+
+    // Left alone: Not now, unless Android's confirmation is up (mez is not
+    // in front then, and the person is answering Android).
+    private fun updateLeftAlone() {
+        if (away?.page != AppPages.UPDATE || updateWhy == AppPages.UPDATE_INSTALLING) return
+        if (!inFront) return standUpdate()
+        Log.i(TAG, "the update's page was left alone; back to mez")
+        notNow()
+    }
+
+    private fun updatePage(): String =
+        AppPages.update(BuildConfig.VERSION_NAME, offered?.version.orEmpty(), updateWhy)
+
+    // Update now: the package handed to Android, which asks the person to
+    // confirm (heard: STATUS_PENDING_USER_ACTION).
+    private fun updateNow() {
+        val update = ready ?: return notNow()
+        val waiting = confirming
+        if (installing != null) {
+            // Android still holds the session: its confirmation again.
+            if (waiting != null) {
+                updateWhy = AppPages.UPDATE_INSTALLING
+                load(updatePage())
+                confirm(waiting)
+            }
+            return
+        }
+        askedToAllow = !packageManager.canRequestPackageInstalls()
+        updateWhy = AppPages.UPDATE_INSTALLING
+        load(updatePage())
+        val mine = ++handOff
+        onUpdates {
+            val handed = try {
+                installer.install(update.file) { session ->
+                    (handOff == mine).also { still -> if (still) installing = session }
+                }
+                true
+            } catch (e: IOException) {
+                Log.w(TAG, "the update could not be handed to Android", e)
+                false
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "the update could not be handed to Android", e)
+                false
+            }
+            if (!handed) runOnUiThread { if (!isDestroyed && handOff == mine) notInstalled() }
+        }
+    }
+
+    // What Android says of the session: it asks to confirm; it installed
+    // (seldom heard: Android stops this app to replace it); the person
+    // said no, which is Not now; or it failed.
+    private fun heard(answer: Installer.Heard) {
+        if (answer.session != installing) return
+        when (answer.status) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                confirming = answer.confirm
+                confirm(answer.confirm)
+            }
+            PackageInstaller.STATUS_SUCCESS -> Log.i(TAG, "mez was updated")
+            PackageInstaller.STATUS_FAILURE_ABORTED -> if (justAllowed() || updateWhy == AppPages.UPDATE_ALLOWED) {
+                allowedSince()
+            } else {
+                Log.i(TAG, "the update was not confirmed")
+                // Over, on Android's side: nothing to give up.
+                installing = null
+                notNow()
+            }
+            else -> {
+                Log.w(TAG, "Android did not install the update: status ${answer.status}")
+                installing = null
+                notInstalled()
+            }
+        }
+    }
+
+    // Android's confirmation, over mez: screen pinning is lifted for it, as
+    // for Leave mez, and holds again if the update is put off or fails.
+    private fun confirm(screen: Intent?) {
+        // Android's installer's screen, never one of mez's own.
+        if (screen == null || screen.component?.packageName == packageName || screen.`package` == packageName) {
+            return notInstalled()
+        }
+        if (locking == Locking.PINNED) {
+            liftedForUpdate = true
+            left = true
+            stopLock()
+        }
+        try {
+            startActivity(screen)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "Android's confirmation could not be shown", e)
+            notInstalled()
+        }
+    }
+
+    // Android asked whether mez may install apps, the person allowed it, and
+    // Android's installer then gave the session up (seen on Android 13, after
+    // its Settings page): the offer again at once, saying so, for one more
+    // tap, the pinning still lifted.
+    private fun allowedSince() {
+        Log.i(TAG, "mez may install apps now; the update is offered again")
+        installing = null
+        confirming = null
+        askedToAllow = false
+        if (away?.page != AppPages.UPDATE) return notNow()
+        updateWhy = AppPages.UPDATE_ALLOWED
+        load(updatePage())
+        standUpdate()
+    }
+
+    // Whether the person has let mez install apps since Update now asked.
+    private fun justAllowed(): Boolean = askedToAllow && packageManager.canRequestPackageInstalls()
+
+    // Back in front with Android's confirmation unanswered, after the person
+    // let mez install apps: Android's installer may have put it behind its
+    // Settings page and said nothing (seen on Android 13). The offer again,
+    // whose Update now shows the same confirmation.
+    private fun installResumed() {
+        if (installing == null || confirming == null || !justAllowed()) return
+        if (away?.page != AppPages.UPDATE || updateWhy != AppPages.UPDATE_INSTALLING) return
+        Log.i(TAG, "mez may install apps now; Android's confirmation is offered again")
+        askedToAllow = false
+        updateWhy = AppPages.UPDATE_ALLOWED
+        load(updatePage())
+        standUpdate()
+    }
+
+    // Not now, Back to mez, or Android's confirmation refused: the till
+    // again, and the offer again in four hours or at the next start.
+    private fun notNow() {
+        declinedAt = SystemClock.elapsedRealtime()
+        abandon()
+        updateWhy = null
+        holdAgainAfterUpdate()
+        if (away?.page == AppPages.UPDATE) open(away?.url ?: lastMez ?: pc)
+    }
+
+    // Android did not install it: not offered again this start, and the
+    // page says so; Back to mez from there.
+    private fun notInstalled() {
+        abandon()
+        ready?.let {
+            notOffered += it.app.sha256
+            it.file.delete()
+        }
+        ready = null
+        holdAgainAfterUpdate()
+        if (away?.page != AppPages.UPDATE) return
+        updateWhy = AppPages.UPDATE_FAILED
+        load(updatePage())
+        standUpdate()
+    }
+
+    // A session Android still holds is given up: nothing waits on it.
+    private fun abandon() {
+        handOff++
+        val session = installing ?: return
+        installing = null
+        confirming = null
+        try {
+            packageManager.packageInstaller.abandonSession(session)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "the update's session could not be given up", e)
+        }
+    }
+
+    // Pinned again, if pinning was lifted for Android's confirmation.
+    private fun holdAgainAfterUpdate() {
+        if (!liftedForUpdate) return
+        liftedForUpdate = false
+        askedToPin = false
+        relock()
     }
 
     // Android's settings, the way out open: mez is back behind them, as it
@@ -1300,6 +1644,12 @@ class MainActivity : ComponentActivity() {
 
         // The way out's page while the PC is asked who may open it.
         const val WAY_OUT_ASKING = "asking"
+
+        // Where a package from the PC is kept until it is installed (ADR-422).
+        const val UPDATE_DIR = "update"
+
+        // How long the update's page stands untouched before it goes back to mez.
+        const val OFFER_STANDS_MS = 120_000L
 
         // How long an address that proved nothing is left alone.
         const val REFUSED_FOR_MS = 120_000L

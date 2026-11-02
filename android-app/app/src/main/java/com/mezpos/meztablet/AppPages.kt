@@ -26,6 +26,16 @@ object AppPages {
     const val WAY_OUT = "way-out"
     const val WAY_OUT_OPEN = "way-out-open"
 
+    /** An update for mez, from the PC, offered at a quiet moment (ADR-422). */
+    const val UPDATE = "update"
+
+    /** What the update's page says besides the offer: handed to Android, or not installed. */
+    const val UPDATE_INSTALLING = "installing"
+    const val UPDATE_FAILED = "failed"
+
+    /** Allowed to install apps since Update now was tapped: the offer again, for one more tap. */
+    const val UPDATE_ALLOWED = "allowed"
+
     /** "Pair this tablet" when the camera is refused, or there is none. */
     const val CAMERA_REFUSED = "refused"
     const val CAMERA_NONE = "none"
@@ -87,6 +97,20 @@ object AppPages {
         return if (id.isEmpty()) joined else "$joined#$id"
     }
 
+    /**
+     * "An update for mez": this tablet's version [from], the PC's [to], and
+     * [why], [UPDATE_INSTALLING], [UPDATE_FAILED] or [UPDATE_ALLOWED], or
+     * null for the offer.
+     */
+    fun update(from: String, to: String, why: String? = null): String {
+        val query = listOfNotNull(
+            "from=" + URLEncoder.encode(from, "UTF-8"),
+            "to=" + URLEncoder.encode(to, "UTF-8"),
+            why?.let { "why=" + URLEncoder.encode(it, "UTF-8") },
+        ).joinToString("&")
+        return "${ASSETS}start.html?$query#$UPDATE"
+    }
+
     /** The app's page [id], one `<section id>` of `start.html`. */
     fun page(id: String): String = "${ASSETS}start.html#$id"
 
@@ -135,6 +159,10 @@ enum class Action(val link: String, val takesQuery: Boolean = false) {
 
     /** Android's Wi-Fi settings, from "Can't reach the mez PC" on a kiosk, inside the lock. */
     WIFI("mez-app:wifi"),
+
+    /** The update offered (ADR-422): handed to Android to install, or put off for a while. */
+    UPDATE_NOW("mez-app:update-now"),
+    UPDATE_LATER("mez-app:update-later"),
     ;
 
     companion object {

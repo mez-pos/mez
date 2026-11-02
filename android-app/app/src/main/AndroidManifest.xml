@@ -13,6 +13,10 @@
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <!-- Updates from the venue's PC (ADR-422): mez hands the PC's newer
+         package to Android's installer, which asks the person to confirm,
+         and the first time whether mez may install apps at all. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- A kiosk's "Wi-Fi settings" (ADR-420) opens Android's Wi-Fi panel,
          whose package the lock lets run while it is open; "Leave mez" opens

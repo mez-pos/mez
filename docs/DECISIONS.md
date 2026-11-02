@@ -16829,7 +16829,8 @@ Decision:
     tablet is mended: uninstall, install from the Devices page, pair again.
   - **Offered on the app's own page** (8b), when the page has said quiet: the versions, that
     mez restarts and whoever is signed in signs in again, **Update now** and **Not now**. Not
-    now asks again four hours later, or at the next start. The page stands in over the till as
+    now asks again four hours later, or at the next start; an offer left untouched for two
+    minutes is Not now, so a till or a kitchen display is never left on it (8b's review). The page stands in over the till as
     the app's other pages do, at a moment that held nothing, and Not now opens the till again.
   - **Installed by a `PackageInstaller` session** (8b, 8c), the one way a device owner installs
     with no dialog, so both share it. Not the device owner, Android confirms
@@ -16857,6 +16858,41 @@ A review (2026-11-02) found the idle clock on `Date.now`, which a tablet's clock
 forward would jump, and a seat, a change or a note on its way not held, since only lines were
 counted: the clock is now monotonic and the ticket queue counts everything on its way. Walked
 again after: the same sixteen answers.
+Seen (8b), 2026-11-02, on the Android 13 tablet emulator, not the device owner, with release
+builds signed by throwaway keys made for the walk: the old build (code 600) paired with a demo
+venue whose PC carried the new one (601). The app asked the PC at its first tick, fetched the
+package and found it fits ("ready to offer"); signed in, a cake rung up and left three and a half
+minutes: no offer; Lock, and two minutes later "An update for mez" with both versions. Not now:
+the till's sign-in again, pinned. A new start offered it again two minutes in; Update now lifted
+the pinning and Android asked whether mez may install apps; Settings, **Allow from this
+source**; Android's installer then brings its confirmation back over Settings by itself, and a
+tap outside it dismissed it: once the session was aborted, once Android said nothing and kept
+it waiting. Both now end on mez's offer again, "mez may install apps now. Tap Update now once
+more" (`allowedSince`, `installResumed`), whose Update now shows the session's confirmation.
+"Do you want to update this app?", **Update**; then Google Play Protect, on this Play image with
+the internet: "App scan recommended", whose **More details** holds **Install without
+scanning**. Installed in three seconds: version 601, mez its installer of record, its process
+ended and the tablet left on Android's home screen (nothing brings mez back on an ordinary
+tablet); opened again, the till's sign-in, the device's token accepted (`/devices/me` 200). Then
+a package at 602 signed by another key: "not offered: other_key", and no offer in five minutes
+idle. A second update (603, the first key): Update now went straight to Android's confirmation,
+Play Protect asked again, installed, still paired. Leaving mez during Play Protect's question
+aborted the session: back to the till, pinned. The offer page's words on Play Protect and on
+opening mez again were added after the walk, and seen in Chromium at 1280x800 in its three
+states. Android 13's pinning note says a pinned app may open other apps, so lifting the pinning
+for the confirmation may not be needed there: not tried pinned. Play Protect with no internet is
+not seen (7c's walk, offline, never showed it).
+A review (2026-11-02) found: a failure while looking at the PC's app could end the app, which is
+the till (the update's thread caught nothing); Back to mez while the package was being written
+could still bring Android's confirmation over the till; the offer had no end, so a kitchen
+display left on it would show no new tickets; and a release signed by a rotated key would be
+refused for good. Now: the look catches what it throws; each Update now is a turn, and a session
+made after its turn has passed is given up, not committed; **the offer goes back to mez after two
+minutes untouched** (Not now); a key whose lineage holds this app's key fits, as Android takes
+it; Android's confirmation is never started at one of mez's own screens; a session is given up
+when the activity ends. Walked again after (604 to 605): the offer left alone went back to the
+till two minutes later; the next start's offer, Update now, Android's confirmation, Play Protect,
+installed, still paired.
 Rejected: the page telling the app (`addJavascriptInterface` or `addWebMessageListener`): a
 native interface offered to the network's pages and a contract kept between releases both
 ways, where asking is one way and an older page simply answers no. The app deciding alone, by

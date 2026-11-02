@@ -334,7 +334,12 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
     an order in front, paying, paid, the count, a kitchen's board full and
     empty.
 
-  - [ ] **Task 8b - Offered and installed.** ADR-422. The app asks the
+  - [x] **Task 8b - Offered and installed.** Done 2026-11-02 (ADR-422),
+    seen on an Android 13 emulator: an old release build took the PC's
+    newer one twice, still paired; nothing offered over an order in front;
+    another key's package refused. Android's first question (may mez
+    install apps) and Google Play Protect's scan question are met on the
+    page. ADR-422. The app asks the
     PC's `GET /api/v1/app` when its page first shows and every half hour;
     a newer version code (a release build only) is downloaded from
     `/app/mez.apk` into the cache, its SHA-256 checked, then read by
