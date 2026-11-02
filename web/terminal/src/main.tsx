@@ -13,6 +13,8 @@ import { Splash } from "../../shared/screens/Splash";
 import { readPrefs, surfaceOf } from "./kitchen/board-prefs";
 import { readStation, stationKey } from "./kitchen/kitchen-logic";
 import { lazyScreen } from "./shell/lazy-screen";
+import { installQuiet, pageQuiet } from "./shell/quiet";
+import { anyUnsettled } from "./tender/unsettled-store";
 import "./index.css";
 import { stroke } from "../../shared/ui/stroke";
 
@@ -50,6 +52,12 @@ const { store, realtime } = kitchen ? createAppAuth("kitchen", station ? [`stati
 setErrorReporter(kitchen ? "kitchen" : "terminal", (report) =>
   store.credentials.deviceToken() ? store.api.post("/api/v1/client-errors", report) : Promise.resolve(),
 );
+
+// The mez app for Android tablets asks the page whether this is a quiet
+// moment to update itself (ADR-422); screens hold it while they hold work. A
+// payment whose answer was lost holds it from any screen.
+installQuiet(window);
+pageQuiet.hold(() => anyUnsettled());
 
 /** Keeps the display's station and starts again, subscribed to it alone. */
 function chooseStation(code: string | null) {

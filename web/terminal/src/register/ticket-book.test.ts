@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AddLine, CommandResponse, OrderResponse } from "../../../shared/api-types";
-import { TicketBook } from "./ticket-book";
+import { holdsWork, TicketBook } from "./ticket-book";
 import { TicketQueue, type TicketCommands } from "./ticket-queue";
 
 const line = (name: string): AddLine => ({
@@ -126,5 +126,28 @@ describe("TicketBook", () => {
     q.ringUp(line("Latte"));
     await q.settled();
     expect(heard).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("holdsWork", () => {
+  it("holds an order in front and a line on its way, not an order parked behind", async () => {
+    const w = world();
+    expect(holdsWork(w.book.current())).toBe(false);
+
+    const release = w.holdOpens();
+    const first = w.book.current().current;
+    first.ringUp(line("Latte"));
+    expect(holdsWork(w.book.current())).toBe(true); // on its way, no order yet
+
+    w.book.startNew({ channel: "counter", covers: 0 });
+    expect(holdsWork(w.book.current())).toBe(true); // still on its way, behind
+
+    release();
+    await first.settled();
+    expect(first.current().orderId).toBe("ord_1");
+    expect(holdsWork(w.book.current())).toBe(false); // parked behind, the server's
+
+    w.book.switchTo("ord_1");
+    expect(holdsWork(w.book.current())).toBe(true); // in front again
   });
 });

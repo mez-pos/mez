@@ -5,6 +5,7 @@ import {
   agoText,
   allDay,
   boardColumns,
+  holdsTickets,
   comingRows,
   isNewTicket,
   latePercent,
@@ -65,6 +66,13 @@ describe("timers", () => {
 });
 
 describe("the board", () => {
+  it("holds the tablet app's update while it has a ticket, made or on the pass, or is not read", () => {
+    expect(holdsTickets(undefined)).toBe(true);
+    expect(holdsTickets(board([]))).toBe(false);
+    expect(holdsTickets(board([ticket()]))).toBe(true);
+    expect(holdsTickets(board([ticket({ status: "ready", ready_at: "2026-09-28T12:10:00Z" })]))).toBe(true);
+  });
+
   const older = ticket({ ticket_seq: 5, sent_at: "2026-09-28T11:50:00Z" });
   const bumped = ticket({ ticket_seq: 7, status: "ready", ready_at: "2026-09-28T12:10:00Z" });
   const bumpedLater = ticket({ ticket_seq: 9, status: "ready", ready_at: "2026-09-28T12:12:00Z" });

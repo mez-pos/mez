@@ -37,6 +37,30 @@ export function clearUnsettled(orderId: string): void {
   }
 }
 
+/** The part of Storage that lists its keys. */
+export interface KeyList {
+  readonly length: number;
+  key(index: number): string | null;
+}
+
+/**
+ * Whether any payment is held whose answer was lost, on any order: the
+ * tablet app does not update until it is settled (ADR-422), since its
+ * restart would empty sessionStorage and the next Charge would be a new
+ * payment. Storage that cannot be read is taken as holding one.
+ */
+export function anyUnsettled(storage: () => KeyList = () => sessionStorage): boolean {
+  try {
+    const keys = storage();
+    for (let i = 0; i < keys.length; i++) {
+      if (keys.key(i)?.startsWith(prefix)) return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /** What a screen keeps for an order: the payment, and the attempt whose key replays rather than repeats it. */
 export interface Kept<U, A> {
   attempt: A | null;

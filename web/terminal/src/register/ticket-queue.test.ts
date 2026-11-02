@@ -80,6 +80,34 @@ function queue(server: ReturnType<typeof fakeServer>, initialOrderId: string | n
 
 const unreachable = () => new ApiError("network", "Failed to fetch");
 
+describe("TicketQueue.busy", () => {
+  it("is busy while anything queued is on its way, whatever comes of it", async () => {
+    const server = fakeServer();
+    const { q } = queue(server);
+    expect(q.busy()).toBe(false);
+    const opening = q.openNow();
+    expect(q.busy()).toBe(true);
+    await opening;
+    await q.settled();
+    expect(q.busy()).toBe(false);
+
+    let answerChange!: () => void;
+    server.commands.modifyLine = () => new Promise((resolve) => (answerChange = () => resolve(answer("ord_1"))));
+    const change = q.modify(10, { from: [], to: [] });
+    expect(q.busy()).toBe(true);
+    await Promise.resolve();
+    answerChange();
+    await change;
+    await q.settled();
+    expect(q.busy()).toBe(false);
+
+    server.failWith(unreachable());
+    await expect(q.run((id, key) => server.commands.addNote(id, { scope: "line", line_id: 10, text: "no onion" }, key))).rejects.toThrow();
+    await q.settled();
+    expect(q.busy()).toBe(false);
+  });
+});
+
 describe("TicketQueue.openNow", () => {
   it("opens the order before any line, once, and remembers it", async () => {
     const server = fakeServer();

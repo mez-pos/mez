@@ -9,6 +9,7 @@ import { failureOf } from "../register/order-messages";
 import { railTitle } from "../register/rail-logic";
 import { PayScreen } from "../tender/PayScreen";
 import { WaiterBill } from "../waiter/WaiterBill";
+import { useQuietHold } from "./quiet";
 import { route } from "./routes";
 import { useTerminal } from "./terminal-context";
 import { useWaiterFrame } from "./use-waiter-frame";
@@ -19,6 +20,8 @@ export function PayPage({ orderId }: { orderId: string }) {
   const [, navigate] = useLocation();
   const asked = useRef(false);
   const waiter = useWaiterFrame();
+  // A payment is taken here: never a moment for the tablet app to update (ADR-422).
+  useQuietHold(true);
 
   // The order paid here stays in front while this screen shows its paid
   // panel (ADR-383). Leaving by any other way than Next order lets it go.

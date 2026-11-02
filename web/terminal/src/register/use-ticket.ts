@@ -22,7 +22,8 @@ import { browserStorage } from "../../../shared/auth/storage";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useToast } from "../../../shared/ui";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
-import { TicketBook } from "./ticket-book";
+import { pageQuiet } from "../shell/quiet";
+import { holdsWork, TicketBook } from "./ticket-book";
 import { newKey, ticketMemory } from "./ticket-key";
 import { TicketQueue, type ModifyLine, type PendingLine } from "./ticket-queue";
 
@@ -177,6 +178,9 @@ export function useTicket(): Ticket {
       initialOrderId: memory.read(),
     });
   });
+  // The tablet app updates only at a quiet moment (ADR-422): never over an
+  // order in front, nor a line on its way.
+  useEffect(() => pageQuiet.hold(() => holdsWork(book.current())), [book]);
   const { current: queue } = useSyncExternalStore(book.subscribe, book.current);
   const state = useSyncExternalStore(queue.subscribe, queue.current);
   const orderId = state.orderId;

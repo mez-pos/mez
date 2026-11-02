@@ -20,6 +20,7 @@ import { formatMoney } from "../../../shared/money";
 import { Button, Card, Confirm, Money, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { useVenueClock } from "../../../shared/use-venue";
+import { useQuietHold } from "../shell/quiet";
 import { dayText, venueTime } from "../../../shared/venue-clock";
 import { useDayOrders } from "../bills/use-bills";
 import { ClosingStock } from "./ClosingStock";
@@ -52,6 +53,9 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  // Counting the drawer leaves the screen untouched for minutes: no update
+  // of the tablet app meanwhile (ADR-422).
+  useQuietHold(true);
   const stock = useClosingStock(shift.id);
   const { timezone } = useVenueClock();
   // The venue's day and clock, not the tablet's, and no internal id (TBS-17, ADR-385).

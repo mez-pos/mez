@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearUnsettled, loadUnsettled, saveUnsettled, unsettledHold, type Kept } from "./unsettled-store";
+import { anyUnsettled, clearUnsettled, loadUnsettled, saveUnsettled, unsettledHold, type Kept } from "./unsettled-store";
 
 interface Held {
   key: string;
@@ -26,6 +26,24 @@ describe("the unsettled payment store", () => {
     clearUnsettled("o1");
     expect(loadUnsettled("o1", isHeld)).toBeNull();
     expect(loadUnsettled("o2", isHeld)).toEqual({ key: "k2" });
+  });
+
+  it("says whether any payment is held, for the tablet app's update (ADR-422)", () => {
+    const keys = () => {
+      const all = [...store.keys()];
+      return { length: all.length, key: (i: number) => all[i] ?? null };
+    };
+    store.set("mez.terminal.staff", "{}");
+    expect(anyUnsettled(keys)).toBe(false);
+    saveUnsettled("o1", { key: "k1" });
+    expect(anyUnsettled(keys)).toBe(true);
+    clearUnsettled("o1");
+    expect(anyUnsettled(keys)).toBe(false);
+    expect(
+      anyUnsettled(() => {
+        throw new Error("storage refused");
+      }),
+    ).toBe(true);
   });
 
   it("answers nothing for what does not parse or is not the shape", () => {

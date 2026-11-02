@@ -16782,3 +16782,97 @@ Cost: every binary on every platform grows by the package's size (7b measures it
 that never uses a tablet carries it. The first install trusts the network it comes over, plain
 HTTP at the venue (ADR-257), as the till's pages do; after that Android takes an update only
 signed by the same key.
+
+## ADR-422 - The tablet app updates from the PC at a quiet moment the page names
+2026-11 · Status: accepted. Phase 18 Task 8 (8a, the quiet moment; 8b, offered and installed;
+8c, the kiosk by itself).
+Context: Task 8: the app reads the version the PC serves and, when it is newer, offers the
+update at a quiet moment, never over an open order ("the web app tells it when it is idle, or
+the app asks"); the person confirms Android's install; as the device owner the app installs it
+itself between services. ADR-421 put the app in the PC's binary, its version code the build
+number (ADR-410), at `GET /api/v1/app` and `/app/mez.apk`, at the venue only. An update
+restarts the app: the WebView's page goes, with what it holds in memory and in sessionStorage
+(the staff session; a payment whose answer was lost, ADR-376).
+Decision:
+  - **The app asks the page; the page answers from what it holds.** The terminal's bundle (the
+    till, the waiter's screens, the kitchen display) answers `window.mezQuiet()`: true when
+    nobody has touched the screen for two minutes and no screen holds work a restart would
+    lose. The app runs it by `evaluateJavascript` and takes anything but `true` as no. The page
+    offers the app nothing else, and no native interface is offered to the network's pages, as
+    ADR-416 chose for the carry. In a browser nothing asks; it costs three listeners.
+  - **What holds the page** (`terminal/src/shell/quiet.ts`: `Quiet.hold`, `useQuietHold`): the
+    till's ticket book while an order is in front, or on any ticket a line not yet on its order
+    or anything else on its way: a change, a note, a payment, an order being opened (`holdsWork`,
+    `TicketQueue.busy`; an order parked behind is the server's, and waits); the pay screen while it is
+    up, the till's and the waiter's, its paid panel included; any payment whose answer was lost
+    (`mez.unsettled.` in sessionStorage, `anyUnsettled`), from any screen, since a restart
+    empties sessionStorage and the next Charge would be a new payment; the drawer count, which
+    leaves the screen untouched for minutes; a kitchen board with a ticket on it, or not yet
+    read (`holdsTickets`). Tickets stay on the pass for the recall window, 30 minutes after they
+    are ready (ADR-090), so a kitchen display is quiet 30 minutes after its last dish: between
+    services. **A screen added later that holds what a restart would lose holds the page too.**
+  - **Two minutes untouched**, counted from the page's load and from every touch, key or wheel,
+    on the page's monotonic clock (`performance.now`), so a tablet's clock set right while it
+    runs cannot make a moment just touched look untouched: a person reading the screen leaves it
+    alone for less, and the lock screen, the pairing screen and a blank ticket hold nothing else.
+  - **The PC's version, asked by the app** (8b): `GET /api/v1/app` at the kept address when the
+    PC's page first shows and every half hour while it shows, on the watch's thread. An answer
+    that is not one, `app_not_built`, or a version code no higher than the app's own is
+    nothing: never older, and a PC restored to an older mez serves an app the tablet ignores. A
+    release build only: a debug build is signed with a key no release is.
+  - **Downloaded and checked before it is offered** (8b): the package from the answer's path on
+    the same PC (only `/app/mez.apk`), into the app's cache, no larger than a ceiling, its
+    SHA-256 the answer's; then read by Android (`getPackageArchiveInfo`): the app's id, the
+    version code the PC said, signed by the key the installed app is signed by. One that fails
+    is not offered and not fetched again this start: Android would refuse it over this app
+    (ADR-421), and an offer Android then refuses is worse than none. `KNOWN.md` says how such a
+    tablet is mended: uninstall, install from the Devices page, pair again.
+  - **Offered on the app's own page** (8b), when the page has said quiet: the versions, that
+    mez restarts and whoever is signed in signs in again, **Update now** and **Not now**. Not
+    now asks again four hours later, or at the next start. The page stands in over the till as
+    the app's other pages do, at a moment that held nothing, and Not now opens the till again.
+  - **Installed by a `PackageInstaller` session** (8b, 8c), the one way a device owner installs
+    with no dialog, so both share it. Not the device owner, Android confirms
+    (`STATUS_PENDING_USER_ACTION`), the first time with its question whether mez may install
+    apps (the app declares `REQUEST_INSTALL_PACKAGES`). Screen pinning is lifted for Android's
+    dialog if it cannot show over a pinned app, as for the way out's Leave mez, and holds again
+    when mez is back (8b sees which). The person's two taps, mez's and Android's, are the
+    confirmation the phase asks for. What Android shows once the app has replaced itself, and
+    whether mez comes back by itself, 8b sees and writes here.
+  - **The kiosk installs by itself between services** (8c): as the device owner the same session
+    completes with no dialog. It is committed only when the page has answered quiet at every ask
+    for ten minutes, so a lull mid-service does not restart a till, and mez starts itself again
+    after (`MY_PACKAGE_REPLACED`, from which a device owner may start its activity), locked as
+    before. No offer page: nobody at a kiosk is asked to manage it.
+Seen (8a), 2026-11-02: a demo venue's till and kitchen display in Chromium at 1366x768, the
+page's clock Playwright's so that two minutes passed at once, `mezQuiet()` asked at each step
+as the app will: the lock screen false as it loaded and true two minutes untouched; signed in,
+false at once and true two minutes later; a blank ticket true; an item rung up, false at two
+minutes and at six; the pay screen false; paid, its panel with the order still in front false;
+Next order, true; the drawer count false at four minutes, and the order screen after it true;
+the kitchen's board with the ticket false, its pass with three tickets ready and recallable
+false, and the bar's empty board true two minutes after it loaded. A payment whose answer was
+lost holds it in the tests (a lost answer is not easily made on a LAN).
+A review (2026-11-02) found the idle clock on `Date.now`, which a tablet's clock corrected
+forward would jump, and a seat, a change or a note on its way not held, since only lines were
+counted: the clock is now monotonic and the ticket queue counts everything on its way. Walked
+again after: the same sixteen answers.
+Rejected: the page telling the app (`addJavascriptInterface` or `addWebMessageListener`): a
+native interface offered to the network's pages and a contract kept between releases both
+ways, where asking is one way and an older page simply answers no. The app deciding alone, by
+the page's address (`/lock`) or by touches: a till signed in all day is never at its lock
+screen, and an address does not say that a line is on its way or a payment held. The server
+deciding (no shift open, no open orders): a tablet's own unsent lines and held payment are not
+the server's to know, and a venue open all day has no moment without open orders. Updating as
+the app starts, before the till shows: a till restarted mid-service would wait on it.
+Downloading at Update now: an offer Android then refuses is worse than none, and 1.5 MB on the
+venue's wifi is a moment. `ACTION_VIEW` of the file, or `ACTION_INSTALL_PACKAGE` (deprecated
+since Android 10): a session is the device owner's one silent way, so one path serves both.
+Silent updates on an ordinary tablet (Android 12's `USER_ACTION_NOT_REQUIRED` for an app
+updating itself): the phase has the person confirm, and an ordinary tablet's apps are its
+person's. The Play Store's in-app updates: offline, no Google account (the phase).
+Cost: an update ends the session of whoever is signed in, so they sign in again; a float typed
+on the open-shift screen and left two minutes is lost; the answer is only as good as the holds,
+and a screen that forgets to hold can be updated over after two minutes untouched; a kitchen
+display updates only with its board empty, which a venue open late may not have until it
+closes.

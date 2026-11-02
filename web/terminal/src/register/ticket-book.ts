@@ -90,6 +90,18 @@ export class TicketBook {
   }
 }
 
+/**
+ * Whether the book holds work an update's restart would cut short (ADR-422):
+ * an order in front, which someone is working; on any ticket, a line not yet
+ * on the order (on its way, or refused and waiting on Retry) or anything else
+ * on its way (a change, a note, a payment, an order being opened). Orders
+ * parked behind are the server's, and wait.
+ */
+export function holdsWork(state: BookState): boolean {
+  if (state.current.current().orderId !== null) return true;
+  return state.queues.some((q) => q.busy() || q.current().pending.length > 0);
+}
+
 /** A ticket with no order and nothing on the way: nothing to keep. */
 function isBlank(queue: TicketQueue): boolean {
   const s = queue.current();

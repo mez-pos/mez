@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The tablet app's quiet moment** (ADR-422, Phase 18 Task 8a;
+  2026-11-02). Seen in Chromium against a demo venue, the page's clock
+  moved on by Playwright: the lock screen, a blank ticket and an empty
+  kitchen board quiet after two minutes untouched; an order in front, the
+  pay screen, the paid panel, the drawer count and a board with tickets
+  (made or on the pass) never. **Not seen:** a payment whose answer was
+  lost holding it (in the tests only: a lost answer is not easily made on
+  a LAN); the waiter's frame (the same pay page and ticket book); a real
+  tablet asking it, which is 8b's. **Left as is:** a float typed on the
+  open-shift screen and left two minutes is not held; a kitchen display
+  is quiet only 30 minutes after its last dish (the pass keeps it for
+  recall); a screen added later that holds what a restart would lose must
+  hold the page itself (`useQuietHold`).
+
 - **The tablet app served by the PC** (ADR-421, Phase 18 Task 7a;
   2026-11-02). Seen with the app's debug build put in place by hand: the
   package, its version and a till's pairing code carrying its QR, and the

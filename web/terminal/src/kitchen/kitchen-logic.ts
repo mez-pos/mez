@@ -33,6 +33,15 @@ export function inKitchen(t: KitchenTicketResponse): boolean {
   return t.status === "fired" || t.status === "in_progress";
 }
 
+/**
+ * Whether the board holds tickets: an order still open, made or on the pass,
+ * which the tablet app does not update over (ADR-422). A board not yet read
+ * may hold some.
+ */
+export function holdsTickets(board: KitchenBoardResponse | undefined): boolean {
+  return board === undefined || board.tickets.length > 0;
+}
+
 /** The tickets still to make, oldest first. */
 export function toMake(board: KitchenBoardResponse | undefined): KitchenTicketResponse[] {
   return (board?.tickets ?? []).filter(inKitchen).sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at) || a.ticket_seq - b.ticket_seq);

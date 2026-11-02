@@ -14,7 +14,7 @@ tablet is full screen, awake, back in mez after a reboot, paired by
 scanning and not unpaired by a new address. Tasks 1 to 7 are done (5
 in three parts, ADR-416 to ADR-418; 6 in two, ADR-419 and ADR-420; 7 in
 three, ADR-421); a real tablet on a venue's wifi is owed for every one of
-them. `make check`
+them. Task 8 is split in three (ADR-422); 8a is done. `make check`
 never builds the app; `make android` does (a JDK and the Android SDK).
 
 Before it, **Phase 17 - Every screen at the venue's own size**,
@@ -32,29 +32,28 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 7c: the Devices page offers the app**, 2026-11-02
-(ADR-421). Pairing a till or a kitchen display on a build that carries
-the app: each address's band shows "1 · Install the app" beside "2 ·
-Pair", with words for the browser's warning and Android's allow-installs
-question; with no address known, `/app/mez.apk` in words; a build without
-the app says so and draws no app code (`appOffer` in `devices-logic.ts`).
-The release notes name the Devices page. Seen in a browser at both sizes,
-and on the emulator with no internet name resolving: the app downloaded
-from the PC, installed and paired.
+**Phase 18, Task 8a: the quiet moment**, 2026-11-02 (ADR-422). Task 8
+split in three. The tablet app will update only when the page says so:
+the terminal's bundle answers `window.mezQuiet()`, true after two minutes
+untouched with nothing held (`terminal/src/shell/quiet.ts`). Held: an
+order in front or anything on its way, the pay screen, a payment whose
+answer was lost, the drawer count, a kitchen board with a ticket (so a
+kitchen display updates 30 minutes after its last dish). Seen in a
+browser against a demo venue, sixteen moments, each as expected.
 
 ## Next task
 
-**Here: Phase 18 Task 8, updates.** The app reads the version the PC
-serves (`GET /api/v1/app`, ADR-421: the version code is the build
-number, ADR-410) and, when it is newer than its own, offers the update
-at a quiet moment, never over an open order (the web app tells it when
-it is idle, or the app asks); the person confirms Android's install. As
-the device owner, the app installs it itself between services. **Seen:**
-an older app on a tablet takes the PC's newer one: two builds with 7b's
-throwaway key (a new one each session: `docs/releasing.md`'s `keytool`),
-the second at a higher build number. **The human's, before any release
-carries the app:** the real key, its four secrets and its fingerprint's
-variable (`docs/releasing.md`).
+**Here: Phase 18 Task 8b, offered and installed** (ADR-422, the phase
+file says what). The app asks `GET /api/v1/app`, downloads a newer
+package and checks it (digest, id, code, signer) before offering it on
+its own page at a quiet moment: it runs `window.mezQuiet()` in the page
+(8a) and takes anything but `true` as no. **Seen:** two release builds
+with a throwaway key (a new one each session, `docs/releasing.md`'s
+`keytool`; never the real key for a walk), the second at a higher build
+number (`-PmezVersionCode`), the older on the emulator taking the newer
+from the PC. The real key was made on 2026-11-02 and is kept outside the
+repository, by the human. **The human's, before any release carries the app:** its four
+secrets and its fingerprint's variable on GitHub (`docs/releasing.md`).
 The AVD `mez_tablet_33` holds a release build signed with 7c's throwaway
 key, which is gone, paired as "Tablet 6": uninstall it before any other
 build. Start it with `-dns-server 127.0.0.1` to walk with no internet. It is a device

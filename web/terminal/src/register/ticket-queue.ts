@@ -70,6 +70,9 @@ export class TicketQueue {
   private readonly listeners = new Set<() => void>();
   private chain: Promise<void> = Promise.resolve();
   private openKey: string | null = null;
+  // Links of the chain not yet settled: a line, a change, a note, a payment
+  // or an order being opened, each on its way (ADR-422).
+  private onTheWay = 0;
 
   constructor(private readonly opts: TicketQueueOptions) {
     this.state = { orderId: opts.initialOrderId ?? null, pending: [] };
@@ -81,6 +84,11 @@ export class TicketQueue {
   };
 
   current = (): TicketState => this.state;
+
+  /** Whether anything queued is still on its way to the server, of any kind. */
+  busy(): boolean {
+    return this.onTheWay > 0;
+  }
 
   /**
    * Rings a line up, with a kitchen note if one was written. Returns its key,
@@ -134,7 +142,7 @@ export class TicketQueue {
         throw new Error(failureOf(err), { cause: err });
       }
     });
-    this.chain = done.catch(() => undefined);
+    this.chain = this.counted(done.catch(() => undefined));
     return done;
   }
 
@@ -146,9 +154,11 @@ export class TicketQueue {
    */
   openNow(): Promise<string> {
     const done = this.chain.then(() => this.ensureOrder());
-    this.chain = done.then(
-      () => undefined,
-      () => undefined,
+    this.chain = this.counted(
+      done.then(
+        () => undefined,
+        () => undefined,
+      ),
     );
     return done.catch((err: unknown) => {
       throw new Error(failureOf(err), { cause: err });
@@ -166,7 +176,15 @@ export class TicketQueue {
   }
 
   private enqueue(key: string): void {
-    this.chain = this.chain.then(() => this.send(key));
+    this.chain = this.counted(this.chain.then(() => this.send(key)));
+  }
+
+  /** A link of the chain, counted as on its way until it settles, however it settles. */
+  private counted(link: Promise<void>): Promise<void> {
+    this.onTheWay += 1;
+    return link.finally(() => {
+      this.onTheWay -= 1;
+    });
   }
 
   private async send(key: string): Promise<void> {

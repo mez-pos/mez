@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 7c: the Devices page offers the app**, 2026-11-02
+(ADR-421). Pairing a till or a kitchen display on a build that carries
+the app: each address's band shows "1 · Install the app" beside "2 ·
+Pair", with words for the browser's warning and Android's allow-installs
+question; with no address known, `/app/mez.apk` in words; a build without
+the app says so and draws no app code (`appOffer` in `devices-logic.ts`).
+The release notes name the Devices page. Seen in a browser at both sizes,
+and on the emulator with no internet name resolving: the app downloaded
+from the PC, installed and paired.
+
 **Phase 18, Task 7b: the release builds and signs the app**, 2026-11-02
 (ADR-421). `make android-release` builds the app signed with the key the
 environment names (four `MEZ_ANDROID_*` variables; refuses without

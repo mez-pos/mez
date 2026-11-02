@@ -32,7 +32,21 @@ import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { AllDayStrip, BoardHeader, ComingStrip } from "./BoardHead";
 import { BoardSide } from "./BoardStats";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
-import { allDay, boardColumns, comingRows, isNewTicket, moveFailure, readFailure, staleText, statRows, tapHeld, ticketChip, whereText } from "./kitchen-logic";
+import { useQuietHold } from "../shell/quiet";
+import {
+  allDay,
+  boardColumns,
+  comingRows,
+  holdsTickets,
+  isNewTicket,
+  moveFailure,
+  readFailure,
+  staleText,
+  statRows,
+  tapHeld,
+  ticketChip,
+  whereText,
+} from "./kitchen-logic";
 import { TicketCard, type CardStage } from "./TicketCard";
 import { useChime } from "./use-chime";
 import { useKitchenBoard } from "./use-kitchen-board";
@@ -53,6 +67,8 @@ const columns: readonly { stage: CardStage; title: string; icon: LucideIcon; ban
 
 export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoardProps) {
   const board = useKitchenBoard(station.code);
+  // Between services, with the board empty, the tablet app may update (ADR-422).
+  useQuietHold(holdsTickets(board.data));
   // Timers move by the second.
   const now = useClock(1000);
   const [busy, setBusy] = useState<string | null>(null);

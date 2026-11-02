@@ -320,7 +320,44 @@ Words in `docs/hardware.md`, `docs/deploy.md` and `docs/releasing.md`.
   order: the web app tells it when it is idle, or the app asks); the person
   confirms Android's install. As device owner, the app installs it itself
   between services. **Seen:** an older app on a tablet takes the PC's newer
-  one.
+  one. Split in three on 2026-11-02 (ADR-422): the page's answer first,
+  then the offer and Android's install, then the kiosk by itself.
+
+  - [x] **Task 8a - The quiet moment.** Done 2026-11-02 (ADR-422), seen in
+    a browser against a demo venue's till and kitchen display. The app
+    asks; the page answers. The terminal's bundle answers
+    `window.mezQuiet()`: two minutes untouched and nothing held. Held: an
+    order in front or anything on its way (`holdsWork`), the pay screen, a
+    payment whose answer was lost (`anyUnsettled`), the drawer count, a
+    kitchen board with a ticket (`holdsTickets`). Tests in the web app.
+    **Seen:** the answer at each moment: the lock screen, a blank ticket,
+    an order in front, paying, paid, the count, a kitchen's board full and
+    empty.
+
+  - [ ] **Task 8b - Offered and installed.** ADR-422. The app asks the
+    PC's `GET /api/v1/app` when its page first shows and every half hour;
+    a newer version code (a release build only) is downloaded from
+    `/app/mez.apk` into the cache, its SHA-256 checked, then read by
+    Android: the app's id, the code said, signed by the installed app's
+    key; one that fails is not offered. At a quiet moment (8a's answer)
+    the app's page "An update for mez": the versions, that whoever is
+    signed in signs in again, **Update now** and **Not now** (asked again
+    after four hours). A `PackageInstaller` session, Android's
+    confirmation (and, the first time, its question whether mez may
+    install apps); screen pinning lifted for it if it must be. Pure
+    functions with unit tests: the answer read, newer or not, the
+    archive's checks, when to offer. **Seen:** on an emulator, not the
+    device owner, an older release build (a throwaway key) takes the PC's
+    newer one, built with the same key at a higher build number, and is
+    still paired; not offered over an order in front; another key's
+    package not offered.
+
+  - [ ] **Task 8c - The kiosk by itself.** ADR-422. As the device owner,
+    the same session with no offer and no dialog, committed only once the
+    page has answered quiet at every ask for ten minutes; mez starts
+    itself again after (`MY_PACKAGE_REPLACED`) and is locked as before.
+    **Seen:** a locked kiosk on an emulator updates by itself between
+    services, back in the till, locked.
 
 - [ ] **Task 9 - The browser path, for the iPad.** A web manifest and icons
   for the till and the kitchen display, `apple-touch-icon` and the
