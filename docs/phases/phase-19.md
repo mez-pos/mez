@@ -204,7 +204,7 @@ touches it builds that repository too.
   **Done 2026-11-03 (ADR-443):** the chrome is at budget; the fit fails
   on the card (3, 4 and 4 whole), which is Task 13's to meet. Skip
   preparing per station is 14b's (KDS-20).
-- [ ] **Task 13 - Kitchen: the card and its time.** Head band in the state
+- [x] **Task 13 - Kitchen: the card and its time.** Head band in the state
   colour with the ticket's name and timer at 40 to 48px; the chip row;
   lines at 26px with modifiers at 20px; notes as a box; removals and
   allergies in red with a glyph, from the modifier's kind; VOID and CHANGED
@@ -243,7 +243,7 @@ touches it builds that repository too.
       after it was sent, flashing until tapped (kept on the device); who
       sent it in the chip row ("Meera · 1:47 PM"); the projection's part
       with domain tests. **Done 2026-11-03 (ADR-446).**
-  - [ ] **13c - Its time.** Warn and late minutes per station in the back
+  - [x] **13c - Its time.** Warn and late minutes per station in the back
     office (defaults 8 and 15, a bar's 3 and 6; domain tests), Waiting from
     warn in place of half of late; one chime on new, the void's two-note
     fall, a reminder every 60 s while any ticket is late (a switch). Split
@@ -255,9 +255,10 @@ touches it builds that repository too.
       card, sent with the station's board; the card's Waiting from warn
       and Late from late, in place of half the venue's late time. The
       order screen keeps the venue's. **Done 2026-11-04 (ADR-447).**
-    - [ ] **13c2 - The board's sounds.** One chime on new, the void's
+    - [x] **13c2 - The board's sounds.** One chime on new, the void's
       two-note fall, a sound for a ticket changed after it was sent, a
       reminder every 60 s while any ticket is late (a switch in the foot).
+      **Done 2026-11-04 (ADR-448).**
 - [ ] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
   toast in place of two-tap Recall; tap a line to strike it done, the
   ticket readying itself when every line is struck (a setting); keys 1 to

@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The board's sounds** (ADR-448, Phase 19 Task 13c2; 2026-11-04). Heard
+  through a stand-in `AudioContext` that keeps each note's pitch, since
+  headless Chrome has no speaker: the four sounds, one a read, the late
+  reminder at once and a minute on, silent with it off. **Not heard:** on
+  a speaker, at a pass, over a fan: the knock (740 Hz) and the late notes
+  (392 Hz) are a guess at what carries, for the human check. **After the
+  upgrade** a display's Late reminder is on: a kitchen running late all
+  evening hears it every minute until it turns it off.
+
 - **Each station's minutes** (ADR-447, Phase 19 Task 13c1; 2026-11-04).
   Seen on the demo venue migrated from 61 to 62: the stations card and its
   forms, a refusal, the kitchen set to 1 and 2 minutes and a ticket turning

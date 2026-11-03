@@ -45,6 +45,7 @@ import {
   staleText,
   tapHeld,
   ticketChip,
+  timerTone,
   toMake,
   whereText,
   type CardStage,
@@ -52,7 +53,7 @@ import {
 import { PassRail, PassStrip } from "./PassRail";
 import { TicketCard } from "./TicketCard";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
-import { useChime } from "./use-chime";
+import { useChime, useLateReminder } from "./use-chime";
 import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
 import { useKitchenBoard } from "./use-kitchen-board";
 
@@ -161,6 +162,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // The station's own times (ADR-447); a kitchen's until the board is read.
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
+  // How many to make are late now, by the station's times: the late reminder's count (ADR-448).
+  const lateNow = working ? working.filter((t) => timerTone(now - Date.parse(t.sent_at), { warn: warnAfter, late: lateAfter }) === "late").length : null;
+  useLateReminder(prefs.sound && prefs.lateReminder, lateNow, now);
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
   const menu = useMenu();

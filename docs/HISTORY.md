@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 13b2: a ticket's changes**, 2026-11-03 (ADR-446), which
+finishes Task 13b. The projection keeps who sent a ticket and the last
+change since (a void or a note on its lines, or the order's note); the
+board sends them with each void's reason. The card says "VOID · changed
+their mind", ends its source with the sender ("2 guests · Priya"), and
+frames a changed ticket in mustard with CHANGED pulsing until a cook taps
+it (kept on the device). Shadow tokens that were `none` are `0 0 #0000`,
+so a ring beside them shows.
+
 **Phase 19, Task 13b1: a modifier's kind**, 2026-11-03 (ADR-445). Task 13b
 is split in two (kinds; changes). A modifier is a choice, a removal or an
 allergy (`modifiers.kind`, migration 00061), set per choice in the back

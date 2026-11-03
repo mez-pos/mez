@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import {
   arrivals,
+  changeMarks,
+  lateReminderDue,
+  LATE_REMINDER_MS,
+  newlyChanged,
+  stillOnBoard,
   defaultPrefs,
   groupByTable,
   newlyVoided,
@@ -36,7 +41,7 @@ describe("readPrefs", () => {
   it("starts on night, with the chime on, ungrouped (ADR-391)", () => {
     expect(readPrefs(holding(null))).toEqual(defaultPrefs);
     expect(readPrefs(null)).toEqual(defaultPrefs);
-    expect(defaultPrefs).toEqual({ night: true, sound: true, groupByTable: false, skipPreparing: false });
+    expect(defaultPrefs).toEqual({ night: true, sound: true, groupByTable: false, skipPreparing: false, lateReminder: true });
   });
   it("turns the chime on for a display that kept its choices before it was the default, and keeps the rest", () => {
     expect(readPrefs(holding('{"night":false,"sound":false,"groupByTable":true}'))).toEqual({
@@ -44,6 +49,7 @@ describe("readPrefs", () => {
       sound: true,
       groupByTable: true,
       skipPreparing: false,
+      lateReminder: true,
     });
   });
   it("keeps sound off where it was turned off since", () => {
@@ -66,11 +72,18 @@ describe("readPrefs", () => {
       sound: true,
       groupByTable: true,
       skipPreparing: true,
+      lateReminder: true,
     });
   });
   it("takes the default for anything missing or not a yes or no", () => {
-    expect(readPrefs(holding('{"night":false,"sound":"loud","v":2}'))).toEqual({ night: false, sound: true, groupByTable: false, skipPreparing: false });
-    expect(readPrefs(holding('{"groupByTable":true}'))).toEqual({ night: true, sound: true, groupByTable: true, skipPreparing: false });
+    expect(readPrefs(holding('{"night":false,"sound":"loud","v":2}'))).toEqual({
+      night: false,
+      sound: true,
+      groupByTable: false,
+      skipPreparing: false,
+      lateReminder: true,
+    });
+    expect(readPrefs(holding('{"groupByTable":true}'))).toEqual({ night: true, sound: true, groupByTable: true, skipPreparing: false, lateReminder: true });
   });
   it("takes the defaults for what it cannot read", () => {
     for (const bad of ["not json", "[]", "7", '"night"']) expect(readPrefs(holding(bad))).toEqual(defaultPrefs);
@@ -87,8 +100,14 @@ describe("readPrefs", () => {
 describe("writePrefs", () => {
   it("keeps the choices where readPrefs finds them", () => {
     const kept = new Map<string, string>();
-    writePrefs({ setItem: (k, v) => void kept.set(k, v) }, { night: true, sound: false, groupByTable: true, skipPreparing: true });
-    expect(readPrefs({ getItem: (k) => kept.get(k) ?? null })).toEqual({ night: true, sound: false, groupByTable: true, skipPreparing: true });
+    writePrefs({ setItem: (k, v) => void kept.set(k, v) }, { night: true, sound: false, groupByTable: true, skipPreparing: true, lateReminder: false });
+    expect(readPrefs({ getItem: (k) => kept.get(k) ?? null })).toEqual({
+      night: true,
+      sound: false,
+      groupByTable: true,
+      skipPreparing: true,
+      lateReminder: false,
+    });
   });
   it("does not fail a device that blocks storage", () => {
     expect(() =>
@@ -165,5 +184,53 @@ describe("newlyVoided (KDS-13)", () => {
     const after = [ticket("ord_A", [line(2, "voided"), line(3, "active")]), ticket("ord_B", [line(2, "voided")])];
     expect(newlyVoided(voidedKeys(before), after)).toEqual(["ord_B:2"]);
     expect(newlyVoided(voidedKeys(after), after)).toEqual([]);
+  });
+});
+
+describe("the board's sounds (ADR-448)", () => {
+  const t = (seq: number, changed?: number, voidedLine?: number) =>
+    ({
+      order_id: "ord_A",
+      ticket_seq: seq,
+      ...(changed ? { changed_seq: changed } : {}),
+      lines: [{ id: 2, status: voidedLine === 2 ? "voided" : "active" }],
+    }) as unknown as KitchenTicketResponse;
+
+  it("hears a ticket changed since the last read, and not at the first", () => {
+    expect(changeMarks([t(1), t(2, 9)])).toEqual(
+      new Map([
+        ["ord_A-1", 0],
+        ["ord_A-2", 9],
+      ]),
+    );
+    expect(newlyChanged(null, [t(2, 9)])).toEqual([]);
+    const before = changeMarks([t(1), t(2, 9)]);
+    expect(newlyChanged(before, [t(1, 12), t(2, 9)])).toEqual(["ord_A-1"]);
+    expect(newlyChanged(before, [t(1), t(2, 14)])).toEqual(["ord_A-2"]);
+    expect(newlyChanged(before, [t(1), t(2, 9)])).toEqual([]);
+    // A ticket the board had not seen, or one recalled from the pass, came changed: not a change to hear.
+    expect(newlyChanged(before, [t(1), t(2, 9), t(3, 20)])).toEqual([]);
+  });
+
+  it("hears a void only on a ticket that was on the board: a recalled one's old voids are not news", () => {
+    const board = new Set(["ord_A-1"]);
+    const recalled = t(2, 9, 2); // voided an hour ago, back from the pass
+    expect(stillOnBoard([t(1), recalled], board).map((x) => x.ticket_seq)).toEqual([1]);
+    expect(newlyVoided(voidedKeys([t(1)]), stillOnBoard([t(1), recalled], board))).toEqual([]);
+    // A line voided now on a ticket that was there is news.
+    expect(newlyVoided(voidedKeys([t(1)]), stillOnBoard([t(1, 12, 2)], board))).toEqual(["ord_A:2"]);
+    expect(stillOnBoard([t(1), recalled], null)).toHaveLength(2);
+  });
+
+  it("reminds at once when a ticket turns late, then every minute while any is", () => {
+    expect(lateReminderDue(null, 3, LATE_REMINDER_MS * 5)).toBe(false); // the first look is quiet
+    expect(lateReminderDue(0, 1, 0)).toBe(true); // one just turned late
+    expect(lateReminderDue(1, 2, 1000)).toBe(true); // another
+    expect(lateReminderDue(2, 2, LATE_REMINDER_MS - 1)).toBe(false);
+    expect(lateReminderDue(2, 2, LATE_REMINDER_MS)).toBe(true); // a minute on
+    expect(lateReminderDue(2, 1, LATE_REMINDER_MS)).toBe(true); // one went, one is still late
+    expect(lateReminderDue(1, 0, LATE_REMINDER_MS * 3)).toBe(false); // none late
+    expect(lateReminderDue(null, 0, 0)).toBe(false);
+    expect(lateReminderDue(0, 0, LATE_REMINDER_MS * 10)).toBe(false); // a long quiet spell rings nothing
   });
 });

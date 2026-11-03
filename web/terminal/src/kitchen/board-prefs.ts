@@ -14,6 +14,8 @@ export interface BoardPrefs {
   groupByTable: boolean;
   /** New Orders go straight to ready in one tap: a bar's 30-second drink (KDS-17, ADR-392). */
   skipPreparing: boolean;
+  /** While any ticket is late, three low notes every minute, with sound on (ADR-448). */
+  lateReminder: boolean;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface BoardPrefs {
  * a hot pass is the wrong tool. A silent board loses tickets, so sound is on
  * until a kitchen turns it off (ADR-381, ADR-391, over ADR-177).
  */
-export const defaultPrefs: BoardPrefs = { night: true, sound: true, groupByTable: false, skipPreparing: false };
+export const defaultPrefs: BoardPrefs = { night: true, sound: true, groupByTable: false, skipPreparing: false, lateReminder: true };
 
 export const prefsKey = "mez.kitchen.prefs";
 
@@ -41,7 +43,7 @@ export function readPrefs(storage: Pick<Storage, "getItem"> | null): BoardPrefs 
     const kept = raw as Record<string, unknown>;
     const flag = (key: keyof BoardPrefs) => (typeof kept[key] === "boolean" ? kept[key] : defaultPrefs[key]);
     const sound = kept.v === prefsVersion ? flag("sound") : defaultPrefs.sound;
-    return { night: flag("night"), sound, groupByTable: flag("groupByTable"), skipPreparing: flag("skipPreparing") };
+    return { night: flag("night"), sound, groupByTable: flag("groupByTable"), skipPreparing: flag("skipPreparing"), lateReminder: flag("lateReminder") };
   } catch {
     return defaultPrefs;
   }
@@ -117,4 +119,52 @@ export function voidedKeys(tickets: readonly KitchenTicketResponse[]): Set<strin
 export function newlyVoided(seen: ReadonlySet<string> | null, tickets: readonly KitchenTicketResponse[]): string[] {
   if (seen === null) return [];
   return [...voidedKeys(tickets)].filter((k) => !seen.has(k));
+}
+
+/**
+ * Each ticket on the board and its last change since it was sent, 0 for none
+ * (ADR-446): every ticket, so a first change is told from a ticket not seen.
+ */
+export function changeMarks(tickets: readonly KitchenTicketResponse[]): Map<string, number> {
+  return new Map(tickets.map((t) => [ticketId(t), t.changed_seq ?? 0]));
+}
+
+/**
+ * The tickets changed since the board was last read (ADR-448): a line voided
+ * or noted, or the order noted, after it was sent. Not one the board had not
+ * seen before (a ticket recalled from the pass comes back as it is); none at
+ * the first read. The board plays a void's fall over a change's knock.
+ */
+export function newlyChanged(seen: ReadonlyMap<string, number> | null, tickets: readonly KitchenTicketResponse[]): string[] {
+  if (seen === null) return [];
+  return tickets
+    .filter((t) => {
+      const before = seen.get(ticketId(t));
+      return before !== undefined && (t.changed_seq ?? 0) > before;
+    })
+    .map(ticketId);
+}
+
+/**
+ * The tickets that were on the board at its last read (`before`, their ids):
+ * a ticket recalled from the pass comes back with lines voided an hour ago,
+ * which are not news (ADR-448). All of them at the first read, whose sounds
+ * are kept back anyway.
+ */
+export function stillOnBoard(tickets: readonly KitchenTicketResponse[], before: ReadonlySet<string> | null): KitchenTicketResponse[] {
+  return before === null ? [...tickets] : tickets.filter((t) => before.has(ticketId(t)));
+}
+
+/** How often the late reminder sounds while any ticket is late (ADR-448). */
+export const LATE_REMINDER_MS = 60_000;
+
+/**
+ * Whether the late reminder is due (ADR-448): at once when a ticket has just
+ * turned late (more are late than at the last look), then every minute while
+ * any is. Not at the first look (`before` null): a display turned on to a late
+ * board waits its minute, as it waits a new ticket's chime.
+ */
+export function lateReminderDue(before: number | null, late: number, sinceLastMs: number): boolean {
+  if (before === null || late === 0) return false;
+  return late > before || sinceLastMs >= LATE_REMINDER_MS;
 }

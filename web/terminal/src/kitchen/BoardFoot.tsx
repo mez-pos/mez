@@ -84,11 +84,26 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFo
         on={prefs.skipPreparing}
         onChange={(skipPreparing) => onPrefs({ ...prefs, skipPreparing })}
       />
+      {/* Heard only with Sound on, so Off, and dimmed, with it off: the device keeps its own choice (ADR-448). */}
+      <Switch
+        layout="word"
+        className={toggle}
+        label="Late reminder"
+        on={prefs.sound && prefs.lateReminder}
+        disabled={!prefs.sound}
+        onChange={(lateReminder) => onPrefs({ ...prefs, lateReminder })}
+      />
       <Switch layout="word" className={toggle} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
       {signedIn && (
-        <button type="button" onClick={signedIn.onLock} className={cx(plain, "ml-auto border border-line-strong")}>
-          <LockIcon aria-hidden="true" size={19} />
-          Lock · {signedIn.name}
+        // The one item that gives way at 1024: a long name is cut, never the row (ADR-448).
+        <button
+          type="button"
+          onClick={signedIn.onLock}
+          aria-label={`Lock, ${signedIn.name}`}
+          className={cx(plain, "ml-auto min-w-0 shrink border border-line-strong")}
+        >
+          <LockIcon aria-hidden="true" size={19} className="shrink-0" />
+          <span className="truncate">Lock · {signedIn.name}</span>
         </button>
       )}
     </footer>

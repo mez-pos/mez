@@ -1,13 +1,16 @@
-// The chime for a new ticket (the foot's "Sound on"). Two rising notes from
-// the browser's own oscillator, twice: no sound file to load, so it works with
-// no internet and adds nothing to the bundle. A browser lets a page make sound
+// The board's sounds (the foot's "Sound On"; ADR-391, ADR-448): two rising
+// notes, twice, for a new ticket; two falling, twice, for a line voided; two
+// alike, twice, a knock, for a ticket changed after it was sent; and, with
+// Late reminder on, three low notes when a ticket turns late and every minute
+// while any is. Each from the browser's own oscillator: no sound file to load,
+// so it works with no internet and adds nothing to the bundle. A browser lets a page make sound
 // only after someone has touched it, so a display that reloads with sound on
 // is blocked until a tap: the board says so, and any tap on it unblocks the
 // chime (KDS-1, ADR-391).
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
-import { arrivals, newlyVoided, ticketId, voidedKeys } from "./board-prefs";
+import { arrivals, changeMarks, lateReminderDue, newlyChanged, newlyVoided, stillOnBoard, ticketId, voidedKeys } from "./board-prefs";
 
 type AudioCtor = typeof AudioContext;
 
@@ -62,6 +65,20 @@ export function ringVoid(ctx: AudioContext): void {
   [0, 0.5].forEach((start) => [880, 520].forEach((hz, i) => note(ctx, hz, ctx.currentTime + start + i * 0.2)));
 }
 
+/**
+ * A ticket changed after it was sent (ADR-448): two notes alike, a knock,
+ * twice, neither rising nor falling, so it is heard apart from a new ticket
+ * and a void.
+ */
+export function ringChange(ctx: AudioContext): void {
+  [0, 0.5].forEach((start) => [740, 740].forEach((hz, i) => note(ctx, hz, ctx.currentTime + start + i * 0.14)));
+}
+
+/** A ticket is late (ADR-448): three low notes, lower than any other the board makes. */
+export function ringLate(ctx: AudioContext): void {
+  [0, 0.22, 0.44].forEach((start) => note(ctx, 392, ctx.currentTime + start));
+}
+
 function note(ctx: AudioContext, hz: number, at: number): void {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -92,6 +109,8 @@ export function useChime(on: boolean, fresh: readonly KitchenTicketResponse[] | 
   const ctx = useRef<AudioContext | null>(null);
   const seen = useRef<ReadonlySet<string> | null>(null);
   const voided = useRef<ReadonlySet<string> | null>(null);
+  const changed = useRef<ReadonlyMap<string, number> | null>(null);
+  const present = useRef<ReadonlySet<string> | null>(null);
   const state = useSyncExternalStore(subscribe, audioState);
 
   // Made when sound is on: by a tap, or on load, when the browser holds it
@@ -116,12 +135,40 @@ export function useChime(on: boolean, fresh: readonly KitchenTicketResponse[] | 
     if (on && came.length > 0 && ctx.current?.state === "running") ring(ctx.current);
   }, [on, fresh]);
 
+  // A void, or else a change: one sound for a read, the void's when a line went (ADR-448).
   useEffect(() => {
     if (!working) return;
-    const gone = newlyVoided(voided.current, working);
+    // Only on the tickets that were here: one recalled from the pass brings its old voids back.
+    const gone = newlyVoided(voided.current, stillOnBoard(working, present.current));
+    const moved = newlyChanged(changed.current, working);
     voided.current = voidedKeys(working);
-    if (on && gone.length > 0 && ctx.current?.state === "running") ringVoid(ctx.current);
+    changed.current = changeMarks(working);
+    present.current = new Set(working.map(ticketId));
+    if (!on || ctx.current?.state !== "running") return;
+    if (gone.length > 0) ringVoid(ctx.current);
+    else if (moved.length > 0) ringChange(ctx.current);
   }, [on, working]);
 
   return { blocked: on && state !== "running" && state !== "none", unblock: () => void audioContext() };
+}
+
+/**
+ * The late reminder (ADR-448): three low notes when a ticket turns late, then
+ * every minute while any is late, with sound and the reminder on. `late` is
+ * how many tickets to make are late now, null until the board is read; `now`
+ * ticks by the second.
+ */
+export function useLateReminder(on: boolean, late: number | null, now: number): void {
+  const before = useRef<number | null>(null);
+  const last = useRef(now);
+  useEffect(() => {
+    if (late === null) return;
+    // The first look starts its minute: a board read late, after a reconnect, still waits one.
+    if (before.current === null) last.current = now;
+    const due = lateReminderDue(before.current, late, now - last.current);
+    before.current = late;
+    if (!due) return;
+    last.current = now;
+    if (on && shared?.state === "running") ringLate(shared);
+  }, [on, late, now]);
 }

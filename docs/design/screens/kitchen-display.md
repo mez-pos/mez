@@ -96,8 +96,10 @@ type gets smaller.
   (K2, ADR-443), at 1024 as at 1920: **Change station**; then the kit's
   switches in their `word` layout, each its name and its state as a word,
   On in green or Off quiet: **Sound On**, **Group by table Off**, **Skip
-  preparing Off** (KDS-17), **Night On**; and on a terminal, at the right,
-  **Lock · Ravi**. No script line (ADR-381).
+  preparing Off** (KDS-17), **Late reminder On** (Off and dimmed with sound off;
+  Task 13c2, ADR-448), **Night On**; and on a terminal, at the right,
+  **Lock · Ravi**, the one item that gives way, a long name cut short
+  (ADR-448). No script line (ADR-381).
 
 **At the venue's sizes** (Task 12b, ADR-443; the card from Task 13a,
 ADR-444), the board's height once the head, the foot and the strips are
@@ -208,7 +210,8 @@ differs.
   event there reads the board again, and so does a resync. A line voided or
   noted elsewhere carries no station, so the board is also read every 20
   seconds.
-- Kept on the device (`mez.kitchen.prefs`): night, sound, group by table. A
+- Kept on the device (`mez.kitchen.prefs`): night, sound, group by table,
+  skip preparing, the late reminder. A
   display starts on espresso night (ADR-381, over ADR-177's paper), with
   sound on (ADR-391), in the order tickets were sent. A display that kept its
   choices before ADR-391 takes sound on once, and keeps the rest. A display that kept any of its switches
@@ -227,7 +230,8 @@ differs.
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | Asks for a second tap: "Tap again to recall", for 4 s (KDS-15); then `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age |
 | 4 more, Oldest | Pages the board | | The next page, or the first |
-| Sound | Toggles the chime | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391) |
+| Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
+| Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Skip preparing | Toggles, off to start | | A new ticket's button is **Ready**: one tap puts it on the pass, for a bar (KDS-17, ADR-392) |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
@@ -286,10 +290,13 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
   here means Late, and a void, only.
 - A card is never removed under a finger: it leaves on its own move, and the
   others close up.
-- The chime is made by the browser's own oscillator: no sound file, so it
-  works with no internet. A browser lets a page make sound only after a
+- The sounds are made by the browser's own oscillator: no sound file, so
+  they work with no internet. A browser lets a page make sound only after a
   touch; the band says so until one comes. A display turned on to a full
-  board stays quiet.
+  board stays quiet, and one turned on to a late board waits a minute for
+  its first reminder. Each sound is a shape of its own, rising, falling,
+  level or low, so a cook knows which without looking; one sound for a read
+  of the board, a void's before a change's (ADR-448).
 - A ready ticket stays for `recall_minutes`, then leaves the board. Nothing
   marks it collected (ADR-090).
 - The counts are of tickets, which is what a station is sent: an order sent
