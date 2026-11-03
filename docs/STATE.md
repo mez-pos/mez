@@ -72,7 +72,9 @@ impeccable's direction round for the till (`concept-seed --scope direction
 --mode operate`) with `new-claude-design`'s T04 and K1 frames as the
 critique reference, record the direction contract in the till's and the
 kitchen's surface briefs, and rewrite `docs/design/tokens.md` to ADR-425
-(the old sheet kept as `tokens-mez-2026-10.md`). No code in Task 1; the
+(the old sheet kept as `tokens-mez-2026-10.md`), with the orientation
+rule the phase file states (portrait below 900px wide, the one line below
+640px; Task 22b builds it). No code in Task 1; the
 fonts and `tokens.css` are Task 2a. Read the plan's "The direction"
 section and the phase file's "What stays true" first.
 

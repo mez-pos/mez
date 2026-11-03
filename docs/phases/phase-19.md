@@ -40,6 +40,11 @@ touches it builds that repository too.
   mustard asks for attention; nothing else is coloured.
 - **No decoration on a working screen.** No script lines, taglines, icon
   circles, watermarks or empty photo bands.
+- **The layout is a function of the viewport, never of a named size.**
+  Columns are clamped shares, grids are `auto-fill`, chrome gives way
+  before content (ADR-255); the orientation rule of Task 1 covers a
+  tablet held portrait. The named sizes below are where a person looks,
+  not what the code targets.
 - **Checked by eye at 1024x768 and 1366x768** (the kitchen also at
   1920x1080) before a task is ticked, against the fit numbers in the plan:
   a demo venue (`mez setup -demo-menu` in a scratch data directory) and a
@@ -56,8 +61,16 @@ touches it builds that repository too.
   reference, and record the direction contract in the till's and the
   kitchen's surface briefs. Rewrite `docs/design/tokens.md` to ADR-425: the
   faces and the scale, the colour roles and the one-primary rule, radius,
-  spacing, elevation, night, the fit numbers. `tokens-mez-2026-10.md` keeps
-  the old sheet as history. No code.
+  spacing, elevation, night, the fit numbers, and **the orientation rule**:
+  the layout is a function of the viewport, never of a named size; below
+  900px wide (a tablet held portrait) the till's rail folds into a sheet
+  under a sticky bar that keeps the total and Pay in view, the kitchen's
+  grid runs two columns, the back office keeps its phone layout; below
+  640px the till and the kitchen show one line ("Turn the tablet sideways,
+  or open the back office") and nothing else. The sizes a task checks by
+  eye: 1024x768, 1366x768 and 1920x1080 for every task, 1280x800 and
+  800x1280 for Task 22b and Task 23. `tokens-mez-2026-10.md` keeps the old
+  sheet as history. No code.
 - [ ] **Task 2a - Fonts and tokens.css.** Geist and Geist Mono self-hosted
   as variable woff2 with Noto Sans Devanagari, Kannada, Tamil, Telugu and
   Malayalam loaded only when the venue's language needs them; the guest's
@@ -179,11 +192,21 @@ touches it builds that repository too.
 - [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
   profiles and the pad on the canvas; the float count and its button in
   view at 768; nothing else.
-- [ ] **Task 22 - Device settings.** Text size (Compact, Regular, Large) and
-  night mode for the till, kept per device with the kitchen's board
+- [ ] **Task 22a - Device settings.** Text size (Compact, Regular, Large)
+  and night mode for the till, kept per device with the kitchen's board
   preferences.
+- [ ] **Task 22b - Portrait and the narrow screen.** The orientation rule
+  built: below 900px wide the register's rail is a sheet opened from a
+  sticky bar (the count, the total, Send, Pay) that never scrolls away,
+  the tender stacks its pad under the amount, the tables screen lists,
+  the kitchen board runs two columns with the pass as a strip; below
+  640px the one line and the way out. Checked at 800x1280 and 1280x800 on
+  the till, the tender, the tables and the kitchen, and on the Android
+  app turned in the hand (ADR-413 holds the layout at 130% font size; this
+  holds it turned).
 - [ ] **Task 23 - The audit again.** The walk of 2026-10-31 re-run at the
-  same sizes, scores beside the 2026-11-01 ones; `DESIGN.md` written by
+  same sizes plus 1280x800 and 800x1280, scores beside the 2026-11-01
+  ones; `DESIGN.md` written by
   impeccable's documenter from the shipped build; the README's screenshots
   replaced.
 
@@ -192,6 +215,9 @@ touches it builds that repository too.
   at 1024x768, 12 and 5; the tender fits one screen.
 - At 1920x1080 the kitchen shows 12 three-line tickets with the pass
   beside them; at 1366, 8; a USB keyboard bumps a ticket.
+- A tablet held portrait (800x1280) sells: the rail as a sheet, the total
+  and Pay always in view, the kitchen in two columns; a 600px-wide screen
+  says to turn the tablet rather than squeezing.
 - A paid bill carries the FSSAI number, the rate column and a QR.
 - The audit's re-run scores every surface at or above its 2026-11-01
   score, with the two P0s still closed.
