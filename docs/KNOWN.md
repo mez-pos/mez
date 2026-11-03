@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The kitchen's head, foot and fit** (ADR-443, Phase 19 Task 12b;
+  2026-11-03). Seen at `/pass` on the demo venue at 1024x768, 1366x768
+  and 1920x1080: the head one row (48, 56) with All day in it, the foot
+  one row with the word switches, the pager in the rail and on the strip,
+  no stats. **The fit fails**, measured with twelve three-line tickets
+  (two lines with a choice): 3 whole at 1024 (target 6), 4 at 1366 (8), 4
+  at 1920 (12). The board has 566, 654 and 944px; the card is 423, about
+  530 and about 500px. Task 13's card is to bring it to about 280 to
+  320px; if it cannot, the numbers drop (tokens.md), not the type. **Not
+  seen:** the stale band with Retry now (the server never went away in the
+  walk), "Sound off" and "Sound is blocked" in the head and the band, the
+  wall display at `/kitchen`, paper, a long station name in the head.
+
 - **The kitchen board** (ADR-442, Phase 19 Task 12a; 2026-11-03). Seen
   as the owner at `/pass` on the demo venue with nineteen tickets (two
   tables of eight lines hours old, a counter order of fourteen lines),

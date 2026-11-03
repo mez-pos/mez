@@ -25,7 +25,7 @@ the same task, don't invent a one-off.
 | `Meta` | the small-caps trail: `TERMINAL · REGISTER`. Items in ordinary case, uppercased by CSS |
 | `focusButton`, `focusField`, `selectedRing` | `ui/focus.ts`: the one focus rule (ADR-403, ADR-428). Every pressable thing takes `focusButton` and every field `focusField`: the same 2px ring, 2px off the edge, blue on paper and mustard at night. A chosen tile or option takes `selectedRing`, a 2px ink ring inside its edge. A test fails on a second focus colour or width |
 | `fieldClass`, `inputClass` | `ui/field.ts`: every field's look, and the one-line 48px field. A field is `cx(fieldClass, its size)`, never its own border and focus (ADR-406) |
-| `Switch` | `ui/Switch.tsx`: the word, the sliding track (ink when on), and On or Off said; `inline` or `row`. The knob reads on both tracks on both surfaces. The only `role="switch"` (ADR-406) |
+| `Switch` | `ui/Switch.tsx`: the word, the sliding track (ink when on), and On or Off said; `inline` or `row`, or `word`, no track, On in green or Off in the quiet ink beside the word ("Sound On", the kitchen's foot, ADR-443). The knob reads on both tracks on both surfaces. The only `role="switch"` (ADR-406) |
 | `pillClass` | `ui/pill.ts`: a toggle or tab, `{ size: "md" | "tap" }`, at the button's 10px corners, the chosen one filled in ink. The name is the first language's (ADR-406, ADR-428) |
 | `stroke` | `ui/stroke.ts`: an icon's stroke when it is not the default: `hairline`, `large`, `bold` (ADR-405). Never a number |
 | `radioGroup` | `ui/radio-group.ts`: spread on any `role="radiogroup"` of radio buttons. One tab stop on the chosen radio; arrows, Home and End choose, past a disabled one (TECH-20, ADR-403) |

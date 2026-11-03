@@ -59,8 +59,13 @@ interface PassProps {
 }
 
 interface PassRailProps extends PassProps {
-  /** Coming next and the day's line, under the pass. */
+  /** Coming next and the board's pages, under the pass. */
   children?: ReactNode;
+}
+
+interface PassStripProps extends PassProps {
+  /** The board's pages, at the strip's right end. */
+  trailing?: ReactNode;
 }
 
 /** The rail beside the board, from 1280px wide (the `pass` width: 300 at 1366, 380 at 1920). */
@@ -138,16 +143,23 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }:
  * The pass as a strip under 1280px (tokens.md: "On the pass: T3, T11 ·
  * Recall"): one line above the foot, each ticket a 48px button that recalls
  * it on a second tap. It scrolls sideways when the pass is fuller than the
- * line, so no ticket is out of reach. Drawn only when something is on it.
+ * line, so no ticket is out of reach. The board's pages sit at its right end
+ * (Task 12b). Drawn only when it has either.
  */
-export function PassStrip({ ready, busy, disabled, onRecall }: PassProps) {
-  if (ready.length === 0) return null;
+export function PassStrip({ ready, busy, disabled, onRecall, trailing }: PassStripProps) {
+  if (ready.length === 0 && !trailing) return null;
   return (
-    <section aria-label={`On the pass, ${ready.length}`} className="flex shrink-0 items-center gap-3 border-t border-line bg-chrome px-4 py-2 xl:hidden">
-      <h2 className="flex shrink-0 items-center gap-2 text-meta font-semibold uppercase text-fg-3">
-        <ConciergeBellIcon aria-hidden="true" size={18} className="shrink-0" />
-        On the pass
-      </h2>
+    // Named for the pass while it holds tickets; with only the pages, its nav says what it is.
+    <section
+      {...(ready.length > 0 ? { "aria-label": `On the pass, ${ready.length}` } : {})}
+      className="flex shrink-0 items-center gap-3 border-t border-line bg-chrome px-4 py-1 xl:hidden"
+    >
+      {ready.length > 0 && (
+        <h2 className="flex shrink-0 items-center gap-2 text-meta font-semibold uppercase text-fg-3">
+          <ConciergeBellIcon aria-hidden="true" size={18} className="shrink-0" />
+          On the pass
+        </h2>
+      )}
       <ul className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
         {ready.map((t) => {
           const id = ticketId(t);
@@ -158,6 +170,7 @@ export function PassStrip({ ready, busy, disabled, onRecall }: PassProps) {
           );
         })}
       </ul>
+      {trailing}
     </section>
   );
 }

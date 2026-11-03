@@ -4,11 +4,12 @@ The pass: every ticket a station has to make, in one flow, oldest first, with
 the tickets that are ready beside it, read from two or three metres with wet
 hands. Built in phase 08 (ADR-090, ADR-091), rebuilt from D10 and D11 in the
 rebuild's Task 15 (ADR-175 to ADR-181), fitted to the venue's screens in
-Phase 17 Task 10 (ADR-381), and made one board with a pass rail from K1 and
-K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire).
+Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
+K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), and its
+head and foot made one row each in Task 12b (ADR-443).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
-`PassRail.tsx`, `BoardFoot.tsx`, `BoardStats.tsx`, `kitchen-logic.ts`,
+`PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `kitchen-logic.ts`,
 `board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`.
 
 ## Purpose
@@ -42,18 +43,17 @@ type gets smaller.
 
 - **Which station is this?** (first run, or Change station): the venue's
   stations as buttons at least 96px tall, in the serif.
-- **Header, chrome, 92px (56px under `short:`):** the logo; in the middle the
-  **station's name** in the serif with a chef's hat, at `text-total` (32px),
-  `text-display` from 1536px wide; at the right the date and time from
-  1280px, and the connection indicator. The station is what a cook checks from
-  across the pass, so it is the title. D10's "Kitchen Display", its tagline
-  ("Fresh orders. Happy people.", "Espresso night") and its script lines are
-  gone (ADR-381): decoration is for screens that wait.
-- **All day**, a strip, when there is anything to make: how many of each
-  dish, new and in preparation together, most first: "3 Masala dosa 2 Upma".
-  The counts are terracotta, tabular. **One line, always:** a dish that does
-  not fit is hidden whole, and the line ends "+3 more".
-- **Coming next**, a strip of the same kind under 1280px wide (from 1280 it
+- **Head, chrome, one row 56px (48px under `short:`)** (K1, K2, ADR-443):
+  the mark; the **station's name** with a chef's hat at `text-total` (28px
+  at 768); **All day**, how many of each dish are still to make, new and in
+  preparation together, most first, "6 Masala dosa 5 Idli vada", the counts
+  in mustard, tabular, on the one line that is left, a dish that does not
+  fit hidden whole and the line ending "+3 more"; **Sound on** or **Sound
+  off**, a state, not a button (the foot switches it); the connection
+  indicator (**Live**, or what is wrong with Retry now); and the time,
+  "9:24 PM". The station is what a cook checks from across the pass, so it
+  is the title. No stats on the board: prep times are the owner's.
+- **Coming next**, a strip under the head, under 1280px wide (from 1280 it
   is in the pass rail), only when a
   later course is held back for this station (ADR-381): where, the course as
   a chip, and the dishes, "T2 Dessert 1 × Lemon tart". One line; its "+N
@@ -68,7 +68,8 @@ type gets smaller.
   starts and goes on into the next, where it picks up under "T6 ·
   continued" in mustard (a line, a note or its button is never split, and
   its button stays with its last line). **Past the screen the board pages,
-  it does not scroll**: under it, "Page 1 of 3" and **4 more** (in mustard,
+  it does not scroll**: in the pass rail (from 1280px) or at the end of the
+  pass strip (below), never under the tickets, "Page 1 of 3" and **4 more** (in mustard,
   "4 more · 1 new", when any of them came in the last minute, KDS-1), or
   **Next page** when only the rest of a long ticket is there; on a later
   page **Oldest** goes back. The oldest are always on the first page, and a
@@ -84,26 +85,28 @@ type gets smaller.
   large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
   ("2× Cappuccino · 1× Masala chai"), and **Recall**, 48px, which asks for a
   second tap ("Tap again to recall", 4 s, KDS-15). "The pass is clear." when
-  empty. Under it **Coming next**, and from 1536px today's line. **Under
-  1280px a strip** above the foot, drawn only when something is on the
-  pass: "On the pass", then each ticket a 48px button, "#0036 Ready 2m",
-  that recalls it on a second tap; it scrolls sideways rather than hide one.
-- **From 1536px**, today's stats in one line at the rail's foot (Task 12b
-  takes them off the board).
-- **Foot, chrome, 76px (56px under `short:`, its buttons still 48px):**
-  **Change station**; then switches that say On or Off: **Sound** (a switch
-  like its neighbours, KDS-16), **Group by table**, **Skip preparing** (KDS-17)
-  and **Night mode**; and on a terminal, at the right, **Lock · Ravi**. No
-  script line (ADR-381).
+  empty. Under it **Coming next**, then the board's pages. **Under 1280px a
+  strip** above the foot, drawn when something is on the pass or the board
+  has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
+  2m", that recalls it on a second tap, scrolling sideways rather than hide
+  one; the pages at its right end.
+- **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
+  (K2, ADR-443), at 1024 as at 1920: **Change station**; then the kit's
+  switches in their `word` layout, each its name and its state as a word,
+  On in green or Off quiet: **Sound On**, **Group by table Off**, **Skip
+  preparing Off** (KDS-17), **Night On**; and on a terminal, at the right,
+  **Lock · Ravi**. No script line (ADR-381).
 
-**At the venue's sizes** (Task 12b fits the head and foot to the numbers in
-tokens.md: 6, 8 and 12 three-line tickets):
+**At the venue's sizes** (Task 12b, ADR-443), the board's height once the
+head, the foot and the strips are paid, and what a three-line ticket with
+two modifiers measures today (tokens.md's budget is about 300px; Task 13's
+card is to meet it):
 
-| Screen | Board | Pass |
-|---|---|---|
-| 1024x768 | three columns of about 320px | a strip above the foot |
-| 1366x768 | four columns of 240px | the rail, 300px |
-| 1920x1080 | four columns of about 360px | the rail, 380px |
+| Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
+|---|---|---|---|---|---|
+| 1024x768 | three columns of about 320px | a strip above the foot | 566px with the pass and Coming next strips | 423px | 3 (6) |
+| 1366x768 | four columns of 240px | the rail, 300px | 654px | about 530px | 4 (8) |
+| 1920x1080 | four columns of about 360px | the rail, 380px | 944px | about 500px | 4 (12) |
 
 **A ticket card** has a rule down its left and a border in its state's
 colour, and 16px of padding (12px under `short:`):
@@ -140,11 +143,6 @@ colour, and 16px of padding (12px under `short:`):
 - In Preparing, a bar towards late, mustard, then red once late.
 - Its button, full width, 64px: **Start preparing** while New (**Mark
   ready** with Skip preparing on), **Mark ready** while Preparing.
-
-**Today's stats** (`BoardStats`, from 1536px wide), the station's trading day
-so far, folded into one line at the foot of the pass rail: "Today", then **Total
-tickets**, **In progress**, **Completed**, **Avg. prep time** ("11 min", or
-"Not yet") and **Slowest today** ("Biryani · 19 min").
 
 **Coming next (N)** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
@@ -214,7 +212,6 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 - **Nothing to make:** "Nothing to make." **Nothing on the pass:** "The
   pass is clear." in the rail; the strip is not drawn.
 - **Nothing held back:** Coming next is not drawn (ADR-381).
-- **No ticket ready yet today:** the two times read "Not yet".
 - **Error:** over the columns, in the kitchen's words, naming the ticket:
   "T4 has already moved on another screen.", "T4 did not move: no answer
   from the server. Tap again." The card stays where it was, and the line goes
@@ -222,10 +219,12 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
   be read says "The tickets could not be read. Trying again."
 - **Offline:** the board last read stays; the connection indicator says what
   is wrong, with Retry now, and after 10 seconds without the live stream a
-  brick band under the header says "Not up to date: no word from the server
-  for 12 seconds. New tickets may be missing." until it is back (KDS-2).
+  mustard band under the head (K2's stale band; red is Late) says "Not up to
+  date: no word from the server for 12 seconds. New tickets may be missing."
+  with **Retry now**, until it is back (KDS-2, ADR-443); the head's
+  indicator steps aside meanwhile, so there is one Retry.
 - **Sound held back:** sound is on and the browser has not let the page play
-  it (after a reload, before anyone has touched it): a terracotta band says
+  it (after a reload, before anyone has touched it): a mustard band says
   "Sound is blocked by the browser. Tap here to turn it on, so new tickets
   chime." The first tap anywhere on the board turns it on (KDS-1).
 - **Permission denied:** a person with `kitchen.view` and not `kitchen.work`
@@ -277,12 +276,9 @@ KDS Night (line 158). Left out, and why:
   it goes stands for it, so where it goes and the timer can share a row.
 - **The spot art.**
 
-Changed: "Total orders" is **Total tickets**. D11's "Tonight's stats" and
-"Longest wait" are the day's stats under the same words as D10, since night
-is a surface, not another board. The header's "Kitchen Online" is the
-connection indicator, which says more when it is not. Today's stats is one
-line under Coming next, not a card of its own, and only from 1536px
-(ADR-381).
+Changed: the header's "Kitchen Online" is the connection indicator, which
+says more when it is not. D10's and D11's stats left the board in Phase 19
+Task 12b (ADR-443): prep times are the owner's, and a cook reads tickets.
 
 Kept, though not drawn (rule 4): the station's name as the title, the
 all-day strip, Recall on each ready card, the timer's Waiting and Late, the

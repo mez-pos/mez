@@ -196,11 +196,14 @@ touches it builds that repository too.
   retire. **Done 2026-11-03 (ADR-442):** the flow is down a column then
   across (only a column flow lets a ticket continue); the done drawer is
   14b's.
-- [ ] **Task 12b - Kitchen: head, foot and fit.** Head 56px (48 under
+- [x] **Task 12b - Kitchen: head, foot and fit.** Head 56px (48 under
   `short:`): mark, station at 28px, all-day strip, Sound as a state, Live
   or the stale band with Retry, the clock; stats off the board; foot with
   Change station, Sound, Group by table, Skip preparing (per station),
   Night, Lock. Fit checked: 6 tickets at 1024, 8 at 1366, 12 at 1920.
+  **Done 2026-11-03 (ADR-443):** the chrome is at budget; the fit fails
+  on the card (3, 4 and 4 whole), which is Task 13's to meet. Skip
+  preparing per station is 14b's (KDS-20).
 - [ ] **Task 13 - Kitchen: the card and its time.** Head band in the state
   colour with the ticket's name and timer at 40 to 48px; the chip row;
   lines at 26px with modifiers at 20px; notes as a box; removals and

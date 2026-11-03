@@ -14,9 +14,10 @@
 // table's tickets together, and espresso night (D11), the same board on the
 // ink surface. Night is where a display starts (BoardFoot.tsx, ADR-381).
 //
-// From 1280px the pass is a rail with Coming next and the day's line under it;
-// narrower, the pass is a strip above the foot and Coming next a strip under
-// All day (tokens.md).
+// From 1280px the pass is a rail with Coming next under it; narrower, the pass
+// is a strip above the foot and Coming next a strip under the head (tokens.md).
+// The head is one row with the all-day counts in it, and the foot one row
+// (Task 12b, ADR-443), so the tickets keep the height.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
@@ -26,8 +27,9 @@ import { useMenu } from "../../../shared/use-menu";
 import { useRealtime } from "../../../shared/use-realtime";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
-import { AllDayStrip, BoardHeader, ComingStrip } from "./BoardHead";
-import { ComingList, StatsLine } from "./BoardStats";
+import { WifiOffIcon } from "lucide-react";
+import { BoardHeader, ComingStrip } from "./BoardHead";
+import { ComingList } from "./ComingNext";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -41,7 +43,6 @@ import {
   readFailure,
   stageOf,
   staleText,
-  statRows,
   tapHeld,
   ticketChip,
   toMake,
@@ -50,9 +51,12 @@ import {
 } from "./kitchen-logic";
 import { PassRail, PassStrip } from "./PassRail";
 import { TicketCard } from "./TicketCard";
-import { TicketFlow } from "./TicketFlow";
+import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime } from "./use-chime";
 import { useKitchenBoard } from "./use-kitchen-board";
+
+/** How long a board left on a later page waits, untouched, before it shows the oldest again. */
+const BACK_TO_OLDEST_MS = 60_000;
 
 interface KitchenBoardProps {
   station: StationResponse;
@@ -87,7 +91,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
 
   // Since when the server has been silent: after ten seconds the board says
   // it may be out of date, where a live-looking board loses tickets (KDS-2).
-  const { status } = useRealtime();
+  const { status, reconnectNow } = useRealtime();
   const live = status.state === "live" || status.state === "away";
   const [wasLive, setWasLive] = useState(true);
   const [downSince, setDownSince] = useState<number | null>(null);
@@ -130,11 +134,30 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     const all = toMake(board.data);
     return prefs.groupByTable ? groupByTable(all) : all;
   }, [board.data, prefs.groupByTable]);
+  // Which page of the board is in view (TicketFlow measures how many there are). A page that is
+  // gone is gone: the board does not jump back to it when more tickets come.
+  const [page, setPage] = useState(0);
+  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
+  const shown = Math.min(page, paging.pages - 1);
+  if (page > shown) setPage(shown);
+  // Left on a later page and untouched for a minute, the board shows the oldest again. The last
+  // touch is a ref, not state: a tap does not draw the whole board again to say it happened.
+  const touchedAt = useRef(0);
+  useEffect(() => {
+    if (shown === 0) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      const idle = Date.now() - touchedAt.current;
+      if (idle >= BACK_TO_OLDEST_MS) setPage(0);
+      else timer = setTimeout(check, BACK_TO_OLDEST_MS - idle);
+    };
+    timer = setTimeout(check, BACK_TO_OLDEST_MS);
+    return () => clearTimeout(timer);
+  }, [shown]);
   const newIds = useMemo(() => new Set(cols.fresh.map(ticketId).filter((id) => isNewTicket(arrived.at.get(id), now))), [cols.fresh, arrived, now]);
   const lateAfter = board.data?.late_after_minutes ?? 20;
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
-  const stats = board.data ? statRows(board.data.stats) : null;
   const menu = useMenu();
   const courseName = useMemo(() => courseNamer(menu.data?.courses ?? []), [menu.data]);
   const coming = comingRows(board.data?.coming ?? [], courseName);
@@ -169,10 +192,27 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     movedAt.current = Date.now();
   }, []);
 
+  const beyond = making.filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) > shown);
+  const pager =
+    paging.pages > 1
+      ? {
+          pages: paging.pages,
+          shown,
+          beyond: beyond.length,
+          newBeyond: beyond.filter((t) => newIds.has(ticketId(t))).length,
+          onOldest: () => setPage(0),
+          onNext: () => setPage(shown + 1),
+        }
+      : null;
+
   return (
-    <main className="flex h-screen flex-col overflow-hidden bg-canvas text-fg">
-      <BoardHeader stationName={station.name} now={now} />
-      {counts.length > 0 && <AllDayStrip counts={counts} />}
+    <main
+      className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
+      onPointerDownCapture={() => {
+        touchedAt.current = Date.now();
+      }}
+    >
+      <BoardHeader stationName={station.name} now={now} counts={counts} sound={prefs.sound} stale={stale !== null} />
       {coming.length > 0 && <ComingStrip coming={coming} comingMore={comingMore} />}
 
       {chime.blocked && (
@@ -180,40 +220,54 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         <button
           type="button"
           onClick={chime.unblock}
-          className="shrink-0 bg-attention px-7 py-3 text-left text-xl font-semibold text-attention-fg outline-offset-[-4px] outline-current focus-visible:outline-2 short:px-5 short:py-2"
+          // Mustard: it asks for a tap (tokens.md).
+          className="shrink-0 bg-highlight px-4 py-2 text-left text-lg font-semibold text-highlight-fg outline-offset-[-4px] outline-current focus-visible:outline-2 short:py-1.5 xl:px-5"
         >
           Sound is blocked by the browser. Tap here to turn it on, so new tickets chime.
         </button>
       )}
       {stale && (
-        <p role="alert" className="shrink-0 bg-danger-fill px-7 py-3 text-xl font-semibold text-danger-fg short:px-5 short:py-2">
-          {stale}
-        </p>
+        // The stale band (K2): mustard, since it asks to be read, not red, which is Late; and a way to try now.
+        <div
+          role="alert"
+          className="flex shrink-0 items-center gap-3 border-b border-highlight bg-highlight-tint px-4 py-1.5 text-lg text-fg short:py-1 xl:px-5"
+        >
+          <WifiOffIcon aria-hidden="true" size={20} className="shrink-0 text-highlight-text" />
+          <p className="min-w-0 flex-1 font-semibold">{stale}</p>
+          <button
+            type="button"
+            onClick={reconnectNow}
+            className="min-h-tap shrink-0 rounded-button border border-line-strong bg-raised px-4 text-base font-semibold outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+          >
+            Retry now
+          </button>
+        </div>
       )}
 
       {!canWork && (
-        <p className="shrink-0 border-b border-line bg-chrome px-7 py-2 text-lg text-fg-muted short:px-5 short:py-1">
+        <p className="shrink-0 border-b border-line bg-chrome px-4 py-1.5 text-base text-fg-3 short:py-1 xl:px-5">
           You can see the board. Starting and finishing tickets is the kitchen&apos;s.
         </p>
       )}
 
       {error && (
-        <p role="alert" className="shrink-0 px-7 pt-3 text-xl text-danger">
+        <p role="alert" className="shrink-0 px-4 pt-2 text-xl text-danger xl:px-5">
           {error}
         </p>
       )}
-      {board.loading && <p className="px-7 pt-3 text-xl text-fg-muted">Loading the tickets</p>}
+      {board.loading && <p className="px-4 pt-2 text-xl text-fg-3 xl:px-5">Loading the tickets</p>}
       {!board.loading && board.error !== null && !board.data && (
-        <p role="alert" className="px-7 pt-3 text-xl text-danger">
+        <p role="alert" className="px-4 pt-2 text-xl text-danger xl:px-5">
           {readFailure(board.error)}
         </p>
       )}
 
-      <div className="flex min-h-0 flex-1 gap-3 px-4 py-3 short:py-2 xl:gap-4 xl:px-5 xl:py-4">
+      <div className="flex min-h-0 flex-1 gap-3 px-4 py-3 short:py-2 xl:gap-4 xl:px-5">
         <TicketFlow
           tickets={making}
-          newIds={newIds}
+          shown={shown}
           empty={board.data ? "Nothing to make." : ""}
+          onPaging={setPaging}
           onMoved={markMoved}
           render={(t) => {
             const id = ticketId(t);
@@ -235,11 +289,17 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         />
         <PassRail ready={cols.ready} busy={busy} disabled={busy !== null} onRecall={canWork ? recall : null}>
           {coming.length > 0 && <ComingList coming={coming} comingMore={comingMore} />}
-          {stats && <StatsLine rows={stats} />}
+          {pager && <BoardPager {...pager} layout="rail" />}
         </PassRail>
       </div>
 
-      <PassStrip ready={cols.ready} busy={busy} disabled={busy !== null} onRecall={canWork ? recall : null} />
+      <PassStrip
+        ready={cols.ready}
+        busy={busy}
+        disabled={busy !== null}
+        onRecall={canWork ? recall : null}
+        trailing={pager && <BoardPager {...pager} layout="strip" />}
+      />
 
       <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} />
     </main>

@@ -9,9 +9,12 @@
 // minute. ADR-091's three columns retire: a ticket's state is on its card.
 //
 // The columns are the browser's (CSS multi-column, `column-fill: auto`): it
-// lays the tickets out. This only measures where they fell, to count what is
-// past the screen, to mark a ticket that continues, and to say when anything
-// moved, so a tap that lands as the board reflows is not taken (KDS-3).
+// lays the tickets out. This only measures where they fell, to count the
+// pages and where each ticket starts, to mark a ticket that continues, and to
+// say when anything moved, so a tap that lands as the board reflows is not
+// taken (KDS-3). Which page is shown is the board's, and so is the pager
+// (BoardPager), which sits in the pass rail or on the pass strip, never under
+// the tickets, where it would cost them a row (Task 12b, ADR-443).
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -21,9 +24,6 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
 import { boardPaging, moreText, whereText } from "./kitchen-logic";
-
-/** How long a board left on a later page waits, untouched, before it shows the oldest again. */
-const BACK_TO_OLDEST_MS = 60_000;
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
@@ -51,34 +51,33 @@ const unmeasured: Measured = { pages: 1, pageOf: new Map(), joins: [], long: new
 const sameMeasure = (a: Measured, b: Measured) =>
   a.layout === b.layout && JSON.stringify([a.pages, [...a.pageOf], a.joins, [...a.long]]) === JSON.stringify([b.pages, [...b.pageOf], b.joins, [...b.long]]);
 
+/** How the board pages: how many pages, and the page each ticket starts on, by its id. */
+export interface Paging {
+  readonly pages: number;
+  readonly pageOf: ReadonlyMap<string, number>;
+}
+
 interface TicketFlowProps {
   /** The tickets to make, in the order they are made: oldest first, or a table's together. */
   tickets: readonly KitchenTicketResponse[];
-  /** The tickets that came in the last minute, which "4 more · 1 new" counts (KDS-1). */
-  newIds: ReadonlySet<string>;
+  /** The page in view, counted from 0: the board's to say (it is clamped to the pages there are). */
+  shown: number;
   /** Said when there is nothing to make. */
   empty: string;
   /** A ticket's card. */
   render: (t: KitchenTicketResponse) => ReactNode;
+  /** The pages, when they change. */
+  onPaging: (paging: Paging) => void;
   /** Any card moved: a card reflowed, a page turned, a ticket came or went. */
   onMoved: () => void;
 }
 
-export function TicketFlow({ tickets, newIds, empty, render, onMoved }: TicketFlowProps) {
+export function TicketFlow({ tickets, shown, empty, render, onPaging, onMoved }: TicketFlowProps) {
   const box = useRef<HTMLDivElement>(null);
   const measureRef = useRef<() => void>(() => undefined);
-  const [page, setPage] = useState(0);
-  const [touchedAt, setTouchedAt] = useState(0);
   const [measured, setMeasured] = useState<Measured>(unmeasured);
-  // A page that is no longer there (tickets left) shows the last that is.
-  const shown = Math.min(page, measured.pages - 1);
-  // A page that is gone is gone: the board does not jump back to it when more tickets come.
-  // Kept as it is drawn, React's way for state that follows a value.
-  if (page > shown) setPage(shown);
   // The page in view, for the measure, which runs outside a render.
   const shownRef = useRef(shown);
-  const beyond = tickets.filter((t) => (measured.pageOf.get(ticketId(t)) ?? 0) > shown);
-  const newBeyond = beyond.filter((t) => newIds.has(ticketId(t))).length;
   const longKey = [...measured.long].sort().join(",");
 
   // Where the browser put the tickets: read again when the board's size, its
@@ -157,23 +156,22 @@ export function TicketFlow({ tickets, newIds, empty, render, onMoved }: TicketFl
   }, [shown, measured.pages, longKey]);
 
   // Anything moved under a finger: the board holds taps for a moment (KDS-3).
+  // And the pages, to the board, which draws the pager.
   const moved = useRef(onMoved);
+  const paged = useRef(onPaging);
   useEffect(() => {
     moved.current = onMoved;
+    paged.current = onPaging;
   });
   useEffect(() => {
     if (measured.layout) moved.current();
   }, [measured.layout, shown]);
-
-  // Left on a later page and untouched for a minute, the board shows the oldest again.
   useEffect(() => {
-    if (shown === 0) return;
-    const timer = setTimeout(() => setPage(0), BACK_TO_OLDEST_MS);
-    return () => clearTimeout(timer);
-  }, [shown, touchedAt]);
+    paged.current({ pages: measured.pages, pageOf: measured.pageOf });
+  }, [measured.pages, measured.pageOf]);
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col" onPointerDownCapture={() => setTouchedAt(Date.now())}>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
         {tickets.length === 0 && <p className="py-10 text-center text-xl text-fg-3 short:py-6">{empty}</p>}
         <div
@@ -207,36 +205,58 @@ export function TicketFlow({ tickets, newIds, empty, render, onMoved }: TicketFl
           </span>
         ))}
       </div>
-
-      {measured.pages > 1 && (
-        // Under the board, never over it: a bar over the last column would hide a ticket's button.
-        <nav aria-label="Pages of tickets" className="flex shrink-0 items-center justify-end gap-3 pt-2">
-          <span className="text-lg text-fg-3">
-            Page {shown + 1} of {measured.pages}
-          </span>
-          {shown > 0 && (
-            <button type="button" onClick={() => setPage(0)} className={pagerButton(false)}>
-              <ArrowLeftIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-              Oldest
-            </button>
-          )}
-          {/* Wherever there is a next page: a ticket that continues past this one has its rest there. */}
-          {shown < measured.pages - 1 && (
-            // Mustard when something new is past the screen: it asks to be looked at (tokens.md).
-            <button type="button" onClick={() => setPage(shown + 1)} className={pagerButton(newBeyond > 0)}>
-              {beyond.length > 0 ? moreText(beyond.length, newBeyond) : "Next page"}
-              <ArrowRightIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-            </button>
-          )}
-        </nav>
-      )}
     </div>
+  );
+}
+
+interface BoardPagerProps {
+  pages: number;
+  shown: number;
+  /** Tickets that start past the page in view, and how many of them came in the last minute. */
+  beyond: number;
+  newBeyond: number;
+  onOldest: () => void;
+  onNext: () => void;
+  /** Stacked in the rail, or in a row on the strip. */
+  layout: "rail" | "strip";
+}
+
+/**
+ * The board's pages: "Page 1 of 3", Oldest from a later page, and "4 more"
+ * ("4 more · 1 new" in mustard, KDS-1), or Next page when only the rest of a
+ * long ticket is there. In the pass rail from 1280px and on the pass strip
+ * below, so it costs the tickets nothing (Task 12b).
+ */
+export function BoardPager({ pages, shown, beyond, newBeyond, onOldest, onNext, layout }: BoardPagerProps) {
+  return (
+    <nav
+      aria-label="Pages of tickets"
+      className={cx("flex shrink-0 items-center gap-2", layout === "rail" ? "flex-wrap rounded-card border border-line bg-chrome p-3" : "")}
+    >
+      <span className={cx("text-lg text-fg-3", layout === "rail" ? "basis-full" : "whitespace-nowrap")}>
+        Page {shown + 1} of {pages}
+      </span>
+      {shown > 0 && (
+        <button type="button" onClick={onOldest} className={pagerButton(false)}>
+          <ArrowLeftIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
+          Oldest
+        </button>
+      )}
+      {/* Wherever there is a next page: a ticket that continues past this one has its rest there. */}
+      {shown < pages - 1 && (
+        // Mustard when something new is past the screen: it asks to be looked at (tokens.md).
+        <button type="button" onClick={onNext} className={cx(pagerButton(newBeyond > 0), layout === "rail" && "flex-1 justify-center")}>
+          {beyond > 0 ? moreText(beyond, newBeyond) : "Next page"}
+          <ArrowRightIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
+        </button>
+      )}
+    </nav>
   );
 }
 
 const pagerButton = (asks: boolean) =>
   cx(
-    "flex min-h-tap items-center gap-2 rounded-button border px-4 text-lg font-semibold",
+    "flex min-h-tap shrink-0 items-center gap-2 whitespace-nowrap rounded-button border px-4 text-lg font-semibold",
     focusButton,
     asks ? "border-highlight bg-highlight text-highlight-fg" : "border-line-strong bg-raised hover:bg-raised-high ink:border-fg-muted",
   );

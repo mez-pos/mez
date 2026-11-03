@@ -1,21 +1,27 @@
-// The foot of the kitchen's board (D10, D11): what this display is set to.
-// Change station, then switches, each saying On or Off: the chime, a table's
-// tickets kept together, New Orders straight to ready for a bar, and espresso
-// night, which is on until a bright kitchen turns it off. Each is the device's
-// own choice (board-prefs.ts, ADR-381, ADR-392).
+// The foot of the kitchen's board (K1, K2; Phase 19 Task 12b, ADR-443): what
+// this display is set to, on one row 56px tall (48 on a short screen), at 1024
+// as at 1920. Change station, then toggles that each say their state as a
+// word, "Sound On" (K2): the chime, a table's tickets kept together, a new
+// ticket straight to ready for a bar, and night, which is on until a bright
+// kitchen turns it off. Each is the device's own choice (board-prefs.ts,
+// ADR-381, ADR-392). On a terminal, Lock at the right.
+//
+// The word, in its colour, is the state, never the command: "Sound off" on a
+// button read as "turn the sound off" (KDS-16), so the label is the thing and
+// On or Off follows it.
 //
 // Left out, and why. Settings: a display has one setting besides these, its
 // station, so the button says that. Auto advance: nothing here moves a ticket
 // on its own, and a ticket that left the board unmade would be a lost dish.
 // Mark all complete: no ticket is "complete" on this board (a ready one waits
-// to be collected, ADR-090), and one tap that clears a pass has no undo. D10's
-// script line: a working screen carries none (ADR-381).
+// to be collected, ADR-090), and one tap that clears a pass has no undo.
 
 import { LockIcon, Settings2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cx } from "../../../shared/ui/cx";
-import type { BoardPrefs } from "./board-prefs";
+import { focusButton } from "../../../shared/ui/focus";
 import { Switch } from "../../../shared/ui/Switch";
+import type { BoardPrefs } from "./board-prefs";
 
 /** Who is at the board, on a terminal they signed in on (ADR-179). */
 export interface SignedIn {
@@ -34,8 +40,10 @@ interface BoardFootProps {
   signedIn?: SignedIn | undefined;
 }
 
-const shape = "inline-flex min-h-tap items-center gap-2.5 rounded-pill px-4 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2";
+const shape = cx("inline-flex min-h-tap shrink-0 items-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold", focusButton);
 const plain = cx(shape, "hover:bg-raised-high");
+/** The toggles: the kit's switch, its state as a word (K2), "Sound On". */
+const toggle = "shrink-0 rounded-button px-3 hover:bg-raised-high";
 
 export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFootProps) {
   // Leaving the board for the choice of station takes a second tap: a wet
@@ -47,7 +55,8 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFo
     return () => clearTimeout(timer);
   }, [armed]);
   return (
-    <footer className="flex min-h-19 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-t border-line bg-chrome px-7 py-2 short:min-h-14 short:gap-x-4 short:px-5 short:py-1">
+    // A minimum, not a height: a 48px control and the 1px edge are 49, and a fixed 48 would scroll.
+    <footer className="flex min-h-14 shrink-0 items-center gap-1 border-t border-line bg-chrome px-3 short:min-h-12 xl:gap-2 xl:px-4">
       <button
         type="button"
         onClick={() => {
@@ -55,26 +64,27 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFo
           setArmed(false);
           onChangeStation();
         }}
-        className={armed ? cx(shape, "bg-attention text-attention-fg hover:bg-attention-hover") : plain}
+        className={armed ? cx(shape, "bg-highlight text-highlight-fg") : plain}
       >
         <Settings2Icon aria-hidden="true" size={19} />
         {armed ? "Tap again to change station" : "Change station"}
       </button>
-      {/* A switch like its neighbours: "Sound off" on a button read as a command (KDS-16). */}
-      <Switch className="px-4 hover:bg-raised-high" label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
+      <Switch layout="word" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
       <Switch
-        className="px-4 hover:bg-raised-high"
+        layout="word"
+        className={toggle}
         label="Group by table"
         on={prefs.groupByTable}
         onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })}
       />
       <Switch
-        className="px-4 hover:bg-raised-high"
+        layout="word"
+        className={toggle}
         label="Skip preparing"
         on={prefs.skipPreparing}
         onChange={(skipPreparing) => onPrefs({ ...prefs, skipPreparing })}
       />
-      <Switch className="px-4 hover:bg-raised-high" label="Night mode" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
+      <Switch layout="word" className={toggle} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
       {signedIn && (
         <button type="button" onClick={signedIn.onLock} className={cx(plain, "ml-auto border border-line-strong")}>
           <LockIcon aria-hidden="true" size={19} />

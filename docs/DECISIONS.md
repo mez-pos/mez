@@ -18036,3 +18036,55 @@ unreachable with no ticket starting on the next page: both fixed, with a test fo
 Cost: the board is measured after it is drawn (a frame later), which a board of twenty tickets
 does without notice; `box-decoration-break: clone` needs a recent Chrome, without which a
 continued part starts with no strip and its mark sits over its first line.
+
+## ADR-443 - The kitchen's head and foot: one row each, no stats, the pager off the board, and the fit measured
+2026-11 · Status: accepted. Phase 19 Task 12b. Builds on ADR-442 (the flow and the pass) and ADR-426 (the fit numbers and the ticket's budget); keeps KDS-2 and KDS-16; adds a layout to ADR-406's one switch.
+Context: the head was 92px (56 on a short screen) with the station centred in the serif, and
+the all-day counts were a row of their own under it; the foot's five switches and Lock wrapped
+to two rows at 1024; the stats sat at the rail's foot from 1536px; the pager took a row under
+the tickets; the stale band was solid red, which tokens.md keeps for a destructive last step. K1
+and K2 draw one head row with the all-day counts in it, Sound and Live as states, and a foot of
+words ("Sound On"). The plan's fit: 6 three-line tickets at 1024x768, 8 at 1366x768, 12 at
+1920x1080, each about 300px tall.
+Decision:
+  1. **The head is one row, 56px, 48 under `short:`**: the mark, the station at `text-total`
+     (28px at 768) with its hat, **All day** on the line that is left (counts in mustard, a dish
+     that does not fit hidden whole, "+3 more"), **Sound on** or **Sound off** as a state, the
+     connection indicator (Live, or what is wrong with Retry now), and the time. Coming next
+     stays a strip under it, under 1280px and only with rows.
+  2. **No stats on the board.** `statRows`, `minutesText` and the day's line leave; the server
+     still sends `stats`, for the owner's dashboard to use. `BoardStats.tsx` holds Coming next
+     alone and is `ComingNext.tsx`.
+  3. **The foot is one row, 56px, 48 under `short:`**, at 1024 as at 1920: Change station, then
+     the kit's `Switch` in a new `word` layout (its name and its state as a word, On in green,
+     Off quiet, no track: K2's "Sound On"), Sound, Group by table, Skip preparing, Night, and
+     Lock on a terminal. The track layout made a row of five too wide for 1024; a second switch
+     would break ADR-406's one switch (the kit's test). "Night mode" is "Night".
+  4. **The pager leaves the tickets' column**: `TicketFlow` reports its pages and where each
+     ticket starts; the board keeps which page is shown (and the minute's return to the
+     oldest) and draws `BoardPager` at the foot of the pass rail from 1280px and at the end of
+     the pass strip below it. Under the tickets it cost a row: at 1366 a 300px ticket fits two
+     to a column only without it.
+  5. **The stale band is mustard** (it asks to be read; red is Late), with a wifi-off glyph and
+     **Retry now**; while it is up the head's connection indicator steps aside, so there is one
+     Retry. "Sound is blocked" is mustard too, off the retired terracotta. The head and the foot
+     are a minimum of 56px (48 under `short:`), so a 48px control and the 1px edge make 49 and
+     never a scrollbar; a long station name gives way before the time and the connection.
+  6. **The fit, measured** with twelve counter orders of three lines, two with a choice: the
+     board is 566px tall at 1024 (with the pass and Coming next strips), 654 at 1366, 944 at
+     1920, which holds two, two and three tickets to a column of 280, 320 and 300px. Today's card
+     is 423px at 1024, about 530 at 1366 and 500 at 1920, so 3, 4 and 4 are whole on the first
+     page, not 6, 8 and 12. The difference is the card's (Task 13: the name and the timer on one
+     band, the chip row folded into it, the lines at 26px with modifiers at 20px, a 56px button),
+     not the chrome's; KNOWN.md says so, and if Task 13's card still misses, the number drops,
+     not the type (tokens.md).
+Seen: on the demo venue at `/pass` as the owner, at 1024x768, 1366x768 and 1920x1080: the head
+one row of 48 and 56 with the counts in it and "+6 more" at 1024; the foot one row with Sound
+On, Group by table Off, Skip preparing Off, Night On and Lock; the pager in the rail at 1366 and
+1920 and on the pass strip at 1024; nineteen tickets on the pass; no stats. `make check`;
+`mez-cloud` builds (the switch is `web/shared`).
+Rejected: a second, compact switch in the kitchen (ADR-406); the pager over the last column (it
+hid a button); shrinking the card's type to meet the numbers (tokens.md: the number drops, not
+the type); the date in the head (the time is what a pass reads).
+Cost: the head holds fewer all-day dishes at 1024 than its own row did (two and "+6 more"); a
+board with both Coming next and the pass strip at 1024 needs its card at about 280px.

@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 11b: the table's panel**, 2026-11-03 (ADR-441), which
+finishes Task 11. Under the table's name its chip and "6 guests · seated
+1:32 PM", then three figures: Seated (red once late), the bill (Still
+owed, then Paid), and the kitchen (Not sent, Preparing, Ready, Held
+back). Each line says Ready, Preparing, Not sent, Waits for Dessert or
+Served, with its notes under it; the Notes tab, the prices and the tax
+rows leave. One primary by the order's state (Add to this order, Pay
+₹770.00, or Close order), then Send, Bill, Pay or Add, Move, Join and
+Fire Dessert; Order history, Part and Guests left behind the ⋯.
+
 **Phase 19, Task 11a: the floor**, 2026-11-03 (ADR-440). Tiles take the
 room their seats ask for (a two-top 111px, a table for eight 194px at
 1366, none wider than its seats allow). Six looks: Free, Seated, Paying
