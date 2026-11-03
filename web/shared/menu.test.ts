@@ -18,6 +18,7 @@ const item = (id: number, category: number, groups: number[] = []): MenuItemResp
 const menu: MenuResponse = {
   version: 7,
   currency: "INR",
+  till_photos: false,
   stations: [{ id: 1, code: "bar", name: "Bar" }],
   courses: [{ id: 1, number: 1, name: "First" }],
   categories: [

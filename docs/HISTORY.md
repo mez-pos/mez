@@ -8,6 +8,10 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 2b: the primitives**, 2026-11-03 (ADR-428):
+the kit in the second language, five button variants with `attention`
+gone, one 2px focus ring, chips in the meta caps, the gallery's third part.
+
 **Phase 19, Task 2a: fonts and tokens.css**, 2026-11-03 (ADR-427). Geist
 (18 KB) and Geist Mono (14 KB) cut to weights 400 to 700, and the five Noto
 Indic faces each fetched by its own script's `unicode-range`, all cut by

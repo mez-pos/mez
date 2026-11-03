@@ -123,6 +123,22 @@ venue's card usable. Fields one across.
     in the venue's configuration, not on this screen." It can still be
     chosen and saved, and takes effect when a gateway is set.
 
+Under the payments, a card of its own, **On the till** (ADR-430; `TillCard.tsx`,
+`till-logic.ts`, `use-till.ts`): "How the till shows the menu to whoever is
+taking the order. Every till shows a change as soon as it is saved." It reads
+and saves on its own (`GET`/`PUT /api/v1/settings/till`, from away too: it
+changes how the tiles look and nothing else). Saving moves the menu's version,
+so every open till reads the menu again and redraws; a save that changes
+nothing writes nothing. It is the home of the till's own settings: Tasks 7
+(the quick notes) and 9b (Fast Cash, the receipt's default, "Next order in
+8 s") add theirs here.
+
+- **Show photos on the till**, a switch, off. Under it, what it does: off,
+  "Each tile shows the dish's name and its price, so the whole menu fits on
+  the till's screen. Photos still show on guests' phones."; on, "A dish with
+  a photo shows it as a band across the top of its tile. The tiles are
+  taller, so fewer dishes fit on the till's screen."
+
 ### Tax and numbering
 
 Three cards. The profile and the numbering each save on their own; the tax

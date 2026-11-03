@@ -1271,6 +1271,14 @@ export interface OnlinePaymentsResponse {
   last_paid_at?: string;
 }
 
+export interface TillSettingsRequest {
+  show_photos: boolean;
+}
+
+export interface TillSettingsResponse {
+  show_photos: boolean;
+}
+
 export interface BackupRequest {
   kind: string;
   folder: string;
@@ -3173,6 +3181,7 @@ export interface MenuItemResponse {
 export interface MenuResponse {
   version: number;
   currency: string;
+  till_photos: boolean;
   stations: StationResponse[];
   courses: CourseResponse[];
   categories: CategoryResponse[];

@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
+import type { LineStatus, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
 import {
   addLineFor,
   cardLabel,
-  categoryIconKey,
-  choiceCount,
-  choicesText,
   defaultModifiers,
+  dietBeyondVeg,
   dietFilterActive,
   dietSummary,
   filterItems,
   fold,
+  inOrderCounts,
   itemsForView,
   noDietFilter,
+  pickText,
   popularItems,
   ringsUpWith,
   searchItems,
@@ -90,24 +90,59 @@ describe("ringsUpWith", () => {
   const mustChoose = group(1, 1, [false, false]);
   const milk = [{ modifier_id: 10, name: "m0", price: inr(0) }];
 
-  it("rings up an item with no choices from either tap", () => {
-    expect(ringsUpWith([], "card")).toEqual([]);
-    expect(ringsUpWith([], "plus")).toEqual([]);
+  it("rings up an item with no choices from a tap, and opens the dialog from a hold", () => {
+    expect(ringsUpWith([], "tap")).toEqual([]);
+    expect(ringsUpWith([], "hold")).toBeNull();
   });
 
-  it("opens the modal from the card, and adds the defaults from the plus", () => {
-    expect(ringsUpWith([withDefault, optional], "card")).toBeNull();
-    expect(ringsUpWith([withDefault, optional], "plus")).toEqual(milk);
+  it("adds the defaults from a tap, and opens the dialog from a hold (ADR-430)", () => {
+    expect(ringsUpWith([withDefault, optional], "tap")).toEqual(milk);
+    expect(ringsUpWith([withDefault, optional], "hold")).toBeNull();
+    expect(ringsUpWith([optional], "tap")).toEqual([]);
   });
 
-  it("opens the modal from the card even when every choice is optional", () => {
-    expect(ringsUpWith([optional], "card")).toBeNull();
-    expect(ringsUpWith([optional], "plus")).toEqual([]);
+  it("opens the dialog from a tap too when somebody has to choose", () => {
+    expect(ringsUpWith([mustChoose], "tap")).toBeNull();
+    expect(ringsUpWith([mustChoose], "hold")).toBeNull();
   });
+});
 
-  it("opens the modal from both when somebody has to choose", () => {
-    expect(ringsUpWith([mustChoose], "card")).toBeNull();
-    expect(ringsUpWith([mustChoose], "plus")).toBeNull();
+describe("pickText", () => {
+  const named = (name: string, min: number, max: number, defaults: boolean[]) => ({ ...group(min, max, defaults), name });
+  const cases: [string, ModifierGroupResponse[], string | null][] = [
+    ["no groups", [], null],
+    ["a default that satisfies its group", [named("Size", 1, 1, [true, false])], null],
+    ["only optional groups", [named("Extras", 0, 3, [false, false])], null],
+    ["a required group with no default", [named("Bread", 1, 1, [false, false])], "Pick bread"],
+    ["a name that starts with capitals keeps them", [named("GF bread", 1, 1, [false])], "Pick GF bread"],
+    ["two open", [named("Bread", 1, 1, [false]), named("Milk", 1, 1, [false])], "Pick 2 choices"],
+    ["defaults past the group's limit", [named("Sauce", 0, 1, [true, true])], "Pick sauce"],
+    ["a group with no name", [named("  ", 1, 1, [false])], "Pick a choice"],
+  ];
+  it.each(cases)("%s", (_name, groups, want) => {
+    expect(pickText(groups)).toBe(want);
+    // The tile says "Pick" exactly when a tap opens the dialog instead of ringing up.
+    expect(pickText(groups) !== null).toBe(defaultModifiers(groups) === null);
+  });
+});
+
+describe("inOrderCounts", () => {
+  const line = (item_id: number, qty: number, status: LineStatus = "active") => ({ item_id, qty, status });
+  const pending = (item_id: number, qty: number, status: "adding" | "failed") => ({ status, command: { item_id, qty } });
+
+  it("adds up what is on the order and what is on its way, by dish", () => {
+    const got = inOrderCounts([line(1, 2), line(2, 1), line(1, 1, "comped")], [pending(2, 1, "adding")]);
+    expect([...got]).toEqual([
+      [1, 3],
+      [2, 2],
+    ]);
+  });
+  it("leaves out a voided line and one the server refused", () => {
+    const got = inOrderCounts([line(1, 2, "voided")], [pending(1, 1, "failed")]);
+    expect(got.size).toBe(0);
+  });
+  it("has nothing for no order", () => {
+    expect(inOrderCounts(undefined, []).size).toBe(0);
   });
 });
 
@@ -140,12 +175,6 @@ describe("addLineFor", () => {
   });
 });
 
-describe("choiceCount", () => {
-  it("counts every modifier across groups", () => {
-    expect(choiceCount([group(1, 1, [true, false]), group(0, 3, [false, false, false])])).toBe(5);
-  });
-});
-
 describe("filterItems", () => {
   const menu = [
     item(1, "Paneer", { diet: "veg" }),
@@ -160,14 +189,19 @@ describe("filterItems", () => {
     expect(names({})).toHaveLength(5);
     expect(dietFilterActive(noDietFilter)).toBe(false);
   });
+  it("counts a vegan dish as veg, as its green mark does (Veg only, ADR-430)", () => {
+    expect(names({ veg: true })).toEqual(["Paneer", "Tofu bowl", "Veg rice"]);
+    expect(names({ vegan: true })).toEqual(["Tofu bowl"]);
+  });
   it("adds the diets up", () => {
-    expect(names({ veg: true })).toEqual(["Paneer", "Veg rice"]);
     expect(names({ veg: true, vegan: true })).toEqual(["Paneer", "Tofu bowl", "Veg rice"]);
+    expect(names({ vegan: true, nonVeg: true })).toEqual(["Chicken", "Tofu bowl"]);
     expect(names({ nonVeg: true })).toEqual(["Chicken"]);
   });
   it("narrows by gluten free", () => {
     expect(names({ glutenFree: true })).toEqual(["Tofu bowl", "Veg rice"]);
-    expect(names({ glutenFree: true, veg: true })).toEqual(["Veg rice"]);
+    expect(names({ glutenFree: true, veg: true })).toEqual(["Tofu bowl", "Veg rice"]);
+    expect(names({ glutenFree: true, nonVeg: true })).toEqual([]);
   });
   it("leaves an item with no diet out of any diet filter, but not out of none", () => {
     expect(names({ veg: true, nonVeg: true, vegan: true })).not.toContain("Plain toast");
@@ -176,15 +210,19 @@ describe("filterItems", () => {
 });
 
 describe("dietSummary", () => {
-  const cases: [string, Partial<typeof noDietFilter>, string][] = [
-    ["nothing on", {}, "Diet"],
-    ["one diet", { veg: true }, "Diet: Veg"],
-    ["gluten free alone", { glutenFree: true }, "Diet: Gluten free"],
-    ["two on", { veg: true, vegan: true }, "Diet: 2 on"],
-    ["all four", { veg: true, nonVeg: true, vegan: true, glutenFree: true }, "Diet: 4 on"],
+  // Veg only says its own state beside the Diet button, which speaks for the other three.
+  const cases: [string, Partial<typeof noDietFilter>, string, boolean][] = [
+    ["nothing on", {}, "Diet", false],
+    ["Veg alone, which its toggle shows", { veg: true }, "Diet", false],
+    ["one of the others", { vegan: true }, "Diet: Vegan", true],
+    ["gluten free beside Veg", { veg: true, glutenFree: true }, "Diet: Gluten free", true],
+    ["two of the others", { nonVeg: true, vegan: true }, "Diet: 2 on", true],
+    ["all four", { veg: true, nonVeg: true, vegan: true, glutenFree: true }, "Diet: 3 on", true],
   ];
-  it.each(cases)("%s", (_name, f, want) => {
-    expect(dietSummary({ ...noDietFilter, ...f })).toBe(want);
+  it.each(cases)("%s", (_name, f, want, on) => {
+    const filter = { ...noDietFilter, ...f };
+    expect(dietSummary(filter)).toBe(want);
+    expect(dietBeyondVeg(filter)).toBe(on);
   });
 });
 
@@ -194,28 +232,6 @@ describe("popularItems", () => {
     expect(popularItems(menu).map((i) => i.name)).toEqual(["A", "C"]);
     expect(popularItems([item(1, "A")])).toEqual([]);
   });
-});
-
-describe("categoryIconKey", () => {
-  const tests = [
-    { name: "Pizzas", want: "pizza" },
-    { name: "Burgers & Sandwiches", want: "burger" },
-    { name: "Salads", want: "salad" },
-    { name: "Hot Beverages", want: "coffee" },
-    { name: "Tea", want: "coffee" },
-    { name: "Steak", want: "utensils" },
-    { name: "Desserts", want: "dessert" },
-    { name: "Ice Cream", want: "dessert" },
-    { name: "Main Course", want: "soup" },
-    { name: "Starters", want: "leaf" },
-    { name: "Café Specials", want: "utensils" },
-    { name: "", want: "utensils" },
-  ];
-  for (const tt of tests) {
-    it(`${JSON.stringify(tt.name)} is ${tt.want}`, () => {
-      expect(categoryIconKey(tt.name)).toBe(tt.want);
-    });
-  }
 });
 
 describe("sidebarEntries and itemsForView", () => {
@@ -245,15 +261,23 @@ describe("sidebarEntries and itemsForView", () => {
   });
 });
 
-describe("the words on a dish card", () => {
-  it("counts its choices in English (TILL-20)", () => {
-    expect(choicesText(1)).toBe("1 choice");
-    expect(choicesText(5)).toBe("5 choices");
-  });
-  it("names the dish first for a screen reader, then its price and marks (TILL-14)", () => {
-    const coffee = { name: "Filter coffee", diet: "veg" as const, gluten_free: true, popular: true };
-    expect(cardLabel(coffee, "₹60.00", 5, false)).toBe("Filter coffee, ₹60.00, vegetarian, gluten free, popular, 5 choices");
-    expect(cardLabel({ name: "Upma", diet: "" as const, gluten_free: false, popular: false }, "₹90.00", 0, false)).toBe("Upma, ₹90.00");
-    expect(cardLabel(coffee, "₹60.00", 5, true)).toBe("Filter coffee, sold out");
+describe("the words on a dish tile", () => {
+  const coffee = { name: "Filter coffee", diet: "veg" as const, gluten_free: true };
+  const cases: [string, Parameters<typeof cardLabel>, string][] = [
+    [
+      "its name first, then its price and marks (TILL-14)",
+      [coffee, "₹60.00", { pick: null, inOrder: 0, soldOut: false }],
+      "Filter coffee, ₹60.00, vegetarian, gluten free",
+    ],
+    ["nothing to mark", [{ name: "Upma", diet: "", gluten_free: false }, "₹90.00", { pick: null, inOrder: 0, soldOut: false }], "Upma, ₹90.00"],
+    [
+      "what the tile says beside the price, and how many are on the order",
+      [{ name: "Club sandwich", diet: "non_veg", gluten_free: false }, "₹320.00", { pick: "Pick bread", inOrder: 2, soldOut: false }],
+      "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2 on the order",
+    ],
+    ["sold out says so and nothing else", [coffee, "₹60.00", { pick: null, inOrder: 1, soldOut: true }], "Filter coffee, sold out"],
+  ];
+  it.each(cases)("%s", (_name, args, want) => {
+    expect(cardLabel(...args)).toBe(want);
   });
 });

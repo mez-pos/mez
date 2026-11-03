@@ -88,9 +88,9 @@ func (s *Service) nameTaken(ctx context.Context, q *gen.Queries, venueID, except
 	return nil
 }
 
-// edit runs one change to the tax classes through the menu's write path,
-// which bumps the menu version in the same transaction, and then tells
-// the tills.
+// edit runs one change that travels with the menu (a tax class, the till's
+// photos) through the menu's write path, which bumps the menu version in
+// the same transaction, and then tells the tills.
 func (s *Service) edit(ctx context.Context, venueID int64, fn func(q *gen.Queries) error) error {
 	if _, err := s.db.EditMenu(ctx, venueID, fn); err != nil {
 		return err

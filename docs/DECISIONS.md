@@ -17310,3 +17310,64 @@ Rejected: a 48px header (the segments would touch its edges); hiding the clock's
 the header (no room at 1024, and nobody reads them mid-service).
 Cost: the venue's name and the version are on the register alone; the back office's profile
 box changes with the till's, since `ProfileMenu` is shared.
+
+## ADR-430 - The register's tiles: one target held for the dialog, the categories folded below xl, photos as the venue's choice
+2026-11 · Status: accepted. Phase 19 Task 4. Builds on ADR-425 and ADR-426; retires ADR-154's second target; revises ADR-381's search placement and ADR-147's photoless card.
+Context: the till's menu was D03's cards: a 112px block, a serif name, two lines of
+description, "6 choices", a crown, and a round "+" as a second target (ADR-154). At 1366x768
+it showed nine of the demo's eighteen dishes. T04 and the plan draw name-and-price tiles; the
+plan's numbers are 12 dishes at 1024, 18 at 1366, 30 at 1920. Four things were not settled by
+it: how a dialog opens with one target, where the search and the till's foot go when the
+categories fold, what "Veg only" lets through, and how a venue setting reaches a till already
+open.
+Decision:
+  1. **One target, held for the dialog.** A tap rings the dish up with its defaults, or opens
+     the dialog when they leave a choice open; a hold of 400 ms opens it always, for a
+     choice, a quantity or a note. A finger drifting 10px is a scroll. The keyboard has both:
+     Enter or Space taps, Shift+Enter (announced as `aria-keyshortcuts`), the menu key and
+     Shift+F10 hold, as a right-click does. `press.ts` is the press without React, tested with
+     fake timers: a hold is kept for the click that ends its press and forgotten a tick after,
+     since a dialog opened under a mouse takes that click.
+  2. **A tile is what a cashier needs.** The diet mark and the name (two lines), the price,
+     "GF" as a word (its icon down every coffee was noise), "Pick bread" when a tap cannot
+     ring the dish up as it is (`pickText`: one open group by name, "Pick 2 choices" for more,
+     true exactly when `defaultModifiers` is null), and how many the order holds in an ink
+     badge on the corner (`inOrderCounts`: lines not voided, taps still on their way, not
+     refusals). No description, choice count or crown: Popular is a category. Sold out is
+     stripes of the tile's two grounds with the word, never a fade. `auto-fill,
+     minmax(var(--tile), 1fr)`, 96px tiles, 8px gaps.
+  3. **Below `xl` the categories are one row above the tiles** (`CategoryStrip`), scrolling
+     sideways and bringing the chosen one into view; the list down the left loses its icons.
+     The search moves into the menu's head at every width (ADR-381 had moved it over the
+     categories when a serif title and four pills filled the row; Veg only and Diet fit it
+     at 1024). The till's foot becomes one line after the last tile below `xl`.
+  4. **Veg only is the Veg filter, and Veg takes a vegan dish**: it wears the same green
+     mark, and a toggle named Veg only that hid it would tell a cashier the kitchen has less
+     for a vegetarian than it has. The four filters wait behind Diet, whose words and ink
+     speak for the three beside Veg, so the two never say the same thing side by side.
+  5. **"Show photos on the till" travels with the menu.** The key `till.show_photos` (off,
+     stored as no row) is read inside the menu's read transaction and sent as `till_photos`
+     on `GET /api/v1/menu`. `PUT /api/v1/settings/till` saves it through `EditMenu`, which
+     moves the menu's version in the same transaction, and tells the tills, so an open till
+     reads the menu again and redraws within a second, as for a new price; a save that
+     changes nothing writes nothing. On the venue's read (`GET /api/v1/venue`) it would have
+     waited for a reload. On, a dish with a photo has a 64px band, one without is a plain
+     tile, and the name and price sit at the tile's foot so a row lines up. The card is "On
+     the till" in Settings, Venue: the home of Tasks 7 and 9b's till settings. Saved from
+     away too: it changes how tiles look and nothing else.
+Seen: the demo venue in Chromium at 1024x768 (3 columns, 15 dishes in view), 1366x768 (4,
+all 18) and 1920x1080 (6, all 18); taps building badges, "Pick bread" opening the dialog, a
+550 ms hold opening it and adding nothing, a 150 ms press adding one, Enter, Shift+Enter and
+Shift+F10, a right-click after a hold; on a touch screen a short touch adding, a long press
+opening the dialog with nothing selected and a drag doing neither; Latte sold out; Veg only
+(17 dishes, Iced tea kept); photos switched on and off through the API while the till was open;
+the waiter's order screen at 1024 and 1366. `make check`, `make build-web`.
+Rejected: a second target kept for the defaults (the plan retires it; a tap is the defaults);
+a hold at 500 ms (Android's own long press, which then shows its menu first); the search kept
+over the categories (it would fold away with them); Veg excluding vegan; the flag on the
+venue's read; photos from a dish's category icon when it has none.
+Cost: a dialog for a dish with no open choice is a gesture (a hold, a right-click, a key)
+where it was a visible card; a screen reader user taps to add and opens the line from the
+rail for a note, or uses Shift+Enter. Every till re-reads the whole menu when the switch
+changes. A pending tap and the server's answer land in one tick, as for the rail's lines, so
+a badge can show a wrong count for a frame.

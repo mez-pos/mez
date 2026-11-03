@@ -346,6 +346,7 @@ func generate() (*ts.Generator, error) {
 		// The guest's API.
 		guestTableResponse{}, guestPickupResponse{}, guestMenuResponse{}, guestOrderRequest{}, guestRoundResponse{}, guestBillResponse{}, guestPaidResponse{}, guestChargeResponse{}, guestShareRequest{}, guestReceiptResponse{}, resolveChargeRequest{}, tableCodesResponse{}, tableCodeQRResponse{}, tableCodeSheetResponse{}, pickupCodeQRResponse{},
 		paymentSettingsRequest{}, paymentSettingsResponse{},
+		tillSettingsRequest{}, tillSettingsResponse{},
 		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{},
 		cloudPairRequest{}, cloudPairResponse{}, cloudSessionResponse{},
 		recoverStartRequest{}, recoverStartResponse{}, recoverVerifyRequest{}, recoverVerifyResponse{}, recoverVenue{},

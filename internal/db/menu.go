@@ -73,7 +73,28 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 	if err != nil {
 		return menu.Menu{}, fmt.Errorf("db: menu of venue %d: %w", venueID, err)
 	}
-	return assembleMenu(version, venue.Currency, rows)
+	m, err := assembleMenu(version, venue.Currency, rows)
+	if err != nil {
+		return menu.Menu{}, err
+	}
+	if m.TillPhotos, err = tillPhotos(ctx, q, venueID); err != nil {
+		return menu.Menu{}, err
+	}
+	return m, nil
+}
+
+// tillPhotos reads "Show photos on the till" in the menu's own snapshot: a
+// change to it bumps the menu's version in the same transaction (ADR-430),
+// so the version and the flag a till is handed always agree.
+func tillPhotos(ctx context.Context, q *gen.Queries, venueID int64) (bool, error) {
+	row, err := q.Setting(ctx, gen.SettingParams{VenueID: venueID, Key: menu.SettingTillPhotos})
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("db: %s of venue %d: %w", menu.SettingTillPhotos, venueID, err)
+	}
+	return row.Value == "true", nil
 }
 
 func readMenuRows(ctx context.Context, q *gen.Queries, venueID int64) (menuRows, error) {

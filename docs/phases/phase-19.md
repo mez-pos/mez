@@ -92,7 +92,7 @@ touches it builds that repository too.
   folded in (Online, the clock, the venue), segmented navigation (Till,
   Tables, Bills), the guest-request pill, toasts at the top centre, the
   version and venue under the category list.
-- [ ] **Task 4 - Register grid and tiles.** Name-and-price tiles with the
+- [x] **Task 4 - Register grid and tiles.** Name-and-price tiles with the
   diet mark, a qty badge for a dish already in the order, "Pick bread" on a
   tile with a required choice, Sold out hatched with the word, one target
   per tile with a 400 ms hold for the dialog, "Show photos on the till" as

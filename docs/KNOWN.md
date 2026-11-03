@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The register's tiles** (ADR-430, Phase 19 Task 4; 2026-11-03). Seen
+  on a demo venue at 1024, 1366 and 1920 as the owner (mouse, keyboard and
+  touch through Chromium's touch events) and at 1024 and 1366 as the
+  waiter; the back office's "On the till" card seen saving. **Not seen:**
+  the hold on a real tablet's finger (Android's own long press is 400 to
+  500 ms: if the browser's menu or a vibration comes first there, the hold
+  moves to 350 ms), the tiles with real photos (the walk used three
+  generated gradients), a menu of 30 at 1920 (the demo has 18; six columns
+  were seen), a screen reader reading a tile, and the category strip
+  scrolled by a finger. **Left out:** the item editor's photo field saying
+  the till's setting decides whether the till shows it (Task 18a); the
+  search's `/` and shortcodes (Task 8); the dialog itself (Task 7).
+
 - **The terminal's header** (ADR-429, Phase 19 Task 3; 2026-11-03). Seen
   on a demo venue at 1024, 1366 and 1920 as a cashier and at 1024 and 1366
   as the owner, with no request, no failed print and the server live.
@@ -23,8 +36,8 @@
   2026-11-03). The values are the second language's (Geist, ink, the
   stone canvas, 12px corners) and the layouts are the first's until each
   screen's task redraws it. What that leaves, by design and for a while:
-  every former green primary is ink, so the register's 18 round add
-  buttons are 18 ink circles until Task 4 (one target per tile); the old
+  every former green primary is ink (the register's 18 round add buttons
+  went with Task 4, ADR-430); the old
   roles `attention`, `font-serif`, `font-mono` and `font-script` still
   have about 400 call sites, each rendering in the new values, and about
   100 screen elements still draw their own `rounded-pill` though the kit
@@ -615,7 +628,8 @@
     decision.
   - The order panel's title breaks an invoice number across two lines at
     1024 ("INV/26-" / "27/000001"); Orders' search placeholder is cut.
-  - The register's sidebar still truncates "Tea and co..." at 1024.
+  - ~~The register's sidebar still truncates "Tea and co..." at 1024.~~ Seen
+    whole in the category strip at 1024 (Phase 19 Task 4, ADR-430).
   - The kitchen board's ink is now the default; `index.html` still says
     `data-surface="paper"`, so a parchment frame can show for an instant
     before the script runs.

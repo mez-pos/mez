@@ -11,6 +11,10 @@ import (
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
+// SettingTillPhotos is the settings key behind Menu.TillPhotos: "true" draws
+// the photos, unset (the default) leaves them off.
+const SettingTillPhotos = "till.show_photos"
+
 // Menu is everything a terminal sells, as one document at one version.
 //
 // Items carry the facts a line snapshots, already resolved: the station's
@@ -20,6 +24,11 @@ import (
 type Menu struct {
 	Version  int64
 	Currency string
+	// TillPhotos is whether the till draws a dish's photo on its tile, the
+	// venue's "Show photos on the till" (ADR-430). Off, a tile is its name and
+	// its price, and more of the menu fits. It travels with the menu, and a
+	// change to it bumps the menu's version, so an open till redraws at once.
+	TillPhotos bool
 
 	Stations   []Station
 	Courses    []Course

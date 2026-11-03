@@ -1,130 +1,139 @@
-// The item cards (D03). A card looks finished with no photo: a tinted block
-// wearing its category's icon stands where the photo would be. A diet mark and
-// the name lead; a description, how many choices it has, and the price follow.
-// It is two targets (ADR-154): the card opens the item modal when there is
-// anything to choose, and the round "+" adds it with its defaults at once. A
-// popular item wears a crown, beside its price. A sold-out item stays in its
-// place, says so in words, and cannot be rung up (ADR-109): staff can tell a
-// guest it is gone.
+// The dish tiles (T04, Phase 19 Task 4, ADR-430): what a cashier needs and
+// nothing else. The diet mark and the name, two lines at most; the price;
+// "Pick bread" beside it when a tap cannot ring the dish up as it is; and,
+// once the dish is on the order, how many in an ink badge on its corner.
+// One target per tile: a tap adds it with its defaults (or opens the dialog
+// when a choice is open), and a hold of 400 ms opens the dialog, where
+// ADR-154 drew a second target, the round "+". A sold-out dish keeps its
+// place, hatched, its name struck and the word beside its price, and cannot
+// be rung up (ADR-109): staff can tell a guest it is gone.
+//
+// Photos are the venue's choice ("Show photos on the till", off): when on,
+// a dish that has one wears it as a 64px band, and a dish that has none is
+// a plain tile, never an empty icon.
 
-import { CrownIcon, PlusIcon, WheatOffIcon } from "lucide-react";
 import type { MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
 import { photoUrl } from "../../../shared/menu";
 import { formatMoney } from "../../../shared/money";
 import { Money, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { DietMark } from "../../../shared/ui/DietMark";
-import { CategoryIcon } from "./CategoryIcon";
-import { cardLabel, choiceCount, choicesText, type CardTap, type CategoryIconKey } from "./register-logic";
-import { stroke } from "../../../shared/ui/stroke";
+import { focusButton } from "../../../shared/ui/focus";
+import { cardLabel, pickText, type TileTap } from "./register-logic";
+import { usePress } from "./use-press";
 
 interface ItemGridProps {
   items: readonly MenuItemResponse[];
   groupsFor: (item: MenuItemResponse) => readonly ModifierGroupResponse[];
-  iconFor: (item: MenuItemResponse) => CategoryIconKey;
-  onTap: (item: MenuItemResponse, tap: CardTap) => void;
+  onTap: (item: MenuItemResponse, tap: TileTap) => void;
   soldOut: (item: MenuItemResponse) => boolean;
-  /** Narrower cards, so three fit beside the waiter's rail at 1366 wide (T02). */
-  dense?: boolean;
+  /** How many of each dish the order in front holds, by item id. */
+  inOrder: ReadonlyMap<number, number>;
+  /** The venue's "Show photos on the till". */
+  photos: boolean;
 }
 
-// The grid is auto-fill: as many cards as the width holds, never a fixed
-// count. A card's photo band and padding give way on a short screen (the
-// `short:` variant, tokens.md): a photo's band is shorter, and a card with no
-// photo has none, since the category's icon again on every card is not worth a
-// row of dishes (TILL-3). So a 1024x768 tablet shows six cards, not four.
+// The grid is auto-fill on the tile's floor (`--tile`, 184px; tokens.md,
+// "Layout"): three across at 1024 with the categories folded above it, four
+// at 1366, six at 1920. Never a fixed count of columns.
 
-export function ItemGrid({ items, groupsFor, iconFor, onTap, soldOut, dense = false }: ItemGridProps) {
+export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: ItemGridProps) {
   return (
-    <ul
-      className={cx(
-        "grid gap-3 2xl:gap-4",
-        dense
-          ? "grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]"
-          : "grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]",
-      )}
-    >
-      {items.map((item) => {
-        const choices = choiceCount(groupsFor(item));
-        const gone = soldOut(item);
-        return (
-          <li key={item.id} className="relative">
-            <button
-              type="button"
-              onClick={() => onTap(item, "card")}
-              disabled={gone}
-              // Its name first: read in order, the card began "Popular Vegetarian" (TILL-14).
-              aria-label={cardLabel(item, formatMoney(item.price), choices, gone)}
-              className={cx(
-                "flex h-full w-full flex-col overflow-hidden rounded-card border border-line text-left",
-                "outline-offset-2 outline-focus focus-visible:outline-2",
-                // Sold out is a sunken card with every word at full contrast, never a fade (TECH-13, ADR-390).
-                gone ? "cursor-not-allowed bg-sunken" : "bg-raised shadow-rest hover:bg-raised-high active:bg-raised-high",
-              )}
-            >
-              <span className={cx("flex h-28 w-full items-center justify-center bg-sunken text-fg-faint", item.photo ? "short:h-16" : "short:hidden")}>
-                {item.photo ? (
-                  // The name is under it, so the photo says nothing a reader needs.
-                  <img src={photoUrl(item.photo)} alt="" loading="lazy" decoding="async" className={cx("size-full object-cover", gone && "grayscale")} />
-                ) : (
-                  <CategoryIcon name={iconFor(item)} size={34} />
-                )}
-              </span>
-              <span className="flex flex-1 flex-col gap-1 p-3.5 short:p-3">
-                <span className="flex items-start gap-2">
-                  <DietMark diet={item.diet} />
-                  <span className={cx("font-serif text-lg leading-snug", gone ? "text-fg-muted line-through" : "text-fg-heading")}>{item.name}</span>
-                  {item.gluten_free && (
-                    // The icon alone was a guess; "GF" says it at a glance (TILL-15, ADR-389).
-                    <span
-                      role="img"
-                      aria-label="Gluten free"
-                      title="Gluten free"
-                      className="mt-0.5 inline-flex shrink-0 items-center gap-0.5 text-sm font-bold text-chip-warning-fg"
-                    >
-                      <WheatOffIcon aria-hidden="true" size={15} />
-                      GF
-                    </span>
-                  )}
-                </span>
-                {item.description && <span className="line-clamp-2 text-sm text-fg-muted short:line-clamp-1">{item.description}</span>}
-                {gone && <StatusChip status={{ kind: "menu", status: "sold_out" }} className="self-start px-2 py-0" />}
-                {choices > 0 && !gone && <span className="text-sm text-fg-muted">{choicesText(choices)}</span>}
-                <span className="mt-auto flex items-center gap-2 pt-2">
-                  <Money amount={item.price} className={cx("text-lg font-semibold", gone ? "text-fg-muted" : "text-fg-heading")} />
-                  {item.popular && (
-                    <span
-                      role="img"
-                      aria-label="Popular"
-                      className="flex size-7 shrink-0 items-center justify-center rounded-round bg-highlight text-fg-heading"
-                    >
-                      <CrownIcon aria-hidden="true" size={15} />
-                    </span>
-                  )}
-                  {/* Holds the place of the "+", which is a button of its own over this corner. */}
-                  <span aria-hidden="true" className="ml-auto size-tap shrink-0" />
-                </span>
-              </span>
-            </button>
-            {/* Nothing to add while it is sold out: the chip says so, and a dead "+" is not drawn. */}
-            {!gone && (
-              <button
-                type="button"
-                onClick={() => onTap(item, "plus")}
-                aria-label={`Add ${item.name}`}
-                className={cx(
-                  // On its place-holder in the card's corner, which moves in with the padding on a short screen.
-                  "absolute bottom-3.5 right-3.5 flex size-tap items-center justify-center rounded-round short:bottom-3 short:right-3",
-                  "outline-offset-2 outline-focus focus-visible:outline-2",
-                  "bg-attention text-attention-fg hover:bg-attention-hover",
-                )}
-              >
-                <PlusIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-              </button>
-            )}
-          </li>
-        );
-      })}
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(var(--tile),1fr))] gap-2 2xl:gap-3">
+      {items.map((item) => (
+        <Tile
+          key={item.id}
+          item={item}
+          pick={pickText(groupsFor(item))}
+          count={inOrder.get(item.id) ?? 0}
+          gone={soldOut(item)}
+          photo={photos ? item.photo : undefined}
+          onTap={onTap}
+        />
+      ))}
     </ul>
+  );
+}
+
+interface TileProps {
+  item: MenuItemResponse;
+  pick: string | null;
+  count: number;
+  gone: boolean;
+  /** The photo to draw, when the venue shows them and the dish has one. */
+  photo: string | undefined;
+  onTap: (item: MenuItemResponse, tap: TileTap) => void;
+}
+
+// Sold out is stripes of the tile's two grounds, every word on it at full
+// contrast (TECH-13, ADR-390): the quiet ink holds 4.5:1 on both.
+const hatched = "bg-[repeating-linear-gradient(135deg,var(--raised)_0_8px,var(--sunken)_8px_16px)]";
+
+function Tile({ item, pick, count, gone, photo, onTap }: TileProps) {
+  const press = usePress(
+    () => onTap(item, "tap"),
+    () => onTap(item, "hold"),
+  );
+  return (
+    // A long press on a sold-out tile, which has no hold, still gets no browser menu.
+    <li className="relative" onContextMenu={(e) => e.preventDefault()}>
+      <button
+        type="button"
+        disabled={gone}
+        aria-label={cardLabel(item, formatMoney(item.price), { pick, inOrder: count, soldOut: gone })}
+        // Shift+Enter opens the dialog, as a hold does (use-press.ts).
+        aria-keyshortcuts={gone ? undefined : "Shift+Enter"}
+        {...(gone ? {} : press)}
+        className={cx(
+          // A long press is the hold: no text selection, no callout, no double-tap zoom.
+          "flex h-full w-full touch-manipulation select-none flex-col overflow-hidden rounded border border-line text-left [-webkit-touch-callout:none]",
+          focusButton,
+          gone ? cx("cursor-not-allowed", hatched) : "bg-raised shadow-card hover:bg-raised-high active:bg-sunken",
+        )}
+      >
+        {photo && (
+          // The name is under it, so the photo says nothing a reader needs.
+          <img
+            src={photoUrl(photo)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={cx("h-16 w-full shrink-0 object-cover", gone && "grayscale")}
+          />
+        )}
+        {/* At the tile's foot: in a row where a neighbour has a photo, names and prices still line up. */}
+        <span className="mt-auto flex min-h-24 flex-col justify-between gap-2 p-3">
+          <span className="flex items-start gap-2">
+            <DietMark diet={item.diet} className="mt-0.5" />
+            <span className={cx("line-clamp-2 text-base font-semibold leading-tight", gone ? "text-fg-3 line-through" : "text-fg")}>{item.name}</span>
+          </span>
+          <span className="flex min-w-0 items-center gap-2">
+            <Money amount={item.price} className={cx("shrink-0 text-base font-semibold", gone ? "text-fg-3" : "text-fg")} />
+            {item.gluten_free && !gone && (
+              // The word, which says it at a glance (TILL-15, ADR-389); its icon down every coffee was noise.
+              <span aria-hidden="true" title="Gluten free" className="shrink-0 text-sm font-semibold text-fg-3">
+                GF
+              </span>
+            )}
+            {gone ? (
+              // The word is the one thing a sold-out tile must say: it never shrinks or clips.
+              <StatusChip status={{ kind: "menu", status: "sold_out" }} className="ml-auto shrink-0 px-1.5 py-0.5" />
+            ) : (
+              pick && <span className="ml-auto min-w-0 truncate text-sm text-fg-3">{pick}</span>
+            )}
+          </span>
+        </span>
+      </button>
+      {count > 0 && !gone && (
+        // On the tile's corner, outside its clip; the count is in the tile's label.
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-pill bg-accent px-1.5 text-sm font-bold tabular-nums text-accent-fg"
+        >
+          {count}
+        </span>
+      )}
+    </li>
   );
 }

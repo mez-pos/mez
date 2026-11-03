@@ -12,6 +12,7 @@ import (
 	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/domain/hours"
 	"github.com/mez-pos/mez/internal/domain/invoice"
+	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/tips"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -58,6 +59,7 @@ var keys = []key{
 	{Name: svcorder.SettingUPIAddress, Check: upiAddress},
 	{Name: svcorder.SettingUPIPayee, Check: upiPayee},
 	{Name: svcorder.SettingPayMode, Default: string(svcorder.PayAtTable), Check: oneOf(string(svcorder.PayAtTable), string(svcorder.PayFirst))},
+	{Name: menu.SettingTillPhotos, Default: "false", Check: oneOf("true", "false")},
 }
 
 // find is the key named name.

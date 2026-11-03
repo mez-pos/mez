@@ -1,7 +1,7 @@
 // What the register decides without React: which items a search finds, and
 // what ringing an item up sends (docs/design/screens/terminal-register.md).
 
-import type { AddLine, CategoryResponse, LineModifier, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
+import type { AddLine, CategoryResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
 
 /** Lowercase, accents stripped: "Café" and "cafe" are the same word. */
 export function fold(text: string): string {
@@ -42,19 +42,64 @@ export function defaultModifiers(groups: readonly ModifierGroupResponse[]): Line
   return chosen;
 }
 
-/** Where an item card was tapped: the card itself, or its round "+". */
-export type CardTap = "card" | "plus";
+/** How a dish's tile was pressed: a tap, or held for 400 ms (or right-clicked, or its menu key). */
+export type TileTap = "tap" | "hold";
 
 /**
- * What a tap on an item card does (ADR-154): the modifiers to ring it up with
- * at once, or null to open the item modal. The "+" adds with the defaults,
- * for the plain order in a rush; the card opens the modal whenever there is
- * anything to choose. An item with no choices is rung up either way, and one
- * whose defaults leave a choice to make opens the modal either way.
+ * What pressing a dish's tile does (ADR-430, retiring ADR-154's second
+ * target): the modifiers to ring it up with at once, or null to open the
+ * item dialog. A tap adds the defaults, the plain order in a rush, unless
+ * they leave a choice open; a hold always opens the dialog, for a choice, a
+ * quantity or a note.
  */
-export function ringsUpWith(groups: readonly ModifierGroupResponse[], tap: CardTap): LineModifier[] | null {
-  if (tap === "card" && groups.length > 0) return null;
-  return defaultModifiers(groups);
+export function ringsUpWith(groups: readonly ModifierGroupResponse[], tap: TileTap): LineModifier[] | null {
+  return tap === "hold" ? null : defaultModifiers(groups);
+}
+
+/** The groups whose defaults leave a choice open, so a tap cannot ring the dish up as it is. */
+function openGroups(groups: readonly ModifierGroupResponse[]): ModifierGroupResponse[] {
+  return groups.filter((g) => {
+    const defaults = g.modifiers.filter((m) => m.is_default).length;
+    return defaults < g.min_select || defaults > g.max_select;
+  });
+}
+
+/** "Bread" reads "bread" mid-sentence; "GF bread" keeps its capitals. */
+function midSentence(name: string): string {
+  const [first = "", second = ""] = name;
+  return second !== "" && second === second.toUpperCase() && second !== second.toLowerCase() ? name : first.toLowerCase() + name.slice(1);
+}
+
+/**
+ * What a tile says beside its price when a tap opens the dialog rather than
+ * ringing it up (T04): "Pick bread" for the one group left open, "Pick 2
+ * choices" for more. Null when the defaults will do, which is exactly when
+ * defaultModifiers finds them.
+ */
+export function pickText(groups: readonly ModifierGroupResponse[]): string | null {
+  const open = openGroups(groups);
+  const [only] = open;
+  if (only === undefined) return null;
+  if (open.length > 1) return `Pick ${open.length} choices`;
+  const name = only.name.trim();
+  return name === "" ? "Pick a choice" : `Pick ${midSentence(name)}`;
+}
+
+/**
+ * How many of each dish the order holds, for the count on its tile: every
+ * line not voided (a comped one is still on the table), and every tap still
+ * on its way to the server, which the rail shows at once. A tap the server
+ * refused is not counted: the rail shows it as Not added.
+ */
+export function inOrderCounts(
+  lines: readonly Pick<LineResponse, "item_id" | "qty" | "status">[] | undefined,
+  pending: readonly { readonly status: "adding" | "failed"; readonly command: Pick<AddLine, "item_id" | "qty"> }[],
+): ReadonlyMap<number, number> {
+  const counts = new Map<number, number>();
+  const add = (item: number, qty: number) => counts.set(item, (counts.get(item) ?? 0) + qty);
+  for (const l of lines ?? []) if (l.status !== "voided") add(l.item_id, l.qty);
+  for (const p of pending) if (p.status === "adding") add(p.command.item_id, p.command.qty);
+  return counts;
 }
 
 /**
@@ -76,26 +121,33 @@ export function addLineFor(item: MenuItemResponse, modifiers: readonly LineModif
   };
 }
 
-/** How many choices an item offers, for its tile. */
-/** "1 choice", "5 choices" (TILL-20). */
-export function choicesText(n: number): string {
-  return n === 1 ? "1 choice" : `${n} choices`;
+/** What a tile shows beside its name and price, for its label. */
+export interface TileState {
+  /** "Pick bread", or null when a tap rings the dish up. */
+  readonly pick: string | null;
+  /** How many the order in front holds. */
+  readonly inOrder: number;
+  readonly soldOut: boolean;
 }
 
 /**
- * What a dish card is called for a screen reader: its name first, then its
- * price and what marks it, "Filter coffee, ₹60.00, vegetarian, gluten free,
- * popular, 5 choices", where reading the card out began with "Popular
- * Vegetarian" (TILL-14, ADR-393).
+ * What a dish's tile is called for a screen reader, what the tile shows in
+ * the order it shows it: the name first, then the price and its marks,
+ * "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2 on the order",
+ * where reading it out once began with "Popular Vegetarian" (TILL-14,
+ * ADR-393). Sold out says so and nothing else.
  */
-export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten_free" | "popular">, price: string, choices: number, soldOut: boolean): string {
+export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten_free">, price: string, tile: TileState): string {
+  if (tile.soldOut) return `${item.name}, sold out`;
   const diet = item.diet === "veg" ? "vegetarian" : item.diet === "non_veg" ? "non-vegetarian" : item.diet === "vegan" ? "vegan" : null;
-  const marks = [price, diet, item.gluten_free ? "gluten free" : null, item.popular ? "popular" : null, choices > 0 ? choicesText(choices) : null];
-  return [item.name, ...(soldOut ? ["sold out"] : marks)].filter(Boolean).join(", ");
-}
-
-export function choiceCount(groups: readonly ModifierGroupResponse[]): number {
-  return groups.reduce((n, g) => n + g.modifiers.length, 0);
+  const marks = [
+    price,
+    diet,
+    item.gluten_free ? "gluten free" : null,
+    tile.pick?.toLowerCase() ?? null,
+    tile.inOrder > 0 ? `${tile.inOrder} on the order` : null,
+  ];
+  return [item.name, ...marks].filter(Boolean).join(", ");
 }
 
 /** The dietary filters on the order screen; any combination may be on. */
@@ -115,27 +167,42 @@ export function dietFilterActive(f: DietFilter): boolean {
 /** Each filter's word, in the order the pills stand. */
 export const dietLabels: Readonly<Record<keyof DietFilter, string>> = { veg: "Veg", nonVeg: "Non-veg", vegan: "Vegan", glutenFree: "Gluten free" };
 
+/** The filters on besides Veg, whose toggle stands beside the Diet button and says its own state. */
+function beyondVeg(f: DietFilter): (keyof DietFilter)[] {
+  return (Object.keys(dietLabels) as (keyof DietFilter)[]).filter((key) => key !== "veg" && f[key]);
+}
+
+/** Whether the Diet button has anything to say: a filter on that Veg only does not show. */
+export function dietBeyondVeg(f: DietFilter): boolean {
+  return beyondVeg(f).length > 0;
+}
+
 /**
- * What the one Diet button says below xl, where the four pills wait behind it:
- * "Diet" with none on, the filter's word with one, how many with more.
+ * What the Diet button beside Veg only says, with the four filters behind
+ * it: "Diet" when the others are off, the filter's word with one, how many
+ * with more. Veg is left to its toggle, so the two never say the same thing
+ * in ink side by side (ADR-430).
  */
 export function dietSummary(f: DietFilter): string {
-  const on = (Object.keys(dietLabels) as (keyof DietFilter)[]).filter((key) => f[key]);
+  const on = beyondVeg(f);
   const [only] = on;
   if (only === undefined) return "Diet";
   return on.length === 1 ? `Diet: ${dietLabels[only]}` : `Diet: ${on.length} on`;
 }
 
 /**
- * The items a filter lets through. Veg, Non-Veg and Vegan add up (veg and vegan
- * on shows both); Gluten Free narrows whatever they leave. Nothing on shows all.
+ * The items a filter lets through. Veg, Non-veg and Vegan add up; Gluten free
+ * narrows whatever they leave. Nothing on shows all. Veg takes a vegan dish
+ * too: it wears the same green mark, and "Veg only" hiding it would tell a
+ * cashier the kitchen has less for a vegetarian than it has (ADR-430).
  */
 export function filterItems(items: readonly MenuItemResponse[], f: DietFilter): MenuItemResponse[] {
   const diets = f.veg || f.nonVeg || f.vegan;
   return items.filter((item) => {
     if (f.glutenFree && !item.gluten_free) return false;
     if (!diets) return true;
-    return (f.veg && item.diet === "veg") || (f.nonVeg && item.diet === "non_veg") || (f.vegan && item.diet === "vegan");
+    const veg = item.diet === "veg" || item.diet === "vegan";
+    return (f.veg && veg) || (f.nonVeg && item.diet === "non_veg") || (f.vegan && item.diet === "vegan");
   });
 }
 
@@ -144,34 +211,13 @@ export function popularItems(items: readonly MenuItemResponse[]): MenuItemRespon
   return items.filter((item) => item.popular);
 }
 
-export type CategoryIconKey = "utensils" | "star" | "leaf" | "soup" | "pizza" | "burger" | "salad" | "coffee" | "dessert";
-
-/**
- * Which icon a category's name earns in the sidebar, from the words in it. The
- * menu is the venue's own, so this guesses and a plain fork and knife answers
- * for what it cannot place.
- */
-export function categoryIconKey(name: string): CategoryIconKey {
-  // By word, from its start: "tea" is a drink and "steak" is not.
-  const named = words(name);
-  const has = (...parts: string[]) => parts.some((p) => named.some((w) => w.startsWith(p)));
-  if (has("pizza")) return "pizza";
-  if (has("burger", "sandwich", "wrap", "grill")) return "burger";
-  if (has("salad")) return "salad";
-  if (has("coffee", "tea", "chai", "beverage", "drink", "juice", "shake", "smoothie", "mocktail")) return "coffee";
-  if (has("dessert", "sweet", "cake", "bakery", "pastry", "cream")) return "dessert";
-  if (has("soup", "main", "curry", "rice", "noodle", "pasta", "biryani", "meal")) return "soup";
-  if (has("starter", "snack", "appetizer", "appetiser", "bite", "side")) return "leaf";
-  return "utensils";
-}
-
 /** What the order screen's menu is showing: everything, the popular items, or one category. */
 export type MenuView = "all" | "popular" | number;
 
+/** A place in the category list or strip: its name and how many dishes it holds. No icon: a guess from the name told nobody anything (ADR-430). */
 export interface SidebarEntry {
   readonly view: MenuView;
   readonly label: string;
-  readonly icon: CategoryIconKey;
   readonly count: number;
 }
 
@@ -179,12 +225,11 @@ export interface SidebarEntry {
 export function sidebarEntries(categories: readonly CategoryResponse[], items: readonly MenuItemResponse[]): SidebarEntry[] {
   const popular = popularItems(items).length;
   return [
-    { view: "all", label: "All items", icon: "utensils", count: items.length },
-    ...(popular > 0 ? [{ view: "popular" as const, label: "Popular", icon: "star" as const, count: popular }] : []),
+    { view: "all", label: "All items", count: items.length },
+    ...(popular > 0 ? [{ view: "popular" as const, label: "Popular", count: popular }] : []),
     ...categories.map((c) => ({
       view: c.id,
       label: c.name,
-      icon: categoryIconKey(c.name),
       count: items.filter((i) => i.category_id === c.id).length,
     })),
   ];

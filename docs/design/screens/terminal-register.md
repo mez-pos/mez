@@ -1,10 +1,12 @@
 # Terminal: the order screen, and the item modal
 
 Where an order is taken: find a dish, add it, see the order and its total, and
-go on to Save or Pay. Built in phase 06 and rebuilt from D03 and D04 in the
-rebuild's Tasks 5 and 6 (ADR-151, ADR-153, ADR-154). `web/terminal/src/
-register/`: `OrderScreen.tsx`, `CategorySidebar.tsx`, `MenuHeader.tsx`,
-`ItemGrid.tsx`, `OrderRail.tsx` with `RailLines.tsx`, `RailFooter.tsx`,
+go on to Save or Pay. Built in phase 06, rebuilt from D03 and D04 in the
+rebuild's Tasks 5 and 6 (ADR-151, ADR-153, ADR-154), and its menu redrawn to
+T04 in Phase 19 Task 4 (ADR-430). `web/terminal/src/register/`:
+`OrderScreen.tsx`, `CategorySidebar.tsx` (with `CategoryStrip`),
+`MenuHeader.tsx`, `ItemGrid.tsx` with `press.ts` and `use-press.ts` (the
+hold), `OrderRail.tsx` with `RailLines.tsx`, `RailFooter.tsx`,
 `OrderTotals.tsx`, `ServiceControl.tsx` and `MoreActions.tsx`,
 `ItemModal.tsx`, and the sheets. At `/pos`.
 
@@ -17,33 +19,53 @@ order's total in view the whole time.
 
 ## Layout
 
-Three columns inside the frame (`terminal-shell.md`). Only the item cards and
-the order's lines scroll. The categories take `w-side` and the rail `w-rail`
-(tokens.md, "Layout"); the menu between them is what gives. On a screen 820px
-tall or less (`short:`, the 1024x768 tablet and the 1366x768 till) the chrome
-closes up and the type does not (ADR-381): see "At 1024x768 and 1366x768"
-below.
+Three columns inside the frame (`terminal-shell.md`) from `xl` (1280), two
+below it. Only the tiles and the order's lines scroll. The categories take
+`w-side` and the rail `w-rail` (tokens.md, "Layout"); the menu between them
+is what gives. On a screen 820px tall or less (`short:`, the 1024x768 tablet
+and the 1366x768 till) the chrome closes up and the type does not (ADR-381):
+see "At 1024x768 and 1366x768" below. Since Phase 19 Task 4 (ADR-430) the
+menu is T04's: name-and-price tiles, one target each.
 
-- **Categories, `w-side`, chrome:** the search field on top ("Search"), then
-  **All items**, **Popular** when the menu marks anything popular, then each
-  category in menu order. Each is 48px: an icon guessed from the category's
-  name, the name, and its count in the numeral face. The chosen one is the
-  terracotta fill. They stack and scroll down, never sideways.
+- **Categories:** **All items**, **Popular** when the menu marks anything
+  popular, then each category in menu order: the name and its count in
+  tabular figures, 48px, the chosen one in ink. No icon: one guessed from
+  the name told nobody anything.
+  - From `xl` they are a list down the left, `w-side`, stacking and
+    scrolling down, never sideways, with the shift's start, the venue and the
+    version at its foot (`TillFoot`, ADR-429).
+  - Below `xl` they fold into **one row of buttons above the tiles**
+    (`CategoryStrip`), which scrolls sideways when it overflows and brings
+    the chosen one into view. Beside a 184px list a 1024 screen holds two
+    columns of tiles; above them, three (ADR-426). The foot becomes one line
+    after the last tile ("Shift open since 1:13 PM · Corner Cafe · mez
+    v0.2.0"), there when looked for, never taking a row of dishes.
 - **The menu, the rest:**
-  - **The head, one row:** what is showing in the serif ("All items", a
-    category's name, "Search results") and the dietary filters. From `xl`
-    (1280) they are four pills beside the title, **Veg**, **Non-veg**,
-    **Vegan**, **Gluten free**, each its own tone with a tick when on. Below
-    `xl` they wait behind one **Diet** button at the right, which says what is
-    on ("Diet", "Diet: Veg", "Diet: 2 on", in the green tint while any is) and
-    opens the four pills under it; a tap elsewhere closes them.
-  - **The cards**, `repeat(auto-fill, minmax(12.5rem, 1fr))` (14rem from
-    `2xl`), gap 12px (16px from `2xl`). A card has a 112px block on top, the
-    photo or, with none, its category's icon on the sunken ground. Under it:
-    the diet mark (a dot or a triangle, ADR-389), the name in the serif, the
-    gluten-free mark (the wheat icon and "GF"), up to two lines
-    of description, "6 choices" ("1 choice") when it has any, then the price with a crown
-    beside it when popular, and a round terracotta **+**, 48px, bottom right.
+  - **The head, one row:** what is showing ("All items", a category's name,
+    "Search results") at 24px with how many ("18 items") beside it, then the
+    search ("Search the menu", at every width: it stood over the categories
+    until they folded), **Veg only**, and **Diet**. Veg only is the filter an
+    Indian cafe uses, so it is one toggle, in ink while on, and it takes a
+    vegan dish too: it wears the same green mark. The four filters, **Veg**,
+    **Non-veg**, **Vegan** and **Gluten free**, wait behind Diet, which opens
+    them under it (a tap elsewhere closes them) and speaks for the three
+    beside Veg: "Diet", "Diet: Vegan", "Diet: 2 on", in ink while any of
+    them is on. Veg's state is its toggle's, so the two never say the same
+    thing side by side.
+  - **The tiles**, `repeat(auto-fill, minmax(var(--tile), 1fr))` (the
+    `--tile` floor, 184px), gap 8px (12px from `2xl`): three across at 1024,
+    four at 1366, six at 1920. A tile is 96px: the diet mark (a dot or a
+    triangle, ADR-389) and the name, two lines at most, at the top; the price
+    at the foot with "GF" beside it for a gluten-free dish, and at the right,
+    in quiet 13px, **"Pick bread"** when a tap cannot ring the dish up as it
+    is (a required group with no default; "Pick 2 choices" for more). Once
+    the dish is on the order, how many stands in an ink badge on the tile's
+    top-right corner, counting what is on its way to the server and leaving
+    out what is voided or refused. No description, no choice count, no crown:
+    Popular is a category. **Photos are the venue's choice**, "Show photos
+    on the till" in the back office (off): when on, a dish with a photo wears
+    it as a 64px band on top, a dish without one is a plain tile, and the
+    name and price sit at the tile's foot so a row lines up either way.
 - **The order rail, `w-rail`, chrome:**
   - **The head:** where the order is in the serif ("Table T4", "Table T4 +
     T7", "Takeaway", "Delivery"), or **Pick a table** for a dine-in order with
@@ -79,14 +101,14 @@ the one total on the screen.
 
 ### At 1024x768 and 1366x768
 
-Both are `short:`. The aim: six dishes at 1024 and at least four order lines
-of a six-item order at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
+Both are `short:`. The aim (tokens.md, "Fit numbers"): 12 dishes at 1024
+and the demo's 18 at 1366, and at least four order lines of a six-item order
+at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
 
-- **The menu:** the head is one row (the title and the Diet button at 1024,
-  the title and the four pills at 1366), and the padding around it is 12px.
-  A card with no photo has no block on top; one with a photo keeps a 64px
-  band. Description to one line. At 1024 the menu is two cards across, at
-  1366 three; at 1024 three rows of a menu without photos are in view.
+- **The menu:** the head is one row at both, and below `xl` the category
+  strip is the row under it. Measured on the demo menu (2026-11-03): at 1024,
+  three columns of 219px tiles and 15 dishes in view; at 1366, four columns
+  of 191px and all 18; at 1920x1080, six of 195px and all 18.
 - **The rail's head** is 8px top and bottom. Once the order is open the
   service row gives way: the title already says how it is served (an order
   at a table is always dine-in, and takeaway and delivery have no table), so
@@ -109,9 +131,9 @@ of a six-item order at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
 with the count open, **This order's history**, **Discount the order**, **Fire
 course N** when a course is held back, **Today's orders**. The count is also a
 terracotta badge on the "..." button, and in its name ("More actions, 3 open
-orders"), so it is not hidden (TILL-9, ADR-393). A dish card is announced name
-first: "Filter coffee, ₹60.00, vegetarian, gluten free, popular, 5 choices"
-(TILL-14).
+orders"), so it is not hidden (TILL-9, ADR-393). A dish tile is announced as
+it reads, name first: "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2
+on the order" (TILL-14); a sold-out one, "Latte, sold out".
 
 ## The item modal (D04)
 
@@ -195,11 +217,12 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 
 | Action | Does | Emits | Then |
 |---|---|---|---|
-| Tap a category | Shows its items; empties the search | | |
+| Tap a category (the list or the strip) | Shows its items; empties the search | | Below `xl` the chosen one scrolls into view |
 | Type in search | Finds items in every category whose name has a word starting with each word typed, ignoring case and accents | | "Search results"; no category shows chosen |
-| A filter pill | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | Below `xl` the pills are under **Diet**, which stays open while they are tapped and says what is on |
-| **+** on a card | Adds one with its default choices | `order.opened` (first item), `line.added` | The line appears faint, then settles. If the defaults leave a required choice open, the modal opens instead |
-| Tap a card | With choices: opens the item modal, defaults chosen. Without: adds it | | |
+| Veg only | Toggles the Veg filter: veg and vegan dishes | | In ink while on |
+| Diet, then a filter | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
+| Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices | `order.opened` (first item), `line.added` | The line appears faint, then settles, and the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), the dialog opens instead |
+| Hold a tile 400 ms (right-click, or the menu key or Shift+F10) | Opens the item dialog, defaults chosen, for a choice, a quantity or a note | | Adds nothing until Add to order. A finger that drifts 10px is scrolling, not holding (ADR-430) |
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |
 | Add to order | Adds the line with its choices, quantity and course, then its note | `line.added`, `note.added` | The modal closes |
 | Save changes | Sends what differs, in turn | `line.modified`, `line.qty_changed`, `note.added` | Closes. If only part was saved it closes and a toast says so |
@@ -217,8 +240,8 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Orders, then an order | Brings it to the front, off hold if it was saved | `order.resumed` if saved | Any sheet on the order left closes |
 | Pay | Opens `/pay/:id` on this order | | `terminal-tender.md` |
 
-**Taps to add a common dish: one**, the "+" on its card. A dish whose choices
-must be made takes three: the card, the choice, Add to order.
+**Taps to add a common dish: one**, on its tile. A dish whose choices must be
+made takes three: the tile, the choice, Add to order.
 
 ## States
 
@@ -234,11 +257,13 @@ must be made takes three: the card, the choice, Add to order.
   order". The totals show zero.
 - **Offline:** a tap still shows its line as Adding; when the command fails
   it becomes "Not added" with Retry, never a silent loss.
-- **Sold out** (ADR-109): the card stays in its place, sunken (the well's
-  fill, its photo in grey), its name struck and its name and price muted,
-  the "Sold out" warning chip under the description, and no "+": it cannot be
-  tapped. Never a fade: every word keeps full contrast (TECH-13, ADR-390). A screen reader hears "Latte, sold out". The clock is checked once
-  a minute, so it comes back when the trading day turns.
+- **Sold out** (ADR-109): the tile stays in its place, hatched in stripes of
+  its two grounds (its photo in grey), its name struck and its name and
+  price in the quiet ink, the "Sold out" chip at the right of its price,
+  and no count badge: it cannot be tapped or held. Never a fade: every word
+  keeps full contrast (TECH-13, ADR-390). A screen reader hears "Latte, sold
+  out". The clock is checked once a minute, so it comes back when the
+  trading day turns.
 - **A line moved on while its modal is open:** saving is shut, with why:
   "This has gone to the kitchen. Void it and add it again."
 - **Pay is shut:** "Nothing to pay yet.", "Resume this order to pay it.",
@@ -254,15 +279,16 @@ must be made takes three: the card, the choice, Add to order.
 ## Constraints
 
 - The totals and the two buttons never scroll away.
-- Every target is 48px or more: categories, filters and the Diet button,
-  the service control, the "+", the bin, the stepper, the folded totals. Save,
-  Send in the row, and Pay are 56px. The stepper and the bin stand 8px apart.
+- Every target is 48px or more: categories, Veg only, Diet and its filters,
+  the tiles (96px), the service control, the bin, the stepper, the folded
+  totals. Save, Send in the row, and Pay are 56px. The stepper and the bin
+  stand 8px apart. One target per tile: ADR-154's "+" is retired (ADR-430).
 - No label is cut off at 1024: Save is "Save" below `2xl`, Pay's arrow comes
   only from `2xl`, and Send joins the row only beside a plain Pay.
 - Every number is tabular and right-aligned.
-- Green is the one commit, Pay. Terracotta says where you are (the category)
-  and what to tap next (the "+"). The total is the heading ink.
-- A card looks finished with no photo.
+- Ink is the one commit, Pay, and says where you are (the category, a filter
+  on, a dish's count). Green and red are the diet marks' alone here.
+- A tile looks finished with no photo, and is never an empty icon.
 - A tap is never lost to a slow server: the line shows at once, and taps go
   in order, so the order exists before its second item.
 - Quantity and choices change only until the kitchen has the line (ADR-071,
@@ -276,10 +302,11 @@ must be made takes three: the card, the choice, Add to order.
 
 - **"Sort: Popular" and the list or grid switch** over the cards: nothing
   does either. Popular is a category instead.
-- **Search in the top bar, with Ctrl + K:** the search is over the
-  categories, as on the waiter's screen, and has no shortcut. It was in the
-  menu's head until ADR-381's audit: beside the title and the filters it took
-  a row of its own at 1024 and 1366, a row of dishes (TILL-3).
+- **Search in the top bar, with Ctrl + K:** the search is in the menu's head
+  and has no shortcut yet (Phase 19 Task 8 gives it `/`). ADR-381's audit
+  had moved it over the categories, when beside a serif title and four pills
+  it took a row of its own (TILL-3); beside Veg only and Diet it fits the
+  row at 1024 (ADR-430).
 - **"Also ordered with"** in the modal: nothing records what sells together.
 - **The modal's photo in an arch:** a plain block, and no block at all for an
   item with no photo (TILL-13).
@@ -287,9 +314,9 @@ must be made takes three: the card, the choice, Add to order.
   the menu has one.
 
 Changed: the design's "Bestseller" pill reads **Popular**, the word the menu
-uses, and a card's crown sits beside its price, not on the photo, so it
-stays when a short screen drops the card's top block. "Add Note" at the
-rail's head is the row under the lines only.
+uses, and is a category, not a crown on a tile (Phase 19, ADR-425). The
+tiles follow T04 (`mez Terminal Selling.dc.html`), not D03's cards (ADR-430).
+"Add Note" at the rail's head is the row under the lines only.
 **Send to kitchen** on this screen is ours: the design draws it on Tables,
 and a counter order has no other way to reach the kitchen (ADR-151).
 

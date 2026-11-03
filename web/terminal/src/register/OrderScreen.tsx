@@ -1,17 +1,18 @@
-// The order screen (D03): categories down the left, the menu in the middle, the
-// order on the right. A card's "+" rings the item up with its default choices;
-// the card itself opens the item modal (D04) when there is anything to choose
-// (ADR-154); the total never leaves the screen. Pay goes to /pay on the same order, the floor is /tables, a
+// The order screen (T04): categories down the left, the dishes in the middle,
+// the order on the right. A tap on a tile rings the dish up with its default
+// choices, or opens the item dialog (D04) when a choice is open; a hold of
+// 400 ms opens it always (ADR-430). The total never leaves the screen. Pay goes to /pay on the same order, the floor is /tables, a
 // settled bill is /orders/:id, and with no shift open the whole terminal waits
 // at /shift (ADR-148): each is a route of its own, and the order in front lives
 // above them all (terminal-context). ADR-151 records what this screen draws.
 //
-// The search stands over the categories (TILL-3), and on a short screen the
-// menu's chrome closes up, so a 1024x768 tablet shows six dishes.
+// Below `xl` the categories fold into one row above the tiles, so a 1024x768
+// tablet shows three columns, twelve dishes; the search stands in the menu's
+// head at every width (ADR-430).
 //
-// A waiter's is T02, the same screen rearranged (ADR-165): Popular first, three
-// cards across, and a rail that ends in Save and Send to Kitchen. The table,
-// the guests and how it is served are in the top bar (WaiterOrderBar).
+// A waiter's is T02, the same screen rearranged (ADR-165): Popular first, and
+// a rail that ends in Save and Send to Kitchen. The table, the guests and how
+// it is served are in the top bar (WaiterOrderBar).
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
@@ -25,7 +26,7 @@ import { useMenu } from "../../../shared/use-menu";
 import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
 import { useWaiterFrame } from "../shell/use-waiter-frame";
-import { CategorySidebar } from "./CategorySidebar";
+import { CategorySidebar, CategoryStrip } from "./CategorySidebar";
 import { TillFoot } from "./TillFoot";
 import { HistorySheet } from "./HistorySheet";
 import { ItemGrid } from "./ItemGrid";
@@ -38,17 +39,17 @@ import { useFreshRetry } from "../../../shared/use-fresh-retry";
 import { courseNamer } from "./rail-logic";
 import {
   addLineFor,
-  categoryIconKey,
   dietFilterActive,
   filterItems,
+  inOrderCounts,
   itemsForView,
   noDietFilter,
   ringsUpWith,
   searchItems,
   sidebarEntries,
-  type CardTap,
   type DietFilter,
   type MenuView,
+  type TileTap,
 } from "./register-logic";
 import { TicketPanels, type Panel } from "./TicketPanels";
 import { TicketsSheet } from "./TicketsSheet";
@@ -89,6 +90,11 @@ export function OrderScreen() {
     setQuery("");
     setSearchKey((k) => k + 1);
   };
+  // A category chosen, from the list or the strip, empties the search.
+  const choose = (next: MenuView) => {
+    setView(next);
+    clearSearch();
+  };
 
   const categories = useMemo(() => index?.menu.categories ?? [], [index]);
   const items = useMemo(() => index?.menu.items ?? [], [index]);
@@ -104,12 +110,10 @@ export function OrderScreen() {
   const filtering = dietFilterActive(diet);
   const title = searching ? "Search results" : (entries.find((e) => e.view === view)?.label ?? "All items");
 
-  const iconFor = useMemo(() => {
-    const byCategory = new Map(categories.map((c) => [c.id, categoryIconKey(c.name)]));
-    return (item: MenuItemResponse) => byCategory.get(item.category_id) ?? "utensils";
-  }, [categories]);
+  // How many of each dish the order holds, for the badge on its tile.
+  const inOrder = useMemo(() => inOrderCounts(ticket.order?.lines, ticket.pending), [ticket.order?.lines, ticket.pending]);
 
-  const ringUp = (item: MenuItemResponse, tap: CardTap) => {
+  const ringUp = (item: MenuItemResponse, tap: TileTap) => {
     if (!index) return;
     const modifiers = ringsUpWith(index.groupsFor(item), tap);
     if (modifiers) ticket.ringUp(addLineFor(item, modifiers));
@@ -162,21 +166,22 @@ export function OrderScreen() {
 
   return (
     <div className="flex min-w-0 flex-1">
-      <CategorySidebar
-        entries={entries}
-        chosen={searching ? null : view}
-        onChoose={(next) => {
-          setView(next);
-          clearSearch();
-        }}
-        // "Search": a longer placeholder is cut off in a 184px sidebar.
-        search={<SearchField key={searchKey} label="Search" onSearch={setQuery} />}
-        waiter={waiter}
-        foot={waiter ? undefined : <TillFoot />}
-      />
-      <section aria-label="Menu" className="flex min-w-0 flex-1 flex-col px-4 pt-4 short:pt-3 2xl:px-6 2xl:pt-5">
-        <MenuHeader title={title} filter={diet} onFilter={setDiet} />
-        <div className="min-h-0 flex-1 overflow-y-auto pb-4 pt-4 short:pb-3 short:pt-3 2xl:pb-6 2xl:pt-5">
+      <CategorySidebar entries={entries} chosen={searching ? null : view} onChoose={choose} waiter={waiter} foot={waiter ? undefined : <TillFoot />} />
+      {/* Each band keeps its own side padding, so a focus ring and a tile's count badge are never clipped by the scroll. */}
+      <section aria-label="Menu" className="flex min-w-0 flex-1 flex-col pt-4 short:pt-3 2xl:pt-5">
+        <div className="px-4 2xl:px-6">
+          <MenuHeader
+            title={title}
+            shown={shown.length}
+            search={<SearchField key={searchKey} label="Search the menu" onSearch={setQuery} />}
+            filter={diet}
+            onFilter={setDiet}
+          />
+        </div>
+        <div className="mt-1 xl:hidden">
+          <CategoryStrip entries={entries} chosen={searching ? null : view} onChoose={choose} />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3 short:pb-3 2xl:px-6 2xl:pb-6 2xl:pt-4">
           <MenuBody
             addHref={auth.kind === "signed_in" && auth.permissions.includes("menu.edit") ? backOffice.menu : null}
             state={menu.isPending ? "loading" : menu.isError && !menu.data ? "error" : "ready"}
@@ -192,12 +197,17 @@ export function OrderScreen() {
             <ItemGrid
               items={shown}
               groupsFor={(item) => index?.groupsFor(item) ?? []}
-              iconFor={iconFor}
               onTap={ringUp}
               soldOut={(item) => isSoldOut(item, new Date(now))}
-              dense={waiter}
+              inOrder={inOrder}
+              photos={index?.menu.till_photos === true}
             />
           </MenuBody>
+          {!waiter && (
+            <div className="mt-6 text-sm text-fg-3 xl:hidden">
+              <TillFoot inline />
+            </div>
+          )}
         </div>
       </section>
 

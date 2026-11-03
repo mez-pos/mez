@@ -133,6 +133,8 @@ var remoteRoutes = map[string]struct{}{
 	"PUT /api/v1/settings/rules":                     {},
 	"GET /api/v1/settings/tax":                       {},
 	"PUT /api/v1/settings/tax":                       {},
+	"GET /api/v1/settings/till":                      {},
+	"PUT /api/v1/settings/till":                      {},
 	"POST /api/v1/settings/tax-classes":              {},
 	"PUT /api/v1/settings/tax-classes/{id}":          {},
 	"POST /api/v1/settings/tax-classes/{id}/restore": {},

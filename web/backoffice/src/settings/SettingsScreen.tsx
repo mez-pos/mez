@@ -33,8 +33,10 @@ import { BackupSection } from "./BackupSection";
 import { PaymentsCard } from "./PaymentsCard";
 import { ShiftsSection } from "./ShiftsSection";
 import { TaxSection } from "./TaxSection";
+import { TillCard } from "./TillCard";
 import { usePayments } from "./use-payments";
 import { useSettings } from "./use-settings";
+import { useTill } from "./use-till";
 import { VenueSection } from "./VenueSection";
 
 export function SettingsScreen({ path }: { path: string }) {
@@ -61,6 +63,7 @@ function Frame({ section }: { section: SettingsSection }) {
   }, []);
   const venueDirty = useCallback((d: boolean) => reportDirty("venue", d), [reportDirty]);
   const paymentsDirty = useCallback((d: boolean) => reportDirty("payments", d), [reportDirty]);
+  const tillDirty = useCallback((d: boolean) => reportDirty("till", d), [reportDirty]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,6 +79,7 @@ function Frame({ section }: { section: SettingsSection }) {
               )}
               {api.data && <VenueSection venue={api.data.venue} onSave={api.saveVenue} onDirty={venueDirty} />}
               {api.data && <Payments onDirty={paymentsDirty} />}
+              {api.data && <Till onDirty={tillDirty} />}
             </>
           )}
           {section.id === "tax" && <TaxSection onDirty={reportDirty} />}
@@ -163,4 +167,13 @@ function Payments({ onDirty }: { onDirty: (dirty: boolean) => void }) {
   if (payments.data) return <PaymentsCard payments={payments.data} onSave={payments.save} onDirty={onDirty} />;
   if (payments.loading) return <p className="text-base text-fg-muted">Loading the payment settings</p>;
   return <EmptyState icon={<InboxIcon />} line={problemOf(payments.error).message} action={{ label: "Try again", onClick: payments.refetch }} />;
+}
+
+// How the till draws the menu (ADR-430), under the payments. It too reads and
+// saves on its own.
+function Till({ onDirty }: { onDirty: (dirty: boolean) => void }) {
+  const till = useTill();
+  if (till.data) return <TillCard till={till.data} onSave={till.save} onDirty={onDirty} />;
+  if (till.loading) return <p className="text-base text-fg-muted">Loading the till's settings</p>;
+  return <EmptyState icon={<InboxIcon />} line={problemOf(till.error).message} action={{ label: "Try again", onClick: till.refetch }} />;
 }

@@ -78,6 +78,9 @@ func menuETag(version int64) string {
 type menuResponse struct {
 	Version  int64  `json:"version"`
 	Currency string `json:"currency"`
+	// TillPhotos is the venue's "Show photos on the till" (ADR-430): whether
+	// a tile draws its dish's photo. Changing it moves the version.
+	TillPhotos bool `json:"till_photos"`
 
 	Stations       []stationResponse       `json:"stations"`
 	Courses        []courseResponse        `json:"courses"`
@@ -150,7 +153,7 @@ type modifierResponse struct {
 
 func toMenuResponse(m menu.Menu) menuResponse {
 	out := menuResponse{
-		Version: m.Version, Currency: m.Currency,
+		Version: m.Version, Currency: m.Currency, TillPhotos: m.TillPhotos,
 		Stations:       make([]stationResponse, len(m.Stations)),
 		Courses:        make([]courseResponse, len(m.Courses)),
 		Categories:     make([]categoryResponse, len(m.Categories)),

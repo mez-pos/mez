@@ -26,6 +26,8 @@ type Settings interface {
 	UpdateReceipt(ctx context.Context, venueID int64, in settings.ReceiptInput) error
 	Payments(ctx context.Context, venueID int64) (settings.Payments, error)
 	UpdatePayments(ctx context.Context, venueID int64, in settings.PaymentsInput) error
+	Till(ctx context.Context, venueID int64) (settings.TillInput, error)
+	UpdateTill(ctx context.Context, venueID int64, in settings.TillInput) error
 	PreviewReceipt(ctx context.Context, venueID int64, in settings.ReceiptInput, paperMM int) (settings.ReceiptPreview, error)
 	CreateTaxClass(ctx context.Context, venueID int64, in settings.TaxClassInput) (int64, error)
 	UpdateTaxClass(ctx context.Context, venueID, id int64, in settings.TaxClassInput) error
@@ -110,6 +112,7 @@ func (s *Server) mountSettings(mux *http.ServeMux) {
 	s.mountRulesSettings(mux)
 	s.mountReceiptSettings(mux)
 	s.mountPaymentSettings(mux)
+	s.mountTillSettings(mux)
 	s.mountBackupSettings(mux)
 }
 
