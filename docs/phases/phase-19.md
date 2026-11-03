@@ -128,7 +128,7 @@ touches it builds that repository too.
     send first. Save (park) keeps a place: the "..." or the foot, the task
     decides and says why; the waiter's foot keeps Save and Send. Checked at
     1024, 1366 and 1920 as a cashier and a waiter.
-  - [ ] **6b - The lines.** Collapsed: qty, the name at 17px, modifiers and
+  - [x] **6b - The lines.** Collapsed: qty, the name at 17px, modifiers and
     notes at 13px, the price, and "Sent 1:34 PM" quiet (from the order's
     tickets) or "Not sent" in mustard text. One line open at a time: its
     stepper (before the kitchen), Note, discount and bin (remove before the

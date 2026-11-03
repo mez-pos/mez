@@ -10,6 +10,13 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The rail's lines** (ADR-433, Phase 19 Task 6b; 2026-11-03). Seen on a
+  table's order of eight lines at 1366, 1024 and 1920, a line opened at
+  1366 and 1024, Note opening the line's sheet. **Not seen:** a voided or
+  comped line in the new row, a line with a discount, Ready on a line, an
+  Adding or Not added row, the waiter's rail with a course in the details
+  line and "Waits for" beside it, and a screen reader on the open line.
+
 - **The rail's head and foot** (ADR-432, Phase 19 Task 6a; 2026-11-03).
   Seen on the demo venue at 1024, 1366 and 1920 as the owner and at 1024
   and 1366 as a waiter. **Not seen:** a held order's head and foot (the

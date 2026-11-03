@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
-import { courseGroups, readyLines, sendLabel, sendPlan, sendPreview } from "./send-logic";
+import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview } from "./send-logic";
 
 const line = (id: number, course: number, extra: Partial<LineResponse> = {}): LineResponse =>
   ({ id, course, station: "kitchen", status: "active", sent: false, course_fired: false, ...extra }) as LineResponse;
@@ -118,5 +118,20 @@ describe("courseGroups", () => {
 
   it("reads a line with nowhere to go as with the kitchen: there is nothing to send", () => {
     expect(shape(order([line(2, 0, { station: "" })]))).toEqual([["No course", "sent", false, [2]]]);
+  });
+});
+
+describe("heldBack", () => {
+  it("is the lines a Send leaves for a course to be fired", () => {
+    // Course 1 has gone: course 2 and 3 wait to be fired; a line added to course 1 goes with Send.
+    const fired = order([line(2, 1, { sent: true, course_fired: true }), line(3, 2), line(4, 1, { course_fired: true }), line(5, 3), line(6, 2)]);
+    expect([...heldBack(fired)].sort()).toEqual([3, 5, 6]);
+  });
+  it("leaves out the first course while nothing has gone, since Send fires it", () => {
+    expect([...heldBack(order([line(2, 1), line(3, 2)]))]).toEqual([3]);
+  });
+  it("holds nothing in no course, nor without an order", () => {
+    expect(heldBack(order([line(2, 0)])).size).toBe(0);
+    expect(heldBack(undefined).size).toBe(0);
   });
 });

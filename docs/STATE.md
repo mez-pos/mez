@@ -50,7 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
+**Phase 19, Task 6b: the rail's lines**, 2026-11-03 (ADR-433). Each line
+is a 61px collapsed row: "2×", the name at 17px, its choices and notes at
+13px, the price, and where it stands: "Sent 1:34 PM", "Not sent" in
+mustard, "Waits for Dessert" for a course still to be fired (Send does not
+take it), or Ready. One line opens at a time, into view, with its stepper
+(before the kitchen), Note (the line's sheet: note, Modify, Discount, Comp,
+Remove or Void), a % from `xl` and the bin. "+ Note for the whole order"
+is one quiet row. Seven lines in view at 1366 and 1024, eight at 1920.
+Before it, **Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
 The head is one row: "#0142" in `text-number`, a hairline, the title over
 "1:32 PM · 2 guests" (not how it is served: the title says that), and the
 "...", whose ink badge still counts the open orders: T04's "4 open" button
@@ -60,33 +68,17 @@ a mustard count of what waits, shut with none, and Pay in ink; one sentence
 under them (why Pay is shut, or that a counter sale's payment sends what
 waits). Save is "Save for later" under the "...": the row's third place is
 Print's (6c). A waiter keeps Save and Send. Walked at 1024, 1366 and 1920.
-Before it, **Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
-order opens with "#0142": per venue, per trading day (an order at 1 AM
-carries on the night before's count), taken from a counter row in the
-opening transaction and recorded in `order.opened` (`number`,
-`trading_day`), with `orders.day_number` under a unique index (migration
-00059). The number is on the order, the open tickets, the day's orders,
-the kitchen's tickets and Coming next, and the audit; on screen it stands
-where the `ord_` id stood: under the rail's title, leading the open-orders
-rows, the history sheet's title, a counter ticket on the kitchen, the
-bills page (its column, its search, the panel), the waiter's table panel
-and the audit, and on paper (the kitchen ticket, the receipt, the credit
-note). An order from before numbers has none and is named by its
-table, invoice or time, never its id. Walked on the demo venue after the
-migration ran over its older orders.
 
 ## Next task
 
-**Phase 19, Task 6b: the rail's lines.** Collapsed: qty, the name at 17px,
-modifiers and notes at 13px, the price, and "Sent 1:34 PM" quiet (from the
-order's tickets: each has its `line_ids` and `at`) or "Not sent" in mustard
-text. One line open at a time: its stepper (before the kitchen), Note,
-discount and bin (remove before the kitchen, void after); Comp and changing
-its choices stay in the line's sheet, reached from the open line. Voided,
-comped, Ready, Adding and Not added keep their words. One quiet "Note for
-the whole order" row, the order's notes above it. Fit: 7 collapsed lines
-at 1366, 5 at 1024 (the head is about 70px and the foot about 210 since
-6a). The sketch is `.impeccable/mocks/decision/model-pick.html`.
+**Phase 19, Task 6c: print the bill.** A server action that queues the
+unpaid bill ("BILL - NOT A TAX INVOICE", no number: ADR-078 stands, the
+invoice is numbered at settlement) on the receipt printer, with its
+permission, an idempotency key and a test; Print in the rail's foot beside
+Send and Pay (the row's third place, ADR-432), and on the waiter's bill,
+whose comment still says no bill prints before payment. `escpos.Receipt`
+with an empty `InvoiceNo` already lays out "BILL - NOT A TAX INVOICE";
+nothing queues one. Task 15 adds the UPI QR with the amount to it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -343,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 and 6a done, ADR-426 to ADR-432; 6b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5, 6a and 6b done, ADR-426 to ADR-433; 6c next)

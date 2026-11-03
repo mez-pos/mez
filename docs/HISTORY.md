@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
+order opens with "#0142": per venue, per trading day (an order at 1 AM
+carries on the night before's count), taken from a counter row in the
+opening transaction and recorded in `order.opened` (`number`,
+`trading_day`), with `orders.day_number` under a unique index (migration
+00059). The number is on the order, the open tickets, the day's orders,
+the kitchen's tickets and Coming next, and the audit; on screen it stands
+where the `ord_` id stood: under the rail's title, leading the open-orders
+rows, the history sheet's title, a counter ticket on the kitchen, the
+bills page (its column, its search, the panel), the waiter's table panel
+and the audit, and on paper (the kitchen ticket, the receipt, the credit
+note). An order from before numbers has none and is named by its
+table, invoice or time, never its id. Walked on the demo venue after the
+migration ran over its older orders.
+
 **Phase 19, Task 4: register grid and tiles**, 2026-11-03 (ADR-430). T04's
 name-and-price tiles: the diet mark and name, the price with "GF" as a
 word, "Pick bread" when a tap cannot ring the dish up as it is, how many

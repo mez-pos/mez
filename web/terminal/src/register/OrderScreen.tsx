@@ -224,8 +224,8 @@ export function OrderScreen() {
           ticket={ticket}
           currency={index?.menu.currency ?? "INR"}
           names={names}
-          dietFor={(line) => index?.item(line.item_id)?.diet}
           onOpenLine={(line) => setPanel({ kind: "line", lineId: line.id })}
+          onDiscountLine={(line) => setPanel({ kind: "discount", lineId: line.id })}
           onVoidLine={(line) => setPanel({ kind: "void", lineId: line.id })}
           onNote={() => setPanel({ kind: "note" })}
           onDiscount={() => setPanel({ kind: "discount", lineId: null })}

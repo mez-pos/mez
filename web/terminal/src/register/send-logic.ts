@@ -41,6 +41,17 @@ export function sendPlan(order: OrderResponse | undefined): SendPlan {
   return { waiting: ready.length, firing: null, next };
 }
 
+/**
+ * The lines a Send leaves where they are: those in a course still to be fired,
+ * apart from the first course while nothing has gone (Send fires that one).
+ * The rail says "Waits for Dessert" on them, not "Not sent", which would ask
+ * for a Send that does not take them (ADR-433).
+ */
+export function heldBack(order: OrderResponse | undefined): ReadonlySet<number> {
+  const { fired, held, lowest } = waitingLines(order);
+  return new Set(held.filter((l) => fired || course(l) !== lowest).map((l) => l.id));
+}
+
 /** The lines whose ticket the kitchen has bumped: on the pass (ADR-090). */
 export function readyLines(order: OrderResponse | undefined): ReadonlySet<number> {
   const ready = new Set<number>();

@@ -17473,3 +17473,40 @@ Rejected: the "4 open" button from `2xl` (measured above); a two-row head (it co
 a row at 768, against 6b's fit of 7); "Dine-in" kept in the details line; Send hidden when
 nothing waits (Pay would move); Save kept in the row beside Print (no room at 1024).
 Cost: Save is two taps where it was one; the open orders are two taps from the badge.
+
+## ADR-433 - The rail's lines: collapsed rows, one open at a time, and where each stands with the kitchen
+2026-11 · Status: accepted. Phase 19 Task 6b. Builds on ADR-432; keeps ADR-072 (a line the kitchen has seen is voided, not changed) and ADR-073 (remove before the kitchen).
+Context: every line carried a stepper and a bin beside it, about 90px a line on a short screen,
+four in view at 1366. T04 draws collapsed rows (qty, name, choices, price, "Sent 1:34 PM" or
+"Not sent") with one line open to its stepper, Note, discount and bin. The fit numbers ask 7
+lines at 1366 and 5 at 1024.
+Decision:
+  1. **A collapsed row**: "2×", the name at 17px, its choices, notes, course (the waiter's) and
+     discount in one 13px line, the price, and under it where it stands. 61px; seven in view at
+     1366 and at 1024, all eight at 1920. The diet mark leaves the rail: the name keeps its
+     width, and the tile carries the mark.
+  2. **Where a line stands** (`lineState`): Ready on the pass; "Sent 1:34 PM", the time of the
+     first ticket that took it (from the order's tickets; "Sent" if none says); "Waits for
+     Dessert" quiet for a line in a course still to be fired (`heldBack`); else "Not sent" in
+     mustard with a hollow mark. The walk found three cakes saying "Not sent" beside a shut
+     Send: they waited for Dessert to be fired, and "Not sent" asked for a button that would
+     not take them. A line no station makes (a bottled drink) says nothing: Send never takes it,
+     and "Not sent" would wait for ever. A waiter's held line names its course once, under the
+     price, not again in its details.
+  3. **One line open at a time**, on the well's ground, brought into view when it opens (the last
+     line's tools were below the fold). A second tap closes it. The lines are keyed by the order
+     in front: line ids are per order, and a line open on one order must not open on the next.
+  4. **Its tools**: the stepper while the kitchen has not seen it, Note, a square % from `xl`,
+     and the bin (remove before the kitchen, void after). Note opens the line's sheet, which
+     holds the note field, Modify, Discount, Comp and Remove or Void: Comp and changing choices
+     live there. At 1024 the stepper (116px), Note (76), % and bin (48 each) and three gaps are
+     312px against 288, so the % gives way and the sheet has Discount.
+  5. **The order's note is one quiet row**, "+ Note for the whole order", under the order's notes.
+Seen: a table's order of eight lines (five sent, three waiting for Dessert, a line note) at
+1366, 1024 and 1920; the last line opened at 1366 and 1024; Note opening the line's sheet;
+nothing overflowing sideways. `make check`.
+Rejected: a "More" button beside Note (the row has no room at 1024, and Note's sheet already
+holds everything); the % kept at 1024 by wrapping the row (a bin alone on a second row); the
+diet mark kept (it cost the name 24px); "Not sent" on held lines.
+Cost: Comp and Modify are behind Note, two taps where the line's tap was one; at 1024 so is a
+line's discount.

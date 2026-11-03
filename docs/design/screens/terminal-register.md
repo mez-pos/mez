@@ -86,16 +86,28 @@ menu is T04's: name-and-price tiles, one target each.
     started." (TILL-10).
   - **A saved order**, on hold: the Held chip, "Saved: nothing can be
     added." and **Resume**.
-  - **The lines**, scrolling. Each: the diet mark and the name, what it comes
-    to, its choices in muted text, its notes, a line discount; at the right a
-    stepper for how many over a bin. A line the kitchen has seen shows "×2"
-    and no stepper. A Ready chip when its ticket is on the pass. A voided
-    line stays, struck through, with its chip and reason. A line still on its
-    way to the server is faint with "Adding"; one the server refused is in
-    danger with "Not added", **Retry** and **Remove**. A tap anywhere on a
-    line but its stepper and bin opens it.
-  - Under the lines: each note on the order, and **Add a note to this
-    order**.
+  - **The lines** (T04, ADR-433), scrolling, each one collapsed row: how
+    many ("2×"), the name at 17px, its choices, notes, course (the waiter's)
+    and discount in one quiet 13px line under it, what it comes to, and
+    under the price where it stands with the kitchen: "Sent 1:34 PM" quiet
+    (when the ticket that took it went), "Not sent" in mustard with a hollow
+    mark (Send will take it), "Waits for Dessert" quiet (a course still to
+    be fired: Send does not take it, so "Not sent" would ask for the wrong
+    button), or Ready in green on the pass. A voided line stays, struck
+    through, with its chip and reason; a comped one has its chip. No diet
+    mark: the name keeps its width. A line still on its way to the server is
+    faint with "Adding"; one the server refused says "Not added" in danger,
+    with **Retry** and **Remove**.
+  - **One line open at a time.** A tap opens it on the well's ground and
+    brings it into view; a second tap, or opening another, closes it. Under
+    it: the stepper while the kitchen has not seen it ("×2 with the kitchen"
+    once it has), **Note**, which opens the line's sheet (below), a square
+    **%** for its discount from `xl`, and the bin at the right, danger on its
+    tint: remove before the kitchen, Void after. On the 320px rail at 1024
+    the stepper, Note, the % and the bin do not fit one row, so the discount
+    is in the sheet there. Comp and changing its choices are in the sheet.
+  - Under the lines: each note on the order, then one quiet row, **+ Note for
+    the whole order**.
   - **The foot, never scrolls** (T04, ADR-432): the totals, folded (below);
     then **Send**, 56px, with how many lines wait for the kitchen in a
     mustard count, and **Pay** with what is owed, the one primary in ink,
@@ -135,10 +147,10 @@ at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
   at a table is always dine-in, and takeaway and delivery have no table), so
   a chip beside it would repeat it. Before the order opens the row stays, as
   it is how the service is chosen.
-- **A line** is about 90px: the name across the rail's whole width, then the
-  price and choices at the left and the stepper and the bin side by side
-  (8px apart) at the right. Beside a stepper and a bin on the first row, the
-  name would have about 60px at 1024.
+- **A line** is 61px collapsed. Measured on a table's order of eight lines
+  (2026-11-03): seven in view at 1366 and at 1024 (the fit numbers ask 7
+  and 5), all eight at 1920. A line whose choices or note run to two lines
+  at 1024 is 79px.
 - **The foot** is about 210px at both: the folded totals, Send and Pay, and
   its sentence. At 1024 Send is 128px and "Pay ₹290.00" has the rest.
 
@@ -184,7 +196,7 @@ The head and the foot stay in view and the choices scroll between them; on a
 
 Side panels on a desktop, bottom sheets on touch; one at a time.
 
-- **A line** (tap it): the stepper, or "2 × with the kitchen: void to
+- **A line** (Note on the open line): the stepper, or "2 × with the kitchen: void to
   change"; its notes and a field to add one; **Modify** (opens the item
   modal on the line), **Discount**, **Comp**, and **Remove (rung up by
   mistake)** before the kitchen has it, **Void** after. **Save**, or **Done**
@@ -244,8 +256,11 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |
 | Add to order | Adds the line with its choices, quantity and course, then its note | `line.added`, `note.added` | The modal closes |
 | Save changes | Sends what differs, in turn | `line.modified`, `line.qty_changed`, `note.added` | Closes. If only part was saved it closes and a toast says so |
-| Stepper on a line | Changes how many | `line.qty_changed` | |
-| Bin on a line | Before the kitchen has it, takes it off; after, opens Void | `line.voided` | Struck through, and off the total |
+| Tap a line | Opens it, closing any other; a second tap closes it | | Its tools under it |
+| Stepper on an open line | Changes how many | `line.qty_changed` | |
+| Note on an open line | Opens the line's sheet | | |
+| % on an open line (from `xl`) | Opens Discount on the line | | |
+| Bin on an open line | Before the kitchen has it, takes it off; after, opens Void | `line.voided` | Struck through, and off the total |
 | Void or Comp, reason, approver, PIN | | `line.voided`, `line.comped` | Struck through, or marked |
 | Discount, size, reason, approver, PIN | | `discount.applied` | A row under the line, or in the totals |
 | Pick a table | Opens Tables | | Seating there puts the order in front |

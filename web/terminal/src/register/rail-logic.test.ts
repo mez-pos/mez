@@ -6,6 +6,7 @@ import {
   foldedTax,
   guestsText,
   itemsText,
+  lineState,
   needsTable,
   payNote,
   railDetails,
@@ -242,5 +243,34 @@ describe("summaryTax", () => {
   it("names nothing for a venue that charges none", () => {
     expect(summaryTax({ totals: { tax: inr(0) } as OrderResponse["totals"] }, "INR")).toBeNull();
     expect(summaryTax(undefined, "INR")).toBeNull();
+  });
+});
+
+describe("lineState", () => {
+  const tz = "Asia/Kolkata";
+  const line = (id: number, extra: Partial<{ sent: boolean; status: "active" | "voided" | "comped"; station: string }> = {}) => ({
+    id,
+    sent: false,
+    status: "active" as const,
+    station: "kitchen",
+    ...extra,
+  });
+  const tickets = [
+    { line_ids: [1, 2], at: "2026-11-03T08:04:00Z" },
+    { line_ids: [3], at: "2026-11-03T08:20:00Z" },
+  ];
+  const cases: [string, Parameters<typeof lineState>, ReturnType<typeof lineState>][] = [
+    ["sent, with when its ticket went (T04)", [line(2, { sent: true }), tickets, false, tz], { word: "Sent 1:34 PM", tone: "quiet" }],
+    ["the first ticket that took it", [line(3, { sent: true }), tickets, false, tz], { word: "Sent 1:50 PM", tone: "quiet" }],
+    ["sent with no ticket to say when", [line(9, { sent: true }), tickets, false, tz], { word: "Sent", tone: "quiet" }],
+    ["not sent yet", [line(4), tickets, false, tz], { word: "Not sent", tone: "waiting" }],
+    ["held for a course still to be fired, which Send does not take", [line(5), tickets, false, tz, "Dessert"], { word: "Waits for Dessert", tone: "quiet" }],
+    ["on the pass", [line(1, { sent: true }), tickets, true, tz], { word: "Ready", tone: "ready" }],
+    ["voided or comped say so elsewhere", [line(1, { sent: true, status: "voided" }), tickets, false, tz], null],
+    // A bottled drink with no station never goes to a kitchen: "Not sent" would wait for ever.
+    ["a line no station makes says nothing", [line(6, { station: "" }), tickets, false, tz], null],
+  ];
+  it.each(cases)("%s", (_name, args, want) => {
+    expect(lineState(...args)).toEqual(want);
   });
 });

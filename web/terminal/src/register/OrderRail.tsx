@@ -23,7 +23,7 @@
 
 import { ArmchairIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
-import type { Diet, LineResponse } from "../../../shared/api-types";
+import type { LineResponse } from "../../../shared/api-types";
 import { Button, Confirm, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
@@ -36,7 +36,7 @@ import { RailFooter } from "./RailFooter";
 import { RailLines } from "./RailLines";
 import { needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
 import { ServiceControl } from "./ServiceControl";
-import { readyLines, sendPlan as planFor } from "./send-logic";
+import { heldBack, readyLines, sendPlan as planFor } from "./send-logic";
 import { chargeBlock as blockFor, chargeLabel as labelFor } from "../tender/tender-logic";
 import type { Ticket } from "./use-ticket";
 import type { DiscountResponse, ServiceType } from "../../../shared/api-types";
@@ -46,8 +46,10 @@ interface OrderRailProps {
   currency: string;
   /** Table names by id, from the floor. */
   names: ReadonlyMap<number, string>;
-  dietFor: (line: LineResponse) => Diet | undefined;
+  /** The line's sheet: its note, and Modify, Discount, Comp, Remove or Void. */
   onOpenLine: (line: LineResponse) => void;
+  /** A discount on one line. */
+  onDiscountLine: (line: LineResponse) => void;
   onVoidLine: (line: LineResponse) => void;
   onNote: () => void;
   onDiscount: () => void;
@@ -69,13 +71,16 @@ interface OrderRailProps {
 }
 
 export function OrderRail(props: OrderRailProps) {
-  const { ticket, currency, names, dietFor, onOpenLine, onVoidLine, onNote, onDiscount, onOrders, onHistory, onPastBills, onTables, onPay, onFail } = props;
+  const { ticket, currency, names, onOpenLine, onDiscountLine, onVoidLine, onNote, onDiscount, onOrders, onHistory, onPastBills, onTables, onPay, onFail } =
+    props;
   const { waiter = false, courseName, onSaved } = props;
   const [clearing, setClearing] = useState(false);
   const [confirmingSend, setConfirmingSend] = useState(false);
   const [tab, setTab] = useState<"order" | "courses">("order");
   const { order, orderId, opening } = ticket;
   const plan = planFor(order);
+  // The lines a Send leaves for a course to be fired, with the course's name.
+  const waitsFor = new Map([...heldBack(order)].map((id) => [id, courseName?.(order?.lines.find((l) => l.id === id)?.course) ?? "the next course"]));
   const service = serviceOf(order, opening);
   const where = order ?? opening;
   const title = railTitle(where, service, names);
@@ -211,11 +216,15 @@ export function OrderRail(props: OrderRailProps) {
         />
       ) : (
         <RailLines
+          // Line ids are per order: a line open on one order must not open on the next.
+          key={orderId ?? "new"}
           order={order}
           pending={ticket.pending}
           ready={readyLines(order)}
-          dietFor={dietFor}
+          timezone={timezone}
+          waitsFor={waitsFor}
           onOpenLine={onOpenLine}
+          onDiscountLine={onDiscountLine}
           onVoidLine={onVoidLine}
           onRemoveLine={(line) => ticket.removeLine(line.id).catch(onFail(`Couldn't remove ${line.name}`))}
           onQty={(line, next) => ticket.changeQty(line.id, line.qty, next).catch(onFail(`Couldn't change ${line.name}`))}

@@ -1,26 +1,31 @@
-// The order's lines (D03): a diet mark and the name, what it comes to, its
-// choices and notes, a stepper for how many and a bin. The lines scroll; the
-// totals under them do not. Every figure is the server's projection, never
-// arithmetic done here. A voided line stays, struck through: nothing is hidden.
+// The order's lines (T04, Phase 19 Task 6b, ADR-433). Each is one collapsed
+// row: how many, the name at 17px, its choices and notes at 13px, what it
+// comes to, and under the price where it stands with the kitchen, "Sent 1:34
+// PM" quietly or "Not sent" in mustard (Ready on the pass). Every figure is
+// the server's projection, never arithmetic done here. A voided line stays,
+// struck through, with its chip and reason: nothing is hidden.
 //
-// A line the kitchen has not seen can be stepped and removed here. One it has
-// seen cannot change quantity: its bin asks a manager to void it (ADR-072).
+// A tap opens one line at a time, and its tools under it: the stepper while
+// the kitchen has not seen it (one it has seen cannot change quantity: it is
+// voided and rung up again, ADR-072), Note, which opens the line's sheet
+// (its note, and Modify, Discount, Comp, Remove or Void), the discount from
+// `xl`, and the bin: remove before the kitchen, void after. On the 320px rail
+// at 1024 the stepper, Note, the discount and the bin do not fit one row, so
+// the discount waits in the sheet there. A second tap closes the line.
 //
-// On a tall screen the stepper stands over the bin, beside the line. On a
-// short one (TILL-2) they sit side by side with the tap gap, under the name and
-// beside the price, so a line is about 90px, not 130, and a 768-tall till shows
-// four. The name keeps the rail's whole width: beside a stepper and a bin it
-// would have 60px at 1024. The line's button is its name, and its hit area is
-// stretched over the whole line, under the stepper and the bin, so the layout
-// can move the parts about and the whole line still opens its sheet.
+// Collapsed, seven lines stand in view at 1366 and five at 1024 (the fit
+// numbers): the stepper and the bin no longer stand beside every line.
 
-import { Trash2Icon } from "lucide-react";
-import type { Diet, LineResponse, Money as Amount, NoteResponse, OrderResponse } from "../../../shared/api-types";
-import { Button, Money, Qty, StatusChip } from "../../../shared/ui";
+import { PercentIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { LineResponse, Money as Amount, NoteResponse, OrderResponse } from "../../../shared/api-types";
+import { formatMoney } from "../../../shared/money";
+import { Button, buttonClass, Money, Qty, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 import { humanise } from "../../../shared/ui/timeline-entries";
 import { lineActions } from "./cart-logic";
-import { DietMark } from "../../../shared/ui/DietMark";
+import { lineState, type LineState } from "./rail-logic";
 import type { PendingLine } from "./ticket-queue";
 
 interface RailLinesProps {
@@ -28,10 +33,15 @@ interface RailLinesProps {
   pending: readonly PendingLine[];
   /** Lines whose ticket is on the pass (ADR-090). */
   ready: ReadonlySet<number>;
-  dietFor: (line: LineResponse) => Diet | undefined;
+  /** The venue's zone, for when a line was sent. */
+  timezone: string | null;
+  /** The course each held-back line waits for, by line id: Send does not take these. */
+  waitsFor: ReadonlyMap<number, string>;
+  /** The line's sheet: its note, and Modify, Discount, Comp, Remove or Void. */
   onOpenLine: (line: LineResponse) => void;
   onVoidLine: (line: LineResponse) => void;
   onRemoveLine: (line: LineResponse) => void;
+  onDiscountLine: (line: LineResponse) => void;
   onQty: (line: LineResponse, next: number) => void;
   onRetry: (key: string) => void;
   onDrop: (key: string) => void;
@@ -45,18 +55,26 @@ interface RailLinesProps {
 const negate = (a: Amount): Amount => ({ ...a, minor: -a.minor });
 const modifierText = (mods: readonly { name: string }[] | undefined): string => (mods ?? []).map((m) => m.name).join(", ");
 
+// A row runs to the rail's edges, so an open line's ground does too.
+const edge = "-mx-4 px-4 2xl:-mx-5 2xl:px-5";
+const grid = "grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2.5 py-2 text-left";
+// A square button with no word: its name is in its label. Size by class, as the button's own padding would win.
+const square = (variant: "secondary" | "danger") => cx(buttonClass(variant, null), "size-tap shrink-0");
+
 export function RailLines(props: RailLinesProps) {
-  const { order, pending, ready, dietFor, onOpenLine, onVoidLine, onRemoveLine, onQty, onRetry, onDrop, onNote, courseName, clear } = props;
+  const { order, pending, ready, timezone, waitsFor, onOpenLine, onVoidLine, onRemoveLine, onDiscountLine, onQty, onRetry, onDrop, onNote, courseName, clear } =
+    props;
+  const [openId, setOpenId] = useState<number | null>(null);
   const empty = (order?.lines.length ?? 0) === 0 && pending.length === 0;
   const orderNotes = order?.notes.filter((n) => n.scope === "order") ?? [];
   const paid = order?.tenders.some((t) => t.status !== "voided") ?? false;
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 short:py-2 2xl:px-5">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-1 2xl:px-5">
       {empty ? (
         <div className="py-12 text-center short:py-8">
-          <p className="font-serif text-xl text-fg-muted">No items yet</p>
-          <p className="mt-1.5 text-sm text-fg-muted">Tap a dish to start the order</p>
+          <p className="font-title text-xl text-fg-3">No items yet</p>
+          <p className="mt-1.5 text-sm text-fg-3">Tap a dish to start the order</p>
         </div>
       ) : (
         <ol>
@@ -64,12 +82,15 @@ export function RailLines(props: RailLinesProps) {
             <OrderLine
               key={line.id}
               line={line}
-              diet={dietFor(line)}
-              course={courseName?.(line) ?? null}
+              state={lineState(line, order.tickets, ready.has(line.id), timezone, waitsFor.get(line.id) ?? null)}
+              // A line waiting for its course says so under the price, not twice.
+              course={waitsFor.has(line.id) ? null : (courseName?.(line) ?? null)}
               notes={order.notes}
-              ready={ready.has(line.id)}
               paid={paid}
-              onOpen={() => onOpenLine(line)}
+              open={openId === line.id}
+              onToggle={() => setOpenId((id) => (id === line.id ? null : line.id))}
+              onNote={() => onOpenLine(line)}
+              onDiscount={() => onDiscountLine(line)}
               onVoid={() => onVoidLine(line)}
               onRemove={() => onRemoveLine(line)}
               onQty={(next) => onQty(line, next)}
@@ -82,28 +103,26 @@ export function RailLines(props: RailLinesProps) {
       )}
       {clear && clear.count > 0 && (
         <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={clear.onClear}
-            className="inline-flex min-h-tap items-center gap-2 rounded-pill bg-danger-tint px-4 text-base font-semibold text-danger outline-offset-2 outline-focus hover:bg-danger-tint-hover focus-visible:outline-2"
-          >
+          <Button variant="danger" size="tap" onClick={clear.onClear}>
             <Trash2Icon aria-hidden="true" size={16} />
             Clear
-          </button>
+          </Button>
         </div>
       )}
       {orderNotes.map((n) => (
-        <p key={n.seq} className="mt-3 rounded border border-line bg-sunken p-3 text-sm text-fg-2">
+        <p key={n.seq} className="mt-2 rounded border border-line bg-sunken p-3 text-sm text-fg-2">
           Note: {n.text}
         </p>
       ))}
+      {/* One quiet row (T04): a note is the exception, not a step of every order. */}
       <button
         type="button"
         disabled={!order}
         onClick={onNote}
-        className="mt-3 flex min-h-tap w-full items-center rounded bg-raised-high px-4 text-base text-fg-muted outline-offset-2 outline-focus hover:bg-sunken focus-visible:outline-2 disabled:opacity-40"
+        className={cx("my-1 flex min-h-tap w-full items-center gap-2 rounded px-1 text-base text-fg-3 hover:bg-raised-high disabled:opacity-40", focusButton)}
       >
-        Add a note to this order
+        <PlusIcon aria-hidden="true" size={16} />
+        Note for the whole order
       </button>
     </div>
   );
@@ -111,86 +130,98 @@ export function RailLines(props: RailLinesProps) {
 
 interface OrderLineProps {
   line: LineResponse;
-  diet: Diet | undefined;
+  state: LineState | null;
   course: string | null;
   notes: readonly NoteResponse[];
-  ready: boolean;
   paid: boolean;
-  onOpen: () => void;
+  open: boolean;
+  onToggle: () => void;
+  onNote: () => void;
+  onDiscount: () => void;
   onVoid: () => void;
   onRemove: () => void;
   onQty: (next: number) => void;
 }
 
-function OrderLine({ line, diet, course, notes, ready, paid, onOpen, onVoid, onRemove, onQty }: OrderLineProps) {
+const stateTone: Record<LineState["tone"], string> = {
+  quiet: "text-fg-3",
+  waiting: "font-semibold text-highlight-text",
+  ready: "font-semibold text-success",
+};
+
+function OrderLine({ line, state, course, notes, paid, open, onToggle, onNote, onDiscount, onVoid, onRemove, onQty }: OrderLineProps) {
   const can = lineActions(line, paid);
+  const row = useRef<HTMLLIElement>(null);
+  // An opened line near the foot brings its tools into view.
+  useEffect(() => {
+    if (open) row.current?.scrollIntoView?.({ block: "nearest" });
+  }, [open]);
   const voided = line.status === "voided";
   const mine = notes.filter((n) => n.scope === "line" && n.line_id === line.id);
   const bin = can.remove ? { label: `Remove ${line.name}`, act: onRemove } : can.void ? { label: `Void ${line.name}`, act: onVoid } : null;
+  // Its choices, notes, course and discount, in one quiet line under the name.
+  const details = [
+    modifierText(line.modifiers),
+    ...mine.map((n) => `Note: ${n.text}`),
+    course,
+    line.discount.minor > 0 ? `Discount ${formatMoney(negate(line.discount))}` : null,
+  ].filter(Boolean);
 
   return (
-    <li className="relative isolate grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] gap-x-3 border-b border-line-soft py-3.5 short:gap-y-1 short:py-2">
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={`${line.qty} ${line.name}${line.status === "active" ? "" : `, ${line.status}`}`}
-        className={cx(
-          "col-start-1 row-start-1 text-left outline-none short:col-span-2 short:col-start-1",
-          // The hit area, the hover and the focus ring are the whole line's.
-          "after:absolute after:inset-0 after:-z-10 after:rounded after:outline-offset-2 after:outline-focus hover:after:bg-raised-high focus-visible:after:outline-2",
-        )}
-      >
-        <span className={cx("flex items-start gap-2", voided && "line-through opacity-60")}>
-          <DietMark diet={diet} />
-          <span className="text-base font-bold">{line.name}</span>
+    <li ref={row} className={cx("border-b border-line", edge, open && "bg-sunken")}>
+      <button type="button" aria-expanded={open} onClick={onToggle} className={cx(grid, "rounded", focusButton, !open && "hover:bg-raised-high")}>
+        <span className="pt-px text-base font-semibold tabular-nums text-fg-2">{line.qty}×</span>
+        <span className="min-w-0">
+          <span className={cx("block text-lg font-semibold leading-tight", voided && "text-fg-3 line-through")}>{line.name}</span>
+          {details.length > 0 && <span className={cx("mt-0.5 block text-sm text-fg-2", voided && "line-through")}>{details.join(" · ")}</span>}
+          {line.status !== "active" && (
+            <span className="mt-1 flex items-center gap-2">
+              <StatusChip status={{ kind: "line", status: line.status }} />
+              {line.reason_code && <span className="text-sm text-fg-3">{humanise(line.reason_code)}</span>}
+            </span>
+          )}
+        </span>
+        <span className="flex flex-col items-end">
+          <Money
+            amount={line.gross}
+            tone={line.status === "active" ? "default" : "muted"}
+            className={cx("text-base font-semibold", voided && "line-through")}
+          />
+          {state && (
+            <span className={cx("mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-sm", stateTone[state.tone])}>
+              {state.tone === "waiting" && <span aria-hidden="true" className="size-2 rounded-[2px] border-[1.5px] border-current" />}
+              {state.word}
+            </span>
+          )}
         </span>
       </button>
-      {/* Taps here fall through to the line's button underneath. */}
-      <div className="pointer-events-none col-start-1 row-start-2 mt-0.5 short:mt-0 short:self-center">
-        <Money
-          amount={line.gross}
-          tone={line.status === "active" ? "default" : "muted"}
-          className={cx("block text-left font-semibold text-fg-heading", voided && "line-through")}
-        />
-        {ready && !voided && <StatusChip status={{ kind: "kitchen", status: "ready" }} className="mt-1.5" />}
-        {line.status !== "active" && (
-          <span className="mt-1.5 flex items-center gap-2">
-            <StatusChip status={{ kind: "line", status: line.status }} />
-            {line.reason_code && <span className="text-sm text-fg-muted">{humanise(line.reason_code)}</span>}
-          </span>
-        )}
-        {line.modifiers && line.modifiers.length > 0 && (
-          <span className={cx("mt-1 block text-sm text-fg-muted", voided && "line-through")}>{modifierText(line.modifiers)}</span>
-        )}
-        {course && <span className="mt-1 block text-sm font-semibold text-attention-text">{course}</span>}
-        {mine.map((n) => (
-          <span key={n.seq} className="mt-1 block text-sm text-fg-2">
-            Note: {n.text}
-          </span>
-        ))}
-        {line.discount.minor > 0 && (
-          <span className="mt-1 flex gap-2 text-sm text-fg-muted">
-            Discount <Money amount={negate(line.discount)} />
-          </span>
-        )}
-      </div>
-      <div className="col-start-2 row-span-2 row-start-1 flex flex-col items-end gap-1 self-start short:row-span-1 short:row-start-2 short:flex-row short:items-center short:gap-tap-gap">
-        {can.change ? (
-          <Qty value={line.qty} onChange={onQty} label={line.name} />
-        ) : (
-          <span className="font-mono text-base font-semibold tabular-nums text-fg-2">×{line.qty}</span>
-        )}
-        {bin && (
-          <button
-            type="button"
-            aria-label={bin.label}
-            onClick={bin.act}
-            className="flex size-tap items-center justify-center rounded-round text-danger outline-offset-2 outline-focus hover:bg-danger-tint focus-visible:outline-2"
-          >
-            <Trash2Icon aria-hidden="true" size={18} />
-          </button>
-        )}
-      </div>
+      {open && (
+        <div className="flex items-center gap-tap-gap pb-3 pt-1">
+          {can.change ? (
+            <Qty value={line.qty} onChange={onQty} label={line.name} />
+          ) : (
+            <span className="text-sm text-fg-2">
+              <span className="tabular-nums">×{line.qty}</span> {line.status === "active" ? "with the kitchen" : line.status}
+            </span>
+          )}
+          <Button size="tap" onClick={onNote}>
+            Note
+          </Button>
+          {can.discount && (
+            // From xl: beside the stepper, Note and the bin, 1024's 288px has no room for it.
+            <div className="hidden xl:block">
+              <button type="button" className={square("secondary")} aria-label={`Discount ${line.name}`} onClick={onDiscount}>
+                <PercentIcon aria-hidden="true" size={18} />
+              </button>
+            </div>
+          )}
+          {bin && (
+            <button type="button" className={cx(square("danger"), "ml-auto")} aria-label={bin.label} onClick={bin.act}>
+              <Trash2Icon aria-hidden="true" size={18} />
+            </button>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -201,20 +232,23 @@ interface PendingRowProps {
   onDrop: (key: string) => void;
 }
 
+// A tap on its way, in the same shape: faint with "Adding", or "Not added" with Retry.
 function PendingRow({ line, onRetry, onDrop }: PendingRowProps) {
   const failed = line.status === "failed";
   const { command } = line;
   return (
-    <li className="border-b border-line-soft py-3.5 short:py-2" aria-busy={!failed}>
-      <div className={cx("flex items-baseline gap-2", !failed && "text-fg-faint")}>
-        <span className="font-mono text-sm tabular-nums">{command.qty}×</span>
-        <span className="text-base font-medium">{command.name}</span>
-        <span className="ml-auto text-meta uppercase">{failed ? "Not added" : "Adding"}</span>
+    <li className={cx("border-b border-line", edge)} aria-busy={!failed}>
+      <div className={cx(grid, !failed && "text-fg-3")}>
+        <span className="pt-px text-base font-semibold tabular-nums">{command.qty}×</span>
+        <span className="min-w-0">
+          <span className="block text-lg font-semibold leading-tight">{command.name}</span>
+          {command.modifiers.length > 0 && <span className="mt-0.5 block text-sm">{modifierText(command.modifiers)}</span>}
+        </span>
+        <span className={cx("whitespace-nowrap pt-0.5 text-sm font-semibold", failed ? "text-danger" : "text-fg-3")}>{failed ? "Not added" : "Adding"}</span>
       </div>
-      {command.modifiers.length > 0 && <p className="mt-1 text-sm text-fg-faint">{modifierText(command.modifiers)}</p>}
       {failed && (
-        <>
-          <p className="mt-2 text-sm text-danger">{line.error}</p>
+        <div className="pb-3">
+          <p className="text-sm text-danger">{line.error}</p>
           {line.uncertain && (
             <p className="mt-1 text-sm text-fg-2">It may already be on the order. Retry sends the same line again, once; it is never added twice.</p>
           )}
@@ -226,7 +260,7 @@ function PendingRow({ line, onRetry, onDrop }: PendingRowProps) {
               </Button>
             )}
           </div>
-        </>
+        </div>
       )}
     </li>
   );

@@ -171,3 +171,33 @@ export function payNote(order: Pick<OrderResponse, "channel" | "table_id"> | und
   if (!order || !closesWhenPaid(order)) return null;
   return unsentWords(waiting, true);
 }
+
+/** What a collapsed line says under its price (T04): "Sent 1:34 PM" quietly, "Not sent" in mustard, or "Ready" on the pass. */
+export interface LineState {
+  readonly word: string;
+  readonly tone: "quiet" | "waiting" | "ready";
+}
+
+/**
+ * Where an active line stands with the kitchen: on the pass, sent (with when
+ * the ticket that took it went, from the order's tickets), held for a course
+ * still to be fired ("Waits for Dessert": Send does not take it, ADR-433), or
+ * not sent yet. Null for a voided or comped line, whose chip says what
+ * happened to it, and for a line no station makes (a bottled drink): it never
+ * goes to a kitchen, and Send never takes it.
+ */
+export function lineState(
+  line: Pick<LineResponse, "id" | "sent" | "status" | "station">,
+  tickets: readonly { readonly line_ids: readonly number[]; readonly at: string }[],
+  ready: boolean,
+  timezone: string | null,
+  /** The course it waits for, when it is held back; null when Send would take it. */
+  heldFor: string | null = null,
+): LineState | null {
+  if (line.status !== "active" || !line.station) return null;
+  if (ready) return { word: "Ready", tone: "ready" };
+  if (!line.sent && heldFor) return { word: `Waits for ${heldFor}`, tone: "quiet" };
+  if (!line.sent) return { word: "Not sent", tone: "waiting" };
+  const ticket = tickets.find((t) => t.line_ids.includes(line.id));
+  return { word: ticket ? `Sent ${venueTime(ticket.at, timezone)}` : "Sent", tone: "quiet" };
+}
