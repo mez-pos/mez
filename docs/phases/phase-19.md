@@ -111,6 +111,37 @@ touches it builds that repository too.
   to its stepper, Note, discount and bin. One quiet "Note for the whole
   order" row. Foot: "5 items · incl. GST ₹41.90", Total at 28px, Print,
   Send with the unsent count, Pay at 56px. Fit: 7 collapsed lines at 1366.
+  Split in three on 2026-11-03: the lines are a redesign of their own, and
+  Print needs a server action nothing has yet (no unpaid bill is printed
+  today; the waiter's bill cites ADR-078 for that).
+  - [ ] **6a - Head and foot.** The head: "#0142" in `text-number`, ink,
+    one hairline before "Table 6" (`text-title`, smaller below `xl` if the
+    1024 rail needs it) over "Dine-in · 1:32 PM"; nothing for an order
+    from before numbers. Guests as words in that line ("2 guests"): no event
+    changes covers once an order opens (`02-domain.md`), so a button would
+    do nothing. "4 open" as a button that opens the open-orders sheet from
+    `xl`; below it the count stays a badge on the "..." (ADR-393), since
+    the 320px rail at 1024 cannot hold the token, the name and two more
+    buttons. The foot: "5 items · incl. GST ₹41.90" on one line (a tap
+    still opens the tax rows), Total at 28px, Send with the unsent count in
+    a mustard badge, Pay at 56px, and one sentence under them when Pay will
+    send first. Save (park) keeps a place: the "..." or the foot, the task
+    decides and says why; the waiter's foot keeps Save and Send. Checked at
+    1024, 1366 and 1920 as a cashier and a waiter.
+  - [ ] **6b - The lines.** Collapsed: qty, the name at 17px, modifiers and
+    notes at 13px, the price, and "Sent 1:34 PM" quiet (from the order's
+    tickets) or "Not sent" in mustard text. One line open at a time: its
+    stepper (before the kitchen), Note, discount and bin (remove before the
+    kitchen, void after); Comp and changing its choices stay in the line's
+    sheet, reached from the open line. Voided, comped, Ready, Adding and Not
+    added keep their words. One quiet "Note for the whole order" row; the
+    order's notes above it. Fit: 7 collapsed lines at 1366, 5 at 1024.
+  - [ ] **6c - Print the bill.** A server action that queues the unpaid
+    bill ("BILL - NOT A TAX INVOICE", no number: ADR-078 stands, the
+    invoice is numbered at settlement) on the receipt printer, with its
+    permission, an idempotency key and a test; Print in the rail's foot
+    beside Send and Pay, and on the waiter's bill. Task 15 adds the UPI QR
+    with the amount to this bill.
 - [ ] **Task 7 - The item dialog.** Up to 720px, no photo pane; choice
   groups as rows with "Required · pick 1" chips that turn green; options as
   48px rows in three columns with surcharges; course as a segmented

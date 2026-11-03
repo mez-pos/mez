@@ -81,16 +81,18 @@ and the waiter.
 
 ## Next task
 
-**Phase 19, Task 6: the order rail.** The head led by the daily number,
-"#0142" in `text-number` (Task 5 put it under the title; ADR-426: Geist 700
-tabular, always ink, never boxed, one hairline between it and the table's
-name), then "Table 6" over "Dine-in · 1:32 PM", guests and "4 open" as
-buttons. Collapsed lines (qty, name, modifiers, price, "Sent 1:34 PM" or
-"Not sent"); a tapped line expands to its stepper, Note, discount and bin.
-One quiet "Note for the whole order" row. Foot: "5 items · incl. GST
-₹41.90", Total at 28px, Print, Send with the unsent count, Pay at 56px.
-Fit: 7 collapsed lines at 1366, 5 at 1024. Read the plan's "The register"
-section (its Rail bullet) and `terminal-register.md`.
+**Phase 19, Task 6a: the rail's head and foot.** Task 6 was split in three
+on 2026-11-03 (the phase file has each part): 6a the head and foot, 6b the
+lines, 6c printing the unpaid bill, which needs a server action nothing has
+yet. 6a: "#0142" leads the head in `text-number` (Task 5 put it under the
+title; ADR-426: Geist 700 tabular, always ink, never boxed, one hairline
+before the table's name), "Table 6" over "Dine-in · 1:32 PM · 2 guests",
+"4 open" as a button from `xl` (the count stays a badge on the "..." below
+it); the foot's "5 items · incl. GST ₹41.90" on one line, Total at 28px,
+Send with a mustard count, Pay at 56px, and where Save goes, decided and
+recorded. Read the plan's "The register" section (its Rail bullet) and
+`terminal-register.md`; the chosen sketch is
+`.impeccable/mocks/decision/model-pick.html` on this machine.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -347,4 +349,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 done, ADR-426 to ADR-431; Task 6 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 done, ADR-426 to ADR-431; Task 6 split in three, 6a next)
