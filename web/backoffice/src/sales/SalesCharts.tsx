@@ -14,11 +14,11 @@ import { Nothing } from "../dashboard/Panel";
 import { byBills, byTotal, namedBars, ringGradient, serviceName, services, slices, trend, type Slice, type TrendBar } from "./overview-logic";
 import { periodText, shares } from "./sales-logic";
 
-// The chart colours are the sheet's own, in the design's order: green,
-// terracotta, mustard, then the quieter inks for what is left (tokens.md).
-const serviceFills = { dine_in: "bg-accent", takeaway: "bg-attention", delivery: "bg-highlight" } as const;
-const serviceColours = { dine_in: "var(--accent)", takeaway: "var(--attention)", delivery: "var(--highlight)" } as const;
-const ringColours = ["var(--accent)", "var(--attention)", "var(--highlight)", "var(--chip-warning-fg)", "var(--fg-faint)", "var(--line-strong)"];
+// The chart colours are the sheet's series, in order: ink, mustard, then
+// the quieter inks for what is left (tokens.md, "Charts").
+const serviceFills = { dine_in: "bg-series-1", takeaway: "bg-series-2", delivery: "bg-series-3" } as const;
+const serviceColours = { dine_in: "var(--series-1)", takeaway: "var(--series-2)", delivery: "var(--series-3)" } as const;
+const ringColours = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)", "var(--series-6)"];
 
 /** The dot beside a legend's word, in a colour that is data. */
 function Dot({ colour, className }: { colour: string; className?: string }) {
@@ -193,7 +193,7 @@ export function TopSelling({ report }: { report: SalesReport }) {
   );
 }
 
-const methodFills = ["bg-accent", "bg-attention", "bg-highlight", "bg-fg-faint"];
+const methodFills = ["bg-series-1", "bg-series-2", "bg-series-3", "bg-series-4"];
 
 export function PaymentBars({ report }: { report: SalesReport }) {
   const payments = report.totals.payments;

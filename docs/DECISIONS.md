@@ -17183,3 +17183,56 @@ kitchen columns at 1366 (six tickets, below the fit number); lowering the kitche
 meet the height budget; carrying the platform board's raises onto the token unasked.
 Cost: Tasks 4, 6, 9b and 12a's text and the plan's kitchen paragraphs now point at
 `tokens.md`; a session on another machine has no surface brief and reads the contract here.
+
+## ADR-427 - The faces cut and the tokens in code: Geist, the roles kept, the type scaled by a variable
+2026-11 · Status: accepted. Phase 19 Task 2a. Builds on ADR-425 and ADR-426; keeps ADR-397 (the guest's fonts), ADR-403 and ADR-423.
+Context: Task 2a puts `tokens.md` into `tokens.css`, the preset and the fonts. Three things
+in it were not settled by the sheet: how the device's text size scales type, what the old
+roles become so four hundred call sites keep rendering, and the Android app's own page,
+whose build copies the old faces by name.
+Decision:
+  1. **The faces.** Geist and Geist Mono instanced to weights 400 to 700 and subset to Latin
+     with `tnum` and `case` kept: 18 and 14 KB. Noto Sans Devanagari, Kannada, Tamil, Telugu
+     and Malayalam at `wdth` 100, every layout feature kept, each declared with its own
+     script block alone as its `unicode-range`: a shared character (the danda) in one range
+     would have a Kannada menu fetch Devanagari. The guest declares Geist alone (18 KB of its
+     72) and names the Noto faces in its stack, so a phone that has them uses them.
+     `web/shared/fonts/build-fonts.py` cuts all seven from the upstream files in one command.
+     Fraunces' licence moves to `brand/`, beside the wordmark drawn from it; no Fraunces file
+     ships.
+  2. **Type scales by `--text-scale`, not by the root's font size.** `tokens.md` said "sizes
+     in rem"; the root is kept at the browser's 16px on purpose (a 15px root once made every
+     spacing class 6% small), so each size is `max(floor, px x scale)`. Task 22a sets the
+     scale per device; `tokens.md` is corrected.
+  3. **The roles keep their names.** `accent` is ink, light at night; `attention` points at
+     the ink roles; `fg-heading` is `fg`; `font-serif`, `font-mono` and `font-script` are
+     Geist, the serif class at 650; the chip tone `accent` is `danger`. New: `selected`,
+     `highlight-text` and `-tint`, `danger-fg`, `status-neutral`, `rule-<tone>`,
+     `text-title`, `text-number`, `font-receipt`, `rounded-button`, `w-pass`, `--tile` and
+     `--ticket`. Every screen renders in the new values with its old layout until its task.
+  4. **`danger-fg`, white on the red fill on both surfaces.** The kitchen's "server lost"
+     band set `attention-fg`, ink at night once the night primary turned light: 2.7:1. It
+     sets `danger-fg` now; `tokens.test.ts` holds every fill's text to 4.5:1 on both
+     surfaces.
+  5. **The Android app's start page moves in the same task.** Its build copies
+     `fraunces-600.woff2` and `dm-sans-14.woff2` by name and fails without them; it copies
+     Geist now, and the page wears the paper values, the ink primary, one blue focus ring
+     and a chosen option as an inset ink ring.
+  6. **The home-screen colours follow the canvas** (ADR-423): the manifests' and the
+     `theme-color`'s `#F6F4EF` and `#1B1916`, held to `tokens.css` by their test.
+  7. **Where `attention` meant something, it gets a role that keeps it.** A code review of
+     this task found that with `attention` on ink, the sales charts drew Dine-in and Takeaway
+     (and two payment methods, two waste reasons) in one colour, and the kitchen's late bar
+     and the table panel's late time lost their red. The charts take six `series-<n>` roles
+     (ink, mustard, then quieter inks, neighbours 1.5:1 apart, `tokens.md` "Charts"); the
+     late bar takes `rule-danger`, the late time `danger`; the "wants to order" badge and the
+     requests sheet's "The table owes now" take mustard, as things that ask.
+Seen: the register and tender at 1366, the register at 1024, the kitchen on night at 1024
+and 1920, the back office at 1366, in Chromium on a demo venue; `make check`, `make
+build-web` (the guest 50.3 of 60 KB, its fonts 18.1 of 72), `mez-cloud`'s `make check`.
+Rejected: scaling the root's font size (spacing would move with text); renaming the roles
+now (four hundred call sites in one task, each screen's task touches its own anyway); a
+lighter guest cut of Geist (18 KB is a quarter of the budget already); keeping the old faces
+for the Android page alone.
+Cost: about 400 call sites of retired roles remain until their screens' tasks; the faces in
+the binary grow from 225 to 291 KB, the Indic faces fetched only where their script shows.

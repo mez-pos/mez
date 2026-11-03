@@ -271,7 +271,7 @@ function Trend({ change, against, failed }: { change: Change | null | undefined;
   );
 }
 
-const wasteFills = ["bg-attention", "bg-highlight", "bg-fg-faint", "bg-accent", "bg-line-strong"];
+const wasteFills = ["bg-series-1", "bg-series-2", "bg-series-3", "bg-series-4", "bg-series-5"];
 
 function Wastage({ report }: { report: WasteReport }) {
   const { bars, more } = wasteBars(report.items, wasteRows);

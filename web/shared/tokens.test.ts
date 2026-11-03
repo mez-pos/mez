@@ -1,28 +1,35 @@
-// The paper surface's text inks hold WCAG AA (4.5:1) on every light ground
-// they are written on (ADR-388, TECH-5, TECH-6, TECH-7). Read from tokens.css
-// itself, so a colour changed there is checked here.
+// The second language's inks hold WCAG AA on every ground they are written
+// on, on paper and on night (docs/design/tokens.md, ADR-425, ADR-426; before
+// it ADR-388). Read from tokens.css itself, so a colour changed there is
+// checked here.
 
 import { describe, expect, it } from "vitest";
 import css from "./tokens.css?raw";
+import fontsCss from "./fonts/fonts.css?raw";
+import guestCss from "./fonts/guest.css?raw";
 
-/** The declarations of one block: the primitives in :root and the paper surface's roles. */
+type Surface = "paper" | "ink";
+
+/** The declarations of one block: the primitives in :root, or a surface's roles. */
 function block(selector: string): Map<string, string> {
   const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`no ${selector} block in tokens.css`);
   const body = css.slice(start, css.indexOf("\n}", start));
   return new Map([...body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
 }
 
 const primitives = block(":root");
-const paper = block('[data-surface="paper"]');
+const roles: Record<Surface, Map<string, string>> = {
+  paper: block('[data-surface="paper"]'),
+  ink: block('[data-surface="ink"]'),
+};
 
-/** A token as a hex colour, following var() through the paper roles and the primitives. */
-function hex(name: string): string {
-  let value = paper.get(name) ?? primitives.get(name);
-  for (let hops = 0; value?.startsWith("var(") && hops < 5; hops++) {
-    const next = value.slice(6, -1);
-    value = paper.get(next) ?? primitives.get(next);
-  }
-  if (!value?.startsWith("#")) throw new Error(`--${name} is not a colour: ${value}`);
+/** A token as a hex colour on one surface, following var() through its roles and the primitives. */
+function hex(name: string, surface: Surface): string {
+  const look = (key: string) => roles[surface].get(key) ?? primitives.get(key);
+  let value = look(name);
+  for (let hops = 0; value?.startsWith("var(") && hops < 5; hops++) value = look(value.slice(6, -1));
+  if (!value?.startsWith("#")) throw new Error(`--${name} on ${surface} is not a colour: ${value}`);
   return value;
 }
 
@@ -39,22 +46,133 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Every light ground a sentence is written on: the page, cards, wells, the tints and the chip fills.
-const grounds = ["canvas", "raised", "raised-high", "sunken", "accent-tint", "attention-tint", "chip-neutral-bg", "chip-warning-bg", "chip-success-bg"];
+const tones = ["neutral", "success", "warning", "danger", "accent", "info"] as const;
 
-describe("the paper surface's text", () => {
-  it.each(["fg-muted", "fg-3", "fg-faint", "attention-text", "fg-2"])("--%s holds 4.5:1 on every light ground", (ink) => {
+// Every ground a sentence is written on: the page, cards, wells, the
+// selected row, and every tint and chip fill.
+const grounds = [
+  "canvas",
+  "chrome",
+  "raised",
+  "raised-high",
+  "sunken",
+  "selected",
+  "accent-tint",
+  "highlight-tint",
+  "danger-tint",
+  ...tones.map((tone) => `chip-${tone}-bg`),
+];
+
+// The quiet inks and every state's ink: each must read on all of them.
+const inks = [
+  "fg",
+  "fg-2",
+  "fg-3",
+  "fg-muted",
+  "fg-faint",
+  "highlight-text",
+  "status-success",
+  "status-warning",
+  "status-danger",
+  "status-info",
+  "status-neutral",
+];
+
+// Text on a solid fill: [text, fill].
+const pairs: ReadonlyArray<readonly [text: string, fill: string]> = [
+  ["accent-fg", "accent"],
+  ["accent-fg", "accent-hover"],
+  ["attention-fg", "attention"],
+  ["highlight-fg", "highlight"],
+  ["danger-fg", "danger-fill"],
+  ["status-danger", "danger-tint-hover"],
+  ...tones.map((tone) => [`chip-${tone}-fg`, `chip-${tone}-bg`] as const),
+];
+
+describe.each(["paper", "ink"] as const)("on %s", (surface) => {
+  it.each(inks)("--%s holds 4.5:1 on every ground", (ink) => {
     for (const ground of grounds) {
-      expect(contrast(hex(ink), hex(ground)), `--${ink} on --${ground}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex(ink, surface), hex(ground, surface)), `--${ink} on --${ground}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  // A chip's ink on its own fill: the sold-out chip and the warning toast are the warning pair (ADR-390).
-  it.each(["neutral", "success", "warning", "danger", "accent", "info"])("a %s chip's ink holds 4.5:1 on its fill", (tone) => {
-    expect(contrast(hex(`chip-${tone}-fg`), hex(`chip-${tone}-bg`))).toBeGreaterThanOrEqual(4.5);
+  it.each(pairs)("--%s holds 4.5:1 on --%s", (text, fill) => {
+    expect(contrast(hex(text, surface), hex(fill, surface))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("is muted where it was faint: one ink for the quietest text", () => {
-    expect(hex("fg-faint")).toBe(hex("fg-muted"));
+  it("draws focus at 3:1 against the page and a card", () => {
+    for (const ground of ["canvas", "raised"]) {
+      expect(contrast(hex("focus-ring", surface), hex(ground, surface)), `focus on --${ground}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("has one ink for the quietest text", () => {
+    expect(hex("fg-faint", surface)).toBe(hex("fg-3", surface));
+    expect(hex("fg-muted", surface)).toBe(hex("fg-3", surface));
+  });
+
+  it("keeps the retired roles on the ink: no terracotta, no maroon heading", () => {
+    expect(hex("attention", surface)).toBe(hex("accent", surface));
+    expect(hex("fg-heading", surface)).toBe(hex("fg", surface));
+    expect(hex("chip-accent-fg", surface)).toBe(hex("chip-danger-fg", surface));
+  });
+});
+
+describe("a chart's series", () => {
+  // The back office draws its charts on paper. A ring puts each slice beside
+  // the next and the last beside the first, so neighbours must part by
+  // lightness as well as hue (1.5:1), for a reader without colour vision.
+  const series = [1, 2, 3, 4, 5, 6].map((n) => hex(`series-${n}`, "paper"));
+
+  it("is six colours", () => {
+    expect(new Set(series).size).toBe(6);
+  });
+
+  it.each(series.map((_, i) => [i + 1, ((i + 1) % 6) + 1] as const))("parts series %i from series %i", (a, b) => {
+    expect(contrast(series[a - 1]!, series[b - 1]!)).toBeGreaterThanOrEqual(1.5);
+  });
+});
+
+describe("the primary", () => {
+  it("is ink on paper and light on night", () => {
+    expect(hex("accent", "paper")).toBe(primitives.get("ink"));
+    expect(hex("accent", "ink")).toBe(primitives.get("night-text"));
+  });
+});
+
+describe("type", () => {
+  it.each([
+    ["text-meta", 12],
+    ["text-sm", 13],
+    ["text-base", 15],
+    ["text-lg", 15],
+    ["text-xl", 15],
+    ["text-title", 15],
+  ])("--%s never falls below %ipx at any text size (ADR-014)", (token, floor) => {
+    expect(primitives.get(token)).toMatch(new RegExp(`^max\\(${floor}px, calc\\(\\d+px \\* var\\(--text-scale\\)\\)\\)$`));
+  });
+
+  it("sets tabular figures on every surface", () => {
+    expect(css).toMatch(/\[data-surface\] \{[^}]*font-variant-numeric: tabular-nums/);
+  });
+
+  it("names no retired face", () => {
+    for (const [file, text] of [
+      ["tokens.css", css],
+      ["fonts.css", fontsCss],
+      ["guest.css", guestCss],
+    ] as const) {
+      expect(text, file).not.toMatch(/Fraunces|Archivo|Caveat|DM Sans/);
+    }
+  });
+
+  it("gives the guest Geist alone", () => {
+    expect([...guestCss.matchAll(/font-family: "([^"]+)"/g)].map((m) => m[1])).toEqual(["Geist"]);
+  });
+
+  it("fetches each Indic face only for its own script", () => {
+    const ranges = [...fontsCss.matchAll(/font-family: "(Noto Sans [A-Za-z]+)"[^}]*unicode-range: ([^;]+);/g)];
+    expect(ranges.map((m) => m[1])).toEqual(["Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam"]);
+    for (const [, , range] of ranges) expect(range).not.toMatch(/U\+00|U\+20/);
   });
 });

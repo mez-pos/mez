@@ -33,7 +33,7 @@ function PaperLine({ line: l }: { line: ReceiptPreviewLine }) {
       <div className="flex flex-col items-center py-1" aria-hidden="true">
         <div
           className="h-9 w-3/4"
-          style={{ background: "repeating-linear-gradient(90deg, var(--body) 0 2px, transparent 2px 5px, var(--body) 5px 6px, transparent 6px 9px)" }}
+          style={{ background: "repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 5px, var(--fg) 5px 6px, transparent 6px 9px)" }}
         />
         <div className="text-center" style={{ fontSize: "11px" }}>
           {l.text}

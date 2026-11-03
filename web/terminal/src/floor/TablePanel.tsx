@@ -116,7 +116,7 @@ function Picked({
             <span
               className={cx(
                 "inline-flex min-h-8 items-center gap-1.5 rounded-pill px-3 font-mono text-sm font-semibold tabular-nums",
-                time.late ? "bg-attention-tint text-attention-text" : "bg-sunken text-fg",
+                time.late ? "bg-chip-danger-bg text-chip-danger-fg" : "bg-sunken text-fg",
               )}
             >
               <TimerIcon aria-hidden="true" size={14} />
@@ -216,7 +216,7 @@ function Picked({
                     {o && opened && (
                       <span className="flex flex-col items-end gap-1">
                         <Money amount={o.total} />
-                        <span className={cx("font-mono text-sm tabular-nums", opened.late ? "text-attention-text" : "text-fg-muted")}>{opened.text}</span>
+                        <span className={cx("font-mono text-sm tabular-nums", opened.late ? "text-danger" : "text-fg-muted")}>{opened.text}</span>
                       </span>
                     )}
                   </button>

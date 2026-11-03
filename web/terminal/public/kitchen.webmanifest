@@ -6,8 +6,8 @@
   "start_url": "/kitchen",
   "scope": "/kitchen",
   "display": "standalone",
-  "background_color": "#241C17",
-  "theme_color": "#241C17",
+  "background_color": "#1B1916",
+  "theme_color": "#1B1916",
   "icons": [
     { "src": "/icons/mez-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/mez-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

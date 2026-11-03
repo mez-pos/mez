@@ -121,13 +121,19 @@ holds 7:1 or more on every band.
 | `warning` | Waiting, New (kitchen), Not sent, Paying, a guest request | `#6B4800`, `#FBF0D9` | `#EDB54F`, `#3D3018`, `#E7A83A` |
 | `neutral` | To clear, Closed, Off, Draft | `#5C564E`, `#EDE9E2` | `#D2CBC0`, `#34302B`, `#4D4740` |
 
+In code each tone is `status-<tone>` (the ink), `chip-<tone>-bg`,
+`-border` and `-fg` (a chip), and `rule-<tone>` (the 4px rule or a bar
+towards late: the paper ink on paper, mustard for `warning`, the night rule
+on night).
+
 The old `accent` chip tone (Late in terracotta) retires: Late is
 `danger`. The old Reserved purple retires; nothing used it.
 
 The destructive button is `danger` ink on its tint, hover `#F7DDD6`, edge
 `#EBC9C0`, and is always confirmed. A solid red fill is for one thing: the
-last step of a destructive confirmation (`danger-fill`, `#A63A26`, white
-text, 6.5:1).
+last step of a destructive confirmation (`danger-fill`, `#A63A26`, with
+`danger-fg` white text, 6.5:1, on both surfaces: `accent-fg` is ink at
+night and must never sit on red).
 
 **Tables' six states** (Task 11) each take a fill and a word, so the floor
 reads from across the room: Free `success` tint, Seated `info` tint,
@@ -141,6 +147,26 @@ band colour with a 4px rule in its rule colour along the top, the state
 word in its ink, the ticket's name and timer in `fg`. Late changes the
 whole card: red band, a 2px red edge all round, LATE in the chip row, the
 timer in red ink. The same card on paper uses the tints and inks above.
+
+## Charts
+
+A chart's series take `series-1` to `series-6`, in order, so a sales chart
+never borrows a state's colour: Dine-in is not "Ready" because it is green.
+
+| Role | Paper | Night |
+|---|---|---|
+| `series-1` | ink `#1B1916` | `#F4F1EA` |
+| `series-2` | mustard `#E7A83A` | `#E7A83A` |
+| `series-3` | `#6F685E` | `#ABA397` |
+| `series-4` | `#D3CCC0` | `#4D4740` |
+| `series-5` | `#6B4800` | `#EDB54F` |
+| `series-6` | `#E6E1D8` | `#3A3530` |
+
+They differ in lightness as well as hue, and each sits at 1.5:1 or more
+from its neighbours (the last beside the first, as in a ring), so the
+slices part for a reader without colour vision. Every series has a word
+beside it in a legend; a colour alone never names one. More than six is
+"Others".
 
 ## Focus and selection
 
@@ -178,8 +204,10 @@ unless the venue's language needs one.
 
 ### Scale
 
-A fixed scale, ratio about 1.2. Sizes are in `rem` so the device's text
-size (below) scales them; the px are at Regular.
+A fixed scale, ratio about 1.2. Each size is its px times `--text-scale`,
+the device's text size (below); the px are at Regular. The root's font
+size is never changed: rem stays 16px, so Tailwind's spacing does not move
+with the text (`tokens.css`).
 
 | Class | Size | Weight | Role |
 |---|---|---|---|
@@ -215,8 +243,9 @@ here, so the existing `text-lg` call sites keep their size.
 - Every tappable label 15px, form controls 16px (mobile Safari zooms
   below), sentence text 13px, uppercase meta 12px where nothing is tapped.
 - **Text size per device** (Task 22a): Compact `0.93`, Regular `1`
-  (default), Large `1.12` on the root; tap targets stay in px. Each size is
-  `max(floor, size)`: Compact shrinks titles, rows, totals and the
+  (default), Large `1.12`, set as `--text-scale` on the root; tap targets
+  stay in px. Each size is `max(floor, size x scale)`: Compact shrinks
+  titles, rows, totals and the
   kitchen's lines, and never takes a label below 15px, a field below 16px,
   a sentence below 13px or meta below 12px.
 

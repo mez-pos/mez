@@ -6,9 +6,9 @@
 // exist and cannot slip in. Colour classes name roles (`bg-raised`,
 // `text-accent`), which resolve per [data-surface], never paper or night hexes.
 //
-// Spacing is left as Tailwind's native scale. The allowed steps (2, 4, 6, 8,
-// 10, 12, 14, 16, 20, 24, 32, 48, 64 px) are native classes already; the
-// limit is enforced by review, as tokens.md explains.
+// Spacing is left as Tailwind's native scale, so nothing written before
+// breaks; new work uses 4, 8, 12, 16, 24 and 32 (tokens.md, "Spacing"),
+// enforced by review.
 //
 // Each app's index.css loads this with `@config`, Tailwind v4's bridge to a
 // JS config. `satisfies Config` means a misspelt theme key fails `tsc`.
@@ -28,6 +28,8 @@ const preset = {
       chrome: v("chrome"),
       raised: { DEFAULT: v("raised"), high: v("raised-high") },
       sunken: v("sunken"),
+      // A selected row that is not the screen's choice in ink.
+      selected: v("selected"),
 
       fg: {
         DEFAULT: v("fg"),
@@ -56,7 +58,8 @@ const preset = {
         tint: v("accent-tint"),
       },
 
-      // Terracotta: the second voice. New order, export, the active nav item.
+      // Retired (terracotta, ADR-425): resolves to the ink roles until each
+      // screen task drops it. New code uses accent, or a secondary button.
       attention: {
         DEFAULT: v("attention"),
         hover: v("attention-hover"),
@@ -65,7 +68,14 @@ const preset = {
         tint: v("attention-tint"),
       },
 
-      highlight: { DEFAULT: v("highlight"), fg: v("highlight-fg") },
+      // Mustard asks: a guest request, Waiting, New, the unsent count. `fg` is
+      // text on the solid fill (ink); `text` is mustard as text; `tint` a pill.
+      highlight: {
+        DEFAULT: v("highlight"),
+        fg: v("highlight-fg"),
+        text: v("highlight-text"),
+        tint: v("highlight-tint"),
+      },
       // The logo's arches and wordmark; its top is `highlight`.
       logo: v("logo-ink"),
 
@@ -82,17 +92,35 @@ const preset = {
       danger: {
         DEFAULT: v("status-danger"),
         fill: v("danger-fill"),
+        // Text on the solid fill: white on both surfaces.
+        fg: v("danger-fg"),
         tint: v("danger-tint"),
         "tint-hover": v("danger-tint-hover"),
         line: v("danger-line"),
       },
       info: v("status-info"),
+      neutral: v("status-neutral"),
+
+      // A chart's series, in order (tokens.md, "Charts").
+      series: { 1: v("series-1"), 2: v("series-2"), 3: v("series-3"), 4: v("series-4"), 5: v("series-5"), 6: v("series-6") },
+
+      // A state's rule: the 4px line over a kitchen card's head, a bar towards late.
+      rule: {
+        success: v("rule-success"),
+        warning: v("rule-warning"),
+        danger: v("rule-danger"),
+        info: v("rule-info"),
+        neutral: v("rule-neutral"),
+      },
     },
 
     fontFamily: {
-      serif: v("font-serif"),
       sans: v("font-sans"),
-      // The numeral face. The class keeps its name; it is not a monospace.
+      // Geist Mono: the receipt and KOT previews, nothing else.
+      receipt: v("font-receipt"),
+      // Retired faces (ADR-425): each resolves to Geist so its call sites still
+      // render. Numbers need no class: every root sets tabular figures.
+      serif: v("font-serif"),
       mono: v("font-mono"),
       script: v("font-script"),
     },
@@ -103,7 +131,10 @@ const preset = {
       base: v("text-base"),
       lg: v("text-lg"),
       xl: v("text-xl"),
+      title: v("text-title"),
       total: v("text-total"),
+      // The daily number where it names a ticket: the rail's head, the paid panel.
+      number: v("text-number"),
       kitchen: v("text-kitchen"),
       display: v("text-display"),
       hero: v("text-hero"),
@@ -113,13 +144,14 @@ const preset = {
       none: v("radius-none"),
       DEFAULT: v("radius"),
       tight: v("radius-tight"),
+      button: v("radius-button"),
       card: v("radius-card"),
       sheet: v("radius-sheet"),
       pill: v("radius-pill"),
       round: v("radius-round"),
     },
 
-    // Warm on paper, nearly absent on night: each resolves per surface.
+    // One hairline and one shadow for a card, one for a sheet; each resolves per surface.
     boxShadow: {
       none: "none",
       rest: v("shadow-rest"),
@@ -133,11 +165,16 @@ const preset = {
         tap: v("tap-min"),
         charge: v("tap-charge"),
         "tap-gap": v("tap-gap"),
-        // Fluid layout widths (tokens.md, "Layout"): w-side, w-rail, w-panel, w-aside.
+        // Fluid layout widths (tokens.md, "Layout"): w-side, w-rail, w-panel,
+        // w-aside, w-pass; the floors of the register's and the kitchen's
+        // auto-fill grids, minmax(var(--tile), 1fr) and minmax(var(--ticket), 1fr).
         side: v("side"),
         rail: v("rail"),
         panel: v("panel"),
         aside: v("aside"),
+        pass: v("pass"),
+        tile: v("tile"),
+        ticket: v("ticket"),
       },
     },
   },

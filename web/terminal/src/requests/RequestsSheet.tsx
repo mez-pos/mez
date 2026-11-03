@@ -186,7 +186,7 @@ function PaidRow({ notice, now, guests, onTakePayment }: PaidRowProps) {
         <Money amount={notice.amount} />
       </div>
       {owesOtherwise(notice) && (
-        <div className="mt-1 flex items-baseline justify-between gap-3 text-base text-attention-text">
+        <div className="mt-1 flex items-baseline justify-between gap-3 text-base text-highlight-text">
           <span>The table owes now</span>
           <Money amount={notice.due} />
         </div>

@@ -217,7 +217,7 @@ function LateBar({ sentAt, lateAfter }: { sentAt: string; lateAfter: number }) {
   return (
     <div aria-hidden="true" className="mt-4 h-2 rounded-pill bg-sunken short:mt-3">
       <div
-        className={cx("h-2 rounded-pill", timerTone(elapsed, lateAfter) === "late" ? "bg-attention" : "bg-highlight")}
+        className={cx("h-2 rounded-pill", timerTone(elapsed, lateAfter) === "late" ? "bg-rule-danger" : "bg-highlight")}
         style={{ width: `${latePercent(elapsed, lateAfter)}%` }}
       />
     </div>

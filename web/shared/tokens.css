@@ -1,244 +1,273 @@
 /*
- * Design tokens. Source of truth: docs/design/tokens.md. Change that file
- * first, then this one. A raw hex value anywhere else in web/ is a bug.
+ * Design tokens. Source of truth: docs/design/tokens.md (ADR-425, ADR-426).
+ * Change that file first, then this one. A raw hex value anywhere else in
+ * web/ is a bug.
  *
  * Two layers:
  *
- * 1. The palette, on :root. Every named token from tokens.md, by its own
- *    name, so both grounds are always addressable (the demo page needs that).
+ * 1. The palette, on :root. Every value tokens.md names, by a name of its
+ *    own, so both grounds are always addressable (the demo page needs that).
  *    Components do not use these directly.
  *
- * 2. Roles, on [data-surface]. The same role name resolves to the paper value
- *    or the night value depending on the surface an element sits in. This is
+ * 2. Roles, on [data-surface]. The same role resolves to the paper value or
+ *    the night value depending on the surface an element sits in. This is
  *    what the Tailwind preset exposes, so a component written once renders
  *    correctly on both grounds.
  *
- * Two surfaces: "paper" is parchment and ivory, every screen but one;
- * "ink" is espresso night, the kitchen display.
+ * Two surfaces: "paper" is ink on a warm neutral, every screen but one;
+ * "ink" is night, the kitchen display.
+ *
+ * Roles from the first language keep their names so no call site breaks
+ * (tokens.md, "From the old roles"): `accent` is ink now, `attention` points
+ * at the ink roles until each screen drops it, `font-serif`, `font-mono` and
+ * `font-script` are Geist.
  */
 
 /* No faces here: each app imports its own before this file, fonts/fonts.css
-   for the venue's screens and fonts/guest.css for the guest's lighter cuts
-   (ADR-397). */
+   for the venue's screens and fonts/guest.css for the guest (ADR-397). */
 
 /* A screen 768px tall or so: the laptops and tablets most venues have. The
    shells never scroll, so on one of these every fixed height is paid for out
    of the list in the middle. `short:` trims chrome; it never shrinks text. */
 @custom-variant short (@media (max-height: 820px));
-/* The ink surface (espresso night): what only the dark ground needs, like an
-   edge a button loses against a dark card (KDS-9, ADR-391). */
+/* The ink surface (night): what only the dark ground needs, like an edge a
+   button loses against a dark card (KDS-9, ADR-391). */
 @custom-variant ink (&:where([data-surface="ink"] *));
 
 :root {
-  /* Paper surfaces */
-  --parchment: #f8f3e9;
-  --card: #fffdf8;
-  --card-hover: #f6efe2;
-  --well: #f2eadb;
+  /* Paper grounds */
+  --stone: #f6f4ef; /* the page: warm, not cream */
+  --white: #ffffff;
+  --stone-high: #faf8f4; /* a pressed or hovered card */
+  --stone-well: #f0ede7; /* keys, wells, segmented controls */
+  --stone-selected: #eeeae3;
 
   /* Ink on paper */
-  --heading: #5b1f1f;
-  --body: #3a2e2a;
-  --body-2: #5f5850;
-  /* 5.3:1 on parchment and 4.5:1 or more on every light fill (ADR-388). */
-  --muted: #6e6359;
+  --ink: #1b1916; /* text, and the one primary action */
+  --ink-hover: #3a352f;
+  --ink-2: #5c564e;
+  --ink-3: #6f685e; /* 4.5:1 or more on every paper ground and tint */
 
   /* Rules on paper */
-  --hairline: #eae0d0;
-  --hairline-soft: #f4ede0;
-  --hairline-strong: #dccdb4;
+  --rule: #e6e1d8;
+  --rule-soft: #eeeae3;
+  --rule-strong: #d3ccc0;
 
-  /* Brand and action */
-  --green: #2f4a2c;
-  --green-press: #24391f;
-  --green-tint: #e8efe3;
-  --terracotta: #b9522f;
-  --terracotta-press: #9c4325;
-  --terracotta-tint: #f6e4dc;
+  /* Mustard asks. Text on the solid fill is ink: white is 2.1:1, #6b4800 3.9:1. */
   --mustard: #e7a83a;
-  --brick: #a33a28;
-  --brick-tint: #fbede9;
-  --brick-tint-press: #f6ddd6;
-  --brick-line: #e7c3b9;
-  --on-fill: #fffdf8;
-  --on-mustard: #40320d; /* text on a mustard fill: the kitchen's Preparing band (D10) */
+  --mustard-text: #6b4800;
+  --mustard-tint: #fbf0d9;
 
-  /* Status on paper: a pastel fill and a darkened ink, 4.5:1 or better */
-  --free-fill: #dde8d3;
-  --free-ink: #216b26;
-  --occupied-fill: #f6d3cb;
-  --occupied-ink: #a8321c;
-  --bill-fill: #faebc8;
-  --bill-ink: #7a5306;
-  --reserved-fill: #e2d9f0;
-  --reserved-ink: #55399f;
-  --cleaning-fill: #e8e2da;
-  --cleaning-ink: #5a4f46;
-  --info-fill: #dce8f7;
-  --info-ink: #23509a;
-  --success: #2e7d32;
+  /* States on paper: an ink and its tint, the ink 5.3:1 or more on every ground */
+  --green: #1f6b3a;
+  --green-tint: #e5f2e7;
+  --red: #a63a26;
+  --red-tint: #fbe9e5;
+  --red-tint-hover: #f7ddd6;
+  --red-line: #ebc9c0;
+  --blue: #2d5a9e;
+  --blue-tint: #e7eef9;
+  --neutral-tint: #ede9e2;
 
-  /* Espresso night (kitchen display) */
-  --night: #241c17;
-  --night-chrome: #2e241e;
-  --night-raised: #332821;
-  --night-raised-high: #3d3028; /* derived: between the ticket and its rule */
-  --night-line: #47382e;
-  --night-line-strong: #4a3a30;
-  --night-text: #f5eadb;
-  --night-text-2: #e4d6c4;
-  --night-text-3: #bca995;
-  --night-text-muted: #a8968a;
-  --night-green-fill: #31402c;
-  --night-green-ink: #a8ce97;
-  --night-brick-fill: #5a2a20;
-  --night-brick-ink: #ffc4b4;
-  --night-late: #c4432b;
-  --night-mustard-fill: #4d3c1c; /* derived: mustard at the green fill's depth */
-  --night-mustard-ink: #ffd98a;
-  --night-info-fill: #26354d; /* derived */
-  --night-info-ink: #a9c4ec; /* derived */
+  /* The mark's arches and wordmark on paper: the one place this green lives. */
+  --logo-green: #2f4a2c;
 
-  /* Type */
-  --font-serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "DM Sans", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-  /* The numeral face, not a monospace: Archivo, for its tabular figures. */
-  --font-mono: "Archivo", "DM Sans", "Segoe UI", Arial, sans-serif;
-  --font-script: "Caveat", "Segoe Script", cursive;
+  /* Night (the kitchen display) */
+  --night: #1b1916;
+  --night-chrome: #221f1c;
+  --night-raised: #2a2622; /* the ticket */
+  --night-raised-high: #34302b;
+  --night-well: #151311;
+  --night-selected: #3a352f;
+  --night-text: #f4f1ea;
+  --night-text-2: #d2cbc0;
+  --night-text-3: #aba397;
+  --night-rule: #3a3530;
+  --night-rule-soft: #302c28;
+  --night-rule-strong: #4d4740;
+  /* A state at night: its text, the band a card's head takes, the 4px rule above it */
+  --night-mustard-text: #edb54f;
+  --night-mustard-band: #3d3018;
+  --night-green-text: #8fd3a3;
+  --night-green-band: #1c3a27;
+  --night-green-rule: #3fa163;
+  --night-red-text: #ff9c87;
+  --night-red-band: #4a1f19;
+  --night-red-band-hover: #5a271f;
+  --night-red-rule: #e0533d;
+  --night-blue-text: #9dbbef;
+  --night-blue-band: #1e2c45;
+  --night-blue-rule: #5b8def;
 
-  --text-meta: 11px; /* uppercase, .16em tracking, metadata only: the floor */
-  --text-sm: 13px;
-  --text-base: 15px;
-  --text-lg: 17px;
-  --text-xl: 22px;
-  --text-total: 32px;
-  /* The kitchen's two sizes grow with the screen's shorter side (ADR-381):
-     26px and 44px on a 768 screen, about 34px and 56px on a 1080 one, so a
-     big screen at the pass reads from two metres. Neither ever shrinks. */
-  --text-kitchen: clamp(26px, 0.5rem + 2.4vmin, 36px); /* the kitchen display's lines */
-  --text-display: clamp(44px, 1rem + 3.7vmin, 56px); /* the kitchen's table and timer; the login title */
-  --text-hero: 66px; /* the login screen's headline, on a wide screen (D01) */
-  --tracking-meta: 0.16em;
-  --tracking-serif: -0.02em;
+  /* Type. One face; the Noto faces only set their own scripts (fonts.css). */
+  --font-sans: "Geist", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu",
+    "Noto Sans Malayalam", "Segoe UI", system-ui, sans-serif;
+  --font-receipt: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Retired faces, kept as names so their call sites still render (tokens.md). */
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --font-script: var(--font-sans);
+
+  /* The device's text size (Task 22a): Compact 0.93, Regular 1, Large 1.12.
+     Every size is max(floor, size x scale), so a label never falls below
+     15px, a sentence below 13px or meta below 12px (ADR-014, ADR-426). The
+     root's font-size is never touched: rem stays 16px, and spacing with it. */
+  --text-scale: 1;
+  --text-meta: max(12px, calc(12px * var(--text-scale))); /* uppercase, .06em, 600: never tapped */
+  --text-sm: max(13px, calc(13px * var(--text-scale)));
+  --text-base: max(15px, calc(15px * var(--text-scale)));
+  --text-lg: max(15px, calc(17px * var(--text-scale)));
+  --text-xl: max(15px, calc(20px * var(--text-scale)));
+  --text-title: max(15px, calc(24px * var(--text-scale)));
+  /* The total and the daily number grow a little with the screen's shorter side. */
+  --text-total: calc(clamp(28px, 1rem + 1.6vmin, 32px) * var(--text-scale));
+  --text-number: var(--text-total);
+  /* The kitchen's two sizes, read from two metres: 24px and 40px on a 768
+     screen, 30px and 48px on a 1080 one (ADR-381, ADR-425). */
+  --text-kitchen: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
+  --text-display: calc(clamp(40px, 1rem + 3vmin, 48px) * var(--text-scale));
+  --text-hero: var(--text-display); /* retired with the login poster (Task 21) */
+  --tracking-meta: 0.06em;
+  --tracking-serif: -0.01em; /* a title's tracking, now Geist at 650 */
 
   /* Touch */
   --tap-min: 48px;
   --tap-charge: 56px;
   --tap-gap: 8px;
 
-  /* Layout. The design was drawn at 1920 wide; a cafe's PC is as often 1366
-     or a 1024 tablet. The fixed columns of the drawing become a share of the
-     width, held between a floor they stay usable at and the drawn size, so
-     the middle of a screen is what gives and the rails never crowd it out.
-     tokens.md, "Layout". */
-  --side: clamp(11.5rem, 14vw, 15rem); /* a sidebar of categories or views: 240px drawn */
-  --rail: clamp(20rem, 26vw, 25rem); /* the order, table and payment rails: 400px drawn */
-  --panel: clamp(17rem, 23vw, 27.5rem); /* the orders screen's panel: 384px, 440px wide */
-  --aside: clamp(18rem, 24vw, 23.75rem); /* a back-office screen's side column: 380px drawn */
+  /* Layout: shares of the viewport between a floor and the drawn size, so the
+     middle of a screen is what gives (ADR-255; tokens.md, "Layout"). */
+  --side: clamp(11.5rem, 14vw, 15rem); /* a list of categories or views */
+  --rail: clamp(20rem, 26vw, 25rem); /* the order, table and payment rails */
+  --panel: clamp(17rem, 23vw, 27.5rem); /* the orders screen's panel, the tender's keypad */
+  --aside: clamp(18rem, 24vw, 23.75rem); /* a back-office screen's side column */
+  --pass: clamp(18.75rem, 20vw, 23.75rem); /* the kitchen's pass rail: 300 at 1366, 380 at 1920 */
+  --tile: 11.5rem; /* the register tile's floor in its auto-fill grid */
+  --ticket: clamp(15rem, 17.5vw, 22.5rem); /* the kitchen card's floor: 240 to 360 */
 
-  /* Behind a modal or sheet */
-  --scrim: rgba(58, 46, 42, 0.44);
+  /* Behind a modal or sheet. No backdrop blur: too dear for a cheap tablet. */
+  --scrim: rgba(27, 25, 22, 0.44);
 
   /* Radius */
   --radius-none: 0;
-  --radius-tight: 8px;
-  --radius: 14px;
-  --radius-card: 20px;
-  --radius-sheet: 24px;
-  --radius-pill: 999px;
+  --radius-tight: 8px; /* chips, tags */
+  --radius-button: 10px;
+  --radius: 12px; /* tiles, cards, inputs */
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px; /* avatars, dots, count badges: never a button */
   --radius-round: 50%;
 
-  /* Elevation on paper: warm, never grey */
-  --e1: 0 1px 2px rgba(91, 31, 31, 0.05);
-  --e2: 0 2px 6px rgba(91, 31, 31, 0.04), 0 12px 26px rgba(91, 31, 31, 0.06);
-  --e3: 0 8px 18px rgba(91, 31, 31, 0.08), 0 28px 56px rgba(91, 31, 31, 0.1);
-  --e-action: 0 4px 12px rgba(47, 74, 44, 0.22);
-  --e-night: 0 12px 26px rgba(0, 0, 0, 0.28);
+  /* Elevation: one hairline and one shadow for a card, one shadow for a sheet */
+  --e-card: 0 1px 2px rgba(27, 25, 22, 0.06);
+  --e-modal: 0 12px 32px rgba(27, 25, 22, 0.16);
+  --e-night-modal: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 [data-surface="paper"] {
   color-scheme: light;
 
-  --canvas: var(--parchment);
-  --chrome: var(--card);
-  --raised: var(--card);
-  --raised-high: var(--card-hover);
-  --sunken: var(--well);
+  --canvas: var(--stone);
+  --chrome: var(--white);
+  --raised: var(--white);
+  --raised-high: var(--stone-high);
+  --sunken: var(--stone-well);
+  --selected: var(--stone-selected);
 
-  --fg: var(--body);
-  --fg-2: var(--body-2);
-  --fg-3: var(--muted);
-  --fg-muted: var(--muted);
-  /* Faint is muted on paper: a lighter ink failed AA on every ground (TECH-5, ADR-388). */
-  --fg-faint: var(--muted);
-  --fg-heading: var(--heading);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --fg-3: var(--ink-3);
+  --fg-muted: var(--ink-3);
+  --fg-faint: var(--ink-3);
+  --fg-heading: var(--ink);
 
-  --line: var(--hairline);
-  --line-soft: var(--hairline-soft);
-  --line-strong: var(--hairline-strong);
-  /* A button's focus (tokens.md): terracotta on paper. A field's is green, its own border and halo. */
-  --focus-ring: var(--terracotta);
+  --line: var(--rule);
+  --line-soft: var(--rule-soft);
+  --line-strong: var(--rule-strong);
+  /* One focus ring for buttons and fields alike (ADR-403): blue on paper. */
+  --focus-ring: var(--blue);
 
-  /* Green commits. */
-  --accent: var(--green);
-  --accent-hover: var(--green-press);
-  --accent-fg: var(--on-fill);
-  --accent-text: var(--green);
-  --accent-tint: var(--green-tint);
+  /* Ink commits. */
+  --accent: var(--ink);
+  --accent-hover: var(--ink-hover);
+  --accent-fg: var(--white);
+  --accent-text: var(--ink);
+  --accent-tint: var(--stone-selected);
 
-  /* Terracotta asks for attention. */
-  --attention: var(--terracotta);
-  --attention-hover: var(--terracotta-press);
-  --attention-fg: var(--on-fill);
-  /* Terracotta as text is the pressed shade: 5.9:1 on parchment, 5.3:1 on its tint (TECH-7, ADR-388). */
-  --attention-text: var(--terracotta-press);
-  --attention-tint: var(--terracotta-tint);
+  /* Retired (terracotta): pointed at the ink roles until each screen drops it. */
+  --attention: var(--ink);
+  --attention-hover: var(--ink-hover);
+  --attention-fg: var(--white);
+  --attention-text: var(--ink);
+  --attention-tint: var(--stone-well);
 
-  --danger-fill: var(--brick);
-  --danger-tint: var(--brick-tint);
-  --danger-tint-hover: var(--brick-tint-press);
-  --danger-line: var(--brick-line);
-
-  --logo-ink: var(--green);
-
-  --status-success: var(--free-ink);
-  --status-warning: var(--bill-ink);
-  --status-danger: var(--brick);
-  --status-info: var(--info-ink);
+  /* Mustard asks. */
   --highlight: var(--mustard);
-  --highlight-fg: var(--on-mustard);
+  --highlight-fg: var(--ink);
+  --highlight-text: var(--mustard-text);
+  --highlight-tint: var(--mustard-tint);
 
-  --chip-neutral-bg: var(--cleaning-fill);
-  --chip-neutral-border: var(--cleaning-fill);
-  --chip-neutral-fg: var(--cleaning-ink);
-  --chip-success-bg: var(--free-fill);
-  --chip-success-border: var(--free-fill);
-  --chip-success-fg: var(--free-ink);
-  --chip-warning-bg: var(--bill-fill);
-  --chip-warning-border: var(--bill-fill);
-  --chip-warning-fg: var(--bill-ink);
-  --chip-danger-bg: var(--occupied-fill);
-  --chip-danger-border: var(--occupied-fill);
-  --chip-danger-fg: var(--occupied-ink);
-  --chip-accent-bg: var(--terracotta-tint);
-  --chip-accent-border: var(--terracotta-tint);
-  --chip-accent-fg: var(--terracotta-press);
-  --chip-info-bg: var(--info-fill);
-  --chip-info-border: var(--info-fill);
-  --chip-info-fg: var(--info-ink);
+  --danger-fill: var(--red);
+  --danger-fg: var(--white); /* text on the solid red: 6.5:1 */
+  --danger-tint: var(--red-tint);
+  --danger-tint-hover: var(--red-tint-hover);
+  --danger-line: var(--red-line);
 
-  --shadow-rest: var(--e1);
-  --shadow-card: var(--e2);
-  --shadow-modal: var(--e3);
-  --shadow-action: var(--e-action);
+  --logo-ink: var(--logo-green);
+
+  --status-success: var(--green);
+  --status-warning: var(--mustard-text);
+  --status-danger: var(--red);
+  --status-info: var(--blue);
+  --status-neutral: var(--ink-2);
+
+  /* A state's rule: the 4px line over a card's head, a bar towards late. */
+  --rule-success: var(--green);
+  --rule-warning: var(--mustard);
+  --rule-danger: var(--red);
+  --rule-info: var(--blue);
+  --rule-neutral: var(--rule-strong);
+
+  /* A chart's series, in order: ink, mustard, then the quieter inks. They
+     differ in lightness as well as hue, so they part without colour vision. */
+  --series-1: var(--ink);
+  --series-2: var(--mustard);
+  --series-3: var(--ink-3);
+  --series-4: var(--rule-strong);
+  --series-5: var(--mustard-text);
+  --series-6: var(--rule);
+
+  --chip-neutral-bg: var(--neutral-tint);
+  --chip-neutral-border: var(--neutral-tint);
+  --chip-neutral-fg: var(--ink-2);
+  --chip-success-bg: var(--green-tint);
+  --chip-success-border: var(--green-tint);
+  --chip-success-fg: var(--green);
+  --chip-warning-bg: var(--mustard-tint);
+  --chip-warning-border: var(--mustard-tint);
+  --chip-warning-fg: var(--mustard-text);
+  --chip-danger-bg: var(--red-tint);
+  --chip-danger-border: var(--red-tint);
+  --chip-danger-fg: var(--red);
+  /* Retired tone (Late in terracotta): Late is danger now. */
+  --chip-accent-bg: var(--red-tint);
+  --chip-accent-border: var(--red-tint);
+  --chip-accent-fg: var(--red);
+  --chip-info-bg: var(--blue-tint);
+  --chip-info-border: var(--blue-tint);
+  --chip-info-fg: var(--blue);
+
+  --shadow-rest: none;
+  --shadow-card: var(--e-card);
+  --shadow-modal: var(--e-modal);
+  --shadow-action: none;
 
   background: var(--canvas);
   color: var(--fg);
 }
 
-/* Espresso night. Elevation here is surface lightness; the one shadow is the
-   ticket's. Roles the design gives no night value for borrow the nearest one
-   and are marked "stand-in". */
+/* Night. Elevation here is surface lightness and a hairline; the one shadow
+   is a sheet's. The primary is light on dark. */
 [data-surface="ink"] {
   color-scheme: dark;
 
@@ -246,77 +275,99 @@
   --chrome: var(--night-chrome);
   --raised: var(--night-raised);
   --raised-high: var(--night-raised-high);
-  --sunken: var(--night); /* stand-in */
+  --sunken: var(--night-well);
+  --selected: var(--night-selected);
 
   --fg: var(--night-text);
   --fg-2: var(--night-text-2);
   --fg-3: var(--night-text-3);
-  --fg-muted: var(--night-text-muted);
-  --fg-faint: var(--night-text-muted); /* stand-in */
+  --fg-muted: var(--night-text-3);
+  --fg-faint: var(--night-text-3);
   --fg-heading: var(--night-text);
 
-  --line: var(--night-line);
-  --line-soft: var(--night-line); /* stand-in */
-  --line-strong: var(--night-line-strong);
-  /* Focus at night is mustard, on buttons and fields alike. */
+  --line: var(--night-rule);
+  --line-soft: var(--night-rule-soft);
+  --line-strong: var(--night-rule-strong);
+  /* Focus at night is mustard. */
   --focus-ring: var(--mustard);
 
-  --accent: var(--green);
-  --accent-hover: var(--green-press);
-  --accent-fg: var(--night-text);
-  --accent-text: var(--night-green-ink);
-  --accent-tint: var(--night-green-fill);
+  --accent: var(--night-text);
+  --accent-hover: var(--white);
+  --accent-fg: var(--ink);
+  --accent-text: var(--night-text);
+  --accent-tint: var(--night-selected);
 
-  --attention: var(--terracotta);
-  --attention-hover: var(--terracotta-press);
-  --attention-fg: var(--on-fill);
-  --attention-text: var(--night-brick-ink);
-  --attention-tint: var(--night-brick-fill);
+  --attention: var(--night-text);
+  --attention-hover: var(--white);
+  --attention-fg: var(--ink);
+  --attention-text: var(--night-text);
+  --attention-tint: var(--night-well);
 
-  --danger-fill: var(--brick);
-  --danger-tint: var(--night-brick-fill);
-  --danger-tint-hover: var(--night-brick-fill); /* stand-in */
-  --danger-line: var(--night-late);
+  --highlight: var(--mustard);
+  --highlight-fg: var(--ink);
+  --highlight-text: var(--night-mustard-text);
+  --highlight-tint: var(--night-mustard-band);
+
+  /* The last step of a destructive confirmation: the paper red, white text 6.5:1. */
+  --danger-fill: var(--red);
+  --danger-fg: var(--white);
+  --danger-tint: var(--night-red-band);
+  --danger-tint-hover: var(--night-red-band-hover);
+  --danger-line: var(--night-red-rule);
 
   --logo-ink: var(--night-text);
 
-  --status-success: var(--night-green-ink);
-  --status-warning: var(--mustard);
-  --status-danger: var(--night-brick-ink);
-  --status-info: var(--night-info-ink);
-  --highlight: var(--mustard);
-  --highlight-fg: var(--on-mustard);
+  --status-success: var(--night-green-text);
+  --status-warning: var(--night-mustard-text);
+  --status-danger: var(--night-red-text);
+  --status-info: var(--night-blue-text);
+  --status-neutral: var(--night-text-2);
+
+  --rule-success: var(--night-green-rule);
+  --rule-warning: var(--mustard);
+  --rule-danger: var(--night-red-rule);
+  --rule-info: var(--night-blue-rule);
+  --rule-neutral: var(--night-rule-strong);
+
+  --series-1: var(--night-text);
+  --series-2: var(--mustard);
+  --series-3: var(--night-text-3);
+  --series-4: var(--night-rule-strong);
+  --series-5: var(--night-mustard-text);
+  --series-6: var(--night-rule);
 
   --chip-neutral-bg: var(--night-raised-high);
-  --chip-neutral-border: var(--night-line-strong);
-  --chip-neutral-fg: var(--night-text-3);
-  --chip-success-bg: var(--night-green-fill);
-  --chip-success-border: var(--night-green-fill);
-  --chip-success-fg: var(--night-green-ink);
-  --chip-warning-bg: var(--night-mustard-fill);
-  --chip-warning-border: var(--night-mustard-fill);
-  --chip-warning-fg: var(--night-mustard-ink);
-  --chip-danger-bg: var(--night-brick-fill);
-  --chip-danger-border: var(--night-brick-fill);
-  --chip-danger-fg: var(--night-brick-ink);
-  --chip-accent-bg: var(--night-brick-fill);
-  --chip-accent-border: var(--night-late);
-  --chip-accent-fg: var(--night-brick-ink);
-  --chip-info-bg: var(--night-info-fill);
-  --chip-info-border: var(--night-info-fill);
-  --chip-info-fg: var(--night-info-ink);
+  --chip-neutral-border: var(--night-rule-strong);
+  --chip-neutral-fg: var(--night-text-2);
+  --chip-success-bg: var(--night-green-band);
+  --chip-success-border: var(--night-green-band);
+  --chip-success-fg: var(--night-green-text);
+  --chip-warning-bg: var(--night-mustard-band);
+  --chip-warning-border: var(--night-mustard-band);
+  --chip-warning-fg: var(--night-mustard-text);
+  --chip-danger-bg: var(--night-red-band);
+  --chip-danger-border: var(--night-red-band);
+  --chip-danger-fg: var(--night-red-text);
+  --chip-accent-bg: var(--night-red-band);
+  --chip-accent-border: var(--night-red-rule);
+  --chip-accent-fg: var(--night-red-text);
+  --chip-info-bg: var(--night-blue-band);
+  --chip-info-border: var(--night-blue-band);
+  --chip-info-fg: var(--night-blue-text);
 
   --shadow-rest: none;
-  --shadow-card: var(--e-night);
-  --shadow-modal: var(--e-night);
+  --shadow-card: none;
+  --shadow-modal: var(--e-night-modal);
   --shadow-action: none;
 
   background: var(--canvas);
   color: var(--fg);
 }
 
+/* Tabular figures everywhere, so a column of rupees aligns with no class. */
 [data-surface] {
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   -webkit-font-smoothing: antialiased;
 }
@@ -330,13 +381,13 @@
   font-size: var(--text-base);
 }
 
-/* Serif is the heading voice: Fraunces 600 in the heading ink. In the base
-   layer, so a colour or weight utility on the same element still wins, and a
-   total painted in the danger colour stays that colour. */
+/* A title is a weight, not a face (ADR-425): the retired serif class sets
+   Geist at 650 in the text's own ink. In the base layer, so a colour or
+   weight utility on the same element still wins. */
 @layer base {
   .font-serif {
     color: var(--fg-heading);
-    font-weight: 600;
+    font-weight: 650;
     letter-spacing: var(--tracking-serif);
   }
 }
@@ -344,7 +395,7 @@
 /* ::backdrop inherits nothing in browsers before 2024, so the fallback is
    the token's value, not a second opinion about it. */
 dialog::backdrop {
-  background: var(--scrim, rgba(58, 46, 42, 0.44));
+  background: var(--scrim, rgba(27, 25, 22, 0.44));
 }
 
 /* Mobile Safari zooms on focus below 16px, and on the guest surface that

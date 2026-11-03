@@ -10,6 +10,27 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Every screen between two languages** (ADR-427, Phase 19 Task 2a;
+  2026-11-03). The values are the second language's (Geist, ink, the
+  stone canvas, 12px corners) and the layouts are the first's until each
+  screen's task redraws it. What that leaves, by design and for a while:
+  every former green primary is ink, so the register's 18 round add
+  buttons are 18 ink circles until Task 4 (one target per tile); the old
+  roles `attention`, `font-serif`, `font-mono` and `font-script` still
+  have about 400 call sites, each rendering in the new values; the
+  dashboard keeps its leaf watermark and icon circles until Task 17; the
+  login keeps its poster until Task 21. Seen in Chromium on a demo venue:
+  the register and tender at 1366, the register at 1024, the kitchen on
+  night at 1024 and 1920, the back office dashboard at 1366; no missing
+  face, no blank colour. **Not seen:** the sales charts' six series
+  (tested, but the demo venue had no sales to draw), the guest app (its build and
+  budget checked, 18 KB of fonts), the waiter screens, the setup wizard,
+  a Noto face rendering a real menu in an Indic script, `mez-cloud`'s
+  screens (built and checked, not looked at), and the Android app's own
+  start page on a tablet (`make android` builds, tests and lints it; the
+  page was seen only as a file in Chromium, without the choices the app
+  fills in, so the chosen option's ink ring is unseen).
+
 - **The PC's own certificate** (ADR-424, Phase 18 Task 11; 2026-11-03).
   A spike, and nothing built: the LAN is still plain HTTP (ADR-257), for
   the app as for browsers. Seen on the emulator through a throwaway TLS

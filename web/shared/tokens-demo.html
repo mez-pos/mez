@@ -16,7 +16,7 @@
   body { margin: 0; }
   .grounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
   .ground { padding: 32px; min-height: 100vh; box-sizing: border-box; }
-  h1 { font-family: var(--font-serif); font-weight: 600; color: var(--fg-heading); font-size: var(--text-total); margin: 0 0 4px; }
+  h1 { font-weight: 650; color: var(--fg); font-size: var(--text-title); margin: 0 0 4px; }
   h2 { font-size: var(--text-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase;
        color: var(--fg-muted); font-weight: 700; margin: 32px 0 10px; }
   .meta { font-size: var(--text-meta); letter-spacing: var(--tracking-meta); text-transform: uppercase; color: var(--fg-faint); }
@@ -25,12 +25,12 @@
   .swatch .chip { height: 44px; }
   .swatch .label { padding: 6px 8px; font-size: var(--text-meta); line-height: 1.4; }
   .swatch .label b { display: block; font-weight: 600; color: var(--fg-2); }
-  .swatch .label code { font-family: var(--font-mono); color: var(--fg-muted); }
+  .swatch .label code { color: var(--fg-3); }
   .line-sample { height: 24px; border-bottom: 1px solid; }
   .type-row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
-  .mono { font-family: var(--font-mono); }
-  .serif { font-family: var(--font-serif); font-weight: 600; color: var(--fg-heading); }
-  table.money { border-collapse: collapse; font-family: var(--font-mono); font-size: var(--text-base); }
+  .mono { font-family: var(--font-receipt); }
+  .title { font-weight: 650; color: var(--fg); }
+  table.money { border-collapse: collapse; font-size: var(--text-base); }
   table.money td { padding: 4px 0 4px 24px; text-align: right; border-bottom: 1px solid var(--line-soft); }
   table.money td:first-child { padding-left: 0; text-align: left; font-family: var(--font-sans); color: var(--fg-2); }
   .tap { display: inline-flex; align-items: center; justify-content: center; padding: 0 20px;
@@ -38,7 +38,7 @@
   .tap-min { height: var(--tap-min); min-width: var(--tap-min); background: var(--raised); border: 1px solid var(--line-strong); color: var(--fg); }
   .tap-charge { height: var(--tap-charge); background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-action); }
   .tap-charge:hover { background: var(--accent-hover); }
-  .space { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-muted); }
+  .space { display: flex; align-items: center; gap: 12px; font-size: var(--text-sm); color: var(--fg-3); }
   .space i { display: block; height: 10px; background: var(--accent); }
   .radius { width: 56px; height: 56px; background: var(--raised-high); border: 1px solid var(--line-strong); }
   .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line);
@@ -58,28 +58,30 @@
   // roles as they resolve on that ground.
   const palette = {
     ink: {
-      Surfaces: ["night", "night-chrome", "night-raised", "night-raised-high"],
-      Text: ["night-text", "night-text-2", "night-text-3", "night-text-muted"],
-      Action: ["green", "green-press", "terracotta", "mustard", "brick"],
-      Status: ["night-green-fill", "night-green-ink", "night-brick-fill", "night-brick-ink", "night-late", "night-mustard-fill", "night-mustard-ink", "night-info-fill", "night-info-ink"],
+      Surfaces: ["night", "night-chrome", "night-raised", "night-raised-high", "night-well", "night-selected"],
+      Text: ["night-text", "night-text-2", "night-text-3"],
+      Action: ["night-text", "mustard"],
+      Status: ["night-mustard-text", "night-mustard-band", "night-green-text", "night-green-band", "night-green-rule",
+               "night-red-text", "night-red-band", "night-red-rule", "night-blue-text", "night-blue-band", "night-blue-rule"],
     },
     paper: {
-      Surfaces: ["parchment", "card", "card-hover", "well"],
-      Text: ["heading", "body", "body-2", "muted", "faint"],
-      Action: ["green", "green-press", "green-tint", "terracotta", "terracotta-press", "terracotta-tint", "mustard", "brick", "brick-tint", "on-fill"],
-      Status: ["free-fill", "free-ink", "occupied-fill", "occupied-ink", "bill-fill", "bill-ink", "cleaning-fill", "cleaning-ink", "info-fill", "info-ink", "reserved-fill", "reserved-ink"],
+      Surfaces: ["stone", "white", "stone-high", "stone-well", "stone-selected"],
+      Text: ["ink", "ink-2", "ink-3"],
+      Action: ["ink", "ink-hover", "mustard", "mustard-text", "mustard-tint"],
+      Status: ["green", "green-tint", "red", "red-tint", "blue", "blue-tint", "neutral-tint", "logo-green"],
     },
   };
-  const hairlines = { ink: ["night-line", "night-line-strong"], paper: ["hairline", "hairline-soft", "hairline-strong"] };
-  const roles = ["canvas", "chrome", "raised", "raised-high", "sunken", "fg", "fg-2", "fg-3", "fg-muted", "fg-faint", "fg-heading",
-                 "line", "line-soft", "line-strong", "focus-ring", "accent", "accent-hover", "accent-fg", "accent-text", "accent-tint",
-                 "attention", "attention-hover", "attention-text", "attention-tint", "highlight", "danger-fill", "danger-tint",
-                 "status-success", "status-warning", "status-danger", "status-info"];
-  const typeScale = ["text-meta", "text-sm", "text-base", "text-lg", "text-xl", "text-total"];
-  const spacing = [2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 48, 64];
-  const radii = ["radius-none", "radius-tight", "radius", "radius-card", "radius-sheet", "radius-pill", "radius-round"];
+  const hairlines = { ink: ["night-rule", "night-rule-soft", "night-rule-strong"], paper: ["rule", "rule-soft", "rule-strong"] };
+  const roles = ["canvas", "chrome", "raised", "raised-high", "sunken", "selected", "fg", "fg-2", "fg-3",
+                 "line", "line-soft", "line-strong", "focus-ring", "accent", "accent-hover", "accent-fg",
+                 "highlight", "highlight-text", "highlight-tint", "danger-fill", "danger-tint",
+                 "status-success", "status-warning", "status-danger", "status-info", "status-neutral",
+                 "rule-success", "rule-warning", "rule-danger", "rule-info", "rule-neutral"];
+  const typeScale = ["text-meta", "text-sm", "text-base", "text-lg", "text-xl", "text-title", "text-total", "text-number"];
+  const spacing = [4, 8, 12, 16, 24, 32];
+  const radii = ["radius-none", "radius-tight", "radius-button", "radius", "radius-sheet", "radius-pill"];
   const shadows = ["shadow-rest", "shadow-card", "shadow-modal", "shadow-action"];
-  const chips = ["neutral", "success", "warning", "danger", "accent", "info"];
+  const chips = ["neutral", "success", "warning", "danger", "info"];
 
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -101,7 +103,7 @@
 
   function render(ground) {
     const g = ground.dataset.ground;
-    ground.append(el("h1", {}, g === "ink" ? "Espresso night" : "Paper"),
+    ground.append(el("h1", {}, g === "ink" ? "Night" : "Paper"),
       el("div", { class: "meta" }, g === "ink" ? "Kitchen display · dark · data-surface=ink" : "Till, back office, guest · light · data-surface=paper"));
 
     for (const [group, names] of Object.entries(palette[g])) {
@@ -118,34 +120,31 @@
     ground.append(heading("Type scale"));
     for (const n of typeScale) {
       const isMeta = n === "text-meta";
-      const sample = isMeta ? "TERMINAL · REGISTER" : n === "text-total" ? "Total ₹1,284.50" : "Flat white, oat milk";
-      const cls = isMeta ? "meta" : n === "text-total" ? "serif" : "";
+      const sample = isMeta ? "TERMINAL · REGISTER" : n === "text-total" ? "Total ₹1,284.50" : n === "text-number" ? "#0142" : "Flat white, oat milk";
+      const cls = isMeta ? "meta" : n === "text-total" || n === "text-number" ? "title" : "";
       ground.append(el("div", { class: "type-row" },
-        el("span", { class: "mono meta" }, `${n.replace("text-", "")} · ${read(ground, n)}`),
+        el("span", { class: "meta" }, `${n.replace("text-", "")} · ${read(ground, n)}`),
         el("span", { class: cls, style: `font-size: var(--${n})${isMeta ? "" : "; color: var(--fg)"}` }, sample)));
     }
 
     ground.append(heading("Families"));
-    ground.append(el("div", { class: "serif", style: "font-size: var(--text-xl)" }, "Fraunces 600 · Good evening, table four · ₹450"));
-    for (const w of [400, 500, 600, 700]) {
-      ground.append(el("div", { style: `font-weight: ${w}` }, `DM Sans ${w} · Modify  Void  Discount  Note`));
+    for (const w of [400, 500, 600, 650, 700]) {
+      ground.append(el("div", { style: `font-weight: ${w}` }, `Geist ${w} · Modify  Void  Discount  Note · 0123456789 ₹`));
     }
-    for (const w of [400, 500, 600, 700]) {
-      ground.append(el("div", { class: "mono", style: `font-weight: ${w}` }, `Archivo ${w} · 0123456789 ₹ € £`));
-    }
-    ground.append(el("div", { style: "font-family: var(--font-script); font-size: 26px; color: var(--attention-text)" }, "Caveat · Same Tables. New Stories."));
+    ground.append(el("div", { class: "mono" }, "Geist Mono · the receipt preview · CGST 2.5%   ₹21.00"));
+    ground.append(el("div", {}, "Noto, by script: मसाला डोसा · ಮಸಾಲೆ ದೋಸೆ · மசாலா தோசை · మసాలా దోశ · മസാല ദോശ"));
 
-    ground.append(heading("Numbers: Archivo, tabular, right-aligned"));
+    ground.append(heading("Numbers: Geist, tabular, right-aligned"));
     const rows = [["Cappuccino ×2", "₹360.00"], ["Avocado toast", "₹1,120.00"], ["Service 10%", "₹148.00"], ["GST 5%", "₹81.40"], ["Total", "₹1,709.40"]];
     ground.append(el("table", { class: "money" }, ...rows.map(([a, b]) => el("tr", {}, el("td", {}, a), el("td", {}, b)))));
 
-    ground.append(heading("Accent as text"),
-      el("div", { class: "mono", style: "color: var(--accent-text); font-size: var(--text-lg)" }, "₹1,709.40 due"));
+    ground.append(heading("Mustard as text"),
+      el("div", { style: "color: var(--highlight-text); font-size: var(--text-lg)" }, "Not sent"));
 
     ground.append(heading("Status: colour and word, never colour alone"));
-    const statuses = [["fg-muted", "Queued"], ["status-warning", "Firing"], ["status-success", "Ready"], ["attention-text", "Late"], ["status-info", "Reserved"], ["status-danger", "Refund"]];
+    const statuses = [["status-neutral", "To clear"], ["status-warning", "Waiting"], ["status-success", "Ready"], ["status-danger", "Late"], ["status-info", "Preparing"]];
     ground.append(el("div", { class: "row" }, ...statuses.map(([c, w]) => el("span", { class: "status", style: `color: var(--${c})` }, w)),
-      el("span", { class: "status", style: "color: var(--fg-muted); text-decoration: line-through" }, "Void")));
+      el("span", { class: "status", style: "color: var(--status-danger); text-decoration: line-through" }, "Void")));
 
     ground.append(heading("Status chips: background, border, text"));
     ground.append(el("div", { class: "row" }, ...chips.map(c => el("span", { class: "pchip",

@@ -15,38 +15,28 @@
 <title>mez</title>
 <style>
   @font-face {
-    font-family: "Fraunces";
-    src: url("fonts/fraunces-600.woff2") format("woff2");
-    font-weight: 600;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "DM Sans";
-    src: url("fonts/dm-sans-14.woff2") format("woff2");
+    font-family: "Geist";
+    src: url("fonts/geist.woff2") format("woff2");
     font-weight: 400 700;
     font-display: swap;
   }
 
-  /* docs/design/tokens.md: paper. */
+  /* docs/design/tokens.md: paper (ADR-425). Ink commits; one blue focus ring. */
   :root {
-    --parchment: #F8F3E9;
-    --card: #FFFDF8;
-    --hairline: #EAE0D0;
-    --heading: #5B1F1F;
-    --body: #3A2E2A;
-    --body-2: #5F5850;
-    --green: #2F4A2C;
-    --green-press: #24391F;
-    --green-tint: #E8EFE3;
-    --hairline-strong: #DCCDB4;
-    --muted: #6E6359;
-    --danger: #A8321C;
-    --well: #F2EADB;
-    --scrim: rgba(36, 26, 22, .72);
-    --on-fill: #FFFDF8;
-    --focus-ring: #B9522F;
-    --shadow-card: 0 2px 6px rgba(91, 31, 31, .04), 0 12px 26px rgba(91, 31, 31, .06);
-    --shadow-action: 0 4px 12px rgba(47, 74, 44, .22);
+    --canvas: #F6F4EF;
+    --surface: #FFFFFF;
+    --sunken: #F0EDE7;
+    --line: #E6E1D8;
+    --line-strong: #D3CCC0;
+    --ink: #1B1916;
+    --ink-hover: #3A352F;
+    --ink-2: #5C564E;
+    --ink-3: #6F685E;
+    --danger: #A63A26;
+    --scrim: rgba(27, 25, 22, .72);
+    --on-ink: #FFFFFF;
+    --focus-ring: #2D5A9E;
+    --shadow-card: 0 1px 2px rgba(27, 25, 22, .06);
   }
 
   * { box-sizing: border-box; }
@@ -58,9 +48,10 @@
     display: grid;
     place-items: center;
     padding: 24px;
-    background: var(--parchment);
-    color: var(--body);
-    font: 400 15px/1.55 "DM Sans", system-ui, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 500 15px/1.5 "Geist", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -69,9 +60,9 @@
     width: 100%;
     max-width: 32rem;
     padding: 32px;
-    background: var(--card);
-    border: 1px solid var(--hairline);
-    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     box-shadow: var(--shadow-card);
   }
   section:target { display: block; }
@@ -82,13 +73,13 @@
 
   h1 {
     margin: 0 0 12px;
-    color: var(--heading);
-    font: 600 32px/1.15 "Fraunces", Georgia, serif;
-    letter-spacing: -0.02em;
+    color: var(--ink);
+    font: 650 24px/1.2 "Geist", system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   p { margin: 0 0 12px; }
-  p.aside { color: var(--body-2); }
+  p.aside { color: var(--ink-2); }
   strong { font-weight: 700; }
 
   a.button, button.button {
@@ -98,44 +89,42 @@
     min-height: 48px;
     margin-top: 12px;
     padding: 0 28px;
-    border-radius: 999px;
-    background: var(--green);
-    box-shadow: var(--shadow-action);
-    color: var(--on-fill);
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--on-ink);
     border: 0;
     font: inherit;
     font-weight: 700;
     text-decoration: none;
   }
-  .button:active { background: var(--green-press); }
-  .button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  .button:active { background: var(--ink-hover); }
+  .button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .button[aria-disabled="true"] { opacity: .72; pointer-events: none; }
 
-  /* Secondary: ivory, the strong hairline, beside a primary. */
+  /* Secondary: white, the strong hairline, beside a primary. */
   .button.secondary {
     margin-left: 8px;
-    background: var(--card);
-    border: 1px solid var(--hairline-strong);
-    box-shadow: none;
-    color: var(--body);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
   }
-  .button.secondary:active { background: var(--parchment); }
+  .button.secondary:active { background: var(--sunken); }
 
-  /* A field: the well's strong hairline, green with its halo when focused. */
+  /* A field: the strong hairline, the one focus ring when focused. */
   label { display: block; margin: 20px 0 8px; font-weight: 700; }
   input {
     width: 100%;
     min-height: 48px;
     padding: 0 16px;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 14px;
-    background: var(--card);
-    color: var(--body);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
     font-size: 17px;
   }
-  input::placeholder { color: var(--muted); }
-  input:focus { outline: none; border: 1.5px solid var(--green); box-shadow: 0 0 0 3px var(--green-tint); }
+  input::placeholder { color: var(--ink-3); }
+  input:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   input[aria-invalid="true"] { border-color: var(--danger); }
   p.refusal { margin: 10px 0 0; color: var(--danger); }
   form + p.aside { margin-top: 16px; }
@@ -151,13 +140,13 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  button.link:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
-  .confirm { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  button.link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .confirm { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
   .confirm .button.secondary { margin-left: 0; }
   .confirm button.link { margin-left: 16px; }
   form .button.secondary { margin-left: 0; }
 
-  p.notice { margin: 12px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--well); }
+  p.notice { margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--sunken); }
   p.notice a { color: inherit; font-weight: 700; }
 
   /* Scanning: the camera's picture is under the page, which lets it show
@@ -180,8 +169,8 @@
   .viewfinder {
     width: min(56vh, 56vw);
     aspect-ratio: 1;
-    border: 3px solid var(--on-fill);
-    border-radius: 24px;
+    border: 3px solid var(--on-ink);
+    border-radius: 16px;
     box-shadow: 0 0 0 100vmax var(--scrim);
   }
   .scan-words {
@@ -190,31 +179,31 @@
     left: 50%;
     width: min(36rem, calc(100% - 48px));
     transform: translateX(-50%);
-    color: var(--on-fill);
+    color: var(--on-ink);
     text-align: center;
   }
-  .scan-words h1 { color: var(--on-fill); }
+  .scan-words h1 { color: var(--on-ink); }
   .scan-cancel { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
   .scan-cancel .button.secondary { margin: 0; }
 
-  /* The way out (ADR-419): who may open it, as choices; the one chosen in
-     green with its halo, as a focused field is. */
+  /* The way out (ADR-419): who may open it, as choices; the one chosen
+     with a 2px ink ring inside its edge, never drawn as focus (tokens.md). */
   .who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .who button {
     min-width: 8rem;
     min-height: 56px;
     padding: 8px 18px;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 14px;
-    background: var(--card);
-    color: var(--body);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
     text-align: left;
   }
-  .who button small { display: block; color: var(--muted); font-weight: 400; }
-  .who button[aria-checked="true"] { border: 1.5px solid var(--green); box-shadow: 0 0 0 3px var(--green-tint); }
-  .who button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+  .who button small { display: block; color: var(--ink-3); font-weight: 500; }
+  .who button[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .who button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   #way-out .button.secondary, #way-out-open .button.secondary { margin-left: 0; }
   p.aside a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
   #way-out-open p.aside { margin-top: 24px; }

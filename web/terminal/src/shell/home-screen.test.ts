@@ -41,13 +41,13 @@ describe("the page as a home-screen app", () => {
     expect(homeScreenOf("till", "paper")).toEqual({
       manifest: "/till.webmanifest",
       title: "mez Till",
-      themeColor: "#F8F3E9",
+      themeColor: "#F6F4EF",
       statusBar: "default",
     });
     expect(homeScreenOf("kitchen", "ink")).toEqual({
       manifest: "/kitchen.webmanifest",
       title: "mez Kitchen",
-      themeColor: "#241C17",
+      themeColor: "#1B1916",
       statusBar: "black",
     });
     expect(homeScreenOf("kitchen", "paper").themeColor).toBe(canvas.paper);
@@ -55,7 +55,7 @@ describe("the page as a home-screen app", () => {
 
   it("takes its colours from the tokens", () => {
     const tokens = tokensCss.toLowerCase();
-    expect(tokens).toContain(`--parchment: ${canvas.paper.toLowerCase()};`);
+    expect(tokens).toContain(`--stone: ${canvas.paper.toLowerCase()};`);
     expect(tokens).toContain(`--night: ${canvas.ink.toLowerCase()};`);
   });
 
@@ -117,7 +117,7 @@ describe("the page as a home-screen app", () => {
     applyHomeScreen(doc, homeScreenOf("kitchen", "ink"));
     expect(set).toEqual({
       'link[rel="manifest"] href': "/kitchen.webmanifest",
-      'meta[name="theme-color"] content': "#241C17",
+      'meta[name="theme-color"] content': "#1B1916",
       'meta[name="apple-mobile-web-app-title"] content': "mez Kitchen",
       'meta[name="apple-mobile-web-app-status-bar-style"] content': "black",
     });
@@ -130,11 +130,11 @@ describe("the page as a home-screen app", () => {
     paintSurface(doc, "paper");
     expect(dataset.surface).toBe("paper");
     expect(set).toEqual({
-      'meta[name="theme-color"] content': "#F8F3E9",
+      'meta[name="theme-color"] content': "#F6F4EF",
       'meta[name="apple-mobile-web-app-status-bar-style"] content': "default",
     });
     paintSurface(doc, "ink");
     expect(dataset.surface).toBe("ink");
-    expect(set['meta[name="theme-color"] content']).toBe("#241C17");
+    expect(set['meta[name="theme-color"] content']).toBe("#1B1916");
   });
 });

@@ -121,8 +121,8 @@ android {
     }
 }
 
-// What the app's own pages borrow from the web app: two fonts with their
-// licences, and the mark. Copied at build time so the repository holds one
+// What the app's own pages borrow from the web app: Geist with its
+// licence, and the mark. Copied at build time so the repository holds one
 // copy of each (tokens.md, Logo: never redrawn).
 abstract class WebShared : DefaultTask() {
     @get:InputDirectory
@@ -162,7 +162,7 @@ abstract class WebShared : DefaultTask() {
     }
 
     private companion object {
-        val FONTS = listOf("fraunces-600.woff2", "dm-sans-14.woff2", "OFL-fraunces.txt", "OFL-dmsans.txt")
+        val FONTS = listOf("geist.woff2", "OFL-geist.txt")
         const val MARK = "mez-mark.svg"
     }
 }

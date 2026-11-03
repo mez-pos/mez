@@ -156,7 +156,7 @@ export function WantsToOrder({ className, brief = false }: { className?: string;
   return (
     <span
       className={cx(
-        "inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-pill bg-attention px-2 py-0.5 text-sm font-semibold text-attention-fg",
+        "inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-pill bg-highlight px-2 py-0.5 text-sm font-semibold text-highlight-fg",
         className,
       )}
     >

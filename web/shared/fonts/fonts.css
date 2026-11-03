@@ -1,41 +1,71 @@
 /*
- * Self-hosted faces. Subset to Latin, Latin-1, typographic punctuation, the
- * euro and the rupee; see fonts/README.md to rebuild them.
+ * Self-hosted faces for the venue's screens (tokens.md, Typography;
+ * fonts/README.md says how they are cut). The guest app loads guest.css.
  *
- * Fraunces and DM Sans carry their own rupee. Neither has tabular figures,
- * so Archivo stays as the numeral face: its `tnum` is what keeps a column of
- * prices aligned (tokens.md, Typography).
+ * Geist sets everything on screen, with tabular figures from the root
+ * (tokens.css). Geist Mono sets the receipt and KOT previews and nothing
+ * else. The Noto faces carry a venue's language: each declares its own
+ * script block as its unicode-range, so a browser fetches one only when that
+ * script is on the page, and a Kannada menu never fetches Devanagari.
  */
 
 @font-face {
-  font-family: "Fraunces";
-  src: url("./fraunces.woff2") format("woff2");
+  font-family: "Geist";
+  src: url("./geist.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "DM Sans";
-  src: url("./dm-sans.woff2") format("woff2");
+  font-family: "Geist Mono";
+  src: url("./geist-mono.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Archivo";
-  src: url("./archivo.woff2") format("woff2");
+  font-family: "Noto Sans Devanagari";
+  src: url("./noto-sans-devanagari.woff2") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0900-097F, U+A8E0-A8FF;
 }
 
-/* Garnish only: fetched by the few screens that set a script line. */
 @font-face {
-  font-family: "Caveat";
-  src: url("./caveat.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Noto Sans Kannada";
+  src: url("./noto-sans-kannada.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0C80-0CFF;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("./noto-sans-tamil.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0B80-0BFF;
+}
+
+@font-face {
+  font-family: "Noto Sans Telugu";
+  src: url("./noto-sans-telugu.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0C00-0C7F;
+}
+
+@font-face {
+  font-family: "Noto Sans Malayalam";
+  src: url("./noto-sans-malayalam.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D00-0D7F;
 }

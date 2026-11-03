@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/* The guest's own, lighter faces, never Caveat (ADR-397). */
+/* The guest's own face list: Geist alone (ADR-397, tokens.md). */
 @import "../../shared/fonts/guest.css";
 @import "../../shared/tokens.css";
 @config "../../shared/tailwind.preset.ts";

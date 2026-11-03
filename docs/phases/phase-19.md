@@ -76,7 +76,7 @@ touches it builds that repository too.
   eye: 1024x768, 1366x768 and 1920x1080 for every task, 1280x800 and
   800x1280 for Task 22b and Task 23. `tokens-mez-2026-10.md` keeps the old
   sheet as history. No code.
-- [ ] **Task 2a - Fonts and tokens.css.** Geist and Geist Mono self-hosted
+- [x] **Task 2a - Fonts and tokens.css.** Geist and Geist Mono self-hosted
   as variable woff2 with Noto Sans Devanagari, Kannada, Tamil, Telugu and
   Malayalam loaded only when the venue's language needs them; the guest's
   `fonts/guest.css` within its 72 KB; every role in `tokens.css` and the

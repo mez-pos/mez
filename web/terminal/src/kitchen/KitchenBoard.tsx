@@ -180,7 +180,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         </button>
       )}
       {stale && (
-        <p role="alert" className="shrink-0 bg-danger-fill px-7 py-3 text-xl font-semibold text-attention-fg short:px-5 short:py-2">
+        <p role="alert" className="shrink-0 bg-danger-fill px-7 py-3 text-xl font-semibold text-danger-fg short:px-5 short:py-2">
           {stale}
         </p>
       )}

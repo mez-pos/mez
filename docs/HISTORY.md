@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19 opened: the research, the plan and the decisions**,
+2026-11-03 (ADR-425). Five research passes (commercial registers, kitchen
+displays, receipts with GST and FSSAI, the open-source field), the current
+build walked at 1024, 1366 and 1920 beside the Claude Design frames in
+`new-claude-design/` (gitignored), the critique with measured fit
+numbers, the frames graded take, adapt or leave, and the eight decisions
+taken at the human's word: `docs/design/redesign-2026-11-03.md`,
+`docs/phases/phase-19.md`, ADR-425. Nothing in the code changed.
+
 **Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
 (ADR-424). It holds: on the emulator, behind a throwaway TLS front with a
 self-signed certificate, an app that pinned its SHA-256 in

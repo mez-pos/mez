@@ -21,8 +21,8 @@ export interface HomeScreen {
   readonly statusBar: "default" | "black";
 }
 
-/** Each surface's canvas, as tokens.css has them: parchment and night. */
-export const canvas: Readonly<Record<Surface, string>> = { paper: "#F8F3E9", ink: "#241C17" };
+/** Each surface's canvas, as tokens.css has them: stone and night. */
+export const canvas: Readonly<Record<Surface, string>> = { paper: "#F6F4EF", ink: "#1B1916" };
 
 /** How iOS draws its status bar over [surface]: dark on paper, light on night. */
 const statusBarOf = (surface: Surface): HomeScreen["statusBar"] => (surface === "ink" ? "black" : "default");
