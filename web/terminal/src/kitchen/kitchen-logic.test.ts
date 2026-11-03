@@ -13,6 +13,7 @@ import {
   comingRows,
   isNewTicket,
   cardTone,
+  voidWords,
   choiceParts,
   latePercent,
   moveFailure,
@@ -122,6 +123,9 @@ describe("the board", () => {
       { name: "a kiosk", t: ticket({ channel: "kiosk" }), want: "Kiosk · Counter" },
       // Named "Counter" already: not twice.
       { name: "a counter order from before numbers", t: ticket({ number: 0 }), want: "" },
+      // Who sent it, last (Task 13b2); a guest's phone sent it, so no one.
+      { name: "sent by a waiter", t: ticket({ table: "T4", table_id: 4, sent_by: "Meera" }), want: "2 guests · Meera" },
+      { name: "sent from the counter", t: ticket({ sent_by: "Priya" }), want: "Counter · Priya" },
     ];
     for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
   });
@@ -140,6 +144,16 @@ describe("the board", () => {
     );
     // By its kind, never its words: a choice called "No onion" is a plain choice.
     expect(choiceParts([{ name: "No onion" }]).alerts).toEqual([]);
+  });
+
+  it("says why a line was voided in a cook's words (ADR-446)", () => {
+    expect(voidWords("guest_changed_mind")).toBe("changed their mind");
+    expect(voidWords("wrong_item")).toBe("wrong item");
+    expect(voidWords("entered_in_error")).toBe("entered in error");
+    expect(voidWords("spilt_on_floor")).toBe("spilt on floor");
+    expect(voidWords("")).toBeNull();
+    expect(voidWords(undefined)).toBeNull();
+    expect(voidWords("__")).toBeNull();
   });
 
   it("gives a card its stage while in time and its time once that asks first (Task 13a)", () => {
@@ -372,6 +386,9 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
   it("says how many tickets are past the screen, and how many of them are new", () => {
     expect(moreText(4, 0)).toBe("4 more");
     expect(moreText(1, 1)).toBe("1 more · new");
+    expect(moreText(4, 0, 2)).toBe("4 more · 2 changed");
+    expect(moreText(4, 1, 1)).toBe("4 more · 1 new · 1 changed");
+    expect(moreText(1, 0, 1)).toBe("1 more · changed");
     expect(moreText(4, 1)).toBe("4 more · 1 new");
   });
 });

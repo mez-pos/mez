@@ -60,6 +60,10 @@ func TestKitchenOverHTTP(t *testing.T) {
 		mods[1] != (kitchenModifierResponse{Name: "No onion", Kind: order.ModifierRemoval}) {
 		t.Errorf("modifiers = %+v", mods)
 	}
+	// Who sent it, and nothing changed since (ADR-446).
+	if tk.SentBy != "Asha" || tk.ChangedSeq != 0 || tk.Lines[0].VoidReason != "" {
+		t.Errorf("sent by %q, changed at %d", tk.SentBy, tk.ChangedSeq)
+	}
 	if _, bar, _ := board(http.MethodGet, "/api/v1/kitchen/bar/tickets"); len(bar.Tickets) != 1 || bar.Tickets[0].Lines[0].Name != "Filter coffee" {
 		t.Errorf("bar board = %+v", bar.Tickets)
 	}
@@ -147,5 +151,18 @@ func TestKitchenOverHTTP(t *testing.T) {
 	last := history.Events[len(history.Events)-1]
 	if last.Type != order.TypeTicketStarted || last.ActorID == 0 {
 		t.Errorf("the start is by %d, type %s: want a person's", last.ActorID, last.Type)
+	}
+
+	// Changed since it was sent: the order noted, then its dish voided, with why (ADR-446).
+	r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/notes", `{"scope":"order","text":"birthday"}`)
+	_, out, _ = board(http.MethodGet, "/api/v1/kitchen/kitchen/tickets")
+	noted := out.Tickets[0].ChangedSeq
+	if noted == 0 {
+		t.Fatalf("an order noted after the send: %+v", out.Tickets[0])
+	}
+	r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/lines/2/void", `{`+r.override()+`,"reason_code":"guest_changed_mind"}`)
+	_, out, _ = board(http.MethodGet, "/api/v1/kitchen/kitchen/tickets")
+	if got := out.Tickets[0]; got.ChangedSeq <= noted || got.Lines[0].VoidReason != "guest_changed_mind" {
+		t.Errorf("after the void: changed at %d (noted at %d), reason %q", got.ChangedSeq, noted, got.Lines[0].VoidReason)
 	}
 }

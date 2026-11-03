@@ -215,6 +215,8 @@ interface BoardPagerProps {
   /** Tickets that start past the page in view, and how many of them came in the last minute. */
   beyond: number;
   newBeyond: number;
+  /** Of them, how many changed since they were sent, unseen (ADR-446). */
+  changedBeyond?: number;
   onOldest: () => void;
   onNext: () => void;
   /** Stacked in the rail, or in a row on the strip. */
@@ -227,7 +229,7 @@ interface BoardPagerProps {
  * long ticket is there. In the pass rail from 1280px and on the pass strip
  * below, so it costs the tickets nothing (Task 12b).
  */
-export function BoardPager({ pages, shown, beyond, newBeyond, onOldest, onNext, layout }: BoardPagerProps) {
+export function BoardPager({ pages, shown, beyond, newBeyond, changedBeyond = 0, onOldest, onNext, layout }: BoardPagerProps) {
   return (
     <nav
       aria-label="Pages of tickets"
@@ -244,9 +246,9 @@ export function BoardPager({ pages, shown, beyond, newBeyond, onOldest, onNext, 
       )}
       {/* Wherever there is a next page: a ticket that continues past this one has its rest there. */}
       {shown < pages - 1 && (
-        // Mustard when something new is past the screen: it asks to be looked at (tokens.md).
-        <button type="button" onClick={onNext} className={cx(pagerButton(newBeyond > 0), layout === "rail" && "flex-1 justify-center")}>
-          {beyond > 0 ? moreText(beyond, newBeyond) : "Next page"}
+        // Mustard when something new, or changed and unseen, is past the screen: it asks to be looked at (tokens.md).
+        <button type="button" onClick={onNext} className={cx(pagerButton(newBeyond + changedBeyond > 0), layout === "rail" && "flex-1 justify-center")}>
+          {beyond > 0 ? moreText(beyond, newBeyond, changedBeyond) : "Next page"}
           <ArrowRightIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
         </button>
       )}

@@ -36,6 +36,9 @@ type kitchenLineResponse struct {
 	Modifiers []kitchenModifierResponse `json:"modifiers"`
 	Notes     []string                  `json:"notes"`
 	Status    order.LineStatus          `json:"status"` // a line voided after it was sent shows struck
+	// VoidReason is why a voided line was taken off, its reason code
+	// ("guest_changed_mind"), for its chip (ADR-446).
+	VoidReason string `json:"void_reason,omitempty"`
 }
 
 // kitchenModifierResponse is one of a line's choices on the pass, and its
@@ -67,6 +70,13 @@ type kitchenTicketResponse struct {
 	Covers    int64                 `json:"covers"`
 	Notes     []string              `json:"notes"` // the order's own notes: "birthday, candle on the cake"
 	Lines     []kitchenLineResponse `json:"lines"`
+	// SentBy is who sent it, by name: empty for a guest's order from a
+	// table's phone (ADR-446).
+	SentBy string `json:"sent_by,omitempty"`
+	// ChangedSeq is the order's event that last changed what to make since
+	// it was sent (a line voided or noted, the order noted); 0 for none. A
+	// display flashes CHANGED until it has seen this one (ADR-446).
+	ChangedSeq int64 `json:"changed_seq,omitempty"`
 }
 
 // kitchenStatsResponse is a station's trading day so far (D10, "Today's
@@ -208,7 +218,7 @@ func (s *Server) writeBoard(w http.ResponseWriter, r *http.Request, station stri
 		LateAfterMinutes: int64(board.LateAfter / time.Minute),
 	}
 	for _, bt := range board.Tickets {
-		out.Tickets = append(out.Tickets, kitchenTicket(bt, board.Tables))
+		out.Tickets = append(out.Tickets, kitchenTicket(bt, board.Tables, board.Staff))
 	}
 	out.Coming, out.ComingMore = make([]kitchenComingResponse, 0, len(board.Coming)), board.ComingMore
 	for _, c := range board.Coming {
@@ -248,11 +258,12 @@ func tableNames(o order.State, tables map[int64]string) string {
 	return out
 }
 
-func kitchenTicket(bt svcorder.BoardTicket, tables map[int64]string) kitchenTicketResponse {
+func kitchenTicket(bt svcorder.BoardTicket, tables, staff map[int64]string) kitchenTicketResponse {
 	t, o := bt.Ticket, bt.Order
 	out := kitchenTicketResponse{
 		OrderID: bt.PublicID, Number: o.Number, TicketSeq: t.Seq, Round: o.TicketRound(t), Station: t.Station, Status: t.Status, SentAt: t.At.UTC(),
 		Channel: o.Channel, Service: o.Service, TableID: o.TableID, Covers: o.Covers, Notes: []string{}, Lines: []kitchenLineResponse{},
+		SentBy: staff[t.SentBy], ChangedSeq: t.ChangedSeq,
 	}
 	if !t.StartedAt.IsZero() {
 		started := t.StartedAt.UTC()
@@ -278,6 +289,9 @@ func kitchenTicket(bt svcorder.BoardTicket, tables map[int64]string) kitchenTick
 		}
 		for _, m := range l.Modifiers {
 			line.Modifiers = append(line.Modifiers, kitchenModifierResponse{Name: m.Name, Kind: m.Kind.OnLine()})
+		}
+		if l.Status == order.LineStatusVoided {
+			line.VoidReason = l.ReasonCode
 		}
 		for _, n := range o.Notes {
 			if n.Scope == order.ScopeLine && n.LineID == l.ID {

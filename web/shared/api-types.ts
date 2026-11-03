@@ -3067,6 +3067,7 @@ export interface KitchenLineResponse {
   modifiers: KitchenModifierResponse[];
   notes: string[];
   status: LineStatus;
+  void_reason?: string;
 }
 
 export interface KitchenModifierResponse {
@@ -3091,6 +3092,8 @@ export interface KitchenTicketResponse {
   covers: number;
   notes: string[];
   lines: KitchenLineResponse[];
+  sent_by?: string;
+  changed_seq?: number;
 }
 
 export interface KitchenSlowestResponse {

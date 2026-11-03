@@ -191,6 +191,14 @@ type Ticket struct {
 	Status    kitchen.TicketStatus
 	StartedAt time.Time
 	ReadyAt   time.Time
+	// SentBy is who sent it: the ticket.sent event's actor, 0 for a guest's
+	// order sent from a table's phone (Phase 19 Task 13b2, ADR-446).
+	SentBy int64
+	// ChangedSeq is the last event since it was sent that changed what its
+	// station makes: one of its lines voided or noted, or the order noted.
+	// Zero for a ticket nothing has changed. Its quantities and choices
+	// cannot change once sent (ErrLineInKitchen), so these are all there is.
+	ChangedSeq int64
 }
 
 // Tender is one payment.tendered and what has happened to it since.

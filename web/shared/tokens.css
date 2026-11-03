@@ -159,6 +159,8 @@
   --radius-round: 50%;
 
   /* Elevation: one hairline and one shadow for a card, one shadow for a sheet */
+  /* No shadow is a transparent one, never `none`: Tailwind joins a shadow with a ring in one
+     box-shadow list, where `none` voids the whole list and the ring with it (ADR-446). */
   --e-card: 0 1px 2px rgba(27, 25, 22, 0.06);
   --e-modal: 0 12px 32px rgba(27, 25, 22, 0.16);
   --e-night-modal: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -258,10 +260,10 @@
   --chip-info-border: var(--blue-tint);
   --chip-info-fg: var(--blue);
 
-  --shadow-rest: none;
+  --shadow-rest: 0 0 #0000;
   --shadow-card: var(--e-card);
   --shadow-modal: var(--e-modal);
-  --shadow-action: none;
+  --shadow-action: 0 0 #0000;
 
   background: var(--canvas);
   color: var(--fg);
@@ -357,10 +359,10 @@
   --chip-info-border: var(--night-blue-band);
   --chip-info-fg: var(--night-blue-text);
 
-  --shadow-rest: none;
-  --shadow-card: none;
+  --shadow-rest: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
   --shadow-modal: var(--e-night-modal);
-  --shadow-action: none;
+  --shadow-action: 0 0 #0000;
 
   background: var(--canvas);
   color: var(--fg);

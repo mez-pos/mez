@@ -140,7 +140,7 @@ describe("arrivals", () => {
 });
 
 describe("noteArrivals", () => {
-  const t = (seq: number) => ({ order_id: "ord_A", ticket_seq: seq }) as Parameters<typeof ticketId>[0];
+  const t = (seq: number) => ({ order_id: "ord_A", ticket_seq: seq }) as KitchenTicketResponse;
   it("notes none at the first read, then each new ticket at the time it was seen, and drops those gone (KDS-1)", () => {
     const first = noteArrivals(noArrivals, [t(1), t(2)], 1_000);
     expect(first.at.size).toBe(0);

@@ -129,8 +129,10 @@ of padding at its sides:
   mustard tint; solid for a minute after it arrived, KDS-1) or
   **PREPARING** (blue); a chip, outlined, for a later send of the order to
   this station (its course when a later one, "MAINS", or **ADD-ON**;
-  KDS-12, ADR-392); then where it came from, who it is for and how it
-  leaves ("From a phone · 3 guests", "Counter", "Takeaway"), and when it was
+  KDS-12, ADR-392); **CHANGED** when the ticket was changed after it was
+  sent (below); then where it came from, who it is for, how it leaves and
+  who sent it ("From a phone · 3 guests", "Counter · Priya", "2 guests ·
+  Meera"; Task 13b2, ADR-446; nobody for a guest's phone), and when it was
   placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
   241px card, where the timer says how long and the clock would take a
   second line).
@@ -155,10 +157,20 @@ of padding at its sides:
   allergy, "NUT ALLERGY"), from the modifier's kind and never its words, and
   said to a screen reader as "Removal:" and "Allergy:" (Task 13b1,
   ADR-445; on a voided line they go grey with it); each of a line's notes in
-  a **Note:** box, so a note differs from a choice by more than its colour. A line voided after it was sent has its
-  quantity and name struck through and a chip, **VOID**, that is not; the
-  void reaches the board as it happens, and chimes two falling notes
-  (KDS-13, ADR-392).
+  a **Note:** box, so a note differs from a choice by more than its colour.
+  A line voided after it was sent has its quantity and name struck through
+  and a chip that is not, **VOID** and why in a cook's words, "VOID ·
+  changed their mind", "VOID · wrong item" (the till's reasons; any other
+  as its words; ADR-446); the void reaches the board as it happens, and
+  chimes two falling notes (KDS-13, ADR-392).
+- **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
+  noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out. Until a cook has
+  seen it the card is framed in mustard inside its edge and **CHANGED**
+  pulses in solid mustard in the chip row (still, where the device asks for
+  less motion); a tap on the card, or on the chip (a button, for a keyboard), is seeing it, and then CHANGED stays as a quiet outlined chip of the same size. A tap on Start or Ready is not: a cook may start a dish before reading what changed. Past the screen the pager counts them, "4 more · 1 changed", in mustard.
+  A later change asks again. What was seen is kept on the device
+  (`mez.kitchen.seen`, the newest 200), so a reload does not ask twice; another display
+  at the station asks its own cook.
 - In Preparing, a bar towards late, mustard, then red once late.
 - **Its button**, full width, 56px, the screen's primary (ink on paper,
   light on night): **Start** while New (**Ready** with Skip preparing on),
@@ -180,7 +192,9 @@ differs.
 - `GET /api/v1/kitchen/{station}/tickets`, key `["kitchen", station]`:
   `tickets[]` (status, sent_at, started_at, ready_at, table, covers,
   service, notes, lines; a line's `modifiers` are `{name, kind}`, the kind
-  only for a removal or an allergy), `stats`, `coming`, `coming_more`,
+  only for a removal or an allergy, and a voided line's `void_reason`;
+  `sent_by`, a name; `changed_seq`, the event that last changed it since it
+  was sent), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `late_after_minutes`. A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
 - The moves, each answering with the board: `POST
@@ -207,6 +221,7 @@ differs.
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
 | Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
 | Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen |
+| Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | Asks for a second tap: "Tap again to recall", for 4 s (KDS-15); then `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age |
 | 4 more, Oldest | Pages the board | | The next page, or the first |
 | Sound | Toggles the chime | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391) |

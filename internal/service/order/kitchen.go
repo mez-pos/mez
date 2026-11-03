@@ -92,6 +92,10 @@ type BoardTicket struct {
 type Board struct {
 	Tickets []BoardTicket
 	Tables  map[int64]string
+	// Staff names whoever sent a ticket, by id: everyone who has worked at
+	// the venue, so a ticket names its sender whether or not they still
+	// work there (ADR-446).
+	Staff map[int64]string
 	// LateAfter is the venue's threshold for a late ticket, which the
 	// display's timers escalate to.
 	LateAfter time.Duration
@@ -148,7 +152,14 @@ func (s *Service) Board(ctx context.Context, venueID int64, station string) (Boa
 	if err != nil {
 		return Board{}, fmt.Errorf("reading the tables: %w", err)
 	}
-	out := Board{Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), LateAfter: v.LateAfter}
+	staff, err := q.StaffNamesForVenue(ctx, venueID)
+	if err != nil {
+		return Board{}, fmt.Errorf("reading the staff: %w", err)
+	}
+	out := Board{Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), Staff: make(map[int64]string, len(staff)), LateAfter: v.LateAfter}
+	for _, st := range staff {
+		out.Staff[st.ID] = st.Name
+	}
 	if out.Day.DayStats, err = s.stationDay(ctx, q, v, venueID, station); err != nil {
 		return Board{}, err
 	}

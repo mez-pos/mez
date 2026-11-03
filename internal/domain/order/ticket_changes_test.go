@@ -1,0 +1,78 @@
+package order
+
+import (
+	"testing"
+	"time"
+)
+
+// kitchenItem is a line for the kitchen, so a test can send bar and kitchen apart.
+func kitchenItem(name string) LineAdded {
+	l := item(name, 1, 12000)
+	l.Station = "kitchen"
+	return l
+}
+
+// TestTicketChanges: a ticket is changed by what its station must now make
+// differently, after it was sent, and by nothing else (ADR-446).
+func TestTicketChanges(t *testing.T) {
+	// Seq 1 opened, 2 a dosa, 3 a coffee, 4 an idli, 5 the kitchen's ticket
+	// (lines 2 and 4), 6 the bar's (line 3).
+	sent := []Payload{
+		opened(), kitchenItem("Masala dosa"), coffee(1), kitchenItem("Idli vada"),
+		TicketSent{Station: "kitchen", LineIDs: []int64{2, 4}},
+		TicketSent{Station: "bar", LineIDs: []int64{3}},
+	}
+	tests := []struct {
+		name         string
+		after        []Payload
+		kitchen, bar int64
+	}{
+		{"nothing since", nil, 0, 0},
+		{"a line voided", []Payload{void(4)}, 7, 0},
+		{"a line noted", []Payload{NoteAdded{Scope: ScopeLine, LineID: 3, Text: "extra hot"}}, 0, 7},
+		{"the order noted", []Payload{NoteAdded{Scope: ScopeOrder, Text: "birthday"}}, 7, 7},
+		{"the last change counts", []Payload{void(2), NoteAdded{Scope: ScopeLine, LineID: 4, Text: "no onion"}}, 8, 0},
+		// A comp gives a line away: it is still made, so the station has nothing new to do.
+		{"a line comped", []Payload{LineComped{LineID: 2, ReasonCode: "regular", AuthorisedBy: 3}}, 0, 0},
+		// The void changes it; a note on the voided line afterwards is history, not something to make.
+		{"a voided line noted", []Payload{void(4), NoteAdded{Scope: ScopeLine, LineID: 4, Text: "sent back: too salty"}}, 7, 0},
+		{"paid for", []Payload{pay(PaymentCash, 1000)}, 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := mustProject(t, append(append([]Payload{}, sent...), tt.after...)...)
+			if got := s.Tickets[0].ChangedSeq; got != tt.kitchen {
+				t.Errorf("the kitchen's ticket changed at %d, want %d", got, tt.kitchen)
+			}
+			if got := s.Tickets[1].ChangedSeq; got != tt.bar {
+				t.Errorf("the bar's ticket changed at %d, want %d", got, tt.bar)
+			}
+		})
+	}
+}
+
+// A change before a line is sent goes out with it: the ticket is not changed.
+func TestTicketChangesBeforeASend(t *testing.T) {
+	s := mustProject(t, opened(), kitchenItem("Masala dosa"), NoteAdded{Scope: ScopeLine, LineID: 2, Text: "no onion"},
+		NoteAdded{Scope: ScopeOrder, Text: "birthday"}, kitchenItem("Idli vada"), void(5),
+		TicketSent{Station: "kitchen", LineIDs: []int64{2}})
+	if got := s.Tickets[0].ChangedSeq; got != 0 {
+		t.Errorf("a ticket sent after its changes is changed at %d", got)
+	}
+}
+
+// A ticket keeps who sent it: the actor of its ticket.sent, none for a guest's phone.
+func TestTicketSentBy(t *testing.T) {
+	events := stream(opened(), kitchenItem("Masala dosa"), kitchenItem("Idli vada"))
+	events = append(events,
+		NewEvent(4, testAt.Add(3*time.Minute), 27, 2, TicketSent{Station: "kitchen", LineIDs: []int64{2}}),
+		NewEvent(5, testAt.Add(4*time.Minute), 0, 0, TicketSent{Station: "kitchen", LineIDs: []int64{3}}),
+	)
+	s, err := Project(events, untaxed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Tickets[0].SentBy != 27 || s.Tickets[1].SentBy != 0 {
+		t.Errorf("sent by %d and %d, want 27 and none", s.Tickets[0].SentBy, s.Tickets[1].SentBy)
+	}
+}

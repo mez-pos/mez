@@ -225,7 +225,7 @@ touches it builds that repository too.
     Ready. The fit measured again at 1024, 1366 and 1920 (12b's walk).
     **Done 2026-11-03 (ADR-444):** 316px at 768, 344 at 1080; 8 at 1366
     while names hold a line, 3 at 1024 with both strips, 8 at 1920.
-  - [ ] **13b - Kinds and changes.** A modifier's kind (a choice, a
+  - [x] **13b - Kinds and changes.** A modifier's kind (a choice, a
     removal, an allergy) set in the back office and kept on the line, drawn
     red with a glyph on the card and the KOT; a void's reason on its chip
     ("VOID · changed their mind"); CHANGED on a ticket changed after it was
@@ -238,11 +238,11 @@ touches it builds that repository too.
       place a line's choices are made), sent to the board with each
       choice, drawn red with a glyph on the card, and printed apart on the
       KOT. Old lines read as choices. **Done 2026-11-03 (ADR-445).**
-    - [ ] **13b2 - Changes.** A void's reason on its chip ("VOID · changed
+    - [x] **13b2 - Changes.** A void's reason on its chip ("VOID · changed
       their mind"); CHANGED on a ticket whose lines were voided or noted
       after it was sent, flashing until tapped (kept on the device); who
       sent it in the chip row ("Meera · 1:47 PM"); the projection's part
-      with domain tests.
+      with domain tests. **Done 2026-11-03 (ADR-446).**
   - [ ] **13c - Its time.** Warn and late minutes per station in the back
     office (defaults 8 and 15, a bar's 3 and 6; domain tests), Waiting from
     warn in place of half of late; one chime on new, the void's two-note

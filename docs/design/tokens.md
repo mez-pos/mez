@@ -282,14 +282,16 @@ page padding 24 in the back office, 8 between adjacent tap targets.
 
 | Class | Paper | Night |
 |---|---|---|
-| `shadow-rest` | none | none |
-| `shadow-card` | `0 1px 2px rgba(27,25,22,.06)`, with the card's `line` edge | none: the `line` edge alone |
+| `shadow-rest` | none (`0 0 #0000`) | none (`0 0 #0000`) |
+| `shadow-card` | `0 1px 2px rgba(27,25,22,.06)`, with the card's `line` edge | none (`0 0 #0000`): the `line` edge alone |
 | `shadow-modal` | `0 12px 32px rgba(27,25,22,.16)` | `0 12px 32px rgba(0,0,0,.45)` |
-| `shadow-action` | none | none |
+| `shadow-action` | none (`0 0 #0000`) | none (`0 0 #0000`) |
 
-One hairline and one shadow for a card, one shadow for a sheet. No glow
+No shadow is written `0 0 #0000`, never `none` (Task 13b2, ADR-446):
+Tailwind puts a shadow and a ring in one `box-shadow` list, and `none` in
+a list voids it, ring and all. One hairline and one shadow for a card, one shadow for a sheet. No glow
 under the primary and no warm maroon shadows: `shadow-action` stays defined
-as `none` so its call sites need no rename. `--scrim` is
+as nothing so its call sites need no rename. `--scrim` is
 `rgba(27,25,22,.44)`, with no backdrop blur: a full-screen blur is the most
 expensive thing a cheap tablet can be asked to paint.
 

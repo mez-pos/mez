@@ -17,7 +17,7 @@
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
 import { BanIcon, CheckIcon, PlayIcon, TriangleAlertIcon } from "lucide-react";
-import { memo, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
@@ -31,11 +31,13 @@ import {
   stateWord,
   timerText,
   timerTone,
+  voidWords,
   whereParts,
   whereText,
   type CardTone,
   type ChoiceAlert,
 } from "./kitchen-logic";
+import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -122,6 +124,10 @@ interface TicketCardProps {
   chip?: string | null;
   /** New tickets go straight to the pass: the button is Ready (KDS-17). */
   skipPreparing?: boolean;
+  /** Changed since it was sent (a void or a note): flashing until seen, then said quietly (ADR-446). */
+  changed?: ChangeState;
+  /** It was seen: by a tap on the CHANGED chip, or anywhere on the card (the board's). The same for every card. */
+  onSeen?: (ticket: KitchenTicketResponse) => void;
 }
 
 /**
@@ -139,6 +145,8 @@ export const TicketCard = memo(function TicketCard({
   isNew = false,
   chip = null,
   skipPreparing = false,
+  changed = null,
+  onSeen,
 }: TicketCardProps) {
   const tone = useTimerTone(t.sent_at, lateAfter);
   const look = looks[cardTone(stage, tone)];
@@ -148,14 +156,24 @@ export const TicketCard = memo(function TicketCard({
   // New in its first minute is solid mustard (KDS-1); once Waiting or Late, the time speaks first.
   const stateChip = isNew && tone === "calm" && stage === "fresh" ? "bg-highlight text-highlight-fg" : look.chip;
   const readies = stage === "preparing" || skipPreparing;
+  // Where a keyboard goes once CHANGED is seen: the chip it was on goes quiet and is no longer a button.
+  const actionRef = useRef<HTMLButtonElement>(null);
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${state.toLowerCase()}${chip ? `, ${chip}` : ""}`}
+      aria-label={`${whereText(t)}, ${state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
-      className={cx("box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2.5 pb-2.5 pt-10 shadow-rest", look.card)}
+      // A change not yet seen frames the card in mustard: it asks to be looked at (tokens.md). A ring inside the
+      // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
+      // edge; never an outline, which is focus's (ADR-403).
+      className={cx(
+        "box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2.5 pb-2.5 pt-10 shadow-rest",
+        look.card,
+        changed === "unseen" &&
+          "relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-4 after:ring-inset after:ring-highlight",
+      )}
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
       <header className={cx("@container -mx-2.5 -mt-10 break-inside-avoid px-2.5 pb-1.5 pt-1.5", look.band)}>
@@ -166,6 +184,25 @@ export const TicketCard = memo(function TicketCard({
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
           <span className={cx(chipShape, stateChip)}>{state}</span>
+          {changed === "unseen" && (
+            // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.
+            <button
+              type="button"
+              aria-label="Changed since it was sent. Mark it seen"
+              onClick={() => {
+                onSeen?.(t);
+                actionRef.current?.focus();
+              }}
+              // The same box as the quiet chip it becomes, so seeing it moves nothing under a finger (KDS-3).
+              className={cx(
+                chipShape,
+                "relative animate-pulse border border-highlight bg-highlight text-highlight-fg outline-offset-2 outline-focus after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 motion-reduce:animate-none",
+              )}
+            >
+              Changed
+            </button>
+          )}
+          {changed === "seen" && <span className={cx(chipShape, "border border-highlight text-highlight-text")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
           {chip && <span className={cx(chipShape, "border border-line-strong text-fg-2")}>{chip}</span>}
           <span className="min-w-0">
@@ -197,8 +234,8 @@ export const TicketCard = memo(function TicketCard({
                 <p className="text-kitchen font-semibold leading-[1.2]">
                   <span className={voided ? "line-through" : undefined}>{l.name}</span>
                   {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
-                  {voided && <span className={cx(chipShape, "ml-2 inline-block bg-chip-danger-bg align-middle text-chip-danger-fg")}>Void</span>}
                 </p>
+                {voided && <VoidChip reason={voidWords(l.void_reason)} />}
                 <Choices modifiers={l.modifiers} voided={voided} />
                 {l.notes.map((n, i) => (
                   <Note key={i} className="mt-1">
@@ -214,7 +251,7 @@ export const TicketCard = memo(function TicketCard({
       {stage === "preparing" && <LateBar sentAt={t.sent_at} lateAfter={lateAfter} />}
 
       {onAct && (
-        <button type="button" disabled={disabled} onClick={() => onAct(t, stage)} className={action}>
+        <button ref={actionRef} type="button" disabled={disabled} onClick={() => onAct(t, stage)} className={action}>
           {readies ? <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} /> : <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />}
           {busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
         </button>
@@ -222,6 +259,17 @@ export const TicketCard = memo(function TicketCard({
     </article>
   );
 });
+
+/** VOID, and why, in a cook's words: "VOID · changed their mind" (KDS-13, ADR-446). Not struck, as its dish is. */
+function VoidChip({ reason }: { reason: string | null }) {
+  return (
+    // On a line of its own under the struck dish, as K1 draws it; the reason wraps within it on a narrow card.
+    <span className="my-0.5 block w-fit max-w-full wrap-break-word rounded-tight bg-chip-danger-bg px-2 py-px text-base font-bold text-chip-danger-fg">
+      <span className="uppercase">Void</span>
+      {reason && ` · ${reason}`}
+    </span>
+  );
+}
 
 /** How long it has waited, by the second: the one part of a card's head that moves on its own. */
 function Timer({ sentAt, className }: { sentAt: string; className: string }) {

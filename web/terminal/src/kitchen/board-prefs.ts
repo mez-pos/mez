@@ -78,7 +78,7 @@ export function groupByTable(tickets: readonly KitchenTicketResponse[]): Kitchen
 }
 
 /** A ticket's name on this board: its order and its number on it. */
-export const ticketId = (t: KitchenTicketResponse): string => `${t.order_id}-${t.ticket_seq}`;
+export const ticketId = (t: Pick<KitchenTicketResponse, "order_id" | "ticket_seq">): string => `${t.order_id}-${t.ticket_seq}`;
 
 /**
  * The new tickets that were not on the board at the last look. Null before

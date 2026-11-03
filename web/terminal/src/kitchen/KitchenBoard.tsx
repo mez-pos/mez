@@ -53,6 +53,7 @@ import { PassRail, PassStrip } from "./PassRail";
 import { TicketCard } from "./TicketCard";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime } from "./use-chime";
+import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
 import { useKitchenBoard } from "./use-kitchen-board";
 
 /** How long a board left on a later page waits, untouched, before it shows the oldest again. */
@@ -74,6 +75,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
+  // The changes this display has seen: kept on the device, so a reload does not flash them again (ADR-446).
+  const [seen, setSeen] = useState<Seen>(() => readSeen(browserStorage("local")));
   const cols = useMemo(() => boardColumns(board.data), [board.data]);
   const fresh = board.data ? cols.fresh : undefined;
   // The tickets still to make, where a void is heard (KDS-13).
@@ -187,6 +190,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
   const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready"), []);
+  // A change seen, by one function for every card (TECH-19); kept on the device as it changes.
+  const markSeen = useCallback((t: KitchenTicketResponse) => setSeen((prev) => withSeen(prev, t)), []);
+  useEffect(() => writeSeen(browserStorage("local"), seen), [seen]);
   // The flow says when any card moved (a ticket reflowed, a page turned): a tap then is held too (KDS-3).
   const markMoved = useCallback(() => {
     movedAt.current = Date.now();
@@ -200,6 +206,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
           shown,
           beyond: beyond.length,
           newBeyond: beyond.filter((t) => newIds.has(ticketId(t))).length,
+          changedBeyond: beyond.filter((t) => changeState(t, seen) === "unseen").length,
           onOldest: () => setPage(0),
           onNext: () => setPage(shown + 1),
         }
@@ -208,8 +215,14 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   return (
     <main
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
-      onPointerDownCapture={() => {
+      onPointerDownCapture={(e) => {
         touchedAt.current = Date.now();
+        // A tap on a card whose change is not yet seen is seeing it (ADR-446), but not one on its Start or Ready:
+        // a cook may start a dish before reading what changed. The CHANGED chip says so itself.
+        const on = e.target instanceof Element ? e.target : null;
+        const id = on && !on.closest("button") ? on.closest<HTMLElement>("[data-ticket]")?.dataset.ticket : undefined;
+        const t = id ? making.find((m) => ticketId(m) === id) : undefined;
+        if (t && changeState(t, seen) === "unseen") markSeen(t);
       }}
     >
       <BoardHeader stationName={station.name} now={now} counts={counts} sound={prefs.sound} stale={stale !== null} />
@@ -283,6 +296,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
                 isNew={newIds.has(id)}
                 chip={ticketChip(t, (n) => courseName(n))}
                 skipPreparing={prefs.skipPreparing}
+                changed={changeState(t, seen)}
+                onSeen={markSeen}
               />
             );
           }}

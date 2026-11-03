@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A ticket's changes** (ADR-446, Phase 19 Task 13b2; 2026-11-03). Seen
+  on the demo venue at 1366 and 1920: a ticket noted after sending and one
+  voided after sending, both framed with CHANGED pulsing and the sender in
+  their source; a tap quietened one, a reload kept it so. **Not done:** the
+  pass rail does not mark a ready ticket that changed; the KOT does not
+  print a changed ticket again; a display whose storage is blocked asks
+  again after a reload; no chime for a change (Task 13c's). **Not seen:**
+  the part of a changed ticket that continues on the next page (its first
+  part is framed and closed at the break, at 1024), a guest's phone order
+  (no sender), the wall display at
+  `/kitchen`. **Shadows:** tokens that were `none` are now `0 0 #0000`; a
+  ring beside one of them, invisible before, now shows (the floor's picked
+  tile on hover at night, `selectedRing` on an element with `shadow-rest`).
+
 - **A modifier's kind** (ADR-445, Phase 19 Task 13b1; 2026-11-03). Seen
   on the demo venue migrated from schema 60 to 61: a "Leave out" group made
   with kinds, a dosa rung with a removal and an allergy, its line keeping

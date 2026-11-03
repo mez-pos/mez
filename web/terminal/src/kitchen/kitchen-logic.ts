@@ -138,9 +138,12 @@ export function boardPaging(starts: readonly number[], pageWidth: number, gap: n
 }
 
 /** "4 more", "4 more · 1 new": the tickets past the screen, and how many of them just came (KDS-1). */
-export function moreText(count: number, fresh: number): string {
-  if (fresh === 0) return `${count} more`;
-  return count === 1 ? "1 more · new" : `${count} more · ${fresh} new`;
+export function moreText(count: number, fresh: number, changed = 0): string {
+  const parts = [`${count} more`];
+  if (fresh > 0) parts.push(count === 1 ? "new" : `${fresh} new`);
+  // Changed since it was sent and not yet seen (ADR-446): as asking as a new one.
+  if (changed > 0) parts.push(count === 1 ? "changed" : `${changed} changed`);
+  return parts.join(" · ");
 }
 
 /** What a ticket on the pass holds, on one line: "1× Avocado toast · 2× Egg bhurji toast". */
@@ -178,6 +181,24 @@ export function choiceParts(modifiers: readonly KitchenModifierResponse[]): { pl
   return { plain: plain.join(", "), alerts };
 }
 
+/**
+ * Why a line was voided, as the kitchen reads it on its chip, "VOID · changed
+ * their mind" (Phase 19 Task 13b2, ADR-446): the till's reasons in a cook's
+ * words, and any other code as its words. Null for none.
+ */
+export function voidWords(code: string | undefined): string | null {
+  const words: Readonly<Record<string, string>> = {
+    wrong_item: "wrong item",
+    entered_twice: "entered twice",
+    entered_in_error: "entered in error",
+    guest_changed_mind: "changed their mind",
+    kitchen_error: "kitchen error",
+    walked_out: "walked out",
+  };
+  if (!code) return null;
+  return words[code] ?? (code.replace(/_+/g, " ").trim() || null);
+}
+
 /** How a ticket leaves the pass, when that is not to a table it was ordered at. */
 const leavesAs = { takeaway: "Takeaway", delivery: "Delivery" } as const;
 
@@ -190,8 +211,8 @@ const cameFrom: Partial<Readonly<Record<KitchenTicketResponse["channel"], string
 
 /**
  * The card's source, in its chip row after the chips (Phase 19 Task 13a):
- * where the order came from, who it is for and how it leaves. "From a phone ·
- * 4 guests", "Counter", "Takeaway". "Counter" says here what the name no
+ * where the order came from, who it is for, how it leaves, and who sent it
+ * (Task 13b2). "From a phone · 4 guests", "Counter · Meera", "Takeaway". "Counter" says here what the name no
  * longer does: the name is the daily number alone ("#0142"), which then holds
  * its row with the timer on a 240px card. An order from before numbers is
  * already named "Counter", and is not said twice. The card adds when it was
@@ -201,7 +222,7 @@ export function sourceText(t: KitchenTicketResponse): string {
   const atTable = Boolean(t.table || t.table_id);
   const guests = atTable && t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
   const leaves = t.service === "dine_in" ? (atTable || t.number <= 0 ? null : "Counter") : leavesAs[t.service];
-  return [cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · ");
+  return [cameFrom[t.channel] ?? null, guests, leaves, t.sent_by ?? null].filter(Boolean).join(" · ");
 }
 
 /** "now", "2m", "1h 05m": how long ago, for a ticket on the pass. */

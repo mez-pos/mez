@@ -102,7 +102,11 @@ func (p *projector) apply(e Event) error {
 	case LineModified:
 		return p.modifyLine(pl)
 	case LineVoided:
-		return p.endLine(pl.LineID, LineStatusVoided, pl.ReasonCode, pl.AuthorisedBy)
+		if err := p.endLine(pl.LineID, LineStatusVoided, pl.ReasonCode, pl.AuthorisedBy); err != nil {
+			return err
+		}
+		p.ticketsChanged(e.Seq, pl.LineID)
+		return nil
 	case LineComped:
 		return p.endLine(pl.LineID, LineStatusComped, pl.ReasonCode, pl.AuthorisedBy)
 	case DiscountApplied:
@@ -419,7 +423,36 @@ func (p *projector) note(e Event, pl NoteAdded) error {
 		return invalid("note is empty")
 	}
 	p.s.Notes = append(p.s.Notes, Note{Seq: e.Seq, Scope: pl.Scope, LineID: pl.LineID, Text: pl.Text})
+	switch {
+	case pl.Scope != ScopeLine:
+		p.ticketsChanged(e.Seq, 0)
+	case !p.voided(pl.LineID):
+		// A note on a voided line ("sent back: too salty") is history, not something to make.
+		p.ticketsChanged(e.Seq, pl.LineID)
+	}
 	return nil
+}
+
+// voided reports whether line id is voided.
+func (p *projector) voided(id int64) bool {
+	for i := range p.s.Lines {
+		if p.s.Lines[i].ID == id {
+			return p.s.Lines[i].Status == LineStatusVoided
+		}
+	}
+	return false
+}
+
+// ticketsChanged marks the tickets already sent with line lineID, or every
+// ticket for 0 (an order's note), as changed by event seq (ADR-446). A line
+// not sent yet is on no ticket, so a change before a send marks nothing: the
+// ticket goes out with it.
+func (p *projector) ticketsChanged(seq, lineID int64) {
+	for i := range p.s.Tickets {
+		if lineID == 0 || slices.Contains(p.s.Tickets[i].LineIDs, lineID) {
+			p.s.Tickets[i].ChangedSeq = seq
+		}
+	}
 }
 
 func (p *projector) fireCourse(pl CourseFired) error {
@@ -462,7 +495,7 @@ func (p *projector) sendTicket(e Event, pl TicketSent) error {
 		l.Sent = true
 	}
 	p.s.Tickets = append(p.s.Tickets, Ticket{
-		Seq: e.Seq, Station: pl.Station, LineIDs: slices.Clone(pl.LineIDs), At: e.At.UTC(), Status: kitchen.TicketFired,
+		Seq: e.Seq, Station: pl.Station, LineIDs: slices.Clone(pl.LineIDs), At: e.At.UTC(), Status: kitchen.TicketFired, SentBy: e.ActorID,
 	})
 	return nil
 }

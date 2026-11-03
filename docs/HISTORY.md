@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 13a: the kitchen card**, 2026-11-03 (ADR-444). Task 13 is
+split in three (the card; kinds and changes; its time). The card is K1's: a
+head band with the name ("T6", "#0143") and the timer on one row at
+`text-display`, a 4px rule in the stage's colour, a chip row (NEW,
+PREPARING, WAITING · NEW, LATE · PREPARING, the course or ADD-ON, "From a
+phone · 3 guests"); Waiting tints the band mustard, Late tints it red and
+edges the card; lines at 1.2 with choices at 20px; one 56px button, Start
+then Ready. The card is 316px at 768 and 344 at 1080 (from 423 and 500):
+8 at 1366 when names hold a line, 3 at 1024 with both strips, 8 at 1920.
+
 **Phase 19, Task 12b: the kitchen's head, foot and fit**, 2026-11-03
 (ADR-443). The head is one row (56px, 48 on a short screen): the mark, the
 station at 28px, All day inline, Sound on or off, Live, the time. The foot
