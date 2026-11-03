@@ -1,7 +1,6 @@
 // Whether the mez server is there, in a word with its icon: "Online", or what
-// is wrong. The status bar says it on a desktop; a waiter's frame has no status
-// bar (T01), so their top bar says it instead. Colour plus a word, never colour
-// alone (tokens.md).
+// is wrong. The terminal's header says it, on a desktop and a waiter's frame
+// alike (ADR-429). Colour plus a word, never colour alone (tokens.md).
 
 import { WifiIcon, WifiOffIcon } from "lucide-react";
 import { cx } from "../ui/cx";

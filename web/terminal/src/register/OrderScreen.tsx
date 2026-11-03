@@ -26,6 +26,7 @@ import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
 import { useWaiterFrame } from "../shell/use-waiter-frame";
 import { CategorySidebar } from "./CategorySidebar";
+import { TillFoot } from "./TillFoot";
 import { HistorySheet } from "./HistorySheet";
 import { ItemGrid } from "./ItemGrid";
 import { ItemModal, type ItemChoice } from "./ItemModal";
@@ -171,6 +172,7 @@ export function OrderScreen() {
         // "Search": a longer placeholder is cut off in a 184px sidebar.
         search={<SearchField key={searchKey} label="Search" onSearch={setQuery} />}
         waiter={waiter}
+        foot={waiter ? undefined : <TillFoot />}
       />
       <section aria-label="Menu" className="flex min-w-0 flex-1 flex-col px-4 pt-4 short:pt-3 2xl:px-6 2xl:pt-5">
         <MenuHeader title={title} filter={diet} onFilter={setDiet} />

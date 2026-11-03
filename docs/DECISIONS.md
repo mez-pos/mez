@@ -17279,3 +17279,34 @@ sentence-case chips at 13px (the sheet gives chip words the meta caps, and the K
 them so); a 3px ring kept beside a 2px sheet (one rule, one width).
 Cost: about 100 `rounded-pill` call sites outside the kit and the retired roles in screens
 stay until each screen's task; the kit test now refuses a retired role inside `shared/ui`.
+
+## ADR-429 - The terminal shell: a 56px header, Bills in the navigation, no status bar
+2026-11 · Status: accepted. Phase 19 Task 3. Builds on ADR-425 and ADR-428; revises ADR-148's frame and ADR-164's status bar for the desktop.
+Context: the desktop frame was a 72px top bar and a 40px status bar, 112px of a 768 screen
+before the order began; the status bar repeated what a header can hold. T04 draws one 56px
+header and a Bills place beside Till and Tables.
+Decision:
+  1. **One header, 56px at every height.** The mark; the navigation as a segmented control,
+     each segment 48px (ADR-014) at 10px corners, the one you are on in ink, its icon giving
+     way below `xl`; at the right Retry now, a guest's request in mustard (red while money is
+     on no bill), Not printed in red, the connection, the venue's clock and the profile in a
+     bordered box with the initial on an ink avatar. The waiter's 88px frame waits for Task 19.
+  2. **Bills joins the navigation**, opening the day's orders at `/orders`, which only
+     Tables' "Today's orders" reached before. Till is pressed on the order screen and paying,
+     Bills on the day's orders. Menu and Reports stay for those who may open them.
+  3. **The status bar goes from the desktop frame.** Its connection and clock move into the
+     header: the clock as the time over the date (`headClock`, tested), keeping the trading
+     day's words between midnight and the day start at every width, because that is when
+     they matter; "Online" is its icon alone below `xl`, as a waiter's always was, and any
+     other state keeps its word. Its venue and version stand at the foot of the register's
+     categories with when the shift opened (`TillFoot`), so on Tables and Bills they are not
+     shown at all.
+  4. **Toasts stay at the top centre**, where TILL-11 put them, clearing the waiter's taller
+     header; nothing to move.
+Seen: the demo venue at 1024, 1366 and 1920 as a cashier, and at 1024 and 1366 as the owner
+(Menu and Reports in the bar, the widest it gets): the header 56px, no overflow at 1024.
+Rejected: a 48px header (the segments would touch its edges); hiding the clock's date below
+`xl` (it would hide "Trading day" on a 1024 tablet after midnight); the venue and version in
+the header (no room at 1024, and nobody reads them mid-service).
+Cost: the venue's name and the version are on the register alone; the back office's profile
+box changes with the till's, since `ProfileMenu` is shared.

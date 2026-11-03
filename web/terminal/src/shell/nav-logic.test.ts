@@ -2,25 +2,32 @@ import { describe, expect, it } from "vitest";
 import { activeNav, activeWaiterNav, navItems, waiterNav } from "./nav-logic";
 
 describe("navItems", () => {
-  it("gives a floor role Orders and Tables only", () => {
-    expect(navItems(["order.open", "order.edit", "payment.take"]).map((i) => i.id)).toEqual(["orders", "tables"]);
+  it("gives a floor role Till, Tables and Bills only (T04)", () => {
+    expect(navItems(["order.open", "order.edit", "payment.take"]).map((i) => [i.id, i.label, i.href])).toEqual([
+      ["orders", "Till", "/pos"],
+      ["tables", "Tables", "/tables"],
+      ["bills", "Bills", "/orders"],
+    ]);
   });
 
   it("adds Menu and Reports for those who can open them, as links out to the back office", () => {
     const owner = navItems(["order.open", "menu.edit", "reports.view"]);
-    expect(owner.map((i) => i.id)).toEqual(["orders", "tables", "menu", "reports"]);
+    expect(owner.map((i) => i.id)).toEqual(["orders", "tables", "bills", "menu", "reports"]);
     expect(owner.filter((i) => i.external).map((i) => i.href)).toEqual(["/backoffice/menu", "/backoffice/sales"]);
-    expect(owner.filter((i) => !i.external).map((i) => i.href)).toEqual(["/pos", "/tables"]);
+    expect(owner.filter((i) => !i.external).map((i) => i.href)).toEqual(["/pos", "/tables", "/orders"]);
   });
 
   it("follows the back office's own rule: a manager, who cannot edit the menu, sees Reports without Menu", () => {
-    expect(navItems(["order.open", "reports.view", "staff.manage"]).map((i) => i.id)).toEqual(["orders", "tables", "reports"]);
+    expect(navItems(["order.open", "reports.view", "staff.manage"]).map((i) => i.id)).toEqual(["orders", "tables", "bills", "reports"]);
   });
 });
 
 describe("activeNav", () => {
-  it("keeps Orders pressed through the order screen, its history and paying", () => {
-    for (const path of ["/pos", "/orders", "/orders/ord_ABC", "/pay/ord_ABC"]) expect(activeNav(path)).toBe("orders");
+  it("keeps Till pressed through the order screen and paying", () => {
+    for (const path of ["/pos", "/pay/ord_ABC"]) expect(activeNav(path)).toBe("orders");
+  });
+  it("presses Bills on the day's orders and one picked", () => {
+    for (const path of ["/orders", "/orders/ord_ABC"]) expect(activeNav(path)).toBe("bills");
   });
   it("presses Tables on the floor", () => {
     expect(activeNav("/tables")).toBe("tables");

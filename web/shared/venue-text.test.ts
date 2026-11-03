@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barClock, clockText, versionText } from "./venue-text";
+import { barClock, clockText, headClock, versionText } from "./venue-text";
 
 describe("clockText", () => {
   const at = new Date("2026-09-19T04:54:00Z");
@@ -57,5 +57,29 @@ describe("barClock", () => {
 
   it("turns over at the venue's own day start", () => {
     expect(barClock(new Date("2026-10-31T19:35:00Z"), { ...kolkata, dayStart: 60 }).text).toBe("Sun, 1 Nov 2026 · 1:05 AM");
+  });
+});
+
+describe("headClock", () => {
+  const kolkata = { timezone: "Asia/Kolkata", dayStart: 240 };
+
+  it("is the time over the weekday and the date, as the till's header draws them (T04)", () => {
+    expect(headClock(new Date("2026-10-31T05:28:00Z"), kolkata)).toEqual({
+      time: "10:58 AM",
+      date: "Sat 31 Oct",
+      label: "Sat, 31 Oct 2026 · 10:58 AM",
+    });
+  });
+
+  it("says whose trading day it still is between midnight and the day start (BO-3)", () => {
+    expect(headClock(new Date("2026-10-31T19:35:00Z"), kolkata)).toEqual({
+      time: "1:05 AM",
+      date: "Trading day 31 Oct",
+      label: "Sun, 1 Nov 2026 · 1:05 AM, still the trading day of 31 Oct 2026",
+    });
+  });
+
+  it("turns over at the venue's own day start", () => {
+    expect(headClock(new Date("2026-10-31T19:35:00Z"), { ...kolkata, dayStart: 60 }).date).toBe("Sun 1 Nov");
   });
 });

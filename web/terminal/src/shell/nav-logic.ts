@@ -1,13 +1,13 @@
-// The top navigation, as data (rebuild flow map, D05): Orders and Tables for
-// everyone who works the floor, and Menu and Reports for those who may open
-// them. Menu and Reports are the back office's screens: they are links out to
+// The top navigation, as data (T04, Phase 19 Task 3): Till, Tables and Bills
+// for everyone who works the floor, and Menu and Reports for those who may
+// open them. Menu and Reports are the back office's screens: they are links out to
 // it, shown only to a person whose role can do something there, so a pill never
 // leads to a screen that would refuse them (ADR-148).
 
 import type { Permission } from "../../../shared/api-types";
 import { route } from "./routes";
 
-export type NavId = "orders" | "tables" | "menu" | "reports";
+export type NavId = "orders" | "tables" | "bills" | "menu" | "reports";
 
 export interface NavItem {
   id: NavId;
@@ -25,15 +25,18 @@ export function navItems(permissions: readonly Permission[]): NavItem[] {
     // The order screen is the Till: "Orders" also named the open orders and today's list (TILL-9).
     { id: "orders", label: "Till", href: route.order, external: false },
     { id: "tables", label: "Tables", href: route.tables, external: false },
+    // The day's bills and orders, paid and open: what Tables' "Today's orders" opened.
+    { id: "bills", label: "Bills", href: route.orders, external: false },
   ];
   if (permissions.includes("menu.edit")) items.push({ id: "menu", label: "Menu", href: backOffice.menu, external: true });
   if (permissions.includes("reports.view")) items.push({ id: "reports", label: "Reports", href: backOffice.reports, external: true });
   return items;
 }
 
-/** The pill to show pressed for a path: Till covers the order screen, today's orders and paying. */
+/** The segment to show pressed for a path: Till covers the order screen and paying, Bills the day's orders. */
 export function activeNav(path: string): NavId | null {
-  if (path === route.order || path === route.orders || path.startsWith(`${route.orders}/`) || path.startsWith("/pay/")) return "orders";
+  if (path === route.order || path.startsWith("/pay/")) return "orders";
+  if (path === route.orders || path.startsWith(`${route.orders}/`)) return "bills";
   if (path === route.tables) return "tables";
   return null;
 }

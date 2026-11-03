@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The terminal's header** (ADR-429, Phase 19 Task 3; 2026-11-03). Seen
+  on a demo venue at 1024, 1366 and 1920 as a cashier and at 1024 and 1366
+  as the owner, with no request, no failed print and the server live.
+  **Not seen:** the guest-request pill in mustard and the Not printed pill
+  in the new header (no guest request or failed print on the demo venue),
+  an offline header (its words and Retry now beside the clock at 1024),
+  "Trading day" on the clock after midnight (tested in `headClock`, not
+  seen), and the back office's profile box, which changed with the till's.
+
 - **Every screen between two languages** (ADR-427, Phase 19 Task 2a;
   2026-11-03). The values are the second language's (Geist, ink, the
   stone canvas, 12px corners) and the layouts are the first's until each

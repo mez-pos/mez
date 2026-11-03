@@ -39,11 +39,11 @@ export function ProfileMenu({ name, role, actions, compact = false }: ProfileMen
         onClick={toggle}
         aria-label={compact ? `${name}, ${roleText(role)}` : undefined}
         className={cx(
-          "flex min-h-tap shrink-0 items-center gap-2.5 rounded-pill pl-1 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          "flex min-h-tap shrink-0 items-center gap-2.5 rounded-button border border-line pl-1 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
           compact ? "pr-1 sm:pr-3" : "pr-3",
         )}
       >
-        <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-round bg-accent-tint text-sm font-bold text-accent">
+        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-round bg-accent text-sm font-bold text-accent-fg">
           {initials(name) || "?"}
         </span>
         <span className={cx("text-left leading-tight", compact && "hidden sm:block")}>

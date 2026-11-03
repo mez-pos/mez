@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 2a: fonts and tokens.css**, 2026-11-03 (ADR-427). Geist
+(18 KB) and Geist Mono (14 KB) cut to weights 400 to 700, and the five Noto
+Indic faces each fetched by its own script's `unicode-range`, all cut by
+`web/shared/fonts/build-fonts.py`; Archivo, Caveat, DM Sans and Fraunces
+gone, the guest on Geist alone (18.1 of 72 KB). `tokens.css` and the preset
+carry every value and role of `tokens.md` with the old role names kept;
+type scales by `--text-scale`; `tokens.test.ts` holds every ink to 4.5:1
+on paper and night. A review found the sales charts' series and the late
+bar losing their meaning with `attention` on ink: six `series` roles and
+`rule-danger` mended them. The Android start page and the home-screen
+colours moved too.
+
 **Phase 19, Task 1: tokens.md and the direction contracts**, 2026-11-03
 (ADR-426). `docs/design/tokens.md` rewritten to ADR-425: the four colour
 rules, paper and night, status with its words, focus, Geist and the

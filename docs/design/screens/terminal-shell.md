@@ -1,11 +1,13 @@
 # Terminal: the frame
 
-What is around every signed-in screen of the terminal: the top bar, the
-navigation, the status bar, where a person lands, and the shift gate. Built in
-the rebuild's Tasks 1 to 3 (ADR-148) and Task 11 for a waiter (ADR-163,
-ADR-164). `web/terminal/src/App.tsx` and `shell/`: `TerminalShell.tsx`,
-`NavPills.tsx`, `WaiterNav.tsx`, `StatusBar.tsx`, `ShiftGate.tsx`,
-`landing.ts`, `nav-logic.ts`, `routes.ts`, `terminal-context.tsx`.
+What is around every signed-in screen of the terminal: the header, the
+navigation, where a person lands, and the shift gate. Built in the rebuild's
+Tasks 1 to 3 (ADR-148) and Task 11 for a waiter (ADR-163, ADR-164); the
+desktop frame redrawn in Phase 19 Task 3 to T04 (ADR-429).
+`web/terminal/src/App.tsx` and `shell/`: `TerminalShell.tsx`, `NavPills.tsx`,
+`HeaderClock.tsx`, `WaiterNav.tsx`, `ShiftGate.tsx`, `landing.ts`,
+`nav-logic.ts`, `routes.ts`, `terminal-context.tsx`; the register's
+`TillFoot.tsx` under its categories.
 
 ## Purpose
 
@@ -37,20 +39,24 @@ middle and scrolls inside itself, so an order's total never leaves the screen.
 
 **Desktop frame:**
 
-- **Top bar, 72px:** the logo; the navigation as pills, each 48px with an
-  icon, the pressed one the green fill: **Till** (the order screen; "Orders"
-  also named the open orders and today's list, TILL-9, ADR-393), **Tables**, and for those
-  who may open them **Menu** (`menu.edit`) and **Reports** (`reports.view`).
-  At the right: **Retry now** while the server is down; **N table
-  requests** while a guest's request waits (`terminal-requests.md`); **Not
-  printed N** while a print job has failed; the profile (initials, name, role, a chevron);
-  and from 1536px wide a script line.
-- **The screen.**
-- **Status bar, 40px:** the version ("mez v1.0.0"), the connection ("Online",
-  or what is wrong and when the next try is), the venue's name, and at the
-  right the venue's date and time, to the second's tick, in the venue's zone;
-  between midnight and the day start, "Trading day 31 Oct · 1:05 AM"
-  (ADR-385).
+- **Header, 56px at every height:** the mark; the navigation as a
+  segmented control, each segment 48px at the button's 10px corners with a
+  20px icon (the icons give way below 1280px, the words stay), the one you
+  are on filled in ink: **Till** (the order screen and paying; "Orders" also
+  named the open orders and today's list, TILL-9, ADR-393), **Tables**,
+  **Bills** (the day's orders, `/orders`), and for those who may open them
+  **Menu** (`menu.edit`) and **Reports** (`reports.view`). At the right:
+  **Retry now** while the server is down; **N table requests** in mustard
+  while a guest's request waits, in red while money a gateway took is on no
+  bill (`terminal-requests.md`); **Not printed N** in red while a print job
+  has failed; the connection ("Online", or what is wrong and when the next
+  try is; below 1280px "Online" is its icon alone); the venue's clock, the
+  time over the date ("12:43 PM" over "Tue 3 Nov"; between midnight and the
+  day start, "Trading day 31 Oct", ADR-385) after a hairline; the profile in
+  a bordered box (the initial on an ink avatar, name, role, a chevron).
+- **The screen.** No status bar (Phase 19 Task 3): the 40px it took are the
+  screen's. The venue's name, the version ("mez v1.0.0") and when the shift
+  opened stand at the foot of the register's categories.
 
 **Waiter's frame** (T01), for a tablet in one hand:
 
@@ -113,8 +119,9 @@ Anywhere else is landed again by role.
 
 | Action | Does | Then |
 |---|---|---|
-| Orders | Opens `/pos` | Pressed on the order screen, the day's orders and payment |
+| Till | Opens `/pos` | Pressed on the order screen and payment |
 | Tables | Opens `/tables` | Pressed there |
+| Bills | Opens `/orders` | Pressed on the day's orders and one picked |
 | Menu, Reports | Leave for `/backoffice/menu`, `/backoffice/sales` | The back office is another app: it has its own pairing and sign-in |
 | The profile | Opens its menu | Focus moves to the first choice; Escape, a tap elsewhere or Tab leaving closes it |
 | Lock | Ends the session, locally even if the server cannot be told | Staff login |
@@ -140,20 +147,19 @@ Every screen inside the frame waits on the shift (`shiftGate`, ADR-094):
 - **Loading:** "Checking the shift" in the middle of the frame.
 - **Error:** "Can't reach the mez server to check the shift." with **Try
   again**.
-- **Offline:** the frame stays. The status bar, or a waiter's top bar, says
-  "Reconnecting", "Server unreachable" or "No network" in its colour and its
-  word, with "retrying in 4s" beside it on a desktop, and Retry now is in the
-  top bar. Nothing here needs the internet: the word is about the mez server.
+- **Offline:** the frame stays. The header says "Reconnecting", "Server
+  unreachable" or "No network" in its colour and its word, at every width,
+  with "retrying in 4s" beside it on a desktop, and Retry now beside it. Nothing here needs the internet: the word is about the mez server.
 - **Permission denied:** a pill is shown only to someone who can do something
   behind it, so none leads to a refusal. Permissions changed while someone is
   signed in reach the frame at their next sign-in.
 
 ## Constraints
 
-- Everything tapped in the frame is 48px or taller. The pills are 48px, not
-  the design's 44, and a waiter's tile label is 15px, not 12.5 (ADR-014).
+- Everything tapped in the frame is 48px or taller. The segments are 48px
+  in a 56px header, and a waiter's tile label is 15px, not 12.5 (ADR-014).
 - The connection is a colour and a word, never a colour alone. The one
-  exception is a waiter's "Online" below 1280px, which is the icon alone:
+  exception is "Online" below 1280px, on both frames, which is the icon alone:
   only the calm state gives up its word, and its icon is not the crossed-out
   one an offline state shows.
 - The clock is the venue's, not the device's, so a tablet set wrong still
@@ -176,3 +182,8 @@ Kept, though the design does not draw it (rule 4): Lock, Close the day and
 Print queue under the profile; Floor plan, Your shift and Print queue under a
 waiter's More; the Not printed pill, because a receipt that did not print must
 not wait for someone to look for it.
+
+Phase 19 Task 3 (ADR-429) takes the T04 frame of `new-claude-design/mez
+Terminal Selling.dc.html` for the desktop: the 56px header, the segmented
+navigation with Bills, the clock and connection folded in, the venue under
+the categories. The waiter's frame waits for Task 19.

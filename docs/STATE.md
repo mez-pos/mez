@@ -50,35 +50,32 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 2b: the primitives**, 2026-11-03 (ADR-428). The kit in
-`web/shared/ui` in the second language: five button variants at 10px with
-no glow (`attention` gone: its 14 call sites became their view's primary,
-setup's pairing code a secondary), the toggle in ink, StatusChip at 8px
-with the word in the meta caps and Late in red, NumPad, Qty and
-SearchField at the new corners, no icon circles in EmptyState or Confirm,
-titles by `font-title` (650), Money's total at 700, the Switch's knob
-readable on every track, toasts in ink on the sheet's shadow. One focus
-ring, 2px, for buttons and fields alike (81 files moved from 3px); the
-chosen thing a 2px ink ring inside. The gallery (`/gallery`, dev) gained
-a third part: toggle, switch, fields, selection and focus at once, type.
-`mez-cloud`'s link-button now calls mez's `buttonClass`. Seen in the
-gallery on both surfaces and on the demo venue again at 1024, 1366 and
-1920.
-Before it, **Phase 19, Task 2a: fonts and tokens.css**, 2026-11-03
-(ADR-427): Geist and the Noto Indic faces cut and self-hosted, every value
-and role of `tokens.md` in code with the old role names kept, type scaled
-by `--text-scale`, the contrast test on both surfaces.
+**Phase 19, Task 3: the terminal shell**, 2026-11-03 (ADR-429). One
+56px header at every height: the mark, Till, Tables and Bills as a
+segmented control in ink (Bills opens the day's orders; Menu and Reports
+for those who may), a guest's request in mustard, Not printed in red, the
+connection ("Online" its icon alone below `xl`), the venue's clock as the
+time over the date (`headClock`, keeping "Trading day" after midnight),
+and the profile in a bordered box. The status bar is gone; its venue,
+version and the shift's start stand under the register's categories
+(`TillFoot`). The 56px it took back go to the screen. Walked at 1024, 1366
+and 1920 as a cashier and the owner. `terminal-shell.md` follows.
+Before it, **Phase 19, Task 2b: the primitives**, 2026-11-03 (ADR-428):
+the kit in the second language, five button variants with `attention`
+gone, one 2px focus ring, chips in the meta caps, the gallery's third part.
 
 ## Next task
 
-**Phase 19, Task 3: the terminal shell.** A 56px header with the status
-bar folded in (Online, the clock, the venue), segmented navigation (Till,
-Tables, Bills), the guest-request pill in mustard, toasts at the top
-centre, the version and venue under the category list. Read the plan's
-"The shell" section (`docs/design/redesign-2026-11-03.md`) and
-`docs/design/screens/terminal-shell.md`; the till's direction contract is
-in `web/terminal/.impeccable/surfaces/web-terminal-src-register.md` (this
-machine) or ADR-426. Use the kit (ADR-428), never a retired role.
+**Phase 19, Task 4: register grid and tiles.** Name-and-price tiles with
+the diet mark, a qty badge in ink, "Pick bread" on a tile with a required
+choice, Sold out hatched with the word, one target per tile with a 400 ms
+hold for the dialog, "Show photos on the till" as a venue setting (off; a
+64px band when on), `auto-fill, minmax(var(--tile), 1fr)`, a Veg-only
+toggle with the four filters behind it, and below `xl` the categories as
+one row above the grid (ADR-426). Fit: 12 dishes at 1024, 18 at 1366, 30
+at 1920. Read the plan's "The register" section and
+`docs/design/screens/terminal-register.md`; the till's direction is the
+daily number as token (the surface brief on this machine, or ADR-426).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -335,4 +332,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1, 2a and 2b done, ADR-426 to ADR-428; Task 3 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 3 done, ADR-426 to ADR-429; Task 4 next)

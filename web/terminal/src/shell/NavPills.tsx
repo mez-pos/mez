@@ -1,16 +1,18 @@
-// The top navigation: Orders, Tables and, for those who may open them, Menu and
-// Reports (D05). A pill is 48px, not the design's 44: the floor for anything
-// tapped during service is 48 (ADR-014). The pressed pill is green with ivory
-// text, as the design draws it.
+// The top navigation as a segmented control (T04): Till, Tables, Bills and,
+// for those who may open them, Menu and Reports. Each segment is 48px, the
+// floor for anything tapped during service (ADR-014), at the button's 10px
+// corners; the one you are on is filled in ink, as the screen's chosen thing
+// is (tokens.md). Below xl the icons give way and the words stay.
 
-import { ArmchairIcon, ChartColumnIcon, ReceiptTextIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
+import { ArmchairIcon, ChartColumnIcon, LayoutGridIcon, ReceiptTextIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { cx } from "../../../shared/ui/cx";
 import type { NavId, NavItem } from "./nav-logic";
 
 const icons: Record<NavId, LucideIcon> = {
-  orders: ReceiptTextIcon,
+  orders: LayoutGridIcon,
   tables: ArmchairIcon,
+  bills: ReceiptTextIcon,
   menu: UtensilsIcon,
   reports: ChartColumnIcon,
 };
@@ -28,17 +30,17 @@ interface NavPillsProps {
 
 export function NavPills({ items, active, mayLeave }: NavPillsProps) {
   return (
-    <nav aria-label="Main" className="flex gap-1.5">
+    <nav aria-label="Main" className="flex gap-1">
       {items.map((item) => {
         const Icon = icons[item.id];
         const pressed = item.id === active;
         const shape = cx(
-          "inline-flex min-h-tap items-center gap-2.5 rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-          pressed ? "bg-accent font-semibold text-accent-fg" : "font-medium text-fg hover:bg-raised-high",
+          "inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 xl:px-5",
+          pressed ? "bg-accent font-semibold text-accent-fg" : "font-medium text-fg-2 hover:bg-sunken hover:text-fg",
         );
         const body = (
           <>
-            <Icon aria-hidden="true" size={18} />
+            <Icon aria-hidden="true" size={20} className="shrink-0 max-xl:hidden" />
             {item.label}
           </>
         );

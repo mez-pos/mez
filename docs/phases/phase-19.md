@@ -88,7 +88,7 @@ touches it builds that repository too.
   NumPad, Switch, fields, Toast, Sheet and Modal radii, Money, the gallery
   at `/gallery`; `check-classes` green; `mez-cloud` builds against the new
   kit.
-- [ ] **Task 3 - The terminal shell.** A 56px header with the status bar
+- [x] **Task 3 - The terminal shell.** A 56px header with the status bar
   folded in (Online, the clock, the venue), segmented navigation (Till,
   Tables, Bills), the guest-request pill, toasts at the top centre, the
   version and venue under the category list.
