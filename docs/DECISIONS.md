@@ -17975,3 +17975,64 @@ where the order's is meant, a late figure was colour alone, and an order's notes
 with no lines on it: each fixed, with tests.
 Cost: the tax rows are on the payment screen only now; Move, Join and Fire are always in view
 (Part stays behind More actions).
+
+## ADR-442 - The kitchen board: one flow, oldest first, a ticket that continues, pages, and the pass beside it
+2026-11 · Status: accepted. Phase 19 Task 12a. Retires ADR-091's three columns (New orders, Preparing, Ready for pickup); builds on ADR-426 (`--ticket`, `--pass`), ADR-175 (the middle state) and ADR-381 (the board at the venue's sizes); keeps KDS-1, KDS-3 and KDS-15.
+Context: a ticket crossed three fixed columns. Each was a third of the screen whatever it held,
+so a quiet pass and an empty Preparing column took two thirds of the board while New orders
+scrolled. At 1366 a column was 430px, one or two tickets tall. The plan and the comps (K1, K2)
+draw one flowing board, oldest first, a pass rail with Recall and Coming next, a strip in its
+place at 1024, a ticket longer than its column continuing in the next, and paging with "4 more".
+Decision:
+  1. **One flow** (`TicketFlow`): the tickets to make, New and Preparing together, oldest first
+     (`toMake`), or an order's tickets together with Group by table, in CSS multi-column
+     (`column-width: var(--ticket)`, `column-fill: auto`): down a column and on into the next,
+     each card as tall as what it holds. The browser lays the tickets out; the board only
+     measures where they fell. This is newspaper order, down then across, where the plan said
+     "left to right then down": only a column flow can continue a ticket into the next column.
+  2. **A ticket stays whole in its column**; one taller than any column (measured by its parts'
+     heights, not its place) fills from where it starts and goes on into the next. Its parts are
+     each a card (`box-decoration-break: clone`), and each part after the first keeps a strip at
+     its top where "T6 · continued" is laid, in mustard; the first part's head is pulled up into
+     that strip. A line, a note or the button never splits, and the button stays with its last
+     line. The line list is a block, not a grid: Chrome keeps a grid's rows from breaking, which
+     left a column empty under a long ticket's head.
+  3. **Pages, not scrolling.** The columns past the screen are the next page at the same pitch
+     (a page's width and one gap): `boardPaging` says which page each ticket starts on. Under the
+     board, never over it (it would hide a ticket's button), "Page 1 of 3" and **4 more**, in
+     mustard as "4 more · 1 new" when any of them came in the last minute (KDS-1, in place of
+     the column's "1 new below"), or **Next page** when no ticket starts there but one continues
+     into it; on a later page **Oldest**. The page count rounds up: one column past the screen is
+     a page, never lost. The oldest are always on page 1, and a board left on a later page,
+     untouched for a minute, goes back to it. The bar is shown while the board measures more
+     than one page, so it never flickers. The board is read again on any change of its tickets,
+     their words or their classes, and on a resize (keeping whole columns in view); whenever a
+     card moves, a tap is held for 700 ms, as after a move (KDS-3), since one card growing can
+     move every card after it into another column.
+  4. **The pass** (`PassRail`): ready tickets, newest first, for the server's thirty minutes. From
+     1280px a `w-pass` rail: "On the pass" and its count in green, a card each (the daily number
+     large, "Ready 2m", its dishes on one line, Recall at 48px with its second tap), then Coming
+     next, then from 1536px the day's line (Task 12b takes it off). Narrower, a strip above the
+     foot, drawn only when something is on it, each ticket a 48px button that recalls on a
+     second tap, scrolling sideways rather than hiding one. Coming next's strip under All day is
+     now for under 1280px.
+  5. **A card says its state** where the column used to: its rule, edge and quantities in its
+     state's colour (New mustard, Preparing blue, tokens.md) and the word on its second line
+     (solid mustard for a minute after it came). The timer's word goes over its digits on a
+     240px card. Task 13 redraws the card; the ready card's look leaves with the column.
+Seen: on the demo venue with nineteen tickets (two hours-old tables of eight lines, a counter
+order of fourteen lines, short counter orders), four of them started and two on the pass, at
+1366x768 (four 240px columns, the rail at 300, "Page 1 of 6 · 15 more", T12 continuing into the
+next column under "T12 · continued", page 2 with Oldest), 1024x768 (three columns of 323, the
+pass strip with #0036 and #0035, Coming next as a strip), and 1920x1080 (four columns of 359,
+the rail at 380 with the pass, Coming next and the day's line). The fit numbers are not met yet:
+the head, the strips and the foot take the height (Task 12b). `make check`.
+Rejected: a CSS grid, left to right then down: rows as tall as their tallest card, and no ticket
+can continue. Scrolling the board: a wet hand scrolls by accident, and a ticket past the fold is
+a lost dish. Splitting a long ticket into two cards in JavaScript: the browser fragments it, and
+the board only marks where. The pager over the last column: it hid a Start button.
+The review found a short last page uncounted (rounded, not up) and a long ticket's rest
+unreachable with no ticket starting on the next page: both fixed, with a test for the first.
+Cost: the board is measured after it is drawn (a frame later), which a board of twenty tickets
+does without notice; `box-decoration-break: clone` needs a recent Chrome, without which a
+continued part starts with no strip and its mark sits over its first line.

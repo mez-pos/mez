@@ -68,6 +68,46 @@ export function boardColumns(board: KitchenBoardResponse | undefined): BoardColu
   return { fresh: making.filter((t) => t.status === "fired"), preparing: making.filter((t) => t.status === "in_progress"), ready };
 }
 
+/** Where a ticket stands: new, being made, or on the pass. */
+export type CardStage = "fresh" | "preparing" | "ready";
+
+/** A ticket on the board's stage: New until a cook has it (ADR-175). */
+export function stageOf(t: Pick<KitchenTicketResponse, "status">): "fresh" | "preparing" {
+  return t.status === "in_progress" ? "preparing" : "fresh";
+}
+
+/**
+ * The board's pages (Phase 19 Task 12a): the tickets flow down one column and
+ * on into the next, and the columns past the screen's width are the next
+ * page, at the same pitch (a page's width and one gap). Which page each ticket
+ * starts on, from where the columns put it, and how many pages there are. A
+ * board not yet measured is one page.
+ */
+export function boardPaging(starts: readonly number[], pageWidth: number, gap: number, contentWidth: number): { pages: number; pageOf: number[] } {
+  const pitch = pageWidth + gap;
+  if (pageWidth <= 0) return { pages: 1, pageOf: starts.map(() => 0) };
+  // Up, never to the nearest: one column past the screen is a page of its own,
+  // or its tickets would be past the edge with no way to them. The slack is a
+  // fraction of a column, for widths measured to a fraction of a pixel.
+  const pages = Math.max(1, Math.ceil((contentWidth + gap) / pitch - 0.02));
+  // A pixel of slack: a column's start is measured to a fraction.
+  return { pages, pageOf: starts.map((x) => Math.min(pages - 1, Math.max(0, Math.floor((x + 1) / pitch)))) };
+}
+
+/** "4 more", "4 more · 1 new": the tickets past the screen, and how many of them just came (KDS-1). */
+export function moreText(count: number, fresh: number): string {
+  if (fresh === 0) return `${count} more`;
+  return count === 1 ? "1 more · new" : `${count} more · ${fresh} new`;
+}
+
+/** What a ticket on the pass holds, on one line: "1× Avocado toast · 2× Egg bhurji toast". */
+export function passLines(t: Pick<KitchenTicketResponse, "lines">): string {
+  return t.lines
+    .filter((l) => l.status !== "voided")
+    .map((l) => `${l.qty}× ${l.name}`)
+    .join(" · ");
+}
+
 /** How far a ticket is towards late, 0 to 100: the bar under a ticket being made. */
 export function latePercent(elapsedMs: number, lateAfterMinutes: number): number {
   const late = Math.max(lateAfterMinutes, 1) * 60_000;

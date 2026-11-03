@@ -1,36 +1,33 @@
-// A station's board (D10): a header, and three columns a ticket crosses from
-// left to right. New Orders are sent and untouched, with Start preparing;
-// Preparing are the ones a cook has, with Mark ready; Ready for pickup are on
-// the pass, for as long as they can be recalled. ADR-175 gave the server the
-// middle column; ADR-176 records what this screen draws, ADR-381 its sizes.
+// A station's board (K1, K2; Phase 19 Task 12a, ADR-442): a header, the
+// tickets to make in one flow, oldest first (TicketFlow.tsx), and the pass
+// beside them (PassRail.tsx). A ticket is New until a cook starts it, then
+// Preparing until it is marked ready, then on the pass for thirty minutes, to
+// be recalled. ADR-175 gave the server the middle state; ADR-091's three
+// columns retire: an empty Ready column was a third of the screen.
 //
-// Kept, where D10 draws nothing (rule 4): the station's name as the title,
-// the all-day counts in a strip under it, and Recall on each ready card. A
-// new ticket is started before it is marked ready here; the server would take
-// a bump from new too (ADR-175).
+// Kept, where the design draws nothing (rule 4): the station's name as the
+// title, the all-day counts in a strip under it, and Recall on each ready
+// ticket. A new ticket is started before it is marked ready here; the server
+// would take a bump from new too (ADR-175).
 //
 // The foot holds what the display is set to: its station, the chime, a
 // table's tickets together, and espresso night (D11), the same board on the
 // ink surface. Night is where a display starts (BoardFoot.tsx, ADR-381).
 //
-// On a 768 screen every fixed height is paid out of the columns, so `short:`
-// trims the header, the bands and the foot, and a three-line ticket with its
-// button fits a column at 1366x768. Beside the columns, from 1536px wide, are
-// Coming next and the day's stats (BoardStats.tsx); under that the stats
-// leave the board and Coming next is a strip, when it has rows (ADR-381).
+// From 1280px the pass is a rail with Coming next and the day's line under it;
+// narrower, the pass is a strip above the foot and Coming next a strip under
+// All day (tokens.md).
 
-import { ArrowDownIcon, BellIcon, ChefHatIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
 import { browserStorage } from "../../../shared/auth/storage";
-import { cx } from "../../../shared/ui/cx";
 import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { useRealtime } from "../../../shared/use-realtime";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { AllDayStrip, BoardHeader, ComingStrip } from "./BoardHead";
-import { BoardSide } from "./BoardStats";
+import { ComingList, StatsLine } from "./BoardStats";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -42,16 +39,20 @@ import {
   isNewTicket,
   moveFailure,
   readFailure,
+  stageOf,
   staleText,
   statRows,
   tapHeld,
   ticketChip,
+  toMake,
   whereText,
+  type CardStage,
 } from "./kitchen-logic";
-import { TicketCard, type CardStage } from "./TicketCard";
+import { PassRail, PassStrip } from "./PassRail";
+import { TicketCard } from "./TicketCard";
+import { TicketFlow } from "./TicketFlow";
 import { useChime } from "./use-chime";
 import { useKitchenBoard } from "./use-kitchen-board";
-import { stroke } from "../../../shared/ui/stroke";
 
 interface KitchenBoardProps {
   station: StationResponse;
@@ -59,12 +60,6 @@ interface KitchenBoardProps {
   /** Who is signed in, on a terminal; the wall display has nobody. */
   signedIn?: SignedIn | undefined;
 }
-
-const columns: readonly { stage: CardStage; title: string; icon: LucideIcon; band: string; empty: string }[] = [
-  { stage: "fresh", title: "New orders", icon: BellIcon, band: "bg-attention text-attention-fg", empty: "Nothing new." },
-  { stage: "preparing", title: "Preparing", icon: ChefHatIcon, band: "bg-highlight text-highlight-fg", empty: "Nothing on the go." },
-  { stage: "ready", title: "Ready for pickup", icon: UtensilsIcon, band: "bg-accent text-accent-fg", empty: "The pass is clear." },
-];
 
 export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoardProps) {
   const board = useKitchenBoard(station.code);
@@ -130,6 +125,12 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     writePrefs(browserStorage("local"), next);
   };
   const counts = allDay([...cols.fresh, ...cols.preparing]);
+  // One flow, oldest first, or an order's tickets together at the place of its first.
+  const making = useMemo(() => {
+    const all = toMake(board.data);
+    return prefs.groupByTable ? groupByTable(all) : all;
+  }, [board.data, prefs.groupByTable]);
+  const newIds = useMemo(() => new Set(cols.fresh.map(ticketId).filter((id) => isNewTicket(arrived.at.get(id), now))), [cols.fresh, arrived, now]);
   const lateAfter = board.data?.late_after_minutes ?? 20;
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
@@ -162,6 +163,11 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     latestRun.current = run;
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
+  const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready"), []);
+  // The flow says when any card moved (a ticket reflowed, a page turned): a tap then is held too (KDS-3).
+  const markMoved = useCallback(() => {
+    movedAt.current = Date.now();
+  }, []);
 
   return (
     <main className="flex h-screen flex-col overflow-hidden bg-canvas text-fg">
@@ -204,118 +210,38 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       )}
 
       <div className="flex min-h-0 flex-1 gap-3 px-4 py-3 short:py-2 xl:gap-4 xl:px-5 xl:py-4">
-        <div className="grid min-h-0 min-w-0 flex-1 grid-cols-3 gap-3 xl:gap-4">
-          {columns.map((col) => {
-            const tickets = prefs.groupByTable ? groupByTable(cols[col.stage]) : cols[col.stage];
+        <TicketFlow
+          tickets={making}
+          newIds={newIds}
+          empty={board.data ? "Nothing to make." : ""}
+          onMoved={markMoved}
+          render={(t) => {
+            const id = ticketId(t);
+            const stage = stageOf(t);
             return (
-              <Column key={col.stage} title={col.title} icon={col.icon} band={col.band} count={tickets.length} watchNew={col.stage === "fresh"}>
-                {board.data && tickets.length === 0 && <p className="py-10 text-center text-xl text-fg-muted short:py-6">{col.empty}</p>}
-                {tickets.map((t) => {
-                  const id = ticketId(t);
-                  const isNew = col.stage === "fresh" && isNewTicket(arrived.at.get(id), now);
-                  return (
-                    <li key={id} data-new={isNew || undefined}>
-                      <TicketCard
-                        ticket={t}
-                        stage={col.stage}
-                        lateAfter={lateAfter}
-                        busy={busy === id}
-                        disabled={busy !== null}
-                        onAct={canWork ? act : null}
-                        isNew={isNew}
-                        chip={ticketChip(t, (n) => courseName(n))}
-                        skipPreparing={prefs.skipPreparing}
-                      />
-                    </li>
-                  );
-                })}
-              </Column>
+              <TicketCard
+                ticket={t}
+                stage={stage}
+                lateAfter={lateAfter}
+                busy={busy === id}
+                disabled={busy !== null}
+                onAct={canWork ? act : null}
+                isNew={newIds.has(id)}
+                chip={ticketChip(t, (n) => courseName(n))}
+                skipPreparing={prefs.skipPreparing}
+              />
             );
-          })}
-        </div>
-        {stats && <BoardSide rows={stats} coming={coming} comingMore={comingMore} />}
+          }}
+        />
+        <PassRail ready={cols.ready} busy={busy} disabled={busy !== null} onRecall={canWork ? recall : null}>
+          {coming.length > 0 && <ComingList coming={coming} comingMore={comingMore} />}
+          {stats && <StatsLine rows={stats} />}
+        </PassRail>
       </div>
+
+      <PassStrip ready={cols.ready} busy={busy} disabled={busy !== null} onRecall={canWork ? recall : null} />
 
       <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} />
     </main>
   );
-}
-
-interface ColumnProps {
-  title: string;
-  icon: LucideIcon;
-  /** The band's fill and ink. */
-  band: string;
-  count: number;
-  /** New Orders: a new ticket below the column's fold is pointed to (KDS-1). */
-  watchNew?: boolean;
-  children: ReactNode;
-}
-
-function Column({ title, icon: Icon, band, count, watchNew = false, children }: ColumnProps) {
-  const list = useRef<HTMLUListElement>(null);
-  const below = useNewBelow(list, watchNew);
-  return (
-    <section aria-label={`${title}, ${count}`} className="relative flex min-h-0 flex-col overflow-hidden rounded-card border border-line bg-chrome">
-      <header className={cx("flex min-h-16 shrink-0 items-center gap-3 px-5 short:min-h-12 short:px-4", band)}>
-        <Icon aria-hidden="true" size={24} />
-        <h2 className="font-serif text-xl text-current">{title}</h2>
-        <span className="ml-auto flex size-10 items-center justify-center rounded-round bg-current/20 font-mono text-lg font-bold tabular-nums">{count}</span>
-      </header>
-      <ul ref={list} className="relative grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 short:gap-2 short:p-2 xl:p-3.5">
-        {children}
-      </ul>
-      {below.count > 0 && (
-        <button
-          type="button"
-          onClick={below.show}
-          className="absolute bottom-3 left-1/2 inline-flex min-h-tap -translate-x-1/2 items-center gap-2 rounded-pill bg-attention px-5 text-lg font-bold text-attention-fg shadow-modal outline-offset-2 outline-focus focus-visible:outline-2"
-        >
-          <ArrowDownIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-          {below.count === 1 ? "1 new below" : `${below.count} new below`}
-        </button>
-      )}
-    </section>
-  );
-}
-
-/** The new tickets under a list's fold, as they stand now. */
-function newBelowFold(ul: HTMLUListElement | null): HTMLElement[] {
-  if (!ul) return [];
-  const fold = ul.scrollTop + ul.clientHeight;
-  return [...ul.querySelectorAll<HTMLElement>("[data-new]")].filter((li) => li.offsetTop + 24 > fold);
-}
-
-/**
- * The new tickets under a column's fold, and a way to them. New Orders are
- * in the order they were sent, so a new one lands at the foot of a full
- * column, where nobody looks (KDS-1). Measured when the column scrolls,
- * changes or is resized.
- */
-function useNewBelow(list: RefObject<HTMLUListElement | null>, watch: boolean): { count: number; show: () => void } {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    const ul = list.current;
-    if (!watch || !ul) return;
-    const measure = () => setCount(newBelowFold(ul).length);
-    const frame = requestAnimationFrame(measure);
-    const changes = new MutationObserver(measure);
-    changes.observe(ul, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-new"] });
-    const sizes = new ResizeObserver(measure);
-    sizes.observe(ul);
-    ul.addEventListener("scroll", measure, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      changes.disconnect();
-      sizes.disconnect();
-      ul.removeEventListener("scroll", measure);
-    };
-  }, [watch, list]);
-  return {
-    count,
-    show: () => {
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      newBelowFold(list.current)[0]?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
-    },
-  };
 }

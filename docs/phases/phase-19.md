@@ -187,13 +187,15 @@ touches it builds that repository too.
     figures; each line with its kitchen status (Ready, Preparing, Not
     sent) and its notes; Add, Send, Bill, Pay, Move, Join, Fire, with the
     primary the one the table's state calls for.
-- [ ] **Task 12a - Kitchen: the board.** One flowing grid, oldest first,
+- [x] **Task 12a - Kitchen: the board.** One flowing grid, oldest first,
   `auto-fill` on the `--ticket` floor (240 to 360px by width, `tokens.md`,
   ADR-426), card height by content,
   continuation across columns, paging past the screen with "4 more"; the
   pass rail (ready tickets with Recall, 30 minutes, then the done drawer)
   and Coming next; a strip instead of the rail at 1024. ADR-091's columns
-  retire.
+  retire. **Done 2026-11-03 (ADR-442):** the flow is down a column then
+  across (only a column flow lets a ticket continue); the done drawer is
+  14b's.
 - [ ] **Task 12b - Kitchen: head, foot and fit.** Head 56px (48 under
   `short:`): mark, station at 28px, all-day strip, Sound as a state, Live
   or the stale band with Retry, the clock; stats off the board; foot with

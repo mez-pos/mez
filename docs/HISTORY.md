@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 11a: the floor**, 2026-11-03 (ADR-440). Tiles take the
+room their seats ask for (a two-top 111px, a table for eight 194px at
+1366, none wider than its seats allow). Six looks: Free, Seated, Paying
+and To clear their tints, Ordered an ink outline with an ink head band,
+Paid a solid green (TBS-24); the chips follow (`ChipTone` gains `ink`,
+`ChipSpec` gains `solid`, a `success-fg` token). Late and Wants to order
+are badges beside a tile's name. No sidebar: the areas (with counts) and
+the plan or the list are segmented controls in the floor's head, and the
+counts by state with swatches are the legend. The list holds six columns
+from 1024, Balance among them. `mez-cloud` builds.
+
 **Phase 19, Task 10: split**, 2026-11-03 (ADR-439). The guests are the
 layout: on the Split tab the order's rail steps aside and each guest is a
 column (four at 1024, five at 1366) with their lines and what they owe.

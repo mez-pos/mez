@@ -70,7 +70,8 @@ export function ComingStrip({ coming, comingMore }: ComingStripProps) {
     ),
   }));
   const measure = coming.map((c) => `${c.id} ${c.course} ${c.items}`).join("\n");
-  return <Strip label="Coming next" items={items} more={comingMore} measure={measure} className="text-lg 2xl:hidden" />;
+  // From 1280px Coming next is in the pass rail (PassRail.tsx): the strip is for a narrower board.
+  return <Strip label="Coming next" items={items} more={comingMore} measure={measure} className="text-lg xl:hidden" />;
 }
 
 interface StripProps {

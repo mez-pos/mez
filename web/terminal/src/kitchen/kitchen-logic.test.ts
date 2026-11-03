@@ -5,6 +5,10 @@ import {
   agoText,
   allDay,
   boardColumns,
+  boardPaging,
+  moreText,
+  passLines,
+  stageOf,
   holdsTickets,
   comingRows,
   isNewTicket,
@@ -291,5 +295,52 @@ describe("ticketChip (KDS-12)", () => {
   });
   it("reads the course of the lines still to make, not of one voided", () => {
     expect(ticketChip({ round: 1, lines: [line, { ...line, id: 2, course: 2, status: "voided" as const }] }, named)).toBeNull();
+  });
+});
+
+describe("the flowing board (Phase 19 Task 12a)", () => {
+  it("knows a ticket's stage from its status: New until a cook has it", () => {
+    expect(stageOf(ticket({ status: "fired" }))).toBe("fresh");
+    expect(stageOf(ticket({ status: "in_progress" }))).toBe("preparing");
+  });
+
+  // Columns of 240 with 12 between: a 1022px board is a page of four, its pitch 1034.
+  it("pages the board by its width: a ticket starting past the screen is on the next page", () => {
+    const paging = boardPaging([0, 0, 252, 504, 756, 1034, 1286], 1022, 12, 2056);
+    expect(paging.pages).toBe(2);
+    expect(paging.pageOf).toEqual([0, 0, 0, 0, 0, 1, 1]);
+  });
+  it("holds a board that fits on one page, and is sure of a ticket a pixel off its column", () => {
+    expect(boardPaging([0, 251.6], 1022, 12, 1022)).toEqual({ pages: 1, pageOf: [0, 0] });
+    expect(boardPaging([1033.4], 1022, 12, 2056).pageOf).toEqual([1]);
+  });
+  it("counts a short last page: one column past the screen is a page, never lost", () => {
+    // Four columns of 246.5 on a 1022px board; a fifth holds one ticket, its right edge at 1280.5.
+    const paging = boardPaging([0, 258.5, 517, 775.5, 1034], 1022, 12, 1280.5);
+    expect(paging.pages).toBe(2);
+    expect(paging.pageOf).toEqual([0, 0, 0, 0, 1]);
+  });
+  it("never pages a board it cannot measure", () => {
+    expect(boardPaging([0, 500], 0, 12, 0)).toEqual({ pages: 1, pageOf: [0, 0] });
+  });
+
+  it("says how many tickets are past the screen, and how many of them are new", () => {
+    expect(moreText(4, 0)).toBe("4 more");
+    expect(moreText(1, 1)).toBe("1 more · new");
+    expect(moreText(4, 1)).toBe("4 more · 1 new");
+  });
+});
+
+describe("the pass (Phase 19 Task 12a)", () => {
+  it("lists what a ready ticket holds on one line, a voided dish left out", () => {
+    const t = ticket({
+      status: "ready",
+      lines: [
+        { id: 1, name: "Avocado toast", qty: 1, course: 0, status: "active", modifiers: [], notes: [] },
+        { id: 2, name: "Egg bhurji toast", qty: 2, course: 0, status: "active", modifiers: [], notes: [] },
+        { id: 3, name: "Upma", qty: 1, course: 0, status: "voided", modifiers: [], notes: [] },
+      ],
+    });
+    expect(passLines(t)).toBe("1× Avocado toast · 2× Egg bhurji toast");
   });
 });

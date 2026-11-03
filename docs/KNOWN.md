@@ -10,6 +10,23 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The kitchen board** (ADR-442, Phase 19 Task 12a; 2026-11-03). Seen
+  as the owner at `/pass` on the demo venue with nineteen tickets (two
+  tables of eight lines hours old, a counter order of fourteen lines),
+  four started and two on the pass, at 1366x768, 1024x768 and 1920x1080:
+  the flow oldest first, T12 continuing into the next column under its
+  mark, pages and Oldest, the rail at 300 and 380, the pass strip and
+  Coming next's strip at 1024. **Not seen:** a Recall from the rail or the
+  strip (two-tap, as before; not tapped in the walk), Start and Mark ready
+  moving a card in place, a new ticket past the screen ("4 more · 1 new"),
+  Group by table in the flow, the wall display at `/kitchen` (the walk was
+  a cook's `/pass`), paper (Night off), a screen reader on the pager, an
+  old Android WebView without `box-decoration-break: clone`. **Left out:**
+  the fit numbers (Task 12b: at 1024 the board is 392px tall); the done
+  drawer (14b). A tab key moving focus to a button in a column past the
+  screen scrolls the box without turning the page: a keyboard board is
+  14a's.
+
 - **The table's panel** (ADR-441, Phase 19 Task 11b; 2026-11-03). Seen
   on the demo venue at 1366x768 and 1024x768: an ordered table (Preparing
   and Waits for Dessert lines, a line's note, Fire Dessert, Seated in
