@@ -34,7 +34,8 @@ import { CourseView } from "./CourseView";
 import { MoreActions } from "./MoreActions";
 import { RailFooter } from "./RailFooter";
 import { RailLines } from "./RailLines";
-import { needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
+import { billBlock, needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
+import { usePrintBill } from "./use-print-bill";
 import { ServiceControl } from "./ServiceControl";
 import { heldBack, readyLines, sendPlan as planFor } from "./send-logic";
 import { chargeBlock as blockFor, chargeLabel as labelFor } from "../tender/tender-logic";
@@ -85,6 +86,7 @@ export function OrderRail(props: OrderRailProps) {
   const where = order ?? opening;
   const title = railTitle(where, service, names);
   const timezone = useVenue()?.timezone ?? null;
+  const bill = usePrintBill(ticket, onFail("Couldn't print the bill"));
   // The top bar says how a waiter's order is served and how many are at it.
   const details = waiter ? "" : railDetails(where.covers, order?.opened_at, timezone);
   const openCount = Math.max(ticket.open?.orders.length ?? 0, orderId ? 1 : 0);
@@ -246,6 +248,8 @@ export function OrderRail(props: OrderRailProps) {
         // A waiter reads what will go before it goes (T04).
         onSend={waiter ? () => setConfirmingSend(true) : () => ticket.send().catch(onFail("Couldn't send"))}
         onSave={save}
+        onPrint={bill.print}
+        printBlock={billBlock(order, ticket.pending.length, bill.printing)}
         onPay={onPay}
         waiter={waiter}
       />

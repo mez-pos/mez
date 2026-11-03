@@ -17510,3 +17510,58 @@ holds everything); the % kept at 1024 by wrapping the row (a bin alone on a seco
 diet mark kept (it cost the name 24px); "Not sent" on held lines.
 Cost: Comp and Modify are behind Note, two taps where the line's tap was one; at 1024 so is a
 line's discount.
+
+## ADR-434 - Printing the bill before payment: bill.printed with the bill's prices, and no number
+2026-11 · Status: accepted. Phase 19 Task 6c. Keeps ADR-078 (the invoice is numbered at settlement); fills the foot's third place (ADR-432).
+Context: a table asks for its bill before it pays. Nothing printed one: the waiter's bill cited
+ADR-078 for printing nothing before the invoice, and `escpos.Receipt` with no invoice number
+already laid out "BILL - NOT A TAX INVOICE" with nothing to queue it. T04 puts Print in the
+rail's foot beside Send and Pay.
+Decision:
+  1. **An order event, `bill.printed`**, with the bill's prices and its tax snapshot, appended by
+     `POST /api/v1/orders/{id}/bill` (order edit, an idempotency key like every order command).
+     The print job is planned from the event in the same transaction, as the receipt and the
+     kitchen ticket are: the bill is on paper when the order says it was, and a replayed key
+     prints nothing twice. A bill printed and then a line voided is the pattern a manager looks
+     for, and only the order's history can show it.
+  2. **No number.** The bill is the receipt's layout with no invoice number, so it says "BILL -
+     NOT A TAX INVOICE"; the invoice is still numbered when the order settles (ADR-078), and a
+     bill never spends a number in the series.
+  3. **Its rules, in the projection:** not once invoiced (the invoice is the paper then,
+     reprinted from Bills with an approval), not on a closed order, not with nothing active on
+     the order, and its prices total what the order's do. Each tap is another copy, counted
+     (`BillsPrinted`): a guest who loses the bill gets one more.
+  4. **A bill is only paper: no receipt printer, no bill.** The command asks for the receipt
+     printer before it appends, and with none it is refused with `no_printer` (409) and
+     nothing is recorded. A payment or a send goes through with no printer (its job is kept
+     dead, for a Retry); a bill that printed nowhere would leave a "Bill printed" in the
+     history for paper no guest saw, and a toast saying it went (TILL-19). The words are "There
+     is no printer set up for this. A manager adds one in the back office, under Printers."
+  5. **What has been paid prints under it**, from the order's tenders, then **Balance due**,
+     bold: a part-paid table's TOTAL is the whole order, so the bill says what is left. No
+     drawer kick: no money moved. The job is named "Bill #0142" (or "Bill, table 6" for an
+     order from before numbers).
+  6. **The till's Print is a square**, first in the foot's row, shut with its reason as its
+     title ("Nothing to print yet.", "Paid: reprint the invoice from Bills.", "Resume this
+     order to print its bill.", "Wait for every item to be added."). The 288px row at 1024
+     holds a 56px square, Send and Pay only if Send's icon and Pay's amount wait for `2xl`:
+     Pay was 57px wide with them. The total is just above Pay. A toast says it went.
+  7. **One print at a time** (`usePrintBill`, the till and the waiter alike): while a request
+     is out Print is shut, "Printing the bill.", so a double tap prints one bill, not two
+     keys and two copies. A tap after the answer is another copy.
+  8. **The waiter's bill** has Print bill where Print receipt will be, until the invoice, shut
+     as the till's is.
+Seen: on the demo venue, Print shut on an empty counter sale with its reason, two dishes, Print,
+the toast, Bill printed in the order's history; the foot at 1366 (Pay 142px) and 1024 (Pay
+107px), nothing cut; the waiter's Print bill on a table, and its toast. After the review: with
+no receipt printer, Print refused with the words above and no job queued; with one set (at an
+address nothing answers), a double tap shut Print ("Printing the bill.") and queued one job,
+one toast. No paper: the walk's printer is not real. `make check`.
+Rejected: a print job with no event (no trail, and a replay would print twice); a number series
+of its own for bills (a second series to explain to an auditor, for paper that is not a tax
+document); Print under the "..." (a table asks for its bill every service); a confirmation
+before printing (another copy costs paper, not money); a bill queued dead with no printer, as a
+payment's receipt is (the history would say printed); "Balance due" on every bill (with
+nothing paid, the TOTAL is the balance).
+Cost: a new event every reader of the stream knows (the shift's attach list, the history's
+words, the domain doc's table, the TypeScript types); below `2xl` Pay says only "Pay".

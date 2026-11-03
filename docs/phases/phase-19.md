@@ -104,7 +104,7 @@ touches it builds that repository too.
   counter the server assigns in the order's opening transaction (migration;
   domain tests), shown as "#0142" in the rail head, the open-orders sheet,
   the kitchen, the bills page and the waiter; `ord_` ids on no screen.
-- [ ] **Task 6 - The order rail.** Head led by the daily number, "#0142"
+- [x] **Task 6 - The order rail.** Head led by the daily number, "#0142"
   in `text-number` (the token, `tokens.md`), then "Table 6" over "Dine-in ·
   1:32 PM", guests and "4 open" as buttons. Collapsed lines (qty, name,
   modifiers, price, "Sent 1:34 PM" or "Not sent"); a tapped line expands
@@ -136,7 +136,7 @@ touches it builds that repository too.
     sheet, reached from the open line. Voided, comped, Ready, Adding and Not
     added keep their words. One quiet "Note for the whole order" row; the
     order's notes above it. Fit: 7 collapsed lines at 1366, 5 at 1024.
-  - [ ] **6c - Print the bill.** A server action that queues the unpaid
+  - [x] **6c - Print the bill.** A server action that queues the unpaid
     bill ("BILL - NOT A TAX INVOICE", no number: ADR-078 stands, the
     invoice is numbered at settlement) on the receipt printer, with its
     permission, an idempotency key and a test; Print in the rail's foot

@@ -9,10 +9,12 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/id"
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/printjob"
 	"github.com/mez-pos/mez/internal/domain/shift"
 )
 
@@ -235,6 +237,30 @@ func (s *Service) ModifyLine(ctx context.Context, meta Meta, orderID int64, cmd 
 // Hold parks an open order; Resume takes it off hold (ADR-074).
 func (s *Service) Hold(ctx context.Context, meta Meta, orderID int64) (Result, error) {
 	return s.run(ctx, meta, orderID, "hold", struct{}{}, one(order.OrderHeld{}))
+}
+
+// PrintBill prints the bill before payment (Phase 19 Task 6c, ADR-434): a
+// bill.printed carrying the bill as it stands, built as an invoice's
+// snapshot is, which the printing plan lays out on the receipt printer as
+// "BILL - NOT A TAX INVOICE" in the same transaction. It has no number: the
+// invoice is numbered at settlement (ADR-078). Each press is another copy;
+// a replay of one press prints nothing more. A bill is only paper: with no
+// receipt printer it is refused, not recorded as printed.
+func (s *Service) PrintBill(ctx context.Context, meta Meta, orderID int64) (Result, error) {
+	return s.run(ctx, meta, orderID, "print_bill", struct{}{}, func(ctx context.Context, tx *db.OrderTx, v venue, _ time.Time) ([]order.Payload, error) {
+		route, err := printq.RouteFor(ctx, tx.Queries(), meta.VenueID, printjob.Receipt, "")
+		if err != nil {
+			return nil, err
+		}
+		if route.PrinterID == 0 {
+			return nil, printq.ErrStillNoPrinter
+		}
+		snapshot, err := json.Marshal(tx.State.TaxDetail)
+		if err != nil {
+			return nil, fmt.Errorf("encoding the bill's tax: %w", err)
+		}
+		return []order.Payload{order.BillPrinted{Prices: *pricesOf(tx.State, v.Seller), TaxSnapshot: snapshot}}, nil
+	})
 }
 
 // Resume takes a held order off hold.

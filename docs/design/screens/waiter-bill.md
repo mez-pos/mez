@@ -49,7 +49,9 @@ stay; the middle scrolls.
   return** when cash is owed back, "The receipt went to the print queue with
   the payment.", and a script line.
 - **The foot, chrome:** "Collected so far" and "₹815.00 of ₹2,445.00";
-  **Print receipt** once there is an invoice; and **Close table** (the
+  **Print bill** before payment ("BILL - NOT A TAX INVOICE", no number,
+  ADR-434), **Print receipt** in its place once there is an invoice; and
+  **Close table** (the
   primary, 56px; **Close order** for one with no table). Under them, why it
   is shut.
 
@@ -75,6 +77,7 @@ stay; the middle scrolls.
 | A tip chip | Sets the tip | | The sum to ask for moves |
 | Mark as paid, Cash received | Sends the payment | `payment.tendered` | A toast, "UPI payment recorded · Guest 2"; the row reads Paid; the next waiting share is collected |
 | The last share | The settling payment issues the invoice | `invoice.issued` | Paid in full |
+| Print bill | Queues the bill on the receipt printer, another copy each tap; shut while one is out | `bill.printed` | A toast, "The bill is on its way to the printer."; with no receipt printer, why not, and nothing recorded |
 | Print receipt | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints |
 | Close table | Closes the order | `order.closed` | A toast, "Table T4 closed"; the tables, where T4 is To Clear |
 | Change the split | Lets go of the settled shares | | Split equally over what is left |
@@ -117,8 +120,6 @@ why:
 - **A QR made for the share, "mez@upi", and "Waiting for confirmation":**
   the design draws a gateway and a sale must finish with none
   (`terminal-tender.md`). Mark as paid is what records it.
-- **Print bill before payment:** no bill is printed until it is paid and
-  numbered (ADR-078). **Print receipt** comes with the invoice.
 - **"8:31 PM" on a paid share:** the row says how it was paid.
 - **A keyed tip:** three percentages and None; a custom tip is the payment
   screen's.

@@ -64,6 +64,8 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			j, err = receipt(ctx, tx, in, e, pl, false)
 		case order.InvoiceReprinted:
 			j, err = duplicate(ctx, tx, in, e, pl)
+		case order.BillPrinted:
+			j, err = bill(ctx, tx, in, e, pl)
 		case order.TicketSent:
 			j, ok, err = kitchen(ctx, tx, in, e, pl)
 		case order.CreditNoteIssued:
@@ -114,6 +116,41 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	label := "Receipt " + pl.InvoiceNo
 	if dup {
 		label = "Duplicate " + pl.InvoiceNo
+	}
+	data, layoutErr := r.Layout(paper(route))
+	return job(in, e, route, printjob.Receipt, label, "", data, layoutErr), nil
+}
+
+// bill is the bill printed before payment (ADR-434): the receipt's layout
+// with no invoice number, which prints "BILL - NOT A TAX INVOICE" and asks
+// the guest to pay for their tax invoice. What has been paid so far prints
+// under it, and what is left. No drawer kick: no money moved.
+func bill(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.BillPrinted) (printq.Job, error) {
+	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Receipt, "")
+	if err != nil {
+		return printq.Job{}, err
+	}
+	var detail tax.TaxResult
+	if len(pl.TaxSnapshot) > 0 {
+		if err := json.Unmarshal(pl.TaxSnapshot, &detail); err != nil {
+			return printq.Job{}, fmt.Errorf("printing: the tax of order %d's bill: %w", in.OrderID, err)
+		}
+	}
+	tpl, err := templateFor(ctx, tx, in.VenueID)
+	if err != nil {
+		return printq.Job{}, err
+	}
+	r := escpos.Receipt{
+		IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
+		Prices: pl.Prices, Taxes: detail.Components, Tenders: in.State.Tenders, Template: tpl,
+		Due: in.State.Totals.BalanceDue,
+	}
+	label := "Bill"
+	switch {
+	case r.OrderRef != "":
+		label += " " + r.OrderRef
+	case r.Table > 0:
+		label += fmt.Sprintf(", table %d", r.Table)
 	}
 	data, layoutErr := r.Layout(paper(route))
 	return job(in, e, route, printjob.Receipt, label, "", data, layoutErr), nil

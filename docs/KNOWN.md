@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The bill before payment** (ADR-434, Phase 19 Task 6c; 2026-11-03).
+  Seen on the demo venue: Print shut on an empty order with its reason,
+  the toast, Bill printed in the history, the foot at 1366 and 1024 as the
+  owner, the waiter's Print bill on a table, the refusal with no receipt
+  printer (nothing queued), and a double tap queuing one bill. **Not
+  seen:** the paper (the walk's printer is not real): 80mm and 58mm, a
+  part-paid table's tenders and "Balance due" (tested in `escpos` and the
+  service, not printed), a venue with no tax; Print shut on a held order
+  and on a paid one, and the till's foot at 1920. **Left out:** the UPI QR
+  with the amount on the bill (Task 15). **Flaky:** `internal/backup`
+  failed once in a full `go test ./...` during this task with no test
+  named, and passed alone and in two `make check` runs since.
+
 - **The rail's lines** (ADR-433, Phase 19 Task 6b; 2026-11-03). Seen on a
   table's order of eight lines at 1366, 1024 and 1920, a line opened at
   1366 and 1024, Note opening the line's sheet. **Not seen:** a voided or
@@ -24,8 +37,8 @@
   row and remove button above the summary), a paid order ("Balance",
   "Invoice and close" beside Send), a venue with no tax ("5 items" alone)
   and one with a single tax rate, and a joined party's title on two lines.
-  **Left out:** Print (6c); the lines (6b), whose empty state still says
-  "No items yet" in the old way.
+  **Left out:** the lines (6b), whose empty state still says "No items
+  yet" in the old way. Print is built (6c).
 
 - **The daily order number** (ADR-431, Phase 19 Task 5; 2026-11-03).
   Seen on the demo venue at 1366 and 1024 (the rail head, the open-orders

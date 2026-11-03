@@ -73,6 +73,11 @@ type State struct {
 	UpdatedAt time.Time // the time of the last event projected
 	Reopens   int64     // how many times the order has been reopened
 
+	// BillsPrinted is how many bills were printed before payment (ADR-434):
+	// paper the guest was handed, which a void after it should be read
+	// against.
+	BillsPrinted int64
+
 	// Invoiced is true once an invoice has been issued for the current
 	// settlement, and false again after a reopen. It is what refuses a
 	// second invoice.issued, and what Resume needs to carry a projection on.

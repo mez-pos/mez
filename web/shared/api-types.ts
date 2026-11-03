@@ -46,6 +46,7 @@ export type ErrorCode =
   | 'already_invoiced'
   | 'course_already_fired'
   | 'nothing_to_send'
+  | 'nothing_to_bill'
   | 'invalid_transition'
   | 'invalid_payload'
   | 'currency_mismatch'
@@ -483,6 +484,7 @@ export type OrderEventType =
   | 'order.held'
   | 'order.resumed'
   | 'invoice.reprinted'
+  | 'bill.printed'
   | 'credit_note.issued'
   | 'order.table_changed'
   | 'order.tables_joined'
@@ -728,6 +730,11 @@ export interface InvoiceReprinted {
   authorised_by: number;
 }
 
+export interface BillPrinted {
+  prices: InvoicePrices;
+  tax_snapshot?: unknown;
+}
+
 export interface CreditNoteIssued {
   credit_no: string;
   series: string;
@@ -824,6 +831,7 @@ export type OrderEvent =
   | OrderEventOf<'order.held', OrderHeld>
   | OrderEventOf<'order.resumed', OrderResumed>
   | OrderEventOf<'invoice.reprinted', InvoiceReprinted>
+  | OrderEventOf<'bill.printed', BillPrinted>
   | OrderEventOf<'credit_note.issued', CreditNoteIssued>
   | OrderEventOf<'order.table_changed', OrderTableChanged>
   | OrderEventOf<'order.tables_joined', TablesJoined>

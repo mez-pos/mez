@@ -287,6 +287,20 @@ type InvoiceIssued struct {
 	Prices      *InvoicePrices  `json:"prices,omitempty"`
 }
 
+// BillPrinted is the bill printed before payment, for the guest to read at
+// the table or the counter (Phase 19 Task 6c, ADR-434). It carries what the
+// paper says, so the record is the bill as the guest saw it. It has no
+// number: the invoice is numbered at settlement (ADR-078), and this is "BILL
+// - NOT A TAX INVOICE". It changes nothing the guest owes.
+type BillPrinted struct {
+	// Prices is the bill as printed: the venue, every active line and the
+	// totals, as an invoice's snapshot is built. Its total is the order's.
+	Prices InvoicePrices `json:"prices"`
+	// TaxSnapshot is the tax worked out for the bill, for its rate-wise
+	// summary, as invoice.issued carries it.
+	TaxSnapshot json.RawMessage `json:"tax_snapshot,omitempty"`
+}
+
 // InvoicePrices is the price snapshot on an invoice.
 type InvoicePrices struct {
 	Seller InvoiceSeller `json:"seller"`
@@ -391,4 +405,5 @@ func (OrderReopened) EventType() Type    { return TypeOrderReopened }
 func (OrderHeld) EventType() Type        { return TypeOrderHeld }
 func (OrderResumed) EventType() Type     { return TypeOrderResumed }
 func (InvoiceReprinted) EventType() Type { return TypeInvoiceReprinted }
+func (BillPrinted) EventType() Type      { return TypeBillPrinted }
 func (CreditNoteIssued) EventType() Type { return TypeCreditNoteIssued }

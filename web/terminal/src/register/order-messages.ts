@@ -34,7 +34,7 @@ const words: Partial<Record<ErrorCode, string>> = {
   invoice_not_found: "That invoice isn't on this order.",
   print_job_not_found: "That print job isn't on this venue's queue.",
   print_job_state: "That job has moved on. Look at the queue again.",
-  no_printer: "There is still no printer set up for this. Ask a manager to set one up.",
+  no_printer: "There is no printer set up for this. A manager adds one in the back office, under Printers.",
   not_invoiced: "This bill has no invoice yet. Void or comp the item instead.",
   over_credit: "That's more than is left to credit on this bill.",
   over_refund: "That payment has less left to refund than this. Choose another payment, or refund less.",

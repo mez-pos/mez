@@ -96,6 +96,8 @@ var scenarios = []struct {
 			NoteAdded{Scope: ScopeLine, LineID: 3, Text: "no chilli"},
 			CourseFired{Course: 2},
 			TicketSent{Station: "kitchen", LineIDs: []int64{3}},
+			// The bill brought to the table before the card (ADR-434).
+			BillPrinted{Prices: InvoicePrices{Total: inr(154000)}},
 			PaymentTendered{Method: PaymentCard, Amount: inr(154000), Tip: inr(15000), Reference: "AUTH 7731", TenderedBy: 11},
 			invoiceNo("NF/2026-27/000002"),
 			closed,
@@ -111,8 +113,8 @@ var scenarios = []struct {
 			if !s.Lines[0].CourseFired || !s.Lines[1].CourseFired || s.Lines[2].CourseFired {
 				t.Errorf("course fired flags: %v %v %v, want true true false", s.Lines[0].CourseFired, s.Lines[1].CourseFired, s.Lines[2].CourseFired)
 			}
-			if len(s.Tickets) != 3 || len(s.FiredCourses) != 2 || len(s.Notes) != 1 {
-				t.Errorf("tickets %d, fired courses %v, notes %d", len(s.Tickets), s.FiredCourses, len(s.Notes))
+			if len(s.Tickets) != 3 || len(s.FiredCourses) != 2 || len(s.Notes) != 1 || s.BillsPrinted != 1 {
+				t.Errorf("tickets %d, fired courses %v, notes %d, bills %d", len(s.Tickets), s.FiredCourses, len(s.Notes), s.BillsPrinted)
 			}
 		},
 	},

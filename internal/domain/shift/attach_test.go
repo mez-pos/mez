@@ -33,6 +33,7 @@ func TestWhichEventsNeedAShift(t *testing.T) {
 		order.TypeOrderTableChanged: true,
 		order.TypeTablesJoined:      true,
 		order.TypeTablesParted:      true,
+		order.TypeBillPrinted:       true,
 		order.TypeInvoiceReprinted:  false,
 		order.TypeTicketBumped:      false,
 		order.TypeTicketRecalled:    false,

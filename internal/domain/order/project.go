@@ -123,6 +123,8 @@ func (p *projector) apply(e Event) error {
 		return p.invoice(e, pl)
 	case InvoiceReprinted:
 		return p.reprint(pl)
+	case BillPrinted:
+		return p.printBill(pl)
 	case CreditNoteIssued:
 		return p.credit(e, pl)
 	case RefundIssued:

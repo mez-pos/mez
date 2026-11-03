@@ -30,6 +30,7 @@ type Orders interface {
 	DayOrders(ctx context.Context, venueID int64) (svcorder.Day, error)
 	Credit(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.IssueCredit) (svcorder.Result, error)
 	Hold(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
+	PrintBill(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	MoveTable(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.MoveTable) (svcorder.Result, error)
 	JoinTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinTables) (svcorder.Result, error)
 	PartTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.PartTables) (svcorder.Result, error)
@@ -120,6 +121,9 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	post("/api/v1/orders/{id}/tickets", auth.PermOrderEdit, s.sendTicket)
 	// The till's Send: what is waiting, each station its own (ADR-089).
 	post("/api/v1/orders/{id}/send", auth.PermOrderEdit, s.sendOrder)
+	// The bill before payment, on the receipt printer (ADR-434): whoever
+	// works the order brings it to the table, as they send it to the kitchen.
+	post("/api/v1/orders/{id}/bill", auth.PermOrderEdit, s.printBill)
 	post("/api/v1/orders/{id}/split", auth.PermPaymentTake, s.splitOrder)
 	post("/api/v1/orders/{id}/payments", auth.PermPaymentTake, s.tenderPayment)
 	post("/api/v1/orders/{id}/invoice", auth.PermPaymentTake, s.issueInvoice)
@@ -270,6 +274,12 @@ func (s *Server) orderHistory(w http.ResponseWriter, r *http.Request) {
 func (s *Server) holdOrder(w http.ResponseWriter, r *http.Request) {
 	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
 		return s.orders.Hold(r.Context(), meta, orderID)
+	})
+}
+
+func (s *Server) printBill(w http.ResponseWriter, r *http.Request) {
+	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
+		return s.orders.PrintBill(r.Context(), meta, orderID)
 	})
 }
 

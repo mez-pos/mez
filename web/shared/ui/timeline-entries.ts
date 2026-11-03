@@ -178,6 +178,9 @@ function describe(event: OrderEvent, ctx: Context): Described {
         tone: "warning",
         authorisedBy: event.payload.authorised_by,
       };
+    case "bill.printed":
+      // The bill handed over before payment (ADR-434): what it asked for, so a void after it reads against it.
+      return { title: "Bill printed", detail: "Not a tax invoice", amount: event.payload.prices.total };
   }
 }
 

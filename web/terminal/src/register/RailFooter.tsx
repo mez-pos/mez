@@ -1,18 +1,20 @@
 // The foot of the rail (T04, ADR-432): what the order comes to and what to do
 // with it. The total never leaves the screen. Above it, "5 items · incl. GST"
-// on one line (OrderTotals folds the rows into it); then Send, with how many
-// lines wait for the kitchen in a mustard count, and Pay in ink, 56px, with
-// what is owed. Send stays in its place with nothing waiting, shut, so Pay
-// never moves under a thumb. Under them, one sentence: why Pay is shut, or that
-// a counter sale's payment sends what waits (ADR-383). Save for later is under
-// the rail's "..." now: Print (Task 6c) takes the third place in this row.
+// on one line (OrderTotals folds the rows into it); then Print, a square that
+// prints the bill before payment (ADR-434), Send, with how many lines wait for
+// the kitchen in a mustard count, and Pay in ink, 56px, with what is owed from
+// 2xl. Send stays in its place with nothing waiting, shut, so Pay never moves
+// under a thumb. Under them, one sentence: why Pay is shut, or that a counter
+// sale's payment sends what waits (ADR-383). Save for later is under the
+// rail's "..." (ADR-432).
 //
 // A waiter's foot (T02) is Save and Send to Kitchen: sending is the one primary
 // there, and the bill (T05) is reached from the rail's "...", as Bill and pay.
 
-import { ArrowRightIcon, BookmarkIcon, SendIcon } from "lucide-react";
+import { ArrowRightIcon, BookmarkIcon, PrinterIcon, SendIcon } from "lucide-react";
 import type { DiscountResponse, OrderResponse } from "../../../shared/api-types";
-import { Button, Money } from "../../../shared/ui";
+import { Button, buttonClass, Money } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
 import { OrderTotals } from "./OrderTotals";
 import { amountOwed, payNote } from "./rail-logic";
 import type { SendPlan } from "./send-logic";
@@ -27,6 +29,10 @@ interface RailFooterProps {
   /** "Pay", or what finishes an order already paid. */
   chargeLabel: string;
   onSend: () => void;
+  /** Prints the bill before payment (ADR-434). */
+  onPrint: () => void;
+  /** Why the bill cannot be printed, or null. */
+  printBlock: string | null;
   /** The waiter's Save; the till's is "Save for later" under the rail's "..." (ADR-432). */
   onSave: () => void;
   onPay: () => void;
@@ -40,7 +46,8 @@ const row = "mt-3 flex gap-tap-gap short:mt-2 2xl:gap-3";
 // The waiter's Save gives Send to kitchen the room: its word and icon, its own width, no more.
 const save = "shrink-0 px-4 2xl:px-5";
 
-export function RailFooter({ order, currency, sendPlan, chargeBlock, chargeLabel, onSend, onSave, onPay, waiter = false, onRemoveDiscount }: RailFooterProps) {
+export function RailFooter(props: RailFooterProps) {
+  const { order, currency, sendPlan, chargeBlock, chargeLabel, onSend, onPrint, printBlock, onSave, onPay, waiter = false, onRemoveDiscount } = props;
   const totalsProps = { order, currency, fold: true, ...(onRemoveDiscount ? { onRemoveDiscount } : {}) };
   const live = order?.lines.some((l) => l.status === "active") ?? false;
   const held = order?.status === "held";
@@ -72,14 +79,26 @@ export function RailFooter({ order, currency, sendPlan, chargeBlock, chargeLabel
     <footer className={foot}>
       <OrderTotals {...totalsProps} />
       <div className={row}>
-        <Button
-          size="charge"
-          className="shrink-0 gap-2 px-4"
+        {/* The bill before payment (ADR-434): a square, so Send and Pay keep the row at 1024. */}
+        <button
+          type="button"
+          className={cx(buttonClass("secondary", null), "size-charge shrink-0")}
+          aria-label="Print the bill"
+          title={printBlock ?? "Print the bill"}
+          disabled={printBlock !== null}
+          onClick={onPrint}
+        >
+          <PrinterIcon aria-hidden="true" size={20} />
+        </button>
+        {/* Its padding by class: a size's own would win (cx does not merge), and Pay must keep the room. */}
+        <button
+          type="button"
+          className={cx(buttonClass("secondary", null), "min-h-charge shrink-0 gap-2 px-4 text-lg")}
           disabled={waiting === 0}
           onClick={onSend}
           aria-label={waiting > 0 ? `Send ${waiting} to the kitchen` : "Nothing to send"}
         >
-          <SendIcon aria-hidden="true" size={18} />
+          <SendIcon aria-hidden="true" size={18} className="hidden 2xl:block" />
           Send
           {waiting > 0 && (
             <span
@@ -89,7 +108,7 @@ export function RailFooter({ order, currency, sendPlan, chargeBlock, chargeLabel
               {waiting}
             </span>
           )}
-        </Button>
+        </button>
         <Button
           variant="primary"
           size="charge"
@@ -99,7 +118,12 @@ export function RailFooter({ order, currency, sendPlan, chargeBlock, chargeLabel
           className="min-w-0 flex-1 px-4 2xl:px-6"
         >
           {chargeLabel}
-          {charging && <Money amount={owed} className="text-lg" />}
+          {/* Beside Print and Send the amount fits from 2xl; the total is just above it. */}
+          {charging && (
+            <span className="hidden 2xl:inline">
+              <Money amount={owed} className="text-lg" />
+            </span>
+          )}
           <ArrowRightIcon aria-hidden="true" size={20} className="hidden shrink-0 2xl:block" />
         </Button>
       </div>

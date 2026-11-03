@@ -201,3 +201,23 @@ export function lineState(
   const ticket = tickets.find((t) => t.line_ids.includes(line.id));
   return { word: ticket ? `Sent ${venueTime(ticket.at, timezone)}` : "Sent", tone: "quiet" };
 }
+
+/**
+ * Why the bill cannot be printed (ADR-434), in the till's words, or null
+ * when it can: an order with something on it, open or part paid. Once paid
+ * and invoiced the invoice is the paper, reprinted from Bills. While one
+ * print is out, Print waits for it.
+ */
+export function billBlock(
+  order: { readonly status: OrderResponse["status"]; readonly invoiced: boolean; readonly lines: readonly Pick<LineResponse, "status">[] } | undefined,
+  pending: number,
+  printing = false,
+): string | null {
+  if (printing) return "Printing the bill.";
+  if (!order || !order.lines.some((l) => l.status === "active")) return "Nothing to print yet.";
+  if (order.status === "closed") return "This order is closed.";
+  if (order.invoiced) return "Paid: reprint the invoice from Bills.";
+  if (order.status === "held") return "Resume this order to print its bill.";
+  if (pending > 0) return "Wait for every item to be added.";
+  return null;
+}

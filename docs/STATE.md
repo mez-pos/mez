@@ -50,7 +50,19 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 6b: the rail's lines**, 2026-11-03 (ADR-433). Each line
+**Phase 19, Task 6c: print the bill**, 2026-11-03 (ADR-434). Print, a
+56px square first in the rail's foot, prints the bill before payment:
+"BILL - NOT A TAX INVOICE", no number (ADR-078 stands), what has been
+paid under it, no drawer. `POST /api/v1/orders/{id}/bill` appends
+`bill.printed` with the bill's prices and plans the job in the same
+transaction ("Bill #0142"); each tap is another copy, never after the
+invoice, one request at a time. With no receipt printer it is refused
+(`no_printer`) and nothing is recorded. A part-paid bill ends with
+"Balance due". Shut, its title says why. At 1024 Send's icon and Pay's
+amount wait for `2xl` so the row fits. The waiter's bill has Print bill
+until the invoice. Task 6, the rail, is done. The demo venue in the
+scratchpad now has a receipt printer, "Walk counter" at 192.168.1.250.
+Before it, **Phase 19, Task 6b: the rail's lines**, 2026-11-03 (ADR-433). Each line
 is a 61px collapsed row: "2×", the name at 17px, its choices and notes at
 13px, the price, and where it stands: "Sent 1:34 PM", "Not sent" in
 mustard, "Waits for Dessert" for a course still to be fired (Send does not
@@ -58,27 +70,17 @@ take it), or Ready. One line opens at a time, into view, with its stepper
 (before the kitchen), Note (the line's sheet: note, Modify, Discount, Comp,
 Remove or Void), a % from `xl` and the bin. "+ Note for the whole order"
 is one quiet row. Seven lines in view at 1366 and 1024, eight at 1920.
-Before it, **Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
-The head is one row: "#0142" in `text-number`, a hairline, the title over
-"1:32 PM · 2 guests" (not how it is served: the title says that), and the
-"...", whose ink badge still counts the open orders: T04's "4 open" button
-left a table's name 65px even at 1920. The totals fold to "5 items · incl.
-GST ₹41.90", a 48px line that opens the rows; the total at 28px; Send with
-a mustard count of what waits, shut with none, and Pay in ink; one sentence
-under them (why Pay is shut, or that a counter sale's payment sends what
-waits). Save is "Save for later" under the "...": the row's third place is
-Print's (6c). A waiter keeps Save and Send. Walked at 1024, 1366 and 1920.
 
 ## Next task
 
-**Phase 19, Task 6c: print the bill.** A server action that queues the
-unpaid bill ("BILL - NOT A TAX INVOICE", no number: ADR-078 stands, the
-invoice is numbered at settlement) on the receipt printer, with its
-permission, an idempotency key and a test; Print in the rail's foot beside
-Send and Pay (the row's third place, ADR-432), and on the waiter's bill,
-whose comment still says no bill prints before payment. `escpos.Receipt`
-with an empty `InvoiceNo` already lays out "BILL - NOT A TAX INVOICE";
-nothing queues one. Task 15 adds the UPI QR with the amount to it.
+**Phase 19, Task 7: the item dialog.** Up to 720px, no photo pane;
+choice groups as rows with "Required · pick 1" chips that turn green;
+options as 48px rows in three columns with surcharges; course as a
+segmented control; four quick-note chips the venue edits; qty, Cancel,
+"Add to order · ₹370.00". No scroll at 768 for a dish with three groups.
+Its doc is "The item modal (D04)" in `terminal-register.md`; the code
+is `ItemModal.tsx`; the plan's section is "The item dialog" in
+`docs/design/redesign-2026-11-03.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -335,4 +337,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5, 6a and 6b done, ADR-426 to ADR-433; 6c next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 6 done, ADR-426 to ADR-434; Task 7 next)

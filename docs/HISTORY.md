@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
+The head is one row: "#0142" in `text-number`, a hairline, the title over
+"1:32 PM · 2 guests" (not how it is served: the title says that), and the
+"...", whose ink badge still counts the open orders: T04's "4 open" button
+left a table's name 65px even at 1920. The totals fold to "5 items · incl.
+GST ₹41.90", a 48px line that opens the rows; the total at 28px; Send with
+a mustard count of what waits, shut with none, and Pay in ink; one sentence
+under them (why Pay is shut, or that a counter sale's payment sends what
+waits). Save is "Save for later" under the "...": the row's third place is
+Print's (6c). A waiter keeps Save and Send. Walked at 1024, 1366 and 1920.
+
 **Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
 order opens with "#0142": per venue, per trading day (an order at 1 AM
 carries on the night before's count), taken from a counter row in the

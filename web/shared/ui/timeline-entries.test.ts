@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OrderEvent } from "../api-types";
+import type { BillPrinted, OrderEvent } from "../api-types";
 import { humanise, percent, timelineEntries } from "./timeline-entries";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -166,6 +166,15 @@ describe("timelineEntries: hold and resume", () => {
     );
     expect(held).toMatchObject({ title: "Put on hold", tone: "warning" });
     expect(resumed).toMatchObject({ title: "Taken off hold" });
+  });
+});
+
+describe("timelineEntries: the bill before payment", () => {
+  it("says a bill was printed, that it is not a tax invoice, and for how much (ADR-434)", () => {
+    // Only the total is read; the rest of the bill's prices are the invoice's shape.
+    const prices = { total: inr(47_250) } as unknown as BillPrinted["prices"];
+    const [, bill] = timelineEntries([events[0]!, { ...base, seq: 2, type: "bill.printed", payload: { prices } }], (id) => names[id]);
+    expect(bill).toMatchObject({ title: "Bill printed", detail: "Not a tax invoice", amount: inr(47_250) });
   });
 });
 

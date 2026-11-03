@@ -2,6 +2,7 @@ package order
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -248,6 +249,23 @@ func (p *projector) findTender(id int64) (*Tender, error) {
 		}
 	}
 	return nil, fmt.Errorf("%w: %d", ErrPaymentNotFound, id)
+}
+
+// printBill counts a bill printed before payment (ADR-434). An invoiced
+// order's paper is its invoice; an order with nothing active has nothing to
+// bill; and the bill's total must be the order's, as an invoice's must.
+func (p *projector) printBill(pl BillPrinted) error {
+	if p.invoiced {
+		return ErrAlreadyInvoiced
+	}
+	if !slices.ContainsFunc(p.s.Lines, func(l Line) bool { return l.Status == LineStatusActive }) {
+		return ErrNothingToBill
+	}
+	if pl.Prices.Total != p.s.Totals.Total {
+		return invalid("the bill's prices total %d, the order is %d", pl.Prices.Total.Minor, p.s.Totals.Total.Minor)
+	}
+	p.s.BillsPrinted++
+	return nil
 }
 
 // reprint records a copy of an issued invoice. It changes no money and

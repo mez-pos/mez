@@ -105,6 +105,8 @@ export interface Ticket {
   addNote: (note: AddNote) => Promise<void>;
   /** Sends what is waiting to its stations, firing the first course if none has gone (ADR-089). */
   send: () => Promise<void>;
+  /** Prints the bill before payment on the receipt printer: another copy each time (ADR-434). */
+  printBill: () => Promise<void>;
   /** Fires a course: its lines go to their stations. */
   fire: (course: number) => Promise<void>;
   /** Rung up by mistake, nothing done yet: no manager (ADR-073). */
@@ -274,6 +276,7 @@ export function useTicket(): Ticket {
     changeQty: (lineId, from, to) => post(`/lines/${lineId}/qty`, { from, to }),
     addNote: (note) => post("/notes", note),
     send: () => post("/send", undefined),
+    printBill: () => post("/bill", undefined),
     fire: (course) => post(`/courses/${course}/fire`, undefined),
     removeLine: (lineId) => post(`/lines/${lineId}/remove`, undefined),
     voidLine: (lineId, reasonCode, approval) => post(`/lines/${lineId}/void`, { ...approval, reason_code: reasonCode }),

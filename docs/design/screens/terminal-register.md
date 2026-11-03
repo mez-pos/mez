@@ -109,15 +109,21 @@ menu is T04's: name-and-price tiles, one target each.
   - Under the lines: each note on the order, then one quiet row, **+ Note for
     the whole order**.
   - **The foot, never scrolls** (T04, ADR-432): the totals, folded (below);
-    then **Send**, 56px, with how many lines wait for the kitchen in a
-    mustard count, and **Pay** with what is owed, the one primary in ink,
-    56px, the rest of the row (its arrow from `2xl`). Send stays in its place
-    with nothing waiting, shut, so Pay never moves under a thumb. Under them
-    one sentence in quiet 13px: why Pay is shut ("Nothing to pay yet.",
-    "Resume this order to pay it."), or, on a counter sale with lines
-    waiting, "3 items go to the kitchen with the payment." (ADR-383). Save
-    is under the "..." as **Save for later**: Print (Task 6c) takes the
-    row's third place. A waiter's foot is **Save** and **Send to kitchen**.
+    then a row of three at 56px. **Print**, a square with the printer, prints
+    the bill before payment (ADR-434): "BILL - NOT A TAX INVOICE", no
+    number. Shut, its title says why: "Nothing to print yet.", "Paid:
+    reprint the invoice from Bills.", "Resume this order to print its
+    bill.", "Wait for every item to be added." **Send**, with how many lines
+    wait for the kitchen in a mustard count (its icon from `2xl`), and
+    **Pay**, the one primary in ink, the rest of the row (what is owed and
+    its arrow from `2xl`: beside Print and Send at 1024 the word alone fits,
+    and the total is just above it). Send stays in its place with nothing
+    waiting, shut, so Pay never moves under a thumb. Under them one sentence
+    in quiet 13px: why Pay is shut ("Nothing to pay yet.", "Resume this
+    order to pay it."), or, on a counter sale with lines waiting, "3 items
+    go to the kitchen with the payment." (ADR-383). Save is under the "..."
+    as **Save for later**. A waiter's foot is **Save** and **Send to
+    kitchen**; the waiter prints the bill from Bill and pay.
 
 **The totals** (`OrderTotals`, shared with Tables): with discounts, Items,
 Line discounts and a row per order discount with its reason; Subtotal; a row
@@ -266,6 +272,7 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Pick a table | Opens Tables | | Seating there puts the order in front |
 | Dine-in, Takeaway, Delivery | Before the order opens, starts it as that | | Once open, the other two are dimmed and "Set when the order started." is written under them; on a `short:` screen the row gives way to the lines |
 | "5 items · incl. GST" | Opens the subtotal and the tax rows under it, or folds them again | | |
+| Print (the square) | Queues the bill on the receipt printer, another copy each tap; shut, "Printing the bill.", while one is out | `bill.printed` | A toast, "The bill is on its way to the printer."; the history says Bill printed. With no receipt printer: "Couldn't print the bill: There is no printer set up for this...", and nothing recorded |
 | Send (its count is what waits) | Sends what waits, each station its own items, and fires the first course while none has gone | `ticket.sent`, `course.fired` | Shut, with no count, until something else waits |
 | Fire course N | Fires the next course held back | `course.fired` | |
 | Save for later (under "...") | Parks the order | `order.held` | A new order takes its place; this one is under Orders |

@@ -166,6 +166,33 @@ func TestReceiptCopyAndBill(t *testing.T) {
 	if strings.Contains(p.text(), "No. ") || len(p.codes) != 0 {
 		t.Errorf("a bill carries a number or a barcode:\n%s%v", p.text(), p.codes)
 	}
+	if strings.Contains(p.text(), "Balance due") {
+		t.Errorf("a bill with nothing paid prints a balance; its TOTAL is the balance:\n%s", p.text())
+	}
+
+	// A part-paid table's bill (ADR-434): what was paid, then what is left.
+	for _, paper := range []Paper{Paper80, Paper58} {
+		part := receipt()
+		part.InvoiceNo = ""
+		part.Tenders = []order.Tender{{Method: order.PaymentCash, Amount: inr(500000), Status: order.PaymentStatusCaptured}}
+		part.Due = inr(762100)
+		data, err = part.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p = decode(t, data)
+		p.fits(t, paper)
+		p.has(t, "BILL - NOT A TAX INVOICE", "Paid Cash", "5,000.00", "Balance due", "7,621.00")
+	}
+
+	// An invoice settles in full: no balance line.
+	data, err = receipt().Layout(Paper80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(decode(t, data).text(), "Balance due") {
+		t.Error("an invoice prints a balance due")
+	}
 }
 
 func TestKitchenTicket(t *testing.T) {

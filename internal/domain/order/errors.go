@@ -131,6 +131,10 @@ var (
 	// in between.
 	ErrAlreadyInvoiced = errors.New("order is already invoiced")
 
+	// ErrNothingToBill means a bill was asked for an order with no active
+	// line on it: there is nothing to print (ADR-434).
+	ErrNothingToBill = errors.New("there is nothing on the order to bill")
+
 	// ErrOrderInvoiced means the bill was changed after its invoice was
 	// issued. The invoice is what was sold, and stays so (ADR-083): more
 	// is sold on a new ticket, and money back is a credit note.

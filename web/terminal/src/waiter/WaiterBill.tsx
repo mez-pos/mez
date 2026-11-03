@@ -9,9 +9,10 @@
 // By item and Custom are made on the split panel the payment screen has, which
 // takes the screen while it is up.
 //
-// Left out: Print bill before payment (no bill is printed until it is paid and
-// numbered, ADR-078), the QR and the Wallet tile (BillCollect.tsx). Print
-// receipt comes with the invoice, and is a copy with a manager's approval.
+// Print bill before payment prints "BILL - NOT A TAX INVOICE" with no number
+// (ADR-434: the invoice is still numbered when it is paid, ADR-078); once it
+// is paid, Print receipt takes its place, a copy with a manager's approval.
+// Left out: the QR and the Wallet tile (BillCollect.tsx).
 //
 // A tip over the venue's ceiling needs a manager, as on the payment screen
 // (ADR-261): the payment button opens the approval, and the payment goes with
@@ -50,6 +51,8 @@ import { closeBlock, eachShare, shareName, shareRows, tablePays, type PaidShares
 import { BillCollect } from "./BillCollect";
 import { BillShares } from "./BillShares";
 import { backFromOrder } from "./table-logic";
+import { billBlock } from "../register/rail-logic";
+import { usePrintBill } from "../register/use-print-bill";
 
 interface WaiterBillProps {
   order: OrderResponse;
@@ -96,6 +99,7 @@ const nobodyPaid: PaidShares = new Map();
 export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) {
   const store = useAuthStore();
   const toast = useToast();
+  const bill = usePrintBill(ticket, (err: unknown) => toast(`Couldn't print the bill: ${wordsOf(err)}`, { tone: "warning" }));
   const currency = order.currency;
   const money = (minor: number): Amount => ({ minor, currency });
   const due = order.totals.balance_due.minor;
@@ -456,10 +460,15 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
               </span>
             </p>
           </div>
-          {invoice && (
+          {invoice ? (
             <Button size="charge" disabled={busy} onClick={() => setReprinting(true)}>
               <PrinterIcon aria-hidden="true" size={18} />
               Print receipt
+            </Button>
+          ) : (
+            <Button size="charge" disabled={busy || billBlock(order, ticket.pending.length, bill.printing) !== null} onClick={bill.print}>
+              <PrinterIcon aria-hidden="true" size={18} />
+              Print bill
             </Button>
           )}
           <Button

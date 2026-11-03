@@ -25,6 +25,7 @@ type Receipt struct {
 	Prices    order.InvoicePrices
 	Taxes     []tax.ComponentTotal // the rate-wise summary from the tax snapshot
 	Tenders   []order.Tender       // voided ones are left off
+	Due       money.Amount         // a bill's balance after its payments so far; printed only on a bill with one (ADR-434)
 	Copy      bool                 // a reprint: marked DUPLICATE, same number
 	Template  Template             // what the venue adds, and which optional parts print
 	Kick      bool                 // open the cash drawer as the receipt starts: cash was taken
@@ -155,10 +156,12 @@ func (r Receipt) header(b *Builder, w int) {
 }
 
 func (r Receipt) payments(b *Builder, w int) {
+	paid := false
 	for _, t := range r.Tenders {
 		if t.Status == order.PaymentStatusVoided {
 			continue
 		}
+		paid = true
 		label := "Paid " + methodWord(t.Method)
 		if t.Reference != "" {
 			label += " " + t.Reference
@@ -167,6 +170,13 @@ func (r Receipt) payments(b *Builder, w int) {
 		if !t.Tip.IsZero() {
 			total(b, "  Tip, apart from the bill", t.Tip, w)
 		}
+	}
+	// A part-paid table's bill says what is left: the TOTAL above is the
+	// whole order (ADR-434).
+	if paid && r.InvoiceNo == "" {
+		b.Bold(true)
+		total(b, "Balance due", r.Due, w)
+		b.Bold(false)
 	}
 }
 

@@ -34,6 +34,8 @@ const (
 	TypeOrderResumed     Type = "order.resumed"
 	TypeInvoiceReprinted Type = "invoice.reprinted"
 	TypeCreditNoteIssued Type = "credit_note.issued"
+	// A bill printed before payment, with no number (ADR-434).
+	TypeBillPrinted Type = "bill.printed"
 
 	// Where the order sits (ADR-088).
 	TypeOrderTableChanged Type = "order.table_changed"
@@ -78,6 +80,7 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeOrderResumed:     decodeAs[OrderResumed],
 	TypeInvoiceReprinted: decodeAs[InvoiceReprinted],
 	TypeCreditNoteIssued: decodeAs[CreditNoteIssued],
+	TypeBillPrinted:      decodeAs[BillPrinted],
 
 	TypeOrderTableChanged: decodeAs[OrderTableChanged],
 	TypeTablesJoined:      decodeAs[TablesJoined],

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { OpenOrder, OrderResponse } from "../../../shared/api-types";
 import {
   amountOwed,
+  billBlock,
   courseNamer,
   foldedTax,
   guestsText,
@@ -272,5 +273,30 @@ describe("lineState", () => {
   ];
   it.each(cases)("%s", (_name, args, want) => {
     expect(lineState(...args)).toEqual(want);
+  });
+});
+
+describe("billBlock", () => {
+  const line = { status: "active" as const };
+  const order = (extra: Partial<{ status: OrderResponse["status"]; invoiced: boolean; lines: { status: "active" | "voided" }[] }> = {}) => ({
+    status: "open" as OrderResponse["status"],
+    invoiced: false,
+    lines: [line],
+    ...extra,
+  });
+  const cases: [string, Parameters<typeof billBlock>, string | null][] = [
+    ["an open order with something on it prints", [order(), 0], null],
+    ["part paid still prints, for the rest", [order({ status: "settling" }), 0], null],
+    ["nothing on it", [order({ lines: [] }), 0], "Nothing to print yet."],
+    ["every line voided", [order({ lines: [{ status: "voided" }] }), 0], "Nothing to print yet."],
+    ["no order", [undefined, 0], "Nothing to print yet."],
+    ["a line still being added", [order(), 1], "Wait for every item to be added."],
+    ["on hold", [order({ status: "held" }), 0], "Resume this order to print its bill."],
+    ["paid and invoiced: the invoice is the paper", [order({ invoiced: true }), 0], "Paid: reprint the invoice from Bills."],
+    ["closed", [order({ status: "closed", invoiced: true }), 0], "This order is closed."],
+    ["one print already out: a double tap prints one bill", [order(), 0, true], "Printing the bill."],
+  ];
+  it.each(cases)("%s", (_name, args, want) => {
+    expect(billBlock(...args)).toBe(want);
   });
 });

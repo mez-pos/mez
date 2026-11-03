@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/fsm"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -36,6 +37,7 @@ const (
 	CodeAlreadyInvoiced      ErrorCode = "already_invoiced"
 	CodeCourseAlreadyFired   ErrorCode = "course_already_fired"
 	CodeNothingToSend        ErrorCode = "nothing_to_send"
+	CodeNothingToBill        ErrorCode = "nothing_to_bill"
 	CodeInvalidTransition    ErrorCode = "invalid_transition"
 	CodeInvalidPayload       ErrorCode = "invalid_payload"
 	CodeCurrencyMismatch     ErrorCode = "currency_mismatch"
@@ -129,6 +131,8 @@ var orderErrors = []struct {
 	{order.ErrOverRefund, http.StatusConflict, CodeOverRefund},
 	{order.ErrDiscountExceedsValue, http.StatusConflict, CodeDiscountTooLarge},
 	{order.ErrAlreadyInvoiced, http.StatusConflict, CodeAlreadyInvoiced},
+	{order.ErrNothingToBill, http.StatusConflict, CodeNothingToBill},
+	{printq.ErrStillNoPrinter, http.StatusConflict, CodeNoPrinter},
 	{order.ErrCourseAlreadyFired, http.StatusConflict, CodeCourseAlreadyFired},
 	{order.ErrTaxConfig, http.StatusConflict, CodeVenueNotConfigured},
 	{fsm.ErrInvalidTransition, http.StatusConflict, CodeInvalidTransition},

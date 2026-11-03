@@ -72,6 +72,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `payment.tendered` | method, amount, tip, reference, tendered_by, authorised_by: who let through a tip over the venue's ceiling (ADR-261) |
 | `payment.voided` | payment_id, reason, authorised_by |
 | `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue) |
+| `bill.printed` | prices (the seller, each active line, the totals: an invoice's snapshot), tax_snapshot: the bill handed to the guest before payment, "BILL - NOT A TAX INVOICE", with no number (ADR-434, ADR-078); not once invoiced, on hold or after close |
 | `invoice.reprinted` | invoice_no, reason, authorised_by: a copy, never a new number; allowed after a close |
 | `credit_note.issued` | credit_no, series, against_invoice_no, reason, authorised_by, lines (units or a share, with tax by component), totals: money back on an invoiced bill, never a second invoice; allowed after a close |
 | `refund.issued` | amount, against_payment_id, reason |
