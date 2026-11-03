@@ -289,6 +289,7 @@ export function OrderScreen() {
           item={sheet.item}
           groups={index.groupsFor(sheet.item)}
           courses={index.menu.courses}
+          quickNotes={index.menu.till_quick_notes}
           line={sheet.kind === "edit" ? sheet.line : undefined}
           error={sheet.error}
           blocked={sheet.kind === "edit" && !sheet.busy ? movedOn(sheet.line, ticket.order?.lines) : null}

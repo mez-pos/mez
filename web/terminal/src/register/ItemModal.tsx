@@ -1,32 +1,34 @@
-// The item modal (D04): what was tapped, across the middle of the order screen.
-// On the left its photo, from 1024 wide, when it has one: with none there is
-// no left pane at all (TILL-13), so the choices, the course and the note get
-// the room and the dialog is only as wide as they need. On the right its name
-// and price, each group of choices saying what it asks for, the course and a
-// note for the kitchen, and along the bottom how many, Cancel and "Add to
-// Order" with what the line will cost. Its defaults are chosen for a new line;
-// a line being changed shows its own choices and quantity. The button stays
-// shut until every required group is met, and says which is not (ADR-153).
+// The item dialog (T05, Phase 19 Task 7, ADR-435): what was tapped, across the
+// middle of the order screen, up to 720px wide and no photo pane. One line at
+// the top: the name, the description, the price. Each group of choices is a
+// row, its name and a chip that says what it asks ("Required · pick 1") and
+// turns green once it has it, then its options as 48px rows, three across,
+// with what they add. The course as a segmented control, the venue's quick
+// notes as chips above the note, and along the bottom how many, Cancel and
+// "Add to order · ₹370.00". A dish with three groups fits 768 high with
+// nothing to scroll. Its defaults are chosen for a new line; a line being
+// changed shows its own choices and quantity. The button stays shut until
+// every required group is met, and says which is not (ADR-153).
 
-import { CheckIcon, CrownIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, PlusIcon } from "lucide-react";
 import { useId, useState } from "react";
 import type { CourseResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
-import { photoUrl } from "../../../shared/menu";
 import { Button, CloseIcon, Money, Qty } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { useDialog } from "../../../shared/ui/use-dialog";
 import { DietMark } from "../../../shared/ui/DietMark";
-import { firstUnmet, groupHint, groupState, initialSelection, lineTotal, toggle, toModifiers, type GroupState } from "../../../shared/modifier-selection";
+import { firstUnmet, groupState, initialSelection, lineTotal, toggle, toModifiers, type GroupState } from "../../../shared/modifier-selection";
 import { stroke } from "../../../shared/ui/stroke";
 import { fieldClass } from "../../../shared/ui/field";
+import { fitTyped, groupChip, livePicks, noteText, togglePick, typingRoom, type ChipTone, type GroupChip } from "./item-logic";
 
-/** What the modal hands back: the line as the person wants it. */
+/** What the dialog hands back: the line as the person wants it. */
 export interface ItemChoice {
   modifiers: LineModifier[];
   qty: number;
   course: number;
-  /** For the kitchen, about this line. Empty when nothing was written. */
+  /** For the kitchen, about this line: the quick notes, then what was typed. Empty when neither. */
   note: string;
 }
 
@@ -35,6 +37,8 @@ interface ItemModalProps {
   groups: readonly ModifierGroupResponse[];
   /** The venue's courses. The course is chosen only for a new line, and only when there is more than one. */
   courses: readonly CourseResponse[];
+  /** The venue's quick notes, in its order (Settings, On the till). */
+  quickNotes: readonly string[];
   /** The line being changed; absent for a new one. */
   line?: LineResponse | undefined;
   /** Why the last attempt was refused, from the server. */
@@ -46,153 +50,142 @@ interface ItemModalProps {
   onClose: () => void;
 }
 
-/** One order line holds at most this many of an item from the modal; more is a second line. */
+/** One order line holds at most this many of an item from the dialog; more is a second line. */
 const qtyBounds = { min: 1, max: 99 } as const;
-const noteLength = 200;
 
-// The kit's field look (TECH-23, ADR-406).
-const field = fieldClass;
+// A chip is read, never tapped: the meta caps, 8px corners (StatusChip's look).
+const chipTones: Record<ChipTone, string> = {
+  warning: "bg-chip-warning-bg text-chip-warning-fg",
+  success: "bg-chip-success-bg text-chip-success-fg",
+  neutral: "bg-chip-neutral-bg text-chip-neutral-fg",
+};
 
-export function ItemModal({ item, groups, courses, line, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
+// Every control in the dialog is a 48px target; a chosen one is the selected tint and an ink edge.
+const tile = "flex min-h-tap items-center border text-left text-base outline-offset-2 outline-focus focus-visible:outline-2";
+const tileOn = "border-accent bg-accent-tint text-accent-text";
+const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
+
+export function ItemModal({ item, groups, courses, quickNotes, line, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
   const ref = useDialog(true, onClose);
   const titleId = useId();
   const editing = line !== undefined;
   const [selection, setSelection] = useState(() => initialSelection(groups, line ? (line.modifiers ?? []) : undefined));
   const [qty, setQty] = useState(line?.qty ?? 1);
   const [course, setCourse] = useState(line?.course ?? item.course);
-  const [note, setNote] = useState("");
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  const [typed, setTyped] = useState("");
 
   const chosen = toModifiers(groups, selection);
   const unmet = firstUnmet(groups, selection);
   const shut = unmet !== null || busy || Boolean(blocked);
-  const photo = item.photo ? photoUrl(item.photo) : null;
+  // A chip tapped after a long note leaves less room: the note is cut to fit, never sent over.
+  // Only the chips the venue still has (a rename in Settings can land while this is open).
+  const live = livePicks(picked, quickNotes);
+  const room = typingRoom(live);
+  const typedToFit = fitTyped(typed, room);
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={cx(
-        "m-auto max-h-[calc(100dvh-2rem)] w-full overflow-hidden rounded-sheet bg-raised p-0 text-fg shadow-modal",
-        photo ? "max-w-[min(63.75rem,calc(100vw-2rem))]" : "max-w-[min(42rem,calc(100vw-2rem))]",
-      )}
+      className="m-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-[min(45rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-sheet bg-raised p-0 text-fg shadow-modal"
     >
-      <div className="flex max-h-[calc(100dvh-2rem)]">
-        {photo && (
-          // The rail's width: the drawing's 400px on a wide screen, less on a small one.
-          <div className="relative hidden w-rail shrink-0 bg-sunken lg:block">
-            {/* The name is beside it, so the photo says nothing a reader needs. */}
-            <img src={photo} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
-            {item.popular && <PopularPill className="absolute left-4 top-4" />}
-          </div>
-        )}
+      <div className="flex items-center gap-3 border-b border-line py-3 pl-6 pr-3">
+        <DietMark diet={item.diet} />
+        <div className="flex min-w-0 flex-1 items-baseline gap-3">
+          <h2 id={titleId} className="shrink-0 text-xl font-semibold">
+            {item.name}
+          </h2>
+          {item.description && <p className="min-w-0 truncate text-sm text-fg-muted">{item.description}</p>}
+        </div>
+        <Money amount={item.price} className="shrink-0 text-xl font-semibold" />
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="flex size-tap shrink-0 items-center justify-center rounded-round text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+        >
+          <CloseIcon />
+        </button>
+      </div>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-start justify-between gap-5 px-7 pt-6 short:pt-5">
-            <div className="min-w-0">
-              <div className="flex items-start gap-2.5">
-                <span className="pt-2.5">
-                  <DietMark diet={item.diet} />
-                </span>
-                <h2 id={titleId} className="font-serif text-total leading-tight">
-                  {item.name}
-                </h2>
-              </div>
-              {item.description && <p className="mt-2 max-w-md text-base text-fg-muted">{item.description}</p>}
-              {/* On the photo when there is one to wear it; here otherwise. */}
-              {item.popular && <PopularPill className={cx("mt-3", photo && "lg:hidden")} />}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
+        {groups.map((group) => (
+          <GroupPicker
+            key={group.id}
+            group={group}
+            picked={selection.get(group.id) ?? []}
+            state={groupState(group, selection)}
+            chip={groupChip(group, selection)}
+            onTap={(id) => setSelection((s) => toggle(s, group, id))}
+          />
+        ))}
+
+        {!editing && courses.length > 1 && <CoursePicker courses={courses} value={course} onChange={setCourse} />}
+
+        <div className="flex flex-col gap-2">
+          {quickNotes.length > 0 && (
+            <div role="group" aria-label="Quick notes" className="flex flex-wrap gap-2">
+              {quickNotes.map((chip) => {
+                const on = live.includes(chip);
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setPicked((p) => togglePick(p, chip, quickNotes))}
+                    className={cx(tile, "gap-1.5 rounded-pill px-4", on ? cx(tileOn, "font-semibold") : tileOff)}
+                  >
+                    {on && <CheckIcon aria-hidden="true" size={15} strokeWidth={stroke.bold} />}
+                    {chip}
+                  </button>
+                );
+              })}
             </div>
-            <div className="flex shrink-0 items-start gap-4">
-              <Money amount={item.price} variant="total" className="leading-tight" />
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={onClose}
-                className="flex size-tap items-center justify-center rounded-round bg-sunken text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-              >
-                <CloseIcon />
-              </button>
-            </div>
-          </div>
+          )}
+          <input
+            type="text"
+            aria-label="Note for the kitchen"
+            value={typedToFit}
+            onChange={(e) => setTyped(e.target.value)}
+            maxLength={room}
+            placeholder="Note for the kitchen: well done, serve after mains"
+            // Controls are 16px on every surface (tokens.css), so no size here.
+            className={cx(fieldClass, "h-tap px-4 placeholder:text-fg-muted")}
+          />
+        </div>
+      </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-7 py-6 short:gap-5 short:py-4">
-            {groups.map((group) => (
-              <GroupPicker
-                key={group.id}
-                group={group}
-                picked={selection.get(group.id) ?? []}
-                state={groupState(group, selection)}
-                onTap={(id) => setSelection((s) => toggle(s, group, id))}
-              />
-            ))}
-
-            {!editing && courses.length > 1 && (
-              <label className="flex flex-col gap-3 sm:w-56">
-                <span className="font-serif text-xl">Course</span>
-                <select value={course} onChange={(e) => setCourse(Number(e.target.value))} className={cx(field, "h-tap px-4 font-semibold")}>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.number}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            <label className="flex flex-col gap-3">
-              <span className="font-serif text-xl">Kitchen note</span>
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={noteLength}
-                rows={2}
-                placeholder="e.g. well done, no onions, serve after mains"
-                // Controls are 16px on every surface (tokens.css), so no size here.
-                className={cx(field, "px-4 py-3 placeholder:text-fg-muted")}
-              />
-            </label>
-          </div>
-
-          <div className="border-t border-line px-7 py-5 short:py-4">
-            <p className="min-h-6 pb-2 text-sm" role="status">
-              {blocked ? (
-                <span className="text-danger">{blocked}</span>
-              ) : error ? (
-                <span className="text-danger">{error}</span>
-              ) : unmet ? (
-                <span className="text-fg-muted">Choose {unmet.name.toLowerCase()} to carry on.</span>
-              ) : null}
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Qty value={qty} onChange={setQty} bounds={qtyBounds} label={item.name} className="shrink-0" />
-              <Button size="charge" className="w-36" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                size="charge"
-                className="min-w-56 flex-1"
-                disabled={shut}
-                onClick={() => onConfirm({ modifiers: chosen, qty, course, note: note.trim() })}
-              >
-                {!editing && <PlusIcon aria-hidden="true" size={19} strokeWidth={stroke.bold} />}
-                <span>{editing ? "Save changes" : "Add to order"}</span>
-                <span aria-hidden="true">·</span>
-                <Money amount={lineTotal(item.price, chosen, qty)} />
-              </Button>
-            </div>
-          </div>
+      <div className="border-t border-line px-6 pb-4 pt-2">
+        <p className="min-h-5 pb-2 text-sm" role="status">
+          {blocked ? (
+            <span className="text-danger">{blocked}</span>
+          ) : error ? (
+            <span className="text-danger">{error}</span>
+          ) : unmet ? (
+            <span className="text-fg-muted">Choose {unmet.name.toLowerCase()} to carry on.</span>
+          ) : null}
+        </p>
+        <div className="flex items-center gap-3">
+          <Qty value={qty} onChange={setQty} bounds={qtyBounds} label={item.name} className="shrink-0" />
+          <Button size="charge" className="shrink-0" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            size="charge"
+            className="min-w-0 flex-1"
+            disabled={shut}
+            onClick={() => onConfirm({ modifiers: chosen, qty, course, note: noteText(live, typedToFit) })}
+          >
+            {!editing && <PlusIcon aria-hidden="true" size={19} strokeWidth={stroke.bold} />}
+            <span>{editing ? "Save changes" : "Add to order"}</span>
+            <span aria-hidden="true">·</span>
+            <Money amount={lineTotal(item.price, chosen, qty)} />
+          </Button>
         </div>
       </div>
     </dialog>
-  );
-}
-
-function PopularPill({ className }: { className?: string | undefined }) {
-  return (
-    <span className={cx("inline-flex h-8 items-center gap-1.5 rounded-pill bg-highlight px-3 text-sm font-bold text-fg-heading", className)}>
-      <CrownIcon aria-hidden="true" size={15} />
-      Popular
-    </span>
   );
 }
 
@@ -200,33 +193,27 @@ interface GroupPickerProps {
   group: ModifierGroupResponse;
   picked: readonly number[];
   state: GroupState;
+  chip: GroupChip;
   onTap: (modifierId: number) => void;
 }
 
-/** One group: a radio tile each where one is chosen, a checkbox tile each where several may be. */
-function GroupPicker({ group, picked, state, onTap }: GroupPickerProps) {
-  const required = group.min_select > 0;
+/** One group: its name and chip, then a radio row each where one is chosen, a checkbox row each where several may be. */
+function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
   const single = group.max_select === 1;
   return (
     <fieldset>
-      <legend className="flex w-full items-baseline justify-between gap-4">
-        <span className="font-serif text-xl">{group.name}</span>
-        <span className={cx("text-sm", required ? "font-bold text-danger" : "text-fg-muted")}>{groupHint(group)}</span>
+      <legend className="flex w-full items-center gap-3">
+        <span className="text-base font-semibold">{group.name}</span>
+        <span className={cx("rounded-tight px-2 py-1 text-meta font-semibold uppercase", chipTones[chip.tone])}>
+          {chip.text}
+          {/* Green is colour alone: a screen reader hears it met in words. */}
+          {chip.tone === "success" && <span className="sr-only">, done</span>}
+        </span>
       </legend>
-      <div
-        role={single ? "radiogroup" : "group"}
-        aria-label={group.name}
-        {...(single ? radioGroup : {})}
-        className={cx("mt-3 grid gap-3", single ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2")}
-      >
+      <div role={single ? "radiogroup" : "group"} aria-label={group.name} {...(single ? radioGroup : {})} className="mt-2 grid grid-cols-3 gap-2">
         {group.modifiers.map((m) => {
           const on = picked.includes(m.id);
           const full = !on && !single && state.full;
-          const extra = m.price.minor > 0 && (
-            <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted", !single && "font-semibold")}>
-              +<Money amount={m.price} />
-            </span>
-          );
           return (
             <button
               key={m.id}
@@ -235,12 +222,7 @@ function GroupPicker({ group, picked, state, onTap }: GroupPickerProps) {
               aria-checked={on}
               aria-disabled={full}
               onClick={() => onTap(m.id)}
-              className={cx(
-                "flex min-h-tap items-center gap-3 rounded border px-3.5 py-3 text-left text-base",
-                "outline-offset-2 outline-focus focus-visible:outline-2",
-                on ? "border-accent bg-accent-tint text-accent-text" : "border-line bg-raised text-fg hover:bg-raised-high",
-                full && "opacity-40",
-              )}
+              className={cx(tile, "gap-2.5 rounded-button px-3", on ? tileOn : tileOff, full && "opacity-40")}
             >
               <span
                 aria-hidden="true"
@@ -252,21 +234,57 @@ function GroupPicker({ group, picked, state, onTap }: GroupPickerProps) {
               >
                 {on && (single ? <span className="size-2.5 rounded-round bg-accent" /> : <CheckIcon size={14} strokeWidth={stroke.bold} />)}
               </span>
-              {single ? (
-                <span className="min-w-0">
-                  <span className="block font-bold">{m.name}</span>
-                  {extra}
-                </span>
-              ) : (
-                <>
-                  <span className={cx("min-w-0 flex-1", on && "font-semibold")}>{m.name}</span>
-                  {extra}
-                </>
-              )}
+              {/* What it adds goes under the name: beside it, "Hazelnut syrup" was cut in a 218px column. A long name wraps to two lines, so two that differ at the end still read apart. */}
+              <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                <span className={cx("line-clamp-2 break-words", on && "font-semibold")}>{m.name}</span>
+                {m.price.minor > 0 && (
+                  <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted")}>
+                    +<Money amount={m.price} />
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
       </div>
     </fieldset>
+  );
+}
+
+interface CoursePickerProps {
+  courses: readonly CourseResponse[];
+  value: number;
+  onChange: (course: number) => void;
+}
+
+/** The course as a segmented control on one row, its label beside it. */
+function CoursePicker({ courses, value, onChange }: CoursePickerProps) {
+  const labelId = useId();
+  return (
+    <div className="flex items-center gap-4">
+      <span id={labelId} className="text-base font-semibold">
+        Course
+      </span>
+      <div role="radiogroup" aria-labelledby={labelId} {...radioGroup} className="flex flex-1 rounded-pill bg-sunken p-1">
+        {courses.map((c) => {
+          const on = c.number === value;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(c.number)}
+              className={cx(
+                "flex min-h-tap flex-1 items-center justify-center whitespace-nowrap rounded-pill px-3 text-base outline-offset-2 outline-focus focus-visible:outline-2",
+                on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
+              )}
+            >
+              {c.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

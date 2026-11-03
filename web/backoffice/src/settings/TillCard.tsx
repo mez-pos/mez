@@ -1,12 +1,16 @@
 // How the till draws the menu (backoffice-settings.md, "On the till";
-// ADR-430): whether a dish's photo is a band on its tile. Off by default, so
-// a tile is the dish's name and price and the whole menu fits the screen.
+// ADR-430): whether a dish's photo is a band on its tile, and the quick notes
+// the item dialog offers above the kitchen note (Phase 19 Task 7). Photos are
+// off by default, so a tile is the dish's name and price and the whole menu
+// fits the screen.
 
+import { useId } from "react";
 import type { TillSettingsRequest, TillSettingsResponse } from "../../../shared/api-types";
 import { Switch } from "../../../shared/ui";
+import { fieldAria, inputClass } from "../FormFields";
 import { problemWith } from "./problem";
 import { SectionCard } from "./SectionCard";
-import { photosWords, tillChanged, tillFormFrom, toTillInput } from "./till-logic";
+import { MAX_QUICK_NOTE_CHARS, photosWords, quickNoteProblem, tillChanged, tillFields, tillFormFrom, tillProblem, toTillInput } from "./till-logic";
 import { useSectionDraft } from "./use-section-draft";
 
 export interface TillCardProps {
@@ -16,17 +20,23 @@ export interface TillCardProps {
   onDirty: (dirty: boolean) => void;
 }
 
-// Saved from away too: it changes how the tiles look and nothing else, as the receipt's words do.
+// Saved from away too: it changes how the tiles and the item dialog look and nothing else, as the receipt's words do.
 export function TillCard({ till, onSave, onDirty }: TillCardProps) {
   const d = useSectionDraft({
     saved: tillFormFrom(till),
     changed: tillChanged,
-    check: () => null,
+    check: tillProblem,
     send: (f) => onSave(toTillInput(f)).then(tillFormFrom),
-    problemOf: (err) => problemWith(err, []),
+    problemOf: (err) => problemWith(err, tillFields),
     onDirty,
   });
   const { form, busy } = d;
+  const notesId = useId();
+  const notesError = d.on("quick_notes");
+  // The box to mark, when the words under the notes are about one of them.
+  const badBox = notesError ? quickNoteProblem(form.notes)?.box : undefined;
+  const notesAria = fieldAria(notesId, true, notesError !== null);
+  const setNote = (box: number, text: string) => d.update((f) => ({ ...f, notes: f.notes.map((n, i) => (i === box ? text : n)) }));
 
   return (
     <SectionCard
@@ -41,9 +51,36 @@ export function TillCard({ till, onSave, onDirty }: TillCardProps) {
       onDiscard={d.discard}
     >
       <div className="flex flex-col gap-2">
-        <Switch label="Show photos on the till" layout="row" on={form.photos} disabled={busy} onChange={(on) => d.update({ photos: on })} />
+        <Switch label="Show photos on the till" layout="row" on={form.photos} disabled={busy} onChange={(on) => d.update((f) => ({ ...f, photos: on }))} />
         <p className="text-base text-fg-2">{photosWords(form.photos)}</p>
       </div>
+
+      <fieldset className="flex min-w-0 flex-col gap-1.5">
+        <legend className="mb-1.5 text-base font-semibold">Quick notes</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {form.notes.map((note, i) => (
+            <input
+              key={i}
+              aria-label={`Quick note ${i + 1}`}
+              {...notesAria}
+              aria-invalid={notesError !== null && (badBox === undefined || badBox === i) ? true : undefined}
+              className={inputClass}
+              value={note}
+              disabled={busy}
+              placeholder="Not used"
+              onChange={(e) => setNote(i, e.target.value)}
+            />
+          ))}
+        </div>
+        <p id={`${notesId}-hint`} className="text-sm text-fg-muted">
+          Tapped in the item dialog to add a note for the kitchen. Up to {MAX_QUICK_NOTE_CHARS} characters each; leave a box empty to show fewer.
+        </p>
+        {notesError && (
+          <p id={`${notesId}-error`} role="alert" className="text-sm text-danger">
+            {notesError}
+          </p>
+        )}
+      </fieldset>
     </SectionCard>
   );
 }

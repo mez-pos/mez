@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 6b: the rail's lines**, 2026-11-03 (ADR-433). Each line
+is a 61px collapsed row: "2×", the name at 17px, its choices and notes at
+13px, the price, and where it stands: "Sent 1:34 PM", "Not sent" in
+mustard, "Waits for Dessert" for a course still to be fired (Send does not
+take it), or Ready. One line opens at a time, into view, with its stepper
+(before the kitchen), Note (the line's sheet: note, Modify, Discount, Comp,
+Remove or Void), a % from `xl` and the bin. "+ Note for the whole order"
+is one quiet row. Seven lines in view at 1366 and 1024, eight at 1920.
+
 **Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
 The head is one row: "#0142" in `text-number`, a hairline, the title over
 "1:32 PM · 2 guests" (not how it is served: the title says that), and the

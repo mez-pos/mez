@@ -1283,10 +1283,12 @@ export interface OnlinePaymentsResponse {
 
 export interface TillSettingsRequest {
   show_photos: boolean;
+  quick_notes?: string[];
 }
 
 export interface TillSettingsResponse {
   show_photos: boolean;
+  quick_notes: string[];
 }
 
 export interface BackupRequest {
@@ -3198,6 +3200,7 @@ export interface MenuResponse {
   version: number;
   currency: string;
   till_photos: boolean;
+  till_quick_notes: string[];
   stations: StationResponse[];
   courses: CourseResponse[];
   categories: CategoryResponse[];

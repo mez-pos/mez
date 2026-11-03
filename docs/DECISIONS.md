@@ -17565,3 +17565,53 @@ payment's receipt is (the history would say printed); "Balance due" on every bil
 nothing paid, the TOTAL is the balance).
 Cost: a new event every reader of the stream knows (the shift's attach list, the history's
 words, the domain doc's table, the TypeScript types); below `2xl` Pay says only "Pay".
+
+## ADR-435 - The item dialog: one line of head, groups as rows with a chip, quick notes the venue edits
+2026-11 · Status: accepted. Phase 19 Task 7. Keeps ADR-153 (Add stays shut and names the first unmet group); builds on ADR-430 (photos are on the tile, and "On the till" is the home of the till's settings).
+Context: the dialog was up to 1020px with a photo pane from 1024 wide, a serif head with the
+description and a Popular pill under the name, radio tiles three across and checkbox tiles two
+across, a course select and a two-row kitchen note. A dish with three groups scrolled at 768.
+T05 draws it 720px wide with no photo, groups as rows with a chip, options as 48px rows three
+across, course as a segmented control and four quick-note chips the venue edits.
+Decision:
+  1. **720px, no photo pane at any width, no Popular pill.** The photo is on the tile when the
+     venue shows them (ADR-430); the dialog is for ringing a dish up, not choosing one.
+  2. **The head is one line:** the diet mark, the name at 20px, the description in quiet 13px
+     cut to the line, the price, and Close.
+  3. **Each group is a row with a chip** in the meta caps: "Required · pick 1", "Required ·
+     pick 1 to 3", "Optional · up to 2", "Optional · any". A required group's chip is mustard
+     until it is met, then green. An optional group's is quiet until something is picked, then
+     green: an optional group is met with nothing in it, so green from the start would say
+     nothing. The words are a terminal-only `groupChip` (`item-logic.ts`); `groupHint` is left
+     alone because the guest app shares it.
+  4. **Options are 48px rows, three across at every width**, single and multiple alike: the
+     radio or the box, the name, and what it adds under the name. On one line "Hazelnut syrup"
+     was cut beside "+₹25.00" in a 218px column at 1024. A longer name wraps to two lines and
+     the row grows, so two names that differ at the end still read apart.
+  5. **Course is a segmented control on one row** with its label, a radiogroup with the arrow
+     keys (ADR-403), for a new line on a menu with more than one course.
+  6. **Quick notes the venue edits.** The key `till.quick_notes` holds a JSON array; no row
+     means the defaults ("Extra chilli", "Less spicy", "No onion", "Pack to go") and `[]`
+     means none. At most 4, each 1 to 30 characters, blanks and duplicates dropped. A stored
+     value that does not read gives the defaults, so a till never fails to load its menu for
+     four chips. Saved through `EditMenu`, so open tills read the menu again and redraw; it
+     travels with the menu as `till_quick_notes`. Edited in Settings, Venue, On the till: four
+     boxes, "Not used" in an empty one, a duplicate flagged by name. A PUT with no
+     `quick_notes` keeps them; `[]` clears them.
+  7. **The chips toggle** (`aria-pressed`). The note is the picked chips in the venue's order,
+     then what was typed, joined by ", ": "No onion, Pack to go, well done". 200 characters
+     together: the room to type shrinks as chips are picked, and typed text is cut to fit,
+     never sent over, and never through an emoji. The note field is one line, so a three-group
+     dish fits 768. Only the chips the venue still has count: a chip renamed in Settings while
+     the dialog is open leaves the screen and the note together, rather than going to the
+     kitchen with no way to untap it.
+  8. **A met chip says so in words** to a screen reader (", done"), since green is colour
+     alone.
+Seen: Cappuccino and Cold coffee (three groups each) at 1366x768, 1024x768 and 1920x1080 with
+nothing to scroll (the dialog 720x732 at 768), every option 48px, the chips' words, the four
+quick notes and the course. Avocado toast (Bread, no default): the chip mustard and Add to order shut, then green and open once Sourdough was picked; No onion and Pack to go pressed and "well done" typed reached the rail as "No onion, Pack to go, well done". No option name cut at any of the three sizes once the surcharge went under the name. `make check`.
+Rejected: changing `groupHint` (the guest's words would move with it); a textarea for the note
+(the fit at 768); chips as plain text appended into the note field (they could not be taken
+back with a tap, and editing the text would orphan them); quick notes per category or per item
+(later, if venues ask); keeping the photo pane at `lg`.
+Cost: Popular and the photo leave the dialog; four chips more to keep in Settings.

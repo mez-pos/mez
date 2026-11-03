@@ -173,30 +173,34 @@ on the order" (TILL-14); a sold-out one, "Latte, sold out".
 
 ## The item modal (D04)
 
-A dialog across the middle: up to 1020px wide with a photo, up to 672px
-without one.
+The item dialog (T05, Phase 19 Task 7, ADR-435): across the middle, up to
+720px wide, with no photo pane at any width (the tile has the photo when the
+venue shows them, ADR-430).
 
-- **Left, `w-rail`, from 1024px wide, only when the item has a photo:** the
-  photo, with a **Popular** pill top left. With no photo there is no left
-  pane (TILL-13): the category's icon at 112px told nobody anything and pushed
-  the course and the note below the fold.
-- **Right:**
-  - The diet mark and the name in the serif, the description, the
-    **Popular** pill under it when there is no photo to wear it, and at the
-    right the price as a total and a round close button.
-  - **Each group of choices**, its name in the serif and what it asks at the
-    right: "Required" in danger, "Required · Choose 2", "Optional", "Select
-    multiple", "Up to 3". Where one is chosen, radio tiles three across;
-    where several may be, checkbox tiles two across. A choice with a price
-    shows "+₹30". The chosen tile is the green tint.
-  - **Course**, a select, for a new line on a menu with more than one course.
-  - **Kitchen note**, up to 200 characters.
-  - **The foot:** a reserved line for what is in the way; the stepper (1 to
-    99); **Cancel**; and **Add to order · ₹240.00**, or **Save changes ·
-    ₹240.00** for a line being changed, with the line's price live.
+- **The head, one line:** the diet mark, the name at 20px, the description
+  in quiet 13px cut to the line, the price, and Close. No Popular pill: the
+  dialog is for ringing a dish up, not choosing one.
+- **Each group of choices** is a row: its name, then a chip in the meta caps
+  that says what it asks, "Required · pick 1", "Required · pick 1 to 3",
+  "Optional · up to 2" or "Optional · any". A required group's chip is
+  mustard until it is met, then green; an optional group's is quiet until
+  something is picked, then green. Under it the options as 48px rows, three
+  across at every width: the radio or the box, the name, and what it adds
+  ("+₹40.00"). The chosen row is the selected tint with an ink edge.
+- **Course**, a segmented control on one row with its label, for a new line
+  on a menu with more than one course.
+- **Quick notes:** the venue's chips (Settings, On the till; four by default:
+  "Extra chilli", "Less spicy", "No onion", "Pack to go"), 48px pills that
+  toggle, above a one-line **Note for the kitchen**. The kitchen reads the
+  chips in the venue's order, then what was typed: "No onion, Pack to go,
+  well done". Up to 200 characters together.
+- **The foot:** a reserved line for what is in the way; the stepper (1 to
+  99); **Cancel**; and **Add to order · ₹240.00**, or **Save changes ·
+  ₹240.00** for a line being changed, with the line's price live.
 
-The head and the foot stay in view and the choices scroll between them; on a
-`short:` screen their padding closes up.
+The head and the foot stay in view and the choices scroll between them only
+when they must: a dish with three groups (Cappuccino, Cold coffee) fits 768
+high with nothing to scroll.
 
 ## Sheets
 
@@ -261,6 +265,8 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Hold a tile 400 ms (right-click, or the menu key or Shift+F10) | Opens the item dialog, defaults chosen, for a choice, a quantity or a note | | Adds nothing until Add to order. A finger that drifts 10px is scrolling, not holding (ADR-430) |
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |
 | Add to order | Adds the line with its choices, quantity and course, then its note | `line.added`, `note.added` | The modal closes |
+| A quick note in the dialog | Toggles it in the line's note, in the venue's order before what is typed | | Pressed, with a tick |
+| A course in the dialog | Chooses the course the new line waits for | | |
 | Save changes | Sends what differs, in turn | `line.modified`, `line.qty_changed`, `note.added` | Closes. If only part was saved it closes and a toast says so |
 | Tap a line | Opens it, closing any other; a second tap closes it | | Its tools under it |
 | Stepper on an open line | Changes how many | `line.qty_changed` | |

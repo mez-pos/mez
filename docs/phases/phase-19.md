@@ -142,7 +142,7 @@ touches it builds that repository too.
     permission, an idempotency key and a test; Print in the rail's foot
     beside Send and Pay, and on the waiter's bill. Task 15 adds the UPI QR
     with the amount to this bill.
-- [ ] **Task 7 - The item dialog.** Up to 720px, no photo pane; choice
+- [x] **Task 7 - The item dialog.** Up to 720px, no photo pane; choice
   groups as rows with "Required · pick 1" chips that turn green; options as
   48px rows in three columns with surcharges; course as a segmented
   control; four quick-note chips the venue edits; qty, Cancel, "Add to

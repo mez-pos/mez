@@ -8,14 +8,21 @@ import (
 )
 
 // tillSettingsRequest is how the till draws the menu (ADR-430): whether a
-// dish's photo is a band on its tile.
+// dish's photo is a band on its tile, and the item dialog's quick notes.
 type tillSettingsRequest struct {
 	ShowPhotos bool `json:"show_photos"`
+	// QuickNotes left out (or null) keeps the venue's notes as they are, so
+	// a client that knows only the photo switch cannot wipe them; [] is no
+	// chips. Up to four, each up to 30 characters; blanks and repeats are
+	// dropped.
+	QuickNotes []string `json:"quick_notes,omitempty"`
 }
 
-// tillSettingsResponse is the till's settings as they stand.
+// tillSettingsResponse is the till's settings as they stand. QuickNotes is
+// always a list: the defaults until the venue edits them.
 type tillSettingsResponse struct {
-	tillSettingsRequest
+	ShowPhotos bool     `json:"show_photos"`
+	QuickNotes []string `json:"quick_notes"`
 }
 
 func (s *Server) mountTillSettings(mux *http.ServeMux) {
@@ -32,6 +39,8 @@ func (s *Server) updateTillSettings(w http.ResponseWriter, r *http.Request) {
 	if !s.decode(w, r, &req) {
 		return
 	}
+	// The JSON decoder leaves a missing list nil and makes [] an empty one:
+	// the service reads nil as "keep" and empty as "none".
 	if err := s.settings.UpdateTill(r.Context(), Meta(r).VenueID, settings.TillInput(req)); err != nil {
 		s.writeSettingsError(w, r, err)
 		return
@@ -46,5 +55,9 @@ func (s *Server) writeTillSettings(w http.ResponseWriter, r *http.Request) {
 		s.writeSettingsError(w, r, err)
 		return
 	}
-	writeJSON(w, s.log, http.StatusOK, tillSettingsResponse{tillSettingsRequest(t)})
+	notes := t.QuickNotes
+	if notes == nil {
+		notes = []string{}
+	}
+	writeJSON(w, s.log, http.StatusOK, tillSettingsResponse{ShowPhotos: t.ShowPhotos, QuickNotes: notes})
 }

@@ -81,6 +81,10 @@ type menuResponse struct {
 	// TillPhotos is the venue's "Show photos on the till" (ADR-430): whether
 	// a tile draws its dish's photo. Changing it moves the version.
 	TillPhotos bool `json:"till_photos"`
+	// TillQuickNotes are the item dialog's chips above the kitchen note, in
+	// order (Phase 19 Task 7): the defaults until the venue edits them, empty
+	// when it wants none. Changing them moves the version.
+	TillQuickNotes []string `json:"till_quick_notes"`
 
 	Stations       []stationResponse       `json:"stations"`
 	Courses        []courseResponse        `json:"courses"`
@@ -152,8 +156,14 @@ type modifierResponse struct {
 }
 
 func toMenuResponse(m menu.Menu) menuResponse {
+	// Never null, so a till has no third case to read. The menu read fills
+	// it; a menu built without one (a test's) offers no chips.
+	notes := m.TillQuickNotes
+	if notes == nil {
+		notes = []string{}
+	}
 	out := menuResponse{
-		Version: m.Version, Currency: m.Currency, TillPhotos: m.TillPhotos,
+		Version: m.Version, Currency: m.Currency, TillPhotos: m.TillPhotos, TillQuickNotes: notes,
 		Stations:       make([]stationResponse, len(m.Stations)),
 		Courses:        make([]courseResponse, len(m.Courses)),
 		Categories:     make([]categoryResponse, len(m.Categories)),

@@ -15,6 +15,10 @@ import (
 // the photos, unset (the default) leaves them off.
 const SettingTillPhotos = "till.show_photos"
 
+// SettingTillQuickNotes is the settings key behind Menu.TillQuickNotes: a
+// JSON list of strings. No row is DefaultQuickNotes; "[]" is no chips.
+const SettingTillQuickNotes = "till.quick_notes"
+
 // Menu is everything a terminal sells, as one document at one version.
 //
 // Items carry the facts a line snapshots, already resolved: the station's
@@ -29,6 +33,11 @@ type Menu struct {
 	// its price, and more of the menu fits. It travels with the menu, and a
 	// change to it bumps the menu's version, so an open till redraws at once.
 	TillPhotos bool
+	// TillQuickNotes are the chips the till's item dialog offers above the
+	// kitchen note, in order (Phase 19 Task 7). Never nil: the defaults when
+	// the venue has not chosen, empty when it chose none. Like TillPhotos,
+	// a change to them bumps the version.
+	TillQuickNotes []string
 
 	Stations   []Station
 	Courses    []Course

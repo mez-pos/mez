@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The item dialog** (ADR-435, Phase 19 Task 7; 2026-11-03). Seen on
+  the demo venue: Cappuccino and Cold coffee (three groups each) at
+  1366x768, 1024x768 and 1920x1080 with nothing to scroll, every option
+  48px, the chips' words, the four default quick notes and the course.
+  **Not seen:** the waiter's dialog; a required group of several picks; a
+  group of more than six options (it would scroll at 768); a venue with no
+  courses or one; a line being changed (Save changes); a venue's own quick
+  notes edited in the back office and reaching an open till; the back
+  office card by eye; a screen reader. **Left out:** the photo and Popular
+  in the dialog, by design (the tile has them).
+
 - **The bill before payment** (ADR-434, Phase 19 Task 6c; 2026-11-03).
   Seen on the demo venue: Print shut on an empty order with its reason,
   the toast, Bill printed in the history, the foot at 1366 and 1024 as the

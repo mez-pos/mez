@@ -60,6 +60,27 @@ var keys = []key{
 	{Name: svcorder.SettingUPIPayee, Check: upiPayee},
 	{Name: svcorder.SettingPayMode, Default: string(svcorder.PayAtTable), Check: oneOf(string(svcorder.PayAtTable), string(svcorder.PayFirst))},
 	{Name: menu.SettingTillPhotos, Default: "false", Check: oneOf("true", "false")},
+	{Name: menu.SettingTillQuickNotes, Default: defaultQuickNotes(), Check: quickNotes},
+}
+
+// defaultQuickNotes is the item dialog's chips as the settings list shows a
+// default: the JSON list a venue would store for them.
+func defaultQuickNotes() string {
+	b, _ := json.Marshal(menu.DefaultQuickNotes()) // a list of strings always encodes
+	return string(b)
+}
+
+// quickNotes accepts a JSON list of up to four short notes, as the till's
+// item dialog offers them (Phase 19 Task 7). "[]" is no chips.
+func quickNotes(v string) string {
+	if _, err := menu.ParseQuickNotes(v); err != nil {
+		var qe *menu.QuickNotesError
+		if errors.As(err, &qe) {
+			return qe.Message
+		}
+		return "Those quick notes cannot be saved."
+	}
+	return ""
 }
 
 // find is the key named name.

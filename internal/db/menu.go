@@ -80,7 +80,23 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 	if m.TillPhotos, err = tillPhotos(ctx, q, venueID); err != nil {
 		return menu.Menu{}, err
 	}
+	if m.TillQuickNotes, err = tillQuickNotes(ctx, q, venueID); err != nil {
+		return menu.Menu{}, err
+	}
 	return m, nil
+}
+
+// tillQuickNotes reads the item dialog's quick notes in the menu's snapshot,
+// as tillPhotos reads its flag: no row is the defaults, never nil.
+func tillQuickNotes(ctx context.Context, q *gen.Queries, venueID int64) ([]string, error) {
+	row, err := q.Setting(ctx, gen.SettingParams{VenueID: venueID, Key: menu.SettingTillQuickNotes})
+	if errors.Is(err, sql.ErrNoRows) {
+		return menu.DefaultQuickNotes(), nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("db: %s of venue %d: %w", menu.SettingTillQuickNotes, venueID, err)
+	}
+	return menu.QuickNotesOf(row.Value), nil
 }
 
 // tillPhotos reads "Show photos on the till" in the menu's own snapshot: a
