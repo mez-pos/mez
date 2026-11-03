@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 8: find**, 2026-11-03 (ADR-436). A dish can have a
+shortcode (migration 00060; up to 8 letters and digits, not digits
+alone, unique per venue), set in the back office's item form and shown
+on its tile as a quiet tag. In the search "2 fc" shows that dish with
+"Enter adds 2 × Filter coffee"; Enter rings it up and keeps the cursor
+for the next code. `/` goes to the search. Digits typed with nothing
+focused are the next dish's quantity, "3 ×  Tap a dish" at the menu's
+foot. The demo menu has fc, cap, md, mc, cc and at; the demo venue in the
+scratchpad has them too, set through the API. The CSV column waits.
+
 **Phase 19, Task 7: the item dialog**, 2026-11-03 (ADR-435). 720px, no
 photo pane and no Popular pill; the head one line (name, description cut
 to fit, price, Close). Each group is a row with a chip, "Required · pick

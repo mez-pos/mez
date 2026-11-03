@@ -21,6 +21,9 @@ const menu: MenuResponse = {
   currency: "INR",
   till_photos: false,
   till_quick_notes: [],
+  till_fast_cash: false,
+  till_receipt: "print",
+  till_next_order_seconds: 8,
   stations: [{ id: 1, code: "bar", name: "Bar" }],
   courses: [{ id: 1, number: 1, name: "First" }],
   categories: [

@@ -144,6 +144,15 @@ var (
 	// was never issued.
 	ErrInvoiceNotFound = errors.New("no such invoice on this order")
 
+	// ErrReceiptPrinted means the original receipt of an invoice was asked
+	// for once it had printed: with the payment, or on an earlier ask (Phase
+	// 19 Task 9b). Another is a copy, a reprint with an approval.
+	ErrReceiptPrinted = errors.New("this receipt has printed: print a copy instead")
+	// ErrReceiptNotPrinted refuses a copy of a receipt whose original has not
+	// printed (the venue prints only on asking, ADR-438): a DUPLICATE with no
+	// original would be the only paper, and the original could follow it.
+	ErrReceiptNotPrinted = errors.New("this receipt has not printed: print it, not a copy")
+
 	// ErrCourseAlreadyFired means a course was fired twice.
 	ErrCourseAlreadyFired = errors.New("course is already fired")
 

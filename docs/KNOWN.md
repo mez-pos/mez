@@ -24,6 +24,28 @@
   **Left out:** the order column's lines are still "×1" in the old style,
   not the rail's collapsed rows; the split card's own redesign (Task 10).
 
+- **After payment** (ADR-438, Phase 19 Task 9b; 2026-11-03). Seen on the
+  demo venue (a receipt printer at an address nothing answers): Fast Cash
+  on, receipt none, 8 s: "Pay exact ₹200.00" paying in one tap; the panel
+  (Paid · Cash, ₹200.00, Call #0028, Cash, Invoice, No receipt and Print,
+  "Next order in 7 s" then 5 s); a "Drawer INV/26-27/000003" job and no
+  receipt; Stay stopping the countdown; Print queuing the original and the
+  panel then offering Print a copy; at 1024 nothing to scroll. Then Fast
+  Cash off, print, 3 s: Change ₹10.00, Print a copy, and the till back on
+  the menu by itself. **Not seen:** paper (the receipt, and the drawer
+  opening on a real printer: the kick bytes are tested, not heard), a
+  table order's countdown and its Next order closing the ticket, a split
+  bill's last share with Fast Cash, a card payment with receipt none (no
+  drawer job: tested, not walked), the back office card by eye, a screen
+  reader on the countdown. **Left out:** Send the e-bill (Task 15).
+  **Known, from before this task (the review of 9b):** the drawer opens
+  with the invoice, when the bill settles, if any cash was taken on the
+  order: a split bill's cash share paid before a card share opens the
+  drawer only when the card settles it, and its change comes from a shut
+  drawer until then. Kicking on each cash payment is its own change.
+  An original printed on asking, like a reprint, lists the payments as
+  they stand when it prints: a payment voided in between is not on it.
+
 - **Find** (ADR-436, Phase 19 Task 8; 2026-11-03). Seen on the demo
   venue after migration 00060, as the owner at 1366 and 1024: codes set
   through the item API and a taken one refused by name, the tile tags, the

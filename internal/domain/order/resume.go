@@ -14,7 +14,10 @@ import (
 // the same events: a new field, a changed rule, a changed rounding. Leaving it
 // alone after such a change serves stale snapshots until they happen to be
 // retaken, which is the one way a snapshot can disagree with its events.
-const ProjectionVersion = 10
+//
+// 11: Invoice.ReceiptPrinted (Phase 19 Task 9b). An older snapshot has it
+// false for an invoice whose receipt printed with the payment.
+const ProjectionVersion = 11
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

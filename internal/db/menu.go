@@ -83,7 +83,42 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 	if m.TillQuickNotes, err = tillQuickNotes(ctx, q, venueID); err != nil {
 		return menu.Menu{}, err
 	}
+	if err := tillAfterPayment(ctx, q, venueID, &m); err != nil {
+		return menu.Menu{}, err
+	}
 	return m, nil
+}
+
+// tillAfterPayment reads what the till does after a payment (Phase 19 Task
+// 9b) into m, in the menu's snapshot as tillPhotos reads its flag: no row is
+// each one's default.
+func tillAfterPayment(ctx context.Context, q *gen.Queries, venueID int64, m *menu.Menu) error {
+	read := func(key string) (string, error) {
+		row, err := q.Setting(ctx, gen.SettingParams{VenueID: venueID, Key: key})
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("db: %s of venue %d: %w", key, venueID, err)
+		}
+		return row.Value, nil
+	}
+	fast, err := read(menu.SettingTillFastCash)
+	if err != nil {
+		return err
+	}
+	receipt, err := read(menu.SettingTillReceipt)
+	if err != nil {
+		return err
+	}
+	seconds, err := read(menu.SettingTillNextOrderSeconds)
+	if err != nil {
+		return err
+	}
+	m.TillFastCash = menu.FastCashOf(fast)
+	m.TillReceipt = menu.TillReceiptOf(receipt)
+	m.TillNextOrderSeconds = menu.NextOrderSecondsOf(seconds)
+	return nil
 }
 
 // tillQuickNotes reads the item dialog's quick notes in the menu's snapshot,

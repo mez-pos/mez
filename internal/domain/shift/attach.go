@@ -13,12 +13,14 @@ var ErrNoOpenShift = errors.New("no shift is open")
 
 // outsideShift are the order events that may happen with no shift open.
 // None of them touches money or what the Z-report counts: the kitchen
-// finishing a ticket after close, or a copy of a bill already issued.
+// finishing a ticket after close, or paper for a bill already issued, a copy
+// or the receipt the guest asked for after paying (Phase 19 Task 9b).
 var outsideShift = map[order.Type]bool{
 	order.TypeTicketBumped:     true,
 	order.TypeTicketRecalled:   true,
 	order.TypeTicketStarted:    true,
 	order.TypeInvoiceReprinted: true,
+	order.TypeReceiptPrinted:   true,
 }
 
 // NeedsShift reports whether an order event may only be recorded while a

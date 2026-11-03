@@ -78,3 +78,17 @@ func (s *Server) reprintInvoice(w http.ResponseWriter, r *http.Request) {
 		})
 	})
 }
+
+// printReceipt prints the original receipt of an invoice issued with none
+// (Phase 19 Task 9b): the paid panel's Print receipt, at a venue that prints
+// one only when asked. It takes no body. Whoever works the order may ask, as
+// for the bill before payment; a second ask is a copy, a reprint above.
+func (s *Server) printReceipt(w http.ResponseWriter, r *http.Request) {
+	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
+		seq, ok := s.pathID(w, r, "seq")
+		if !ok {
+			return svcorder.Result{}, errAnswered
+		}
+		return s.orders.PrintReceipt(r.Context(), meta, orderID, seq)
+	})
+}

@@ -125,6 +125,8 @@ func (p *projector) apply(e Event) error {
 		return p.reprint(pl)
 	case BillPrinted:
 		return p.printBill(pl)
+	case ReceiptPrinted:
+		return p.printReceipt(pl)
 	case CreditNoteIssued:
 		return p.credit(e, pl)
 	case RefundIssued:
@@ -485,11 +487,12 @@ func changesBill(t Type) bool {
 }
 
 // afterClose reports the events a closed order still takes: a note, a
-// reopen, a reprint, and a credit note with the refunds that pay it out
+// reopen, a reprint or a receipt asked for after the payment (a counter sale
+// closes as it is paid), and a credit note with the refunds that pay it out
 // (ADR-083). None of them changes what was sold.
 func afterClose(t Type) bool {
 	switch t {
-	case TypeOrderReopened, TypeNoteAdded, TypeInvoiceReprinted, TypeCreditNoteIssued, TypeRefundIssued:
+	case TypeOrderReopened, TypeNoteAdded, TypeInvoiceReprinted, TypeReceiptPrinted, TypeCreditNoteIssued, TypeRefundIssued:
 		return true
 	}
 	return false

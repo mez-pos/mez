@@ -31,6 +31,7 @@ type Orders interface {
 	Credit(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.IssueCredit) (svcorder.Result, error)
 	Hold(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	PrintBill(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
+	PrintReceipt(ctx context.Context, meta svcorder.Meta, orderID, invoiceSeq int64) (svcorder.Result, error)
 	MoveTable(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.MoveTable) (svcorder.Result, error)
 	JoinTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinTables) (svcorder.Result, error)
 	PartTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.PartTables) (svcorder.Result, error)
@@ -124,6 +125,9 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	// The bill before payment, on the receipt printer (ADR-434): whoever
 	// works the order brings it to the table, as they send it to the kitchen.
 	post("/api/v1/orders/{id}/bill", auth.PermOrderEdit, s.printBill)
+	// The receipt after payment, at a venue that prints one only when asked
+	// (Phase 19 Task 9b): the bill's permission, as it is the same paper.
+	post("/api/v1/orders/{id}/invoices/{seq}/receipt", auth.PermOrderEdit, s.printReceipt)
 	post("/api/v1/orders/{id}/split", auth.PermPaymentTake, s.splitOrder)
 	post("/api/v1/orders/{id}/payments", auth.PermPaymentTake, s.tenderPayment)
 	post("/api/v1/orders/{id}/invoice", auth.PermPaymentTake, s.issueInvoice)

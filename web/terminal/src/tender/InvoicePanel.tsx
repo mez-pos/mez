@@ -1,6 +1,8 @@
-// What the payment screen shows once the bill is paid: the invoice the
-// settling payment issued. The paid panel beside it has Print receipt, which is
-// a reprint: a manager's call, logged on the order, and never a new number.
+// What the payment screen shows once the bill is paid: the slip, the invoice
+// the settling payment issued. The paid panel beside it has the receipt
+// choice (ADR-438): Print when the venue prints only on asking, once; after
+// that Print a copy, a reprint: a manager's call, logged on the order, and
+// never a new number.
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -43,7 +45,7 @@ export function InvoicePanel({ order, ticket, onError }: InvoicePanelProps) {
     // A bill paid before invoices came with the settling payment.
     return (
       <div className="m-auto flex flex-col items-center gap-4 text-center">
-        <p className="font-serif text-total">Paid in full</p>
+        <p className="text-total font-semibold">Paid in full</p>
         <p className="text-base text-fg-muted">This bill has no invoice yet.</p>
         <Button
           disabled={issuing}
@@ -63,7 +65,7 @@ export function InvoicePanel({ order, ticket, onError }: InvoicePanelProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto">
-      <p className="w-88 max-w-full font-serif text-xl">Paid in full</p>
+      <p className="w-88 max-w-full text-xl font-semibold">Paid in full</p>
       {invoice.isPending && <p className="text-base text-fg-muted">Loading the invoice</p>}
       {invoice.isError && (
         <p role="alert" className="text-base text-danger">
@@ -79,7 +81,7 @@ export function InvoicePanel({ order, ticket, onError }: InvoicePanelProps) {
           {receipt.text}
         </p>
       )}
-      <p className="w-88 max-w-full text-sm text-fg-muted">Print receipt prints a copy marked DUPLICATE and keeps the number.</p>
+      {latest?.receipt_printed && <p className="w-88 max-w-full text-sm text-fg-muted">Print a copy prints one marked DUPLICATE and keeps the number.</p>}
     </div>
   );
 }

@@ -138,6 +138,19 @@ nothing writes nothing. It is the home of the till's own settings: Tasks 7
   the till's screen. Photos still show on guests' phones."; on, "A dish with
   a photo shows it as a band across the top of its tile. The tiles are
   taller, so fewer dishes fit on the till's screen."
+- **Quick notes** (Task 7, ADR-435): four boxes, "Not used" in an empty one.
+- **Fast Cash** (ADR-438), a switch, off: on, "The exact-cash button pays
+  the bill in one tap: no amount to key, no Complete payment."; off, it
+  fills in the amount.
+- **Receipt**, a select: **Print with the payment** (the default) or **Only
+  when asked**, under which: "No receipt prints unless the guest asks: the
+  cashier taps Print on the paid screen. The cash drawer still opens for
+  cash."
+- **Next order**, a select: Off, 3, 5, 8, 10, 15, 20 or 30 seconds (8 by
+  default; a saved value none of these is kept in its place). Under it,
+  "After a payment the till starts the next order by itself in 8 seconds,
+  unless the cashier taps anything first." or "...waits for Next order."
+  The server refuses anything but 0 or 3 to 30.
 
 ### Tax and numbering
 

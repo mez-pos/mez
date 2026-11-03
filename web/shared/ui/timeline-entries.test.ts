@@ -178,6 +178,16 @@ describe("timelineEntries: the bill before payment", () => {
   });
 });
 
+describe("timelineEntries: a receipt printed on asking", () => {
+  it("says so, with the invoice's number (ADR-438)", () => {
+    const [, printed] = timelineEntries(
+      [events[0]!, { ...base, seq: 2, type: "receipt.printed", payload: { invoice_no: "CAF/26-27/000042" } }],
+      (id) => names[id],
+    );
+    expect(printed).toMatchObject({ title: "Receipt printed", detail: "CAF/26-27/000042" });
+  });
+});
+
 describe("timelineEntries: where the party sits", () => {
   it("words a move, a seating, a join and a part", () => {
     const [, moved, seated, joined, parted] = timelineEntries(

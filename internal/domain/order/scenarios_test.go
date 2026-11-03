@@ -66,8 +66,11 @@ var scenarios = []struct {
 			opened(),                // 1
 			coffee(2),               // 2: 2 x 220.00
 			pay(PaymentCash, 44000), // 3
-			invoiceNo("NF/2026-27/000001"),
+			// A venue that prints a receipt only when asked (Phase 19 Task 9b).
+			InvoiceIssued{InvoiceNo: "NF/2026-27/000001", Series: "NF", TaxSnapshot: []byte(`{}`), NoReceipt: true},
 			closed,
+			// The guest asks for it on the paid panel, after the sale closed.
+			ReceiptPrinted{InvoiceNo: "NF/2026-27/000001"},
 			// The guest comes back for a copy: after the close, no new number.
 			InvoiceReprinted{InvoiceNo: "NF/2026-27/000001", Reason: "guest_copy", AuthorisedBy: 2},
 		},
@@ -77,8 +80,8 @@ var scenarios = []struct {
 			if len(s.Invoices) != 1 || s.Invoices[0].InvoiceNo != "NF/2026-27/000001" || s.ClosedAt.IsZero() {
 				t.Errorf("invoices %+v, closed at %v", s.Invoices, s.ClosedAt)
 			}
-			if s.Invoices[0].Reprints != 1 {
-				t.Errorf("reprints = %d, want 1", s.Invoices[0].Reprints)
+			if s.Invoices[0].Reprints != 1 || !s.Invoices[0].ReceiptPrinted {
+				t.Errorf("reprints = %d, want 1; receipt printed %v", s.Invoices[0].Reprints, s.Invoices[0].ReceiptPrinted)
 			}
 		},
 	},

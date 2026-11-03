@@ -38,6 +38,13 @@ type Menu struct {
 	// the venue has not chosen, empty when it chose none. Like TillPhotos,
 	// a change to them bumps the version.
 	TillQuickNotes []string
+	// What the till does after a payment (Phase 19 Task 9b), also bumping
+	// the version when changed: whether exact cash completes a payment in
+	// one tap, when the receipt prints, and the paid panel's countdown to
+	// the next order in seconds, 0 for off.
+	TillFastCash         bool
+	TillReceipt          TillReceipt
+	TillNextOrderSeconds int
 
 	Stations   []Station
 	Courses    []Course

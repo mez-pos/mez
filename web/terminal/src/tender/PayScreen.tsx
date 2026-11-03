@@ -24,6 +24,8 @@ import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResp
 import { Button, Money, NumPad, applyAmountKey, type NumKey } from "../../../shared/ui";
 import { ArrowRightIcon } from "lucide-react";
 import { useVenue } from "../../../shared/use-venue";
+import { useMenu } from "../../../shared/use-menu";
+import { fastCash } from "./paid-logic";
 import { loadUnsettled, unsettledHold, type Kept } from "./unsettled-store";
 import { TicketPanels, type Panel } from "../register/TicketPanels";
 import { newKey } from "../register/ticket-key";
@@ -148,6 +150,13 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const [sending, setSending] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
   const ceiling = useVenue()?.tips_max_percent ?? null;
+  // The venue's till settings travel with the menu (ADR-430): Fast Cash, and Next order's seconds (ADR-438).
+  const tillMenu = useMenu().data;
+  const nextOrderSeconds = tillMenu?.till_next_order_seconds ?? 0;
+  // Anything tapped once the bill is paid stops the countdown to the next order.
+  const [stopped, setStopped] = useState(false);
+  // The countdown is for a payment taken here: a paid table opened again to look or reprint is left alone.
+  const [paidHere, setPaidHere] = useState(false);
   // Which payment the server asked a manager for, and the approval given for
   // which: each holds only while the method, the amount and the tip are as they were.
   const [asked, setAsked] = useState<string | null>(null);
@@ -258,6 +267,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
       });
     }
     setLastChange(byCash ? sent.change : null);
+    setPaidHere(true);
     setEntered(byCash ? 0 : null);
     setTip(0);
     setReference("");
@@ -289,12 +299,12 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
    * sheet to say; anything else is said here, as a payment's failure always
    * is, and an approval refused at Mark as paid is asked for again.
    */
-  const send = async (override: Override | null = approved, fromSheet = false) => {
-    if (plan.problem || busy || unsettled) return;
+  const send = async (override: Override | null = approved, fromSheet = false, planned = plan) => {
+    if (planned.problem || busy || unsettled) return;
     const ref = reference.trim();
     const body: TenderRequest = {
       method,
-      amount: money(plan.amount),
+      amount: money(planned.amount),
       tip: money(tip),
       ...(!cash && ref ? { reference: ref } : {}),
       ...(override ?? {}),
@@ -302,7 +312,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
     const next = attemptKey(attempt, body, () => newKey());
     const sent: Sent = {
       body,
-      change: cash ? plan.change : 0,
+      change: cash ? planned.change : 0,
       due,
       share: inUse?.current ?? null,
       who: inUse && inUse.current !== null ? payerLabel(inUse.split.kind, inUse.current, inUse.amountsKeyed) : null,
@@ -362,7 +372,11 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const open = !paid && !order.invoiced;
 
   return (
-    <div className="flex min-w-0 flex-1">
+    <div
+      className="flex min-w-0 flex-1"
+      onPointerDownCapture={() => step === "complete" && setStopped(true)}
+      onKeyDownCapture={() => step === "complete" && setStopped(true)}
+    >
       <PaySummary
         order={order}
         title={title}
@@ -523,6 +537,13 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                     // The tip comes out of the cash: "exact" is the bill and the tip.
                     quick={cash ? quickTenders(target + tip, currency) : []}
                     withTip={tip > 0}
+                    fast={fastCash({ on: tillMenu?.till_fast_cash === true, cash, tip, blocked: stale || unsettled !== null })}
+                    // Fast Cash (ADR-438): the exact sum, paid in the same tap, through the same send as Complete payment.
+                    onFast={() => {
+                      setEntered(target);
+                      setField("amount");
+                      void send(null, false, planTender({ method: "cash", entered: target, tip: 0, due: target, whole }));
+                    }}
                     busy={busy}
                     onActivate={() => setField("amount")}
                     onKey={(k) => keyIn("amount", k)}
@@ -618,12 +639,24 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
       {step === "complete" && (
         <PaidPanel
           order={order}
-          title={title}
+          invoice={invoice}
           change={lastChange !== null ? money(lastChange) : null}
           busy={busy}
           message={error ? { text: error, tone: "error" } : !order.invoiced ? { text: "Issue the invoice first.", tone: "hint" } : null}
-          onPrint={invoice ? () => setReprinting(true) : null}
+          onPrintReceipt={() => {
+            if (!invoice) return;
+            setBusy(true);
+            setError(null);
+            ticket
+              .printReceipt(invoice.seq)
+              .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
+              .finally(() => setBusy(false));
+          }}
+          onPrintCopy={() => setReprinting(true)}
           unsent={unsent ? { words: unsent, onSend: sendNow, busy: sending } : null}
+          nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
+          stopped={stopped}
+          onStop={() => setStopped(true)}
           onNewOrder={closeOrder}
         />
       )}

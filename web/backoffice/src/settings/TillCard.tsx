@@ -1,8 +1,9 @@
 // How the till draws the menu (backoffice-settings.md, "On the till";
-// ADR-430): whether a dish's photo is a band on its tile, and the quick notes
-// the item dialog offers above the kitchen note (Phase 19 Task 7). Photos are
-// off by default, so a tile is the dish's name and price and the whole menu
-// fits the screen.
+// ADR-430): whether a dish's photo is a band on its tile, the quick notes
+// the item dialog offers above the kitchen note (Phase 19 Task 7), and after
+// a payment Fast Cash, the receipt and Next order (Task 9b, ADR-438). Photos
+// are off by default, so a tile is the dish's name and price and the whole
+// menu fits the screen.
 
 import { useId } from "react";
 import type { TillSettingsRequest, TillSettingsResponse } from "../../../shared/api-types";
@@ -10,7 +11,21 @@ import { Switch } from "../../../shared/ui";
 import { fieldAria, inputClass } from "../FormFields";
 import { problemWith } from "./problem";
 import { SectionCard } from "./SectionCard";
-import { MAX_QUICK_NOTE_CHARS, photosWords, quickNoteProblem, tillChanged, tillFields, tillFormFrom, tillProblem, toTillInput } from "./till-logic";
+import {
+  fastCashWords,
+  MAX_QUICK_NOTE_CHARS,
+  nextOrderChoices,
+  nextOrderLabel,
+  nextOrderWords,
+  photosWords,
+  quickNoteProblem,
+  receiptWords,
+  tillChanged,
+  tillFields,
+  tillFormFrom,
+  tillProblem,
+  toTillInput,
+} from "./till-logic";
 import { useSectionDraft } from "./use-section-draft";
 
 export interface TillCardProps {
@@ -37,6 +52,8 @@ export function TillCard({ till, onSave, onDirty }: TillCardProps) {
   const badBox = notesError ? quickNoteProblem(form.notes)?.box : undefined;
   const notesAria = fieldAria(notesId, true, notesError !== null);
   const setNote = (box: number, text: string) => d.update((f) => ({ ...f, notes: f.notes.map((n, i) => (i === box ? text : n)) }));
+  const receiptId = useId();
+  const nextId = useId();
 
   return (
     <SectionCard
@@ -81,6 +98,63 @@ export function TillCard({ till, onSave, onDirty }: TillCardProps) {
           </p>
         )}
       </fieldset>
+
+      <div className="flex flex-col gap-2">
+        <Switch label="Fast Cash" layout="row" on={form.fastCash} disabled={busy} onChange={(on) => d.update((f) => ({ ...f, fastCash: on }))} />
+        <p className="text-base text-fg-2">{fastCashWords(form.fastCash)}</p>
+        {d.on("fast_cash") && (
+          <p role="alert" className="text-sm text-danger">
+            {d.on("fast_cash")}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={receiptId} className="text-base font-semibold">
+          Receipt
+        </label>
+        <select
+          id={receiptId}
+          className={inputClass}
+          value={form.receipt}
+          disabled={busy}
+          onChange={(e) => d.update((f) => ({ ...f, receipt: e.target.value === "none" ? "none" : "print" }))}
+        >
+          <option value="print">Print with the payment</option>
+          <option value="none">Only when asked</option>
+        </select>
+        <p className="text-sm text-fg-muted">{receiptWords(form.receipt)}</p>
+        {d.on("receipt") && (
+          <p role="alert" className="text-sm text-danger">
+            {d.on("receipt")}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={nextId} className="text-base font-semibold">
+          Next order
+        </label>
+        <select
+          id={nextId}
+          className={inputClass}
+          value={form.nextOrder}
+          disabled={busy}
+          onChange={(e) => d.update((f) => ({ ...f, nextOrder: Number(e.target.value) }))}
+        >
+          {nextOrderChoices(till.next_order_seconds).map((s) => (
+            <option key={s} value={s}>
+              {nextOrderLabel(s)}
+            </option>
+          ))}
+        </select>
+        <p className="text-sm text-fg-muted">{nextOrderWords(form.nextOrder)}</p>
+        {d.on("next_order_seconds") && (
+          <p role="alert" className="text-sm text-danger">
+            {d.on("next_order_seconds")}
+          </p>
+        )}
+      </div>
     </SectionCard>
   );
 }

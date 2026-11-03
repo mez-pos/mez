@@ -47,6 +47,8 @@ export type ErrorCode =
   | 'course_already_fired'
   | 'nothing_to_send'
   | 'nothing_to_bill'
+  | 'receipt_printed'
+  | 'receipt_not_printed'
   | 'invalid_transition'
   | 'invalid_payload'
   | 'currency_mismatch'
@@ -376,6 +378,10 @@ export type PayMode =
   | 'pay_at_table'
   | 'prepay';
 
+export type TillReceipt =
+  | 'print'
+  | 'none';
+
 export type ChargeResolution =
   | 'refunded'
   | 'recorded';
@@ -486,6 +492,7 @@ export type OrderEventType =
   | 'order.resumed'
   | 'invoice.reprinted'
   | 'bill.printed'
+  | 'receipt.printed'
   | 'credit_note.issued'
   | 'order.table_changed'
   | 'order.tables_joined'
@@ -666,6 +673,7 @@ export interface InvoiceIssued {
   series: string;
   tax_snapshot: unknown;
   prices?: InvoicePrices;
+  no_receipt?: boolean;
 }
 
 export interface InvoicePrices {
@@ -734,6 +742,10 @@ export interface InvoiceReprinted {
 export interface BillPrinted {
   prices: InvoicePrices;
   tax_snapshot?: unknown;
+}
+
+export interface ReceiptPrinted {
+  invoice_no: string;
 }
 
 export interface CreditNoteIssued {
@@ -833,6 +845,7 @@ export type OrderEvent =
   | OrderEventOf<'order.resumed', OrderResumed>
   | OrderEventOf<'invoice.reprinted', InvoiceReprinted>
   | OrderEventOf<'bill.printed', BillPrinted>
+  | OrderEventOf<'receipt.printed', ReceiptPrinted>
   | OrderEventOf<'credit_note.issued', CreditNoteIssued>
   | OrderEventOf<'order.table_changed', OrderTableChanged>
   | OrderEventOf<'order.tables_joined', TablesJoined>
@@ -1285,11 +1298,17 @@ export interface OnlinePaymentsResponse {
 export interface TillSettingsRequest {
   show_photos: boolean;
   quick_notes?: string[];
+  fast_cash?: boolean;
+  receipt?: TillReceipt;
+  next_order_seconds?: number;
 }
 
 export interface TillSettingsResponse {
   show_photos: boolean;
   quick_notes: string[];
+  fast_cash: boolean;
+  receipt: TillReceipt;
+  next_order_seconds: number;
 }
 
 export interface BackupRequest {
@@ -1649,6 +1668,7 @@ export interface InvoiceResponse {
   invoice_no: string;
   series: string;
   reprints: number;
+  receipt_printed: boolean;
 }
 
 export interface DiscountResponse {
@@ -3205,6 +3225,9 @@ export interface MenuResponse {
   currency: string;
   till_photos: boolean;
   till_quick_notes: string[];
+  till_fast_cash: boolean;
+  till_receipt: TillReceipt;
+  till_next_order_seconds: number;
   stations: StationResponse[];
   courses: CourseResponse[];
   categories: CategoryResponse[];

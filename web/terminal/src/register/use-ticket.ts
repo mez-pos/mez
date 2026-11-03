@@ -142,6 +142,8 @@ export interface Ticket {
   release: () => void;
   /** Logs a copy of an invoice, with a manager's approval; no new number. */
   reprint: (invoiceSeq: number, reason: string, approval: Override) => Promise<void>;
+  /** Prints an invoice's original receipt when the venue prints only on asking (Phase 19 Task 9b, ADR-438). Once. */
+  printReceipt: (invoiceSeq: number) => Promise<void>;
 }
 
 const counterSale: OpenOrder = { channel: "counter", covers: 0 };
@@ -300,5 +302,6 @@ export function useTicket(): Ticket {
     },
     release,
     reprint: (invoiceSeq, reason, approval) => post(`/invoices/${invoiceSeq}/reprint`, { ...approval, reason }),
+    printReceipt: (invoiceSeq) => post(`/invoices/${invoiceSeq}/receipt`, undefined),
   };
 }

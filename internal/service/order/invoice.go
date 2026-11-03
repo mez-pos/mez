@@ -5,10 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/printjob"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -127,5 +130,42 @@ func (s *Service) Reprint(ctx context.Context, meta Meta, orderID int64, cmd Rep
 			}
 		}
 		return nil, fmt.Errorf("%w: seq %d", order.ErrInvoiceNotFound, cmd.InvoiceSeq)
+	})
+}
+
+// printReceipt is PrintReceipt's command, for the idempotency fingerprint: a
+// key reused for another invoice is refused, not answered with this one.
+type printReceipt struct {
+	InvoiceSeq int64 `json:"invoice_seq"`
+}
+
+// PrintReceipt prints the original receipt of an invoice issued with none,
+// named by the seq of its invoice.issued: the paid panel's Print receipt at
+// a venue that prints one only when asked (Phase 19 Task 9b). It appends
+// receipt.printed, which the printing plan lays out in the same transaction:
+// not a copy, and no drawer kick. It prints once; after it, paper is a
+// reprint. A receipt is only paper: with no receipt printer it is refused
+// and nothing is recorded, as a bill is (ADR-434).
+func (s *Service) PrintReceipt(ctx context.Context, meta Meta, orderID, invoiceSeq int64) (Result, error) {
+	cmd := printReceipt{InvoiceSeq: invoiceSeq}
+	return s.run(ctx, meta, orderID, "print_receipt", cmd, func(ctx context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		i := slices.IndexFunc(tx.State.Invoices, func(inv order.Invoice) bool { return inv.Seq == invoiceSeq })
+		if i < 0 {
+			return nil, fmt.Errorf("%w: seq %d", order.ErrInvoiceNotFound, invoiceSeq)
+		}
+		inv := tx.State.Invoices[i]
+		// Said before the printer: a receipt that printed is a copy wherever
+		// it would print.
+		if inv.ReceiptPrinted {
+			return nil, fmt.Errorf("%w: %s", order.ErrReceiptPrinted, inv.InvoiceNo)
+		}
+		route, err := printq.RouteFor(ctx, tx.Queries(), meta.VenueID, printjob.Receipt, "")
+		if err != nil {
+			return nil, err
+		}
+		if route.PrinterID == 0 {
+			return nil, printq.ErrStillNoPrinter
+		}
+		return []order.Payload{order.ReceiptPrinted{InvoiceNo: inv.InvoiceNo}}, nil
 	})
 }

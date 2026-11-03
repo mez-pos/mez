@@ -24,6 +24,9 @@ interface AmountCardProps {
   quick: readonly number[];
   /** A tip is chosen: the exact sum is the bill and the tip, and says so. */
   withTip: boolean;
+  /** Fast Cash (ADR-438): the exact sum pays at once, in one tap. */
+  fast: boolean;
+  onFast: () => void;
   busy: boolean;
   onActivate: () => void;
   onKey: (key: NumKey) => void;
@@ -38,7 +41,7 @@ const chipOn = "border-accent bg-accent-tint font-semibold text-accent-text";
 const chipOff = "border-line-strong bg-raised font-semibold hover:bg-raised-high";
 
 export function AmountCard(props: AmountCardProps) {
-  const { method, target, share, amount, active, quick, withTip, busy, onActivate, onKey, onQuick, onCustom } = props;
+  const { method, target, share, amount, active, quick, withTip, fast, onFast, busy, onActivate, onKey, onQuick, onCustom } = props;
   const cash = method === "cash";
   const money = (minor: number): Amount => ({ minor, currency: target.currency });
   const shown = quickShown(quick, 4);
@@ -65,6 +68,21 @@ export function AmountCard(props: AmountCardProps) {
           {shown.map((q, i) => {
             const on = amount.minor === q;
             const exact = i === 0;
+            if (exact && fast) {
+              return (
+                // Fast Cash: the bill to the rupee, paid in this tap, in ink as the pay button is.
+                <button
+                  key={q}
+                  type="button"
+                  disabled={busy}
+                  onClick={onFast}
+                  className={cx(chip, "border-accent bg-accent font-semibold text-accent-fg hover:bg-accent-hover")}
+                >
+                  <span className="text-meta font-semibold uppercase">Pay exact</span>
+                  <Money amount={money(q)} />
+                </button>
+              );
+            }
             return (
               <button key={q} type="button" aria-pressed={on} disabled={busy} onClick={() => onQuick(q)} className={cx(chip, on ? chipOn : chipOff)}>
                 {/* The exact sum first, named: the commonest cash is the bill to the rupee. */}

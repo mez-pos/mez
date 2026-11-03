@@ -61,6 +61,28 @@ var keys = []key{
 	{Name: svcorder.SettingPayMode, Default: string(svcorder.PayAtTable), Check: oneOf(string(svcorder.PayAtTable), string(svcorder.PayFirst))},
 	{Name: menu.SettingTillPhotos, Default: "false", Check: oneOf("true", "false")},
 	{Name: menu.SettingTillQuickNotes, Default: defaultQuickNotes(), Check: quickNotes},
+	{Name: menu.SettingTillFastCash, Default: "false", Check: oneOf("true", "false")},
+	{Name: menu.SettingTillReceipt, Default: string(menu.TillReceiptPrint), Check: oneOf(asStrings(menu.TillReceipts())...)},
+	{Name: menu.SettingTillNextOrderSeconds, Default: strconv.Itoa(menu.DefaultNextOrderSeconds), Check: nextOrderSeconds},
+}
+
+// nextOrderSeconds accepts the paid panel's countdown as the till runs it
+// (Phase 19 Task 9b): 0 for off, or a whole number of seconds in range.
+func nextOrderSeconds(v string) string {
+	n, err := strconv.Atoi(v)
+	if err != nil || strconv.Itoa(n) != v || !menu.ValidNextOrderSeconds(n) {
+		return nextOrderWords
+	}
+	return ""
+}
+
+// asStrings is named string constants as plain strings, for oneOf.
+func asStrings[T ~string](values []T) []string {
+	out := make([]string, len(values))
+	for i, v := range values {
+		out[i] = string(v)
+	}
+	return out
 }
 
 // defaultQuickNotes is the item dialog's chips as the settings list shows a

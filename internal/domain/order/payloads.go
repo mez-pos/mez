@@ -280,11 +280,25 @@ type PaymentVoided struct {
 // each line as billed, and the totals. A reprint renders from it, never from
 // today's menu, venue or projection. Invoices issued before it existed
 // (phase 07, Task 3) have none.
+//
+// NoReceipt is true when the venue prints a receipt only when asked (Phase
+// 19 Task 9b): none printed with the payment, and a receipt.printed may
+// print the original once. Absent, as on every invoice before it, the
+// receipt printed with the payment.
 type InvoiceIssued struct {
 	InvoiceNo   string          `json:"invoice_no"`
 	Series      string          `json:"series"`
 	TaxSnapshot json.RawMessage `json:"tax_snapshot"`
 	Prices      *InvoicePrices  `json:"prices,omitempty"`
+	NoReceipt   bool            `json:"no_receipt,omitempty"`
+}
+
+// ReceiptPrinted is the original receipt of an invoice issued with
+// NoReceipt, printed because the cashier asked on the paid panel (Phase 19
+// Task 9b). It prints once; after it, paper is a copy (invoice.reprinted).
+// It changes no money and allocates nothing.
+type ReceiptPrinted struct {
+	InvoiceNo string `json:"invoice_no"`
 }
 
 // BillPrinted is the bill printed before payment, for the guest to read at
@@ -406,4 +420,5 @@ func (OrderHeld) EventType() Type        { return TypeOrderHeld }
 func (OrderResumed) EventType() Type     { return TypeOrderResumed }
 func (InvoiceReprinted) EventType() Type { return TypeInvoiceReprinted }
 func (BillPrinted) EventType() Type      { return TypeBillPrinted }
+func (ReceiptPrinted) EventType() Type   { return TypeReceiptPrinted }
 func (CreditNoteIssued) EventType() Type { return TypeCreditNoteIssued }

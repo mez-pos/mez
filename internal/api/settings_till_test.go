@@ -169,3 +169,102 @@ func TestTillQuickNotesOverHTTP(t *testing.T) {
 		t.Errorf("a refused save moved the menu from %d to %d", version, now)
 	}
 }
+
+// TestTillAfterPaymentOverHTTP: what the till does after a payment travels
+// with the menu as till_fast_cash, till_receipt and till_next_order_seconds,
+// always sent, with the defaults until the owner chooses (Phase 19 Task 9b).
+// A PUT that leaves a field out, or sends null, keeps it, so a back office
+// from before Task 9b changes none of them; a value the till cannot use is
+// refused under its field.
+func TestTillAfterPaymentOverHTTP(t *testing.T) {
+	w := newTill(t)
+	svc, err := settings.New(settings.Options{DB: w.db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.rebuild(t, WithSettings(svc), WithMenus(w.db))
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+
+	// fields is the three as sent, raw, so a missing field shows as "".
+	fields := func(body []byte, keys ...string) string {
+		t.Helper()
+		var all map[string]json.RawMessage
+		if err := json.Unmarshal(body, &all); err != nil {
+			t.Fatalf("%v: %s", err, body)
+		}
+		out := ""
+		for _, k := range keys {
+			out += string(all[k]) + " "
+		}
+		return out
+	}
+	menuNow := func() (string, int64) {
+		t.Helper()
+		rec := send(w.handler, http.MethodGet, "/api/v1/menu", "", w.asDevice())
+		if rec.Code != http.StatusOK {
+			t.Fatalf("the menu: %d %s", rec.Code, rec.Body)
+		}
+		var m menuResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+			t.Fatal(err)
+		}
+		return fields(rec.Body.Bytes(), "till_fast_cash", "till_receipt", "till_next_order_seconds"), m.Version
+	}
+	settingsNow := func(body []byte) string {
+		t.Helper()
+		return fields(body, "fast_cash", "receipt", "next_order_seconds")
+	}
+
+	const defaults = `false "print" 8 `
+	rec := send(w.handler, http.MethodGet, "/api/v1/settings/till", "", owner)
+	if got := settingsNow(rec.Body.Bytes()); rec.Code != http.StatusOK || got != defaults {
+		t.Fatalf("a new venue: %d %s", rec.Code, rec.Body)
+	}
+	got, version := menuNow()
+	if got != defaults {
+		t.Fatalf("a new venue's menu: %s", got)
+	}
+
+	steps := []struct {
+		name, body, want string
+		moves            bool
+	}{
+		{"all three", `{"show_photos":false,"fast_cash":true,"receipt":"none","next_order_seconds":0}`, `true "none" 0 `, true},
+		{"left out keeps them", `{"show_photos":false}`, `true "none" 0 `, false},
+		{"null keeps them", `{"show_photos":false,"fast_cash":null,"receipt":null,"next_order_seconds":null}`, `true "none" 0 `, false},
+		{"one alone", `{"show_photos":false,"next_order_seconds":12}`, `true "none" 12 `, true},
+		{"back to the defaults", `{"show_photos":false,"fast_cash":false,"receipt":"print","next_order_seconds":8}`, defaults, true},
+	}
+	for _, step := range steps {
+		rec := send(w.handler, http.MethodPut, "/api/v1/settings/till", step.body, owner)
+		if rec.Code != http.StatusOK || settingsNow(rec.Body.Bytes()) != step.want {
+			t.Errorf("%s: %d %s, want %s", step.name, rec.Code, rec.Body, step.want)
+		}
+		got, now := menuNow()
+		if got != step.want {
+			t.Errorf("%s: the menu says %s, want %s", step.name, got, step.want)
+		}
+		if moved := now != version; moved != step.moves {
+			t.Errorf("%s: the menu went from version %d to %d", step.name, version, now)
+		}
+		version = now
+	}
+
+	refusals := []struct{ name, body, field string }{
+		{"an unknown receipt", `{"show_photos":false,"receipt":"email"}`, "receipt"},
+		{"two seconds", `{"show_photos":false,"next_order_seconds":2}`, "next_order_seconds"},
+		{"thirty one seconds", `{"show_photos":false,"next_order_seconds":31}`, "next_order_seconds"},
+	}
+	for _, r := range refusals {
+		rec := send(w.handler, http.MethodPut, "/api/v1/settings/till", r.body, owner)
+		if apiErr := errorOf(t, rec); rec.Code != http.StatusUnprocessableEntity || apiErr.Code != CodeInvalidSetting || apiErr.Field != r.field {
+			t.Errorf("%s: %d %s", r.name, rec.Code, rec.Body)
+		}
+	}
+	if rec := send(w.handler, http.MethodPut, "/api/v1/settings/till", `{"show_photos":false,"fast_cash":"yes"}`, owner); rec.Code != http.StatusBadRequest {
+		t.Errorf("a string for the switch: %d %s", rec.Code, rec.Body)
+	}
+	if _, now := menuNow(); now != version {
+		t.Errorf("a refused save moved the menu from %d to %d", version, now)
+	}
+}

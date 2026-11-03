@@ -38,6 +38,8 @@ const (
 	CodeCourseAlreadyFired   ErrorCode = "course_already_fired"
 	CodeNothingToSend        ErrorCode = "nothing_to_send"
 	CodeNothingToBill        ErrorCode = "nothing_to_bill"
+	CodeReceiptPrinted       ErrorCode = "receipt_printed"
+	CodeReceiptNotPrinted    ErrorCode = "receipt_not_printed"
 	CodeInvalidTransition    ErrorCode = "invalid_transition"
 	CodeInvalidPayload       ErrorCode = "invalid_payload"
 	CodeCurrencyMismatch     ErrorCode = "currency_mismatch"
@@ -132,6 +134,8 @@ var orderErrors = []struct {
 	{order.ErrDiscountExceedsValue, http.StatusConflict, CodeDiscountTooLarge},
 	{order.ErrAlreadyInvoiced, http.StatusConflict, CodeAlreadyInvoiced},
 	{order.ErrNothingToBill, http.StatusConflict, CodeNothingToBill},
+	{order.ErrReceiptPrinted, http.StatusConflict, CodeReceiptPrinted},
+	{order.ErrReceiptNotPrinted, http.StatusConflict, CodeReceiptNotPrinted},
 	{printq.ErrStillNoPrinter, http.StatusConflict, CodeNoPrinter},
 	{order.ErrCourseAlreadyFired, http.StatusConflict, CodeCourseAlreadyFired},
 	{order.ErrTaxConfig, http.StatusConflict, CodeVenueNotConfigured},
@@ -151,6 +155,9 @@ var orderErrors = []struct {
 // they are.
 var orderErrorWords = map[ErrorCode]struct{ message, field string }{
 	CodeTipNeedsApproval: {"A tip this large needs a manager's approval.", "tip"},
+	// The receipt asked for on the paid panel printed already (Phase 19 Task 9b).
+	CodeReceiptPrinted:    {"This receipt has printed. Print a copy instead.", ""},
+	CodeReceiptNotPrinted: {"This receipt has not printed yet. Print it, not a copy.", ""},
 }
 
 // writeOrderError answers a refusal from the order path.

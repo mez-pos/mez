@@ -17712,3 +17712,78 @@ Rejected: keeping the steps with Split as step 2 (a step that is a choice); the 
 card under the amount (a scroll at 768); a toast for the change (the foot keeps it in view).
 Cost: the tip's Bill, Tip and To collect breakdown is only on the button and the paid panel; a
 2xl screen has room it does not use.
+
+## ADR-438 - After payment: Fast Cash, the receipt on asking, the number to call, Next order by itself
+2026-11 · Status: accepted. Phase 19 Task 9b. Builds on ADR-430 (the till's settings travel with the menu) and ADR-437 (the payment tab); keeps ADR-078 (the invoice is numbered at settlement) and ADR-394 (what became of the receipt, from the queue).
+Context: the paid panel had a serif head ("Payment successful"), a script thank-you and a slogan.
+The receipt always printed with the settling payment, and the cash drawer opened with it.
+Print receipt was always a reprint (DUPLICATE, a manager's call), even on a venue that would
+rather print only when a guest asks. Next order always waited for a tap. The plan (T11) asks
+for Fast Cash, the receipt choice with the venue's default, the number to call, and "Next
+order in 8 s" as a setting.
+Decision:
+  1. **Three till settings**, in the till's settings home and travelling with the menu
+     (ADR-430): `till.fast_cash` (off), `till.receipt` ("print", the default, or "none"), and
+     `till.next_order_seconds` (8; 0 is off, else 3 to 30). `GET /api/v1/menu` always sends
+     `till_fast_cash`, `till_receipt` and `till_next_order_seconds`. `PUT
+     /api/v1/settings/till` takes them as optional fields: one left out, or null, keeps what is
+     saved. A bad one is a 422 `invalid_setting` on its field: "Choose print or none." and
+     "Enter 0 for off, or a whole number of seconds from 3 to 30." Saved through `EditMenu`, so
+     open tills redraw. In the back office's "On the till": a Fast Cash switch, Receipt ("Print
+     with the payment" or "Only when asked") and Next order (Off, 3, 5, 8, 10, 15, 20, 30 s).
+  2. **The receipt on asking.** `invoice.issued` gains `no_receipt`, set from `till.receipt`
+     when the invoice is issued, read in the same transaction. With it the print plan queues no
+     receipt; for cash it queues a drawer-only job, "Drawer INV/...", whose bytes are the
+     printer's reset and the kick, no paper (`escpos.DrawerKick`), so the drawer still opens.
+     With no receipt printer nothing is queued: there is no drawer to open.
+  3. **Print, once.** `receipt.printed {invoice_no}` is appended by `POST
+     /api/v1/orders/{id}/invoices/{seq}/receipt` (order edit, as Print bill; an idempotency key
+     as every order command) and prints the ORIGINAL receipt, "Receipt INV/...", with no drawer
+     kick. Once: a second, or one for an invoice that printed with its payment, is a 409
+     `receipt_printed`, "This receipt has printed. Print a copy instead."; Print a copy is then
+     the reprint as before. No receipt printer is a 409 `no_printer` with nothing recorded, as
+     for the bill (ADR-434). It is allowed after the order closes, since a counter sale closes
+     as it is paid, and with no shift open, as a reprint is. `InvoiceResponse` gains
+     `receipt_printed`. `ProjectionVersion` goes from 10 to 11, so an old snapshot is projected
+     again rather than read as never printed. **A copy never comes before the original:** a
+     reprint of an invoice whose original has not printed is refused, 409 `receipt_not_printed`,
+     "This receipt has not printed yet. Print it, not a copy." (the review found the bills
+     screen could print a DUPLICATE as the only paper, and the original after it). The bills
+     screen offers **Print receipt** (the original, no manager) until it has printed, then
+     Reprint receipt.
+  4. **Fast Cash** goes through the same send as Complete payment: one tap, its attempt key, its
+     guards and its failure handling unchanged. With the setting on, the first quick amount
+     reads **Pay exact** in ink and pays at once; only with no tip and nothing in the way (a
+     stale split, a payment whose answer is lost). With a tip it is **Exact + tip** and fills
+     the amount, since a tip may need a manager.
+  5. **The paid panel:** **Paid · Cash** with a tick in the success ink, the amount at display
+     size, **Call #0028** (the daily number at `text-number`, the largest thing after the
+     amount; none for an order from before numbers), rows for Cash (what cash paid of the bill:
+     the server keeps that, not the notes handed over), Change in green, Tips apart from the
+     bill, and Invoice; a table's unsent warning with Send now; the receipt choice (No receipt
+     shown chosen and Print, or Print a copy); Next order. No serif, no script, no slogan
+     (ADR-425). The slip beside it is headed "Paid in full" in Geist.
+  6. **Next order by itself:** "Next order in 8 s" and **Stay** under Next order while the
+     venue's seconds are on. It does not run before the invoice, while closing, after an error,
+     or over a table's unsent warning, which must be read; any tap or key on the paid screen
+     stops it, and so does Stay. A screen reader hears it once, not every second. It runs only
+     after a payment taken on that screen: a paid table opened again from Tables or Bills, to
+     look or to reprint, is left alone (the review found it would close the table after 8 s).
+     8 s is the default for every venue, an upgraded one too, as the plan asks.
+  7. **Send the e-bill moved to Task 15.** It is the guest receipt page reached from the
+     invoice's QR, which Task 15 builds; today's page answers only a table's own code, not a
+     counter sale.
+Seen: on the demo venue (a receipt printer at an address nothing answers), Fast Cash on, receipt
+none, 8 s: "Pay exact ₹200.00" paid the bill in one tap; the panel with Paid · Cash, ₹200.00,
+Call #0028, Cash, Invoice, No receipt and Print, and "Next order in 7 s", then 5 s; a "Drawer
+INV/26-27/000003" job and no receipt; Stay stopping the countdown; Print queuing "Receipt
+INV/26-27/000003" and the panel then offering Print a copy; at 1024 the panel with nothing to
+scroll and Next order in view. Then Fast Cash off, print, 3 s: "Exact ₹90.00", ₹100.00 giving
+Change ₹10.00, Print a copy, and after 3 s the till back on the menu by itself. The settings
+were put back to the defaults. `make check`.
+Rejected: asking for the receipt before Complete payment (one more tap on every sale); No
+receipt as cancelling a job already queued (the printer is faster than the tap); the e-bill
+without its page; a countdown that runs over a table's unsent warning; a toast for the change
+(the panel says it).
+Cost: an event, a route and a projection version; the paper is still unseen; the e-bill waits
+for Task 15.

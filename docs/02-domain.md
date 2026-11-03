@@ -71,9 +71,10 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `ticket.sent` | station, line_ids[] |
 | `payment.tendered` | method, amount, tip, reference, tendered_by, authorised_by: who let through a tip over the venue's ceiling (ADR-261) |
 | `payment.voided` | payment_id, reason, authorised_by |
-| `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue) |
+| `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue), no_receipt: the venue prints a receipt only when asked, so none printed with the payment (Phase 19 Task 9b) |
 | `bill.printed` | prices (the seller, each active line, the totals: an invoice's snapshot), tax_snapshot: the bill handed to the guest before payment, "BILL - NOT A TAX INVOICE", with no number (ADR-434, ADR-078); not once invoiced, on hold or after close |
 | `invoice.reprinted` | invoice_no, reason, authorised_by: a copy, never a new number; allowed after a close |
+| `receipt.printed` | invoice_no: the original receipt of an invoice issued with no_receipt, printed when the cashier asks on the paid panel (Phase 19 Task 9b); once, and only on such an invoice (a second is a reprint); no drawer kick; allowed after a close and with no shift open |
 | `credit_note.issued` | credit_no, series, against_invoice_no, reason, authorised_by, lines (units or a share, with tax by component), totals: money back on an invoiced bill, never a second invoice; allowed after a close |
 | `refund.issued` | amount, against_payment_id, reason |
 | `order.closed` | closed_by |

@@ -57,7 +57,9 @@ func samplePayloads() []Payload {
 				Gross: inr(8000), Discount: inr(0), OrderDiscount: inr(0), Tax: inr(400), Due: inr(8400)}},
 			Gross: inr(8000), LineDiscounts: inr(0), OrderDiscounts: inr(0), Subtotal: inr(8000), Taxable: inr(8000), Tax: inr(400), Total: inr(8400),
 		}},
+		InvoiceIssued{InvoiceNo: "NF/2026-27/000125", Series: "NF", TaxSnapshot: json.RawMessage(`{}`), NoReceipt: true},
 		InvoiceReprinted{InvoiceNo: "NF/2026-27/000123", Reason: "guest_copy", AuthorisedBy: 2},
+		ReceiptPrinted{InvoiceNo: "NF/2026-27/000125"},
 		BillPrinted{
 			Prices: InvoicePrices{
 				Seller: InvoiceSeller{Name: "Filter Coffee", LegalName: "Filter Coffee LLP", TaxProfile: "gst_in"},
@@ -118,8 +120,9 @@ func TestSamplesCoverEveryType(t *testing.T) {
 	// 19 since invoice.reprinted (ADR-078), 20 since credit_note.issued (ADR-083),
 	// 23 since the table moves (ADR-088), 25 since bump and recall (ADR-090),
 	// 26 since a ticket is started (ADR-175), 27 since a discount can be
-	// removed (ADR-373), 28 since a bill prints before payment (ADR-434).
-	if got, want := len(Types()), 28; got != want {
+	// removed (ADR-373), 28 since a bill prints before payment (ADR-434), 29
+	// since a receipt prints when asked (Phase 19 Task 9b).
+	if got, want := len(Types()), 29; got != want {
 		t.Errorf("Types() has %d types, docs/02-domain.md lists %d", got, want)
 	}
 }

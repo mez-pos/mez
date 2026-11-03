@@ -154,11 +154,14 @@ touches it builds that repository too.
   amount, quick amounts with exact cash first, the tip row, the pad and
   the change in the foot in green, all in view at 768; the 3-step crumb
   gone; the order's lines and totals in the left column.
-- [ ] **Task 9b - After payment.** A Fast Cash setting that completes exact
+- [x] **Task 9b - After payment.** A Fast Cash setting that completes exact
   cash in one tap; the receipt choice (No receipt, Print, Send the e-bill)
   with the venue's default; the paid panel with cash, change, the invoice
   number and the daily number to call (the largest thing after the
   amount), the printed slip beside it, "Next order in 8 s" as a setting.
+  **Send the e-bill moved to Task 15** (2026-11-03): it is the guest
+  receipt page reached from the invoice's QR, which Task 15 builds, and
+  today's page answers only a table's own code, not a counter sale.
 - [ ] **Task 10 - Split.** Guests as columns with their items and what they
   owe, "Shared by 3" on shared lines, the paise on the last guest, one
   progress bar, "Change the split"; by item, equally, by amount.
@@ -201,7 +204,8 @@ touches it builds that repository too.
   rate column; Font B for secondary lines; the round-off line; one QR (UPI
   with the amount on the unpaid bill, the e-bill on the invoice); the 42
   and 32 column variants from the same column model; the back-office
-  preview; the guest receipt page reached from the QR.
+  preview; the guest receipt page reached from the QR, and with it the
+  paid panel's third receipt choice, **Send the e-bill** (from 9b).
 - [ ] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"

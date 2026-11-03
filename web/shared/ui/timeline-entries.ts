@@ -181,6 +181,9 @@ function describe(event: OrderEvent, ctx: Context): Described {
     case "bill.printed":
       // The bill handed over before payment (ADR-434): what it asked for, so a void after it reads against it.
       return { title: "Bill printed", detail: "Not a tax invoice", amount: event.payload.prices.total };
+    case "receipt.printed":
+      // The original receipt, printed on asking when the venue does not print with the payment (ADR-438).
+      return { title: "Receipt printed", detail: event.payload.invoice_no };
   }
 }
 

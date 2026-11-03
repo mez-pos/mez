@@ -36,6 +36,9 @@ const (
 	TypeCreditNoteIssued Type = "credit_note.issued"
 	// A bill printed before payment, with no number (ADR-434).
 	TypeBillPrinted Type = "bill.printed"
+	// An invoice's receipt printed on the cashier's ask, after a payment
+	// that printed none (Phase 19 Task 9b).
+	TypeReceiptPrinted Type = "receipt.printed"
 
 	// Where the order sits (ADR-088).
 	TypeOrderTableChanged Type = "order.table_changed"
@@ -81,6 +84,7 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeInvoiceReprinted: decodeAs[InvoiceReprinted],
 	TypeCreditNoteIssued: decodeAs[CreditNoteIssued],
 	TypeBillPrinted:      decodeAs[BillPrinted],
+	TypeReceiptPrinted:   decodeAs[ReceiptPrinted],
 
 	TypeOrderTableChanged: decodeAs[OrderTableChanged],
 	TypeTablesJoined:      decodeAs[TablesJoined],

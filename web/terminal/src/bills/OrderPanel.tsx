@@ -243,7 +243,22 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
         )}
         {/* As many to a row as the panel's width holds: two rows on a 1024 tablet. */}
         <div className="flex flex-wrap gap-2.5">
-          {can.reprint && (
+          {can.reprint && invoice && !invoice.receipt_printed && (
+            // The venue prints only on asking and this one never printed: its original, not a copy (ADR-438).
+            <Button
+              onClick={() =>
+                commands
+                  .printReceipt(invoice.seq)
+                  .then(() => toast(`Receipt ${invoice.invoice_no} is printing.`, { tone: "success" }))
+                  .catch((err: unknown) => toast(`Couldn't print the receipt: ${err instanceof Error ? err.message : String(err)}`, { tone: "warning" }))
+              }
+              className="flex-auto"
+            >
+              <PrinterIcon aria-hidden="true" size={18} />
+              Print receipt
+            </Button>
+          )}
+          {can.reprint && (!invoice || invoice.receipt_printed) && (
             <Button onClick={() => setOpen({ kind: "reprint" })} className="flex-auto">
               <PrinterIcon aria-hidden="true" size={18} />
               Reprint receipt

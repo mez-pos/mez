@@ -12,6 +12,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/invoice"
+	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/payment"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -108,6 +109,9 @@ type venue struct {
 	// TipMaxPercent is the tip ceiling: a tip over this percent of its
 	// payment needs a manager (ADR-261).
 	TipMaxPercent int64
+	// NoReceipt is the till's "Only when asked" (Phase 19 Task 9b): an
+	// invoice issued here prints no receipt with its payment.
+	NoReceipt bool
 }
 
 // VenueTaxes is how the venue's orders are taxed, read through q, the same
@@ -180,6 +184,7 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 		PayMode:   payModeOf(settings[SettingPayMode]),
 
 		TipMaxPercent: int64(TipMaxPercentOf(settings[SettingTipMaxPercent])),
+		NoReceipt:     menu.TillReceiptOf(settings[menu.SettingTillReceipt]) == menu.TillReceiptNone,
 	}, nil
 }
 

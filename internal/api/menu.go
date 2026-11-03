@@ -85,6 +85,14 @@ type menuResponse struct {
 	// order (Phase 19 Task 7): the defaults until the venue edits them, empty
 	// when it wants none. Changing them moves the version.
 	TillQuickNotes []string `json:"till_quick_notes"`
+	// What the till does after a payment (Phase 19 Task 9b), always sent
+	// with the defaults until the venue chooses: "Fast Cash" (exact cash
+	// completes the payment in one tap), when the receipt prints, and the
+	// paid panel's countdown to the next order in seconds, 0 for off.
+	// Changing any of them moves the version.
+	TillFastCash         bool             `json:"till_fast_cash"`
+	TillReceipt          menu.TillReceipt `json:"till_receipt"`
+	TillNextOrderSeconds int              `json:"till_next_order_seconds"`
 
 	Stations       []stationResponse       `json:"stations"`
 	Courses        []courseResponse        `json:"courses"`
@@ -166,8 +174,15 @@ func toMenuResponse(m menu.Menu) menuResponse {
 	if notes == nil {
 		notes = []string{}
 	}
+	// A menu built without a receipt choice (a test's) prints, as a venue
+	// that never chose does.
+	receipt := m.TillReceipt
+	if receipt == "" {
+		receipt = menu.TillReceiptPrint
+	}
 	out := menuResponse{
 		Version: m.Version, Currency: m.Currency, TillPhotos: m.TillPhotos, TillQuickNotes: notes,
+		TillFastCash: m.TillFastCash, TillReceipt: receipt, TillNextOrderSeconds: m.TillNextOrderSeconds,
 		Stations:       make([]stationResponse, len(m.Stations)),
 		Courses:        make([]courseResponse, len(m.Courses)),
 		Categories:     make([]categoryResponse, len(m.Categories)),

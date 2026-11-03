@@ -87,7 +87,7 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	}
 	p.invoiced = true
 	p.s.Invoiced = true
-	p.s.Invoices = append(p.s.Invoices, Invoice{Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series})
+	p.s.Invoices = append(p.s.Invoices, Invoice{Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt})
 	return nil
 }
 
@@ -268,6 +268,25 @@ func (p *projector) printBill(pl BillPrinted) error {
 	return nil
 }
 
+// printReceipt records the original receipt of an invoice printed on the
+// cashier's ask (Phase 19 Task 9b). It must be an invoice of this order whose
+// receipt has not printed: one issued with a receipt printed it with the
+// payment, and a second ask is a copy, which needs an approval.
+func (p *projector) printReceipt(pl ReceiptPrinted) error {
+	for i := range p.s.Invoices {
+		inv := &p.s.Invoices[i]
+		if inv.InvoiceNo != pl.InvoiceNo {
+			continue
+		}
+		if inv.ReceiptPrinted {
+			return fmt.Errorf("%w: %s", ErrReceiptPrinted, pl.InvoiceNo)
+		}
+		inv.ReceiptPrinted = true
+		return nil
+	}
+	return fmt.Errorf("%w: %q", ErrInvoiceNotFound, pl.InvoiceNo)
+}
+
 // reprint records a copy of an issued invoice. It changes no money and
 // allocates no number; it only counts, so a Z-report can show reprints.
 func (p *projector) reprint(pl InvoiceReprinted) error {
@@ -276,6 +295,9 @@ func (p *projector) reprint(pl InvoiceReprinted) error {
 	}
 	for i := range p.s.Invoices {
 		if p.s.Invoices[i].InvoiceNo == pl.InvoiceNo {
+			if !p.s.Invoices[i].ReceiptPrinted {
+				return ErrReceiptNotPrinted
+			}
 			p.s.Invoices[i].Reprints++
 			return nil
 		}

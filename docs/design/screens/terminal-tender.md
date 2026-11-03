@@ -48,8 +48,12 @@ middle, and once the bill is paid a panel on the right.
     the quick amounts: **Exact** named first with the sum to the rupee
     (**Exact + tip** once a tip is chosen, the bill and the tip), then
     the next round sums above it, and **Custom**, as many to a row as the
-    column holds (two rows at 1024, one at 1366). For card and UPI, one
-    line: "Collect, take it on the card machine, then mark it paid."
+    column holds (two rows at 1024, one at 1366). With the venue's **Fast
+    Cash** on (ADR-438), the first reads **Pay exact** in ink and pays the
+    bill in that tap, through the same send as Complete payment; only with
+    no tip and nothing in the way (with a tip it is Exact + tip and fills
+    the amount). For card and UPI, one line: "Collect, take it on the card
+    machine, then mark it paid."
   - **The tip row:** "Tip" and one line of words ("Out of the change, never
     part of the bill." for cash, "Charged with the bill, kept apart from
     it." for card and UPI); then 5%, 10% and 15%, each with what it comes
@@ -124,7 +128,7 @@ tabs, its head, padding and foot trimmed (`short:`). By item, the
 chips and four or more unassigned items show without a scroll; the guests'
 cards are under them, one across at 1024 and two at 1366.
 
-**Paid** (Task 9b redraws it):
+**Paid** (ADR-438):
 
 - **Middle:** the invoice as issued (`InvoicePreview`), a paper slip the
   shape of the 80mm receipt: the seller and registration, "Tax invoice" and
@@ -136,17 +140,27 @@ cards are under them, one across at 1024 and two at 1366.
   queue: "The receipt printed on Counter.", "...is printing on Counter.",
   "...has not printed yet: Counter did not answer. It tries again by
   itself.", or, in danger, "No receipt printed: this venue has no receipt
-  printer. A manager adds one in the back office." (TILL-19, ADR-394); then
-  "Print receipt prints a copy marked DUPLICATE and keeps the number."
-- **Right, `w-rail`, on the sunken ground:** **Payment successful** in the
-  serif's heading ink (ADR-381: terracotta asks for attention a paid bill
-  does not need), the amount paid large, "Paid for INV/26-27/000041" (the
-  order's name: its invoice number, never its `ord_` id, TILL-8) with where, how
-  served and by what; tips, apart; **Change to return** when cash is owed
-  back; a script thank-you; a table's lines the kitchen has not seen, as a
-  warning with **Send now** (TILL-1); **Print receipt**; and **Next order**
-  (terracotta, 56px), New order until ADR-383. Its gaps step down on a short
-  screen.
+  printer. A manager adds one in the back office." (TILL-19, ADR-394); and,
+  once the original is on paper, "Print a copy prints one marked DUPLICATE
+  and keeps the number." Over the slip, **Paid in full** in Geist.
+- **Right, `w-rail`, on the sunken ground:** **Paid · Cash** (how it was
+  paid) in the success ink with a tick; the amount paid at display size;
+  **Call #0028**, the daily number at `text-number`, the largest thing
+  after the amount, the number the guest is called by (none for an order
+  from before numbers); then rows: **Cash** (what cash paid of the bill:
+  the server keeps that, not the notes handed over), **Change** in green
+  when cash is owed back, **Tips, apart from the bill**, and **Invoice**
+  with its number. A table's lines the kitchen has not seen, as a warning
+  with **Send now** (TILL-1). **The receipt:** when the venue prints only
+  on asking and the original has not printed, **No receipt** shown chosen
+  and **Print**, which prints the original, once; otherwise **Print a
+  copy**, a reprint (DUPLICATE, a manager's call). **Next order** (ink,
+  56px); under it, when the venue's countdown is on, "Next order in 8 s"
+  and **Stay**. The countdown stops on any tap or key on the paid screen,
+  with an error, while closing, and over a table's unsent warning; Stay
+  stops it. No serif, no script, no slogan: a working screen carries no
+  decoration (ADR-425). Its gaps step down on a short screen; at 1024 it
+  has nothing to scroll and Next order is in view.
 - **Lines the kitchen has not seen** (TILL-1, ADR-383), over Select payment
   method: on a counter sale with no table a quiet line, "2 items go to the
   kitchen with the payment"; on a table's ticket a warning in the warning
@@ -207,6 +221,7 @@ cards are under them, one across at 1024 and two at 1366.
 | Tap a field | The pad types into it | | |
 | Pad keys | Digits shift in from the right | | Card and UPI cannot type past the balance; the first digit starts a following amount afresh |
 | A quick amount | Cash received becomes it | | The change shows at once, in the foot. With a tip, the exact sum is the bill and the tip |
+| Pay exact (Fast Cash on, no tip) | Sends the exact cash at once, as Complete payment would | `payment.tendered`, `invoice.issued` | The paid screen |
 | A tip percentage | Sets the tip; a second tap takes it off | | The pay button's sum moves |
 | Custom tip | The pad types into it; a preset tip is cleared first | | A ring while it is the pad's field |
 | Complete payment (cash) | Sends the payment | `payment.tendered` | Paid in full: the paid screen. Otherwise the Received card |
@@ -218,8 +233,10 @@ cards are under them, one across at 1024 and two at 1366.
 | Collect on a card | The payment tab for that share | | Paid, the card says so and the next share is green |
 | Change the split | Drops the split | | The whole balance again |
 | The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | The paid screen |
-| Print receipt | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
-| Next order | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order |
+| Print (the receipt, venue prints on asking) | Prints the original receipt, once | `receipt.printed` | Print a copy takes its place. No receipt printer: "There is no printer set up for this..." and nothing recorded |
+| Print a copy | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
+| Next order, or the countdown reaching nothing | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order |
+| Stay, or any tap or key on the paid screen | Stops the countdown | | Next order waits for a tap |
 | Send now | Sends a table's waiting lines to their stations | `ticket.sent` | The warning goes |
 | Add discount, Add order note | The order screen's sheets | `discount.applied`, `note.added` | The totals redraw |
 | Back to order | Returns to the order screen | | The order shows its payments and balance |
@@ -240,7 +257,9 @@ cards are under them, one across at 1024 and two at 1366.
   bill changed after it was split. Change the split and make it again." and
   no share can be collected.
 - **Paid with no invoice:** the paid screen offers **Issue the invoice**, and New
-  Order waits with "Issue the invoice first."
+  Order waits with "Issue the invoice first." No countdown runs.
+- **Paid, receipt on asking:** No receipt shown chosen and Print; with cash
+  the drawer still opens (a drawer-only job, no paper).
 - **Moved on another device:** the balance redraws from the stream; a card
   amount above the new balance is lowered to it.
 - **Permission denied:** a payment needs `payment.take`; a reprint needs an
@@ -290,9 +309,9 @@ and D08b UPI Card States (line 751). Left out, and why:
 - **"Table 6 is now marked for cleaning":** the table turns To clear when its
   order closes, and Tables shows it.
 
-Changed: "Payment Successful!" in script is **Payment successful** in the
-serif, since a status is never script (tokens.md), with the script on the
-thank-you. What the payment comes to with the tip is on the pay button (ADR-437), not "Charge".
+Changed: "Payment Successful!" in script is **Paid · Cash** with a tick in
+the success ink (ADR-438); the script thank-you and the slogan are gone, as
+a working screen carries no decoration (ADR-425). What the payment comes to with the tip is on the pay button (ADR-437), not "Charge".
 
 Kept, though not drawn (rule 4): the pad, which the design leaves to a
 keyboard; a part payment and its Received card; the reference field; the

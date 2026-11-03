@@ -535,9 +535,6 @@ func (s *Service) Reopen(ctx context.Context, meta Meta, orderID int64, cmd Reop
 	return s.run(ctx, meta, orderID, "reopen", cmd, one(order.OrderReopened(cmd)))
 }
 
-// issueInvoice allocates a number and records it, inside tx. The domain
-// refuses the event if the bill is not settled or already invoiced, and the
-// rollback then returns the number: no gap either way.
 // issueInvoiceRounded is issueInvoice with the cash rounding the settling
 // tender carries (ADR-377), so the invoice says what was paid.
 func issueInvoiceRounded(ctx context.Context, tx *db.OrderTx, v venue, at time.Time, rounding money.Amount) (order.InvoiceIssued, error) {
@@ -551,6 +548,11 @@ func issueInvoiceRounded(ctx context.Context, tx *db.OrderTx, v venue, at time.T
 	return inv, nil
 }
 
+// issueInvoice allocates a number and records it, inside tx. The domain
+// refuses the event if the bill is not settled or already invoiced, and the
+// rollback then returns the number: no gap either way. The venue's receipt
+// choice is read in the same transaction, so the invoice says whether its
+// receipt printed with it (Phase 19 Task 9b).
 func issueInvoice(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) (order.InvoiceIssued, error) {
 	issued, err := invoice.Issue(ctx, tx.Invoices(), v.Series, tx.VenueID, at, v.Location)
 	if err != nil {
@@ -565,5 +567,6 @@ func issueInvoice(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) (o
 	}
 	return order.InvoiceIssued{
 		InvoiceNo: issued.InvoiceNo, Series: v.Series.Code, TaxSnapshot: snapshot, Prices: pricesOf(tx.State, v.Seller),
+		NoReceipt: v.NoReceipt,
 	}, nil
 }

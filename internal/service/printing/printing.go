@@ -1,7 +1,9 @@
 // Package printing decides what an order's events print (phase 07, Task
-// 5b, ADR-081): a receipt when an invoice is issued, a DUPLICATE when one is
-// reprinted, a kitchen ticket for each ticket sent to a station that has a
-// printer. It lays each out with
+// 5b, ADR-081): a receipt when an invoice is issued (or, at a venue that
+// prints one only when asked, the drawer's kick alone when cash was taken,
+// and the receipt when it is asked for), a DUPLICATE when one is reprinted,
+// a kitchen ticket for each ticket sent to a station that has a printer. It
+// lays each out with
 // escpos, finds its printer, and queues it with printq, all inside the
 // transaction that appends the events. So a job exists exactly when its
 // event does: a payment that commits has its receipt queued, and one that
@@ -61,9 +63,15 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 		)
 		switch pl := e.Payload.(type) {
 		case order.InvoiceIssued:
-			j, err = receipt(ctx, tx, in, e, pl, false)
+			if pl.NoReceipt {
+				j, ok, err = drawer(ctx, tx, in, e, pl)
+			} else {
+				j, err = receipt(ctx, tx, in, e, pl, false, tookCash(in.State))
+			}
 		case order.InvoiceReprinted:
 			j, err = duplicate(ctx, tx, in, e, pl)
+		case order.ReceiptPrinted:
+			j, err = asked(ctx, tx, in, e, pl)
 		case order.BillPrinted:
 			j, err = bill(ctx, tx, in, e, pl)
 		case order.TicketSent:
@@ -88,7 +96,9 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 	return len(jobs), nil
 }
 
-func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued, dup bool) (printq.Job, error) {
+// receipt lays out an invoice's receipt: a copy marked DUPLICATE when dup,
+// and opening the drawer first when kick.
+func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued, dup, kick bool) (printq.Job, error) {
 	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Receipt, "")
 	if err != nil {
 		return printq.Job{}, err
@@ -105,10 +115,7 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	}
 	r := escpos.Receipt{
 		InvoiceNo: pl.InvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
-		Taxes: detail.Components, Tenders: in.State.Tenders, Copy: dup, Template: tpl,
-		// The drawer opens with the original, when cash was taken; a copy
-		// is paper only.
-		Kick: !dup && tookCash(in.State),
+		Taxes: detail.Components, Tenders: in.State.Tenders, Copy: dup, Template: tpl, Kick: kick,
 	}
 	if pl.Prices != nil {
 		r.Prices = *pl.Prices
@@ -156,21 +163,54 @@ func bill(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl orde
 	return job(in, e, route, printjob.Receipt, label, "", data, layoutErr), nil
 }
 
+// duplicate is a copy of an invoice: paper only, the drawer stays shut.
 func duplicate(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceReprinted) (printq.Job, error) {
+	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, true)
+}
+
+// asked is the original receipt of an invoice issued with none, printed on
+// the cashier's ask (Phase 19 Task 9b): not a copy, and no drawer kick, as
+// the drawer opened with the payment.
+func asked(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.ReceiptPrinted) (printq.Job, error) {
+	return fromOriginal(ctx, tx, in, e, pl.InvoiceNo, false)
+}
+
+// fromOriginal lays out invoiceNo's receipt from its own invoice.issued,
+// which is earlier in the stream, as the job of the event e that asked.
+func fromOriginal(ctx context.Context, tx *gen.Queries, in Input, e order.Event, invoiceNo string, dup bool) (printq.Job, error) {
 	stream, err := in.Stream(ctx)
 	if err != nil {
 		return printq.Job{}, err
 	}
 	for _, orig := range stream {
-		if issued, ok := orig.Payload.(order.InvoiceIssued); ok && issued.InvoiceNo == pl.InvoiceNo {
-			// The copy shows when the invoice was issued, not when it was
-			// copied: it is the same invoice.
-			j, err := receipt(ctx, tx, in, orig, issued, true)
+		if issued, ok := orig.Payload.(order.InvoiceIssued); ok && issued.InvoiceNo == invoiceNo {
+			// It shows when the invoice was issued, not when it was printed:
+			// it is the same invoice.
+			j, err := receipt(ctx, tx, in, orig, issued, dup, false)
 			j.EventSeq = e.Seq
 			return j, err
 		}
 	}
-	return printq.Job{}, fmt.Errorf("printing: order %d has no invoice %s to reprint", in.OrderID, pl.InvoiceNo)
+	return printq.Job{}, fmt.Errorf("printing: order %d has no invoice %s to print", in.OrderID, invoiceNo)
+}
+
+// drawer is what an invoice issued with no receipt prints (Phase 19 Task
+// 9b): nothing, unless cash was taken, when the receipt printer's drawer is
+// kicked with no paper, so the change can be given. With no receipt printer
+// there is no drawer to open, and nothing is queued.
+func drawer(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.InvoiceIssued) (printq.Job, bool, error) {
+	if !tookCash(in.State) {
+		return printq.Job{}, false, nil
+	}
+	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Receipt, "")
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	if route.PrinterID == 0 {
+		return printq.Job{}, false, nil
+	}
+	data, kickErr := escpos.DrawerKick()
+	return job(in, e, route, printjob.Receipt, "Drawer "+pl.InvoiceNo, "", data, kickErr), true, nil
 }
 
 // kitchen is the ticket a send prints, and whether it prints one at all. A

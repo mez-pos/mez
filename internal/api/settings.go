@@ -26,7 +26,7 @@ type Settings interface {
 	UpdateReceipt(ctx context.Context, venueID int64, in settings.ReceiptInput) error
 	Payments(ctx context.Context, venueID int64) (settings.Payments, error)
 	UpdatePayments(ctx context.Context, venueID int64, in settings.PaymentsInput) error
-	Till(ctx context.Context, venueID int64) (settings.TillInput, error)
+	Till(ctx context.Context, venueID int64) (settings.TillSettings, error)
 	UpdateTill(ctx context.Context, venueID int64, in settings.TillInput) error
 	PreviewReceipt(ctx context.Context, venueID int64, in settings.ReceiptInput, paperMM int) (settings.ReceiptPreview, error)
 	CreateTaxClass(ctx context.Context, venueID int64, in settings.TaxClassInput) (int64, error)

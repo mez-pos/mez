@@ -224,6 +224,10 @@ type Invoice struct {
 	InvoiceNo string
 	Series    string
 	Reprints  int // copies printed since, each an invoice.reprinted
+	// ReceiptPrinted is true once its original receipt has printed: with
+	// the payment, unless the invoice was issued with NoReceipt, or on the
+	// cashier's ask after it (receipt.printed, Phase 19 Task 9b).
+	ReceiptPrinted bool
 }
 
 // Totals are the money of the order, all in its currency.

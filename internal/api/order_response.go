@@ -121,6 +121,10 @@ type invoiceResponse struct {
 	InvoiceNo string `json:"invoice_no"`
 	Series    string `json:"series"`
 	Reprints  int    `json:"reprints"`
+	// ReceiptPrinted is whether its original receipt has printed: with the
+	// payment, or once asked for at a venue that prints one only when asked
+	// (Phase 19 Task 9b). False, the paid panel offers Print receipt.
+	ReceiptPrinted bool `json:"receipt_printed"`
 }
 
 type discountResponse struct {
@@ -234,7 +238,7 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 	}
 	out.Invoices = make([]invoiceResponse, len(s.Invoices))
 	for i, in := range s.Invoices {
-		out.Invoices[i] = invoiceResponse{Seq: in.Seq, InvoiceNo: in.InvoiceNo, Series: in.Series, Reprints: in.Reprints}
+		out.Invoices[i] = invoiceResponse{Seq: in.Seq, InvoiceNo: in.InvoiceNo, Series: in.Series, Reprints: in.Reprints, ReceiptPrinted: in.ReceiptPrinted}
 	}
 	// A discount removed (ADR-373) is history, which the timeline shows;
 	// the order as it stands has no such discount.

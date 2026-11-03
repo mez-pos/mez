@@ -273,3 +273,161 @@ func TestTillQuickNotesKey(t *testing.T) {
 		}
 	}
 }
+
+// TestTillAfterPaymentTravelsWithTheMenu: a new venue's till has Fast Cash
+// off, prints the receipt with the payment and counts 8 seconds to the next
+// order (Phase 19 Task 9b). Each is saved through the menu's write path and
+// handed to the till with the menu; a save that leaves one out keeps it, so
+// a back office from before Task 9b changes none of them; a default is
+// stored as no key.
+func TestTillAfterPaymentTravelsWithTheMenu(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	var told []int64
+	s.onChange = func(v int64) { told = append(told, v) }
+	yes, none, withPay := true, menu.TillReceiptNone, menu.TillReceiptPrint
+	seconds := func(n int) *int { return &n }
+
+	got, err := s.Till(ctx, 1)
+	if err != nil || got.FastCash || got.Receipt != menu.TillReceiptPrint || got.NextOrderSeconds != menu.DefaultNextOrderSeconds {
+		t.Fatalf("a new venue: %+v, %v", got, err)
+	}
+	before, err := d.Menu(ctx, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.TillFastCash || before.TillReceipt != menu.TillReceiptPrint || before.TillNextOrderSeconds != menu.DefaultNextOrderSeconds {
+		t.Fatalf("a new venue's menu: %v %q %d", before.TillFastCash, before.TillReceipt, before.TillNextOrderSeconds)
+	}
+
+	type stored struct{ fast, receipt, seconds string } // "" is no key
+	steps := []struct {
+		name   string
+		in     TillInput
+		fast   bool
+		rcpt   menu.TillReceipt
+		secs   int
+		stored stored
+		moves  bool
+	}{
+		{"fast cash on", TillInput{FastCash: &yes}, true, withPay, 8, stored{"true", "", ""}, true},
+		{"only when asked", TillInput{Receipt: &none}, true, none, 8, stored{"true", "none", ""}, true},
+		{"twelve seconds", TillInput{NextOrderSeconds: seconds(12)}, true, none, 12, stored{"true", "none", "12"}, true},
+		{"photos alone keep them", TillInput{ShowPhotos: true}, true, none, 12, stored{"true", "none", "12"}, true},
+		{"the same again moves nothing", TillInput{ShowPhotos: true, FastCash: &yes, Receipt: &none, NextOrderSeconds: seconds(12)}, true, none, 12, stored{"true", "none", "12"}, false},
+		{"off", TillInput{ShowPhotos: true, NextOrderSeconds: seconds(0)}, true, none, 0, stored{"true", "none", "0"}, true},
+		{"the defaults again", TillInput{ShowPhotos: true, FastCash: new(bool), Receipt: &withPay, NextOrderSeconds: seconds(8)}, false, withPay, 8, stored{}, true},
+	}
+	version, moves := before.Version, 0
+	for _, step := range steps {
+		if err := s.UpdateTill(ctx, 1, step.in); err != nil {
+			t.Fatalf("%s: %v", step.name, err)
+		}
+		got, err := s.Till(ctx, 1)
+		if err != nil || got.FastCash != step.fast || got.Receipt != step.rcpt || got.NextOrderSeconds != step.secs {
+			t.Fatalf("%s: read back %+v, %v", step.name, got, err)
+		}
+		m, err := d.Menu(ctx, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.TillFastCash != step.fast || m.TillReceipt != step.rcpt || m.TillNextOrderSeconds != step.secs {
+			t.Errorf("%s: the menu says %v %q %d", step.name, m.TillFastCash, m.TillReceipt, m.TillNextOrderSeconds)
+		}
+		want := version
+		if step.moves {
+			want, moves = version+1, moves+1
+		}
+		if m.Version != want {
+			t.Errorf("%s: the menu's version went from %d to %d, want %d", step.name, version, m.Version, want)
+		}
+		version = m.Version
+		have := stored{
+			entry(t, s, menu.SettingTillFastCash).Value,
+			entry(t, s, menu.SettingTillReceipt).Value,
+			entry(t, s, menu.SettingTillNextOrderSeconds).Value,
+		}
+		if have != step.stored {
+			t.Errorf("%s: stored %+v, want %+v", step.name, have, step.stored)
+		}
+	}
+	if len(told) != moves {
+		t.Errorf("the tills were told %v, want once per change (%d)", told, moves)
+	}
+}
+
+// TestTillAfterPaymentRefused: a receipt choice the till does not know, or a
+// countdown it cannot run, is refused under its field, and nothing else in
+// the same save is written.
+func TestTillAfterPaymentRefused(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	s.onChange = func(int64) { t.Error("the tills were told of a refused save") }
+	email := menu.TillReceipt("email")
+	yes := true
+	seconds := func(n int) *int { return &n }
+	cases := []struct {
+		name  string
+		in    TillInput
+		field string
+		says  string
+	}{
+		{"an unknown receipt", TillInput{FastCash: &yes, Receipt: &email}, "receipt", "print or none"},
+		{"an empty receipt", TillInput{Receipt: new(menu.TillReceipt)}, "receipt", "print or none"},
+		{"two seconds", TillInput{FastCash: &yes, NextOrderSeconds: seconds(2)}, "next_order_seconds", "0 for off"},
+		{"thirty one seconds", TillInput{NextOrderSeconds: seconds(31)}, "next_order_seconds", "from 3 to 30"},
+		{"less than nothing", TillInput{NextOrderSeconds: seconds(-1)}, "next_order_seconds", "from 3 to 30"},
+	}
+	for _, tc := range cases {
+		err := s.UpdateTill(ctx, 1, tc.in)
+		var inv *Invalid
+		if !errors.As(err, &inv) || inv.Field != tc.field || !strings.Contains(inv.Message, tc.says) {
+			t.Errorf("%s: %v", tc.name, err)
+		}
+	}
+	if v, err := d.Queries().MenuVersion(ctx, 1); err != nil || v != 1 {
+		t.Errorf("a refused save moved the menu to %d, %v", v, err)
+	}
+	if got, err := s.Till(ctx, 1); err != nil || got.FastCash {
+		t.Errorf("a refused save turned Fast Cash on: %+v, %v", got, err)
+	}
+}
+
+// TestTillAfterPaymentKeys: through the settings list each key takes only
+// what the till can use, and shows its default while unset.
+func TestTillAfterPaymentKeys(t *testing.T) {
+	s, _ := newService(t)
+	ctx := context.Background()
+	defaults := map[string]string{
+		menu.SettingTillFastCash: "false", menu.SettingTillReceipt: "print", menu.SettingTillNextOrderSeconds: "8",
+	}
+	for key, want := range defaults {
+		if e := entry(t, s, key); e.Set || e.Default != want {
+			t.Errorf("a new venue's %s: %+v", key, e)
+		}
+	}
+	cases := []struct {
+		key, value string
+		ok         bool
+	}{
+		{menu.SettingTillFastCash, "true", true},
+		{menu.SettingTillFastCash, "yes", false},
+		{menu.SettingTillReceipt, "none", true},
+		{menu.SettingTillReceipt, "print", true},
+		{menu.SettingTillReceipt, "email", false},
+		{menu.SettingTillNextOrderSeconds, "0", true},
+		{menu.SettingTillNextOrderSeconds, "3", true},
+		{menu.SettingTillNextOrderSeconds, "30", true},
+		{menu.SettingTillNextOrderSeconds, "2", false},
+		{menu.SettingTillNextOrderSeconds, "31", false},
+		{menu.SettingTillNextOrderSeconds, "08", false},
+		{menu.SettingTillNextOrderSeconds, "eight", false},
+	}
+	for _, tc := range cases {
+		err := s.Set(ctx, 1, map[string]string{tc.key: tc.value})
+		var inv *Invalid
+		if tc.ok != (err == nil) || (!tc.ok && !errors.As(err, &inv)) {
+			t.Errorf("%s = %q: %v", tc.key, tc.value, err)
+		}
+	}
+}
