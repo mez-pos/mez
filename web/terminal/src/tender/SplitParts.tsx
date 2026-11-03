@@ -29,7 +29,7 @@ export function SplitFrame({ title, totalLabel, total, mode, aside, footer, chil
   return (
     <section aria-label="Split bill" className="flex min-h-96 flex-1 flex-col overflow-hidden rounded-sheet border border-line bg-canvas shadow-card">
       <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-1 border-b border-line bg-chrome px-6 py-1 short:min-h-14 short:px-4">
-        {/* Below 1280 "Split bill" gives way so the mode fits on the one row: the step strip above says it. */}
+        {/* Below 1280 "Split bill" gives way so the mode fits on the one row: the tabs above say it. */}
         <h2 className="min-w-0 truncate font-serif text-xl">
           <span className="max-xl:sr-only">Split bill · </span>
           {title}

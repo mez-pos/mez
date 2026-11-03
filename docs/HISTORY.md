@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 7: the item dialog**, 2026-11-03 (ADR-435). 720px, no
+photo pane and no Popular pill; the head one line (name, description cut
+to fit, price, Close). Each group is a row with a chip, "Required · pick
+1" mustard until met then green, "Optional · up to 2" quiet until a pick;
+options are 48px rows three across, the surcharge under the name. Course
+is a segmented control; the venue's quick notes (`till.quick_notes`, four
+by default, edited in Settings, On the till) toggle above a one-line note,
+and the kitchen reads "No onion, Pack to go, well done". A three-group
+dish fits 768 with nothing to scroll.
+
 **Phase 19, Task 6c: print the bill**, 2026-11-03 (ADR-434). Print, a
 56px square first in the rail's foot, prints the bill before payment:
 "BILL - NOT A TAX INVOICE", no number (ADR-078 stands), what has been

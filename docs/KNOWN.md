@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Tender on one screen** (ADR-437, Phase 19 Task 9a; 2026-11-03).
+  Seen on the demo venue, a six-dish counter sale at 1366x768, 1024x768
+  and 1920x1080: nothing scrolls, the tabs, amount, quick amounts, tip
+  row, pad, change and pay button all in view; "Exact ₹610.00" first;
+  ₹700.00 giving "Change ₹90.00" in green; 10% then Custom clearing it;
+  Card, UPI, Split and back to Cash; a cash payment completed. **Not
+  seen:** a split share in use with its strip (its fit at 768), the unsent
+  warning on a table's order with Send now (its fit), a tip that needs a
+  manager (its note under the row, the fit at 768), the waiting, refused,
+  uncertain and received cards under the tabs, the waiter's bill
+  (unchanged), the arrow keys along the tabs, and a screen reader.
+  **Left out:** the order column's lines are still "×1" in the old style,
+  not the rail's collapsed rows; the split card's own redesign (Task 10).
+
 - **Find** (ADR-436, Phase 19 Task 8; 2026-11-03). Seen on the demo
   venue after migration 00060, as the owner at 1366 and 1024: codes set
   through the item API and a taken one refused by name, the tile tags, the

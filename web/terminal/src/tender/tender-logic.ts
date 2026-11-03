@@ -51,6 +51,15 @@ export const tipPercents: readonly number[] = [5, 10, 15];
  * A tip of so many percent of the bill, to the nearest whole unit of the
  * currency: 5% of ₹1,053.00 is ₹53.00, not ₹52.65. Nobody tips in paise.
  */
+/**
+ * Whether a tip is one of the three offered on this bill. A key typed onto
+ * one starts a custom tip afresh: digits shifted onto 10%'s ₹116.00 would
+ * make ₹1,160.05 (ADR-437).
+ */
+export function isOfferedTip(tip: number, bill: number, currency: string): boolean {
+  return tip > 0 && tipPercents.some((percent) => tipFor(bill, percent, currency) === tip);
+}
+
 export function tipFor(bill: number, percent: number, currency: string): number {
   if (bill <= 0 || percent <= 0) return 0;
   const unit = 10 ** exponentOf(currency);

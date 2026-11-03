@@ -150,7 +150,7 @@ touches it builds that repository too.
 - [x] **Task 8 - Find.** `/` focuses search on a keyboard; a shortcode
   field on the item (optional, shown on the tile when set) rings up by
   typing "2 fc"; a typed quantity then a tapped dish.
-- [ ] **Task 9a - Tender on one screen.** Cash, Card, UPI and Split as tabs;
+- [x] **Task 9a - Tender on one screen.** Cash, Card, UPI and Split as tabs;
   amount, quick amounts with exact cash first, the tip row, the pad and
   the change in the foot in green, all in view at 768; the 3-step crumb
   gone; the order's lines and totals in the left column.

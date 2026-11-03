@@ -19,6 +19,7 @@ import {
   approvalRefused,
   tipApprovalAsked,
   tipCeiling,
+  isOfferedTip,
   tipFor,
   tipNeedsApproval,
   tipNote,
@@ -191,6 +192,15 @@ describe("chargeLabel", () => {
   ];
   it.each(cases)("%s", (_name, o, want) => {
     expect(chargeLabel(o)).toBe(want);
+  });
+});
+
+describe("isOfferedTip", () => {
+  it("knows the three offered tips on this bill, and nothing else", () => {
+    expect(isOfferedTip(tipFor(115_800, 10, "INR"), 115_800, "INR")).toBe(true);
+    expect(isOfferedTip(tipFor(115_800, 15, "INR"), 115_800, "INR")).toBe(true);
+    expect(isOfferedTip(2_000, 115_800, "INR")).toBe(false);
+    expect(isOfferedTip(0, 115_800, "INR")).toBe(false);
   });
 });
 

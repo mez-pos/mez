@@ -4,7 +4,7 @@ Where an order becomes money: a method, the amount, a tip kept apart, a split
 when the guests pay separately, and the invoice at the end. Built in phase 07
 and rebuilt from D07, D08a and D08b in the rebuild's Tasks 8 and 9 (ADR-156,
 ADR-159). `web/terminal/src/tender/`: `PayScreen.tsx`, `PaySummary.tsx`,
-`PaySteps.tsx`, `AmountCard.tsx`, `TipCard.tsx`, `PayStates.tsx`,
+`PayTabs.tsx`, `AmountCard.tsx`, `TipCard.tsx`, `PayStates.tsx`,
 `SplitPanel.tsx`, `SplitShares.tsx`, `SplitParts.tsx`, `InvoicePanel.tsx`,
 `InvoicePreview.tsx`, `PaidPanel.tsx`, `tender-logic.ts`, `split-logic.ts`.
 At `/pay/:id`.
@@ -31,46 +31,47 @@ middle, and once the bill is paid a panel on the right.
   (ADR-381): the totals, tax by tax, as on the order screen, and **Payments
   taken**, a row each ("Paid · Card · 4417", and "Tip, apart from the bill"
   under it), which scroll on their own past about five rows.
-- **The steps**, across the top of the middle: **1 Payment**, **2 Split
-  Bill**, **3 Complete**. The one in hand is green. Payment and Split bill
-  are buttons on the sunken fill; Complete is where a paid bill arrives,
-  never a button, so it is a plain label with no fill. A paid bill shows no
-  strip: "Paid in full" heads the invoice (ADR-381), so nothing wraps beside
+- **The tabs**, across the top of the middle (T08, ADR-437): **Cash**,
+  **Card**, **UPI** and **Split**, one segmented row, 48px, each with its
+  icon, the chosen one in ink. They take the place of the three steps and
+  the method tiles: Split is a way to pay, not a step. A paid bill shows no
+  tabs: "Paid in full" heads the invoice (ADR-381), so nothing wraps beside
   the paid panel at 1024.
 
-**Step 1, Payment:**
+**The payment tab** (Cash, Card or UPI), one screen with nothing to scroll:
 
-- **Select payment method:** three tiles, **Cash**, **Card**, **UPI**, the
-  chosen one the green tint.
-- Under them, three cards. From 1536px they sit side by side: the amount,
-  the tip (`--rail`) and the pad (`--side`). Below 1536px (ADR-381) the pad
-  (`--panel`) sits beside the amount, so an odd sum is keyed with the amount
-  to collect in view, and the tip goes under both, as wide as the two, its
-  choices and its sums in two columns:
-  - **Amount:** "Amount to collect" (or "This share") and the figure large;
-    a field the pad types into, "Amount received" for cash, "Amount" for card
-    and UPI. For cash, the quick amounts: the exact sum, then the next round
-    sums above it, and **Custom**, as many to a row as the card holds; and,
-    from 1536px, **Change to return** in a green box. For card and UPI, one
+- **Down the left, the amount and the tip; the pad (`--panel`) beside
+  them**, so an odd sum is keyed with the amount to collect in view.
+  - **The amount:** "Amount to collect" (or "This share") with the figure
+    at the total's size on the same line; under it the field the pad types
+    into, "Amount received" for cash, "Amount" for card and UPI. For cash,
+    the quick amounts: **Exact** named first with the sum to the rupee
+    (**Exact + tip** once a tip is chosen, the bill and the tip), then
+    the next round sums above it, and **Custom**, as many to a row as the
+    column holds (two rows at 1024, one at 1366). For card and UPI, one
     line: "Collect, take it on the card machine, then mark it paid."
-  - **Add a tip?:** 5%, 10% and 15%, each with what it comes to, the chosen
-    one mustard; **Custom amount**, a field the pad types into; then Bill,
-    Tip and **To collect**.
+  - **The tip row:** "Tip" and one line of words ("Out of the change, never
+    part of the bill." for cash, "Charged with the bill, kept apart from
+    it." for card and UPI); then 5%, 10% and 15%, each with what it comes
+    to, the chosen one mustard, and **Custom**, which the pad types into:
+    a ring when it is the pad's field (ADR-403), mustard with its amount
+    once keyed, and a tap on it clears a preset first, so digits are never
+    shifted onto 10%'s sum. A tip over the ceiling says so under the row.
+    What the payment comes to with the tip is on the pay button.
   - **The pad** (`NumPad`, amount layout), typing into whichever field was
     last tapped.
 - **The foot, kept in sight:** once the cash handed over covers what is
-  owed, **Change ₹40.00** in the total's serif and the success ink, at
-  every size (ADR-381); otherwise what is in the way, or "A part payment:
-  ₹200.00 stays owed."; and the one primary, 56px: **Complete payment ·
-  ₹1,158.00** for cash, **Collect by Card · ₹1,158.00** for card and UPI.
+  owed, **Change ₹40.00** at the total's size, semibold, in the success ink,
+  at every size (TILL-4, ADR-381); otherwise what is in the way, or "A part
+  payment: ₹200.00 stays owed."; and the one primary, 56px: **Complete
+  payment · ₹1,158.00** for cash, **Collect by Card · ₹1,158.00** for card
+  and UPI.
 
-**At 1024x768 and 1366x768** (`short:`): the step strip is 48px, the
-method tiles 56px with the icon beside the word, and the cards' padding
-and gaps step down. With cash and a quick amount chosen, the amount to
-collect, the quick amounts, the pad, the change in the foot and the paying
-button are all in view without a scroll; the tip card starts under them
-and is a scroll away. At 1024 the quick amounts take two rows (three,
-then two); at 1366 one row.
+**At 1024x768, 1366x768 and 1920x1080** the tabs, the amount, the quick
+amounts, the tip row, the pad, the change and the pay button are all in
+view with nothing to scroll (ADR-437). No serif, and no three columns from
+1536: the change is in the foot at every size, so the green box beside the
+amount went.
 
 **After Collect, for card and UPI** (D08b), one card in the middle:
 
@@ -88,13 +89,13 @@ then two); at 1366 one row.
   change to return, "₹553.00 is still owed on this bill.", and **Next
   payment** or **Next share**.
 
-**Step 2, Split bill** (D08a), a card filling the middle:
+**The Split tab** (D08a), a card filling the middle under the tabs:
 
 - **The head:** "Split bill · Table T4", the mode, and the total, or "Still
   owed" after a payment. The mode is a segmented control (ADR-381): **By
   item**, **Equally**, **Custom amounts**, the chosen one the green tint,
   their icons from 1280px. Below 1280px "Split bill ·" gives way (it is
-  still read aloud) so the head stays one row: the step strip above says it.
+  still read aloud) so the head stays one row: the tabs above say it.
 - **Left, a column (`w-panel`) for what the mode needs:**
   - By item: **Guests** on a stepper (2 to 19), "Tap an item to give it to
     Guest 1, or share it between everyone.", and "Assign every item before
@@ -115,15 +116,15 @@ then two); at 1366 one row.
 - **A split in use:** the mode named in the head as a plain pill; the same
   cards, with **Collect ₹355.00** on each not yet paid, the next one green;
   "1 of 3 paid" and **Change the split** in the left column. Collect goes to
-  step 1 for that share alone, which carries a strip saying whose share it
+  the payment tab for that share alone, which carries a strip saying whose share it
   is and **All shares**.
 
 **At 1024x768 and 1366x768** the split card fills the middle under the
-step strip, its head, padding and foot trimmed (`short:`). By item, the
+tabs, its head, padding and foot trimmed (`short:`). By item, the
 chips and four or more unassigned items show without a scroll; the guests'
 cards are under them, one across at 1024 and two at 1366.
 
-**Step 3, Complete:**
+**Paid** (Task 9b redraws it):
 
 - **Middle:** the invoice as issued (`InvoicePreview`), a paper slip the
   shape of the 80mm receipt: the seller and registration, "Tax invoice" and
@@ -202,20 +203,21 @@ cards are under them, one across at 1024 and two at 1366.
 
 | Action | Does | Emits | Then |
 |---|---|---|---|
-| Tap a method | Chooses it; clears the tip and the reference | | Cash starts at nothing; card and UPI at the balance |
+| Tap Cash, Card or UPI | Chooses it; clears the tip and the reference | | Cash starts at nothing; card and UPI at the balance |
 | Tap a field | The pad types into it | | |
 | Pad keys | Digits shift in from the right | | Card and UPI cannot type past the balance; the first digit starts a following amount afresh |
 | A quick amount | Cash received becomes it | | The change shows at once, in the foot. With a tip, the exact sum is the bill and the tip |
-| A tip percentage | Sets the tip; a second tap takes it off | | To collect moves |
-| Complete payment (cash) | Sends the payment | `payment.tendered` | Paid in full: step 3. Otherwise the Received card |
+| A tip percentage | Sets the tip; a second tap takes it off | | The pay button's sum moves |
+| Custom tip | The pad types into it; a preset tip is cleared first | | A ring while it is the pad's field |
+| Complete payment (cash) | Sends the payment | `payment.tendered` | Paid in full: the paid screen. Otherwise the Received card |
 | Collect by Card or UPI | Starts the wait; nothing is sent | | The Waiting card |
 | Mark as paid | Sends the payment, with the reference | `payment.tendered` | As above. Refused: the Not recorded card |
 | Cancel (waiting) | Nothing recorded | | Back to the amount |
-| Split bill | Opens the split, By item, 2 guests (Equally once anything is paid) | | The cards come from the server |
+| Split (the tab) | Opens the split, By item, 2 guests (Equally once anything is paid) | | The cards come from the server |
 | Complete split | Fixes the shares | | Collect on each card; Guest 1's is next |
-| Collect on a card | Step 1 for that share | | Paid, the card says so and the next share is green |
+| Collect on a card | The payment tab for that share | | Paid, the card says so and the next share is green |
 | Change the split | Drops the split | | The whole balance again |
-| The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | Step 3 |
+| The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | The paid screen |
 | Print receipt | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
 | Next order | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order |
 | Send now | Sends a table's waiting lines to their stations | `ticket.sent` | The warning goes |
@@ -237,7 +239,7 @@ cards are under them, one across at 1024 and two at 1366.
 - **The split went stale** (an item added, a payment taken elsewhere): "The
   bill changed after it was split. Change the split and make it again." and
   no share can be collected.
-- **Paid with no invoice:** step 3 offers **Issue the invoice**, and New
+- **Paid with no invoice:** the paid screen offers **Issue the invoice**, and New
   Order waits with "Issue the invoice first."
 - **Moved on another device:** the balance redraws from the stream; a card
   amount above the new balance is lowered to it.
@@ -290,8 +292,8 @@ and D08b UPI Card States (line 751). Left out, and why:
 
 Changed: "Payment Successful!" in script is **Payment successful** in the
 serif, since a status is never script (tokens.md), with the script on the
-thank-you. The tip card's last row is **To collect**, not "Charge".
+thank-you. What the payment comes to with the tip is on the pay button (ADR-437), not "Charge".
 
 Kept, though not drawn (rule 4): the pad, which the design leaves to a
 keyboard; a part payment and its Received card; the reference field; the
-invoice as issued on step 3; the approval behind Print receipt.
+invoice as issued on the paid screen; the approval behind Print receipt.

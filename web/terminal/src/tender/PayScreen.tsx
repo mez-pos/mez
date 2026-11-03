@@ -1,7 +1,10 @@
-// The payment screen (D07): the order down the left, and in the middle the
-// three steps. Payment is a method, the amount received with the change to
-// return, and a tip kept apart from the bill. Split Bill hands the bill out in
-// shares, each then one payment (D08a). A card or UPI payment waits to be
+// The payment screen (T08, Phase 19 Task 9a, ADR-437): the order's lines and
+// totals down the left, and in the middle one screen, all in view at 768:
+// Cash, Card, UPI and Split as tabs; the amount, the quick amounts with the
+// exact sum first, the tip row and the keypad; and in the foot the change in
+// green the moment the cash covers the bill, beside the pay button. The
+// three steps it had are gone. Split hands the bill out in shares, each then
+// one payment (D08a). A card or UPI payment waits to be
 // marked paid, and one that leaves some owed is confirmed (D08b). Complete is
 // the invoice, with the paid panel on the right and New Order. ADR-156 and
 // ADR-159 record what this screen draws.
@@ -29,7 +32,7 @@ import { AmountCard } from "./AmountCard";
 import { InvoicePanel, ReprintSheet } from "./InvoicePanel";
 import { PaidPanel } from "./PaidPanel";
 import { ReceivedCard, RefusedCard, UncertainCard, WaitingCard, type Received } from "./PayStates";
-import { MethodTiles, PaySteps } from "./PaySteps";
+import { PayTabs, type PayTab } from "./PayTabs";
 import { PaySummary } from "./PaySummary";
 import { UnsentNote } from "./UnsentNote";
 import { sendPlan } from "../register/send-logic";
@@ -39,6 +42,7 @@ import { ShareStrip, SplitShares } from "./SplitShares";
 import {
   afterFailure,
   approvalRefused,
+  isOfferedTip,
   attemptKey,
   closesWhenPaid,
   collectOf,
@@ -207,7 +211,8 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const keyIn = (into: Field, k: NumKey) => {
     setError(null);
     if (into === "tip") {
-      setTip((t) => applyAmountKey(t, k, padCeiling));
+      // A key onto 5%, 10% or 15% starts a custom tip afresh, from the pad or a keyboard alike.
+      setTip((t) => applyAmountKey(isOfferedTip(t, target, currency) ? 0 : t, k, padCeiling));
       return;
     }
     if (whole && !cash) return;
@@ -347,7 +352,6 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   };
 
   const typing = cash && amountShown > 0;
-  const change = typing ? money(plan.change) : lastChange !== null ? money(lastChange) : null;
   const message = error ? { text: error, tone: "error" as const } : !paid && plan.problem ? { text: plan.problem, tone: "hint" as const } : null;
   // A payment that leaves some of the bill owed says so before it is taken.
   const short = !paid && plan.problem === null && !error ? target - plan.amount : 0;
@@ -372,15 +376,19 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
 
       <section aria-label="Payment" className="flex min-w-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-4 short:pb-3 short:pt-3 xl:px-6 xl:pb-5 xl:pt-5 2xl:px-7 2xl:pt-6">
-          {/* A paid bill has no step left to take: "Paid in full" heads the invoice instead, and nothing wraps beside the paid panel. */}
+          {/* A paid bill has no way left to pay: "Paid in full" heads the invoice instead, and nothing wraps beside the paid panel. */}
           {step !== "complete" && (
-            <PaySteps
-              step={step}
+            <PayTabs
+              tab={splitting ? "split" : method}
               disabled={busy || view !== "entry"}
-              onPayment={() => setSplitting(false)}
-              onSplit={() => {
-                setSplitting(true);
+              onChoose={(next: PayTab) => {
                 setError(null);
+                if (next === "split") {
+                  setSplitting(true);
+                  return;
+                }
+                setSplitting(false);
+                if (next !== method) choose(next);
               }}
             />
           )}
@@ -503,42 +511,35 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                   <UnsentNote words={unsent} onSend={sentWithPayment ? null : sendNow} busy={busy || sending} />
                 </div>
               )}
-              <h2 className="mt-5 font-serif text-xl short:mt-3 2xl:mt-6 2xl:text-total">Select payment method</h2>
-              <div className="mt-3 short:mt-2 2xl:mt-4">
-                <MethodTiles method={method} disabled={busy} onChoose={choose} />
-              </div>
-
-              {/* The pad beside the amount and the tip under both, so an odd sum is keyed with the amount in view; all three side by side from 1536. */}
-              <div className="mt-5 grid grid-cols-[minmax(0,1fr)_var(--panel)] items-start gap-4 short:mt-3 2xl:grid-cols-[minmax(0,1fr)_var(--rail)_var(--side)]">
-                <AmountCard
-                  method={method}
-                  target={money(target)}
-                  share={whole}
-                  amount={money(amountShown)}
-                  active={field === "amount"}
-                  // The tip comes out of the cash: "exact" is the bill and the tip.
-                  quick={cash ? quickTenders(target + tip, currency) : []}
-                  change={change}
-                  busy={busy}
-                  onActivate={() => setField("amount")}
-                  onKey={(k) => keyIn("amount", k)}
-                  onQuick={(q) => {
-                    setEntered(q);
-                    setField("amount");
-                    setError(null);
-                  }}
-                  onCustom={() => {
-                    setEntered(0);
-                    setField("amount");
-                    setError(null);
-                  }}
-                />
-                <div className="col-span-2 2xl:col-span-1">
+              {/* The amount and the tip down one side and the pad beside them, so an odd sum is keyed with the amount in view, and nothing is a scroll away at 768. */}
+              <div className="mt-4 grid grid-cols-[minmax(0,1fr)_var(--panel)] items-start gap-5 short:mt-3 2xl:mt-6 2xl:gap-6">
+                <div className="flex min-w-0 flex-col gap-5 short:gap-4">
+                  <AmountCard
+                    method={method}
+                    target={money(target)}
+                    share={whole}
+                    amount={money(amountShown)}
+                    active={field === "amount"}
+                    // The tip comes out of the cash: "exact" is the bill and the tip.
+                    quick={cash ? quickTenders(target + tip, currency) : []}
+                    withTip={tip > 0}
+                    busy={busy}
+                    onActivate={() => setField("amount")}
+                    onKey={(k) => keyIn("amount", k)}
+                    onQuick={(q) => {
+                      setEntered(q);
+                      setField("amount");
+                      setError(null);
+                    }}
+                    onCustom={() => {
+                      setEntered(0);
+                      setField("amount");
+                      setError(null);
+                    }}
+                  />
                   <TipCard
-                    bill={money(plan.problem === null ? plan.amount : target)}
                     base={target}
                     tip={money(tip)}
-                    collect={money(collect)}
                     cash={cash}
                     note={note}
                     active={field === "tip"}
@@ -552,7 +553,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                   />
                 </div>
                 {/* The keypad the design leaves to a keyboard: a touch till has none (rule 4). */}
-                <div className="col-start-2 row-start-1 rounded-card border border-line bg-raised p-4 short:p-3 2xl:col-start-3">
+                <div className="rounded-card border border-line bg-raised p-4 short:p-3">
                   <NumPad
                     layout="amount"
                     label={field === "tip" ? "Tip" : cash ? "Amount received" : "Amount"}
@@ -569,7 +570,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
           <div className="flex shrink-0 items-center gap-5 border-t border-line bg-canvas px-4 py-3.5 short:py-2 xl:px-6 2xl:px-7">
             <div aria-live="polite" className="min-w-0 flex-1">
               {changeDue ? (
-                <p className="flex flex-wrap items-baseline gap-x-2.5 font-serif text-total leading-tight text-success">
+                <p className="flex flex-wrap items-baseline gap-x-2.5 text-total font-semibold leading-tight text-success">
                   Change <Money amount={changeDue} variant="total" tone="success" />
                 </p>
               ) : (

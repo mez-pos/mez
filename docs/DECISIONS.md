@@ -17669,3 +17669,46 @@ keyboard ring-up (the rail shows it); the typed quantity as a field (a pill keep
 still).
 Cost: a column and a migration; the code is not in the CSV yet; a tile that says "Pick bread"
 hides its code.
+
+## ADR-437 - Tender on one screen: four tabs, a tip row, everything in view at 768
+2026-11 · Status: accepted. Phase 19 Task 9a. Revises ADR-156 and ADR-381's payment layout; keeps ADR-261 (a tip over the ceiling needs a manager), ADR-368 (an unsettled payment holds the screen) and ADR-403 (selection is a ring).
+Context: the middle of the payment screen opened with a 3-step crumb (48px at 768) and three
+method tiles (56px at 768, 80px above it), then the amount card and the pad, with the tip card
+under both: at 768 the tip was a scroll away, and the old doc said so. Heads were in the serif.
+T08 draws Cash, Card, UPI and Split as tabs, the amount, quick amounts with exact cash first, a
+tip row, the pad, and the change in the foot in green, all on one screen.
+Decision:
+  1. **Four tabs replace the steps and the tiles** (`PayTabs.tsx`): Cash, Card, UPI and Split, one
+     segmented row of 48px radios, the chosen in ink, the arrow keys along them. Split is a way to
+     pay, not a step: its card opens under the tabs, and Cash, Card or UPI comes back from it. A
+     paid bill shows no tabs; "Paid in full" heads the invoice.
+  2. **The amount is compact:** "Amount to collect" and the figure at the total's size on one
+     line, the field the pad types into under it. For cash the quick amounts name **Exact**
+     first, the sum to the rupee, then the round sums above it and Custom. With a tip chosen
+     the first is the bill and the tip, and says **Exact + tip**: the tip's own lines are gone,
+     and the review found "Exact ₹1,273.80" under "₹1,158.00" explained nothing.
+  3. **The tip is a row:** 5%, 10% and 15% with their amounts and **Custom**, which the pad types
+     into. Custom shows the selection ring while it is the pad's field (ADR-403; a house test
+     refused the focus outline), mustard with its amount once keyed. A key typed onto 5%, 10%
+     or 15%, from the pad or a keyboard, starts a custom tip afresh (`isOfferedTip`): digits
+     shifted onto ₹116.00 made ₹1,160.05 in the review's case, a tip that needs a manager. A tap
+     on Custom clears the preset at once; reaching it by Tab does not, so passing it keeps the
+     tip. Tapping the tab already chosen keeps what was keyed (the tiles cleared it).
+  4. **What the payment comes to is on the button,** "Complete payment · ₹1,158.00", so the tip
+     card's Bill, Tip and To collect lines went.
+  5. **One arrangement at every width:** the amount and the tip down the left, the pad
+     (`--panel`) beside them. The three columns from 1536 and the green "Change to return" box
+     went: the foot says the change at every size, the moment the cash covers the bill (TILL-4).
+  6. **No serif** in the payment: the change and the heads are Geist.
+  7. **The payment logic is untouched:** the attempt keys, the unsettled hold, the approvals,
+     the shares and the states are as they were; only where they sit moved.
+Seen: on the demo venue, a six-dish counter sale (₹610.00) at 1366x768, 1024x768 and 1920x1080:
+nothing scrolls, and the tabs, the amount, the quick amounts, the tip row, the pad, the change
+and the pay button are all in view; "Exact ₹610.00" first (two rows of quick amounts at 1024,
+one at 1366); ₹700.00 giving "Change ₹90.00" in green in the foot; 10% pressed, then Custom
+clearing it; Card, UPI, Split (the split card under the tabs) and back to Cash; and a cash
+payment completed, the tabs gone once paid. `make check`.
+Rejected: keeping the steps with Split as step 2 (a step that is a choice); the tip as its own
+card under the amount (a scroll at 768); a toast for the change (the foot keeps it in view).
+Cost: the tip's Bill, Tip and To collect breakdown is only on the button and the paid panel; a
+2xl screen has room it does not use.
