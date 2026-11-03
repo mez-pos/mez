@@ -30,7 +30,7 @@ func newEditorTill(t *testing.T) *editorTill {
 	m := &editorTill{till: w}
 	if err := w.db.WriteTx(ctx, func(q *gen.Queries) error {
 		var err error
-		if m.station, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {
+		if m.station, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {
 			return err
 		}
 		if m.course, err = q.CreateCourse(ctx, gen.CreateCourseParams{VenueID: 1, Number: 1, Name: "Mains", CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {

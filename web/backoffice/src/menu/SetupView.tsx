@@ -63,6 +63,7 @@ export function SetupView({ menu, api, onProblem }: SetupViewProps) {
         busy={busy}
         readOnly={mirror}
         onAdd={() => setEditing({ what: "station", action: "add" })}
+        editLabel="Edit"
         onRename={(row) => setEditing({ what: "station", action: "rename", row })}
         onMove={(row, delta) => move("station", row, delta)}
         onRetire={(row) => setEditing({ what: "station", action: "retire", row })}
@@ -112,8 +113,12 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
         title={what === "station" ? "Add a station" : "Add a course"}
         initial=""
         code={what === "station" ? { mode: "choose" } : null}
-        onSave={async (name, code) => {
-          await (what === "station" ? api.createStation({ code, name }) : api.createCourse(name));
+        // Left empty, the server gives a new station its code's times (ADR-447).
+        timing={what === "station" ? "new" : null}
+        onSave={async (name, code, timing) => {
+          await (what === "station"
+            ? api.createStation({ code, name, ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}) })
+            : api.createCourse(name));
           onDone("Saved.");
         }}
         onClose={onClose}
@@ -124,11 +129,12 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
   if (editing.action === "rename") {
     return (
       <NameModal
-        title={`Rename ${row.name}`}
+        title={what === "station" ? `Edit ${row.name}` : `Rename ${row.name}`}
         initial={row.name}
         code={what === "station" ? { mode: "fixed", value: row.tag } : null}
-        onSave={async (name) => {
-          await (what === "station" ? api.renameStation(row.id, name) : api.renameCourse(row.id, name));
+        timing={what === "station" ? (row.timing ?? null) : null}
+        onSave={async (name, _code, timing) => {
+          await (what === "station" ? api.renameStation(row.id, name, timing) : api.renameCourse(row.id, name));
           onDone("Saved.");
         }}
         onClose={onClose}

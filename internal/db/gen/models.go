@@ -476,15 +476,17 @@ type StaffSession struct {
 }
 
 type Station struct {
-	ID        int64
-	VenueID   int64
-	Code      string
-	Name      string
-	SortOrder int64
-	Active    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	PrinterID sql.NullInt64
+	ID          int64
+	VenueID     int64
+	Code        string
+	Name        string
+	SortOrder   int64
+	Active      bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	PrinterID   sql.NullInt64
+	WarnMinutes int64
+	LateMinutes int64
 }
 
 type StationTicket struct {

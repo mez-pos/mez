@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -96,8 +97,9 @@ type Board struct {
 	// the venue, so a ticket names its sender whether or not they still
 	// work there (ADR-446).
 	Staff map[int64]string
-	// LateAfter is the venue's threshold for a late ticket, which the
-	// display's timers escalate to.
+	// WarnAfter and LateAfter are the station's (ADR-447): its tickets are
+	// Waiting, then Late, this long after they were sent.
+	WarnAfter time.Duration
 	LateAfter time.Duration
 	// Day is the station's trading day so far (ADR-178).
 	Day BoardDay
@@ -134,6 +136,19 @@ type SlowDish struct {
 	Took time.Duration
 }
 
+// stationTiming is a station's minutes, by its code: its code's default for a
+// station the venue does not have, so a board left on one still times.
+func stationTiming(ctx context.Context, q *gen.Queries, venueID int64, station string) (kitchen.Timing, error) {
+	row, err := q.StationTimingByCode(ctx, gen.StationTimingByCodeParams{VenueID: venueID, Code: station})
+	if errors.Is(err, sql.ErrNoRows) {
+		return kitchen.DefaultTiming(station), nil
+	}
+	if err != nil {
+		return kitchen.Timing{}, fmt.Errorf("reading the %q station's minutes: %w", station, err)
+	}
+	return kitchen.Timing{WarnMinutes: row.WarnMinutes, LateMinutes: row.LateMinutes}, nil
+}
+
 // Board reads a station's tickets for its display.
 func (s *Service) Board(ctx context.Context, venueID int64, station string) (Board, error) {
 	v, err := loadVenue(ctx, s.db.Queries(), venueID)
@@ -156,7 +171,14 @@ func (s *Service) Board(ctx context.Context, venueID int64, station string) (Boa
 	if err != nil {
 		return Board{}, fmt.Errorf("reading the staff: %w", err)
 	}
-	out := Board{Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), Staff: make(map[int64]string, len(staff)), LateAfter: v.LateAfter}
+	timing, err := stationTiming(ctx, q, venueID, station)
+	if err != nil {
+		return Board{}, err
+	}
+	out := Board{
+		Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), Staff: make(map[int64]string, len(staff)),
+		WarnAfter: time.Duration(timing.WarnMinutes) * time.Minute, LateAfter: time.Duration(timing.LateMinutes) * time.Minute,
+	}
 	for _, st := range staff {
 		out.Staff[st.ID] = st.Name
 	}

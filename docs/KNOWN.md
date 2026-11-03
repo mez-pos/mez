@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Each station's minutes** (ADR-447, Phase 19 Task 13c1; 2026-11-04).
+  Seen on the demo venue migrated from 61 to 62: the stations card and its
+  forms, a refusal, the kitchen set to 1 and 2 minutes and a ticket turning
+  Waiting and Late on time, the bar's board at 3 and 6. **After the
+  upgrade** the kitchen board times every station at a kitchen's 8 and 15
+  (the `bar` at 3 and 6), whatever the venue's late time was: a venue that
+  set it for its kitchen sets each station's on the stations card. **Not
+  seen:** the wall display at `/kitchen` (it reads the same board), a
+  station added with empty minutes coded `bar` (the domain's test has it).
+
 - **A ticket's changes** (ADR-446, Phase 19 Task 13b2; 2026-11-03). Seen
   on the demo venue at 1366 and 1920: a ticket noted after sending and one
   voided after sending, both framed with CHANGED pulsing and the sender in

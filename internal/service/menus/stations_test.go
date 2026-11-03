@@ -104,7 +104,8 @@ func TestCreateAStation(t *testing.T) {
 
 	e := w.editor(t, plain)
 	got, _ := stationByID(e, juice)
-	if got != (Station{ID: juice, Code: "juice-bar", Name: "Juice Bar", Active: true}) {
+	// A juice bar is not "bar": a station's minutes are its owner's to set (ADR-447).
+	if got != (Station{ID: juice, Code: "juice-bar", Name: "Juice Bar", Active: true, WarnMinutes: 8, LateMinutes: 15}) {
 		t.Errorf("juice = %+v: the code comes from the name, the name is trimmed", got)
 	}
 	if got, _ := stationByID(e, pastry); got.Code != "cakes" {
@@ -394,5 +395,60 @@ func TestItemsAvoidRetiredStations(t *testing.T) {
 	}
 	if err := w.s.SetItemActive(ctx, plain, dosa, true); fieldOf(err) != "station_id" {
 		t.Errorf("bringing back an item on a retired station: %v", err)
+	}
+}
+
+// A station's minutes (ADR-447): its code's to start with, its owner's to
+// set, kept when an edit says nothing of them, and never Late before Waiting.
+func TestAStationKeepsItsMinutes(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	minutes := func(id int64) (int64, int64) {
+		t.Helper()
+		st, ok := stationByID(w.editor(t, plain), id)
+		if !ok {
+			t.Fatalf("no station %d", id)
+		}
+		return st.WarnMinutes, st.LateMinutes
+	}
+	// Given none, a new station takes a kitchen's (a bar's are the domain's to test: this venue has its bar).
+	pass := w.station(t, plain, "", "Pass")
+	if warn, late := minutes(pass); warn != 8 || late != 15 {
+		t.Errorf("a new station starts at %d and %d, want 8 and 15", warn, late)
+	}
+	grill, err := w.s.CreateStation(ctx, plain, StationInput{Name: "Grill", WarnMinutes: 12, LateMinutes: 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if warn, late := minutes(grill); warn != 12 || late != 20 {
+		t.Errorf("the grill keeps %d and %d, want 12 and 20", warn, late)
+	}
+
+	// A rename that says nothing of them keeps them; one that sets one keeps the other.
+	if err := w.s.RenameStation(ctx, plain, grill, StationInput{Name: "Tandoor"}); err != nil {
+		t.Fatal(err)
+	}
+	if warn, late := minutes(grill); warn != 12 || late != 20 {
+		t.Errorf("renamed, the grill has %d and %d", warn, late)
+	}
+	if err := w.s.RenameStation(ctx, plain, grill, StationInput{Name: "Tandoor", LateMinutes: 25}); err != nil {
+		t.Fatal(err)
+	}
+	if warn, late := minutes(grill); warn != 12 || late != 25 {
+		t.Errorf("late moved, the grill has %d and %d", warn, late)
+	}
+
+	var bad *Invalid
+	if err := w.s.RenameStation(ctx, plain, grill, StationInput{Name: "Tandoor", WarnMinutes: 30}); !errors.As(err, &bad) || bad.Field != "late_minutes" {
+		t.Errorf("waiting after late: %v", err)
+	}
+	if _, err := w.s.CreateStation(ctx, plain, StationInput{Name: "Pass", WarnMinutes: 5, LateMinutes: 300}); !errors.As(err, &bad) || bad.Field != "late_minutes" {
+		t.Errorf("late past four hours: %v", err)
+	}
+	if warn, late := minutes(grill); warn != 12 || late != 25 {
+		t.Errorf("a refused edit changed the grill to %d and %d", warn, late)
+	}
+	if err := w.s.RenameStation(ctx, plain, 9999, StationInput{Name: "Nowhere"}); !errors.Is(err, ErrStationNotFound) {
+		t.Errorf("another venue's station: %v", err)
 	}
 }

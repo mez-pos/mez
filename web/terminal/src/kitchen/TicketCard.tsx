@@ -107,6 +107,8 @@ const action =
 interface TicketCardProps {
   ticket: KitchenTicketResponse;
   stage: BoardStage;
+  /** The station's two times, in minutes (ADR-447): Waiting from warnAfter, Late from lateAfter. */
+  warnAfter: number;
   lateAfter: number;
   /** This card's own action is on its way. */
   busy: boolean;
@@ -138,6 +140,7 @@ interface TicketCardProps {
 export const TicketCard = memo(function TicketCard({
   ticket: t,
   stage,
+  warnAfter,
   lateAfter,
   busy,
   disabled,
@@ -148,7 +151,7 @@ export const TicketCard = memo(function TicketCard({
   changed = null,
   onSeen,
 }: TicketCardProps) {
-  const tone = useTimerTone(t.sent_at, lateAfter);
+  const tone = useTimerTone(t.sent_at, warnAfter, lateAfter);
   const look = looks[cardTone(stage, tone)];
   const state = stateWord(stage, tone);
   const placed = clockText(new Date(t.sent_at), null).split(" · ")[1] ?? "";
@@ -248,7 +251,7 @@ export const TicketCard = memo(function TicketCard({
         })}
       </ul>
 
-      {stage === "preparing" && <LateBar sentAt={t.sent_at} lateAfter={lateAfter} />}
+      {stage === "preparing" && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
 
       {onAct && (
         <button ref={actionRef} type="button" disabled={disabled} onClick={() => onAct(t, stage)} className={action}>
@@ -278,12 +281,12 @@ function Timer({ sentAt, className }: { sentAt: string; className: string }) {
 }
 
 /** How far a ticket in preparation is towards late, by the second: mustard, then red once late. */
-function LateBar({ sentAt, lateAfter }: { sentAt: string; lateAfter: number }) {
+function LateBar({ sentAt, warnAfter, lateAfter }: { sentAt: string; warnAfter: number; lateAfter: number }) {
   const elapsed = useClock(1000) - Date.parse(sentAt);
   return (
     <div aria-hidden="true" className="mt-2 h-2 rounded-pill bg-sunken">
       <div
-        className={cx("h-2 rounded-pill", timerTone(elapsed, lateAfter) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
+        className={cx("h-2 rounded-pill", timerTone(elapsed, { warn: warnAfter, late: lateAfter }) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
         style={{ width: `${latePercent(elapsed, lateAfter)}%` }}
       />
     </div>

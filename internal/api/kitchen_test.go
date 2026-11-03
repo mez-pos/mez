@@ -66,6 +66,12 @@ func TestKitchenOverHTTP(t *testing.T) {
 	}
 	if _, bar, _ := board(http.MethodGet, "/api/v1/kitchen/bar/tickets"); len(bar.Tickets) != 1 || bar.Tickets[0].Lines[0].Name != "Filter coffee" {
 		t.Errorf("bar board = %+v", bar.Tickets)
+	} else if bar.WarnAfterMinutes != 3 || bar.LateAfterMinutes != 6 {
+		// Each station times its own (ADR-447): a bar's drinks are late long before a kitchen's dishes.
+		t.Errorf("the bar's board times at %d and %d, want 3 and 6", bar.WarnAfterMinutes, bar.LateAfterMinutes)
+	}
+	if out.WarnAfterMinutes != 8 || out.LateAfterMinutes != 15 {
+		t.Errorf("the kitchen's board times at %d and %d, want 8 and 15", out.WarnAfterMinutes, out.LateAfterMinutes)
 	}
 
 	bump := fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/bump", id, tk.TicketSeq)

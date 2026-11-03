@@ -48,8 +48,8 @@ const menu: MenuEditor = {
   currency: "INR",
   needs_hsn: false,
   stations: [
-    { id: 1, code: "bar", name: "Bar", active: false },
-    { id: 2, code: "kitchen", name: "Kitchen", active: true },
+    { id: 1, code: "bar", name: "Bar", active: false, warn_minutes: 3, late_minutes: 6 },
+    { id: 2, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15 },
   ],
   courses: [{ id: 1, number: 1, name: "Mains", active: true }],
   tax_classes: [

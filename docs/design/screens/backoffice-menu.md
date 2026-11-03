@@ -115,9 +115,15 @@ below.
 - **Stations**, a card: "Where an item is made: each station has its own
   kitchen display, and prints on the printer you set for it under
   Printers." One row per station: its name, its code, how many items are
-  made there, then **Rename**, arrows, and **Retire** or **Bring back**.
-  **Add a station** asks a Name and a Code ("Short and lowercase, like bar.
-  ... It cannot be changed later.").
+  made there and its two times ("Waiting at 8 min, late at 15"), then
+  **Edit**, arrows, and **Retire** or **Bring back**. **Add a station** asks
+  a Name and a Code ("Short and lowercase, like bar. ... It cannot be
+  changed later."), and **Edit** the name; both ask, under "On its kitchen
+  display", **Waiting at (minutes)** and **Late at (minutes)** after a ticket is
+  sent (Task 13c1, ADR-447): whole minutes, Waiting from 1, Late after
+  Waiting and at most 240. A new station's may be left empty: the code
+  `bar` takes a bar's 3 and 6, any other a kitchen's 8 and 15. A course's
+  form is its name alone (**Rename**).
 - **Courses**, the same: "When an item is fired: course 1 first, then the
   table asks for the next." A course's number follows its place.
 - **A new venue starts with one of each** (ADR-400): a Kitchen (code

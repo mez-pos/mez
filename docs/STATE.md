@@ -50,7 +50,14 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 13b2: a ticket's changes**, 2026-11-03 (ADR-446), which
+**Phase 19, Task 13c1: each station's minutes**, 2026-11-04 (ADR-447).
+Task 13c is split in two (minutes; sounds). A station keeps its own
+Waiting and Late minutes (migration 00062; a kitchen's 8 and 15, the
+`bar`'s 3 and 6; the rules in `kitchen.Timing`, with tests), set on the
+back office's stations card (Edit, "Waiting at", "Late at") and sent with
+its board; the card times by them, in place of half the venue's late
+time, which the order screen keeps.
+Before it, **Phase 19, Task 13b2: a ticket's changes**, 2026-11-03 (ADR-446), which
 finishes Task 13b. The projection keeps who sent a ticket and the last
 change since (a void or a note on its lines, or the order's note); the
 board sends them with each void's reason. The card says "VOID · changed
@@ -58,28 +65,18 @@ their mind", ends its source with the sender ("2 guests · Priya"), and
 frames a changed ticket in mustard with CHANGED pulsing until a cook taps
 it (kept on the device). Shadow tokens that were `none` are `0 0 #0000`,
 so a ring beside them shows.
-Before it, **Phase 19, Task 13b1: a modifier's kind**, 2026-11-03 (ADR-445). Task 13b
-is split in two (kinds; changes). A modifier is a choice, a removal or an
-allergy (`modifiers.kind`, migration 00061), set per choice in the back
-office's group form; `menu.Ring` copies it onto the line (a plain choice
-keeps none, as before); the board sends `{name, kind}` and the card draws
-a removal ("No onion", a stop sign) and an allergy ("NUT ALLERGY", a
-warning triangle) in red on lines of their own; the KOT prints them in
-bold, the allergy at double height. The demo menu has a "Leave out" group.
 
 ## Next task
 
-**Phase 19, Task 13c: Kitchen: its time.** Warn and late minutes per
-station in the back office (defaults 8 and 15, a bar's 3 and 6; domain
-tests), Waiting from warn in place of half of late (`timerTone`,
-`msToNextTone` and `toneCheckIn` in `kitchen-logic.ts` take one late time
-today; the board sends `late_after_minutes`, the venue's
-`terminal.ticket_late_minutes`); one chime on new, the void's two-note
-fall (it chimes today, `use-chime.ts`), a sound for a ticket changed after
-it was sent (13b2's CHANGED is silent; `changed_seq` rising), a reminder
-every 60 s while any ticket is late (a switch in the foot). The walks are in the scratchpad of
-session 2fbf9f7d: `states13.mjs setup <label> <late minutes>`,
-`changes13.mjs setup`.
+**Phase 19, Task 13c2: Kitchen: the board's sounds.** One chime on new (two
+rising notes, twice, today: `use-chime.ts`), the void's two-note fall
+(there today), a sound for a ticket changed after it was sent (13b2's
+CHANGED is silent; `changed_seq` rising, the seen store in
+`seen-changes.ts`), and a reminder every 60 s while any ticket is late, a
+switch in the foot (`BoardFoot.tsx`, the kit's `word` layout; the foot is
+one row at 1024 and at budget, ADR-443, so its words may need to give).
+The walks are in the scratchpad of session 2fbf9f7d: `timing13.mjs` sets
+the kitchen to 1 and 2 minutes and back, `changes13.mjs setup`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -336,4 +333,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13b done, ADR-426 to ADR-446; Task 13c next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13c1 done, ADR-426 to ADR-447; Task 13c2 next)

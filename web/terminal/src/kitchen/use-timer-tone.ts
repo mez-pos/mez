@@ -11,16 +11,18 @@
 import { useEffect, useState } from "react";
 import { timerTone, toneCheckIn, type TimerTone } from "./kitchen-logic";
 
-export function useTimerTone(sentAt: string, lateAfterMinutes: number): TimerTone {
-  const [tone, setTone] = useState<TimerTone>(() => timerTone(Date.now() - Date.parse(sentAt), lateAfterMinutes));
+/** The tone of a ticket sent at sentAt, by its station's two times (ADR-447). */
+export function useTimerTone(sentAt: string, warnMinutes: number, lateMinutes: number): TimerTone {
+  const [tone, setTone] = useState<TimerTone>(() => timerTone(Date.now() - Date.parse(sentAt), { warn: warnMinutes, late: lateMinutes }));
   useEffect(() => {
     const sent = Date.parse(sentAt);
+    const timing = { warn: warnMinutes, late: lateMinutes };
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       clearTimeout(timer);
       const elapsed = Date.now() - sent;
-      setTone(timerTone(elapsed, lateAfterMinutes));
-      const wait = toneCheckIn(elapsed, lateAfterMinutes);
+      setTone(timerTone(elapsed, timing));
+      const wait = toneCheckIn(elapsed, timing);
       if (wait !== null) timer = setTimeout(check, wait);
     };
     const shown = () => {
@@ -33,6 +35,6 @@ export function useTimerTone(sentAt: string, lateAfterMinutes: number): TimerTon
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", shown);
     };
-  }, [sentAt, lateAfterMinutes]);
+  }, [sentAt, warnMinutes, lateMinutes]);
   return tone;
 }

@@ -71,10 +71,10 @@ func newWorld(t *testing.T) *world {
 		for _, venue := range []int64{plain, gst} {
 			var r refs
 			var err error
-			if r.kitchen, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: venue, Code: "kitchen", Name: "Kitchen", CreatedAt: now, UpdatedAt: now}); err != nil {
+			if r.kitchen, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: venue, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, CreatedAt: now, UpdatedAt: now}); err != nil {
 				return err
 			}
-			if r.bar, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: venue, Code: "bar", Name: "Bar", SortOrder: 1, CreatedAt: now, UpdatedAt: now}); err != nil {
+			if r.bar, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: venue, Code: "bar", Name: "Bar", SortOrder: 1, WarnMinutes: 3, LateMinutes: 6, CreatedAt: now, UpdatedAt: now}); err != nil {
 				return err
 			}
 			if r.course, err = q.CreateCourse(ctx, gen.CreateCourseParams{VenueID: venue, Number: 1, Name: "Mains", CreatedAt: now, UpdatedAt: now}); err != nil {

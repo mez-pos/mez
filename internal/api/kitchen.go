@@ -127,7 +127,9 @@ type kitchenBoardResponse struct {
 	ComingMore int64                   `json:"coming_more"`
 	// RecallMinutes is how long a bumped ticket stays to be recalled.
 	RecallMinutes int64 `json:"recall_minutes"`
-	// LateAfterMinutes is when a ticket is late: its timer turns vermilion.
+	// WarnAfterMinutes and LateAfterMinutes are the station's (ADR-447): a
+	// ticket is Waiting, then Late, this long after it was sent.
+	WarnAfterMinutes int64 `json:"warn_after_minutes"`
 	LateAfterMinutes int64 `json:"late_after_minutes"`
 }
 
@@ -215,6 +217,7 @@ func (s *Server) writeBoard(w http.ResponseWriter, r *http.Request, station stri
 	out := kitchenBoardResponse{
 		Station: station, Tickets: make([]kitchenTicketResponse, 0, len(board.Tickets)),
 		RecallMinutes:    int64(svcorder.RecallWindow / time.Minute),
+		WarnAfterMinutes: int64(board.WarnAfter / time.Minute),
 		LateAfterMinutes: int64(board.LateAfter / time.Minute),
 	}
 	for _, bt := range board.Tickets {

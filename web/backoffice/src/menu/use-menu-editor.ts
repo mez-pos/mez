@@ -45,7 +45,8 @@ export interface MenuEditorApi {
   setItemPhoto: (id: number, photo: Blob) => Promise<void>;
   clearItemPhoto: (id: number) => Promise<void>;
   createStation: (input: StationInput) => Promise<number>;
-  renameStation: (id: number, name: string) => Promise<void>;
+  /** Its name, and its two times when given (ADR-447): left out, they stay. */
+  renameStation: (id: number, name: string, timing?: { warn: number; late: number } | null) => Promise<void>;
   orderStations: (ids: number[]) => Promise<void>;
   /** Retires a station, its items and printer going to `moveTo` (0 for nowhere). */
   retireStation: (id: number, moveTo: number) => Promise<StationRetiredResponse>;
@@ -125,7 +126,16 @@ export function useMenuEditor(): MenuEditorApi {
     setItemPhoto: (id, photo) => done(edit(() => store.api.put<MenuEditResponse>(`/api/v1/menu/items/${id}/photo`, photo, { timeoutMs: 30_000 }))),
     clearItemPhoto: (id) => done(edit(() => store.api.del<MenuEditResponse>(`/api/v1/menu/items/${id}/photo`))),
     createStation: (input) => edit(() => store.api.post<MenuEditResponse>("/api/v1/menu/stations", input)),
-    renameStation: (id, n) => done(edit(() => store.api.put<MenuEditResponse>(`/api/v1/menu/stations/${id}`, { code: "", name: n } satisfies StationInput))),
+    renameStation: (id, n, timing) =>
+      done(
+        edit(() =>
+          store.api.put<MenuEditResponse>(`/api/v1/menu/stations/${id}`, {
+            code: "",
+            name: n,
+            ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}),
+          } satisfies StationInput),
+        ),
+      ),
     orderStations: (ids) => done(edit(() => store.api.put<MenuEditResponse>("/api/v1/menu/stations/order", order(ids)))),
     retireStation: (id, moveTo) => refreshing(() => store.api.post<StationRetiredResponse>(`/api/v1/menu/stations/${id}/retire`, to(moveTo))),
     restoreStation: (id) => done(edit(() => store.api.post<MenuEditResponse>(`/api/v1/menu/stations/${id}/restore`))),

@@ -57,15 +57,24 @@ const board = (tickets: KitchenTicketResponse[]): KitchenBoardResponse => ({
   coming: [],
   coming_more: 0,
   recall_minutes: 30,
+  warn_after_minutes: 8,
   late_after_minutes: 20,
 });
 
 describe("timers", () => {
   it("escalate at half the late time, then at it", () => {
-    expect(timerTone(9 * 60_000, 20)).toBe("calm");
-    expect(timerTone(10 * 60_000, 20)).toBe("waiting");
-    expect(timerTone(20 * 60_000, 20)).toBe("late");
-    expect(timerTone(60_000, 0)).toBe("late"); // no threshold set: a minute is late
+    // The station's own two times (ADR-447): a kitchen's 8 and 15.
+    const kitchen = { warn: 8, late: 15 };
+    expect(timerTone(7 * 60_000 + 59_000, kitchen)).toBe("calm");
+    expect(timerTone(8 * 60_000, kitchen)).toBe("waiting");
+    expect(timerTone(15 * 60_000, kitchen)).toBe("late");
+    // A bar's 3 and 6: a coffee is late long before a dosa.
+    expect(timerTone(4 * 60_000, { warn: 3, late: 6 })).toBe("waiting");
+    expect(timerTone(6 * 60_000, { warn: 3, late: 6 })).toBe("late");
+    // A board that says otherwise still times: Late a minute at the least, Waiting half of it.
+    expect(timerTone(60_000, { warn: 0, late: 0 })).toBe("late");
+    expect(timerTone(10 * 60_000, { warn: 25, late: 20 })).toBe("waiting");
+    expect(timerTone(9 * 60_000, { warn: Number.NaN, late: 20 })).toBe("calm");
   });
   it("read as minutes and seconds", () => {
     expect(timerText(42_000)).toBe("0:42");
@@ -171,18 +180,21 @@ describe("the board", () => {
 
   it("says how long until a timer changes its tone, and nothing once late", () => {
     // Late at 20 minutes, Waiting from 10.
-    expect(msToNextTone(0, 20)).toBe(10 * 60_000);
-    expect(msToNextTone(9 * 60_000, 20)).toBe(60_000);
-    expect(msToNextTone(10 * 60_000, 20)).toBe(10 * 60_000);
-    expect(msToNextTone(19 * 60_000 + 59_000, 20)).toBe(1000);
-    expect(msToNextTone(20 * 60_000, 20)).toBeNull();
+    expect(msToNextTone(0, { warn: 10, late: 20 })).toBe(10 * 60_000);
+    expect(msToNextTone(9 * 60_000, { warn: 10, late: 20 })).toBe(60_000);
+    expect(msToNextTone(10 * 60_000, { warn: 10, late: 20 })).toBe(10 * 60_000);
+    expect(msToNextTone(19 * 60_000 + 59_000, { warn: 10, late: 20 })).toBe(1000);
+    expect(msToNextTone(20 * 60_000, { warn: 10, late: 20 })).toBeNull();
     // A ticket sent a moment "after" this device's clock waits the whole way, not less.
-    expect(msToNextTone(-5000, 20)).toBe(10 * 60_000 + 5000);
+    expect(msToNextTone(-5000, { warn: 10, late: 20 })).toBe(10 * 60_000 + 5000);
     // No threshold set: a minute is late, so Waiting from half of one.
-    expect(msToNextTone(0, 0)).toBe(30_000);
+    expect(msToNextTone(0, { warn: 0, late: 0 })).toBe(30_000);
     // A time that is not a number never asks again at once.
-    expect(msToNextTone(Number.NaN, 20)).toBeNull();
-    expect(msToNextTone(0, Number.NaN)).toBeNull();
+    expect(msToNextTone(Number.NaN, { warn: 10, late: 20 })).toBeNull();
+    // The station's own warn, not half its late (ADR-447): a kitchen asks at 8, then at 15.
+    expect(msToNextTone(0, { warn: 8, late: 15 })).toBe(8 * 60_000);
+    expect(msToNextTone(9 * 60_000, { warn: 8, late: 15 })).toBe(6 * 60_000);
+    expect(msToNextTone(0, { warn: 10, late: Number.NaN })).toBeNull();
   });
 
   it("reads a card's tone again just past its change, and never long after the clock moved", () => {
@@ -194,7 +206,7 @@ describe("the board", () => {
       { name: "late, which it stays", elapsed: 20 * 60_000, late: 20, want: null },
       { name: "a time that is not a number", elapsed: Number.NaN, late: 20, want: null },
     ];
-    for (const c of cases) expect(toneCheckIn(c.elapsed, c.late), c.name).toBe(c.want);
+    for (const c of cases) expect(toneCheckIn(c.elapsed, { warn: c.late / 2, late: c.late }), c.name).toBe(c.want);
   });
 
   it("fills the bar towards late and no further", () => {

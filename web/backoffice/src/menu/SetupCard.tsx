@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { Button, Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { itemsText, type SetupRow } from "./setup-logic";
+import { itemsText, timingText, type SetupRow } from "./setup-logic";
 
 export interface SetupCardProps {
   title: string;
@@ -18,13 +18,29 @@ export interface SetupCardProps {
   /** The rows are read and none is changed: a mirror (ADR-330). */
   readOnly?: boolean;
   onAdd: () => void;
+  /** What its edit button says: a course is renamed; a station's times are edited with its name. */
+  editLabel?: string;
   onRename: (row: SetupRow) => void;
   onMove: (row: SetupRow, delta: -1 | 1) => void;
   onRetire: (row: SetupRow) => void;
   onRestore: (row: SetupRow) => void;
 }
 
-export function SetupCard({ title, description, addLabel, empty, rows, busy, readOnly = false, onAdd, onRename, onMove, onRetire, onRestore }: SetupCardProps) {
+export function SetupCard({
+  title,
+  description,
+  addLabel,
+  empty,
+  rows,
+  busy,
+  readOnly = false,
+  onAdd,
+  editLabel = "Rename",
+  onRename,
+  onMove,
+  onRetire,
+  onRestore,
+}: SetupCardProps) {
   return (
     <Card padding="lg" className="min-w-0 md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -52,12 +68,13 @@ export function SetupCard({ title, description, addLabel, empty, rows, busy, rea
                 <p className="flex flex-wrap gap-x-3 text-sm text-fg-muted">
                   <span className="font-mono">{r.tag}</span>
                   <span>{itemsText(r.items)}</span>
+                  {r.timing && <span>{timingText(r.timing)}</span>}
                   {!r.active && <span>Retired</span>}
                 </p>
               </div>
               <div hidden={readOnly} className="flex flex-wrap gap-2">
-                <Button size="md" disabled={busy} onClick={() => onRename(r)}>
-                  Rename
+                <Button size="md" aria-label={`${editLabel} ${r.name}`} disabled={busy} onClick={() => onRename(r)}>
+                  {editLabel}
                 </Button>
                 <Button size="md" aria-label={`Move ${r.name} up`} disabled={busy || i === 0} onClick={() => onMove(r, -1)}>
                   ↑

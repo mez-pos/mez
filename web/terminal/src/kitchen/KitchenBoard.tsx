@@ -158,7 +158,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     return () => clearTimeout(timer);
   }, [shown]);
   const newIds = useMemo(() => new Set(cols.fresh.map(ticketId).filter((id) => isNewTicket(arrived.at.get(id), now))), [cols.fresh, arrived, now]);
-  const lateAfter = board.data?.late_after_minutes ?? 20;
+  // The station's own times (ADR-447); a kitchen's until the board is read.
+  const warnAfter = board.data?.warn_after_minutes ?? 8;
+  const lateAfter = board.data?.late_after_minutes ?? 15;
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
   const menu = useMenu();
@@ -289,6 +291,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
               <TicketCard
                 ticket={t}
                 stage={stage}
+                warnAfter={warnAfter}
                 lateAfter={lateAfter}
                 busy={busy === id}
                 disabled={busy !== null}

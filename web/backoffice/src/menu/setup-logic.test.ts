@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { EditorItem, MenuEditor } from "../../../shared/api-types";
 import {
+  MAX_LATE_MINUTES,
   MAX_NAME,
   courseRetiredText,
   courseRows,
@@ -12,6 +13,8 @@ import {
   setupProblemOf,
   stationRetiredText,
   stationRows,
+  readTiming,
+  timingText,
   type SetupRow,
 } from "./setup-logic";
 
@@ -20,9 +23,9 @@ const item = (id: number, station: number, course: number, active = true): Edito
 
 const menu = {
   stations: [
-    { id: 1, code: "kitchen", name: "Kitchen", active: true },
-    { id: 2, code: "bar", name: "Bar", active: true },
-    { id: 3, code: "pastry", name: "Pastry", active: false },
+    { id: 1, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15 },
+    { id: 2, code: "bar", name: "Bar", active: true, warn_minutes: 3, late_minutes: 6 },
+    { id: 3, code: "pastry", name: "Pastry", active: false, warn_minutes: 10, late_minutes: 25 },
   ],
   courses: [
     { id: 10, number: 1, name: "Starters", active: true },
@@ -35,10 +38,28 @@ const menu = {
 describe("the rows", () => {
   it("name each station with its code and every item made there, retired items too", () => {
     expect(stationRows(menu)).toEqual([
-      { id: 1, name: "Kitchen", tag: "kitchen", active: true, items: 2 },
-      { id: 2, name: "Bar", tag: "bar", active: true, items: 2 },
-      { id: 3, name: "Pastry", tag: "pastry", active: false, items: 1 },
+      { id: 1, name: "Kitchen", tag: "kitchen", active: true, items: 2, timing: { warn: 8, late: 15 } },
+      { id: 2, name: "Bar", tag: "bar", active: true, items: 2, timing: { warn: 3, late: 6 } },
+      { id: 3, name: "Pastry", tag: "pastry", active: false, items: 1, timing: { warn: 10, late: 25 } },
     ]);
+    expect(timingText({ warn: 3, late: 6 })).toBe("Waiting at 3 min, late at 6");
+  });
+  it("reads a station's minutes by the server's rules (ADR-447)", () => {
+    expect(readTiming("8", "15")).toEqual({ timing: { warn: 8, late: 15 } });
+    expect(readTiming(" 3 ", "6")).toEqual({ timing: { warn: 3, late: 6 } });
+    expect(readTiming("1", String(MAX_LATE_MINUTES))).toEqual({ timing: { warn: 1, late: MAX_LATE_MINUTES } });
+    const field = (r: ReturnType<typeof readTiming>) => ("problem" in r ? r.problem.field : null);
+    expect(field(readTiming("0", "15"))).toBe("warn_minutes");
+    expect(field(readTiming("8.5", "15"))).toBe("warn_minutes");
+    expect(field(readTiming("", "15"))).toBe("warn_minutes");
+    expect(field(readTiming("8", "8"))).toBe("late_minutes");
+    expect(field(readTiming("15", "8"))).toBe("late_minutes");
+    expect(field(readTiming("8", String(MAX_LATE_MINUTES + 1)))).toBe("late_minutes");
+    expect(field(readTiming("8", "late"))).toBe("late_minutes");
+    // A new station may leave both empty, for its code's; not one alone.
+    expect(readTiming("", "", true)).toEqual({ timing: null });
+    expect(field(readTiming("", "15", true))).toBe("warn_minutes");
+    expect(field(readTiming("", ""))).toBe("warn_minutes");
   });
   it("name each course with its number and its items", () => {
     expect(courseRows(menu)).toEqual([

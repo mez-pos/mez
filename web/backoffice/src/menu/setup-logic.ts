@@ -16,6 +16,45 @@ export interface SetupRow {
   active: boolean;
   /** How many items name it, retired items included: what retiring it moves. */
   items: number;
+  /** A station's two times on its board, in minutes (ADR-447); a course has none. */
+  timing?: StationTiming;
+}
+
+/** When a station's tickets are Waiting and Late on its board, in minutes since sent (ADR-447). */
+export interface StationTiming {
+  warn: number;
+  late: number;
+}
+
+/** The latest a station may call a ticket late, as the server keeps it (internal/domain/kitchen). */
+export const MAX_LATE_MINUTES = 240;
+
+/** "Waiting at 8 min, late at 15": a station's times, beside its code. */
+export function timingText(t: StationTiming): string {
+  return `Waiting at ${t.warn} min, late at ${t.late}`;
+}
+
+const wholeMinutes = /^\d{1,3}$/;
+
+/**
+ * A station's two times as typed, or what is wrong with them, by the
+ * server's rules (kitchen.Timing.Check): Waiting from a minute on, Late after
+ * Waiting, and Late within four hours. A new station may leave both empty
+ * (`optional`): the server gives it its code's, a bar's 3 and 6 for "bar", a
+ * kitchen's 8 and 15 for any other.
+ */
+export function readTiming(
+  warn: string,
+  late: string,
+  optional = false,
+): { timing: StationTiming | null } | { problem: Problem<"warn_minutes" | "late_minutes"> } {
+  if (optional && warn.trim() === "" && late.trim() === "") return { timing: null };
+  if (!wholeMinutes.test(warn.trim()) || Number(warn) < 1) return { problem: { field: "warn_minutes", message: "Type whole minutes, 1 or more." } };
+  if (!wholeMinutes.test(late.trim())) return { problem: { field: "late_minutes", message: "Type whole minutes." } };
+  const t = { warn: Number(warn), late: Number(late) };
+  if (t.late <= t.warn) return { problem: { field: "late_minutes", message: `Late comes after Waiting: more than ${t.warn} minutes.` } };
+  if (t.late > MAX_LATE_MINUTES) return { problem: { field: "late_minutes", message: `Late is ${MAX_LATE_MINUTES} minutes at most.` } };
+  return { timing: t };
 }
 
 export type SetupKind = "station" | "course";
@@ -27,6 +66,7 @@ export function stationRows(menu: MenuEditor): SetupRow[] {
     tag: s.code,
     active: s.active,
     items: menu.items.filter((i) => i.station_id === s.id).length,
+    timing: { warn: s.warn_minutes, late: s.late_minutes },
   }));
 }
 
@@ -72,8 +112,8 @@ export function courseRetiredText(name: string, to: { name: string } | null, r: 
   return parts.join(" ");
 }
 
-export type SetupField = "name" | "code" | "move_to";
-const setupFields: readonly SetupField[] = ["name", "code", "move_to"];
+export type SetupField = "name" | "code" | "move_to" | "warn_minutes" | "late_minutes";
+const setupFields: readonly SetupField[] = ["name", "code", "move_to", "warn_minutes", "late_minutes"];
 
 /** A failed request as words, under the field of the form it is about. */
 export const setupProblemOf = (err: unknown): Problem<SetupField> => problemWith(err, setupFields);

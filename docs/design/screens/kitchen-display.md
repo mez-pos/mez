@@ -136,16 +136,18 @@ of padding at its sides:
   placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
   241px card, where the timer says how long and the clock would take a
   second line).
-- **Time changes the whole card** against the venue's late time: from half
-  of it the band turns mustard, the chip says **WAITING · NEW** (or
+- **Time changes the whole card** against the station's own two times
+  (Task 13c1, ADR-447; a kitchen's 8 and 15 minutes, a bar's 3 and 6, set
+  on the back office's stations card): from its Waiting time the band turns
+  mustard, the chip says **WAITING · NEW** (or
   **WAITING · PREPARING**) in solid mustard and the timer turns mustard;
-  from the late time the band turns red, the card takes a 2px red edge all
+  from its Late time the band turns red, the card takes a 2px red edge all
   round, the chip says **LATE · PREPARING**, outlined in red on the card's
   ground, and the timer turns red. A card is drawn again when its tone
   changes, not every second (`use-timer-tone.ts`): its tone is read just
   past the next change, at least every 15 seconds, and when the screen is
   shown again, so a tablet that slept never shows a calm card under late
-  digits. Task 13c sets the two times per station.
+  digits.
 - The order's notes in a mustard box that starts with **Note:**, at
   `text-xl`, semibold.
 - **The lines**, a hairline between them, each at a label's 1.2: the
@@ -195,7 +197,8 @@ differs.
   only for a removal or an allergy, and a voided line's `void_reason`;
   `sent_by`, a name; `changed_seq`, the event that last changed it since it
   was sent), `stats`, `coming`, `coming_more`,
-  `recall_minutes`, `late_after_minutes`. A kitchen device may read it, and
+  `recall_minutes`, `warn_after_minutes` and `late_after_minutes` (the
+  station's, ADR-447; the order screen keeps the venue's late time). A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
 - The moves, each answering with the board: `POST
   /api/v1/kitchen/orders/{id}/tickets/{seq}/start`, `.../bump`,

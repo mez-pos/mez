@@ -2110,6 +2110,8 @@ export interface EditorStation {
   code: string;
   name: string;
   active: boolean;
+  warn_minutes: number;
+  late_minutes: number;
 }
 
 export interface EditorCourse {
@@ -2173,6 +2175,8 @@ export interface EditorModifier {
 export interface StationInput {
   code: string;
   name: string;
+  warn_minutes?: number;
+  late_minutes?: number;
 }
 
 export interface CourseInput {
@@ -3133,6 +3137,7 @@ export interface KitchenBoardResponse {
   coming: KitchenComingResponse[];
   coming_more: number;
   recall_minutes: number;
+  warn_after_minutes: number;
   late_after_minutes: number;
 }
 

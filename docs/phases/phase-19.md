@@ -246,7 +246,18 @@ touches it builds that repository too.
   - [ ] **13c - Its time.** Warn and late minutes per station in the back
     office (defaults 8 and 15, a bar's 3 and 6; domain tests), Waiting from
     warn in place of half of late; one chime on new, the void's two-note
-    fall, a reminder every 60 s while any ticket is late (a switch).
+    fall, a reminder every 60 s while any ticket is late (a switch). Split
+    in two (2026-11-04): the minutes are the station's, through a
+    migration, the domain and the back office; the sounds are the board's.
+    - [x] **13c1 - The station's minutes.** Warn and late minutes on each
+      station (a migration; a kitchen's 8 and 15, a bar's 3 and 6; the
+      rules in the domain with tests), set on the back office's stations
+      card, sent with the station's board; the card's Waiting from warn
+      and Late from late, in place of half the venue's late time. The
+      order screen keeps the venue's. **Done 2026-11-04 (ADR-447).**
+    - [ ] **13c2 - The board's sounds.** One chime on new, the void's
+      two-note fall, a sound for a ticket changed after it was sent, a
+      reminder every 60 s while any ticket is late (a switch in the foot).
 - [ ] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
   toast in place of two-tap Recall; tap a line to strike it done, the
   ticket readying itself when every line is struck (a setting); keys 1 to

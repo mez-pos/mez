@@ -77,8 +77,8 @@ WHERE venue_id = ?
 ORDER BY item_id, sort_order, group_id;
 
 -- name: CreateStation :one
-INSERT INTO stations (venue_id, code, name, sort_order, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO stations (venue_id, code, name, sort_order, warn_minutes, late_minutes, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateCourse :one
@@ -123,7 +123,7 @@ VALUES (?, ?, ?, ?);
 -- transaction with MenuVersion.
 
 -- name: EditorStations :many
-SELECT id, code, name, active
+SELECT id, code, name, active, warn_minutes, late_minutes
 FROM stations
 WHERE venue_id = ?
 ORDER BY sort_order, id;
@@ -175,7 +175,7 @@ WHERE venue_id = sqlc.arg(venue_id) AND shortcode = sqlc.arg(shortcode) AND acti
 LIMIT 1;
 
 -- name: StationForEdit :one
-SELECT id, active
+SELECT id, active, warn_minutes, late_minutes
 FROM stations
 WHERE venue_id = ? AND id = ?;
 
@@ -378,6 +378,21 @@ WHERE venue_id = ? AND active = 1;
 UPDATE stations
 SET name = sqlc.arg(name), updated_at = sqlc.arg(now)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
+
+-- name: SetStationTiming :execrows
+--
+-- When the station's tickets are Waiting and Late on its board (ADR-447).
+UPDATE stations
+SET warn_minutes = sqlc.arg(warn_minutes), late_minutes = sqlc.arg(late_minutes), updated_at = sqlc.arg(now)
+WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
+
+-- name: StationTimingByCode :one
+--
+-- A board's minutes, by the code it is read by: a retired station's too, for
+-- the board left showing it.
+SELECT warn_minutes, late_minutes
+FROM stations
+WHERE venue_id = ? AND code = ?;
 
 -- name: SetStationSort :execrows
 UPDATE stations

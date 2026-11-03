@@ -671,18 +671,20 @@ func (q *Queries) CreateModifierGroup(ctx context.Context, arg CreateModifierGro
 }
 
 const createStation = `-- name: CreateStation :one
-INSERT INTO stations (venue_id, code, name, sort_order, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO stations (venue_id, code, name, sort_order, warn_minutes, late_minutes, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type CreateStationParams struct {
-	VenueID   int64
-	Code      string
-	Name      string
-	SortOrder int64
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	VenueID     int64
+	Code        string
+	Name        string
+	SortOrder   int64
+	WarnMinutes int64
+	LateMinutes int64
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (q *Queries) CreateStation(ctx context.Context, arg CreateStationParams) (int64, error) {
@@ -691,6 +693,8 @@ func (q *Queries) CreateStation(ctx context.Context, arg CreateStationParams) (i
 		arg.Code,
 		arg.Name,
 		arg.SortOrder,
+		arg.WarnMinutes,
+		arg.LateMinutes,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -948,17 +952,19 @@ func (q *Queries) EditorModifierGroups(ctx context.Context, venueID int64) ([]Ed
 
 const editorStations = `-- name: EditorStations :many
 
-SELECT id, code, name, active
+SELECT id, code, name, active, warn_minutes, late_minutes
 FROM stations
 WHERE venue_id = ?
 ORDER BY sort_order, id
 `
 
 type EditorStationsRow struct {
-	ID     int64
-	Code   string
-	Name   string
-	Active bool
+	ID          int64
+	Code        string
+	Name        string
+	Active      bool
+	WarnMinutes int64
+	LateMinutes int64
 }
 
 // The back office's editor reads everything, retired rows included, so a
@@ -978,6 +984,8 @@ func (q *Queries) EditorStations(ctx context.Context, venueID int64) ([]EditorSt
 			&i.Code,
 			&i.Name,
 			&i.Active,
+			&i.WarnMinutes,
+			&i.LateMinutes,
 		); err != nil {
 			return nil, err
 		}
@@ -1880,6 +1888,35 @@ func (q *Queries) SetStationSort(ctx context.Context, arg SetStationSortParams) 
 	return result.RowsAffected()
 }
 
+const setStationTiming = `-- name: SetStationTiming :execrows
+UPDATE stations
+SET warn_minutes = ?1, late_minutes = ?2, updated_at = ?3
+WHERE venue_id = ?4 AND id = ?5
+`
+
+type SetStationTimingParams struct {
+	WarnMinutes int64
+	LateMinutes int64
+	Now         time.Time
+	VenueID     int64
+	ID          int64
+}
+
+// When the station's tickets are Waiting and Late on its board (ADR-447).
+func (q *Queries) SetStationTiming(ctx context.Context, arg SetStationTimingParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, setStationTiming,
+		arg.WarnMinutes,
+		arg.LateMinutes,
+		arg.Now,
+		arg.VenueID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const setTaxClassActive = `-- name: SetTaxClassActive :execrows
 UPDATE tax_classes
 SET active = ?1, updated_at = ?2
@@ -1907,7 +1944,7 @@ func (q *Queries) SetTaxClassActive(ctx context.Context, arg SetTaxClassActivePa
 }
 
 const stationForEdit = `-- name: StationForEdit :one
-SELECT id, active
+SELECT id, active, warn_minutes, late_minutes
 FROM stations
 WHERE venue_id = ? AND id = ?
 `
@@ -1918,14 +1955,21 @@ type StationForEditParams struct {
 }
 
 type StationForEditRow struct {
-	ID     int64
-	Active bool
+	ID          int64
+	Active      bool
+	WarnMinutes int64
+	LateMinutes int64
 }
 
 func (q *Queries) StationForEdit(ctx context.Context, arg StationForEditParams) (StationForEditRow, error) {
 	row := q.db.QueryRowContext(ctx, stationForEdit, arg.VenueID, arg.ID)
 	var i StationForEditRow
-	err := row.Scan(&i.ID, &i.Active)
+	err := row.Scan(
+		&i.ID,
+		&i.Active,
+		&i.WarnMinutes,
+		&i.LateMinutes,
+	)
 	return i, err
 }
 
@@ -1982,6 +2026,31 @@ func (q *Queries) StationRouting(ctx context.Context, arg StationRoutingParams) 
 	row := q.db.QueryRowContext(ctx, stationRouting, arg.VenueID, arg.ID)
 	var i StationRoutingRow
 	err := row.Scan(&i.ID, &i.Active, &i.PrinterID)
+	return i, err
+}
+
+const stationTimingByCode = `-- name: StationTimingByCode :one
+SELECT warn_minutes, late_minutes
+FROM stations
+WHERE venue_id = ? AND code = ?
+`
+
+type StationTimingByCodeParams struct {
+	VenueID int64
+	Code    string
+}
+
+type StationTimingByCodeRow struct {
+	WarnMinutes int64
+	LateMinutes int64
+}
+
+// A board's minutes, by the code it is read by: a retired station's too, for
+// the board left showing it.
+func (q *Queries) StationTimingByCode(ctx context.Context, arg StationTimingByCodeParams) (StationTimingByCodeRow, error) {
+	row := q.db.QueryRowContext(ctx, stationTimingByCode, arg.VenueID, arg.Code)
+	var i StationTimingByCodeRow
+	err := row.Scan(&i.WarnMinutes, &i.LateMinutes)
 	return i, err
 }
 

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 13b1: a modifier's kind**, 2026-11-03 (ADR-445). Task 13b
+is split in two (kinds; changes). A modifier is a choice, a removal or an
+allergy (`modifiers.kind`, migration 00061), set per choice in the back
+office's group form; `menu.Ring` copies it onto the line (a plain choice
+keeps none, as before); the board sends `{name, kind}` and the card draws
+a removal ("No onion", a stop sign) and an allergy ("NUT ALLERGY", a
+warning triangle) in red on lines of their own; the KOT prints them in
+bold, the allergy at double height. The demo menu has a "Leave out" group.
+
 **Phase 19, Task 13a: the kitchen card**, 2026-11-03 (ADR-444). Task 13 is
 split in three (the card; kinds and changes; its time). The card is K1's: a
 head band with the name ("T6", "#0143") and the timer on one row at

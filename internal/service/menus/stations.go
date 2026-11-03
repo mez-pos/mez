@@ -9,6 +9,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 )
 
 // ErrStationNotFound means the station is not this venue's.
@@ -20,9 +21,29 @@ const maxCodeLength = 32
 // StationInput is a station as the editor sends it. The code is what a line
 // snapshots and what the kitchen stream routes on, so it is chosen once, when
 // the station is made, and never changes. Empty takes one from the name.
+// WarnMinutes and LateMinutes are when its tickets are Waiting and Late on
+// its board (ADR-447); left out (or 0, which is the same in JSON), a new
+// station takes its code's (a bar's 3 and 6, any other's 8 and 15) and a
+// saved one keeps its own. Below 0 is refused, as Waiting before a minute is.
 type StationInput struct {
-	Code string `json:"code"`
-	Name string `json:"name"`
+	Code        string `json:"code"`
+	Name        string `json:"name"`
+	WarnMinutes int64  `json:"warn_minutes,omitempty"`
+	LateMinutes int64  `json:"late_minutes,omitempty"`
+}
+
+// timing is t with what in sets, checked.
+func (in StationInput) timing(t kitchen.Timing) (kitchen.Timing, error) {
+	if in.WarnMinutes != 0 {
+		t.WarnMinutes = in.WarnMinutes
+	}
+	if in.LateMinutes != 0 {
+		t.LateMinutes = in.LateMinutes
+	}
+	if p := t.Check(); p != nil {
+		return kitchen.Timing{}, &Invalid{p.Field, p.Message}
+	}
+	return t, nil
 }
 
 // RetireInput says where what a station or course carries goes when it is
@@ -51,6 +72,10 @@ func (s *Service) CreateStation(ctx context.Context, venueID int64, in StationIn
 	if err != nil {
 		return 0, err
 	}
+	timing, err := in.timing(kitchen.DefaultTiming(code))
+	if err != nil {
+		return 0, err
+	}
 	now := s.now()
 	var id int64
 	err = s.edit(ctx, venueID, func(q *gen.Queries) error {
@@ -59,7 +84,8 @@ func (s *Service) CreateStation(ctx context.Context, venueID int64, in StationIn
 			return fmt.Errorf("menus: next station place: %w", err)
 		}
 		id, err = q.CreateStation(ctx, gen.CreateStationParams{
-			VenueID: venueID, Code: code, Name: name, SortOrder: next, CreatedAt: now, UpdatedAt: now,
+			VenueID: venueID, Code: code, Name: name, SortOrder: next,
+			WarnMinutes: timing.WarnMinutes, LateMinutes: timing.LateMinutes, CreatedAt: now, UpdatedAt: now,
 		})
 		if db.IsUniqueViolation(err) {
 			return &Invalid{"code", fmt.Sprintf("A station already uses the code %q. Give this one a code of its own.", code)}
@@ -69,14 +95,33 @@ func (s *Service) CreateStation(ctx context.Context, venueID int64, in StationIn
 	return id, err
 }
 
-// RenameStation changes a station's name. Its code stays.
+// RenameStation changes a station's name and its minutes (ADR-447). Its code
+// stays; minutes left out stay as they are.
 func (s *Service) RenameStation(ctx context.Context, venueID, id int64, in StationInput) error {
 	name, err := cleanName(in.Name)
 	if err != nil {
 		return err
 	}
 	return s.edit(ctx, venueID, func(q *gen.Queries) error {
-		n, err := q.RenameStation(ctx, gen.RenameStationParams{Name: name, Now: s.now(), VenueID: venueID, ID: id})
+		row, err := q.StationForEdit(ctx, gen.StationForEditParams{VenueID: venueID, ID: id})
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrStationNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("menus: reading station %d: %w", id, err)
+		}
+		timing, err := in.timing(kitchen.Timing{WarnMinutes: row.WarnMinutes, LateMinutes: row.LateMinutes})
+		if err != nil {
+			return err
+		}
+		now := s.now()
+		n, err := q.RenameStation(ctx, gen.RenameStationParams{Name: name, Now: now, VenueID: venueID, ID: id})
+		if err := oneRow(n, err, ErrStationNotFound); err != nil {
+			return err
+		}
+		n, err = q.SetStationTiming(ctx, gen.SetStationTimingParams{
+			WarnMinutes: timing.WarnMinutes, LateMinutes: timing.LateMinutes, Now: now, VenueID: venueID, ID: id,
+		})
 		return oneRow(n, err, ErrStationNotFound)
 	})
 }

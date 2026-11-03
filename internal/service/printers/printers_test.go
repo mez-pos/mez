@@ -52,7 +52,7 @@ func newService(t *testing.T) (*Service, *db.DB, *queue) {
 			}
 		}
 		for i, code := range []string{"kitchen", "bar"} {
-			if _, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: code, Name: code, SortOrder: int64(i), CreatedAt: now, UpdatedAt: now}); err != nil {
+			if _, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: code, Name: code, SortOrder: int64(i), WarnMinutes: 8, LateMinutes: 15, CreatedAt: now, UpdatedAt: now}); err != nil {
 				return err
 			}
 		}

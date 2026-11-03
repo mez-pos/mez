@@ -7,13 +7,30 @@ import { ApiError } from "../../../shared/api";
 import type { KitchenBoardResponse, KitchenComingResponse, KitchenModifierResponse, KitchenTicketResponse } from "../../../shared/api-types";
 import { orderNumberText } from "../../../shared/order-number";
 
-/** A ticket's timer: calm, then waiting from half the late time, then late. */
+/** A ticket's timer: calm, then waiting from the station's warn time, then late from its late time. */
 export type TimerTone = "calm" | "waiting" | "late";
 
-export function timerTone(elapsedMs: number, lateAfterMinutes: number): TimerTone {
-  const late = Math.max(lateAfterMinutes, 1) * 60_000;
+/** A station's two times, in minutes since a ticket was sent (ADR-447): Waiting from warn, Late from late. */
+export interface KitchenTiming {
+  readonly warn: number;
+  readonly late: number;
+}
+
+/**
+ * The two times in milliseconds. The server keeps 1 <= warn < late; should a
+ * board say otherwise, Late is a minute at the least and Waiting half of it,
+ * as before stations had their own (ADR-447), so a card still times.
+ */
+function timingMs(t: KitchenTiming): { warn: number; late: number } {
+  const late = Math.max(t.late, 1) * 60_000;
+  const warn = Number.isFinite(t.warn) && t.warn >= 0 && t.warn < t.late ? t.warn * 60_000 : late / 2;
+  return { warn, late };
+}
+
+export function timerTone(elapsedMs: number, timing: KitchenTiming): TimerTone {
+  const { warn, late } = timingMs(timing);
   if (elapsedMs >= late) return "late";
-  if (elapsedMs >= late / 2) return "waiting";
+  if (elapsedMs >= warn) return "waiting";
   return "calm";
 }
 
@@ -22,11 +39,11 @@ export function timerTone(elapsedMs: number, lateAfterMinutes: number): TimerTon
  * Null once it is late, which it stays. A card asks again only then, so it is
  * not drawn again every second to find out (TECH-19).
  */
-export function msToNextTone(elapsedMs: number, lateAfterMinutes: number): number | null {
-  const late = Math.max(lateAfterMinutes, 1) * 60_000;
+export function msToNextTone(elapsedMs: number, timing: KitchenTiming): number | null {
+  const { warn, late } = timingMs(timing);
   // A time that is not a number has no next tone: asking again at once would spin.
   if (!Number.isFinite(elapsedMs) || !Number.isFinite(late) || elapsedMs >= late) return null;
-  return Math.max(0, (elapsedMs >= late / 2 ? late : late / 2) - elapsedMs);
+  return Math.max(0, (elapsedMs >= warn ? late : warn) - elapsedMs);
 }
 
 /** The longest a card's tone goes without the clock read again. */
@@ -39,8 +56,8 @@ export const TONE_RECHECK_MS = 15_000;
  * time without a timer firing; the digits read the clock every second, and
  * the card's colour must not lag them by minutes. Null once late.
  */
-export function toneCheckIn(elapsedMs: number, lateAfterMinutes: number): number | null {
-  const wait = msToNextTone(elapsedMs, lateAfterMinutes);
+export function toneCheckIn(elapsedMs: number, timing: KitchenTiming): number | null {
+  const wait = msToNextTone(elapsedMs, timing);
   return wait === null ? null : Math.min(wait + 50, TONE_RECHECK_MS);
 }
 

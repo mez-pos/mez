@@ -57,6 +57,9 @@ type Station struct {
 	Code   string `json:"code"`
 	Name   string `json:"name"`
 	Active bool   `json:"active"`
+	// When its tickets are Waiting and Late on its board (ADR-447).
+	WarnMinutes int64 `json:"warn_minutes"`
+	LateMinutes int64 `json:"late_minutes"`
 }
 
 // Course is a numbered course.
@@ -137,7 +140,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 		Groups:     groupsOf(rows, venue.Currency),
 	}
 	for i, r := range rows.Stations {
-		out.Stations[i] = Station{ID: r.ID, Code: r.Code, Name: r.Name, Active: r.Active}
+		out.Stations[i] = Station{ID: r.ID, Code: r.Code, Name: r.Name, Active: r.Active, WarnMinutes: r.WarnMinutes, LateMinutes: r.LateMinutes}
 	}
 	for i, r := range rows.Courses {
 		out.Courses[i] = Course{ID: r.ID, Number: r.Number, Name: r.Name, Active: r.Active}

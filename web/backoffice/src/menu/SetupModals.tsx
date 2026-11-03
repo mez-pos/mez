@@ -5,7 +5,19 @@ import { useState } from "react";
 import { Button, Modal } from "../../../shared/ui";
 import { Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
-import { destinations, itemsText, nameProblem, retireProblem, setupProblemOf, type SetupField, type SetupKind, type SetupRow } from "./setup-logic";
+import {
+  destinations,
+  itemsText,
+  MAX_LATE_MINUTES,
+  nameProblem,
+  readTiming,
+  retireProblem,
+  setupProblemOf,
+  type SetupField,
+  type SetupKind,
+  type SetupRow,
+  type StationTiming,
+} from "./setup-logic";
 import type { Problem } from "../settings/problem";
 
 interface NameModalProps {
@@ -13,13 +25,20 @@ interface NameModalProps {
   initial: string;
   /** A new station may be given a code; any other form shows none, or the one it has. */
   code: { mode: "choose" } | { mode: "fixed"; value: string } | null;
-  onSave: (name: string, code: string) => Promise<void>;
+  /**
+   * A station's two times to start the form with (ADR-447), or "new" for a new
+   * station, whose may be left empty for its code's; a course has none.
+   */
+  timing?: StationTiming | "new" | null;
+  onSave: (name: string, code: string, timing: StationTiming | null) => Promise<void>;
   onClose: () => void;
 }
 
-export function NameModal({ title, initial, code, onSave, onClose }: NameModalProps) {
+export function NameModal({ title, initial, code, timing = null, onSave, onClose }: NameModalProps) {
   const [name, setName] = useState(initial);
   const [chosen, setChosen] = useState("");
+  const [warn, setWarn] = useState(timing && timing !== "new" ? String(timing.warn) : "");
+  const [late, setLate] = useState(timing && timing !== "new" ? String(timing.late) : "");
   const [problem, setProblem] = useState<Problem<SetupField> | null>(null);
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -28,9 +47,14 @@ export function NameModal({ title, initial, code, onSave, onClose }: NameModalPr
       setProblem(refused);
       return;
     }
+    const times = timing ? readTiming(warn, late, timing === "new") : null;
+    if (times && "problem" in times) {
+      setProblem(times.problem);
+      return;
+    }
     setBusy(true);
     try {
-      await onSave(name.trim(), chosen.trim());
+      await onSave(name.trim(), chosen.trim(), times ? times.timing : null);
       onClose();
     } catch (err) {
       setProblem(setupProblemOf(err));
@@ -84,6 +108,49 @@ export function NameModal({ title, initial, code, onSave, onClose }: NameModalPr
         <p className="text-sm text-fg-muted">
           Its code, <span className="font-mono">{code.value}</span>, never changes.
         </p>
+      )}
+      {timing && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-base font-semibold">On its kitchen display</legend>
+          <p className="text-sm text-fg-muted">
+            Minutes after a ticket is sent. Waiting turns its head mustard; Late turns it red. A kitchen&apos;s are 8 and 15, a bar&apos;s 3 and 6
+            {timing === "new" && <>: left empty, a station coded bar takes a bar&apos;s, any other a kitchen&apos;s</>}.
+          </p>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Waiting at (minutes)" error={on("warn_minutes")}>
+              {(id, aria) => (
+                <input
+                  id={id}
+                  {...aria}
+                  className={`${inputClass} text-right font-mono`}
+                  value={warn}
+                  inputMode="numeric"
+                  placeholder={timing === "new" ? "8" : undefined}
+                  onChange={(e) => {
+                    setWarn(e.target.value);
+                    setProblem(null);
+                  }}
+                />
+              )}
+            </Field>
+            <Field label="Late at (minutes)" hint={`Up to ${MAX_LATE_MINUTES}.`} error={on("late_minutes")}>
+              {(id, aria) => (
+                <input
+                  id={id}
+                  {...aria}
+                  className={`${inputClass} text-right font-mono`}
+                  value={late}
+                  inputMode="numeric"
+                  placeholder={timing === "new" ? "15" : undefined}
+                  onChange={(e) => {
+                    setLate(e.target.value);
+                    setProblem(null);
+                  }}
+                />
+              )}
+            </Field>
+          </div>
+        </fieldset>
       )}
     </FormModal>
   );
