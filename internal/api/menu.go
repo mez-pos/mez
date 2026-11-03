@@ -134,6 +134,10 @@ type menuItemResponse struct {
 	Diet        menu.Diet `json:"diet,omitempty"`
 	GlutenFree  bool      `json:"gluten_free,omitempty"`
 	Popular     bool      `json:"popular,omitempty"`
+	// Shortcode is what a cashier types in the search to ring it up, "fc"
+	// in "2 fc" (Phase 19 Task 8): lowercase, one item's at the venue, and
+	// always sent, "" for none.
+	Shortcode string `json:"shortcode"`
 }
 
 // modifierGroupResponse is a group of choices. A group with min_select
@@ -189,6 +193,7 @@ func toMenuResponse(m menu.Menu) menuResponse {
 			Station: it.Station, Course: it.Course, TaxRate: it.TaxRate, HSN: it.HSN,
 			TaxExempt: it.TaxExempt, ModifierGroups: groups, SoldOutUntil: it.SoldOutUntil, Photo: it.Photo,
 			Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,
+			Shortcode: it.Shortcode,
 		}
 	}
 	for i, g := range m.Groups {

@@ -30,6 +30,7 @@ const item = (id: number, name: string, extra: Partial<MenuItemResponse> = {}): 
   course: 1,
   tax_rate: 5000,
   modifier_groups: [],
+  shortcode: "",
   ...extra,
 });
 
@@ -48,7 +49,7 @@ describe("fold", () => {
 });
 
 describe("searchItems", () => {
-  const items = [item(1, "Flat white"), item(2, "Filter coffee"), item(3, "Café latte"), item(4, "Iced tea")];
+  const items = [item(1, "Flat white"), item(2, "Filter coffee", { shortcode: "fc" }), item(3, "Café latte"), item(4, "Iced tea", { shortcode: "it" })];
   const cases: [string, string, number[]][] = [
     ["a word prefix", "fla", [1]],
     ["a later word", "white", [1]],
@@ -59,6 +60,10 @@ describe("searchItems", () => {
     ["not mid-word", "ite", []],
     ["nothing typed", "   ", []],
     ["no match", "burger", []],
+    ["a shortcode, by its start", "f", [1, 2]],
+    ["a shortcode alone", "it", [4]],
+    ["a shortcode in any case", "FC", [2]],
+    ["a shortcode only as the one word", "fc white", []],
   ];
   it.each(cases)("%s", (_, query, ids) => {
     expect(searchItems(items, query).map((i) => i.id)).toEqual(ids);

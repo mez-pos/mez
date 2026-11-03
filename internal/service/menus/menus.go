@@ -37,6 +37,9 @@ var (
 	// ErrStaleOrder is an ordering that is not exactly the rows there are:
 	// the menu changed since the editor read it.
 	ErrStaleOrder = errors.New("the order does not name exactly the rows there are")
+	// ErrShortcodeTaken is a shortcode another item on the menu has. It comes
+	// wrapped with an Invalid that names that item.
+	ErrShortcodeTaken = errors.New("another item has that shortcode")
 )
 
 // Invalid is an edit that cannot be saved, and the field it is about.
@@ -115,6 +118,9 @@ type ItemInput struct {
 	Diet        menu.Diet `json:"diet"`
 	GlutenFree  bool      `json:"gluten_free"`
 	Popular     bool      `json:"popular"`
+	// Shortcode is typed in the till's search to ring it up (Phase 19 Task
+	// 8). Kept lowercase; "" is none, and clears one the item had.
+	Shortcode string `json:"shortcode"`
 }
 
 // CreateCategory adds a category at the end of the list.
@@ -182,6 +188,9 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 		if err != nil {
 			return err
 		}
+		if err := shortcodeFree(ctx, q, venueID, 0, item.Shortcode); err != nil {
+			return err
+		}
 		next, err := q.NextItemSort(ctx, gen.NextItemSortParams{VenueID: venueID, CategoryID: item.CategoryID})
 		if err != nil {
 			return fmt.Errorf("menus: next item place: %w", err)
@@ -192,6 +201,7 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 			TaxClassID: item.TaxClassID, StationID: item.StationID, CourseID: item.CourseID, SortOrder: next,
 			CreatedAt: now, UpdatedAt: now,
 			Description: item.Description, Diet: string(item.Diet), GlutenFree: item.GlutenFree, Popular: item.Popular,
+			Shortcode: item.Shortcode,
 		})
 		return err
 	})
@@ -214,6 +224,9 @@ func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInpu
 		if err != nil {
 			return err
 		}
+		if err := shortcodeFree(ctx, q, venueID, id, item.Shortcode); err != nil {
+			return err
+		}
 		sort := current.SortOrder
 		if item.CategoryID != current.CategoryID {
 			if sort, err = q.NextItemSort(ctx, gen.NextItemSortParams{VenueID: venueID, CategoryID: item.CategoryID}); err != nil {
@@ -225,6 +238,7 @@ func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInpu
 			TaxClassID: item.TaxClassID, StationID: item.StationID, CourseID: item.CourseID, SortOrder: sort,
 			Now: s.now(), VenueID: venueID, ID: id,
 			Description: item.Description, Diet: string(item.Diet), GlutenFree: item.GlutenFree, Popular: item.Popular,
+			Shortcode: item.Shortcode,
 		})
 		return oneRow(n, err, ErrItemNotFound)
 	})
@@ -254,6 +268,9 @@ func (s *Service) SetItemActive(ctx context.Context, venueID, id int64, active b
 			}
 			if err == nil && !live.CourseActive {
 				return &Invalid{"course_id", "This item's course is retired. Bring the course back, or edit the item to use another."}
+			}
+			if err := shortcodeStillFree(ctx, q, venueID, id); err != nil {
+				return err
 			}
 		}
 		n, err := q.SetItemActive(ctx, gen.SetItemActiveParams{Active: active, Now: s.now(), VenueID: venueID, ID: id})
@@ -355,6 +372,11 @@ func (s *Service) checkItem(ctx context.Context, q *gen.Queries, venueID int64, 
 	if err := cleanCard(&in); err != nil {
 		return ItemInput{}, err
 	}
+	code, ok := menu.CleanShortcode(in.Shortcode)
+	if !ok {
+		return ItemInput{}, &Invalid{"shortcode", menu.ShortcodeRule}
+	}
+	in.Shortcode = code
 
 	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
 	if err != nil {
@@ -395,6 +417,56 @@ func cleanCard(in *ItemInput) error {
 		return &Invalid{"diet", "Choose veg, non-veg, vegan, or no mark."}
 	}
 	return nil
+}
+
+// shortcodeFree refuses a shortcode another item not retired has: the till
+// would not know which to ring up. self is the item being saved, 0 for a new
+// one. It runs in the save's transaction, so nothing can take the code
+// between the check and the write.
+func shortcodeFree(ctx context.Context, q *gen.Queries, venueID, self int64, code string) error {
+	other, err := shortcodeHolder(ctx, q, venueID, self, code)
+	if err != nil || other == "" {
+		return err
+	}
+	return shortcodeTaken(fmt.Sprintf("%s is %s's shortcode.", code, other))
+}
+
+// shortcodeStillFree is shortcodeFree for an item coming back: a retired item
+// keeps its code but does not hold it, so another may have taken it since.
+func shortcodeStillFree(ctx context.Context, q *gen.Queries, venueID, id int64) error {
+	item, err := q.ItemForEdit(ctx, gen.ItemForEditParams{VenueID: venueID, ID: id})
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil // the write that follows answers ErrItemNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("menus: reading item %d: %w", id, err)
+	}
+	other, err := shortcodeHolder(ctx, q, venueID, id, item.Shortcode)
+	if err != nil || other == "" {
+		return err
+	}
+	return shortcodeTaken(fmt.Sprintf(
+		"%s is %s's shortcode now. Give this item another, or none, before bringing it back.", item.Shortcode, other))
+}
+
+// shortcodeHolder is the name of the item not retired, other than self, that
+// has code; "" when none does, or code is none.
+func shortcodeHolder(ctx context.Context, q *gen.Queries, venueID, self int64, code string) (string, error) {
+	if code == "" {
+		return "", nil
+	}
+	other, err := q.ItemWithShortcode(ctx, gen.ItemWithShortcodeParams{VenueID: venueID, Shortcode: code, ID: self})
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("menus: checking shortcode %q: %w", code, err)
+	}
+	return other.Name, nil
+}
+
+func shortcodeTaken(message string) error {
+	return fmt.Errorf("%w: %w", ErrShortcodeTaken, &Invalid{"shortcode", message})
 }
 
 // checkRefs checks the category, tax class, station and course an item

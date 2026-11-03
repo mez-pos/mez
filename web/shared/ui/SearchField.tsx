@@ -4,10 +4,13 @@
 //   filtered on every keystroke of "cappuccino".
 // - Clear is a full tap target, and reports the empty query at once.
 // - Escape clears; Escape on an empty field leaves it. Enter reports at once
-//   and leaves the field, which drops a tablet's on-screen keyboard.
+//   and leaves the field, which drops a tablet's on-screen keyboard; unless
+//   `onEnter` takes it (the till's "2 fc", ADR-436), when the field empties
+//   and keeps the focus for the next.
+// - `shortcut` names the key the page focuses it with, shown on a PC.
 // - The input's text is 16px at least (tokens.css), so iOS does not zoom.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { cx } from "./cx";
 import { fieldClass } from "./field";
 import { debounce } from "./debounce";
@@ -20,11 +23,18 @@ export interface SearchFieldProps {
   debounceMs?: number;
   initialQuery?: string;
   className?: string;
+  /** Enter with this typed: true when it was acted on, so the field empties and keeps the focus. */
+  onEnter?: (query: string) => boolean;
+  /** The input, for a page that focuses it from a key. */
+  inputRef?: RefObject<HTMLInputElement>;
+  /** The key that focuses it ("/"): shown in the empty field where there is a pointer, so a keyboard. */
+  shortcut?: string;
 }
 
-export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = "", className }: SearchFieldProps) {
+export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = "", className, onEnter, inputRef, shortcut }: SearchFieldProps) {
   const [query, setQuery] = useState(initialQuery);
-  const input = useRef<HTMLInputElement>(null);
+  const own = useRef<HTMLInputElement>(null);
+  const input = inputRef ?? own;
   const latest = useRef(onSearch);
   useLayoutEffect(() => {
     latest.current = onSearch;
@@ -54,6 +64,15 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
     } else if (event.key === "Escape") {
       input.current?.blur();
     } else if (event.key === "Enter") {
+      // Enter that ends an input method's word is the word's, not the search's.
+      if (event.nativeEvent.isComposing) return;
+      if (onEnter?.(query.trim())) {
+        event.preventDefault();
+        setQuery("");
+        report.cancel();
+        latest.current("");
+        return;
+      }
       report.flush();
       input.current?.blur();
     }
@@ -69,6 +88,7 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
         onChange={(event) => change(event.target.value)}
         onKeyDown={keyDown}
         aria-label={label}
+        aria-keyshortcuts={shortcut}
         placeholder={label}
         enterKeyHint="search"
         autoComplete="off"
@@ -80,6 +100,14 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
           "[&::-webkit-search-cancel-button]:appearance-none",
         )}
       />
+      {shortcut && query === "" && (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 hidden h-6 min-w-6 place-items-center rounded-tight border border-line px-1.5 font-sans text-sm text-fg-muted pointer-fine:grid"
+        >
+          {shortcut}
+        </kbd>
+      )}
       {query !== "" && (
         <button
           type="button"

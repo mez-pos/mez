@@ -17615,3 +17615,57 @@ Rejected: changing `groupHint` (the guest's words would move with it); a textare
 back with a tap, and editing the text would orphan them); quick notes per category or per item
 (later, if venues ask); keeping the photo pane at `lg`.
 Cost: Popular and the photo leave the dialog; four chips more to keep in Settings.
+
+## ADR-436 - Find: / to the search, shortcodes typed as "2 fc", a quantity typed before a tap
+2026-11 · Status: accepted. Phase 19 Task 8. Builds on ADR-430 (the tile, one target, the hold) and ADR-435 (the dialog); keeps ADR-381's search in the menu's head.
+Context: the till had a name search and no keyboard path. On a PC a cashier who knows the menu
+types faster than they find a tile: the systems the plan read (K-Series, Petpooja) ring up by a
+typed code with a quantity before it, "2 SM". The search had no shortcut, and nothing on the
+menu could carry a code.
+Decision:
+  1. **A shortcode on the item.** Migration 00060 adds `items.shortcode`, '' for none. A CHECK
+     holds it to 8 characters of a-z and 0-9 with at least one letter, so digits typed are always
+     a quantity. Stored lowercase; unique per venue among active items through a partial index,
+     so a retired item keeps its code and does not block its reuse. Bringing a retired item back
+     over a code taken since is refused (409). A bad code is a 422 `invalid_menu` on the field
+     `shortcode`, "A shortcode is up to 8 letters and digits, not only digits."; a taken one a 409
+     `shortcode_taken`, "fc is Filter coffee's shortcode." It travels with the menu, so an open
+     till reads the menu again and has it. Set in the back office's item form. The demo menu has
+     fc, cap, md, mc, cc and at.
+  2. **"2 fc" in the search.** "2 fc", "2fc", "2 x fc", "2×fc" and "fc" read as a quantity, 1 to
+     99 (1 when none), and a code, exact, in any case. A code may start with digits or an x
+     ("12b", "7up", "2xl"), so the search is read every way it can be, the whole of it as a code
+     first, then two leading digits as the quantity, then one, and the menu's codes decide: "12b"
+     is the dish 12b, "3 7up" three of 7up, "3xl" three of xl when there is no 3xl. (The review
+     found the first build read "12b" as twelve of "b".) A match shows that one dish, whatever the
+     diet filter, with "Enter adds 2 × Filter coffee" over it. Enter rings it up as a tap would
+     (the dialog at that quantity when a choice is open); the field empties and keeps the cursor
+     for the next code; a quantity typed before it is spent. A sold-out dish is refused with a
+     toast. A code that is nobody's leaves Enter as it was, and so does Enter that ends an input
+     method's word. "Enter adds..." is a live region, so a screen reader hears it. One word also finds a dish by the start of its code: "ca" finds Cappuccino.
+  3. **`/` goes to the search** when nothing is focused and no dialog or sheet is open. The empty
+     field shows `/` as a key where there is a fine pointer, and says it in `aria-keyshortcuts`.
+  4. **A quantity typed before a tap.** Digits typed with nothing focused are how many the next
+     dish rings up: "3 ×  Tap a dish" in ink at the menu's foot, over the tiles, so the grid never
+     moves. Backspace takes a digit off; Escape or its × drops it. A held key gives one digit,
+     not a run. A tap, Enter on a tile or a hold uses it (the dialog opens at that quantity), and
+     it goes; so does bringing another order to the front.
+  5. **The tile shows the code** as a quiet tag beside the price ("FC"), only when the dish has
+     one; not beside "Pick bread", which the tag cut to "Pick bre..." at 1366.
+  6. **The shared search field** gains `onEnter`, `inputRef` and `shortcut`. Its other users
+     pass none of them and are unchanged.
+  7. **Left out: the CSV column.** Import only adds items, so a code there needs checks against
+     the venue's codes and the file's own rows, and the export's columns must match the
+     import's. A task of its own.
+Seen: on the demo venue after migration 00060, codes set through the item API, and Upma refused
+"FC" by name; the tile tags FC, CAP, MC, CC, MD and AT; the `/` in the empty field; `/` putting
+the cursor in the search; "2 fc" showing one tile and the hint; Enter adding two Filter coffees
+and keeping the cursor; "cap" and Enter adding one Cappuccino; "3 at" opening the dialog at 3;
+12, then Backspace, then Escape on the pill; 3 then a tap on Upma ringing up three; "2 zz" and
+Enter leaving the field as before; 1024 with no price row overflowing. `make check`.
+Rejected: Ctrl+K (browsers take it in some setups; "/" is the web's search key); codes of
+digits alone (a quantity and a code would read the same); a code per category; a toast on every
+keyboard ring-up (the rail shows it); the typed quantity as a field (a pill keeps the grid
+still).
+Cost: a column and a migration; the code is not in the CSV yet; a tile that says "Pick bread"
+hides its code.

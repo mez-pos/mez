@@ -48,3 +48,27 @@ func TestDemoMenuCardsLookFinished(t *testing.T) {
 		t.Errorf("%d of %d items are gluten free", glutenFree, len(m.Items))
 	}
 }
+
+// TestDemoMenuHasShortcodes: the everyday dishes answer to a shortcode, so
+// "2 fc" in the till's search can be walked on a new install, and each is one
+// the editor would keep as it is (Phase 19 Task 8).
+func TestDemoMenuHasShortcodes(t *testing.T) {
+	dir, args := setupArgs(t, "-demo-menu")
+	runSetupIn(t, args)
+	m, err := opened(t, dir).Menu(context.Background(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"Filter coffee": "fc", "Cappuccino": "cap", "Masala dosa": "md",
+		"Masala chai": "mc", "Cold coffee": "cc", "Avocado toast": "at",
+	}
+	for _, it := range m.Items {
+		if it.Shortcode != want[it.Name] {
+			t.Errorf("%s: shortcode %q, want %q", it.Name, it.Shortcode, want[it.Name])
+		}
+		if clean, ok := menu.CleanShortcode(it.Shortcode); !ok || clean != it.Shortcode {
+			t.Errorf("%s: %q is not a shortcode the editor would keep", it.Name, it.Shortcode)
+		}
+	}
+}

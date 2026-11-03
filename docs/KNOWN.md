@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Find** (ADR-436, Phase 19 Task 8; 2026-11-03). Seen on the demo
+  venue after migration 00060, as the owner at 1366 and 1024: codes set
+  through the item API and a taken one refused by name, the tile tags, the
+  `/` in the empty field and `/` going to the search, "2 fc" with its hint,
+  Enter adding two and keeping the cursor, "3 at" opening the dialog at 3,
+  the typed quantity's pill (12, Backspace, Escape), 3 then a tap ringing
+  up three, and no price row overflowing at 1024. **Not seen:** the back
+  office's Shortcode field by eye and its errors on screen, a retired item
+  brought back over a taken code on screen, the waiter's screen with a
+  keyboard, a hardware barcode scanner typing into the search (it types
+  fast and ends with Enter), key repeat, a screen reader on the pill, and
+  1920. **Left out:** the code in the CSV import and export; the code on a
+  tile that says "Pick bread".
+
 - **The item dialog** (ADR-435, Phase 19 Task 7; 2026-11-03). Seen on
   the demo venue: Cappuccino and Cold coffee (three groups each) at
   1366x768, 1024x768 and 1920x1080 with nothing to scroll, every option

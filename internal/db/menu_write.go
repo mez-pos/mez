@@ -82,6 +82,10 @@ type ItemSpec struct {
 	Diet        menu.Diet
 	GlutenFree  bool
 	Popular     bool
+	// Shortcode is typed in the till's search to ring it up; optional. It is
+	// written as given: a spec is the code's own, and the table refuses one
+	// that is not lowercase letters and digits or that another item has.
+	Shortcode string
 }
 
 // CreateMenu adds a menu to a venue in one transaction and bumps the menu
@@ -251,6 +255,7 @@ func (w *menuWriter) writeItem(ctx context.Context, categoryID int64, it ItemSpe
 		TaxClassID: class, StationID: station, CourseID: course, SortOrder: order,
 		CreatedAt: w.now, UpdatedAt: w.now,
 		Description: it.Description, Diet: string(it.Diet), GlutenFree: it.GlutenFree, Popular: it.Popular,
+		Shortcode: it.Shortcode,
 	})
 	if err != nil {
 		return err

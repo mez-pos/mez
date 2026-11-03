@@ -50,7 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 7: the item dialog**, 2026-11-03 (ADR-435). 720px, no
+**Phase 19, Task 8: find**, 2026-11-03 (ADR-436). A dish can have a
+shortcode (migration 00060; up to 8 letters and digits, not digits
+alone, unique per venue), set in the back office's item form and shown
+on its tile as a quiet tag. In the search "2 fc" shows that dish with
+"Enter adds 2 × Filter coffee"; Enter rings it up and keeps the cursor
+for the next code. `/` goes to the search. Digits typed with nothing
+focused are the next dish's quantity, "3 ×  Tap a dish" at the menu's
+foot. The demo menu has fc, cap, md, mc, cc and at; the demo venue in the
+scratchpad has them too, set through the API. The CSV column waits.
+Before it, **Phase 19, Task 7: the item dialog**, 2026-11-03 (ADR-435). 720px, no
 photo pane and no Popular pill; the head one line (name, description cut
 to fit, price, Close). Each group is a row with a chip, "Required · pick
 1" mustard until met then green, "Optional · up to 2" quiet until a pick;
@@ -59,30 +68,19 @@ is a segmented control; the venue's quick notes (`till.quick_notes`, four
 by default, edited in Settings, On the till) toggle above a one-line note,
 and the kitchen reads "No onion, Pack to go, well done". A three-group
 dish fits 768 with nothing to scroll.
-Before it, **Phase 19, Task 6c: print the bill**, 2026-11-03 (ADR-434). Print, a
-56px square first in the rail's foot, prints the bill before payment:
-"BILL - NOT A TAX INVOICE", no number (ADR-078 stands), what has been
-paid under it, no drawer. `POST /api/v1/orders/{id}/bill` appends
-`bill.printed` with the bill's prices and plans the job in the same
-transaction ("Bill #0142"); each tap is another copy, never after the
-invoice, one request at a time. With no receipt printer it is refused
-(`no_printer`) and nothing is recorded. A part-paid bill ends with
-"Balance due". Shut, its title says why. At 1024 Send's icon and Pay's
-amount wait for `2xl` so the row fits. The waiter's bill has Print bill
-until the invoice. Task 6, the rail, is done. The demo venue in the
-scratchpad now has a receipt printer, "Walk counter" at 192.168.1.250.
 
 ## Next task
 
-**Phase 19, Task 8: find.** `/` focuses the menu's search on a keyboard;
-a shortcode field on the item (optional, shown on the tile only when
-set) rings up by typing "2 fc" (two Filter coffees); a quantity typed on
-a keyboard, then a tapped dish, rings up that many. The search is in
-`MenuHeader.tsx` and `searchItems` in `register-logic.ts`; the doc's
-rows are "Type in search" in `terminal-register.md`; the plan's words
-are under "Find" in `docs/design/redesign-2026-11-03.md`. The shortcode
-is a menu field: a migration, the menu API and the back office's item
-form.
+**Phase 19, Task 9a: tender on one screen.** Cash, Card, UPI and Split
+as tabs; the amount, quick amounts with exact cash first, the tip row,
+the pad and the change in the foot in green, all in view at 768; the
+3-step crumb gone; the order's lines and totals in the left column. The
+screen is `web/terminal/src/tender/PayScreen.tsx` (the crumb is
+`PaySteps.tsx`; `AmountCard.tsx`, `TipCard.tsx`, `SplitPanel.tsx`, the
+logic in `tender-logic.ts`); its doc is `terminal-tender.md`; the plan's
+words are under "Tender and split" in `docs/design/redesign-2026-11-03.md`.
+Task 9b (after payment: Fast Cash, the receipt choice, the paid panel)
+follows it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -339,4 +337,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 7 done, ADR-426 to ADR-435; Task 8 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 8 done, ADR-426 to ADR-436; Task 9 next)

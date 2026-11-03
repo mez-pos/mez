@@ -47,6 +47,7 @@ const item = (id: number, groups: number[]): EditorItem => ({
   diet: "",
   gluten_free: false,
   popular: false,
+  shortcode: "",
 });
 
 const menu = {

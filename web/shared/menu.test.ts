@@ -13,6 +13,7 @@ const item = (id: number, category: number, groups: number[] = []): MenuItemResp
   course: 1,
   tax_rate: 5000,
   modifier_groups: groups,
+  shortcode: "",
 });
 
 const menu: MenuResponse = {

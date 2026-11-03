@@ -14,7 +14,7 @@
 // a rail that ends in Save and Send to Kitchen. The table, the guests and how
 // it is served are in the top bar (WaiterOrderBar).
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { LineResponse, MenuItemResponse } from "../../../shared/api-types";
 import { indexMenu, isSoldOut } from "../../../shared/menu";
@@ -52,6 +52,9 @@ import {
   type TileTap,
 } from "./register-logic";
 import { TicketPanels, type Panel } from "./TicketPanels";
+import { quickHint, quickMatch } from "./find-logic";
+import { useMenuKeys } from "./use-menu-keys";
+import { TypedQty } from "./TypedQty";
 import { TicketsSheet } from "./TicketsSheet";
 
 export function OrderScreen() {
@@ -103,21 +106,47 @@ export function OrderScreen() {
   const view = picked === "popular" && !entries.some((e) => e.view === "popular") ? "all" : picked;
   const courseName = useMemo(() => courseNamer(index?.menu.courses ?? []), [index]);
   const searching = query !== "";
+  // "2 fc": a shortcode typed is that one dish, whatever the diet filter, and Enter rings it up (ADR-436).
+  const match = useMemo(() => (searching ? quickMatch(items, query) : null), [items, searching, query]);
   const shown = useMemo(() => {
+    if (match) return [match.item];
     const base = searching ? searchItems(items, query) : itemsForView(view, items);
     return filterItems(base, diet);
-  }, [items, searching, query, view, diet]);
+  }, [items, searching, query, view, diet, match]);
   const filtering = dietFilterActive(diet);
   const title = searching ? "Search results" : (entries.find((e) => e.view === view)?.label ?? "All items");
 
   // How many of each dish the order holds, for the badge on its tile.
   const inOrder = useMemo(() => inOrderCounts(ticket.order?.lines, ticket.pending), [ticket.order?.lines, ticket.pending]);
 
-  const ringUp = (item: MenuItemResponse, tap: TileTap) => {
+  const ringUp = (item: MenuItemResponse, tap: TileTap, qty = 1) => {
     if (!index) return;
     const modifiers = ringsUpWith(index.groupsFor(item), tap);
-    if (modifiers) ticket.ringUp(addLineFor(item, modifiers));
-    else setSheet({ kind: "add", item, error: null, busy: false });
+    if (modifiers) ticket.ringUp(addLineFor(item, modifiers, { qty }));
+    else setSheet({ kind: "add", item, qty, error: null, busy: false });
+  };
+
+  // "/" to the search; digits typed first are how many the next dish rings up (ADR-436).
+  const searchInput = useRef<HTMLInputElement>(null);
+  const { typedQty, clearTypedQty } = useMenuKeys(() => searchInput.current?.focus());
+  // A quantity typed for one order is not for the next one brought to the front.
+  useEffect(() => clearTypedQty(), [ticket.orderId, clearTypedQty]);
+  const tapTile = (item: MenuItemResponse, tap: TileTap) => {
+    ringUp(item, tap, typedQty ?? 1);
+    clearTypedQty();
+  };
+  // Enter on "2 fc": the field empties and keeps the focus, for the next code.
+  const enterSearch = (typed: string): boolean => {
+    const found = index ? quickMatch(items, typed) : null;
+    if (!found) return false;
+    // The code says how many; a quantity typed before it is spent.
+    clearTypedQty();
+    if (isSoldOut(found.item, new Date(now))) {
+      fail("Not added")(new Error(`${found.item.name} is sold out.`));
+      return true;
+    }
+    ringUp(found.item, "tap", found.qty);
+    return true;
   };
 
   /** The menu item behind a line the kitchen has not seen, if it has choices. */
@@ -168,12 +197,12 @@ export function OrderScreen() {
     <div className="flex min-w-0 flex-1">
       <CategorySidebar entries={entries} chosen={searching ? null : view} onChoose={choose} waiter={waiter} foot={waiter ? undefined : <TillFoot />} />
       {/* Each band keeps its own side padding, so a focus ring and a tile's count badge are never clipped by the scroll. */}
-      <section aria-label="Menu" className="flex min-w-0 flex-1 flex-col pt-4 short:pt-3 2xl:pt-5">
+      <section aria-label="Menu" className="relative flex min-w-0 flex-1 flex-col pt-4 short:pt-3 2xl:pt-5">
         <div className="px-4 2xl:px-6">
           <MenuHeader
             title={title}
             shown={shown.length}
-            search={<SearchField key={searchKey} label="Search the menu" onSearch={setQuery} />}
+            search={<SearchField key={searchKey} label="Search the menu" onSearch={setQuery} onEnter={enterSearch} inputRef={searchInput} shortcut="/" />}
             filter={diet}
             onFilter={setDiet}
           />
@@ -194,10 +223,14 @@ export function OrderScreen() {
             onClearSearch={clearSearch}
             onClearFilter={() => setDiet(noDietFilter)}
           >
+            {/* Always in the page, so a screen reader hears what Enter will do as the code is typed. */}
+            <p role="status" className={match ? "mb-3 text-sm font-semibold text-fg-2" : "sr-only"}>
+              {match ? quickHint(match) : ""}
+            </p>
             <ItemGrid
               items={shown}
               groupsFor={(item) => index?.groupsFor(item) ?? []}
-              onTap={ringUp}
+              onTap={tapTile}
               soldOut={(item) => isSoldOut(item, new Date(now))}
               inOrder={inOrder}
               photos={index?.menu.till_photos === true}
@@ -209,6 +242,7 @@ export function OrderScreen() {
             </div>
           )}
         </div>
+        <TypedQty qty={typedQty} onClear={clearTypedQty} />
       </section>
 
       {/* The ticket fails on its own: the menu beside it still rings up (TECH-8). Its frame is the rail's. */}
@@ -290,6 +324,7 @@ export function OrderScreen() {
           groups={index.groupsFor(sheet.item)}
           courses={index.menu.courses}
           quickNotes={index.menu.till_quick_notes}
+          startQty={sheet.kind === "add" ? sheet.qty : undefined}
           line={sheet.kind === "edit" ? sheet.line : undefined}
           error={sheet.error}
           blocked={sheet.kind === "edit" && !sheet.busy ? movedOn(sheet.line, ticket.order?.lines) : null}
@@ -318,7 +353,7 @@ function movedOn(opened: LineResponse, lines: readonly LineResponse[] | undefine
 
 /** What the item modal is doing: ringing up a new line, or changing one. */
 type SheetState =
-  | { kind: "add"; item: MenuItemResponse; error: string | null; busy: boolean }
+  | { kind: "add"; item: MenuItemResponse; qty: number; error: string | null; busy: boolean }
   | { kind: "edit"; item: MenuItemResponse; line: LineResponse; error: string | null; busy: boolean };
 
 interface MenuBodyProps {

@@ -56,7 +56,9 @@ menu is T04's: name-and-price tiles, one target each.
     `--tile` floor, 184px), gap 8px (12px from `2xl`): three across at 1024,
     four at 1366, six at 1920. A tile is 96px: the diet mark (a dot or a
     triangle, ADR-389) and the name, two lines at most, at the top; the price
-    at the foot with "GF" beside it for a gluten-free dish, and at the right,
+    at the foot with the dish's shortcode beside it in a quiet tag ("FC",
+    only when the menu gives it one, ADR-436) and "GF" for a gluten-free
+    dish, and at the right,
     in quiet 13px, **"Pick bread"** when a tap cannot ring the dish up as it
     is (a required group with no default; "Pick 2 choices" for more). Once
     the dish is on the order, how many stands in an ink badge on the tile's
@@ -258,7 +260,12 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Action | Does | Emits | Then |
 |---|---|---|---|
 | Tap a category (the list or the strip) | Shows its items; empties the search | | Below `xl` the chosen one scrolls into view |
-| Type in search | Finds items in every category whose name has a word starting with each word typed, ignoring case and accents | | "Search results"; no category shows chosen |
+| Type in search | Finds items in every category whose name has a word starting with each word typed, ignoring case and accents; one word also finds a dish whose shortcode starts with it | | "Search results"; no category shows chosen |
+| `/` on a keyboard, nothing focused | Puts the cursor in the search | | The empty field shows `/` where there is a pointer |
+| Type a shortcode, with a quantity or not ("2 fc", "2fc", "2 x fc", "fc") | Shows that one dish, whatever the diet filter | | "Enter adds 2 × Filter coffee" over it |
+| Enter on a shortcode | Rings that many up, as a tap would (the dialog if a choice is open, at that quantity) | `line.added` | The field empties and keeps the cursor, for the next code. Sold out: "Not added: Filter coffee is sold out." |
+| Digits on a keyboard, nothing focused | How many the next dish rings up, 1 to 99; Backspace takes one off, Escape or its × drops it | | "3 ×  Tap a dish" in ink at the menu's foot, over the tiles |
+| A tap (or Enter, or a hold) with a quantity typed | Rings up that many, or opens the dialog at that many | `line.added` | The quantity goes |
 | Veg only | Toggles the Veg filter: veg and vegan dishes | | In ink while on |
 | Diet, then a filter | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
 | Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices | `order.opened` (first item), `line.added` | The line appears faint, then settles, and the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), the dialog opens instead |
@@ -349,7 +356,7 @@ made takes three: the tile, the choice, Add to order.
 - **"Sort: Popular" and the list or grid switch** over the cards: nothing
   does either. Popular is a category instead.
 - **Search in the top bar, with Ctrl + K:** the search is in the menu's head
-  and has no shortcut yet (Phase 19 Task 8 gives it `/`). ADR-381's audit
+  and takes `/` (Phase 19 Task 8, ADR-436), which a browser leaves alone. ADR-381's audit
   had moved it over the categories, when beside a serif title and four pills
   it took a row of its own (TILL-3); beside Veg only and Diet it fits the
   row at 1024 (ADR-430).

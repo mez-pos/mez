@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 6c: print the bill**, 2026-11-03 (ADR-434). Print, a
+56px square first in the rail's foot, prints the bill before payment:
+"BILL - NOT A TAX INVOICE", no number (ADR-078 stands), what has been
+paid under it, no drawer. `POST /api/v1/orders/{id}/bill` appends
+`bill.printed` with the bill's prices and plans the job in the same
+transaction ("Bill #0142"); each tap is another copy, never after the
+invoice, one request at a time. With no receipt printer it is refused
+(`no_printer`) and nothing is recorded. A part-paid bill ends with
+"Balance due". Shut, its title says why. At 1024 Send's icon and Pay's
+amount wait for `2xl` so the row fits. The waiter's bill has Print bill
+until the invoice. Task 6, the rail, is done. The demo venue in the
+scratchpad now has a receipt printer, "Walk counter" at 192.168.1.250.
+
 **Phase 19, Task 6b: the rail's lines**, 2026-11-03 (ADR-433). Each line
 is a 61px collapsed row: "2×", the name at 17px, its choices and notes at
 13px, the price, and where it stands: "Sent 1:34 PM", "Not sent" in

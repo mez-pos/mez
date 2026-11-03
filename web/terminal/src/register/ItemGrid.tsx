@@ -110,6 +110,13 @@ function Tile({ item, pick, count, gone, photo, onTap }: TileProps) {
           </span>
           <span className="flex min-w-0 items-center gap-2">
             <Money amount={item.price} className={cx("shrink-0 text-base font-semibold", gone ? "text-fg-3" : "text-fg")} />
+            {item.shortcode !== "" && !gone && !pick && (
+              // Typed in the search to ring it up ("2 fc", ADR-436); quiet, so the price still leads. Not beside
+              // "Pick bread": at 1366 the tag cut it to "Pick bre...", and that is the word a tap needs.
+              <span aria-hidden="true" title="Shortcode" className="shrink-0 rounded-tight bg-sunken px-1.5 text-meta font-semibold uppercase text-fg-2">
+                {item.shortcode}
+              </span>
+            )}
             {item.gluten_free && !gone && (
               // The word, which says it at a glance (TILL-15, ADR-389); its icon down every coffee was noise.
               <span aria-hidden="true" title="Gluten free" className="shrink-0 text-sm font-semibold text-fg-3">

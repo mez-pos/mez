@@ -113,6 +113,10 @@ type Item struct {
 	Diet        Diet
 	GlutenFree  bool
 	Popular     bool
+	// Shortcode is what a cashier types in the till's search to ring it up,
+	// "fc" in "2 fc", or empty for none (Phase 19 Task 8). Lowercase, and no
+	// other item on the menu has it.
+	Shortcode string
 }
 
 // ModifierGroup is a set of choices with bounds on how many to pick.

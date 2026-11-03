@@ -96,6 +96,8 @@ export interface ItemForm {
   diet: Diet;
   glutenFree: boolean;
   popular: boolean;
+  /** What a cashier types on the till to ring it up ("fc" in "2 fc"); optional. */
+  shortcode: string;
 }
 
 /** The marks, in the order the form offers them: none first, which is what an item has until someone says. */
@@ -120,6 +122,7 @@ export function newItemForm(menu: MenuEditor, categoryId: number): ItemForm {
     diet: "",
     glutenFree: false,
     popular: false,
+    shortcode: "",
   };
 }
 
@@ -136,10 +139,11 @@ export function itemFormFrom(item: EditorItem): ItemForm {
     diet: item.diet,
     glutenFree: item.gluten_free,
     popular: item.popular,
+    shortcode: item.shortcode,
   };
 }
 
-export type ItemField = "name" | "category_id" | "price" | "hsn" | "tax_class_id" | "station_id" | "course_id" | "photo" | "description" | "diet";
+export type ItemField = "name" | "category_id" | "price" | "hsn" | "tax_class_id" | "station_id" | "course_id" | "photo" | "description" | "diet" | "shortcode";
 
 /** A refusal as the form shows it: under its field, or over the form. */
 export interface Problem {
@@ -149,10 +153,29 @@ export interface Problem {
 
 export const unreadablePrice = "Type a price like 180 or 180.50.";
 
+/** The longest shortcode the server keeps (menu.MaxShortcodeLength). */
+export const MAX_SHORTCODE = 8;
+
+/** What a shortcode may be, in the server's words (menu.ShortcodeRule). */
+export const shortcodeRule = "A shortcode is up to 8 letters and digits, not only digits.";
+
+/**
+ * A shortcode as the server keeps it, trimmed and lowercase, or null when it
+ * cannot be one. Empty is none. Only digits is refused: the till reads a run
+ * of digits as a quantity, so "2 12" must not also name a dish.
+ */
+export function cleanShortcode(raw: string): string | null {
+  const code = raw.trim().toLowerCase();
+  if (code === "") return "";
+  return code.length <= MAX_SHORTCODE && /^[a-z0-9]+$/.test(code) && /[a-z]/.test(code) ? code : null;
+}
+
 /** The request for a form, or the problem that stops it being sent. */
 export function toItemInput(form: ItemForm, currency: string): { input: MenuItemInput } | { problem: Problem } {
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
+  const shortcode = cleanShortcode(form.shortcode);
+  if (shortcode === null) return { problem: { field: "shortcode", message: shortcodeRule } };
   return {
     input: {
       category_id: form.categoryId,
@@ -166,6 +189,7 @@ export function toItemInput(form: ItemForm, currency: string): { input: MenuItem
       diet: form.diet,
       gluten_free: form.glutenFree,
       popular: form.popular,
+      shortcode,
     },
   };
 }
@@ -185,18 +209,32 @@ export function priceChange(saved: EditorItem | null, typed: string): { was: Mon
 /**
  * Whether the form says something the saved item does not (for a new item,
  * the blank form it opened with): the editor's "Unsaved changes". Compared as
- * the server would keep it, so spaces at either end and "180" against
- * "180.00" are no change, and a price that cannot be read yet is one.
+ * the server would keep it, so spaces at either end, "180" against "180.00"
+ * and "FC" against "fc" are no change, and a price that cannot be read yet is one.
  */
 export function formChanged(saved: ItemForm, typed: ItemForm, currency: string): boolean {
   const kept = (key: keyof ItemForm, value: ItemForm[keyof ItemForm]) => {
     if (typeof value !== "string") return value;
-    return key === "price" ? (parseAmount(value, currency) ?? value.trim()) : value.trim();
+    if (key === "price") return parseAmount(value, currency) ?? value.trim();
+    return key === "shortcode" ? value.trim().toLowerCase() : value.trim();
   };
   return (Object.keys(saved) as (keyof ItemForm)[]).some((key) => kept(key, saved[key]) !== kept(key, typed[key]));
 }
 
-const itemFields: readonly string[] = ["name", "category_id", "price", "hsn", "tax_class_id", "station_id", "course_id", "ids", "photo", "description", "diet"];
+const itemFields: readonly string[] = [
+  "name",
+  "category_id",
+  "price",
+  "hsn",
+  "tax_class_id",
+  "station_id",
+  "course_id",
+  "ids",
+  "photo",
+  "description",
+  "diet",
+  "shortcode",
+];
 
 export function problemOf(err: unknown): Problem {
   if (err instanceof ApiError) {

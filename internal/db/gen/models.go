@@ -207,6 +207,7 @@ type Item struct {
 	Diet         string
 	GlutenFree   bool
 	Popular      bool
+	Shortcode    string
 }
 
 type ItemModifierGroup struct {

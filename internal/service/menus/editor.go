@@ -103,6 +103,9 @@ type Item struct {
 	Diet        menu.Diet `json:"diet"`
 	GlutenFree  bool      `json:"gluten_free"`
 	Popular     bool      `json:"popular"`
+	// Shortcode is typed in the till's search to ring it up, or "" (Phase 19
+	// Task 8).
+	Shortcode string `json:"shortcode"`
 }
 
 // Editor reads the venue's menu for editing.
@@ -157,6 +160,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 			TaxClassID: r.TaxClassID, StationID: r.StationID, CourseID: r.CourseID, Active: r.Active,
 			ModifierGroups: linked, Photo: r.Photo,
 			Description: r.Description, Diet: menu.Diet(r.Diet), GlutenFree: r.GlutenFree, Popular: r.Popular,
+			Shortcode: r.Shortcode,
 		}
 		if r.SoldOutUntil.Valid {
 			until := r.SoldOutUntil.Time.UTC()

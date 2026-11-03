@@ -24,7 +24,8 @@ const sacRestaurant = "996331"
 // nothing: order.LineAdded refuses a negative modifier price (ADR-071). Every
 // item has the description and dietary mark its card shows, with a few marked
 // popular and gluten free, so a screen built on the demo looks finished with no
-// photo (ADR-147).
+// photo (ADR-147). The everyday dishes have shortcodes, so "2 fc" in the till's
+// search can be tried at once (Phase 19 Task 8).
 func demoMenu() db.MenuSpec {
 	const food, bar, kitchen = "Restaurant service 5%", "bar", "kitchen"
 	item := func(name string, rupees int64, station string, course int64, groups ...string) db.ItemSpec {
@@ -36,6 +37,11 @@ func demoMenu() db.MenuSpec {
 	// dish dresses an item with what its card shows.
 	dish := func(it db.ItemSpec, description string, diet menu.Diet, glutenFree, popular bool) db.ItemSpec {
 		it.Description, it.Diet, it.GlutenFree, it.Popular = description, diet, glutenFree, popular
+		return it
+	}
+	// coded gives an item the shortcode a cashier types to ring it up.
+	coded := func(code string, it db.ItemSpec) db.ItemSpec {
+		it.Shortcode = code
 		return it
 	}
 	const (
@@ -76,25 +82,25 @@ func demoMenu() db.MenuSpec {
 		},
 		Categories: []db.CategorySpec{
 			{Name: "Coffee", Items: []db.ItemSpec{
-				dish(item("Filter coffee", 60, bar, 1, "Size", "Sugar"), "Strong South Indian decoction with frothed milk.", veg, true, true),
+				coded("fc", dish(item("Filter coffee", 60, bar, 1, "Size", "Sugar"), "Strong South Indian decoction with frothed milk.", veg, true, true)),
 				dish(item("Espresso", 120, bar, 1, "Extras"), "A short, intense double shot.", vegan, true, false),
 				dish(item("Americano", 150, bar, 1, "Size", "Extras"), "Espresso lengthened with hot water.", vegan, true, false),
-				dish(item("Cappuccino", 190, bar, 1, "Size", "Milk", "Extras"), "Espresso under steamed milk and a deep foam.", veg, true, true),
+				coded("cap", dish(item("Cappuccino", 190, bar, 1, "Size", "Milk", "Extras"), "Espresso under steamed milk and a deep foam.", veg, true, true)),
 				dish(item("Flat white", 210, bar, 1, "Milk", "Extras"), "Two shots, silky milk, no foam to speak of.", veg, true, false),
 				dish(item("Latte", 200, bar, 1, "Size", "Milk", "Extras"), "A gentle shot in a lot of steamed milk.", veg, true, false),
 			}},
 			{Name: "Tea and cold", Items: []db.ItemSpec{
-				dish(item("Masala chai", 70, bar, 1, "Size", "Sugar"), "Ginger, cardamom and strong tea simmered in milk.", veg, true, true),
+				coded("mc", dish(item("Masala chai", 70, bar, 1, "Size", "Sugar"), "Ginger, cardamom and strong tea simmered in milk.", veg, true, true)),
 				dish(item("Iced tea", 160, bar, 1, "Sugar"), "Black tea over ice with lemon.", vegan, true, false),
-				dish(item("Cold coffee", 220, bar, 1, "Milk", "Sugar", "Extras"), "Blended with milk and ice, thick and sweet.", veg, true, false),
+				coded("cc", dish(item("Cold coffee", 220, bar, 1, "Milk", "Sugar", "Extras"), "Blended with milk and ice, thick and sweet.", veg, true, false)),
 				dish(item("Fresh lime soda", 120, bar, 1, "Sugar"), "Lime, soda and a pinch of salt, sweet or salted.", vegan, true, false),
 			}},
 			{Name: "Breakfast", Items: []db.ItemSpec{
 				dish(item("Idli vada", 110, kitchen, 1, "Add on"), "Soft idlis and a crisp vada, with sambar and chutney.", veg, true, true),
-				dish(item("Masala dosa", 140, kitchen, 1, "Add on"), "A crisp rice crepe around spiced potato.", veg, true, true),
+				coded("md", dish(item("Masala dosa", 140, kitchen, 1, "Add on"), "A crisp rice crepe around spiced potato.", veg, true, true)),
 				dish(item("Upma", 90, kitchen, 1, "Add on"), "Roasted semolina with mustard, curry leaf and cashew.", veg, false, false),
 				dish(item("Egg bhurji toast", 180, kitchen, 1), "Spiced scrambled eggs on buttered toast.", nonVeg, false, false),
-				dish(item("Avocado toast", 320, kitchen, 1, "Bread"), "Smashed avocado, chilli and lime on your choice of bread.", vegan, false, false),
+				coded("at", dish(item("Avocado toast", 320, kitchen, 1, "Bread"), "Smashed avocado, chilli and lime on your choice of bread.", vegan, false, false)),
 			}},
 			{Name: "Cakes", Items: []db.ItemSpec{
 				dish(item("Chocolate brownie", 150, kitchen, 2, "Ice cream"), "Dense, warm and not too sweet.", veg, false, true),

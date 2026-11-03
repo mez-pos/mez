@@ -109,6 +109,7 @@ export type ErrorCode =
   | 'menu_order_stale'
   | 'modifier_group_not_found'
   | 'photo_not_found'
+  | 'shortcode_taken'
   | 'menu_import_refused'
   | 'menu_prices_refused'
   | 'menu_prices_stale'
@@ -2049,6 +2050,7 @@ export interface MenuItemInput {
   diet: Diet;
   gluten_free: boolean;
   popular: boolean;
+  shortcode: string;
 }
 
 export interface MenuOrderRequest {
@@ -2116,6 +2118,7 @@ export interface EditorItem {
   diet: Diet;
   gluten_free: boolean;
   popular: boolean;
+  shortcode: string;
 }
 
 export interface EditorGroup {
@@ -3194,6 +3197,7 @@ export interface MenuItemResponse {
   diet?: Diet;
   gluten_free?: boolean;
   popular?: boolean;
+  shortcode: string;
 }
 
 export interface MenuResponse {

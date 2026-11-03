@@ -24,7 +24,19 @@ import { useDraftHeld } from "../shell/leave-guard";
 import { groupsChanged } from "./group-logic";
 import { ItemGroupsField } from "./ItemGroupsField";
 import { ItemPhotoField, type PhotoChange } from "./ItemPhotoField";
-import { choices, courseText, dietOptions, formChanged, priceChange, problemOf, taxClassText, toItemInput, type ItemForm, type Problem } from "./menu-logic";
+import {
+  choices,
+  courseText,
+  dietOptions,
+  formChanged,
+  MAX_SHORTCODE,
+  priceChange,
+  problemOf,
+  taxClassText,
+  toItemInput,
+  type ItemForm,
+  type Problem,
+} from "./menu-logic";
 
 /** The longest description the server takes, in characters (menus.MaxDescriptionLength). */
 const MAX_DESCRIPTION = 140;
@@ -188,6 +200,21 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                       </option>
                     ))}
                 </Select>
+              )}
+            </Field>
+            <Field label="Shortcode" hint="Type it on the till to ring this up, e.g. 2 fc for two. Letters and digits, up to 8." error={on("shortcode")}>
+              {(id, aria) => (
+                <input
+                  id={id}
+                  {...aria}
+                  className={cx(inputClass, "font-mono")}
+                  value={form.shortcode}
+                  maxLength={MAX_SHORTCODE}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  onChange={(e) => set({ shortcode: e.target.value.toLowerCase() })}
+                />
               )}
             </Field>
             {(menu.needs_hsn || form.hsn !== "" || problem?.field === "hsn") && (

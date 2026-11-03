@@ -3,6 +3,7 @@ import { ApiError } from "../../../shared/api";
 import type { EditorItem, MenuEditor } from "../../../shared/api-types";
 import {
   choices,
+  cleanShortcode,
   dietOptions,
   formChanged,
   itemFormFrom,
@@ -13,6 +14,7 @@ import {
   priceChange,
   problemOf,
   rateText,
+  shortcodeRule,
   taxClassText,
   toItemInput,
   unreadablePrice,
@@ -37,6 +39,7 @@ const item = (id: number, category: number, name: string, price: number, extra: 
   diet: "",
   gluten_free: false,
   popular: false,
+  shortcode: "",
   ...extra,
 });
 
@@ -128,6 +131,7 @@ describe("the item form", () => {
       diet: "",
       glutenFree: false,
       popular: false,
+      shortcode: "",
     });
   });
   it("offers the courses in service, and a retired one only to an item that has it", () => {
@@ -165,6 +169,7 @@ describe("the item form", () => {
         diet: "",
         gluten_free: false,
         popular: false,
+        shortcode: "",
       },
     });
   });
@@ -205,6 +210,44 @@ describe("the item form", () => {
       expect(toItemInput({ ...newItemForm(menu, 10), price }, "INR")).toEqual({ problem: { field: "price", message: unreadablePrice } });
     }
   });
+  it("carries the shortcode in and out, lowercase and trimmed", () => {
+    const coffee = item(6, 10, "Filter coffee", 6000, { shortcode: "fc" });
+    expect(itemFormFrom(coffee).shortcode).toBe("fc");
+    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    expect(toItemInput({ ...base, shortcode: " FC " }, "INR")).toMatchObject({ input: { shortcode: "fc" } });
+    expect(toItemInput({ ...base, shortcode: "  " }, "INR")).toMatchObject({ input: { shortcode: "" } });
+  });
+  it("refuses a shortcode the server would, before sending anything", () => {
+    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    for (const shortcode of ["12", "f-c", "abcdefghi"]) {
+      expect(toItemInput({ ...base, shortcode }, "INR")).toEqual({ problem: { field: "shortcode", message: shortcodeRule } });
+    }
+  });
+  it("shows the server's refusal of a shortcode under its field, a taken one too", () => {
+    expect(problemOf(new ApiError("shortcode_taken", "fc is Filter coffee's shortcode.", 409, "shortcode"))).toEqual({
+      field: "shortcode",
+      message: "fc is Filter coffee's shortcode.",
+    });
+    expect(problemOf(new ApiError("invalid_menu", shortcodeRule, 422, "shortcode"))).toMatchObject({ field: "shortcode" });
+  });
+});
+
+describe("cleanShortcode", () => {
+  it.each([
+    ["", ""],
+    ["   ", ""],
+    ["fc", "fc"],
+    ["FC", "fc"],
+    [" Cap ", "cap"],
+    ["c2", "c2"],
+    ["2x", "2x"],
+    ["abcdefgh", "abcdefgh"],
+  ])("keeps %j as %j", (raw, want) => {
+    expect(cleanShortcode(raw)).toBe(want);
+  });
+  it.each([["abcdefghi"], ["12"], ["7"], ["f c"], ["f-c"], ["fc."], ["café"], ["चाय"]])("refuses %j", (raw) => {
+    expect(cleanShortcode(raw)).toBeNull();
+  });
 });
 
 describe("priceChange", () => {
@@ -224,7 +267,7 @@ describe("priceChange", () => {
 });
 
 describe("formChanged", () => {
-  const saved = itemFormFrom(item(5, 10, "Masala dosa", 14000, { hsn: "996331", description: "A crisp rice crepe.", diet: "veg" }));
+  const saved = itemFormFrom(item(5, 10, "Masala dosa", 14000, { hsn: "996331", description: "A crisp rice crepe.", diet: "veg", shortcode: "md" }));
   const blank = newItemForm(menu, 10);
 
   it.each([
@@ -232,6 +275,7 @@ describe("formChanged", () => {
     ["the same price written another way", { price: "140" }],
     ["the price with spaces round it", { price: " 140.00 " }],
     ["spaces round the name, the HSN and the description", { name: " Masala dosa ", hsn: "996331 ", description: " A crisp rice crepe." }],
+    ["the shortcode in capitals", { shortcode: "MD" }],
   ])("is no change for %s", (_, patch) => {
     expect(formChanged(saved, { ...saved, ...patch }, "INR")).toBe(false);
   });
@@ -249,6 +293,8 @@ describe("formChanged", () => {
     ["another mark", { diet: "vegan" as const }],
     ["gluten free ticked", { glutenFree: true }],
     ["popular ticked", { popular: true }],
+    ["another shortcode", { shortcode: "dosa" }],
+    ["an emptied shortcode", { shortcode: "" }],
   ])("is a change for %s", (_, patch) => {
     expect(formChanged(saved, { ...saved, ...patch }, "INR")).toBe(true);
   });

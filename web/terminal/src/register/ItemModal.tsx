@@ -41,6 +41,8 @@ interface ItemModalProps {
   quickNotes: readonly string[];
   /** The line being changed; absent for a new one. */
   line?: LineResponse | undefined;
+  /** How many a new line starts at: a quantity typed before the tap (ADR-436). */
+  startQty?: number | undefined;
   /** Why the last attempt was refused, from the server. */
   error?: string | null;
   /** Why saving cannot work now, seen before trying: the line moved on. */
@@ -65,12 +67,12 @@ const tile = "flex min-h-tap items-center border text-left text-base outline-off
 const tileOn = "border-accent bg-accent-tint text-accent-text";
 const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
 
-export function ItemModal({ item, groups, courses, quickNotes, line, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
+export function ItemModal({ item, groups, courses, quickNotes, line, startQty, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
   const ref = useDialog(true, onClose);
   const titleId = useId();
   const editing = line !== undefined;
   const [selection, setSelection] = useState(() => initialSelection(groups, line ? (line.modifiers ?? []) : undefined));
-  const [qty, setQty] = useState(line?.qty ?? 1);
+  const [qty, setQty] = useState(line?.qty ?? startQty ?? 1);
   const [course, setCourse] = useState(line?.course ?? item.course);
   const [picked, setPicked] = useState<readonly string[]>([]);
   const [typed, setTyped] = useState("");

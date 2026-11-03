@@ -319,6 +319,11 @@ type Querier interface {
 	// Whether an item's station and course are both in service.
 	ItemStationCourseActive(ctx context.Context, arg ItemStationCourseActiveParams) (ItemStationCourseActiveRow, error)
 	ItemTaxClassActive(ctx context.Context, arg ItemTaxClassActiveParams) (bool, error)
+	//
+	// The item not retired that answers to a shortcode, other than the one being
+	// saved (id 0 for a new one): what the unique index would refuse, found
+	// first so the refusal can name the dish.
+	ItemWithShortcode(ctx context.Context, arg ItemWithShortcodeParams) (ItemWithShortcodeRow, error)
 	// Every item on the menu now, with the code it carries: what a profile
 	// that prints HSN needs every one to have.
 	ItemsForHSN(ctx context.Context, venueID int64) ([]ItemsForHSNRow, error)

@@ -52,7 +52,7 @@ ORDER BY sort_order, id;
 SELECT
     i.id, i.category_id, i.name, i.price, i.hsn,
     i.tax_class_id, i.station_id, i.course_id, i.sort_order, i.sold_out_until, i.photo,
-    i.description, i.diet, i.gluten_free, i.popular
+    i.description, i.diet, i.gluten_free, i.popular, i.shortcode
 FROM items i
 JOIN categories c ON c.venue_id = i.venue_id AND c.id = i.category_id
 WHERE i.venue_id = ? AND i.active = 1 AND c.active = 1
@@ -100,8 +100,8 @@ RETURNING id;
 INSERT INTO items (
     venue_id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, created_at, updated_at,
-    description, diet, gluten_free, popular
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    description, diet, gluten_free, popular, shortcode
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateModifierGroup :one
@@ -144,7 +144,7 @@ ORDER BY sort_order, id;
 SELECT
     id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, active, sold_out_until, photo,
-    description, diet, gluten_free, popular
+    description, diet, gluten_free, popular, shortcode
 FROM items
 WHERE venue_id = ?
 ORDER BY category_id, sort_order, id;
@@ -159,9 +159,20 @@ FROM categories
 WHERE venue_id = ? AND id = ?;
 
 -- name: ItemForEdit :one
-SELECT id, category_id, sort_order, active
+SELECT id, category_id, sort_order, active, shortcode
 FROM items
 WHERE venue_id = ? AND id = ?;
+
+-- name: ItemWithShortcode :one
+--
+-- The item not retired that answers to a shortcode, other than the one being
+-- saved (id 0 for a new one): what the unique index would refuse, found
+-- first so the refusal can name the dish.
+SELECT id, name
+FROM items
+WHERE venue_id = sqlc.arg(venue_id) AND shortcode = sqlc.arg(shortcode) AND active = 1
+  AND id <> sqlc.arg(id)
+LIMIT 1;
 
 -- name: StationForEdit :one
 SELECT id, active
@@ -225,7 +236,7 @@ SET category_id = sqlc.arg(category_id), name = sqlc.arg(name), price = sqlc.arg
     hsn = sqlc.arg(hsn), tax_class_id = sqlc.arg(tax_class_id), station_id = sqlc.arg(station_id),
     course_id = sqlc.arg(course_id), sort_order = sqlc.arg(sort_order), updated_at = sqlc.arg(now),
     description = sqlc.arg(description), diet = sqlc.arg(diet), gluten_free = sqlc.arg(gluten_free),
-    popular = sqlc.arg(popular)
+    popular = sqlc.arg(popular), shortcode = sqlc.arg(shortcode)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: SetItemActive :execrows

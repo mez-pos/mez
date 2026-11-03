@@ -16,14 +16,18 @@ const words = (text: string): string[] =>
 /**
  * Items whose name has a word starting with every word of the query, in menu
  * order. "fl wh" finds Flat white; "white" finds it too; an empty query finds
- * nothing, because an empty search box means "show the category".
+ * nothing, because an empty search box means "show the category". One word
+ * also finds a dish whose shortcode starts with it (ADR-436): "ca" finds
+ * Cappuccino by "cap".
  */
 export function searchItems(items: readonly MenuItemResponse[], query: string): MenuItemResponse[] {
   const wanted = words(query);
   if (wanted.length === 0) return [];
+  const one = wanted.length === 1 ? wanted[0]! : null;
   return items.filter((item) => {
     const have = words(item.name);
-    return wanted.every((w) => have.some((h) => h.startsWith(w)));
+    if (wanted.every((w) => have.some((h) => h.startsWith(w)))) return true;
+    return one !== null && item.shortcode !== "" && item.shortcode.toLowerCase().startsWith(one);
   });
 }
 

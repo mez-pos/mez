@@ -69,6 +69,9 @@ const (
 	CodeGroupNotFound    ErrorCode = "modifier_group_not_found"
 	CodePhotoNotFound    ErrorCode = "photo_not_found"
 	CodeCourseNotFound   ErrorCode = "course_not_found"
+	// CodeShortcodeTaken is a shortcode another item on the menu has; the
+	// message names it and the field is shortcode.
+	CodeShortcodeTaken ErrorCode = "shortcode_taken"
 )
 
 type (
@@ -352,6 +355,8 @@ func (s *Server) menuEdited(w http.ResponseWriter, r *http.Request, status int, 
 func (s *Server) writeMenuEditError(w http.ResponseWriter, r *http.Request, err error) {
 	var invalid *menus.Invalid
 	switch {
+	case errors.Is(err, menus.ErrShortcodeTaken) && errors.As(err, &invalid):
+		writeFieldError(w, s.log, http.StatusConflict, CodeShortcodeTaken, invalid.Message, invalid.Field)
 	case errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeInvalidMenu, invalid.Message, invalid.Field)
 	case errors.Is(err, menus.ErrCategoryNotFound):
