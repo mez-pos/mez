@@ -3,7 +3,7 @@
 // this words them and turns the group form into the request it checks.
 
 import { ApiError } from "../../../shared/api";
-import type { EditorGroup, EditorItem, MenuEditor, MenuGroupInput, MenuModifierInput } from "../../../shared/api-types";
+import type { EditorGroup, EditorItem, MenuEditor, MenuGroupInput, MenuModifierInput, ModifierKind } from "../../../shared/api-types";
 import { amountInputText, parseAmount } from "../../../shared/money";
 
 /** How many a group asks for, in words: "Pick 1", "Pick up to 2", "Pick 1 to 3". */
@@ -57,7 +57,16 @@ export interface ChoiceForm {
   name: string;
   price: string;
   isDefault: boolean;
+  /** A choice, a removal or an allergy: the kitchen draws the last two in red (ADR-445). */
+  kind: ModifierKind;
 }
+
+/** The kinds as the form offers them, with what each does on the kitchen's screen. */
+export const choiceKinds: readonly { kind: ModifierKind; label: string }[] = [
+  { kind: "choice", label: "Choice" },
+  { kind: "removal", label: "Removal" },
+  { kind: "allergy", label: "Allergy" },
+];
 
 export interface GroupForm {
   name: string;
@@ -71,7 +80,7 @@ let newRows = 0;
 /** A blank choice row. */
 export function newChoice(): ChoiceForm {
   newRows += 1;
-  return { key: `new-${newRows}`, id: 0, name: "", price: "", isDefault: false };
+  return { key: `new-${newRows}`, id: 0, name: "", price: "", isDefault: false, kind: "choice" };
 }
 
 export function emptyGroupForm(): GroupForm {
@@ -89,6 +98,7 @@ export function groupFormFrom(g: EditorGroup): GroupForm {
       name: m.name,
       price: m.price.minor === 0 ? "" : amountInputText(m.price),
       isDefault: m.is_default,
+      kind: m.kind,
     })),
   };
 }
@@ -97,7 +107,7 @@ export function groupFormFrom(g: EditorGroup): GroupForm {
 export interface GroupProblem {
   field: "name" | "min_select" | "max_select" | "modifiers" | null;
   /** The choice row it is about, and which of its fields. */
-  row?: { index: number; field: "name" | "price" | "id" };
+  row?: { index: number; field: "name" | "price" | "id" | "kind" };
   message: string;
 }
 
@@ -113,7 +123,7 @@ export function toGroupInput(form: GroupForm, currency: string): { input: MenuGr
     if (minor === null) {
       return { problem: { field: null, row: { index, field: "price" }, message: "Type a price like 40, -20 or leave it empty." } };
     }
-    const m: MenuModifierInput = { name: c.name.trim(), price: { minor, currency }, is_default: c.isDefault };
+    const m: MenuModifierInput = { name: c.name.trim(), price: { minor, currency }, is_default: c.isDefault, kind: c.kind };
     modifiers.push(c.id ? { ...m, id: c.id } : m);
   }
   return {
@@ -121,7 +131,7 @@ export function toGroupInput(form: GroupForm, currency: string): { input: MenuGr
   };
 }
 
-const rowField = /^modifiers\.(\d+)\.(name|price|id)$/;
+const rowField = /^modifiers\.(\d+)\.(name|price|id|kind)$/;
 const groupFields: readonly string[] = ["name", "min_select", "max_select", "modifiers"];
 
 export function groupProblemOf(err: unknown): GroupProblem {

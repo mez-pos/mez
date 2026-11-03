@@ -210,6 +210,11 @@ export type OrderChannel =
   | 'kiosk'
   | 'aggregator';
 
+export type ModifierKind =
+  | 'choice'
+  | 'removal'
+  | 'allergy';
+
 export type Diet =
   | ''
   | 'veg'
@@ -595,6 +600,7 @@ export interface LineModifier {
   modifier_id: number;
   name: string;
   price: Money;
+  kind?: ModifierKind;
 }
 
 export interface LineQtyChanged {
@@ -1088,6 +1094,7 @@ export interface ModifierResponse {
   name: string;
   price: Money;
   is_default: boolean;
+  kind: ModifierKind;
 }
 
 export interface GuestOrderRequest {
@@ -2160,6 +2167,7 @@ export interface EditorModifier {
   name: string;
   price: Money;
   is_default: boolean;
+  kind: ModifierKind;
 }
 
 export interface StationInput {
@@ -2198,6 +2206,7 @@ export interface MenuModifierInput {
   name: string;
   price: Money;
   is_default: boolean;
+  kind?: ModifierKind;
 }
 
 export interface SoldOutResponse {
@@ -3055,9 +3064,14 @@ export interface KitchenLineResponse {
   name: string;
   qty: number;
   course: number;
-  modifiers: string[];
+  modifiers: KitchenModifierResponse[];
   notes: string[];
   status: LineStatus;
+}
+
+export interface KitchenModifierResponse {
+  name: string;
+  kind?: ModifierKind;
 }
 
 export interface KitchenTicketResponse {

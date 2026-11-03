@@ -240,6 +240,7 @@ type Modifier struct {
 	Active    bool
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	Kind      string
 }
 
 type ModifierGroup struct {

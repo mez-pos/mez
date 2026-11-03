@@ -9,6 +9,7 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -291,7 +292,7 @@ func assembleGroups(currency string, groups []gen.ActiveModifierGroupsRow, mods 
 			return assembledGroups{}, fmt.Errorf("db: price of modifier %d: %w", row.ID, err)
 		}
 		out.list[i].Modifiers = append(out.list[i].Modifiers, menu.Modifier{
-			ID: row.ID, Name: row.Name, Price: price, IsDefault: row.IsDefault,
+			ID: row.ID, Name: row.Name, Price: price, IsDefault: row.IsDefault, Kind: order.ModifierKind(row.Kind),
 		})
 	}
 	return out, nil

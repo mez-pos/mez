@@ -96,6 +96,12 @@ func TestProjectRejectsIllegalSequences(t *testing.T) {
 		{"negative price", with(oneCoffee, item("x", 1, -1)), ErrInvalidPayload},
 		{"negative modifier", with(oneCoffee, LineAdded{Name: "x", Qty: 1, UnitPrice: inr(1),
 			Modifiers: []Modifier{{Name: "no cheese", Price: inr(-500)}}}), ErrInvalidPayload},
+		{"a modifier of no known kind", with(oneCoffee, LineAdded{Name: "x", Qty: 1, UnitPrice: inr(1),
+			Modifiers: []Modifier{{Name: "No onion", Price: inr(0), Kind: "omission"}}}), ErrInvalidPayload},
+		{"a plain choice written with its kind", with(oneCoffee, LineAdded{Name: "x", Qty: 1, UnitPrice: inr(1),
+			Modifiers: []Modifier{{Name: "Extra chutney", Price: inr(0), Kind: ModifierChoice}}}), ErrInvalidPayload},
+		{"a modifier changed to one of no known kind", with(oneCoffee, LineModified{LineID: 2, From: nil,
+			To: []Modifier{{Name: "No onion", Price: inr(0), Kind: "REMOVAL"}}}), ErrInvalidPayload},
 
 		{"qty change on a missing line", with(oneCoffee, LineQtyChanged{LineID: 9, From: 1, To: 2}), ErrLineNotFound},
 		{"qty change from a stale value", with(oneCoffee, LineQtyChanged{LineID: 2, From: 3, To: 4}), ErrQtyMismatch},

@@ -39,7 +39,7 @@ const group = (min: number, max: number, defaults: boolean[]): ModifierGroupResp
   name: "G",
   min_select: min,
   max_select: max,
-  modifiers: defaults.map((d, i) => ({ id: 10 + i, name: `m${i}`, price: inr(i * 1000), is_default: d })),
+  modifiers: defaults.map((d, i) => ({ id: 10 + i, name: `m${i}`, price: inr(i * 1000), is_default: d, kind: "choice" })),
 });
 
 describe("fold", () => {

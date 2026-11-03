@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -59,10 +60,10 @@ func demoMenu() db.MenuSpec {
 			}},
 			{Name: "Milk", MinSelect: 1, MaxSelect: 1, Modifiers: []db.ModifierSpec{
 				{Name: "Dairy", IsDefault: true}, {Name: "Oat", Price: 5000},
-				{Name: "Almond", Price: 5000}, {Name: "No milk"},
+				{Name: "Almond", Price: 5000}, {Name: "No milk", Kind: order.ModifierRemoval},
 			}},
 			{Name: "Sugar", MinSelect: 1, MaxSelect: 1, Modifiers: []db.ModifierSpec{
-				{Name: "Regular sugar", IsDefault: true}, {Name: "Less sugar"}, {Name: "No sugar"},
+				{Name: "Regular sugar", IsDefault: true}, {Name: "Less sugar"}, {Name: "No sugar", Kind: order.ModifierRemoval},
 			}},
 			{Name: "Extras", MaxSelect: 3, Modifiers: []db.ModifierSpec{
 				{Name: "Extra shot", Price: 3000}, {Name: "Vanilla syrup", Price: 2500},
@@ -70,6 +71,11 @@ func demoMenu() db.MenuSpec {
 			}},
 			{Name: "Add on", MaxSelect: 2, Modifiers: []db.ModifierSpec{
 				{Name: "Extra chutney", Price: 1500}, {Name: "Ghee", Price: 2000},
+			}},
+			// What the kitchen must not miss: drawn red on its screen, printed apart (ADR-445).
+			{Name: "Leave out", MaxSelect: 3, Modifiers: []db.ModifierSpec{
+				{Name: "No onion", Kind: order.ModifierRemoval}, {Name: "No chilli", Kind: order.ModifierRemoval},
+				{Name: "Nut allergy", Kind: order.ModifierAllergy},
 			}},
 			// Required with no default: the till has to ask, so the modifier
 			// sheet opens on the tap rather than ringing a guess up.
@@ -96,8 +102,8 @@ func demoMenu() db.MenuSpec {
 				dish(item("Fresh lime soda", 120, bar, 1, "Sugar"), "Lime, soda and a pinch of salt, sweet or salted.", vegan, true, false),
 			}},
 			{Name: "Breakfast", Items: []db.ItemSpec{
-				dish(item("Idli vada", 110, kitchen, 1, "Add on"), "Soft idlis and a crisp vada, with sambar and chutney.", veg, true, true),
-				coded("md", dish(item("Masala dosa", 140, kitchen, 1, "Add on"), "A crisp rice crepe around spiced potato.", veg, true, true)),
+				dish(item("Idli vada", 110, kitchen, 1, "Add on", "Leave out"), "Soft idlis and a crisp vada, with sambar and chutney.", veg, true, true),
+				coded("md", dish(item("Masala dosa", 140, kitchen, 1, "Add on", "Leave out"), "A crisp rice crepe around spiced potato.", veg, true, true)),
 				dish(item("Upma", 90, kitchen, 1, "Add on"), "Roasted semolina with mustard, curry leaf and cashew.", veg, false, false),
 				dish(item("Egg bhurji toast", 180, kitchen, 1), "Spiced scrambled eggs on buttered toast.", nonVeg, false, false),
 				coded("at", dish(item("Avocado toast", 320, kitchen, 1, "Bread"), "Smashed avocado, chilli and lime on your choice of bread.", vegan, false, false)),

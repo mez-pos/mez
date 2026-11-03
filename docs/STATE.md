@@ -50,7 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 13a: the kitchen card**, 2026-11-03 (ADR-444). Task 13 is
+**Phase 19, Task 13b1: a modifier's kind**, 2026-11-03 (ADR-445). Task 13b
+is split in two (kinds; changes). A modifier is a choice, a removal or an
+allergy (`modifiers.kind`, migration 00061), set per choice in the back
+office's group form; `menu.Ring` copies it onto the line (a plain choice
+keeps none, as before); the board sends `{name, kind}` and the card draws
+a removal ("No onion", a stop sign) and an allergy ("NUT ALLERGY", a
+warning triangle) in red on lines of their own; the KOT prints them in
+bold, the allergy at double height. The demo menu has a "Leave out" group.
+Before it, **Phase 19, Task 13a: the kitchen card**, 2026-11-03 (ADR-444). Task 13 is
 split in three (the card; kinds and changes; its time). The card is K1's: a
 head band with the name ("T6", "#0143") and the timer on one row at
 `text-display`, a 4px rule in the stage's colour, a chip row (NEW,
@@ -59,29 +67,20 @@ phone · 3 guests"); Waiting tints the band mustard, Late tints it red and
 edges the card; lines at 1.2 with choices at 20px; one 56px button, Start
 then Ready. The card is 316px at 768 and 344 at 1080 (from 423 and 500):
 8 at 1366 when names hold a line, 3 at 1024 with both strips, 8 at 1920.
-Before it, **Phase 19, Task 12b: the kitchen's head, foot and fit**, 2026-11-03
-(ADR-443). The head is one row (56px, 48 on a short screen): the mark, the
-station at 28px, All day inline, Sound on or off, Live, the time. The foot
-is one row at 1024 too: Change station, the kit's switch in a new `word`
-layout ("Sound On"), Lock. No stats on the board. The pager moved to the
-pass rail's foot (from 1280) and the pass strip's end (below). The stale
-band is mustard with Retry now. **The fit fails on the card**: a
-three-line ticket is 423px at 1024 (budget about 280 to 300), so 3, 4 and
-4 tickets are whole at 1024, 1366 and 1920, not 6, 8 and 12.
 
 ## Next task
 
-**Phase 19, Task 13b: Kitchen: kinds and changes.** A modifier's kind (a
-choice, a removal, an allergy) set in the back office and kept on the
-line, drawn red with a glyph on the card and the KOT; a void's reason on
-its chip ("VOID · changed their mind"); CHANGED on a ticket changed after
-it was sent, flashing until tapped; who sent it in the chip row ("Meera ·
-1:47 PM"). Each needs the server: `modifiers` has no kind
-(`00006_menu.sql`), the kitchen's line sends its modifiers as strings
-(`internal/api/kitchen.go`), and `LineVoided` keeps a reason code the
-board does not send. The card is `TicketCard.tsx`; `states13.mjs` in the
-scratchpad of session 2fbf9f7d sets up every card state (`node
-states13.mjs setup <label> <late minutes>`). Then **13c: its time**.
+**Phase 19, Task 13b2: Kitchen: changes.** A void's reason on its chip
+("VOID · changed their mind": `order.Line.ReasonCode` is projected, the
+board does not send it; the till's codes are in
+`web/terminal/src/register/cart-logic.ts`); CHANGED on a ticket whose
+lines were voided or noted, or whose order was noted, after it was sent
+(once sent, a line's quantity and choices are locked, project.go), flashing
+until tapped and kept on the device; who sent it in the chip row ("Meera ·
+1:47 PM": the ticket.sent event's ActorID, named by
+`StaffNamesForVenue`). The projection's part is domain code with tests.
+The walks: `states13.mjs` and `kinds13.mjs` in the scratchpad of session
+2fbf9f7d. Then **13c: its time**.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -338,4 +337,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13a done, ADR-426 to ADR-444; Task 13b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13b1 done, ADR-426 to ADR-445; Task 13b2 next)

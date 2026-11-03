@@ -60,6 +60,8 @@ export function GroupsView({ menu, api, onEdit, onProblem }: GroupsViewProps) {
                 </>
               )}
               {m.is_default && <span className="text-fg-muted"> (to start)</span>}
+              {/* As the kitchen reads it: a removal or an allergy, in red with its word (ADR-445). */}
+              {m.kind !== "choice" && <span className="text-danger"> ({m.kind === "removal" ? "removal" : "allergy"})</span>}
             </li>
           ))}
         </ul>

@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/mez-pos/mez/internal/domain/order"
 )
 
 func choosing() ChoicesVenue {
@@ -23,13 +25,14 @@ func TestReadChoicesAddsGroups(t *testing.T) {
 	if len(plan.Problems) != 0 || len(plan.Skipped) != 0 {
 		t.Fatalf("problems %+v, skipped %+v", plan.Problems, plan.Skipped)
 	}
+	const choice = order.ModifierChoice
 	want := []GroupImport{
 		{Row: 2, Group: GroupDraft{Name: "Size", MinSelect: 1, MaxSelect: 1, Choices: []ChoiceDraft{
-			{Name: "Regular", Price: 0, IsDefault: true}, {Name: "Large", Price: 3050},
+			{Name: "Regular", Price: 0, IsDefault: true, Kind: choice}, {Name: "Large", Price: 3050, Kind: choice},
 		}}},
 		{Row: 3, Group: GroupDraft{Name: "Extras", MinSelect: 0, MaxSelect: 2, Choices: []ChoiceDraft{
-			// Below zero takes off; an empty price is nothing.
-			{Name: "Extra shot", Price: 4000}, {Name: "No cheese", Price: -2000}, {Name: "Syrup", Price: 0},
+			// Below zero takes off; an empty price is nothing. A file says no kind: each is a choice (ADR-445).
+			{Name: "Extra shot", Price: 4000, Kind: choice}, {Name: "No cheese", Price: -2000, Kind: choice}, {Name: "Syrup", Price: 0, Kind: choice},
 		}}},
 	}
 	if !reflect.DeepEqual(plan.Groups, want) {

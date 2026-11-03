@@ -38,6 +38,11 @@ func cafe() Menu {
 				{ID: 101, Name: "Oat", Price: inr(4000)},
 			}},
 			{ID: 12, Name: "Another dish's", MinSelect: 0, MaxSelect: 1, Modifiers: []Modifier{{ID: 120, Name: "Cream", Price: inr(2000)}}},
+			{ID: 13, Name: "Leave out", MinSelect: 0, MaxSelect: 3, Modifiers: []Modifier{
+				{ID: 130, Name: "No sugar", Price: inr(0), Kind: order.ModifierRemoval},
+				{ID: 131, Name: "Nut allergy", Price: inr(0), Kind: order.ModifierAllergy},
+				{ID: 132, Name: "Cinnamon", Price: inr(0), Kind: order.ModifierChoice},
+			}},
 		},
 	}
 }
@@ -68,6 +73,26 @@ func TestRing(t *testing.T) {
 	}
 	if value != inr(60000) {
 		t.Errorf("two at 180 + 40 + 50 + 30 come to %v, want 600.00", value)
+	}
+}
+
+// A removal and an allergy keep their kind on the line; a plain choice keeps
+// none, as a line rung before kinds existed (ADR-445).
+func TestRingKeepsKinds(t *testing.T) {
+	m := cafe()
+	m.Items[0].Groups = append(m.Items[0].Groups, 13)
+	got, err := m.Ring(Pick{ItemID: 1, ModifierIDs: []int64{100, 130, 131, 132}, Qty: 1}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []order.Modifier{
+		{ModifierID: 100, Name: "Dairy", Price: inr(0)},
+		{ModifierID: 130, Name: "No sugar", Price: inr(0), Kind: order.ModifierRemoval},
+		{ModifierID: 131, Name: "Nut allergy", Price: inr(0), Kind: order.ModifierAllergy},
+		{ModifierID: 132, Name: "Cinnamon", Price: inr(0)},
+	}
+	if !reflect.DeepEqual(got.Modifiers, want) {
+		t.Errorf("got  %+v\nwant %+v", got.Modifiers, want)
 	}
 }
 

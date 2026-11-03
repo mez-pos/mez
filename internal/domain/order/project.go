@@ -252,7 +252,7 @@ func (p *projector) addLine(e Event, pl LineAdded) error {
 		return err
 	}
 	for _, m := range pl.Modifiers {
-		if err := p.checkPrice("modifier "+m.Name, m.Price); err != nil {
+		if err := p.checkModifier(m); err != nil {
 			return err
 		}
 	}
@@ -315,12 +315,25 @@ func (p *projector) modifyLine(pl LineModified) error {
 		if strings.TrimSpace(m.Name) == "" {
 			return invalid("line %d: a modifier has no name snapshot", l.ID)
 		}
-		if err := p.checkPrice("modifier "+m.Name, m.Price); err != nil {
+		if err := p.checkModifier(m); err != nil {
 			return err
 		}
 	}
 	l.Modifiers = slices.Clone(pl.To)
 	return nil
+}
+
+// checkModifier checks a modifier's price and its kind (ADR-445). A plain
+// choice keeps no kind on a line (OnLine), so a line rung today reads as one
+// rung before kinds existed, and an echo of its choices matches.
+func (p *projector) checkModifier(m Modifier) error {
+	if !m.Kind.Valid() {
+		return invalid("modifier %s: kind %q is none of choice, removal or allergy", m.Name, m.Kind)
+	}
+	if m.Kind == ModifierChoice {
+		return invalid("modifier %s: a plain choice keeps no kind on a line", m.Name)
+	}
+	return p.checkPrice("modifier "+m.Name, m.Price)
 }
 
 // sameModifiers compares two modifier lists in order. Order is part of the

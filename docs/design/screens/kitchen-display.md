@@ -148,9 +148,14 @@ of padding at its sides:
   `text-xl`, semibold.
 - **The lines**, a hairline between them, each at a label's 1.2: the
   quantity at `text-kitchen`, bold, in the card's colour, and the name at
-  `text-kitchen`, semibold; choices under them at `text-xl` in the second
-  ink; each of a line's notes in a **Note:** box, so a note differs from a
-  choice by more than its colour. A line voided after it was sent has its
+  `text-kitchen`, semibold; plain choices under them on one line at
+  `text-xl` in the second ink, "Extra chutney, Ghee"; then each **removal**
+  and **allergy** on a line of its own, in red with a glyph (a stop sign for
+  a removal, "No onion"; a warning triangle and capitals in bold for an
+  allergy, "NUT ALLERGY"), from the modifier's kind and never its words, and
+  said to a screen reader as "Removal:" and "Allergy:" (Task 13b1,
+  ADR-445; on a voided line they go grey with it); each of a line's notes in
+  a **Note:** box, so a note differs from a choice by more than its colour. A line voided after it was sent has its
   quantity and name struck through and a chip, **VOID**, that is not; the
   void reaches the board as it happens, and chimes two falling notes
   (KDS-13, ADR-392).
@@ -174,7 +179,8 @@ differs.
 - `GET /api/v1/menu` for the stations and the courses' names.
 - `GET /api/v1/kitchen/{station}/tickets`, key `["kitchen", station]`:
   `tickets[]` (status, sent_at, started_at, ready_at, table, covers,
-  service, notes, lines), `stats`, `coming`, `coming_more`,
+  service, notes, lines; a line's `modifiers` are `{name, kind}`, the kind
+  only for a removal or an allergy), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `late_after_minutes`. A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
 - The moves, each answering with the board: `POST

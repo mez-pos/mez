@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -136,10 +137,12 @@ type ModifierGroup struct {
 }
 
 // Modifier is one choice. Price is per unit of the line, and may be
-// negative.
+// negative. Kind is what it does to the dish: a choice, a removal or an
+// allergy (ADR-445).
 type Modifier struct {
 	ID        int64
 	Name      string
 	Price     money.Amount
 	IsDefault bool
+	Kind      order.ModifierKind
 }

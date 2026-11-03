@@ -98,7 +98,8 @@ func (m Menu) Ring(p Pick, now time.Time) (order.LineAdded, error) {
 			}
 			chosen++
 			delete(asked, mod.ID)
-			modifiers = append(modifiers, order.Modifier{ModifierID: mod.ID, Name: mod.Name, Price: mod.Price})
+			// Its kind as a line keeps it: a removal or an allergy, nothing for a plain choice (ADR-445).
+			modifiers = append(modifiers, order.Modifier{ModifierID: mod.ID, Name: mod.Name, Price: mod.Price, Kind: mod.Kind.OnLine()})
 		}
 		if chosen < group.MinSelect || chosen > group.MaxSelect {
 			return refuse(ErrChoices)

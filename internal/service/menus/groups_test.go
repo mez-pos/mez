@@ -8,6 +8,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 )
 
 func choice(name string, price int64, isDefault bool) ModifierInput {
@@ -93,6 +94,58 @@ func TestAGroupIsSavedWhole(t *testing.T) {
 	}
 	if got := choiceNames(w.group(t, plain, id)); !slices.Equal(got, []string{"Oat", "Dairy", "Soy"}) {
 		t.Errorf("choices = %v", got)
+	}
+}
+
+// A choice's kind is saved with it, changed with it, and read by the editor
+// and by every till: a removal and an allergy are drawn red on the kitchen's
+// screen from it (ADR-445). A choice saved with no kind is a choice.
+func TestAChoiceKeepsItsKind(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	removal := choice("No onion", 0, false)
+	removal.Kind = order.ModifierRemoval
+	in := GroupInput{Name: "Leave out", MinSelect: 0, MaxSelect: 2, Modifiers: []ModifierInput{choice("Extra chutney", 1500, false), removal}}
+	id, err := w.s.CreateGroup(ctx, plain, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := w.group(t, plain, id)
+	if g.Modifiers[0].Kind != order.ModifierChoice || g.Modifiers[1].Kind != order.ModifierRemoval {
+		t.Fatalf("created = %+v", g.Modifiers)
+	}
+
+	allergy := ModifierInput{ID: g.Modifiers[1].ID, Name: "Nut allergy", Price: money.Amount{Minor: 0, Currency: "INR"}, Kind: order.ModifierAllergy}
+	in.Modifiers = []ModifierInput{{ID: g.Modifiers[0].ID, Name: "Extra chutney", Price: money.Amount{Minor: 1500, Currency: "INR"}}, allergy}
+	if err := w.s.UpdateGroup(ctx, plain, id, in); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.group(t, plain, id).Modifiers; got[0].Kind != order.ModifierChoice || got[1].Kind != order.ModifierAllergy {
+		t.Errorf("updated = %+v", got)
+	}
+	for _, mg := range w.tillMenu(t, plain).Groups {
+		if mg.ID == id && (mg.Modifiers[0].Kind != order.ModifierChoice || mg.Modifiers[1].Kind != order.ModifierAllergy) {
+			t.Errorf("the till reads %+v", mg.Modifiers)
+		}
+	}
+
+	// A save that says no kind, from a screen that does not know them, keeps each one's.
+	unsaid := in
+	unsaid.Modifiers = slices.Clone(in.Modifiers)
+	for i := range unsaid.Modifiers {
+		unsaid.Modifiers[i].Kind = ""
+	}
+	if err := w.s.UpdateGroup(ctx, plain, id, unsaid); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.group(t, plain, id).Modifiers; got[0].Kind != order.ModifierChoice || got[1].Kind != order.ModifierAllergy {
+		t.Errorf("a save with no kinds made them %+v", got)
+	}
+
+	in.Modifiers[1].Kind = "omission"
+	var bad *Invalid
+	if err := w.s.UpdateGroup(ctx, plain, id, in); !errors.As(err, &bad) || bad.Field != "modifiers.1.kind" {
+		t.Errorf("a kind of no known sort: %v", err)
 	}
 }
 

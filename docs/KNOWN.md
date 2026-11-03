@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A modifier's kind** (ADR-445, Phase 19 Task 13b1; 2026-11-03). Seen
+  on the demo venue migrated from schema 60 to 61: a "Leave out" group made
+  with kinds, a dosa rung with a removal and an allergy, its line keeping
+  them, the board at 1366 and 1920 on night and paper, a voided line's
+  alerts gone grey, and the back office's Choices table and group form.
+  **After the upgrade** every existing choice is a plain one: "No onion"
+  and "Nut allergy" draw red only once the owner marks them in the
+  group's form, and a line rung before that stays plain (a line keeps
+  what it was rung with). **Not done:** a CSV of choices has no kind column, so an import makes plain choices, to be marked in the form after (the export lists items, not choices, so nothing is lost by it); the till's
+  and the guest's choice sheets, the order's rail and the receipt show no
+  kind. **Not seen:** a KOT on a printer (its tests replay the bytes: bold,
+  capitals, double height), the waiter's and the guest's orders carrying a
+  kind (both go through `menu.Ring`, as the till's does).
+
 - **The kitchen card** (ADR-444, Phase 19 Task 13a; 2026-11-03). Seen
   at `/pass` on the demo venue at 1024x768, 1366x768 and 1920x1080, night
   and paper: New, Preparing with its bar, Waiting and Late (late time set

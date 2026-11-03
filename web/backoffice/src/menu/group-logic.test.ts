@@ -24,9 +24,9 @@ const milk: EditorGroup = {
   max_select: 1,
   active: true,
   modifiers: [
-    { id: 10, name: "Dairy", price: inr(0), is_default: true },
-    { id: 11, name: "Oat", price: inr(4000), is_default: false },
-    { id: 12, name: "No milk", price: inr(-1000), is_default: false },
+    { id: 10, name: "Dairy", price: inr(0), is_default: true, kind: "choice" },
+    { id: 11, name: "Oat", price: inr(4000), is_default: false, kind: "choice" },
+    { id: 12, name: "No milk", price: inr(-1000), is_default: false, kind: "choice" },
   ],
 };
 const extras: EditorGroup = { id: 2, name: "Extras", min_select: 0, max_select: 2, active: true, modifiers: [] };
@@ -132,17 +132,31 @@ describe("the group form", () => {
         min_select: 1,
         max_select: 1,
         modifiers: [
-          { id: 10, name: "Dairy", price: inr(0), is_default: true },
-          { id: 11, name: "Oat", price: inr(4000), is_default: false },
-          { id: 12, name: "No milk", price: inr(-1000), is_default: false },
+          { id: 10, name: "Dairy", price: inr(0), is_default: true, kind: "choice" },
+          { id: 11, name: "Oat", price: inr(4000), is_default: false, kind: "choice" },
+          { id: 12, name: "No milk", price: inr(-1000), is_default: false, kind: "choice" },
         ],
       },
     });
   });
+  it("keeps a removal and an allergy through the form (ADR-445)", () => {
+    const leaveOut = {
+      ...milk,
+      modifiers: [
+        { ...milk.modifiers[0]!, kind: "removal" as const },
+        { ...milk.modifiers[1]!, kind: "allergy" as const },
+      ],
+    };
+    const form = groupFormFrom(leaveOut);
+    expect(form.choices.map((c) => c.kind)).toEqual(["removal", "allergy"]);
+    expect(newChoice().kind).toBe("choice");
+    const built = toGroupInput(form, "INR");
+    expect("input" in built && built.input.modifiers.map((m) => m.kind)).toEqual(["removal", "allergy"]);
+  });
   it("sends a new row with no id, and trims names", () => {
     const form = { ...emptyGroupForm(), name: " Extras ", choices: [{ ...newChoice(), name: " Shot ", price: "30" }] };
     expect(toGroupInput(form, "INR")).toEqual({
-      input: { name: "Extras", min_select: 0, max_select: 1, modifiers: [{ name: "Shot", price: inr(3000), is_default: false }] },
+      input: { name: "Extras", min_select: 0, max_select: 1, modifiers: [{ name: "Shot", price: inr(3000), is_default: false, kind: "choice" }] },
     });
   });
   it("refuses bounds and prices it cannot read, before sending", () => {
@@ -160,6 +174,7 @@ describe("groupProblemOf", () => {
   it("puts a choice's refusal on its row", () => {
     expect(groupProblemOf(refusal("modifiers.1.name"))).toEqual({ field: null, row: { index: 1, field: "name" }, message: "The server's words." });
     expect(groupProblemOf(refusal("modifiers.0.id")).row).toEqual({ index: 0, field: "id" });
+    expect(groupProblemOf(refusal("modifiers.2.kind")).row).toEqual({ index: 2, field: "kind" });
   });
   it("puts a group's refusal on its field, and anything else over the form", () => {
     expect(groupProblemOf(refusal("min_select")).field).toBe("min_select");

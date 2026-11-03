@@ -8,6 +8,7 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
@@ -40,12 +41,14 @@ type Group struct {
 	Modifiers []Modifier `json:"modifiers"`
 }
 
-// Modifier is one choice on offer.
+// Modifier is one choice on offer, and its kind: a choice, a removal or an
+// allergy (ADR-445).
 type Modifier struct {
-	ID        int64        `json:"id"`
-	Name      string       `json:"name"`
-	Price     money.Amount `json:"price"`
-	IsDefault bool         `json:"is_default"`
+	ID        int64              `json:"id"`
+	Name      string             `json:"name"`
+	Price     money.Amount       `json:"price"`
+	IsDefault bool               `json:"is_default"`
+	Kind      order.ModifierKind `json:"kind"`
 }
 
 // Station is where an item is made.
@@ -176,6 +179,7 @@ func groupsOf(rows db.MenuEditorRows, currency string) []Group {
 	for _, m := range rows.Modifiers {
 		choices[m.GroupID] = append(choices[m.GroupID], Modifier{
 			ID: m.ID, Name: m.Name, Price: money.Amount{Minor: m.Price, Currency: currency}, IsDefault: m.IsDefault,
+			Kind: order.ModifierKind(m.Kind),
 		})
 	}
 	out := make([]Group, len(rows.Groups))

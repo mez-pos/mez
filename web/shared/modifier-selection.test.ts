@@ -21,9 +21,9 @@ const milk: ModifierGroupResponse = {
   min_select: 1,
   max_select: 1,
   modifiers: [
-    { id: 10, name: "Dairy", price: inr(0), is_default: true },
-    { id: 11, name: "Oat", price: inr(5000), is_default: false },
-    { id: 12, name: "Almond", price: inr(5000), is_default: false },
+    { id: 10, name: "Dairy", price: inr(0), is_default: true, kind: "choice" },
+    { id: 11, name: "Oat", price: inr(5000), is_default: false, kind: "choice" },
+    { id: 12, name: "Almond", price: inr(5000), is_default: false, kind: "choice" },
   ],
 };
 const extras: ModifierGroupResponse = {
@@ -32,9 +32,9 @@ const extras: ModifierGroupResponse = {
   min_select: 0,
   max_select: 2,
   modifiers: [
-    { id: 20, name: "Shot", price: inr(3000), is_default: false },
-    { id: 21, name: "Vanilla", price: inr(2500), is_default: false },
-    { id: 22, name: "Hazelnut", price: inr(2500), is_default: false },
+    { id: 20, name: "Shot", price: inr(3000), is_default: false, kind: "choice" },
+    { id: 21, name: "Vanilla", price: inr(2500), is_default: false, kind: "choice" },
+    { id: 22, name: "Hazelnut", price: inr(2500), is_default: false, kind: "choice" },
   ],
 };
 const ice: ModifierGroupResponse = {
@@ -42,14 +42,14 @@ const ice: ModifierGroupResponse = {
   name: "Ice cream",
   min_select: 0,
   max_select: 1,
-  modifiers: [{ id: 30, name: "Scoop", price: inr(6000), is_default: false }],
+  modifiers: [{ id: 30, name: "Scoop", price: inr(6000), is_default: false, kind: "choice" }],
 };
 const syrup: ModifierGroupResponse = {
   id: 4,
   name: "Syrup",
   min_select: 1,
   max_select: 1,
-  modifiers: [{ id: 40, name: "Maple", price: inr(0), is_default: false }],
+  modifiers: [{ id: 40, name: "Maple", price: inr(0), is_default: false, kind: "choice" }],
 };
 const groups = [milk, extras];
 const pick = (s: Selection, g: ModifierGroupResponse) => s.get(g.id);

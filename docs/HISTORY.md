@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 12b: the kitchen's head, foot and fit**, 2026-11-03
+(ADR-443). The head is one row (56px, 48 on a short screen): the mark, the
+station at 28px, All day inline, Sound on or off, Live, the time. The foot
+is one row at 1024 too: Change station, the kit's switch in a new `word`
+layout ("Sound On"), Lock. No stats on the board. The pager moved to the
+pass rail's foot (from 1280) and the pass strip's end (below). The stale
+band is mustard with Retry now. **The fit fails on the card**: a
+three-line ticket is 423px at 1024 (budget about 280 to 300), so 3, 4 and
+4 tickets are whole at 1024, 1366 and 1920, not 6, 8 and 12.
+
 **Phase 19, Task 12a: the kitchen board**, 2026-11-03 (ADR-442). ADR-091's
 three columns retire. The tickets to make (New and Preparing) flow oldest
 first down a column and on into the next (CSS columns on `--ticket`), each

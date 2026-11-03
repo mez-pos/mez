@@ -107,7 +107,7 @@ func (m *tillMenu) echoLine(body string) {
 	}
 	group := menu.ModifierGroup{ID: echoGroupBase + l.ItemID, Name: "Choices", MaxSelect: int64(len(l.Modifiers))}
 	for _, mod := range l.Modifiers {
-		group.Modifiers = append(group.Modifiers, menu.Modifier{ID: mod.ModifierID, Name: mod.Name, Price: mod.Price})
+		group.Modifiers = append(group.Modifiers, menu.Modifier{ID: mod.ModifierID, Name: mod.Name, Price: mod.Price, Kind: mod.Kind})
 	}
 	item.Groups = []int64{group.ID}
 	m.stock(item, group)

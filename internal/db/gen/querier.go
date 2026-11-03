@@ -706,7 +706,9 @@ type Querier interface {
 	// what the next line copies.
 	UpdateItem(ctx context.Context, arg UpdateItemParams) (int64, error)
 	//
-	// Saving a choice also brings it back: one the owner lists is on offer.
+	// Saving a choice also brings it back: one the owner lists is on offer. A
+	// kind left empty keeps the one it has, so a save from a screen that does not
+	// know kinds never turns an allergy back into a plain choice (ADR-445).
 	UpdateModifier(ctx context.Context, arg UpdateModifierParams) (int64, error)
 	UpdateModifierGroup(ctx context.Context, arg UpdateModifierGroupParams) (int64, error)
 	// Brings the index columns up to the projection just appended. The guard on

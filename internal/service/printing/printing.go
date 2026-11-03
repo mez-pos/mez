@@ -236,9 +236,9 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		if !ok {
 			continue
 		}
-		mods := make([]string, len(l.Modifiers))
+		mods := make([]escpos.KitchenModifier, len(l.Modifiers))
 		for i, m := range l.Modifiers {
-			mods[i] = m.Name
+			mods[i] = escpos.KitchenModifier{Name: m.Name, Alert: kitchenAlert(m.Kind)}
 		}
 		k.Lines = append(k.Lines, escpos.KitchenLine{Qty: l.Qty, Name: l.Name, Modifiers: mods, Note: lineNotes(in.State, id)})
 		courses[l.Course] = true
@@ -255,6 +255,17 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), where)
 	data, layoutErr := k.Layout(paper(route))
 	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
+}
+
+// kitchenAlert is how a choice's kind prints on the KOT (ADR-445).
+func kitchenAlert(k order.ModifierKind) escpos.Alert {
+	switch k {
+	case order.ModifierRemoval:
+		return escpos.Removal
+	case order.ModifierAllergy:
+		return escpos.Allergy
+	}
+	return escpos.NoAlert
 }
 
 // job is a queued job, or, when the layout failed, a dead one that says so.

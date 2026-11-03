@@ -4,13 +4,18 @@
 // what it copied.
 
 import { useState } from "react";
-import type { MenuGroupInput } from "../../../shared/api-types";
+import type { MenuGroupInput, ModifierKind } from "../../../shared/api-types";
 import { Button } from "../../../shared/ui";
+import { fieldClass } from "../../../shared/ui/field";
 import { cx } from "../../../shared/ui/cx";
 import { Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
-import { groupProblemOf, newChoice, toGroupInput, type ChoiceForm, type GroupForm, type GroupProblem } from "./group-logic";
+import { choiceKinds, groupProblemOf, newChoice, toGroupInput, type ChoiceForm, type GroupForm, type GroupProblem } from "./group-logic";
 import { moved } from "./menu-logic";
+
+// A field with a width of its own in a choice's row: the name takes what is left, so the name, the price
+// and the kind hold one row (inputClass fills its row, and the row's width would lose to it).
+const rowField = `min-h-tap px-3 ${fieldClass}`;
 
 interface GroupFormModalProps {
   title: string;
@@ -107,6 +112,9 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1.5 text-base font-semibold">Choices</legend>
         <p className="text-sm text-fg-muted">Price is what it adds to the item, in {currency}: 40, or -20 for less. Empty adds nothing.</p>
+        <p className="text-sm text-fg-muted">
+          A removal (No onion) or an allergy (Nut allergy) shows in red on the kitchen&apos;s screen and stands out on its ticket.
+        </p>
         {on("modifiers") && (
           <p role="alert" className="text-sm text-danger">
             {on("modifiers")}
@@ -126,12 +134,24 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
                 />
                 <input
                   aria-label={`Choice ${i + 1} price`}
-                  className={cx(inputClass, "w-28 text-right font-mono")}
+                  className={cx(rowField, "w-28 text-right font-mono")}
                   value={c.price}
                   inputMode="decimal"
                   placeholder="0"
                   onChange={(e) => setChoice(i, { price: e.target.value })}
                 />
+                <select
+                  aria-label={`Choice ${i + 1} kind`}
+                  className={cx(rowField, "w-32")}
+                  value={c.kind}
+                  onChange={(e) => setChoice(i, { kind: e.target.value as ModifierKind })}
+                >
+                  {choiceKinds.map((k) => (
+                    <option key={k.kind} value={k.kind}>
+                      {k.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="flex flex-wrap items-center gap-tap-gap">
                 <label className="flex min-h-tap flex-1 items-center gap-2 text-sm">

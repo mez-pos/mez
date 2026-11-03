@@ -78,7 +78,14 @@ func TestPrintJobsFromOrders(t *testing.T) {
 	ctx := context.Background()
 	m := cashier("")
 	id := open(t, s).OrderID
-	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	// A removal and an allergy print apart from a plain choice (ADR-445).
+	withKinds := dosa(1)
+	withKinds.Modifiers = []order.Modifier{
+		{ModifierID: 3, Name: "Extra chutney", Price: inr(0)},
+		{ModifierID: 4, Name: "No chilli", Price: inr(0), Kind: order.ModifierRemoval},
+		{ModifierID: 5, Name: "Nut allergy", Price: inr(0), Kind: order.ModifierAllergy},
+	}
+	must(t)(s.AddLine(ctx, m, id, withKinds))
 	must(t)(s.AddLine(ctx, m, id, coffee(1)))
 	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeLine, LineID: 2, Text: "no onion"}))
 	if len(jobs(t, d)) != 0 || w.n.Load() != 0 {
@@ -99,6 +106,9 @@ func TestPrintJobsFromOrders(t *testing.T) {
 	}
 	if p := payload(t, d, kitchen.ID); !bytes.Contains(p, []byte("1 x Masala dosa")) || !bytes.Contains(p, []byte("NOTE: no onion")) || bytes.Contains(p, []byte("Filter coffee")) {
 		t.Errorf("kitchen ticket:\n%q", p)
+	}
+	if p := payload(t, d, kitchen.ID); !bytes.Contains(p, []byte("+ Extra chutney")) || !bytes.Contains(p, []byte("- NO CHILLI")) || !bytes.Contains(p, []byte("!! NUT ALLERGY")) {
+		t.Errorf("the choices' kinds on the kitchen ticket:\n%q", p)
 	}
 
 	// A refused payment queues nothing.

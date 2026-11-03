@@ -97,12 +97,16 @@ below.
 
 - A table of groups: Group, what it asks ("Pick 1", "Optional, up to 2",
   "Pick 1 to 3"), its choices (each name, its price change, "(to start)" on
-  a default), how many items offer it, and **Edit**, **Retire** (danger,
+  a default, "(removal)" or "(allergy)" in red), how many items offer it, and **Edit**, **Retire** (danger,
   asked first: "Retire Milk?", "12 items stop offering it. Orders already
   open keep their choices.") or **Bring back**. **Add a group of choices** is in the head.
 - **The group form** (a modal): Name; **Fewest to pick** (0 makes it
-  optional) and **Most to pick**; one row per choice: name, price change,
-  **Picked to start**, arrows, **Remove**; **Add a choice**. On an edit, a
+  optional) and **Most to pick**; one row per choice: name, price change and
+  its **kind** on one line (**Choice**, **Removal** or **Allergy**; a new
+  row is a Choice), then **Picked to start**, arrows, **Remove**; **Add a
+  choice**. A line under the price's says what the kind does: "A removal (No
+  onion) or an allergy (Nut allergy) shows in red on the kitchen's screen and
+  stands out on its ticket." (Task 13b1, ADR-445) On an edit, a
   line says how many items offer it. Removing a choice retires it.
 - The server refuses a group whose choices cannot meet its bounds.
 

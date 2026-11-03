@@ -255,6 +255,9 @@ func generate() (*ts.Generator, error) {
 			string(order.ChannelCounter), string(order.ChannelQRTable), string(order.ChannelWeb),
 			string(order.ChannelKiosk), string(order.ChannelAggregator),
 		}},
+		{"ModifierKind", order.ModifierChoice, []string{
+			string(order.ModifierChoice), string(order.ModifierRemoval), string(order.ModifierAllergy),
+		}},
 		{"Diet", menu.DietVeg, []string{
 			string(menu.DietNone), string(menu.DietVeg), string(menu.DietNonVeg), string(menu.DietVegan),
 		}},

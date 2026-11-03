@@ -212,7 +212,7 @@ func (q *Queries) ActiveModifierGroups(ctx context.Context, venueID int64) ([]Ac
 }
 
 const activeModifiers = `-- name: ActiveModifiers :many
-SELECT id, group_id, name, price, is_default, sort_order
+SELECT id, group_id, name, price, is_default, sort_order, kind
 FROM modifiers
 WHERE venue_id = ? AND active = 1
 ORDER BY group_id, sort_order, id
@@ -225,6 +225,7 @@ type ActiveModifiersRow struct {
 	Price     int64
 	IsDefault bool
 	SortOrder int64
+	Kind      string
 }
 
 func (q *Queries) ActiveModifiers(ctx context.Context, venueID int64) ([]ActiveModifiersRow, error) {
@@ -243,6 +244,7 @@ func (q *Queries) ActiveModifiers(ctx context.Context, venueID int64) ([]ActiveM
 			&i.Price,
 			&i.IsDefault,
 			&i.SortOrder,
+			&i.Kind,
 		); err != nil {
 			return nil, err
 		}
@@ -605,8 +607,8 @@ func (q *Queries) CreateItem(ctx context.Context, arg CreateItemParams) (int64, 
 }
 
 const createModifier = `-- name: CreateModifier :one
-INSERT INTO modifiers (venue_id, group_id, name, price, is_default, sort_order, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO modifiers (venue_id, group_id, name, price, is_default, sort_order, kind, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
@@ -617,6 +619,7 @@ type CreateModifierParams struct {
 	Price     int64
 	IsDefault bool
 	SortOrder int64
+	Kind      string
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
@@ -629,6 +632,7 @@ func (q *Queries) CreateModifier(ctx context.Context, arg CreateModifierParams) 
 		arg.Price,
 		arg.IsDefault,
 		arg.SortOrder,
+		arg.Kind,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -2108,8 +2112,9 @@ func (q *Queries) UpdateItem(ctx context.Context, arg UpdateItemParams) (int64, 
 const updateModifier = `-- name: UpdateModifier :execrows
 UPDATE modifiers
 SET name = ?1, price = ?2, is_default = ?3,
-    sort_order = ?4, active = 1, updated_at = ?5
-WHERE venue_id = ?6 AND group_id = ?7 AND id = ?8
+    sort_order = ?4, kind = COALESCE(NULLIF(CAST(?5 AS TEXT), ''), kind),
+    active = 1, updated_at = ?6
+WHERE venue_id = ?7 AND group_id = ?8 AND id = ?9
 `
 
 type UpdateModifierParams struct {
@@ -2117,19 +2122,23 @@ type UpdateModifierParams struct {
 	Price     int64
 	IsDefault bool
 	SortOrder int64
+	Kind      string
 	Now       time.Time
 	VenueID   int64
 	GroupID   int64
 	ID        int64
 }
 
-// Saving a choice also brings it back: one the owner lists is on offer.
+// Saving a choice also brings it back: one the owner lists is on offer. A
+// kind left empty keeps the one it has, so a save from a screen that does not
+// know kinds never turns an allergy back into a plain choice (ADR-445).
 func (q *Queries) UpdateModifier(ctx context.Context, arg UpdateModifierParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, updateModifier,
 		arg.Name,
 		arg.Price,
 		arg.IsDefault,
 		arg.SortOrder,
+		arg.Kind,
 		arg.Now,
 		arg.VenueID,
 		arg.GroupID,

@@ -8,6 +8,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -159,12 +160,13 @@ type modifierGroupResponse struct {
 }
 
 // modifierResponse is one choice. price is per unit of the line and may be
-// negative.
+// negative. kind is a choice, a removal or an allergy (ADR-445).
 type modifierResponse struct {
-	ID        int64        `json:"id"`
-	Name      string       `json:"name"`
-	Price     money.Amount `json:"price"`
-	IsDefault bool         `json:"is_default"`
+	ID        int64              `json:"id"`
+	Name      string             `json:"name"`
+	Price     money.Amount       `json:"price"`
+	IsDefault bool               `json:"is_default"`
+	Kind      order.ModifierKind `json:"kind"`
 }
 
 func toMenuResponse(m menu.Menu) menuResponse {
@@ -214,7 +216,7 @@ func toMenuResponse(m menu.Menu) menuResponse {
 	for i, g := range m.Groups {
 		mods := make([]modifierResponse, len(g.Modifiers))
 		for j, md := range g.Modifiers {
-			mods[j] = modifierResponse{ID: md.ID, Name: md.Name, Price: md.Price, IsDefault: md.IsDefault}
+			mods[j] = modifierResponse{ID: md.ID, Name: md.Name, Price: md.Price, IsDefault: md.IsDefault, Kind: md.Kind}
 		}
 		out.ModifierGroups[i] = modifierGroupResponse{
 			ID: g.ID, Name: g.Name, MinSelect: g.MinSelect, MaxSelect: g.MaxSelect, Modifiers: mods,

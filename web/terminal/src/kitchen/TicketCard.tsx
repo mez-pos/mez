@@ -16,14 +16,26 @@
 // note in a box that starts with the word. The type grows with the screen
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
-import { CheckIcon, PlayIcon } from "lucide-react";
+import { BanIcon, CheckIcon, PlayIcon, TriangleAlertIcon } from "lucide-react";
 import { memo, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { clockText } from "../../../shared/venue-text";
-import { cardTone, latePercent, sourceText, stateWord, timerText, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import {
+  cardTone,
+  choiceParts,
+  latePercent,
+  sourceText,
+  stateWord,
+  timerText,
+  timerTone,
+  whereParts,
+  whereText,
+  type CardTone,
+  type ChoiceAlert,
+} from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -187,7 +199,7 @@ export const TicketCard = memo(function TicketCard({
                   {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
                   {voided && <span className={cx(chipShape, "ml-2 inline-block bg-chip-danger-bg align-middle text-chip-danger-fg")}>Void</span>}
                 </p>
-                {l.modifiers.length > 0 && <p className="text-xl font-normal leading-[1.2] text-fg-2">{l.modifiers.join(", ")}</p>}
+                <Choices modifiers={l.modifiers} voided={voided} />
                 {l.notes.map((n, i) => (
                   <Note key={i} className="mt-1">
                     {n}
@@ -227,6 +239,36 @@ function LateBar({ sentAt, lateAfter }: { sentAt: string; lateAfter: number }) {
         style={{ width: `${latePercent(elapsed, lateAfter)}%` }}
       />
     </div>
+  );
+}
+
+// A removal and an allergy, as the kitchen must not miss them (ADR-445): red, with a glyph and, for a
+// screen reader, the word, so "Onion" set as a removal still reads as one.
+const alertLook: Readonly<Record<ChoiceAlert["kind"], { Icon: typeof BanIcon; said: string; text: string }>> = {
+  removal: { Icon: BanIcon, said: "Removal:", text: "font-semibold" },
+  allergy: { Icon: TriangleAlertIcon, said: "Allergy:", text: "font-bold uppercase" },
+};
+
+/** A line's choices: the plain ones on one line, each removal or allergy on its own, red with its glyph. */
+function Choices({ modifiers, voided }: { modifiers: KitchenTicketResponse["lines"][number]["modifiers"]; voided: boolean }) {
+  const { plain, alerts } = choiceParts(modifiers);
+  return (
+    <>
+      {plain && <p className="text-xl font-normal leading-[1.2] text-fg-2">{plain}</p>}
+      {alerts.map((a, i) => {
+        const look = alertLook[a.kind];
+        return (
+          // A voided line is not made: its alerts go quiet with it.
+          <p key={i} className={cx("flex items-start gap-1.5 text-xl leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
+            <look.Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} className="mt-0.5 shrink-0" />
+            <span>
+              <span className="sr-only">{look.said} </span>
+              {a.name}
+            </span>
+          </p>
+        );
+      })}
+    </>
   );
 }
 

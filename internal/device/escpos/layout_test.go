@@ -199,7 +199,9 @@ func TestKitchenTicket(t *testing.T) {
 	k := KitchenTicket{
 		Station: "Kitchen", OrderRef: "#0142", Table: 12, Covers: 4, Course: 2, At: issued, By: "Asha",
 		Lines: []KitchenLine{
-			{Qty: 2, Name: "Masala dosa", Modifiers: []string{"Extra chutney"}, Note: "no onion"},
+			{Qty: 2, Name: "Masala dosa", Modifiers: []KitchenModifier{
+				{Name: "Extra chutney"}, {Name: "No onion", Alert: Removal}, {Name: "Nut allergy", Alert: Allergy},
+			}, Note: "well done"},
 			{Qty: 1, Name: "Paneer tikka with a very long name that has to wrap"},
 		},
 		Note: "Birthday table",
@@ -212,7 +214,20 @@ func TestKitchenTicket(t *testing.T) {
 		p := decode(t, data)
 		p.fits(t, paper)
 		p.has(t, "TABLE 12", "Kitchen", "#0142  4 covers", "13:05  Asha", "COURSE 2",
-			"2 x Masala dosa", "  + Extra chutney", "  NOTE: no onion", "ORDER NOTE: Birthday table")
+			"2 x Masala dosa", "  + Extra chutney", "  - NO ONION", "  !! NUT ALLERGY", "  NOTE: well done", "ORDER NOTE: Birthday table")
+		// The paper has no red: a removal is bold, an allergy bold and double height (ADR-445).
+		for _, l := range p.lines {
+			switch l.text {
+			case "  + Extra chutney":
+				if l.bold {
+					t.Error("a plain choice prints bold")
+				}
+			case "  - NO ONION", "  !! NUT ALLERGY":
+				if !l.bold {
+					t.Errorf("%q prints plain", l.text)
+				}
+			}
+		}
 		if strings.Contains(p.text(), ".00") {
 			t.Errorf("a kitchen ticket shows a price:\n%s", p.text())
 		}

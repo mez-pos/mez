@@ -230,7 +230,19 @@ touches it builds that repository too.
     red with a glyph on the card and the KOT; a void's reason on its chip
     ("VOID · changed their mind"); CHANGED on a ticket changed after it was
     sent, flashing until tapped; who sent it in the chip row ("Meera · 1:47
-    PM").
+    PM"). Split in two (2026-11-03): a modifier's kind runs from the
+    menu's table to the paper; the changes are the order's projection.
+    - [x] **13b1 - A modifier's kind.** A choice, a removal or an allergy,
+      kept on the modifier (a migration), chosen in the back office's
+      choices, copied onto the line when it is rung (`menu.Ring`, the one
+      place a line's choices are made), sent to the board with each
+      choice, drawn red with a glyph on the card, and printed apart on the
+      KOT. Old lines read as choices. **Done 2026-11-03 (ADR-445).**
+    - [ ] **13b2 - Changes.** A void's reason on its chip ("VOID · changed
+      their mind"); CHANGED on a ticket whose lines were voided or noted
+      after it was sent, flashing until tapped (kept on the device); who
+      sent it in the chip row ("Meera · 1:47 PM"); the projection's part
+      with domain tests.
   - [ ] **13c - Its time.** Warn and late minutes per station in the back
     office (defaults 8 and 15, a bar's 3 and 6; domain tests), Waiting from
     warn in place of half of late; one chime on new, the void's two-note

@@ -13,6 +13,7 @@ import {
   comingRows,
   isNewTicket,
   cardTone,
+  choiceParts,
   latePercent,
   moveFailure,
   msToNextTone,
@@ -123,6 +124,22 @@ describe("the board", () => {
       { name: "a counter order from before numbers", t: ticket({ number: 0 }), want: "" },
     ];
     for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
+  });
+
+  it("draws a line's plain choices together and each removal or allergy apart (ADR-445)", () => {
+    expect(choiceParts([])).toEqual({ plain: "", alerts: [] });
+    expect(choiceParts([{ name: "Extra chutney" }, { name: "Ghee", kind: "choice" }])).toEqual({ plain: "Extra chutney, Ghee", alerts: [] });
+    expect(choiceParts([{ name: "Extra chutney" }, { name: "No onion", kind: "removal" }, { name: "Ghee" }, { name: "Nut allergy", kind: "allergy" }])).toEqual(
+      {
+        plain: "Extra chutney, Ghee",
+        alerts: [
+          { name: "No onion", kind: "removal" },
+          { name: "Nut allergy", kind: "allergy" },
+        ],
+      },
+    );
+    // By its kind, never its words: a choice called "No onion" is a plain choice.
+    expect(choiceParts([{ name: "No onion" }]).alerts).toEqual([]);
   });
 
   it("gives a card its stage while in time and its time once that asks first (Task 13a)", () => {

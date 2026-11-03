@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/mez-pos/mez/internal/domain/order"
 )
 
 // MaxNameLength is the longest group or choice name, in characters: it has
@@ -20,11 +22,13 @@ type GroupDraft struct {
 	Choices   []ChoiceDraft
 }
 
-// ChoiceDraft is one choice in a GroupDraft.
+// ChoiceDraft is one choice in a GroupDraft. Kind is a choice, a removal or
+// an allergy (ADR-445); left empty, it is a choice.
 type ChoiceDraft struct {
 	Name      string
 	Price     int64
 	IsDefault bool
+	Kind      order.ModifierKind
 }
 
 // GroupProblem is why a draft cannot be saved, and which field it is about:
@@ -77,7 +81,14 @@ func CleanGroup(d GroupDraft) (GroupDraft, *GroupProblem) {
 		if c.IsDefault {
 			defaults++
 		}
-		out.Choices[i] = ChoiceDraft{Name: cname, Price: c.Price, IsDefault: c.IsDefault}
+		kind := c.Kind
+		if kind == "" {
+			kind = order.ModifierChoice
+		}
+		if !kind.Valid() {
+			return GroupDraft{}, &GroupProblem{fmt.Sprintf("modifiers.%d.kind", i), "Say whether it is a choice, a removal or an allergy."}
+		}
+		out.Choices[i] = ChoiceDraft{Name: cname, Price: c.Price, IsDefault: c.IsDefault, Kind: kind}
 	}
 	if defaults > d.MaxSelect {
 		return GroupDraft{}, &GroupProblem{"modifiers", fmt.Sprintf("%d choices are picked to start with, but at most %d may be picked.", defaults, d.MaxSelect)}

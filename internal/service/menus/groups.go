@@ -9,6 +9,7 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 )
 
 // ErrGroupNotFound is a modifier group that is not this venue's.
@@ -26,12 +27,15 @@ type GroupInput struct {
 }
 
 // ModifierInput is one choice. Price is per unit of the line and may be
-// negative.
+// negative. Kind is a choice, a removal or an allergy (ADR-445); left out, a
+// new choice is a plain one and a saved one keeps the kind it has, so a
+// screen that does not know kinds never undoes an allergy.
 type ModifierInput struct {
-	ID        int64        `json:"id,omitempty"`
-	Name      string       `json:"name"`
-	Price     money.Amount `json:"price"`
-	IsDefault bool         `json:"is_default"`
+	ID        int64              `json:"id,omitempty"`
+	Name      string             `json:"name"`
+	Price     money.Amount       `json:"price"`
+	IsDefault bool               `json:"is_default"`
+	Kind      order.ModifierKind `json:"kind,omitempty"`
 }
 
 // CreateGroup adds a modifier group and its choices.
@@ -142,7 +146,7 @@ func (s *Service) checkGroup(ctx context.Context, q *gen.Queries, venueID int64,
 		if _, err := money.New(m.Price.Minor, m.Price.Currency); err != nil {
 			return menu.GroupDraft{}, &Invalid{fmt.Sprintf("modifiers.%d.price", i), "That price is too large."}
 		}
-		draft.Choices[i] = menu.ChoiceDraft{Name: m.Name, Price: m.Price.Minor, IsDefault: m.IsDefault}
+		draft.Choices[i] = menu.ChoiceDraft{Name: m.Name, Price: m.Price.Minor, IsDefault: m.IsDefault, Kind: m.Kind}
 	}
 	clean, p := menu.CleanGroup(draft)
 	if p != nil {
@@ -166,7 +170,7 @@ func (s *Service) writeChoices(ctx context.Context, q *gen.Queries, venueID, gro
 		if id == 0 {
 			if _, err := q.CreateModifier(ctx, gen.CreateModifierParams{
 				VenueID: venueID, GroupID: groupID, Name: c.Name, Price: c.Price, IsDefault: c.IsDefault, SortOrder: int64(i),
-				CreatedAt: now, UpdatedAt: now,
+				Kind: string(c.Kind), CreatedAt: now, UpdatedAt: now,
 			}); err != nil {
 				return fmt.Errorf("menus: adding choice %q: %w", c.Name, err)
 			}
@@ -177,7 +181,8 @@ func (s *Service) writeChoices(ctx context.Context, q *gen.Queries, venueID, gro
 		}
 		kept[id] = true
 		n, err := q.UpdateModifier(ctx, gen.UpdateModifierParams{
-			Name: c.Name, Price: c.Price, IsDefault: c.IsDefault, SortOrder: int64(i), Now: now,
+			// The kind as asked: empty keeps the one it has (UpdateModifier), where the cleaned draft's would be "choice".
+			Name: c.Name, Price: c.Price, IsDefault: c.IsDefault, SortOrder: int64(i), Kind: string(in[i].Kind), Now: now,
 			VenueID: venueID, GroupID: groupID, ID: id,
 		})
 		if err := oneRow(n, err, ErrGroupNotFound); err != nil {

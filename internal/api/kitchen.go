@@ -29,13 +29,21 @@ type Kitchen interface {
 
 // kitchenLineResponse is a line as the pass reads it: what to make.
 type kitchenLineResponse struct {
-	ID        int64            `json:"id"`
-	Name      string           `json:"name"`
-	Qty       int64            `json:"qty"`
-	Course    int64            `json:"course"`
-	Modifiers []string         `json:"modifiers"`
-	Notes     []string         `json:"notes"`
-	Status    order.LineStatus `json:"status"` // a line voided after it was sent shows struck
+	ID        int64                     `json:"id"`
+	Name      string                    `json:"name"`
+	Qty       int64                     `json:"qty"`
+	Course    int64                     `json:"course"`
+	Modifiers []kitchenModifierResponse `json:"modifiers"`
+	Notes     []string                  `json:"notes"`
+	Status    order.LineStatus          `json:"status"` // a line voided after it was sent shows struck
+}
+
+// kitchenModifierResponse is one of a line's choices on the pass, and its
+// kind: a removal or an allergy is drawn red with a glyph, a plain choice
+// (no kind) as it always was (ADR-445).
+type kitchenModifierResponse struct {
+	Name string             `json:"name"`
+	Kind order.ModifierKind `json:"kind,omitempty"`
 }
 
 type kitchenTicketResponse struct {
@@ -266,10 +274,10 @@ func kitchenTicket(bt svcorder.BoardTicket, tables map[int64]string) kitchenTick
 		}
 		line := kitchenLineResponse{
 			ID: l.ID, Name: l.Name, Qty: l.Qty, Course: l.Course, Status: l.Status,
-			Modifiers: make([]string, 0, len(l.Modifiers)), Notes: []string{},
+			Modifiers: make([]kitchenModifierResponse, 0, len(l.Modifiers)), Notes: []string{},
 		}
 		for _, m := range l.Modifiers {
-			line.Modifiers = append(line.Modifiers, m.Name)
+			line.Modifiers = append(line.Modifiers, kitchenModifierResponse{Name: m.Name, Kind: m.Kind.OnLine()})
 		}
 		for _, n := range o.Notes {
 			if n.Scope == order.ScopeLine && n.LineID == l.ID {

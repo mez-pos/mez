@@ -25,7 +25,7 @@ func TestKitchenOverHTTP(t *testing.T) {
 
 	id := r.openOrder(t) // table 4
 	for _, l := range []string{
-		`{"item_id":1,"name":"Masala dosa","qty":2,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","course":1,"tax_rate":5000,"hsn":"996331","modifiers":[{"modifier_id":3,"name":"Extra chutney","price":{"minor":0,"currency":"INR"}}]}`,
+		`{"item_id":1,"name":"Masala dosa","qty":2,"unit_price":{"minor":12000,"currency":"INR"},"station":"kitchen","course":1,"tax_rate":5000,"hsn":"996331","modifiers":[{"modifier_id":3,"name":"Extra chutney","price":{"minor":0,"currency":"INR"}},{"modifier_id":4,"name":"No onion","price":{"minor":0,"currency":"INR"},"kind":"removal"}]}`,
 		`{"item_id":2,"name":"Filter coffee","qty":1,"unit_price":{"minor":4000,"currency":"INR"},"station":"bar","course":1,"tax_rate":5000,"hsn":"996331"}`,
 	} {
 		r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/lines", l)
@@ -52,8 +52,13 @@ func TestKitchenOverHTTP(t *testing.T) {
 	}
 	tk := out.Tickets[0]
 	if tk.Table != "4" || tk.Service != order.ServiceDineIn || tk.Status != kitchen.TicketFired || tk.Covers != 2 || len(tk.Lines) != 1 || tk.Round != 1 ||
-		tk.Lines[0].Name != "Masala dosa" || tk.Lines[0].Qty != 2 || tk.Lines[0].Modifiers[0] != "Extra chutney" || tk.Lines[0].Notes[0] != "no onion" {
+		tk.Lines[0].Name != "Masala dosa" || tk.Lines[0].Qty != 2 || len(tk.Lines[0].Modifiers) != 2 || tk.Lines[0].Notes[0] != "no onion" {
 		t.Errorf("ticket = %+v", tk)
+	}
+	// A plain choice has no kind; a removal says so, for the card to draw it red (ADR-445).
+	if mods := tk.Lines[0].Modifiers; mods[0] != (kitchenModifierResponse{Name: "Extra chutney"}) ||
+		mods[1] != (kitchenModifierResponse{Name: "No onion", Kind: order.ModifierRemoval}) {
+		t.Errorf("modifiers = %+v", mods)
 	}
 	if _, bar, _ := board(http.MethodGet, "/api/v1/kitchen/bar/tickets"); len(bar.Tickets) != 1 || bar.Tickets[0].Lines[0].Name != "Filter coffee" {
 		t.Errorf("bar board = %+v", bar.Tickets)

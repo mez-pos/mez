@@ -119,11 +119,52 @@ type OrderOpened struct {
 }
 
 // Modifier is one modifier on a line, snapshotted when the line was added.
-// Price is per unit of the line and may be zero.
+// Price is per unit of the line and may be zero. Kind is what it does to the
+// dish, empty for a plain choice: so is every modifier on a line rung before
+// kinds existed, and the event on disk is never touched (ADR-445).
 type Modifier struct {
 	ModifierID int64        `json:"modifier_id"`
 	Name       string       `json:"name"`
 	Price      money.Amount `json:"price"`
+	Kind       ModifierKind `json:"kind,omitempty"`
+}
+
+// ModifierKind is what a modifier does to its dish (Phase 19 Task 13b1,
+// ADR-445). A choice is how it is made ("Extra chutney", "Oat milk"); a
+// removal takes something out of it ("No onion"); an allergy says what must
+// not touch it ("Nut allergy"). The kitchen draws and prints a removal and an
+// allergy apart, from this and never from the words.
+type ModifierKind string
+
+const (
+	ModifierChoice  ModifierKind = "choice"
+	ModifierRemoval ModifierKind = "removal"
+	ModifierAllergy ModifierKind = "allergy"
+)
+
+// Valid reports whether k is one of the three. Empty is a choice, as a line
+// keeps it.
+func (k ModifierKind) Valid() bool {
+	switch k {
+	case "", ModifierChoice, ModifierRemoval, ModifierAllergy:
+		return true
+	}
+	return false
+}
+
+// OnLine is k as a line keeps it: empty for a choice, so a line rung today
+// with plain choices reads as one rung before kinds existed.
+func (k ModifierKind) OnLine() ModifierKind {
+	if k == ModifierChoice {
+		return ""
+	}
+	return k
+}
+
+// Alert reports whether the kitchen must not miss it: a removal or an
+// allergy.
+func (k ModifierKind) Alert() bool {
+	return k == ModifierRemoval || k == ModifierAllergy
 }
 
 // LineAdded adds a line. Its line ID is the event's Seq.

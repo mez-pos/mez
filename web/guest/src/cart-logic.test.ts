@@ -50,8 +50,8 @@ const menu: GuestMenuResponse = {
       min_select: 1,
       max_select: 1,
       modifiers: [
-        { id: 100, name: "Dairy", price: inr(0), is_default: true },
-        { id: 101, name: "Oat", price: inr(4000), is_default: false },
+        { id: 100, name: "Dairy", price: inr(0), is_default: true, kind: "choice" },
+        { id: 101, name: "Oat", price: inr(4000), is_default: false, kind: "choice" },
       ],
     },
     {
@@ -60,9 +60,9 @@ const menu: GuestMenuResponse = {
       min_select: 0,
       max_select: 2,
       modifiers: [
-        { id: 110, name: "Extra shot", price: inr(5000), is_default: false },
-        { id: 111, name: "Decaf", price: inr(-1000), is_default: false },
-        { id: 112, name: "Syrup", price: inr(3000), is_default: false },
+        { id: 110, name: "Extra shot", price: inr(5000), is_default: false, kind: "choice" },
+        { id: 111, name: "Decaf", price: inr(-1000), is_default: false, kind: "choice" },
+        { id: 112, name: "Syrup", price: inr(3000), is_default: false, kind: "choice" },
       ],
     },
   ],

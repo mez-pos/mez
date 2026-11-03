@@ -8,6 +8,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
@@ -53,11 +54,13 @@ type ModifierGroupSpec struct {
 	Modifiers []ModifierSpec
 }
 
-// ModifierSpec is one choice.
+// ModifierSpec is one choice. Kind is a choice, a removal or an allergy
+// (ADR-445); left empty, it is a choice.
 type ModifierSpec struct {
 	Name      string
 	Price     int64
 	IsDefault bool
+	Kind      order.ModifierKind
 }
 
 // CategorySpec is a category and the items in it, in order.
@@ -211,9 +214,16 @@ func (w *menuWriter) writeGroups(ctx context.Context, groups []ModifierGroupSpec
 			if m.Price < 0 {
 				return fmt.Errorf("%w: modifier %q in %q costs %d, below nothing", ErrMenuSpec, m.Name, g.Name, m.Price)
 			}
+			kind := m.Kind
+			if kind == "" {
+				kind = order.ModifierChoice
+			}
+			if !kind.Valid() {
+				return fmt.Errorf("%w: modifier %q in %q is of no known kind %q", ErrMenuSpec, m.Name, g.Name, m.Kind)
+			}
 			if _, err := w.q.CreateModifier(ctx, gen.CreateModifierParams{
 				VenueID: w.venueID, GroupID: id, Name: m.Name, Price: m.Price, IsDefault: m.IsDefault,
-				SortOrder: int64(i), CreatedAt: w.now, UpdatedAt: w.now,
+				SortOrder: int64(i), Kind: string(kind), CreatedAt: w.now, UpdatedAt: w.now,
 			}); err != nil {
 				return fmt.Errorf("modifier %q in %q: %w", m.Name, g.Name, err)
 			}

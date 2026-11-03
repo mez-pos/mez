@@ -65,7 +65,7 @@ WHERE venue_id = ? AND active = 1
 ORDER BY id;
 
 -- name: ActiveModifiers :many
-SELECT id, group_id, name, price, is_default, sort_order
+SELECT id, group_id, name, price, is_default, sort_order, kind
 FROM modifiers
 WHERE venue_id = ? AND active = 1
 ORDER BY group_id, sort_order, id;
@@ -110,8 +110,8 @@ VALUES (?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateModifier :one
-INSERT INTO modifiers (venue_id, group_id, name, price, is_default, sort_order, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO modifiers (venue_id, group_id, name, price, is_default, sort_order, kind, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: AttachModifierGroup :exec
@@ -283,10 +283,13 @@ ORDER BY id;
 
 -- name: UpdateModifier :execrows
 --
--- Saving a choice also brings it back: one the owner lists is on offer.
+-- Saving a choice also brings it back: one the owner lists is on offer. A
+-- kind left empty keeps the one it has, so a save from a screen that does not
+-- know kinds never turns an allergy back into a plain choice (ADR-445).
 UPDATE modifiers
 SET name = sqlc.arg(name), price = sqlc.arg(price), is_default = sqlc.arg(is_default),
-    sort_order = sqlc.arg(sort_order), active = 1, updated_at = sqlc.arg(now)
+    sort_order = sqlc.arg(sort_order), kind = COALESCE(NULLIF(CAST(sqlc.arg(kind) AS TEXT), ''), kind),
+    active = 1, updated_at = sqlc.arg(now)
 WHERE venue_id = sqlc.arg(venue_id) AND group_id = sqlc.arg(group_id) AND id = sqlc.arg(id);
 
 -- name: RetireModifier :execrows

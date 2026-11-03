@@ -25,9 +25,27 @@ type KitchenTicket struct {
 type KitchenLine struct {
 	Qty       int64
 	Name      string
-	Modifiers []string
+	Modifiers []KitchenModifier
 	Note      string
 }
+
+// KitchenModifier is one of a line's choices, and whether the kitchen must
+// not miss it (ADR-445).
+type KitchenModifier struct {
+	Name  string
+	Alert Alert
+}
+
+// Alert is how a choice stands out on the paper, which has no red: a plain
+// choice not at all, a removal in bold capitals, an allergy in bold capitals
+// at double height, the loudest line after the dish.
+type Alert int
+
+const (
+	NoAlert Alert = iota
+	Removal
+	Allergy
+)
 
 // Layout lays the ticket out for p and ends it with a full cut: a kitchen
 // ticket goes on a rail, not into a guest's hand.
@@ -82,7 +100,18 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 		}
 		b.Size(1, 1).Bold(false)
 		for _, m := range l.Modifiers {
-			indented(b, "+ "+m, w)
+			switch m.Alert {
+			case Removal:
+				b.Bold(true)
+				indented(b, "- "+strings.ToUpper(m.Name), w)
+				b.Bold(false)
+			case Allergy:
+				b.Bold(true).Size(1, 2)
+				indented(b, "!! "+strings.ToUpper(m.Name), w)
+				b.Size(1, 1).Bold(false)
+			default:
+				indented(b, "+ "+m.Name, w)
+			}
 		}
 		if l.Note != "" {
 			b.Bold(true)

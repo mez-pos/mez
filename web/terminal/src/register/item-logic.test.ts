@@ -4,7 +4,7 @@ import type { Selection } from "../../../shared/modifier-selection";
 import { fitTyped, groupChip, livePicks, noteLength, noteText, togglePick, typingRoom } from "./item-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
-const mod = (id: number, name: string) => ({ id, name, price: inr(0), is_default: false });
+const mod = (id: number, name: string) => ({ id, name, price: inr(0), is_default: false, kind: "choice" as const });
 const group = (id: number, min: number, max: number, count: number): ModifierGroupResponse => ({
   id,
   name: `Group ${id}`,
