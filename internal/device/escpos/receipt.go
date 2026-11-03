@@ -20,7 +20,7 @@ import (
 type Receipt struct {
 	InvoiceNo string
 	IssuedAt  time.Time // in the venue's zone; the layout prints it as given
-	OrderRef  string    // the order's public id, for finding it again
+	OrderRef  string    // the order's daily number, "#0142" (ADR-431); empty for one from before numbers
 	Table     int64     // 0 for a counter sale
 	Prices    order.InvoicePrices
 	Taxes     []tax.ComponentTotal // the rate-wise summary from the tax snapshot

@@ -20,6 +20,7 @@ import { useState } from "react";
 import type { Diet, LineResponse } from "../../../shared/api-types";
 import { Button, Confirm, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { orderNumberText } from "../../../shared/order-number";
 import { clearableLines } from "./cart-logic";
 import { ConfirmSend } from "./ConfirmSend";
 import { CourseView } from "./CourseView";
@@ -91,6 +92,8 @@ export function OrderRail(props: OrderRailProps) {
     }
   };
 
+  const number = orderNumberText(order?.number ?? 0);
+
   const chooseService = (next: ServiceType) => {
     if (next !== service) ticket.startNew({ ...opening, service: next });
   };
@@ -108,7 +111,8 @@ export function OrderRail(props: OrderRailProps) {
           ) : (
             <h2 className="truncate font-serif text-xl">{title}</h2>
           )}
-          {orderId && !waiter && <p className="mt-0.5 truncate font-mono text-sm text-fg-muted">{orderId}</p>}
+          {/* The daily number, where the ord_ id once stood (ADR-431); Task 6 makes it lead the head. */}
+          {number && <p className="mt-0.5 text-base font-bold tabular-nums text-fg">{number}</p>}
         </div>
         {guests && !waiter && (
           <span className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-sunken px-3 text-sm font-semibold">

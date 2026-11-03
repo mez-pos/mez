@@ -6,6 +6,7 @@ const inr = (minor: number) => ({ minor, currency: "INR" });
 
 const row = (extra: Partial<DayOrderResponse>): DayOrderResponse => ({
   id: "ord_1",
+  number: 1,
   status: "open",
   service: "dine_in",
   covers: 2,

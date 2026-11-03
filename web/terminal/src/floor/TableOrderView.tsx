@@ -168,7 +168,7 @@ export function TableOrderView({ table, orderId, onAddItems, onSettle, onMode, o
         )}
       </footer>
 
-      {historyOpen && <HistorySheet orderId={order.id} onClose={() => setHistoryOpen(false)} />}
+      {historyOpen && <HistorySheet orderId={order.id} number={order.number} onClose={() => setHistoryOpen(false)} />}
     </>
   );
 }

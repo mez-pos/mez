@@ -41,7 +41,7 @@ Inside the frame (`backoffice-shell.md`).
   | By | who did it; "A guest" muted when nobody on the staff did |
   | Authorised by | who let it through; "Themselves" when the same person; "Not recorded" muted for a discount or refund from before ADR-117 |
   | Why | the reason, in words where it is a code ("wrong_item" reads "Wrong item") |
-  | Bill | the order's id, in the numeral face |
+  | Bill | the bill's daily number, "#0142", bold and tabular (ADR-431), beside the row's date; "–" for a bill from before numbers. The CSV export keeps the `ord_` id, a key that never repeats |
 
 - **Show older** under the trail loads the next fifty.
 

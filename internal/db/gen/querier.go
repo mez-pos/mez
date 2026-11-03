@@ -368,6 +368,10 @@ type Querier interface {
 	// transaction, so a rollback takes the number back. Never MAX(n)+1.
 	NextInvoiceSeq(ctx context.Context, arg NextInvoiceSeqParams) (int64, error)
 	NextItemSort(ctx context.Context, arg NextItemSortParams) (int64, error)
+	// The venue's next daily order number on a trading day (ADR-431): 1 for the
+	// day's first, one more than the last after. Run inside the transaction that
+	// opens the order, so a failed open gives its number back.
+	NextOrderNumber(ctx context.Context, arg NextOrderNumberParams) (int64, error)
 	// Stations and courses (phase 10, Task 6e). Each write goes through
 	// db.DB.EditMenu and is scoped by venue_id.
 	NextStationSort(ctx context.Context, venueID int64) (int64, error)

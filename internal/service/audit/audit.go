@@ -115,7 +115,10 @@ type Entry struct {
 	Kind    Kind      `json:"kind"`
 	At      time.Time `json:"at"`
 	OrderID string    `json:"order_id"`
-	By      *Person   `json:"by,omitempty"`
+	// Number is the bill's daily number, what the screen shows beside the
+	// entry's date (ADR-431); 0 on a bill from before numbers.
+	Number int64   `json:"number"`
+	By     *Person `json:"by,omitempty"`
 	// AuthorisedBy is who let it through; absent when it was not recorded
 	// (a discount or refund before ADR-117).
 	AuthorisedBy *Person `json:"authorised_by,omitempty"`
@@ -245,7 +248,7 @@ func (s *Service) entries(ctx context.Context, q *gen.Queries, ask asking, state
 
 // entryOf words one event, with what its order's projection says it was worth.
 func entryOf(r gen.AuditEventsRow, st order.State, staff people) (Entry, error) {
-	e := Entry{ID: r.ID, Kind: kindOf(r.Type), At: r.At.UTC(), OrderID: r.OrderPublicID, By: staff.person(r.ActorID)}
+	e := Entry{ID: r.ID, Kind: kindOf(r.Type), At: r.At.UTC(), OrderID: r.OrderPublicID, Number: st.Number, By: staff.person(r.ActorID)}
 	var p struct {
 		LineID       int64  `json:"line_id"`
 		PaymentID    int64  `json:"payment_id"`

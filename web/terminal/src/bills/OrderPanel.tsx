@@ -18,6 +18,7 @@ import { useState, type ReactNode } from "react";
 import type { GuestRoundProgress, Money as Amount, OrderResponse, TenderResponse } from "../../../shared/api-types";
 import { Button, Money, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { orderNumberText } from "../../../shared/order-number";
 import { useVenueClock } from "../../../shared/use-venue";
 import { HistorySheet } from "../register/HistorySheet";
 import { failureOf } from "../register/order-messages";
@@ -130,7 +131,8 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
         )}
 
         <dl className="mt-5 grid gap-2.5 text-base short:mt-4">
-          {invoice && <Fact label="Order">{order.id}</Fact>}
+          {/* Under an invoice's title, the order's daily number; never its ord_ id (ADR-431). */}
+          {invoice && order.number > 0 && <Fact label="Order">{orderNumberText(order.number)}</Fact>}
           {order.covers > 0 && <Fact label="Guests">{order.covers}</Fact>}
           <Fact label="Payment">{payment ?? "Not paid yet"}</Fact>
         </dl>
@@ -274,7 +276,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
       )}
       {open?.kind === "pick" && <PickPaymentSheet tenders={canVoid} onPick={(tender) => setOpen({ kind: "void", tender })} onClose={() => setOpen(null)} />}
       {open?.kind === "void" && <VoidSheet tender={open.tender} closed={closed} voidPayment={commands.voidPayment} onClose={() => setOpen(null)} />}
-      {open?.kind === "history" && <HistorySheet orderId={order.id} onClose={() => setOpen(null)} />}
+      {open?.kind === "history" && <HistorySheet orderId={order.id} number={order.number} onClose={() => setOpen(null)} />}
       {open?.kind === "invoice" && invoice && <InvoiceSheet order={order} seq={invoice.seq} onClose={() => setOpen(null)} />}
       {open?.kind === "reprint" && invoice && (
         <ReprintSheet

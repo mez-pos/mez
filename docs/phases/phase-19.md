@@ -100,7 +100,7 @@ touches it builds that repository too.
   1fr)`, a Veg-only toggle with the four filters behind it, and below `xl`
   the category list folded into one row of buttons above the grid
   (`tokens.md`, ADR-426). Fit: 12 dishes at 1024, 18 at 1366, 30 at 1920.
-- [ ] **Task 5 - Daily order numbers.** A per-venue, per-trading-day
+- [x] **Task 5 - Daily order numbers.** A per-venue, per-trading-day
   counter the server assigns in the order's opening transaction (migration;
   domain tests), shown as "#0142" in the rail head, the open-orders sheet,
   the kitchen, the bills page and the waiter; `ord_` ids on no screen.

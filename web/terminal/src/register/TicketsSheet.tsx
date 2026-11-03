@@ -10,6 +10,7 @@ import { venueTime } from "../../../shared/venue-clock";
 import type { OpenOrder, OpenTicketsResponse, TicketSummary } from "../../../shared/api-types";
 import { Button, Money, Sheet, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { orderNumberText } from "../../../shared/order-number";
 import { failureOf } from "./order-messages";
 import { elapsed, ticketLabel } from "./ticket-time";
 
@@ -86,12 +87,14 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                   >
                     <span className="flex min-w-0 flex-col gap-1">
                       <span className="flex items-center gap-2">
+                        {/* The daily number leads (T06, ADR-431): what the counter calls. */}
+                        {t.number > 0 && <span className="text-base font-bold tabular-nums">{orderNumberText(t.number)}</span>}
                         <span className="text-base font-semibold">{ticketLabel(t, names)}</span>
                         {t.status !== "open" && <StatusChip status={{ kind: "order", status: t.status }} />}
                         {here && <span className="text-meta uppercase text-fg-faint">On screen</span>}
                       </span>
                       <span className="flex items-center gap-2 text-sm text-fg-muted">
-                        {/* When it was opened, not its ord_ id: the system's name, not staff's (TILL-8). */}
+                        {/* When it was opened, never its ord_ id: the system's name, not staff's (TILL-8). */}
                         <span>Opened {venueTime(t.opened_at, timezone)}</span>
                         <span>·</span>
                         <span>

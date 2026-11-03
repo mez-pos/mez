@@ -69,8 +69,10 @@ menu is T04's: name-and-price tiles, one target each.
 - **The order rail, `w-rail`, chrome:**
   - **The head:** where the order is in the serif ("Table T4", "Table T4 +
     T7", "Takeaway", "Delivery"), or **Pick a table** for a dine-in order with
-    none; the order's id under it in the numeral face; "4 guests" as a pill;
-    and the round **...**.
+    none; the order's daily number under it, "#0142" in ink, bold and
+    tabular (ADR-431; Task 6 makes it lead the head), for a waiter too, and
+    nothing for an order from before numbers; "4 guests" as a pill; and the
+    round **...**.
   - **How it is served:** Dine-in, Takeaway, Delivery as one segmented
     control, 48px, the chosen one green. Once the order is open the other two
     are dimmed and the reason is written under them: "Set when the order
@@ -177,7 +179,7 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 - **Note on the order:** "Everyone working this order sees it", up to 200
   characters, **Add note**.
 - **Orders:** every order not closed, oldest first: where it is, a Held or
-  Settling chip, when it was opened ("Opened 12:40 PM", not its id, TILL-8), its item count, its total, and how long it has run; a
+  Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8), its item count, its total, and how long it has run; a
   Late chip and terracotta time past the venue's limit (20 minutes by
   default); "On screen" on the one in front. The sheet is **Open orders**.
   Under them **Today's orders**,

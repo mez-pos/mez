@@ -56,13 +56,18 @@ type State struct {
 	TableID int64
 	// Joined are the tables joined to TableID for one party (ADR-088), in
 	// the order they were joined. Nil when the party is at one table.
-	Joined   []int64
-	Covers   int64
-	OpenedBy int64
-	OpenedAt time.Time
-	ClosedBy int64     // 0 while the order is not closed
-	ClosedAt time.Time // zero while the order is not closed
-	Status   Status
+	Joined []int64
+	Covers int64
+	// Number is the order's daily number, and TradingDay the day it counts
+	// in (ADR-431): what the till, the kitchen and the guest call it. Zero
+	// and empty on an order opened before numbers existed.
+	Number     int64
+	TradingDay string
+	OpenedBy   int64
+	OpenedAt   time.Time
+	ClosedBy   int64     // 0 while the order is not closed
+	ClosedAt   time.Time // zero while the order is not closed
+	Status     Status
 
 	LastSeq   int64     // the seq of the last event projected
 	UpdatedAt time.Time // the time of the last event projected

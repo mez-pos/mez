@@ -17,6 +17,7 @@ import {
 
 const ticket = (order: string, seq: number): KitchenTicketResponse => ({
   order_id: order,
+  number: seq,
   ticket_seq: seq,
   round: 1,
   station: "kitchen",

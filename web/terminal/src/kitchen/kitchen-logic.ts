@@ -5,6 +5,7 @@
 
 import { ApiError } from "../../../shared/api";
 import type { KitchenBoardResponse, KitchenComingResponse, KitchenStatsResponse, KitchenTicketResponse } from "../../../shared/api-types";
+import { orderNumberText } from "../../../shared/order-number";
 
 /** A ticket's timer: calm, then waiting from half the late time, then late. */
 export type TimerTone = "calm" | "waiting" | "late";
@@ -145,27 +146,30 @@ export function statRows(stats: KitchenStatsResponse): StatRow[] {
   ];
 }
 
-type Where = Pick<KitchenTicketResponse, "table" | "table_id" | "order_id">;
+type Where = Pick<KitchenTicketResponse, "table" | "table_id" | "number">;
 
 export interface WhereParts {
   /** "Counter" for a counter order, said smaller; null for a table. */
   lead: string | null;
-  /** What a runner reads first: "T4", "T4 + T7", "Table 4", or the order's short id. */
+  /** What a runner reads first: "T4", "T4 + T7", "Table 4", or the order's daily number, "#0142". */
   main: string;
 }
 
 /**
- * Where a ticket goes, in the card's two sizes. A counter order's short id is
- * what tells two of them apart, so it takes the big type and "Counter" the
- * smaller: the pair then fits a 1024 display's column on one line (ADR-381).
+ * Where a ticket goes, in the card's two sizes. A counter order's daily
+ * number is what tells two of them apart and what the counter calls
+ * (ADR-431), so it takes the big type and "Counter" the smaller: the pair
+ * then fits a 1024 display's column on one line (ADR-381). One from before
+ * numbers is just "Counter": never its ord_ id.
  */
 export function whereParts(t: Where): WhereParts {
   if (t.table) return { lead: null, main: t.table };
   if (t.table_id) return { lead: null, main: `Table ${t.table_id}` };
-  return { lead: "Counter", main: t.order_id.replace(/^ord_/, "").slice(0, 4) };
+  const number = orderNumberText(t.number);
+  return number ? { lead: "Counter", main: number } : { lead: null, main: "Counter" };
 }
 
-/** Where a ticket goes: "T4", "T4 + T7", or "Counter · NMRN" for a counter order. */
+/** Where a ticket goes: "T4", "T4 + T7", or "Counter · #0142" for a counter order. */
 export function whereText(t: Where): string {
   const { lead, main } = whereParts(t);
   return lead ? `${lead} · ${main}` : main;

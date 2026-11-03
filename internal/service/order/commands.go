@@ -13,6 +13,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/shift"
 )
 
 // ErrNothingToSend means a ticket was asked for with no lines given and none
@@ -119,6 +120,23 @@ func (s *Service) Open(ctx context.Context, meta Meta, cmd OpenOrder) (Result, e
 		}
 	}
 	at := s.clock.Now().UTC()
+	// The day the order's number counts in: the venue's trading day now, so
+	// an order at 1 AM carries on the night before's numbers (ADR-431). A
+	// day start that is not a time of day (a save refuses one, so it was
+	// written by hand) does not stop a sale: the number counts on 04:00's
+	// day, and the log says why.
+	dayStart, err := dayStartOf(ctx, s.db.Queries(), meta.VenueID)
+	if errors.Is(err, ErrVenueConfig) {
+		s.log.Warn("numbering an order on the default trading day", "venue_id", meta.VenueID, "err", err)
+		dayStart, err = shift.DefaultDayStart, nil
+	}
+	if err != nil {
+		return Result{}, err
+	}
+	day, err := shift.TradingDay(at, v.Location, dayStart)
+	if err != nil {
+		return Result{}, fmt.Errorf("the trading day of venue %d: %w", meta.VenueID, err)
+	}
 	opened := order.NewEvent(1, at, meta.ActorID, meta.DeviceID, order.OrderOpened{
 		Channel: cmd.Channel, Currency: v.Currency, Service: service, TableID: cmd.TableID, Covers: cmd.Covers, OpenedBy: meta.ActorID,
 		// The venue's taxes as they are now, which are this order's for
@@ -133,9 +151,10 @@ func (s *Service) Open(ctx context.Context, meta Meta, cmd OpenOrder) (Result, e
 		}
 		var prior *priorResult
 		orderID, state, err := s.db.OpenOrder(ctx, db.NewOrder{
-			PublicID: publicID,
-			VenueID:  meta.VenueID,
-			Opened:   opened,
+			PublicID:   publicID,
+			VenueID:    meta.VenueID,
+			Opened:     opened,
+			TradingDay: day,
 			// The key first, before the shift: a retry of an open whose
 			// answer was lost is answered from its key even after the
 			// shift closed.
@@ -166,11 +185,22 @@ func (s *Service) Open(ctx context.Context, meta Meta, cmd OpenOrder) (Result, e
 		case err != nil:
 			return Result{}, err
 		}
-		res := Result{OrderID: orderID, PublicID: publicID, State: state, Events: []order.Event{opened}}
+		res := Result{OrderID: orderID, PublicID: publicID, State: state, Events: []order.Event{numbered(opened, state)}}
 		s.publish(ctx, meta.VenueID, res)
 		return res, nil
 	}
 	return Result{}, fmt.Errorf("drawing an order id: %d collisions in a row", maxPublicIDDraws)
+}
+
+// numbered is the order.opened as it was written: the number is taken
+// inside the opening transaction (ADR-431), and the state was projected
+// from exactly that event, so its number and day are the event's.
+func numbered(opened order.Event, state order.State) order.Event {
+	if p, ok := opened.Payload.(order.OrderOpened); ok {
+		p.Number, p.TradingDay = state.Number, state.TradingDay
+		opened.Payload = p
+	}
+	return opened
 }
 
 // one is a decider that always appends the same single payload.

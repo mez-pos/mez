@@ -89,9 +89,11 @@ type gets smaller.
 colour, and 16px of padding (12px under `short:`):
 
 - **Where it goes**, in the serif at `text-display`: "T4", "T4 + T7", or for
-  a counter order its short id, with "Counter ·" before it at `text-kitchen`.
-  The short id is what tells two counter orders apart, and the pair then holds
-  one line in a 1024 column.
+  a counter order its daily number, "#0142", with "Counter ·" before it at
+  `text-kitchen` (ADR-431). The number is what tells two counter orders apart
+  and what the counter calls, and the pair then holds one line in a 1024
+  column. A counter order from before numbers reads "Counter" alone, never
+  its `ord_` id. "Coming next" names its orders the same way.
 - **The timer** beside it as a pill, the digits at `text-display`, tabular:
   "7:42". When the column has no room for both, it wraps under where it goes.
   The timer has its own tone and word against the venue's late time: plain

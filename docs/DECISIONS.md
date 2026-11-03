@@ -17371,3 +17371,60 @@ where it was a visible card; a screen reader user taps to add and opens the line
 rail for a note, or uses Shift+Enter. Every till re-reads the whole menu when the switch
 changes. A pending tap and the server's answer land in one tick, as for the rail's lines, so
 a badge can show a wrong count for a frame.
+
+## ADR-431 - The daily order number: a counter per trading day, taken as the order opens, recorded in order.opened
+2026-11 · Status: accepted. Phase 19 Task 5. Builds on ADR-385 (the trading day) and ADR-426 (the number as the ticket's token); ends TILL-8's last `ord_` ids on screen.
+Context: every screen that named an order without a table used its `ord_` id or a piece of
+it: the rail head, the history sheet's title, the kitchen's "Counter · NMRN", the bills page's
+Order column, the audit's Bill. Those are the system's names, random letters nobody calls
+across a counter. Phase 19 makes "#0142" the ticket's token (ADR-426), which needs a number
+the server gives out.
+Decision:
+  1. **Per venue, per trading day, from 1.** The day is the venue's trading day at the moment
+     the order opens (`shift.TradingDay` on the venue's zone and day start), so an order at 1
+     AM carries on the night before's count. Not the shift's day: a guest's order can open
+     with no shift.
+  2. **Taken in the opening transaction from a counter row**, `order_numbers (venue_id,
+     trading_day, last)`, by an upsert that returns the next; never `MAX(n)+1`. A failed open
+     rolls its number back with it; an open whose public id collides draws again in a new
+     transaction and so takes its number afresh. SQLite's one writer serialises the takes:
+     twenty racing opens gave 1 to 20, none twice, none skipped.
+  3. **Recorded in `order.opened`** (`number`, `trading_day`), so the order carries it for
+     good and the projection gives it to every list (the order, the open tickets, the day's
+     orders, the kitchen's tickets and its Coming next, the audit). The projection refuses a
+     number with no day, a day with no number, a number below 1 and a day that is not a date.
+     `orders` holds it too (`day_number`, `trading_day`), as it holds status and table, for
+     one partial unique index that refuses a second order under a number given out that day.
+     The service answers an open with the event as written, number included.
+  4. **An order from before numbers has none** (0, ''), and the migration does not number
+     them: the events on disk are not touched, and an old open order is named by its table,
+     its invoice or its time. No screen falls back to the `ord_` id: the kitchen says
+     "Counter", the bills page its invoice or "–", the history sheet "History".
+  5. **On screen, "#0142"**: at least four figures, bold and tabular, in ink
+     (`orderNumberText`): under the rail's title where the id was (Task 6 makes it lead the
+     head), leading each open-orders row, in the history sheet's title, as a counter
+     ticket's big type on the kitchen, in the bills page's Order column, the panel's title
+     before an invoice and its "Order" fact after, the refund sheet's title, beside the table
+     on the waiter's table panel, and in the audit's Bill column. The bills search finds a
+     number exactly ("#0142", "0142", "142") and no longer searches `ord_` ids. A bill from
+     an earlier day keeps its invoice number in the list, since numbers repeat day to day;
+     the audit's CSV keeps the `ord_` id, a key that never repeats.
+  6. **Paper says it too.** The kitchen ticket, the receipt and the credit note print
+     "#0142" where they printed the `ord_` id, and nothing for an order from before numbers
+     (the invoice number finds a bill); a kitchen ticket with no number and no covers prints
+     no empty line. Task 16a sets it at double size on the KOT.
+  7. **A broken day start does not stop a sale.** A save refuses a day start that is not a
+     time of day, so one only gets in by hand; Open then counts on 04:00's day and logs a
+     warning rather than refusing the order.
+Seen: the demo venue in Chromium after the migration ran on a database holding orders from
+before it: two counter orders opened as #0001 and #0002, the older ones with none; the rail
+head, the open-orders sheet, "History · #0002", the bills page at 1366 and 1024 with its
+search, and the kitchen at 1920 and 1024 ("Counter · #0001"). `make check`.
+Rejected: the number on the orders row alone (the order's record would not say it); the
+shift's trading day (a guest's order can open with no shift, and a shift left open past the
+day start would run the count on); numbering old orders in the migration (their trading day
+needs each venue's zone and day start, and an old ticket gains nothing); a number per
+station or per channel (one number is what the counter calls).
+Cost: the counter keeps a row per venue per trading day, a few hundred a year. A cashier who
+searches an `ord_` id finds nothing, which no screen shows anyway. Numbers are not gapless
+and are not meant to be: nothing is filed by them.

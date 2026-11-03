@@ -39,8 +39,11 @@ type kitchenLineResponse struct {
 }
 
 type kitchenTicketResponse struct {
-	OrderID   string `json:"order_id"`
-	TicketSeq int64  `json:"ticket_seq"`
+	OrderID string `json:"order_id"`
+	// Number is the order's daily number, "#0142" on the card (ADR-431): what names a counter ticket; 0 on
+	// an order opened before numbers existed, which a screen names otherwise.
+	Number    int64 `json:"number"`
+	TicketSeq int64 `json:"ticket_seq"`
 	// Round is which send to this station the ticket is for its order: 1
 	// for the first, 2 for the next, an add-on or a later course (KDS-12).
 	Round     int                   `json:"round"`
@@ -81,6 +84,7 @@ type kitchenSlowestResponse struct {
 // order that has already sent it something: what is coming (ADR-181).
 type kitchenComingResponse struct {
 	OrderID string              `json:"order_id"`
+	Number  int64               `json:"number"` // the order's daily number (ADR-431); 0 from before numbers
 	Service order.ServiceType   `json:"service"`
 	TableID int64               `json:"table_id,omitempty"`
 	Table   string              `json:"table,omitempty"`
@@ -201,7 +205,7 @@ func (s *Server) writeBoard(w http.ResponseWriter, r *http.Request, station stri
 	out.Coming, out.ComingMore = make([]kitchenComingResponse, 0, len(board.Coming)), board.ComingMore
 	for _, c := range board.Coming {
 		coming := kitchenComingResponse{
-			OrderID: c.PublicID, Service: c.Order.Service, TableID: c.Order.TableID, Table: tableNames(c.Order, board.Tables),
+			OrderID: c.PublicID, Number: c.Order.Number, Service: c.Order.Service, TableID: c.Order.TableID, Table: tableNames(c.Order, board.Tables),
 			Covers: c.Order.Covers, Course: c.Course, Lines: []kitchenComingLine{},
 		}
 		for _, l := range c.Order.Lines {
@@ -239,7 +243,7 @@ func tableNames(o order.State, tables map[int64]string) string {
 func kitchenTicket(bt svcorder.BoardTicket, tables map[int64]string) kitchenTicketResponse {
 	t, o := bt.Ticket, bt.Order
 	out := kitchenTicketResponse{
-		OrderID: bt.PublicID, TicketSeq: t.Seq, Round: o.TicketRound(t), Station: t.Station, Status: t.Status, SentAt: t.At.UTC(),
+		OrderID: bt.PublicID, Number: o.Number, TicketSeq: t.Seq, Round: o.TicketRound(t), Station: t.Station, Status: t.Status, SentAt: t.At.UTC(),
 		Channel: o.Channel, Service: o.Service, TableID: o.TableID, Covers: o.Covers, Notes: []string{}, Lines: []kitchenLineResponse{},
 	}
 	if !t.StartedAt.IsZero() {

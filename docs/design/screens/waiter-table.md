@@ -18,7 +18,9 @@ Three columns under the bar; only the notes and the items scroll.
 
 - **Left, 296px:**
   - **The table**, a green card: "Table T4" (or "Table T4 + T7") in the
-    serif, the guests, how it is served, and "Started 7:14 PM · 1h 12m".
+    serif, the order's daily number small beside it ("#0142", ADR-431: a
+    dine-in order is named by its table, and carries its number), the
+    guests, how it is served, and "Started 7:14 PM · 1h 12m".
   - Its group as a pill in its tone (**Occupied**, **Needs Bill**, or
     **Saved** for an order on hold), and **Merged** beside it for a joined
     party.

@@ -15,7 +15,10 @@ import (
 // orderResponse is an order as every screen reads it: the projection, not
 // the events. A terminal redraws the bill from this and nothing else.
 type orderResponse struct {
-	ID       string        `json:"id"`
+	ID string `json:"id"`
+	// Number is the order's daily number, "#0142" on screen (ADR-431); 0 on
+	// an order opened before numbers existed, which a screen names otherwise.
+	Number   int64         `json:"number"`
 	Status   order.Status  `json:"status"`
 	Channel  order.Channel `json:"channel"`
 	Currency string        `json:"currency"`
@@ -189,7 +192,7 @@ func toCommandResponse(res svcorder.Result) commandResponse {
 func toOrderResponse(res svcorder.Result) orderResponse {
 	s := res.State
 	out := orderResponse{
-		ID: res.PublicID, Status: s.Status, Channel: s.Channel, Currency: s.Currency, Service: s.Service,
+		ID: res.PublicID, Number: s.Number, Status: s.Status, Channel: s.Channel, Currency: s.Currency, Service: s.Service,
 		TableID: s.TableID, Joined: s.Joined, Covers: s.Covers, OpenedBy: s.OpenedBy, OpenedAt: s.OpenedAt.UTC(),
 		UpdatedAt: s.UpdatedAt.UTC(), LastSeq: s.LastSeq, Reopens: s.Reopens, Invoiced: s.Invoiced,
 		Totals: totalsResponse(s.Totals),
@@ -274,7 +277,10 @@ func toTaxResponse(t tax.TaxResult) *taxResponse {
 // ticketSummary is one open ticket, for the till's ticket list: enough to
 // tell tickets apart and see which is late, not the bill itself.
 type ticketSummary struct {
-	ID         string            `json:"id"`
+	ID string `json:"id"`
+	// Number is the order's daily number, "#0142" on screen (ADR-431); 0 on
+	// an order opened before numbers existed, which a screen names otherwise.
+	Number     int64             `json:"number"`
 	Status     order.Status      `json:"status"`
 	Channel    order.Channel     `json:"channel"`
 	Service    order.ServiceType `json:"service"`
@@ -311,7 +317,7 @@ func toOpenTicketsResponse(open svcorder.OpenTickets) openTicketsResponse {
 			}
 		}
 		out.Orders[i] = ticketSummary{
-			ID: r.PublicID, Status: st.Status, Channel: st.Channel, Service: st.Service, TableID: st.TableID, Joined: st.Joined, Covers: st.Covers,
+			ID: r.PublicID, Number: st.Number, Status: st.Status, Channel: st.Channel, Service: st.Service, TableID: st.TableID, Joined: st.Joined, Covers: st.Covers,
 			OpenedBy: st.OpenedBy, OpenedAt: st.OpenedAt.UTC(), UpdatedAt: st.UpdatedAt.UTC(), Lines: active,
 			Total: st.Totals.Total, BalanceDue: st.Totals.BalanceDue,
 		}

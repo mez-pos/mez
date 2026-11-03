@@ -171,7 +171,8 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                       <OrderRow
                         key={b.id}
                         selected={b.id === selectedId}
-                        number={b.invoice_no || b.id}
+                        // Another day's: its invoice, as daily numbers repeat day to day (ADR-431).
+                        number={b.invoice_no || "–"}
                         time={timeText(b.closed_at, now)}
                         table={tableText(b.table_id, names)}
                         type=""

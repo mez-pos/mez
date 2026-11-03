@@ -58,7 +58,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 
 | Type | Payload |
 |---|---|
-| `order.opened` | channel, service (dine_in, takeaway, delivery), table, covers, opened_by, taxes: how the venue was taxed as it opened, which the order is projected under for good (ADR-374) |
+| `order.opened` | channel, service (dine_in, takeaway, delivery), table, covers, opened_by, taxes: how the venue was taxed as it opened, which the order is projected under for good (ADR-374); number and trading_day: its daily number (ADR-431) |
 | `line.added` | item_id, qty, unit_price, modifiers[], course, station |
 | `line.qty_changed` | line_id, from, to: only before the line reaches the kitchen |
 | `line.modified` | line_id, from[], to[]: modifiers, only before the line reaches the kitchen |
@@ -132,6 +132,24 @@ and `invoice.reprinted` still may.
 
 Gaps in an invoice series are a compliance problem in most jurisdictions. Treat
 an off-by-one here as a production incident, not a bug.
+
+## Daily order numbers
+
+What staff and guests call an order is its **daily number**, "#0142"
+(ADR-431), never its `ord_` id.
+
+- Per venue, per **trading day** (ADR-385): an order at 1 AM carries on the
+  night before's count, and the first after the day starts is #1 again.
+- Taken in the transaction that opens the order, from a counter row
+  (`order_numbers`, an upsert), never `MAX(n)+1`. An open that fails rolls
+  its number back with it; the rows of `orders` hold a unique index that
+  refuses a second order under a number already given out that day.
+- Recorded in `order.opened` (number, trading_day), so the order carries it
+  for good. Unlike an invoice number it is not a compliance document: it
+  may skip, and nothing is filed by it.
+- An order opened before numbers existed has none (0) and is named by its
+  table, its invoice or its time instead. The events on disk are not
+  touched.
 
 ## Tax profiles
 

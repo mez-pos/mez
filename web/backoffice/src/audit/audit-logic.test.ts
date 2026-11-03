@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AuditEntry } from "../../../shared/api-types";
 import { auditLink, auditQuery, authorisedText, filterFromSearch, itemText, kinds, kindWords, kindsText, reasonWords } from "./audit-logic";
 
-const entry = (over: Partial<AuditEntry>): AuditEntry => ({ id: 1, kind: "void", at: "2026-10-01T06:30:00Z", order_id: "ord_1", ...over });
+const entry = (over: Partial<AuditEntry>): AuditEntry => ({ id: 1, kind: "void", at: "2026-10-01T06:30:00Z", order_id: "ord_1", number: 1, ...over });
 
 describe("the words", () => {
   it("has words for every kind", () => {

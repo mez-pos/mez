@@ -2,6 +2,7 @@ package escpos
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -9,7 +10,7 @@ import (
 // to read from the pass at arm's length.
 type KitchenTicket struct {
 	Station  string    // "Kitchen", "Bar"
-	OrderRef string    // the order's public id
+	OrderRef string    // the order's daily number, "#0142" (ADR-431); empty for one from before numbers
 	Table    int64     // 0 for a counter sale
 	Covers   int64     // 0 when not counted
 	Course   int64     // 0 when the lines are not coursed
@@ -48,11 +49,18 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	b.Line(Printable(k.Station))
 	b.Bold(false)
 
-	meta := k.OrderRef
-	if k.Covers > 0 {
-		meta = fmt.Sprintf("%s  %d covers", meta, k.Covers)
+	// The order's number and its covers, whichever it has: an order from
+	// before numbers has no number, and a counter order no covers.
+	var meta []string
+	if k.OrderRef != "" {
+		meta = append(meta, k.OrderRef)
 	}
-	b.Line(meta)
+	if k.Covers > 0 {
+		meta = append(meta, fmt.Sprintf("%d covers", k.Covers))
+	}
+	if len(meta) > 0 {
+		b.Line(strings.Join(meta, "  "))
+	}
 	if !k.At.IsZero() {
 		sent := k.At.Format("15:04")
 		if k.By != "" {

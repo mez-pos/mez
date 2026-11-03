@@ -36,8 +36,16 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     table, so six columns are left and Items keeps a real width: at 1024x768,
     beside the panel, Items is about 130px and View is whole. A row is one
     button, 56px; the picked one has the green tint. The number is the
-    invoice's once there is one, and "–" before (its time and items are
-    columns; its `ord_` id is not a name, TILL-8).
+    order's daily number, "#0142" (ADR-431); for an order from before
+    numbers, the invoice's once there is one, and "–" before (its time and
+    items are columns; its `ord_` id is not a name, TILL-8). The search
+    finds "#0142", "0142" or "142" (the number exactly, so "1" is not every
+    order with a 1 in it), an invoice's digits, a table and a pickup code;
+    not an `ord_` id, which no screen shows. The panel's title is the
+    invoice once there is one, with "Order #0142" among its facts, and the
+    number before; "Refund INV/26-27/000041?" or "Refund #0142?". A bill from
+    an earlier day, found by a search, keeps its invoice number in the
+    column: daily numbers repeat day to day.
   - **Before today**, under the day's rows, when a search finds settled
     bills from earlier.
   - **An order to collect** (ADR-253), paid for on a guest's phone: its

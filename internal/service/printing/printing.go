@@ -38,6 +38,16 @@ type Input struct {
 	Stream func(ctx context.Context) ([]order.Event, error)
 }
 
+// orderRef is what paper calls the order: its daily number, "#0142", as the
+// screens and the counter do (ADR-431). An order from before numbers prints
+// none: its ord_ id is the system's, and the invoice number finds a bill.
+func orderRef(st order.State) string {
+	if st.Number < 1 {
+		return ""
+	}
+	return fmt.Sprintf("#%04d", st.Number)
+}
+
 // Plan queues the jobs the appended events call for and returns how many.
 // An error means the transaction must roll back; a job that cannot be laid
 // out is not an error but a dead job with the reason.
@@ -92,7 +102,7 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, err
 	}
 	r := escpos.Receipt{
-		InvoiceNo: pl.InvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: in.PublicID, Table: in.State.TableID,
+		InvoiceNo: pl.InvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
 		Taxes: detail.Components, Tenders: in.State.Tenders, Copy: dup, Template: tpl,
 		// The drawer opens with the original, when cash was taken; a copy
 		// is paper only.
@@ -140,7 +150,7 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, false, nil
 	}
 	k := escpos.KitchenTicket{
-		Station: title(pl.Station), OrderRef: in.PublicID, Table: in.State.TableID, Covers: in.State.Covers,
+		Station: title(pl.Station), OrderRef: orderRef(in.State), Table: in.State.TableID, Covers: in.State.Covers,
 		At: e.At.In(in.Location), Note: orderNotes(in.State),
 	}
 	courses := map[int64]bool{}
@@ -260,7 +270,7 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 	}
 	c := escpos.CreditNote{
 		Header: tpl.Header, Footer: tpl.Footer,
-		CreditNo: pl.CreditNo, AgainstInvoiceNo: pl.AgainstInvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: in.PublicID,
+		CreditNo: pl.CreditNo, AgainstInvoiceNo: pl.AgainstInvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State),
 		Reason: words(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
 	}
 	if pl.Seller != nil {

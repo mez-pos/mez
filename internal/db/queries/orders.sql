@@ -13,9 +13,20 @@ INSERT INTO orders (
     opened_at,
     closed_at,
     updated_at,
-    shift_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    shift_id,
+    day_number,
+    trading_day
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
+
+-- name: NextOrderNumber :one
+-- The venue's next daily order number on a trading day (ADR-431): 1 for the
+-- day's first, one more than the last after. Run inside the transaction that
+-- opens the order, so a failed open gives its number back.
+INSERT INTO order_numbers (venue_id, trading_day, last)
+VALUES (sqlc.arg(venue_id), sqlc.arg(trading_day), 1)
+ON CONFLICT (venue_id, trading_day) DO UPDATE SET last = order_numbers.last + 1
+RETURNING last;
 
 -- name: OrderByID :one
 SELECT

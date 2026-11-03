@@ -10,6 +10,22 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The daily order number** (ADR-431, Phase 19 Task 5; 2026-11-03).
+  Seen on the demo venue at 1366 and 1024 (the rail head, the open-orders
+  sheet, the history title, the bills page and its search) and the kitchen
+  at 1920 and 1024, after migration 00059 ran over orders from before it.
+  **Not seen:** the waiter's table panel with its number, the audit's Bill
+  column, a refund sheet's "Refund #0142?", the number past midnight (the
+  trading day is tested in the service, not walked), and two tills opening
+  orders at once (tested with twenty racing opens in `internal/db`). **Left
+  out:** the number at double size on the KOT (Task 16a; it prints at the
+  ticket's normal size now, and on the receipt and the credit note, none of
+  them printed on paper yet), the paid panel (Task 9b) and the rail head's
+  lead (Task 6); the audit's CSV keeps the `ord_` id. **Flaky,
+  not this task's:** `internal/relay`'s
+  `TestASlowSinkGetsTheNewestSummaryNotTheMiddleOne` fails about one run in
+  five on this machine, at the commit before this task too.
+
 - **The register's tiles** (ADR-430, Phase 19 Task 4; 2026-11-03). Seen
   on a demo venue at 1024, 1366 and 1920 as the owner (mouse, keyboard and
   touch through Chromium's touch events) and at 1024 and 1366 as the

@@ -110,22 +110,26 @@ INSERT INTO orders (
     opened_at,
     closed_at,
     updated_at,
-    shift_id
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    shift_id,
+    day_number,
+    trading_day
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type CreateOrderParams struct {
-	PublicID  string
-	VenueID   int64
-	Channel   string
-	TableID   int64
-	Status    string
-	LastSeq   int64
-	OpenedAt  time.Time
-	ClosedAt  sql.NullTime
-	UpdatedAt time.Time
-	ShiftID   int64
+	PublicID   string
+	VenueID    int64
+	Channel    string
+	TableID    int64
+	Status     string
+	LastSeq    int64
+	OpenedAt   time.Time
+	ClosedAt   sql.NullTime
+	UpdatedAt  time.Time
+	ShiftID    int64
+	DayNumber  int64
+	TradingDay string
 }
 
 // Orders, their events and their snapshots. internal/db/orders.go is the only
@@ -143,6 +147,8 @@ func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (int64
 		arg.ClosedAt,
 		arg.UpdatedAt,
 		arg.ShiftID,
+		arg.DayNumber,
+		arg.TradingDay,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -158,6 +164,28 @@ DELETE FROM order_tables WHERE order_id = ?
 func (q *Queries) DeleteOrderTables(ctx context.Context, orderID int64) error {
 	_, err := q.db.ExecContext(ctx, deleteOrderTables, orderID)
 	return err
+}
+
+const nextOrderNumber = `-- name: NextOrderNumber :one
+INSERT INTO order_numbers (venue_id, trading_day, last)
+VALUES (?1, ?2, 1)
+ON CONFLICT (venue_id, trading_day) DO UPDATE SET last = order_numbers.last + 1
+RETURNING last
+`
+
+type NextOrderNumberParams struct {
+	VenueID    int64
+	TradingDay string
+}
+
+// The venue's next daily order number on a trading day (ADR-431): 1 for the
+// day's first, one more than the last after. Run inside the transaction that
+// opens the order, so a failed open gives its number back.
+func (q *Queries) NextOrderNumber(ctx context.Context, arg NextOrderNumberParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextOrderNumber, arg.VenueID, arg.TradingDay)
+	var last int64
+	err := row.Scan(&last)
+	return last, err
 }
 
 const orderByID = `-- name: OrderByID :one

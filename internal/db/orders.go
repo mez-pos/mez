@@ -56,6 +56,11 @@ type NewOrder struct {
 	PublicID string
 	VenueID  int64
 	Opened   order.Event
+	// TradingDay, if set, is the venue's trading day now, "2026-11-03": the
+	// order takes the day's next number inside the opening transaction, and
+	// its order.opened records the number and the day (ADR-431). Empty
+	// opens an order with no number.
+	TradingDay string
 
 	// Within, if set, runs inside the opening transaction once the order and
 	// its first event are written. An error from it rolls the order back.
@@ -68,9 +73,11 @@ type NewOrder struct {
 
 // OpenOrder writes a new order and its first event in one transaction and
 // returns its ID and projection. The event is projected before anything is
-// written, so an order.opened the domain refuses leaves no row behind.
+// written, so an order.opened the domain refuses leaves no row behind; with
+// a TradingDay, it is projected again once its number is taken.
 func (d *DB) OpenOrder(ctx context.Context, n NewOrder, taxes order.Taxes) (int64, order.State, error) {
-	if _, ok := n.Opened.Payload.(order.OrderOpened); !ok {
+	opened, ok := n.Opened.Payload.(order.OrderOpened)
+	if !ok {
 		return 0, order.State{}, fmt.Errorf("db: an order must open with order.opened, not %T", n.Opened.Payload)
 	}
 	first := n.Opened
@@ -87,21 +94,35 @@ func (d *DB) OpenOrder(ctx context.Context, n NewOrder, taxes order.Taxes) (int6
 				return err
 			}
 		}
+		if n.TradingDay != "" {
+			number, err := q.NextOrderNumber(ctx, gen.NextOrderNumberParams{VenueID: n.VenueID, TradingDay: n.TradingDay})
+			if err != nil {
+				return fmt.Errorf("taking venue %d's next order number on %s: %w", n.VenueID, n.TradingDay, err)
+			}
+			numbered := opened
+			numbered.Number, numbered.TradingDay = number, n.TradingDay
+			first.Payload = numbered
+			if state, err = order.Project([]order.Event{first}, taxes); err != nil {
+				return err
+			}
+		}
 		shiftID, err := shiftFor(ctx, q, n.VenueID, []order.Event{first})
 		if err != nil {
 			return err
 		}
 		orderID, err = q.CreateOrder(ctx, gen.CreateOrderParams{
-			ShiftID:   shiftID,
-			PublicID:  n.PublicID,
-			VenueID:   n.VenueID,
-			Channel:   string(state.Channel),
-			TableID:   state.TableID,
-			Status:    string(state.Status),
-			LastSeq:   state.LastSeq,
-			OpenedAt:  state.OpenedAt,
-			ClosedAt:  nullTime(state.ClosedAt),
-			UpdatedAt: state.UpdatedAt,
+			ShiftID:    shiftID,
+			PublicID:   n.PublicID,
+			VenueID:    n.VenueID,
+			Channel:    string(state.Channel),
+			TableID:    state.TableID,
+			Status:     string(state.Status),
+			LastSeq:    state.LastSeq,
+			OpenedAt:   state.OpenedAt,
+			ClosedAt:   nullTime(state.ClosedAt),
+			UpdatedAt:  state.UpdatedAt,
+			DayNumber:  state.Number,
+			TradingDay: state.TradingDay,
 		})
 		if IsUniqueViolation(err) && strings.Contains(err.Error(), "orders.public_id") {
 			return fmt.Errorf("%w: %q", ErrPublicIDTaken, n.PublicID)

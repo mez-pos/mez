@@ -260,17 +260,19 @@ type ModifierRecipe struct {
 }
 
 type Order struct {
-	ID        int64
-	PublicID  string
-	VenueID   int64
-	Channel   string
-	TableID   int64
-	Status    string
-	LastSeq   int64
-	OpenedAt  time.Time
-	ClosedAt  sql.NullTime
-	UpdatedAt time.Time
-	ShiftID   int64
+	ID         int64
+	PublicID   string
+	VenueID    int64
+	Channel    string
+	TableID    int64
+	Status     string
+	LastSeq    int64
+	OpenedAt   time.Time
+	ClosedAt   sql.NullTime
+	UpdatedAt  time.Time
+	ShiftID    int64
+	DayNumber  int64
+	TradingDay string
 }
 
 type OrderEvent struct {
@@ -283,6 +285,12 @@ type OrderEvent struct {
 	DeviceID int64
 	At       time.Time
 	ShiftID  int64
+}
+
+type OrderNumber struct {
+	VenueID    int64
+	TradingDay string
+	Last       int64
 }
 
 type OrderSnapshot struct {

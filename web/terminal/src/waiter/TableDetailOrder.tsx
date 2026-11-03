@@ -7,6 +7,7 @@
 // KOT (nothing does them from here), Mark as Served (ADR-090 has no such step),
 // and the pencil on the table's name. Transfer and Merge open T06 (MoveTable).
 
+import { orderNumberText } from "../../../shared/order-number";
 import { ArrowLeftRightIcon, GitMergeIcon, InfoIcon, PlusIcon, ReceiptTextIcon, SendIcon, StickyNoteIcon, UsersIcon, UtensilsIcon } from "lucide-react";
 import { useState } from "react";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
@@ -93,6 +94,8 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
         <section aria-label="Table" className="rounded-card bg-accent p-5 text-accent-fg">
           <h1 className="font-serif text-total leading-tight text-accent-fg">{title}</h1>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-base">
+            {/* The order's daily number, small beside the table that names it (ADR-426, ADR-431). */}
+            {order.number > 0 && <span className="font-bold tabular-nums">{orderNumberText(order.number)}</span>}
             {guests && (
               <span className="inline-flex items-center gap-2">
                 <UsersIcon aria-hidden="true" size={17} />
@@ -203,7 +206,7 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
       </div>
 
       {sheet === "note" && <NoteSheet onSave={(text) => addNote({ scope: "order", text }).then(() => setSheet(null))} onClose={() => setSheet(null)} />}
-      {sheet === "history" && <HistorySheet orderId={order.id} onClose={() => setSheet(null)} />}
+      {sheet === "history" && <HistorySheet orderId={order.id} number={order.number} onClose={() => setSheet(null)} />}
       {(sheet === "transfer" || sheet === "merge") && (
         <MoveTable floor={floor} party={table} title={title} order={order} startIn={sheet} act={act} onMoving={onMoving} onClose={() => setSheet(null)} />
       )}

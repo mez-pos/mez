@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 3: the terminal shell**, 2026-11-03 (ADR-429). One
+56px header at every height: the mark, Till, Tables and Bills as a
+segmented control in ink (Bills opens the day's orders; Menu and Reports
+for those who may), a guest's request in mustard, Not printed in red, the
+connection ("Online" its icon alone below `xl`), the venue's clock as the
+time over the date (`headClock`, keeping "Trading day" after midnight),
+and the profile in a bordered box. The status bar is gone; its venue,
+version and the shift's start stand under the register's categories
+(`TillFoot`). The 56px it took back go to the screen. Walked at 1024, 1366
+and 1920 as a cashier and the owner. `terminal-shell.md` follows.
+
 **Phase 19, Task 2b: the primitives**, 2026-11-03 (ADR-428):
 the kit in the second language, five button variants with `attention`
 gone, one 2px focus ring, chips in the meta caps, the gallery's third part.

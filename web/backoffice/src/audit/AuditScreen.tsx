@@ -2,6 +2,7 @@
 // correction to a bill, from the record, with who did it, who let it
 // through, why and what it was worth (ADR-117).
 
+import { orderNumberText } from "../../../shared/order-number";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { AuditEntry, AuditPage } from "../../../shared/api-types";
@@ -127,7 +128,8 @@ function Trail({ entries, empty }: { entries: readonly AuditEntry[]; empty: stri
       },
     },
     { id: "why", header: "Why", cell: (e) => reasonWords(e.reason) },
-    { id: "bill", header: "Bill", cell: (e) => <span className="font-mono">{e.order_id}</span> },
+    // The bill's daily number beside the entry's date, never its ord_ id (ADR-431).
+    { id: "bill", header: "Bill", cell: (e) => <span className="font-bold tabular-nums">{orderNumberText(e.number) || "–"}</span> },
   ];
   return (
     <DataTable label="Corrections" columns={columns} rows={entries} rowKey={(e) => String(e.id)} empty={<EmptyState icon={<InboxIcon />} line={empty} />} />

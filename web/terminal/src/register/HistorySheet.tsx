@@ -6,6 +6,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { HistoryResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
+import { orderNumberText } from "../../../shared/order-number";
 import { Button, Sheet, Timeline } from "../../../shared/ui";
 import { failureOf } from "./order-messages";
 
@@ -14,10 +15,12 @@ export const historyKey = (orderId: string) => ["order", orderId, "events"] as c
 
 interface HistorySheetProps {
   orderId: string;
+  /** The order's daily number, for the title (ADR-431); 0 from before numbers. */
+  number: number;
   onClose: () => void;
 }
 
-export function HistorySheet({ orderId, onClose }: HistorySheetProps) {
+export function HistorySheet({ orderId, number, onClose }: HistorySheetProps) {
   const store = useAuthStore();
   const history = useQuery({
     queryKey: historyKey(orderId),
@@ -26,7 +29,8 @@ export function HistorySheet({ orderId, onClose }: HistorySheetProps) {
   });
 
   return (
-    <Sheet open onClose={onClose} title={`History · ${orderId}`}>
+    // "History · #0142", never the ord_ id (ADR-431).
+    <Sheet open onClose={onClose} title={number > 0 ? `History · ${orderNumberText(number)}` : "History"}>
       {history.isPending && <p className="text-sm text-fg-muted">Loading the history</p>}
       {history.isError && (
         <div className="flex flex-col items-start gap-3">

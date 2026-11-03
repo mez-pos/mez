@@ -13,6 +13,7 @@ import type { CreditPlanResponse, CreditSelection, Money as Amount, OrderRespons
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { Money, NumPad, Qty, applyAmountKey } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { orderNumberText } from "../../../shared/order-number";
 import { ApprovalSheet } from "../register/ApprovalSheet";
 import { failureOf } from "../register/order-messages";
 import { ReasonPicker } from "../register/ReasonPicker";
@@ -60,7 +61,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
   return (
     <ApprovalSheet
-      title={`Refund ${order.invoices.at(-1)?.invoice_no ?? order.id}?`}
+      title={`Refund ${order.invoices.at(-1)?.invoice_no ?? (orderNumberText(order.number) || "this bill")}?`}
       action={
         plan ? (
           <>

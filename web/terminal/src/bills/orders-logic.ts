@@ -15,6 +15,7 @@ import type {
   TotalsResponse,
 } from "../../../shared/api-types";
 import { venueTime } from "../../../shared/venue-clock";
+import { orderNumberText } from "../../../shared/order-number";
 import { serviceLabels } from "../register/rail-logic";
 import { methodNames } from "../tender/tender-logic";
 import { voidable } from "./bills-logic";
@@ -82,30 +83,48 @@ export function collectWords(progress: GuestRoundProgress | undefined): { label:
 }
 
 /**
- * A row's number: its invoice number once it has one, else a dash. Its time
- * and its items are columns of their own, and its `ord_` id is the system's,
- * not a name staff use (TILL-8, TBS-7, ADR-393).
+ * A row's number: its daily number, "#0142" (ADR-431); for an order from
+ * before numbers its invoice number, else a dash. Its time and its items are
+ * columns of their own, and its `ord_` id is the system's, not a name staff
+ * use (TILL-8, TBS-7, ADR-393).
  */
-export function orderNumber(o: Pick<DayOrderResponse, "invoice_no">): string {
-  return o.invoice_no || "–";
+export function orderNumber(o: Pick<DayOrderResponse, "number" | "invoice_no">): string {
+  return orderNumberText(o.number) || o.invoice_no || "–";
+}
+
+/** Whether a search is a daily number as it is said or read: "#0142", "0142", "142". Exact, so "1" is not every order with a 1 in it. */
+function isNumber(q: string, number: number): boolean {
+  const digits = q.replace(/^#/, "");
+  return number > 0 && /^\d+$/.test(digits) && Number(digits) === number;
 }
 
 /**
  * What staff call an order where it stands alone (TILL-8, TBS-7, ADR-393):
- * its invoice number once it has one; before that, when it was opened, on
- * the venue's clock, and its first dish: "12:40 PM · Masala dosa". Never its
+ * its daily number, "#0142" (ADR-431). An order from before numbers is its
+ * invoice number once it has one; before that, when it was opened, on the
+ * venue's clock, and its first dish: "12:40 PM · Masala dosa". Never its
  * `ord_` id.
  */
-export function orderName(o: { invoiceNo?: string | undefined; openedAt: string; firstItem?: string | undefined }, timezone: string | null): string {
+export function orderName(
+  o: { number?: number; invoiceNo?: string | undefined; openedAt: string; firstItem?: string | undefined },
+  timezone: string | null,
+): string {
+  const number = orderNumberText(o.number ?? 0);
+  if (number) return number;
   if (o.invoiceNo) return o.invoiceNo;
   const opened = venueTime(o.openedAt, timezone);
   return o.firstItem ? `${opened} · ${o.firstItem}` : opened;
 }
 
-/** The name of an order as the till holds it: its first invoice, when it was opened, its first dish still on it. */
-export function ticketName(order: Pick<OrderResponse, "invoices" | "opened_at" | "lines">, timezone: string | null): string {
+/** The name of an order as the till holds it: its daily number; from before numbers, its first invoice, or when it was opened and its first dish still on it. */
+export function ticketName(order: Pick<OrderResponse, "number" | "invoices" | "opened_at" | "lines">, timezone: string | null): string {
   return orderName(
-    { invoiceNo: order.invoices[0]?.invoice_no, openedAt: order.opened_at, firstItem: order.lines.find((l) => l.status !== "voided")?.name },
+    {
+      number: order.number,
+      invoiceNo: order.invoices[0]?.invoice_no,
+      openedAt: order.opened_at,
+      firstItem: order.lines.find((l) => l.status !== "voided")?.name,
+    },
     timezone,
   );
 }
@@ -124,9 +143,10 @@ export function itemsText(items: readonly DayOrderItem[]): string {
 
 /**
  * The rows a tab and a search leave. The search is over what a cashier can
- * read off a receipt or the floor: the invoice number, the order id, the
- * table's name, and the pickup code on a guest's phone, whole. An order
- * carries no guest's name to search.
+ * read off a receipt or the floor: the daily number, the invoice number, the
+ * table's name, and the pickup code on a guest's phone, whole. Not the
+ * `ord_` id, which no screen shows (ADR-431). An order carries no guest's
+ * name to search.
  *
  * To collect, what is ready to call comes first and then the longest
  * waiting: the list is read from the top by whoever is calling.
@@ -139,8 +159,7 @@ export function filterOrders(orders: readonly DayOrderResponse[], tab: OrdersTab
     const table = o.table_id ? tableText(o.table_id, names).toLowerCase() : "";
     return (
       (o.pickup_code ?? "").toLowerCase() === q ||
-      // An id is random letters: two of them would match a table's name by chance.
-      (q.length >= 4 && o.id.toLowerCase().includes(q)) ||
+      isNumber(q, o.number) ||
       (o.invoice_no ?? "").toLowerCase().includes(q) ||
       (table !== "" && (table === q || table.includes(q) || `table ${table}` === q))
     );

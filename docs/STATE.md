@@ -50,7 +50,21 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 4: register grid and tiles**, 2026-11-03 (ADR-430). T04's
+**Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
+order opens with "#0142": per venue, per trading day (an order at 1 AM
+carries on the night before's count), taken from a counter row in the
+opening transaction and recorded in `order.opened` (`number`,
+`trading_day`), with `orders.day_number` under a unique index (migration
+00059). The number is on the order, the open tickets, the day's orders,
+the kitchen's tickets and Coming next, and the audit; on screen it stands
+where the `ord_` id stood: under the rail's title, leading the open-orders
+rows, the history sheet's title, a counter ticket on the kitchen, the
+bills page (its column, its search, the panel), the waiter's table panel
+and the audit, and on paper (the kitchen ticket, the receipt, the credit
+note). An order from before numbers has none and is named by its
+table, invoice or time, never its id. Walked on the demo venue after the
+migration ran over its older orders.
+Before it, **Phase 19, Task 4: register grid and tiles**, 2026-11-03 (ADR-430). T04's
 name-and-price tiles: the diet mark and name, the price with "GF" as a
 word, "Pick bread" when a tap cannot ring the dish up as it is, how many
 the order holds in an ink badge, Sold out hatched with the word. One target
@@ -64,27 +78,19 @@ till" card, travels on the menu as `till_photos` and moves its version, so
 an open till redraws at once. Walked at 1024 (3 columns, 15 dishes), 1366
 (4, all 18) and 1920 (6), with a mouse, a keyboard and touch, as the owner
 and the waiter.
-Before it, **Phase 19, Task 3: the terminal shell**, 2026-11-03 (ADR-429). One
-56px header at every height: the mark, Till, Tables and Bills as a
-segmented control in ink (Bills opens the day's orders; Menu and Reports
-for those who may), a guest's request in mustard, Not printed in red, the
-connection ("Online" its icon alone below `xl`), the venue's clock as the
-time over the date (`headClock`, keeping "Trading day" after midnight),
-and the profile in a bordered box. The status bar is gone; its venue,
-version and the shift's start stand under the register's categories
-(`TillFoot`). The 56px it took back go to the screen. Walked at 1024, 1366
-and 1920 as a cashier and the owner. `terminal-shell.md` follows.
 
 ## Next task
 
-**Phase 19, Task 5: daily order numbers.** A per-venue, per-trading-day
-counter the server assigns in the order's opening transaction (a
-migration, domain tests: it touches orders, so read `docs/02-domain.md`),
-shown as "#0142" in the rail head, the open-orders sheet, the kitchen, the
-bills page and the waiter; `ord_` ids on no screen. The number is the
-ticket's token (ADR-426): Geist 700 tabular, always ink, never boxed. The
-rail's head itself is Task 6; this task puts the number where each screen
-names an order today.
+**Phase 19, Task 6: the order rail.** The head led by the daily number,
+"#0142" in `text-number` (Task 5 put it under the title; ADR-426: Geist 700
+tabular, always ink, never boxed, one hairline between it and the table's
+name), then "Table 6" over "Dine-in · 1:32 PM", guests and "4 open" as
+buttons. Collapsed lines (qty, name, modifiers, price, "Sent 1:34 PM" or
+"Not sent"); a tapped line expands to its stepper, Note, discount and bin.
+One quiet "Note for the whole order" row. Foot: "5 items · incl. GST
+₹41.90", Total at 28px, Print, Send with the unsent count, Pay at 56px.
+Fit: 7 collapsed lines at 1366, 5 at 1024. Read the plan's "The register"
+section (its Rail bullet) and `terminal-register.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -341,4 +347,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 4 done, ADR-426 to ADR-430; Task 5 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 done, ADR-426 to ADR-431; Task 6 next)

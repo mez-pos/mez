@@ -18,7 +18,10 @@ type dayOrderItem struct {
 // dayOrderResponse is one order on the till's orders list (rebuild Task 10a):
 // enough to find it and tell what happened to it, not the bill itself.
 type dayOrderResponse struct {
-	ID        string             `json:"id"`
+	ID string `json:"id"`
+	// Number is the order's daily number, "#0142" on screen (ADR-431); 0 on
+	// an order opened before numbers existed, which a screen names otherwise.
+	Number    int64              `json:"number"`
 	InvoiceNo string             `json:"invoice_no,omitempty"`
 	Status    svcorder.DayStatus `json:"status"`
 	Service   order.ServiceType  `json:"service"`
@@ -59,7 +62,7 @@ func toDayOrdersResponse(day svcorder.Day) dayOrdersResponse {
 			}
 		}
 		o := dayOrderResponse{
-			ID: r.PublicID, Status: svcorder.DayStatusOf(st), Service: st.Service, TableID: st.TableID, Covers: st.Covers,
+			ID: r.PublicID, Number: st.Number, Status: svcorder.DayStatusOf(st), Service: st.Service, TableID: st.TableID, Covers: st.Covers,
 			OpenedAt: st.OpenedAt.UTC(), Items: items,
 			Total: st.Totals.Total, Credited: st.Totals.Credited, BalanceDue: st.Totals.BalanceDue,
 		}

@@ -244,7 +244,9 @@ export function OrderScreen() {
         />
       </ErrorBoundary>
 
-      {historyOpen && ticket.orderId && <HistorySheet key={ticket.orderId} orderId={ticket.orderId} onClose={() => setHistoryOpen(false)} />}
+      {historyOpen && ticket.orderId && (
+        <HistorySheet key={ticket.orderId} orderId={ticket.orderId} number={ticket.order?.number ?? 0} onClose={() => setHistoryOpen(false)} />
+      )}
 
       {ordersOpen && (
         <TicketsSheet

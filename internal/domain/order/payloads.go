@@ -106,6 +106,16 @@ type OrderOpened struct {
 	// minor units (ADR-377): 50 settles cash to the nearest fifty paise. Zero
 	// or one is no rounding. It rides with the order as the taxes do.
 	CashRoundingStep int64 `json:"cash_rounding_step,omitempty"`
+	// Number is the order's daily number, "#0142" wherever a screen or a
+	// ticket names it (Phase 19 Task 5, ADR-431): one more than the last the
+	// venue gave out on TradingDay, taken in the transaction that opens the
+	// order. Zero on an order opened before numbers existed, which a screen
+	// names by its table or its time instead.
+	Number int64 `json:"number,omitempty"`
+	// TradingDay is the venue's trading day the number belongs to,
+	// "2026-11-03" (ADR-385): an order at 1 AM is the night before's. Empty
+	// exactly when Number is zero.
+	TradingDay string `json:"trading_day,omitempty"`
 }
 
 // Modifier is one modifier on a line, snapshotted when the line was added.

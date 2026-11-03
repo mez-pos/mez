@@ -30,9 +30,9 @@ const row = (extra: Partial<DayOrderResponse>): DayOrderResponse =>
   ({ id: "ord_AAAA", status: "paid", service: "dine_in", covers: 2, items: [], ...extra }) as DayOrderResponse;
 
 const day = [
-  row({ id: "ord_OPEN", status: "open", table_id: 4 }),
-  row({ id: "ord_PAID", status: "paid", invoice_no: "INV/26-27/000041" }),
-  row({ id: "ord_BACK", status: "refunded", invoice_no: "INV/26-27/000040", table_id: 9 }),
+  row({ id: "ord_OPEN", number: 3, status: "open", table_id: 4 }),
+  row({ id: "ord_PAID", number: 2, status: "paid", invoice_no: "INV/26-27/000041" }),
+  row({ id: "ord_BACK", number: 1, status: "refunded", invoice_no: "INV/26-27/000040", table_id: 9 }),
 ];
 
 describe("tabCounts", () => {
@@ -42,10 +42,13 @@ describe("tabCounts", () => {
 });
 
 describe("orderNumber", () => {
-  it("is the invoice number once there is one", () => {
-    expect(orderNumber(day[1]!)).toBe("INV/26-27/000041");
-    // Not its ord_ id, which is the system's (TILL-8).
-    expect(orderNumber(day[0]!)).toBe("–");
+  it("is the daily number, invoiced or not (ADR-431)", () => {
+    expect(orderNumber(day[0]!)).toBe("#0003");
+    expect(orderNumber(day[1]!)).toBe("#0002");
+  });
+  it("is the invoice number for an order from before numbers, and else a dash, never its ord_ id (TILL-8)", () => {
+    expect(orderNumber({ number: 0, invoice_no: "INV/26-27/000041" })).toBe("INV/26-27/000041");
+    expect(orderNumber({ number: 0 })).toBe("–");
   });
 });
 
@@ -82,7 +85,10 @@ describe("filterOrders", () => {
     ["a tab", "refunded", "", ["ord_BACK"]],
     ["an empty tab", "voided", "", []],
     ["an invoice's digits", "all", "000041", ["ord_PAID"]],
-    ["an order id, in any case", "all", "ORD_open", ["ord_OPEN"]],
+    ["a daily number as it is said", "all", "#0003", ["ord_OPEN"]],
+    ["a daily number's figures", "all", "3", ["ord_OPEN"]],
+    ["a daily number with its zeros", "all", "0002", ["ord_PAID"]],
+    ["an ord_ id, which no screen shows", "all", "ORD_open", []],
     ["a table's name", "all", "t4", ["ord_OPEN"]],
     ["letters an id happens to hold are not a table", "all", "pa", []],
     ["a table as it is said", "all", "Table 9", ["ord_BACK"]],
@@ -277,7 +283,10 @@ describe("tabFrom", () => {
 });
 
 describe("what an order is called (TILL-8, TBS-7)", () => {
-  it("is its invoice number once it has one", () => {
+  it("is its daily number, whatever else it has (ADR-431)", () => {
+    expect(orderName({ number: 142, invoiceNo: "INV/26-27/000041", openedAt: "2026-10-31T07:10:00Z", firstItem: "Masala dosa" }, "Asia/Kolkata")).toBe("#0142");
+  });
+  it("is its invoice number once it has one, from before numbers", () => {
     expect(orderName({ invoiceNo: "INV/26-27/000041", openedAt: "2026-10-31T07:10:00Z", firstItem: "Masala dosa" }, "Asia/Kolkata")).toBe("INV/26-27/000041");
   });
   it("is when it was opened and its first dish before, never its id", () => {
@@ -285,6 +294,6 @@ describe("what an order is called (TILL-8, TBS-7)", () => {
     expect(orderName({ openedAt: "2026-10-31T07:10:00Z" }, "Asia/Kolkata")).toBe("12:40 PM");
   });
   it("leaves a row with no invoice a dash: its time and items are columns of their own", () => {
-    expect(orderNumber({})).toBe("–");
+    expect(orderNumber({ number: 0 })).toBe("–");
   });
 });

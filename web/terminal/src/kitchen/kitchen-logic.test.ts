@@ -27,6 +27,7 @@ import {
 
 const ticket = (extra: Partial<KitchenTicketResponse> = {}): KitchenTicketResponse => ({
   order_id: "ord_NMRNWWW1",
+  number: 142,
   ticket_seq: 3,
   round: 1,
   station: "kitchen",
@@ -120,16 +121,18 @@ describe("the board", () => {
   it("says where each goes", () => {
     expect(whereText(ticket({ table: "T4 + T7", table_id: 4 }))).toBe("T4 + T7");
     expect(whereText(ticket({ table_id: 4 }))).toBe("Table 4");
-    expect(whereText(ticket())).toBe("Counter · NMRN");
+    expect(whereText(ticket())).toBe("Counter · #0142");
   });
 
-  it("puts a counter order's short id in the big type and a table whole", () => {
+  it("puts a counter order's daily number in the big type and a table whole (ADR-431)", () => {
     const cases: readonly { name: string; t: KitchenTicketResponse; lead: string | null; main: string }[] = [
       { name: "a table by name", t: ticket({ table: "T4", table_id: 4 }), lead: null, main: "T4" },
       { name: "tables joined", t: ticket({ table: "T4 + T7", table_id: 4 }), lead: null, main: "T4 + T7" },
       { name: "a table the menu has no name for", t: ticket({ table_id: 9 }), lead: null, main: "Table 9" },
-      { name: "a counter order", t: ticket(), lead: "Counter", main: "NMRN" },
-      { name: "a counter order with a short id", t: ticket({ order_id: "ord_AB" }), lead: "Counter", main: "AB" },
+      { name: "a counter order", t: ticket(), lead: "Counter", main: "#0142" },
+      { name: "the day's first", t: ticket({ number: 1 }), lead: "Counter", main: "#0001" },
+      // An order from before numbers is never named by its ord_ id.
+      { name: "a counter order from before numbers", t: ticket({ number: 0 }), lead: null, main: "Counter" },
     ];
     for (const c of cases) {
       expect(whereParts(c.t), c.name).toEqual({ lead: c.lead, main: c.main });
@@ -174,6 +177,7 @@ describe("coming next", () => {
       [
         {
           order_id: "ord_NMRNWWW1",
+          number: 41,
           service: "dine_in",
           table_id: 4,
           table: "T4",
@@ -184,13 +188,13 @@ describe("coming next", () => {
             { name: "Dal", qty: 2 },
           ],
         },
-        { order_id: "ord_ZZZZ2222", service: "takeaway", covers: 0, course: 3, lines: [{ name: "Kulfi", qty: 1 }] },
+        { order_id: "ord_ZZZZ2222", number: 42, service: "takeaway", covers: 0, course: 3, lines: [{ name: "Kulfi", qty: 1 }] },
       ],
       names,
     );
     expect(rows).toEqual([
       { id: "ord_NMRNWWW1-2", where: "T4", course: "Mains", items: "1 × Butter chicken, 2 × Dal" },
-      { id: "ord_ZZZZ2222-3", where: "Counter · ZZZZ", course: "Course 3", items: "1 × Kulfi" },
+      { id: "ord_ZZZZ2222-3", where: "Counter · #0042", course: "Course 3", items: "1 × Kulfi" },
     ]);
   });
   it("is empty when nothing is held back", () => {

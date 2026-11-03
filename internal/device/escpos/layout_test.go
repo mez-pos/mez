@@ -170,7 +170,7 @@ func TestReceiptCopyAndBill(t *testing.T) {
 
 func TestKitchenTicket(t *testing.T) {
 	k := KitchenTicket{
-		Station: "Kitchen", OrderRef: "ord_7K2M9Q4X", Table: 12, Covers: 4, Course: 2, At: issued, By: "Asha",
+		Station: "Kitchen", OrderRef: "#0142", Table: 12, Covers: 4, Course: 2, At: issued, By: "Asha",
 		Lines: []KitchenLine{
 			{Qty: 2, Name: "Masala dosa", Modifiers: []string{"Extra chutney"}, Note: "no onion"},
 			{Qty: 1, Name: "Paneer tikka with a very long name that has to wrap"},
@@ -184,7 +184,7 @@ func TestKitchenTicket(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "TABLE 12", "Kitchen", "ord_7K2M9Q4X  4 covers", "13:05  Asha", "COURSE 2",
+		p.has(t, "TABLE 12", "Kitchen", "#0142  4 covers", "13:05  Asha", "COURSE 2",
 			"2 x Masala dosa", "  + Extra chutney", "  NOTE: no onion", "ORDER NOTE: Birthday table")
 		if strings.Contains(p.text(), ".00") {
 			t.Errorf("a kitchen ticket shows a price:\n%s", p.text())
@@ -197,6 +197,21 @@ func TestKitchenTicket(t *testing.T) {
 	k.Reprint, k.Table = true, 0
 	data, _ := k.Layout(Paper80)
 	decode(t, data).has(t, "REPRINT - ALREADY SENT", "COUNTER")
+
+	// An order from before numbers prints no reference (ADR-431): the covers
+	// stand alone, and with none there is no empty line.
+	k.Reprint, k.OrderRef = false, ""
+	data, _ = k.Layout(Paper80)
+	got := decode(t, data)
+	got.has(t, "4 covers")
+	if strings.Contains(got.text(), "  4 covers") {
+		t.Errorf("the covers keep the missing reference's gap:\n%s", got.text())
+	}
+	k.Covers = 0
+	data, _ = k.Layout(Paper80)
+	if bare := decode(t, data); strings.Contains(bare.text(), "Kitchen\n\n") {
+		t.Errorf("an order with no reference and no covers prints an empty line:\n%s", bare.text())
+	}
 }
 
 func TestZReport(t *testing.T) {

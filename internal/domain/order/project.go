@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -190,18 +191,42 @@ func (p *projector) open(e Event, pl OrderOpened) error {
 	if p.taxes.Profile != nil && p.taxes.Venue.Currency != pl.Currency {
 		return fmt.Errorf("%w: the venue is taxed in %q, the order is in %q", ErrTaxConfig, p.taxes.Venue.Currency, pl.Currency)
 	}
+	if err := checkNumber(pl.Number, pl.TradingDay); err != nil {
+		return err
+	}
 	p.opened = true
 	p.s = State{
-		Channel:  pl.Channel,
-		Currency: pl.Currency,
-		Service:  service,
-		TableID:  pl.TableID,
-		Covers:   pl.Covers,
-		OpenedBy: pl.OpenedBy,
-		OpenedAt: e.At.UTC(),
-		Taxes:    pl.Taxes.clone(),
+		Channel:    pl.Channel,
+		Currency:   pl.Currency,
+		Service:    service,
+		TableID:    pl.TableID,
+		Covers:     pl.Covers,
+		Number:     pl.Number,
+		TradingDay: pl.TradingDay,
+		OpenedBy:   pl.OpenedBy,
+		OpenedAt:   e.At.UTC(),
+		Taxes:      pl.Taxes.clone(),
 
 		CashRoundingStep: pl.CashRoundingStep,
+	}
+	return nil
+}
+
+// checkNumber refuses a daily number that could not have been given out
+// (ADR-431): a number and its day come together or not at all, the number
+// is positive and the day a real date. An order from before numbers has
+// neither.
+func checkNumber(number int64, day string) error {
+	switch {
+	case number == 0 && day == "":
+		return nil
+	case number < 1:
+		return invalid("daily number %d is not positive", number)
+	case day == "":
+		return invalid("daily number %d has no trading day", number)
+	}
+	if _, err := time.Parse(time.DateOnly, day); err != nil {
+		return invalid("trading day %q is not a date", day)
 	}
 	return nil
 }

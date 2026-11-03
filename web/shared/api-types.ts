@@ -548,6 +548,8 @@ export interface OrderOpened {
   opened_by: number;
   taxes?: TaxSnapshot;
   cash_rounding_step?: number;
+  number?: number;
+  trading_day?: string;
 }
 
 export interface TaxSnapshot {
@@ -1678,6 +1680,7 @@ export interface TaxResponse {
 
 export interface OrderResponse {
   id: string;
+  number: number;
   status: OrderStatus;
   channel: OrderChannel;
   currency: string;
@@ -1722,6 +1725,7 @@ export interface CommandResponse {
 
 export interface TicketSummary {
   id: string;
+  number: number;
   status: OrderStatus;
   channel: OrderChannel;
   service: ServiceType;
@@ -2535,6 +2539,7 @@ export interface AuditEntry {
   kind: AuditKind;
   at: string;
   order_id: string;
+  number: number;
   by?: AuditPerson;
   authorised_by?: AuditPerson;
   reason?: string;
@@ -3019,6 +3024,7 @@ export interface KitchenLineResponse {
 
 export interface KitchenTicketResponse {
   order_id: string;
+  number: number;
   ticket_seq: number;
   round: number;
   station: string;
@@ -3056,6 +3062,7 @@ export interface KitchenComingLine {
 
 export interface KitchenComingResponse {
   order_id: string;
+  number: number;
   service: ServiceType;
   table_id?: number;
   table?: string;
@@ -3126,6 +3133,7 @@ export interface DayOrderItem {
 
 export interface DayOrderResponse {
   id: string;
+  number: number;
   invoice_no?: string;
   status: DayStatus;
   service: ServiceType;
