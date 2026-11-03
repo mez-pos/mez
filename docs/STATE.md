@@ -50,7 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
+**Phase 19, Task 6a: the rail's head and foot**, 2026-11-03 (ADR-432).
+The head is one row: "#0142" in `text-number`, a hairline, the title over
+"1:32 PM · 2 guests" (not how it is served: the title says that), and the
+"...", whose ink badge still counts the open orders: T04's "4 open" button
+left a table's name 65px even at 1920. The totals fold to "5 items · incl.
+GST ₹41.90", a 48px line that opens the rows; the total at 28px; Send with
+a mustard count of what waits, shut with none, and Pay in ink; one sentence
+under them (why Pay is shut, or that a counter sale's payment sends what
+waits). Save is "Save for later" under the "...": the row's third place is
+Print's (6c). A waiter keeps Save and Send. Walked at 1024, 1366 and 1920.
+Before it, **Phase 19, Task 5: daily order numbers**, 2026-11-03 (ADR-431). Every
 order opens with "#0142": per venue, per trading day (an order at 1 AM
 carries on the night before's count), taken from a counter row in the
 opening transaction and recorded in `order.opened` (`number`,
@@ -64,35 +74,19 @@ and the audit, and on paper (the kitchen ticket, the receipt, the credit
 note). An order from before numbers has none and is named by its
 table, invoice or time, never its id. Walked on the demo venue after the
 migration ran over its older orders.
-Before it, **Phase 19, Task 4: register grid and tiles**, 2026-11-03 (ADR-430). T04's
-name-and-price tiles: the diet mark and name, the price with "GF" as a
-word, "Pick bread" when a tap cannot ring the dish up as it is, how many
-the order holds in an ink badge, Sold out hatched with the word. One target
-per tile: a tap adds the defaults, a 400 ms hold (Shift+Enter, the menu
-key, a right-click) opens the dialog; ADR-154's "+" is gone. `auto-fill`
-on `--tile`; below `xl` the categories are one sideways row above the
-tiles and the till's foot one line after them; the search in the menu's
-head at every width; Veg only (vegan counts as veg) with the four filters
-behind Diet. "Show photos on the till" (off) is the back office's "On the
-till" card, travels on the menu as `till_photos` and moves its version, so
-an open till redraws at once. Walked at 1024 (3 columns, 15 dishes), 1366
-(4, all 18) and 1920 (6), with a mouse, a keyboard and touch, as the owner
-and the waiter.
 
 ## Next task
 
-**Phase 19, Task 6a: the rail's head and foot.** Task 6 was split in three
-on 2026-11-03 (the phase file has each part): 6a the head and foot, 6b the
-lines, 6c printing the unpaid bill, which needs a server action nothing has
-yet. 6a: "#0142" leads the head in `text-number` (Task 5 put it under the
-title; ADR-426: Geist 700 tabular, always ink, never boxed, one hairline
-before the table's name), "Table 6" over "Dine-in · 1:32 PM · 2 guests",
-"4 open" as a button from `xl` (the count stays a badge on the "..." below
-it); the foot's "5 items · incl. GST ₹41.90" on one line, Total at 28px,
-Send with a mustard count, Pay at 56px, and where Save goes, decided and
-recorded. Read the plan's "The register" section (its Rail bullet) and
-`terminal-register.md`; the chosen sketch is
-`.impeccable/mocks/decision/model-pick.html` on this machine.
+**Phase 19, Task 6b: the rail's lines.** Collapsed: qty, the name at 17px,
+modifiers and notes at 13px, the price, and "Sent 1:34 PM" quiet (from the
+order's tickets: each has its `line_ids` and `at`) or "Not sent" in mustard
+text. One line open at a time: its stepper (before the kitchen), Note,
+discount and bin (remove before the kitchen, void after); Comp and changing
+its choices stay in the line's sheet, reached from the open line. Voided,
+comped, Ready, Adding and Not added keep their words. One quiet "Note for
+the whole order" row, the order's notes above it. Fit: 7 collapsed lines
+at 1366, 5 at 1024 (the head is about 70px and the foot about 210 since
+6a). The sketch is `.impeccable/mocks/decision/model-pick.html`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -349,4 +343,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 done, ADR-426 to ADR-431; Task 6 split in three, 6a next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 5 and 6a done, ADR-426 to ADR-432; 6b next)

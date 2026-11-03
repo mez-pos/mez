@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The rail's head and foot** (ADR-432, Phase 19 Task 6a; 2026-11-03).
+  Seen on the demo venue at 1024, 1366 and 1920 as the owner and at 1024
+  and 1366 as a waiter. **Not seen:** a held order's head and foot (the
+  Resume band, Save for later shut), an order with an order discount (its
+  row and remove button above the summary), a paid order ("Balance",
+  "Invoice and close" beside Send), a venue with no tax ("5 items" alone)
+  and one with a single tax rate, and a joined party's title on two lines.
+  **Left out:** Print (6c); the lines (6b), whose empty state still says
+  "No items yet" in the old way.
+
 - **The daily order number** (ADR-431, Phase 19 Task 5; 2026-11-03).
   Seen on the demo venue at 1366 and 1024 (the rail head, the open-orders
   sheet, the history title, the bills page and its search) and the kitchen

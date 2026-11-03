@@ -17428,3 +17428,48 @@ station or per channel (one number is what the counter calls).
 Cost: the counter keeps a row per venue per trading day, a few hundred a year. A cashier who
 searches an `ord_` id finds nothing, which no screen shows anyway. Numbers are not gapless
 and are not meant to be: nothing is filed by them.
+
+## ADR-432 - The rail's head and foot: the number leads, the totals fold to one line, Save moves under the "..."
+2026-11 · Status: accepted. Phase 19 Task 6a. Builds on ADR-426 (the number as the ticket's token) and ADR-431; keeps ADR-393's count on the "..."; revises the rail's foot of ADR-151 and TECH-3.
+Context: T04 draws the rail's head as "#0142", a hairline, "Table 6" over "Dine-in · 1:32 PM",
+and "6" and "4 open" buttons; its foot as "5 items · incl. GST ₹41.90", the total, then Print,
+Send with a count and Pay. The rail is 320px at 1024, 355 at 1366 and 400 at 1920. Task 6 was
+split in three (the lines are 6b, Print is 6c); this is the head and the foot.
+Decision:
+  1. **The head is one row**: "#0142" in `text-number`, ink, bold and tabular, one hairline,
+     the title at 20px (24 from `xl`) wrapping to two lines rather than cut (TBS-13), and
+     under it "1:32 PM · 2 guests" in quiet 13px; then the "...". Measured 73px tall at 1366,
+     69 at 1024, 85 at 1920.
+  2. **The details line drops how the order is served.** The title says it: a table's order is
+     always dine-in (ADR-146), a takeaway's title is "Takeaway". On the 355px rail "Dine-in"
+     cut "3 guests" short.
+  3. **The guests are words, not a button**: no event changes covers once an order opens
+     (`02-domain.md`), so a button would do nothing.
+  4. **No "4 open" button.** Beside the number, a table's name and the 48px "...", it left the
+     name about 65px even on the widest rail, 400px at 1920 ("Takeaway" read "Ta k..."). The
+     count stays an ink badge on the "..." and in its name (ADR-393); the "..." takes 10px
+     corners, as a button does.
+  5. **The rail's totals fold to one line**: "5 items · incl. GST" and the tax, a 48px button
+     that opens Subtotal and the tax rows under it (`summaryTax`: GST's parts as one, a single
+     tax by its rate, a tax with no parts named as "Tax", nothing for a venue with none). The
+     count is lines, a voided one aside: Send's count, the sentence under Pay, the payment
+     screen and the waiter's "Send to kitchen (2)" all count lines, and one line of three
+     dosas reading "3 items" beside "Send 1" said two things. Discounts, the rounding and Paid
+     keep their rows; the total is 28 to 32px. The Tables panel keeps its full rows.
+  6. **The foot's row is Send and Pay**, both 56px: Send with how many lines wait in a mustard
+     count, shut with none, so Pay never moves under a thumb; Pay in ink with what is owed. One
+     sentence under them (`payNote`): why Pay is shut, or on a counter sale with lines
+     waiting, the payment screen's own "3 items go to the kitchen with the payment."
+     (ADR-383).
+  7. **Save moves under the "..."** as "Save for later", shut with why when the order is not
+     open: the row's third place is Print's (6c), and four 56px buttons do not fit 288px.
+     Parking an order is rarer than sending or paying. A waiter's foot keeps Save and Send to
+     kitchen.
+Seen: the demo venue at 1366, 1024 and 1920 as the owner (a counter sale with three lines
+waiting, a table's order with three guests, the summary opened, the "..." with Save for later)
+and at 1366 and 1024 as a waiter; no sideways overflow at 1024; at 1024 "Pay ₹1,120.00" and,
+once paid, "Close order" beside "Send 1", none cut. `make check`.
+Rejected: the "4 open" button from `2xl` (measured above); a two-row head (it costs the lines
+a row at 768, against 6b's fit of 7); "Dine-in" kept in the details line; Send hidden when
+nothing waits (Pay would move); Save kept in the row beside Print (no room at 1024).
+Cost: Save is two taps where it was one; the open orders are two taps from the badge.

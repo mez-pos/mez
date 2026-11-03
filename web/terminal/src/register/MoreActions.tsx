@@ -1,16 +1,25 @@
 // The rail's "..." (D03's More Actions): what the order screen can do that the
 // design does not draw a button for. Open orders (every open order, the way to
-// bring another to the front or start one), this order's history, a discount
-// on the whole of it, firing the next course, and today's orders (ADR-151).
-// How many orders are open is on the button itself, not only inside (TILL-9).
+// bring another to the front or start one), saving this one for later, its
+// history, a discount on the whole of it, firing the next course, and today's
+// orders (ADR-151). How many orders are open is on the button itself, not only
+// inside (TILL-9). Save moved here from the foot, whose row is Print, Send and
+// Pay (ADR-432).
 
-import { ClockIcon, EllipsisIcon, ListOrderedIcon, PercentIcon, ReceiptTextIcon, FlameIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import { BookmarkIcon, ClockIcon, EllipsisIcon, ListOrderedIcon, PercentIcon, ReceiptTextIcon, FlameIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import { cx } from "../../../shared/ui/cx";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
 
 export interface MoreActionsProps {
   /** Open orders at the venue, this one included. */
   orderCount: number;
+  /** Save for later (hold): the till's, which has no Save in its foot. */
+  save?: {
+    readonly disabled: boolean;
+    /** Why it is disabled, shown under it. */
+    readonly hint?: string;
+    readonly onSave: () => void;
+  };
   hasOrder: boolean;
   canDiscount: boolean;
   /** The next course held back, if one is. */
@@ -30,7 +39,8 @@ export interface MoreActionsProps {
   };
 }
 
-export function MoreActions({ orderCount, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onFire, onPastBills, pay }: MoreActionsProps) {
+export function MoreActions(props: MoreActionsProps) {
+  const { orderCount, save, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onFire, onPastBills, pay } = props;
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative">
@@ -42,7 +52,7 @@ export function MoreActions({ orderCount, hasOrder, canDiscount, nextCourse, onO
         aria-controls={panelId}
         onClick={toggle}
         className={cx(
-          "relative flex size-tap items-center justify-center rounded-round border border-line-strong outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          "relative flex size-tap items-center justify-center rounded-button border border-line-strong outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
           open && "bg-raised-high",
         )}
       >
@@ -50,7 +60,7 @@ export function MoreActions({ orderCount, hasOrder, canDiscount, nextCourse, onO
         {orderCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 flex min-w-6 items-center justify-center rounded-pill bg-attention px-1.5 font-mono text-sm font-bold tabular-nums text-attention-fg"
+            className="absolute -right-1.5 -top-1.5 flex min-w-6 items-center justify-center rounded-pill bg-accent px-1.5 text-sm font-bold tabular-nums text-accent-fg"
           >
             {orderCount}
           </span>
@@ -74,6 +84,7 @@ export function MoreActions({ orderCount, hasOrder, canDiscount, nextCourse, onO
             />
           )}
           <ActionItem icon={ListOrderedIcon} label="Open orders" detail={String(orderCount)} onClick={pick(onOrders)} />
+          {save && <ActionItem icon={BookmarkIcon} label="Save for later" disabled={save.disabled} hint={save.hint} onClick={pick(save.onSave)} />}
           <ActionItem
             icon={ClockIcon}
             label="This order's history"

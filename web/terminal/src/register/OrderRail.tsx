@@ -1,9 +1,15 @@
-// The order rail (D03): where the order is and how many are at it, how it is
-// served, its lines, its totals, and Save Order and Pay. Everything the design
-// does not draw a button for is under the "..." (MoreActions). Its width is
-// the `rail` token (tokens.md, "Layout"): the drawing's 400px on a wide
-// screen, a share of the width on a smaller one, never less than the totals
-// and the two buttons need.
+// The order rail (T04): the order's daily number, where it is and how it is
+// served, its lines, its totals, and Send and Pay. Everything the design does
+// not draw a button for is under the "..." (MoreActions), Save for later
+// among them (ADR-432). Its width is the `rail` token (tokens.md, "Layout"):
+// 400px on a wide screen, a share of the width on a smaller one, never less
+// than the totals and the two buttons need.
+//
+// The head (T04, ADR-426): "#0142" leads in the number's own size, always
+// ink, then one hairline, then the title over "Dine-in · 1:32 PM · 2 guests",
+// then the "...". How many orders are open is a badge on the "..." (ADR-393):
+// T04's "4 open" button left a table's name 65px even on the widest rail,
+// 400px at 1920 (ADR-432).
 //
 // On a short screen (TILL-2) the order's lines get the room: once the order is
 // open its service row gives way, since the title already says how it is
@@ -11,23 +17,24 @@
 // have no table); the lines and the foot close up.
 //
 // A waiter's rail (T02): how it is served, and how many guests, are in the top
-// bar, so the head is the table's name and the "..." alone and the name is
-// never cut short (TBS-13). Each line says its course, Clear takes off what
+// bar, so the head is the number, the table's name and the "..." alone, and the
+// name wraps rather than being cut short (TBS-13). Each line says its course, Clear takes off what
 // the kitchen has not seen, and the foot is Save and Send to Kitchen.
 
-import { ArmchairIcon, ChevronDownIcon, UsersIcon } from "lucide-react";
+import { ArmchairIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import type { Diet, LineResponse } from "../../../shared/api-types";
 import { Button, Confirm, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
+import { useVenue } from "../../../shared/use-venue";
 import { clearableLines } from "./cart-logic";
 import { ConfirmSend } from "./ConfirmSend";
 import { CourseView } from "./CourseView";
 import { MoreActions } from "./MoreActions";
 import { RailFooter } from "./RailFooter";
 import { RailLines } from "./RailLines";
-import { guestsText, needsTable, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
+import { needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
 import { ServiceControl } from "./ServiceControl";
 import { readyLines, sendPlan as planFor } from "./send-logic";
 import { chargeBlock as blockFor, chargeLabel as labelFor } from "../tender/tender-logic";
@@ -72,7 +79,10 @@ export function OrderRail(props: OrderRailProps) {
   const service = serviceOf(order, opening);
   const where = order ?? opening;
   const title = railTitle(where, service, names);
-  const guests = guestsText(where.covers);
+  const timezone = useVenue()?.timezone ?? null;
+  // The top bar says how a waiter's order is served and how many are at it.
+  const details = waiter ? "" : railDetails(where.covers, order?.opened_at, timezone);
+  const openCount = Math.max(ticket.open?.orders.length ?? 0, orderId ? 1 : 0);
   const held = order?.status === "held";
   const live = order?.lines.some((l) => l.status === "active") ?? false;
   // The waiter's top bar is where a table is picked; the rail only says where.
@@ -94,13 +104,27 @@ export function OrderRail(props: OrderRailProps) {
 
   const number = orderNumberText(order?.number ?? 0);
 
+  // Save parks the order (hold), or leaves a waiter's table as it stands (ADR-168).
+  const save = () => {
+    if (!saveParks(waiter, where)) {
+      onSaved?.();
+      return;
+    }
+    ticket
+      .hold()
+      .then(() => onSaved?.())
+      .catch(onFail("Couldn't save"));
+  };
+
   const chooseService = (next: ServiceType) => {
     if (next !== service) ticket.startNew({ ...opening, service: next });
   };
 
   return (
     <aside aria-label="Order" className="flex w-rail shrink-0 flex-col border-l border-line bg-chrome">
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3 short:py-2 2xl:px-5 2xl:py-4">
+      <header className="flex items-center gap-3 border-b border-line px-4 py-3 short:py-2.5 2xl:px-5 2xl:py-4">
+        {/* The ticket's token (ADR-426, ADR-431): the first thing read, what the counter calls. */}
+        {number && <p className="shrink-0 border-r border-line pr-3 text-number font-bold tabular-nums text-fg">{number}</p>}
         <div className="min-w-0 flex-1">
           {pickTable ? (
             <Button onClick={onTables}>
@@ -109,19 +133,13 @@ export function OrderRail(props: OrderRailProps) {
               <ChevronDownIcon aria-hidden="true" size={16} />
             </Button>
           ) : (
-            <h2 className="truncate font-serif text-xl">{title}</h2>
+            // Two lines rather than an ellipsis: a joined party's tables are all named (TBS-13).
+            <h2 className="line-clamp-2 font-title text-xl leading-tight wrap-break-word xl:text-title">{title}</h2>
           )}
-          {/* The daily number, where the ord_ id once stood (ADR-431); Task 6 makes it lead the head. */}
-          {number && <p className="mt-0.5 text-base font-bold tabular-nums text-fg">{number}</p>}
+          {details && <p className="mt-0.5 truncate text-sm text-fg-3">{details}</p>}
         </div>
-        {guests && !waiter && (
-          <span className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-pill bg-sunken px-3 text-sm font-semibold">
-            <UsersIcon aria-hidden="true" size={15} />
-            {guests}
-          </span>
-        )}
         <MoreActions
-          orderCount={Math.max(ticket.open?.orders.length ?? 0, orderId ? 1 : 0)}
+          orderCount={openCount}
           hasOrder={orderId !== null}
           canDiscount={live && !held && !order?.invoiced}
           // A waiter fires from Course View, where the course is named.
@@ -133,7 +151,13 @@ export function OrderRail(props: OrderRailProps) {
           onPastBills={onPastBills}
           {...(waiter
             ? { pay: { label: chargeLabel === "Pay" ? "Bill and pay" : chargeLabel, blocked: chargeBlock !== null, reason: chargeBlock, onPay } }
-            : {})}
+            : {
+                save: {
+                  disabled: order?.status !== "open",
+                  hint: !order ? "Nothing on the order yet." : held ? "It is saved already." : "Only an open order can be saved.",
+                  onSave: save,
+                },
+              })}
         />
       </header>
 
@@ -212,16 +236,7 @@ export function OrderRail(props: OrderRailProps) {
         chargeLabel={chargeLabel}
         // A waiter reads what will go before it goes (T04).
         onSend={waiter ? () => setConfirmingSend(true) : () => ticket.send().catch(onFail("Couldn't send"))}
-        onSave={() => {
-          if (!saveParks(waiter, where)) {
-            onSaved?.();
-            return;
-          }
-          ticket
-            .hold()
-            .then(() => onSaved?.())
-            .catch(onFail("Couldn't save"));
-        }}
+        onSave={save}
         onPay={onPay}
         waiter={waiter}
       />

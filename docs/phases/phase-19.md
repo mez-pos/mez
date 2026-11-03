@@ -114,7 +114,7 @@ touches it builds that repository too.
   Split in three on 2026-11-03: the lines are a redesign of their own, and
   Print needs a server action nothing has yet (no unpaid bill is printed
   today; the waiter's bill cites ADR-078 for that).
-  - [ ] **6a - Head and foot.** The head: "#0142" in `text-number`, ink,
+  - [x] **6a - Head and foot.** The head: "#0142" in `text-number`, ink,
     one hairline before "Table 6" (`text-title`, smaller below `xl` if the
     1024 rail needs it) over "Dine-in · 1:32 PM"; nothing for an order
     from before numbers. Guests as words in that line ("2 guests"): no event

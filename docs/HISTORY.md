@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 4: register grid and tiles**, 2026-11-03 (ADR-430). T04's
+name-and-price tiles: the diet mark and name, the price with "GF" as a
+word, "Pick bread" when a tap cannot ring the dish up as it is, how many
+the order holds in an ink badge, Sold out hatched with the word. One target
+per tile: a tap adds the defaults, a 400 ms hold (Shift+Enter, the menu
+key, a right-click) opens the dialog; ADR-154's "+" is gone. `auto-fill`
+on `--tile`; below `xl` the categories are one sideways row above the
+tiles and the till's foot one line after them; the search in the menu's
+head at every width; Veg only (vegan counts as veg) with the four filters
+behind Diet. "Show photos on the till" (off) is the back office's "On the
+till" card, travels on the menu as `till_photos` and moves its version, so
+an open till redraws at once. Walked at 1024 (3 columns, 15 dishes), 1366
+(4, all 18) and 1920 (6), with a mouse, a keyboard and touch, as the owner
+and the waiter.
+
 **Phase 19, Task 3: the terminal shell**, 2026-11-03 (ADR-429). One
 56px header at every height: the mark, Till, Tables and Bills as a
 segmented control in ink (Bills opens the day's orders; Menu and Reports

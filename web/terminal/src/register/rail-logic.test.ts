@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { OpenOrder, OrderResponse } from "../../../shared/api-types";
-import { amountOwed, courseNamer, foldedTax, guestsText, needsTable, railTitle, saveParks, serviceLocked, serviceOf, taxRows } from "./rail-logic";
+import {
+  amountOwed,
+  courseNamer,
+  foldedTax,
+  guestsText,
+  itemsText,
+  needsTable,
+  payNote,
+  railDetails,
+  railTitle,
+  saveParks,
+  serviceLocked,
+  serviceOf,
+  summaryTax,
+  taxRows,
+} from "./rail-logic";
 
 const opening = (extra: Partial<OpenOrder> = {}): OpenOrder => ({ channel: "counter", covers: 0, ...extra });
 
@@ -160,5 +175,72 @@ describe("saveParks", () => {
   });
   it("parks a waiter's order with no table, so it is found again under Orders", () => {
     expect(saveParks(true, {})).toBe(true);
+  });
+});
+
+describe("railDetails", () => {
+  // 08:02 UTC is 1:32 PM in Kolkata.
+  const at = "2026-11-03T08:02:00Z";
+  const tz = "Asia/Kolkata";
+  const cases: [string, Parameters<typeof railDetails>, string][] = [
+    // A table's order is always dine-in (ADR-146): its title says where, so its line does not say how.
+    ["a table's order", [2, at, tz], "1:32 PM · 2 guests"],
+    ["one guest", [1, at, tz], "1:32 PM · 1 guest"],
+    ["a takeaway, which its title already names", [0, at, tz], "1:32 PM"],
+    ["a table seated with nothing rung up yet", [4, undefined, tz], "4 guests"],
+    ["a counter ticket not yet opened", [0, undefined, tz], ""],
+  ];
+  it.each(cases)("%s", (_name, args, want) => {
+    expect(railDetails(...args)).toBe(want);
+  });
+});
+
+describe("itemsText", () => {
+  const line = (qty: number, status: "active" | "voided" | "comped" = "active") => ({ qty, status });
+  it("counts the bill's lines, a comped one too, a voided one not, as Send and the payment screen do", () => {
+    expect(itemsText([line(2), line(1), line(1, "comped"), line(3, "voided"), line(1)])).toBe("4 items");
+    expect(itemsText([line(3)])).toBe("1 item");
+    expect(itemsText([line(2, "voided")])).toBe("No items");
+    expect(itemsText(undefined)).toBe("No items");
+  });
+});
+
+describe("payNote", () => {
+  const counter = { channel: "counter" as const };
+  const table = { channel: "counter" as const, table_id: 4 };
+  it("says why Pay is shut, first", () => {
+    expect(payNote(counter, 2, "Resume this order to pay it.")).toBe("Resume this order to pay it.");
+  });
+  it("says a counter sale's payment sends what waits (ADR-383)", () => {
+    expect(payNote(counter, 1, null)).toBe("1 item goes to the kitchen with the payment.");
+    expect(payNote(counter, 3, null)).toBe("3 items go to the kitchen with the payment.");
+  });
+  it("says nothing when Pay sends nothing: a table's order, or nothing waiting", () => {
+    expect(payNote(table, 2, null)).toBeNull();
+    expect(payNote(counter, 0, null)).toBeNull();
+    expect(payNote(undefined, 0, null)).toBeNull();
+  });
+});
+
+describe("summaryTax", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const totals = { tax: inr(4190) } as OrderResponse["totals"];
+  const component = (name: string, rate: number, minor: number) => ({ name, rate, taxable: inr(83810), amount: inr(minor) });
+  const tax = (pricing: "inclusive" | "exclusive", components: ReturnType<typeof component>[]) =>
+    ({ profile: "gst_in", pricing, components, taxable: inr(83810), tax: inr(4190), total: inr(88000) }) as NonNullable<OrderResponse["tax"]>;
+  it("names GST as one beside the count, as T04 draws it", () => {
+    const gst = tax("inclusive", [component("CGST", 2500, 2095), component("SGST", 2500, 2095)]);
+    expect(summaryTax({ tax: gst, totals }, "INR")).toEqual({ label: "incl. GST", amount: inr(4190) });
+  });
+  it("names a single tax with its rate", () => {
+    const vat = tax("inclusive", [component("VAT", 20000, 4190)]);
+    expect(summaryTax({ tax: vat, totals }, "INR")).toEqual({ label: "incl. VAT 20%", amount: inr(4190) });
+  });
+  it("names a tax the server gives no parts of, rather than leave it out", () => {
+    expect(summaryTax({ totals }, "INR")).toEqual({ label: "Tax", amount: inr(4190) });
+  });
+  it("names nothing for a venue that charges none", () => {
+    expect(summaryTax({ totals: { tax: inr(0) } as OrderResponse["totals"] }, "INR")).toBeNull();
+    expect(summaryTax(undefined, "INR")).toBeNull();
   });
 });

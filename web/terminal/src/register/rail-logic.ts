@@ -1,8 +1,10 @@
 // What the order rail says about the order in front, without React: how it is
 // served, where, and who is at it (D03).
 
-import type { Money, OpenOrder, OrderResponse, ServiceType, TotalsResponse } from "../../../shared/api-types";
+import type { LineResponse, Money, OpenOrder, OrderResponse, ServiceType, TotalsResponse } from "../../../shared/api-types";
+import { venueTime } from "../../../shared/venue-clock";
 import { rateText } from "../tender/invoice-format";
+import { closesWhenPaid, unsentWords } from "../tender/tender-logic";
 
 /** One row of tax in the totals: "CGST 2.5%" and what it comes to. */
 export interface TaxRow {
@@ -28,7 +30,7 @@ export function taxRows(order: Pick<OrderResponse, "tax" | "totals"> | undefined
 }
 
 /**
- * The tax rows as one, for the rail on a short screen (TILL-2): "incl. GST"
+ * The tax rows as one, for the rail's summary (TILL-2, ADR-432): "incl. GST"
  * and the order's tax, which opens out into the rows on a tap. GST when every
  * component is a part of it (CGST, SGST, IGST), else Tax. Null when there is
  * only one row, so nothing to fold. The amount is the server's.
@@ -39,6 +41,21 @@ export function foldedTax(order: Pick<OrderResponse, "tax" | "totals"> | undefin
   const within = order?.tax?.pricing === "inclusive" ? "incl. " : "";
   const name = components.every((c) => /GST$/.test(c.name)) ? "GST" : "Tax";
   return { label: `${within}${name}`, amount: order?.totals.tax ?? { minor: 0, currency } };
+}
+
+/**
+ * The tax the rail's summary names beside the item count (T04): "incl. GST"
+ * for GST's parts as one, the single tax by its rate where there is one, a
+ * tax the server names no parts of as "Tax", and nothing for a venue that
+ * charges none. A tap on the summary opens the rows.
+ */
+export function summaryTax(order: Pick<OrderResponse, "tax" | "totals"> | undefined, currency: string): TaxRow | null {
+  const folded = foldedTax(order, currency);
+  if (folded) return folded;
+  const [only] = taxRows(order, currency);
+  if (order?.tax?.components?.length === 1) return only ?? null;
+  // Tax with no parts named is still tax: it is never left out of the line.
+  return only && only.amount.minor !== 0 ? only : null;
 }
 
 /**
@@ -119,4 +136,38 @@ export function courseNamer(courses: readonly { readonly number: number; readonl
  */
 export function saveParks(waiter: boolean, where: { readonly table_id?: number }): boolean {
   return !(waiter && Boolean(where.table_id));
+}
+
+/**
+ * The line under the rail's title (T04): when it was opened and how many
+ * guests, whichever there is: "1:32 PM · 2 guests". Not how it is served: the
+ * title says that already, a table's name for a dine-in order (one at a table
+ * always is, ADR-146) and "Takeaway" or "Delivery" for the rest, and on the
+ * 355px rail at 1366 "Dine-in" again cut the line short. Empty before a
+ * counter ticket opens.
+ */
+export function railDetails(covers: number, openedAt: string | undefined, timezone: string | null): string {
+  return [openedAt ? venueTime(openedAt, timezone) : null, guestsText(covers)].filter(Boolean).join(" · ");
+}
+
+/**
+ * "5 items" on the bill: every line but a voided one (a comped dish is still on
+ * the table). Lines, not their quantities: Send's count, the sentence under
+ * Pay and the payment screen count lines, and the rail says one thing.
+ */
+export function itemsText(lines: readonly Pick<LineResponse, "status">[] | undefined): string {
+  const n = (lines ?? []).filter((l) => l.status !== "voided").length;
+  if (n === 0) return "No items";
+  return n === 1 ? "1 item" : `${n} items`;
+}
+
+/**
+ * The one sentence under Pay (T04): why it is shut, or that a counter sale's
+ * payment sends what is waiting (ADR-383), in the payment screen's own words.
+ * Null when there is nothing to say: a table's order is sent from Send.
+ */
+export function payNote(order: Pick<OrderResponse, "channel" | "table_id"> | undefined, waiting: number, block: string | null): string | null {
+  if (block) return block;
+  if (!order || !closesWhenPaid(order)) return null;
+  return unsentWords(waiting, true);
 }

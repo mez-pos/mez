@@ -67,12 +67,19 @@ menu is T04's: name-and-price tiles, one target each.
     it as a 64px band on top, a dish without one is a plain tile, and the
     name and price sit at the tile's foot so a row lines up either way.
 - **The order rail, `w-rail`, chrome:**
-  - **The head:** where the order is in the serif ("Table T4", "Table T4 +
-    T7", "Takeaway", "Delivery"), or **Pick a table** for a dine-in order with
-    none; the order's daily number under it, "#0142" in ink, bold and
-    tabular (ADR-431; Task 6 makes it lead the head), for a waiter too, and
-    nothing for an order from before numbers; "4 guests" as a pill; and the
-    round **...**.
+  - **The head** (T04, ADR-432), one row: the order's daily number first,
+    "#0142" in `text-number`, ink, bold and tabular (ADR-426, ADR-431),
+    nothing for an order from before numbers; one hairline; where the order
+    is ("Table T4", "Table T4 + T7", "Takeaway", "Delivery") at 20px, 24px
+    from `xl`, wrapping to two lines rather than being cut (TBS-13), or
+    **Pick a table** for a dine-in order with none; under it, in quiet 13px,
+    when it was opened and how many guests ("1:32 PM · 2 guests"). Not how it
+    is served: the title says that, a table's order is always dine-in
+    (ADR-146), and on the 355px rail "Dine-in" again cut the line short. The
+    guests are words, not a button: no event changes them once the order
+    opens. Then the **...**, 48px with 10px corners, the open orders'
+    count as an ink badge on it. A waiter's head is the number, the table
+    and the "..." alone: the top bar says the rest.
   - **How it is served:** Dine-in, Takeaway, Delivery as one segmented
     control, 48px, the chosen one green. Once the order is open the other two
     are dimmed and the reason is written under them: "Set when the order
@@ -89,17 +96,28 @@ menu is T04's: name-and-price tiles, one target each.
     line but its stepper and bin opens it.
   - Under the lines: each note on the order, and **Add a note to this
     order**.
-  - **The foot, never scrolls:** **Send to kitchen**, only while something
-    waits to go; the totals; then **Save** and **Pay** with what is owed (the
-    one primary, 56px). Pay has the rest of the row: below `2xl` Save is the
-    word and a bookmark, and from `2xl` it reads **Save Order** and Pay gains
-    its arrow (TECH-3). Under them, why Pay is shut when it is.
+  - **The foot, never scrolls** (T04, ADR-432): the totals, folded (below);
+    then **Send**, 56px, with how many lines wait for the kitchen in a
+    mustard count, and **Pay** with what is owed, the one primary in ink,
+    56px, the rest of the row (its arrow from `2xl`). Send stays in its place
+    with nothing waiting, shut, so Pay never moves under a thumb. Under them
+    one sentence in quiet 13px: why Pay is shut ("Nothing to pay yet.",
+    "Resume this order to pay it."), or, on a counter sale with lines
+    waiting, "3 items go to the kitchen with the payment." (ADR-383). Save
+    is under the "..." as **Save for later**: Print (Task 6c) takes the
+    row's third place. A waiter's foot is **Save** and **Send to kitchen**.
 
 **The totals** (`OrderTotals`, shared with Tables): with discounts, Items,
 Line discounts and a row per order discount with its reason; Subtotal; a row
 for each tax the server names ("CGST 2.5%", "SGST 2.5%"), or one "Tax"; Paid,
-once anything is; then a rule and **Total**, or **Balance**, in the serif as
-the one total on the screen.
+once anything is; then a rule and **Total**, or **Balance**, at 28 to 32px as
+the one total on the screen. **On the rail they fold** (T04, ADR-432):
+Subtotal and the tax rows are one line, "5 items · incl. GST" and the tax,
+48px, which opens them out under it; a venue that charges no tax shows "5
+items" alone. The count is lines, a voided one aside, as Send and the
+payment screen count them.
+Discounts, the rounding and what is paid keep their rows: a manager takes a
+discount off from here.
 
 ### At 1024x768 and 1366x768
 
@@ -111,7 +129,8 @@ at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
   strip is the row under it. Measured on the demo menu (2026-11-03): at 1024,
   three columns of 219px tiles and 15 dishes in view; at 1366, four columns
   of 191px and all 18; at 1920x1080, six of 195px and all 18.
-- **The rail's head** is 8px top and bottom. Once the order is open the
+- **The rail's head** is about 70px: measured 73 at 1366, 69 at 1024 and 85
+  at 1920 (2026-11-03). Once the order is open the
   service row gives way: the title already says how it is served (an order
   at a table is always dine-in, and takeaway and delivery have no table), so
   a chip beside it would repeat it. Before the order opens the row stays, as
@@ -120,20 +139,17 @@ at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
   price and choices at the left and the stepper and the bin side by side
   (8px apart) at the right. Beside a stepper and a bin on the first row, the
   name would have about 60px at 1024.
-- **The totals** fold the tax rows into one, "incl. GST" and the order's
-  tax; a tap on the subtotal and that row (together 48px) opens the rows out
-  under it, and another folds them. One tax row, or none, has nothing to
-  fold. Rows close up to 8px.
-- **The foot:** while something waits to go, Send to kitchen joins the button
-  row as **Send**, between **Save** and **Pay**, and Pay drops its amount
-  (the total is just above it), so the three words fit 288px. Beside
-  "Invoice and close" there is no room, so Send keeps its own row there.
+- **The foot** is about 210px at both: the folded totals, Send and Pay, and
+  its sentence. At 1024 Send is 128px and "Pay ₹290.00" has the rest.
 
 **The "..." menu** holds what the design draws no button for: **Open orders**
-with the count open, **This order's history**, **Discount the order**, **Fire
-course N** when a course is held back, **Today's orders**. The count is also a
-terracotta badge on the "..." button, and in its name ("More actions, 3 open
-orders"), so it is not hidden (TILL-9, ADR-393). A dish tile is announced as
+with the count open, **Save for later** (the till's; shut, with why, when the
+order is not open), **This order's history**, **Discount the order**, **Fire
+course N** when a course is held back, **Today's orders**. The count is also an
+ink badge on the "..." button, and in its name ("More actions, 3 open
+orders"), so it is not hidden (TILL-9, ADR-393). T04 drew it as a "4 open"
+button of its own; beside the number, a table's name and the "..." it left
+the name about 65px even on the widest rail, 400px at 1920 (ADR-432). A dish tile is announced as
 it reads, name first: "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2
 on the order" (TILL-14); a sold-out one, "Latte, sold out".
 
@@ -234,10 +250,10 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Discount, size, reason, approver, PIN | | `discount.applied` | A row under the line, or in the totals |
 | Pick a table | Opens Tables | | Seating there puts the order in front |
 | Dine-in, Takeaway, Delivery | Before the order opens, starts it as that | | Once open, the other two are dimmed and "Set when the order started." is written under them; on a `short:` screen the row gives way to the lines |
-| The subtotal and "incl. GST" (`short:`) | Opens the tax rows under them, or folds them again | | |
-| Send to kitchen (Send, in the button row, on a `short:` screen) | Sends what waits, each station its own items, and fires the first course while none has gone | `ticket.sent`, `course.fired` | The button goes until something else waits |
+| "5 items · incl. GST" | Opens the subtotal and the tax rows under it, or folds them again | | |
+| Send (its count is what waits) | Sends what waits, each station its own items, and fires the first course while none has gone | `ticket.sent`, `course.fired` | Shut, with no count, until something else waits |
 | Fire course N | Fires the next course held back | `course.fired` | |
-| Save (Save Order from `2xl`) | Parks the order | `order.held` | A new order takes its place; this one is under Orders |
+| Save for later (under "...") | Parks the order | `order.held` | A new order takes its place; this one is under Orders |
 | Resume | | `order.resumed` | The banner goes |
 | Orders, then an order | Brings it to the front, off hold if it was saved | `order.resumed` if saved | Any sheet on the order left closes |
 | Pay | Opens `/pay/:id` on this order | | `terminal-tender.md` |
@@ -283,10 +299,10 @@ made takes three: the tile, the choice, Add to order.
 - The totals and the two buttons never scroll away.
 - Every target is 48px or more: categories, Veg only, Diet and its filters,
   the tiles (96px), the service control, the bin, the stepper, the folded
-  totals. Save, Send in the row, and Pay are 56px. The stepper and the bin
+  totals. Send and Pay are 56px. The stepper and the bin
   stand 8px apart. One target per tile: ADR-154's "+" is retired (ADR-430).
-- No label is cut off at 1024: Save is "Save" below `2xl`, Pay's arrow comes
-  only from `2xl`, and Send joins the row only beside a plain Pay.
+- No label is cut off at 1024: Pay's arrow comes only from `2xl`, and the
+  head's details line holds "1:32 PM · 2 guests" on the 320px rail.
 - Every number is tabular and right-aligned.
 - Ink is the one commit, Pay, and says where you are (the category, a filter
   on, a dish's count). Green and red are the diet marks' alone here.

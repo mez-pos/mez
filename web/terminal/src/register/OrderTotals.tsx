@@ -2,24 +2,25 @@
 // total under it. Every figure is the server's projection, never arithmetic
 // done here. The order rail and the tables screen's panel both show it.
 //
-// The rail folds it on a short screen (TILL-2): the tax rows become one,
-// "incl. GST", and a tap on the subtotal and that row opens them out. The two
-// rows together are the tap target, so it is 48px without costing a row.
+// The rail folds it (T04, ADR-432): the subtotal and the tax rows become one
+// line, "5 items · incl. GST" and the tax, a 48px target that opens them out
+// under it. Discounts, the rounding and what is paid keep their rows: a
+// manager takes a discount off from here. The total is the one large figure.
 
 import { ChevronDownIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DiscountResponse, Money as Amount, OrderResponse } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { humanise } from "../../../shared/ui/timeline-entries";
-import { amountOwed, foldedTax, taxRows } from "./rail-logic";
+import { amountOwed, itemsText, summaryTax, taxRows } from "./rail-logic";
 
 interface OrderTotalsProps {
   order: OrderResponse | undefined;
   currency: string;
   /** Offers to take an order discount off (ADR-373); absent where the totals are only read. */
   onRemoveDiscount?: (discount: DiscountResponse) => void;
-  /** Under `short:`, fold the tax rows into one and close the rows up: the order rail's. */
+  /** The subtotal and the tax rows as one line, "5 items · incl. GST": the order rail's. */
   fold?: boolean;
 }
 
@@ -34,7 +35,7 @@ export function OrderTotals({ order, currency, onRemoveDiscount, fold = false }:
   const paid = totals !== undefined && totals.paid.minor > 0;
   const subtotal = totals?.subtotal ?? zero;
   const taxes = taxRows(order, currency);
-  const folded = fold ? foldedTax(order, currency) : null;
+  const tax = fold ? summaryTax(order, currency) : null;
 
   return (
     <>
@@ -50,37 +51,63 @@ export function OrderTotals({ order, currency, onRemoveDiscount, fold = false }:
             {...(onRemoveDiscount && order?.status === "open" ? { onRemove: () => onRemoveDiscount(d) } : {})}
           />
         ))}
-        <span className={folded ? "contents short:hidden" : "contents"}>
-          <TotalRow label="Subtotal" amount={subtotal} />
-          {taxes.map((row) => (
-            <TotalRow key={row.label} label={row.label} amount={row.amount} />
-          ))}
-        </span>
-        {folded && (
-          <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-            className="hidden w-full gap-1 rounded text-left outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 short:grid"
-          >
+        {fold ? (
+          <Summary items={itemsText(order?.lines)} tax={tax} open={open} onToggle={() => setOpen((o) => !o)}>
+            <TotalRow label="Subtotal" amount={subtotal} className="pl-4" />
+            {taxes.map((row) => (
+              <TotalRow key={row.label} label={row.label} amount={row.amount} className="pl-4" />
+            ))}
+          </Summary>
+        ) : (
+          <>
             <TotalRow label="Subtotal" amount={subtotal} />
-            <span className="flex items-center justify-between gap-2 text-fg-2">
-              <span className="flex min-w-0 items-center gap-1.5">
-                {folded.label}
-                <ChevronDownIcon aria-hidden="true" size={16} className={cx("shrink-0", open && "rotate-180")} />
-              </span>
-              <Money amount={folded.amount} />
-            </span>
-            {open && taxes.map((row) => <TotalRow key={row.label} label={row.label} amount={row.amount} className="pl-4" />)}
-          </button>
+            {taxes.map((row) => (
+              <TotalRow key={row.label} label={row.label} amount={row.amount} />
+            ))}
+          </>
         )}
         {totals && totals.rounding.minor !== 0 && <TotalRow label="Cash rounding" amount={totals.rounding} />}
         {totals && paid && <TotalRow label="Paid" amount={negate(totals.net_paid)} />}
       </div>
-      <div className={cx("mt-3 flex items-baseline justify-between border-t border-line-strong pt-3", fold && "short:mt-2 short:pt-2")}>
-        <span className="font-serif text-xl">{paid ? "Balance" : "Total"}</span>
-        <Money amount={amountOwed(totals, currency)} variant="total" {...(fold ? { className: "short:leading-tight" } : {})} />
+      <div className={cx("flex items-baseline justify-between border-t border-line-strong", fold ? "mt-1 pt-2" : "mt-3 pt-3")}>
+        <span className={fold ? "text-base font-semibold" : "font-title text-xl"}>{paid ? "Balance" : "Total"}</span>
+        <Money amount={amountOwed(totals, currency)} variant="total" {...(fold ? { className: "leading-tight" } : {})} />
       </div>
+    </>
+  );
+}
+
+interface SummaryProps {
+  /** "5 items". */
+  items: string;
+  /** What the summary names beside the count; null for a venue that charges no tax. */
+  tax: { readonly label: string; readonly amount: Amount } | null;
+  open: boolean;
+  onToggle: () => void;
+  /** The rows it opens out: the subtotal and each tax. */
+  children: ReactNode;
+}
+
+// "5 items · incl. GST  ₹41.90" (T04): one line, which opens the rows it stands for.
+function Summary({ items, tax, open, onToggle, children }: SummaryProps) {
+  if (!tax) return <span className="py-1 text-fg-2">{items}</span>;
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-tap w-full items-center justify-between gap-2 rounded text-left text-fg-2 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate">
+            {items} · {tax.label}
+          </span>
+          <ChevronDownIcon aria-hidden="true" size={16} className={cx("shrink-0", open && "rotate-180")} />
+        </span>
+        <Money amount={tax.amount} />
+      </button>
+      {open && children}
     </>
   );
 }
