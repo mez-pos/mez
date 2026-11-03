@@ -1797,7 +1797,12 @@ export interface SplitResponse {
 export interface ShareResponse {
   payer: number;
   amount: Money;
-  line_ids: number[];
+  lines: ShareLineResponse[];
+}
+
+export interface ShareLineResponse {
+  line_id: number;
+  amount: Money;
 }
 
 export interface IssuedInvoiceResponse {

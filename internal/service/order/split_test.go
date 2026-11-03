@@ -32,6 +32,15 @@ func amounts(sp payment.Split) []int64 {
 	return out
 }
 
+// lineIDs is which lines a share covers, whole or in part, in order.
+func lineIDs(sh payment.Share) []int64 {
+	var out []int64
+	for _, l := range sh.Lines {
+		out = append(out, l.LineID)
+	}
+	return out
+}
+
 func TestSplitEvenlyOddTotal(t *testing.T) {
 	s, _, _ := newService(t)
 	id := open(t, s).OrderID
@@ -88,8 +97,8 @@ func TestSplitKinds(t *testing.T) {
 				t.Errorf("shares %v, want %v", got, tt.want)
 			}
 			for i, sh := range sp.Shares {
-				if !reflect.DeepEqual(sh.LineIDs, tt.ids[i]) {
-					t.Errorf("payer %d covers %v, want %v", i, sh.LineIDs, tt.ids[i])
+				if got := lineIDs(sh); !reflect.DeepEqual(got, tt.ids[i]) {
+					t.Errorf("payer %d covers %v, want %v", i, got, tt.ids[i])
 				}
 			}
 		})

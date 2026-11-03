@@ -31,8 +31,8 @@ func TestSplitOverHTTP(t *testing.T) {
 	var sum int64
 	for i, sh := range sp.Shares {
 		sum += sh.Amount.Minor
-		if sh.Payer != i || sh.LineIDs == nil {
-			t.Errorf("share %d = %+v", i, sh)
+		if sh.Payer != i || sh.Lines == nil || len(sh.Lines) != 0 {
+			t.Errorf("share %d = %+v, want no lines named and an empty list", i, sh)
 		}
 	}
 	first, last := sp.Shares[0].Amount.Minor, sp.Shares[2].Amount.Minor
@@ -58,6 +58,28 @@ func TestSplitOverHTTP(t *testing.T) {
 				t.Errorf("%d %s, want %d %s", status, apiErr.Code, tt.status, tt.code)
 			}
 		})
+	}
+
+	// By item, with the one line shared three ways: each share says what it
+	// pays of it, and the parts come to the line (Phase 19 Task 10).
+	rec = send(r.handler, http.MethodPost, path+"/split", `{"kind":"item","ways":3,"items":[{"line_id":2,"payers":[0,1,2]}]}`, r.asStaff(r.staffToken))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("split by item: %d %s", rec.Code, rec.Body)
+	}
+	var byItem splitResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &byItem); err != nil {
+		t.Fatal(err)
+	}
+	var parts int64
+	for i, sh := range byItem.Shares {
+		if len(sh.Lines) != 1 || sh.Lines[0].LineID != 2 || sh.Lines[0].Amount != sh.Amount {
+			t.Errorf("share %d = %+v, want its part of line 2, which is the whole share", i, sh)
+			continue
+		}
+		parts += sh.Lines[0].Amount.Minor
+	}
+	if parts != total {
+		t.Errorf("the line's parts come to %d, the line is %d", parts, total)
 	}
 
 	r.ok(t, http.MethodPost, path+"/payments", `{"method":"cash","amount":{"minor":500,"currency":"INR"},"tip":{"minor":0,"currency":"INR"}}`)

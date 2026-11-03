@@ -98,7 +98,7 @@ func ByItem(total money.Amount, payers int, items []Item) (Split, error) {
 			if sh.Amount, err = sh.Amount.Add(parts[k]); err != nil {
 				return Split{}, err
 			}
-			sh.LineIDs = append(sh.LineIDs, it.LineID)
+			sh.Lines = append(sh.Lines, LinePart{LineID: it.LineID, Amount: parts[k]})
 		}
 	}
 	if covered != total {

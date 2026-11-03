@@ -89,8 +89,75 @@ func TestByItem(t *testing.T) {
 	if got, want := amounts(s), []int64{42000 + 33334, 38000 + 33334, 33333}; !reflect.DeepEqual(got, want) {
 		t.Errorf("shares %v, want %v", got, want)
 	}
-	if got := s.Shares[2].LineIDs; !reflect.DeepEqual(got, []int64{4, 5}) {
-		t.Errorf("payer 2 covers lines %v, want [4 5]", got)
+	if got, want := s.Shares[0].Lines, []LinePart{{LineID: 2, Amount: inr(42000)}, {LineID: 4, Amount: inr(33334)}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("payer 0 covers %v, want %v", got, want)
+	}
+	if got, want := s.Shares[2].Lines, []LinePart{{LineID: 4, Amount: inr(33333)}, {LineID: 5, Amount: inr(0)}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("payer 2 covers %v, want %v", got, want)
+	}
+}
+
+// TestByItemSaysEachPartOfASharedLine is the split the till draws (Phase 19
+// Task 10): a table of three, an idli vada of 110.00 shared between them.
+// Each guest's card says what they pay of it, and the three parts add up to
+// the line: the first two carry the odd paisa, so the last guest's is the
+// one that differs.
+func TestByItemSaysEachPartOfASharedLine(t *testing.T) {
+	items := []Item{
+		{LineID: 1, Amount: inr(19000), Payers: []int{0}}, // a cappuccino each for guests 1 and 2
+		{LineID: 2, Amount: inr(19000), Payers: []int{1}},
+		{LineID: 3, Amount: inr(7000), Payers: []int{2}},  // masala chai
+		{LineID: 4, Amount: inr(32000), Payers: []int{2}}, // avocado toast
+		{LineID: 5, Amount: inr(11000), Payers: []int{0, 1, 2}},
+	}
+	s, err := ByItem(inr(88000), 3, items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := amounts(s), []int64{22667, 22667, 42666}; !reflect.DeepEqual(got, want) {
+		t.Errorf("shares %v, want %v", got, want)
+	}
+	idli := make([]int64, 0, 3)
+	for _, sh := range s.Shares {
+		for _, l := range sh.Lines {
+			if l.LineID == 5 {
+				idli = append(idli, l.Amount.Minor)
+			}
+		}
+	}
+	if want := []int64{3667, 3667, 3666}; !reflect.DeepEqual(idli, want) {
+		t.Errorf("the shared idli vada is %v, want %v", idli, want)
+	}
+}
+
+// TestCheckCatchesALinePartThatDoesNotAddUp: a share that names its lines
+// must come to what they come to, or a guest's card says one figure and
+// asks for another.
+func TestCheckCatchesALinePartThatDoesNotAddUp(t *testing.T) {
+	good, err := ByItem(inr(1000), 2, []Item{
+		{LineID: 1, Amount: inr(600), Payers: []int{0}},
+		{LineID: 2, Amount: inr(400), Payers: []int{0, 1}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := Split{Total: good.Total, Shares: append([]Share(nil), good.Shares...)}
+	broken.Shares[0].Lines = []LinePart{{LineID: 1, Amount: inr(600)}, {LineID: 2, Amount: inr(199)}}
+	if err := broken.Check(); !errors.Is(err, ErrMismatch) {
+		t.Errorf("a share of 800 whose lines come to 799: err = %v", err)
+	}
+	dollars := Split{Total: good.Total, Shares: append([]Share(nil), good.Shares...)}
+	dollars.Shares[1].Lines = []LinePart{{LineID: 2, Amount: money.Amount{Minor: 200, Currency: "USD"}}}
+	if err := dollars.Check(); err == nil {
+		t.Error("Check passed a line part in dollars")
+	}
+	tipped, err := good.WithTips([]money.Amount{inr(10), inr(0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tipped.Shares[0].Lines[0].Amount = inr(1)
+	if good.Shares[0].Lines[0].Amount != inr(600) {
+		t.Error("WithTips shares its line parts with the split it copied")
 	}
 }
 
@@ -253,6 +320,18 @@ func TestEveryStrategySumsExactly(t *testing.T) {
 		items := randomItems(rng, total, n)
 		byItem, err := ByItem(total, n, items)
 		mustSettle(t, seed, "by item", byItem, err)
+		// Each line's parts, across every share, come to the line.
+		parts := map[int64]int64{}
+		for _, sh := range byItem.Shares {
+			for _, l := range sh.Lines {
+				parts[l.LineID] += l.Amount.Minor
+			}
+		}
+		for _, it := range items {
+			if parts[it.LineID] != it.Amount.Minor {
+				t.Fatalf("seed %d: line %d is %d, its parts come to %d", seed, it.LineID, it.Amount.Minor, parts[it.LineID])
+			}
+		}
 
 		guests := make([]GuestItem, len(items))
 		for i, it := range items {

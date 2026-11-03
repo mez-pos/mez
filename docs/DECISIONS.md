@@ -17787,3 +17787,74 @@ without its page; a countdown that runs over a table's unsent warning; a toast f
 (the panel says it).
 Cost: an event, a route and a projection version; the paper is still unseen; the e-bill waits
 for Task 15.
+
+## ADR-439 - Split: guests as columns, each one's part of a shared line, one bar
+2026-11 · Status: accepted. Phase 19 Task 10. Builds on ADR-437 (Split is a tab) and ADR-381 (the split at 768); keeps phase 07's split (`POST /orders/{id}/split` divides, nothing here does) and `money.SplitEvenly`'s rule (the earlier payers carry an odd paisa).
+Context: the split was a card under the tabs with a `w-panel` column down its left (the guests'
+stepper, the hints, the keypad), the items nobody had yet as one long list, and the guests'
+cards under that: two across at 1366, one at 1024, below the fold. A shared line said "Shared
+by 3" with no figure: the server answered each share's total and the ids of its lines, not
+each guest's part of a line. The comp (T09) draws the guests as columns with their items and
+their part of a shared one, "the paise land on the last guest so the bill adds up exactly", one
+progress bar and "Change the split".
+Decision:
+  1. **A share names each line with its part.** `payment.Share.LineIDs` becomes `Lines
+     []LinePart{LineID, Amount}`: `ByItem` (and `ByGuest` through it) keeps the part it already
+     worked out for each payer. `Check` holds a share that names its lines to them: they sum to
+     its amount, or `ErrMismatch`. `WithTips` copies them. The API's share answers `lines:
+     [{line_id, amount}]` in place of `line_ids` (empty for Equally and By amount). A split is
+     recorded nowhere, so there is no event, migration or projection change; the till's split
+     and the waiter's bill are its only readers, and `mez-cloud` reads neither.
+  2. **The paise stay where the domain puts them.** An odd paisa goes to the earlier guests,
+     as `money.SplitEvenly` has always done, so a split replays to the same figures. ₹110.00
+     three ways is 36.67, 36.67, 36.66, which are the comp's own numbers: its "on the last
+     guest" is the last guest's part being the one that differs. No number changes (the
+     phase's first rule), and a domain test pins that split.
+  3. **The tab takes the width.** On the Split tab the order's rail steps aside: the lines are
+     in the guests' columns and the bill's figure is in the head. The columns `auto-fill` on a
+     14rem floor (four at 1024, five at 1366, seven at 1920); one row stretches to the foot, so
+     the Collect buttons sit on one line. The head: a back arrow (the rail's "Back to order",
+     held while a payment's answer is out), "Split Takeaway", one line ("₹610.00 · 1 of 3 paid
+     · ₹386.66 still owed"), the Guests stepper, and By item, Equally, **By amount** (it was
+     "Custom amounts"; the task's words) with the chosen one in ink. The tabs move out of the
+     scrolling part, so the split's foot lies where the payment's does, the full width.
+  4. **Making it.** By item, the items nobody has yet are a dashed column of their own before
+     the guests ("Unassigned · 6", "Tap one to give it to Guest 2"), each its name over its
+     price, and Share. A guest's column head picks them (an ink avatar and the selected ring).
+     Each line has × to take that guest off it. A line one guest has shows its figure at once;
+     a shared one shows the server's part once the answer shares it as the draft does, "…"
+     until then. One of a thing is its name alone, "2 ×" only above one, as the comp draws it.
+     Equally says "An equal share"; By amount's last column is the keypad for the next guest.
+     The foot: what is assigned, what is in the way, "By item is for a bill with nothing paid
+     yet." when that is so, and Complete split. The `w-panel` column and "Add another guest"
+     go: the stepper does what they did.
+  5. **In use.** Each column says Paid, Next (mustard) or Waiting, as a chip. The next is
+     ringed in ink and its Collect is the one ink button. A paid column says "Paid · Cash"
+     (the till keeps how each share was paid, as the waiter's bill does) and "Collected" in the
+     success tint where Collect was, so every figure sits on one line. The foot: one green bar
+     (`rule-success`, in whole percent rounded down, so full only when every share is paid),
+     "₹223.34 of ₹610.00 paid", and Change the split. Back leaves both feet: the tabs and the
+     arrow do it.
+  6. **By item after a payment.** Opening the split, or changing it, once anything is paid
+     starts on Equally (`draftFor`), keeping the guests: the server refuses by item then. The
+     walk found a 409 behind Change the split after one share was collected.
+  7. **The waiter's bill opens the same panel.** Its arrow says "Back to the bill", and its
+     wrapper leaves the sides to the frame, so its foot is the full width too.
+Seen: on the demo venue at 1024x768, 1366x768 and 1920x1080, a ₹610.00 counter sale of six
+dishes split by item three ways with the chai shared: ₹23.34, ₹23.33 and ₹23.33 on the three
+columns, shares of ₹223.34, ₹173.33 and ₹213.33; Complete split; Guest 1 collected in cash; the
+columns Paid · Cash, Next and Waiting, the bar at 36%, the head "₹610.00 · 1 of 3 paid ·
+₹386.66 still owed"; Change the split opening on Equally (₹128.89, ₹128.89, ₹128.88); By amount
+with ₹150.00 keyed and the rest ₹236.66. Nothing scrolls in any mode at 768, the foot is always
+in view, no console error. The waiter's split on T9 at 1024 and 1366, and its arrow back to the
+bill. `make check`.
+Rejected: the comp's "Moving an item" (tap it on one guest, then on another): a mode nobody can
+see; × and a tap do it in the open. Every item starting on Guest 1 (Toast's way): the till
+would never say what is left to give out. The remainder on the last guest: a number change,
+against the domain's replayable rule. The comp's "Receipt sent to printer" on a paid column: a
+share prints nothing, the settling payment's receipt is the one. Keeping the rail beside the
+split: two columns at 1366 and one at 1024. An "Add a guest" card: a column's room at 1024 for
+what the stepper does. The Collect arrow: the label and the figure are what fits a column at
+1024.
+Cost: the split's answer changes shape (`line_ids` to `lines`); the Split tab has no rail where
+Cash, Card and UPI have one.

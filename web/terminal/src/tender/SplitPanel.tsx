@@ -1,35 +1,35 @@
-// Making a split (D08a): by item, equally, or custom amounts. The mode is
-// chosen in the frame's title bar; what it needs (how many guests, or a pad for
-// an amount) is down the left; the wide column has a card for each guest, and
-// Back and Complete split are along the foot. Every figure on a card comes
-// from POST /orders/{id}/split, which runs the domain's split package; the
-// panel only says what was chosen. "Complete split" fixes the shares, and each
-// is then collected as one payment (SplitShares.tsx).
+// Making a split (T09, Phase 19 Task 10, ADR-439): by item, equally, or by
+// amount. The head says what is split and holds how many guests and the
+// mode; the guests are columns across the width; Complete split is in the
+// foot. Every figure on a column comes from POST /orders/{id}/split, which
+// runs the domain's split package; the panel only says what was chosen.
+// "Complete split" fixes the shares, and each is then collected as one
+// payment (SplitShares.tsx).
 //
-// By item, the wide column starts with the items nobody has yet, under a row
-// of the guests as chips: a chip is tapped to pick a guest, and the items
-// tapped go to them, so a 768-tall till shows items to give out without a
-// scroll (ADR-381). An item can be shared between every guest, and a guest
-// taken off it again on their card, under the items. The design's "Share of
-// tax" row is left out: a line's figure here already has its tax in it, as
-// the bill's does.
+// By item, the items nobody has yet are a column of their own before the
+// guests: a guest's column is tapped to pick them, and an item tapped goes to
+// whoever is picked, or is shared between every guest. A shared line says
+// "Shared by 3" on each column it is on, with that guest's part of it, the
+// server's: the parts add up to the line, the odd paisa on the earlier guests.
+// By amount, the last column is the keypad for the next guest's amount.
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { DivideIcon, PercentIcon, UserPlusIcon, UsersIcon, type LucideIcon } from "lucide-react";
+import { CoinsIcon, DivideIcon, UsersIcon, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import type { Money as Amount, OrderResponse, SplitResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { Button, Money, NumPad, Qty, applyAmountKey } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
+import { radioGroup } from "../../../shared/ui/radio-group";
 import { failureOf } from "../register/order-messages";
 import { orderQueryKey } from "../register/use-ticket";
 import {
   assign,
-  billed,
+  draftLines,
   looseShare,
   maxWays,
   payerLabel,
-  payersOf,
   requestFor,
   splitBlock,
   splitNames,
@@ -38,8 +38,7 @@ import {
   type SplitDraft,
   type TillSplit,
 } from "./split-logic";
-import { ColumnHeading, GuestCard, GuestGrid, SplitFrame, chosen, type ShareLine } from "./SplitParts";
-import { radioGroup } from "../../../shared/ui/radio-group";
+import { ColumnHeading, GuestColumn, GuestGrid, SplitFrame } from "./SplitParts";
 
 interface SplitPanelProps {
   order: OrderResponse;
@@ -48,16 +47,20 @@ interface SplitPanelProps {
   draft: SplitDraft;
   onDraft: (draft: SplitDraft) => void;
   onUse: (split: SplitResponse, amountsKeyed: number) => void;
+  /** Held while a payment's answer is out. */
+  backDisabled: boolean;
+  /** "Back to order" unless said otherwise: the waiter's goes back to the bill. */
+  backLabel?: string;
   onBack: () => void;
 }
 
 const modes: readonly { kind: TillSplit; icon: LucideIcon }[] = [
   { kind: "item", icon: UsersIcon },
   { kind: "evenly", icon: DivideIcon },
-  { kind: "amount", icon: PercentIcon },
+  { kind: "amount", icon: CoinsIcon },
 ];
 
-export function SplitPanel({ order, title, draft, onDraft, onUse, onBack }: SplitPanelProps) {
+export function SplitPanel({ order, title, draft, onDraft, onUse, backDisabled, backLabel, onBack }: SplitPanelProps) {
   const store = useAuthStore();
   const [keyed, setKeyed] = useState(0);
   const [picked, setPicked] = useState(0);
@@ -90,26 +93,25 @@ export function SplitPanel({ order, title, draft, onDraft, onUse, onBack }: Spli
   const guests = draft.kind === "amount" ? (answer ? answer.shares.length : draft.amounts.length) : draft.ways;
   // By item, one payer is kept free to hold the items nobody has yet.
   const most = draft.kind === "item" ? maxWays - 1 : maxWays;
+  const everyone = Array.from({ length: draft.ways }, (_, i) => i);
 
-  const linesOf = (payer: number): ShareLine[] =>
-    draft.kind !== "item"
-      ? []
-      : billed(order.lines).flatMap((l) => {
-          const payers = payersOf(draft, l.id);
-          if (!payers.includes(payer)) return [];
-          return [
-            {
-              id: l.id,
-              label: `${l.qty} × ${l.name}`,
-              amount: payers.length === 1 ? l.due : null,
-              sharedBy: payers.length,
-              onRemove: () => onDraft(unassign(draft, l.id, payer)),
-            },
-          ];
-        });
+  const summary = (
+    <>
+      <Money amount={order.totals.balance_due} />
+      {partPaid && " still owed"}
+      {guests > 0 ? ` · ${guests} ${guests === 1 ? "guest" : "guests"}` : " · key what each guest pays"}
+    </>
+  );
+
+  const stepper = draft.kind !== "amount" && (
+    <div className="flex shrink-0 items-center gap-2">
+      <span className="text-base font-semibold text-fg-2">Guests</span>
+      <Qty value={draft.ways} onChange={(ways) => set({ ways })} bounds={{ min: 2, max: most }} label="Guests" />
+    </div>
+  );
 
   const modeSwitch = (
-    <div role="radiogroup" {...radioGroup} aria-label="Split mode" className="flex gap-1 rounded-pill bg-sunken p-1">
+    <div role="radiogroup" {...radioGroup} aria-label="Split mode" className="flex shrink-0 gap-1 rounded-pill bg-sunken p-1">
       {modes.map(({ kind, icon: Icon }) => {
         const on = draft.kind === kind;
         return (
@@ -121,12 +123,12 @@ export function SplitPanel({ order, title, draft, onDraft, onUse, onBack }: Spli
             disabled={kind === "item" && partPaid}
             onClick={() => set({ kind, ways: Math.min(draft.ways, kind === "item" ? maxWays - 1 : maxWays) })}
             className={cx(
-              "flex min-h-tap items-center justify-center gap-2 whitespace-nowrap rounded-pill border px-3.5 text-base",
-              "outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40",
-              on ? chosen : "border-transparent font-semibold text-fg-2 hover:bg-raised-high",
+              "flex min-h-tap items-center justify-center gap-2 whitespace-nowrap rounded-pill px-3.5 text-base disabled:opacity-40",
+              focusButton,
+              on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
             )}
           >
-            {/* Below 1280 the icons give way, so the three words fit beside the title. */}
+            {/* Below 1280 the icons give way, so the head stays one row at 1024. */}
             <Icon aria-hidden="true" size={18} className="hidden xl:block" />
             {splitNames[kind]}
           </button>
@@ -135,53 +137,27 @@ export function SplitPanel({ order, title, draft, onDraft, onUse, onBack }: Spli
     </div>
   );
 
-  const aside = (
-    <>
-      {partPaid && <p className="mb-4 text-sm text-fg-muted">By item is for a bill with nothing paid yet.</p>}
-      {draft.kind === "amount" ? (
-        <AmountChooser
-          guest={draft.amounts.length + 1}
-          keyed={money(keyed)}
-          full={draft.amounts.length >= maxWays - 1}
-          onKey={(k) => setKeyed((m) => applyAmountKey(m, k, order.totals.balance_due.minor))}
-          onAdd={() => {
-            set({ amounts: [...draft.amounts, keyed] });
-            setKeyed(0);
-          }}
-        />
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          <ColumnHeading>Guests</ColumnHeading>
-          <Qty value={draft.ways} onChange={(ways) => set({ ways })} bounds={{ min: 2, max: most }} label="Guests" className="mb-3.5" />
-        </div>
-      )}
-      {draft.kind === "evenly" && <p className="text-sm text-fg-muted">Each guest pays an equal share of what is owed.</p>}
-      {draft.kind === "item" && (
-        <>
-          <p className="text-sm text-fg-muted">Tap an item to give it to Guest {guest + 1}, or share it between everyone.</p>
-          {loose.length > 0 && (
-            <p className="mt-4 rounded bg-chip-warning-bg p-3 text-sm text-chip-warning-fg">Assign every item before completing the split.</p>
-          )}
-        </>
-      )}
-    </>
-  );
+  const alert =
+    split.isError && request ? (
+      <p role="alert" className="text-base text-danger">
+        {failureOf(split.error)}
+      </p>
+    ) : null;
 
   const footer = (
     <>
-      <p className="min-w-0 flex-1 text-base text-fg-muted" aria-live="polite">
+      <p className="min-w-0 flex-1 text-base text-fg-2" aria-live="polite">
         {draft.kind === "item" && answer && (
           <>
-            Assigned <Money amount={money(answer.total.minor - (held?.amount.minor ?? 0))} className="font-bold text-fg" /> of <Money amount={answer.total} />
+            Assigned <Money amount={money(answer.total.minor - (held?.amount.minor ?? 0))} className="font-semibold text-fg" /> of{" "}
+            <Money amount={answer.total} />
           </>
         )}
         {draft.kind !== "item" && fresh && `${fresh.shares.length} shares`}
-        {block && loose.length === 0 && !split.isError && <span className="block text-sm">{block}</span>}
+        {block && !split.isError && <span className="block text-sm text-fg-3">{block}</span>}
+        {/* Said in the foot, not over the guests: the columns keep the height. */}
+        {partPaid && <span className="block text-sm text-fg-3">By item is for a bill with nothing paid yet.</span>}
       </p>
-      {/* Set widths only from 1280: on a tablet the words beside them want the room. */}
-      <Button onClick={onBack} size="charge" className="xl:w-40">
-        Back
-      </Button>
       <Button
         variant="primary"
         size="charge"
@@ -194,128 +170,106 @@ export function SplitPanel({ order, title, draft, onDraft, onUse, onBack }: Spli
     </>
   );
 
-  const cards = Array.from({ length: guests }, (_, payer) => {
+  const column = (payer: number) => {
     const share = answer?.shares.find((s) => s.payer === payer);
     const keyedHere = draft.kind === "amount" && payer < draft.amounts.length;
+    const name = payerLabel(draft.kind, payer, draft.amounts.length);
+    const lines = draftLines(draft, order.lines, payer, answer).map((l) => ({ ...l, onRemove: () => onDraft(unassign(draft, l.line.id, payer)) }));
     return (
-      <GuestCard
+      <GuestColumn
         key={payer}
         seat={payer + 1}
-        name={payerLabel(draft.kind, payer, draft.amounts.length)}
-        paid={false}
-        lines={linesOf(payer)}
+        name={name}
+        lines={lines}
+        note={columnNote(draft.kind, keyedHere)}
+        dueLabel="Due"
         due={share?.amount ?? (keyedHere ? money(draft.amounts[payer] ?? 0) : undefined)}
         settling={settling}
-        selected={draft.kind === "item" && payer === guest}
-        onSelect={draft.kind === "item" ? () => setPicked(payer) : undefined}
+        picked={draft.kind === "item" && payer === guest}
+        onPick={draft.kind === "item" ? () => setPicked(payer) : undefined}
       >
         {keyedHere && (
           <Button variant="ghost" onClick={() => set({ amounts: draft.amounts.filter((_, j) => j !== payer) })}>
-            Remove
+            Remove<span className="sr-only"> {name}</span>
           </Button>
         )}
-      </GuestCard>
+      </GuestColumn>
     );
-  });
+  };
 
   return (
-    <SplitFrame title={title} totalLabel={partPaid ? "Still owed" : "Total"} total={order.totals.balance_due} mode={modeSwitch} aside={aside} footer={footer}>
-      <div className="flex flex-col gap-5 short:gap-4">
-        {split.isError && request && (
-          <p role="alert" className="text-base text-danger">
-            {failureOf(split.error)}
-          </p>
-        )}
-
-        {draft.kind === "item" && (
-          <>
-            <div role="group" aria-label="Who the next item goes to" className="flex flex-wrap gap-2">
-              {Array.from({ length: draft.ways }, (_, payer) => {
-                const on = payer === guest;
-                const due = answer?.shares.find((s) => s.payer === payer)?.amount;
-                return (
+    <SplitFrame
+      title={title}
+      summary={summary}
+      backDisabled={backDisabled}
+      {...(backLabel ? { backLabel } : {})}
+      onBack={onBack}
+      guests={stepper}
+      mode={modeSwitch}
+      alert={alert}
+      footer={footer}
+    >
+      <GuestGrid>
+        {draft.kind === "item" && loose.length > 0 && (
+          <section aria-label="Unassigned items" className="flex min-w-0 flex-col rounded-card border border-dashed border-line-strong">
+            <div className="flex min-h-tap flex-col justify-center border-b border-line-soft px-4 py-3 short:py-2">
+              <ColumnHeading>Unassigned · {loose.length}</ColumnHeading>
+              <p className="mt-0.5 text-sm text-fg-2">Tap one to give it to Guest {guest + 1}.</p>
+            </div>
+            <ul className="grid content-start gap-2 p-2">
+              {loose.map((l) => (
+                <li key={l.id} className="flex items-stretch overflow-hidden rounded-button border border-line bg-raised">
                   <button
-                    key={payer}
                     type="button"
-                    aria-pressed={on}
-                    onClick={() => setPicked(payer)}
+                    aria-label={`Give ${l.name} to Guest ${guest + 1}`}
+                    onClick={() => onDraft(assign(draft, l.id, [guest]))}
+                    className={cx("flex min-h-tap min-w-0 flex-1 flex-col justify-center px-3 py-1 text-left hover:bg-raised-high", focusButton)}
+                  >
+                    {/* The name over its price, so Share keeps its room beside them in a narrow column. */}
+                    <span className="text-base">{l.qty > 1 ? `${l.qty} × ${l.name}` : l.name}</span>
+                    <Money amount={l.due} className="text-sm text-fg-2" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Share ${l.name} between every guest`}
+                    onClick={() => onDraft(assign(draft, l.id, everyone))}
                     className={cx(
-                      "flex min-h-tap items-center gap-2.5 rounded-pill border px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-                      on ? chosen : "border-line-strong bg-raised font-semibold text-fg hover:bg-raised-high",
+                      "min-h-tap shrink-0 border-l border-line-soft px-3 text-base font-semibold text-accent-text hover:bg-raised-high",
+                      focusButton,
                     )}
                   >
-                    {payerLabel("item", payer, 0)}
-                    {due && <Money amount={due} className={cx(settling && "opacity-50")} />}
+                    Share
                   </button>
-                );
-              })}
-            </div>
-
-            <section aria-label="Unassigned items">
-              <ColumnHeading>Unassigned items</ColumnHeading>
-              {loose.length === 0 ? (
-                <p className="text-sm text-fg-muted">Every item has a guest.</p>
-              ) : (
-                <ul className="grid gap-2.5">
-                  {loose.map((l) => (
-                    <li key={l.id} className="flex items-stretch gap-1 rounded border border-dashed border-line-strong bg-raised p-1">
-                      <button
-                        type="button"
-                        aria-label={`Give ${l.name} to Guest ${guest + 1}`}
-                        onClick={() => onDraft(assign(draft, l.id, [guest]))}
-                        className="flex min-h-tap min-w-0 flex-1 items-center gap-2.5 rounded-tight px-2.5 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-                      >
-                        <span className="min-w-0 flex-1">
-                          {l.qty} × {l.name}
-                        </span>
-                        <Money amount={l.due} className="font-bold" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Share ${l.name} between every guest`}
-                        onClick={() =>
-                          onDraft(
-                            assign(
-                              draft,
-                              l.id,
-                              Array.from({ length: draft.ways }, (_, i) => i),
-                            ),
-                          )
-                        }
-                        className="min-h-tap shrink-0 rounded-tight px-3 text-base font-semibold text-attention-text outline-offset-2 outline-focus hover:bg-attention-tint focus-visible:outline-2"
-                      >
-                        Share
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
-        <GuestGrid>
-          {cards}
-          {draft.kind === "amount" ? (
-            draft.amounts.length === 0 && <p className="text-base text-fg-muted">Key what the first guest pays, then add them.</p>
-          ) : (
-            <button
-              type="button"
-              disabled={draft.ways >= most}
-              onClick={() => {
-                set({ ways: draft.ways + 1 });
-                setPicked(draft.ways);
-              }}
-              className="flex min-h-40 flex-col items-center justify-center gap-2.5 rounded-card border border-dashed border-line-strong p-4 text-base font-semibold text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 disabled:opacity-40"
-            >
-              <UserPlusIcon aria-hidden="true" size={26} />
-              Add another guest
-            </button>
-          )}
-        </GuestGrid>
-      </div>
+        {Array.from({ length: guests }, (_, payer) => column(payer))}
+
+        {draft.kind === "amount" && (
+          <AmountChooser
+            guest={draft.amounts.length + 1}
+            keyed={money(keyed)}
+            full={draft.amounts.length >= maxWays - 1}
+            onKey={(k) => setKeyed((m) => applyAmountKey(m, k, order.totals.balance_due.minor))}
+            onAdd={() => {
+              set({ amounts: [...draft.amounts, keyed] });
+              setKeyed(0);
+            }}
+          />
+        )}
+      </GuestGrid>
     </SplitFrame>
   );
+}
+
+/** What a column with no lines says about its share. */
+function columnNote(kind: TillSplit, keyed: boolean): string | undefined {
+  if (kind === "evenly") return "An equal share of what is owed.";
+  if (kind === "amount") return keyed ? "The amount keyed for them." : "What the others leave.";
+  return "Nothing yet. Pick them, then tap an item.";
 }
 
 interface AmountChooserProps {
@@ -328,18 +282,22 @@ interface AmountChooserProps {
   onAdd: () => void;
 }
 
+/** By amount, the last column: the next guest's amount on the keypad, then Add guest. */
 function AmountChooser({ guest, keyed, full, onKey, onAdd }: AmountChooserProps) {
   return (
-    <div className="flex flex-col gap-3 short:gap-2">
+    <section
+      aria-label={`Guest ${guest} pays`}
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-dashed border-line-strong p-4 short:gap-2 short:p-3"
+    >
       <ColumnHeading>Guest {guest} pays</ColumnHeading>
-      <div className="-mt-1 flex min-h-charge items-center justify-end rounded border border-line-strong bg-raised px-4 outline-2 outline-offset-2 outline-focus">
+      <div className="flex min-h-charge items-center justify-end rounded border border-line-strong bg-raised px-4 outline-2 outline-offset-2 outline-focus">
         <Money amount={keyed} className="text-xl font-bold" />
       </div>
       <NumPad layout="amount" label={`What guest ${guest} pays`} onKey={onKey} />
       <Button disabled={keyed.minor <= 0 || full} onClick={onAdd}>
         Add guest
       </Button>
-      <p className="text-sm text-fg-muted">Whatever is left is one more guest&apos;s.</p>
-    </div>
+      <p className="text-sm text-fg-3">Whatever is left is one more guest&apos;s.</p>
+    </section>
   );
 }

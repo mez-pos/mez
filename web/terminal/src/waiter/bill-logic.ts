@@ -5,7 +5,7 @@
 // closed yet.
 
 import type { Money, OrderResponse, PaymentMethod, SplitKind, SplitResponse } from "../../../shared/api-types";
-import { payerLabel, type TillSplit } from "../tender/split-logic";
+import { payerLabel, type PaidShares, type TillSplit } from "../tender/split-logic";
 import { methodNames } from "../tender/tender-logic";
 
 /** The three ways to split, in the design's order and words. */
@@ -19,7 +19,7 @@ export const billModes: readonly { kind: TillSplit; label: string }[] = [
 export const billMethods: readonly PaymentMethod[] = ["upi", "card", "cash"];
 
 /** The shares paid on this tablet, and how each was. */
-export type PaidShares = ReadonlyMap<number, PaymentMethod>;
+export type { PaidShares };
 
 /** What a share is called. A bill nobody shares has one, and it is the bill. */
 export function shareName(kind: SplitKind, payer: number, amountsKeyed: number, count: number): string {

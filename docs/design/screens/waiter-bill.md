@@ -71,7 +71,7 @@ stay; the middle scrolls.
 | Action | Does | Emits | Then |
 |---|---|---|---|
 | The stepper | Counts the guests | | The rows and "each" redraw from the server |
-| By item, Custom | Opens the payment screen's split panel over this screen | | **Complete split** brings its shares back as rows |
+| By item, Custom | Opens the payment screen's split panel over this screen, the guests as columns (ADR-439); its arrow is **Back to the bill**, and there the mode reads By amount | | **Complete split** brings its shares back as rows |
 | Collect on a row | Makes it the share being collected | | Nothing keyed for the last one carries over |
 | A method | Chooses it | | Cash starts with nothing keyed |
 | A tip chip | Sets the tip | | The sum to ask for moves |

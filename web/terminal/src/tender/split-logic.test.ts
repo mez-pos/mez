@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, SplitResponse } from "../../../shared/api-types";
-import { assign, billed, looseShare, nextShare, payerLabel, requestFor, splitBlock, splitStale, unassign, unassigned, type SplitDraft } from "./split-logic";
+import {
+  assign,
+  billed,
+  draftLines,
+  draftFor,
+  looseShare,
+  nextShare,
+  payerLabel,
+  requestFor,
+  shareLines,
+  shareState,
+  splitBlock,
+  splitNames,
+  splitProgress,
+  splitStale,
+  unassign,
+  unassigned,
+  type SplitDraft,
+} from "./split-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -76,7 +94,7 @@ describe("assign and unassign", () => {
 const shares = (kind: SplitResponse["kind"], amounts: number[]): SplitResponse => ({
   kind,
   total: inr(amounts.reduce((a, b) => a + b, 0)),
-  shares: amounts.map((a, payer) => ({ payer, amount: inr(a), line_ids: [] })),
+  shares: amounts.map((a, payer) => ({ payer, amount: inr(a), lines: [] })),
 });
 
 describe("looseShare", () => {
@@ -147,5 +165,162 @@ describe("splitStale", () => {
   ];
   it.each(cases)("%s", (_n, paid, balance, want) => {
     expect(splitStale(split, new Set(paid), balance)).toBe(want);
+  });
+});
+
+describe("splitNames", () => {
+  it("names the three ways as the till offers them", () => {
+    expect([splitNames.item, splitNames.evenly, splitNames.amount]).toEqual(["By item", "Equally", "By amount"]);
+  });
+});
+
+describe("paid shares kept with how each was paid", () => {
+  const byMethod = new Map([[0, "upi" as const]]);
+  it("nextShare and splitStale read a map as well as a set", () => {
+    expect(nextShare(split, byMethod)).toBe(1);
+    expect(splitStale(split, byMethod, 700)).toBe(false);
+  });
+});
+
+// The table of three from the design (T09): a cappuccino each for guests 1
+// and 2, chai and toast for guest 3, and an idli vada of 110.00 shared by all.
+const table = [line(1, 19000), line(2, 19000), line(3, 7000), line(4, 32000), line(5, 11000), line(6, 0)];
+const answer: SplitResponse = {
+  kind: "item",
+  total: inr(88000),
+  shares: [
+    {
+      payer: 0,
+      amount: inr(22667),
+      lines: [
+        { line_id: 1, amount: inr(19000) },
+        { line_id: 5, amount: inr(3667) },
+      ],
+    },
+    {
+      payer: 1,
+      amount: inr(22667),
+      lines: [
+        { line_id: 2, amount: inr(19000) },
+        { line_id: 5, amount: inr(3667) },
+      ],
+    },
+    {
+      payer: 2,
+      amount: inr(42666),
+      lines: [
+        { line_id: 3, amount: inr(7000) },
+        { line_id: 4, amount: inr(32000) },
+        { line_id: 5, amount: inr(3666) },
+      ],
+    },
+  ],
+};
+
+describe("shareLines", () => {
+  it("is each line a share covers, with the server's part of it and how many share it", () => {
+    expect(shareLines(answer, 2, table).map((g) => [g.line.id, g.amount?.minor, g.sharedBy])).toEqual([
+      [3, 7000, 1],
+      [4, 32000, 1],
+      [5, 3666, 3],
+    ]);
+  });
+  it("leaves out a line the order no longer has, and is empty for a payer with none", () => {
+    expect(shareLines(answer, 0, table.slice(1)).map((g) => g.line.id)).toEqual([5]);
+    expect(shareLines(shares("evenly", [100, 100]), 0, table)).toEqual([]);
+  });
+});
+
+describe("draftLines", () => {
+  const d = draft({ kind: "item", ways: 3, payers: { 1: [0], 2: [1], 3: [2], 4: [2], 5: [0, 1, 2] } });
+  it("is the guest's lines from the draft, a shared one with the server's part", () => {
+    expect(draftLines(d, table, 0, answer).map((g) => [g.line.id, g.amount?.minor, g.sharedBy])).toEqual([
+      [1, 19000, 1],
+      [5, 3667, 3],
+    ]);
+  });
+  it("gives a line one guest has its whole figure before the server answers", () => {
+    expect(draftLines(d, table, 2, undefined).map((g) => [g.line.id, g.amount?.minor])).toEqual([
+      [3, 7000],
+      [4, 32000],
+      [5, undefined],
+    ]);
+  });
+  it("shows no part when the last answer shares the line between other guests, as many of them", () => {
+    const swapped = draft({ ...d, payers: { ...d.payers, 1: [0, 2], 3: [1], 5: [0, 1] } });
+    // The last answer had line 1 on guests 0 and 1, and line 5 on guests 0 and 1 as the draft does.
+    const asked: SplitResponse = {
+      ...answer,
+      shares: [
+        {
+          payer: 0,
+          amount: inr(13167),
+          lines: [
+            { line_id: 1, amount: inr(9500) },
+            { line_id: 5, amount: inr(5500) },
+          ],
+        },
+        {
+          payer: 1,
+          amount: inr(14500),
+          lines: [
+            { line_id: 1, amount: inr(9500) },
+            { line_id: 5, amount: inr(5500) },
+          ],
+        },
+        { payer: 2, amount: inr(0), lines: [] },
+      ],
+    };
+    // Line 1 is on guests 0 and 2 in the draft, on 0 and 1 in the answer: two either way, not the same two.
+    expect(draftLines(swapped, table, 0, asked).find((g) => g.line.id === 1)?.amount).toBeUndefined();
+    expect(draftLines(swapped, table, 0, asked).find((g) => g.line.id === 5)?.amount?.minor).toBe(5500);
+  });
+  it("shows no part for a shared line the last answer split another way", () => {
+    const twoWays = draft({ ...d, payers: { ...d.payers, 5: [0, 1] } });
+    expect(draftLines(twoWays, table, 0, answer).find((g) => g.line.id === 5)?.amount).toBeUndefined();
+  });
+  it("is nothing for another mode", () => {
+    expect(draftLines(draft({}), table, 0, answer)).toEqual([]);
+  });
+});
+
+describe("splitProgress", () => {
+  const cases: [string, number[], number, number][] = [
+    ["nothing paid", [], 0, 0],
+    ["the first guest", [0], 22667, 25],
+    ["two of three", [0, 2], 65333, 74],
+    ["every share", [0, 1, 2], 88000, 100],
+  ];
+  it.each(cases)("%s", (_n, paid, taken, percent) => {
+    expect(splitProgress(answer, new Set(paid))).toEqual({ taken, percent });
+  });
+  it("is nothing of a split of nothing", () => {
+    expect(splitProgress(shares("evenly", [0]), new Set())).toEqual({ taken: 0, percent: 0 });
+  });
+});
+
+describe("shareState", () => {
+  const paid = new Set([0]);
+  const cases: [string, number, number | null, string][] = [
+    ["a share paid", 0, 1, "paid"],
+    ["the share collected next", 1, 1, "next"],
+    ["a share after it", 2, 1, "waiting"],
+  ];
+  it.each(cases)("%s", (_n, payer, current, want) => {
+    expect(shareState(payer, paid, current)).toBe(want);
+  });
+});
+
+describe("draftFor", () => {
+  const byItem = draft({ kind: "item", ways: 3, payers: { 2: [0] } });
+  it("keeps by item on a bill with nothing paid", () => {
+    expect(draftFor(byItem, false)).toBe(byItem);
+  });
+  it("turns by item to equally once anything is paid, which the server would refuse, keeping the guests", () => {
+    expect(draftFor(byItem, true)).toEqual({ ...byItem, kind: "evenly" });
+  });
+  it("leaves the other ways alone", () => {
+    const evenly = draft({});
+    expect(draftFor(evenly, true)).toBe(evenly);
   });
 });

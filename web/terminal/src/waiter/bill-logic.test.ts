@@ -6,7 +6,7 @@ const inr = (minor: number) => ({ minor, currency: "INR" });
 const split = (amounts: number[], kind: SplitResponse["kind"] = "evenly"): SplitResponse => ({
   kind,
   total: inr(amounts.reduce((a, b) => a + b, 0)),
-  shares: amounts.map((minor, payer) => ({ payer, amount: inr(minor), line_ids: [] })),
+  shares: amounts.map((minor, payer) => ({ payer, amount: inr(minor), lines: [] })),
 });
 const order = (balance: number, status: OrderResponse["status"] = "open"): OrderResponse =>
   ({ status, totals: { balance_due: inr(balance) } }) as unknown as OrderResponse;

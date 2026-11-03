@@ -28,11 +28,19 @@ type splitResponse struct {
 }
 
 // shareResponse is one payer's part. Payer is 0-based; by guest, payer i is
-// seat i+1. LineIDs are the lines it covers, whole or in part.
+// seat i+1. Lines are the lines it covers, whole or in part, each with what
+// this share pays of it, so a guest's card can say its part of a shared
+// line: they sum to Amount. Empty for an even or amount split.
 type shareResponse struct {
-	Payer   int          `json:"payer"`
-	Amount  money.Amount `json:"amount"`
-	LineIDs []int64      `json:"line_ids"`
+	Payer  int                 `json:"payer"`
+	Amount money.Amount        `json:"amount"`
+	Lines  []shareLineResponse `json:"lines"`
+}
+
+// shareLineResponse is what a share pays of one line.
+type shareLineResponse struct {
+	LineID int64        `json:"line_id"`
+	Amount money.Amount `json:"amount"`
 }
 
 // splitOrder answers how a bill divides. It records nothing, so it takes
@@ -53,11 +61,11 @@ func (s *Server) splitOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res := splitResponse{Kind: req.Kind, Total: sp.Total, Shares: make([]shareResponse, len(sp.Shares))}
 	for i, sh := range sp.Shares {
-		ids := sh.LineIDs
-		if ids == nil {
-			ids = []int64{}
+		lines := make([]shareLineResponse, len(sh.Lines))
+		for j, l := range sh.Lines {
+			lines[j] = shareLineResponse{LineID: l.LineID, Amount: l.Amount}
 		}
-		res.Shares[i] = shareResponse{Payer: sh.Payer, Amount: sh.Amount, LineIDs: ids}
+		res.Shares[i] = shareResponse{Payer: sh.Payer, Amount: sh.Amount, Lines: lines}
 	}
 	writeJSON(w, s.log, http.StatusOK, res)
 }

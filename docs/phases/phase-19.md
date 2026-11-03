@@ -162,9 +162,13 @@ touches it builds that repository too.
   **Send the e-bill moved to Task 15** (2026-11-03): it is the guest
   receipt page reached from the invoice's QR, which Task 15 builds, and
   today's page answers only a table's own code, not a counter sale.
-- [ ] **Task 10 - Split.** Guests as columns with their items and what they
+- [x] **Task 10 - Split.** Guests as columns with their items and what they
   owe, "Shared by 3" on shared lines, the paise on the last guest, one
-  progress bar, "Change the split"; by item, equally, by amount.
+  progress bar, "Change the split"; by item, equally, by amount. **Done
+  2026-11-03 (ADR-439):** the paise stay where the domain puts them (the
+  earlier guests carry an odd paisa, so the last guest's part is the one
+  that differs, as the comp's own figures do); each guest's part of a
+  shared line comes from the server.
 - [ ] **Task 11 - Tables.** Tiles sized by seats; Free, Seated, Ordered,
   Paying, To clear and Paid each a fill and a word, Paid distinct from
   Free; Late and Wants-to-order badges; the panel with per-line kitchen

@@ -50,7 +50,19 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 9b: after payment**, 2026-11-03 (ADR-438). Three till
+**Phase 19, Task 10: split**, 2026-11-03 (ADR-439). The guests are the
+layout: on the Split tab the order's rail steps aside and each guest is a
+column (four at 1024, five at 1366) with their lines and what they owe.
+A shared line says "Shared by 3" with that guest's part, the server's:
+`payment.Share` names each line with its part now (`lines: [{line_id,
+amount}]` in the split's answer, in place of `line_ids`), and the odd
+paisa stays on the earlier guests (₹70.00 three ways is 23.34, 23.33,
+23.33). By item, the items nobody has yet are a column of their own. In
+use: Paid · Cash and Collected, Next in ink, Waiting, one green bar
+("₹223.34 of ₹610.00 paid") and Change the split, which opens on Equally
+once anything is paid. "Custom amounts" is "By amount". The waiter's
+bill opens the same panel. Nothing scrolls at 768 in any mode.
+Before it, **Phase 19, Task 9b: after payment**, 2026-11-03 (ADR-438). Three till
 settings travel with the menu: Fast Cash (exact cash pays in one tap,
 "Pay exact" in ink, only with no tip), the receipt ("print" with the
 payment, or "none": only on asking, the drawer still opening for cash
@@ -59,25 +71,21 @@ paid panel says Paid · Cash, the amount, "Call #0028", Cash, Change,
 Invoice, the receipt choice (No receipt and Print, which prints the
 original once by `receipt.printed`, or Print a copy) and "Next order in
 8 s" with Stay. Send the e-bill moved to Task 15.
-Before it, **Phase 19, Task 9a: tender on one screen**, 2026-11-03 (ADR-437). Cash,
-Card, UPI and Split are one row of tabs in place of the 3-step crumb and
-the method tiles; Split opens its card under them. The amount is compact,
-the quick amounts name "Exact" first, and the tip is one row (5%, 10%,
-15%, Custom, which the pad types into). The pad sits beside them, and the
-change is in the foot in green. A six-dish bill shows everything with
-nothing to scroll at 1024x768, 1366x768 and 1920x1080. No serif. The
-payment logic is untouched.
 
 ## Next task
 
-**Phase 19, Task 10: split.** Guests as columns with their items and
-what they owe, "Shared by 3" on shared lines, the paise on the last
-guest, one progress bar, "Change the split"; by item, equally, by
-amount. The split is the payment's Split tab: `SplitPanel.tsx` (making
-it), `SplitParts.tsx`, `SplitShares.tsx` (a split in use) and
-`split-logic.ts` in `web/terminal/src/tender/`; the doc is "The Split
-tab" in `terminal-tender.md`; the plan's words are under "Tender and
-split" in `docs/design/redesign-2026-11-03.md`.
+**Phase 19, Task 11: tables.** Tiles sized by seats; Free, Seated,
+Ordered, Paying, To clear and Paid each a fill and a word, Paid distinct
+from Free (an ink outline with a dark head band for Ordered, never a
+solid black tile; Paid a solid green with white text: tokens.md's
+"Tables' six states"); Late and Wants-to-order badges; the panel with
+per-line kitchen status and Add, Send, Bill, Pay, Move, Join, Fire; the
+list keeps Balance at 1024 (TBS-5). The code is
+`web/terminal/src/floor/` (`FloorPlan.tsx`, `TablePanel.tsx`,
+`TableList.tsx`, `tones.ts`, `floor-logic.ts`); the doc is
+`terminal-floor.md`; the plan's words are under "Tables and open orders"
+in `docs/design/redesign-2026-11-03.md`, and the comp is T12 in
+`new-claude-design/mez Terminal Floor and Shift.dc.html`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -334,4 +342,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 9 done, ADR-426 to ADR-438; Task 10 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 10 done, ADR-426 to ADR-439; Task 11 next)

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 9a: tender on one screen**, 2026-11-03 (ADR-437). Cash,
+Card, UPI and Split are one row of tabs in place of the 3-step crumb and
+the method tiles; Split opens its card under them. The amount is compact,
+the quick amounts name "Exact" first, and the tip is one row (5%, 10%,
+15%, Custom, which the pad types into). The pad sits beside them, and the
+change is in the foot in green. A six-dish bill shows everything with
+nothing to scroll at 1024x768, 1366x768 and 1920x1080. No serif. The
+payment logic is untouched.
+
 **Phase 19, Task 8: find**, 2026-11-03 (ADR-436). A dish can have a
 shortcode (migration 00060; up to 8 letters and digits, not digits
 alone, unique per venue), set in the back office's item form and shown

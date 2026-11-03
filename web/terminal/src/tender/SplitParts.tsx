@@ -1,178 +1,215 @@
-// What the split step is drawn from (D08a), while a split is being made and
-// once it is in use: the frame (a title bar with the mode, a column for what
-// the mode needs, the guests, a footer bar), one guest's card, and the pill
-// saying whether they have paid.
+// What the split is drawn from (T09, Phase 19 Task 10, ADR-439): the frame
+// (a head with the way back, the bill in one line, the guests and the mode;
+// the guests as columns; a foot along the bottom, as the payment's is), one
+// guest's column, and the word saying where their share stands.
+//
+// Guests are the layout: each is a column with their lines and what they
+// owe, so the split reads as the table sees it. The tab takes the whole
+// width (the order's rail steps aside), so four guests stand side by side
+// at 1024 and five at 1366.
 
-import { XIcon } from "lucide-react";
+import { ArrowLeftIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Money as Amount } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { selectedRing } from "../../../shared/ui/focus";
+import { focusButton, selectedRing } from "../../../shared/ui/focus";
+import type { GuestLine, ShareState } from "./split-logic";
+
+/** The payment's own side padding, so the split lines up with the tabs over it and the foot under it. */
+const sides = "px-4 xl:px-6 2xl:px-7";
 
 interface SplitFrameProps {
   /** "Table T4", or how the order is served. */
   title: string;
-  /** What is being split, named: "Total", or "Still owed" after a payment. */
-  totalLabel: string;
-  total: Amount;
+  /** The bill in one line: what is split, and how many guests or how many have paid. */
+  summary: ReactNode;
+  /** Held while a payment's answer is out: leaving would lose the question. */
+  backDisabled: boolean;
+  /** Where the arrow goes, said aloud: "Back to order", or the waiter's "Back to the bill". */
+  backLabel?: string;
+  onBack: () => void;
+  /** How many guests, while the split is made. */
+  guests?: ReactNode;
   /** The mode: a control to choose it while the split is made, its name once it is in use. */
   mode: ReactNode;
-  /** What the mode needs: how many guests, a keypad, how many shares are paid. */
-  aside: ReactNode;
+  /** A refusal, over the guests. */
+  alert?: ReactNode;
   footer: ReactNode;
-  /** The wide column: by item the items still to give out, then the guests. */
+  /** The guests' columns. */
   children: ReactNode;
 }
 
-export function SplitFrame({ title, totalLabel, total, mode, aside, footer, children }: SplitFrameProps) {
+export function SplitFrame({ title, summary, backDisabled, backLabel = "Back to order", onBack, guests, mode, alert, footer, children }: SplitFrameProps) {
   return (
-    <section aria-label="Split bill" className="flex min-h-96 flex-1 flex-col overflow-hidden rounded-sheet border border-line bg-canvas shadow-card">
-      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-3.5 gap-y-1 border-b border-line bg-chrome px-6 py-1 short:min-h-14 short:px-4">
-        {/* Below 1280 "Split bill" gives way so the mode fits on the one row: the tabs above say it. */}
-        <h2 className="min-w-0 truncate font-serif text-xl">
-          <span className="max-xl:sr-only">Split bill · </span>
-          {title}
-        </h2>
+    <section aria-label="Split bill" className="flex min-h-0 flex-1 flex-col">
+      <header className={cx("flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2", sides)}>
+        <button
+          type="button"
+          aria-label={backLabel}
+          disabled={backDisabled}
+          onClick={onBack}
+          className={cx(
+            "flex size-tap shrink-0 items-center justify-center rounded-button border border-line bg-raised text-fg hover:bg-raised-high disabled:opacity-40",
+            focusButton,
+          )}
+        >
+          <ArrowLeftIcon aria-hidden="true" size={20} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-title text-title leading-tight">Split {title}</h2>
+          <p className="mt-0.5 text-sm text-fg-3">{summary}</p>
+        </div>
+        {guests}
         {mode}
-        <p className="ml-auto flex shrink-0 items-baseline gap-2 text-base text-fg-muted">
-          {totalLabel} <Money amount={total} className="font-bold text-fg" />
-        </p>
       </header>
-      <div className="flex min-h-0 flex-1">
-        <aside className="w-panel shrink-0 overflow-y-auto border-r border-line bg-chrome p-5 short:p-4">{aside}</aside>
-        <div className="min-w-0 flex-1 overflow-y-auto p-5 short:p-4">{children}</div>
-      </div>
-      <footer className="flex min-h-20 shrink-0 flex-wrap items-center gap-3.5 border-t border-line bg-chrome px-6 py-3 short:min-h-0 short:px-4 short:py-2">
-        {footer}
-      </footer>
+      {alert && <div className={cx("mt-3 shrink-0", sides)}>{alert}</div>}
+      {/* The columns scroll, not the page: the foot stays put. A hair of padding keeps a focus ring clear of the edge. */}
+      <div className={cx("mt-4 min-h-0 flex-1 overflow-y-auto pb-4 pt-1 short:mt-3 short:pb-3", sides)}>{children}</div>
+      <footer className={cx("flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-canvas py-3.5 short:py-2", sides)}>{footer}</footer>
     </section>
   );
 }
 
-/** The guests' cards, as many across as the column holds. */
+/**
+ * The guests' columns, as many across as the width holds. One row of them
+ * stretches to the foot, so every Collect sits on one line; more rows share
+ * the height, and each is never less than what it holds.
+ */
 export function GuestGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] content-start gap-4">{children}</div>;
+  return <div className="grid min-h-full auto-rows-[1fr] grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">{children}</div>;
 }
 
-/** How a chosen mode, or the guest the next item goes to, is drawn. */
-export const chosen = "border-accent bg-accent-tint font-bold text-accent-text";
-
-/** The small capital heading over a group. */
+/** The small capital heading over a column. */
 export function ColumnHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mb-3.5 text-meta font-bold uppercase text-fg-muted">{children}</h3>;
+  return <h3 className="text-meta font-semibold uppercase text-fg-3">{children}</h3>;
 }
 
-/** A line on a guest's card. */
-export interface ShareLine {
-  id: number;
-  /** "1 × Chicken Biryani". */
-  label: string;
-  /** The line's own figure, when this guest alone pays for it. */
-  amount: Amount | null;
-  /** How many guests share it, when more than one. */
-  sharedBy: number;
+/** A line on a guest's column, with what can be done to it while the split is made. */
+export interface ShareLine extends GuestLine {
   /** Takes this guest off the line. Absent once the split is in use. */
   onRemove?: (() => void) | undefined;
 }
 
-interface GuestCardProps {
+interface GuestColumnProps {
   /** Counted from one. */
   seat: number;
   name: string;
-  paid: boolean;
+  /** Where the share stands once the split is in use; nothing while it is made. */
+  state?: ShareState;
   lines: readonly ShareLine[];
+  /** Said where there are no lines: "An equal share". */
+  note?: string | undefined;
+  /** "Due", or "Paid · UPI". */
+  dueLabel: string;
   /** The server's figure for this guest, once it has answered. */
   due: Amount | undefined;
   /** The figure shown is the last answer, and the next is on its way. */
   settling?: boolean;
   /** The guest the next item tapped goes to. */
-  selected?: boolean;
-  onSelect?: (() => void) | undefined;
+  picked?: boolean;
+  onPick?: (() => void) | undefined;
   /** Collect, or Remove: what can be done with this share. */
   children?: ReactNode;
 }
 
-export function GuestCard({ seat, name, paid, lines, due, settling = false, selected = false, onSelect, children }: GuestCardProps) {
+export function GuestColumn({ seat, name, state, lines, note, dueLabel, due, settling = false, picked = false, onPick, children }: GuestColumnProps) {
+  // The guest the next item goes to, or the share collected next, is the one in ink.
+  const ink = picked || state === "next";
   const title = (
     <>
       <span
         aria-hidden="true"
         className={cx(
           "flex size-9 shrink-0 items-center justify-center rounded-round text-base font-bold",
-          paid || selected ? "bg-accent-tint text-accent-text" : "bg-sunken text-fg-muted",
+          ink ? "bg-accent text-accent-fg" : state === "paid" ? "bg-chip-success-bg text-chip-success-fg" : "bg-sunken text-fg",
         )}
       >
         {seat}
       </span>
-      <span className="min-w-0 truncate text-lg font-bold text-fg">{name}</span>
+      <span className="min-w-0 flex-1 truncate text-lg font-semibold text-fg">{name}</span>
     </>
   );
   return (
-    <article aria-label={name} className={cx("flex flex-col rounded-card border bg-raised p-4", selected ? cx("border-accent", selectedRing) : "border-line")}>
-      <div className="flex items-center gap-2.5">
-        {onSelect ? (
+    <article aria-label={name} className={cx("flex min-w-0 flex-col rounded-card border border-line bg-raised shadow-card", ink && selectedRing)}>
+      <div className="flex items-center gap-2.5 border-b border-line-soft px-4 py-3 short:py-2">
+        {onPick ? (
           <button
             type="button"
-            aria-pressed={selected}
-            onClick={onSelect}
-            className="-m-1 flex min-h-tap min-w-0 flex-1 items-center gap-2.5 rounded p-1 text-left outline-offset-2 outline-focus focus-visible:outline-2"
+            aria-pressed={picked}
+            onClick={onPick}
+            className={cx("-m-1 flex min-h-tap min-w-0 flex-1 items-center gap-2.5 rounded-button p-1 text-left", focusButton)}
           >
             {title}
           </button>
         ) : (
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">{title}</div>
+          <div className="flex min-h-tap min-w-0 flex-1 items-center gap-2.5">{title}</div>
         )}
-        <SharePill paid={paid} />
+        {state && <SharePill state={state} />}
       </div>
 
-      <div className="mt-3 grid gap-2 text-base">
-        {lines.length > 0 && (
-          <ul className="grid gap-1">
+      <div className="flex-1 px-4 py-1">
+        {lines.length > 0 ? (
+          <ul>
             {lines.map((l) => (
-              <li key={l.id} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1">
-                  {l.label}
-                  {l.sharedBy > 1 && <span className="block text-sm text-fg-muted">Shared by {l.sharedBy}</span>}
-                </span>
-                {l.amount && <Money amount={l.amount} />}
-                {l.onRemove && (
-                  <button
-                    type="button"
-                    aria-label={`Take ${l.label} off ${name}`}
-                    onClick={l.onRemove}
-                    className="flex size-tap shrink-0 items-center justify-center rounded-round text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-                  >
-                    <XIcon aria-hidden="true" size={18} />
-                  </button>
-                )}
-              </li>
+              <LineRow key={l.line.id} line={l} guest={name} settling={settling} />
             ))}
           </ul>
+        ) : (
+          note && <p className="py-2.5 text-sm text-fg-3">{note}</p>
         )}
-        {lines.length > 0 && <div aria-hidden="true" className="h-px bg-line-soft" />}
-        <div className="flex items-baseline justify-between gap-3">
-          <strong>Due</strong>
-          {due ? <Money amount={due} variant="heading" className={cx(settling && "opacity-50")} /> : <span className="text-fg-muted">…</span>}
-        </div>
       </div>
 
-      {children && <div className="mt-4 grid">{children}</div>}
+      <div className="border-t border-line-soft px-4 pb-4 pt-3 short:pb-3 short:pt-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-sm text-fg-2">{dueLabel}</span>
+          {due ? <Money amount={due} className={cx("font-title text-title", settling && "opacity-50")} /> : <span className="text-title text-fg-3">…</span>}
+        </div>
+        {children && <div className="mt-3 grid short:mt-2">{children}</div>}
+      </div>
     </article>
   );
 }
 
-/** Paid or Pending: a colour and a word (tokens.md). */
-function SharePill({ paid }: { paid: boolean }) {
+/** One of a guest's lines: its name, "Shared by 3" or its choices under it, and this guest's part of it. */
+function LineRow({ line: l, guest, settling }: { line: ShareLine; guest: string; settling: boolean }) {
+  // "2 × Filter coffee"; one of a thing is just its name, as the design draws it.
+  const label = l.line.qty > 1 ? `${l.line.qty} × ${l.line.name}` : l.line.name;
+  const under = [l.sharedBy > 1 ? `Shared by ${l.sharedBy}` : null, ...(l.line.modifiers ?? []).map((m) => m.name)].filter(Boolean).join(" · ");
   return (
-    <span
-      className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3 py-1 text-sm font-semibold",
-        paid ? "border-chip-success-border bg-chip-success-bg text-chip-success-fg" : "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
+    <li className="flex items-center gap-2 border-b border-line-soft py-2 last:border-b-0">
+      <span className="min-w-0 flex-1 text-base">
+        {label}
+        {under && <span className="block text-sm text-fg-3">{under}</span>}
+      </span>
+      {l.amount ? <Money amount={l.amount} className={cx(settling && "opacity-50")} /> : <span className="text-fg-3">…</span>}
+      {l.onRemove && (
+        <button
+          type="button"
+          aria-label={`Take ${label} off ${guest}`}
+          onClick={l.onRemove}
+          className={cx("-mr-3 flex size-tap shrink-0 items-center justify-center rounded-button text-fg-3 hover:bg-raised-high", focusButton)}
+        >
+          <XIcon aria-hidden="true" size={18} />
+        </button>
       )}
-    >
+    </li>
+  );
+}
+
+const pills: Readonly<Record<ShareState, { word: string; tone: string }>> = {
+  paid: { word: "Paid", tone: "border-chip-success-border bg-chip-success-bg text-chip-success-fg" },
+  next: { word: "Next", tone: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg" },
+  waiting: { word: "Waiting", tone: "border-chip-neutral-border bg-chip-neutral-bg text-chip-neutral-fg" },
+};
+
+/** Paid, Next or Waiting: a colour and a word, drawn as a chip is (tokens.md). */
+function SharePill({ state }: { state: ShareState }) {
+  const { word, tone } = pills[state];
+  return (
+    <span className={cx("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-tight border px-2 py-1 text-meta font-semibold uppercase", tone)}>
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-round bg-current" />
-      {paid ? "Paid" : "Pending"}
+      {word}
     </span>
   );
 }

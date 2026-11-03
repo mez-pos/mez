@@ -20,7 +20,8 @@ glance what is still owed and what change to hand back.
 
 Inside the frame (`terminal-shell.md`), from **Pay** on the order screen or
 **Settle bill** on Tables. The order is down the left, the work in the
-middle, and once the bill is paid a panel on the right.
+middle, and once the bill is paid a panel on the right. On the Split tab
+the order steps aside and the guests take the width (ADR-439).
 
 - **The order, `w-rail`, chrome:** **Back to order**; where it is in the
   serif ("Table T4") with how it is served as a pill; the guests and the
@@ -93,40 +94,59 @@ amount went.
   change to return, "₹553.00 is still owed on this bill.", and **Next
   payment** or **Next share**.
 
-**The Split tab** (D08a), a card filling the middle under the tabs:
+**The Split tab** (T09, ADR-439): the guests are the layout, each a column
+with their lines and what they owe, so the split reads as the table sees
+it. The order's rail steps aside on this tab: its lines are in the
+columns, and the bill's figure is in the head.
 
-- **The head:** "Split bill · Table T4", the mode, and the total, or "Still
-  owed" after a payment. The mode is a segmented control (ADR-381): **By
-  item**, **Equally**, **Custom amounts**, the chosen one the green tint,
-  their icons from 1280px. Below 1280px "Split bill ·" gives way (it is
-  still read aloud) so the head stays one row: the tabs above say it.
-- **Left, a column (`w-panel`) for what the mode needs:**
-  - By item: **Guests** on a stepper (2 to 19), "Tap an item to give it to
-    Guest 1, or share it between everyone.", and "Assign every item before
-    completing the split." while any is left.
-  - Equally: Guests on a stepper (2 to 20).
-  - Custom amounts: "Guest 1 pays", the pad and **Add guest**; what is left
-    is one more guest, "The rest".
-  - Once anything is paid, "By item is for a bill with nothing paid yet."
-- **Right, the wide column.** By item it starts with the work (ADR-381): the
-  guests as a row of chips, "Guest 1 ₹190.00", the picked one the green
-  tint, then **Unassigned items**, each a button that gives it to the guest
-  picked and a **Share** that gives it to every guest. Under them, and in
-  every mode, **a card for each guest**, as many across as the column holds:
-  their number and name, **Pending** or **Paid**, their items (an item
-  shared says between how many), and **Due**. By item a card is tapped to
-  pick that guest too. **Add another guest** after the last.
-- **The foot:** what is in the way, **Back**, and **Complete split**.
-- **A split in use:** the mode named in the head as a plain pill; the same
-  cards, with **Collect ₹355.00** on each not yet paid, the next one green;
-  "1 of 3 paid" and **Change the split** in the left column. Collect goes to
-  the payment tab for that share alone, which carries a strip saying whose share it
-  is and **All shares**.
+- **The head, one row:** a back arrow (**Back to order**, as the rail's,
+  held while a payment's answer is out); "Split Table T4" with one line
+  under it, "₹610.00 · 3 guests" while the split is made ("₹386.66 still
+  owed · 3 guests" once anything is paid) and "₹610.00 · 1 of 3 paid ·
+  ₹386.66 still owed" once it is in use; **Guests** on a stepper (2 to
+  19 by item, 2 to 20 equally); and the mode, a segmented control: **By
+  item**, **Equally**, **By amount**, the chosen one in ink, their icons
+  from 1280px. Once anything is paid By item is shut and the split opens
+  on Equally, keeping the guests.
+- **The guests, as columns** (`auto-fill` on a 14rem floor: four at 1024,
+  five at 1366, seven at 1920). One row stretches to the foot, so the
+  buttons at the foot of each column sit on one line. A column: the
+  guest's number in a round avatar and their name; their lines, each its
+  name ("2 × Filter coffee" only above one), "Shared by 3" and its choices
+  under it, and what this guest pays of it, the server's part (the earlier
+  guests carry an odd paisa: ₹70.00 three ways is ₹23.34, ₹23.33, ₹23.33);
+  then **Due** and the figure.
+- **By item**, the items nobody has yet are a dashed column of their own,
+  first: "Unassigned · 6", "Tap one to give it to Guest 2.", each item its
+  name over its price, a button that gives it to the guest picked, and
+  **Share**, which gives it to every guest. A guest's column head is tapped
+  to pick them (their avatar in ink, the column ringed in ink); each of
+  their lines has × to take them off it, back to Unassigned when nobody is
+  left on it. A column with nothing says "Nothing yet. Pick them, then tap
+  an item."
+- **Equally**, each column says "An equal share of what is owed."
+- **By amount**, the last column is the next guest's: "Guest 2 pays", the
+  amount, the pad and **Add guest**; each guest keyed has **Remove**, and
+  what is left is one more column, "The rest".
+- **The foot**, where the payment's is: "Assigned ₹470.00 of ₹610.00" (by
+  item) or "3 shares", what is in the way ("Assign every item before
+  completing the split.", "Guest 2 has nothing to pay. Give them an item or
+  take a guest off."), "By item is for a bill with nothing paid yet." when
+  that is so, and **Complete split** in ink.
+- **A split in use:** the mode named in the head, not chosen; the same
+  columns, each with a chip, **Paid**, **Next** (mustard) or **Waiting**.
+  The next is ringed in ink, its avatar in ink, and its **Collect ₹173.33**
+  is the one ink button; a waiting one's Collect is plain and can still be
+  taken first. A paid column says "Paid · Cash" (how that share was paid)
+  over its figure and **Collected**, in the success tint, where Collect
+  was. The foot: one green bar and "₹223.34 of ₹610.00 paid", and **Change
+  the split**. Collect goes to the payment tab for that share alone, which
+  carries a strip saying whose share it is and **All shares**.
 
-**At 1024x768 and 1366x768** the split card fills the middle under the
-tabs, its head, padding and foot trimmed (`short:`). By item, the
-chips and four or more unassigned items show without a scroll; the guests'
-cards are under them, one across at 1024 and two at 1366.
+**At 1024x768 and 1366x768** nothing on the Split tab scrolls in any mode:
+three guests and the Unassigned column side by side at 1024, the foot in
+view. More guests than the width holds wrap to a second row, and the
+columns scroll above the foot.
 
 **Paid** (ADR-438):
 
@@ -181,9 +201,11 @@ cards are under them, one across at 1024 and two at 1366.
     sends the same key; changing the method, an amount, the tip or the
     reference makes a new payment with a new key (`attemptKey`).
 - `POST /api/v1/orders/{id}/split` `{kind, ways, amounts, items}` answers the
-  total and one share per payer. It records nothing. Asked again on every
-  change and whenever the order moves; the last answer stays up, dimmed,
-  while the next is on its way. Equally and Custom amounts divide the
+  total and one share per payer, each with `lines`: the lines it covers and
+  what it pays of each (`{line_id, amount}`, summing to the share; empty
+  for Equally and By amount; ADR-439). It records nothing. Asked again on
+  every change and whenever the order moves; the last answer stays up,
+  dimmed, while the next is on its way. Equally and By amount divide the
   balance; By item divides the lines, so it is refused once money is taken
   and the mode is shut then.
 - **A share is paid whole, in one payment.** Card and UPI take exactly it;
@@ -228,10 +250,14 @@ cards are under them, one across at 1024 and two at 1366.
 | Collect by Card or UPI | Starts the wait; nothing is sent | | The Waiting card |
 | Mark as paid | Sends the payment, with the reference | `payment.tendered` | As above. Refused: the Not recorded card |
 | Cancel (waiting) | Nothing recorded | | Back to the amount |
-| Split (the tab) | Opens the split, By item, 2 guests (Equally once anything is paid) | | The cards come from the server |
-| Complete split | Fixes the shares | | Collect on each card; Guest 1's is next |
-| Collect on a card | The payment tab for that share | | Paid, the card says so and the next share is green |
-| Change the split | Drops the split | | The whole balance again |
+| Split (the tab) | Opens the split, By item, 2 guests (Equally once anything is paid) | | The order's rail steps aside; the figures come from the server |
+| A guest's column head (by item) | Picks the guest the next item goes to | | Ringed in ink |
+| An unassigned item | Gives it to the guest picked | | Their column gains it; Assigned moves |
+| Share | Gives the item to every guest | | "Shared by 3" and each one's part on every column |
+| × on a guest's line | Takes that guest off the line | | Back to Unassigned when nobody is left on it |
+| Complete split | Fixes the shares | | Collect on each column; Guest 1's is next |
+| Collect on a column | The payment tab for that share | | Paid: the column says how, Collected, and the next is in ink; the bar moves |
+| Change the split | Drops the split | | The whole balance again, on Equally once anything is paid |
 | The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | The paid screen |
 | Print (the receipt, venue prints on asking) | Prints the original receipt, once | `receipt.printed` | Print a copy takes its place. No receipt printer: "There is no printer set up for this..." and nothing recorded |
 | Print a copy | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
@@ -272,12 +298,11 @@ cards are under them, one across at 1024 and two at 1366.
   collect, Change to return (in the foot and the cards), and the amount
   paid.
 - No fixed-width column: the order and paid panels take `w-rail`, the pad
-  `--panel` (or `--side` from 1536px), the tip `--rail` from 1536px, the
-  split's left column `w-panel`; the quick amounts and the guests' cards are
-  `auto-fill` grids (tokens.md, ADR-381).
-- One green commit per view: the paying button, Mark as paid, Complete split,
-  or the next share's Collect. Next order is terracotta: it starts something,
-  it does not take money.
+  `--panel` (or `--side` from 1536px), the tip `--rail` from 1536px; the
+  quick amounts and the guests' columns are `auto-fill` grids (tokens.md,
+  ADR-381, ADR-439).
+- One primary in ink per view: the paying button, Mark as paid, Complete
+  split, or the next share's Collect; on the paid panel, Next order.
 - A tip is never added into the amount the server records. The button names
   the sum the guest hands over, because that is what a card machine is keyed
   with, and the payment row shows the two apart.

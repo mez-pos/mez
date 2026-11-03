@@ -277,12 +277,15 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
 
   if (making) {
     return (
-      <div className="flex min-w-0 flex-1 flex-col px-5 py-4">
+      // The split draws its own sides and its foot along the bottom, as on the till.
+      <div className="flex min-w-0 flex-1 flex-col pt-4">
         <SplitPanel
           order={order}
           title={title}
           draft={draft}
           onDraft={setDraft}
+          backDisabled={busy}
+          backLabel="Back to the bill"
           onUse={(made, keyed) => {
             setSettled({ split: made, amountsKeyed: keyed });
             setPaid(nobodyPaid);

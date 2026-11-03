@@ -41,10 +41,18 @@ var (
 
 // Share is what one payer owes.
 type Share struct {
-	Payer   int          // 0-based
-	Amount  money.Amount // settles the bill
-	Tip     money.Amount // on top of Amount, owed to staff; zero until WithTips
-	LineIDs []int64      // by item or guest: the lines this share covers, in part or whole
+	Payer  int          // 0-based
+	Amount money.Amount // settles the bill
+	Tip    money.Amount // on top of Amount, owed to staff; zero until WithTips
+	Lines  []LinePart   // by item or guest: what this share pays of each line it covers; they sum to Amount
+}
+
+// LinePart is what one share pays of one line: the whole line, or its part
+// of a line shared with others. A line's parts, across the shares, sum to
+// the line.
+type LinePart struct {
+	LineID int64
+	Amount money.Amount
 }
 
 // Split is a bill divided between payers. Its shares' Amounts sum to Total
@@ -73,9 +81,32 @@ func (s Split) Check() error {
 		if sum, err = sum.Add(sh.Amount); err != nil {
 			return fmt.Errorf("payer %d: %w", i, err)
 		}
+		if err := sh.checkLines(); err != nil {
+			return fmt.Errorf("payer %d: %w", i, err)
+		}
 	}
 	if sum != s.Total {
 		return fmt.Errorf("%w: shares sum to %d, the bill is %d", ErrMismatch, sum.Minor, s.Total.Minor)
+	}
+	return nil
+}
+
+// checkLines holds a share that names its lines to them: what it pays of
+// each sums to its amount, so a guest's card never says one figure and asks
+// for another. An even or amount split names no lines.
+func (sh Share) checkLines() error {
+	if len(sh.Lines) == 0 {
+		return nil
+	}
+	sum := money.Amount{Minor: 0, Currency: sh.Amount.Currency}
+	for _, l := range sh.Lines {
+		var err error
+		if sum, err = sum.Add(l.Amount); err != nil {
+			return fmt.Errorf("line %d: %w", l.LineID, err)
+		}
+	}
+	if sum != sh.Amount {
+		return fmt.Errorf("%w: its lines come to %d, the share is %d", ErrMismatch, sum.Minor, sh.Amount.Minor)
 	}
 	return nil
 }
@@ -101,7 +132,7 @@ func (s Split) WithTips(tips []money.Amount) (Split, error) {
 			return Split{}, fmt.Errorf("%w: tip %d is %d %s", ErrInvalidSplit, i, tips[i].Minor, tips[i].Currency)
 		}
 		sh.Tip = tips[i]
-		sh.LineIDs = append([]int64(nil), sh.LineIDs...)
+		sh.Lines = append([]LinePart(nil), sh.Lines...)
 		out.Shares[i] = sh
 	}
 	return out, out.Check()

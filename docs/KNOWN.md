@@ -10,6 +10,29 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Split: guests as columns** (ADR-439, Phase 19 Task 10; 2026-11-03).
+  Seen on the demo venue at 1366x768, 1024x768 and 1920x1080: a ₹610.00
+  counter sale split by item three ways with the chai shared (₹23.34,
+  ₹23.33, ₹23.33 on the three columns), the Unassigned column emptying,
+  Complete split, Guest 1 collected in cash, then Paid · Cash and
+  Collected, Next in ink, Waiting, the bar at 36% and the head's "1 of 3
+  paid · ₹386.66 still owed"; Change the split opening on Equally; By
+  amount with ₹150.00 keyed. Nothing scrolls in any mode at 768 and the
+  foot is always in view. The waiter's split on T9 at 1024 and 1366, and
+  its arrow back to the bill. **Not seen:** four or more guests at 1024,
+  which wrap to a second row with the columns scrolling above the foot; a
+  stale split's alert over the columns (tested, not walked); a share taken
+  by card or UPI ("Paid · Card"); the strip on the payment tab at 768; a
+  split made by guest; night; a screen reader on the bar and the arrow
+  keys along the mode. **Left out:** the waiter's own control still says
+  "Custom" where the panel it opens says "By amount"; the payment tabs
+  keep their pill corners (9a), where tokens.md asks 10px of a button.
+  **Known (the review of Task 10):** the arrow on a split in use goes back
+  to the order, as the rail's Back always did, and a split lives on this
+  screen only, so who has paid is forgotten (the balance is right, and the
+  split is made again on Equally). The old foot's Back, to the payment
+  tab, is gone: the tabs do that.
+
 - **Tender on one screen** (ADR-437, Phase 19 Task 9a; 2026-11-03).
   Seen on the demo venue, a six-dish counter sale at 1366x768, 1024x768
   and 1920x1080: nothing scrolls, the tabs, amount, quick amounts, tip
@@ -22,7 +45,8 @@
   uncertain and received cards under the tabs, the waiter's bill
   (unchanged), the arrow keys along the tabs, and a screen reader.
   **Left out:** the order column's lines are still "×1" in the old style,
-  not the rail's collapsed rows; the split card's own redesign (Task 10).
+  not the rail's collapsed rows. The split card's own redesign was Task 10's
+  (ADR-439).
 
 - **After payment** (ADR-438, Phase 19 Task 9b; 2026-11-03). Seen on the
   demo venue (a receipt printer at an address nothing answers): Fast Cash
