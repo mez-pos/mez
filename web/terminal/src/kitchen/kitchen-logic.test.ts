@@ -12,9 +12,14 @@ import {
   holdsTickets,
   comingRows,
   isNewTicket,
+  cardTone,
   latePercent,
-  metaText,
   moveFailure,
+  msToNextTone,
+  sourceText,
+  toneCheckIn,
+  TONE_RECHECK_MS,
+  stateWord,
   readFailure,
   readStation,
   staleText,
@@ -101,10 +106,64 @@ describe("the board", () => {
     expect(boardColumns(undefined)).toEqual({ fresh: [], preparing: [], ready: [] });
   });
 
-  it("says who a ticket is for and how it leaves", () => {
-    expect(metaText(ticket())).toBe("2 guests · Dine-in");
-    expect(metaText(ticket({ covers: 1 }))).toBe("1 guest · Dine-in");
-    expect(metaText(ticket({ covers: 0, service: "takeaway" }))).toBe("Takeaway");
+  it("says where a ticket came from, who it is for and how it leaves (Task 13a)", () => {
+    const cases: readonly { name: string; t: KitchenTicketResponse; want: string }[] = [
+      { name: "a table", t: ticket({ table: "T4", table_id: 4 }), want: "2 guests" },
+      { name: "one guest", t: ticket({ table: "T4", table_id: 4, covers: 1 }), want: "1 guest" },
+      { name: "a table with no covers", t: ticket({ table: "T4", table_id: 4, covers: 0 }), want: "" },
+      // The name is "#0142" alone: "Counter" is said here, and covers at the counter are not.
+      { name: "the counter", t: ticket(), want: "Counter" },
+      { name: "a takeaway", t: ticket({ service: "takeaway", covers: 0 }), want: "Takeaway" },
+      { name: "a delivery", t: ticket({ service: "delivery" }), want: "Delivery" },
+      { name: "a table packed to go", t: ticket({ table: "T4", table_id: 4, service: "takeaway" }), want: "2 guests · Takeaway" },
+      { name: "a guest's phone at a table", t: ticket({ table: "T4", table_id: 4, channel: "qr_table" }), want: "From a phone · 2 guests" },
+      { name: "a phone, to take away", t: ticket({ channel: "web", service: "takeaway" }), want: "From a phone · Takeaway" },
+      { name: "a kiosk", t: ticket({ channel: "kiosk" }), want: "Kiosk · Counter" },
+      // Named "Counter" already: not twice.
+      { name: "a counter order from before numbers", t: ticket({ number: 0 }), want: "" },
+    ];
+    for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
+  });
+
+  it("gives a card its stage while in time and its time once that asks first (Task 13a)", () => {
+    expect(cardTone("fresh", "calm")).toBe("fresh");
+    expect(cardTone("preparing", "calm")).toBe("preparing");
+    expect(cardTone("fresh", "waiting")).toBe("waiting");
+    expect(cardTone("preparing", "late")).toBe("late");
+    expect(stateWord("fresh", "calm")).toBe("New");
+    expect(stateWord("preparing", "calm")).toBe("Preparing");
+    expect(stateWord("fresh", "waiting")).toBe("Waiting · New");
+    expect(stateWord("preparing", "waiting")).toBe("Waiting · Preparing");
+    expect(stateWord("fresh", "late")).toBe("Late · New");
+    expect(stateWord("preparing", "late")).toBe("Late · Preparing");
+  });
+
+  it("says how long until a timer changes its tone, and nothing once late", () => {
+    // Late at 20 minutes, Waiting from 10.
+    expect(msToNextTone(0, 20)).toBe(10 * 60_000);
+    expect(msToNextTone(9 * 60_000, 20)).toBe(60_000);
+    expect(msToNextTone(10 * 60_000, 20)).toBe(10 * 60_000);
+    expect(msToNextTone(19 * 60_000 + 59_000, 20)).toBe(1000);
+    expect(msToNextTone(20 * 60_000, 20)).toBeNull();
+    // A ticket sent a moment "after" this device's clock waits the whole way, not less.
+    expect(msToNextTone(-5000, 20)).toBe(10 * 60_000 + 5000);
+    // No threshold set: a minute is late, so Waiting from half of one.
+    expect(msToNextTone(0, 0)).toBe(30_000);
+    // A time that is not a number never asks again at once.
+    expect(msToNextTone(Number.NaN, 20)).toBeNull();
+    expect(msToNextTone(0, Number.NaN)).toBeNull();
+  });
+
+  it("reads a card's tone again just past its change, and never long after the clock moved", () => {
+    const cases: readonly { name: string; elapsed: number; late: number; want: number | null }[] = [
+      { name: "a second before Waiting", elapsed: 9 * 60_000 + 59_000, late: 20, want: 1050 },
+      { name: "a new ticket, ten minutes from Waiting", elapsed: 0, late: 20, want: TONE_RECHECK_MS },
+      { name: "waiting, ten minutes from Late", elapsed: 10 * 60_000, late: 20, want: TONE_RECHECK_MS },
+      { name: "exactly at Waiting", elapsed: 15 * 60_000 - 50, late: 30, want: 100 },
+      { name: "late, which it stays", elapsed: 20 * 60_000, late: 20, want: null },
+      { name: "a time that is not a number", elapsed: Number.NaN, late: 20, want: null },
+    ];
+    for (const c of cases) expect(toneCheckIn(c.elapsed, c.late), c.name).toBe(c.want);
   });
 
   it("fills the bar towards late and no further", () => {

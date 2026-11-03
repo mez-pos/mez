@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 12a: the kitchen board**, 2026-11-03 (ADR-442). ADR-091's
+three columns retire. The tickets to make (New and Preparing) flow oldest
+first down a column and on into the next (CSS columns on `--ticket`), each
+card as tall as it needs; one taller than a column continues under "T6 ·
+continued"; past the screen the board pages ("Page 1 of 6 · 15 more", "4
+more · 1 new" in mustard, Oldest). The pass is a rail from 1280 (ready
+tickets with Recall, Coming next, the day's line from 1536) and a strip
+of recall buttons below. A card says New (mustard) or Preparing (blue).
+
 **Phase 19, Task 11b: the table's panel**, 2026-11-03 (ADR-441), which
 finishes Task 11. Under the table's name its chip and "6 guests · seated
 1:32 PM", then three figures: Seated (red once late), the bill (Still

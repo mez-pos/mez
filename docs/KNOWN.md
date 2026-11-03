@@ -10,6 +10,22 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The kitchen card** (ADR-444, Phase 19 Task 13a; 2026-11-03). Seen
+  at `/pass` on the demo venue at 1024x768, 1366x768 and 1920x1080, night
+  and paper: New, Preparing with its bar, Waiting and Late (late time set
+  to 4 minutes), notes, a void, an add-on, a phone order, a nine-line
+  ticket continued, Skip preparing's Ready. **The fit still misses the
+  plan's numbers**, now by the type, not the chrome: 316px at 768 and 344
+  at 1080. 1366 holds 8 while every dish's name holds one line (about
+  183px at 24px; "Chocolate brownie" does not, and 12b's walk, with one on
+  every other ticket, shows 4); 1024 with the pass and Coming next strips
+  holds 3 (6 with neither); 1920 holds 8, not 12. **At 1366** a joined
+  table's band ("T4 + T7") and an hour's timer ("1:02:09") wrap the timer
+  under the name; the clock it was placed at is hidden there. **Not
+  seen:** New's solid mustard in its first minute (the board was opened
+  after the tickets came), a ticket from a kiosk, and the card on the wall
+  display at `/kitchen`.
+
 - **The kitchen's head, foot and fit** (ADR-443, Phase 19 Task 12b;
   2026-11-03). Seen at `/pass` on the demo venue at 1024x768, 1366x768
   and 1920x1080: the head one row (48, 56) with All day in it, the foot

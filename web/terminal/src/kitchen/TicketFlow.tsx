@@ -23,7 +23,7 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
-import { boardPaging, moreText, whereText } from "./kitchen-logic";
+import { boardPaging, moreText, whereParts } from "./kitchen-logic";
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
@@ -190,7 +190,7 @@ export function TicketFlow({ tickets, shown, empty, render, onPaging, onMoved }:
                 key={id}
                 role="listitem"
                 data-ticket={id}
-                data-where={whereText(t)}
+                data-where={whereParts(t).main}
                 className={cx("mb-3 xl:mb-4", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
               >
                 {render(t)}
@@ -201,7 +201,7 @@ export function TicketFlow({ tickets, shown, empty, render, onPaging, onMoved }:
         {measured.joins.map((j) => (
           // Laid in the strip the card keeps at the top of each part after its first (TicketCard.tsx).
           <span key={j.key} aria-hidden="true" className="pointer-events-none absolute flex" style={{ left: j.left, top: j.top, width: j.width }}>
-            <span className="ml-4 mt-2 rounded-tight bg-highlight px-2 py-0.5 text-base font-bold text-highlight-fg">{j.where} · continued</span>
+            <span className="ml-3 mt-2.5 rounded-tight bg-highlight px-2 py-0.5 text-base font-bold text-highlight-fg">{j.where} · continued</span>
           </span>
         ))}
       </div>

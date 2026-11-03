@@ -148,11 +148,15 @@ text on `raised` (ink fills only what is chosen); a table paid in full is
 where the green is light. Late on a tile is a red chip, "Late", beside its
 name; a guest's phone asking to order is the mustard "Wants to order".
 
-**A kitchen card on night** (Tasks 12 and 13): the head band in the state's
-band colour with a 4px rule in its rule colour along the top, the state
-word in its ink, the ticket's name and timer in `fg`. Late changes the
-whole card: red band, a 2px red edge all round, LATE in the chip row, the
-timer in red ink. The same card on paper uses the tints and inks above.
+**A kitchen card** (Tasks 12 and 13a, ADR-444), on night and on paper: a
+4px rule in its stage's rule colour along the top (New `warning`, Preparing
+`info`), the stage's word in a chip of its tint and ink, the ticket's name
+and timer in `fg` on the card's own ground. Time escalates, as K1 and K2
+draw it: **Waiting** tints the band `warning` (the night band, or the paper
+tint), says WAITING in a solid mustard chip, and turns the timer mustard;
+**Late** changes the whole card, a red band, a 2px red edge all round, LATE
+in a chip outlined in red on `raised`, and the timer in red ink. A calm
+card's band is not tinted, so the tint itself says the time asks first.
 
 ## Charts
 
@@ -359,7 +363,7 @@ directory, a scripted Chromium). Every task checks 1024x768, 1366x768 and
 | Register tiles in view (of the demo's 18) | 12, 3 columns | 18, 4 columns | 18 of 18; 30 for a larger menu, 6 columns |
 | Order lines in view, collapsed | 5 | 7 | 7 or more |
 | Tender | one screen | one screen | one screen |
-| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip | 8, 4 columns, pass beside | 12, 4 columns, pass beside |
+| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip; **3 measured** with the pass and Coming next strips (6 with neither) | 8, 4 columns, pass beside; **8 measured** when every name holds a line | 12, 4 columns, pass beside; **8 measured** |
 
 The arithmetic behind them. Till at 1366: 1366 less the side (191) and the
 rail (355) leaves 820, less 32 of padding, which holds four 184px tiles and
@@ -376,6 +380,13 @@ height. The plan's anatomy as written (a separate chip row, lines at the
 of chrome (the chip row folded into the head, the gaps), never out of the
 type's floors; if a fit number still fails, the task says so in
 `KNOWN.md` and the number drops, not the type.
+
+**Measured in Task 13a** (ADR-444): the card at the type's floors, its
+lines and choices at a label's 1.2, is **316px at 768** (241 or 323 wide)
+and **344px at 1080** (359 wide). At 1366 that is two to a 654px column,
+so 8, while every dish's name holds one line (about 183px at 24px); at
+1024 the pass and Coming next strips leave 566, so 3; at 1920 three to a
+944 column needs 304, so 8. The numbers drop; the type stays.
 
 ## Touch sizing
 

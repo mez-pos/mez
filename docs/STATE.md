@@ -50,7 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 12b: the kitchen's head, foot and fit**, 2026-11-03
+**Phase 19, Task 13a: the kitchen card**, 2026-11-03 (ADR-444). Task 13 is
+split in three (the card; kinds and changes; its time). The card is K1's: a
+head band with the name ("T6", "#0143") and the timer on one row at
+`text-display`, a 4px rule in the stage's colour, a chip row (NEW,
+PREPARING, WAITING · NEW, LATE · PREPARING, the course or ADD-ON, "From a
+phone · 3 guests"); Waiting tints the band mustard, Late tints it red and
+edges the card; lines at 1.2 with choices at 20px; one 56px button, Start
+then Ready. The card is 316px at 768 and 344 at 1080 (from 423 and 500):
+8 at 1366 when names hold a line, 3 at 1024 with both strips, 8 at 1920.
+Before it, **Phase 19, Task 12b: the kitchen's head, foot and fit**, 2026-11-03
 (ADR-443). The head is one row (56px, 48 on a short screen): the mark, the
 station at 28px, All day inline, Sound on or off, Live, the time. The foot
 is one row at 1024 too: Change station, the kit's switch in a new `word`
@@ -59,32 +68,20 @@ pass rail's foot (from 1280) and the pass strip's end (below). The stale
 band is mustard with Retry now. **The fit fails on the card**: a
 three-line ticket is 423px at 1024 (budget about 280 to 300), so 3, 4 and
 4 tickets are whole at 1024, 1366 and 1920, not 6, 8 and 12.
-Before it, **Phase 19, Task 12a: the kitchen board**, 2026-11-03 (ADR-442). ADR-091's
-three columns retire. The tickets to make (New and Preparing) flow oldest
-first down a column and on into the next (CSS columns on `--ticket`), each
-card as tall as it needs; one taller than a column continues under "T6 ·
-continued"; past the screen the board pages ("Page 1 of 6 · 15 more", "4
-more · 1 new" in mustard, Oldest). The pass is a rail from 1280 (ready
-tickets with Recall, Coming next, the day's line from 1536) and a strip
-of recall buttons below. A card says New (mustard) or Preparing (blue).
 
 ## Next task
 
-**Phase 19, Task 13: Kitchen: the card and its time.** Head band in the
-state colour with the ticket's name and timer at 40 to 48px on one row;
-the chip row; lines at 26px with modifiers at 20px; notes as a box;
-removals and allergies in red with a glyph, from the modifier's kind; VOID
-and CHANGED chips, CHANGED flashing until tapped; the bar towards late; one
-56px button. Warn and late minutes per station in the back office (defaults
-8 and 15, bar 3 and 6; domain tests); Waiting from warn, Late as a
-whole-card change; the chime, the void's fall, the late reminder switch.
-**And the fit 12b measured** (`kitchen-display.md`, "At the venue's
-sizes"): a three-line ticket with two modifiers must come to about 280px
-at 1024 (320px wide), 320 at 1366 (240 wide) and 300 at 1920 (360 wide) for
-6, 8 and 12; today it is 423, about 530 and 500. The walk: `fit.mjs` in
-the scratchpad of session 2fbf9f7d (`node fit.mjs fill` moves the day's
-tickets to the pass and sends twelve such orders). Comps K1 and K2; the
-card is `TicketCard.tsx`.
+**Phase 19, Task 13b: Kitchen: kinds and changes.** A modifier's kind (a
+choice, a removal, an allergy) set in the back office and kept on the
+line, drawn red with a glyph on the card and the KOT; a void's reason on
+its chip ("VOID · changed their mind"); CHANGED on a ticket changed after
+it was sent, flashing until tapped; who sent it in the chip row ("Meera ·
+1:47 PM"). Each needs the server: `modifiers` has no kind
+(`00006_menu.sql`), the kitchen's line sends its modifiers as strings
+(`internal/api/kitchen.go`), and `LineVoided` keeps a reason code the
+board does not send. The card is `TicketCard.tsx`; `states13.mjs` in the
+scratchpad of session 2fbf9f7d sets up every card state (`node
+states13.mjs setup <label> <late minutes>`). Then **13c: its time**.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -341,4 +338,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 12b done, ADR-426 to ADR-443; Task 13 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13a done, ADR-426 to ADR-444; Task 13b next)

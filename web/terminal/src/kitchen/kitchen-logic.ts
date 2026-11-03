@@ -17,8 +17,51 @@ export function timerTone(elapsedMs: number, lateAfterMinutes: number): TimerTon
   return "calm";
 }
 
-/** The words that go with a tone: colour is never the only signal. */
-export const toneWord: Readonly<Record<TimerTone, string | null>> = { calm: null, waiting: "Waiting", late: "Late" };
+/**
+ * How long until a ticket's timer changes its tone: to Waiting, then to Late.
+ * Null once it is late, which it stays. A card asks again only then, so it is
+ * not drawn again every second to find out (TECH-19).
+ */
+export function msToNextTone(elapsedMs: number, lateAfterMinutes: number): number | null {
+  const late = Math.max(lateAfterMinutes, 1) * 60_000;
+  // A time that is not a number has no next tone: asking again at once would spin.
+  if (!Number.isFinite(elapsedMs) || !Number.isFinite(late) || elapsedMs >= late) return null;
+  return Math.max(0, (elapsedMs >= late / 2 ? late : late / 2) - elapsedMs);
+}
+
+/** The longest a card's tone goes without the clock read again. */
+export const TONE_RECHECK_MS = 15_000;
+
+/**
+ * When a card reads its tone again: a little past the next change, so a
+ * timer that fires a hair early does not read the old one, and never more
+ * than TONE_RECHECK_MS off. A tablet asleep, or a clock set right, moves the
+ * time without a timer firing; the digits read the clock every second, and
+ * the card's colour must not lag them by minutes. Null once late.
+ */
+export function toneCheckIn(elapsedMs: number, lateAfterMinutes: number): number | null {
+  const wait = msToNextTone(elapsedMs, lateAfterMinutes);
+  return wait === null ? null : Math.min(wait + 50, TONE_RECHECK_MS);
+}
+
+/**
+ * A card's look on the board (Phase 19 Task 13a, ADR-444): its stage while
+ * it is in time, and its time once that asks first. A calm card carries its
+ * stage in its rule and its chip; Waiting tints its head mustard, Late tints
+ * it red and edges the card.
+ */
+export type CardTone = "fresh" | "preparing" | "waiting" | "late";
+
+export function cardTone(stage: "fresh" | "preparing", tone: TimerTone): CardTone {
+  return tone === "calm" ? stage : tone;
+}
+
+/** The card's state in words, in its chip row: "New", "Preparing", "Waiting · New", "Late · Preparing". */
+export function stateWord(stage: "fresh" | "preparing", tone: TimerTone): string {
+  const word = stage === "fresh" ? "New" : "Preparing";
+  if (tone === "late") return `Late · ${word}`;
+  return tone === "waiting" ? `Waiting · ${word}` : word;
+}
 
 /** "0:42", "7:05", "1:02:09": minutes and seconds, hours when it comes to that. */
 export function timerText(elapsedMs: number): string {
@@ -114,12 +157,30 @@ export function latePercent(elapsedMs: number, lateAfterMinutes: number): number
   return Math.min(100, Math.max(0, Math.round((elapsedMs * 100) / late)));
 }
 
-const serviceWords = { dine_in: "Dine-in", takeaway: "Takeaway", delivery: "Delivery" } as const;
+/** How a ticket leaves the pass, when that is not to a table it was ordered at. */
+const leavesAs = { takeaway: "Takeaway", delivery: "Delivery" } as const;
 
-/** "4 guests · Dine-in", "Takeaway": who it is for and how it leaves the pass. */
-export function metaText(t: KitchenTicketResponse): string {
-  const guests = t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
-  return [guests, serviceWords[t.service]].filter(Boolean).join(" · ");
+/** Where an order came from, when not the till: a guest's phone, or a kiosk. */
+const cameFrom: Partial<Readonly<Record<KitchenTicketResponse["channel"], string>>> = {
+  qr_table: "From a phone",
+  web: "From a phone",
+  kiosk: "Kiosk",
+};
+
+/**
+ * The card's source, in its chip row after the chips (Phase 19 Task 13a):
+ * where the order came from, who it is for and how it leaves. "From a phone ·
+ * 4 guests", "Counter", "Takeaway". "Counter" says here what the name no
+ * longer does: the name is the daily number alone ("#0142"), which then holds
+ * its row with the timer on a 240px card. An order from before numbers is
+ * already named "Counter", and is not said twice. The card adds when it was
+ * placed, where it has the room.
+ */
+export function sourceText(t: KitchenTicketResponse): string {
+  const atTable = Boolean(t.table || t.table_id);
+  const guests = atTable && t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
+  const leaves = t.service === "dine_in" ? (atTable || t.number <= 0 ? null : "Counter") : leavesAs[t.service];
+  return [cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · ");
 }
 
 /** "now", "2m", "1h 05m": how long ago, for a ticket on the pass. */

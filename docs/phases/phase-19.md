@@ -212,6 +212,29 @@ touches it builds that repository too.
   button. Warn and late minutes per station in the back office (defaults 8
   and 15, bar 3 and 6; domain tests); Waiting from warn, Late as a
   whole-card change; the chime, the void's fall, the late reminder switch.
+  Split in three (2026-11-03): the card is the screen's alone; a modifier's
+  kind, a void's reason, CHANGED and who sent it need the server; the
+  station's minutes need a migration and the back office.
+  - [x] **13a - The card.** The head band: the ticket's name and timer at
+    `text-display` on one row, a 4px rule in the state's colour, the band
+    tinted mustard once Waiting and red once Late, a 2px red edge all round
+    when Late; the chip row (NEW, PREPARING, WAITING · NEW, LATE ·
+    PREPARING; the course or ADD-ON; the source and when); lines at
+    `text-kitchen`, modifiers at `text-xl` on their own line, notes as a
+    box; VOID as a chip; the bar towards late; one 56px button, Start then
+    Ready. The fit measured again at 1024, 1366 and 1920 (12b's walk).
+    **Done 2026-11-03 (ADR-444):** 316px at 768, 344 at 1080; 8 at 1366
+    while names hold a line, 3 at 1024 with both strips, 8 at 1920.
+  - [ ] **13b - Kinds and changes.** A modifier's kind (a choice, a
+    removal, an allergy) set in the back office and kept on the line, drawn
+    red with a glyph on the card and the KOT; a void's reason on its chip
+    ("VOID · changed their mind"); CHANGED on a ticket changed after it was
+    sent, flashing until tapped; who sent it in the chip row ("Meera · 1:47
+    PM").
+  - [ ] **13c - Its time.** Warn and late minutes per station in the back
+    office (defaults 8 and 15, a bar's 3 and 6; domain tests), Waiting from
+    warn in place of half of late; one chime on new, the void's two-note
+    fall, a reminder every 60 s while any ticket is late (a switch).
 - [ ] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
   toast in place of two-tap Recall; tap a line to strike it done, the
   ticket readying itself when every line is struck (a setting); keys 1 to

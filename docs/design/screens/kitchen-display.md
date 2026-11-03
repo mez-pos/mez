@@ -5,12 +5,14 @@ the tickets that are ready beside it, read from two or three metres with wet
 hands. Built in phase 08 (ADR-090, ADR-091), rebuilt from D10 and D11 in the
 rebuild's Task 15 (ADR-175 to ADR-181), fitted to the venue's screens in
 Phase 17 Task 10 (ADR-381), made one board with a pass rail from K1 and
-K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), and its
-head and foot made one row each in Task 12b (ADR-443).
+K2 in Phase 19 Task 12a (ADR-442: ADR-091's three columns retire), its
+head and foot made one row each in Task 12b (ADR-443), and its card redrawn
+in Task 13a (ADR-444).
 `web/terminal/src/kitchen/`: `KitchenApp.tsx`, `CookBoard.tsx`,
 `KitchenBoard.tsx`, `BoardHead.tsx`, `TicketFlow.tsx`, `TicketCard.tsx`,
 `PassRail.tsx`, `ComingNext.tsx`, `BoardFoot.tsx`, `kitchen-logic.ts`,
-`board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`.
+`board-prefs.ts`, `use-chime.ts`, `use-kitchen-board.ts`,
+`use-timer-tone.ts`.
 
 ## Purpose
 
@@ -97,52 +99,65 @@ type gets smaller.
   preparing Off** (KDS-17), **Night On**; and on a terminal, at the right,
   **Lock · Ravi**. No script line (ADR-381).
 
-**At the venue's sizes** (Task 12b, ADR-443), the board's height once the
-head, the foot and the strips are paid, and what a three-line ticket with
-two modifiers measures today (tokens.md's budget is about 300px; Task 13's
-card is to meet it):
+**At the venue's sizes** (Task 12b, ADR-443; the card from Task 13a,
+ADR-444), the board's height once the head, the foot and the strips are
+paid, and what a three-line ticket with two choices measures (tokens.md's
+budget is about 300px):
 
 | Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
 |---|---|---|---|---|---|
-| 1024x768 | three columns of about 320px | a strip above the foot | 566px with the pass and Coming next strips | 423px | 3 (6) |
-| 1366x768 | four columns of 240px | the rail, 300px | 654px | about 530px | 4 (8) |
-| 1920x1080 | four columns of about 360px | the rail, 380px | 944px | about 500px | 4 (12) |
+| 1024x768 | three columns of about 323px | a strip above the foot | 566px with the pass and Coming next strips | 316px | 3 (6); 6 with neither strip |
+| 1366x768 | four columns of 241px | the rail, 300px | 654px | 316px, 345 when a dish's name takes two lines | 8 when every name holds one line; 4 in the walk, where every other ticket has one that does not (6) |
+| 1920x1080 | four columns of about 359px | the rail, 380px | 944px | 344px | 8 (12) |
 
-**A ticket card** has a rule down its left and a border in its state's
-colour, and 16px of padding (12px under `short:`):
+A name holds one line at 1366 up to about 183px at 24px: "Egg bhurji
+toast" does, "Chocolate brownie" and "Banana walnut cake" do not. 12 at
+1920 needs 304px a ticket, and `text-kitchen` there is 30px: the number is
+8, and the type stays (tokens.md).
 
-- **Where it goes**, in the serif at `text-display`: "T4", "T4 + T7", or for
-  a counter order its daily number, "#0142", with "Counter ·" before it at
-  `text-kitchen` (ADR-431). The number is what tells two counter orders apart
-  and what the counter calls, and the pair then holds one line in a 1024
-  column. A counter order from before numbers reads "Counter" alone, never
-  its `ord_` id. "Coming next" names its orders the same way.
-- **The timer** beside it as a pill, the digits at `text-display`, tabular:
-  "7:42". When the column has no room for both, it wraps under where it goes.
-  The timer has its own tone and word against the venue's late time: plain
-  under half of it, mustard and **WAITING** from half, the danger tint and
-  **LATE** from the late time. The word is `text-xl`, on the digits' line,
-  or over them when the card is too narrow for both.
-- Under them, one line: its state, **New** (mustard; solid for a minute
-  after it arrived, KDS-1) or **Preparing** (blue), since no column says it
-  (ADR-442), a chip for a
-  later send of the order to this station (its course when a later one,
-  "Mains", or **Add-on**; KDS-12, ADR-392), a small icon for how it leaves
-  the pass, then who, how and when it was placed: "4 guests · Dine-in ·
-  12:20 AM". D10's icon
-  tile is gone (ADR-381): on a 300px column it pushed where it goes onto two
-  lines.
-- The order's notes in a mustard box (`chip-warning`) that starts with
-  **Note:**, at `text-kitchen`.
-- **The lines:** the quantity and the name at `text-kitchen`, semibold;
-  choices under them at `text-kitchen`, normal weight; each of a line's notes
-  in a **Note:** box, so a note differs from a choice by more than its colour.
-  A line voided after it was sent has its quantity and name struck through
-  and a danger chip, **Void**, that is not; the void reaches the board as it
-  happens, and chimes two falling notes (KDS-13, ADR-392).
+**A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
+in its stage's colour (New mustard, Preparing blue), a 1px edge, and 10px
+of padding at its sides:
+
+- **The head band**, one row: **its name** at `text-display`, bold, set at
+  -0.04em: the table, "T4", "T4 + T7", or a counter order's daily number
+  alone, "#0142" (ADR-431); and **its timer** at the right, the same size,
+  tabular, "7:42". At 1366 the pair holds one row on a 241px card up to a
+  five-figure timer ("#0059 12:04"); a joined table's or an hour's timer
+  wraps under the name.
+- **The chip row** under them, at 15px: the state in words, **NEW** (a
+  mustard tint; solid for a minute after it arrived, KDS-1) or
+  **PREPARING** (blue); a chip, outlined, for a later send of the order to
+  this station (its course when a later one, "MAINS", or **ADD-ON**;
+  KDS-12, ADR-392); then where it came from, who it is for and how it
+  leaves ("From a phone · 3 guests", "Counter", "Takeaway"), and when it was
+  placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
+  241px card, where the timer says how long and the clock would take a
+  second line).
+- **Time changes the whole card** against the venue's late time: from half
+  of it the band turns mustard, the chip says **WAITING · NEW** (or
+  **WAITING · PREPARING**) in solid mustard and the timer turns mustard;
+  from the late time the band turns red, the card takes a 2px red edge all
+  round, the chip says **LATE · PREPARING**, outlined in red on the card's
+  ground, and the timer turns red. A card is drawn again when its tone
+  changes, not every second (`use-timer-tone.ts`): its tone is read just
+  past the next change, at least every 15 seconds, and when the screen is
+  shown again, so a tablet that slept never shows a calm card under late
+  digits. Task 13c sets the two times per station.
+- The order's notes in a mustard box that starts with **Note:**, at
+  `text-xl`, semibold.
+- **The lines**, a hairline between them, each at a label's 1.2: the
+  quantity at `text-kitchen`, bold, in the card's colour, and the name at
+  `text-kitchen`, semibold; choices under them at `text-xl` in the second
+  ink; each of a line's notes in a **Note:** box, so a note differs from a
+  choice by more than its colour. A line voided after it was sent has its
+  quantity and name struck through and a chip, **VOID**, that is not; the
+  void reaches the board as it happens, and chimes two falling notes
+  (KDS-13, ADR-392).
 - In Preparing, a bar towards late, mustard, then red once late.
-- Its button, full width, 64px: **Start preparing** while New (**Mark
-  ready** with Skip preparing on), **Mark ready** while Preparing.
+- **Its button**, full width, 56px, the screen's primary (ink on paper,
+  light on night): **Start** while New (**Ready** with Skip preparing on),
+  **Ready** while Preparing.
 
 **Coming next (N)** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
@@ -184,13 +199,13 @@ differs.
 | Action | Does | Emits | Then |
 |---|---|---|---|
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
-| Start preparing | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
-| Mark ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen |
+| Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
+| Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen |
 | Recall (the rail, or a ticket on the strip) | Asks for a second tap: "Tap again to recall", for 4 s (KDS-15); then `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age |
 | 4 more, Oldest | Pages the board | | The next page, or the first |
 | Sound | Toggles the chime | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
-| Skip preparing | Toggles, off to start | | A new ticket's button is **Mark ready**: one tap puts it on the pass, for a bar (KDS-17, ADR-392) |
+| Skip preparing | Toggles, off to start | | A new ticket's button is **Ready**: one tap puts it on the pass, for a bar (KDS-17, ADR-392) |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
@@ -234,15 +249,17 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 
 ## Constraints
 
-- **Type for two metres and more** (ADR-381, over ADR-176's 32px and 20px):
-  `text-display` for where a ticket goes and its timer, `text-kitchen` for
-  its lines, choices and notes. Both grow with the screen's shorter side (44
-  to 56px and 26 to 36px), so a large screen at the pass reads from further
-  off. Not the design's 20 and 16. `short:` trims chrome, never these.
-- A ticket's button is 64px tall; nothing in the foot is under 48px.
-- The card's state gives it its colour (New mustard, Preparing blue); the
-  timer keeps its own tone **and its word**. The danger tint here means Late,
-  only.
+- **Type for two metres and more** (ADR-381, over ADR-176's 32px and 20px;
+  K1 from Task 13a): `text-display` for a ticket's name and its timer,
+  `text-kitchen` for its lines, `text-xl` for its choices and notes. The
+  first two grow with the screen's shorter side (40 to 48px and 24 to
+  30px), so a large screen at the pass reads from further off. The card
+  meets its height by its leading and padding, never by its type; when it
+  cannot, the number of tickets drops (tokens.md).
+- A ticket's button is 56px tall; nothing in the foot is under 48px.
+- The card's stage gives its rule its colour (New mustard, Preparing blue);
+  Waiting and Late take the whole head band, **and a word**. The danger tint
+  here means Late, and a void, only.
 - A card is never removed under a finger: it leaves on its own move, and the
   others close up.
 - The chime is made by the browser's own oscillator: no sound file, so it
