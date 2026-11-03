@@ -68,7 +68,7 @@ export function PrintersScreen() {
         {away ? (
           <AtTheVenue>Printers are added, tested and changed at the venue.</AtTheVenue>
         ) : (
-          <Button variant="attention" onClick={() => open({ kind: "add" })}>
+          <Button variant="primary" onClick={() => open({ kind: "add" })}>
             <PlusIcon aria-hidden="true" size={18} />
             Add a printer
           </Button>

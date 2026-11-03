@@ -112,7 +112,7 @@ function HeaderCell<T>({ column, sort, onSortChange }: { column: Column<T>; sort
 function Pager({ page, hasPrevious, hasNext, onPrevious, onNext, disabled }: Pagination & { disabled: boolean }) {
   return (
     <nav aria-label="Pages" className="flex items-center justify-end gap-tap-gap">
-      <span className="mr-2 font-mono text-sm tabular-nums text-fg-muted">Page {page}</span>
+      <span className="mr-2 text-sm tabular-nums text-fg-muted">Page {page}</span>
       <Button size="md" onClick={onPrevious} disabled={disabled || !hasPrevious}>
         Previous
       </Button>

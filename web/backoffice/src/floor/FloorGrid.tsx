@@ -135,7 +135,7 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
                       aria-label={moving ? `Move here: column ${cell.x + 1}, row ${cell.y + 1}` : `Place a table at column ${cell.x + 1}, row ${cell.y + 1}`}
                       onClick={() => onCell(cell)}
                       className={cx(
-                        "absolute inset-0 rounded border border-dashed outline-offset-2 outline-focus focus-visible:outline-3",
+                        "absolute inset-0 rounded border border-dashed outline-offset-2 outline-focus focus-visible:outline-2",
                         moving ? "border-line-strong bg-raised" : "border-line",
                       )}
                     />
@@ -158,11 +158,11 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
                       }}
                       style={dragged ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
                       className={cx(
-                        "absolute inset-0 flex touch-none select-none items-center justify-center outline-offset-2 outline-focus focus-visible:outline-3",
+                        "absolute inset-0 flex touch-none select-none items-center justify-center outline-offset-2 outline-focus focus-visible:outline-2",
                         dragged && "pointer-events-none z-10 opacity-80",
                       )}
                     >
-                      {/* Chosen is a green ring inside the tile's edge; focus is the outline outside the cell (TECH-12). */}
+                      {/* Chosen is an ink ring inside the tile's edge; focus is the ring outside the cell (TECH-12, ADR-428). */}
                       <TableShapeTile table={t} chosen={chosen === t.id} />
                     </button>
                   )}

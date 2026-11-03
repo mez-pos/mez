@@ -72,12 +72,14 @@ export function useToast(): ShowToast {
   return show;
 }
 
-// Good news is the green fill; a warning is the warning chip's fill and ink,
-// with no stripe down its side (ADR-390); the rest is a plain card.
+// Good news is the ink fill (green is a state's colour, and a toast says what
+// was done, ADR-425); a warning is the warning chip's fill and ink, with no
+// stripe down its side (ADR-390); the rest is a plain card. Each floats on
+// the sheet's shadow.
 const shells: Record<ToastTone, string> = {
-  neutral: "border-line-strong bg-raised text-fg shadow-card",
-  success: "border-accent bg-accent text-accent-fg shadow-action",
-  warning: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg shadow-card",
+  neutral: "border-line-strong bg-raised text-fg shadow-modal",
+  success: "border-accent bg-accent text-accent-fg shadow-modal",
+  warning: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg shadow-modal",
 };
 
 const dots: Record<ToastTone, string> = {
@@ -105,17 +107,17 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
             onDismiss(toast.id);
             toast.button?.run();
           }}
-          className="pointer-events-auto inline-flex min-h-tap shrink-0 items-center rounded-pill px-3 text-base font-bold underline underline-offset-4 outline-current focus-visible:outline-3"
+          className="pointer-events-auto inline-flex min-h-tap shrink-0 items-center rounded-button px-3 text-base font-bold underline underline-offset-4 outline-current focus-visible:outline-2"
         >
           {toast.button.label}
         </button>
       )}
-      {/* Not a Button: its ghost is terracotta, and this sits on any tone's fill. */}
+      {/* Not a Button: it takes its colour from whatever tone's fill it sits on. */}
       <button
         type="button"
         aria-label="Dismiss"
         onClick={() => onDismiss(toast.id)}
-        className="pointer-events-auto inline-flex size-tap shrink-0 items-center justify-center rounded-pill outline-current focus-visible:outline-3"
+        className="pointer-events-auto inline-flex size-tap shrink-0 items-center justify-center rounded-button outline-current focus-visible:outline-2"
       >
         <CloseIcon />
       </button>

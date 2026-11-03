@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 1: tokens.md and the direction contracts**, 2026-11-03
+(ADR-426). `docs/design/tokens.md` rewritten to ADR-425: the four colour
+rules, paper and night, status with its words, focus, Geist and the
+scale, the floors held at every text size, shape, spacing, elevation, the
+widths with three new ones (`--pass`, `--tile`, `--ticket`), the
+orientation rule, the fit numbers with their arithmetic, and a table from
+the old roles. The old sheet is `tokens-mez-2026-10.md`. impeccable's
+direction round put three 1366 sketches to the human, who took the daily
+number as the ticket's token; the contracts are in the till's and the
+kitchen's surface briefs on this machine. Four of the plan's numbers were
+corrected: ink on solid mustard, the till's categories fold below `xl`,
+the kitchen card's floor scales, a ticket's 300px budget. No code.
+
 **Phase 19 opened: the research, the plan and the decisions**,
 2026-11-03 (ADR-425). Five research passes (commercial registers, kitchen
 displays, receipts with GST and FSSAI, the open-source field), the current

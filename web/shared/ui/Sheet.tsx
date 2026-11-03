@@ -66,7 +66,7 @@ export function Sheet({ open, onClose, title, children, footer, holdsForm = fals
           )}
         >
           <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-2">
-            <h2 id={titleId} className="font-serif text-xl">
+            <h2 id={titleId} className="text-xl font-title">
               {title}
             </h2>
             <Button variant="ghost" aria-label="Close" onClick={onClose} className="-mr-2 shrink-0">

@@ -161,6 +161,8 @@ const preset = {
     },
 
     extend: {
+      // A title's weight, 650 (tokens.md, Scale): titles are a weight, not a face.
+      fontWeight: { title: "650" },
       spacing: {
         tap: v("tap-min"),
         charge: v("tap-charge"),

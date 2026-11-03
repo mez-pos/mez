@@ -127,7 +127,7 @@ export function PartOne() {
       <Section title="Card and Meta">
         <Card className="max-w-sm">
           <Meta items={["Table 4", "Dine in", "Covers 3"]} />
-          <p className="mt-2 font-serif text-xl">Good evening, table four</p>
+          <p className="mt-2 text-xl font-title">Table 4</p>
           <div className="mt-3 flex items-center justify-between">
             <StatusChip status={{ kind: "order", status: "open" }} />
             <Money amount={inr(1_48_940)} />

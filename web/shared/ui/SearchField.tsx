@@ -9,7 +9,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cx } from "./cx";
-import { focusField } from "./focus";
+import { fieldClass } from "./field";
 import { debounce } from "./debounce";
 import { CloseIcon, SearchIcon } from "./icons";
 
@@ -74,8 +74,8 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
         autoComplete="off"
         spellCheck={false}
         className={cx(
-          "h-tap w-full rounded-pill border border-line-strong bg-raised pl-11 pr-12 text-fg placeholder:text-fg-muted",
-          focusField,
+          "h-tap w-full pl-11 pr-12",
+          fieldClass,
           // The browser's own clear button would be a second, smaller one.
           "[&::-webkit-search-cancel-button]:appearance-none",
         )}

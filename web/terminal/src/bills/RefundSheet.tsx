@@ -133,7 +133,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
         {draft.kind === "amount" && (
           <div className="mx-auto flex w-full max-w-80 flex-col gap-3">
-            <div className="flex min-h-charge items-center justify-end rounded border border-accent bg-raised px-4 outline-3 outline-accent-tint">
+            <div className="flex min-h-charge items-center justify-end rounded border border-line-strong bg-raised px-4 outline-2 outline-offset-2 outline-focus">
               <Money amount={{ minor: draft.minor, currency: order.currency }} className="text-xl font-bold" />
             </div>
             <NumPad
@@ -167,7 +167,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
                 aria-checked={paymentId === t.id}
                 onClick={() => setPaymentId(t.id)}
                 className={cx(
-                  "flex min-h-tap items-center justify-between gap-3 rounded border px-4 text-base outline-offset-2 outline-focus focus-visible:outline-3",
+                  "flex min-h-tap items-center justify-between gap-3 rounded border px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2",
                   paymentId === t.id ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line-strong bg-raised text-fg",
                 )}
               >
@@ -238,7 +238,7 @@ function Choice({ on, title, detail, amount, disabled = false, onChoose }: Choic
       disabled={disabled}
       onClick={() => !on && onChoose()}
       className={cx(
-        "flex min-h-charge items-center gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-3 disabled:opacity-40",
+        "flex min-h-charge items-center gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40",
         on ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
       )}
     >

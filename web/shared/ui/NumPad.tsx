@@ -55,10 +55,10 @@ function face(key: NumKey, size: NonNullable<NumPadProps["size"]>): { content: R
 
 /** A key's height and shape at each size. */
 const keySize = {
-  md: "h-14 rounded",
-  lg: "h-16 rounded",
+  md: "h-14 rounded-button",
+  lg: "h-16 rounded-button",
   // Taller on a tall screen, never under the 48px a thumb needs (ADR-014).
-  signin: "h-[clamp(3rem,7vh,4.75rem)] rounded-card hover:bg-raised-high disabled:hover:bg-sunken",
+  signin: "h-[clamp(3rem,7vh,4.75rem)] rounded-button hover:bg-raised-high disabled:hover:bg-sunken",
 } as const;
 
 export function NumPad({ layout, onKey, label, size = "md", action, disabled = false, className }: NumPadProps) {
@@ -100,7 +100,7 @@ export function NumPad({ layout, onKey, label, size = "md", action, disabled = f
                 ? "text-base font-semibold"
                 : key === "back"
                   ? "text-fg-muted"
-                  : cx("font-mono font-semibold tabular-nums", size === "signin" ? "text-total" : "text-xl"),
+                  : cx("font-semibold tabular-nums", size === "signin" ? "text-total" : "text-xl"),
             )}
           >
             {content}

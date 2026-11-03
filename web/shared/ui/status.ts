@@ -4,11 +4,12 @@
 //
 // The server's vocabularies are Records over the generated unions, so a status
 // added in Go fails the TypeScript build here until it has a tone and a word.
-// Tones follow docs/design/tokens.md: terracotta (accent) is for "Late" alone.
+// Tones follow docs/design/tokens.md: green, red and blue describe a state,
+// mustard (warning) asks; Late is red (ADR-425).
 
 import type { DayStatus, LineStatus, OrderStatus, PaymentStatus, PrintJobState, TableStatus, TunnelState } from "../api-types";
 
-export type ChipTone = "neutral" | "success" | "warning" | "danger" | "accent" | "info";
+export type ChipTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 export interface ChipSpec {
   readonly tone: ChipTone;
@@ -24,7 +25,7 @@ export const kitchenStatuses: Readonly<Record<KitchenStatus, ChipSpec>> = {
   queued: { tone: "neutral", word: "Queued" },
   firing: { tone: "warning", word: "Firing" },
   ready: { tone: "success", word: "Ready" },
-  late: { tone: "accent", word: "Late" },
+  late: { tone: "danger", word: "Late" },
   void: { tone: "neutral", word: "Void", struck: true },
 };
 

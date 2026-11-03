@@ -245,7 +245,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={cx(
-                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-3",
+                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
                   tab === t.id ? "bg-attention font-semibold text-attention-fg" : "hover:bg-raised-high",
                 )}
               >

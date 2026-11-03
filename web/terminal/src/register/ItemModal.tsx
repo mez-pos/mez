@@ -107,7 +107,7 @@ export function ItemModal({ item, groups, courses, line, error, blocked, busy = 
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className="flex size-tap items-center justify-center rounded-round bg-sunken text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-3"
+                className="flex size-tap items-center justify-center rounded-round bg-sunken text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
               >
                 <CloseIcon />
               </button>
@@ -237,7 +237,7 @@ function GroupPicker({ group, picked, state, onTap }: GroupPickerProps) {
               onClick={() => onTap(m.id)}
               className={cx(
                 "flex min-h-tap items-center gap-3 rounded border px-3.5 py-3 text-left text-base",
-                "outline-offset-2 outline-focus focus-visible:outline-3",
+                "outline-offset-2 outline-focus focus-visible:outline-2",
                 on ? "border-accent bg-accent-tint text-accent-text" : "border-line bg-raised text-fg hover:bg-raised-high",
                 full && "opacity-40",
               )}

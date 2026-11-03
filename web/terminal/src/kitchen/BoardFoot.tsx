@@ -34,7 +34,7 @@ interface BoardFootProps {
   signedIn?: SignedIn | undefined;
 }
 
-const shape = "inline-flex min-h-tap items-center gap-2.5 rounded-pill px-4 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-3";
+const shape = "inline-flex min-h-tap items-center gap-2.5 rounded-pill px-4 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2";
 const plain = cx(shape, "hover:bg-raised-high");
 
 export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFootProps) {

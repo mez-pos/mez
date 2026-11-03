@@ -98,9 +98,9 @@ function TableTile({ table: t, now, names, picked, wants, onTap }: TableTileProp
       aria-label={`Table ${t.name}, ${tableChip(t.status, paid).word}, ${text.people}${text.time ? `, ${text.time}` : ""}${wants ? ", wants to order" : ""}`}
       className={cx(
         "relative flex h-full w-full flex-col items-center justify-center gap-1 rounded-card border-2 bg-raised p-1.5 shadow-rest 2xl:gap-1.5 2xl:p-3",
-        "outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-3",
+        "outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
         tone.border,
-        // Chosen is a green ring inside its edge; focus is the outline outside it (TECH-12).
+        // Chosen is an ink ring inside its edge; focus is the ring outside it (TECH-12, ADR-428).
         picked && selectedRing,
       )}
     >

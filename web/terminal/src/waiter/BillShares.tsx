@@ -49,7 +49,7 @@ export function BillShares({ kind, fixed, partPaid, ways, rows, each, settling, 
                 disabled={disabled || fixed || (m.kind === "item" && partPaid)}
                 onClick={() => onMode(m.kind)}
                 className={cx(
-                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-3",
+                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
                   on ? "bg-accent font-semibold text-accent-fg" : "text-fg hover:bg-raised-high disabled:opacity-40",
                 )}
               >

@@ -136,7 +136,7 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
                     aria-pressed={r.inPool}
                     onClick={() => set(i, { inPool: !r.inPool })}
                     className={cx(
-                      "min-h-tap min-w-20 rounded-pill border px-4 font-semibold outline-offset-2 outline-focus focus-visible:outline-3",
+                      "min-h-tap min-w-20 rounded-pill border px-4 font-semibold outline-offset-2 outline-focus focus-visible:outline-2",
                       r.inPool ? "border-accent bg-accent-tint text-accent-text" : "border-line-strong bg-raised text-fg-muted",
                     )}
                   >

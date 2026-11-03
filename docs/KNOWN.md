@@ -17,7 +17,12 @@
   every former green primary is ink, so the register's 18 round add
   buttons are 18 ink circles until Task 4 (one target per tile); the old
   roles `attention`, `font-serif`, `font-mono` and `font-script` still
-  have about 400 call sites, each rendering in the new values; the
+  have about 400 call sites, each rendering in the new values, and about
+  100 screen elements still draw their own `rounded-pill` though the kit
+  (buttons, toggles, chips, keypad, fields) has the new shapes since Task
+  2b (ADR-428); the back office's Menu can show two ink primaries at once
+  ("Add new item" in the head, the open item editor's Save), one
+  terracotta and one green before, until Task 18a; the
   dashboard keeps its leaf watermark and icon circles until Task 17; the
   login keeps its poster until Task 21. Seen in Chromium on a demo venue:
   the register and tender at 1366, the register at 1024, the kitchen on

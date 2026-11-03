@@ -44,13 +44,8 @@ describe("status vocabularies", () => {
     }
   }
 
-  it("keeps terracotta for Late alone (tokens.md)", () => {
-    const accented = Object.entries(all).flatMap(([kind, table]) =>
-      Object.entries(table)
-        .filter(([, spec]) => spec.tone === "accent")
-        .map(([status]) => `${kind}.${status}`),
-    );
-    expect(accented).toEqual(["kitchen.late"]);
+  it("says Late in red (tokens.md, ADR-425)", () => {
+    expect(kitchenStatuses.late.tone).toBe("danger");
   });
 
   it("strikes through every voided state, and only those", () => {

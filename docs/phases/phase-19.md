@@ -83,7 +83,7 @@ touches it builds that repository too.
   preset's scale, radii and shadows; `tokens.test.ts` holding every quiet
   ink to 4.5:1 on canvas, surface, sunken and every tint. Archivo, Caveat,
   DM Sans and Fraunces removed from the apps; Fraunces kept for the logo.
-- [ ] **Task 2b - The primitives.** Button (ink primary, secondary, ghost,
+- [x] **Task 2b - The primitives.** Button (ink primary, secondary, ghost,
   danger, tint; 10px radius; night variants), Card, StatusChip, pill,
   NumPad, Switch, fields, Toast, Sheet and Modal radii, Money, the gallery
   at `/gallery`; `check-classes` green; `mez-cloud` builds against the new

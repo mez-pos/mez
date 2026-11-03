@@ -163,7 +163,7 @@ export function OrderRail(props: OrderRailProps) {
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cx(
-                "min-h-tap border-b-3 text-base outline-offset-2 outline-focus focus-visible:outline-3",
+                "min-h-tap border-b-3 text-base outline-offset-2 outline-focus focus-visible:outline-2",
                 tab === id ? "border-attention font-bold text-attention-text" : "border-transparent text-fg-muted hover:text-fg",
               )}
             >

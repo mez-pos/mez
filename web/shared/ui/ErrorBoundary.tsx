@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <main className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg">
           <section role="alert" className="flex w-full max-w-md flex-col gap-3 rounded-card border border-line bg-raised p-6">
-            <h1 className="font-serif text-xl">{words.title}</h1>
+            <h1 className="text-xl font-title">{words.title}</h1>
             <p className="text-base text-fg-2">{words.line}</p>
             <Button variant="primary" onClick={reload} className="mt-2 self-start">
               Reload
@@ -91,7 +91,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const Heading = size === "modal" ? "h3" : "h2";
     return (
       <section role="alert" className={cx("flex flex-col gap-3 text-fg", frame)}>
-        <Heading className="font-serif text-xl">{words.title}</Heading>
+        <Heading className="text-xl font-title">{words.title}</Heading>
         <p className="text-base text-fg-2">{words.line}</p>
         <div className="mt-2 flex flex-wrap gap-tap-gap">
           <Button variant="primary" onClick={() => void this.again()} disabled={this.state.retrying}>

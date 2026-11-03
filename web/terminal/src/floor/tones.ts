@@ -46,13 +46,6 @@ const tones: Readonly<Record<ChipTone, TableTone>> = {
     ink: "text-chip-danger-fg",
     wash: "bg-chip-danger-bg/40",
   },
-  accent: {
-    border: "border-chip-accent-border",
-    fill: "bg-chip-accent-bg",
-    dot: "bg-chip-accent-fg",
-    ink: "text-chip-accent-fg",
-    wash: "bg-chip-accent-bg/40",
-  },
   info: { border: "border-chip-info-border", fill: "bg-chip-info-bg", dot: "bg-chip-info-fg", ink: "text-chip-info-fg", wash: "bg-chip-info-bg/40" },
 };
 

@@ -144,7 +144,7 @@ export function CardChoice<T extends string>({ label, value, options, onChange, 
               aria-checked={chosen}
               onClick={() => onChange(o.value)}
               className={cx(
-                "flex min-h-tap items-start gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-3",
+                "flex min-h-tap items-start gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2",
                 chosen ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
               )}
             >

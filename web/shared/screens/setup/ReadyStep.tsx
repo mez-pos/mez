@@ -155,7 +155,7 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
-              <Button variant="attention" disabled={busy} onClick={() => void show()}>
+              <Button disabled={busy} onClick={() => void show()}>
                 {busy ? "Making a code" : "Show a pairing code"}
               </Button>
               <p className="text-sm text-fg-muted">A code lasts 10 minutes, so make it when the device is in your hand.</p>

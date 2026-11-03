@@ -23,7 +23,7 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
   it("one input: the field's look is written once", () => {
     expect(fieldClass).toContain(focusField);
     expect(inputClass).toContain(fieldClass);
-    expect(outside(/border-line-strong bg-raised[^"]*outline-accent-tint/, "shared/ui/field.ts")).toEqual([]);
+    expect(outside(/border-line-strong bg-raised text-fg placeholder:text-fg-muted/, "shared/ui/field.ts")).toEqual([]);
   });
 
   it("one switch", () => {
@@ -34,14 +34,27 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
     expect(outside(/\["7", "8", "9"\]/, "shared/ui/NumPad.tsx")).toEqual([]);
   });
 
-  it("one pill, at the back office's size or the till's, green or terracotta when chosen", () => {
+  it("one toggle, at the back office's size or the till's, ink when chosen, a button's corners", () => {
     expect(pillClass(false)).toContain("min-h-10");
     expect(pillClass(true, { size: "tap" })).toMatch(/min-h-tap.*bg-accent/);
-    expect(pillClass(true, { size: "tap", chosen: "attention" })).toContain("bg-attention");
+    expect(pillClass(false)).toContain("rounded-button");
   });
 
-  it("one pill button: a link that must look like a Button wears its classes", () => {
+  it("one button: a link that must look like a Button wears its classes", () => {
     expect(buttonClass()).toContain("border-line-strong");
     expect(buttonClass("secondary", null)).not.toContain("min-h-tap");
+  });
+
+  it("draws every button at 10px corners and no glow (tokens.md, Buttons)", () => {
+    for (const variant of ["primary", "secondary", "ghost", "danger", "tint"] as const) {
+      expect(buttonClass(variant)).toContain("rounded-button");
+      expect(buttonClass(variant)).not.toMatch(/rounded-pill|shadow-action/);
+    }
+  });
+
+  it("asks for no retired role in the kit (tokens.md, From the old roles)", () => {
+    const kit = Object.entries(sources).filter(([file]) => named(file).startsWith("shared/ui/"));
+    const retired = /\b(font-serif|font-mono|font-script|(bg|text|border|outline)-attention[\w-]*|shadow-action)\b/;
+    expect(kit.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
   });
 });

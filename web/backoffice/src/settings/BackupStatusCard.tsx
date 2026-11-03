@@ -17,7 +17,6 @@ const tones: Record<ChipTone, string> = {
   success: "bg-chip-success-bg border-chip-success-border text-chip-success-fg",
   warning: "bg-chip-warning-bg border-chip-warning-border text-chip-warning-fg",
   danger: "bg-chip-danger-bg border-chip-danger-border text-chip-danger-fg",
-  accent: "bg-chip-accent-bg border-chip-accent-border text-chip-accent-fg",
   info: "bg-chip-info-bg border-chip-info-border text-chip-info-fg",
 };
 

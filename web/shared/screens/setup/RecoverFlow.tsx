@@ -334,7 +334,7 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
                     setProblem(null);
                   }}
                   className={cx(
-                    "flex min-h-tap flex-col items-start gap-1 rounded-card border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-3",
+                    "flex min-h-tap flex-col items-start gap-1 rounded-card border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2",
                     picked ? "border-accent bg-accent-tint" : "border-line-strong bg-raised",
                     able ? "hover:border-accent" : "opacity-70",
                   )}

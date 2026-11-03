@@ -105,10 +105,10 @@ function Pads() {
 }
 
 const columns: Column<SampleOrder>[] = [
-  { id: "id", header: "Order", cell: (o) => <span className="font-mono">{o.id}</span> },
+  { id: "id", header: "Order", cell: (o) => <span>{o.id}</span> },
   { id: "table", header: "Table", cell: (o) => o.table, sortable: true },
   { id: "status", header: "Status", cell: (o) => <StatusChip status={{ kind: "order", status: o.status }} /> },
-  { id: "opened", header: "Opened", cell: (o) => <span className="font-mono">{o.opened}</span>, align: "right", sortable: true },
+  { id: "opened", header: "Opened", cell: (o) => <span>{o.opened}</span>, align: "right", sortable: true },
   { id: "total", header: "Total", cell: (o) => <Money amount={o.total} />, align: "right", sortable: true },
 ];
 

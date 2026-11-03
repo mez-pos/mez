@@ -21,7 +21,6 @@ const dots: Record<ChipTone, string> = {
   success: "text-success",
   warning: "text-warning",
   danger: "text-danger",
-  accent: "text-attention",
   info: "text-info",
 };
 
@@ -33,7 +32,7 @@ export function Timeline({ events, staffName, deviceName, timeZone, className }:
     <ol className={cx("flex flex-col", className)}>
       {entries.map((entry) => (
         <li key={entry.seq} className="grid grid-cols-[auto_auto_1fr_auto] items-baseline gap-x-3 border-b border-line-soft py-2.5 last:border-b-0">
-          <time dateTime={entry.at} className="font-mono text-sm tabular-nums text-fg-muted">
+          <time dateTime={entry.at} className="text-sm tabular-nums text-fg-muted">
             {time.format(new Date(entry.at))}
           </time>
           <span aria-hidden="true" className={cx("size-2 self-start mt-2 rounded-round bg-current", dots[entry.tone])} />

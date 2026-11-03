@@ -73,13 +73,7 @@ export function PaidPanel({ order, title, change, busy, message, onPrint, unsent
             Print receipt
           </Button>
         )}
-        <Button
-          variant="attention"
-          size="charge"
-          disabled={busy || !order.invoiced}
-          onClick={onNewOrder}
-          aria-describedby={message ? "paid-message" : undefined}
-        >
+        <Button variant="primary" size="charge" disabled={busy || !order.invoiced} onClick={onNewOrder} aria-describedby={message ? "paid-message" : undefined}>
           {busy ? "Closing" : "Next order"}
           <ArrowRightIcon aria-hidden="true" size={19} />
         </Button>

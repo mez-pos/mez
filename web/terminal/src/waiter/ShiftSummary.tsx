@@ -115,7 +115,7 @@ export function ShiftSummary() {
 
         <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-chrome px-5 py-4">
           <p className="min-w-0 flex-1 text-sm text-fg-muted">End shift signs you out. A manager counts the drawer and closes the shift.</p>
-          <Button variant="attention" size="charge" onClick={() => void store.signOut()} className="w-60">
+          <Button variant="primary" size="charge" onClick={() => void store.signOut()} className="w-60">
             <LogOutIcon aria-hidden="true" size={18} />
             End shift
           </Button>

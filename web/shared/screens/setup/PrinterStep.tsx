@@ -238,7 +238,7 @@ function Option({ chosen, onPick, label, detail, mono }: { chosen: boolean; onPi
       aria-checked={chosen}
       onClick={onPick}
       className={cx(
-        "flex min-h-tap items-center gap-3 rounded border px-4 py-2.5 text-left outline-offset-2 outline-focus focus-visible:outline-3",
+        "flex min-h-tap items-center gap-3 rounded border px-4 py-2.5 text-left outline-offset-2 outline-focus focus-visible:outline-2",
         chosen ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
       )}
     >

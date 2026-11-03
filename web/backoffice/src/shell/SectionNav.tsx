@@ -90,7 +90,7 @@ export function SectionNav({ current, held, open, onClose }: SectionNavProps) {
           type="button"
           aria-label="Close the menu"
           onClick={onClose}
-          className="mb-2 flex size-12 shrink-0 items-center justify-center self-end rounded outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-3 md:hidden"
+          className="mb-2 flex size-12 shrink-0 items-center justify-center self-end rounded outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 md:hidden"
         >
           <CloseIcon />
         </button>
@@ -114,7 +114,7 @@ export function SectionNav({ current, held, open, onClose }: SectionNavProps) {
   );
 }
 
-const entry = "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-3";
+const entry = "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
 
 function NavEntry({ section: s, active, onPick }: { section: Section; active: boolean; onPick: () => void }) {
   const Icon = icons[s.id];

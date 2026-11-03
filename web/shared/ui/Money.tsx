@@ -1,8 +1,8 @@
 // The only way money is ever rendered (docs/design/components.md).
 //
-// Mono and tabular, so a column of amounts aligns on the decimal point; right-
-// aligned inside whatever width it is given. `total` is the one exception to
-// mono: the single total on a screen is Instrument Serif (tokens.md).
+// Tabular figures (every root sets them), so a column of amounts aligns on
+// the decimal point; right-aligned inside whatever width it is given. The one
+// total on a screen is `total`, Geist at 700 (tokens.md).
 
 import type { Money as Amount } from "../api-types";
 import { formatMoney } from "../money";
@@ -12,8 +12,8 @@ export interface MoneyProps {
   amount: Amount;
   /**
    * `figure` for rows and columns; `total` for the one total on a screen. The
-   * payment screen's sum to collect is `display`, and a serif figure at a
-   * section title's size is `heading` (D07).
+   * payment screen's sum to collect is `display`, and a figure at a section
+   * title's size is `heading` (D07).
    */
   variant?: "figure" | "total" | "heading" | "display";
   /** Tone for a figure that means something: a refund, an amount due, change to hand back. */
@@ -23,10 +23,10 @@ export interface MoneyProps {
 }
 
 const variants = {
-  figure: "font-mono",
-  total: "font-serif text-total",
-  heading: "font-serif text-xl",
-  display: "font-serif text-display",
+  figure: "",
+  total: "text-total font-bold",
+  heading: "text-xl font-title",
+  display: "text-display font-bold",
 } as const;
 
 const tones = {
@@ -45,7 +45,7 @@ export function Money({ amount, variant = "figure", tone = "default", locale, cl
     // A bad amount is a bug upstream. Say so where staff can see it, instead
     // of a blank or a rounded guess, and keep the rest of the screen working.
     return (
-      <span role="alert" className={cx("font-mono text-danger", className)}>
+      <span role="alert" className={cx("text-danger", className)}>
         Invalid amount
       </span>
     );

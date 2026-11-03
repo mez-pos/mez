@@ -50,37 +50,35 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 2a: fonts and tokens.css**, 2026-11-03 (ADR-427).
-Geist (18 KB) and Geist Mono (14 KB) cut to weights 400 to 700, and the
-five Noto Indic faces each fetched by its own script's `unicode-range`,
-all cut by `web/shared/fonts/build-fonts.py`; Archivo, Caveat, DM Sans and
-Fraunces gone. The guest loads Geist alone: 18.1 of its 72 KB. `tokens.css`
-and the preset carry every value and role of `tokens.md`, the old roles
-kept by name and pointed at the new values; type scales by `--text-scale`
-(the root stays 16px; `tokens.md` corrected). `tokens.test.ts` holds every
-quiet ink, state ink and fill's text to 4.5:1 on paper and on night (61
-checks); it caught the kitchen's "server lost" band going ink on red at
-night, now `danger-fg`. The Android app's start page moved too: its build
-copies the faces by name. The home-screen colours follow the canvas.
-Walked on a demo venue at 1024, 1366 and 1920: every screen in the new
-values with its old layout (KNOWN.md, "Every screen between two
-languages"). `mez-cloud` builds and checks.
-Before it, **Phase 19, Task 1: tokens.md and the direction contracts**,
-2026-11-03 (ADR-426): `tokens.md` rewritten to ADR-425, the human's
-direction (the daily number as the ticket's token) in the till's and the
-kitchen's surface briefs on this machine, and four of the plan's numbers
-corrected.
+**Phase 19, Task 2b: the primitives**, 2026-11-03 (ADR-428). The kit in
+`web/shared/ui` in the second language: five button variants at 10px with
+no glow (`attention` gone: its 14 call sites became their view's primary,
+setup's pairing code a secondary), the toggle in ink, StatusChip at 8px
+with the word in the meta caps and Late in red, NumPad, Qty and
+SearchField at the new corners, no icon circles in EmptyState or Confirm,
+titles by `font-title` (650), Money's total at 700, the Switch's knob
+readable on every track, toasts in ink on the sheet's shadow. One focus
+ring, 2px, for buttons and fields alike (81 files moved from 3px); the
+chosen thing a 2px ink ring inside. The gallery (`/gallery`, dev) gained
+a third part: toggle, switch, fields, selection and focus at once, type.
+`mez-cloud`'s link-button now calls mez's `buttonClass`. Seen in the
+gallery on both surfaces and on the demo venue again at 1024, 1366 and
+1920.
+Before it, **Phase 19, Task 2a: fonts and tokens.css**, 2026-11-03
+(ADR-427): Geist and the Noto Indic faces cut and self-hosted, every value
+and role of `tokens.md` in code with the old role names kept, type scaled
+by `--text-scale`, the contrast test on both surfaces.
 
 ## Next task
 
-**Phase 19, Task 2b: the primitives.** Button (ink primary, secondary,
-ghost, danger, tint; `rounded-button`; night variants), Card, StatusChip,
-pill, NumPad, Switch, fields, Toast, Sheet and Modal radii, Money, the
-gallery at `/gallery`; `check-classes` green; `mez-cloud` builds against
-the new kit. The roles and values are in place (ADR-427): this is the
-components' shapes and their use of the new roles (`selected`,
-`highlight-text`, `danger-fg`, `rule-<tone>`), not colours. Read
-`tokens.md`'s Buttons, Shape and Focus sections first.
+**Phase 19, Task 3: the terminal shell.** A 56px header with the status
+bar folded in (Online, the clock, the venue), segmented navigation (Till,
+Tables, Bills), the guest-request pill in mustard, toasts at the top
+centre, the version and venue under the category list. Read the plan's
+"The shell" section (`docs/design/redesign-2026-11-03.md`) and
+`docs/design/screens/terminal-shell.md`; the till's direction contract is
+in `web/terminal/.impeccable/surfaces/web-terminal-src-register.md` (this
+machine) or ADR-426. Use the kit (ADR-428), never a retired role.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -337,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 and 2a done, ADR-426 and ADR-427; Task 2b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1, 2a and 2b done, ADR-426 to ADR-428; Task 3 next)

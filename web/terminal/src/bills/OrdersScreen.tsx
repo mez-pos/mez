@@ -99,7 +99,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
               Print queue
               {unprinted > 0 && <span className="font-mono">({unprinted} not printed)</span>}
             </Button>
-            <Button variant="attention" onClick={onNewOrder}>
+            <Button variant="primary" onClick={onNewOrder}>
               <PlusIcon aria-hidden="true" size={18} />
               New order
             </Button>
@@ -249,7 +249,7 @@ function OrderRow({ selected, number, time, table, type, items, amount, status, 
         onClick={onPick}
         className={cx(
           columns,
-          "min-h-14 w-full rounded px-3 text-left text-base -outline-offset-3 outline-focus focus-visible:outline-3",
+          "min-h-14 w-full rounded px-3 text-left text-base -outline-offset-3 outline-focus focus-visible:outline-2",
           selected ? "bg-accent-tint" : "hover:bg-raised-high",
         )}
       >

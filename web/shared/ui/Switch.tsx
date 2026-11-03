@@ -42,7 +42,8 @@ export function Switch({ label, on, onChange, disabled = false, layout = "inline
           disabled && "opacity-50",
         )}
       >
-        <span className="size-6 rounded-round bg-accent-fg" />
+        {/* On, the knob is the primary's own text colour; off, a light knob on the grey track (fg-2 at night). */}
+        <span className={cx("size-6 rounded-round", on ? "bg-accent-fg" : "bg-raised ink:bg-fg-2")} />
       </span>
       {/* The word is for the eye; aria-checked says it to a screen reader. */}
       <span aria-hidden="true" className="w-8 text-left text-base font-semibold text-fg-muted">

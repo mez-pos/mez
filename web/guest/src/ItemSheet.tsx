@@ -110,7 +110,7 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
               disabled={blocked}
               onClick={() => onToggle(m.id)}
               className={cx(
-                "flex min-h-tap items-center gap-3 rounded border px-4 text-left text-base outline-offset-2 outline-focus focus-visible:outline-3 disabled:opacity-50",
+                "flex min-h-tap items-center gap-3 rounded border px-4 text-left text-base outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-50",
                 on ? "border-accent bg-accent-tint" : "border-line-strong bg-raised",
               )}
             >

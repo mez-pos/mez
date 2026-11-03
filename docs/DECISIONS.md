@@ -17236,3 +17236,46 @@ lighter guest cut of Geist (18 KB is a quarter of the budget already); keeping t
 for the Android page alone.
 Cost: about 400 call sites of retired roles remain until their screens' tasks; the faces in
 the binary grow from 225 to 291 KB, the Indic faces fetched only where their script shows.
+
+## ADR-428 - The primitives in the second language: one button set, one 2px focus ring, chips in the meta caps
+2026-11 · Status: accepted. Phase 19 Task 2b. Builds on ADR-425 to ADR-427; revises ADR-403's width and ADR-406's pill.
+Context: Task 2a gave every role its new value and kept the old names, so the kit rendered
+in the second language with the first's shapes: pill buttons, 3px outlines and a green-ring
+selection, the `attention` variant drawing the same ink as the primary. Task 2b reshapes the
+primitives in `web/shared/ui` to `tokens.md`.
+Decision:
+  1. **Five button variants, `rounded-button`, no glow.** Primary is the ink (light at
+     night), secondary the white with the strong hairline, ghost ink text with the well on
+     hover, danger red on its tint, tint ink on the well. **The `attention` variant is gone**:
+     each of its fourteen call sites was its view's only commit and became `primary` (New
+     order, Add new item, Pair a device and the like), except setup's "Show a pairing code",
+     which sits beside "Go to the menu" and became secondary; `mez-cloud`'s two became
+     primary. `pillClass` loses `chosen` (the terracotta option) and takes the button's shape,
+     the chosen one in ink.
+  2. **One focus ring, 2px, 2px off the edge, for buttons and fields alike** (`tokens.md`
+     since ADR-425; ADR-403 had 3px and a green field halo). `focusField` is `focusButton`;
+     the 81 files that wrote the width by hand moved to 2px, and the tender's, split's and
+     refund's keypad-driven fields draw the same ring as the field the keypad types into.
+     `selectedRing` is a 2px ink ring inside the edge. The tests hold one width and one colour.
+  3. **StatusChip at 8px corners with the word in the meta caps** (12px, 600, `.06em`): a chip
+     is read, never tapped, and the sheet gives chip words that size. `ChipTone` loses
+     `accent`; Late is `danger`.
+  4. **No icon circles in the kit.** EmptyState shows its icon bare in the quiet ink; a
+     destructive Confirm's icon stands bare in red above the title.
+  5. **Titles are `font-title`** (650), a weight added to the preset, so the kit no longer
+     asks for the retired serif. `Money` sets the total and the display figure at 700.
+  6. **The Switch's knob follows its state**: the primary's text colour when on, a light knob
+     on the grey track when off (`fg-2` at night, where `accent-fg` is ink and vanished).
+  7. **A good-news toast is ink**, every toast on the sheet's shadow: green is a state's
+     colour, and a toast says what was done.
+  8. **`mez-cloud`'s link-button calls mez's `buttonClass`** instead of copying its classes,
+     so it follows the kit from here on.
+Seen: the gallery (`/gallery`, dev only) at 1366 on both surfaces, with a third part for the
+toggle, the switch, the fields, selection against focus (both at once on one option) and the
+type scale; the demo venue walked again at 1024, 1366 and 1920 (tables, the kitchen with a
+late ticket, the back office's menu). `make check`, `make build-web`, `mez-cloud`'s check.
+Rejected: keeping `attention` as an alias of primary (two inks on a screen, silently);
+sentence-case chips at 13px (the sheet gives chip words the meta caps, and the K1 comp draws
+them so); a 3px ring kept beside a 2px sheet (one rule, one width).
+Cost: about 100 `rounded-pill` call sites outside the kit and the retired roles in screens
+stay until each screen's task; the kit test now refuses a retired role inside `shared/ui`.

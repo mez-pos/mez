@@ -76,7 +76,7 @@ export function PeopleScreen() {
             <Button disabled={!data} onClick={() => setOpen({ kind: "add-role" })}>
               Add a role
             </Button>
-            <Button variant="attention" disabled={!data} onClick={() => setOpen({ kind: "add-staff" })}>
+            <Button variant="primary" disabled={!data} onClick={() => setOpen({ kind: "add-staff" })}>
               <UserPlusIcon aria-hidden="true" size={18} />
               Add staff
             </Button>
@@ -223,7 +223,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
                       onClick={() => onRole(p.role_id)}
                       aria-current={shown ? "true" : undefined}
                       aria-describedby={pickHint}
-                      className="flex min-h-tap w-full items-center gap-3 rounded px-2 text-left outline-offset-2 outline-focus focus-visible:outline-3"
+                      className="flex min-h-tap w-full items-center gap-3 rounded px-2 text-left outline-offset-2 outline-focus focus-visible:outline-2"
                     >
                       <span
                         aria-hidden="true"

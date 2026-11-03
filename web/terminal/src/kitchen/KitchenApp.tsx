@@ -93,7 +93,7 @@ export function StationBoard({ station, onStation, signedIn }: StationBoardProps
             key={s.code}
             type="button"
             onClick={() => onStation(s.code)}
-            className="min-h-24 rounded-card border-2 border-line-strong bg-raised px-6 text-left font-serif text-display shadow-card outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-3"
+            className="min-h-24 rounded-card border-2 border-line-strong bg-raised px-6 text-left font-serif text-display shadow-card outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
           >
             {s.name}
           </button>

@@ -211,13 +211,7 @@ function AreaPills({ areas, chosen, onChoose }: AreaPillsProps) {
   return (
     <div role="group" aria-label="Areas" className="flex flex-wrap gap-2.5">
       {pills.map((a) => (
-        <button
-          key={a.id}
-          type="button"
-          aria-pressed={a.id === chosen}
-          onClick={() => onChoose(a.id)}
-          className={pillClass(a.id === chosen, { size: "tap", chosen: "attention" })}
-        >
+        <button key={a.id} type="button" aria-pressed={a.id === chosen} onClick={() => onChoose(a.id)} className={pillClass(a.id === chosen, { size: "tap" })}>
           {a.name}
         </button>
       ))}

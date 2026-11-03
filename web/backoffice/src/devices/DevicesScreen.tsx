@@ -47,7 +47,7 @@ export function DevicesScreen() {
         ) : away ? (
           <AtTheVenue>A device is paired with a code made at the venue.</AtTheVenue>
         ) : (
-          <Button variant="attention" disabled={!data} onClick={() => setEditing({ kind: "pair" })}>
+          <Button variant="primary" disabled={!data} onClick={() => setEditing({ kind: "pair" })}>
             <PlusIcon aria-hidden="true" size={18} />
             Pair a device
           </Button>

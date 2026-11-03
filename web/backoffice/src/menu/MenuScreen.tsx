@@ -168,14 +168,14 @@ export function MenuScreen() {
               onPrices={() => setFiling("prices")}
             />
             {!mirror && (
-              <Button variant="attention" disabled={!menu} onClick={() => menu && leave(() => addItem(menu))}>
+              <Button variant="primary" disabled={!menu} onClick={() => menu && leave(() => addItem(menu))}>
                 <PlusIcon aria-hidden="true" size={18} />
                 Add new item
               </Button>
             )}
           </div>
         ) : mirror ? null : view === "choices" ? (
-          <Button variant="attention" disabled={!menu} onClick={() => setEditing({ kind: "add-group" })}>
+          <Button variant="primary" disabled={!menu} onClick={() => setEditing({ kind: "add-group" })}>
             <PlusIcon aria-hidden="true" size={18} />
             Add a group of choices
           </Button>

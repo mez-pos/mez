@@ -233,8 +233,8 @@ ticket is named by its table on the kitchen and the floor (ADR-425) and
 carries its number small beside the source.
 
 Line height 1.2 on labels and titles, 1.35 on sentences. Titles are a
-weight, not a face: the same hierarchy holds two steps smaller than the
-serif's did. `text-hero` retires with the login poster. The plan's names
+weight, not a face (`font-title`, 650): the same hierarchy holds two steps
+smaller than the serif's did. `text-hero` retires with the login poster. The plan's names
 `md`, `lg` and `xl` (17, 20, 24) are `text-lg`, `text-xl` and `text-title`
 here, so the existing `text-lg` call sites keep their size.
 

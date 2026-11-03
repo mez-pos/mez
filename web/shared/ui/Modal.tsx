@@ -43,11 +43,11 @@ export function Modal({ open, onClose, title, children, footer, size = "sm", ico
           <div className="flex items-start justify-between gap-4 px-6 pt-6 short:pt-5">
             <div className="min-w-0">
               {icon && (
-                <span aria-hidden="true" className="mb-3 flex size-14 items-center justify-center rounded-round bg-danger-tint text-danger">
+                <span aria-hidden="true" className="mb-3 flex text-danger">
                   {icon}
                 </span>
               )}
-              <h2 id={titleId} className={icon ? "font-serif text-xl 2xl:text-total" : "pt-2.5 font-serif text-xl"}>
+              <h2 id={titleId} className={icon ? "text-xl font-title 2xl:text-title" : "pt-2.5 text-xl font-title"}>
                 {title}
               </h2>
             </div>

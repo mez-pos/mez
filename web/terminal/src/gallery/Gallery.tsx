@@ -3,14 +3,16 @@
 // Open http://localhost:5173/gallery with `npm run dev -w terminal`.
 
 import { PartOne } from "./PartOne";
+import { PartThree } from "./PartThree";
 import { PartTwo } from "./PartTwo";
 
 function Ground({ surface }: { surface: "ink" | "paper" }) {
   return (
     <div data-surface={surface} className="p-8">
-      <h1 className="font-serif text-total">{surface === "ink" ? "Ink" : "Paper"}</h1>
+      <h1 className="text-title font-title">{surface === "ink" ? "Night" : "Paper"}</h1>
       <PartOne />
       <PartTwo />
+      <PartThree />
     </div>
   );
 }

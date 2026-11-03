@@ -17,18 +17,18 @@ describe("the one focus rule (TECH-12, ADR-403)", () => {
     expect(Object.keys(sources).length).toBeGreaterThan(200);
   });
 
-  it("is a 3px outline in the focus colour on a button, a green border and halo on a field", () => {
-    expect(focusButton).toBe("outline-offset-2 outline-focus focus-visible:outline-3");
-    expect(focusField).toBe("outline-accent-tint focus-visible:border-accent focus-visible:outline-3");
+  it("is a 2px ring in the focus colour, 2px off the edge, on a button and a field alike", () => {
+    expect(focusButton).toBe("outline-offset-2 outline-focus focus-visible:outline-2");
+    expect(focusField).toBe(focusButton);
   });
 
   it("has no second focus colour: the old green line and the bare terracotta are gone", () => {
     expect(where(/\boutline-(line-focus|attention)\b/)).toEqual([]);
   });
 
-  it("draws every focus outline 3px wide", () => {
+  it("draws every focus outline 2px wide", () => {
     // A focus variant, then any stacked ones (after:, hover:), then the width.
-    expect(where(/(focus-visible|focus-within|has-focus-visible)(:[a-z-]+)*:outline-(?!3\b|offset|focus|current|accent|none)[\w-]+/)).toEqual([]);
+    expect(where(/(focus-visible|focus-within|has-focus-visible)(:[a-z-]+)*:outline-(?!2\b|offset|focus|current|accent|none)[\w-]+/)).toEqual([]);
   });
 
   it("never draws a choice as focus: selection is a ring, not an outline", () => {

@@ -225,7 +225,7 @@ export function ReceivedCard({ received, next, onNext }: ReceivedCardProps) {
       <p className="mt-4 rounded bg-accent-tint p-3.5 text-sm text-fg">
         <Money amount={left} className="font-bold" /> is still owed on this bill.
       </p>
-      <Button variant="attention" onClick={onNext} className="mt-4 w-full">
+      <Button variant="primary" onClick={onNext} className="mt-4 w-full">
         {next}
         <ArrowRightIcon aria-hidden="true" size={17} />
       </Button>

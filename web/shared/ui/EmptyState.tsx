@@ -3,9 +3,8 @@
 // service is read in a glance; one action, because two is a decision.
 
 import type { ReactNode } from "react";
-import { Button } from "./Button";
+import { Button, buttonClass } from "./Button";
 import { cx } from "./cx";
-import { focusButton } from "./focus";
 
 export interface EmptyStateProps {
   icon: ReactNode;
@@ -18,17 +17,15 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, line, action, className }: EmptyStateProps) {
   return (
     <div className={cx("flex flex-col items-center gap-4 px-6 py-12 text-center", className)}>
-      <div aria-hidden="true" className="flex size-14 items-center justify-center rounded-round bg-sunken text-fg-muted">
+      {/* The icon bare, in the quiet ink: no circle behind it (tokens.md, Decoration). */}
+      <div aria-hidden="true" className="text-fg-muted">
         {icon}
       </div>
-      <p className="max-w-md font-serif text-lg">{line}</p>
+      <p className="max-w-md text-lg font-semibold">{line}</p>
       {action &&
         ("href" in action ? (
           // A plain link, drawn as the button: the page it leads to is another bundle.
-          <a
-            href={action.href}
-            className={`inline-flex min-h-tap items-center justify-center rounded-pill border border-line-strong bg-raised px-5 text-base font-semibold text-fg hover:bg-raised-high ${focusButton}`}
-          >
+          <a href={action.href} className={buttonClass("secondary")}>
             {action.label}
           </a>
         ) : (
