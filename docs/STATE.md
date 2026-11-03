@@ -16,8 +16,10 @@ minutes, item-level done, keyboard and bump bar, and an Expo station.
 The plan, the research and the fit numbers each task is checked against
 are in `docs/design/redesign-2026-11-03.md`. 23 tasks (some in parts);
 the till and the kitchen first (Tasks 1 to 14), then a beta, then
-receipts, the back office, the waiter, the guest and setup. **Until Task 1
-rewrites `tokens.md`, the old sheet stays binding for any fix.**
+receipts, the back office, the waiter, the guest and setup. **`tokens.md`
+is the second language since Task 1** (the old sheet is
+`tokens-mez-2026-10.md`, history); until Task 2a the code renders the old
+values, so a fix uses roles only, never a hex.
 
 Before it, **Phase 18 - The mez app for Android tablets**,
 `docs/phases/phase-18.md`, opened 2026-11-01 (ADR-409): a native Kotlin
@@ -46,37 +48,44 @@ list below.
 
 ## Last completed task
 
-**Phase 19 opened: the research, the plan and the decisions**, 2026-11-03
-(ADR-425). Five research passes (commercial registers, kitchen displays,
-receipts with GST and FSSAI, the open-source field), the current build
-walked at 1024, 1366 and 1920 beside the Claude Design frames in
+**Phase 19, Task 1: tokens.md and the direction contracts**, 2026-11-03
+(ADR-426). `docs/design/tokens.md` is rewritten to ADR-425: the four
+colour rules, paper and night, status with its words, focus, Geist and
+the scale in rem, the floors held at every text size, shape, spacing,
+elevation, the widths with three new ones (`--pass`, `--tile`,
+`--ticket`), the orientation rule, the fit numbers with their arithmetic,
+and a table from the old roles so Task 2a changes values, not call sites;
+every pairing computed to 4.5:1 or more. The old sheet is
+`tokens-mez-2026-10.md`. impeccable's direction round put three 1366
+sketches to the human, who took **the daily number as the ticket's
+token** ("#0142" leads the rail, names counter tickets on the kitchen and
+the pass, is called from the paid panel); the contracts are in the till's
+and the kitchen's surface briefs on this machine. Four of the plan's
+numbers did not close and are corrected (ADR-426): solid mustard takes
+ink text, the till's categories fold below `xl`, the kitchen card's floor
+scales (240px at 1366, as K2), and a ticket has a 300px budget. Tasks 4,
+6, 9b and 12a's text follow. No code.
+Before it, **Phase 19 opened: the research, the plan and the decisions**,
+2026-11-03 (ADR-425). Five research passes, the current build walked at
+1024, 1366 and 1920 beside the Claude Design frames in
 `new-claude-design/` (gitignored), the critique with measured fit
-numbers, the frames graded take, adapt or leave, and the eight decisions
-taken at the human's word: `docs/design/redesign-2026-11-03.md`,
-`docs/phases/phase-19.md`, ADR-425. Nothing in the code changed.
-Before it, **Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
-(ADR-424). It holds: on the emulator, behind a throwaway TLS front with a
-self-signed certificate, an app that pinned its SHA-256 in
-`onReceivedSslError` and in its own calls had the page, its `fetch`
-calls and its WebSocket (`wss:`, "Live") go through on one answer, came
-back over HTTPS after a reboot, and refused a new certificate everywhere.
-ADR-424 shapes the build: the certificate made at setup and kept in the
-database, HTTPS on a second port for the app, HTTP kept for browsers, a
-new certificate taken on ADR-417's proof. Nothing committed but the ADR:
-the spike's code was reverted. Phase 18 is built.
+numbers, the frames graded, and the eight decisions taken at the human's
+word: `docs/design/redesign-2026-11-03.md`, `docs/phases/phase-19.md`,
+ADR-425.
 
 ## Next task
 
-**Phase 19, Task 1: tokens.md and the direction contracts.** Run
-impeccable's direction round for the till (`concept-seed --scope direction
---mode operate`) with `new-claude-design`'s T04 and K1 frames as the
-critique reference, record the direction contract in the till's and the
-kitchen's surface briefs, and rewrite `docs/design/tokens.md` to ADR-425
-(the old sheet kept as `tokens-mez-2026-10.md`), with the orientation
-rule the phase file states (portrait below 900px wide, the one line below
-640px; Task 22b builds it). No code in Task 1; the
-fonts and `tokens.css` are Task 2a. Read the plan's "The direction"
-section and the phase file's "What stays true" first.
+**Phase 19, Task 2a: fonts and tokens.css.** Geist and Geist Mono
+self-hosted as variable woff2, the Noto Indic faces by `unicode-range`,
+the guest's `fonts/guest.css` inside its 72 KB; every value and role of
+`tokens.md` in `web/shared/tokens.css` and the preset (sizes in rem,
+"From the old roles" so no call site is renamed); `tokens.test.ts`
+holding every quiet ink to 4.5:1 on both surfaces; Archivo, Caveat, DM
+Sans and Fraunces out of the apps. `mez-cloud`'s account area reads
+`web/shared`: build it in the same task (ADR-425's cost). Read
+`tokens.md` whole first; the till's direction is in
+`web/terminal/.impeccable/surfaces/web-terminal-src-register.md` (this
+machine) or ADR-426.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -333,4 +342,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Task 1 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Task 1 done, ADR-426; Task 2a next)

@@ -1,315 +1,425 @@
 # Design tokens
 
-The mez design language, read out of `docs/design/reference/mez/` (the
-design system file first, then the five screen files). This file is the
-source of truth. If a colour or size is needed and not here, add it here
-first, then use it. Never introduce a colour outside this sheet.
+The second mez design language (ADR-425, decided 2026-11-03). This file is
+the source of truth. If a colour, size or width is needed and is not here,
+add it here first, then use it. Never introduce a colour outside this
+sheet. The plan, the research and the critique behind it are in
+`redesign-2026-11-03.md`; the first two languages are kept as history in
+`tokens-mez-2026-10.md` (ADR-128) and `tokens-nofiltr.md`.
 
-The language before the rename is kept in `tokens-nofiltr.md`, as history.
-ADR-128 records the change.
-
-**Superseded from Phase 19 Task 1** (ADR-425, 2026-11-03): the second
-language in `redesign-2026-11-03.md` replaces this sheet, and that task
-rewrites it. Until then this sheet stays binding for any fix, and no new
-screen is drawn in either language.
+**Built in Phase 19.** Task 2a puts these values in `tokens.css`, the
+preset and the fonts; Task 2b rebuilds the primitives; each screen task
+redraws its screen. Until Task 2a lands the code still renders the old
+values: a fix in the meantime uses roles (classes) only, never a hex, and
+lets the values change under it.
 
 ## The language in one paragraph
 
-A beautifully printed menu, brought to life. Parchment ground and ivory
-cards, floated on warm hairlines and low brown shadows, never grey. Forest
-green commits. Terracotta asks for attention. Serif headings in a maroon
-ink, a neutral sans for everything functional. Status is a pastel fill, a
-saturated dot and a word, in a pill. Round, soft shapes.
+An instrument, not a menu. Ink on a warm neutral. One face, Geist, with
+tabular figures everywhere. Ink commits: it is the one action colour, and
+a screen has one primary. Mustard asks for attention. Green, red and blue
+only describe a state, and always beside a word. Tiles carry a name and a
+price. Corners are 12px, buttons 10px, nothing is a pill but an avatar or
+a dot. No decoration on a working screen. The kitchen wears the same
+language on night: light on dark, the state in a band.
+
+## Colour, in four rules
+
+1. **Ink commits.** The primary action (Pay, Send on a screen whose job is
+   sending, Save, Confirm) is an ink fill. One per screen. Nothing else is
+   filled with ink except the chosen item in a list or a segmented control.
+2. **Mustard asks.** A guest request, Waiting, New on the kitchen, the
+   unsent count on Send. Never a button's fill on paper, never body text
+   on a light ground.
+3. **Green, red and blue describe a state, always beside a word.** Green is
+   money in and good to go (Paid, Ready, Free, Online). Red is Late, Void,
+   failed and destructive. Blue is Seated, Preparing, Held and plain
+   information. A dot or a fill without its word is a bug.
+4. **Nothing else is coloured.** No brand colour on chrome, no tinted
+   headers, no coloured icons. The mark's mustard and green live in the
+   logo.
+
+Why ink and not green for Pay: green is Paid, Ready and Free on the same
+screens as the Pay button, and a till full of green chips hides a green
+primary. Ink is the one colour nothing else uses.
 
 ## Surfaces
 
-Two surfaces. `data-surface="paper"` is every screen but one: till, back
-office, guest. `data-surface="ink"` is **espresso night**, the kitchen
-display, where a bright screen over a hot pass is the wrong tool.
+Two surfaces, as before. `data-surface="paper"` is every screen but one.
+`data-surface="ink"` is **night**, the kitchen display's ground (and the
+till's, when a device turns night on in Task 22a).
 
-### Paper
-
-| Token | Hex | Role | Use |
+| Role | Paper | Night | Use |
 |---|---|---|---|
-| `--parchment` | `#F8F3E9` | `canvas` | Page ground |
-| `--card` | `#FFFDF8` | `raised`, `chrome` | Panels, cards, header, navigation |
-| `--card-hover` | `#F6EFE2` | `raised-high` | Hover and pressed fills on a card |
-| `--well` | `#F2EADB` | `sunken` | Inputs, wells, keys |
-
-### Espresso night
-
-| Token | Hex | Role |
-|---|---|---|
-| `--night` | `#241C17` | `canvas` |
-| `--night-chrome` | `#2E241E` | `chrome` |
-| `--night-raised` | `#332821` | `raised` (the ticket) |
-| `--night-raised-high` | `#3D3028` | `raised-high` (derived) |
+| `canvas` | `#F6F4EF` | `#1B1916` | The page ground. Warm, not cream |
+| `chrome` | `#FFFFFF` | `#221F1C` | Header, sidebar, rail |
+| `raised` | `#FFFFFF` | `#2A2622` | Cards, tiles, the ticket, sheets |
+| `raised-high` | `#FAF8F4` | `#34302B` | A pressed or hovered card |
+| `sunken` | `#F0EDE7` | `#151311` | Keys, wells, segmented controls, a stepper's track |
+| `selected` | `#EEEAE3` | `#3A352F` | A selected row that is not the screen's choice in ink |
 
 ## Text
 
-| Token | Hex | Role | On parchment |
+| Role | Paper | Night | Use and contrast |
 |---|---|---|---|
-| `--heading` | `#5B1F1F` | `fg-heading` | 12.4:1. Serif titles and display prices |
-| `--body` | `#3A2E2A` | `fg` | 11.1:1. Body |
-| `--body-2` | `#5F5850` | `fg-2` | Secondary text |
-| `--muted` | `#6E6359` | `fg-3`, `fg-muted`, `fg-faint` | 5.3:1, and 4.5:1 or more on the well, the tints and every chip fill (ADR-388). The floor for sentence text, 13px minimum |
+| `fg` | `#1B1916` | `#F4F1EA` | Text and titles. 16.0:1 on canvas; 13.3:1 on the night ticket |
+| `fg-2` | `#5C564E` | `#D2CBC0` | Secondary text, modifiers. 6:1 or more on every paper ground |
+| `fg-3` | `#6F685E` | `#ABA397` | Quiet text, meta. 4.5:1 or more on every ground and tint in this sheet |
 
-`fg-faint` is a role, not an ink: uppercase metadata only, drawn in `--muted`
-on paper. The lighter `#8B7F72` it had failed AA on every ground (ADR-388).
-`web/shared/tokens.test.ts` holds every quiet ink to 4.5:1 on every light
-ground.
+`fg-muted`, `fg-faint` and `fg-heading` were separate inks; they become
+names for `fg-3`, `fg-3` and `fg`. Titles are not a colour: they are `fg`
+at a weight.
 
-On night: `--night-text` `#F5EADB`, `--night-text-2` `#E4D6C4`,
-`--night-text-3` `#BCA995`, `--night-text-muted` `#A8968A`.
+## Lines
 
-## Rules
-
-| Token | Hex | Role |
-|---|---|---|
-| `--hairline` | `#EAE0D0` | `line`. Card borders, dividers |
-| `--hairline-soft` | `#F4EDE0` | `line-soft`. Row dividers inside a table |
-| `--hairline-strong` | `#DCCDB4` | `line-strong`. Inputs, secondary buttons |
-
-Focus is green on a field (a 1.5px border and a 3px `--green-tint` halo)
-and a 3px terracotta outline on a button. On night: `--night-line`
-`#47382E`, `--night-line-strong` `#4A3A30`, focus in mustard. The button's
-is `--focus-ring` (`outline-focus`), terracotta on paper and mustard at
-night; in code, `focusButton` and `focusField` from `web/shared/ui/focus.ts`,
-never written out (TECH-12, ADR-403). A chosen thing is never drawn as
-focus: it is `selectedRing`, a 3px green ring inside its edge.
-
-## Brand and action
-
-**Green commits. Terracotta asks for attention. One primary per screen.**
-
-| Token | Hex | Role | Use |
+| Role | Paper | Night | Use |
 |---|---|---|---|
-| `--green` | `#2F4A2C` | `accent` | Settle, send, save, confirm. Success |
-| `--green-press` | `#24391F` | `accent-hover` | Hover and pressed |
-| `--green-tint` | `#E8EFE3` | `accent-tint` | Selected rows, tint fills, focus halo |
-| `--terracotta` | `#B9522F` | `attention` | Fills: active navigation, New order, Export. Never text |
-| `--terracotta-press` | `#9C4325` | `attention-hover`, `attention-text` | Hover, and every terracotta text: links, ghost buttons, pills. 5.9:1 on parchment, 5.3:1 on its tint |
-| `--terracotta-tint` | `#F6E4DC` | `attention-tint` | Offers, soft badges, ghost hover |
-| `--mustard` | `#E7A83A` | `highlight` | Bestseller, ratings, the logo's top. Never text on a light ground |
-| `--brick` | `#A33A28` | `danger`, `danger-fill` | Void, refund, delete, errors |
-| `--on-fill` | `#FFFDF8` | `accent-fg`, `attention-fg` | Text on a green, terracotta or brick fill |
-| `--on-mustard` | `#40320D` | `highlight-fg` | Text on a mustard fill: the kitchen's Preparing band. 7.4:1 |
+| `line` | `#E6E1D8` | `#3A3530` | Card edges, dividers, the hairline under a header |
+| `line-soft` | `#EEEAE3` | `#302C28` | Row dividers inside a table |
+| `line-strong` | `#D3CCC0` | `#4D4740` | Inputs, secondary buttons |
 
-Brick has a tint for the destructive button: `--brick-tint` `#FBEDE9`,
-hover `#F6DDD6`, border `--brick-line` `#E7C3B9`.
+## Action
+
+| Role | Paper | Night | Use |
+|---|---|---|---|
+| `accent` | `#1B1916` | `#F4F1EA` | The primary's fill; the chosen category, nav segment or tab |
+| `accent-hover` | `#3A352F` | `#FFFFFF` | Hover and pressed |
+| `accent-fg` | `#FFFFFF` | `#1B1916` | Text on the fill. 17.5:1 on paper, 15.6:1 on night |
+| `accent-text` | `#1B1916` | `#F4F1EA` | A text button or link: ink, underlined on hover |
+
+On night the primary is light on dark. The kitchen's one button per card
+(Start, then Ready) is that primary: the card's state is in its band, its
+action in its button. K1's mustard Start and green Ready are not taken.
+
+## Attention
+
+| Role | Paper | Night | Use |
+|---|---|---|---|
+| `highlight` | `#E7A83A` | `#E7A83A` | The mark's top; the unsent count; the kitchen's New rule |
+| `highlight-fg` | `#1B1916` | `#1B1916` | Text on a solid mustard fill. 8.4:1 |
+| `highlight-text` | `#6B4800` | `#EDB54F` | Mustard as text: "Not sent", Waiting. 7.5:1 on canvas, 8.1:1 on the night ticket |
+| `highlight-tint` | `#FBF0D9` | `#3D3018` | The guest-request pill, a Waiting band, a note's box |
+
+**Never white on mustard** (2.1:1). The plan's `#6B4800` as text on the
+solid mustard fill is 3.9:1 and fails; on the solid fill the text is ink.
+
+`attention` (terracotta) and its five shades retire. Its uses were the
+active navigation item (now `accent`), New order and Export (now the
+screen's primary, or a secondary button when the screen has one already).
 
 ## Status
 
-A fill and an ink, the ink darkened until it holds 4.5:1 on its fill.
+Each state is a word, an ink, a tint, and on night a rule. The ink holds
+4.5:1 on its tint, on `raised` and on `canvas`; on night the light text
+holds 7:1 or more on every band.
 
-| Meaning | Fill | Ink | Chip tone |
+| Tone | Words | Paper ink, tint | Night ink, band, rule |
 |---|---|---|---|
-| Free, ready, paid | `#DDE8D3` | `#216B26` | `success` |
-| Occupied, refunded, failed | `#F6D3CB` | `#A8321C` | `danger` |
-| Needs bill, pending | `#FAEBC8` | `#7A5306` | `warning` |
-| Cleaning, neutral, void | `#E8E2DA` | `#5A4F46` | `neutral` |
-| Info, seated, held | `#DCE8F7` | `#23509A` | `info` |
-| Late | `#F6E4DC` | `#9C4325` | `accent` |
-| Reserved | `#E2D9F0` | `#55399F` | no state uses it yet |
+| `success` | Paid, Ready, Free, Online, Served | `#1F6B3A`, `#E5F2E7` | `#8FD3A3`, `#1C3A27`, `#3FA163` |
+| `danger` | Late, Void, Failed, Remove, an allergy or a removal | `#A63A26`, `#FBE9E5` | `#FF9C87`, `#4A1F19`, `#E0533D` |
+| `info` | Seated, Preparing, Held, plain information | `#2D5A9E`, `#E7EEF9` | `#9DBBEF`, `#1E2C45`, `#5B8DEF` |
+| `warning` | Waiting, New (kitchen), Not sent, Paying, a guest request | `#6B4800`, `#FBF0D9` | `#EDB54F`, `#3D3018`, `#E7A83A` |
+| `neutral` | To clear, Closed, Off, Draft | `#5C564E`, `#EDE9E2` | `#D2CBC0`, `#34302B`, `#4D4740` |
 
-On night the fills are dark and the inks light: green `#31402C` and
-`#A8CE97`, brick `#5A2A20` and `#FFC4B4`, a late ticket's rule `#C4432B`.
-Mustard and info on night are derived (`tokens.css` marks them).
+The old `accent` chip tone (Late in terracotta) retires: Late is
+`danger`. The old Reserved purple retires; nothing used it.
 
-**Status is colour plus a word. Never colour alone.** A chip reading
-"Ready" in green is correct; a green dot alone is not. Kitchen staff work
-at an angle, in steam, and some of them are colour-blind.
+The destructive button is `danger` ink on its tint, hover `#F7DDD6`, edge
+`#EBC9C0`, and is always confirmed. A solid red fill is for one thing: the
+last step of a destructive confirmation (`danger-fill`, `#A63A26`, white
+text, 6.5:1).
 
-A table's five states each take their own tone, so the floor reads at a
-glance: free `success`, seated `info`, ordered `danger` (the occupied
-rose, no alarm), paying `warning`, to clear `neutral`.
+**Tables' six states** (Task 11) each take a fill and a word, so the floor
+reads from across the room: Free `success` tint, Seated `info` tint,
+Ordered an ink outline with an ink head band, Paying `warning` tint, To
+clear `neutral` tint, Paid a solid green fill with white text. Ordered is
+never a solid black tile: from a distance it reads as closed. Paid is never
+the same green as Free (TBS-24).
+
+**A kitchen card on night** (Tasks 12 and 13): the head band in the state's
+band colour with a 4px rule in its rule colour along the top, the state
+word in its ink, the ticket's name and timer in `fg`. Late changes the
+whole card: red band, a 2px red edge all round, LATE in the chip row, the
+timer in red ink. The same card on paper uses the tints and inks above.
+
+## Focus and selection
+
+One rule (ADR-403): a 2px ring, 2px outside the edge, in `info` blue
+`#2D5A9E` on paper (6.2:1 on canvas) and mustard `#E7A83A` on night (7.2:1
+on the ticket). Fields and buttons take the same ring. In code it is
+`focusButton` and `focusField` from `web/shared/ui/focus.ts`, never written
+out.
+
+A chosen thing is never drawn as focus. A chosen item in a list or a
+segmented control is filled with `accent`; a chosen option in a group
+(an item's choice, a table on the plan) takes `selectedRing`, a 2px `fg`
+ring inside its edge.
 
 ## Typography
 
-| Family | Role | Class |
+### Faces
+
+| Face | Class | For |
 |---|---|---|
-| **Fraunces** 600 | Titles, the total on a screen | `font-serif` |
-| **DM Sans** | All interface text | `font-sans` |
-| **Archivo** | Every number in a column | `font-mono` |
-| **Caveat** | Script garnish | `font-script` |
+| **Geist** (variable, SIL OFL) | `font-sans` | Everything on screen |
+| **Geist Mono** | `font-receipt` | The receipt and KOT previews, nothing else |
+| Noto Sans Devanagari, Kannada, Tamil, Telugu, Malayalam | in the `font-sans` stack | A venue's language, loaded by `unicode-range` only when its text appears |
+| Fraunces 600 | none | The logo lockup only, as drawn in `web/shared/brand/` |
 
-`font-serif` carries its own ink and weight: heading maroon, 600,
-`-0.02em`. A colour or weight class on the same element still wins.
+Archivo, Caveat and DM Sans leave the apps. **Tabular figures everywhere**:
+`font-variant-numeric: tabular-nums` on every app's root, so a column of
+rupees aligns with no special class. Geist has the feature; Archivo was
+only ever a workaround for DM Sans lacking it (ADR-128). Inter is the
+one-line fallback if the venue PC renders Geist badly at 13px (ADR-425).
 
-**Archivo is the numeral face, and `font-mono` is its class, though it is
-no monospace.** The design asks for tabular numerals throughout, but
-Fraunces and DM Sans as Google ships them have no `tnum` feature: their
-digits are proportional and a column of rupees would not align. Archivo
-has it. The class kept its name to spare a hundred call sites. ADR-128.
+The guest app loads Geist alone, one variable file, inside its 72 KB font
+budget (ADR-397); Geist Mono and the Indic faces are never in its bundle
+unless the venue's language needs one.
 
-Script is decoration: never a button, label, price, status or field. One
-script line per screen region at most.
+### Scale
 
-**The guest app has lighter cuts of the same faces** (`shared/fonts/guest.css`,
-GST-11, TECH-18, ADR-397): Fraunces at 600 alone with its optical size
-pinned at 20, DM Sans with its optical size pinned at 14 (weights 400 to
-700 kept), and Archivo as everyone has it. It sets no script line, so it
-fetches no Caveat. Its fonts have a budget of their own, 72 KB, which
-`make build-web` holds as it holds the 60 KB of code. Every other app
-imports `fonts/fonts.css` before `tokens.css`, which imports no faces.
+A fixed scale, ratio about 1.2. Sizes are in `rem` so the device's text
+size (below) scales them; the px are at Regular.
 
-### Type scale
+| Class | Size | Weight | Role |
+|---|---|---|---|
+| `text-meta` | 12px | 600, uppercase, `.06em` | Section labels, chip words. Never tapped |
+| `text-sm` | 13px | 500 | Secondary text, table cells, a line's modifiers in the rail |
+| `text-base` | 15px | 500, 600 for a label | Body; every tappable label |
+| `text-lg` | 17px | 600 | Emphasised rows, dish names in the rail |
+| `text-xl` | 20px | 650 | Section titles; a kitchen line's modifiers |
+| `text-title` | 24px | 650 | Page titles, the table's name in the rail |
+| `text-total` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The one total on a screen |
+| `text-number` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The daily number where it names a ticket on paper: the rail's head, the paid panel |
+| `text-kitchen` | `clamp(24px, 0.5rem + 2vmin, 30px)` | 600 | The kitchen's lines |
+| `text-display` | `clamp(40px, 1rem + 3vmin, 48px)` | 700 | A ticket's name and timer |
 
-| Token | Size | Role |
+**The daily number is the ticket's token** (the till's direction contract,
+2026-11-03). "#0142" is set in Geist 700 with tabular figures wherever it
+names a ticket, always in `fg`: never coloured, never boxed or put in a
+chip. It leads the till's rail head (`text-number`, one hairline between it
+and the table's name), is the largest thing on the paid panel after the
+amount, names a counter, takeaway or phone ticket on the kitchen and the
+pass (`text-display`), and prints at double size on the KOT. A dine-in
+ticket is named by its table on the kitchen and the floor (ADR-425) and
+carries its number small beside the source.
+
+Line height 1.2 on labels and titles, 1.35 on sentences. Titles are a
+weight, not a face: the same hierarchy holds two steps smaller than the
+serif's did. `text-hero` retires with the login poster. The plan's names
+`md`, `lg` and `xl` (17, 20, 24) are `text-lg`, `text-xl` and `text-title`
+here, so the existing `text-lg` call sites keep their size.
+
+### Floors (ADR-014, kept by ADR-425)
+
+- Every tappable label 15px, form controls 16px (mobile Safari zooms
+  below), sentence text 13px, uppercase meta 12px where nothing is tapped.
+- **Text size per device** (Task 22a): Compact `0.93`, Regular `1`
+  (default), Large `1.12` on the root; tap targets stay in px. Each size is
+  `max(floor, size)`: Compact shrinks titles, rows, totals and the
+  kitchen's lines, and never takes a label below 15px, a field below 16px,
+  a sentence below 13px or meta below 12px.
+
+## Shape
+
+| Class | Value | Use |
 |---|---|---|
-| `--text-meta` | `11px` | Uppercase, `.16em`, 700. Metadata only. The floor |
-| `--text-sm` | `13px` | Secondary text, table cells |
-| `--text-base` | `15px` | Body, every interactive label |
-| `--text-lg` | `17px` | Sub-headings, emphasised rows |
-| `--text-xl` | `22px` | Section titles (serif) |
-| `--text-total` | `32px` | Page titles, the one total on a screen (serif) |
-| `--text-kitchen` | `26px` to `36px` | The kitchen display's lines (ADR-091) |
-| `--text-display` | `44px` to `56px` | The kitchen display's table and timer; the login title |
+| `rounded-tight` | 8px | Chips, tags, badges that are not counts, swatches |
+| `rounded-button` | 10px | Buttons, segmented controls, keys |
+| `rounded` | 12px | Tiles, cards, inputs, the ticket, rows that are tappable |
+| `rounded-card` | 12px | The same; kept so the call sites need no rename |
+| `rounded-sheet` | 16px | Sheets and dialogs |
+| `rounded-pill` | 999px | Avatars, status dots, count badges. Never a button |
+| `rounded-round` | 50% | The same, for a square box |
 
-The kitchen's two sizes grow with the screen's shorter side (ADR-381):
-`clamp(26px, 0.5rem + 2.4vmin, 36px)` and `clamp(44px, 1rem + 3.7vmin,
-56px)`. A 768-tall screen gets the floor, a 1080 one about 34px and
-56px, so a big screen at the pass reads from two metres. They never
-shrink below the floor.
-| `--text-hero` | `66px` | The login screen's headline, from 1536px wide (D01) |
+## Spacing
 
-Kept from before, because the reasons have not changed (ADR-014):
-nothing renders below 11px, sentence-case text is 13px or larger, every
-interactive label is 15px, and form controls are 16px minimum so mobile
-Safari does not zoom. The design draws small buttons at 13 and 14px; the
-15px floor wins.
+The steps are **4, 8, 12, 16, 24, 32**. Tailwind's other steps stay
+defined so nothing breaks, and 2 is allowed for a hairline nudge, but new
+work uses these six. Card padding 16 (12 under `short:`), rail padding 16,
+page padding 24 in the back office, 8 between adjacent tap targets.
+
+## Elevation
+
+| Class | Paper | Night |
+|---|---|---|
+| `shadow-rest` | none | none |
+| `shadow-card` | `0 1px 2px rgba(27,25,22,.06)`, with the card's `line` edge | none: the `line` edge alone |
+| `shadow-modal` | `0 12px 32px rgba(27,25,22,.16)` | `0 12px 32px rgba(0,0,0,.45)` |
+| `shadow-action` | none | none |
+
+One hairline and one shadow for a card, one shadow for a sheet. No glow
+under the primary and no warm maroon shadows: `shadow-action` stays defined
+as `none` so its call sites need no rename. `--scrim` is
+`rgba(27,25,22,.44)`, with no backdrop blur: a full-screen blur is the most
+expensive thing a cheap tablet can be asked to paint.
 
 ## Layout
 
-The screens were drawn at 1920 by 1080. A cafe's PC is as often 1366 by
-768, a tablet 1024 by 768, and an owner's monitor 2560 wide. Every screen
-must work at all of them without a fixed count of anything (ADR-255).
+The layout is a function of the viewport, never of a named size (ADR-255).
+Every column is a clamped share of the width; every grid is `auto-fill`
+with a floor its content still reads at; `short:` (820px tall or less)
+trims chrome and never text.
 
-| Token | Value | Class | Drawn as | For |
-|---|---|---|---|---|
-| `--side` | `clamp(11.5rem, 14vw, 15rem)` | `w-side` | 240px | A sidebar of categories or views |
-| `--rail` | `clamp(20rem, 26vw, 25rem)` | `w-rail` | 400px | The order, table and payment rails |
-| `--panel` | `clamp(17rem, 23vw, 27.5rem)` | `w-panel` | 384 to 440px | The Orders screen's panel; the tender's keypad below 2xl and the split's column (ADR-381) |
-| `--aside` | `clamp(18rem, 24vw, 23.75rem)` | `w-aside` | 380px | A back-office screen's side column; the kitchen board's side column from 2xl (ADR-381) |
+### Widths
 
-Each is a share of the viewport, held between a floor at which its content
-still fits and the drawn width. The middle of a screen is what gives.
+| Token | Value | Class | For |
+|---|---|---|---|
+| `--side` | `clamp(11.5rem, 14vw, 15rem)` | `w-side` | A list of categories or views (191px at 1366) |
+| `--rail` | `clamp(20rem, 26vw, 25rem)` | `w-rail` | The order, table and payment rails (320 at 1024, 355 at 1366, 400 at 1920) |
+| `--panel` | `clamp(17rem, 23vw, 27.5rem)` | `w-panel` | The Orders screen's panel; the tender's keypad; the split's column |
+| `--aside` | `clamp(18rem, 24vw, 23.75rem)` | `w-aside` | A back-office side column |
+| `--pass` | `clamp(18.75rem, 20vw, 23.75rem)` | `w-pass` | The kitchen's pass rail (300 at 1366, 380 at 1920) |
+| `--tile` | `11.5rem` | `min-w-tile` | The register tile's floor: `repeat(auto-fill, minmax(var(--tile), 1fr))` |
+| `--ticket` | `clamp(15rem, 17.5vw, 22.5rem)` | `min-w-ticket` | The kitchen card's floor: 240 at 1024 and 1366, 336 at 1920 |
 
-**Rules:**
+### Rules
 
-- **No fixed-width rail or sidebar in a `.tsx` file.** A column beside the
-  screen's content takes one of the four widths above. A new kind of
-  column adds a token here first.
-- **Grids of cards are `auto-fill`**, never a fixed column count: as many
-  as the width holds, with a `minmax` floor the card still reads at.
+- **No fixed-width column in a `.tsx` file.** A column takes one of the
+  widths above; a new kind of column adds a token here first.
+- **Grids are `auto-fill`**, never a fixed count of columns.
 - **A row of columns within a page stacks below `xl` (1280px)** unless
   every column still fits at 1024.
+- **Below `xl` the register's category list folds into one row of
+  category buttons above the grid** (48px tall, scrolling sideways if it
+  overflows), so the tile grid gets three columns at 1024 with the rail at
+  its full 320px. With the list beside the grid, 1024 has room for two.
+- **Below `xl` the kitchen's pass rail becomes a one-line strip** above the
+  foot ("On the pass: T3, T11 · Recall").
 - **Chrome gives way before content.** Padding, gaps, a photo band and a
   header's height step down on a small screen; text sizes never do.
-- **`short:`** is a variant for a screen 820px tall or less: the laptops
-  and tablets most venues have, where the shells never scroll and every
-  fixed height is paid out of the list in the middle. It trims chrome
-  (a header's height, a card's photo band, a footer's padding) and never
-  text.
-- **Decoration is for screens that wait, not screens that work.** The
-  script lines live on the login screen, the waiter's greeting, the paid
-  panel's thank-you and the dashboard's brand card. The terminal's chrome,
-  sidebars and rails carry none, so a 1024 tablet spends every pixel on
-  the order.
+- **No decoration on a working screen.** No script lines, taglines, icon
+  circles, watermarks or empty photo bands. The login keeps the mark and
+  the venue's name; the paid panel keeps one line of thanks.
+- **A phone's edges** (the guest app, `viewport-fit=cover`; ADR-396): a
+  band with its own ground runs under the home bar and pads its content by
+  `env(safe-area-inset-*)`; anything floating at the foot keeps at least
+  the inset clear.
 
-- **A phone's edges** (the guest app, drawn to them with
-  `viewport-fit=cover`; GST-6, ADR-396). A band with a ground of its own
-  (a sheet's panel) runs under the home bar and the notch and pads its
-  content by the inset: `pb-[env(safe-area-inset-bottom)]`, and the same
-  left and right. Anything floating at the foot (the cart's bar) and the
-  end of a page keep at least the inset clear:
-  `pb-[max(--spacing(8),env(safe-area-inset-bottom))]`. On a screen with
-  no insets both are what they were.
+### Orientation
 
-Tailwind's own breakpoints are used as drawn: `xl` (1280) is where a
-screen gains a second column, `2xl` (1536) is where it takes the full
-drawn spacing. Nothing is tuned to one resolution.
+- **Portrait, below 900px wide** (a 10-inch tablet held upright): the
+  till's rail folds into a sheet opened from a sticky bar at the foot that
+  keeps the item count, the total, Send and Pay in view and never scrolls
+  away; the tender stacks its pad under the amount; the tables screen
+  lists; the kitchen board runs two columns with the pass as a strip. The
+  back office keeps its phone layout; the guest app is portrait already.
+- **Too narrow, below 640px**: the till and the kitchen show one line,
+  "Turn the tablet sideways, or open the back office", and nothing else.
+  Three columns are never squeezed into a phone's width.
+
+Task 22b builds both. A 2560-wide monitor needs no rule: Windows scaling
+makes the browser see 1700 to 2048 CSS pixels, and the grids fill what
+they see.
+
+### Fit numbers
+
+What a screen must hold without scrolling, checked by eye before a task is
+ticked (a demo venue from `mez setup -demo-menu` in a scratch data
+directory, a scripted Chromium). Every task checks 1024x768, 1366x768 and
+1920x1080; Tasks 22b and 23 add 1280x800 and 800x1280.
+
+| Screen | 1024x768 | 1366x768 | 1920x1080 |
+|---|---|---|---|
+| Register tiles in view (of the demo's 18) | 12, 3 columns | 18, 4 columns | 18 of 18; 30 for a larger menu, 6 columns |
+| Order lines in view, collapsed | 5 | 7 | 7 or more |
+| Tender | one screen | one screen | one screen |
+| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip | 8, 4 columns, pass beside | 12, 4 columns, pass beside |
+
+The arithmetic behind them. Till at 1366: 1366 less the side (191) and the
+rail (355) leaves 820, less 32 of padding, which holds four 184px tiles and
+three 8px gaps (760). At 1024 the categories fold (above), leaving 680 for
+three columns. Kitchen at 1366: 1366 less 32 of padding, the pass (300) and
+a 12px gap leaves 1022, which holds four 240px cards and three gaps (996).
+
+**The ticket's height budget.** Two per column at 768 tall (head 48 and
+foot 48 under `short:`) and three per column at 1080 (head 56, foot 48)
+leave about **300px for a three-line ticket with two modifiers**, at either
+height. The plan's anatomy as written (a separate chip row, lines at the
+1080 clamp of 30px, modifiers at 20px, the 56px button) measures about
+330px at 768 and 360px at 1080. Tasks 12b and 13 take the difference out
+of chrome (the chip row folded into the head, the gaps), never out of the
+type's floors; if a fit number still fails, the task says so in
+`KNOWN.md` and the number drops, not the type.
 
 ## Touch sizing
 
 | Token | Value | Rule |
 |---|---|---|
-| `--tap-min` | `48px` | Minimum for anything tapped during service |
-| `--tap-charge` | `56px` | The charge button. Always |
-| `--tap-gap` | `8px` | Minimum gap between adjacent tap targets |
+| `--tap-min` | `48px` | Anything tapped during service |
+| `--tap-charge` | `56px` | The charge button; the kitchen card's one button |
+| `--tap-gap` | `8px` | Between adjacent tap targets |
 
 Mouse-and-keyboard screens in the back office may use 40px (`md`) and
 32px (`sm`) buttons. No hover-only affordances, no drag as the only path.
-
-## Spacing
-
-Unchanged: **2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 48, 64**, all native
-Tailwind steps. The design's own scale (4, 8, 12, 16, 24, 32, 48) is
-inside it. Card padding is 24, panel padding 32 on a desktop.
-
-## Radius
-
-| Token | Value | Class | Use |
-|---|---|---|---|
-| `--radius-tight` | `8px` | `rounded-tight` | Small tags, swatches |
-| `--radius` | `14px` | `rounded` | Inputs, tiles, keys, rows |
-| `--radius-card` | `20px` | `rounded-card` | Cards, panels |
-| `--radius-sheet` | `24px` | `rounded-sheet` | Sheets, modals |
-| `--radius-pill` | `999px` | `rounded-pill` | Buttons, chips, pills |
-| `--radius-round` | `50%` | `rounded-round` | Avatars, dots |
-
-## Elevation
-
-Warm, never grey. Each class resolves per surface.
-
-| Class | On paper | On night |
-|---|---|---|
-| `shadow-rest` | `0 1px 2px rgba(91,31,31,.05)` | none |
-| `shadow-card` | `0 2px 6px rgba(91,31,31,.04), 0 12px 26px rgba(91,31,31,.06)` | `0 12px 26px rgba(0,0,0,.28)` |
-| `shadow-modal` | `0 8px 18px rgba(91,31,31,.08), 0 28px 56px rgba(91,31,31,.10)` | as card |
-| `shadow-action` | `0 4px 12px rgba(47,74,44,.22)`, under the primary button | none |
-
-`--scrim` is `rgba(58,46,42,.44)`, with no backdrop blur: a full-screen
-blur is the most expensive thing a cheap tablet can be asked to paint.
+Density comes from chrome, shapes and content, never from targets or
+labels.
 
 ## Buttons
 
 | Variant | Look | For |
 |---|---|---|
-| `primary` | Green fill, ivory text | Settle, send, save, confirm |
-| `attention` | Terracotta fill | New order, export, generate |
-| `secondary` | Ivory, strong hairline | Reversible, beside a primary |
-| `ghost` | Terracotta text (`attention-text`, the pressed shade) | Navigation, inline links |
-| `danger` | Brick text on brick tint | Void, refund. Always confirmed |
-| `tint` | Green text on the green tint, filled on hover | An add repeated down a list (the guest's **+ Add** on every dish), where a fill on each would outweigh the screen's one primary (GST-9, ADR-396) |
+| `primary` | `accent` fill, `accent-fg` text | The screen's one commit: Pay, Save, Confirm |
+| `secondary` | `raised` fill, `line-strong` edge, `fg` text | Everything reversible beside it: Print, Send beside Pay, Cancel |
+| `ghost` | `fg` text, no edge; `sunken` on hover | Navigation inside a panel, inline actions |
+| `danger` | `danger` ink on its tint | Void, refund, remove. Always confirmed |
+| `tint` | `fg` text on `sunken` | An add repeated down a list (the guest's Add on every dish), where a fill on each would outweigh the screen's one primary |
 
-All pills. Sizes: `charge` 56, `tap` 48, `md` 40, `sm` 32.
+All `rounded-button`. Sizes: `charge` 56, `tap` 48, `md` 40, `sm` 32. A
+count on a button (Send's unsent items) is a `highlight` badge with
+`highlight-fg` text.
 
 ## Logo
 
 The table mark: a mustard top over two arches, with the wordmark. Never
-redraw or stretch it. The files in `web/shared/brand/` are the brand's,
-recoloured to this sheet: the arches and wordmark in `--green`, the top
-in `--mustard`, ivory `--card` where the ground is dark. `Logo` in
-`web/shared/ui` draws the same shapes inline, in the surface's colours.
-Minimum mark size 20px. The mono files are for thermal printers.
+redraw or stretch it. The files in `web/shared/brand/` are the brand's:
+the arches and wordmark in the mez green `#2F4A2C` on paper and in
+`#F4F1EA` on night, the top in `highlight` mustard. The logo is the one place that
+green and Fraunces appear. Minimum mark size 20px. The mono files are for
+thermal printers.
 
 ## Icons
 
-Line icons in `currentColor`, 1.75px stroke, round caps and joins, on a
-24px grid. The stroke is set once per app; the only others are the kit's
-(`web/shared/ui/stroke.ts`, ADR-405): 1 for a faint watermark, 1.5 for an
-icon drawn at 30px or more, 2.25 for a mark read at a glance (an arrow or a
-plus on a filled button, a check, a cross). Never filled, except status dots and the diet mark: a square with
-a dot for veg and vegan, a square with a triangle for non-veg, as FSSAI marks
-them, so shape tells them apart as well as colour (ADR-389).
+Lucide line icons in `currentColor`, 1.75px stroke, round caps and joins,
+on a 24px grid (ADR-405); 18px in a button, 20px in navigation. A label
+beside the icon, always, except where the word is universal and sits in
+the accessible name (close, a stepper's minus and plus). Never filled,
+except status dots and the diet mark: a square with a dot for veg and
+vegan, a square with a triangle for non-veg, as FSSAI marks them, so shape
+tells them apart as well as colour (ADR-389).
+
+## From the old roles
+
+What each role of `tokens-mez-2026-10.md` becomes, so Task 2a can change
+values without renaming call sites, and each screen task can clean up the
+ones it touches.
+
+| Old | New |
+|---|---|
+| `accent` (green) | `accent` (ink): every primary turns ink in Task 2a |
+| `accent-tint` (green tint, selected rows) | `selected` |
+| `attention`, `-hover`, `-fg`, `-text`, `-tint` (terracotta) | retired; Task 2a points them at `accent`, `accent-hover`, `accent-fg`, `fg`, `sunken`, and the screen tasks remove them |
+| `highlight` (mustard) | `highlight`, with `highlight-fg` now ink |
+| `fg-heading` (maroon) | `fg` |
+| chip tone `accent` (Late) | chip tone `danger` |
+| `font-serif` (Fraunces) | retired; titles are `font-sans` at 650 |
+| `font-mono` (Archivo, the numeral face) | `font-sans`, since every root sets tabular figures; Task 2a points the class at Geist so a hundred call sites keep working |
+| `font-script` (Caveat) | retired |
+| `text-meta` 11px, `text-xl` 22px, `text-total` 32px | 12px, 20px, 28 to 32px |
+| `text-hero` | retired |
+| `rounded` 14, `rounded-card` 20, `rounded-sheet` 24 | 12, 12, 16 |
+| buttons `rounded-pill` | `rounded-button` (10px) |
+| `shadow-action` | none |
 
 ## Implementation
 
-- `web/shared/tokens.css`: every token above on `:root`, plus the roles
-  that `[data-surface="paper"]` and `[data-surface="ink"]` resolve.
+- `web/shared/tokens.css`: every value above on `:root`, and the roles that
+  `[data-surface="paper"]` and `[data-surface="ink"]` resolve.
 - `web/shared/tailwind.preset.ts`: exposes the roles only, replacing
   Tailwind's default colours, sizes, radii and shadows. Never raw hex.
+- `web/shared/tokens.test.ts` holds every quiet ink (`fg-3`, each status
+  ink, `highlight-text`) to 4.5:1 on `canvas`, `raised`, `sunken`,
+  `selected` and every tint, on both surfaces.
 
 Components reference Tailwind classes only. A raw hex value in a `.tsx`
 file is a bug.

@@ -17125,3 +17125,61 @@ which reads mez's tokens, preset and fonts, is built in the same task as the fou
 breaks; `tokens.md` is rewritten and `docs/design/screens/*.md` follow their screens; the
 contrast tests must pass on the new inks before any screen uses them; until Task 1 lands,
 ADR-128 and `tokens.md` stay binding and no new screen is drawn in either language.
+
+## ADR-426 - tokens.md in the second language, the daily number as the till's token, and four corrections to the plan's numbers
+2026-11 · Status: accepted; the direction chosen by the human on impeccable's decision page, 2026-11-03. Phase 19 Task 1. Builds on ADR-425; keeps ADR-014, ADR-255, ADR-381 and ADR-403.
+Context: Task 1 rewrites `docs/design/tokens.md` to ADR-425 and runs impeccable's direction
+round for the till (`concept-seed --scope direction --mode operate`). ADR-425 already pins the
+world (Geist, ink on a warm neutral, mustard for attention, 12px radius), and on an Operate
+surface impeccable lets a direction lend only type, palette, density and one signature move,
+so the round could decide one thing: the till's signature move. Writing the sheet against the
+plan's fit numbers showed four of them do not close.
+Decision:
+  1. **The daily number is the ticket's token.** The grounded list, ranked: the darshini token
+     counter, the Udupi wall menu board, the dabbawala lid code, the cricket score bug, the
+     railway platform board, the NH milestone, the bahi-khata ledger. The roll assigned the
+     platform board (a status column of word and time on every line); its six catalog
+     challengers (Metro tiles, a Crouwel grid, a zoo map, Saville's catalog numbers, a
+     centre-rail reference page, an emission-line rail) were declined on both axes. Three
+     sketches at 1366x768 were put to the human: the roll, impeccable's pick (the token) and
+     the category standard (T04 as drawn). The human took the token: "#0142" leads the rail
+     head in Geist 700 tabular, always ink, never boxed (`text-number`); the same number names
+     a counter, takeaway or phone ticket on the kitchen and the pass, prints at double size on
+     the KOT, and is the largest thing on the paid panel after the amount, to be called. A
+     dine-in ticket keeps its table as its name on the kitchen and the floor (ADR-425, 5).
+     The platform board's raises went with it and are not carried. The contracts are in
+     `web/terminal/.impeccable/surfaces/` on this machine (ADR-381 keeps impeccable's files out
+     of git); this ADR, `tokens.md` and Tasks 6 and 9b's text are the repository's record.
+  2. **Text on solid mustard is ink.** The plan's `#6B4800` on `#E7A83A` is 3.9:1 and fails;
+     ink is 8.4:1. `#6B4800` stays as mustard text on canvas (7.5:1) and on the tint (7.3:1).
+  3. **Below `xl` the register's categories fold into one row above the grid.** Three 184px
+     tiles need 592px in the middle at 1024; the side (184) and the rail (320) leave 496, which
+     is why the build shows two columns there today.
+  4. **The kitchen card's floor scales: `--ticket`, `clamp(15rem, 17.5vw, 22.5rem)`.** Four
+     330px columns and a 300px pass need about 1700px, so "8 at 1366 with the pass beside"
+     could not hold; K2 draws 240px cards at 1366, and this floor gives 3, 4 and 4 columns at
+     1024, 1366 and 1920. The pass is `--pass`, 300 to 380px, a strip below `xl`.
+  5. **A ticket has a height budget of about 300px.** Two per column at 768 and three at
+     1080 leave that for a three-line ticket with two modifiers; the plan's anatomy measures
+     about 330 at 768 and 360 at 1080. Tasks 12b and 13 take the difference from chrome (the
+     chip row into the head, the gaps), never from the type's floors; if a number still
+     fails, it drops in `KNOWN.md`, not the type.
+  6. **Compact never goes below a floor.** Each size is `max(floor, size)`, so ADR-014's 15px
+     label, 16px field, 13px sentence and 12px meta hold at every text size.
+  7. **The kitchen card's button is the night primary**, light on dark: the band carries the
+     state, the button the action (ADR-425, 3). K1's mustard Start and green Ready are not
+     taken.
+  8. **Roles keep their names so Task 2a changes values, not call sites:** `accent` becomes
+     ink, `attention` retires (pointed at ink until each screen drops it), `font-mono` points at
+     Geist since every root sets tabular figures, `text-lg` stays 17px, `text-title` (24px),
+     `rounded-button` (10px), `selected`, `--pass`, `--tile` and `--ticket` are new. The table
+     is "From the old roles" in `tokens.md`.
+Seen: the three sketches rendered at 1366x768 in Chromium before they were served; every
+pairing in `tokens.md` computed against WCAG's formula (the quiet inks at 4.5:1 or more on
+every ground and tint, on paper and on night).
+Rejected: the platform board (assigned by the roll; not the human's pick) and the category
+standard; a narrower rail at 1024 (the Print, Send and Pay row stops fitting at 272px); three
+kitchen columns at 1366 (six tickets, below the fit number); lowering the kitchen's type to
+meet the height budget; carrying the platform board's raises onto the token unasked.
+Cost: Tasks 4, 6, 9b and 12a's text and the plan's kitchen paragraphs now point at
+`tokens.md`; a session on another machine has no surface brief and reads the contract here.

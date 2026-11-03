@@ -50,12 +50,17 @@ touches it builds that repository too.
   a demo venue (`mez setup -demo-menu` in a scratch data directory) and a
   scripted Chromium, as the audit was walked. `make check` does not rebuild
   the frontends: `make build-web` then `make build` first.
-- **Until Task 1 lands, `tokens.md` stays binding** and no new screen is
-  drawn in either language.
+- **`tokens.md` is the second language** (Task 1, 2026-11-03; the old
+  sheet is `tokens-mez-2026-10.md`, history). Until Task 2a the code
+  renders the old values: a fix uses roles only, never a hex. The till's
+  and the kitchen's direction contracts (the daily number as the ticket's
+  token) are in their impeccable surface briefs on this machine
+  (`web/terminal/.impeccable/surfaces/`, ADR-381); ADR-426 is their record
+  in the repository.
 
 ## Tasks
 
-- [ ] **Task 1 - tokens.md and the direction contracts.** Run impeccable's
+- [x] **Task 1 - tokens.md and the direction contracts.** Run impeccable's
   direction round for the till (`concept-seed --scope direction --mode
   operate`), with `new-claude-design`'s T04 and K1 frames as the critique
   reference, and record the direction contract in the till's and the
@@ -92,14 +97,16 @@ touches it builds that repository too.
   tile with a required choice, Sold out hatched with the word, one target
   per tile with a 400 ms hold for the dialog, "Show photos on the till" as
   a venue setting (off; a 64px band when on), `auto-fill, minmax(11.5rem,
-  1fr)`, a Veg-only toggle with the four filters behind it. Fit: 12 dishes
-  at 1024, 18 at 1366, 30 at 1920.
+  1fr)`, a Veg-only toggle with the four filters behind it, and below `xl`
+  the category list folded into one row of buttons above the grid
+  (`tokens.md`, ADR-426). Fit: 12 dishes at 1024, 18 at 1366, 30 at 1920.
 - [ ] **Task 5 - Daily order numbers.** A per-venue, per-trading-day
   counter the server assigns in the order's opening transaction (migration;
   domain tests), shown as "#0142" in the rail head, the open-orders sheet,
   the kitchen, the bills page and the waiter; `ord_` ids on no screen.
-- [ ] **Task 6 - The order rail.** Head: "Table 6 · Dine-in · #0142 · 1:32
-  PM", guests and "4 open" as buttons. Collapsed lines (qty, name,
+- [ ] **Task 6 - The order rail.** Head led by the daily number, "#0142"
+  in `text-number` (the token, `tokens.md`), then "Table 6" over "Dine-in ·
+  1:32 PM", guests and "4 open" as buttons. Collapsed lines (qty, name,
   modifiers, price, "Sent 1:34 PM" or "Not sent"); a tapped line expands
   to its stepper, Note, discount and bin. One quiet "Note for the whole
   order" row. Foot: "5 items · incl. GST ₹41.90", Total at 28px, Print,
@@ -118,8 +125,9 @@ touches it builds that repository too.
   gone; the order's lines and totals in the left column.
 - [ ] **Task 9b - After payment.** A Fast Cash setting that completes exact
   cash in one tap; the receipt choice (No receipt, Print, Send the e-bill)
-  with the venue's default; the paid panel with cash, change and invoice
-  number, the printed slip beside it, "Next order in 8 s" as a setting.
+  with the venue's default; the paid panel with cash, change, the invoice
+  number and the daily number to call (the largest thing after the
+  amount), the printed slip beside it, "Next order in 8 s" as a setting.
 - [ ] **Task 10 - Split.** Guests as columns with their items and what they
   owe, "Shared by 3" on shared lines, the paise on the last guest, one
   progress bar, "Change the split"; by item, equally, by amount.
@@ -129,7 +137,8 @@ touches it builds that repository too.
   status and Add, Send, Bill, Pay, Move, Join, Fire; the list keeps Balance
   at 1024.
 - [ ] **Task 12a - Kitchen: the board.** One flowing grid, oldest first,
-  `auto-fill` at 300, 330 and 360px minimums, card height by content,
+  `auto-fill` on the `--ticket` floor (240 to 360px by width, `tokens.md`,
+  ADR-426), card height by content,
   continuation across columns, paging past the screen with "4 more"; the
   pass rail (ready tickets with Recall, 30 minutes, then the done drawer)
   and Coming next; a strip instead of the rail at 1024. ADR-091's columns

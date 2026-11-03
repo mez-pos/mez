@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
+(ADR-424). It holds: on the emulator, behind a throwaway TLS front with a
+self-signed certificate, an app that pinned its SHA-256 in
+`onReceivedSslError` and in its own calls had the page, its `fetch`
+calls and its WebSocket (`wss:`, "Live") go through on one answer, came
+back over HTTPS after a reboot, and refused a new certificate everywhere.
+ADR-424 shapes the build: the certificate made at setup and kept in the
+database, HTTPS on a second port for the app, HTTP kept for browsers, a
+new certificate taken on ADR-417's proof. Nothing committed but the ADR:
+the spike's code was reverted. Phase 18 is built.
+
 **Phase 18, Task 10: the words**, 2026-11-03. `hardware.md` is now
 printers, cash drawers and tablets: its Tablets section says how the mez
 app is installed from the PC and paired, its updates, screen pinning and
