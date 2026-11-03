@@ -7,7 +7,19 @@
 
 ## Current phase
 
-**Phase 18 - The mez app for Android tablets**,
+**Phase 19 - An instrument, not a menu**, `docs/phases/phase-19.md`,
+opened 2026-11-03 (ADR-425): the second design language on every screen.
+One typeface (Geist), ink as the one action colour, 12px radius,
+name-and-price tiles, no decoration on a working screen, and the kitchen
+rebuilt as one flowing board with a pass rail, per-station warn and late
+minutes, item-level done, keyboard and bump bar, and an Expo station.
+The plan, the research and the fit numbers each task is checked against
+are in `docs/design/redesign-2026-11-03.md`. 23 tasks (some in parts);
+the till and the kitchen first (Tasks 1 to 14), then a beta, then
+receipts, the back office, the waiter, the guest and setup. **Until Task 1
+rewrites `tokens.md`, the old sheet stays binding for any fix.**
+
+Before it, **Phase 18 - The mez app for Android tablets**,
 `docs/phases/phase-18.md`, opened 2026-11-01 (ADR-409): a native Kotlin
 WebView shell in `android-app/` around the screens the PC serves, so a
 tablet is full screen, awake, back in mez after a reboot, paired by
@@ -34,7 +46,15 @@ list below.
 
 ## Last completed task
 
-**Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
+**Phase 19 opened: the research, the plan and the decisions**, 2026-11-03
+(ADR-425). Five research passes (commercial registers, kitchen displays,
+receipts with GST and FSSAI, the open-source field), the current build
+walked at 1024, 1366 and 1920 beside the Claude Design frames in
+`new-claude-design/` (gitignored), the critique with measured fit
+numbers, the frames graded take, adapt or leave, and the eight decisions
+taken at the human's word: `docs/design/redesign-2026-11-03.md`,
+`docs/phases/phase-19.md`, ADR-425. Nothing in the code changed.
+Before it, **Phase 18, Task 11: a spike, the PC's own certificate**, 2026-11-03
 (ADR-424). It holds: on the emulator, behind a throwaway TLS front with a
 self-signed certificate, an app that pinned its SHA-256 in
 `onReceivedSslError` and in its own calls had the page, its `fetch`
@@ -47,7 +67,16 @@ the spike's code was reverted. Phase 18 is built.
 
 ## Next task
 
-**Here: nothing in Phase 18 by itself; it is built.** What it owes is
+**Phase 19, Task 1: tokens.md and the direction contracts.** Run
+impeccable's direction round for the till (`concept-seed --scope direction
+--mode operate`) with `new-claude-design`'s T04 and K1 frames as the
+critique reference, record the direction contract in the till's and the
+kitchen's surface briefs, and rewrite `docs/design/tokens.md` to ADR-425
+(the old sheet kept as `tokens-mez-2026-10.md`). No code in Task 1; the
+fonts and `tokens.css` are Task 2a. Read the plan's "The direction"
+section and the phase file's "What stays true" first.
+
+**Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
 from the Devices page and paired by scanning with the internet unplugged,
 a service run on it, a restart back in mez, the PC given a new address
@@ -254,6 +283,12 @@ certificate at setup, the second port, the app's pin, the proof for a new
 certificate); the Phase 17 re-run's two open P1s (TBS-21 with TILL-26,
 TILL-25, under "Out of phase" above); its 20 P2s and 35 P3s (below).
 
+**The second design language is decided** (ADR-425, 2026-11-03) and
+Phase 19 is open; nothing here waits on the human but the choice of when
+the venue takes the beta after Task 14. The HTTPS build (ADR-424) and the
+re-run's open findings (above) wait behind it or beside it, as the human
+chooses.
+
 **The venue's tablets** (Phase 18; Task 2 went ahead on minSdk 29, as
 made): make, model, Android version, Android System WebView's version,
 Play Store or not. They set `minSdk` and the oldest WebView the app
@@ -296,3 +331,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Task 1 next)

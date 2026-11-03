@@ -8,6 +8,11 @@ first, then use it. Never introduce a colour outside this sheet.
 The language before the rename is kept in `tokens-nofiltr.md`, as history.
 ADR-128 records the change.
 
+**Superseded from Phase 19 Task 1** (ADR-425, 2026-11-03): the second
+language in `redesign-2026-11-03.md` replaces this sheet, and that task
+rewrites it. Until then this sheet stays binding for any fix, and no new
+screen is drawn in either language.
+
 ## The language in one paragraph
 
 A beautifully printed menu, brought to life. Parchment ground and ivory

@@ -1,0 +1,199 @@
+# Phase 19 - An instrument, not a menu
+
+## Goal
+Every screen wears the second mez design language (ADR-425): one typeface,
+ink as the one action colour, square-cornered components, tiles that carry
+only what a cashier needs, and a kitchen board rebuilt around the pattern
+every mature kitchen display has converged on. At 1366x768 the till shows the
+whole 18-dish demo menu and seven order lines; at 1920x1080 the kitchen
+shows twelve three-line tickets. Looks and density; function changes only
+where a task says so. The research, the critique, the verdict on the Claude
+Design frames and the fit numbers to check against are in
+`docs/design/redesign-2026-11-03.md`. Read that file's "Screen by screen"
+section for the screen a task names, and nothing else of it.
+
+## Depends on
+ADR-425 (the decisions), ADR-255 (fluid widths, `short:`, auto-fill grids),
+ADR-014 (the 15px floor for anything tapped), ADR-389 (status as a word,
+diet marks by shape), ADR-403 (one focus rule), ADR-405 (`check-classes`),
+ADR-406 (one keypad, input, switch and pill). The guest app's budgets
+(ADR-064, ADR-397). Phase 17's audit and its re-run
+(`docs/design/ui-audit-2026-10-31.md`): nothing it fixed comes back.
+
+## Where the code lives
+`web/shared` (tokens, preset, fonts, primitives), `web/terminal`,
+`web/backoffice`, `web/guest`; `internal/device/escpos` and
+`internal/service/printing` for Tasks 15 and 16; the daily order number and
+the kitchen thresholds in `internal/domain` and `internal/service` with
+their migrations. `mez-cloud`'s account area reads `web/shared`: a task that
+touches it builds that repository too.
+
+## What stays true
+- **Correct before beautiful.** No task changes a number, a state or a
+  destructive action's certainty. The audit's two P0s stay fixed: a paid
+  bill closes, nothing paid goes unsent.
+- **48px for anything tapped in service, 56px for the charge button, 15px
+  for its label.** Density comes from chrome, shapes and content, never from
+  targets or labels.
+- **Status is a word beside its colour**, on paper and on night.
+- **One primary per screen, in ink.** Green, red and blue describe a state;
+  mustard asks for attention; nothing else is coloured.
+- **No decoration on a working screen.** No script lines, taglines, icon
+  circles, watermarks or empty photo bands.
+- **Checked by eye at 1024x768 and 1366x768** (the kitchen also at
+  1920x1080) before a task is ticked, against the fit numbers in the plan:
+  a demo venue (`mez setup -demo-menu` in a scratch data directory) and a
+  scripted Chromium, as the audit was walked. `make check` does not rebuild
+  the frontends: `make build-web` then `make build` first.
+- **Until Task 1 lands, `tokens.md` stays binding** and no new screen is
+  drawn in either language.
+
+## Tasks
+
+- [ ] **Task 1 - tokens.md and the direction contracts.** Run impeccable's
+  direction round for the till (`concept-seed --scope direction --mode
+  operate`), with `new-claude-design`'s T04 and K1 frames as the critique
+  reference, and record the direction contract in the till's and the
+  kitchen's surface briefs. Rewrite `docs/design/tokens.md` to ADR-425: the
+  faces and the scale, the colour roles and the one-primary rule, radius,
+  spacing, elevation, night, the fit numbers. `tokens-mez-2026-10.md` keeps
+  the old sheet as history. No code.
+- [ ] **Task 2a - Fonts and tokens.css.** Geist and Geist Mono self-hosted
+  as variable woff2 with Noto Sans Devanagari, Kannada, Tamil, Telugu and
+  Malayalam loaded only when the venue's language needs them; the guest's
+  `fonts/guest.css` within its 72 KB; every role in `tokens.css` and the
+  preset's scale, radii and shadows; `tokens.test.ts` holding every quiet
+  ink to 4.5:1 on canvas, surface, sunken and every tint. Archivo, Caveat,
+  DM Sans and Fraunces removed from the apps; Fraunces kept for the logo.
+- [ ] **Task 2b - The primitives.** Button (ink primary, secondary, ghost,
+  danger, tint; 10px radius; night variants), Card, StatusChip, pill,
+  NumPad, Switch, fields, Toast, Sheet and Modal radii, Money, the gallery
+  at `/gallery`; `check-classes` green; `mez-cloud` builds against the new
+  kit.
+- [ ] **Task 3 - The terminal shell.** A 56px header with the status bar
+  folded in (Online, the clock, the venue), segmented navigation (Till,
+  Tables, Bills), the guest-request pill, toasts at the top centre, the
+  version and venue under the category list.
+- [ ] **Task 4 - Register grid and tiles.** Name-and-price tiles with the
+  diet mark, a qty badge for a dish already in the order, "Pick bread" on a
+  tile with a required choice, Sold out hatched with the word, one target
+  per tile with a 400 ms hold for the dialog, "Show photos on the till" as
+  a venue setting (off; a 64px band when on), `auto-fill, minmax(11.5rem,
+  1fr)`, a Veg-only toggle with the four filters behind it. Fit: 12 dishes
+  at 1024, 18 at 1366, 30 at 1920.
+- [ ] **Task 5 - Daily order numbers.** A per-venue, per-trading-day
+  counter the server assigns in the order's opening transaction (migration;
+  domain tests), shown as "#0142" in the rail head, the open-orders sheet,
+  the kitchen, the bills page and the waiter; `ord_` ids on no screen.
+- [ ] **Task 6 - The order rail.** Head: "Table 6 · Dine-in · #0142 · 1:32
+  PM", guests and "4 open" as buttons. Collapsed lines (qty, name,
+  modifiers, price, "Sent 1:34 PM" or "Not sent"); a tapped line expands
+  to its stepper, Note, discount and bin. One quiet "Note for the whole
+  order" row. Foot: "5 items · incl. GST ₹41.90", Total at 28px, Print,
+  Send with the unsent count, Pay at 56px. Fit: 7 collapsed lines at 1366.
+- [ ] **Task 7 - The item dialog.** Up to 720px, no photo pane; choice
+  groups as rows with "Required · pick 1" chips that turn green; options as
+  48px rows in three columns with surcharges; course as a segmented
+  control; four quick-note chips the venue edits; qty, Cancel, "Add to
+  order · ₹370.00". No scroll at 768 for a dish with three groups.
+- [ ] **Task 8 - Find.** `/` focuses search on a keyboard; a shortcode
+  field on the item (optional, shown on the tile when set) rings up by
+  typing "2 fc"; a typed quantity then a tapped dish.
+- [ ] **Task 9a - Tender on one screen.** Cash, Card, UPI and Split as tabs;
+  amount, quick amounts with exact cash first, the tip row, the pad and
+  the change in the foot in green, all in view at 768; the 3-step crumb
+  gone; the order's lines and totals in the left column.
+- [ ] **Task 9b - After payment.** A Fast Cash setting that completes exact
+  cash in one tap; the receipt choice (No receipt, Print, Send the e-bill)
+  with the venue's default; the paid panel with cash, change and invoice
+  number, the printed slip beside it, "Next order in 8 s" as a setting.
+- [ ] **Task 10 - Split.** Guests as columns with their items and what they
+  owe, "Shared by 3" on shared lines, the paise on the last guest, one
+  progress bar, "Change the split"; by item, equally, by amount.
+- [ ] **Task 11 - Tables.** Tiles sized by seats; Free, Seated, Ordered,
+  Paying, To clear and Paid each a fill and a word, Paid distinct from
+  Free; Late and Wants-to-order badges; the panel with per-line kitchen
+  status and Add, Send, Bill, Pay, Move, Join, Fire; the list keeps Balance
+  at 1024.
+- [ ] **Task 12a - Kitchen: the board.** One flowing grid, oldest first,
+  `auto-fill` at 300, 330 and 360px minimums, card height by content,
+  continuation across columns, paging past the screen with "4 more"; the
+  pass rail (ready tickets with Recall, 30 minutes, then the done drawer)
+  and Coming next; a strip instead of the rail at 1024. ADR-091's columns
+  retire.
+- [ ] **Task 12b - Kitchen: head, foot and fit.** Head 56px (48 under
+  `short:`): mark, station at 28px, all-day strip, Sound as a state, Live
+  or the stale band with Retry, the clock; stats off the board; foot with
+  Change station, Sound, Group by table, Skip preparing (per station),
+  Night, Lock. Fit checked: 6 tickets at 1024, 8 at 1366, 12 at 1920.
+- [ ] **Task 13 - Kitchen: the card and its time.** Head band in the state
+  colour with the ticket's name and timer at 40 to 48px; the chip row;
+  lines at 26px with modifiers at 20px; notes as a box; removals and
+  allergies in red with a glyph, from the modifier's kind; VOID and CHANGED
+  chips, CHANGED flashing until tapped; the bar towards late; one 56px
+  button. Warn and late minutes per station in the back office (defaults 8
+  and 15, bar 3 and 6; domain tests); Waiting from warn, Late as a
+  whole-card change; the chime, the void's fall, the late reminder switch.
+- [ ] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
+  toast in place of two-tap Recall; tap a line to strike it done, the
+  ticket readying itself when every line is struck (a setting); keys 1 to
+  9, Enter, Space, Backspace and the arrows, slot numbers drawn when a
+  keyboard is present.
+- [ ] **Task 14b - Kitchen: roles.** The Expo station kind: every ticket
+  with each line's station state and one Served bump that clears the pass
+  everywhere; Skip preparing kept per station, not per device (KDS-20);
+  the done drawer. Then a beta: the till and the kitchen in the new
+  language.
+- [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
+  rate column; Font B for secondary lines; the round-off line; one QR (UPI
+  with the amount on the unpaid bill, the e-bill on the invoice); the 42
+  and 32 column variants from the same column model; the back-office
+  preview; the guest receipt page reached from the QR.
+- [ ] **Task 16a - The KOT.** The number at double size, the table's name
+  at double width and height, quantity first in uppercase, removals bold,
+  delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"
+  across stations.
+- [ ] **Task 16b - The logo on paper.** A 1-bit bitmap uploaded in the back
+  office, printed as a raster above the name (ADR-079 revisited; `GS v 0`).
+- [ ] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar
+  224px with the chord hints behind one "?", titles at 24px; the dashboard
+  as "Today against last Thursday at this hour", Needs attention linking to
+  the fix, sales by hour, how guests paid, open orders now, backup state in
+  the sidebar.
+- [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
+  cells, the editors without icon circles; the item editor's photo field
+  explained by the till's setting.
+- [ ] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
+  The same density; the kitchen thresholds and the receipt fields where
+  Tasks 13 and 15 put them.
+- [ ] **Task 18c - Back office: Reports and Z-reports.** Reports at the new
+  density; Z-reports as a list with the day's exports beside it and tips
+  shared equally, by hours or to whoever took them; the owner's phone at
+  390 wide gets a layout for every table (TECH-30); the bundle split by
+  route (TECH-29).
+- [ ] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
+  and every table at 768; the table detail and the bill on the new kit.
+- [ ] **Task 20 - The guest and setup.** The guest app on the one face
+  within its budgets and the tokens, its structure kept; the setup wizard
+  retuned, not redrawn.
+- [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
+  profiles and the pad on the canvas; the float count and its button in
+  view at 768; nothing else.
+- [ ] **Task 22 - Device settings.** Text size (Compact, Regular, Large) and
+  night mode for the till, kept per device with the kitchen's board
+  preferences.
+- [ ] **Task 23 - The audit again.** The walk of 2026-10-31 re-run at the
+  same sizes, scores beside the 2026-11-01 ones; `DESIGN.md` written by
+  impeccable's documenter from the shipped build; the README's screenshots
+  replaced.
+
+## Done when
+- At 1366x768 the demo till shows 18 dishes and 7 collapsed order lines;
+  at 1024x768, 12 and 5; the tender fits one screen.
+- At 1920x1080 the kitchen shows 12 three-line tickets with the pass
+  beside them; at 1366, 8; a USB keyboard bumps a ticket.
+- A paid bill carries the FSSAI number, the rate column and a QR.
+- The audit's re-run scores every surface at or above its 2026-11-01
+  score, with the two P0s still closed.
+- The guest bundle is under 60 KB and its fonts under 72 KB; `make check`
+  and `make build-web` pass; `mez-cloud` builds; `DESIGN.md` exists.

@@ -2491,7 +2491,7 @@ Cost: anyone at the pass can bump, and the timeline names the device, not
 a person.
 
 ## ADR-091 - The kitchen display is a fourth app in the terminal's bundle
-2026-09 · Status: accepted
+2026-09 · Status: accepted; its three state columns superseded by ADR-425 (Phase 19 Task 12a)
 Decision: the kitchen display (`kitchen-display.md`) is served at
 `/kitchen` from the terminal's bundle, as its own app.
   - **Its own app kind, `kitchen`:** its device token under
@@ -3606,7 +3606,7 @@ browser must pair again. The module path names a GitHub repository that
 is still called `nofiltr-pos` until the owner renames it.
 
 ## ADR-128 - The mez design language replaces ink and vermilion
-2026-10 · Status: accepted. Supersedes the palette, type and radius of
+2026-10 · Status: accepted, superseded by ADR-425 from Phase 19 Task 1. Supersedes the palette, type and radius of
 ADR-014 and ADR-062; their rules on text floors and roles stand.
 Decision: the look moves to the design in `docs/design/reference/mez/`,
 written down in `docs/design/tokens.md`. Looks only: no screen gains or
@@ -17050,3 +17050,78 @@ Cost: a second port, and the certificate's key in the database and its backups, 
 close as the rest; browser tablets and the iPad keep HTTP's exposure; each app-paired tablet must be
 paired, or carried, onto HTTPS once; lint's security checks suppressed in two places, with
 reasons.
+
+## ADR-425 - The second design language: an instrument, not a menu
+2026-11 · Status: accepted, at the human's word on 2026-11-03. Supersedes ADR-128 (the look) and ADR-091's three state columns from Phase 19 Task 1; keeps ADR-014's floor for anything tapped and ADR-255's layout rules. Phase 19.
+Context: ADR-128's language (parchment, Fraunces titles, DM Sans, Archivo for the figures,
+Caveat, pill buttons, 20px cards, crowns and script lines) was refined through Phase 17
+(ADR-381 to ADR-408), and the re-run of 2026-11-01 scored every surface "Good". The human still
+finds every screen zoomed in and impractical: "as if for someone almost blind", "child
+friendly", the things used every minute hard to find. Measured on the venue's own sizes
+(`docs/design/redesign-2026-11-03.md`): at 1366x768 the till shows 12 of 18 dishes and 3
+order lines and the kitchen one ticket per column, where the same screens redrawn show 18, 7
+and 4 to 6, and the commercial tills and boards (Toast, Square, Lightspeed, Petpooja, Oracle)
+show more again. The causes are the language, not the floors: display type on working
+screens, tiles carrying the guest's information, round shapes, decoration, four hues each
+doing two jobs, and a fixed three-column kitchen.
+Decision: **replace the language, not refine it.** Eight decisions, each with its reason.
+  1. **Replace.** Phase 17 refined inside ADR-128 and the complaint survived; what is left is
+     the typeface, the shapes and the tile content, and those are the language. A redesign
+     keeps the product's truth, function, words and constraints and replaces the look; it does
+     not split the difference into polish on the look it discards.
+  2. **One typeface, Geist** (variable, SIL OFL, tabular figures), Geist Mono for the receipt
+     preview and nothing else, and Noto Sans Devanagari, Kannada, Tamil, Telugu and Malayalam
+     in the stack for a venue's language later. Inter is the one-line alternative if the venue
+     PC renders Geist badly at 13px. Archivo (only ever a workaround for DM Sans having no
+     `tnum`), Caveat and Fraunces leave the apps; Fraunces stays in the logo lockup. A fixed
+     scale, ratio about 1.2: 12, 13, 15, 17, 20, 24, 28 to 32, and the kitchen's clamps of 24
+     to 30 for lines and 40 to 48 for a ticket's name and timer.
+  3. **Ink is the action colour.** Green is Paid, Ready, Free and Online on the same screens
+     as Pay, and a till full of green chips hides a green button; ink is used by nothing
+     else. One primary per screen. Green stays in the mark and the money-in states, red is
+     Late, Void and failure, blue is Seated, Preparing and Held, mustard is attention (a guest
+     request, Waiting, New on the kitchen). Terracotta retires. On night the primary is light
+     on dark. Status stays a word beside its colour.
+  4. **Tiles carry name and price.** The cashier knows the menu; descriptions, choice counts
+     and photo bands are the guest's. Photos are a venue setting, off by default, a 64px band
+     when on. One target per tile: a tap adds the defaults, or opens the dialog when a choice
+     is required or on a 400 ms hold (ADR-154's second target retires). 3, 4 and 6 columns at
+     1024, 1366 and 1920. Radius 12px on tiles, cards and inputs, 10px on buttons, 8px on
+     chips; pills only on avatars and dots.
+  5. **The kitchen is one flowing board.** Oldest first, left to right, card height following
+     content, a pass rail with Recall and Coming next, late as a whole-card change, warn and
+     late minutes per station (defaults 8 and 15 for a kitchen, 3 and 6 for a bar; the
+     half-of-late rule goes), item-level done with a five-second Undo, keys 1 to 9, Enter and
+     Backspace so a USB bump bar works beside touch, and an Expo station kind that sees every
+     line's station state. ADR-091's three state columns retire: at a cafe two of the three
+     sat empty while the first scrolled. Counter, takeaway and phone tickets are named by a
+     daily number ("#0143") the server gives per venue per trading day, never by an id.
+  6. **Receipts.** The FSSAI licence number on every bill first (required since 1 January
+     2022; printed nowhere today). Then a rate column, a round-off line, Font B for secondary
+     lines, one QR (UPI with the amount before payment, the e-bill after), and the logo as a
+     1-bit raster the venue uploads (ADR-079's "no logo" retires; `GS v 0` is on every ESC/POS
+     printer a venue would buy). The KOT prints its number and the table's name at size,
+     quantity first, delta tickets for changes and voids, who sent it, and "1 of 2" across
+     stations. No service charge line, ever; no phone number asked for a bill.
+  7. **Scope and order.** The whole phase, in `docs/phases/phase-19.md`'s order: the till and
+     the kitchen first (Tasks 1 to 14), a beta after them, then receipts, the back office, the
+     waiter, the guest and setup. The venue installs the current build meanwhile: it is
+     correct, and the register's muscle memory changes once, when Tasks 4 to 6 ship together.
+  8. **The floors.** 15px for anything tapped stays (ADR-014); 13px secondary text and 12px
+     uppercase meta are allowed where nothing is tapped; a per-device text size (Compact 0.93,
+     Regular 1, Large 1.12 on the root, tap targets fixed in px) is the accessibility answer,
+     Regular the default.
+Seen: the current build (v0.2.0-beta.2-18) at 1024, 1366 and 1920 and the Claude Design
+frames in `new-claude-design/` (on the human's machine, gitignored) rendered side by side on
+2026-11-03; five research passes, in the plan's appendix.
+Rejected: refining within ADR-128 (tried through Phase 17); lowering the 15px tap-label floor
+(Toast and Square run the same); a photo-first tile (an empty band on every dish without
+one); green as the primary (the collision above); the three columns with narrower cards (the
+empty columns are the waste, not the width); redrawing the guest app (31/40, not the
+complaint, and its budget); Inter over Geist (equal faces; the 54 drawn frames are set in
+Geist and serve as comps as they are).
+Cost: every screen is touched once more, in about 23 sessions; `mez-cloud`'s account area,
+which reads mez's tokens, preset and fonts, is built in the same task as the foundation or
+breaks; `tokens.md` is rewritten and `docs/design/screens/*.md` follow their screens; the
+contrast tests must pass on the new inks before any screen uses them; until Task 1 lands,
+ADR-128 and `tokens.md` stay binding and no new screen is drawn in either language.
