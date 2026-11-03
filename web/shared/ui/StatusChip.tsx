@@ -11,6 +11,14 @@ const tones: Record<ChipTone, string> = {
   warning: "bg-chip-warning-bg border-chip-warning-border text-chip-warning-fg",
   danger: "bg-chip-danger-bg border-chip-danger-border text-chip-danger-fg",
   info: "bg-chip-info-bg border-chip-info-border text-chip-info-fg",
+  // An outline in ink: a table with an order on it (ADR-440). Ink fills only what is chosen.
+  ink: "bg-raised border-fg text-fg",
+};
+
+// A solid fill, for the one state that must never read as its tint's neighbour:
+// a table paid in full beside a free one (TBS-24).
+const solidTones: Partial<Record<ChipTone, string>> = {
+  success: "bg-success border-success text-success-fg",
 };
 
 export interface StatusChipProps {
@@ -19,12 +27,12 @@ export interface StatusChipProps {
 }
 
 export function StatusChip({ status, className }: StatusChipProps) {
-  const { tone, word, struck } = chipSpec(status);
+  const { tone, word, struck, solid } = chipSpec(status);
   return (
     <span
       className={cx(
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-tight border px-2 py-1 text-meta font-semibold uppercase",
-        tones[tone],
+        (solid && solidTones[tone]) || tones[tone],
         className,
       )}
     >

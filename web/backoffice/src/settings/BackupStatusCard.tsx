@@ -18,6 +18,7 @@ const tones: Record<ChipTone, string> = {
   warning: "bg-chip-warning-bg border-chip-warning-border text-chip-warning-fg",
   danger: "bg-chip-danger-bg border-chip-danger-border text-chip-danger-fg",
   info: "bg-chip-info-bg border-chip-info-border text-chip-info-fg",
+  ink: "bg-raised border-fg text-fg",
 };
 
 export interface BackupStatusCardProps {

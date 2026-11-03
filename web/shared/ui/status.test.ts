@@ -63,6 +63,17 @@ describe("status vocabularies", () => {
     expect(chipSpec({ kind: "table", status: "dirty" })).toEqual({ tone: "neutral", word: "To clear" });
   });
 
+  it("draws Ordered in ink, never the red of Late (ADR-425, ADR-440)", () => {
+    expect(chipSpec({ kind: "table", status: "ordered" })).toEqual({ tone: "ink", word: "Ordered" });
+  });
+
+  it("draws a table paid in full solid green, so it never reads as Free (TBS-24)", () => {
+    const paid = chipSpec({ kind: "table", status: "settling", paid: true });
+    const free = chipSpec({ kind: "table", status: "free" });
+    expect(paid).toEqual({ tone: "success", word: "Paid", solid: true });
+    expect(free.solid).toBeUndefined();
+  });
+
   it("looks up by kind", () => {
     expect(chipSpec({ kind: "payment", status: "refunded" })).toEqual({ tone: "danger", word: "Refunded" });
     expect(chipSpec({ kind: "kitchen", status: "ready" })).toEqual({ tone: "success", word: "Ready" });

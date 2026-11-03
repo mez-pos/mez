@@ -216,6 +216,7 @@
   --logo-ink: var(--logo-green);
 
   --status-success: var(--green);
+  --success-fg: var(--white); /* text on the solid green: a table paid in full */
   --status-warning: var(--mustard-text);
   --status-danger: var(--red);
   --status-info: var(--blue);
@@ -318,6 +319,7 @@
   --logo-ink: var(--night-text);
 
   --status-success: var(--night-green-text);
+  --success-fg: var(--ink); /* the night's green is light: ink on it */
   --status-warning: var(--night-mustard-text);
   --status-danger: var(--night-red-text);
   --status-info: var(--night-blue-text);

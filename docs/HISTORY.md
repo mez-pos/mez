@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 9b: after payment**, 2026-11-03 (ADR-438). Three till
+settings travel with the menu: Fast Cash (exact cash pays in one tap,
+"Pay exact" in ink, only with no tip), the receipt ("print" with the
+payment, or "none": only on asking, the drawer still opening for cash
+through a drawer-only job), and Next order's seconds (8; 0 off). The
+paid panel says Paid · Cash, the amount, "Call #0028", Cash, Change,
+Invoice, the receipt choice (No receipt and Print, which prints the
+original once by `receipt.printed`, or Print a copy) and "Next order in
+8 s" with Stay. Send the e-bill moved to Task 15.
+
 **Phase 19, Task 9a: tender on one screen**, 2026-11-03 (ADR-437). Cash,
 Card, UPI and Split are one row of tabs in place of the 3-step crumb and
 the method tiles; Split opens its card under them. The amount is compact,

@@ -3,21 +3,26 @@ import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-t
 import {
   areaToShow,
   areasShown,
+  areaCounts,
   availability,
   beginMode,
-  countsText,
+  columnWeights,
   idle,
+  lateOf,
   listRows,
   modeText,
   packed,
   panelFor,
   panelTitle,
   partyTable,
+  seatWeight,
   startingCovers,
   stepMode,
   tableInSearch,
   tableNames,
+  tileCeiling,
   tileText,
+  tileWidth,
   tilesOf,
 } from "./floor-logic";
 
@@ -71,21 +76,6 @@ describe("areaToShow", () => {
     expect(areaToShow(floor([]), 20)).toBe(20);
     expect(areaToShow(floor([]), 99)).toBe(10);
     expect(areaToShow({ ...floor([]), areas: [] }, null)).toBeNull();
-  });
-});
-
-describe("countsText", () => {
-  it("counts in turn order, in the floor's words", () => {
-    const tables = [tile({ status: "dirty" }), tile({ status: "free" }), tile({ status: "settling" }), tile({ status: "free" }), tile({ status: "seated" })];
-    expect(countsText(tables)).toBe("2 free · 1 seated · 1 paying · 1 to clear");
-    expect(countsText([])).toBe("");
-  });
-
-  it("calls a settling table with nothing owed paid, not paying (ADR-383)", () => {
-    const owed = { minor: 33000, currency: "INR" };
-    const none = { minor: 0, currency: "INR" };
-    const tables = [tile({ status: "settling", balance: none }), tile({ status: "settling", balance: owed }), tile({ status: "dirty" })];
-    expect(countsText(tables)).toBe("1 paying · 1 paid · 1 to clear");
   });
 });
 
@@ -153,7 +143,6 @@ describe("availability", () => {
     const bars = availability(tables);
     expect(bars.find((b) => b.status === "settling" && !b.paid)?.count).toBe(1);
     expect(bars.find((b) => b.paid)?.count).toBe(1);
-    expect(countsText(tables)).toBe("1 paying · 1 paid");
   });
   it("is all zero for an empty floor", () => {
     expect(availability([]).every((a) => a.count === 0 && a.share === 0)).toBe(true);
@@ -268,5 +257,62 @@ describe("tableInSearch", () => {
     for (const search of ["", "table=", "table=0", "table=-3", "table=1.5", "table=abc", "table=99999999999", "other=4"]) {
       expect(tableInSearch(search)).toBeNull();
     }
+  });
+});
+
+describe("tiles sized by seats", () => {
+  it("weighs a table by its seats, two and fewer the smallest, eight and more the largest", () => {
+    expect([1, 2, 3, 4, 6, 8, 12].map(seatWeight)).toEqual([1, 1, 1.125, 1.25, 1.5, 1.75, 1.75]);
+  });
+  it("takes a table whose seats are not a number as a two-top, so the grid never breaks", () => {
+    expect(seatWeight(Number.NaN)).toBe(1);
+  });
+  it("weighs each column by its largest table, so a long table's column is wider", () => {
+    const rows = [
+      [tile({ id: 1, seats: 2 }), tile({ id: 2, seats: 8 }), null],
+      [tile({ id: 3, seats: 4 }), null, tile({ id: 4, seats: 6 })],
+    ];
+    expect(columnWeights(rows)).toEqual([1.25, 1.75, 1.5]);
+  });
+  it("never draws a table wider than its seats ask, however few columns its area has", () => {
+    expect([2, 4, 6, 8].map(tileCeiling)).toEqual([11, 13.75, 16.5, 19.25]);
+  });
+  it("draws a table across the share of its column its seats ask for", () => {
+    expect(tileWidth(tile({ seats: 8 }), 1.75)).toBe(100);
+    expect(tileWidth(tile({ seats: 2 }), 1.75)).toBe(57);
+    expect(tileWidth(tile({ seats: 4 }), 1.25)).toBe(100);
+  });
+});
+
+describe("lateOf", () => {
+  const now = Date.parse("2026-11-03T13:40:00Z");
+  const since = "2026-11-03T13:03:00Z"; // 37 minutes
+  it("is the minutes a table with a party has run past the venue's limit", () => {
+    expect(lateOf(tile({ status: "ordered", since }), now, 20)).toBe("37m");
+    expect(lateOf(tile({ status: "seated", since }), now, 20)).toBe("37m");
+    expect(lateOf(tile({ status: "settling", since, balance: { minor: 500, currency: "INR" } }), now, 20)).toBe("37m");
+  });
+  it("is nothing before the limit, with no limit, or for a table nobody is waiting at", () => {
+    expect(lateOf(tile({ status: "ordered", since }), now, 40)).toBeNull();
+    expect(lateOf(tile({ status: "ordered", since }), now, 0)).toBeNull();
+    expect(lateOf(tile({ status: "free" }), now, 20)).toBeNull();
+    expect(lateOf(tile({ status: "dirty", since }), now, 20)).toBeNull();
+    expect(lateOf(tile({ status: "settling", since, balance: { minor: 0, currency: "INR" } }), now, 20)).toBeNull();
+    expect(lateOf(tile({ status: "ordered" }), now, 20)).toBeNull();
+  });
+  it("is the party's own table's alone: a table joined to it is not a second late party", () => {
+    expect(lateOf(tile({ status: "ordered", since, joined_to: 7 }), now, 20)).toBeNull();
+  });
+});
+
+describe("areaCounts", () => {
+  it("counts the tables in each area, for the area control", () => {
+    const f = floor([tile({ id: 1, area_id: 10 }), tile({ id: 2, area_id: 10 }), tile({ id: 3, area_id: 20 })]);
+    expect(areaCounts(f)).toEqual(
+      new Map([
+        [10, 2],
+        [20, 1],
+      ]),
+    );
   });
 });

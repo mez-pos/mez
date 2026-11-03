@@ -22,6 +22,7 @@ const dots: Record<ChipTone, string> = {
   warning: "text-warning",
   danger: "text-danger",
   info: "text-info",
+  ink: "text-fg",
 };
 
 export function Timeline({ events, staffName, deviceName, timeZone, className }: TimelineProps) {

@@ -1,10 +1,13 @@
-// The tables screen (D05): how to look at the tables down the left, the floor
-// in the middle, the table picked on the right (below xl, over the floor's
-// right edge, and only once one is picked). A tap picks a table; the panel
-// seats a party at it, shows its order, sends it, settles it. Moving a party
-// and joining tables start from the panel's More Actions and turn the next taps
-// into steps of that, until Done (ADR-088). ADR-155 records what this draws.
+// The tables screen (T12, Phase 19 Task 11a, ADR-440): the floor across the
+// width, with the areas, the tables by state and the way to look at them
+// (the plan or the list) along its head; the table picked on the right
+// (below xl, over the floor's right edge, and only once one is picked). A tap
+// picks a table; the panel seats a party at it, shows its order, sends it,
+// settles it. Moving a party and joining tables start from the panel's More
+// Actions and turn the next taps into steps of that, until Done (ADR-088).
+// The day's bills are the top bar's, so the floor keeps no sidebar.
 
+import { LayoutGridIcon, ListIcon, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { LiveTableResponse } from "../../../shared/api-types";
@@ -15,12 +18,12 @@ import { useClock } from "../../../shared/use-clock";
 import { failureOf, wordsOf } from "../register/order-messages";
 import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
-import { FloorLegend, FloorPlan } from "./FloorPlan";
+import { FloorCounts, FloorPlan } from "./FloorPlan";
 import {
+  areaCounts,
   areaToShow,
   areasShown,
   beginMode,
-  countsText,
   idle,
   listRows,
   modeText,
@@ -34,8 +37,12 @@ import {
 import { TableList } from "./TableList";
 import type { PartyMode } from "./TableOrderView";
 import { TablePanel } from "./TablePanel";
-import { TablesSidebar, type TablesView } from "./TablesSidebar";
-import { pillClass } from "../../../shared/ui/pill";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
+import { radioGroup } from "../../../shared/ui/radio-group";
+
+/** The two ways to look at the same tables. */
+type TablesView = "plan" | "list";
 
 export function TablesScreen() {
   const auth = useAuth();
@@ -54,6 +61,7 @@ export function TablesScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const now = useClock(30_000);
+  const lateAfter = ticket.open?.late_after_minutes ?? 20;
 
   const data = floor.data;
   const tables = data?.tables ?? [];
@@ -121,25 +129,32 @@ export function TablesScreen() {
         />
       );
     }
-    const shared = { data, areas, now, names, picked, onTap: tap, wanting };
+    const shared = { data, areas, now, lateAfter, names, picked, onTap: tap, wanting };
     return view === "plan" ? <FloorPlan {...shared} /> : <TableList {...shared} />;
   };
 
   return (
     // Relative: below xl the panel lies over the floor rather than beside it (TablePanel).
     <div className="relative flex min-w-0 flex-1">
-      <TablesSidebar view={view} onView={setView} />
-
-      <section aria-label="Floor" className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-4 short:gap-3 short:py-3 2xl:px-6 2xl:py-5">
+      <section aria-label="Floor" className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-4 short:gap-3 short:py-3 xl:px-5 2xl:px-6 2xl:py-5">
         {data && tables.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {data.areas.length > 1 && (
-              <AreaPills areas={data.areas} chosen={areaChoice === "all" ? "all" : areaToShow(data, areaChoice)} onChoose={setAreaChoice} />
+              <AreaControl
+                areas={data.areas}
+                counts={areaCounts(data)}
+                chosen={areaChoice === "all" ? "all" : areaToShow(data, areaChoice)}
+                onChoose={setAreaChoice}
+              />
             )}
-            {/* The tables shown, as the plan and the list's bars count them: one free count (TBS-14). */}
-            <p className="ml-auto text-sm text-fg-muted">
-              {shown.length} {shown.length === 1 ? "table" : "tables"} · {countsText(shown)}
-            </p>
+            {/* The tables shown, by state, as the list's bars count them: one free count (TBS-14). It is the legend too.
+                Below 1536 it is a slim line of its own under the controls, so the head never takes two rows of them. */}
+            <div className="max-2xl:order-last max-2xl:basis-full 2xl:ml-auto">
+              <FloorCounts tables={shown} />
+            </div>
+            <div className="ml-auto 2xl:ml-0">
+              <ViewControl view={view} onView={setView} />
+            </div>
           </div>
         )}
 
@@ -164,15 +179,13 @@ export function TablesScreen() {
         )}
 
         {body()}
-
-        {view === "plan" && data && tables.length > 0 && <FloorLegend />}
       </section>
 
       <TablePanel
         table={selected}
         title={selected ? panelTitle(selected, tables) : ""}
         now={now}
-        lateAfter={ticket.open?.late_after_minutes ?? 20}
+        lateAfter={lateAfter}
         tickets={ticket.open?.orders ?? []}
         onSeat={async (t, covers, thenOrder) => {
           // Seating puts the party's order in front. "Seat and order" goes on
@@ -200,19 +213,68 @@ export function TablesScreen() {
   );
 }
 
-interface AreaPillsProps {
+/** One segment of a control: 48px, the chosen one in ink (tokens.md). */
+const segment = (on: boolean) =>
+  cx(
+    "flex min-h-tap items-center justify-center gap-2 whitespace-nowrap rounded-pill px-4 text-base disabled:opacity-40",
+    focusButton,
+    on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
+  );
+
+interface AreaControlProps {
   areas: readonly { id: number; name: string }[];
+  counts: ReadonlyMap<number, number>;
   chosen: number | "all" | null;
   onChoose: (choice: AreaChoice) => void;
 }
 
-function AreaPills({ areas, chosen, onChoose }: AreaPillsProps) {
-  const pills: readonly { id: number | "all"; name: string }[] = [...areas, { id: "all", name: "All areas" }];
+/** The areas, with how many tables each has, and All areas last (T12). */
+function AreaControl({ areas, counts, chosen, onChoose }: AreaControlProps) {
+  const options: readonly { id: number | "all"; name: string; count?: number }[] = [
+    ...areas.map((a) => ({ ...a, count: counts.get(a.id) ?? 0 })),
+    { id: "all", name: "All areas" },
+  ];
   return (
-    <div role="group" aria-label="Areas" className="flex flex-wrap gap-2.5">
-      {pills.map((a) => (
-        <button key={a.id} type="button" aria-pressed={a.id === chosen} onClick={() => onChoose(a.id)} className={pillClass(a.id === chosen, { size: "tap" })}>
+    <div role="radiogroup" {...radioGroup} aria-label="Areas" className="flex flex-wrap gap-1 rounded-pill bg-sunken p-1">
+      {options.map((a) => (
+        <button
+          key={a.id}
+          type="button"
+          role="radio"
+          aria-checked={a.id === chosen}
+          aria-label={a.count === undefined ? a.name : `${a.name}, ${a.count} ${a.count === 1 ? "table" : "tables"}`}
+          onClick={() => onChoose(a.id)}
+          className={segment(a.id === chosen)}
+        >
           {a.name}
+          {a.count !== undefined && <span className={cx("tabular-nums", a.id === chosen ? "opacity-80" : "text-fg-3")}>{a.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const views: readonly { view: TablesView; label: string; icon: LucideIcon }[] = [
+  { view: "plan", label: "Floor plan", icon: LayoutGridIcon },
+  { view: "list", label: "Table list", icon: ListIcon },
+];
+
+/** The plan or the list: two ways to look at the same tables, in the floor's head (T12). */
+function ViewControl({ view, onView }: { view: TablesView; onView: (view: TablesView) => void }) {
+  return (
+    <div role="radiogroup" {...radioGroup} aria-label="Look at the tables as" className="flex shrink-0 gap-1 rounded-pill bg-sunken p-1">
+      {views.map(({ view: v, label, icon: Icon }) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={v === view}
+          aria-label={label}
+          title={label}
+          onClick={() => onView(v)}
+          className={segment(v === view)}
+        >
+          <Icon aria-hidden="true" size={19} />
         </button>
       ))}
     </div>

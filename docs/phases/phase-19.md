@@ -173,7 +173,20 @@ touches it builds that repository too.
   Paying, To clear and Paid each a fill and a word, Paid distinct from
   Free; Late and Wants-to-order badges; the panel with per-line kitchen
   status and Add, Send, Bill, Pay, Move, Join, Fire; the list keeps Balance
-  at 1024.
+  at 1024. Split in two (2026-11-03): the floor, then the panel.
+  - [x] **11a - The floor.** Tiles sized by seats; the six states each a
+    fill and a word as tokens.md's "Tables' six states" draws them (Ordered
+    an ink outline with an ink head band, Paid a solid green), on tiles,
+    chips, the counts and the list's bars, so Paid never reads as Free
+    (TBS-24); Late and Wants-to-order as badges on a tile; the counts and
+    the legend as one line; the sidebar's two views as a control in the
+    floor's head (Bills is in the top bar); the list in the new language,
+    keeping Balance at 1024 (TBS-5).
+  - [ ] **11b - The panel.** The head (the table, its chip, one line of
+    guests and since when); Seated for, the bill and Not sent as three
+    figures; each line with its kitchen status (Ready, Preparing, Not
+    sent) and its notes; Add, Send, Bill, Pay, Move, Join, Fire, with the
+    primary the one the table's state calls for.
 - [ ] **Task 12a - Kitchen: the board.** One flowing grid, oldest first,
   `auto-fill` on the `--ticket` floor (240 to 360px by width, `tokens.md`,
   ADR-426), card height by content,

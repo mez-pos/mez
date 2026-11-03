@@ -85,6 +85,7 @@ const pairs: ReadonlyArray<readonly [text: string, fill: string]> = [
   ["attention-fg", "attention"],
   ["highlight-fg", "highlight"],
   ["danger-fg", "danger-fill"],
+  ["success-fg", "status-success"],
   ["status-danger", "danger-tint-hover"],
   ...tones.map((tone) => [`chip-${tone}-fg`, `chip-${tone}-bg`] as const),
 ];

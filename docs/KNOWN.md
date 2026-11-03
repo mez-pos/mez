@@ -10,6 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The floor** (ADR-440, Phase 19 Task 11a; 2026-11-03). Seen on the
+  demo venue with every state (one free, five seated, two ordered, one
+  paying, two paid, one to clear) at 1024x768, 1366x768 and 1920x1080:
+  Inside's eight tables with nothing to scroll; tiles by seats; the
+  Terrace's held to their ceilings; Late on every late party; Paid solid
+  beside Free on tiles, chips, swatches and bars; the list's six columns
+  with Balance at 1024; the waiter's home with Ordered in ink. **Not
+  seen:** Wants to order on a tile (no guest phone in the walk; the badge
+  is the one the list and the waiter use); Move, Join and Part with the
+  new head; a joined party's tiles; a floor of seven columns at 1024;
+  night; a screen reader on the two segmented controls. **Left out:** the
+  waiter's Paid card is still the green of Free, and its Ordered card,
+  now in the `ink` tone, has a white square where the rose one was: an
+  outline that reads, not a fill (both Task 19's); All areas scrolls at
+  768 when two areas hold five rows between them. Late waits for the open
+  orders' `late_after_minutes`: until they are read the floor takes 20,
+  as the panel always has.
+
 - **Split: guests as columns** (ADR-439, Phase 19 Task 10; 2026-11-03).
   Seen on the demo venue at 1366x768, 1024x768 and 1920x1080: a ₹610.00
   counter sale split by item three ways with the chai shared (₹23.34,

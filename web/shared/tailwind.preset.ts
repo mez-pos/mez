@@ -87,7 +87,11 @@ const preset = {
         ]),
       ),
 
-      success: v("status-success"),
+      success: {
+        DEFAULT: v("status-success"),
+        // Text on the solid green of a table paid in full (TBS-24): white on paper, ink at night.
+        fg: v("success-fg"),
+      },
       warning: v("status-warning"),
       danger: {
         DEFAULT: v("status-danger"),

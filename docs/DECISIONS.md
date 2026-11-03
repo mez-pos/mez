@@ -17858,3 +17858,61 @@ what the stepper does. The Collect arrow: the label and the figure are what fits
 1024.
 Cost: the split's answer changes shape (`line_ids` to `lines`); the Split tab has no rail where
 Cash, Card and UPI have one.
+
+## ADR-440 - The floor: tiles by seats, six looks, Late and Wants to order on the tile, no sidebar
+2026-11 · Status: accepted. Phase 19 Task 11a. Builds on ADR-425 (the second language: ink commits, red is Late), ADR-381 (the floor at 1024) and ADR-383 (Paid is a word, not a state of the turn); answers TBS-24 and keeps TBS-5, TBS-9 and TBS-14 answered.
+Context: every tile was the same size whatever its seats, a white card with a 2px edge in its
+state's tone and a faint shape inside. Ordered was the danger chip's rose, which the second
+language keeps for Late; Paid was the green of Free on tiles, chips, the legend and the bars
+(TBS-24), so a paid party still seated looked free. A guest's phone asking to order took the
+place of the state's chip; Late showed only in the panel. A 191px sidebar held Floor plan and
+Table list and a link to the day's bills, which the top bar has as Bills. The comp (T12) draws
+tables by their size, five fills, Late and Wants to order as badges, and no sidebar.
+Decision:
+  1. **A tile takes the room its seats ask for.** `seatWeight`: 1 for two seats and fewer, up
+     to 1.75 for eight and more. Each column of the packed grid takes `minmax(5.75rem, Nfr)`
+     with N its largest table's weight; a tile spans its own share of its column
+     (`tileWidth`), never narrower than 92px nor wider than its seats allow (`tileCeiling`,
+     11rem for a two-top to 19.25rem for eight), so an area of two columns does not stretch a
+     two-top across half the screen.
+  2. **Six looks** (tokens.md, "Tables' six states"; `tableLook` in `tones.ts`): Free, Seated,
+     Paying and To clear their tints with an edge in their tone; Ordered an ink outline with
+     its name on an ink head band, never a solid black tile; Paid a solid green with light
+     text. Each tile says its state as an icon and a word, then who is at it and for how long,
+     and what it owes. The picked tile is an ink ring outside its edge, since an Ordered tile's
+     edge is ink already.
+  3. **The chips follow.** `ChipTone` gains `ink` (an ink outline, ink text, on `raised`):
+     Ordered is `ink`. `ChipSpec` gains `solid`: the table's Paid is `success` drawn solid,
+     `bg-success` with a new role, `success-fg` (white on paper; ink at night, where the green
+     is light; held to 4.5:1 in `tokens.test.ts`). Only the table's Paid is solid: a payment's
+     or a day's Paid keeps its tint. The tone maps that list every tone (StatusChip, Timeline,
+     the back office's backup card, the floor's tones) gain `ink`; `mez-cloud` reads only the
+     cloud vocabulary and builds.
+  4. **Late and Wants to order are badges** beside the tile's name: "Late" in red once the
+     party has run past `late_after_minutes` (`lateOf`: never a free table, one to clear, one
+     paid in full, or one joined to the party's own; the time is in the tile's small print, so the badge is one word and fits a
+     two-top), and the mustard "Wants to order" ("Request" on a narrow tile) beside the state,
+     no longer in its place. The list puts both beside the row's chip.
+  5. **No sidebar.** The plan or the list is a two-icon segmented control in the floor's head,
+     the areas a segmented control with each one's count ("Inside 8"), and the counts by state
+     with a swatch drawn as the tile is ("12 tables · 1 free · 5 seated · …") are the legend
+     too: the legend under the plan goes. Below 1536px the counts are a slim line of their own
+     under the controls. The floor gets the 191px back: the list holds all six columns from
+     1024 (`lg`), Balance among them.
+  6. `countsText` and `tableTone` leave: the counts are drawn from `availability`, as the bars
+     are, so the screen keeps one free count (TBS-14).
+Seen: on the demo venue with every state (one free, five seated, two ordered, one paying, two
+paid, one to clear), at 1024x768, 1366x768 and 1920x1080: Inside's eight tables with nothing
+to scroll and no tile off screen; two-tops 111px wide beside a table for eight at 194px; the
+Terrace's tiles held to their ceilings; Late on every party past 20 minutes; Paid solid beside
+Free's tint, on tiles, chips, swatches and bars; the list's six columns with Balance at 1024;
+All areas scrolling at 768 (two areas, five rows). The waiter's home at 1024, its Ordered cards
+now ink-outlined. `make check`.
+Rejected: a solid black Ordered tile (the comp's): from across the room it reads as closed. A
+red Late fill: tokens.md keeps solid red for the last step of a destructive confirmation.
+"Late · 37m" on the badge: the minutes are in the small print, and the badge ran past a two-top.
+Absolute positions as the comp draws them: the back office lays tables on a grid, and the plan
+fits the room it is given. Sizing the rows by seats too: a row of mixed tables would push the
+small ones apart.
+Cost: two shared additions (`ink`, `solid`) and a token; the waiter's Paid card is still the
+green of Free (Task 19); the panel is Task 11b's.

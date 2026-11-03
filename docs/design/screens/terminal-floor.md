@@ -2,11 +2,12 @@
 
 The dining room at a glance: every table in service, where it is in its turn,
 how many sit at it, how long, and what they owe; and beside it the table
-picked, with its order. Built in phase 08 (ADR-087, ADR-088) and rebuilt from
-D05 in the rebuild's Task 7 (ADR-155, ADR-158). `web/terminal/src/floor/`:
-`TablesScreen.tsx`, `TablesSidebar.tsx`, `FloorPlan.tsx`, `TableList.tsx`,
-`TablePanel.tsx`, `TableOrderView.tsx`, `TableActions.tsx`, `floor-logic.ts`,
-`tones.ts`. At `/tables`; `/tables?table=7` opens with that table picked.
+picked, with its order. Built in phase 08 (ADR-087, ADR-088), rebuilt from
+D05 in the rebuild's Task 7 (ADR-155, ADR-158), and redrawn from T12 in
+Phase 19 Task 11a (the floor, ADR-440). `web/terminal/src/floor/`:
+`TablesScreen.tsx`, `FloorPlan.tsx`, `TableList.tsx`, `TablePanel.tsx`,
+`TableOrderView.tsx`, `TableActions.tsx`, `floor-logic.ts`, `tones.ts`. At
+`/tables`; `/tables?table=7` opens with that table picked.
 
 Laying the floor out is the back office's (`backoffice-floor.md`).
 
@@ -17,15 +18,17 @@ something now: an order to send, a bill to take, a table to clear.
 
 ## Layout
 
-Three columns inside the frame (`terminal-shell.md`) from 1280px wide (xl).
-Below that, two: the panel is not beside the floor but over its right edge,
-and only once a table is picked (ADR-381, TBS-4).
+The floor and the panel inside the frame (`terminal-shell.md`) from 1280px
+wide (xl). Below that, the floor alone: the panel is not beside it but over
+its right edge, and only once a table is picked (ADR-381, TBS-4). There is
+no sidebar (ADR-440): the plan or the list is chosen in the floor's head,
+and the day's bills are the top bar's **Bills**.
 
-- **At 1366x768:** sidebar, floor and panel side by side, the panel's empty
-  state while nothing is picked. A floor of up to seven columns fits beside
-  the panel without scrolling.
-- **At 1024x768:** sidebar and floor only, the floor across the rest of the
-  width, so a floor of up to seven columns fits and every table is in view.
+- **At 1366x768:** floor and panel side by side, the panel's empty state
+  while nothing is picked. A floor of up to seven columns fits beside the
+  panel without scrolling.
+- **At 1024x768:** the floor across the whole width, so a floor of up to
+  seven columns fits and every table is in view.
   A tap on a tile lays the panel over the floor's right edge, with a shadow
   and a round close button (X, 48px, "Show the whole floor" to a screen
   reader) at the right of its head; the tiles
@@ -34,38 +37,45 @@ and only once a table is picked (ADR-381, TBS-4).
   be tapped; Done brings it back. Under 820px tall (`short:`) the section's
   padding and gaps and the panel's head and foot step down.
 
-- **Sidebar, 240px, chrome:** **Floor plan** and **Table list**, two ways to
-  look at the same tables, the chosen one the terracotta fill; **Order
-  History**, which opens the day's orders; a script line at the foot.
-- **The floor, the rest:**
-  - **Areas** as 48px pills when the venue has more than one, the chosen one
-    terracotta, with **All areas** last. At the right, "9 tables · 3 free · 4
-    seated · 1 paying · 1 to clear": the tables shown, counted as the bars
-    count them, a table paid in full as paid (TBS-14, ADR-394).
-  - **The banner**, while moving or joining: what to tap next, and **Done**.
-  - The error line.
-  - **Floor plan:** the area as the back office drew it, on the sunken ground
-    in a card. Empty rows and columns are taken out, so the tiles share the
-    room. A tile is at least 92px wide and as tall as its lines, and grows to
-    fill; a floor too big for that scrolls. Each tile: the table's shape faint in its state's
-    colour (round if it is round), its name in the serif, who is at it ("4
-    seats", "3 guests", "No guest count" (never "Seated" beside an Ordered
-    chip, TBS-9), "With T4", "Needs clearing"), its state as
-    a chip (or, while a guest's phone has asked to order there, the
-    terracotta "Request" mark of `terminal-requests.md`), how long ("42m"),
-    and under it what is owed ("₹930.00"): side by side they ran past a
-    narrow tile's edge. The border is
-    the state's tone; the picked tile has the terracotta outline. Under
-    "All areas" each area has its name over its grid.
-  - **The legend** under the plan: a dot and a word for each of the five
-    states.
-  - **Table list:** a card, **Table availability**, with a count and a bar
-    for each state and for Paid, apart from Paying, as the line over the
-    floor counts them; then a table of rows: Table, Area, Guests, Status, Time,
-    Balance from 1280px wide. Below that (TBS-5): Table, Guests with the time
-    under it ("Guests · Time"), Status, Balance; Area is left out, and
-    Balance never leaves. Area by area, and within one by name the way people count ("T2"
-    before "T10"). The picked row has the green tint.
+- **The floor's head:** the **areas** as a segmented control when the
+  venue has more than one, each with how many tables it has ("Inside 8"),
+  the chosen one in ink, **All areas** last; the **plan or the list**, two
+  icons in a segmented control at the right ("Floor plan", "Table list" to
+  a screen reader). Under them (beside them from 1536px), the tables shown
+  by state, which is the legend too: "12 tables", then a swatch drawn as
+  the tile is and a count with its word for each state there is, "1 free ·
+  5 seated · 2 ordered · 1 paying · 2 paid · 1 to clear", a table paid in
+  full as Paid (TBS-14, TBS-24, ADR-394).
+- **The banner**, while moving or joining: what to tap next, and **Done**.
+- The error line.
+- **Floor plan:** the area as the back office drew it, on the sunken ground
+  in a card. Empty rows and columns are taken out, so the tiles share the
+  room. **A tile takes the room its seats ask for** (T12): each column's
+  share of the width is its largest table's, a tile spans the part of its
+  column its own seats ask for, and none is wider than its seats allow
+  (11rem for a two-top to 19.25rem for eight and more) or narrower than
+  92px. A floor too big scrolls. **Each tile, in its state's look**
+  (tokens.md, "Tables' six states"): Free the green tint, Seated the blue,
+  Ordered an ink outline with its name on an ink head band, Paying the
+  mustard, To clear the grey, Paid a solid green with light text. Its name
+  at the top left; at the top right **Wants to order** in mustard (or
+  "Request" on a narrow tile) while a guest's phone has asked to order
+  there, and **Late** in red once the party has run past the venue's
+  limit (`late_after_minutes`; never a free table, one to clear, one paid
+  in full, or one joined to the party's own, which is Late for it); at the foot its state, an icon and a word, and who is at
+  it and for how long ("4 guests · 37m", "2 seats", "No guest count" (never
+  "Seated" beside an Ordered chip, TBS-9), "With T4", "Needs clearing")
+  with what is owed at the right. The picked tile has an ink ring outside
+  its edge. Under "All areas" each area has its name over its grid.
+- **Table list:** a card, **Table availability**, with a count and a bar
+  for each state and for Paid, apart from Paying, each bar drawn as its
+  tiles are; then a table of rows: Table, Area, Guests, Status (with Late,
+  and Wants to order, beside the chip), Time, Balance, from 1024px wide.
+  Below that (a tablet held upright, TBS-5): Table, Guests with the time
+  under it ("Guests · Time"), Status, Balance; Area is left out, and
+  Balance never leaves. Area by area, and within one by name the way
+  people count ("T2" before "T10"). The picked row is the selected ground
+  with an ink ring inside.
 - **The panel, 400px, chrome:** the table picked. With none, from 1280px:
   "Pick a table to see its order."; below that it is not drawn.
   - **The head:** "Table T4", or "Table T4 + T7" for a joined party, in the
@@ -98,21 +108,21 @@ ordered.
 
 ## States and their words
 
-| State | Tone | Word |
-|---|---|---|
-| free | success (green) | Free |
-| seated | info (blue) | Seated |
-| ordered | danger (the occupied rose, no alarm) | Ordered |
-| settling | warning (mustard) | Paying |
-| settling, nothing owed | success (green) | Paid |
-| dirty | neutral (the cleaning grey) | To clear |
+| State | Tone | Tile | Word |
+|---|---|---|---|
+| free | success | the green tint | Free |
+| seated | info | the blue tint | Seated |
+| ordered | ink | an ink outline, the name on an ink head band | Ordered |
+| settling | warning | the mustard tint | Paying |
+| settling, nothing owed | success, solid | a solid green, light text | Paid |
+| dirty | neutral | the grey tint | To clear |
 
-Five states, five tones (tokens.md), always the colour and the word. A
-settling table with nothing owed, paid in full and kept open for the
-party's next round (ADR-372), says **Paid**, not Paying: a word, not a
-sixth state of the turn (ADR-383). The legend and the counts line name it.
-Terracotta is for what is picked and what is late: a table's state is never
-terracotta.
+Six looks, five turns (tokens.md, ADR-440), always the colour and the word,
+and an icon beside the word on a tile. A settling table with nothing owed,
+paid in full and kept open for the party's next round (ADR-372), says
+**Paid**, not Paying: a word, not a sixth state of the turn (ADR-383), and
+solid, so it never reads as Free (TBS-24). The counts name it. Red is Late
+and nothing else: Ordered was the rose before ADR-440.
 
 ## Move, Join and Part (ADR-088)
 
@@ -169,7 +179,7 @@ cannot be moved from here.
 | Join, then free tables | | `order.tables_joined` | "Table T4 + T7" |
 | A joined table, in Join or Part | Lets it go | `order.tables_parted` | |
 | Order history | Opens the order's history sheet | | |
-| Today's orders (sidebar) | Opens `/orders` | | |
+| An area, or the plan or the list | Shows it | | |
 
 The lines are read here and changed on the order screen, where Add items
 goes.

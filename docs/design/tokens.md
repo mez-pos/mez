@@ -140,7 +140,13 @@ reads from across the room: Free `success` tint, Seated `info` tint,
 Ordered an ink outline with an ink head band, Paying `warning` tint, To
 clear `neutral` tint, Paid a solid green fill with white text. Ordered is
 never a solid black tile: from a distance it reads as closed. Paid is never
-the same green as Free (TBS-24).
+the same green as Free (TBS-24). Built in Task 11a (ADR-440): the chips
+follow the tiles. Ordered's chip is the `ink` tone, an ink outline and ink
+text on `raised` (ink fills only what is chosen); a table paid in full is
+`success` drawn solid (`solid` on the chip's spec), `bg-success` with
+`success-fg`, the text on the solid green: white on paper, ink at night,
+where the green is light. Late on a tile is a red chip, "Late", beside its
+name; a guest's phone asking to order is the mustard "Wants to order".
 
 **A kitchen card on night** (Tasks 12 and 13): the head band in the state's
 band colour with a 4px rule in its rule colour along the top, the state

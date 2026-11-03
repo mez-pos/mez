@@ -3,7 +3,7 @@
 // tile's small print. The tables and their states are the server's (ADR-086).
 
 import type { AreaResponse, LiveFloorResponse, LiveTableResponse, TableStatus } from "../../../shared/api-types";
-import { paidTable, tablePaid, tableStatuses } from "../../../shared/ui/status";
+import { tablePaid } from "../../../shared/ui/status";
 import { elapsed } from "../register/ticket-time";
 
 /** One cell of an area's grid: a table in service, or nothing. */
@@ -48,6 +48,61 @@ export function packed(rows: Tile[][]): Tile[][] {
   return kept.map((row) => row.filter((_, x) => used[x]));
 }
 
+/**
+ * How much room a table takes on the plan, by its seats (T12): a two-top
+ * the least, a table for eight and more the most, so the plan reads like
+ * the room and the right table for a party is found by its size.
+ */
+export function seatWeight(seats: number): number {
+  // A count that is not a number is a two-top: an NaN would make the grid's columns nothing.
+  const n = Number.isFinite(seats) ? seats : 2;
+  return 1 + (Math.min(Math.max(n, 2), 8) - 2) / 8;
+}
+
+/** Each column's share of the width: the weight of its largest table. */
+export function columnWeights(rows: Tile[][]): number[] {
+  const width = rows[0]?.length ?? 0;
+  return Array.from({ length: width }, (_, x) =>
+    rows.reduce((most, row) => {
+      const t = row[x];
+      return t ? Math.max(most, seatWeight(t.seats)) : most;
+    }, 1),
+  );
+}
+
+/**
+ * The widest a table's tile is drawn, in rem: a two-top 11rem, a table for
+ * eight 19.25rem. An area with few columns would otherwise stretch a two-top
+ * across half the screen, and the size would no longer say the seats.
+ */
+export function tileCeiling(seats: number): number {
+  return seatWeight(seats) * 11;
+}
+
+/** How much of its column's width a table's tile spans, in whole percent. */
+export function tileWidth(t: LiveTableResponse, columnWeight: number): number {
+  return Math.round((seatWeight(t.seats) / columnWeight) * 100);
+}
+
+/**
+ * How long a table has run past the venue's limit, as its badge says it
+ * ("37m"), or null: only a party still waiting on something is late, so a
+ * free table, one to clear and one paid in full never are. A party over
+ * joined tables is late at its own table only, not once for each.
+ */
+export function lateOf(t: LiveTableResponse, now: number, lateAfterMinutes: number): string | null {
+  if (!t.since || t.joined_to || t.status === "free" || t.status === "dirty" || tablePaid(t)) return null;
+  const e = elapsed(t.since, now, lateAfterMinutes);
+  return e.late ? e.text : null;
+}
+
+/** How many tables each area has, for the area control ("Inside 8"). */
+export function areaCounts(floor: LiveFloorResponse): ReadonlyMap<number, number> {
+  const out = new Map<number, number>();
+  for (const t of floor.tables) out.set(t.area_id, (out.get(t.area_id) ?? 0) + 1);
+  return out;
+}
+
 /** The area to show: the one chosen if it is still there, else the first. */
 export function areaToShow(floor: LiveFloorResponse, chosen: number | null): number | null {
   if (chosen !== null && floor.areas.some((a) => a.id === chosen)) return chosen;
@@ -65,23 +120,6 @@ export function areasShown(floor: LiveFloorResponse, choice: AreaChoice): readon
 
 /** A table's five states, in the order a table goes through them. */
 export const turnOrder: readonly TableStatus[] = ["free", "seated", "ordered", "settling", "dirty"];
-
-/**
- * "3 free · 4 seated · 1 paying · 1 paid · 2 to clear": every state there is,
- * in turn order. A settling table with nothing owed is paid (ADR-383).
- */
-export function countsText(tables: readonly LiveTableResponse[]): string {
-  const counts = new Map<TableStatus | "paid", number>();
-  for (const t of tables) {
-    const key = tablePaid(t) ? "paid" : t.status;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const order: readonly (TableStatus | "paid")[] = [...turnOrder.slice(0, 4), "paid", ...turnOrder.slice(4)];
-  return order
-    .filter((s) => counts.has(s))
-    .map((s) => `${counts.get(s)} ${(s === "paid" ? paidTable : tableStatuses[s]).word.toLowerCase()}`)
-    .join(" · ");
-}
 
 /**
  * The table a tap picks. A table joined to a party stands for the party's own
@@ -128,9 +166,9 @@ export interface Availability {
 }
 
 /**
- * The bars, in turn order, with Paid after Paying: counted the way the line
- * over them is (countsText), so the screen has one free count (TBS-14,
- * ADR-394). The tables are the ones shown, as the line's are.
+ * The bars, in turn order, with Paid after Paying. The floor's head counts
+ * from these too (FloorCounts), so the screen has one free count (TBS-14,
+ * ADR-394). The tables are the ones shown.
  */
 export function availability(tables: readonly LiveTableResponse[]): Availability[] {
   const share = (count: number) => (tables.length === 0 ? 0 : Math.round((count / tables.length) * 100));

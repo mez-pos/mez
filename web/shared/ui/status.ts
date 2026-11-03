@@ -9,13 +9,15 @@
 
 import type { DayStatus, LineStatus, OrderStatus, PaymentStatus, PrintJobState, TableStatus, TunnelState } from "../api-types";
 
-export type ChipTone = "neutral" | "success" | "warning" | "danger" | "info";
+export type ChipTone = "neutral" | "success" | "warning" | "danger" | "info" | "ink";
 
 export interface ChipSpec {
   readonly tone: ChipTone;
   readonly word: string;
   /** Voided things stay visible forever, struck through (docs/02-domain.md). */
   readonly struck?: true;
+  /** Drawn as a solid fill, not a tint: a table paid in full, which must never read as Free (TBS-24). */
+  readonly solid?: true;
 }
 
 /** The kitchen's states, from tokens.md. Not a server enum yet (phase 08). */
@@ -62,14 +64,14 @@ export const printStatuses: Readonly<Record<PrintJobState, ChipSpec>> = {
 
 // A table's turn (terminal-floor.md, ADR-086). The words are the floor's:
 // staff say a table is paying or needs clearing, not that it is settling
-// or dirty. Never terracotta: a table is not "late". The tones are the
-// design's floor, one per state: free is green, seated is blue, a table
-// with an order on it is the occupied rose (the danger chip's fill, which
-// is no alarm here), paying is mustard and one to clear is the cleaning grey.
+// or dirty. The tones are tokens.md's "Tables' six states", one per state:
+// free is green, seated is blue, a table with an order on it is ink (an
+// outline: red is Late, ADR-425, ADR-440), paying is mustard and one to
+// clear is the cleaning grey.
 export const tableStatuses: Readonly<Record<TableStatus, ChipSpec>> = {
   free: { tone: "success", word: "Free" },
   seated: { tone: "info", word: "Seated" },
-  ordered: { tone: "danger", word: "Ordered" },
+  ordered: { tone: "ink", word: "Ordered" },
   settling: { tone: "warning", word: "Paying" },
   dirty: { tone: "neutral", word: "To clear" },
 };
@@ -79,7 +81,7 @@ export const tableStatuses: Readonly<Record<TableStatus, ChipSpec>> = {
  * (ADR-372): settling in its turn, with nothing owed. "Paying" there told the
  * floor money was still to come (ADR-383).
  */
-export const paidTable: ChipSpec = { tone: "success", word: "Paid" };
+export const paidTable: ChipSpec = { tone: "success", word: "Paid", solid: true };
 
 /** Whether a table in its turn is paid in full: settling, and nothing owed. */
 export function tablePaid(t: { readonly status: TableStatus; readonly balance?: { readonly minor: number } }): boolean {
