@@ -1,22 +1,27 @@
-// The panel of the tables screen (D05, the `rail` width): the table picked, and what can be
-// done with it. A free table seats a party, one to clear is cleared, one with
-// an order shows it (TableOrderView), and one with several asks which. With no
-// table picked it says so: nothing here acts on a table nobody chose.
+// The panel of the tables screen (T12, Phase 19 Task 11b, ADR-441; the `rail`
+// width): the table picked, and what can be done with it. Its head says the
+// table, its state and who is there since when. A free table seats a party,
+// one to clear is cleared, one with an order shows it (TableOrderView), and
+// one with several asks which. With no table picked it says so: nothing here
+// acts on a table nobody chose.
 //
 // Below xl the floor needs the whole width (ADR-381): the panel is drawn only
 // once a table is picked, over the floor's right edge, with a way to close it,
 // and it steps aside while a move or a join wants taps on the tiles.
 
-import { ArmchairIcon, ArrowRightIcon, ChevronLeftIcon, TimerIcon, UsersIcon, XIcon } from "lucide-react";
+import { ArmchairIcon, ArrowRightIcon, ChevronLeftIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { LiveTableResponse, TicketSummary } from "../../../shared/api-types";
-import { Button, EmptyState, Money, Qty, StatusChip } from "../../../shared/ui";
+import { Button, EmptyState, Money, Qty } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { tablePaid } from "../../../shared/ui/status";
+import { focusButton } from "../../../shared/ui/focus";
+import { useVenue } from "../../../shared/use-venue";
+import { orderNumberText } from "../../../shared/order-number";
 import { wordsOf } from "../register/order-messages";
-import { guestsText } from "../register/rail-logic";
 import { elapsed } from "../register/ticket-time";
 import { panelFor, startingCovers } from "./floor-logic";
+import { PanelHead } from "./PanelHead";
+import { panelSubline } from "./panel-logic";
 import { TableOrderView, type PartyMode } from "./TableOrderView";
 
 export interface TablePanelProps {
@@ -82,9 +87,9 @@ function Picked({
   const [covers, setCovers] = useState(() => startingCovers(t.seats));
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const timezone = useVenue()?.timezone ?? null;
   const view = panelFor(t, pickedOrder);
-  const time = t.since ? elapsed(t.since, now, t.status === "dirty" ? 0 : lateAfter) : null;
-  const guests = guestsText(t.covers) ?? `${t.seats} ${t.seats === 1 ? "seat" : "seats"}`;
+  const head = { title, subline: panelSubline(t, timezone), onClose };
 
   const run = (act: () => Promise<void>) => {
     setBusy(true);
@@ -94,64 +99,42 @@ function Picked({
       .finally(() => setBusy(false));
   };
 
-  return (
-    <>
-      <header className="border-b border-line px-5 py-5 short:py-4">
-        <div className="flex items-start gap-3">
-          <h2 className="min-w-0 flex-1 truncate font-serif text-total leading-tight">{title}</h2>
-          {/* Over the floor, the panel hides tables: this gives them back. Beside it, there is nothing to uncover. */}
-          <button
-            type="button"
-            onClick={onClose}
-            // Not "Close the table": that would sound like settling it.
-            aria-label="Show the whole floor"
-            className="flex size-tap shrink-0 items-center justify-center rounded-round border border-line-strong bg-raised outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 xl:hidden"
-          >
-            <XIcon aria-hidden="true" size={20} />
-          </button>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 short:mt-2">
-          <StatusChip status={{ kind: "table", status: t.status, paid: tablePaid(t) }} />
-          {time && (
-            <span
+  if (view.kind === "order") {
+    return (
+      <TableOrderView
+        key={view.orderId}
+        table={t}
+        orderId={view.orderId}
+        head={head}
+        now={now}
+        lateAfter={lateAfter}
+        allOrders={
+          t.orders.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setPickedOrder(null)}
               className={cx(
-                "inline-flex min-h-8 items-center gap-1.5 rounded-pill px-3 font-mono text-sm font-semibold tabular-nums",
-                time.late ? "bg-chip-danger-bg text-chip-danger-fg" : "bg-sunken text-fg",
+                "mt-1 inline-flex min-h-tap items-center gap-1.5 rounded-button text-base font-semibold text-accent-text hover:underline",
+                focusButton,
               )}
             >
-              <TimerIcon aria-hidden="true" size={14} />
-              {time.text}
-            </span>
-          )}
-        </div>
-        <p className="mt-3.5 flex items-center gap-2 text-base text-fg short:mt-2">
-          <UsersIcon aria-hidden="true" size={17} />
-          {guests}
-        </p>
-        {view.kind === "order" && t.orders.length > 1 && (
-          <button
-            type="button"
-            onClick={() => setPickedOrder(null)}
-            className="mt-2 inline-flex min-h-tap items-center gap-1.5 rounded-pill text-base font-semibold text-attention-text outline-offset-2 outline-focus focus-visible:outline-2"
-          >
-            <ChevronLeftIcon aria-hidden="true" size={16} />
-            All {t.orders.length} orders at this table
-          </button>
-        )}
-      </header>
+              <ChevronLeftIcon aria-hidden="true" size={16} />
+              All {t.orders.length} orders at this table
+            </button>
+          )
+        }
+        onAddItems={onAddItems}
+        onSettle={onSettle}
+        onMode={onMode}
+        onRelease={() => onRelease(t)}
+        sendWaits={sendWaits(view.orderId)}
+      />
+    );
+  }
 
-      {view.kind === "order" && (
-        <TableOrderView
-          key={view.orderId}
-          table={t}
-          orderId={view.orderId}
-          onAddItems={onAddItems}
-          onSettle={onSettle}
-          onMode={onMode}
-          onRelease={() => onRelease(t)}
-          sendWaits={sendWaits(view.orderId)}
-        />
-      )}
+  return (
+    <>
+      <PanelHead {...head} table={t} />
 
       {view.kind === "seat" && (
         <Body
@@ -159,7 +142,7 @@ function Picked({
           footer={
             // Seat and order is the primary, as on the waiter's tablet; a host
             // who seats and leaves the order for later has the other (TBS-19).
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               <Button variant="primary" size="charge" className="w-full" disabled={busy} onClick={() => run(() => onSeat(t, covers, true))}>
                 {busy ? "Seating" : "Seat and order"}
                 <ArrowRightIcon aria-hidden="true" size={17} />
@@ -171,7 +154,7 @@ function Picked({
           }
         >
           <p className="text-base text-fg-2">This table is free.</p>
-          <div className="mt-5 flex items-center justify-between gap-4">
+          <div className="mt-4 flex items-center justify-between gap-4">
             <span className="text-base font-semibold">Guests</span>
             <Qty value={covers} onChange={setCovers} label="Guests" bounds={{ min: 1, max: 99 }} />
           </div>
@@ -194,7 +177,7 @@ function Picked({
       {view.kind === "choose" && (
         <Body failure={failure}>
           <p className="text-base text-fg-2">{view.orders.length} orders are open at this table. Pick one.</p>
-          <ul className="mt-4 flex flex-col gap-tap-gap">
+          <ul className="mt-3 flex flex-col gap-2">
             {view.orders.map((id) => {
               const o = tickets.find((s) => s.id === id);
               const opened = o ? elapsed(o.opened_at, now, lateAfter) : null;
@@ -203,20 +186,22 @@ function Picked({
                   <button
                     type="button"
                     onClick={() => setPickedOrder(id)}
-                    className="grid min-h-tap w-full grid-cols-[1fr_auto] items-center gap-3 rounded border border-line-strong bg-raised px-4 py-3 text-left outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+                    className={cx(
+                      "grid min-h-tap w-full grid-cols-[1fr_auto] items-center gap-3 rounded border border-line bg-raised px-4 py-2.5 text-left hover:bg-raised-high",
+                      focusButton,
+                    )}
                   >
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="truncate font-mono text-base font-semibold">{id}</span>
+                    {/* The daily number, as the order is called everywhere else (TBS-7); the id until it has one. */}
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-base font-semibold">{o && o.number > 0 ? orderNumberText(o.number) : id}</span>
                       {o && (
-                        <span className="text-sm text-fg-muted">
-                          {o.lines === 0 ? "Nothing ordered yet" : `${o.lines} ${o.lines === 1 ? "item" : "items"}`}
-                        </span>
+                        <span className="text-sm text-fg-3">{o.lines === 0 ? "Nothing ordered yet" : `${o.lines} ${o.lines === 1 ? "item" : "items"}`}</span>
                       )}
                     </span>
                     {o && opened && (
-                      <span className="flex flex-col items-end gap-1">
-                        <Money amount={o.total} />
-                        <span className={cx("font-mono text-sm tabular-nums", opened.late ? "text-danger" : "text-fg-muted")}>{opened.text}</span>
+                      <span className="flex flex-col items-end gap-0.5">
+                        <Money amount={o.total} className="font-semibold" />
+                        <span className={cx("text-sm", opened.late ? "text-danger" : "text-fg-3")}>{opened.text}</span>
                       </span>
                     )}
                   </button>
@@ -239,7 +224,7 @@ function Picked({
 function Body({ failure, footer, children }: { failure: string | null; footer?: ReactNode; children: ReactNode }) {
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 short:py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 short:py-3">
         {children}
         {failure && (
           <p role="alert" className="mt-4 text-base text-danger">
@@ -247,7 +232,7 @@ function Body({ failure, footer, children }: { failure: string | null; footer?: 
           </p>
         )}
       </div>
-      {footer && <footer className="border-t border-line px-5 pb-5 pt-4 short:pb-4 short:pt-3">{footer}</footer>}
+      {footer && <footer className="border-t border-line px-4 pb-4 pt-3 short:pb-3 short:pt-2 2xl:px-5">{footer}</footer>}
     </>
   );
 }

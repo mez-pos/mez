@@ -50,7 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 11a: the floor**, 2026-11-03 (ADR-440). Tiles take the
+**Phase 19, Task 11b: the table's panel**, 2026-11-03 (ADR-441), which
+finishes Task 11. Under the table's name its chip and "6 guests · seated
+1:32 PM", then three figures: Seated (red once late), the bill (Still
+owed, then Paid), and the kitchen (Not sent, Preparing, Ready, Held
+back). Each line says Ready, Preparing, Not sent, Waits for Dessert or
+Served, with its notes under it; the Notes tab, the prices and the tax
+rows leave. One primary by the order's state (Add to this order, Pay
+₹770.00, or Close order), then Send, Bill, Pay or Add, Move, Join and
+Fire Dessert; Order history, Part and Guests left behind the ⋯.
+Before it, **Phase 19, Task 11a: the floor**, 2026-11-03 (ADR-440). Tiles take the
 room their seats ask for (a two-top 111px, a table for eight 194px at
 1366, none wider than its seats allow). Six looks: Free, Seated, Paying
 and To clear their tints, Ordered an ink outline with an ink head band,
@@ -60,33 +69,19 @@ are badges beside a tile's name. No sidebar: the areas (with counts) and
 the plan or the list are segmented controls in the floor's head, and the
 counts by state with swatches are the legend. The list holds six columns
 from 1024, Balance among them. `mez-cloud` builds.
-Before it, **Phase 19, Task 10: split**, 2026-11-03 (ADR-439). The guests are the
-layout: on the Split tab the order's rail steps aside and each guest is a
-column (four at 1024, five at 1366) with their lines and what they owe.
-A shared line says "Shared by 3" with that guest's part, the server's:
-`payment.Share` names each line with its part now (`lines: [{line_id,
-amount}]` in the split's answer, in place of `line_ids`), and the odd
-paisa stays on the earlier guests (₹70.00 three ways is 23.34, 23.33,
-23.33). By item, the items nobody has yet are a column of their own. In
-use: Paid · Cash and Collected, Next in ink, Waiting, one green bar
-("₹223.34 of ₹610.00 paid") and Change the split, which opens on Equally
-once anything is paid. "Custom amounts" is "By amount". The waiter's
-bill opens the same panel. Nothing scrolls at 768 in any mode.
 
 ## Next task
 
-**Phase 19, Task 11b: the table's panel.** The head (the table, its chip,
-one line of guests and since when); Seated for, the bill and Not sent as
-three figures; each line with its kitchen status (Ready, Preparing, Not
-sent: `readyLines`, `line.sent` and the order's tickets) and its notes in
-place of the Notes tab; Add, Send, Bill (Print bill, ADR-434), Pay, Move,
-Join, Fire, with the primary the one the table's state calls for, and
-Part, Order history and Guests left still reachable. No serif, no
-terracotta, no `attention` role. The code is `TablePanel.tsx`,
-`TableOrderView.tsx` and `TableActions.tsx` in `web/terminal/src/floor/`;
-the comp is T12's panel in `new-claude-design/mez Terminal Floor and
-Shift.dc.html`; the doc is "The panel" in `terminal-floor.md`. The demo
-venue in the scratchpad has every state on its floor.
+**Phase 19, Task 12a: Kitchen: the board.** One flowing grid, oldest
+first, `auto-fill` on the `--ticket` floor (240 to 360px by width,
+`tokens.md`, ADR-426), card height by content, continuation across
+columns, paging past the screen with "4 more"; the pass rail (ready
+tickets with Recall, 30 minutes, then the done drawer) and Coming next; a
+strip instead of the rail at 1024. ADR-091's columns retire. Read the
+plan's "The kitchen display: the overhaul" in
+`docs/design/redesign-2026-11-03.md`, `kitchen-display.md`, and the comps
+K1 and K2 in `new-claude-design/mez Kitchen Display.dc.html`. The code is
+`web/terminal/src/kitchen/`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -343,4 +338,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 10 and 11a done, ADR-426 to ADR-440; Task 11b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 11 done, ADR-426 to ADR-441; Task 12a next)

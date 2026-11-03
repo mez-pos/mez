@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 10: split**, 2026-11-03 (ADR-439). The guests are the
+layout: on the Split tab the order's rail steps aside and each guest is a
+column (four at 1024, five at 1366) with their lines and what they owe.
+A shared line says "Shared by 3" with that guest's part, the server's:
+`payment.Share` names each line with its part now (`lines: [{line_id,
+amount}]` in the split's answer, in place of `line_ids`), and the odd
+paisa stays on the earlier guests (₹70.00 three ways is 23.34, 23.33,
+23.33). By item, the items nobody has yet are a column of their own. In
+use: Paid · Cash and Collected, Next in ink, Waiting, one green bar
+("₹223.34 of ₹610.00 paid") and Change the split, which opens on Equally
+once anything is paid. "Custom amounts" is "By amount". The waiter's
+bill opens the same panel. Nothing scrolls at 768 in any mode.
+
 **Phase 19, Task 9b: after payment**, 2026-11-03 (ADR-438). Three till
 settings travel with the menu: Fast Cash (exact cash pays in one tap,
 "Pay exact" in ink, only with no tip), the receipt ("print" with the

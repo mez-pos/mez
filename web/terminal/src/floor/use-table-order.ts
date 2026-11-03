@@ -23,6 +23,8 @@ export interface TableOrder {
   fire: (course: number) => Promise<void>;
   /** Writes a note on the order. Rejects with the words to show. */
   addNote: (note: AddNote) => Promise<void>;
+  /** Prints the bill before payment (ADR-434). Rejects with the words to show. */
+  printBill: () => Promise<void>;
 }
 
 export function useTableOrder(orderId: string): TableOrder {
@@ -68,5 +70,6 @@ export function useTableOrder(orderId: string): TableOrder {
     send: () => post("/send"),
     fire: (course) => post(`/courses/${course}/fire`),
     addNote: (note) => post("/notes", note),
+    printBill: () => post("/bill"),
   };
 }

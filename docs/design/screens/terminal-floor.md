@@ -4,9 +4,10 @@ The dining room at a glance: every table in service, where it is in its turn,
 how many sit at it, how long, and what they owe; and beside it the table
 picked, with its order. Built in phase 08 (ADR-087, ADR-088), rebuilt from
 D05 in the rebuild's Task 7 (ADR-155, ADR-158), and redrawn from T12 in
-Phase 19 Task 11a (the floor, ADR-440). `web/terminal/src/floor/`:
-`TablesScreen.tsx`, `FloorPlan.tsx`, `TableList.tsx`, `TablePanel.tsx`,
-`TableOrderView.tsx`, `TableActions.tsx`, `floor-logic.ts`, `tones.ts`. At
+Phase 19 Task 11 (the floor, ADR-440; the panel, ADR-441).
+`web/terminal/src/floor/`: `TablesScreen.tsx`, `FloorPlan.tsx`,
+`TableList.tsx`, `TablePanel.tsx`, `PanelHead.tsx`, `TableOrderView.tsx`,
+`TableActions.tsx`, `floor-logic.ts`, `panel-logic.ts`, `tones.ts`. At
 `/tables`; `/tables?table=7` opens with that table picked.
 
 Laying the floor out is the back office's (`backoffice-floor.md`).
@@ -76,35 +77,54 @@ and the day's bills are the top bar's **Bills**.
   Balance never leaves. Area by area, and within one by name the way
   people count ("T2" before "T10"). The picked row is the selected ground
   with an ink ring inside.
-- **The panel, 400px, chrome:** the table picked. With none, from 1280px:
-  "Pick a table to see its order."; below that it is not drawn.
-  - **The head:** "Table T4", or "Table T4 + T7" for a joined party, in the
-    serif; the state chip; how long as a pill, terracotta once late; and the
-    guests, or the seats of a table with nobody at it.
+- **The panel, `w-rail`, chrome** (T12, ADR-441): the table picked. With
+  none, from 1280px: "Pick a table to see its order."; below that it is not
+  drawn.
+  - **The head:** "Table T4", or "Table T4 + T7" for a joined party, at the
+    title's size; for an order, **More actions** (an icon, "⋯") beside it;
+    below 1280px the round X. Under the name the state's chip and one line:
+    "6 guests · seated 1:32 PM" in the venue's time, "No guest count" for a
+    party with none, a free table's seats, "4 seats · left 7:31 PM" for a
+    table to clear.
+  - **Three figures, for an order:** **Seated** and how long ("17m"), which
+    reads **Late**, in red, once the party is late; **Bill** and what it comes to (**Still owed**
+    once some is paid, **Paid** in green once it all is); and the kitchen,
+    whichever most needs saying: **Not sent** and how many (mustard, the
+    count Send takes), **Preparing** (blue), **Ready** (green), **Held
+    back**, or **Kitchen** with "None yet", "None" (nothing a station
+    makes) or "Served". The bill's figure is the widest of the three.
   - **A free table:** "This table is free.", **Guests** on a stepper (it
     starts at the table's seats, 12 at most; 1 to 99), **Seat and order**
     (the primary, 56px, as on the waiter's tablet, TBS-19) and **Seat 4
     guests**.
   - **A table to clear:** "The guests have paid and gone. Clear it once it is
     laid again, and it is free." and **Clear table**.
-  - **A table with one order:** two tabs, **Current order** and **Notes**
-    (with a count). Current order is the lines, each with its quantity, name,
-    choices, a Ready, Void or Comped chip and what it comes to, then the totals as
-    on the order screen, tax by tax. Notes lists each note under what it is
-    about, an item or "The order". A saved order says "Saved. Add items
-    brings it back."
-  - **The foot of an order:** **Add items** and **Send to kitchen**; then
-    **More actions** and **Settle bill** with what is owed (the primary). A
-    paid order still open reads **Invoice and close** or **Close order**.
-    Under them, why Settle bill is shut when it is.
+  - **A table with one order:** its lines, each with its quantity ("2×"),
+    name, choices, its notes ("Note: Extra chutney, no onion") and where it
+    stands with the kitchen as a chip: **Ready** on the pass, **Preparing**
+    once sent, **Not sent**, **Waits for Dessert** for a course held back,
+    **Served** once taken from the pass; a voided line its Void chip alone; a
+    comped one both, Comped under its kitchen word, as it is still made; a
+    line no station makes none. No prices: the bill is the
+    figure. The order's own notes in a mustard box after the lines. A
+    saved order says "Saved. Add to this order brings it back."
+  - **The foot of an order:** one primary, 56px, the one the order's state
+    calls for: **Add to this order** while the party eats (and for a saved
+    order), **Pay ₹770.00** once the order is being paid, **Invoice and
+    close** or **Close order** for an order paid and still open. Under it, three across at 48px: **Send 2**
+    (or "Sent", or "Send" shut for an order with nothing on it, TBS-10),
+    **Bill** (prints the bill, ADR-434, shut as the order screen's is),
+    **Pay** (or **Add** when Pay is the primary), **Move**, **Join**, and
+    **Fire Dessert** while a course is held back; their icons from 1536px,
+    a long word on two lines. Under them, why Pay is shut when it is.
   - **A table with several orders:** "2 orders are open at this table. Pick
-    one.", each with its id, item count, total and age; once one is picked,
-    "All 2 orders at this table" leads back.
+    one.", each with its daily number ("#0027"; its id before numbers), item
+    count, total and age; once one is picked, "All 2 orders at this table"
+    leads back.
 
-**More actions** opens upward: **Move to another table**, **Join tables**,
-**Part tables** for a joined party, **Fire course N** when one is held back,
-**Order history**, and **Guests left** for a table seated with nothing
-ordered.
+**More actions** (beside the name) opens downward: **Order history**,
+**Part tables** for a joined party, and **Guests left** for a table seated
+with nothing ordered. Move, Join and Fire are the foot's.
 
 ## States and their words
 
@@ -170,9 +190,11 @@ cannot be moved from here.
 | The panel's X, below 1280px | Lets go of the table | | The panel goes; the whole floor is in view |
 | Seat 4 guests | Opens an order at the table | `order.opened` | Stays on Tables; the button waits until the tile reads Seated, so a second tap cannot open a second order |
 | Seat and order | The same, then the order screen | `order.opened` | The order screen, on the new order |
-| Add items | Brings the order to the front, off hold if it was saved | `order.resumed` if saved | The order screen |
-| Send to kitchen | Sends what waits | `ticket.sent`, `course.fired` | "Sent". Shut while this device still has items on their way to that order |
-| Settle bill | Opens `/pay/:id` | | `terminal-tender.md` |
+| Add to this order, or Add | Brings the order to the front, off hold if it was saved | `order.resumed` if saved | The order screen |
+| Send 2 | Sends what waits | `ticket.sent`, `course.fired` | "Sent". Shut while this device still has items on their way to that order |
+| Bill | Prints the bill before payment (ADR-434) | `bill.printed` | "The bill is on its way to the printer." |
+| Pay, or Pay ₹770.00 | Opens `/pay/:id` | | `terminal-tender.md` |
+| Fire Dessert | Fires the course held back | `course.fired` | The lines read Preparing |
 | Guests left | Closes the empty order and frees the table | `order.closed` | The tile turns Free |
 | Clear table | | | The tile turns Free |
 | Move, then a free table | | `order.table_changed` | The panel follows |
@@ -181,7 +203,7 @@ cannot be moved from here.
 | Order history | Opens the order's history sheet | | |
 | An area, or the plan or the list | Shows it | | |
 
-The lines are read here and changed on the order screen, where Add items
+The lines are read here and changed on the order screen, where Add
 goes.
 
 ## States
@@ -196,14 +218,15 @@ goes.
 - **Refused:** the server's words in the panel, over its buttons
   ("Something is on this table's order: void it or take the payment
   first.").
-- **Settle bill is shut:** the same words as Pay on the order screen.
+- **Pay is shut:** the same words as Pay on the order screen.
 - **Permission denied:** the floor needs `order.open`, which everyone who
   reaches this screen holds.
 
 ## Constraints
 
 - Colour and a word on every tile and row, never colour alone.
-- Every button is 48px; Seat and Settle bill are 56px; numbers are tabular.
+- Every button is 48px; Seat and order and the order's primary are 56px;
+  numbers are tabular.
 - No drag and no long press: every action is a tap.
 - At 1024 and at 1366 wide a floor of up to seven columns fits with no
   table off screen; a bigger one scrolls sideways (ADR-381). Nothing on a
@@ -223,7 +246,7 @@ goes.
 - **The walls, ENTRANCE and BAR:** the back office's grid has tables only.
 - **The waiter's name** in the panel: no table is assigned to anyone.
 - **The Guests tab:** an order keeps a count of guests, not who they are.
-  Notes is drawn because notes are kept.
+  Notes are drawn, under their lines, because notes are kept.
 
 Changed: the design's states are Free, Occupied, Needs Bill, Reserved and
 Cleaning; a table here goes Free, Seated, Ordered, Paying, To clear, the

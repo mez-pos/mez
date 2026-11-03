@@ -17916,3 +17916,62 @@ fits the room it is given. Sizing the rows by seats too: a row of mixed tables w
 small ones apart.
 Cost: two shared additions (`ink`, `solid`) and a token; the waiter's Paid card is still the
 green of Free (Task 19); the panel is Task 11b's.
+
+## ADR-441 - The table's panel: three figures, the kitchen on every line, the primary by the order's state
+2026-11 · Status: accepted. Phase 19 Task 11b. Builds on ADR-440 (the floor) and ADR-434 (printing the bill before payment); keeps ADR-089 (Send and Fire), ADR-088 (Move, Join, Part) and TBS-10 (an empty order has sent nothing).
+Context: the panel had a serif head with a time pill in terracotta, two tabs (Current order
+and Notes), each line with a Ready chip only once it was on the pass and its price, the order's
+totals tax by tax, and at the foot Add items, Send to kitchen, More actions (Move, Join, Part,
+Fire, Order history, Guests left) and Settle bill as the primary whatever the table's state.
+The comp (T12) draws three figures under the name, each line as Ready, Preparing or Not sent,
+"Add to this order" as the primary and Send, Bill, Pay, Move, Join and Fire under it. The plan:
+the per-line kitchen status is the answer to "where is our food?", from data the board has.
+Decision:
+  1. **The head** (`PanelHead`): the table's name at the title's size, the state's chip under
+     it with one line, "6 guests · seated 1:32 PM" in the venue's time, a free table's seats,
+     "4 seats · left 7:31 PM" for one to clear (`panelSubline`). More actions is an icon beside
+     the name; below 1280px the X closes the panel, as before.
+  2. **Three figures** (`PanelFigures`): Seated and how long, which reads Late, in red, once
+     the party is late (`seatedFigure`, the tile's rule; a word, never colour alone); the bill,
+     then Still owed, then Paid in
+     green (`billFigure`); and the kitchen's, whichever most needs saying (`kitchenFigure`):
+     Not sent and the count Send takes, Preparing, Ready, Held back, or Kitchen with None yet,
+     None (nothing a station makes) or Served. The bill's column is a quarter wider, the values
+     15px, so "₹12,345.00" and "Preparing" fit a 320px panel at 1024.
+  3. **Every line says where it stands** (`kitchenState`): Served once its ticket is collected,
+     Ready on the pass, Not sent, Waits for Dessert while its course is held back (as the rail
+     says it, ADR-433), Preparing once sent ("Sent" when its ticket has not been read), read by
+     the furthest ticket it is on. A voided line keeps its own chip and no kitchen word; a
+     comped one has both, since it is still made (the birthday dessert); a line no station
+     makes has none. Its notes
+     sit under it, and the order's notes in a mustard box after the lines: the Notes tab goes.
+     The lines carry no prices and the totals leave: the bill is a figure, and the payment
+     screen lists both.
+  4. **One primary, by the order's state** (`panelPrimary`): Add to this order while the party
+     eats; Pay with the amount once the order is being paid (a live tender and money owed: the
+     order's own state, since a second order at the table makes the table Ordered); Invoice and
+     close or Close order for an order paid and still open; an order with nothing on it, or a
+     saved one, is added to, as Add brings it back. Under it, three across: Send 2 ("Sent", or "Send" shut
+     for an empty order), Bill (the server's bill, ADR-434, through `usePrintBill`, so a double
+     tap prints one), Pay or Add (whichever is not the primary), Move, Join, and Fire with the
+     course's name while one is held back. A long label takes two lines; icons from 1536px.
+  5. **More actions** keeps what the foot leaves out: Order history, Part tables, Guests left.
+     It opens downward from beside the name.
+  6. **A table's several orders** are named by their daily number ("#0027") in the chooser,
+     the id only before numbers (TBS-7).
+Seen: on the demo venue at 1366x768 and 1024x768: T4 ordered (five lines Preparing, three
+Waiting for Dessert, a line's note, Fire Dessert in the foot, Add to this order the primary,
+Seated in red); T12 paying (Pay ₹770.00 the primary, Still owed ₹770.00, Add in the grid); T6
+paid and open (Close order, Paid ₹110.00, Send 1 for its unsent line); T2 seated with nothing
+(Bill ₹0.00, Kitchen None yet, Send shut); T1 free; T3 to clear; More actions with Order
+history. At 1024 the panel over the floor with its figures whole, "Fire / Dessert" on two
+lines and the foot in view. `make check`.
+Rejected: keeping the prices on the lines beside a kitchen chip: at 320px one of them is cut.
+A ⋯ in the grid's sixth place: Fire needs it while a course is held back. Pay always as the
+primary: while the party eats, the next thing is more food. The comp's waiter's name: no table
+is anyone's.
+The review then found a comped dish lost its kitchen word, the primary read the table's state
+where the order's is meant, a late figure was colour alone, and an order's notes went missing
+with no lines on it: each fixed, with tests.
+Cost: the tax rows are on the payment screen only now; Move, Join and Fire are always in view
+(Part stays behind More actions).

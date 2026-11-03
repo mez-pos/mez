@@ -1,31 +1,27 @@
-// The panel's More Actions (D05): what the floor can do to a party that the
-// design draws no button for. Moving it, joining and parting tables (ADR-088),
-// firing the next course, the order's history, and letting go guests who
-// ordered nothing. It opens upward: it sits at the foot of the panel.
+// The order's More actions on the table's panel (T12, Phase 19 Task 11b): what
+// the foot's buttons leave out. The order's history, parting joined tables
+// (ADR-088), and letting go guests who ordered nothing. Move, Join and Fire are
+// buttons of their own in the foot. It sits beside the table's name and opens
+// downward.
 
-import { ArrowRightLeftIcon, ChevronDownIcon, ClockIcon, FlameIcon, LinkIcon, LogOutIcon, UnlinkIcon } from "lucide-react";
+import { ClockIcon, EllipsisIcon, LogOutIcon, UnlinkIcon } from "lucide-react";
 import { cx } from "../../../shared/ui/cx";
 import { ActionItem } from "../register/MoreActions";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
-import { buttonClass } from "../../../shared/ui/Button";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface TableActionsProps {
   /** The party is over more than one table. */
   joined: boolean;
-  /** The next course held back, if one is. */
-  nextCourse: number | null;
   /** Seated and nothing ordered: the guests can simply leave. */
   canRelease: boolean;
   disabled: boolean;
-  onMove: () => void;
-  onJoin: () => void;
   onPart: () => void;
-  onFire: (course: number) => void;
   onHistory: () => void;
   onRelease: () => void;
 }
 
-export function TableActions({ joined, nextCourse, canRelease, disabled, onMove, onJoin, onPart, onFire, onHistory, onRelease }: TableActionsProps) {
+export function TableActions({ joined, canRelease, disabled, onPart, onHistory, onRelease }: TableActionsProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative shrink-0">
@@ -37,12 +33,13 @@ export function TableActions({ joined, nextCourse, canRelease, disabled, onMove,
         aria-controls={panelId}
         aria-label="More actions"
         onClick={toggle}
-        className={cx(buttonClass("secondary", null), "min-h-charge px-4 text-base", open && "bg-raised-high")}
+        className={cx(
+          "flex size-tap items-center justify-center rounded-button border border-line bg-raised hover:bg-raised-high disabled:opacity-40",
+          focusButton,
+          open && "bg-raised-high",
+        )}
       >
-        {/* "More" where the rail is narrow: the chevron says the rest. */}
-        <span className="hidden 2xl:inline">More actions</span>
-        <span className="2xl:hidden">More</span>
-        <ChevronDownIcon aria-hidden="true" size={16} className={cx(open && "rotate-180")} />
+        <EllipsisIcon aria-hidden="true" size={20} />
       </button>
       {open && (
         <div
@@ -50,13 +47,10 @@ export function TableActions({ joined, nextCourse, canRelease, disabled, onMove,
           id={panelId}
           role="group"
           aria-label="More actions"
-          className="absolute bottom-full left-0 z-20 mb-2 w-72 rounded-card border border-line bg-raised p-2 shadow-card"
+          className="absolute right-0 top-full z-20 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-modal"
         >
-          <ActionItem icon={ArrowRightLeftIcon} label="Move to another table" onClick={pick(onMove)} />
-          <ActionItem icon={LinkIcon} label="Join tables" onClick={pick(onJoin)} />
-          {joined && <ActionItem icon={UnlinkIcon} label="Part tables" onClick={pick(onPart)} />}
-          {nextCourse !== null && <ActionItem icon={FlameIcon} label={`Fire course ${nextCourse}`} onClick={pick(() => onFire(nextCourse))} />}
           <ActionItem icon={ClockIcon} label="Order history" onClick={pick(onHistory)} />
+          {joined && <ActionItem icon={UnlinkIcon} label="Part tables" onClick={pick(onPart)} />}
           {canRelease && <ActionItem icon={LogOutIcon} label="Guests left" onClick={pick(onRelease)} />}
         </div>
       )}

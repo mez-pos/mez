@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The table's panel** (ADR-441, Phase 19 Task 11b; 2026-11-03). Seen
+  on the demo venue at 1366x768 and 1024x768: an ordered table (Preparing
+  and Waits for Dessert lines, a line's note, Fire Dessert, Seated in
+  red), a paying one (Pay ₹770.00 the primary), one paid and open (Close
+  order), one seated with nothing (Send shut, Kitchen None yet), a free
+  one and one to clear; More actions open; at 1024 everything in view at
+  the foot. **Not seen:** Ready and Served lines (no ticket was bumped in
+  the walk; tested), the order's own notes box, Bill printing from here
+  (the demo's printer answers nothing; the command is the order screen's),
+  Fire tapped, Part tables and Guests left from the new menu, a joined
+  party's head, a table with several orders and its chooser by number,
+  1920, night, a screen reader on the figures. **Left out:** the tax rows
+  (on the payment screen).
+
 - **The floor** (ADR-440, Phase 19 Task 11a; 2026-11-03). Seen on the
   demo venue with every state (one free, five seated, two ordered, one
   paying, two paid, one to clear) at 1024x768, 1366x768 and 1920x1080:

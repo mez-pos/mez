@@ -169,7 +169,7 @@ touches it builds that repository too.
   earlier guests carry an odd paisa, so the last guest's part is the one
   that differs, as the comp's own figures do); each guest's part of a
   shared line comes from the server.
-- [ ] **Task 11 - Tables.** Tiles sized by seats; Free, Seated, Ordered,
+- [x] **Task 11 - Tables.** Tiles sized by seats; Free, Seated, Ordered,
   Paying, To clear and Paid each a fill and a word, Paid distinct from
   Free; Late and Wants-to-order badges; the panel with per-line kitchen
   status and Add, Send, Bill, Pay, Move, Join, Fire; the list keeps Balance
@@ -182,7 +182,7 @@ touches it builds that repository too.
     the legend as one line; the sidebar's two views as a control in the
     floor's head (Bills is in the top bar); the list in the new language,
     keeping Balance at 1024 (TBS-5).
-  - [ ] **11b - The panel.** The head (the table, its chip, one line of
+  - [x] **11b - The panel.** The head (the table, its chip, one line of
     guests and since when); Seated for, the bill and Not sent as three
     figures; each line with its kitchen status (Ready, Preparing, Not
     sent) and its notes; Add, Send, Bill, Pay, Move, Join, Fire, with the
