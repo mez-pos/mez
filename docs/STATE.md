@@ -71,16 +71,17 @@ in Geist Mono.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15d: the e-bill.** The guest receipt page
-reached from an invoice's own address (a counter sale's too, not only a
-table's code: today `GET` answers a table's code and its bill, ADR-240),
-that address as the invoice's one QR in place of the barcode where a
-phone can reach it (the venue's LAN address, or `public_url` with mez
-Cloud; `escpos` sizes a QR with `qrModule`), and the paid panel's third
-choice, **Send the e-bill**: the QR on the panel for the guest's phone
-(9b moved it here, ADR-438). The phase file says it may split again:
-likely the page and its address first, then the paper's QR and the
-panel. Read `docs/02-domain.md` (invoices) before it.
+alongside: **Phase 19, Task 15d1: the e-bill's address.** Task 15d is
+split in two (2026-11-04): 15d1 a random link on every invoice (a column
+on `invoices`, made in the issuing transaction, the migration giving one
+to every invoice before), `GET /order/api/r/{link}` answering its
+receipt with no table code (a counter sale's too, within `ReceiptLife`),
+and the guest app showing it at `/order/r/<link>` with no table and no
+menu; 15d2 the invoice's QR of that address at the venue's public
+address (`Server.public()`, as table codes use) in place of the barcode,
+the preview, and **Send the e-bill** on the paid panel (a server-drawn
+QR, as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
+before each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
