@@ -1,0 +1,51 @@
+package printing
+
+import (
+	"testing"
+	"time"
+
+	"github.com/mez-pos/mez/internal/domain/order"
+)
+
+// TestPartOf: a ticket's place among the tickets its send printed, counted
+// over the append's ticket.sent events and nothing else (Task 16a1).
+func TestPartOf(t *testing.T) {
+	at := time.Date(2026, 11, 4, 8, 0, 0, 0, time.UTC)
+	appended := []order.Event{
+		order.NewEvent(7, at, 1, 1, order.CourseFired{Course: 1}),
+		order.NewEvent(8, at, 1, 1, order.TicketSent{Station: "kitchen", LineIDs: []int64{2}}),
+		order.NewEvent(9, at, 1, 1, order.TicketSent{Station: "bar", LineIDs: []int64{3}}),
+	}
+	for _, tt := range []struct {
+		seq         int64
+		part, parts int
+	}{{8, 1, 2}, {9, 2, 2}} {
+		if part, parts := partOf(appended, tt.seq); part != tt.part || parts != tt.parts {
+			t.Errorf("partOf(%d) = %d of %d, want %d of %d", tt.seq, part, parts, tt.part, tt.parts)
+		}
+	}
+	if part, parts := partOf(appended[1:2], 8); part != 1 || parts != 1 {
+		t.Errorf("a send to one station = %d of %d, want 1 of 1", part, parts)
+	}
+}
+
+// TestDigits: only a bare number is called "Table 4" on the ticket.
+func TestDigits(t *testing.T) {
+	for s, want := range map[string]bool{"4": true, "12": true, "T4": false, "Patio 2": false, "": false, "4a": false} {
+		if got := digits(s); got != want {
+			t.Errorf("digits(%q) = %v, want %v", s, got, want)
+		}
+	}
+}
+
+// TestServiceWords: how an order is served, as the ticket says it, and
+// nothing for a kind it does not know.
+func TestServiceWords(t *testing.T) {
+	for s, want := range map[order.ServiceType]string{
+		order.ServiceDineIn: "Dine in", order.ServiceTakeaway: "Takeaway", order.ServiceDelivery: "Delivery", "": "", "drive_through": "",
+	} {
+		if got := serviceWords(s); got != want {
+			t.Errorf("serviceWords(%q) = %q, want %q", s, got, want)
+		}
+	}
+}

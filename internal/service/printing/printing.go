@@ -277,9 +277,18 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	if route.PrinterID == 0 {
 		return printq.Job{}, false, nil
 	}
+	table, err := tableText(ctx, tx, in.VenueID, in.State.Tables())
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	by, err := sentBy(ctx, tx, in.VenueID, e.ActorID)
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	part, parts := partOf(in.Appended, e.Seq)
 	k := escpos.KitchenTicket{
-		Station: title(pl.Station), OrderRef: orderRef(in.State), Table: in.State.TableID, Covers: in.State.Covers,
-		At: e.At.In(in.Location), Note: orderNotes(in.State),
+		Station: title(pl.Station), OrderRef: orderRef(in.State), Table: table, Service: serviceWords(in.State.Service),
+		Covers: in.State.Covers, At: e.At.In(in.Location), By: by, Part: part, Parts: parts, Note: orderNotes(in.State),
 	}
 	courses := map[int64]bool{}
 	for _, id := range pl.LineIDs {
@@ -299,9 +308,10 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 			k.Course = c
 		}
 	}
+	// The print queue names the ticket's table as the ticket does.
 	where := "counter " + in.PublicID
-	if in.State.TableID > 0 {
-		where = fmt.Sprintf("table %d", in.State.TableID)
+	if table != "" {
+		where = table
 	}
 	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), where)
 	data, layoutErr := k.Layout(paper(route))

@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The KOT's face** (ADR-465, Phase 19 Task 16a1; 2026-11-04). Seen as a
+  printer reads it (`Replay` of the demo venue's queued bytes), not on a
+  real printer's paper: the 2x2 head and the 1x2 dishes are the
+  printer's own sizes, untested on a 58mm or 42-column roll by eye. No
+  screen previews a kitchen ticket (the receipt preview has no KOT).
+  **Left out:** delta tickets (16a2) and REPRINT (16a3); a receipt and a
+  bill still print "Table 4" by the table's id, where the KOT prints its
+  name; an order to collect's pickup code is on the board, not the KOT.
+
 - **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
   15d; decided with the human 2026-11-04). **Left out, by choice:** the
   barcode beside the e-bill's QR. A refund at a venue with a public

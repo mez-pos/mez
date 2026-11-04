@@ -3,6 +3,7 @@ package order
 import (
 	"bytes"
 	"context"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -70,6 +71,66 @@ func payload(t *testing.T, d *db.DB, id int64) []byte {
 	return j.Payload
 }
 
+// TestTheKitchenTicketsFace: the ticket names its tables as the kitchen
+// board does, joined ones too, says how it is served, for how many and who
+// sent it, and, when one send went to two stations, "1 of 2", the bar's
+// display counted though it prints nothing; a guest's phone is Guest
+// (Phase 19 Task 16a1).
+func TestTheKitchenTicketsFace(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	for _, stmt := range []string{
+		`UPDATE tables SET name = 'Patio 2' WHERE id = 4`,
+		`UPDATE tables SET name = 'Garden' WHERE id = 5`,
+		`INSERT INTO roles (id, venue_id, name, created_at) VALUES (90, 1, 'Cashier', '2026-09-18 04:30:00+00:00')`,
+		`INSERT INTO staff (id, public_id, venue_id, role_id, name, pin_hash, created_at, updated_at)
+		 VALUES (7, 'stf_ASHA0001', 1, 90, 'Asha', 'x', '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
+	} {
+		if _, err := d.Writer().ExecContext(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m := cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.JoinTables(ctx, m, id, JoinTables{Tables: []int64{5}}))
+	must(t)(s.AddLine(ctx, m, id, dosa(2)))
+	must(t)(s.AddLine(ctx, m, id, coffee(1)))
+	must(t)(s.Send(ctx, m, id))
+	got := jobs(t, d)
+	if len(got) != 1 {
+		t.Fatalf("one send to the kitchen and the bar's display: %d jobs", len(got))
+	}
+	if got[0].Label != "Kitchen ticket, Patio 2 + Garden" {
+		t.Errorf("label = %q", got[0].Label)
+	}
+	p := string(payload(t, d, got[0].ID))
+	for _, want := range []string{"PATIO 2 +", "GARDEN", "DINE IN  2 guests  Asha", "2  MASALA DOSA", "Kitchen  1 of 2", "1 item / 2 pcs"} {
+		if !strings.Contains(p, want) {
+			t.Errorf("no %q on the ticket:\n%s", want, p)
+		}
+	}
+	if strings.Contains(p, "TABLE") {
+		t.Errorf("named tables print with TABLE before them:\n%s", p)
+	}
+
+	// A guest's phone sends as nobody on the staff.
+	guest := Meta{VenueID: 1, DeviceID: 3}
+	other := must(t)(s.Open(ctx, m, OpenOrder{Channel: order.ChannelCounter, TableID: 6, Covers: 1})).OrderID
+	must(t)(s.AddLine(ctx, m, other, dosa(1)))
+	must(t)(s.Send(ctx, guest, other))
+	got = jobs(t, d)
+	var last gen.PrintJobsForVenueRow
+	for _, j := range got {
+		if j.ID > last.ID {
+			last = j
+		}
+	}
+	p = string(payload(t, d, last.ID))
+	if !strings.Contains(p, "TABLE 6") || !strings.Contains(p, "DINE IN  1 guest  Guest") || strings.Contains(p, " of ") {
+		t.Errorf("a guest's ticket at table 6, alone at its station:\n%s", p)
+	}
+}
+
 // TestPrintJobsFromOrders: a kitchen ticket when lines are sent, a receipt
 // with the drawer kick when a cash payment settles, a duplicate on reprint,
 // each in the command that caused it.
@@ -101,10 +162,12 @@ func TestPrintJobsFromOrders(t *testing.T) {
 		t.Fatalf("after two sends, one to a station with no printer: %d jobs, %d wakes", len(got), w.n.Load())
 	}
 	kitchen := got[0]
-	if kitchen.Label != "Kitchen ticket, table 4" || kitchen.State != "queued" || kitchen.PrinterID.Int64 != 2 || kitchen.Station != "kitchen" {
+	// Table 4 is named "4": a bare number is "Table 4", on paper and in the
+	// print queue (Task 16a1).
+	if kitchen.Label != "Kitchen ticket, Table 4" || kitchen.State != "queued" || kitchen.PrinterID.Int64 != 2 || kitchen.Station != "kitchen" {
 		t.Errorf("kitchen job = %+v", kitchen)
 	}
-	if p := payload(t, d, kitchen.ID); !bytes.Contains(p, []byte("1 x Masala dosa")) || !bytes.Contains(p, []byte("NOTE: no onion")) || bytes.Contains(p, []byte("Filter coffee")) {
+	if p := payload(t, d, kitchen.ID); !bytes.Contains(p, []byte("1  MASALA DOSA")) || !bytes.Contains(p, []byte("TABLE 4")) || !bytes.Contains(p, []byte("NOTE: no onion")) || bytes.Contains(p, []byte("FILTER COFFEE")) {
 		t.Errorf("kitchen ticket:\n%q", p)
 	}
 	if p := payload(t, d, kitchen.ID); !bytes.Contains(p, []byte("+ Extra chutney")) || !bytes.Contains(p, []byte("- NO CHILLI")) || !bytes.Contains(p, []byte("!! NUT ALLERGY")) {

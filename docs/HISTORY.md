@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04 (ADR-462). Where
+the venue has a public address (`ebills` on `GET /api/v1/venue`) and the
+bill is invoiced, the paid panel offers **Send the e-bill** under the
+receipt control: a sheet with the e-bill's QR and address, drawn by the
+server (`GET /api/v1/orders/{id}/invoices/{seq}/ebill`, payment.take,
+`no-store`, refused to a relayed request), to turn to the guest. Done
+closes it, or a minute does. 404 `no_ebill` where there is none, in the
+till's words, no Try again. After it, a fix (ADR-463): the access log
+masks a code on the guest app's page (`/order/t/<code>`) as in its API,
+and the relay's and the tunnel's mask an e-bill link and never read a
+venue's name as a marker.
+
 **Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04 (ADR-461).
 Task 15d2 is split in two (paper; Send the e-bill). Where guests reach
 the venue from outside, an invoice's receipt (original, duplicate, on

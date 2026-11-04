@@ -204,35 +204,57 @@ func TestReceiptCopyAndBill(t *testing.T) {
 
 func TestKitchenTicket(t *testing.T) {
 	k := KitchenTicket{
-		Station: "Kitchen", OrderRef: "#0142", Table: 12, Covers: 4, Course: 2, At: issued, By: "Asha",
+		Station: "Kitchen", OrderRef: "#0142", Table: "T12", Service: "Dine in", Covers: 4, Course: 2, At: issued, By: "Asha",
+		Part: 1, Parts: 2,
 		Lines: []KitchenLine{
 			{Qty: 2, Name: "Masala dosa", Modifiers: []KitchenModifier{
 				{Name: "Extra chutney"}, {Name: "No onion", Alert: Removal}, {Name: "Nut allergy", Alert: Allergy},
 			}, Note: "well done"},
-			{Qty: 1, Name: "Paneer tikka with a very long name that has to wrap"},
+			{Qty: 12, Name: "Paneer tikka with a very long name that has to wrap"},
 		},
 		Note: "Birthday table",
 	}
-	for _, paper := range []Paper{Paper80, Paper58} {
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		data, err := k.Layout(paper)
 		if err != nil {
 			t.Fatal(err)
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "TABLE 12", "Kitchen", "#0142  4 covers", "13:05  Asha", "COURSE 2",
-			"2 x Masala dosa", "  + Extra chutney", "  - NO ONION", "  !! NUT ALLERGY", "  NOTE: well done", "ORDER NOTE: Birthday table")
-		// The paper has no red: a removal is bold, an allergy bold and double height (ADR-445).
+		p.has(t, "#0142", "13:05", "T12", "DINE IN  4 guests  Asha", "COURSE 2",
+			" 2  MASALA DOSA", "    + Extra chutney", "    - NO ONION", "    !! NUT ALLERGY", "    NOTE: well done",
+			"12  PANEER TIKKA", "ORDER NOTE: Birthday table", "Kitchen  1 of 2", "2 items / 14 pcs")
+		if strings.Contains(p.text(), "x Masala") || strings.Contains(p.text(), "covers") {
+			t.Errorf("the old face:\n%s", p.text())
+		}
+		// The number and the time, and where it goes, at double width; the
+		// dishes at single width, double height (Task 16a1).
 		for _, l := range p.lines {
-			switch l.text {
-			case "  + Extra chutney":
+			trimmed := strings.TrimSpace(l.text)
+			switch {
+			case strings.HasPrefix(trimmed, "#0142"), trimmed == "T12":
+				if l.width != 2 || !l.bold {
+					t.Errorf("%q prints at width %d, bold %v; want 2, bold", l.text, l.width, l.bold)
+				}
+			case strings.Contains(l.text, "MASALA DOSA"):
+				if l.width != 1 || !l.bold {
+					t.Errorf("%q prints at width %d, bold %v; want 1, bold", l.text, l.width, l.bold)
+				}
+			case trimmed == "+ Extra chutney":
 				if l.bold {
 					t.Error("a plain choice prints bold")
 				}
-			case "  - NO ONION", "  !! NUT ALLERGY":
+			case trimmed == "- NO ONION", trimmed == "!! NUT ALLERGY":
+				// The paper has no red: a removal is bold, an allergy bold and double height (ADR-445).
 				if !l.bold {
 					t.Errorf("%q prints plain", l.text)
 				}
+			}
+		}
+		// A long name hangs under itself, clear of the quantities.
+		for _, l := range p.lines {
+			if strings.HasSuffix(l.text, "WRAP") && !strings.HasPrefix(l.text, "    ") {
+				t.Errorf("a wrapped dish name does not hang: %q", l.text)
 			}
 		}
 		if strings.Contains(p.text(), ".00") {
@@ -243,24 +265,53 @@ func TestKitchenTicket(t *testing.T) {
 		}
 	}
 
-	k.Reprint, k.Table = true, 0
-	data, _ := k.Layout(Paper80)
-	decode(t, data).has(t, "REPRINT - ALREADY SENT", "COUNTER")
+	// Where it goes at no table: how it is served, or the counter.
+	for _, tt := range []struct{ service, want string }{
+		{"Takeaway", "TAKEAWAY"}, {"Delivery", "DELIVERY"}, {"Dine in", "COUNTER"}, {"", "COUNTER"},
+	} {
+		c := k
+		c.Table, c.Service = "", tt.service
+		got := decode(t, must(c.Layout(Paper58)))
+		got.has(t, tt.want)
+		if strings.Contains(got.text(), "DINE IN") {
+			t.Errorf("%q at no table repeats how it is served:\n%s", tt.service, got.text())
+		}
+	}
 
-	// An order from before numbers prints no reference (ADR-431): the covers
-	// stand alone, and with none there is no empty line.
-	k.Reprint, k.OrderRef = false, ""
-	data, _ = k.Layout(Paper80)
-	got := decode(t, data)
-	got.has(t, "4 covers")
-	if strings.Contains(got.text(), "  4 covers") {
-		t.Errorf("the covers keep the missing reference's gap:\n%s", got.text())
+	// One send to one station has no "1 of 1"; one item, one piece.
+	c := k
+	c.Parts, c.Part = 1, 1
+	c.Lines = []KitchenLine{{Qty: 1, Name: "Filter coffee"}}
+	got := decode(t, must(c.Layout(Paper80)))
+	got.has(t, "1  FILTER COFFEE", "1 item / 1 pc")
+	if strings.Contains(got.text(), "1 of 1") {
+		t.Errorf("one station prints 1 of 1:\n%s", got.text())
 	}
-	k.Covers = 0
-	data, _ = k.Layout(Paper80)
-	if bare := decode(t, data); strings.Contains(bare.text(), "Kitchen\n\n") {
-		t.Errorf("an order with no reference and no covers prints an empty line:\n%s", bare.text())
+
+	c.Reprint = true
+	decode(t, must(c.Layout(Paper80))).has(t, "REPRINT - ALREADY SENT")
+
+	// An order from before numbers prints no number (ADR-431), the time
+	// alone; with no guests and nobody named, no empty line.
+	c.Reprint, c.OrderRef, c.Covers, c.By = false, "", 0, ""
+	got = decode(t, must(c.Layout(Paper80)))
+	got.has(t, "13:05", "DINE IN")
+	if strings.Contains(got.text(), "#") {
+		t.Errorf("an order from before numbers prints a number:\n%s", got.text())
 	}
+	c.Service = ""
+	got = decode(t, must(c.Layout(Paper80)))
+	if strings.Contains(got.text(), "T12\n\n") {
+		t.Errorf("an order with nothing to say under its table prints an empty line:\n%s", got.text())
+	}
+}
+
+// must is a layout that must not fail.
+func must(data []byte, err error) []byte {
+	if err != nil {
+		panic(err)
+	}
+	return data
 }
 
 func TestZReport(t *testing.T) {

@@ -50,23 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15e: the Bills list at what was paid**, 2026-11-04
-(ADR-464), which finishes Task 15 (the receipt, ADR-456 to ADR-464). A
-bill settled with cash rounding is listed at what was paid (139.50, as
-its receipt's TOTAL), not its total before rounding (139.70): the rows
-of `orders/today` and `orders/closed` carry `rounding`, and the till
-adds it by `roundedTotal`. The Bills panel shows "Round off" over Paid.
-Before it, **Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04
-(ADR-462). Where the venue has
-a public address (`ebills` on `GET /api/v1/venue`) and the bill is
-invoiced, the paid panel offers **Send the e-bill** under the receipt
-control: a sheet with the e-bill's QR and address, drawn by the server
-(`GET /api/v1/orders/{id}/invoices/{seq}/ebill`, payment.take,
-`no-store`), to turn to the guest. Done closes it, or a minute does.
-404 `no_ebill` where there is none, in the till's words, no Try again.
-After it, a fix (ADR-463): the access log masks a code on the guest
-app's page (`/order/t/<code>`) as in its API, and the relay's and the
-tunnel's mask an e-bill link and never read a venue's name as a marker.
+**Phase 19, Task 16a1: the KOT's face**, 2026-11-04 (ADR-465). Task 16a
+is split in three (the face; delta tickets; REPRINT). The kitchen ticket
+heads with the order's number and the time at double size, then the
+table by its name ("T4 + T7"; "TABLE 4" where names are bare numbers;
+TAKEAWAY, DELIVERY or COUNTER at no table) at double width and height,
+then "DINE IN  3 guests  Priya" (a guest's phone as Guest); each line
+"2  MASALA DOSA", quantity first, the dish in capitals; the foot "Kitchen
+1 of 2" and "1 item / 2 pcs". The print queue's label names the table.
+Before it, **Phase 19, Task 15e: the Bills list at what was paid**,
+2026-11-04 (ADR-464), which finished Task 15 (the receipt): a rounded
+bill's row and panel show what was paid, as its receipt does.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,13 +70,13 @@ tunnel's mask an e-bill link and never read a venue's name as a marker.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16a1: the KOT's face** (16a is split in
-three: the face, delta tickets, REPRINT). The kitchen ticket
-(`internal/device/escpos/kitchen.go`, `KitchenTicket.Layout`): the number
-at double size, the table's name at double width and height, quantity
-first in uppercase, removals bold, delta tickets headed CHANGED or
-VOIDED, REPRINT, who sent it, "1 of 2" across stations; laid out on 15b's
-paper widths and read back by `Replay`, as the receipt is.
+alongside: **Phase 19, Task 16a2: delta tickets.** A line voided after
+its ticket was sent prints a ticket headed VOIDED at its station, the
+line and why (ADR-446's void words); a note added after a send prints one
+headed CHANGED at each station it touches, by ADR-446's rule for the
+board's CHANGED. Today `printing.Plan` (`internal/service/printing`)
+prints only on ticket.sent for the kitchen; the face is 16a1's
+(`escpos.KitchenTicket`, ADR-465). None where a station has no printer.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -339,4 +333,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 done, ADR-426 to ADR-464; Task 16a next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 and 16a1 done, ADR-426 to ADR-465; Task 16a2 next)

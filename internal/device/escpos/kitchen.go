@@ -7,18 +7,23 @@ import (
 )
 
 // KitchenTicket is what a station is asked to make: no prices, big enough
-// to read from the pass at arm's length.
+// to read from the pass at arm's length (Phase 19 Task 16a1).
 type KitchenTicket struct {
 	Station  string    // "Kitchen", "Bar"
 	OrderRef string    // the order's daily number, "#0142" (ADR-431); empty for one from before numbers
-	Table    int64     // 0 for a counter sale
+	Table    string    // the table's name, "T6"; empty for an order at no table
+	Service  string    // how it is served, in words: "Dine in", "Takeaway"; empty if not known
 	Covers   int64     // 0 when not counted
 	Course   int64     // 0 when the lines are not coursed
 	At       time.Time // when it was sent, in the venue's zone
-	By       string    // who sent it, if known
+	By       string    // who sent it: a name, "Guest" for a guest's phone; empty if not known
 	Lines    []KitchenLine
-	Reprint  bool   // a copy of a ticket already sent: marked, so it is not made twice
-	Note     string // the order's note, if any
+	// Part and Parts place the ticket among the stations one send went to:
+	// "1 of 2" prints when Parts is more than one, so the pass waits for the
+	// rest of the order.
+	Part, Parts int
+	Reprint     bool   // a copy of a ticket already sent: marked, so it is not made twice
+	Note        string // the order's note, if any
 }
 
 // KitchenLine is one thing to make.
@@ -49,73 +54,60 @@ const (
 
 // Layout lays the ticket out for p and ends it with a full cut: a kitchen
 // ticket goes on a rail, not into a guest's hand.
+//
+//	#0142            13:05     the number and the time, double size
+//	T6                         where it goes, double width and height
+//	DINE IN  4 guests  Asha
+//	COURSE 2
+//	------------------------------------------------
+//	2  MASALA DOSA             quantity first, the dish double height
+//	   + Extra chutney
+//	   - NO ONION              a removal bold
+//	------------------------------------------------
+//	Kitchen  1 of 2               2 items / 3 pcs
 func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	w := p.Columns
 	b := New()
 	if k.Reprint {
 		b.Align(Center).Bold(true).Line("*** REPRINT - ALREADY SENT ***").Bold(false)
 	}
+	b.Align(Left)
+	k.head(b, w)
 
-	// Where it goes and for whom, double size: 2x halves the columns.
-	b.Align(Left).Bold(true).Size(2, 2)
-	where := "COUNTER"
-	if k.Table > 0 {
-		where = fmt.Sprintf("TABLE %d", k.Table)
-	}
-	b.Line(where)
-	b.Size(1, 1)
-	b.Line(Printable(k.Station))
-	b.Bold(false)
-
-	// The order's number and its covers, whichever it has: an order from
-	// before numbers has no number, and a counter order no covers.
-	var meta []string
-	if k.OrderRef != "" {
-		meta = append(meta, k.OrderRef)
-	}
-	if k.Covers > 0 {
-		meta = append(meta, fmt.Sprintf("%d covers", k.Covers))
-	}
-	if len(meta) > 0 {
-		b.Line(strings.Join(meta, "  "))
-	}
-	if !k.At.IsZero() {
-		sent := k.At.Format("15:04")
-		if k.By != "" {
-			sent += "  " + k.By
-		}
-		b.Line(sent)
-	}
-	if k.Course > 0 {
-		b.Bold(true).Line(fmt.Sprintf("COURSE %d", k.Course)).Bold(false)
-	}
+	// Each line double height, quantity first: the quantity is what gets
+	// misread across a busy pass, and the dish in capitals is read at a
+	// glance. Double width would halve the room for a long dish name. A
+	// name that wraps hangs under itself, clear of the quantities.
 	b.Line(rule('-', w))
-
-	// Each line double height: the quantity is what gets misread across a
-	// busy pass. Double width would halve the room for a long dish name.
+	qw := qtyWidth(k.Lines)
+	hang := strings.Repeat(" ", qw+2)
 	for _, l := range k.Lines {
 		b.Bold(true).Size(1, 2)
-		for _, s := range wrap(fmt.Sprintf("%d x %s", l.Qty, l.Name), w) {
-			b.Line(s)
+		for i, s := range wrap(strings.ToUpper(Printable(l.Name)), w-len(hang)) {
+			if i == 0 {
+				b.Line(fmt.Sprintf("%*d  %s", qw, l.Qty, s))
+				continue
+			}
+			b.Line(hang + s)
 		}
 		b.Size(1, 1).Bold(false)
 		for _, m := range l.Modifiers {
 			switch m.Alert {
 			case Removal:
 				b.Bold(true)
-				indented(b, "- "+strings.ToUpper(m.Name), w)
+				hanging(b, hang, "- "+strings.ToUpper(Printable(m.Name)), w)
 				b.Bold(false)
 			case Allergy:
 				b.Bold(true).Size(1, 2)
-				indented(b, "!! "+strings.ToUpper(m.Name), w)
+				hanging(b, hang, "!! "+strings.ToUpper(Printable(m.Name)), w)
 				b.Size(1, 1).Bold(false)
 			default:
-				indented(b, "+ "+m.Name, w)
+				hanging(b, hang, "+ "+m.Name, w)
 			}
 		}
 		if l.Note != "" {
 			b.Bold(true)
-			indented(b, "NOTE: "+l.Note, w)
+			hanging(b, hang, "NOTE: "+l.Note, w)
 			b.Bold(false)
 		}
 	}
@@ -126,6 +118,143 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 		}
 		b.Bold(false)
 	}
-	b.Line(rule('-', w)).Feed(2)
+
+	// The foot: which station's ticket this is, whether the order went to
+	// others too, and how much is on it, to check the ticket is whole.
+	b.Line(rule('-', w)).Bold(true)
+	foot := []string{Printable(k.Station)}
+	if k.Parts > 1 {
+		foot = append(foot, fmt.Sprintf("%d of %d", k.Part, k.Parts))
+	}
+	if foot = phrases(foot, w); len(foot) == 0 {
+		foot = []string{""}
+	}
+	count := countText(k.Lines)
+	if last := foot[len(foot)-1]; len(last)+2+len(count) <= w {
+		foot[len(foot)-1] = last + strings.Repeat(" ", w-len(last)-len(count)) + count
+	} else {
+		foot = append(foot, pad(count, w))
+	}
+	for _, s := range foot {
+		b.Line(s)
+	}
+	b.Bold(false).Feed(2)
 	return b.Cut(false).Bytes()
+}
+
+// head is the ticket's top: the number and the time at double size, where
+// it goes at double width and height, then how it is served, for how many
+// and by whom, and the course. Double size halves the columns.
+func (k KitchenTicket) head(b *Builder, w int) {
+	b.Bold(true).Size(2, 2)
+	clock := ""
+	if !k.At.IsZero() {
+		clock = k.At.Format("15:04")
+	}
+	if k.OrderRef != "" || clock != "" {
+		for _, s := range columns(k.OrderRef, clock, w/2) {
+			b.Line(s)
+		}
+	}
+	for _, s := range wrap(strings.ToUpper(Printable(k.where())), w/2) {
+		b.Line(s)
+	}
+	b.Size(1, 1).Bold(false)
+
+	var meta []string
+	if k.Table != "" && k.Service != "" {
+		// At no table, where it goes already says how it is served.
+		meta = append(meta, strings.ToUpper(k.Service))
+	}
+	switch {
+	case k.Covers == 1:
+		meta = append(meta, "1 guest")
+	case k.Covers > 1:
+		meta = append(meta, fmt.Sprintf("%d guests", k.Covers))
+	}
+	if k.By != "" {
+		meta = append(meta, k.By)
+	}
+	for _, s := range phrases(meta, w) {
+		b.Line(s)
+	}
+	if k.Course > 0 {
+		b.Bold(true).Line(fmt.Sprintf("COURSE %d", k.Course)).Bold(false)
+	}
+}
+
+// where is where the ticket goes, as the pass calls it: the table by its
+// name, or, at no table, how it is served (TAKEAWAY), or the counter.
+func (k KitchenTicket) where() string {
+	switch {
+	case k.Table != "":
+		return k.Table
+	case k.Service != "" && !strings.EqualFold(k.Service, "Dine in"):
+		return k.Service
+	}
+	return "Counter"
+}
+
+// qtyWidth is the room the widest quantity takes, so the dishes line up.
+func qtyWidth(lines []KitchenLine) int {
+	w := 1
+	for _, l := range lines {
+		if n := len(fmt.Sprint(l.Qty)); n > w {
+			w = n
+		}
+	}
+	return w
+}
+
+// countText is how much is on the ticket: "2 items / 3 pcs".
+func countText(lines []KitchenLine) string {
+	var pcs int64
+	for _, l := range lines {
+		pcs += l.Qty
+	}
+	items := fmt.Sprintf("%d items", len(lines))
+	if len(lines) == 1 {
+		items = "1 item"
+	}
+	if pcs == 1 {
+		return items + " / 1 pc"
+	}
+	return fmt.Sprintf("%s / %d pcs", items, pcs)
+}
+
+// phrases lays short phrases along lines of w, two spaces between them, as
+// many to a line as fit: a phrase is never split while it fits a line, and
+// one longer than a line is wrapped on lines of its own. None is no lines.
+func phrases(parts []string, w int) []string {
+	var lines []string
+	cur := ""
+	for _, p := range parts {
+		p = strings.Join(strings.Fields(Printable(p)), " ")
+		switch {
+		case p == "":
+			continue
+		case len(p) > w:
+			if cur != "" {
+				lines, cur = append(lines, cur), ""
+			}
+			lines = append(lines, wrap(p, w)...)
+		case cur == "":
+			cur = p
+		case len(cur)+2+len(p) <= w:
+			cur += "  " + p
+		default:
+			lines, cur = append(lines, cur), p
+		}
+	}
+	if cur != "" {
+		lines = append(lines, cur)
+	}
+	return lines
+}
+
+// hanging is text under a dish, in line with its name, wrapped there.
+func hanging(b *Builder, indent, text string, w int) {
+	for _, l := range wrap(text, w-len(indent)) {
+		b.Line(indent + l)
+	}
 }
