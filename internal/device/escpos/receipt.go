@@ -2,6 +2,7 @@ package escpos
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -42,22 +43,13 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 	r.header(b, w)
 
 	b.Line(rule('-', w))
-	for _, l := range r.Prices.Lines {
-		for _, s := range columns(fmt.Sprintf("%d x %s", l.Qty, l.Name), amountText(l.Gross, false), w) {
-			b.Line(s)
-		}
-		if len(l.Modifiers) > 0 && !r.Template.HideModifiers {
-			names := make([]string, len(l.Modifiers))
-			for i, m := range l.Modifiers {
-				names[i] = m.Name
-			}
-			indented(b, strings.Join(names, ", "), w)
-		}
-		if l.HSN != "" {
-			indented(b, "HSN/SAC "+l.HSN, w)
-		}
+	items := r.items()
+	cols := columnsFor(p, items, true)
+	cols.header(b)
+	for i, l := range r.Prices.Lines {
+		cols.row(b, items[i])
 		if !l.Discount.IsZero() {
-			total(b, "  Discount", negate(l.Discount), w)
+			total(b, cols.indent()+"Discount", negate(l.Discount), w)
 		}
 	}
 	b.Line(rule('-', w))
@@ -125,12 +117,7 @@ func (r Receipt) header(b *Builder, w int) {
 	}
 	b.Align(Left)
 
-	if r.InvoiceNo != "" {
-		b.Line("No.   " + r.InvoiceNo)
-	}
-	if !r.IssuedAt.IsZero() {
-		b.Line("Date  " + r.IssuedAt.Format("02/01/2006 15:04"))
-	}
+	numberAndDate(b, r.InvoiceNo, r.IssuedAt, w)
 	if s.StateCode != "" {
 		b.Line("Place of supply  " + s.StateCode)
 	}
@@ -186,6 +173,81 @@ func (r Receipt) footer(b *Builder, w int) {
 		b.Line(l)
 	}
 	b.Align(Left).Feed(2)
+}
+
+// items are the bill's lines in the column model: each line's count, name,
+// rate and amount, and under it its choices (unless the venue hides them)
+// and its HSN, which a guest reads second.
+func (r Receipt) items() []item {
+	out := make([]item, len(r.Prices.Lines))
+	for i, l := range r.Prices.Lines {
+		it := item{qty: strconv.FormatInt(l.Qty, 10), name: l.Name, rate: rateOf(l), amount: amountText(l.Gross, false)}
+		if len(l.Modifiers) > 0 && !r.Template.HideModifiers {
+			names := make([]string, len(l.Modifiers))
+			for j, m := range l.Modifiers {
+				names[j] = m.Name
+			}
+			it.notes = append(it.notes, strings.Join(names, ", "))
+		}
+		if l.HSN != "" {
+			it.notes = append(it.notes, "HSN/SAC "+l.HSN)
+		}
+		out[i] = it
+	}
+	return out
+}
+
+// rateOf is a line's price for one, its choices' prices in it, as the line
+// was priced: so the quantity times the rate is the amount beside it. It is
+// read from the snapshot's own figures; one whose figures do not multiply
+// out to its amount prints no rate rather than one that does not add up.
+func rateOf(l order.InvoiceLine) string {
+	unit := l.UnitPrice
+	for _, m := range l.Modifiers {
+		if m.Price.IsZero() {
+			continue // a removal or a free choice: nothing to add
+		}
+		var err error
+		if unit, err = unit.Add(m.Price); err != nil {
+			return ""
+		}
+	}
+	if gross, err := unit.Times(l.Qty); err != nil || gross != l.Gross {
+		return ""
+	}
+	return amountText(unit, false)
+}
+
+// dateLayout is how a document's date and time print.
+const dateLayout = "02/01/2006 15:04"
+
+// numberAndDate is a document's number and when it was issued, on one line
+// with the date flush right, or where the paper is too narrow for both, on
+// two lines with their labels. A bill has no number: its date has the label.
+func numberAndDate(b *Builder, no string, at time.Time, w int) {
+	date := ""
+	if !at.IsZero() {
+		date = at.Format(dateLayout)
+	}
+	switch {
+	case no == "" && date == "":
+	case no == "":
+		b.Line("Date " + date)
+	case date == "":
+		b.Line("No. " + no)
+	case len("No. ")+len(Printable(no))+1+len(date) <= w:
+		b.Line(Printable("No. "+no) + pad(date, w-len(Printable("No. "+no))))
+	default:
+		// A long number wraps under itself, after its label.
+		for i, l := range wrap(no, w-len("No.  ")) {
+			label := "     "
+			if i == 0 {
+				label = "No.  "
+			}
+			b.Line(label + l)
+		}
+		b.Line("Date " + date)
+	}
 }
 
 // seller is who issues a receipt or a credit note, from the document's own

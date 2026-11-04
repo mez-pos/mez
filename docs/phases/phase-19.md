@@ -349,7 +349,7 @@ touches it builds that repository too.
     Font B drawn smaller. Split in two (2026-11-04): the paper's layout is
     the escpos package's; the 42-column printer is a migration, the
     printers form and the print queue.
-    - [ ] **15b1 - The column model.** Quantity, rate and amount as columns
+    - [x] **15b1 - The column model.** Quantity, rate and amount as columns
       sized to the widest figure on the document, the name taking the rest
       and going above its figures where the paper is too narrow for it,
       laid out at 48, 42 and 32 (`Paper` knows its dots, so Font B's
@@ -358,7 +358,7 @@ touches it builds that repository too.
       note on the same model without a rate, its snapshot having none and
       its lines crediting shares; the number and the date on one line;
       Font B (`ESC M`) for the choices and HSN, which `Replay` reads and
-      the preview draws smaller.
+      the preview draws smaller. **Done 2026-11-04 (ADR-457).**
     - [ ] **15b2 - 42 columns at the printer.** A printer's paper of 80mm
       at 42 columns beside 80 and 58 (migration; the printers form; the
       print queue and the test page lay out at it); the preview's three

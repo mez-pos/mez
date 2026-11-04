@@ -30,7 +30,7 @@ func TestSampleReceiptLaysOutUnderEveryProfile(t *testing.T) {
 				}
 				p := decode(t, data)
 				p.fits(t, paper)
-				p.has(t, append(tt.want, "Cafe Pvt Ltd", "2 x Filter coffee", "Oat milk", "1 x Masala dosa", "No.   INV/26-27/000007", "Paid Cash", "Table 4")...)
+				p.has(t, append(tt.want, "Cafe Pvt Ltd", "  2 Filter coffee", "Oat milk", "  1 Masala dosa", "INV/26-27/000007", "Paid Cash", "Table 4")...)
 				for _, s := range tt.absent {
 					if strings.Contains(p.text(), s) {
 						t.Errorf("%q is printed:\n%s", s, p.text())

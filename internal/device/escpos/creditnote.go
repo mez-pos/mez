@@ -2,6 +2,7 @@ package escpos
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -53,11 +54,8 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 		b.Line(l)
 	}
 	b.Feed(1).Bold(true).Size(1, 2).Line("CREDIT NOTE").Size(1, 1).Bold(false).Align(Left)
-	b.Line("No.   " + c.CreditNo)
+	numberAndDate(b, c.CreditNo, c.IssuedAt, w)
 	b.Line("Against invoice " + c.AgainstInvoiceNo)
-	if !c.IssuedAt.IsZero() {
-		b.Line("Date  " + c.IssuedAt.Format("02/01/2006 15:04"))
-	}
 	if c.Seller.StateCode != "" {
 		b.Line("Place of supply  " + c.Seller.StateCode)
 	}
@@ -69,15 +67,21 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	}
 
 	b.Line(rule('-', w))
-	for _, l := range c.Lines {
+	// The bill's column model without its rate: a credited line is not a
+	// count at a price (a discount's share, a part of a line), and its
+	// snapshot carries none (Phase 19 Task 15b1).
+	items := make([]item, len(c.Lines))
+	for i, l := range c.Lines {
 		// Whole units say how many; a share of an amount says it is part.
-		label := l.Name + " (part)"
+		items[i] = item{name: l.Name + " (part)", amount: amountText(l.Amount, false)}
 		if l.Qty > 0 {
-			label = fmt.Sprintf("%d x %s", l.Qty, l.Name)
+			items[i].qty, items[i].name = strconv.FormatInt(l.Qty, 10), l.Name
 		}
-		for _, s := range columns(label, amountText(l.Amount, false), w) {
-			b.Line(s)
-		}
+	}
+	cols := columnsFor(p, items, false)
+	cols.header(b)
+	for _, it := range items {
+		cols.row(b, it)
 	}
 	b.Line(rule('-', w))
 	if len(c.Components) > 0 {

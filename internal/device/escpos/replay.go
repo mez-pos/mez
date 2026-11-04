@@ -14,6 +14,8 @@ type Line struct {
 	Height  int // character height multiplier, 1 to 8
 	Bold    bool
 	Barcode bool
+	// Font is the face it was printed in: FontB holds more to a line.
+	Font Font
 }
 
 // Page is a stream replayed: what a printer would put on the paper, and what
@@ -34,7 +36,7 @@ type Page struct {
 func Replay(data []byte) (Page, error) {
 	var p Page
 	var cur strings.Builder
-	width, height, bold, align := 1, 1, false, Left
+	width, height, bold, align, font := 1, 1, false, Left, FontA
 	var qr string
 	i := 0
 	var bad error
@@ -49,7 +51,7 @@ func Replay(data []byte) (Page, error) {
 		return s
 	}
 	line := func(text string) Line {
-		return Line{Text: text, Align: align, Width: width, Height: height, Bold: bold}
+		return Line{Text: text, Align: align, Width: width, Height: height, Bold: bold, Font: font}
 	}
 	for i < len(data) && bad == nil {
 		c := data[i]
@@ -62,13 +64,19 @@ func Replay(data []byte) (Page, error) {
 			op := need(2)[1]
 			switch op {
 			case '@':
-				width, height, bold, align = 1, 1, false, Left
+				width, height, bold, align, font = 1, 1, false, Left, FontA
 			case 't', '-':
 				need(1)
 			case 'a':
 				align = Align(need(1)[0])
 			case 'E':
 				bold = need(1)[0] == 1
+			case 'M':
+				// 0 and 1, or their digits "0" and "1", as printers take both.
+				font = FontA
+				if n := need(1)[0]; n == 1 || n == '1' {
+					font = FontB
+				}
 			case 'd':
 				for n := int(need(1)[0]); n > 0; n-- {
 					p.Lines = append(p.Lines, line(""))

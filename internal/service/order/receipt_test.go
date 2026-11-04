@@ -119,7 +119,7 @@ func TestAReceiptPrintsWhenAsked(t *testing.T) {
 		t.Fatalf("jobs = %+v", got)
 	}
 	p := payload(t, d, got[0].ID)
-	if !bytes.Contains(p, []byte("INV/26-27/000001")) || !bytes.Contains(p, []byte("1 x Filter coffee")) {
+	if !bytes.Contains(p, []byte("INV/26-27/000001")) || !bytes.Contains(p, []byte("  1 Filter coffee")) {
 		t.Errorf("the receipt:\n%q", p)
 	}
 	if bytes.Contains(p, []byte("DUPLICATE")) || bytes.Contains(p, []byte{0x10, 0x14}) {

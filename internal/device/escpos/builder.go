@@ -49,6 +49,17 @@ const (
 	QRHigh     QRLevel = 51 // 30%
 )
 
+// Font is one of the two faces every ESC/POS printer carries.
+type Font byte
+
+// The two fonts, as ESC M numbers them. Font B is for what a guest reads
+// second (a dish's choices, its HSN): it saves paper, and a bill reads
+// more easily when the lines it is about stand out.
+const (
+	FontA Font = 0 // 12x24 dots: the standard
+	FontB Font = 1 // 9x17 dots
+)
+
 // DrawerPin is which of the two drawer-kick connector pins to pulse. Most
 // drawers are wired to pin 2; a second drawer, if any, to pin 5.
 type DrawerPin byte
@@ -137,9 +148,18 @@ func (b *Builder) Size(width, height int) *Builder {
 	return b.raw(gs, '!', byte((width-1)<<4|(height-1)))
 }
 
-// Normal resets size, bold and underline, and aligns left.
+// Font sets the face of the following text (ESC M). It applies from the
+// start of a line, so set it before the text, not in the middle.
+func (b *Builder) Font(f Font) *Builder {
+	if f > FontB {
+		return b.fail("font %d", f)
+	}
+	return b.raw(esc, 'M', byte(f))
+}
+
+// Normal resets the font, size, bold and underline, and aligns left.
 func (b *Builder) Normal() *Builder {
-	return b.Size(1, 1).Bold(false).Underline(false).Align(Left)
+	return b.Font(FontA).Size(1, 1).Bold(false).Underline(false).Align(Left)
 }
 
 // Barcode prints data as Code 128, code set B, with the digits printed

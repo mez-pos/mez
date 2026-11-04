@@ -234,7 +234,9 @@ Two cards, each saving on its own.
   - **Preview**, a sunken panel: **Paper**, 80mm or 58mm, and a sample
     receipt on a paper strip as wide as the printer's line, laid out by the
     code that prints a real one: the venue's real name, registration and
-    next invoice number, made-up items, and the draft template.
+    next invoice number, made-up items, and the draft template. A line the
+    printer prints in Font B (a dish's choices, its HSN; ADR-457) is drawn
+    at three quarters of the size, so it is as wide on screen as on paper.
 
 ## How a section saves
 

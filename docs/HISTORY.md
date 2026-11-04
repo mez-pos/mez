@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14b3: the done drawer**, 2026-11-04 (ADR-455), which
+finishes Task 14b and the till's and kitchen's tasks (1 to 14). Done
+today in the board's foot opens a sheet of the station's tickets put on
+the pass today and off it now, served or past the recall window, newest
+first ("Ready 7:42 PM · Served 7:45 PM", or "Not served" with Recall,
+the pass's own, with its Undo); `GET /api/v1/kitchen/{station}/done`
+(`order.Done`), with `served_at` on a kitchen ticket.
+
 **Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454), which
 finishes Task 14b2. A display chosen for an expo station shows an order a
 card, oldest first, each ticket under its station and where it is, and

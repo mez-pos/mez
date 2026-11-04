@@ -41,7 +41,7 @@ func TestABillPrintsBeforePayment(t *testing.T) {
 		t.Fatalf("the bill's job = %+v", got)
 	}
 	p := payload(t, d, got[0].ID)
-	for _, want := range []string{"BILL - NOT A TAX INVOICE", "1 x Masala dosa", "#0001"} {
+	for _, want := range []string{"BILL - NOT A TAX INVOICE", "  1 Masala dosa", "#0001"} {
 		if !bytes.Contains(p, []byte(want)) {
 			t.Errorf("the bill has no %q:\n%q", want, p)
 		}

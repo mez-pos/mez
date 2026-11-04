@@ -24,6 +24,7 @@ type printedLine struct {
 	text  string
 	width int // character width multiplier
 	bold  bool
+	font  Font
 }
 
 // decode replays a stream the way a printer would (Replay), failing the test
@@ -38,18 +39,23 @@ func decode(t *testing.T, data []byte) printed {
 	p := printed{cuts: page.Cuts, kicks: page.Kicks, codes: page.Codes}
 	for _, l := range page.Lines {
 		if !l.Barcode {
-			p.lines = append(p.lines, printedLine{l.Text, l.Width, l.Bold})
+			p.lines = append(p.lines, printedLine{l.Text, l.Width, l.Bold, l.Font})
 		}
 	}
 	return p
 }
 
-// fits fails the test for any line wider than the paper at its size.
+// fits fails the test for any line wider than the paper at its size, in
+// its font: Font B holds more to a line than Font A.
 func (p printed) fits(t *testing.T, paper Paper) {
 	t.Helper()
 	for _, l := range p.lines {
-		if len(l.text)*l.width > paper.Columns {
-			t.Errorf("%q is %d columns at width %d, over %d", l.text, len(l.text), l.width, paper.Columns)
+		room := paper.Columns
+		if l.font == FontB {
+			room = paper.FontBColumns
+		}
+		if len(l.text)*l.width > room {
+			t.Errorf("%q is %d columns at width %d in font %d, over %d", l.text, len(l.text), l.width, l.font, room)
 		}
 	}
 }
@@ -104,7 +110,7 @@ func receipt() Receipt {
 }
 
 func TestReceipt(t *testing.T) {
-	for _, paper := range []Paper{Paper80, Paper58} {
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		t.Run(fmt.Sprintf("%d columns", paper.Columns), func(t *testing.T) {
 			data, err := receipt().Layout(paper)
 			if err != nil {
@@ -113,8 +119,9 @@ func TestReceipt(t *testing.T) {
 			p := decode(t, data)
 			p.fits(t, paper)
 			p.has(t, "FCH Hospitality LLP", "Filter Coffee House", "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE",
-				"No.   INV/26-27/000042", "Date  25/09/2026 13:05", "Place of supply  29", "Table 4  ord_7K2M9Q4X",
-				"2 x Filter coffee", "  Oat milk, Extra hot", "  HSN/SAC 996331", "  Discount", "-100.00",
+				"INV/26-27/000042", "25/09/2026 13:05", "Place of supply  29", "Table 4  ord_7K2M9Q4X",
+				"Qty Item", "Rate", "Amount", "  2 Filter coffee", "60.00", "  Oat milk, Extra hot", "  HSN/SAC 996331",
+				"    Discount", "-100.00",
 				"Taxable value", "CGST 2.5%", "300.50", "TOTAL", "Rs.12,621.00",
 				"Paid Card AUTH 1234", "12,621.00", "Tip, apart from the bill", "Thank you. Come back soon!")
 			if strings.Contains(p.text(), "DUPLICATE") || strings.Count(p.text(), "Paid Card") != 1 {
@@ -340,15 +347,15 @@ func creditNote() CreditNote {
 
 func TestCreditNote(t *testing.T) {
 	c := creditNote()
-	for _, paper := range []Paper{Paper80, Paper58} {
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		data, err := c.Layout(paper)
 		if err != nil {
 			t.Fatal(err)
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "CREDIT NOTE", "No.   CN/26-27/000001", "Against invoice INV/26-27/000042", "GSTIN 29ABCDE1234F1Z5",
-			"Reason: one dosa was cold", "1 x Masala dosa", "126.00", "Filter coffee (part)", "10.00",
+		p.has(t, "CREDIT NOTE", "CN/26-27/000001", "Against invoice INV/26-27/000042", "GSTIN 29ABCDE1234F1Z5",
+			"Reason: one dosa was cold", "Qty Item", "Amount", "  1 Masala dosa", "126.00", "    Filter coffee (part)", "10.00",
 			"Taxable value", "CGST 2.5%", "3.24", "CREDIT", "Rs.136.00", "Refunded to Cash")
 		if p.kicks != 1 || len(p.cuts) != 1 || len(p.codes) != 1 || p.codes[0] != "barcode:CN/26-27/000001" {
 			t.Errorf("kicks %d, cuts %v, codes %v", p.kicks, p.cuts, p.codes)

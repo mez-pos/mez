@@ -36,6 +36,31 @@ func TestReplayReadsWhatABuilderWrote(t *testing.T) {
 	}
 }
 
+// TestReplayReadsTheFont (Phase 19 Task 15b1): each line says the face it
+// was printed in, from ESC M as a builder writes it or as its digit, until
+// the next ESC M or a reset.
+func TestReplayReadsTheFont(t *testing.T) {
+	b := New().Line("a").Font(FontB).Line("b").Line("b too").Font(FontA).Line("a again").Font(FontB)
+	data, err := b.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data = append(data, 0x1B, '@', 'r', lf, 0x1B, 'M', '1', 'd', lf, 0x1B, 'M', '0', 'D', lf)
+	page, err := Replay(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Font{FontA, FontB, FontB, FontA, FontA, FontB, FontA}
+	if len(page.Lines) != len(want) {
+		t.Fatalf("%d lines, want %d: %+v", len(page.Lines), len(want), page.Lines)
+	}
+	for i, f := range want {
+		if page.Lines[i].Font != f {
+			t.Errorf("line %d %q in font %d, want %d", i, page.Lines[i].Text, page.Lines[i].Font, f)
+		}
+	}
+}
+
 func TestReplayCountsTheDrawerKick(t *testing.T) {
 	b := New()
 	b.KickDrawer(DrawerPin2, 2).Line("x")

@@ -44,9 +44,13 @@ function PaperLine({ line: l }: { line: ReceiptPreviewLine }) {
   return (
     <div
       className={cx("whitespace-pre", l.bold && "font-bold", l.height > 1 && "py-1")}
-      style={{ textAlign: l.align as CSSProperties["textAlign"], minHeight: "1.45em" }}
+      style={{ textAlign: l.align as CSSProperties["textAlign"], minHeight: "1.45em", ...(l.font_b ? FONT_B : {}) }}
     >
       {l.text}
     </div>
   );
 }
+
+// Font B is 9 dots wide to Font A's 12: at three quarters of the size, its
+// line of characters is as wide on screen as it is on paper.
+const FONT_B: CSSProperties = { fontSize: "0.75em" };

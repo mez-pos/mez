@@ -49,6 +49,9 @@ type receiptPreviewLine struct {
 	Height  int    `json:"height"`
 	Bold    bool   `json:"bold"`
 	Barcode bool   `json:"barcode"`
+	// FontB is a line printed in the printer's smaller face, which holds
+	// four characters to Font A's three (Phase 19 Task 15b1).
+	FontB bool `json:"font_b"`
 }
 
 func (s *Server) mountReceiptSettings(mux *http.ServeMux) {

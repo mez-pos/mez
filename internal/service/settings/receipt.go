@@ -127,6 +127,9 @@ type PreviewLine struct {
 	Height  int    `json:"height"`
 	Bold    bool   `json:"bold"`
 	Barcode bool   `json:"barcode"`
+	// FontB is a line in the printer's smaller face (Phase 19 Task 15b1):
+	// a dish's choices and its HSN.
+	FontB bool `json:"font_b"`
 }
 
 // ReceiptPreview is a sample receipt laid out for a paper width: each line as
@@ -197,7 +200,7 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 	for i, l := range page.Lines {
 		out.Lines[i] = PreviewLine{
 			Text: l.Text, Align: map[escpos.Align]string{escpos.Left: "left", escpos.Center: "center", escpos.Right: "right"}[l.Align],
-			Width: l.Width, Height: l.Height, Bold: l.Bold, Barcode: l.Barcode,
+			Width: l.Width, Height: l.Height, Bold: l.Bold, Barcode: l.Barcode, FontB: l.Font == escpos.FontB,
 		}
 	}
 	return out, nil

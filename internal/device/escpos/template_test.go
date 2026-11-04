@@ -114,8 +114,8 @@ func TestReceiptOptionalParts(t *testing.T) {
 		{"all shown", Template{}, 4, nil, []string{"Table 4  ord_7K2M9Q4X", "  Oat milk, Extra hot"}, 1},
 		{"no barcode", Template{HideBarcode: true}, 4, nil, []string{"ord_7K2M9Q4X", "Oat milk"}, 0},
 		{"no order reference, the table stays", Template{HideOrderRef: true}, 4, []string{"ord_7K2M9Q4X"}, []string{"Table 4", "Oat milk"}, 1},
-		{"no order reference at the counter", Template{HideOrderRef: true}, 0, []string{"ord_7K2M9Q4X", "Table"}, []string{"Date  25/09/2026"}, 1},
-		{"no modifiers", Template{HideModifiers: true}, 4, []string{"Oat milk", "Extra hot"}, []string{"2 x Filter coffee", "HSN/SAC 996331"}, 1},
+		{"no order reference at the counter", Template{HideOrderRef: true}, 0, []string{"ord_7K2M9Q4X", "Table"}, []string{"25/09/2026 13:05"}, 1},
+		{"no modifiers", Template{HideModifiers: true}, 4, []string{"Oat milk", "Extra hot"}, []string{"  2 Filter coffee", "HSN/SAC 996331"}, 1},
 		{"none of them", Template{HideBarcode: true, HideOrderRef: true, HideModifiers: true}, 4, []string{"ord_7K2M9Q4X", "Oat milk"}, []string{"Table 4", "TOTAL"}, 0},
 	}
 	for _, tt := range tests {
@@ -152,7 +152,7 @@ func TestNoTemplateRemovesWhatTheTaxProfileRequires(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decode(t, data).has(t, "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE", "No.   INV/26-27/000042", "Date  25/09/2026 13:05",
+	decode(t, data).has(t, "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE", "No. INV/26-27/000042", "25/09/2026 13:05",
 		"Place of supply  29", "HSN/SAC 996331", "Taxable value", "CGST 2.5%", "SGST 2.5%", "TOTAL")
 }
 

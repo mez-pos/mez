@@ -50,20 +50,21 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). Task 15 is split
-in four (FSSAI; the columns; round-off and the bill's QR; the e-bill).
-The venue's 14-digit FSSAI licence number on the back office's venue
-card (a venue in rupees; the setting `venue.fssai`, the licence's spaces
-taken out, empty clears, absent leaves it), on the seller's snapshot of
-every bill, invoice and credit note (`fssai`, filled by `SellerFor`), and
-printed under the registration on each and on a duplicate; the receipt
-preview, the guest's receipt page and the till's invoice show it.
-Before it, **Phase 19, Task 14b3: the done drawer**, 2026-11-04
-(ADR-455), which finishes Task 14b and the till's and kitchen's tasks (1
-to 14). Done today in the board's foot opens a sheet of the station's
-tickets put on the pass today and off it now, served or past the recall
-window, newest first, with the pass's Recall and its Undo;
-`GET /api/v1/kitchen/{station}/done` (`order.Done`).
+**Phase 19, Task 15b1: the column model**, 2026-11-04 (ADR-457). Task
+15b is split in two (the column model; 42 at the printer). A bill's and
+an invoice's lines as "Qty Item Rate Amount", each figure's column as
+wide as the widest on the document, the name the rest (above its figures
+where it would be under ten characters); the rate the line's price with
+its choices', printed only where it multiplies out; the credit note on
+the same model without a rate; the number and the date on one line where
+they fit; a dish's choices and HSN in Font B (`ESC M`), read by `Replay`
+and drawn at three quarters of the size in the preview (`font_b`).
+`Paper` knows its dots: 48, 42 (`Paper80x42`, tested, chosen in 15b2)
+and 32 columns, and Font B's 64, 56 and 42.
+Before it, **Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). The
+venue's 14-digit FSSAI number on the venue card (`venue.fssai`), on the
+seller's snapshot of every bill, invoice and credit note, printed under
+the registration; the preview, the guest's receipt and the till show it.
 
 ## Next task
 
@@ -71,16 +72,14 @@ window, newest first, with the pass's Recall and its Undo;
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15b1: the column model.** Task 15b is split
-in two (2026-11-04): 15b1 the paper's layout (quantity, rate and amount
-sized to the widest figure, the name the rest; the rate on the bill and
-the invoice, none on the credit note; the number and the date on one
-line; Font B for the choices and HSN, read by `Replay` and drawn smaller
-in the preview; tested at 48, 42 and 32); 15b2 the 42-column printer (a
-migration, the printers form, the print queue, the preview's three
-widths in Geist Mono). Then 15c (round-off, the bill's UPI QR) and 15d
-(the e-bill). Read `docs/02-domain.md` (money, invoices, tax) before
-each.
+alongside: **Phase 19, Task 15b2: 42 columns at the printer.** A
+printer's paper of 80mm at 42 columns beside 80 and 58: a migration (the
+`printers.paper_mm` check is 80 or 58; a column, or the check rebuilt),
+the printers service and form, `printq.Route` and `paperOf` in printing
+laying out at `escpos.Paper80x42`, the test page; the receipt preview's
+three widths, in Geist Mono (`ReceiptPaper.tsx` names a system
+monospace today). Then 15c (round-off, the bill's UPI QR) and 15d (the
+e-bill). Read `docs/02-domain.md` (money, invoices, tax) before each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

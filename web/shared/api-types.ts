@@ -2091,6 +2091,7 @@ export interface ReceiptPreviewLine {
   height: number;
   bold: boolean;
   barcode: boolean;
+  font_b: boolean;
 }
 
 export interface MenuCategoryInput {

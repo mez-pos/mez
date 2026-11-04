@@ -5,16 +5,31 @@ import (
 	"unicode/utf8"
 )
 
-// Paper is how many characters a line holds in the printer's standard font
-// (Font A, 12 dots wide).
+// The width of a character in each of the printer's two fonts, in dots.
+const (
+	fontADots = 12 // Font A, 12x24: the standard
+	fontBDots = 9  // Font B, 9x17: three quarters as wide
+)
+
+// Paper is a printer's line: how many dots it prints across, and so how
+// many characters it holds in Font A (Columns) and in Font B.
 type Paper struct {
-	Columns int
+	Dots         int
+	Columns      int
+	FontBColumns int
 }
 
-// The two roll widths cafes use.
+// paperOf is the line a printer prints dots wide.
+func paperOf(dots int) Paper {
+	return Paper{Dots: dots, Columns: dots / fontADots, FontBColumns: dots / fontBDots}
+}
+
+// The lines cafes' printers print: 80mm paper at 576 dots or, as many 80mm
+// printers do by default, 512; and 58mm paper at 384.
 var (
-	Paper80 = Paper{Columns: 48} // 80mm, 576 dots
-	Paper58 = Paper{Columns: 32} // 58mm, 384 dots
+	Paper80    = paperOf(576) // 48 columns, 64 in Font B
+	Paper80x42 = paperOf(512) // 42 columns, 56 in Font B
+	Paper58    = paperOf(384) // 32 columns, 42 in Font B
 )
 
 // substitutes are the characters a menu, a name or a currency brings that

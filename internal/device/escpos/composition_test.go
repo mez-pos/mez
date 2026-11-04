@@ -22,7 +22,7 @@ func TestABillOfSupply(t *testing.T) {
 	// with its line breaks taken out.
 	flat := func(p printed) string { return strings.Join(strings.Fields(p.text()), " ") }
 
-	for _, paper := range []Paper{Paper80, Paper58} {
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		bill := SampleReceipt(composition, "INR", "INV/26-27/000042", issued, Template{})
 		data, err := bill.Layout(paper)
 		if err != nil {
@@ -30,7 +30,7 @@ func TestABillOfSupply(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "GSTIN 29ABCDE1234F1Z5", "BILL OF SUPPLY", "No.   INV/26-27/000042", "TOTAL", "Rs.240.00")
+		p.has(t, "GSTIN 29ABCDE1234F1Z5", "BILL OF SUPPLY", "INV/26-27/000042", "TOTAL", "Rs.240.00")
 		if !strings.Contains(flat(p), tax.CompositionDeclaration) {
 			t.Errorf("%d columns: no declaration in:\n%s", paper.Columns, p.text())
 		}
@@ -40,7 +40,7 @@ func TestABillOfSupply(t *testing.T) {
 			}
 		}
 		title := strings.Index(p.text(), "BILL OF SUPPLY")
-		if at := strings.Index(p.text(), "Composition taxable person"); at < title || at > strings.Index(p.text(), "No.   ") {
+		if at := strings.Index(p.text(), "Composition taxable person"); at < title || at > strings.Index(p.text(), "No. ") {
 			t.Errorf("%d columns: the declaration is not under the title, before the number:\n%s", paper.Columns, p.text())
 		}
 	}

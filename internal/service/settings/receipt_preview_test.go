@@ -82,6 +82,12 @@ func TestPreviewReceiptDescribesEachLine(t *testing.T) {
 		if l.Width < 1 || l.Height < 1 || l.Align == "" {
 			t.Errorf("a line with no size or alignment: %+v", l)
 		}
+		// A dish's choices and its HSN are Font B (Phase 19 Task 15b1), and
+		// nothing else is.
+		second := strings.Contains(l.Text, "Oat milk") || strings.Contains(l.Text, "HSN/SAC")
+		if l.FontB != second {
+			t.Errorf("%q is Font B %v, want %v", l.Text, l.FontB, second)
+		}
 	}
 	// With the barcode off there is none.
 	p, err = s.PreviewReceipt(context.Background(), 1, ReceiptInput{HideBarcode: true}, 80)
