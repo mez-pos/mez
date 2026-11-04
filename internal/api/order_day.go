@@ -30,10 +30,14 @@ type dayOrderResponse struct {
 	OpenedAt  time.Time          `json:"opened_at"`
 	ClosedAt  *time.Time         `json:"closed_at,omitempty"`
 	// Items are the lines that were not voided, in the order rung up.
-	Items      []dayOrderItem `json:"items"`
-	Total      money.Amount   `json:"total"`
-	Credited   money.Amount   `json:"credited"`
-	BalanceDue money.Amount   `json:"balance_due"`
+	Items []dayOrderItem `json:"items"`
+	Total money.Amount   `json:"total"`
+	// Rounding is what cash rounding added to or took off the total as the
+	// bill was settled (ADR-377), zero otherwise: the row shows the total
+	// with it, what was paid, as the receipt's TOTAL does (ADR-464).
+	Rounding   money.Amount `json:"rounding"`
+	Credited   money.Amount `json:"credited"`
+	BalanceDue money.Amount `json:"balance_due"`
 	// PickupCode is what an order to collect is called out by at the
 	// counter (ADR-249, ADR-253). Absent for every other order.
 	PickupCode string `json:"pickup_code,omitempty"`
@@ -64,7 +68,7 @@ func toDayOrdersResponse(day svcorder.Day) dayOrdersResponse {
 		o := dayOrderResponse{
 			ID: r.PublicID, Number: st.Number, Status: svcorder.DayStatusOf(st), Service: st.Service, TableID: st.TableID, Covers: st.Covers,
 			OpenedAt: st.OpenedAt.UTC(), Items: items,
-			Total: st.Totals.Total, Credited: st.Totals.Credited, BalanceDue: st.Totals.BalanceDue,
+			Total: st.Totals.Total, Rounding: st.Totals.Rounding, Credited: st.Totals.Credited, BalanceDue: st.Totals.BalanceDue,
 		}
 		if code := day.PickupCodes[r.OrderID]; code != "" {
 			o.PickupCode = code

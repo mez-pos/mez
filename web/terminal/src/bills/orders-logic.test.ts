@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { DayOrderResponse, LineResponse, OrderResponse, TenderResponse } from "../../../shared/api-types";
+import type { DayOrderResponse, LineResponse, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
+import { roundedTotal } from "../tender/invoice-format";
 import {
   billActions,
   collectWords,
@@ -34,6 +35,17 @@ const day = [
   row({ id: "ord_PAID", number: 2, status: "paid", invoice_no: "INV/26-27/000041" }),
   row({ id: "ord_BACK", number: 1, status: "refunded", invoice_no: "INV/26-27/000040", table_id: 9 }),
 ];
+
+describe("a row's amount (ADR-464)", () => {
+  it("is what was paid: the total with its cash rounding, today's and before today's", () => {
+    expect(roundedTotal(row({ total: inr(13970), rounding: inr(-20) }))).toEqual(inr(13950));
+    const past: PastBillResponse = { id: "ord_PAST", covers: 2, closed_at: "2026-11-03T10:00:00Z", total: inr(13970), rounding: inr(30), credited: inr(0) };
+    expect(roundedTotal(past)).toEqual(inr(14000));
+  });
+  it("is the total where nothing was rounded, an open ticket's too", () => {
+    expect(roundedTotal(row({ status: "open", total: inr(13970), rounding: inr(0) }))).toEqual(inr(13970));
+  });
+});
 
 describe("tabCounts", () => {
   it("counts every tab, the empty ones too", () => {

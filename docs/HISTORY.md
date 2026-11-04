@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04 (ADR-461).
+Task 15d2 is split in two (paper; Send the e-bill). Where guests reach
+the venue from outside, an invoice's receipt (original, duplicate, on
+asking) prints "Scan to keep this bill on your phone" and a QR of
+`<public address>/order/r/<link>` in place of the barcode; without a
+public address, the barcode as before. **This changes paper unasked for
+a venue already paired or with `public_url`.** The order service is given
+the guest app's address (`guestAppAt` in `cmd/mez`); printing reads the
+link in the issuing transaction; "The code at the foot" switches either
+off; the preview's paid invoice shows it; escpos sizes QRs by
+`qr.SizeFor` (one table).
+
 **Phase 19, Task 15d1: the e-bill's address**, 2026-11-04 (ADR-460).
 Task 15d is split in two (the address; the QR in hand). A random 80-bit
 link on every invoice, made in the transaction that issues it

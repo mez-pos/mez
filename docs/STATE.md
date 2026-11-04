@@ -50,8 +50,14 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04 (ADR-462), which
-finishes Task 15 (the receipt, ADR-456 to ADR-462). Where the venue has
+**Phase 19, Task 15e: the Bills list at what was paid**, 2026-11-04
+(ADR-464), which finishes Task 15 (the receipt, ADR-456 to ADR-464). A
+bill settled with cash rounding is listed at what was paid (139.50, as
+its receipt's TOTAL), not its total before rounding (139.70): the rows
+of `orders/today` and `orders/closed` carry `rounding`, and the till
+adds it by `roundedTotal`. The Bills panel shows "Round off" over Paid.
+Before it, **Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04
+(ADR-462). Where the venue has
 a public address (`ebills` on `GET /api/v1/venue`) and the bill is
 invoiced, the paid panel offers **Send the e-bill** under the receipt
 control: a sheet with the e-bill's QR and address, drawn by the server
@@ -61,11 +67,8 @@ control: a sheet with the e-bill's QR and address, drawn by the server
 After it, a fix (ADR-463): the access log masks a code on the guest
 app's page (`/order/t/<code>`) as in its API, and the relay's and the
 tunnel's mask an e-bill link and never read a venue's name as a marker.
-Before it, **Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04
-(ADR-461). An invoice's receipt prints "Scan to keep this bill on your
-phone" and the e-bill's QR in place of the barcode where the venue has a
-public address; the barcode where it has none. **This changes paper
-unasked for a venue already paired or with `public_url`.**
+**Since 15d2a, paper changes unasked** for a venue already paired or with
+`public_url`: the e-bill's QR in place of the barcode.
 
 ## Next task
 
@@ -73,12 +76,7 @@ unasked for a venue already paired or with `public_url`.**
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15e: the Bills list at what was paid.** A
-bill settled with cash rounding shows 140.37 in the till's Bills list
-and 140.00 on its receipt and e-bill (15c): its row shows what was paid
-(`RoundedTotal`), sent on `DayOrderResponse` and `PastBillResponse`
-(`web/terminal/src/bills/OrdersScreen.tsx`). Read `docs/02-domain.md`
-(money) before it. After it, **Task 16a: the KOT.** The kitchen ticket
+alongside: **Phase 19, Task 16a: the KOT.** The kitchen ticket
 (`internal/device/escpos/kitchen.go`, `KitchenTicket.Layout`): the number
 at double size, the table's name at double width and height, quantity
 first in uppercase, removals bold, delta tickets headed CHANGED or
@@ -340,4 +338,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15d done, ADR-426 to ADR-463; Task 15e next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 done, ADR-426 to ADR-464; Task 16a next)

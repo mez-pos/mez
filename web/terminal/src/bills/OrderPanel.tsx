@@ -161,6 +161,8 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
             <Row key={row.label} label={row.label} amount={row.amount} />
           ))}
           {(totals.credited.minor > 0 || owed) && <Row label="Total" amount={totals.total} />}
+          {/* Cash rounding, as the receipt prints it, so the rows add up to what was paid (ADR-464). */}
+          {totals.rounding.minor !== 0 && <Row label="Round off" amount={totals.rounding} />}
           {totals.credited.minor > 0 && <Row label="Credited" amount={negate(totals.credited)} danger />}
           {totals.refunded.minor > 0 && <Row label="Refunded" amount={negate(totals.refunded)} danger />}
           {totals.tips.minor > 0 && <Row label="Tip" amount={totals.tips} />}

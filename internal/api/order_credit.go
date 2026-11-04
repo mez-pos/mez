@@ -108,7 +108,10 @@ type pastBillResponse struct {
 	Covers    int64        `json:"covers"`
 	ClosedAt  time.Time    `json:"closed_at"`
 	Total     money.Amount `json:"total"`
-	Credited  money.Amount `json:"credited"`
+	// Rounding is the bill's cash rounding (ADR-377), zero if none: the row
+	// shows the total with it, what was paid (ADR-464).
+	Rounding money.Amount `json:"rounding"`
+	Credited money.Amount `json:"credited"`
 }
 
 type pastBillsResponse struct {
@@ -127,7 +130,7 @@ func (s *Server) listPastBills(w http.ResponseWriter, r *http.Request) {
 		st := b.State
 		out.Bills[i] = pastBillResponse{
 			ID: b.PublicID, TableID: st.TableID, Covers: st.Covers, ClosedAt: st.ClosedAt.UTC(),
-			Total: st.Totals.Total, Credited: st.Totals.Credited,
+			Total: st.Totals.Total, Rounding: st.Totals.Rounding, Credited: st.Totals.Credited,
 		}
 		if n := len(st.Invoices); n > 0 {
 			out.Bills[i].InvoiceNo = st.Invoices[n-1].InvoiceNo

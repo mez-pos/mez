@@ -17,9 +17,11 @@
   search. If a venue that scans asks, the search can learn to read the
   e-bill's address a 2D scanner types (`.../order/r/<link>`) and open
   that bill, rather than the barcode coming back. **Kept at 80 bits:**
-  the e-bill link (ADR-460, ADR-463). **Broken until Task 15e:** a bill
-  settled with cash rounding shows its total before rounding in the
-  Bills list, and what was paid on its receipt and e-bill.
+  the e-bill link (ADR-460, ADR-463). **Fixed in Task 15e (ADR-464):** a
+  rounded bill's row and panel in the Bills list show what was paid, as
+  its receipt does; seen today's, not a row from before today (tested).
+  The register's rail still says "Cash rounding" where the receipt and
+  the Bills panel say "Round off".
 
 - **The done drawer** (ADR-455, Phase 19 Task 14b3; 2026-11-04). Seen on
   the demo venue at 1366 and 1024 on a touch screen: Done today in the

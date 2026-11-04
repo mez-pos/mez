@@ -31,7 +31,8 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     for the party's next round is listed **Paid**, not Open (ADR-383); an
     order to collect stays Open until it is handed over, under To collect.
   - **The table**, in a card that scrolls: Order #, Time, Table, Type, Items,
-    Amount, Status, and **View**, from 1280px wide. Below that (TBS-6,
+    Amount (what was paid, after any cash rounding, as the receipt's TOTAL;
+    an open ticket's total, ADR-464), Status, and **View**, from 1280px wide. Below that (TBS-6,
     ADR-381) the time sits under the order's number and the type under the
     table, so six columns are left and Items keeps a real width: at 1024x768,
     beside the panel, Items is about 130px and View is whole. A row is one
@@ -75,8 +76,9 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     was paid ("Cash + Card"), or "Not paid yet".
   - **Items:** each with its quantity, name, choices, "Voided" or "On the
     house", "1 refunded" in danger, and what it comes to.
-  - Subtotal, a row for each tax, Total, Credited and Refunded in danger,
-    Tip, then **Paid** or **Amount due** as the one total.
+  - Subtotal, a row for each tax, Total, **Round off** where cash was
+    rounded (ADR-464), Credited and Refunded in danger, Tip, then **Paid** or
+    **Amount due** as the one total.
   - **Payments:** each with its method, reference, a chip when it is not
     plainly taken, its amount, and what has gone back on it.
   - **Credit notes:** each with its number, reason and amount.
@@ -139,7 +141,7 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 
 - `GET /api/v1/orders/today`, fresh for 15 seconds and read again on any
   order event: the trading day's orders (id, number, opened, table, service,
-  items, total, status) and `collected`. The tabs are counted and the rows
+  items, total and its cash rounding, status) and `collected`. The tabs are counted and the rows
   filtered here.
 - `GET /api/v1/orders/closed?q=`, only while something is searched: settled
   bills whose invoice or credit note number is `q`, or whose invoice's

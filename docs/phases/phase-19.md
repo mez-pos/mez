@@ -323,7 +323,7 @@ touches it builds that repository too.
     the recall window, opened from the foot. **Done 2026-11-04
     (ADR-455).** The beta that follows is a release, the human's to cut:
     the till and the kitchen in the new language (redesign, "Order").
-- [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
+- [x] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
   rate column; Font B for secondary lines; the round-off line; one QR (UPI
   with the amount on the unpaid bill, the e-bill on the invoice); the 42
   and 32 column variants from the same column model; the back-office
@@ -334,6 +334,7 @@ touches it builds that repository too.
   round-off and the bill's UPI QR are paper only; the e-bill is a page, an
   address per invoice and a choice on the paid panel. 15a to 15d done
   2026-11-04 (ADR-456 to ADR-462); 15e added after them, the same day.
+  **Done 2026-11-04 (ADR-456 to ADR-464).**
   - [x] **15a - FSSAI.** The venue's 14-digit FSSAI licence number in
     settings (the back office's venue card, checked as 14 digits, empty
     allowed; a food licence, so any tax profile), kept on the seller's
@@ -403,7 +404,7 @@ touches it builds that repository too.
         server, for the guest's phone; none offered without a public
         address. Built as an action beside the receipt, not a third
         segment of it. **Done 2026-11-04 (ADR-462).**
-  - [ ] **15e - The Bills list at what was paid.** Added 2026-11-04: since
+  - [x] **15e - The Bills list at what was paid.** Added 2026-11-04: since
     15c the receipt, the till's invoice and the e-bill show a bill settled
     with cash rounding at what was paid (TOTAL 140.00 under "Round off"),
     while the till's Bills list, today's and before today's, shows the
@@ -414,6 +415,8 @@ touches it builds that repository too.
     carry `total` and `credited` and nothing of the rounding; the order
     panel's rows, the invoice's taxable value and the Z-report's round-off
     keep the exact figures. Read `docs/02-domain.md` (money) before it.
+    The panel also gained the receipt's "Round off" row, so it adds up.
+    **Done 2026-11-04 (ADR-464).**
 - [ ] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"

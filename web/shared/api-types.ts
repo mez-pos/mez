@@ -3260,6 +3260,7 @@ export interface PastBillResponse {
   covers: number;
   closed_at: string;
   total: Money;
+  rounding: Money;
   credited: Money;
 }
 
@@ -3284,6 +3285,7 @@ export interface DayOrderResponse {
   closed_at?: string;
   items: DayOrderItem[];
   total: Money;
+  rounding: Money;
   credited: Money;
   balance_due: Money;
   pickup_code?: string;

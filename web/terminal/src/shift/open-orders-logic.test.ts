@@ -13,6 +13,7 @@ const row = (extra: Partial<DayOrderResponse>): DayOrderResponse => ({
   opened_at: "2026-10-31T10:00:00Z",
   items: [],
   total: inr(50000),
+  rounding: inr(0),
   credited: inr(0),
   balance_due: inr(50000),
   ...extra,

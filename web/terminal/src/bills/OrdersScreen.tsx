@@ -20,6 +20,7 @@ import { trouble } from "../print/print-queue";
 import { PrintQueueSheet } from "../print/PrintQueueSheet";
 import { usePrintJobs } from "../print/use-print-jobs";
 import { failureOf } from "../register/order-messages";
+import { roundedTotal } from "../tender/invoice-format";
 import { serviceLabels } from "../register/rail-logic";
 import { OrderPanel } from "./OrderPanel";
 import {
@@ -155,7 +156,8 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                     table={tableText(o.table_id, names, o.pickup_code)}
                     type={o.pickup_code ? "To collect" : serviceLabels[o.service]}
                     items={itemsText(o.items)}
-                    amount={o.total}
+                    // What was paid, after any cash rounding, as the receipt's TOTAL (ADR-464).
+                    amount={roundedTotal(o)}
                     status={o.status}
                     collect={toCollect(o) ? collectWords(o.progress) : undefined}
                     onPick={() => onSelect(o.id)}
@@ -177,7 +179,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                         table={tableText(b.table_id, names)}
                         type=""
                         items=""
-                        amount={b.total}
+                        amount={roundedTotal(b)}
                         status={pastStatus(b)}
                         onPick={() => onSelect(b.id)}
                       />
