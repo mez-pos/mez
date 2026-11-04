@@ -89,6 +89,7 @@ type Querier interface {
 	ClearStaffHardLock(ctx context.Context, arg ClearStaffHardLockParams) (int64, error)
 	ClearStaffLockouts(ctx context.Context, arg ClearStaffLockoutsParams) error
 	ClearTable(ctx context.Context, arg ClearTableParams) (int64, error)
+	ClearVenueLogo(ctx context.Context, venueID int64) error
 	CloseShift(ctx context.Context, arg CloseShiftParams) (int64, error)
 	// The till's past bills: the latest closed, newest first (Task 6b).
 	ClosedOrdersForVenue(ctx context.Context, arg ClosedOrdersForVenueParams) ([]ClosedOrdersForVenueRow, error)
@@ -600,6 +601,7 @@ type Querier interface {
 	SetStockItemActive(ctx context.Context, arg SetStockItemActiveParams) (int64, error)
 	SetTableActive(ctx context.Context, arg SetTableActiveParams) (int64, error)
 	SetTaxClassActive(ctx context.Context, arg SetTaxClassActiveParams) (int64, error)
+	SetVenueLogo(ctx context.Context, arg SetVenueLogoParams) error
 	Setting(ctx context.Context, arg SettingParams) (Setting, error)
 	// Per-venue settings the schema has no opinion about. Anything the database
 	// must constrain or compute with is a column on venues instead.
@@ -770,6 +772,9 @@ type Querier interface {
 	// The cast is what gives sqlc an int64 rather than an any: coalesce over an
 	// aggregate has no column to take a type from.
 	VenueLastEventID(ctx context.Context, venueID int64) (int64, error)
+	//
+	// The venue's logo on paper (ADR-468), as the printer takes it.
+	VenueLogo(ctx context.Context, venueID int64) (VenueLogoRow, error)
 	// The venues a sweep has anything to ask a provider about. Usually none.
 	VenuesWithOpenGatewayCharges(ctx context.Context) ([]int64, error)
 	// The requests staff have still to answer, oldest first, with each one's

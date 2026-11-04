@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"strings"
@@ -43,6 +44,8 @@ type Receipt struct {
 	// starts at the width the venue's receipts print at (Phase 19 Task
 	// 15b2); 0 and 0 with no receipt printer.
 	PaperMM, Columns int
+	// Logo is the venue's logo as it prints (Phase 19 Task 16b1), nil for none.
+	Logo *Logo
 }
 
 // Receipt reads the venue's receipt template. An unset key reads as its
@@ -65,6 +68,9 @@ func (s *Service) Receipt(ctx context.Context, venueID int64) (Receipt, error) {
 		out.PaperMM, out.Columns = int(p.PaperMm), int(p.LineColumns)
 	case !errors.Is(err, sql.ErrNoRows):
 		return Receipt{}, fmt.Errorf("reading the receipt printer of venue %d: %w", venueID, err)
+	}
+	if out.Logo, err = s.ReceiptLogo(ctx, venueID); err != nil {
+		return Receipt{}, err
 	}
 	return out, nil
 }
@@ -148,6 +154,12 @@ type PreviewLine struct {
 	// UPI pay link, QRDots wide.
 	QR     bool `json:"qr"`
 	QRDots int  `json:"qr_dots"`
+	// Image is a raster line, the logo (Phase 19 Task 16b1): a black and
+	// white PNG as a data address, ImageDots wide and ImageRows tall, as
+	// wide as the paper's line with the picture in its middle.
+	Image     string `json:"image,omitempty"`
+	ImageDots int    `json:"image_dots,omitempty"`
+	ImageRows int    `json:"image_rows,omitempty"`
 }
 
 // ReceiptPreview is a sample receipt laid out for a paper width: each line as
@@ -238,6 +250,9 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 	} else {
 		sample.EBill = invoice.EBillAddress(opts.GuestApp, sampleLink)
 	}
+	if sample.Logo, err = printing.LogoOf(ctx, q, venueID); err != nil {
+		return ReceiptPreview{}, err
+	}
 	data, err := sample.Layout(paper)
 	if err != nil {
 		return ReceiptPreview{}, fmt.Errorf("laying out the sample receipt: %w", err)
@@ -251,6 +266,14 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 		out.Lines[i] = PreviewLine{
 			Text: l.Text, Align: map[escpos.Align]string{escpos.Left: "left", escpos.Center: "center", escpos.Right: "right"}[l.Align],
 			Width: l.Width, Height: l.Height, Bold: l.Bold, Barcode: l.Barcode, FontB: l.Font == escpos.FontB, QR: l.QR, QRDots: l.QRDots,
+		}
+		if l.Image != nil {
+			png, err := l.Image.PNG()
+			if err != nil {
+				return ReceiptPreview{}, err
+			}
+			out.Lines[i].Image = "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
+			out.Lines[i].ImageDots, out.Lines[i].ImageRows = l.Image.Width, l.Image.Height
 		}
 	}
 	return out, nil

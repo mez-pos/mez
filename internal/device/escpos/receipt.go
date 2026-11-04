@@ -39,6 +39,9 @@ type Receipt struct {
 	// Empty (no address guests reach from outside) prints the barcode; a
 	// bill before payment never prints it.
 	EBill string
+	// Logo is the venue's logo, printed above its name (Phase 19 Task 16b1,
+	// ADR-468); nil prints none.
+	Logo *Bitmap
 }
 
 // Layout lays the receipt out for p and ends it with a partial cut.
@@ -49,6 +52,7 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 		// First, so the drawer opens while the receipt prints, not after.
 		b.KickDrawer(DrawerPin2, 2)
 	}
+	logo(b, r.Logo, p)
 	r.header(b, w)
 
 	b.Line(rule('-', w))
@@ -105,6 +109,16 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 	r.payments(b, w)
 	r.footer(b, p)
 	return b.Cut(true).Bytes()
+}
+
+// logo prints the venue's logo in the middle of the line, above its name
+// (Phase 19 Task 16b1, ADR-468), with a line's space under it. Nothing
+// where there is none.
+func logo(b *Builder, m *Bitmap, p Paper) {
+	if m == nil {
+		return
+	}
+	b.Raster(m.Centred(p.Dots)).Feed(1)
 }
 
 func (r Receipt) header(b *Builder, w int) {

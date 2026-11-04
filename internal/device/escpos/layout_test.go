@@ -38,7 +38,7 @@ func decode(t *testing.T, data []byte) printed {
 	}
 	p := printed{cuts: page.Cuts, kicks: page.Kicks, codes: page.Codes}
 	for _, l := range page.Lines {
-		if !l.Barcode && !l.QR {
+		if !l.Barcode && !l.QR && l.Image == nil {
 			p.lines = append(p.lines, printedLine{l.Text, l.Width, l.Bold, l.Font})
 		}
 	}

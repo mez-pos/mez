@@ -1,6 +1,10 @@
 package api
 
 import (
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
 
 	"github.com/mez-pos/mez/internal/auth"
@@ -30,6 +34,8 @@ type receiptResponse struct {
 	PrinterColumns int `json:"printer_columns"`
 	MaxLines       int `json:"max_lines"`
 	MaxLineChars   int `json:"max_line_chars"`
+	// Logo is the venue's logo above its name on paper, absent for none.
+	Logo *logoResponse `json:"logo,omitempty"`
 }
 
 // receiptPreviewRequest is a draft template and the paper to lay a sample
@@ -66,6 +72,20 @@ type receiptPreviewLine struct {
 	// QR is a QR code, its data the text, QRDots wide (Phase 19 Task 15c).
 	QR     bool `json:"qr"`
 	QRDots int  `json:"qr_dots"`
+	// Image is a raster line, the logo (Phase 19 Task 16b1): a black and
+	// white PNG as a data address, ImageDots wide and ImageRows tall.
+	Image     string `json:"image,omitempty"`
+	ImageDots int    `json:"image_dots,omitempty"`
+	ImageRows int    `json:"image_rows,omitempty"`
+}
+
+// logoResponse is the venue's logo as it prints (Phase 19 Task 16b1,
+// ADR-468): width by height dots, and a black and white PNG of it as a
+// data address for a screen to show.
+type logoResponse struct {
+	Width  int    `json:"width"`
+	Height int    `json:"height"`
+	Image  string `json:"image"`
 }
 
 func (s *Server) mountReceiptSettings(mux *http.ServeMux) {
@@ -76,6 +96,10 @@ func (s *Server) mountReceiptSettings(mux *http.ServeMux) {
 	handle("PUT /api/v1/settings/receipt", s.updateReceipt)
 	handle("POST /api/v1/settings/receipt/preview", s.previewReceipt)
 	mux.HandleFunc("/api/v1/settings/receipt/preview", s.methodNotAllowed)
+	// The logo above the venue's name (ADR-468): a PNG or JPEG as the body.
+	handle("PUT /api/v1/settings/receipt/logo", s.putLogo)
+	handle("DELETE /api/v1/settings/receipt/logo", s.deleteLogo)
+	mux.HandleFunc("/api/v1/settings/receipt/logo", s.methodNotAllowed)
 	mux.HandleFunc("/api/v1/settings/receipt", s.methodNotAllowed)
 }
 
@@ -117,6 +141,40 @@ func (s *Server) previewReceipt(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, s.log, http.StatusOK, out)
 }
 
+// putLogo makes the venue's logo from the picture in the body, a PNG or a
+// JPEG, and answers with the receipt as it now stands.
+func (s *Server) putLogo(w http.ResponseWriter, r *http.Request) {
+	if ct := r.Header.Get("Content-Type"); ct != "image/png" && ct != "image/jpeg" {
+		writeFieldError(w, s.log, http.StatusUnsupportedMediaType, CodeInvalidSetting, "Send the logo as a PNG or a JPEG picture.", "logo")
+		return
+	}
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, settings.MaxLogoBytes))
+	var tooBig *http.MaxBytesError
+	switch {
+	case errors.As(err, &tooBig):
+		writeFieldError(w, s.log, http.StatusRequestEntityTooLarge, CodeInvalidSetting,
+			fmt.Sprintf("That picture is over %d MB. A logo needs far less: save it smaller and try again.", settings.MaxLogoBytes>>20), "logo")
+		return
+	case err != nil:
+		writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "the picture could not be read")
+		return
+	}
+	if _, err := s.settings.SetLogo(r.Context(), Meta(r).VenueID, data); err != nil {
+		s.writeSettingsError(w, r, err)
+		return
+	}
+	s.writeReceipt(w, r)
+}
+
+// deleteLogo takes the logo off the venue's paper.
+func (s *Server) deleteLogo(w http.ResponseWriter, r *http.Request) {
+	if err := s.settings.ClearLogo(r.Context(), Meta(r).VenueID); err != nil {
+		s.writeSettingsError(w, r, err)
+		return
+	}
+	s.writeReceipt(w, r)
+}
+
 // writeReceipt answers with the template as it now stands.
 func (s *Server) writeReceipt(w http.ResponseWriter, r *http.Request) {
 	t, err := s.settings.Receipt(r.Context(), Meta(r).VenueID)
@@ -124,8 +182,12 @@ func (s *Server) writeReceipt(w http.ResponseWriter, r *http.Request) {
 		s.writeSettingsError(w, r, err)
 		return
 	}
-	writeJSON(w, s.log, http.StatusOK, receiptResponse{
+	out := receiptResponse{
 		receiptRequest: receiptRequest(t.ReceiptInput), MaxLines: t.MaxLines, MaxLineChars: t.MaxLineChars,
 		PrinterPaperMM: t.PaperMM, PrinterColumns: t.Columns,
-	})
+	}
+	if t.Logo != nil {
+		out.Logo = &logoResponse{Width: t.Logo.Width, Height: t.Logo.Height, Image: "data:image/png;base64," + base64.StdEncoding.EncodeToString(t.Logo.PNG)}
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }

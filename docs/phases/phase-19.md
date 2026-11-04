@@ -450,14 +450,14 @@ touches it builds that repository too.
   office, printed as a raster above the name (ADR-079 revisited; `GS v 0`).
   Split in two (2026-11-04): the server stores, converts and prints it and
   the preview's answer carries it; the back office uploads it and draws it.
-  - [ ] **16b1 - The logo on paper.** The venue's logo kept in the
+  - [x] **16b1 - The logo on paper.** The venue's logo kept in the
     database, made on upload from a PNG or JPEG (transparency over white,
     scaled down to fit the narrowest paper, 1-bit by a threshold);
     `PUT` and `DELETE /api/v1/settings/receipt/logo`, and the logo in the
     receipt settings' answer; the builder's `GS v 0`, centred on the
     paper's dots; `Replay` reading it; printed above the seller's name on
     every receipt, bill, duplicate and credit note; the preview's raster
-    line.
+    line. **Done 2026-11-04 (ADR-468).**
   - [ ] **16b2 - The logo in the back office.** The receipt settings'
     Logo: choose a file, see it as it prints, Remove; the preview drawing
     the raster line.

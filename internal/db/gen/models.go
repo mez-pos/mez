@@ -610,6 +610,14 @@ type Venue struct {
 	UpdatedAt               time.Time
 }
 
+type VenueLogo struct {
+	VenueID   int64
+	Width     int64
+	Height    int64
+	Bits      []byte
+	UpdatedAt time.Time
+}
+
 type ZReport struct {
 	ID          int64
 	VenueID     int64

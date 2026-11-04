@@ -162,6 +162,9 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	if r.EBill, err = eBillOf(ctx, tx, in, pl.InvoiceNo); err != nil {
 		return printq.Job{}, err
 	}
+	if r.Logo, err = LogoOf(ctx, tx, in.VenueID); err != nil {
+		return printq.Job{}, err
+	}
 	label := "Receipt " + pl.InvoiceNo
 	if dup {
 		label = "Duplicate " + pl.InvoiceNo
@@ -211,6 +214,9 @@ func bill(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl orde
 		IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
 		Prices: pl.Prices, Taxes: detail.Components, Tenders: in.State.Tenders, Template: tpl,
 		Due: in.State.Totals.BalanceDue, PayLink: PayLink(in.UPI, in.State.Totals.BalanceDue, orderRef(in.State)),
+	}
+	if r.Logo, err = LogoOf(ctx, tx, in.VenueID); err != nil {
+		return printq.Job{}, err
 	}
 	label := "Bill"
 	switch {
@@ -400,6 +406,9 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 	}
 	if pl.Seller != nil {
 		c.Seller = *pl.Seller
+	}
+	if c.Logo, err = LogoOf(ctx, tx, in.VenueID); err != nil {
+		return printq.Job{}, err
 	}
 	for _, later := range in.Appended {
 		r, ok := later.Payload.(order.RefundIssued)

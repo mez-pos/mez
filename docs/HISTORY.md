@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 16a2: delta tickets**, 2026-11-04 (ADR-466). A sent
+line voided prints VOIDED / DO NOT MAKE at its station with the line and
+why; a note on a sent line, or the order's note, prints CHANGED / READ
+BEFORE MAKING at each printing station it touches, one slip a station.
+One rule for the board and the paper: `State.TicketsChangedBy` in the
+domain, which the projection's `ChangedSeq` uses too.
+
 **Phase 19, Task 16a1: the KOT's face**, 2026-11-04 (ADR-465). Task 16a
 is split in three (the face; delta tickets; REPRINT). The kitchen ticket
 heads with the order's number and the time at double size, then the

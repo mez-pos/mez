@@ -10,6 +10,16 @@ import (
 	"time"
 )
 
+const clearVenueLogo = `-- name: ClearVenueLogo :exec
+DELETE FROM venue_logos
+WHERE venue_id = ?
+`
+
+func (q *Queries) ClearVenueLogo(ctx context.Context, venueID int64) error {
+	_, err := q.db.ExecContext(ctx, clearVenueLogo, venueID)
+	return err
+}
+
 const deleteSetting = `-- name: DeleteSetting :exec
 DELETE FROM settings
 WHERE venue_id = ? AND key = ?
@@ -48,6 +58,32 @@ func (q *Queries) SetSetting(ctx context.Context, arg SetSettingParams) error {
 		arg.VenueID,
 		arg.Key,
 		arg.Value,
+		arg.UpdatedAt,
+	)
+	return err
+}
+
+const setVenueLogo = `-- name: SetVenueLogo :exec
+INSERT INTO venue_logos (venue_id, width, height, bits, updated_at)
+VALUES (?, ?, ?, ?, ?)
+ON CONFLICT (venue_id) DO UPDATE SET
+    width = excluded.width, height = excluded.height, bits = excluded.bits, updated_at = excluded.updated_at
+`
+
+type SetVenueLogoParams struct {
+	VenueID   int64
+	Width     int64
+	Height    int64
+	Bits      []byte
+	UpdatedAt time.Time
+}
+
+func (q *Queries) SetVenueLogo(ctx context.Context, arg SetVenueLogoParams) error {
+	_, err := q.db.ExecContext(ctx, setVenueLogo,
+		arg.VenueID,
+		arg.Width,
+		arg.Height,
+		arg.Bits,
 		arg.UpdatedAt,
 	)
 	return err
@@ -126,4 +162,24 @@ func (q *Queries) UnsettledOrderCount(ctx context.Context, venueID int64) (int64
 	var count int64
 	err := row.Scan(&count)
 	return count, err
+}
+
+const venueLogo = `-- name: VenueLogo :one
+SELECT width, height, bits
+FROM venue_logos
+WHERE venue_id = ?
+`
+
+type VenueLogoRow struct {
+	Width  int64
+	Height int64
+	Bits   []byte
+}
+
+// The venue's logo on paper (ADR-468), as the printer takes it.
+func (q *Queries) VenueLogo(ctx context.Context, venueID int64) (VenueLogoRow, error) {
+	row := q.db.QueryRowContext(ctx, venueLogo, venueID)
+	var i VenueLogoRow
+	err := row.Scan(&i.Width, &i.Height, &i.Bits)
+	return i, err
 }

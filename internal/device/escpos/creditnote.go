@@ -32,6 +32,8 @@ type CreditNote struct {
 	// here, a credit note having no choices or order reference of its own.
 	Header []string
 	Footer []string
+	// Logo is the venue's logo above its name, as on a receipt (ADR-468).
+	Logo *Bitmap
 }
 
 // CreditRefund is money back against one payment.
@@ -48,6 +50,7 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	if c.Kick {
 		b.KickDrawer(DrawerPin2, 2)
 	}
+	logo(b, c.Logo, p)
 	b.Align(Center)
 	seller(b, c.Seller, w)
 	for _, l := range textLines(c.Header, w) {

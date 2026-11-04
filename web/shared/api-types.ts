@@ -2087,6 +2087,13 @@ export interface ReceiptResponse {
   printer_columns: number;
   max_lines: number;
   max_line_chars: number;
+  logo?: LogoResponse;
+}
+
+export interface LogoResponse {
+  width: number;
+  height: number;
+  image: string;
 }
 
 export interface ReceiptPreviewRequest {
@@ -2116,6 +2123,9 @@ export interface ReceiptPreviewLine {
   font_b: boolean;
   qr: boolean;
   qr_dots: number;
+  image?: string;
+  image_dots?: number;
+  image_rows?: number;
 }
 
 export interface MenuCategoryInput {

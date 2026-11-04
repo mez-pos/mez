@@ -11,6 +11,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/order"
 )
@@ -273,6 +274,51 @@ func TestReprintTicket(t *testing.T) {
 	}
 	if got := len(jobs(t, d)); got != before {
 		t.Errorf("a refused reprint queued a job: %d, want %d", got, before)
+	}
+}
+
+// TestTheLogoOnPaper: the venue's logo heads the bill and the receipt,
+// centred on the receipt printer's line, and never a kitchen ticket
+// (Phase 19 Task 16b1, ADR-468).
+func TestTheLogoOnPaper(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	// An 8-dot bar, two rows: the first black, the second white.
+	if _, err := d.Writer().ExecContext(ctx, `INSERT INTO venue_logos (venue_id, width, height, bits, updated_at)
+		VALUES (1, 8, 2, X'FF00', '2026-09-18 04:30:00+00:00')`); err != nil {
+		t.Fatal(err)
+	}
+	m := cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	must(t)(s.SendTicket(ctx, m, id, SendTicket{Station: "kitchen"}))
+	must(t)(s.PrintBill(ctx, m, id))
+	must(t)(s.TenderPayment(ctx, cashier("pay-logo"), id, TenderPayment{Method: order.PaymentCash, Amount: inr(12600)}))
+
+	headed := map[string]bool{}
+	for _, j := range jobs(t, d) {
+		page, err := escpos.Replay(payload(t, d, j.ID))
+		if err != nil {
+			t.Fatalf("%s: %v", j.Label, err)
+		}
+		img := page.Lines[0].Image
+		if j.Kind == "kitchen" {
+			for _, l := range page.Lines {
+				if l.Image != nil {
+					t.Errorf("the kitchen ticket prints the logo")
+				}
+			}
+			continue
+		}
+		// The receipt printer is 58mm: 384 dots, the bar in the middle.
+		if img == nil || img.Width != 384 || img.Height != 2 || !img.Black(188, 0) || img.Black(187, 0) || img.Black(188, 1) {
+			t.Errorf("%s does not head with the logo: %+v", j.Label, page.Lines[0])
+			continue
+		}
+		headed[strings.Fields(j.Label)[0]] = true
+	}
+	if !headed["Bill"] || !headed["Receipt"] {
+		t.Errorf("headed with the logo: %v, want the bill and the receipt", headed)
 	}
 }
 

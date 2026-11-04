@@ -21,6 +21,9 @@ type Line struct {
 	QRDots int
 	// Font is the face it was printed in: FontB holds more to a line.
 	Font Font
+	// Image is a raster image, the logo, as it prints from the left edge
+	// (Phase 19 Task 16b1): a line of its own with no text.
+	Image *Bitmap
 }
 
 // Page is a stream replayed: what a printer would put on the paper, and what
@@ -29,7 +32,8 @@ type Page struct {
 	Lines []Line
 	Cuts  []string // "partial" or "full"
 	Kicks int      // times the cash drawer is opened
-	// Codes are every barcode and QR code, as "barcode:DATA" and "qr:DATA".
+	// Codes are every barcode and QR code, as "barcode:DATA" and "qr:DATA",
+	// and every raster image as "raster:WIDTHxHEIGHT".
 	Codes []string
 }
 
@@ -139,6 +143,20 @@ func Replay(data []byte) (Page, error) {
 					}
 					p.Lines = append(p.Lines, l)
 				}
+			case 'v':
+				// GS v 0: a raster image, the logo (Task 16b1).
+				head := need(6)
+				if head[0] != '0' || head[1] != 0 {
+					bad = fmt.Errorf("escpos: GS v %q mode %d at %d", head[0], head[1], i)
+					break
+				}
+				rowBytes, rows := int(head[2])|int(head[3])<<8, int(head[4])|int(head[5])<<8
+				bits := append([]byte(nil), need(rowBytes*rows)...)
+				m := Bitmap{Width: rowBytes * 8, Height: rows, Bits: bits}
+				p.Codes = append(p.Codes, fmt.Sprintf("raster:%dx%d", m.Width, m.Height))
+				l := line("")
+				l.Image = &m
+				p.Lines = append(p.Lines, l)
 			case 'V':
 				m := need(2)[0]
 				p.Cuts = append(p.Cuts, map[byte]string{65: "full", 66: "partial"}[m])

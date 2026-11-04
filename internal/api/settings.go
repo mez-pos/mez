@@ -29,6 +29,9 @@ type Settings interface {
 	Till(ctx context.Context, venueID int64) (settings.TillSettings, error)
 	UpdateTill(ctx context.Context, venueID int64, in settings.TillInput) error
 	PreviewReceipt(ctx context.Context, venueID int64, in settings.ReceiptInput, opts settings.PreviewOptions) (settings.ReceiptPreview, error)
+	// SetLogo and ClearLogo are the logo above the venue's name (ADR-468).
+	SetLogo(ctx context.Context, venueID int64, data []byte) (settings.Logo, error)
+	ClearLogo(ctx context.Context, venueID int64) error
 	CreateTaxClass(ctx context.Context, venueID int64, in settings.TaxClassInput) (int64, error)
 	UpdateTaxClass(ctx context.Context, venueID, id int64, in settings.TaxClassInput) error
 	SetTaxClassActive(ctx context.Context, venueID, id int64, active bool) error

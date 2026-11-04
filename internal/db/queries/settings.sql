@@ -32,3 +32,20 @@ WHERE venue_id = ? AND key = ?;
 SELECT COUNT(*)
 FROM orders
 WHERE venue_id = ? AND status != 'closed';
+
+-- name: VenueLogo :one
+--
+-- The venue's logo on paper (ADR-468), as the printer takes it.
+SELECT width, height, bits
+FROM venue_logos
+WHERE venue_id = ?;
+
+-- name: SetVenueLogo :exec
+INSERT INTO venue_logos (venue_id, width, height, bits, updated_at)
+VALUES (?, ?, ?, ?, ?)
+ON CONFLICT (venue_id) DO UPDATE SET
+    width = excluded.width, height = excluded.height, bits = excluded.bits, updated_at = excluded.updated_at;
+
+-- name: ClearVenueLogo :exec
+DELETE FROM venue_logos
+WHERE venue_id = ?;

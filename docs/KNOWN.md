@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The logo on paper** (ADR-468, Phase 19 Task 16b1; 2026-11-04). Seen
+  as a printer reads it (`Replay` of the demo's queued bill) and as the
+  PNG the API answers, not on real paper: `GS v 0` at normal density is
+  untested on a real 58mm or 80mm printer by eye. A colour logo prints only
+  what is darker than half: the mez mark's mustard bar drops out. **Left
+  out until 16b2:** no screen uploads it or shows it; the back office's
+  receipt preview does not draw the raster line yet (it carries
+  `image`).
+
 - **The KOT's face** (ADR-465, Phase 19 Task 16a1; 2026-11-04). Seen as a
   printer reads it (`Replay` of the demo venue's queued bytes), not on a
   real printer's paper: the 2x2 head and the 1x2 dishes are the
