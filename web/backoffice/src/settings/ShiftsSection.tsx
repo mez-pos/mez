@@ -1,8 +1,9 @@
-// "Shift, tips and receipt": the shift and tip rules, and the receipt template,
-// one below the other, each saving on its own (backoffice-settings.md).
+// "Shift, tips and receipt": the shift and tip rules, the logo and the receipt
+// template, one below the other, each saving on its own (backoffice-settings.md).
 
 import { useCallback } from "react";
 import { EmptyState, InboxIcon } from "../../../shared/ui";
+import { LogoCard } from "./LogoCard";
 import { ReceiptCard } from "./ReceiptCard";
 import { RulesCard } from "./RulesCard";
 import { problemOf } from "./settings-logic";
@@ -40,6 +41,7 @@ export function ShiftsSection({ onDirty }: ShiftsSectionProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <RulesCard rules={rules.data} onSave={rules.save} onDirty={rulesDirty} />
+      <LogoCard logo={receipt.data.logo} api={receipt} />
       <ReceiptCard receipt={receipt.data} api={receipt} onDirty={receiptDirty} />
     </div>
   );

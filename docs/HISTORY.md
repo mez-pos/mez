@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 16a3: REPRINT**, 2026-11-04 (ADR-467), which finished
+Task 16a (the KOT, ADR-465 to ADR-467). A new order event,
+`ticket.reprinted` (who asked is its actor; allowed after a close),
+prints a sent ticket again headed REPRINT / ALREADY SENT, MAKE IT ONCE,
+its voided lines left out; refused with `no_printer` and nothing recorded
+where the station works from its display. On the till: Bills, More,
+**Reprint a kitchen ticket**, a sheet of the order's sent tickets. A
+counter ticket's print-queue label is "counter #0061", never its ord_ id.
+
 **Phase 19, Task 16a2: delta tickets**, 2026-11-04 (ADR-466). A sent
 line voided prints VOIDED / DO NOT MAKE at its station with the line and
 why; a note on a sent line, or the order's note, prints CHANGED / READ

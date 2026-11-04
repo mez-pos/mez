@@ -446,10 +446,11 @@ touches it builds that repository too.
     the till's order: an event that says who asked, and the copy headed
     REPRINT so it is not made twice. The print queue's retry of a failed
     job stays a retry, unmarked. **Done 2026-11-04 (ADR-467).**
-- [ ] **Task 16b - The logo on paper.** A 1-bit bitmap uploaded in the back
+- [x] **Task 16b - The logo on paper.** A 1-bit bitmap uploaded in the back
   office, printed as a raster above the name (ADR-079 revisited; `GS v 0`).
   Split in two (2026-11-04): the server stores, converts and prints it and
   the preview's answer carries it; the back office uploads it and draws it.
+  **Done 2026-11-04 (ADR-468, ADR-469).**
   - [x] **16b1 - The logo on paper.** The venue's logo kept in the
     database, made on upload from a PNG or JPEG (transparency over white,
     scaled down to fit the narrowest paper, 1-bit by a threshold);
@@ -458,9 +459,9 @@ touches it builds that repository too.
     paper's dots; `Replay` reading it; printed above the seller's name on
     every receipt, bill, duplicate and credit note; the preview's raster
     line. **Done 2026-11-04 (ADR-468).**
-  - [ ] **16b2 - The logo in the back office.** The receipt settings'
+  - [x] **16b2 - The logo in the back office.** The receipt settings'
     Logo: choose a file, see it as it prints, Remove; the preview drawing
-    the raster line.
+    the raster line. **Done 2026-11-04 (ADR-469).**
 - [ ] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar
   224px with the chord hints behind one "?", titles at 24px; the dashboard
   as "Today against last Thursday at this hour", Needs attention linking to

@@ -200,7 +200,8 @@ classes save at once.
 
 ### Shift, tips and receipt
 
-Two cards, each saving on its own.
+Three cards, each saving on its own: the rules and the receipt with Save,
+the logo as it is chosen.
 
 - **Shifts, tips and orders.**
   - **The trading day starts at**, a time. "Sales before this time belong
@@ -226,6 +227,18 @@ Two cards, each saving on its own.
     which is why a large one is a manager's to let through.
   - **An order is late after (minutes)**, 1 to 600: "The order screen
     shows its time as late once it has been open this long."
+- **Logo** (ADR-468, ADR-469), above Receipt and with no foot: "Your mark
+  above the venue's name on every receipt, bill and credit note. It prints
+  in black, trimmed to what it draws: light colours do not print, so a
+  black version prints best. A picture is kept as soon as you choose it."
+  A paper-white panel shows the logo as it prints, the server's dots in the
+  text colour, or "No logo: the receipt starts with the venue's name.";
+  under it "As it prints: 48 mm wide, 23 mm tall". **Choose a picture**
+  (or **Choose another picture**), a PNG or JPEG, kept at once: "Kept. It
+  prints at the head of the next receipt."; **Remove**, at once: "Removed.
+  The receipt starts with the venue's name." A file of another kind or
+  over 2 MB is refused before it is sent; the server's refusals (nothing
+  dark enough to print, too large a picture) show under the buttons.
 - **Receipt.**
   - **Under the venue's name** and **At the bottom**: up to four lines of 48
     characters each. The printer prints plain letters and digits; text it
@@ -244,6 +257,8 @@ Two cards, each saving on its own.
     next invoice number, made-up items, and the draft template. A line the
     printer prints in Font B (a dish's choices, its HSN; ADR-457) is drawn
     at three quarters of the size, so it is as wide on screen as on paper.
+    The logo, where there is one, heads it across the strip as wide as it
+    prints, and a new or removed logo lays the sample out again.
 
 ## How a section saves
 
@@ -287,6 +302,11 @@ All need `settings.edit`.
   so it cannot also mean "not given".
 - `GET` and `PUT /api/v1/settings/receipt`, and `POST
   /api/v1/settings/receipt/preview` with `paper_mm`, `columns` and `bill`.
+  The receipt carries `logo` (`width`, `height`, `image`, a PNG data
+  address), and a preview line `image`, `image_dots` and `image_rows`.
+- `PUT /api/v1/settings/receipt/logo` with the picture as the body
+  (`image/png` or `image/jpeg`), and `DELETE`; each answers with the
+  receipt.
 - Each write answers with its section as it now stands, which replaces the
   cache.
 

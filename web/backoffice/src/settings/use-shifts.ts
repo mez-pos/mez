@@ -51,6 +51,10 @@ export interface ReceiptApi {
   save: (input: ReceiptRequest) => Promise<ReceiptResponse>;
   /** A sample receipt under a draft template at a paper width, saving nothing. */
   preview: (input: ReceiptPreviewRequest, signal: AbortSignal) => Promise<ReceiptPreviewResponse>;
+  /** Keeps a picture as the logo above the venue's name (ADR-468), at once. */
+  setLogo: (picture: Blob) => Promise<ReceiptResponse>;
+  /** Takes the logo off the venue's paper, at once. */
+  clearLogo: () => Promise<ReceiptResponse>;
 }
 
 export function useReceipt(): ReceiptApi {
@@ -72,5 +76,16 @@ export function useReceipt(): ReceiptApi {
         return next;
       }),
     preview: (input, signal) => store.api.post<ReceiptPreviewResponse>("/api/v1/settings/receipt/preview", input, { signal }),
+    // A picture can take longer than a small edit over a venue's wifi.
+    setLogo: (picture) =>
+      store.api.put<ReceiptResponse>("/api/v1/settings/receipt/logo", picture, { timeoutMs: 30_000 }).then((next) => {
+        queryClient.setQueryData(receiptKey, next);
+        return next;
+      }),
+    clearLogo: () =>
+      store.api.del<ReceiptResponse>("/api/v1/settings/receipt/logo").then((next) => {
+        queryClient.setQueryData(receiptKey, next);
+        return next;
+      }),
   };
 }

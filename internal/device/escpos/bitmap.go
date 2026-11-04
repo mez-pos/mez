@@ -148,13 +148,14 @@ func (m Bitmap) Centred(dots int) Bitmap {
 	return out
 }
 
-// PNG is the bitmap as a black and white PNG, for a screen to show it as
-// it prints.
+// PNG is the bitmap as a PNG for a screen to show it as it prints: its
+// black dots on a transparent ground, so the screen can lay them on its
+// own paper, or paint them in its own ink (Phase 19 Task 16b2).
 func (m Bitmap) PNG() ([]byte, error) {
 	if err := m.Check(); err != nil {
 		return nil, err
 	}
-	img := image.NewPaletted(image.Rect(0, 0, m.Width, m.Height), color.Palette{color.White, color.Black})
+	img := image.NewPaletted(image.Rect(0, 0, m.Width, m.Height), color.Palette{color.Transparent, color.Black})
 	for y := 0; y < m.Height; y++ {
 		for x := 0; x < m.Width; x++ {
 			if m.Black(x, y) {

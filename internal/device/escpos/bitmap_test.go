@@ -87,8 +87,9 @@ func TestBitmapCentredAndPNG(t *testing.T) {
 		t.Fatal(err)
 	}
 	for x := 0; x < 16; x++ {
-		if dark := lightness(img.At(x, 0)) < 0.5; dark != c.Black(x, 0) {
-			t.Errorf("the PNG's dot %d dark = %v", x, dark)
+		_, _, _, alpha := img.At(x, 0).RGBA()
+		if dark := lightness(img.At(x, 0)) < 0.5; dark != c.Black(x, 0) || (alpha == 0) == c.Black(x, 0) {
+			t.Errorf("the PNG's dot %d dark = %v, opaque = %v: black dots on a transparent ground", x, dark, alpha != 0)
 		}
 	}
 }

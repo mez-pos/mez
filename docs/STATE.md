@@ -50,18 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 16b1: the logo on paper**, 2026-11-04 (ADR-468). Task
-16b is split in two (the server and paper; the back office). A venue's
-logo is kept 1-bit in the database (`venue_logos`, migration 00068),
-made once from a PNG or JPEG upload (`PUT`/`DELETE
-/api/v1/settings/receipt/logo`: trimmed, scaled to fit 384 by 192, black
-where darker than half; a light colour drops out), printed with `GS v 0`
-centred above the name on every receipt, bill, duplicate and credit
-note, read back by `Replay`, and carried in the receipt settings and the
-preview's first line as a PNG data address.
-Before it, **Phase 19, Task 16a3: REPRINT**, 2026-11-04 (ADR-467), which
-finished Task 16a: `ticket.reprinted`, a sent ticket printed again
-headed REPRINT from Bills, More, **Reprint a kitchen ticket**.
+**Phase 19, Task 16b2: the logo in the back office**, 2026-11-04
+(ADR-469), which finishes Task 16b (the logo on paper). In "Shift, tips
+and receipt", a **Logo** card above Receipt, with no Save foot: choose a
+PNG or JPEG and it is kept at once; the logo shown as it prints (the
+server's PNG, now on a transparent ground, as a mask in the text colour)
+with its size in mm; Remove. The receipt's preview draws it at the head
+of the strip.
+Before it, **Phase 19, Task 16b1: the logo on paper**, 2026-11-04
+(ADR-468): kept 1-bit (`venue_logos`), made on upload (trimmed, scaled to
+384 by 192, black where darker than half), printed with `GS v 0` above
+the name on every receipt, bill, duplicate and credit note.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -71,13 +70,13 @@ headed REPRINT from Bills, More, **Reprint a kitchen ticket**.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16b2: the logo in the back office.** The
-receipt settings' Logo: choose a PNG or JPEG (`PUT
-/api/v1/settings/receipt/logo` with the file as the body), see it as it
-prints (`logo.image` on `GET /api/v1/settings/receipt`, a black and
-white PNG), Remove (`DELETE`); the preview drawing its raster line
-(`image`, `image_dots`, `image_rows` on a line of the preview's answer,
-as wide as the paper's line). The server is 16b1's (ADR-468).
+alongside: **Phase 19, Task 17: back office shell and dashboard.**
+Header 56px, sidebar 224px with the chord hints behind one "?", titles
+at 24px; the dashboard as "Today against last Thursday at this hour",
+Needs attention linking to the fix, sales by hour, how guests paid, open
+orders now, backup state in the sidebar. Read the phase file's Task 17,
+`docs/design/tokens.md` and `docs/design/screens/backoffice-shell.md`
+and `backoffice-dashboard.md`; it may split.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -334,4 +333,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15, 16a and 16b1 done, ADR-426 to ADR-468; Task 16b2 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16 done, ADR-426 to ADR-469; Task 17 next)

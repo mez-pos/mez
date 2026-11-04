@@ -5,6 +5,7 @@
 import type { CSSProperties } from "react";
 import type { ReceiptPreviewLine, ReceiptPreviewResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
+import { LogoInk } from "./LogoInk";
 import { qrWidth } from "./receipt-logic";
 
 // Geist Mono (font-receipt, tokens.md): a receipt's columns only line up in a
@@ -29,6 +30,16 @@ export function ReceiptPaper({ preview }: { preview: ReceiptPreviewResponse }) {
 }
 
 function PaperLine({ line: l, dots }: { line: ReceiptPreviewLine; dots: number }) {
+  if (l.image && l.image_dots && l.image_rows) {
+    // The logo's raster (ADR-468), as wide on the strip as it is on the
+    // line: the server pads it to the paper's dots with the picture in the
+    // middle, as the printer gets it.
+    return (
+      <div className="py-1">
+        <LogoInk image={l.image} dots={l.image_dots} rows={l.image_rows} width={qrWidth(l.image_dots, dots)} label="The venue's logo" />
+      </div>
+    );
+  }
   if (l.qr) {
     // A QR as a square where the printer puts it, as wide as it prints on
     // the line: the pattern says what it is; its data is a link, not text.

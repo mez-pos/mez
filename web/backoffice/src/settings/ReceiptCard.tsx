@@ -4,6 +4,7 @@
 import { useState } from "react";
 import type { ReceiptRequest, ReceiptResponse } from "../../../shared/api-types";
 import { CheckField, Choice, Field, inputClass } from "../FormFields";
+import { logoIdentity } from "./logo-logic";
 import { ReceiptPaper } from "./ReceiptPaper";
 import { PAPERS, paperByKey, type PaperKey } from "../paper-logic";
 import {
@@ -50,7 +51,8 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
     active: true,
     input: clientProblem ? null : toPreviewInput(form, paper, shows),
     missing: clientProblem?.message ?? "",
-    key: receiptPreviewKey(form, paper, shows),
+    // A new or removed logo changes the sample: it is asked for again.
+    key: `${receiptPreviewKey(form, paper, shows)}|${logoIdentity(receipt.logo)}`,
     ask: api.preview,
   });
 

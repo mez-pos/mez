@@ -14,10 +14,11 @@
   as a printer reads it (`Replay` of the demo's queued bill) and as the
   PNG the API answers, not on real paper: `GS v 0` at normal density is
   untested on a real 58mm or 80mm printer by eye. A colour logo prints only
-  what is darker than half: the mez mark's mustard bar drops out. **Left
-  out until 16b2:** no screen uploads it or shows it; the back office's
-  receipt preview does not draw the raster line yet (it carries
-  `image`).
+  what is darker than half: the mez mark's mustard bar drops out. The
+  back office's Logo card and preview (16b2, ADR-469) seen at 1366 and
+  1024 by day; **not seen** on the night theme, where the logo is drawn
+  in the text colour by a CSS mask, nor in Safari, which takes the mask
+  through `-webkit-mask-image`.
 
 - **The KOT's face** (ADR-465, Phase 19 Task 16a1; 2026-11-04). Seen as a
   printer reads it (`Replay` of the demo venue's queued bytes), not on a
