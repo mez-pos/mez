@@ -27,6 +27,7 @@ import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
+import { DoneDrawer } from "./DoneDrawer";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, ComingStrip } from "./BoardHead";
 import { ComingList } from "./ComingNext";
@@ -83,6 +84,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const now = useClock(1000);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The done drawer, opened from the foot (ADR-455).
+  const [doneOpen, setDoneOpen] = useState(false);
   const [prefs, setPrefs] = useState<BoardPrefs>(() => readPrefs(browserStorage("local")));
   // The changes this display has seen: kept on the device, so a reload does not flash them again (ADR-446).
   const [seen, setSeen] = useState<Seen>(() => readSeen(browserStorage("local")));
@@ -250,6 +253,12 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
   const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready"), []);
+  // From the done drawer (ADR-455): closed first, so the toast and its Undo, or an error, are in view. The
+  // drawer holds a tap after its own list moves; the board's hold is for the board's.
+  const recallFromDrawer = useCallback((t: KitchenTicketResponse) => {
+    setDoneOpen(false);
+    latestRun.current(t, "ready", false);
+  }, []);
   // A dish done, or not after all (ADR-449): one move at a time, held after the board moves, like a ticket's.
   // At a station that readies with the last dish, that dish's tap is the ticket's Ready, with its Undo (ADR-451).
   const runLine = (t: KitchenTicketResponse, line: KitchenLine) => {
@@ -304,6 +313,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   if (picked !== null && selected === null && board.data) setPicked(null);
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
+    // The drawer is a sheet over the board: the board's keys sleep under it, so Backspace does not recall
+    // a ticket the cook cannot see (ADR-455).
+    if (doneOpen) return;
     const on = e.target instanceof HTMLElement ? e.target : null;
     const focus = {
       field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
@@ -451,7 +463,15 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         trailing={pager && <BoardPager {...pager} layout="strip" />}
       />
 
-      <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} />
+      <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} onDone={() => setDoneOpen(true)} />
+      <DoneDrawer
+        open={doneOpen}
+        onClose={() => setDoneOpen(false)}
+        station={station.code}
+        busy={busy}
+        disabled={busy !== null}
+        onRecall={canWork ? recallFromDrawer : null}
+      />
     </main>
   );
 }

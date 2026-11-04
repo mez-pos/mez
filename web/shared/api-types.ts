@@ -3119,6 +3119,7 @@ export interface KitchenTicketResponse {
   sent_at: string;
   started_at?: string;
   ready_at?: string;
+  served_at?: string;
   channel: OrderChannel;
   service: ServiceType;
   table_id?: number;
@@ -3191,6 +3192,12 @@ export interface ExpoBoardResponse {
   recall_minutes: number;
   warn_after_minutes: number;
   late_after_minutes: number;
+}
+
+export interface KitchenDoneResponse {
+  station: string;
+  tickets: KitchenTicketResponse[];
+  more: boolean;
 }
 
 export interface CreditSelection {

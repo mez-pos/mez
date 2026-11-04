@@ -1,10 +1,11 @@
 // The foot of the kitchen's board (K1, K2; Phase 19 Task 12b, ADR-443): what
 // this display is set to, on one row 56px tall (48 on a short screen), at 1024
-// as at 1920. Change station, then toggles that each say their state as a
-// word, "Sound On" (K2): the chime, a table's tickets kept together, a new
-// ticket straight to ready for a bar, and night, which is on until a bright
-// kitchen turns it off. Each is the device's own choice (board-prefs.ts,
-// ADR-381, ADR-392). On a terminal, Lock at the right.
+// as at 1920. Change station and Done today (the drawer of tickets gone from
+// the pass, ADR-455), then toggles that each say their state as a word,
+// "Sound On" (K2): the chime, a table's tickets kept together, the late
+// reminder, and night, which is on until a bright kitchen turns it off. Each
+// is the device's own choice (board-prefs.ts, ADR-381, ADR-392). On a
+// terminal, Lock at the right.
 //
 // The word, in its colour, is the state, never the command: "Sound off" on a
 // button read as "turn the sound off" (KDS-16), so the label is the thing and
@@ -16,7 +17,7 @@
 // Mark all complete: no ticket is "complete" on this board (a ready one waits
 // to be collected, ADR-090), and one tap that clears a pass has no undo.
 
-import { LockIcon, Settings2Icon } from "lucide-react";
+import { HistoryIcon, LockIcon, Settings2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
@@ -40,14 +41,22 @@ interface BoardFootProps {
   signedIn?: SignedIn | undefined;
   /** Group by table is offered: not on the expo's board, whose cards are a table's already (ADR-453). */
   groupable?: boolean;
+  /** Opens the done drawer (ADR-455); absent where there is none. */
+  onDone?: (() => void) | undefined;
 }
 
-const shape = cx("inline-flex min-h-tap shrink-0 items-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold", focusButton);
+// The one shape every item in the foot has but its give: each keeps its width, but Lock (lockShape).
+const base = cx("inline-flex min-h-tap items-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold", focusButton);
+const shape = cx(base, "shrink-0");
 const plain = cx(shape, "hover:bg-raised-high");
+// Lock gives way when the row is full, its name cut and never the row (ADR-448): Change station armed at 1024
+// is 89px wider, past the row's spare 26 (ADR-455). Its own shape: cx joins and does not merge, so a
+// shrink-0 from the shared shape beside its shrink would hold it.
+const lockShape = cx(base, "ml-auto min-w-0 shrink border border-line-strong hover:bg-raised-high");
 /** The toggles: the kit's switch, its state as a word (K2), "Sound On". */
 const toggle = "shrink-0 rounded-button px-3 hover:bg-raised-high";
 
-export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true }: BoardFootProps) {
+export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true, onDone }: BoardFootProps) {
   // Leaving the board for the choice of station takes a second tap: a wet
   // hand brushing the foot does not take the tickets off the screen (KDS-15).
   const [armed, setArmed] = useState(false);
@@ -71,6 +80,12 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
         <Settings2Icon aria-hidden="true" size={19} />
         {armed ? "Tap again to change station" : "Change station"}
       </button>
+      {onDone && (
+        <button type="button" onClick={onDone} className={plain}>
+          <HistoryIcon aria-hidden="true" size={19} />
+          Done today
+        </button>
+      )}
       <Switch layout="word" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
       {groupable && (
         <Switch
@@ -93,12 +108,7 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
       <Switch layout="word" className={toggle} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
       {signedIn && (
         // The one item that gives way at 1024: a long name is cut, never the row (ADR-448).
-        <button
-          type="button"
-          onClick={signedIn.onLock}
-          aria-label={`Lock, ${signedIn.name}`}
-          className={cx(plain, "ml-auto min-w-0 shrink border border-line-strong")}
-        >
+        <button type="button" onClick={signedIn.onLock} aria-label={`Lock, ${signedIn.name}`} className={lockShape}>
           <LockIcon aria-hidden="true" size={19} className="shrink-0" />
           <span className="truncate">Lock · {signedIn.name}</span>
         </button>

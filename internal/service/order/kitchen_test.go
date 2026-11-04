@@ -212,3 +212,83 @@ func TestWhatIsComing(t *testing.T) {
 		t.Errorf("after the mains are fired: %d tickets, coming %+v", len(b.Tickets), b.Coming)
 	}
 }
+
+// TestTheDoneDrawer: a station's tickets made today and off its pass, the
+// newest on the pass first (ADR-455). On the pass it is not done; served it
+// is, at once; past the recall window it is, and Recall brings it back;
+// tomorrow it is yesterday's.
+func TestTheDoneDrawer(t *testing.T) {
+	s, d, _ := newService(t)
+	ctx := context.Background()
+	m := cashier("")
+	kds := Meta{VenueID: 1, DeviceID: 9}
+	at := func(after time.Duration) *Service {
+		t.Helper()
+		svc, err := New(Options{DB: d, Clock: laterClock{now.Add(after)}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return svc
+	}
+	done := func(svc *Service) []int64 {
+		t.Helper()
+		got, err := svc.Done(ctx, 1, "kitchen")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seqs := make([]int64, len(got.Tickets))
+		for i, bt := range got.Tickets {
+			seqs[i] = bt.Ticket.Seq
+		}
+		return seqs
+	}
+
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	first := must(t)(s.Send(ctx, m, id)).State.Tickets[0].Seq
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	sent := must(t)(s.Send(ctx, m, id)).State.Tickets
+	second := sent[len(sent)-1].Seq
+
+	// Both on the pass, the second a minute after the first: neither is done.
+	must(t)(s.Bump(ctx, kds, id, BumpTicket{TicketSeq: first}))
+	must(t)(at(time.Minute).Bump(ctx, kds, id, BumpTicket{TicketSeq: second}))
+	if got := done(s); len(got) != 0 {
+		t.Errorf("on the pass, done: %v", got)
+	}
+	// The second served: done at once, with when.
+	must(t)(s.Serve(ctx, kds, id, ServeTickets{TicketSeqs: []int64{second}}))
+	if got := done(s); len(got) != 1 || got[0] != second {
+		t.Errorf("served, done: %v", got)
+	}
+	// Past the recall window the first is done too, under the second, which went on the pass after it.
+	later := at(RecallWindow + 2*time.Minute)
+	if got := done(later); len(got) != 2 || got[0] != second || got[1] != first {
+		t.Errorf("past the window, done, the newest on the pass first: %v", got)
+	}
+	// A minute short of the window, the first is still on the pass, and not done.
+	if got := done(at(RecallWindow - time.Minute)); len(got) != 1 || got[0] != second {
+		t.Errorf("inside the window, done: %v", got)
+	}
+	served, err := later.Done(ctx, 1, "kitchen")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bt := range served.Tickets {
+		if bt.Ticket.Seq == second && bt.Ticket.ServedAt.IsZero() {
+			t.Error("the served ticket says not when")
+		}
+	}
+	// Recalled from the drawer: back in the kitchen, and not done.
+	must(t)(later.Recall(ctx, kds, id, BumpTicket{TicketSeq: first}))
+	if got := done(later); len(got) != 1 || got[0] != second {
+		t.Errorf("after the recall, done: %v", got)
+	}
+	// Another station's drawer has none of them; tomorrow's has none either.
+	if got, err := later.Done(ctx, 1, "bar"); err != nil || len(got.Tickets) != 0 {
+		t.Errorf("the bar's drawer: %+v, %v", got.Tickets, err)
+	}
+	if got := done(at(26 * time.Hour)); len(got) != 0 {
+		t.Errorf("tomorrow, done: %v", got)
+	}
+}

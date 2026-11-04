@@ -655,6 +655,11 @@ type Querier interface {
 	// what its day's figures are added up from (ADR-178). A busy station is a
 	// few hundred a day, so it is capped.
 	StationDay(ctx context.Context, arg StationDayParams) ([]StationDayRow, error)
+	// A station's tickets put on the pass since a time (the trading day's
+	// start) and off it now: served (collected), or on the pass since before
+	// another time (the recall window's start), when the pass stops showing
+	// them (ADR-455). The newest first.
+	StationDone(ctx context.Context, arg StationDoneParams) ([]StationDoneRow, error)
 	StationForEdit(ctx context.Context, arg StationForEditParams) (StationForEditRow, error)
 	StationIDs(ctx context.Context, venueID int64) ([]int64, error)
 	// The printer a station's tickets go to, if it has one in service.

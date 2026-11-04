@@ -276,7 +276,7 @@ touches it builds that repository too.
     Undo" toast in place of two-tap Recall; keys 1 to 9, Enter, Space,
     Backspace and the arrows, slot numbers drawn when a keyboard is
     present. **Done 2026-11-04 (ADR-450).**
-- [ ] **Task 14b - Kitchen: roles.** The Expo station kind: every ticket
+- [x] **Task 14b - Kitchen: roles.** The Expo station kind: every ticket
   with each line's station state and one Served bump that clears the pass
   everywhere; Skip preparing kept per station, not per device (KDS-20),
   and beside it the station's "Ready when every dish is done" (14a's
@@ -319,8 +319,10 @@ touches it builds that repository too.
         the pass, its five-second Undo; the venue's stream; a display
         chooses an expo station as any other. **Done 2026-11-04
         (ADR-454).**
-  - [ ] **14b3 - The done drawer.** The tickets marked ready today past
-    the recall window, opened from the foot.
+  - [x] **14b3 - The done drawer.** The tickets marked ready today past
+    the recall window, opened from the foot. **Done 2026-11-04
+    (ADR-455).** The beta that follows is a release, the human's to cut:
+    the till and the kitchen in the new language (redesign, "Order").
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
   rate column; Font B for secondary lines; the round-off line; one QR (UPI
   with the amount on the unpaid bill, the e-bill on the invoice); the 42

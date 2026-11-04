@@ -147,4 +147,21 @@ func TestServedOverHTTP(t *testing.T) {
 	if pass("kitchen") != 1 || pass("bar") != 0 {
 		t.Errorf("after the Undo, the passes hold %d and %d", pass("kitchen"), pass("bar"))
 	}
+
+	// The done drawer (ADR-455): the coffee, served, is the bar's, with when; the dosa, back on the pass, is nobody's yet.
+	doneOf := func(station string) kitchenDoneResponse {
+		t.Helper()
+		rec := send(r.handler, http.MethodGet, "/api/v1/kitchen/"+station+"/done", "", kds)
+		var out kitchenDoneResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%s's drawer: %d %v %s", station, rec.Code, err, rec.Body)
+		}
+		return out
+	}
+	if d := doneOf("bar"); len(d.Tickets) != 1 || d.Tickets[0].ServedAt == nil || d.Tickets[0].Status != kitchen.TicketCollected || d.More {
+		t.Errorf("the bar's drawer: %+v", d)
+	}
+	if d := doneOf("kitchen"); len(d.Tickets) != 0 || d.Tickets == nil {
+		t.Errorf("the kitchen's drawer: %+v", d)
+	}
 }

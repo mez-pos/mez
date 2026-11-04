@@ -30,6 +30,7 @@ type Kitchen interface {
 	Unserve(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ServeTickets) (svcorder.Result, error)
 	Board(ctx context.Context, venueID int64, station string) (svcorder.Board, error)
 	Expo(ctx context.Context, venueID int64, station string) (svcorder.ExpoBoard, error)
+	Done(ctx context.Context, venueID int64, station string) (svcorder.Done, error)
 }
 
 // kitchenLineResponse is a line as the pass reads it: what to make.
@@ -70,6 +71,7 @@ type kitchenTicketResponse struct {
 	SentAt    time.Time             `json:"sent_at"`
 	StartedAt *time.Time            `json:"started_at,omitempty"` // when a cook picked it up, if one has
 	ReadyAt   *time.Time            `json:"ready_at,omitempty"`
+	ServedAt  *time.Time            `json:"served_at,omitempty"` // when it was served from the pass (ADR-452), if it was
 	Channel   order.Channel         `json:"channel"`
 	Service   order.ServiceType     `json:"service"` // dine_in, takeaway or delivery: what the pass boxes up
 	TableID   int64                 `json:"table_id,omitempty"`
@@ -176,6 +178,15 @@ type expoBoardResponse struct {
 	LateAfterMinutes int64 `json:"late_after_minutes"`
 }
 
+// kitchenDoneResponse is a station's done drawer (ADR-455): its tickets made
+// today and off its pass, served or past the recall window, the newest on
+// the pass first; more when the day holds more than the drawer.
+type kitchenDoneResponse struct {
+	Station string                  `json:"station"`
+	Tickets []kitchenTicketResponse `json:"tickets"`
+	More    bool                    `json:"more"`
+}
+
 func (s *Server) mountKitchen(mux *http.ServeMux) {
 	if s.devices == nil || s.orders == nil {
 		return
@@ -188,6 +199,8 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	handle("GET /api/v1/kitchen/{station}/tickets", auth.PermKitchenView, s.kitchenBoard)
 	// The expo's board: every station's tickets in the kitchen or on the pass, a table's together (ADR-453).
 	handle("GET /api/v1/kitchen/{station}/expo", auth.PermKitchenView, s.expoBoard)
+	// A station's tickets made today and gone from its pass: the done drawer (ADR-455).
+	handle("GET /api/v1/kitchen/{station}/done", auth.PermKitchenView, s.kitchenDone)
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start", auth.PermKitchenWork, s.kitchenMove(s.orders.Start))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump", auth.PermKitchenWork, s.kitchenMove(s.orders.Bump))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall", auth.PermKitchenWork, s.kitchenMove(s.orders.Recall))
@@ -235,6 +248,21 @@ func (s *Server) kitchenAccess(p auth.Permission, next http.HandlerFunc) http.Ha
 
 func (s *Server) kitchenBoard(w http.ResponseWriter, r *http.Request) {
 	s.writeBoard(w, r, r.PathValue("station"))
+}
+
+// kitchenDone answers with a station's done drawer.
+func (s *Server) kitchenDone(w http.ResponseWriter, r *http.Request) {
+	station := r.PathValue("station")
+	done, err := s.orders.Done(r.Context(), Meta(r).VenueID, station)
+	if err != nil {
+		s.writeOrderError(w, r, err)
+		return
+	}
+	out := kitchenDoneResponse{Station: station, Tickets: make([]kitchenTicketResponse, 0, len(done.Tickets)), More: done.More}
+	for _, bt := range done.Tickets {
+		out.Tickets = append(out.Tickets, kitchenTicket(bt, done.Tables, done.Staff))
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }
 
 // expoBoard answers with the expo's board, timed by the station named.
@@ -395,6 +423,10 @@ func kitchenTicket(bt svcorder.BoardTicket, tables, staff map[int64]string) kitc
 	if !t.ReadyAt.IsZero() {
 		ready := t.ReadyAt.UTC()
 		out.ReadyAt = &ready
+	}
+	if !t.ServedAt.IsZero() {
+		served := t.ServedAt.UTC()
+		out.ServedAt = &served
 	}
 	out.Table = tableNames(o, tables)
 	for _, n := range o.Notes {

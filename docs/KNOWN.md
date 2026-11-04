@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The done drawer** (ADR-455, Phase 19 Task 14b3; 2026-11-04). Seen on
+  the demo venue at 1366 and 1024 on a touch screen: Done today in the
+  foot, the drawer's 39 tickets with their times, Recall from it with its
+  Undo, the drawer closing for it; the foot at 1024 with Change station
+  armed, Lock cut to its icon. **Not seen:** the drawer with a mouse (a
+  side panel), past a hundred tickets (`more`, tested in neither the
+  service nor the screen), the wall display at `/kitchen`, a bump bar's
+  keys under the open drawer (they sleep: read in the code, not pressed). **Not done:** the expo's board has no
+  drawer; a served ticket cannot be recalled from it (by design).
+
 - **The Expo board** (ADR-454, Phase 19 Task 14b2b2; 2026-11-04). Seen on
   the demo venue at 1366 and 1024, on `/pass` set to the Pass: orders by
   station and state, "Served · Bar", "Served", Undo, an order served off

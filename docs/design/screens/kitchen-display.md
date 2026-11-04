@@ -236,6 +236,11 @@ late reminder by the expo's minutes. It listens to the whole venue.
   `ticket_seqs`, from every station's pass at once) and `.../unserved`
   (those named, back on the pass), answering with the order. A served
   ticket leaves every station's pass; the Expo's board taps it (14b2b).
+- **The done drawer** (Task 14b3, ADR-455): `GET
+  /api/v1/kitchen/{station}/done`, the station's tickets put on the pass
+  today and off it now (served, or past the recall window), the newest on
+  the pass first, each with `served_at` when served, and `more` past the
+  newest hundred. Read while the drawer is open.
 - **The expo's board** (Task 14b2b1, ADR-453): `GET
   /api/v1/kitchen/{station}/expo`, every order with a ticket in the
   kitchen or on the pass, the oldest first, each ticket as above with its
@@ -281,6 +286,7 @@ late reminder by the expo's minutes. It listens to the whole venue.
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
+| Done today | Opens the done drawer (ADR-455) | | The station's tickets off the pass today, newest first: "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo) |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
+14b2b is split in two (the station; its board). A station's kind, prep
+or expo, chosen when it is made (migration 00065; "What it is" on Add a
+station, no switches for an expo, its row "Expo: every station's
+tickets"); an expo makes nothing (no item made or moved there, nor
+offered on the item form, Retire or Printers); the expo's board read on
+the server, `GET /api/v1/kitchen/{station}/expo` (`order.Expo`): every
+order with a ticket in the kitchen or on the pass, whole orders only.
+
 **Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
 split in two (Served on the server; the Expo's board). A `ticket.served`
 event (served, or back on the pass) takes a ticket from the pass to

@@ -50,38 +50,34 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454), which
-finishes Task 14b2. A display chosen for an expo station shows an order a
-card, oldest first, each ticket under its station and where it is
-("Kitchen PREPARING", "Bar READY"), and one Served per order ("Served",
-or "Served · Bar" for what is up) with a five-second Undo; it chimes when
-something reaches the pass and listens to the venue's stream (the kind
-kept on the device). A station's card's parts and the board's bands are
-shared (`card-parts.tsx`, `card-styles.ts`, `BoardBands.tsx`).
-Before it, **Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
-14b2b is split in two (the station; its board). A station's kind, prep
-or expo, chosen when it is made (migration 00065; "What it is" on Add a
-station, no switches for an expo, its row "Expo: every station's
-tickets"); an expo makes nothing (no item made or moved there, nor
-offered on the item form or Retire); the expo's board read on the server,
-`GET /api/v1/kitchen/{station}/expo` (`order.Expo`): every order with a
-ticket in the kitchen or on the pass, its tickets with their stations.
+**Phase 19, Task 14b3: the done drawer**, 2026-11-04 (ADR-455), which
+finishes Task 14b and the till's and kitchen's tasks (1 to 14). Done
+today in the board's foot opens a sheet of the station's tickets put on
+the pass today and off it now, served or past the recall window, newest
+first ("Ready 7:42 PM · Served 7:45 PM", or "Not served" with Recall,
+the pass's own, with its Undo); `GET /api/v1/kitchen/{station}/done`
+(`order.Done`), with `served_at` on a kitchen ticket.
+Before it, **Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454),
+which finishes Task 14b2. A display chosen for an expo station shows an
+order a card, oldest first, each ticket under its station and where it
+is, and one Served per order ("Served", or "Served · Bar" for what is up)
+with a five-second Undo; it chimes when something reaches the pass and
+listens to the venue's stream (the kind kept on the device).
 
 ## Next task
 
-**Phase 19, Task 14b3: the done drawer.** The tickets a station marked
-ready today past the recall window (thirty minutes, after which a ticket
-leaves the pass), opened from the board's foot: a station's own, the
-newest first, each as its card says it with when it went on the pass and
-whether it was served (ADR-452's `served_at`); Recall from it as from the
-pass. The board's foot at 1024 is full (Change station, Sound, Group by
-table, Late reminder, Night, Lock): the drawer's way in must fit or take
-a place. The redesign: "moved to a 'Done today' drawer the foot opens"
-(`docs/design/redesign-2026-11-03.md`, around line 420). Then a beta: the
-till and the kitchen in the new language. The walks are in the
-scratchpad of session 2fbf9f7d (`expoboard14.mjs`, `expo14.mjs`,
-`served14.mjs`, `flow14.mjs`; the demo's tables all have orders: use a
-seated table's or a counter order).
+**The beta is the human's.** Tasks 1 to 14 are built: the plan
+(`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
+till and the kitchen in the new language before the rest. Cutting it is a
+release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
+alongside: **Phase 19, Task 15: the receipt.** FSSAI in settings and on
+every bill; the rate column; Font B for secondary lines; the round-off
+line; one QR (UPI with the amount on the unpaid bill, the e-bill on the
+invoice); the 42 and 32 column variants from the same column model; the
+back-office preview; the guest receipt page reached from the QR, and
+with it the paid panel's third receipt choice, **Send the e-bill** (from
+9b). Likely larger than one session: split it first. Read
+`docs/02-domain.md` (money, invoices, tax) before it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

@@ -634,6 +634,72 @@ func (q *Queries) StationDay(ctx context.Context, arg StationDayParams) ([]Stati
 	return items, nil
 }
 
+const stationDone = `-- name: StationDone :many
+SELECT st.order_id, st.ticket_seq, st.status, st.ready_at, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = ?1 AND st.station = ?2
+  AND st.ready_at >= ?3
+  AND (st.status = 'collected' OR (st.status = 'ready' AND st.ready_at < ?4))
+ORDER BY st.ready_at DESC, st.order_id DESC, st.ticket_seq DESC
+LIMIT ?5
+`
+
+type StationDoneParams struct {
+	VenueID    int64
+	Station    string
+	DaySince   sql.NullTime
+	PassSince  sql.NullTime
+	MaxTickets int64
+}
+
+type StationDoneRow struct {
+	OrderID   int64
+	TicketSeq int64
+	Status    string
+	ReadyAt   sql.NullTime
+	PublicID  string
+}
+
+// A station's tickets put on the pass since a time (the trading day's
+// start) and off it now: served (collected), or on the pass since before
+// another time (the recall window's start), when the pass stops showing
+// them (ADR-455). The newest first.
+func (q *Queries) StationDone(ctx context.Context, arg StationDoneParams) ([]StationDoneRow, error) {
+	rows, err := q.db.QueryContext(ctx, stationDone,
+		arg.VenueID,
+		arg.Station,
+		arg.DaySince,
+		arg.PassSince,
+		arg.MaxTickets,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []StationDoneRow{}
+	for rows.Next() {
+		var i StationDoneRow
+		if err := rows.Scan(
+			&i.OrderID,
+			&i.TicketSeq,
+			&i.Status,
+			&i.ReadyAt,
+			&i.PublicID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const unclosedOrdersForVenue = `-- name: UnclosedOrdersForVenue :many
 SELECT id, public_id
 FROM orders

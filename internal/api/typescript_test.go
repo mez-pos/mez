@@ -420,7 +420,7 @@ func generate() (*ts.Generator, error) {
 		csvResponse{},
 		// The kitchen display.
 		kitchenLineResponse{}, kitchenTicketResponse{}, kitchenSlowestResponse{}, kitchenStatsResponse{}, kitchenComingLine{}, kitchenComingResponse{}, kitchenBoardResponse{},
-		expoOrderResponse{}, expoStationResponse{}, expoBoardResponse{},
+		expoOrderResponse{}, expoStationResponse{}, expoBoardResponse{}, kitchenDoneResponse{},
 		// Credit notes.
 		creditPreviewRequest{}, creditRequest{}, creditPlanResponse{}, creditResponse{},
 		pastBillResponse{}, pastBillsResponse{},

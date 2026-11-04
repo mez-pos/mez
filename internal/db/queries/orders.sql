@@ -173,6 +173,20 @@ GROUP BY st.order_id, o.public_id
 ORDER BY MIN(st.sent_at), st.order_id
 LIMIT sqlc.arg(max_orders);
 
+-- name: StationDone :many
+-- A station's tickets put on the pass since a time (the trading day's
+-- start) and off it now: served (collected), or on the pass since before
+-- another time (the recall window's start), when the pass stops showing
+-- them (ADR-455). The newest first.
+SELECT st.order_id, st.ticket_seq, st.status, st.ready_at, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = sqlc.arg(venue_id) AND st.station = sqlc.arg(station)
+  AND st.ready_at >= sqlc.arg(day_since)
+  AND (st.status = 'collected' OR (st.status = 'ready' AND st.ready_at < sqlc.arg(pass_since)))
+ORDER BY st.ready_at DESC, st.order_id DESC, st.ticket_seq DESC
+LIMIT sqlc.arg(max_tickets);
+
 -- name: StationDay :many
 -- Every ticket a station was sent since a time, in the order they were sent:
 -- what its day's figures are added up from (ADR-178). A busy station is a
