@@ -25,10 +25,9 @@ import { browserStorage } from "../../../shared/auth/storage";
 import { useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
-import { useRealtime } from "../../../shared/use-realtime";
 import { courseNamer } from "../register/rail-logic";
 import { BoardFoot, type SignedIn } from "./BoardFoot";
-import { WifiOffIcon } from "lucide-react";
+import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, ComingStrip } from "./BoardHead";
 import { ComingList } from "./ComingNext";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
@@ -44,7 +43,6 @@ import {
   moveFailure,
   readFailure,
   stageOf,
-  staleText,
   tapHeld,
   ticketChip,
   timerTone,
@@ -103,17 +101,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     if (fresh) setArrived((a) => noteArrivals(a, fresh, now));
   }
 
-  // Since when the server has been silent: after ten seconds the board says
-  // it may be out of date, where a live-looking board loses tickets (KDS-2).
-  const { status, reconnectNow } = useRealtime();
-  const live = status.state === "live" || status.state === "away";
-  const [wasLive, setWasLive] = useState(true);
-  const [downSince, setDownSince] = useState<number | null>(null);
-  if (live !== wasLive) {
-    setWasLive(live);
-    setDownSince(live ? null : now);
-  }
-  const stale = staleText(downSince === null ? null : now - downSince);
+  // Since when the server has been silent: after ten seconds the board says it may be out of date (KDS-2).
+  const { stale, reconnectNow } = useStale(now);
 
   // When the board last moved: a tap within 700 ms of it is a double tap
   // landing on the card that slid under the finger, and is not taken (KDS-3).
@@ -396,34 +385,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       <BoardHeader stationName={station.name} now={now} counts={counts} sound={prefs.sound} stale={stale !== null} />
       {coming.length > 0 && <ComingStrip coming={coming} comingMore={comingMore} />}
 
-      {chime.blocked && (
-        // A tap anywhere unblocks it; this says so, and is itself that tap.
-        <button
-          type="button"
-          onClick={chime.unblock}
-          // Mustard: it asks for a tap (tokens.md).
-          className="shrink-0 bg-highlight px-4 py-2 text-left text-lg font-semibold text-highlight-fg outline-offset-[-4px] outline-current focus-visible:outline-2 short:py-1.5 xl:px-5"
-        >
-          Sound is blocked by the browser. Tap here to turn it on, so new tickets chime.
-        </button>
-      )}
-      {stale && (
-        // The stale band (K2): mustard, since it asks to be read, not red, which is Late; and a way to try now.
-        <div
-          role="alert"
-          className="flex shrink-0 items-center gap-3 border-b border-highlight bg-highlight-tint px-4 py-1.5 text-lg text-fg short:py-1 xl:px-5"
-        >
-          <WifiOffIcon aria-hidden="true" size={20} className="shrink-0 text-highlight-text" />
-          <p className="min-w-0 flex-1 font-semibold">{stale}</p>
-          <button
-            type="button"
-            onClick={reconnectNow}
-            className="min-h-tap shrink-0 rounded-button border border-line-strong bg-raised px-4 text-base font-semibold outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-          >
-            Retry now
-          </button>
-        </div>
-      )}
+      {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="new tickets chime" />}
+      {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
 
       {!canWork && (
         <p className="shrink-0 border-b border-line bg-chrome px-4 py-1.5 text-base text-fg-3 short:py-1 xl:px-5">

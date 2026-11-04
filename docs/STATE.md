@@ -50,7 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
+**Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454), which
+finishes Task 14b2. A display chosen for an expo station shows an order a
+card, oldest first, each ticket under its station and where it is
+("Kitchen PREPARING", "Bar READY"), and one Served per order ("Served",
+or "Served · Bar" for what is up) with a five-second Undo; it chimes when
+something reaches the pass and listens to the venue's stream (the kind
+kept on the device). A station's card's parts and the board's bands are
+shared (`card-parts.tsx`, `card-styles.ts`, `BoardBands.tsx`).
+Before it, **Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
 14b2b is split in two (the station; its board). A station's kind, prep
 or expo, chosen when it is made (migration 00065; "What it is" on Add a
 station, no switches for an expo, its row "Expo: every station's
@@ -58,30 +66,22 @@ tickets"); an expo makes nothing (no item made or moved there, nor
 offered on the item form or Retire); the expo's board read on the server,
 `GET /api/v1/kitchen/{station}/expo` (`order.Expo`): every order with a
 ticket in the kitchen or on the pass, its tickets with their stations.
-Before it, **Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
-split in two (Served on the server; the Expo's board). A `ticket.served`
-event (served, or back on the pass) takes a ticket from the pass to
-collected; one command serves an order's tickets it names, at every
-station (`POST /api/v1/kitchen/orders/{id}/served`, and `/unserved`
-naming what to put back). The index keeps it (migration
-00064), so a served ticket leaves every pass; the till's rail, the course
-view, the waiter's items and a fifth step on the waiter's Order status
-say Served.
 
 ## Next task
 
-**Phase 19, Task 14b2b2: the Expo board.** The screen for a display
-chosen for an expo station (the menu's stations carry `kind`, ADR-453):
-`GET /api/v1/kitchen/{station}/expo` (an order a card, its tickets with
-their stations, lines, a dish done, ADR-449), each dish by its station
-and state ("Kitchen · Ready", "Bar · Preparing"), one **Served** per
-order naming the tickets it shows on the pass (ADR-452's `.../served`)
-with a five-second Undo (`.../unserved` naming what it took); it listens
-to the venue's stream (`venue`), not one station's. Then 14b3, the done
-drawer, then a beta: the till and the kitchen in the new language. The
-walks are in the scratchpad of session 2fbf9f7d (`expo14.mjs`, `served14.mjs`,
-`flow14.mjs`, `lines14.mjs`; the demo's tables all have orders: use a
-seated table's).
+**Phase 19, Task 14b3: the done drawer.** The tickets a station marked
+ready today past the recall window (thirty minutes, after which a ticket
+leaves the pass), opened from the board's foot: a station's own, the
+newest first, each as its card says it with when it went on the pass and
+whether it was served (ADR-452's `served_at`); Recall from it as from the
+pass. The board's foot at 1024 is full (Change station, Sound, Group by
+table, Late reminder, Night, Lock): the drawer's way in must fit or take
+a place. The redesign: "moved to a 'Done today' drawer the foot opens"
+(`docs/design/redesign-2026-11-03.md`, around line 420). Then a beta: the
+till and the kitchen in the new language. The walks are in the
+scratchpad of session 2fbf9f7d (`expoboard14.mjs`, `expo14.mjs`,
+`served14.mjs`, `flow14.mjs`; the demo's tables all have orders: use a
+seated table's or a counter order).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

@@ -38,6 +38,8 @@ interface BoardFootProps {
   onChangeStation: () => void;
   /** Absent on the wall display, which nobody signs in on. */
   signedIn?: SignedIn | undefined;
+  /** Group by table is offered: not on the expo's board, whose cards are a table's already (ADR-453). */
+  groupable?: boolean;
 }
 
 const shape = cx("inline-flex min-h-tap shrink-0 items-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold", focusButton);
@@ -45,7 +47,7 @@ const plain = cx(shape, "hover:bg-raised-high");
 /** The toggles: the kit's switch, its state as a word (K2), "Sound On". */
 const toggle = "shrink-0 rounded-button px-3 hover:bg-raised-high";
 
-export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFootProps) {
+export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true }: BoardFootProps) {
   // Leaving the board for the choice of station takes a second tap: a wet
   // hand brushing the foot does not take the tickets off the screen (KDS-15).
   const [armed, setArmed] = useState(false);
@@ -70,13 +72,15 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFo
         {armed ? "Tap again to change station" : "Change station"}
       </button>
       <Switch layout="word" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
-      <Switch
-        layout="word"
-        className={toggle}
-        label="Group by table"
-        on={prefs.groupByTable}
-        onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })}
-      />
+      {groupable && (
+        <Switch
+          layout="word"
+          className={toggle}
+          label="Group by table"
+          on={prefs.groupByTable}
+          onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })}
+        />
+      )}
       {/* Heard only with Sound on, so Off, and dimmed, with it off: the device keeps its own choice (ADR-448). */}
       <Switch
         layout="word"

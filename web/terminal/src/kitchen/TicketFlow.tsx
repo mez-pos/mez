@@ -58,6 +58,10 @@ export interface Paging {
 }
 
 interface TicketFlowProps {
+  /** What the list is, for a screen reader: a station's tickets to make, or the expo's orders (ADR-453). */
+  label?: string;
+  /** A card's key, kept while the card is the same card: a ticket's, or the expo's order (ADR-454). */
+  keyOf?: (t: KitchenTicketResponse) => string;
   /** The tickets to make, in the order they are made: oldest first, or a table's together. */
   tickets: readonly KitchenTicketResponse[];
   /** The page in view, counted from 0: the board's to say (it is clamped to the pages there are). */
@@ -72,7 +76,7 @@ interface TicketFlowProps {
   onMoved: () => void;
 }
 
-export function TicketFlow({ tickets, shown, empty, render, onPaging, onMoved }: TicketFlowProps) {
+export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, tickets, shown, empty, render, onPaging, onMoved }: TicketFlowProps) {
   const box = useRef<HTMLDivElement>(null);
   const measureRef = useRef<() => void>(() => undefined);
   const [measured, setMeasured] = useState<Measured>(unmeasured);
@@ -176,13 +180,13 @@ export function TicketFlow({ tickets, shown, empty, render, onPaging, onMoved }:
         {tickets.length === 0 && <p className="py-10 text-center text-xl text-fg-3 short:py-6">{empty}</p>}
         <div
           ref={box}
-          aria-label="Tickets to make"
+          aria-label={label}
           role="list"
           className="absolute inset-0 gap-x-3 overflow-hidden xl:gap-x-4"
           style={{ columnWidth: "var(--ticket)", columnFill: "auto" }}
         >
           {tickets.map((t) => {
-            const id = ticketId(t);
+            const id = keyOf(t);
             return (
               // Kept whole in its column. One taller than any column fills from where it starts and goes on
               // into the next: kept whole, it would leave its column empty under its head.

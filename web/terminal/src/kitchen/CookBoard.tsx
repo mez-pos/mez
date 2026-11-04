@@ -11,6 +11,8 @@ import { browserStorage } from "../../../shared/auth/storage";
 import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
 import { StationBoard } from "./KitchenApp";
 import { readStation, stationKey } from "./kitchen-logic";
+import { writeStationKind } from "./expo-logic";
+import type { StationKind } from "../../../shared/api-types";
 
 export function CookBoard() {
   const auth = useAuth();
@@ -18,11 +20,12 @@ export function CookBoard() {
   const [station, setStation] = useState(() => readStation(browserStorage("local")));
   if (auth.kind !== "signed_in") return null; // the Gate never lets this happen
 
-  const choose = (code: string | null) => {
+  const choose = (code: string | null, kind?: StationKind) => {
     try {
       const durable = browserStorage("local");
       if (code) durable?.setItem(stationKey, code);
       else durable?.removeItem(stationKey);
+      writeStationKind(durable, code ? (kind ?? null) : null);
     } catch {
       // Storage blocked: the choice lasts until the page is reloaded.
     }

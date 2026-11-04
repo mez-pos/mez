@@ -290,7 +290,7 @@ touches it builds that repository too.
     dish (ADR-449); both on the back office's stations card with the
     minutes; the foot loses its Skip preparing switch. **Done 2026-11-04
     (ADR-451).**
-  - [ ] **14b2 - The Expo station.** A station kind, expo: every ticket
+  - [x] **14b2 - The Expo station.** A station kind, expo: every ticket
     with each line's station state ("Kitchen · Ready", "Bar ·
     Preparing", a dish done) and one Served bump that clears the pass
     everywhere. Split in two (2026-11-04): nothing marks a ticket served
@@ -301,7 +301,7 @@ touches it builds that repository too.
       command; the ticket index keeps it; every pass drops a served
       ticket (the boards' rails, the till's rail, the waiter's progress),
       and the order's lines read Served. **Done 2026-11-04 (ADR-452).**
-    - [ ] **14b2b - The Expo board.** The station kind (migration, the
+    - [x] **14b2b - The Expo board.** The station kind (migration, the
       stations card, no item made there), its board (every order with a
       ticket in the kitchen or on the pass, each line's station and
       state), Served with its Undo, the venue's stream. Split in two
@@ -314,10 +314,11 @@ touches it builds that repository too.
         on the server (every order with a ticket in the kitchen or on the
         pass, its tickets with their stations, lines and states). **Done
         2026-11-04 (ADR-453).**
-      - [ ] **14b2b2 - The Expo board.** The screen: an order a card, its
+      - [x] **14b2b2 - The Expo board.** The screen: an order a card, its
         dishes by station and state, one Served naming what it shows on
         the pass, its five-second Undo; the venue's stream; a display
-        chooses an expo station as any other.
+        chooses an expo station as any other. **Done 2026-11-04
+        (ADR-454).**
   - [ ] **14b3 - The done drawer.** The tickets marked ready today past
     the recall window, opened from the foot.
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the

@@ -3,7 +3,7 @@
 // shows the pairing screen; paired, the station chosen on this device, or
 // the choice. It runs from the terminal's bundle at /kitchen (ADR-091).
 
-import type { StationResponse } from "../../../shared/api-types";
+import type { StationKind, StationResponse } from "../../../shared/api-types";
 import { ArrowLeftIcon, LockIcon } from "lucide-react";
 import { useLayoutEffect } from "react";
 import { browserStorage } from "../../../shared/auth/storage";
@@ -17,13 +17,19 @@ import { paintSurface } from "../shell/home-screen";
 import { readPrefs, surfaceOf } from "./board-prefs";
 import type { SignedIn } from "./BoardFoot";
 import { KitchenBoard } from "./KitchenBoard";
+import { ExpoBoard } from "./ExpoBoard";
+import { readStationKind, topicsFor, writeStationKind } from "./expo-logic";
 import { Button } from "../../../shared/ui/Button";
 
 interface KitchenAppProps {
   /** The station this device shows, or null until one is chosen. */
   station: string | null;
-  /** Keeps a station on the device; null clears it. The page reloads, to listen to it alone. */
-  onStation: (code: string | null) => void;
+  /**
+   * Keeps a station on the device, with its kind, so the display listens to
+   * it alone, or to the venue for an expo (ADR-453); null clears it. The page
+   * reloads, to listen.
+   */
+  onStation: (code: string | null, kind?: StationKind) => void;
 }
 
 export function KitchenApp({ station, onStation }: KitchenAppProps) {
@@ -31,16 +37,20 @@ export function KitchenApp({ station, onStation }: KitchenAppProps) {
   if (status.kind === "checking") return <Splash />;
   if (status.kind === "unpaired") return <PairScreen app="kitchen" />;
   if (status.kind === "no_venue") return <NoVenueScreen />;
-  return <StationBoard station={station} onStation={onStation} />;
+  // The wall display's stream is chosen when the page loads: a station found to be an expo after it was
+  // chosen loads again, to listen to the venue (ADR-453). A terminal's stream is the venue's already.
+  return <StationBoard station={station} onStation={onStation} onListenAgain={() => window.location.reload()} />;
 }
 
 interface StationBoardProps extends KitchenAppProps {
   /** Who is signed in, on a terminal: the wall display has nobody. */
   signedIn?: SignedIn | undefined;
+  /** The station's kind, now kept, changes what the display listens to: the wall display loads again. */
+  onListenAgain?: () => void;
 }
 
 /** The board of the station chosen, or the choice of one. */
-export function StationBoard({ station, onStation, signedIn }: StationBoardProps) {
+export function StationBoard({ station, onStation, signedIn, onListenAgain }: StationBoardProps) {
   const menu = useMenu();
   const stations = menu.data?.stations ?? [];
   const chosen = stations.find((s) => s.code === station);
@@ -57,17 +67,24 @@ export function StationBoard({ station, onStation, signedIn }: StationBoardProps
     },
     [],
   );
+  // A station chosen before its kind was kept: kept now, so the next load listens right (ADR-453).
+  useLayoutEffect(() => {
+    const durable = browserStorage("local");
+    const kept = readStationKind(durable);
+    if (!chosen || kept === chosen.kind) return;
+    writeStationKind(durable, chosen.kind);
+    // Storage that refused it would load again for ever: listen again only once it is kept.
+    if (readStationKind(durable) !== chosen.kind) return;
+    if (topicsFor(chosen.code, kept).join() !== topicsFor(chosen.code, chosen.kind).join()) onListenAgain?.();
+  }, [chosen, onListenAgain]);
   if (chosen) {
-    return (
-      <KitchenBoard
-        station={chosen}
-        onChangeStation={() => {
-          rememberStation(chosen.code);
-          onStation(null);
-        }}
-        signedIn={signedIn}
-      />
-    );
+    const leave = () => {
+      rememberStation(chosen.code);
+      onStation(null);
+    };
+    // An expo makes nothing and sees every station: its own board (ADR-453).
+    if (chosen.kind === "expo") return <ExpoBoard station={chosen} onChangeStation={leave} signedIn={signedIn} />;
+    return <KitchenBoard station={chosen} onChangeStation={leave} signedIn={signedIn} />;
   }
   const previous = stations.find((s) => s.code === lastStation());
 
@@ -75,7 +92,7 @@ export function StationBoard({ station, onStation, signedIn }: StationBoardProps
     <main className="flex min-h-screen flex-col gap-8 bg-canvas px-8 py-10 text-fg">
       <h1 className="font-serif text-display">Which station is this?</h1>
       {previous && (
-        <Button className="w-fit" onClick={() => onStation(previous.code)}>
+        <Button className="w-fit" onClick={() => onStation(previous.code, previous.kind)}>
           <ArrowLeftIcon aria-hidden="true" size={18} />
           Back to {previous.name}
         </Button>
@@ -92,7 +109,7 @@ export function StationBoard({ station, onStation, signedIn }: StationBoardProps
           <button
             key={s.code}
             type="button"
-            onClick={() => onStation(s.code)}
+            onClick={() => onStation(s.code, s.kind)}
             className="min-h-24 rounded-card border-2 border-line-strong bg-raised px-6 text-left font-serif text-display shadow-card outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
           >
             {s.name}

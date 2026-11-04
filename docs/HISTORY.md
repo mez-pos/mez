@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
+split in two (Served on the server; the Expo's board). A `ticket.served`
+event (served, or back on the pass) takes a ticket from the pass to
+collected; one command serves an order's tickets it names, at every
+station (`POST /api/v1/kitchen/orders/{id}/served`, and `/unserved`
+naming what to put back). The index keeps it (migration 00064), so a
+served ticket leaves every pass; the till's rail, the course view, the
+waiter's items and a fifth step on the waiter's Order status say Served.
+
 **Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
 is split in three (the station's flow; the Expo station; the done
 drawer). Skip preparing is the station's, not the screen's (KDS-20), and

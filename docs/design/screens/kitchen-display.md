@@ -203,6 +203,18 @@ the list; as a strip under All day below that.
 under it turns (tokens.md). Paper is the same board again. Nothing else
 differs.
 
+**The Expo board** (Task 14b2b2, ADR-454): a display chosen for an expo
+station (ADR-453). The same head, flow, pages and foot (without Group by
+table), and in the flow an order a card, oldest first: the head band (the
+table or number, the time since its first ticket), a chip ("All up", "1 of
+2 up", "Making", with Waiting or Late), then each ticket under its station
+and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only.
+All up is a green band. One **Served** at the foot of the card, 56px:
+"Served", or "Served · Bar" when only some stations' tickets are on the
+pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
+Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
+late reminder by the expo's minutes. It listens to the whole venue.
+
 ## Data
 
 - `GET /api/v1/menu` for the stations and the courses' names.
@@ -256,6 +268,7 @@ differs.
 | Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done`; and `ticket.bumped` for the last dish at a station that readies with it (ADR-451) | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449). The last dish, at such a station: the ticket goes on the pass with "T6 marked ready · Undo", and Undo recalls it, takes the dish back and starts it if it was Preparing |
 | Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen; "T6 marked ready · Undo" for 5 s (ADR-450) |
 | Undo (the toast) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
+| Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age; "T6 back on the board · Undo" for 5 s |
 | 1 to 9 | Picks the ticket in that slot on the page in view | | A ring in the ink inside its edge (ADR-450) |

@@ -12,6 +12,8 @@ import { RealtimeProvider } from "../../shared/use-realtime";
 import { Splash } from "../../shared/screens/Splash";
 import { readPrefs, surfaceOf } from "./kitchen/board-prefs";
 import { readStation, stationKey } from "./kitchen/kitchen-logic";
+import { readStationKind, topicsFor, writeStationKind } from "./kitchen/expo-logic";
+import type { StationKind } from "../../shared/api-types";
 import { lazyScreen } from "./shell/lazy-screen";
 import { applyHomeScreen, homeScreenOf, paintSurface } from "./shell/home-screen";
 import { installQuiet, pageQuiet } from "./shell/quiet";
@@ -51,7 +53,8 @@ if (kitchen) {
   applyHomeScreen(document, homeScreenOf("kitchen", surface));
 }
 const station = kitchen ? readStation(durable) : null;
-const { store, realtime } = kitchen ? createAppAuth("kitchen", station ? [`station:${station}`] : []) : createAppAuth("terminal");
+// A station's display listens to it alone; an expo's to the whole venue, every station (ADR-453).
+const { store, realtime } = kitchen ? createAppAuth("kitchen", topicsFor(station, readStationKind(durable))) : createAppAuth("terminal");
 // A screen that fails to draw is told to the server's log, as this device (TECH-8, ADR-402).
 // Not before it is paired: the server would refuse it, and the refusal would
 // read as this device being forgotten.
@@ -65,11 +68,12 @@ setErrorReporter(kitchen ? "kitchen" : "terminal", (report) =>
 installQuiet(window);
 pageQuiet.hold(() => anyUnsettled());
 
-/** Keeps the display's station and starts again, subscribed to it alone. */
-function chooseStation(code: string | null) {
+/** Keeps the display's station and its kind, and starts again, subscribed to it alone (or the venue, for an expo). */
+function chooseStation(code: string | null, kind?: StationKind) {
   try {
     if (code) durable?.setItem(stationKey, code);
     else durable?.removeItem(stationKey);
+    writeStationKind(durable, code ? (kind ?? null) : null);
   } catch {
     // Storage blocked: the choice lasts until the page is reloaded.
   }
