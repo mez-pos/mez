@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Undo and the keys** (ADR-450, Phase 19 Task 14a2; 2026-11-04). Seen
+  on the demo venue at 1366 with a keyboard: the slots, a pick, Start and
+  Ready by Enter and Space, Undo back to Preparing, Backspace's recall, one
+  tap on the rail's Recall, the slots after a reload. **Not seen:** a real
+  bump bar (its keys are a keyboard's; a bar that sends other codes would
+  need them mapped), the keys on the wall display at `/kitchen`, a rush of
+  toasts stacking (three at most, over the first cards' heads). **Not
+  done:** the keys cannot reach a dish (ADR-449's dishes are a tap); a
+  recall or an Undo that brings a ticket back New can chime and say New
+  for a minute, as a recall did before.
+
 - **A dish done** (ADR-449, Phase 19 Task 14a1; 2026-11-04). Seen on the
   demo venue at 1366: a dish tapped done and back on the board, the
   order's lines and history, the floor's panel reading Ready for it alone.

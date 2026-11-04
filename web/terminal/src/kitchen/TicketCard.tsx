@@ -131,6 +131,10 @@ interface TicketCardProps {
    * only look. The same function for every card.
    */
   onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => void) | null;
+  /** Its key, 1 to 9, when the device has a keyboard and it is on the page in view (ADR-450). */
+  slot?: number | null;
+  /** Picked by the keys: Enter or Space moves it (ADR-450). */
+  selected?: boolean;
   /** Changed since it was sent (a void or a note): flashing until seen, then said quietly (ADR-446). */
   changed?: ChangeState;
   /** It was seen: by a tap on the CHANGED chip, or anywhere on the card (the board's). The same for every card. */
@@ -156,6 +160,8 @@ export const TicketCard = memo(function TicketCard({
   changed = null,
   onSeen,
   onLine = null,
+  slot = null,
+  selected = false,
 }: TicketCardProps) {
   const tone = useTimerTone(t.sent_at, warnAfter, lateAfter);
   const look = looks[cardTone(stage, tone)];
@@ -170,7 +176,7 @@ export const TicketCard = memo(function TicketCard({
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}`}
+      aria-label={`${whereText(t)}, ${state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
@@ -182,6 +188,9 @@ export const TicketCard = memo(function TicketCard({
         look.card,
         changed === "unseen" &&
           "relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-4 after:ring-inset after:ring-highlight",
+        // Picked by the keys: a ring in the ink, inset a little so a CHANGED frame and the pick both show; a choice is a ring, never an outline (ADR-403).
+        selected &&
+          "relative before:pointer-events-none before:absolute before:inset-1 before:rounded-[inherit] before:ring-4 before:ring-inset before:ring-fg",
       )}
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
@@ -192,6 +201,15 @@ export const TicketCard = memo(function TicketCard({
           <Timer sentAt={t.sent_at} className={look.timer} />
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+          {/* Its key on a keyboard or a bump bar (ADR-450): a key cap, before the state. */}
+          {slot && (
+            <span
+              aria-hidden="true"
+              className="min-w-7 shrink-0 rounded-tight border-2 border-fg-muted px-1.5 text-center text-base font-bold tabular-nums text-fg"
+            >
+              {slot}
+            </span>
+          )}
           <span className={cx(chipShape, stateChip)}>{state}</span>
           {changed === "unseen" && (
             // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.

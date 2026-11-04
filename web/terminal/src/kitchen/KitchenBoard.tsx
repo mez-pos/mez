@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
 import { browserStorage } from "../../../shared/auth/storage";
+import { useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { useRealtime } from "../../../shared/use-realtime";
@@ -56,7 +57,11 @@ import { TicketCard } from "./TicketCard";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
+import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
 import { useKitchenBoard } from "./use-kitchen-board";
+
+/** How long a move's Undo is offered (ADR-450). */
+const UNDO_MS = 5000;
 
 /** How long a board left on a later page waits, untouched, before it shows the oldest again. */
 const BACK_TO_OLDEST_MS = 60_000;
@@ -180,12 +185,67 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     ready: board.recall,
   };
 
-  const run = (t: KitchenTicketResponse, stage: CardStage) => {
-    if (tapHeld(movedAt.current)) return;
+  // A move that takes a cook's work back says so for five seconds, with Undo (ADR-450): a ticket marked
+  // ready by a wet tap, or recalled by one, is put back as it was, in place of asking for a second tap.
+  const toast = useToast();
+  const readies = (stage: CardStage) => stage === "preparing" || (stage === "fresh" && prefs.skipPreparing);
+  // What an Undo, offered by a toast made earlier, reads at the time it is tapped: the board as it is now.
+  const busyRef = useRef(busy);
+  const latestBoard = useRef({ making, ready: cols.ready });
+  useEffect(() => {
+    busyRef.current = busy;
+    latestBoard.current = { making, ready: cols.ready };
+  });
+  // Each ticket's moves, counted: an Undo is for the move it was offered after, and not once the ticket has
+  // moved again, here by another tap or a key (an older toast still showing), or on another screen.
+  const moves = useRef(new Map<string, number>());
+  const undo = (t: KitchenTicketResponse, stage: CardStage, move: number) => {
     const id = ticketId(t);
+    if (busyRef.current !== null || !canWork) return;
+    const where = whereText(t);
+    const now = latestBoard.current;
+    const still = stage === "ready" ? now.making.some((m) => ticketId(m) === id) : now.ready.some((r) => ticketId(r) === id);
+    if (moves.current.get(id) !== move || !still) {
+      setError(`${where} has moved since: nothing to undo.`);
+      return;
+    }
+    moves.current.set(id, move + 1);
+    setBusy(id);
+    setError(null);
+    // Ready undone is the ticket back as it was: new, or picked up again; a recall undone is on the pass again.
+    if (stage === "ready") {
+      board
+        .bump(t)
+        .catch((err: unknown) => setError(moveFailure(err, where)))
+        .finally(() => setBusy(null));
+      return;
+    }
+    board
+      .recall(t)
+      .then(() =>
+        stage === "preparing"
+          ? board.start(t).catch(() => {
+              // Half done: back on the board, not picked up again. Saying "did not move" would ask for a tap that moved it twice.
+              setError(`${where} is back on the board, not started: tap Start.`);
+            })
+          : undefined,
+      )
+      .catch((err: unknown) => setError(moveFailure(err, where)))
+      .finally(() => setBusy(null));
+  };
+  const run = (t: KitchenTicketResponse, stage: CardStage, held = true) => {
+    if (held && tapHeld(movedAt.current)) return;
+    const id = ticketId(t);
+    const move = (moves.current.get(id) ?? 0) + 1;
+    moves.current.set(id, move);
     setBusy(id);
     setError(null);
     acts[stage](t)
+      .then(() => {
+        const offer = { durationMs: UNDO_MS, button: { label: "Undo", run: () => undo(t, stage, move) } };
+        if (readies(stage)) toast(`${whereText(t)} marked ready`, { tone: "success", ...offer });
+        else if (stage === "ready") toast(`${whereText(t)} back on the board`, offer);
+      })
       .catch((err: unknown) => setError(moveFailure(err, whereText(t))))
       .finally(() => setBusy(null));
   };
@@ -221,6 +281,72 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   }, []);
 
   const beyond = making.filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) > shown);
+
+  // The keys (ADR-450): a keyboard or a bump bar picks a ticket by its slot, 1 to 9 on the page in view, or
+  // steps to it, and moves it as its button would. The slots show once a key has been pressed, and stay on
+  // a device that has a keyboard.
+  const [keyboard, setKeyboard] = useState(() => readKeyboard(browserStorage("local")));
+  const [picked, setPicked] = useState<string | null>(null);
+  const slots = making
+    .filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) === shown)
+    .slice(0, SLOTS)
+    .map(ticketId);
+  const selected = picked !== null && making.some((t) => ticketId(t) === picked) ? picked : null;
+  // A pick whose ticket left the board is let go, so an Undo that brings it back does not bring the pick.
+  if (picked !== null && selected === null && board.data) setPicked(null);
+  const keyMovedAt = useRef(0);
+  const onKey = (e: KeyboardEvent) => {
+    const on = e.target instanceof HTMLElement ? e.target : null;
+    const focus = {
+      field: on !== null && (on.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(on.tagName)),
+      button: on?.closest("button") != null,
+      onTicket: on?.closest("[data-ticket]") != null,
+    };
+    if (!boardTakes(e.key, focus, selected !== null, { modifier: e.ctrlKey || e.metaKey || e.altKey, repeat: e.repeat })) return;
+    // A key is a touch: the board left on a page by keys alone does not go back to the oldest under them.
+    touchedAt.current = Date.now();
+    if (!keyboard) {
+      setKeyboard(true);
+      writeKeyboard(browserStorage("local"));
+    }
+    const move = keyMove(e.key, { order: making.map(ticketId), slots, selected, lastReady: cols.ready[0] ? ticketId(cols.ready[0]) : null });
+    if (!move) return;
+    e.preventDefault();
+    if (move.kind === "clear") return setPicked(null);
+    if (move.kind === "select") {
+      setPicked(move.id);
+      const page = paging.pageOf.get(move.id) ?? 0;
+      if (page !== shown) setPage(page);
+      return;
+    }
+    if (busy !== null || !canWork) return;
+    // Two presses inside the hold are one: a double Enter does not take a ticket from New past Preparing.
+    if (tapHeld(keyMovedAt.current)) return;
+    keyMovedAt.current = Date.now();
+    if (move.kind === "recall") {
+      const t = cols.ready.find((r) => ticketId(r) === move.id);
+      if (t) run(t, "ready", false);
+      return;
+    }
+    const t = making.find((m) => ticketId(m) === move.id);
+    if (!t) return;
+    // A pick on a page not in view is shown first: Enter moves only what the cook can see.
+    const page = paging.pageOf.get(move.id) ?? 0;
+    if (page !== shown) {
+      setPage(page);
+      return;
+    }
+    run(t, stageOf(t), false);
+  };
+  const latestKey = useRef(onKey);
+  useEffect(() => {
+    latestKey.current = onKey;
+  });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => latestKey.current(e);
+    window.addEventListener("keydown", listen);
+    return () => window.removeEventListener("keydown", listen);
+  }, []);
   const pager =
     paging.pages > 1
       ? {
@@ -318,6 +444,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
                 disabled={busy !== null}
                 onAct={canWork ? act : null}
                 onLine={canWork ? markLine : null}
+                slot={keyboard ? slots.indexOf(id) + 1 || null : null}
+                selected={selected === id}
                 isNew={newIds.has(id)}
                 chip={ticketChip(t, (n) => courseName(n))}
                 skipPreparing={prefs.skipPreparing}

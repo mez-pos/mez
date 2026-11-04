@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 13c2: the board's sounds**, 2026-11-04 (ADR-448), which
+finishes Task 13. Four sounds, four shapes: rising for a new ticket,
+falling for a void, a level knock for a ticket changed after it was sent,
+three low notes when a ticket turns late and every minute while any is
+(**Late reminder**, a switch in the foot, on to start, only with Sound
+on). One sound a read, the void's before the change's.
+
 **Phase 19, Task 13c1: each station's minutes**, 2026-11-04 (ADR-447).
 Task 13c is split in two (minutes; sounds). A station keeps its own
 Waiting and Late minutes (migration 00062; a kitchen's 8 and 15, the

@@ -5,11 +5,12 @@
 // the foot, its tickets a tap to recall. ADR-091's Ready column retires: a
 // pass that is a third of the screen when it is empty wasted the screen.
 //
-// Recall undoes a cook's work, so it asks for a second tap: one wet tap is not
-// enough (KDS-15).
+// Recall is one tap, and the board offers Undo for five seconds after it, as
+// after Ready (Phase 19 Task 14a2, ADR-450), in place of asking for a second
+// tap (KDS-15): a wet tap is undone, and a deliberate one is not slowed.
 
 import { ConciergeBellIcon, Undo2Icon } from "lucide-react";
-import { memo, useEffect, useState, type ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
@@ -17,29 +18,6 @@ import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
 import { agoText, passLines, whereParts, whereText } from "./kitchen-logic";
-
-/** How long Recall waits for its second tap. */
-const recallArmedMs = 4000;
-
-/** A tap that arms, and a second within four seconds that acts. */
-function useArmed(): [boolean, () => boolean] {
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const timer = setTimeout(() => setArmed(false), recallArmedMs);
-    return () => clearTimeout(timer);
-  }, [armed]);
-  // True when this tap is the second: the caller acts.
-  const tap = () => {
-    if (!armed) {
-      setArmed(true);
-      return false;
-    }
-    setArmed(false);
-    return true;
-  };
-  return [armed, tap];
-}
 
 /** "Ready 2m": it counts in minutes, so it looks every fifteen seconds. */
 function ReadyFor({ readyAt, className }: { readyAt: string | undefined; className?: string }) {
@@ -107,7 +85,6 @@ interface PassCardProps {
 
 /** A ticket on the pass: where it goes, how long it has been ready, what it holds, and Recall. */
 const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }: PassCardProps) {
-  const [armed, tap] = useArmed();
   const where = whereParts(t);
   return (
     <article aria-label={`${whereText(t)}, ready`} className="rounded-card border border-chip-success-border bg-raised p-3 short:p-2.5">
@@ -124,15 +101,14 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }:
         <button
           type="button"
           disabled={disabled}
-          onClick={() => tap() && onRecall(t)}
+          onClick={() => onRecall(t)}
           className={cx(
-            "mt-2.5 flex min-h-tap w-full items-center justify-center gap-2 rounded-button border text-lg font-semibold disabled:opacity-50 short:mt-2",
+            "mt-2.5 flex min-h-tap w-full items-center justify-center gap-2 rounded-button border border-line-strong bg-raised text-lg font-semibold hover:bg-raised-high disabled:opacity-50 short:mt-2",
             focusButton,
-            armed ? "border-highlight bg-highlight text-highlight-fg" : "border-line-strong bg-raised hover:bg-raised-high",
           )}
         >
           <Undo2Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-          {busy ? "Recalling" : armed ? "Tap again to recall" : "Recall"}
+          {busy ? "Recalling" : "Recall"}
         </button>
       )}
     </article>
@@ -142,7 +118,7 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }:
 /**
  * The pass as a strip under 1280px (tokens.md: "On the pass: T3, T11 ·
  * Recall"): one line above the foot, each ticket a 48px button that recalls
- * it on a second tap. It scrolls sideways when the pass is fuller than the
+ * it, with Undo after (ADR-450). It scrolls sideways when the pass is fuller than the
  * line, so no ticket is out of reach. The board's pages sit at its right end
  * (Task 12b). Drawn only when it has either.
  */
@@ -175,22 +151,15 @@ export function PassStrip({ ready, busy, disabled, onRecall, trailing }: PassStr
   );
 }
 
-/** One ticket on the strip: where it goes and how long ready; a tap arms Recall, a second recalls. */
+/** One ticket on the strip: where it goes and how long ready; a tap recalls it, with Undo after (ADR-450). */
 const PassChip = memo(function PassChip({ ticket: t, busy, disabled, onRecall }: PassCardProps) {
-  const [armed, tap] = useArmed();
   const where = whereText(t);
   const body = (
     <>
       {/* Said aloud first, as the button's name; the eye has the hand's place already. */}
-      {onRecall && !armed && !busy && <span className="sr-only">Recall </span>}
+      {onRecall && !busy && <span className="sr-only">Recall </span>}
       <span className="font-title text-lg">{where}</span>
-      {busy ? (
-        <span className="text-base">Recalling</span>
-      ) : armed ? (
-        <span className="text-base">Tap again to recall</span>
-      ) : (
-        <ReadyFor readyAt={t.ready_at} className="text-base" />
-      )}
+      {busy ? <span className="text-base">Recalling</span> : <ReadyFor readyAt={t.ready_at} className="text-base" />}
     </>
   );
   if (!onRecall) {
@@ -200,11 +169,10 @@ const PassChip = memo(function PassChip({ ticket: t, busy, disabled, onRecall }:
     <button
       type="button"
       disabled={disabled}
-      onClick={() => tap() && onRecall(t)}
+      onClick={() => onRecall(t)}
       className={cx(
-        "flex min-h-tap items-center gap-2 whitespace-nowrap rounded-button border px-3 disabled:opacity-50",
+        "flex min-h-tap items-center gap-2 whitespace-nowrap rounded-button border border-chip-success-border bg-raised px-3 hover:bg-raised-high disabled:opacity-50",
         focusButton,
-        armed ? "border-highlight bg-highlight text-highlight-fg" : "border-chip-success-border bg-raised hover:bg-raised-high",
       )}
     >
       {body}

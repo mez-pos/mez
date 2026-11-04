@@ -50,29 +50,33 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
+**Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
+finishes Task 14a. Ready and Recall are one tap each, with "T6 marked
+ready · Undo" (or "back on the board") for five seconds, in place of
+Recall's second tap. The keys: 1 to 9 pick a slot on the page, the
+arrows step, Enter or Space move the pick, Backspace recalls the newest on
+the pass, Escape lets go; the slots show once a key is pressed, kept on
+the device.
+Before it, **Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
 split in two (a dish done; Undo and the keys), and the ticket readying
 itself when every dish is done moved to 14b as a station's setting. A
 `ticket.line_done` event (done or not, each an event, domain tests); on
 the board a dish is a 48px button, done in green with DONE, never struck;
 the order's lines carry `done`, and the till's rail, the floor's panel
 and the waiter say the dish is Ready while the rest are made.
-Before it, **Phase 19, Task 13c2: the board's sounds**, 2026-11-04 (ADR-448), which
-finishes Task 13. Four sounds, four shapes: rising for a new ticket,
-falling for a void, a level knock for a ticket changed after it was sent,
-three low notes when a ticket turns late and every minute while any is
-(**Late reminder**, a switch in the foot, on to start, only with Sound
-on). One sound a read, the void's before the change's.
 
 ## Next task
 
-**Phase 19, Task 14a2: Kitchen: Undo and the keys.** A five-second "T6
-marked ready · Undo" toast in place of two-tap Recall (the rail's and the
-strip's Recall, `PassRail.tsx`, KDS-15); keys 1 to 9, Enter, Space,
-Backspace and the arrows, slot numbers drawn when a keyboard is present
-(any USB bump bar is a keyboard). A dish is a button now (ADR-449): the
-keys need a way to it, or say they move whole tickets only. The walks are
-in the scratchpad of session 2fbf9f7d (`lines14.mjs`, `states13.mjs`).
+**Phase 19, Task 14b: Kitchen: roles.** The Expo station kind: every
+ticket with each line's station state ("Kitchen · Ready", "Bar ·
+Preparing", and a dish done, ADR-449) and one Served bump that clears the
+pass everywhere; Skip preparing kept per station, not per device (KDS-20),
+and beside it the station's "Ready when every dish is done" (ADR-449's
+ticket readying itself), both on the back office's stations card with the
+minutes (ADR-447, `SetupModals.tsx`); the done drawer. Then a beta: the
+till and the kitchen in the new language. Likely larger than one session:
+split it first. The walks are in the scratchpad of session 2fbf9f7d
+(`keys14.mjs`, `lines14.mjs`, `timing13.mjs`).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -329,4 +333,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 14a1 done, ADR-426 to ADR-449; Task 14a2 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 14a done, ADR-426 to ADR-450; Task 14b next)

@@ -85,12 +85,12 @@ type gets smaller.
   width (300px at 1366, 380 at 1920) beside the board: "On the pass" and the
   count in green, then a card for each: where it goes (the daily number
   large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
-  ("2× Cappuccino · 1× Masala chai"), and **Recall**, 48px, which asks for a
-  second tap ("Tap again to recall", 4 s, KDS-15). "The pass is clear." when
+  ("2× Cappuccino · 1× Masala chai"), and **Recall**, 48px, one tap, with
+  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap). "The pass is clear." when
   empty. Under it **Coming next**, then the board's pages. **Under 1280px a
   strip** above the foot, drawn when something is on the pass or the board
   has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
-  2m", that recalls it on a second tap, scrolling sideways rather than hide
+  2m", that recalls it in one tap, with Undo after, scrolling sideways rather than hide
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
   (K2, ADR-443), at 1024 as at 1920: **Change station**; then the kit's
@@ -240,9 +240,15 @@ differs.
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
 | Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
 | Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done` | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449) |
-| Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen |
+| Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen; "T6 marked ready · Undo" for 5 s (ADR-450) |
+| Undo (the toast) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
-| Recall (the rail, or a ticket on the strip) | Asks for a second tap: "Tap again to recall", for 4 s (KDS-15); then `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age |
+| Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age; "T6 back on the board · Undo" for 5 s |
+| 1 to 9 | Picks the ticket in that slot on the page in view | | A ring in the ink inside its edge (ADR-450) |
+| Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
+| Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
+| Backspace | Recalls the newest ticket on the pass | `ticket.recalled` | With its Undo |
+| Escape | Lets go of the pick | | |
 | 4 more, Oldest | Pages the board | | The next page, or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
@@ -253,7 +259,19 @@ differs.
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 
 One move at a time: while one is on its way every button waits, and its own
-says "Starting", "Marking" or "Recalling". A tap within 700 ms of the board
+says "Starting", "Marking" or "Recalling". **The keys** (Task 14a2,
+ADR-450): a keyboard or a bump bar, which is one, moves the board without a
+hand on the glass. The first of its keys shows each ticket's slot, a key cap
+1 to 9 before its state on the page in view, and the device keeps that it
+has a keyboard (`mez.kitchen.keyboard`), so a bump bar's display shows its
+slots from the start. The keys move whole tickets; a dish is done by a tap
+(ADR-449). Enter and Space on a ticket's own button (the focus a tap
+leaves) move the pick when there is one; any other focused button keeps
+them, so the toast's Undo is reached by Tab. A key move names its ticket,
+so it is not held after the board moves, but a held key's repeats move
+nothing and two presses inside 700 ms are one. A pick on a page not in
+view is shown before Enter moves it. An Undo is for its own move: once the
+ticket has moved again it says "T6 has moved since: nothing to undo." A tap within 700 ms of the board
 moving is not taken: it is a double tap landing on the card that slid into
 place (KDS-3, ADR-391). On night every action button has a 2px edge in the
 muted ink, 5:1 on the card (KDS-9).

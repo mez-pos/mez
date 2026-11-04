@@ -259,7 +259,7 @@ touches it builds that repository too.
       two-note fall, a sound for a ticket changed after it was sent, a
       reminder every 60 s while any ticket is late (a switch in the foot).
       **Done 2026-11-04 (ADR-448).**
-- [ ] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
+- [x] **Task 14a - Kitchen: hands.** A five-second "T6 marked ready · Undo"
   toast in place of two-tap Recall; tap a line to strike it done, the
   ticket readying itself when every line is struck (a setting); keys 1 to
   9, Enter, Space, Backspace and the arrows, slot numbers drawn when a
@@ -272,10 +272,10 @@ touches it builds that repository too.
     green with DONE, never struck: struck is a void's), the order's lines
     `done`, Ready on the till's rail, the floor's panel and the waiter's
     screen while the rest are made. **Done 2026-11-04 (ADR-449).**
-  - [ ] **14a2 - Undo and the keys.** The five-second "T6 marked ready ·
+  - [x] **14a2 - Undo and the keys.** The five-second "T6 marked ready ·
     Undo" toast in place of two-tap Recall; keys 1 to 9, Enter, Space,
     Backspace and the arrows, slot numbers drawn when a keyboard is
-    present.
+    present. **Done 2026-11-04 (ADR-450).**
 - [ ] **Task 14b - Kitchen: roles.** The Expo station kind: every ticket
   with each line's station state and one Served bump that clears the pass
   everywhere; Skip preparing kept per station, not per device (KDS-20),
