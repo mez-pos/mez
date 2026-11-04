@@ -70,7 +70,8 @@ by one rule with the board's CHANGED (`State.TicketsChangedBy`).
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16b: the logo on paper.** A 1-bit bitmap
+alongside: **Phase 19, Task 16b1: the logo on paper** (16b is split in
+two: the server and paper; the back office). A 1-bit bitmap
 uploaded in the back office, printed as a raster above the venue's name
 on the receipt (ADR-079 revisited; the builder gains `GS v 0`). Its
 layout is `internal/device/escpos/receipt.go`; the receipt's settings
