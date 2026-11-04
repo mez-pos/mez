@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // An invoice's e-bill link (Phase 19 Task 15d1): the part of an address that
@@ -41,4 +42,15 @@ func ValidLink(s string) bool {
 		}
 	}
 	return true
+}
+
+// EBillAddress is where an invoice's e-bill opens (Phase 19 Task 15d2a):
+// the guest app at the venue's public address, "https://cafe.example/order/",
+// then r/ and the link. Empty where either is: a venue no phone can reach
+// from outside, or an invoice with no link, has no e-bill to point at.
+func EBillAddress(guestApp, link string) string {
+	if guestApp == "" || !ValidLink(link) {
+		return ""
+	}
+	return strings.TrimRight(guestApp, "/") + "/r/" + link
 }

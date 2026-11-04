@@ -65,6 +65,19 @@ func Encode(data []byte) (Code, error) {
 	return encode(data, version, -1), nil
 }
 
+// SizeFor is how many modules a side the code of n bytes is: the smallest
+// version that holds them at level M, seventeen modules and four a
+// version. A printer that draws its own QR (ESC/POS) chooses the same, so a
+// layout can size its modules to the paper before it sends anything (Phase
+// 19 Task 15d2a). False past MaxBytes.
+func SizeFor(n int) (int, bool) {
+	version, ok := versionFor(n)
+	if !ok {
+		return 0, false
+	}
+	return 17 + 4*version, true
+}
+
 // encode draws data at a version that holds it. mask is 0 to 7, or -1 for
 // the one that scores best.
 func encode(data []byte, version, mask int) Code {

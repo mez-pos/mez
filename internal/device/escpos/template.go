@@ -22,8 +22,9 @@ type Template struct {
 	// a phone number. Footer is printed last: thanks, a Wi-Fi password.
 	Header []string
 	Footer []string
-	// HideBarcode drops the invoice number's barcode, so a refund cannot scan
-	// the guest's copy. HideOrderRef drops the order's id under the date; the
+	// HideBarcode drops the code at an invoice's foot: its e-bill's QR, or
+	// where it has none the number's barcode, so a refund cannot scan the
+	// guest's copy (Phase 19 Task 15d2a). HideOrderRef drops the order's id under the date; the
 	// table number stays. HideModifiers drops the choices under each line.
 	HideBarcode   bool
 	HideOrderRef  bool

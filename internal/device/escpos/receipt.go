@@ -34,6 +34,11 @@ type Receipt struct {
 	// for what is due, read by the guest's phone. Empty prints none, and an
 	// invoice, which is paid, never prints it.
 	PayLink string
+	// EBill is the invoice's one QR (Phase 19 Task 15d2a): where its
+	// e-bill opens on a guest's phone, in place of the number's barcode.
+	// Empty (no address guests reach from outside) prints the barcode; a
+	// bill before payment never prints it.
+	EBill string
 }
 
 // Layout lays the receipt out for p and ends it with a partial cut.
@@ -185,9 +190,17 @@ func (r Receipt) footer(b *Builder, p Paper) {
 			b.Line(l)
 		}
 	} else if !r.Template.HideBarcode {
-		// The number as a barcode, so a refund or a reprint can scan the
-		// guest's copy instead of typing it.
-		b.Barcode(Printable(r.InvoiceNo), 60)
+		// The one code at the foot: the e-bill, where guests reach the
+		// venue from outside; else the number as a barcode, so a refund or
+		// a reprint can scan the guest's copy instead of typing it.
+		if module, fits := qrModule(p, r.EBill); r.EBill != "" && fits {
+			for _, l := range wrap("Scan to keep this bill on your phone", w) {
+				b.Line(l)
+			}
+			b.QR(r.EBill, module, QRMedium).Feed(1)
+		} else {
+			b.Barcode(Printable(r.InvoiceNo), 60)
+		}
 	}
 	for _, l := range textLines(r.Template.Footer, w) {
 		b.Line(l)

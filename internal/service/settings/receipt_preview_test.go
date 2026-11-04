@@ -25,7 +25,7 @@ func TestPreviewReceiptUnderTheVenueAndTheDraft(t *testing.T) {
 		HideModifiers: true,
 	}
 	for _, mm := range []struct{ paper, columns int }{{80, 48}, {58, 32}} {
-		p, err := s.PreviewReceipt(ctx, 1, in, mm.paper, 0, false)
+		p, err := s.PreviewReceipt(ctx, 1, in, PreviewOptions{PaperMM: mm.paper})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -53,7 +53,7 @@ func TestPreviewReceiptUnderTheVenueAndTheDraft(t *testing.T) {
 
 func TestPreviewReceiptDescribesEachLine(t *testing.T) {
 	s, _ := newService(t)
-	p, err := s.PreviewReceipt(context.Background(), 1, ReceiptInput{}, 80, 0, false)
+	p, err := s.PreviewReceipt(context.Background(), 1, ReceiptInput{}, PreviewOptions{PaperMM: 80})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestPreviewReceiptDescribesEachLine(t *testing.T) {
 		}
 	}
 	// With the barcode off there is none.
-	p, err = s.PreviewReceipt(context.Background(), 1, ReceiptInput{HideBarcode: true}, 80, 0, false)
+	p, err = s.PreviewReceipt(context.Background(), 1, ReceiptInput{HideBarcode: true}, PreviewOptions{PaperMM: 80})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +118,7 @@ func TestPreviewReceiptRefusesWhatASaveWould(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			s, _ := newService(t)
-			_, err := s.PreviewReceipt(context.Background(), 1, tt.in, tt.paper, 0, false)
+			_, err := s.PreviewReceipt(context.Background(), 1, tt.in, PreviewOptions{PaperMM: tt.paper})
 			var inv *Invalid
 			if !errors.As(err, &inv) || inv.Field != tt.field {
 				t.Fatalf("err = %v, want a refusal of %q", err, tt.field)
@@ -126,7 +126,7 @@ func TestPreviewReceiptRefusesWhatASaveWould(t *testing.T) {
 		})
 	}
 	s, _ := newService(t)
-	if _, err := s.PreviewReceipt(context.Background(), 99, ReceiptInput{}, 80, 0, false); !errors.Is(err, ErrNoVenue) {
+	if _, err := s.PreviewReceipt(context.Background(), 99, ReceiptInput{}, PreviewOptions{PaperMM: 80}); !errors.Is(err, ErrNoVenue) {
 		t.Errorf("an unknown venue: %v", err)
 	}
 }
@@ -134,7 +134,7 @@ func TestPreviewReceiptRefusesWhatASaveWould(t *testing.T) {
 func TestPreviewReceiptSavesNothing(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
-	if _, err := s.PreviewReceipt(ctx, 1, ReceiptInput{Header: []string{"Unit 4"}, Footer: []string{"Thanks"}, HideBarcode: true}, 80, 0, false); err != nil {
+	if _, err := s.PreviewReceipt(ctx, 1, ReceiptInput{Header: []string{"Unit 4"}, Footer: []string{"Thanks"}, HideBarcode: true}, PreviewOptions{PaperMM: 80}); err != nil {
 		t.Fatal(err)
 	}
 	o, _ := s.Read(ctx, 1)
@@ -152,7 +152,7 @@ func TestPreviewReceiptUnderNoTax(t *testing.T) {
 	if _, err := d.Writer().ExecContext(ctx, `UPDATE venues SET tax_profile = 'none', tax_registration_id = '' WHERE id = 1`); err != nil {
 		t.Fatal(err)
 	}
-	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, 80, 0, false)
+	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, PreviewOptions{PaperMM: 80})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -190,3 +190,23 @@ func TestSVG(t *testing.T) {
 		t.Errorf("%d modules painted, %d dark", len(painted), dark)
 	}
 }
+
+// TestSizeFor: the modules a side of a code for its bytes, the same as the
+// code Encode draws, from version 1 to version 40.
+func TestSizeFor(t *testing.T) {
+	for _, n := range []int{1, 14, 15, 106, 362, 363, 1000, MaxBytes} {
+		size, ok := SizeFor(n)
+		code, err := Encode(make([]byte, n))
+		if !ok || err != nil || size != code.Size {
+			t.Errorf("SizeFor(%d) = %d, %v; Encode drew %d (%v)", n, size, ok, code.Size, err)
+		}
+	}
+	for n, want := range map[int]int{14: 21, 15: 25, 362: 73, MaxBytes: 177} {
+		if got, _ := SizeFor(n); got != want {
+			t.Errorf("SizeFor(%d) = %d, want %d", n, got, want)
+		}
+	}
+	if _, ok := SizeFor(MaxBytes + 1); ok {
+		t.Error("a code past version 40")
+	}
+}

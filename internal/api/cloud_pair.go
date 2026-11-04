@@ -63,6 +63,18 @@ func (s *Server) public() string {
 	return s.publicURL
 }
 
+// guestApp is the guest app at the venue's public address,
+// "https://cafe.example/order/", or empty where guests cannot reach the
+// venue from outside: where an invoice's e-bill opens (Phase 19 Task
+// 15d2a), as a table's code leads to the same app at the same address.
+func (s *Server) guestApp() string {
+	public := strings.TrimRight(s.public(), "/")
+	if public == "" || s.guestMount == "" {
+		return ""
+	}
+	return public + s.guestMount
+}
+
 // cloudPairRequest is a pairing code as the owner typed it. Spaces, hyphens
 // and lower case are taken as written.
 type cloudPairRequest struct {

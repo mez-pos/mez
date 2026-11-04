@@ -34,3 +34,20 @@ func TestALink(t *testing.T) {
 		}
 	}
 }
+
+// TestEBillAddress: the guest app's public address, r/ and the link; none
+// without the address or a link.
+func TestEBillAddress(t *testing.T) {
+	const link = "0001abcdef10203040ff"
+	for _, tt := range []struct{ app, link, want string }{
+		{"https://nofiltr.mezpos.com/order/", link, "https://nofiltr.mezpos.com/order/r/" + link},
+		{"https://cafe.example/order", link, "https://cafe.example/order/r/" + link},
+		{"", link, ""},
+		{"https://cafe.example/order/", "", ""},
+		{"https://cafe.example/order/", "not-a-link", ""},
+	} {
+		if got := invoice.EBillAddress(tt.app, tt.link); got != tt.want {
+			t.Errorf("EBillAddress(%q, %q) = %q, want %q", tt.app, tt.link, got, tt.want)
+		}
+	}
+}

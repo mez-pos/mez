@@ -92,6 +92,11 @@ type Options struct {
 	// Random is where pickup codes are drawn from (ADR-249). Nil is
 	// crypto/rand.
 	Random io.Reader
+	// GuestApp is the guest app at the venue's public address, asked as
+	// each command prints, since a venue paired to mez Cloud gains one
+	// while running (ADR-320). Nil, or empty, is none: an invoice's receipt
+	// then carries its barcode and no e-bill QR (Phase 19 Task 15d2a).
+	GuestApp func() string
 }
 
 // PrintQueue is the print queue as the order service needs it: woken after
@@ -110,6 +115,7 @@ type Service struct {
 	onChange  func(venueID int64)
 	canCharge bool
 	random    io.Reader
+	publicApp func() string
 	// accepting is held while a request is accepted, so two tills
 	// accepting at one table cannot each open it a ticket.
 	accepting sync.Mutex
@@ -134,8 +140,17 @@ func New(opts Options) (*Service, error) {
 	}
 	return &Service{
 		db: opts.DB, clock: opts.Clock, publisher: opts.Publisher, log: opts.Log, prints: opts.Prints, onChange: opts.OnChange,
-		canCharge: opts.CanCharge, random: opts.Random,
+		canCharge: opts.CanCharge, random: opts.Random, publicApp: opts.GuestApp,
 	}, nil
+}
+
+// guestApp is the guest app at the venue's public address as it stands
+// now, or empty for none.
+func (s *Service) guestApp() string {
+	if s.publicApp == nil {
+		return ""
+	}
+	return s.publicApp()
 }
 
 // Meta is who is asking, from where, and the idempotency key if they sent
@@ -229,7 +244,7 @@ func (s *Service) run(ctx context.Context, meta Meta, orderID int64, name string
 			if s.prints != nil {
 				n, err := printing.Plan(ctx, q, printing.Input{
 					VenueID: meta.VenueID, OrderID: tx.OrderID, PublicID: tx.PublicID, Location: v.Location,
-					State: next, Appended: appended, UPI: v.UPI,
+					State: next, Appended: appended, UPI: v.UPI, GuestApp: s.guestApp(),
 					Stream: func(ctx context.Context) ([]order.Event, error) { return tx.Events(ctx, 0) },
 				}, at)
 				queued = n

@@ -103,7 +103,9 @@ func (s *Server) previewReceipt(w http.ResponseWriter, r *http.Request) {
 	if !s.decode(w, r, &req) {
 		return
 	}
-	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), req.PaperMM, req.Columns, req.Bill)
+	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), settings.PreviewOptions{
+		PaperMM: req.PaperMM, Columns: req.Columns, Bill: req.Bill, GuestApp: s.guestApp(),
+	})
 	if err != nil {
 		s.writeSettingsError(w, r, err)
 		return

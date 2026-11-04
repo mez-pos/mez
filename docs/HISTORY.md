@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15c: round-off and the bill's QR**, 2026-11-04
+(ADR-459). A receipt settled with cash rounding prints "Round off" over
+its double rule and a TOTAL of what was paid (`RoundedTotal`), as do the
+till's invoice and the guest's receipt (`rounding`, `total` as paid). A
+bill before payment at a venue with a UPI address prints "Scan to pay by
+UPI" and one QR, `upi://pay` for what is due noted "Order #0142"
+(`printing.PayLink`, the venue's `UPIAccount` carried in), its module
+sized to the link and the roll. `Replay` draws a QR as a line; the
+preview's **Shows** offers the bill.
+
 **Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
 (ADR-458), which finishes Task 15b. A printer's line, `line_columns`
 (migration 00066; 48 or 42 on 80mm, 32 on 58mm, every printer from before

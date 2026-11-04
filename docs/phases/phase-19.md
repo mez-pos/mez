@@ -390,13 +390,13 @@ touches it builds that repository too.
       phone (9b moved it here). Split in two (2026-11-04): the paper's QR
       needs the public address in the order service; the panel's needs
       an endpoint and a sheet.
-      - [ ] **15d2a - The e-bill on paper.** The invoice's QR of its
+      - [x] **15d2a - The e-bill on paper.** The invoice's QR of its
         e-bill address (the guest app's public address, `/order/r/`, its
         link) in place of the barcode where the venue has a public
         address, on a receipt, a duplicate and one printed on asking;
         the barcode where it has none; sized by the domain's QR (one
         table of capacities, not two); the preview's paid invoice with
-        it.
+        it. **Done 2026-11-04 (ADR-461).**
       - [ ] **15d2b - Send the e-bill.** The paid panel's third receipt
         choice: the e-bill's QR on the till's screen, drawn by the
         server, for the guest's phone; none offered without a public

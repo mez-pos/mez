@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/tunnel"
+	"github.com/mez-pos/mez/web"
 )
 
 // pairingUse is what the server makes of the venue's pairing (ADR-319).
@@ -152,6 +154,20 @@ func (l *venueLink) publicURL() string {
 		return p.PublicURL()
 	}
 	return ""
+}
+
+// guestAppAt is the guest app at the venue's public address as it stands
+// when asked, "https://cafe.example/order/", or empty when guests cannot
+// reach the venue from outside: where an invoice's e-bill opens (Phase 19
+// Task 15d2a), as table codes lead to the same app at the same address.
+func guestAppAt(publicURL func() string) func() string {
+	return func() string {
+		u := strings.TrimRight(publicURL(), "/")
+		if u == "" {
+			return ""
+		}
+		return u + web.MountGuest
+	}
 }
 
 // syncFloor is the fastest a backup may send when it goes to the bucket

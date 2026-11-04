@@ -102,8 +102,8 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
       <div className="flex flex-col">
         <p className="text-base font-semibold">Print</p>
         <CheckField
-          label="The invoice number as a barcode"
-          hint="So a refund can scan the guest's copy instead of typing the number."
+          label="The code at the foot"
+          hint="Where guests reach the venue from outside, the e-bill's QR, so they keep the bill on their phone; otherwise the number as a barcode, so a refund can scan the guest's copy."
           checked={form.barcode}
           disabled={busy}
           onChange={(barcode) => set({ barcode })}

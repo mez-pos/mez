@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/device/escpos"
+	"github.com/mez-pos/mez/internal/domain/invoice"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	"github.com/mez-pos/mez/internal/service/printing"
 )
@@ -24,7 +25,8 @@ type ReceiptInput struct {
 	Header []string `json:"header"`
 	Footer []string `json:"footer"`
 	// The three parts of a receipt a venue may leave off, each hidden when
-	// true: the invoice number's barcode, the order's id under the date (the
+	// true: the code at the foot (the e-bill's QR, or the invoice number's
+	// barcode), the order's id under the date (the
 	// table number stays), and the choices under each line. Everything else on
 	// a receipt is the tax profile's, and stays.
 	HideBarcode   bool `json:"hide_barcode"`
@@ -159,15 +161,31 @@ type ReceiptPreview struct {
 	Lines []PreviewLine `json:"lines"`
 }
 
+// PreviewOptions is what a sample receipt is laid out for, and as.
+type PreviewOptions struct {
+	// PaperMM is 80 or 58, and Columns the characters its line holds: 48
+	// or 42 on 80mm; 0 is the paper's usual.
+	PaperMM, Columns int
+	// Bill lays out the bill before payment: no number, what is due, and
+	// the UPI QR the venue's address gives it (Phase 19 Task 15c).
+	Bill bool
+	// GuestApp is the guest app at the venue's public address, or empty:
+	// with one, the paid invoice carries an e-bill QR in place of its
+	// barcode, as a real one does (Phase 19 Task 15d2a).
+	GuestApp string
+}
+
+// sampleLink is the made-up invoice's e-bill link. It opens nothing: a
+// phone that scans the sample is told the receipt is not there.
+const sampleLink = "0000000000000000000a"
+
 // PreviewReceipt lays out a made-up paid bill, under the venue's own name,
-// registration and tax profile and the template in in, for paperMM (80 or 58)
-// at columns to a line (48 or 42 on 80mm; 0 is the paper's usual). With bill,
-// it is the same bill before payment: no number, what is due, and the UPI QR
-// the venue's address gives it (Phase 19 Task 15c).
+// registration and tax profile and the template in in, as opts asks.
 // Nothing is saved. It runs the checks a save runs on the template, so a
 // draft a save would refuse is refused here with the same field and words, and
 // it lays the bill out with the same code that prints a real one.
-func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, paperMM, columns int, bill bool) (ReceiptPreview, error) {
+func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, opts PreviewOptions) (ReceiptPreview, error) {
+	paperMM, columns, bill := opts.PaperMM, opts.Columns, opts.Bill
 	if paperMM != 80 && paperMM != 58 {
 		return ReceiptPreview{}, &Invalid{"paper_mm", "Choose 80mm or 58mm paper."}
 	}
@@ -217,6 +235,8 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 	if bill {
 		sample.InvoiceNo, sample.Tenders, sample.Due = "", nil, sample.Prices.Total
 		sample.PayLink = printing.PayLink(svcorder.UPIAccountOf(v.Name, stored), sample.Prices.Total, sample.OrderRef)
+	} else {
+		sample.EBill = invoice.EBillAddress(opts.GuestApp, sampleLink)
 	}
 	data, err := sample.Layout(paper)
 	if err != nil {

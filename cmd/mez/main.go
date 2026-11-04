@@ -422,6 +422,9 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		// Where the owner says guests pay first, they do only if there is a
 		// gateway for them to pay through (ADR-225).
 		CanCharge: cfg.GatewayEnabled(),
+		// An invoice's receipt carries its e-bill where guests reach the
+		// venue from outside (Phase 19 Task 15d2a).
+		GuestApp: guestAppAt(link.publicURL),
 	})
 	if err != nil {
 		return err

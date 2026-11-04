@@ -50,18 +50,21 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15d1: the e-bill's address**, 2026-11-04 (ADR-460).
-Task 15d is split in two (the address; the e-bill in hand). Every invoice
-has a random link (`invoices.link`, migration 00067: twenty hex digits
-from `invoice.NewLink`, drawn in the issuing transaction; every invoice
-before given one, the register's no-edit guard lifted for that backfill
-and put back); `GET /order/api/r/{link}` (`ReceiptByLink`) answers the
-receipt with no table code, a counter sale's too, within 45 days; the
-guest app shows it alone at `/order/r/<link>` (`LinkedReceipt`).
-Before it, **Phase 19, Task 15c: round-off and the bill's QR**,
-2026-11-04 (ADR-459). "Round off" and a TOTAL as paid on a cash-rounded
-receipt, the till's invoice and the guest's receipt; a bill's UPI QR
-for what is due, sized to the link and the roll; the preview's Shows.
+**Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04 (ADR-461).
+Task 15d2 is split in two (paper; Send the e-bill). Where guests reach
+the venue from outside, an invoice's receipt (original, duplicate, on
+asking) prints "Scan to keep this bill on your phone" and a QR of
+`<public address>/order/r/<link>` in place of the barcode; without a
+public address, the barcode as before. **This changes paper unasked for
+a venue already paired or with `public_url`.** The order service is given
+the guest app's address (`guestAppAt` in `cmd/mez`); printing reads the
+link in the issuing transaction; "The code at the foot" switches either
+off; the preview's paid invoice shows it; escpos sizes QRs by
+`qr.SizeFor` (one table).
+Before it, **Phase 19, Task 15d1: the e-bill's address**, 2026-11-04
+(ADR-460). A random 80-bit link on every invoice (migration 00067, old
+ones backfilled), `GET /order/api/r/{link}`, the guest app's receipt
+alone at `/order/r/<link>`; the access log writes it [link].
 
 ## Next task
 
@@ -69,16 +72,15 @@ for what is due, sized to the link and the roll; the preview's Shows.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15d2a: the e-bill on paper.** Task 15d2 is
-split in two (2026-11-04): 15d2a the invoice's QR of its e-bill address
-(the guest app's public address from `cmd/mez`'s `venueLink.publicURL`
-and `web.MountGuest`, `r/`, `EBillLink`; "" for none, which only a test
-makes) in place of the barcode where the venue has a public address, on
-every receipt of an invoice, sized by `internal/domain/qr` (escpos's
-`qrBytesM` duplicates its capacities), and the preview's paid invoice
-with it; 15d2b **Send the e-bill** on the paid panel, a server-drawn QR
-(as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
-before each.
+alongside: **Phase 19, Task 15d2b: Send the e-bill.** The paid panel's
+third receipt choice (9b's No receipt and Print, ADR-438;
+`web/terminal/src/tender/PaidPanel.tsx`): the invoice's e-bill QR on the
+till's screen for the guest's phone, drawn by the server (an endpoint
+returning the address and its SVG, `internal/domain/qr`'s `SVG`, as
+`t/{code}/bill/upi.svg` draws one; `Server.guestApp()`,
+`invoice.EBillAddress`, `EBillLink`); not offered without a public
+address. It finishes Task 15. Read `docs/02-domain.md` (invoices) before
+it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

@@ -21,7 +21,7 @@ func TestThePreviewLaysOutTheBill(t *testing.T) {
 		}
 		return ""
 	}
-	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, 80, 0, true)
+	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, PreviewOptions{PaperMM: 80, Bill: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestThePreviewLaysOutTheBill(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, mm := range []struct{ paper, columns int }{{80, 48}, {80, 42}, {58, 32}} {
-		p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, mm.paper, mm.columns, true)
+		p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, PreviewOptions{PaperMM: mm.paper, Columns: mm.columns, Bill: true})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -60,7 +60,42 @@ func TestThePreviewLaysOutTheBill(t *testing.T) {
 		}
 	}
 	// The invoice, as before, has none.
-	if p, err = s.PreviewReceipt(ctx, 1, ReceiptInput{}, 80, 0, false); err != nil || qrOf(p) != "" {
+	if p, err = s.PreviewReceipt(ctx, 1, ReceiptInput{}, PreviewOptions{PaperMM: 80}); err != nil || qrOf(p) != "" {
 		t.Errorf("the paid invoice's preview has a QR (%v)", err)
+	}
+}
+
+// TestThePreviewCarriesTheEBill (Phase 19 Task 15d2a): where guests reach
+// the venue from outside, the paid invoice's sample carries an e-bill QR in
+// place of its barcode, as a real one does; where they cannot, the barcode;
+// the bill before payment never carries it.
+func TestThePreviewCarriesTheEBill(t *testing.T) {
+	s, _ := newService(t)
+	ctx := context.Background()
+	const app = "https://cafe.example/order/"
+	codes := func(opts PreviewOptions) (qr string, barcode bool) {
+		t.Helper()
+		p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, l := range p.Lines {
+			if l.QR {
+				qr = l.Text
+			}
+			barcode = barcode || l.Barcode
+		}
+		return qr, barcode
+	}
+	for _, mm := range []int{80, 58} {
+		if qr, barcode := codes(PreviewOptions{PaperMM: mm, GuestApp: app}); qr != app+"r/"+sampleLink || barcode {
+			t.Errorf("%dmm with a public address: QR %q, barcode %v", mm, qr, barcode)
+		}
+	}
+	if qr, barcode := codes(PreviewOptions{PaperMM: 80}); qr != "" || !barcode {
+		t.Errorf("with none: QR %q, barcode %v", qr, barcode)
+	}
+	if qr, _ := codes(PreviewOptions{PaperMM: 80, Bill: true, GuestApp: app}); strings.Contains(qr, "/r/") {
+		t.Errorf("the bill before payment carries the e-bill: %q", qr)
 	}
 }

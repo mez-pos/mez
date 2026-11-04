@@ -134,3 +134,44 @@ func TestAGuestReceiptAddsUpAsPaid(t *testing.T) {
 		t.Errorf("rounded: rounding %+v, total %+v, want -0.05 and the 10.50 paid", got.Rounding, got.Total)
 	}
 }
+
+// TestAnInvoicesReceiptCarriesItsEBill (Phase 19 Task 15d2a): where guests
+// reach the venue from outside, a paid bill's receipt carries one QR, its
+// own invoice's e-bill address, and no barcode; a duplicate printed later
+// carries the same; where they cannot, the barcode as before.
+func TestAnInvoicesReceiptCarriesItsEBill(t *testing.T) {
+	_, d, w := printingService(t, true)
+	app := ""
+	s, err := New(Options{DB: d, Clock: fixedClock{}, Prints: w, GuestApp: func() string { return app }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	m := cashier("")
+
+	plain := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, plain, dosa(1)))
+	must(t)(s.TenderPayment(ctx, m, plain, TenderPayment{Method: order.PaymentCash, Amount: inr(12600)}))
+	page := newestReceipt(t, d)
+	if len(page.Codes) != 1 || !strings.HasPrefix(page.Codes[0], "barcode:INV/") {
+		t.Errorf("with no public address: codes %v, want the barcode", page.Codes)
+	}
+
+	app = "https://nofiltr.mezpos.com/order/"
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))
+	paid := must(t)(s.TenderPayment(ctx, m, id, TenderPayment{Method: order.PaymentCash, Amount: inr(12600)}))
+	inv := paid.State.Invoices[0]
+	link, err := s.EBillLink(ctx, 1, inv.InvoiceNo)
+	if err != nil || link == "" {
+		t.Fatalf("the link: %q, %v", link, err)
+	}
+	want := "qr:https://nofiltr.mezpos.com/order/r/" + link
+	if page := newestReceipt(t, d); len(page.Codes) != 1 || page.Codes[0] != want {
+		t.Errorf("the receipt's codes %v, want %s alone", page.Codes, want)
+	}
+	must(t)(s.Reprint(ctx, m, id, ReprintInvoice{InvoiceSeq: inv.Seq, Reason: "guest asked", AuthorisedBy: 7}))
+	if page := newestReceipt(t, d); len(page.Codes) != 1 || page.Codes[0] != want {
+		t.Errorf("the duplicate's codes %v, want %s alone", page.Codes, want)
+	}
+}

@@ -230,7 +230,9 @@ Two cards, each saving on its own.
   - **Under the venue's name** and **At the bottom**: up to four lines of 48
     characters each. The printer prints plain letters and digits; text it
     cannot print is refused with the line and the character.
-  - **Print**, three boxes: the invoice number as a barcode, the order
+  - **Print**, three boxes: **The code at the foot** (the e-bill's QR
+    where guests reach the venue from outside, ADR-461, else the invoice
+    number as a barcode; `hide_barcode` turns off either), the order
     reference, the choices under each item.
   - **Preview**, a sunken panel: **Paper**, the printers' three lines (80mm
     at 48 or 42 characters, 58mm at 32; ADR-458); **Shows**, "Paid invoice"

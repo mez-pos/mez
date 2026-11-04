@@ -12,7 +12,9 @@ package printing
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -22,6 +24,7 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/device/printq"
+	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/payment"
@@ -43,6 +46,11 @@ type Input struct {
 	// UPI is where the venue is paid by UPI: a bill before payment carries
 	// a QR of what is due to it (Phase 19 Task 15c). No address, no QR.
 	UPI payment.UPIAccount
+	// GuestApp is the guest app at the venue's public address,
+	// "https://cafe.example/order/", or empty where guests cannot reach the
+	// venue from outside: an invoice's receipt carries a QR of its e-bill
+	// there in place of the barcode (Phase 19 Task 15d2a).
+	GuestApp string
 }
 
 // PayLink is a bill's UPI QR (Phase 19 Task 15c): the upi://pay link for
@@ -142,12 +150,33 @@ func receipt(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	if pl.Prices != nil {
 		r.Prices = *pl.Prices
 	}
+	if r.EBill, err = eBillOf(ctx, tx, in, pl.InvoiceNo); err != nil {
+		return printq.Job{}, err
+	}
 	label := "Receipt " + pl.InvoiceNo
 	if dup {
 		label = "Duplicate " + pl.InvoiceNo
 	}
 	data, layoutErr := r.Layout(paper(route))
 	return job(in, e, route, printjob.Receipt, label, "", data, layoutErr), nil
+}
+
+// eBillOf is where an invoice's e-bill opens, for its receipt's QR, read
+// in the transaction the receipt is queued in (the invoice issued with it
+// is in the register by then): empty where the venue has no public address,
+// or the invoice no link.
+func eBillOf(ctx context.Context, tx *gen.Queries, in Input, invoiceNo string) (string, error) {
+	if in.GuestApp == "" {
+		return "", nil
+	}
+	link, err := tx.InvoiceLink(ctx, gen.InvoiceLinkParams{VenueID: in.VenueID, InvoiceNo: invoiceNo})
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("printing: the e-bill link of %s: %w", invoiceNo, err)
+	}
+	return invoice.EBillAddress(in.GuestApp, link.String), nil
 }
 
 // bill is the bill printed before payment (ADR-434): the receipt's layout
