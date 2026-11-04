@@ -5,7 +5,9 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
+	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/qr"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -13,7 +15,19 @@ import (
 const (
 	CodeInvoiceNotFound ErrorCode = "invoice_not_found" // an invoice this order was never issued
 	CodeOrderInvoiced   ErrorCode = "order_invoiced"    // the bill changed after its invoice
+	// CodeNoEBill: the venue has no address a guest's phone reaches from
+	// outside, or the invoice no link, so there is no e-bill to show.
+	CodeNoEBill ErrorCode = "no_ebill"
 )
+
+// eBillResponse is an invoice's e-bill for the till to show its guest
+// (Phase 19 Task 15d2b): the address the paper's QR holds, and that QR as
+// SVG, drawn here as the guest's UPI QR is, so the till carries no QR code
+// of its own.
+type eBillResponse struct {
+	URL string `json:"url"`
+	SVG string `json:"svg"`
+}
 
 // issuedInvoiceResponse is an invoice as it was issued (phase 07, Task 3):
 // the seller, lines and totals from its price snapshot and the tax from its
@@ -58,6 +72,52 @@ func (s *Server) readInvoice(w http.ResponseWriter, r *http.Request) {
 		TimeZone: inv.TimeZone, Tax: toTaxResponse(inv.Tax), Prices: inv.Prices,
 		Reprints: inv.Reprints, Tenders: toTenderResponses(inv.Tenders),
 	})
+}
+
+// readEBill answers an invoice's e-bill, its address and its QR, for Send
+// the e-bill on the paid panel:
+//
+//	GET /api/v1/orders/{id}/invoices/{seq}/ebill
+//
+// 404 no_ebill where guests cannot reach the venue from outside: the till
+// offers no Send the e-bill then (venue's ebills), so this is a race with
+// an unpairing, said in words the cashier can act on.
+func (s *Server) readEBill(w http.ResponseWriter, r *http.Request) {
+	orderID, ok := s.resolveOrder(w, r)
+	if !ok {
+		return
+	}
+	seq, ok := s.pathID(w, r, "seq")
+	if !ok {
+		return
+	}
+	inv, err := s.orders.Invoice(r.Context(), Meta(r).VenueID, orderID, seq)
+	if err != nil {
+		s.writeOrderError(w, r, err)
+		return
+	}
+	link, err := s.orders.EBillLink(r.Context(), Meta(r).VenueID, inv.InvoiceNo)
+	if err != nil {
+		s.internalError(w, r, "reading an invoice's e-bill link failed", err, "venue_id", Meta(r).VenueID)
+		return
+	}
+	address := invoice.EBillAddress(s.guestApp(), link)
+	switch {
+	case s.guestApp() == "":
+		writeError(w, s.log, http.StatusNotFound, CodeNoEBill, "This venue has no address a guest's phone reaches from outside, so there is no e-bill to show. Print the receipt instead.")
+		return
+	case address == "":
+		writeError(w, s.log, http.StatusNotFound, CodeNoEBill, "This bill has no e-bill. Print the receipt instead.")
+		return
+	}
+	code, err := qr.Encode([]byte(address))
+	if err != nil {
+		s.internalError(w, r, "drawing an e-bill as a QR failed", err, "venue_id", Meta(r).VenueID)
+		return
+	}
+	// The address is the guest's credential to the receipt: never cached.
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, s.log, http.StatusOK, eBillResponse{URL: address, SVG: code.SVG(qrQuiet)})
 }
 
 // reprintInvoice logs a copy of an invoice. The caller only has to be working

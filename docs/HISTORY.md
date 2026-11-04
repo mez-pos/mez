@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15d1: the e-bill's address**, 2026-11-04 (ADR-460).
+Task 15d is split in two (the address; the QR in hand). A random 80-bit
+link on every invoice, made in the transaction that issues it
+(`invoices.link`, migration 00067, old ones backfilled with the update
+trigger dropped and made again); `GET /order/api/r/{link}` answers a
+settled order's receipt by its link alone within 45 days, a counter
+sale's as a table's; the guest app shows it at `/order/r/<link>` with no
+table and no menu. The access log writes a link [link] and a table's or
+pay code [code], one pass by shape.
+
 **Phase 19, Task 15c: round-off and the bill's QR**, 2026-11-04
 (ADR-459). A receipt settled with cash rounding prints "Round off" over
 its double rule and a TOTAL of what was paid (`RoundedTotal`), as do the

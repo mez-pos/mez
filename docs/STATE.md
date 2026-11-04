@@ -50,21 +50,19 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04 (ADR-461).
-Task 15d2 is split in two (paper; Send the e-bill). Where guests reach
-the venue from outside, an invoice's receipt (original, duplicate, on
-asking) prints "Scan to keep this bill on your phone" and a QR of
-`<public address>/order/r/<link>` in place of the barcode; without a
-public address, the barcode as before. **This changes paper unasked for
-a venue already paired or with `public_url`.** The order service is given
-the guest app's address (`guestAppAt` in `cmd/mez`); printing reads the
-link in the issuing transaction; "The code at the foot" switches either
-off; the preview's paid invoice shows it; escpos sizes QRs by
-`qr.SizeFor` (one table).
-Before it, **Phase 19, Task 15d1: the e-bill's address**, 2026-11-04
-(ADR-460). A random 80-bit link on every invoice (migration 00067, old
-ones backfilled), `GET /order/api/r/{link}`, the guest app's receipt
-alone at `/order/r/<link>`; the access log writes it [link].
+**Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04 (ADR-462), which
+finishes Task 15 (the receipt, ADR-456 to ADR-462). Where the venue has
+a public address (`ebills` on `GET /api/v1/venue`) and the bill is
+invoiced, the paid panel offers **Send the e-bill** under the receipt
+control: a sheet with the e-bill's QR and address, drawn by the server
+(`GET /api/v1/orders/{id}/invoices/{seq}/ebill`, payment.take,
+`no-store`), to turn to the guest. Done closes it, or a minute does.
+404 `no_ebill` where there is none, in the till's words, no Try again.
+Before it, **Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04
+(ADR-461). An invoice's receipt prints "Scan to keep this bill on your
+phone" and the e-bill's QR in place of the barcode where the venue has a
+public address; the barcode where it has none. **This changes paper
+unasked for a venue already paired or with `public_url`.**
 
 ## Next task
 
@@ -72,15 +70,13 @@ alone at `/order/r/<link>`; the access log writes it [link].
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15d2b: Send the e-bill.** The paid panel's
-third receipt choice (9b's No receipt and Print, ADR-438;
-`web/terminal/src/tender/PaidPanel.tsx`): the invoice's e-bill QR on the
-till's screen for the guest's phone, drawn by the server (an endpoint
-returning the address and its SVG, `internal/domain/qr`'s `SVG`, as
-`t/{code}/bill/upi.svg` draws one; `Server.guestApp()`,
-`invoice.EBillAddress`, `EBillLink`); not offered without a public
-address. It finishes Task 15. Read `docs/02-domain.md` (invoices) before
-it.
+alongside: **Phase 19, Task 16a: the KOT.** The kitchen ticket
+(`internal/device/escpos/kitchen.go`, `KitchenTicket.Layout`): the number
+at double size, the table's name at double width and height, quantity
+first in uppercase, removals bold, delta tickets headed CHANGED or
+VOIDED, REPRINT, who sent it, "1 of 2" across stations; laid out on 15b's
+paper widths and read back by `Replay`, as the receipt is. Task 15 (the
+receipt) is done.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -337,4 +333,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 14a done, ADR-426 to ADR-450; Task 14b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 done, ADR-426 to ADR-462; Task 16a next)

@@ -542,3 +542,31 @@ func TestNamesLine(t *testing.T) {
 		}
 	}
 }
+
+// TestTheVenueSaysWhetherItHasEBills (Phase 19 Task 15d2b): a paired
+// device learns with the venue's name whether an invoice's e-bill reaches a
+// guest's phone, so the till offers Send the e-bill only then.
+func TestTheVenueSaysWhetherItHasEBills(t *testing.T) {
+	w := newTill(t)
+	svc, err := settings.New(settings.Options{DB: w.db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ebills := func() bool {
+		t.Helper()
+		rec := send(w.handler, http.MethodGet, "/api/v1/venue", "", w.asDevice())
+		var v venueNameResponse
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &v) != nil {
+			t.Fatalf("venue: %d %s", rec.Code, rec.Body)
+		}
+		return v.EBills
+	}
+	w.rebuild(t, WithSettings(svc))
+	if ebills() {
+		t.Error("a venue with no public address has e-bills")
+	}
+	w.rebuild(t, WithSettings(svc), WithPublicURL(func() string { return "https://cafe.example" }), WithGuests(nil, "/order/"))
+	if !ebills() {
+		t.Error("a venue with a public address has no e-bills")
+	}
+}

@@ -32,6 +32,7 @@ const words: Partial<Record<ErrorCode, string>> = {
   over_tender: "That's more than is owed now. Look at the amount due again.",
   order_invoiced: "This bill is invoiced. Close it and start a new order.",
   invoice_not_found: "That invoice isn't on this order.",
+  no_ebill: "There is no e-bill to show for this bill. Print the receipt instead.",
   print_job_not_found: "That print job isn't on this venue's queue.",
   print_job_state: "That job has moved on. Look at the queue again.",
   no_printer: "There is no printer set up for this. A manager adds one in the back office, under Printers.",

@@ -26,6 +26,8 @@ import { ArrowRightIcon } from "lucide-react";
 import { useVenue } from "../../../shared/use-venue";
 import { useMenu } from "../../../shared/use-menu";
 import { fastCash } from "./paid-logic";
+import { offersEBill } from "./ebill-logic";
+import { EBillSheet } from "./EBillSheet";
 import { loadUnsettled, unsettledHold, type Kept } from "./unsettled-store";
 import { TicketPanels, type Panel } from "../register/TicketPanels";
 import { newKey } from "../register/ticket-key";
@@ -150,7 +152,10 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const [reprinting, setReprinting] = useState(false);
   const [sending, setSending] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
-  const ceiling = useVenue()?.tips_max_percent ?? null;
+  const venue = useVenue();
+  const ceiling = venue?.tips_max_percent ?? null;
+  // Send the e-bill's sheet (ADR-462), open or not.
+  const [showingEBill, setShowingEBill] = useState(false);
   // The venue's till settings travel with the menu (ADR-430): Fast Cash, and Next order's seconds (ADR-438).
   const tillMenu = useMenu().data;
   const nextOrderSeconds = tillMenu?.till_next_order_seconds ?? 0;
@@ -677,6 +682,14 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
               .finally(() => setBusy(false));
           }}
           onPrintCopy={() => setReprinting(true)}
+          onSendEBill={
+            invoice && offersEBill(venue?.ebills, order.invoiced)
+              ? () => {
+                  setStopped(true);
+                  setShowingEBill(true);
+                }
+              : null
+          }
           unsent={unsent ? { words: unsent, onSend: sendNow, busy: sending } : null}
           nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
           stopped={stopped}
@@ -684,6 +697,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
           onNewOrder={closeOrder}
         />
       )}
+      {step === "complete" && showingEBill && invoice && <EBillSheet orderId={order.id} seq={invoice.seq} onClose={() => setShowingEBill(false)} />}
 
       {approving && (
         <TipApprovalSheet

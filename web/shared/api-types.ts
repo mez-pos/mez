@@ -25,6 +25,7 @@ export type ErrorCode =
   | 'cloud_sign_in_refused'
   | 'cloud_clock'
   | 'mirror_read_only'
+  | 'no_ebill'
   | 'order_not_found'
   | 'line_not_found'
   | 'line_not_active'
@@ -1850,6 +1851,11 @@ export interface IssuedInvoiceResponse {
   tenders: TenderResponse[];
 }
 
+export interface EBillResponse {
+  url: string;
+  svg: string;
+}
+
 export interface ReprintRequest {
   authorised_by: string;
   pin: string;
@@ -1935,6 +1941,7 @@ export interface VenueNameResponse {
   timezone: string;
   tips_max_percent: number;
   day_start: string;
+  ebills: boolean;
 }
 
 export interface SettingsVenueResponse {

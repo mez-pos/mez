@@ -1,7 +1,8 @@
 // The panel a paid bill ends on (T11, Phase 19 Task 9b, ADR-438): that it is
 // paid and how much, the daily number to call ("#0142", the largest thing
 // after the amount), how it was paid and the change still to hand back, the
-// invoice's number, the receipt choice, and Next order, which starts the next
+// invoice's number, the receipt choice (No receipt, Print, and the e-bill
+// where the venue's reach a guest's phone, ADR-462), and Next order, which starts the next
 // by itself after the venue's seconds ("Next order in 8 s") unless anything
 // is tapped. The slip is beside it (InvoicePanel). A counter sale is closed
 // already, by the payment that settled it (ADR-383); a table's ticket is
@@ -9,7 +10,7 @@
 // warning here, with Send now (TILL-1), and hold the countdown. No serif, no
 // script, no slogan: a working screen carries no decoration (ADR-425).
 
-import { ArrowRightIcon, CheckIcon, PrinterIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, PrinterIcon, QrCodeIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Money as Amount, InvoiceResponse, OrderResponse } from "../../../shared/api-types";
 import { orderNumberText } from "../../../shared/order-number";
@@ -32,6 +33,8 @@ interface PaidPanelProps {
   onPrintReceipt: () => void;
   /** Prints a copy of a receipt already printed, with a manager's approval. */
   onPrintCopy: () => void;
+  /** Shows the e-bill's QR for the guest's phone; null where it is not offered (ADR-462). */
+  onSendEBill: (() => void) | null;
   /** Lines the kitchen has not seen, with Send now; null when there are none. */
   unsent: { words: string; onSend: () => void; busy: boolean } | null;
   /** The venue's "Next order" seconds; 0 is off. */
@@ -43,7 +46,7 @@ interface PaidPanelProps {
 }
 
 export function PaidPanel(props: PaidPanelProps) {
-  const { order, invoice, change, busy, message, onPrintReceipt, onPrintCopy, unsent, nextOrderSeconds, stopped, onStop, onNewOrder } = props;
+  const { order, invoice, change, busy, message, onPrintReceipt, onPrintCopy, onSendEBill, unsent, nextOrderSeconds, stopped, onStop, onNewOrder } = props;
   const tenders = order.tenders.filter((t) => t.status !== "voided");
   const methods = [...new Set(tenders.map((t) => methodNames[t.method]))].join(" + ");
   const cashIn = tenders.filter((t) => t.method === "cash").reduce((sum, t) => sum + t.amount.minor, 0);
@@ -129,6 +132,13 @@ export function PaidPanel(props: PaidPanelProps) {
           <Button disabled={busy} onClick={onPrintCopy}>
             <PrinterIcon aria-hidden="true" size={18} />
             Print a copy
+          </Button>
+        )}
+        {/* An action beside the receipt, not a third kind of it (ADR-462). */}
+        {onSendEBill && (
+          <Button disabled={busy} onClick={onSendEBill}>
+            <QrCodeIcon aria-hidden="true" size={18} />
+            Send the e-bill
           </Button>
         )}
         <Button variant="primary" size="charge" disabled={busy || !order.invoiced} onClick={onNewOrder} aria-describedby={message ? "paid-message" : undefined}>

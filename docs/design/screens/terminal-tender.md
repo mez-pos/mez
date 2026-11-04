@@ -175,7 +175,11 @@ columns scroll above the foot.
   with **Send now** (TILL-1). **The receipt:** when the venue prints only
   on asking and the original has not printed, **No receipt** shown chosen
   and **Print**, which prints the original, once; otherwise **Print a
-  copy**, a reprint (DUPLICATE, a manager's call). **Next order** (ink,
+  copy**, a reprint (DUPLICATE, a manager's call). Under it, where the
+  venue's e-bills reach a guest's phone (a public address) and the bill is
+  invoiced, **Send the e-bill** (secondary, a QR icon): a sheet with the
+  e-bill's QR and its address, to turn to the guest, closed by Done or by
+  itself after a minute (ADR-462). **Next order** (ink,
   56px); under it, when the venue's countdown is on, "Next order in 8 s"
   and **Stay**. The countdown stops on any tap or key on the paid screen,
   with an error, while closing, and over a table's unsent warning; Stay
@@ -262,6 +266,7 @@ columns scroll above the foot.
 | The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | The paid screen |
 | Print (the receipt, venue prints on asking) | Prints the original receipt, once | `receipt.printed` | Print a copy takes its place. No receipt printer: "There is no printer set up for this..." and nothing recorded |
 | Print a copy | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
+| Send the e-bill | Shows the e-bill's QR and address in a sheet, drawn by the server; stops the countdown | | The guest's phone opens the receipt (ADR-460). Done, or a minute, closes it. None to show: "There is no e-bill to show for this bill. Print the receipt instead." and no Try again |
 | Next order, or the countdown reaching nothing | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order |
 | Stay, or any tap or key on the paid screen | Stops the countdown | | Next order waits for a tap |
 | Send now | Sends a table's waiting lines to their stations | `ticket.sent` | The warning goes |
@@ -327,7 +332,8 @@ and D08b UPI Card States (line 751). Left out, and why:
   terminal", and the bank's decline code:** the design draws a payment
   gateway, and a sale must finish with none. Mark as paid is what records a
   card or UPI payment, and a refusal is the server's, not a bank's.
-- **Send the receipt by SMS or email:** neither exists.
+- **Send the receipt by SMS or email:** neither exists; Send the e-bill
+  shows its QR for the guest's phone instead (ADR-462).
 - **"100% of tips go to the floor and kitchen team":** who shares a tip is
   the venue's rule, not this screen's to promise.
 - **"Share of tax" on a guest's card:** a line's figure already has its tax

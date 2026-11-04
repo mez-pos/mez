@@ -263,7 +263,10 @@
   table order's countdown and its Next order closing the ticket, a split
   bill's last share with Fast Cash, a card payment with receipt none (no
   drawer job: tested, not walked), the back office card by eye, a screen
-  reader on the countdown. **Left out:** Send the e-bill (Task 15).
+  reader on the countdown. Send the e-bill came with Task 15d2b
+  (ADR-462); **not walked:** it under No receipt and Print (the demo venue
+  prints every receipt), and the sheet's `no_ebill` words in a browser
+  (tested in Go and by `failureOf`'s words).
   **Known, from before this task (the review of 9b):** the drawer opens
   with the invoice, when the bill settles, if any cash was taken on the
   order: a split bill's cash share paid before a card share opens the

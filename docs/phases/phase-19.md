@@ -323,7 +323,7 @@ touches it builds that repository too.
     the recall window, opened from the foot. **Done 2026-11-04
     (ADR-455).** The beta that follows is a release, the human's to cut:
     the till and the kitchen in the new language (redesign, "Order").
-- [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
+- [x] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
   rate column; Font B for secondary lines; the round-off line; one QR (UPI
   with the amount on the unpaid bill, the e-bill on the invoice); the 42
   and 32 column variants from the same column model; the back-office
@@ -332,7 +332,8 @@ touches it builds that repository too.
   in four (2026-11-04): the FSSAI number is a setting and a snapshot
   field; the columns and Font B are the layout's and the preview's; the
   round-off and the bill's UPI QR are paper only; the e-bill is a page, an
-  address per invoice and a choice on the paid panel.
+  address per invoice and a choice on the paid panel. **Done 2026-11-04
+  (ADR-456 to ADR-462).**
   - [x] **15a - FSSAI.** The venue's 14-digit FSSAI licence number in
     settings (the back office's venue card, checked as 14 digits, empty
     allowed; a food licence, so any tax profile), kept on the seller's
@@ -368,7 +369,7 @@ touches it builds that repository too.
     unpaid bill one QR, `upi://pay` with the venue's UPI address and what
     is due (none without an address, or outside INR); the preview draws
     it. **Done 2026-11-04 (ADR-459).**
-  - [ ] **15d - The e-bill.** The guest receipt page reached from an
+  - [x] **15d - The e-bill.** The guest receipt page reached from an
     invoice's own address (a counter sale's too, not only a table's code),
     that address as the invoice's one QR in place of the barcode where a
     phone can reach it, and the paid panel's third choice, **Send the
@@ -382,7 +383,7 @@ touches it builds that repository too.
       sale's as a table's, within the receipt's 45 days; the guest app
       shows that receipt at `/order/r/<link>`, with no table and no menu.
       **Done 2026-11-04 (ADR-460).**
-    - [ ] **15d2 - The e-bill in hand.** The invoice's one QR, its
+    - [x] **15d2 - The e-bill in hand.** The invoice's one QR, its
       address at the venue's public address, in place of the barcode
       where the venue has one (the barcode stays where it has none); the
       preview's paid invoice with it; the paid panel's third choice,
@@ -397,10 +398,11 @@ touches it builds that repository too.
         the barcode where it has none; sized by the domain's QR (one
         table of capacities, not two); the preview's paid invoice with
         it. **Done 2026-11-04 (ADR-461).**
-      - [ ] **15d2b - Send the e-bill.** The paid panel's third receipt
+      - [x] **15d2b - Send the e-bill.** The paid panel's third receipt
         choice: the e-bill's QR on the till's screen, drawn by the
         server, for the guest's phone; none offered without a public
-        address.
+        address. Built as an action beside the receipt, not a third
+        segment of it. **Done 2026-11-04 (ADR-462).**
 - [ ] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"

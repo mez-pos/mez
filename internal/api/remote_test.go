@@ -81,6 +81,10 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/orders",
 	"GET /api/v1/orders/closed",
 	"GET /api/v1/orders/today",
+	// The e-bill's QR (ADR-462): shown on the till's screen to the guest at
+	// the counter, and a guest's link to their bill is not handed out from
+	// away.
+	"GET /api/v1/orders/{id}/invoices/{seq}/ebill",
 	// Money.
 	"POST /api/v1/charges/{id}/resolve",
 	"POST /api/v1/paid-notices/{id}/seen",

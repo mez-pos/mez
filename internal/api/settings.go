@@ -71,6 +71,10 @@ type venueNameResponse struct {
 	// DayStart is when the trading day begins, the venue's time, "04:00":
 	// every screen's "today" is the trading day (ADR-385).
 	DayStart string `json:"day_start"`
+	// EBills is whether an invoice has an e-bill a guest's phone reaches
+	// from outside: the venue has a public address (Phase 19 Task 15d2b).
+	// The till offers Send the e-bill only then.
+	EBills bool `json:"ebills"`
 }
 
 type settingsVenueResponse struct {
@@ -127,7 +131,10 @@ func (s *Server) readVenueName(w http.ResponseWriter, r *http.Request) {
 		s.writeSettingsError(w, r, err)
 		return
 	}
-	writeJSON(w, s.log, http.StatusOK, venueNameResponse{Name: id.Name, Timezone: id.Timezone, TipsMaxPercent: id.TipsMaxPercent, DayStart: id.DayStart})
+	writeJSON(w, s.log, http.StatusOK, venueNameResponse{
+		Name: id.Name, Timezone: id.Timezone, TipsMaxPercent: id.TipsMaxPercent, DayStart: id.DayStart,
+		EBills: s.guestApp() != "",
+	})
 }
 
 func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) {
