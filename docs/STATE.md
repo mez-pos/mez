@@ -58,6 +58,9 @@ control: a sheet with the e-bill's QR and address, drawn by the server
 (`GET /api/v1/orders/{id}/invoices/{seq}/ebill`, payment.take,
 `no-store`), to turn to the guest. Done closes it, or a minute does.
 404 `no_ebill` where there is none, in the till's words, no Try again.
+After it, a fix (ADR-463): the access log masks a code on the guest
+app's page (`/order/t/<code>`) as in its API, and the relay's and the
+tunnel's mask an e-bill link and never read a venue's name as a marker.
 Before it, **Phase 19, Task 15d2a: the e-bill on paper**, 2026-11-04
 (ADR-461). An invoice's receipt prints "Scan to keep this bill on your
 phone" and the e-bill's QR in place of the barcode where the venue has a

@@ -366,7 +366,12 @@ func TestTheLogMasksAGuestsCode(t *testing.T) {
 		{"GET /api/v1/orders/{id}", "/api/v1/orders/ord_1", "/api/v1/orders/ord_1"},
 		{"", "/order/api/t/ABCDEFGHJKLM/menux", "/order/api/t/[code]/menux"},
 		{"", "/order/api/c/ABCDEFGHJKLM", "/order/api/c/[code]"},
-		{"", "/order/t/ABCDEFGHJKLM", "/order/t/ABCDEFGHJKLM"},
+		// The app's own page holds the code as its API does (ADR-463).
+		{"", "/order/t/ABCDEFGHJKLM", "/order/t/[code]"},
+		{"", "/order/c/ABCDEFGHJKLM", "/order/c/[code]"},
+		{"", "/order/p/ABCDEFGHJKLM/", "/order/p/[code]/"},
+		{"", "/order/assets/index-a1b2c3.js", "/order/assets/index-a1b2c3.js"},
+		{"", "/order/", "/order/"},
 		// An e-bill link is a credential too (ADR-460): by its pattern, and
 		// by its shape on the app's page and in a mistyped API path.
 		{"GET /order/api/r/{link}", "/order/api/r/0001abcdef10203040ff", "/order/api/r/[link]"},
@@ -398,6 +403,7 @@ func TestTheAccessLogCarriesNoTableCode(t *testing.T) {
 	s := New(testConfig(), log, BuildInfo{Version: "test"}, WithGuests(stubGuests{}, "/order/"))
 	get(t, s, "/order/api/t/ABCDEFGHJKLM")
 	get(t, s, "/order/api/t/ABCDEFGHJKLM/no-such-thing")
+	get(t, s, "/order/t/ABCDEFGHJKLM")
 	if out := lines.String(); strings.Contains(out, "ABCDEFGHJKLM") {
 		t.Errorf("the access log carries the table code:\n%s", out)
 	} else if !strings.Contains(out, "[code]") {

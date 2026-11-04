@@ -310,11 +310,13 @@ func (r *recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 // credential (ADR-205): whoever reads the log must not come away holding
 // one. The matched route pattern says which segment it is, and that
 // segment is written as [code]. A path that matched no guest pattern, a
-// mistyped one say, is read by its shape instead: whatever follows the
-// guest API's t/, c/ or p/ is masked, pattern or not, since a real code with a
-// wrong path after it is a real code all the same. An invoice's e-bill link
-// is a credential too (ADR-460): written [link], by its pattern or after
-// the r/ of any path under the guest app, its page's as its API's.
+// mistyped one or the app's own page say, is read by its shape instead:
+// anywhere under the guest app, whatever follows t/, c/ or p/ is masked,
+// since a real code with a wrong path after it is a real code all the same,
+// and the page a guest's phone opens, /order/t/<code>, holds the code as
+// the API does (ADR-463). An invoice's e-bill link is a credential too
+// (ADR-460): written [link], by its pattern or after the r/ of any path
+// under the guest app.
 func (s *Server) loggedPath(r *http.Request) string {
 	pattern := r.Pattern
 	if i := strings.IndexByte(pattern, ' '); i >= 0 {
@@ -338,18 +340,17 @@ func (s *Server) loggedPath(r *http.Request) string {
 		}
 	}
 	if !changed && s.guestMount != "" && strings.HasPrefix(r.URL.Path, s.guestMount) {
-		// By shape, one pass, each credential on its own: in the guest API
-		// the segment after t/, c/ or p/ is a code, whatever follows it;
-		// anywhere under the app, the segment after r/ is an e-bill link.
-		// Masking one never stops the other being masked.
-		api := strings.HasPrefix(r.URL.Path, s.guestMount+"api/")
+		// By shape, one pass, each credential on its own: anywhere under the
+		// app, its page as its API, the segment after t/, c/ or p/ is a code
+		// and the segment after r/ is an e-bill link. Masking one never stops
+		// the other being masked.
 		code, link := false, false
 		for i := 0; i+1 < len(masked); i++ {
 			if masked[i+1] == "" {
 				continue
 			}
 			switch seg := masked[i]; {
-			case api && !code && (seg == "t" || seg == "c" || seg == "p"):
+			case !code && (seg == "t" || seg == "c" || seg == "p"):
 				masked[i+1], code = "[code]", true
 			case !link && seg == "r":
 				masked[i+1], link = "[link]", true
