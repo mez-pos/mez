@@ -312,7 +312,9 @@ func (r *recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 // segment is written as [code]. A path that matched no guest pattern, a
 // mistyped one say, is read by its shape instead: whatever follows the
 // guest API's t/ or c/ is masked, pattern or not, since a real code with a
-// wrong path after it is a real code all the same.
+// wrong path after it is a real code all the same. An invoice's e-bill link
+// is a credential too (ADR-460): written [link], by its pattern or after
+// the r/ of any path under the guest app, its page's as its API's.
 func (s *Server) loggedPath(r *http.Request) string {
 	pattern := r.Pattern
 	if i := strings.IndexByte(pattern, ' '); i >= 0 {
@@ -322,10 +324,25 @@ func (s *Server) loggedPath(r *http.Request) string {
 	masked := make([]string, len(pathSegs))
 	copy(masked, pathSegs)
 	changed := false
-	if strings.Contains(pattern, "{code}") {
+	if strings.Contains(pattern, "{code}") || strings.Contains(pattern, "{link}") {
 		for i, seg := range strings.Split(pattern, "/") {
-			if seg == "{code}" && i < len(masked) {
+			if i >= len(masked) {
+				break
+			}
+			switch seg {
+			case "{code}":
 				masked[i], changed = "[code]", true
+			case "{link}":
+				masked[i], changed = "[link]", true
+			}
+		}
+	}
+	if !changed && s.guestMount != "" && strings.HasPrefix(r.URL.Path, s.guestMount) {
+		// An e-bill link follows r/, on the app's page and in its API.
+		for i := 0; i+1 < len(masked); i++ {
+			if masked[i] == "r" && masked[i+1] != "" {
+				masked[i+1], changed = "[link]", true
+				break
 			}
 		}
 	}

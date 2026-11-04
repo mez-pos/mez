@@ -367,6 +367,13 @@ func TestTheLogMasksAGuestsCode(t *testing.T) {
 		{"", "/order/api/t/ABCDEFGHJKLM/menux", "/order/api/t/[code]/menux"},
 		{"", "/order/api/c/ABCDEFGHJKLM", "/order/api/c/[code]"},
 		{"", "/order/t/ABCDEFGHJKLM", "/order/t/ABCDEFGHJKLM"},
+		// An e-bill link is a credential too (ADR-460): by its pattern, and
+		// by its shape on the app's page and in a mistyped API path.
+		{"GET /order/api/r/{link}", "/order/api/r/0001abcdef10203040ff", "/order/api/r/[link]"},
+		{"", "/order/api/r/0001abcdef10203040ff", "/order/api/r/[link]"},
+		{"", "/order/api/r/0001abcdef10203040ff/x", "/order/api/r/[link]/x"},
+		{"", "/order/r/0001abcdef10203040ff", "/order/r/[link]"},
+		{"", "/api/v1/r/x", "/api/v1/r/x"},
 		{"", "/api/v1/t/x", "/api/v1/t/x"},
 	}
 	s := newTestServer(t, testConfig())
