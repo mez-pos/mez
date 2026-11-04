@@ -87,6 +87,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
 | `ticket.recalled` | ticket_seq, station: a bump undone, back in the kitchen as new |
 | `ticket.started` | ticket_seq, station: a cook has picked it up, in progress; allowed after a close and on hold |
+| `ticket.line_done` | ticket_seq, station, line_id, done: one dish on a ticket made ahead of it, or not after all (done false, an event of its own); only while the ticket is new or in progress, never a voided line, never as it already is; allowed after a close and on hold (ADR-449) |
 
 Two consequences worth naming: the **order timeline** screen in the design is
 just this list rendered, and **voids are visible forever**, which is exactly what

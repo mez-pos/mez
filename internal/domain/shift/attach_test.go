@@ -39,6 +39,7 @@ func TestWhichEventsNeedAShift(t *testing.T) {
 		order.TypeTicketBumped:      false,
 		order.TypeTicketRecalled:    false,
 		order.TypeTicketStarted:     false,
+		order.TypeTicketLineDone:    false,
 	}
 	for _, typ := range order.Types() {
 		expected, ok := want[typ]

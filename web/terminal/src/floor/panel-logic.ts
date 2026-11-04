@@ -56,6 +56,8 @@ export function kitchenState(
   const ticket = ticketOf(order, line.id);
   if (ticket?.status === "collected") return { word: "Served", tone: "served" };
   if (ticket?.status === "ready") return { word: "Ready", tone: "ready" };
+  // The dish done ahead of its ticket (ADR-449): ready to take, while the rest are made.
+  if (line.done && (ticket?.status === "fired" || ticket?.status === "in_progress")) return { word: "Ready", tone: "ready" };
   if (!line.sent) {
     return held.has(line.id) ? { word: `Waits for ${courseName(line.course) ?? "the next course"}`, tone: "held" } : { word: "Not sent", tone: "waiting" };
   }

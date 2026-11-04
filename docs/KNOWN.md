@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A dish done** (ADR-449, Phase 19 Task 14a1; 2026-11-04). Seen on the
+  demo venue at 1366: a dish tapped done and back on the board, the
+  order's lines and history, the floor's panel reading Ready for it alone.
+  **Not done:** the ticket readying itself when its last dish is done
+  (14b, a station's setting); the keys and a bump bar cannot reach a
+  dish yet (14a2). **Not seen:** the waiter's phone and the till's rail
+  with a dish done (both read `readyLines`, tested), a second display
+  taking the tap from the stream, a dish done on the wall display at
+  `/kitchen`. **The fit:** a plain dish's row is 48px now; with its row's
+  padding trimmed a three-dish ticket stays 319px at 768 (341 at 1080).
+
 - **The board's sounds** (ADR-448, Phase 19 Task 13c2; 2026-11-04). Heard
   through a stand-in `AudioContext` that keeps each note's pitch, since
   headless Chrome has no speaker: the four sounds, one a read, the late

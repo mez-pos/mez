@@ -71,6 +71,16 @@ describe("kitchenState", () => {
     const comped = order([withLine(1, { status: "comped", sent: true })], [ticket([1], "ready")]);
     expect(kitchenState(comped.lines[0] as LineResponse, comped, none, courseName)?.word).toBe("Ready");
   });
+  it("says Ready of a dish done ahead of its ticket, and Served once the ticket is (ADR-449)", () => {
+    const o2 = order(
+      [withLine(1, { sent: true, done: true }), withLine(2, { sent: true }), withLine(3, { sent: true, done: true })],
+      [ticket([1, 2], "in_progress"), ticket([3], "collected")],
+    );
+    const word = (id: number) => kitchenState(o2.lines.find((x) => x.id === id) as LineResponse, o2, none, courseName)?.word;
+    expect(word(1)).toBe("Ready");
+    expect(word(2)).toBe("Preparing");
+    expect(word(3)).toBe("Served");
+  });
   it("reads a line in two tickets by the further one", () => {
     const twice = order([withLine(1, { sent: true })], [ticket([1], "fired"), ticket([1], "ready")]);
     expect(kitchenState(twice.lines[0] as LineResponse, twice, none, courseName)?.word).toBe("Ready");

@@ -38,6 +38,9 @@ export function orderProgress(order: OrderResponse): ProgressStep[] {
   const sent = lines.filter((l) => l.sent);
   const toSend = lines.filter((l) => !l.sent && (l.station ?? "") !== "").length;
   const ready = sent.filter((l) => atPass.has(l.id)).length;
+  // On the pass is a bumped ticket's; a dish done ahead of its ticket is ready, not there yet (ADR-449).
+  const bumped = new Set(order.tickets.filter((t) => t.status === "ready").flatMap((t) => t.line_ids));
+  const onPass = sent.filter((l) => bumped.has(l.id)).length;
   const preparing = sent.length - ready;
   const firstSent = order.tickets.reduce<string | undefined>((min, t) => (min === undefined || t.at < min ? t.at : min), undefined);
 
@@ -65,7 +68,7 @@ export function orderProgress(order: OrderResponse): ProgressStep[] {
     {
       key: "ready",
       label: "Ready to serve",
-      detail: ready > 0 ? `${items(ready)} at the pass` : "Nothing at the pass",
+      detail: ready === 0 ? "Nothing at the pass" : onPass === ready ? `${items(ready)} at the pass` : `${items(ready)} ready`,
       state: ready > 0 ? "done" : "todo",
     },
   ];

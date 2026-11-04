@@ -111,6 +111,11 @@ function describe(event: OrderEvent, ctx: Context): Described {
       return { title: `Ready at the ${event.payload.station}`, tone: "success" };
     case "ticket.recalled":
       return { title: `Recalled at the ${event.payload.station}`, tone: "warning" };
+    // One dish made ahead of its ticket, or not after all (ADR-449).
+    case "ticket.line_done":
+      return event.payload.done
+        ? { title: `${line(event.payload.line_id)} done at the ${event.payload.station}`, tone: "success" }
+        : { title: `${line(event.payload.line_id)} not done after all, at the ${event.payload.station}`, tone: "warning" };
     case "line.modified": {
       const names = (mods: readonly { name: string }[]) => mods.map((m) => m.name).join(", ") || "nothing";
       return { title: `Changed ${line(event.payload.line_id)}`, detail: `${names(event.payload.from)} → ${names(event.payload.to)}` };

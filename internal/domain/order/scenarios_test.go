@@ -399,6 +399,8 @@ var scenarios = []struct {
 			TicketBumped{TicketSeq: 3, Station: "bar"},
 			TicketRecalled{TicketSeq: 3, Station: "bar"},
 			TicketStarted{TicketSeq: 3, Station: "bar"},
+			// The coffee done ahead of its ticket, after the bill: the kitchen's own (ADR-449).
+			TicketLineDone{TicketSeq: 3, Station: "bar", LineID: 2, Done: true},
 			TicketBumped{TicketSeq: 3, Station: "bar"},
 		},
 		want:   figures{gross: 22000, total: 22000, paid: 22000},
@@ -406,6 +408,9 @@ var scenarios = []struct {
 		check: func(t *testing.T, s State) {
 			if tk := s.Tickets[0]; tk.Status != kitchen.TicketReady || tk.ReadyAt.IsZero() || tk.StartedAt.IsZero() {
 				t.Errorf("ticket = %+v", tk)
+			}
+			if !s.Lines[0].Done {
+				t.Errorf("the coffee done: %+v", s.Lines[0])
 			}
 		},
 	},

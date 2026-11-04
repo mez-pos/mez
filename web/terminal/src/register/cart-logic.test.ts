@@ -15,6 +15,7 @@ const line = (extra: Partial<LineResponse> = {}): LineResponse => ({
   status: "active",
   course_fired: false,
   sent: false,
+  done: false,
   gross: inr(21000),
   discount: inr(0),
   tax: inr(1000),

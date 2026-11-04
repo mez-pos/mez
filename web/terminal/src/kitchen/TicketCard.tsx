@@ -126,6 +126,11 @@ interface TicketCardProps {
   chip?: string | null;
   /** New tickets go straight to the pass: the button is Ready (KDS-17). */
   skipPreparing?: boolean;
+  /**
+   * A dish tapped done, or not after all (ADR-449). Null for someone who may
+   * only look. The same function for every card.
+   */
+  onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => void) | null;
   /** Changed since it was sent (a void or a note): flashing until seen, then said quietly (ADR-446). */
   changed?: ChangeState;
   /** It was seen: by a tap on the CHANGED chip, or anywhere on the card (the board's). The same for every card. */
@@ -150,6 +155,7 @@ export const TicketCard = memo(function TicketCard({
   skipPreparing = false,
   changed = null,
   onSeen,
+  onLine = null,
 }: TicketCardProps) {
   const tone = useTimerTone(t.sent_at, warnAfter, lateAfter);
   const look = looks[cardTone(stage, tone)];
@@ -227,25 +233,12 @@ export const TicketCard = memo(function TicketCard({
       <ul className="divide-y divide-line-soft">
         {t.lines.map((l) => {
           const voided = l.status === "voided";
+          // A dish is tapped done, or back (ADR-449): never a voided one, and only by someone who may work.
+          const tap = onLine && !voided ? () => onLine(t, l) : null;
           return (
             // A line is never split between columns.
-            // A label's 1.2 (tokens.md), not the sentence's 1.35: three lines with their choices hold a
-            // column of two tickets at 768 by the leading, not by smaller type (ADR-444).
-            <li key={l.id} className={cx("flex break-inside-avoid gap-2 py-1", voided && "text-fg-muted")}>
-              <span className={cx("min-w-6 text-kitchen font-bold leading-[1.2] tabular-nums", voided ? "line-through" : look.qty)}>{l.qty}</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-kitchen font-semibold leading-[1.2]">
-                  <span className={voided ? "line-through" : undefined}>{l.name}</span>
-                  {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
-                </p>
-                {voided && <VoidChip reason={voidWords(l.void_reason)} />}
-                <Choices modifiers={l.modifiers} voided={voided} />
-                {l.notes.map((n, i) => (
-                  <Note key={i} className="mt-1">
-                    {n}
-                  </Note>
-                ))}
-              </div>
+            <li key={l.id} className="break-inside-avoid">
+              <Dish line={l} qtyClass={look.qty} onTap={tap} disabled={disabled} pending={busy} />
             </li>
           );
         })}
@@ -262,6 +255,75 @@ export const TicketCard = memo(function TicketCard({
     </article>
   );
 });
+
+interface DishProps {
+  line: KitchenTicketResponse["lines"][number];
+  /** The quantity's colour while it is to make: the card's (ADR-444). */
+  qtyClass: string;
+  /** Tapped done, or back (ADR-449); null where it may not be: voided, or someone who may only look. */
+  onTap: (() => void) | null;
+  /** A move is out: a tap waits. */
+  disabled: boolean;
+  /** This card's own move is out: its dishes dim, so a tap is seen to have gone. */
+  pending: boolean;
+}
+
+/**
+ * One dish on the card. A label's 1.2 (tokens.md), not the sentence's 1.35:
+ * three lines with their choices hold a column of two tickets at 768 by the
+ * leading, not by smaller type (ADR-444). A cook taps it done ahead of its
+ * ticket (ADR-449): its quantity in green and DONE beside it, its words
+ * dimmed, never struck, since struck is a void's. It is a button then, 48px
+ * at the least; inside a button only inline content may go, so its parts are
+ * spans laid out as blocks.
+ */
+function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps) {
+  const voided = l.status === "voided";
+  const done = l.done && !voided;
+  const body = (
+    <>
+      <span className={cx("min-w-6 text-kitchen font-bold leading-[1.2] tabular-nums", voided ? "line-through" : done ? "text-success" : qtyClass)}>
+        {l.qty}
+      </span>
+      <span className="block min-w-0 flex-1">
+        <span className="block text-kitchen font-semibold leading-[1.2]">
+          {/* The dish is struck; the word that says so is not, and is read across the pass (KDS-13). */}
+          <span className={voided ? "line-through" : undefined}>{l.name}</span>
+          {done && (
+            <span className="ml-2 inline-block rounded-tight bg-chip-success-bg px-2 py-px align-middle text-base font-bold uppercase text-chip-success-fg">
+              Done
+            </span>
+          )}
+        </span>
+        {voided && <VoidChip reason={voidWords(l.void_reason)} />}
+        <Choices modifiers={l.modifiers} voided={voided} />
+        {l.notes.map((n, i) => (
+          <Note key={i} className="mt-1">
+            {n}
+          </Note>
+        ))}
+      </span>
+    </>
+  );
+  // 2px above and below: a dish with its choices is taller than 48px anyway, and a plain one is held
+  // there by the button's least height, so the rows keep a ticket to a column's half (ADR-449).
+  const row = cx("flex w-full gap-2 py-0.5 text-left", (voided || done) && "text-fg-muted");
+  if (!onTap) return <span className={row}>{body}</span>;
+  return (
+    // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.
+    <button
+      type="button"
+      aria-pressed={done}
+      aria-disabled={disabled}
+      onClick={() => {
+        if (!disabled) onTap();
+      }}
+      className={cx(row, "min-h-tap rounded-tight outline-offset-2 outline-focus focus-visible:outline-2", pending && "opacity-60")}
+    >
+      {body}
+    </button>
+  );
+}
 
 /** VOID, and why, in a cook's words: "VOID · changed their mind" (KDS-13, ADR-446). Not struck, as its dish is. */
 function VoidChip({ reason }: { reason: string | null }) {
@@ -305,18 +367,18 @@ function Choices({ modifiers, voided }: { modifiers: KitchenTicketResponse["line
   const { plain, alerts } = choiceParts(modifiers);
   return (
     <>
-      {plain && <p className="text-xl font-normal leading-[1.2] text-fg-2">{plain}</p>}
+      {plain && <span className="block text-xl font-normal leading-[1.2] text-fg-2">{plain}</span>}
       {alerts.map((a, i) => {
         const look = alertLook[a.kind];
         return (
           // A voided line is not made: its alerts go quiet with it.
-          <p key={i} className={cx("flex items-start gap-1.5 text-xl leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
+          <span key={i} className={cx("flex items-start gap-1.5 text-xl leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
             <look.Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} className="mt-0.5 shrink-0" />
             <span>
               <span className="sr-only">{look.said} </span>
               {a.name}
             </span>
-          </p>
+          </span>
         );
       })}
     </>
@@ -331,8 +393,8 @@ interface NoteProps {
 /** An order's or a line's note: a box that starts with the word, so it reads apart from a choice without its colour. */
 function Note({ className, children }: NoteProps) {
   return (
-    <p className={cx("rounded-tight bg-highlight-tint px-2 py-0.5 text-xl font-semibold leading-snug text-highlight-text", className)}>
+    <span className={cx("block rounded-tight bg-highlight-tint px-2 py-0.5 text-xl font-semibold leading-snug text-highlight-text", className)}>
       <span className="font-bold">Note:</span> {children}
-    </p>
+    </span>
   );
 }

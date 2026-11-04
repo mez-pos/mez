@@ -74,6 +74,21 @@ func TestKitchenOverHTTP(t *testing.T) {
 		t.Errorf("the kitchen's board times at %d and %d, want 8 and 15", out.WarnAfterMinutes, out.LateAfterMinutes)
 	}
 
+	// One dish done ahead of its ticket, on the board for every screen; twice is a second screen's tap; then taken back (ADR-449).
+	dish := fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/lines/%d", id, tk.TicketSeq, tk.Lines[0].ID)
+	if _, out, _ = board(http.MethodPost, dish+"/done"); !out.Tickets[0].Lines[0].Done {
+		t.Errorf("after done: %+v", out.Tickets[0].Lines[0])
+	}
+	if status, _, apiErr := board(http.MethodPost, dish+"/done"); status != http.StatusConflict || apiErr.Code != CodeInvalidTransition {
+		t.Errorf("done twice: %d %s", status, apiErr.Code)
+	}
+	if _, out, _ = board(http.MethodPost, dish+"/undone"); out.Tickets[0].Lines[0].Done {
+		t.Errorf("after undone: %+v", out.Tickets[0].Lines[0])
+	}
+	if status, _, _ := board(http.MethodPost, fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/lines/99/done", id, tk.TicketSeq)); status < 400 {
+		t.Errorf("a dish not on the ticket: %d", status)
+	}
+
 	bump := fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/bump", id, tk.TicketSeq)
 	if _, out, _ = board(http.MethodPost, bump); out.Tickets[0].Status != kitchen.TicketReady || out.Tickets[0].ReadyAt == nil || out.RecallMinutes != 30 {
 		t.Errorf("after the bump: %+v", out)

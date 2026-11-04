@@ -31,7 +31,8 @@ Three columns under the bar; only the notes and the items scroll.
     to start.
   - By course: each course with an icon, its name and count, a chip (With
     the kitchen, To send, Held), and **Fire** on the next one held back.
-    Each line: its quantity, name, choices, a chip (**Ready**, **In the
+    Each line: its quantity, name, choices, a chip (**Ready**, on the pass
+    or done by the kitchen ahead of its ticket, ADR-449; **In the
     kitchen**, **Not sent**) and what it comes to. Ungrouped: the same
     lines as one list.
   - **Add item** along the foot.

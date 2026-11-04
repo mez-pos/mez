@@ -50,33 +50,29 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 13c2: the board's sounds**, 2026-11-04 (ADR-448), which
+**Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
+split in two (a dish done; Undo and the keys), and the ticket readying
+itself when every dish is done moved to 14b as a station's setting. A
+`ticket.line_done` event (done or not, each an event, domain tests); on
+the board a dish is a 48px button, done in green with DONE, never struck;
+the order's lines carry `done`, and the till's rail, the floor's panel
+and the waiter say the dish is Ready while the rest are made.
+Before it, **Phase 19, Task 13c2: the board's sounds**, 2026-11-04 (ADR-448), which
 finishes Task 13. Four sounds, four shapes: rising for a new ticket,
 falling for a void, a level knock for a ticket changed after it was sent,
 three low notes when a ticket turns late and every minute while any is
 (**Late reminder**, a switch in the foot, on to start, only with Sound
 on). One sound a read, the void's before the change's.
-Before it, **Phase 19, Task 13c1: each station's minutes**, 2026-11-04 (ADR-447).
-Task 13c is split in two (minutes; sounds). A station keeps its own
-Waiting and Late minutes (migration 00062; a kitchen's 8 and 15, the
-`bar`'s 3 and 6; the rules in `kitchen.Timing`, with tests), set on the
-back office's stations card (Edit, "Waiting at", "Late at") and sent with
-its board; the card times by them, in place of half the venue's late
-time, which the order screen keeps.
 
 ## Next task
 
-**Phase 19, Task 14a: Kitchen: hands.** A five-second "T6 marked ready ·
-Undo" toast in place of two-tap Recall; tap a line to strike it done, the
-ticket readying itself when every line is struck (a setting); keys 1 to 9,
-Enter, Space, Backspace and the arrows, slot numbers drawn when a keyboard
-is present. A struck line must not look like a voided one (a voided line
-is struck through with VOID, ADR-446): the user asked for line-level done
-on 2026-11-03, and whether it is kept on the server (shared with the
-waiter's panel and a second display) is this task's first decision. A tap
-on a card already marks a change seen (ADR-446): a line's tap must not do
-both by surprise. The walks are in the scratchpad of session 2fbf9f7d
-(`states13.mjs`, `changes13.mjs`, `sound13.mjs`).
+**Phase 19, Task 14a2: Kitchen: Undo and the keys.** A five-second "T6
+marked ready · Undo" toast in place of two-tap Recall (the rail's and the
+strip's Recall, `PassRail.tsx`, KDS-15); keys 1 to 9, Enter, Space,
+Backspace and the arrows, slot numbers drawn when a keyboard is present
+(any USB bump bar is a keyboard). A dish is a button now (ADR-449): the
+keys need a way to it, or say they move whole tickets only. The walks are
+in the scratchpad of session 2fbf9f7d (`lines14.mjs`, `states13.mjs`).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -333,4 +329,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 13 done, ADR-426 to ADR-448; Task 14a next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 14a1 done, ADR-426 to ADR-449; Task 14a2 next)

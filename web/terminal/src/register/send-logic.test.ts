@@ -50,6 +50,21 @@ describe("readyLines", () => {
     expect([...readyLines(o)]).toEqual([2]);
     expect(readyLines(undefined).size).toBe(0);
   });
+  it("takes a dish done ahead of its ticket as ready, and not one served or voided (ADR-449)", () => {
+    const o = {
+      lines: [
+        { id: 4, done: true, status: "active" },
+        { id: 6, done: false, status: "active" },
+        { id: 7, done: true, status: "voided" },
+        { id: 9, done: true, status: "active" },
+      ],
+      tickets: [
+        { seq: 5, station: "kitchen", line_ids: [4, 6, 7], at: "", status: "in_progress" },
+        { seq: 8, station: "kitchen", line_ids: [9], at: "", status: "collected" },
+      ],
+    } as unknown as OrderResponse;
+    expect([...readyLines(o)]).toEqual([4]);
+  });
 });
 
 describe("sendPreview", () => {

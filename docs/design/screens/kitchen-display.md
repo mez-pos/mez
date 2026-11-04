@@ -167,6 +167,19 @@ of padding at its sides:
   changed their mind", "VOID · wrong item" (the till's reasons; any other
   as its words; ADR-446); the void reaches the board as it happens, and
   chimes two falling notes (KDS-13, ADR-392).
+- **A dish tapped done** (Task 14a1, ADR-449): a cook taps one dish when it
+  is made, ahead of its ticket. The dish is a button at least 48px tall
+  (its row 2px above and below; a dish with choices is taller anyway),
+  for someone who may work, never on a voided line. Done, its quantity
+  turns green, **DONE** sits beside its name in green, and its words dim;
+  it is never struck through, which is a void's. A second tap takes it
+  back. It is the order's (`ticket.line_done`), so a second display shows
+  it, the till's rail, the floor's panel and the waiter say the dish is
+  **Ready** while the rest of its ticket is made, and All day stops
+  counting it. A tap on a dish is not a tap that sees CHANGED (it is a
+  button). One move at a time and held 700 ms after the board moves, as a
+  ticket's; a tap that did not take says so, naming the dish: "Masala
+  dosa on T4 changed on another screen."
 - **Changed since it was sent** (Task 13b2, ADR-446): a line voided or
   noted (a note on a voided line is history, and asks nothing), or the order noted, after the ticket went out. Until a cook has
   seen it the card is framed in mustard inside its edge and **CHANGED**
@@ -198,7 +211,7 @@ differs.
   service, notes, lines; a line's `modifiers` are `{name, kind}`, the kind
   only for a removal or an allergy, and a voided line's `void_reason`;
   `sent_by`, a name; `changed_seq`, the event that last changed it since it
-  was sent), `stats`, `coming`, `coming_more`,
+  was sent; a line's `done`, ADR-449), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `warn_after_minutes` and `late_after_minutes` (the
   station's, ADR-447; the order screen keeps the venue's late time). A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
@@ -226,6 +239,7 @@ differs.
 |---|---|---|---|
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
 | Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
+| Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done` | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449) |
 | Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | Asks for a second tap: "Tap again to recall", for 4 s (KDS-15); then `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age |

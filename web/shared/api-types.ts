@@ -504,7 +504,8 @@ export type OrderEventType =
   | 'order.tables_parted'
   | 'ticket.bumped'
   | 'ticket.recalled'
-  | 'ticket.started';
+  | 'ticket.started'
+  | 'ticket.line_done';
 
 export type StreamMessageType =
   | 'hello'
@@ -819,6 +820,13 @@ export interface TicketStarted {
   station: string;
 }
 
+export interface TicketLineDone {
+  ticket_seq: number;
+  station: string;
+  line_id: number;
+  done: boolean;
+}
+
 export interface OrderEventOf<T extends OrderEventType, P> {
   seq: number;
   type: T;
@@ -858,7 +866,8 @@ export type OrderEvent =
   | OrderEventOf<'order.tables_parted', TablesParted>
   | OrderEventOf<'ticket.bumped', TicketBumped>
   | OrderEventOf<'ticket.recalled', TicketRecalled>
-  | OrderEventOf<'ticket.started', TicketStarted>;
+  | OrderEventOf<'ticket.started', TicketStarted>
+  | OrderEventOf<'ticket.line_done', TicketLineDone>;
 
 export interface ApiError {
   code: ErrorCode;
@@ -1628,6 +1637,7 @@ export interface LineResponse {
   authorised_by?: number;
   course_fired: boolean;
   sent: boolean;
+  done: boolean;
   gross: Money;
   discount: Money;
   tax: Money;
@@ -3072,6 +3082,7 @@ export interface KitchenLineResponse {
   notes: string[];
   status: LineStatus;
   void_reason?: string;
+  done: boolean;
 }
 
 export interface KitchenModifierResponse {

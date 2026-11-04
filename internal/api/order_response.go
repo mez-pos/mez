@@ -69,6 +69,9 @@ type lineResponse struct {
 	AuthorisedBy int64            `json:"authorised_by,omitempty"`
 	CourseFired  bool             `json:"course_fired"`
 	Sent         bool             `json:"sent"`
+	// Done is the kitchen's word that this dish is made, ahead of its
+	// ticket (ADR-449): the order screen and the waiter say it is Ready.
+	Done bool `json:"done"`
 
 	Gross    money.Amount `json:"gross"`
 	Discount money.Amount `json:"discount"`
@@ -212,7 +215,7 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 			ID: l.ID, ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice,
 			Modifiers: l.Modifiers, Course: l.Course, Station: l.Station,
 			Status: l.Status, ReasonCode: l.ReasonCode, AuthorisedBy: l.AuthorisedBy,
-			CourseFired: l.CourseFired, Sent: l.Sent,
+			CourseFired: l.CourseFired, Sent: l.Sent, Done: l.Done,
 			Gross: l.Gross, Discount: l.Discount, Tax: l.Tax, Due: l.Due,
 		}
 		c := s.CreditedFor(l.ID)

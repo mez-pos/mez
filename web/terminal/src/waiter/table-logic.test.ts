@@ -69,6 +69,14 @@ describe("orderProgress", () => {
     ]);
   });
 
+  it("says ready, not at the pass, of a dish done ahead of its ticket (ADR-449)", () => {
+    const lines = [line(1, { sent: true, done: true }), line(2, { sent: true })];
+    expect(shape(order(lines, [kot([1, 2], { status: "in_progress" })])).slice(2)).toEqual([
+      ["preparing", "now", "1 item"],
+      ["ready", "done", "1 item ready"],
+    ]);
+  });
+
   it("is done preparing when everything sent is at the pass", () => {
     const o = order([line(1, { sent: true })], [kot([1], { status: "ready", ready_at: "2026-10-05T13:55:00Z" })]);
     expect(shape(o).slice(2)).toEqual([

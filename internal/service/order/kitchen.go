@@ -59,6 +59,25 @@ func (s *Service) Start(ctx context.Context, meta Meta, orderID int64, cmd BumpT
 	})
 }
 
+// LineDone marks one dish on a ticket made, or not after all (ADR-449).
+type LineDone struct {
+	TicketSeq int64 `json:"ticket_seq"`
+	LineID    int64 `json:"line_id"`
+	Done      bool  `json:"done"`
+}
+
+// MarkLine says one dish on a ticket is made ahead of the ticket, or takes
+// that back: the waiter sees it Ready, and the board strikes it done.
+func (s *Service) MarkLine(ctx context.Context, meta Meta, orderID int64, cmd LineDone) (Result, error) {
+	return s.run(ctx, meta, orderID, "line_done", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		station, err := stationOfTicket(tx.State, cmd.TicketSeq)
+		if err != nil {
+			return nil, err
+		}
+		return []order.Payload{order.TicketLineDone{TicketSeq: cmd.TicketSeq, Station: station, LineID: cmd.LineID, Done: cmd.Done}}, nil
+	})
+}
+
 // Recall puts a bumped ticket back in the kitchen.
 func (s *Service) Recall(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
 	return s.run(ctx, meta, orderID, "recall", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {

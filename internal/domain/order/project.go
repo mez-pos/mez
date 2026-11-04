@@ -119,6 +119,8 @@ func (p *projector) apply(e Event) error {
 		return p.fireCourse(pl)
 	case TicketSent:
 		return p.sendTicket(e, pl)
+	case TicketLineDone:
+		return p.lineDone(e, pl)
 	case PaymentTendered:
 		return p.tender(e, pl)
 	case PaymentVoided:

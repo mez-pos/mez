@@ -308,13 +308,13 @@ export interface AllDay {
   readonly qty: number;
 }
 
-/** How many of each dish are still to make, most first, then by name. */
+/** How many of each dish are still to make, most first, then by name: not a voided one, nor one done (ADR-449). */
 export function allDay(tickets: readonly KitchenTicketResponse[]): AllDay[] {
   const counts = new Map<string, number>();
   for (const t of tickets) {
     if (!inKitchen(t)) continue;
     for (const l of t.lines) {
-      if (l.status === "voided") continue;
+      if (l.status === "voided" || l.done) continue;
       counts.set(l.name, (counts.get(l.name) ?? 0) + l.qty);
     }
   }
@@ -374,6 +374,23 @@ export function moveFailure(err: unknown, where: string): string {
     return `${where} did not move: the server refused it. Tap again, or tell the manager.`;
   }
   return `${where} did not move. Tap again.`;
+}
+
+/**
+ * A dish's done that did not take, in the kitchen's words, naming the dish
+ * and where it goes (ADR-449): "Masala dosa on T4 changed on another
+ * screen."
+ */
+export function lineFailure(err: unknown, dish: string, where: string): string {
+  if (err instanceof ApiError) {
+    if (err.unreachable) return `${dish} on ${where} was not marked: no answer from the server. Tap again.`;
+    // The same answer for a dish already marked and a ticket already gone to the pass: both happened elsewhere.
+    if (err.code === "invalid_transition") return `${dish} on ${where} changed on another screen.`;
+    if (err.code === "ticket_not_found" || err.code === "line_not_found" || err.code === "line_not_active")
+      return `${dish} on ${where} is no longer on the board.`;
+    return `${dish} on ${where} was not marked: the server refused it. Tap again, or tell the manager.`;
+  }
+  return `${dish} on ${where} was not marked. Tap again.`;
 }
 
 /** The board could not be read, in the kitchen's words: it reads again by itself (KDS-14). */

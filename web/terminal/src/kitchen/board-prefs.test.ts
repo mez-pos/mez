@@ -175,7 +175,7 @@ describe("noteArrivals", () => {
 });
 
 describe("newlyVoided (KDS-13)", () => {
-  const line = (id: number, status: "active" | "voided") => ({ id, name: "Dosa", qty: 1, course: 1, modifiers: [], notes: [], status });
+  const line = (id: number, status: "active" | "voided") => ({ id, name: "Dosa", qty: 1, course: 1, modifiers: [], notes: [], status, done: false });
   const ticket = (order: string, lines: ReturnType<typeof line>[]) =>
     ({ order_id: order, ticket_seq: 3, lines }) as unknown as Parameters<typeof voidedKeys>[0][number];
   it("hears nothing at the first read, then each line voided since, by order and line", () => {

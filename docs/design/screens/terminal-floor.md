@@ -101,8 +101,9 @@ and the day's bills are the top bar's **Bills**.
     laid again, and it is free." and **Clear table**.
   - **A table with one order:** its lines, each with its quantity ("2×"),
     name, choices, its notes ("Note: Extra chutney, no onion") and where it
-    stands with the kitchen as a chip: **Ready** on the pass, **Preparing**
-    once sent, **Not sent**, **Waits for Dessert** for a course held back,
+    stands with the kitchen as a chip: **Ready** on the pass, or the dish
+    itself done by the kitchen while the rest of its ticket is made (Phase
+    19 Task 14a1, ADR-449), **Preparing** once sent, **Not sent**, **Waits for Dessert** for a course held back,
     **Served** once taken from the pass; a voided line its Void chip alone; a
     comped one both, Comped under its kitchen word, as it is still made; a
     line no station makes none. No prices: the bill is the

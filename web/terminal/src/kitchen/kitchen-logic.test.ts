@@ -13,6 +13,7 @@ import {
   comingRows,
   isNewTicket,
   cardTone,
+  lineFailure,
   voidWords,
   choiceParts,
   latePercent,
@@ -102,7 +103,7 @@ describe("the board", () => {
     // A ticket a cook has started is still to make: it stays on the board.
     const started = ticket({ ticket_seq: 8, status: "in_progress", sent_at: "2026-09-28T12:01:00Z", started_at: "2026-09-28T12:03:00Z" });
     expect(toMake(board([started, bumped])).map((t) => t.ticket_seq)).toEqual([8]);
-    expect(allDay([{ ...started, lines: [{ id: 1, name: "Upma", qty: 2, course: 1, modifiers: [], notes: [], status: "active" }] }])).toEqual([
+    expect(allDay([{ ...started, lines: [{ id: 1, name: "Upma", qty: 2, course: 1, modifiers: [], notes: [], status: "active", done: false }] }])).toEqual([
       { name: "Upma", qty: 2 },
     ]);
   });
@@ -153,6 +154,14 @@ describe("the board", () => {
     );
     // By its kind, never its words: a choice called "No onion" is a plain choice.
     expect(choiceParts([{ name: "No onion" }]).alerts).toEqual([]);
+  });
+
+  it("says a dish's done that did not take, naming the dish and where it goes (ADR-449)", () => {
+    expect(lineFailure(new ApiError("invalid_transition", "x", 409), "Masala dosa", "T4")).toBe("Masala dosa on T4 changed on another screen.");
+    expect(lineFailure(new ApiError("network", "offline"), "Masala dosa", "T4")).toContain("no answer from the server");
+    expect(lineFailure(new ApiError("line_not_found", "x", 404), "Masala dosa", "T4")).toBe("Masala dosa on T4 is no longer on the board.");
+    expect(lineFailure(new ApiError("internal", "x", 500), "Masala dosa", "T4")).toContain("tell the manager");
+    expect(lineFailure(new Error("boom"), "Masala dosa", "T4")).toBe("Masala dosa on T4 was not marked. Tap again.");
   });
 
   it("says why a line was voided in a cook's words (ADR-446)", () => {
@@ -287,9 +296,10 @@ describe("allDay", () => {
       modifiers: [],
       notes: [],
       status,
+      done: false,
     });
     const counts = allDay([
-      ticket({ lines: [line("Masala dosa", 2), line("Upma", 1), line("Idli vada", 1, "voided")] }),
+      ticket({ lines: [line("Masala dosa", 2), line("Upma", 1), line("Idli vada", 1, "voided"), { ...line("Upma", 4), done: true }] }),
       ticket({ lines: [line("Masala dosa", 1), line("Upma", 1, "comped")] }),
       ticket({ status: "ready", lines: [line("Masala dosa", 5)] }),
     ]);
@@ -352,7 +362,7 @@ describe("a board to trust (ADR-391)", () => {
 });
 
 describe("ticketChip (KDS-12)", () => {
-  const line = { id: 1, name: "Dosa", qty: 1, course: 1, modifiers: [], notes: [], status: "active" as const };
+  const line = { id: 1, name: "Dosa", qty: 1, course: 1, modifiers: [], notes: [], status: "active" as const, done: false };
   const named = (n: number) => (n === 2 ? "Mains" : null);
   it("says nothing for an order's first send at the station", () => {
     expect(ticketChip({ round: 1, lines: [line] }, named)).toBeNull();
@@ -410,9 +420,9 @@ describe("the pass (Phase 19 Task 12a)", () => {
     const t = ticket({
       status: "ready",
       lines: [
-        { id: 1, name: "Avocado toast", qty: 1, course: 0, status: "active", modifiers: [], notes: [] },
-        { id: 2, name: "Egg bhurji toast", qty: 2, course: 0, status: "active", modifiers: [], notes: [] },
-        { id: 3, name: "Upma", qty: 1, course: 0, status: "voided", modifiers: [], notes: [] },
+        { id: 1, name: "Avocado toast", qty: 1, course: 0, status: "active", modifiers: [], notes: [], done: false },
+        { id: 2, name: "Egg bhurji toast", qty: 2, course: 0, status: "active", modifiers: [], notes: [], done: false },
+        { id: 3, name: "Upma", qty: 1, course: 0, status: "voided", modifiers: [], notes: [], done: false },
       ],
     });
     expect(passLines(t)).toBe("1× Avocado toast · 2× Egg bhurji toast");

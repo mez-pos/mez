@@ -23,6 +23,7 @@ import (
 type Kitchen interface {
 	Bump(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	Recall(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
+	MarkLine(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.LineDone) (svcorder.Result, error)
 	Start(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	Board(ctx context.Context, venueID int64, station string) (svcorder.Board, error)
 }
@@ -39,6 +40,8 @@ type kitchenLineResponse struct {
 	// VoidReason is why a voided line was taken off, its reason code
 	// ("guest_changed_mind"), for its chip (ADR-446).
 	VoidReason string `json:"void_reason,omitempty"`
+	// Done is the dish made ahead of its ticket (ADR-449).
+	Done bool `json:"done"`
 }
 
 // kitchenModifierResponse is one of a line's choices on the pass, and its
@@ -146,6 +149,9 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start", auth.PermKitchenWork, s.kitchenMove(s.orders.Start))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump", auth.PermKitchenWork, s.kitchenMove(s.orders.Bump))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall", auth.PermKitchenWork, s.kitchenMove(s.orders.Recall))
+	// One dish on a ticket made ahead of it, or not after all (ADR-449).
+	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/done", auth.PermKitchenWork, s.kitchenLine(true))
+	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/undone", auth.PermKitchenWork, s.kitchenLine(false))
 }
 
 // kitchenAccess lets the kitchen's API be used two ways (ADR-090, ADR-179).
@@ -175,6 +181,37 @@ func (s *Server) kitchenAccess(p auth.Permission, next http.HandlerFunc) http.Ha
 
 func (s *Server) kitchenBoard(w http.ResponseWriter, r *http.Request) {
 	s.writeBoard(w, r, r.PathValue("station"))
+}
+
+// kitchenLine marks a dish on a ticket done, or not (ADR-449), and answers
+// with its station's board as it now stands.
+func (s *Server) kitchenLine(done bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		orderID, ok := s.resolveOrder(w, r)
+		if !ok {
+			return
+		}
+		seq, ok := s.pathID(w, r, "seq")
+		if !ok {
+			return
+		}
+		line, ok := s.pathID(w, r, "line")
+		if !ok {
+			return
+		}
+		res, err := s.orders.MarkLine(r.Context(), Meta(r), orderID, svcorder.LineDone{TicketSeq: seq, LineID: line, Done: done})
+		if err != nil {
+			s.writeOrderError(w, r, err)
+			return
+		}
+		station := ""
+		for _, t := range res.State.Tickets {
+			if t.Seq == seq {
+				station = t.Station
+			}
+		}
+		s.writeBoard(w, r, station)
+	}
 }
 
 // kitchenMove starts a ticket, bumps it or recalls it, and answers with
@@ -287,7 +324,7 @@ func kitchenTicket(bt svcorder.BoardTicket, tables, staff map[int64]string) kitc
 			continue
 		}
 		line := kitchenLineResponse{
-			ID: l.ID, Name: l.Name, Qty: l.Qty, Course: l.Course, Status: l.Status,
+			ID: l.ID, Name: l.Name, Qty: l.Qty, Course: l.Course, Status: l.Status, Done: l.Done,
 			Modifiers: make([]kitchenModifierResponse, 0, len(l.Modifiers)), Notes: []string{},
 		}
 		for _, m := range l.Modifiers {

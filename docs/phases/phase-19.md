@@ -263,11 +263,24 @@ touches it builds that repository too.
   toast in place of two-tap Recall; tap a line to strike it done, the
   ticket readying itself when every line is struck (a setting); keys 1 to
   9, Enter, Space, Backspace and the arrows, slot numbers drawn when a
-  keyboard is present.
+  keyboard is present. Split in two (2026-11-04): a dish done is the
+  order's (an event, kept on the server, seen by the till and the waiter);
+  Undo and the keys are the board's. The ticket readying itself is a
+  station's setting, so it goes to 14b beside Skip preparing per station.
+  - [x] **14a1 - A dish done.** A `ticket.line_done` event (done or not,
+    each an event; domain tests), the board's dishes tapped done (48px,
+    green with DONE, never struck: struck is a void's), the order's lines
+    `done`, Ready on the till's rail, the floor's panel and the waiter's
+    screen while the rest are made. **Done 2026-11-04 (ADR-449).**
+  - [ ] **14a2 - Undo and the keys.** The five-second "T6 marked ready ·
+    Undo" toast in place of two-tap Recall; keys 1 to 9, Enter, Space,
+    Backspace and the arrows, slot numbers drawn when a keyboard is
+    present.
 - [ ] **Task 14b - Kitchen: roles.** The Expo station kind: every ticket
   with each line's station state and one Served bump that clears the pass
-  everywhere; Skip preparing kept per station, not per device (KDS-20);
-  the done drawer. Then a beta: the till and the kitchen in the new
+  everywhere; Skip preparing kept per station, not per device (KDS-20),
+  and beside it the station's "Ready when every dish is done" (14a's
+  ticket readying itself, ADR-449); the done drawer. Then a beta: the till and the kitchen in the new
   language.
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
   rate column; Font B for secondary lines; the round-off line; one QR (UPI

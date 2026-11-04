@@ -3,8 +3,10 @@ package order
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
+	"github.com/mez-pos/mez/internal/domain/fsm"
 	"github.com/mez-pos/mez/internal/domain/kitchen"
 )
 
@@ -39,14 +41,60 @@ type TicketStarted struct {
 	Station   string `json:"station"`
 }
 
+// TicketLineDone says one dish on a ticket is made, ahead of the ticket
+// (ADR-449): a cook taps it on the board, and the order screen and the
+// waiter see it Ready. Done false takes it back: a tap by mistake, as an
+// event of its own, never an edit of the first.
+type TicketLineDone struct {
+	TicketSeq int64  `json:"ticket_seq"`
+	Station   string `json:"station"`
+	LineID    int64  `json:"line_id"`
+	Done      bool   `json:"done"`
+}
+
 func (TicketBumped) EventType() Type   { return TypeTicketBumped }
 func (TicketRecalled) EventType() Type { return TypeTicketRecalled }
 func (TicketStarted) EventType() Type  { return TypeTicketStarted }
+func (TicketLineDone) EventType() Type { return TypeTicketLineDone }
 
 // kitchenEvent reports the events a closed or held order still takes: the
 // kitchen finishing what it was sent.
 func kitchenEvent(t Type) bool {
-	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted
+	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted || t == TypeTicketLineDone
+}
+
+// lineDone marks a dish made, or not (ADR-449). The line is on the ticket,
+// at its station, and not voided; the ticket is still being made, new or
+// in progress (on the pass the whole ticket is ready); and the line is not
+// already as asked, which is a second screen's tap landing after the first:
+// refused as a move already made, as a bump twice is.
+func (p *projector) lineDone(e Event, pl TicketLineDone) error {
+	t, err := p.ticket(pl.TicketSeq, pl.Station)
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(t.LineIDs, pl.LineID) {
+		return fmt.Errorf("%w: line %d is not on ticket %d", ErrLineNotFound, pl.LineID, t.Seq)
+	}
+	l, err := p.line(pl.LineID)
+	if err != nil {
+		return err
+	}
+	if l.Status == LineStatusVoided {
+		return fmt.Errorf("%w: line %d is voided", ErrLineNotActive, l.ID)
+	}
+	if t.Status != kitchen.TicketFired && t.Status != kitchen.TicketInProgress {
+		return fmt.Errorf("%w: ticket %d is %s, not in the kitchen", fsm.ErrInvalidTransition, t.Seq, t.Status)
+	}
+	if l.Done == pl.Done {
+		return fmt.Errorf("%w: line %d is already %s", fsm.ErrInvalidTransition, l.ID, map[bool]string{true: "done", false: "not done"}[pl.Done])
+	}
+	l.Done = pl.Done
+	l.DoneAt = time.Time{}
+	if pl.Done {
+		l.DoneAt = e.At.UTC()
+	}
+	return nil
 }
 
 func (p *projector) start(e Event, pl TicketStarted) error {

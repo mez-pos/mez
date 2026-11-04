@@ -52,11 +52,17 @@ export function heldBack(order: OrderResponse | undefined): ReadonlySet<number> 
   return new Set(held.filter((l) => fired || course(l) !== lowest).map((l) => l.id));
 }
 
-/** The lines whose ticket the kitchen has bumped: on the pass (ADR-090). */
+/**
+ * The lines ready to take: their ticket bumped, on the pass (ADR-090), or
+ * the dish itself done while its ticket is still being made (ADR-449). A
+ * dish on a ticket already served is served, not ready.
+ */
 export function readyLines(order: OrderResponse | undefined): ReadonlySet<number> {
   const ready = new Set<number>();
+  const done = new Set((order?.lines ?? []).filter((l) => l.done && l.status !== "voided").map((l) => l.id));
   for (const t of order?.tickets ?? []) {
     if (t.status === "ready") for (const id of t.line_ids) ready.add(id);
+    if (t.status === "fired" || t.status === "in_progress") for (const id of t.line_ids) if (done.has(id)) ready.add(id);
   }
   return ready;
 }

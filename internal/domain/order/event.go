@@ -50,6 +50,8 @@ const (
 	TypeTicketRecalled Type = "ticket.recalled"
 	// A cook has picked the ticket up (ADR-175).
 	TypeTicketStarted Type = "ticket.started"
+	// One dish on a ticket is made, or not after all (ADR-449).
+	TypeTicketLineDone Type = "ticket.line_done"
 )
 
 // Payload is the type-specific body of an event. Each payload type knows its
@@ -93,6 +95,7 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeTicketBumped:   decodeAs[TicketBumped],
 	TypeTicketRecalled: decodeAs[TicketRecalled],
 	TypeTicketStarted:  decodeAs[TicketStarted],
+	TypeTicketLineDone: decodeAs[TicketLineDone],
 }
 
 // Types lists every event type this build knows, sorted, for tests and for

@@ -39,6 +39,7 @@ import {
   comingRows,
   holdsTickets,
   isNewTicket,
+  lineFailure,
   moveFailure,
   readFailure,
   stageOf,
@@ -196,6 +197,21 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
   const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready"), []);
+  // A dish done, or not after all (ADR-449): one move at a time, held after the board moves, like a ticket's.
+  const runLine = (t: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => {
+    if (tapHeld(movedAt.current)) return;
+    setBusy(ticketId(t));
+    setError(null);
+    board
+      .markLine(t, line.id, !line.done)
+      .catch((err: unknown) => setError(lineFailure(err, line.name, whereText(t))))
+      .finally(() => setBusy(null));
+  };
+  const latestLine = useRef(runLine);
+  useEffect(() => {
+    latestLine.current = runLine;
+  });
+  const markLine = useCallback((t: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => latestLine.current(t, line), []);
   // A change seen, by one function for every card (TECH-19); kept on the device as it changes.
   const markSeen = useCallback((t: KitchenTicketResponse) => setSeen((prev) => withSeen(prev, t)), []);
   useEffect(() => writeSeen(browserStorage("local"), seen), [seen]);
@@ -223,8 +239,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       className="flex h-screen flex-col overflow-hidden bg-canvas text-fg"
       onPointerDownCapture={(e) => {
         touchedAt.current = Date.now();
-        // A tap on a card whose change is not yet seen is seeing it (ADR-446), but not one on its Start or Ready:
-        // a cook may start a dish before reading what changed. The CHANGED chip says so itself.
+        // A tap on a card whose change is not yet seen is seeing it (ADR-446), but not one on a button: its Start
+        // or Ready, or a dish tapped done (ADR-449), since a cook may do either before reading what changed. The
+        // CHANGED chip says so itself.
         const on = e.target instanceof Element ? e.target : null;
         const id = on && !on.closest("button") ? on.closest<HTMLElement>("[data-ticket]")?.dataset.ticket : undefined;
         const t = id ? making.find((m) => ticketId(m) === id) : undefined;
@@ -300,6 +317,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
                 busy={busy === id}
                 disabled={busy !== null}
                 onAct={canWork ? act : null}
+                onLine={canWork ? markLine : null}
                 isNew={newIds.has(id)}
                 chip={ticketChip(t, (n) => courseName(n))}
                 skipPreparing={prefs.skipPreparing}

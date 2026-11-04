@@ -25,6 +25,8 @@ export interface KitchenBoardApi {
   start: (t: KitchenTicketResponse) => Promise<void>;
   bump: (t: KitchenTicketResponse) => Promise<void>;
   recall: (t: KitchenTicketResponse) => Promise<void>;
+  /** One dish on a ticket done, or not after all (ADR-449). */
+  markLine: (t: KitchenTicketResponse, lineId: number, done: boolean) => Promise<void>;
 }
 
 export function useKitchenBoard(station: string): KitchenBoardApi {
@@ -44,11 +46,10 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
   // A move whose answer was lost goes out again under the same key on the
   // next tap, so a bump tapped twice through a wifi blip is one bump.
   const lostKeys = useRef(new Map<string, string>());
-  const move = (verb: "start" | "bump" | "recall") => (t: KitchenTicketResponse) => {
-    const slot = `${verb}|${t.order_id}|${t.ticket_seq}`;
+  const post = (slot: string, path: string) => {
     const sent = lostKeys.current.get(slot) ?? newKey();
     return store.api
-      .post<KitchenBoardResponse>(`/api/v1/kitchen/orders/${encodeURIComponent(t.order_id)}/tickets/${t.ticket_seq}/${verb}`, undefined, {
+      .post<KitchenBoardResponse>(path, undefined, {
         idempotencyKey: sent,
       })
       .then((next) => {
@@ -63,6 +64,13 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
         throw err;
       });
   };
+  const ticketPath = (t: KitchenTicketResponse) => `/api/v1/kitchen/orders/${encodeURIComponent(t.order_id)}/tickets/${t.ticket_seq}`;
+  const move = (verb: "start" | "bump" | "recall") => (t: KitchenTicketResponse) => post(`${verb}|${t.order_id}|${t.ticket_seq}`, `${ticketPath(t)}/${verb}`);
+  // One dish on a ticket done, or not after all (ADR-449): its own key, so a tap and its undo are two.
+  const markLine = (t: KitchenTicketResponse, lineId: number, done: boolean) => {
+    const verb = done ? "done" : "undone";
+    return post(`${verb}|${t.order_id}|${t.ticket_seq}|${lineId}`, `${ticketPath(t)}/lines/${lineId}/${verb}`);
+  };
 
   return {
     data: query.data,
@@ -72,5 +80,6 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
     start: move("start"),
     bump: move("bump"),
     recall: move("recall"),
+    markLine,
   };
 }
