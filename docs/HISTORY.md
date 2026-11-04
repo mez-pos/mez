@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
+split in two (a dish done; Undo and the keys), and the ticket readying
+itself when every dish is done moved to 14b as a station's setting. A
+`ticket.line_done` event (done or not, each an event, domain tests); on
+the board a dish is a 48px button, done in green with DONE, never struck;
+the order's lines carry `done`, and the till's rail, the floor's panel
+and the waiter say the dish is Ready while the rest are made.
+
 **Phase 19, Task 13c2: the board's sounds**, 2026-11-04 (ADR-448), which
 finishes Task 13. Four sounds, four shapes: rising for a new ticket,
 falling for a void, a level knock for a ticket changed after it was sent,

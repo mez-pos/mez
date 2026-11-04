@@ -452,3 +452,51 @@ func TestAStationKeepsItsMinutes(t *testing.T) {
 		t.Errorf("another venue's station: %v", err)
 	}
 }
+
+// A station's flow (ADR-451): its code's to start with (a bar skips
+// Preparing), its owner's to set, and kept when an edit says nothing of it.
+func TestAStationKeepsItsFlow(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	flow := func(id int64) (bool, bool) {
+		t.Helper()
+		st, ok := stationByID(w.editor(t, plain), id)
+		if !ok {
+			t.Fatalf("no station %d", id)
+		}
+		return st.SkipPreparing, st.ReadyWhenDone
+	}
+	yes, no := true, false
+	pass := w.station(t, plain, "", "Pass")
+	if skip, ready := flow(pass); skip || ready {
+		t.Errorf("a new station starts with skip %v, ready when done %v", skip, ready)
+	}
+	juice, err := w.s.CreateStation(ctx, plain, StationInput{Name: "Juices", SkipPreparing: &yes, ReadyWhenDone: &yes})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if skip, ready := flow(juice); !skip || !ready {
+		t.Errorf("made with both on: skip %v, ready when done %v", skip, ready)
+	}
+	// A rename that says nothing of them, or only of the minutes, keeps them.
+	if err := w.s.RenameStation(ctx, plain, juice, StationInput{Name: "Juice bar", WarnMinutes: 4, LateMinutes: 9}); err != nil {
+		t.Fatal(err)
+	}
+	if skip, ready := flow(juice); !skip || !ready {
+		t.Errorf("renamed: skip %v, ready when done %v", skip, ready)
+	}
+	if err := w.s.RenameStation(ctx, plain, juice, StationInput{Name: "Juice bar", ReadyWhenDone: &no}); err != nil {
+		t.Fatal(err)
+	}
+	if skip, ready := flow(juice); !skip || ready {
+		t.Errorf("ready when done off: skip %v, ready when done %v", skip, ready)
+	}
+	// A refused edit changes none of it.
+	var bad *Invalid
+	if err := w.s.RenameStation(ctx, plain, juice, StationInput{Name: "Juice bar", WarnMinutes: 30, SkipPreparing: &no}); !errors.As(err, &bad) {
+		t.Errorf("waiting after late: %v", err)
+	}
+	if skip, _ := flow(juice); !skip {
+		t.Error("a refused edit turned Preparing back on")
+	}
+}

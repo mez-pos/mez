@@ -77,13 +77,6 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn }: BoardFo
         on={prefs.groupByTable}
         onChange={(groupByTable) => onPrefs({ ...prefs, groupByTable })}
       />
-      <Switch
-        layout="word"
-        className={toggle}
-        label="Skip preparing"
-        on={prefs.skipPreparing}
-        onChange={(skipPreparing) => onPrefs({ ...prefs, skipPreparing })}
-      />
       {/* Heard only with Sound on, so Off, and dimmed, with it off: the device keeps its own choice (ADR-448). */}
       <Switch
         layout="word"

@@ -1,7 +1,9 @@
 // The choices a kitchen display keeps for itself (the foot of D10): espresso
 // night, the chime for a new ticket, and whether a table's tickets are kept
 // together. They are the device's, like its station: a display on a wall has
-// nobody signed in to keep them for.
+// nobody signed in to keep them for. How tickets move (Skip preparing, Ready
+// with the last dish) is the station's, on its board (KDS-20, ADR-451): a
+// screen moved from the bar to the kitchen does not take the bar's way with it.
 
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 
@@ -12,8 +14,6 @@ export interface BoardPrefs {
   sound: boolean;
   /** A table's tickets sit together in each column. */
   groupByTable: boolean;
-  /** New Orders go straight to ready in one tap: a bar's 30-second drink (KDS-17, ADR-392). */
-  skipPreparing: boolean;
   /** While any ticket is late, three low notes every minute, with sound on (ADR-448). */
   lateReminder: boolean;
 }
@@ -24,7 +24,7 @@ export interface BoardPrefs {
  * a hot pass is the wrong tool. A silent board loses tickets, so sound is on
  * until a kitchen turns it off (ADR-381, ADR-391, over ADR-177).
  */
-export const defaultPrefs: BoardPrefs = { night: true, sound: true, groupByTable: false, skipPreparing: false, lateReminder: true };
+export const defaultPrefs: BoardPrefs = { night: true, sound: true, groupByTable: false, lateReminder: true };
 
 export const prefsKey = "mez.kitchen.prefs";
 
@@ -35,7 +35,7 @@ export const prefsKey = "mez.kitchen.prefs";
  */
 export const prefsVersion = 2;
 
-/** The choices kept on this device; anything unreadable or missing is the default. */
+/** The choices kept on this device; anything unreadable or missing is the default. A Skip preparing kept before it was the station's is left unread. */
 export function readPrefs(storage: Pick<Storage, "getItem"> | null): BoardPrefs {
   try {
     const raw: unknown = JSON.parse(storage?.getItem(prefsKey) ?? "null");
@@ -43,7 +43,7 @@ export function readPrefs(storage: Pick<Storage, "getItem"> | null): BoardPrefs 
     const kept = raw as Record<string, unknown>;
     const flag = (key: keyof BoardPrefs) => (typeof kept[key] === "boolean" ? kept[key] : defaultPrefs[key]);
     const sound = kept.v === prefsVersion ? flag("sound") : defaultPrefs.sound;
-    return { night: flag("night"), sound, groupByTable: flag("groupByTable"), skipPreparing: flag("skipPreparing"), lateReminder: flag("lateReminder") };
+    return { night: flag("night"), sound, groupByTable: flag("groupByTable"), lateReminder: flag("lateReminder") };
   } catch {
     return defaultPrefs;
   }

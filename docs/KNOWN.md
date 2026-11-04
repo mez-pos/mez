@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A station's flow** (ADR-451, Phase 19 Task 14b1; 2026-11-04). Seen on
+  the demo venue at 1366: the stations card's rows and both switches, a
+  new station's following its code, the foot without Skip preparing, a
+  ticket readied by its last dish with its Undo, the bar's Ready alone.
+  **Not done:** a void that leaves only done dishes does not ready the
+  ticket (the cook taps Ready); the keys still cannot reach a dish.
+  **Changed for a venue:** a bar screen that had Skip preparing off has it
+  on now, and a kitchen screen that had it on has Preparing, as does a
+  drinks station coded other than `bar`, until the owner sets the
+  station; a Skip preparing kept on a device is left unread. A ticket
+  left with every dish done and no dish to tap (its last voided, the
+  setting turned on after, a dish on two tickets) waits for Ready. **Not seen:** two screens tapping a ticket's last two dishes at
+  once (one transaction each, so one readies it; tested in the domain,
+  not on two screens), the setting on the wall display at `/kitchen`.
+
 - **Undo and the keys** (ADR-450, Phase 19 Task 14a2; 2026-11-04). Seen
   on the demo venue at 1366 with a keyboard: the slots, a pick, Start and
   Ready by Enter and Space, Undo back to Preparing, Backspace's recall, one
@@ -24,9 +39,9 @@
 - **A dish done** (ADR-449, Phase 19 Task 14a1; 2026-11-04). Seen on the
   demo venue at 1366: a dish tapped done and back on the board, the
   order's lines and history, the floor's panel reading Ready for it alone.
-  **Not done:** the ticket readying itself when its last dish is done
-  (14b, a station's setting); the keys and a bump bar cannot reach a
-  dish yet (14a2). **Not seen:** the waiter's phone and the till's rail
+  **Not done:** the keys and a bump bar cannot reach a dish yet (14a2).
+  The ticket readying itself with its last dish is a station's setting
+  since ADR-451. **Not seen:** the waiter's phone and the till's rail
   with a dish done (both read `readyLines`, tested), a second display
   taking the tap from the stream, a dish done on the wall display at
   `/kitchen`. **The fit:** a plain dish's row is 48px now; with its row's

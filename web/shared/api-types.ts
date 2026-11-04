@@ -2122,6 +2122,8 @@ export interface EditorStation {
   active: boolean;
   warn_minutes: number;
   late_minutes: number;
+  skip_preparing: boolean;
+  ready_when_done: boolean;
 }
 
 export interface EditorCourse {
@@ -2187,6 +2189,8 @@ export interface StationInput {
   name: string;
   warn_minutes?: number;
   late_minutes?: number;
+  skip_preparing?: boolean;
+  ready_when_done?: boolean;
 }
 
 export interface CourseInput {
@@ -3150,6 +3154,8 @@ export interface KitchenBoardResponse {
   recall_minutes: number;
   warn_after_minutes: number;
   late_after_minutes: number;
+  skip_preparing: boolean;
+  ready_when_done: boolean;
 }
 
 export interface CreditSelection {

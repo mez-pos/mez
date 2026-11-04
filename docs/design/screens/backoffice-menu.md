@@ -115,15 +115,22 @@ below.
 - **Stations**, a card: "Where an item is made: each station has its own
   kitchen display, and prints on the printer you set for it under
   Printers." One row per station: its name, its code, how many items are
-  made there and its two times ("Waiting at 8 min, late at 15"), then
+  made there, its two times ("Waiting at 8 min, late at 15") and what its
+  board does that a kitchen's does not ("No Preparing · Ready with the
+  last dish", ADR-451), then
   **Edit**, arrows, and **Retire** or **Bring back**. **Add a station** asks
   a Name and a Code ("Short and lowercase, like bar. ... It cannot be
   changed later."), and **Edit** the name; both ask, under "On its kitchen
   display", **Waiting at (minutes)** and **Late at (minutes)** after a ticket is
   sent (Task 13c1, ADR-447): whole minutes, Waiting from 1, Late after
   Waiting and at most 240. A new station's may be left empty: the code
-  `bar` takes a bar's 3 and 6, any other a kitchen's 8 and 15. A course's
-  form is its name alone (**Rename**).
+  `bar` takes a bar's 3 and 6, any other a kitchen's 8 and 15. Under them
+  two switches (Task 14b1, ADR-451), each with a line on what it does:
+  **Skip preparing** ("A new ticket has one button, Ready: for a drink
+  made in a minute.") and **Ready when every dish is done** ("The tap on a
+  ticket's last dish puts it on the pass."). A new station's follow the
+  code it will have, `bar` with Skip preparing on, until one is set; the
+  form sends what it shows. A course's form is its name alone (**Rename**).
 - **Courses**, the same: "When an item is fired: course 1 first, then the
   table asks for the next." A course's number follows its place.
 - **A new venue starts with one of each** (ADR-400): a Kitchen (code

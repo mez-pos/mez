@@ -21,6 +21,7 @@ import type {
 } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
+import type { StationFlow } from "./setup-logic";
 
 export const menuEditorKey = ["menu-editor"] as const;
 
@@ -46,7 +47,7 @@ export interface MenuEditorApi {
   clearItemPhoto: (id: number) => Promise<void>;
   createStation: (input: StationInput) => Promise<number>;
   /** Its name, and its two times when given (ADR-447): left out, they stay. */
-  renameStation: (id: number, name: string, timing?: { warn: number; late: number } | null) => Promise<void>;
+  renameStation: (id: number, name: string, timing?: { warn: number; late: number } | null, flow?: StationFlow | null) => Promise<void>;
   orderStations: (ids: number[]) => Promise<void>;
   /** Retires a station, its items and printer going to `moveTo` (0 for nowhere). */
   retireStation: (id: number, moveTo: number) => Promise<StationRetiredResponse>;
@@ -126,13 +127,14 @@ export function useMenuEditor(): MenuEditorApi {
     setItemPhoto: (id, photo) => done(edit(() => store.api.put<MenuEditResponse>(`/api/v1/menu/items/${id}/photo`, photo, { timeoutMs: 30_000 }))),
     clearItemPhoto: (id) => done(edit(() => store.api.del<MenuEditResponse>(`/api/v1/menu/items/${id}/photo`))),
     createStation: (input) => edit(() => store.api.post<MenuEditResponse>("/api/v1/menu/stations", input)),
-    renameStation: (id, n, timing) =>
+    renameStation: (id, n, timing, flow) =>
       done(
         edit(() =>
           store.api.put<MenuEditResponse>(`/api/v1/menu/stations/${id}`, {
             code: "",
             name: n,
             ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}),
+            ...(flow ? { skip_preparing: flow.skipPreparing, ready_when_done: flow.readyWhenDone } : {}),
           } satisfies StationInput),
         ),
       ),

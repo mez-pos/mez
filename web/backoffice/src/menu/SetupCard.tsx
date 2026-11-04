@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { Button, Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { itemsText, timingText, type SetupRow } from "./setup-logic";
+import { flowText, itemsText, timingText, type SetupRow } from "./setup-logic";
 
 export interface SetupCardProps {
   title: string;
@@ -69,6 +69,7 @@ export function SetupCard({
                   <span className="font-mono">{r.tag}</span>
                   <span>{itemsText(r.items)}</span>
                   {r.timing && <span>{timingText(r.timing)}</span>}
+                  {r.flow && flowText(r.flow) !== "" && <span>{flowText(r.flow)}</span>}
                   {!r.active && <span>Retired</span>}
                 </p>
               </div>

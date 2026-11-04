@@ -15,6 +15,9 @@ import {
   stationRows,
   readTiming,
   timingText,
+  codeOf,
+  defaultFlow,
+  flowText,
   type SetupRow,
 } from "./setup-logic";
 
@@ -23,9 +26,9 @@ const item = (id: number, station: number, course: number, active = true): Edito
 
 const menu = {
   stations: [
-    { id: 1, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15 },
-    { id: 2, code: "bar", name: "Bar", active: true, warn_minutes: 3, late_minutes: 6 },
-    { id: 3, code: "pastry", name: "Pastry", active: false, warn_minutes: 10, late_minutes: 25 },
+    { id: 1, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15, skip_preparing: false, ready_when_done: true },
+    { id: 2, code: "bar", name: "Bar", active: true, warn_minutes: 3, late_minutes: 6, skip_preparing: true, ready_when_done: false },
+    { id: 3, code: "pastry", name: "Pastry", active: false, warn_minutes: 10, late_minutes: 25, skip_preparing: false, ready_when_done: false },
   ],
   courses: [
     { id: 10, number: 1, name: "Starters", active: true },
@@ -38,11 +41,36 @@ const menu = {
 describe("the rows", () => {
   it("name each station with its code and every item made there, retired items too", () => {
     expect(stationRows(menu)).toEqual([
-      { id: 1, name: "Kitchen", tag: "kitchen", active: true, items: 2, timing: { warn: 8, late: 15 } },
-      { id: 2, name: "Bar", tag: "bar", active: true, items: 2, timing: { warn: 3, late: 6 } },
-      { id: 3, name: "Pastry", tag: "pastry", active: false, items: 1, timing: { warn: 10, late: 25 } },
+      { id: 1, name: "Kitchen", tag: "kitchen", active: true, items: 2, timing: { warn: 8, late: 15 }, flow: { skipPreparing: false, readyWhenDone: true } },
+      { id: 2, name: "Bar", tag: "bar", active: true, items: 2, timing: { warn: 3, late: 6 }, flow: { skipPreparing: true, readyWhenDone: false } },
+      { id: 3, name: "Pastry", tag: "pastry", active: false, items: 1, timing: { warn: 10, late: 25 }, flow: { skipPreparing: false, readyWhenDone: false } },
     ]);
     expect(timingText({ warn: 3, late: 6 })).toBe("Waiting at 3 min, late at 6");
+  });
+  it("says what a station's flow does that a kitchen's does not (ADR-451)", () => {
+    expect(flowText({ skipPreparing: false, readyWhenDone: false })).toBe("");
+    expect(flowText({ skipPreparing: true, readyWhenDone: false })).toBe("No Preparing");
+    expect(flowText({ skipPreparing: false, readyWhenDone: true })).toBe("Ready with the last dish");
+    expect(flowText({ skipPreparing: true, readyWhenDone: true })).toBe("No Preparing · Ready with the last dish");
+  });
+  it("starts a new station's flow by the code it will have, as the server does", () => {
+    expect(defaultFlow("bar")).toEqual({ skipPreparing: true, readyWhenDone: false });
+    expect(defaultFlow("juice-bar")).toEqual({ skipPreparing: false, readyWhenDone: false });
+    // The code typed, or the name made one: the same cases as the server's (menus.TestCodesFromNames).
+    const cases: readonly [string, string, string][] = [
+      ["", "Bar", "bar"],
+      ["", "Juice Bar", "juice-bar"],
+      ["", "  Pastry & Cakes ", "pastry-cakes"],
+      ["", "Bar 2", "bar-2"],
+      ["", "9 Lives", "lives"],
+      ["", "--x--", "x"],
+      ["", "Café Bar", "caf-bar"],
+      ["", "123", ""],
+      ["", "a".repeat(31) + " b c", "a".repeat(31)],
+      ["", "ab ".repeat(20), "ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab"],
+      [" bar ", "Drinks", "bar"],
+    ];
+    for (const [typed, name, want] of cases) expect(codeOf(typed, name), name).toBe(want);
   });
   it("reads a station's minutes by the server's rules (ADR-447)", () => {
     expect(readTiming("8", "15")).toEqual({ timing: { warn: 8, late: 15 } });

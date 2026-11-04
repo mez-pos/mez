@@ -113,11 +113,17 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
         title={what === "station" ? "Add a station" : "Add a course"}
         initial=""
         code={what === "station" ? { mode: "choose" } : null}
-        // Left empty, the server gives a new station its code's times (ADR-447).
+        // Left empty, the server gives a new station its code's times (ADR-447); its flow is sent as shown (ADR-451).
         timing={what === "station" ? "new" : null}
-        onSave={async (name, code, timing) => {
+        flow={what === "station" ? "new" : null}
+        onSave={async (name, code, timing, flow) => {
           await (what === "station"
-            ? api.createStation({ code, name, ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}) })
+            ? api.createStation({
+                code,
+                name,
+                ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}),
+                ...(flow ? { skip_preparing: flow.skipPreparing, ready_when_done: flow.readyWhenDone } : {}),
+              })
             : api.createCourse(name));
           onDone("Saved.");
         }}
@@ -133,8 +139,9 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
         initial={row.name}
         code={what === "station" ? { mode: "fixed", value: row.tag } : null}
         timing={what === "station" ? (row.timing ?? null) : null}
-        onSave={async (name, _code, timing) => {
-          await (what === "station" ? api.renameStation(row.id, name, timing) : api.renameCourse(row.id, name));
+        flow={what === "station" ? (row.flow ?? null) : null}
+        onSave={async (name, _code, timing, flow) => {
+          await (what === "station" ? api.renameStation(row.id, name, timing, flow) : api.renameCourse(row.id, name));
           onDone("Saved.");
         }}
         onClose={onClose}

@@ -18,6 +18,49 @@ export interface SetupRow {
   items: number;
   /** A station's two times on its board, in minutes (ADR-447); a course has none. */
   timing?: StationTiming;
+  /** How a station's tickets move on its board (ADR-451); a course has none. */
+  flow?: StationFlow;
+}
+
+/** How a station's tickets move on its board (ADR-451), kept on the station, not on each screen (KDS-20). */
+export interface StationFlow {
+  /** A new ticket has one button, Ready: no Preparing, for a drink made in a minute. */
+  skipPreparing: boolean;
+  /** The tap on a ticket's last dish puts it on the pass. */
+  readyWhenDone: boolean;
+}
+
+/** A new station's flow by its code, as the server gives it (kitchen.DefaultFlow): a bar's has no Preparing. */
+export function defaultFlow(code: string): StationFlow {
+  return { skipPreparing: code === "bar", readyWhenDone: false };
+}
+
+/** The most a code is, as the schema keeps it. */
+const MAX_CODE = 32;
+
+/**
+ * The code a new station will have, as the server makes it (menus.stationCode):
+ * the one typed, or else its name in lowercase letters and digits, runs of
+ * anything else one hyphen. What the form's switches follow until one is set.
+ */
+export function codeOf(typed: string, name: string): string {
+  const given = typed.trim();
+  if (given !== "") return given;
+  let out = "";
+  let dash = false;
+  for (const ch of name.toLowerCase()) {
+    if ((ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9" && out !== "")) {
+      if (dash) out += "-";
+      dash = false;
+      out += ch;
+    } else if (out !== "") dash = true;
+  }
+  return out.length > MAX_CODE ? out.slice(0, MAX_CODE).replace(/-+$/, "") : out;
+}
+
+/** "No Preparing · Ready with the last dish": what a station does that a kitchen's does not; empty when it is Start, then Ready. */
+export function flowText(f: StationFlow): string {
+  return [f.skipPreparing && "No Preparing", f.readyWhenDone && "Ready with the last dish"].filter(Boolean).join(" · ");
 }
 
 /** When a station's tickets are Waiting and Late on its board, in minutes since sent (ADR-447). */
@@ -67,6 +110,7 @@ export function stationRows(menu: MenuEditor): SetupRow[] {
     active: s.active,
     items: menu.items.filter((i) => i.station_id === s.id).length,
     timing: { warn: s.warn_minutes, late: s.late_minutes },
+    flow: { skipPreparing: s.skip_preparing, readyWhenDone: s.ready_when_done },
   }));
 }
 

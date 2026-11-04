@@ -67,14 +67,28 @@ type LineDone struct {
 }
 
 // MarkLine says one dish on a ticket is made ahead of the ticket, or takes
-// that back: the waiter sees it Ready, and the board strikes it done.
+// that back: the waiter sees it Ready, and the board marks it done. At a
+// station that readies its tickets with their dishes (ADR-451), the last
+// dish puts the ticket on the pass in the same command: one transaction,
+// so no screen sees every dish done on a ticket still being made.
 func (s *Service) MarkLine(ctx context.Context, meta Meta, orderID int64, cmd LineDone) (Result, error) {
-	return s.run(ctx, meta, orderID, "line_done", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+	return s.run(ctx, meta, orderID, "line_done", cmd, func(ctx context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
 		station, err := stationOfTicket(tx.State, cmd.TicketSeq)
 		if err != nil {
 			return nil, err
 		}
-		return []order.Payload{order.TicketLineDone{TicketSeq: cmd.TicketSeq, Station: station, LineID: cmd.LineID, Done: cmd.Done}}, nil
+		out := []order.Payload{order.TicketLineDone{TicketSeq: cmd.TicketSeq, Station: station, LineID: cmd.LineID, Done: cmd.Done}}
+		if !cmd.Done || !tx.State.LastDish(cmd.TicketSeq, cmd.LineID) {
+			return out, nil
+		}
+		set, err := stationSettings(ctx, tx.Queries(), tx.VenueID, station)
+		if err != nil {
+			return nil, err
+		}
+		if set.ReadyWhenDone {
+			out = append(out, order.TicketBumped{TicketSeq: cmd.TicketSeq, Station: station})
+		}
+		return out, nil
 	})
 }
 
@@ -120,6 +134,9 @@ type Board struct {
 	// Waiting, then Late, this long after they were sent.
 	WarnAfter time.Duration
 	LateAfter time.Duration
+	// Flow is how the station's tickets move (ADR-451): Ready alone on a
+	// new one, and a ticket readied with its last dish.
+	Flow kitchen.Flow
 	// Day is the station's trading day so far (ADR-178).
 	Day BoardDay
 	// Coming is what the station will be sent when later courses are fired:
@@ -155,17 +172,21 @@ type SlowDish struct {
 	Took time.Duration
 }
 
-// stationTiming is a station's minutes, by its code: its code's default for a
-// station the venue does not have, so a board left on one still times.
-func stationTiming(ctx context.Context, q *gen.Queries, venueID int64, station string) (kitchen.Timing, error) {
-	row, err := q.StationTimingByCode(ctx, gen.StationTimingByCodeParams{VenueID: venueID, Code: station})
+// stationSettings is a station's minutes and flow, by its code: its code's
+// defaults for a station the venue does not have, so a board left on one
+// still times.
+func stationSettings(ctx context.Context, q *gen.Queries, venueID int64, station string) (kitchen.Settings, error) {
+	row, err := q.StationSettingsByCode(ctx, gen.StationSettingsByCodeParams{VenueID: venueID, Code: station})
 	if errors.Is(err, sql.ErrNoRows) {
-		return kitchen.DefaultTiming(station), nil
+		return kitchen.DefaultSettings(station), nil
 	}
 	if err != nil {
-		return kitchen.Timing{}, fmt.Errorf("reading the %q station's minutes: %w", station, err)
+		return kitchen.Settings{}, fmt.Errorf("reading the %q station's settings: %w", station, err)
 	}
-	return kitchen.Timing{WarnMinutes: row.WarnMinutes, LateMinutes: row.LateMinutes}, nil
+	return kitchen.Settings{
+		Timing: kitchen.Timing{WarnMinutes: row.WarnMinutes, LateMinutes: row.LateMinutes},
+		Flow:   kitchen.Flow{SkipPreparing: row.SkipPreparing, ReadyWhenDone: row.ReadyWhenDone},
+	}, nil
 }
 
 // Board reads a station's tickets for its display.
@@ -190,13 +211,14 @@ func (s *Service) Board(ctx context.Context, venueID int64, station string) (Boa
 	if err != nil {
 		return Board{}, fmt.Errorf("reading the staff: %w", err)
 	}
-	timing, err := stationTiming(ctx, q, venueID, station)
+	set, err := stationSettings(ctx, q, venueID, station)
 	if err != nil {
 		return Board{}, err
 	}
 	out := Board{
 		Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), Staff: make(map[int64]string, len(staff)),
-		WarnAfter: time.Duration(timing.WarnMinutes) * time.Minute, LateAfter: time.Duration(timing.LateMinutes) * time.Minute,
+		WarnAfter: time.Duration(set.WarnMinutes) * time.Minute, LateAfter: time.Duration(set.LateMinutes) * time.Minute,
+		Flow: set.Flow,
 	}
 	for _, st := range staff {
 		out.Staff[st.ID] = st.Name

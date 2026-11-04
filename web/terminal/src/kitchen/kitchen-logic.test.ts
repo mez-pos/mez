@@ -60,6 +60,8 @@ const board = (tickets: KitchenTicketResponse[]): KitchenBoardResponse => ({
   recall_minutes: 30,
   warn_after_minutes: 8,
   late_after_minutes: 20,
+  skip_preparing: false,
+  ready_when_done: false,
 });
 
 describe("timers", () => {

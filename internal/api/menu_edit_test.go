@@ -428,6 +428,16 @@ func TestStationsAndCoursesOverHTTP(t *testing.T) {
 	}
 
 	m.edit(t, http.MethodPut, fmt.Sprintf("/api/v1/menu/stations/%d", bar), `{"name":"Juices"}`, http.StatusOK)
+	// Its flow (ADR-451): both switches on, then a rename that says nothing of them keeps them, then one off.
+	m.edit(t, http.MethodPut, fmt.Sprintf("/api/v1/menu/stations/%d", bar), `{"name":"Juices","skip_preparing":true,"ready_when_done":true}`, http.StatusOK)
+	m.edit(t, http.MethodPut, fmt.Sprintf("/api/v1/menu/stations/%d", bar), `{"name":"Juices"}`, http.StatusOK)
+	if st := m.editor(t).Stations[1]; !st.SkipPreparing || !st.ReadyWhenDone {
+		t.Errorf("the juice bar's flow after a rename: %+v", st)
+	}
+	m.edit(t, http.MethodPut, fmt.Sprintf("/api/v1/menu/stations/%d", bar), `{"name":"Juices","skip_preparing":false}`, http.StatusOK)
+	if st := m.editor(t).Stations[1]; st.SkipPreparing || !st.ReadyWhenDone {
+		t.Errorf("the juice bar's flow, Preparing back: %+v", st)
+	}
 	m.edit(t, http.MethodPut, fmt.Sprintf("/api/v1/menu/courses/%d", starters), `{"name":"Small plates"}`, http.StatusOK)
 	m.edit(t, http.MethodPut, "/api/v1/menu/stations/order", fmt.Sprintf(`{"ids":[%d,%d]}`, bar, m.station), http.StatusOK)
 	m.edit(t, http.MethodPut, "/api/v1/menu/courses/order", fmt.Sprintf(`{"ids":[%d,%d]}`, starters, m.course), http.StatusOK)

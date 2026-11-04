@@ -580,10 +580,11 @@ type Querier interface {
 	SetStationActive(ctx context.Context, arg SetStationActiveParams) (int64, error)
 	SetStationPrinter(ctx context.Context, arg SetStationPrinterParams) (int64, error)
 	SetStationPrinterByID(ctx context.Context, arg SetStationPrinterByIDParams) (int64, error)
-	SetStationSort(ctx context.Context, arg SetStationSortParams) (int64, error)
 	//
-	// When the station's tickets are Waiting and Late on its board (ADR-447).
-	SetStationTiming(ctx context.Context, arg SetStationTimingParams) (int64, error)
+	// When the station's tickets are Waiting and Late on its board (ADR-447),
+	// and how they move (ADR-451).
+	SetStationSettings(ctx context.Context, arg SetStationSettingsParams) (int64, error)
+	SetStationSort(ctx context.Context, arg SetStationSortParams) (int64, error)
 	SetStockItemActive(ctx context.Context, arg SetStockItemActiveParams) (int64, error)
 	SetTableActive(ctx context.Context, arg SetTableActiveParams) (int64, error)
 	SetTaxClassActive(ctx context.Context, arg SetTaxClassActiveParams) (int64, error)
@@ -654,9 +655,9 @@ type Querier interface {
 	// printer its tickets go to, if any.
 	StationRouting(ctx context.Context, arg StationRoutingParams) (StationRoutingRow, error)
 	//
-	// A board's minutes, by the code it is read by: a retired station's too, for
-	// the board left showing it.
-	StationTimingByCode(ctx context.Context, arg StationTimingByCodeParams) (StationTimingByCodeRow, error)
+	// A board's minutes and flow, by the code it is read by: a retired
+	// station's too, for the board left showing it.
+	StationSettingsByCode(ctx context.Context, arg StationSettingsByCodeParams) (StationSettingsByCodeRow, error)
 	StationsWithPrinters(ctx context.Context, venueID int64) ([]StationsWithPrintersRow, error)
 	StockItemForEdit(ctx context.Context, arg StockItemForEditParams) (StockItemForEditRow, error)
 	//

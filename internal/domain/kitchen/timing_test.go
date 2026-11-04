@@ -55,3 +55,23 @@ func TestTimingCheck(t *testing.T) {
 		})
 	}
 }
+
+func TestDefaultFlow(t *testing.T) {
+	tests := []struct {
+		code string
+		want Flow
+	}{
+		{"bar", Flow{SkipPreparing: true}},
+		{"kitchen", Flow{}},
+		{"barbecue", Flow{}},
+		{"", Flow{}},
+	}
+	for _, tt := range tests {
+		if got := DefaultFlow(tt.code); got != tt.want {
+			t.Errorf("DefaultFlow(%q) = %+v, want %+v", tt.code, got, tt.want)
+		}
+		if got := DefaultSettings(tt.code); got.Flow != tt.want || got.Timing != DefaultTiming(tt.code) {
+			t.Errorf("DefaultSettings(%q) = %+v", tt.code, got)
+		}
+	}
+}

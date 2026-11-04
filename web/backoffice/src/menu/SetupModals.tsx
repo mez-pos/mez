@@ -2,10 +2,12 @@
 // (and, for a new station, a code) and where a retired row's items go.
 
 import { useState } from "react";
-import { Button, Modal } from "../../../shared/ui";
+import { Button, Modal, Switch } from "../../../shared/ui";
 import { Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import {
+  codeOf,
+  defaultFlow,
   destinations,
   itemsText,
   MAX_LATE_MINUTES,
@@ -16,6 +18,7 @@ import {
   type SetupField,
   type SetupKind,
   type SetupRow,
+  type StationFlow,
   type StationTiming,
 } from "./setup-logic";
 import type { Problem } from "../settings/problem";
@@ -30,13 +33,23 @@ interface NameModalProps {
    * station, whose may be left empty for its code's; a course has none.
    */
   timing?: StationTiming | "new" | null;
-  onSave: (name: string, code: string, timing: StationTiming | null) => Promise<void>;
+  /**
+   * A station's flow to start the form with (ADR-451), or "new" for a new
+   * station, whose switches follow its code (a bar has no Preparing) until
+   * one is set; a course has none.
+   */
+  flow?: StationFlow | "new" | null;
+  /** Saves it: a station's timing, or null to leave the minutes as they are; its flow as shown, or null for a course. */
+  onSave: (name: string, code: string, timing: StationTiming | null, flow: StationFlow | null) => Promise<void>;
   onClose: () => void;
 }
 
-export function NameModal({ title, initial, code, timing = null, onSave, onClose }: NameModalProps) {
+export function NameModal({ title, initial, code, timing = null, flow = null, onSave, onClose }: NameModalProps) {
   const [name, setName] = useState(initial);
   const [chosen, setChosen] = useState("");
+  // Set by a switch, or the station's own; until then a new station's follows the code it will have.
+  const [flowSet, setFlowSet] = useState<StationFlow | null>(flow && flow !== "new" ? flow : null);
+  const shown = flow ? (flowSet ?? defaultFlow(codeOf(chosen, name))) : null;
   const [warn, setWarn] = useState(timing && timing !== "new" ? String(timing.warn) : "");
   const [late, setLate] = useState(timing && timing !== "new" ? String(timing.late) : "");
   const [problem, setProblem] = useState<Problem<SetupField> | null>(null);
@@ -54,7 +67,7 @@ export function NameModal({ title, initial, code, timing = null, onSave, onClose
     }
     setBusy(true);
     try {
-      await onSave(name.trim(), chosen.trim(), times ? times.timing : null);
+      await onSave(name.trim(), chosen.trim(), times ? times.timing : null, shown);
       onClose();
     } catch (err) {
       setProblem(setupProblemOf(err));
@@ -150,9 +163,35 @@ export function NameModal({ title, initial, code, timing = null, onSave, onClose
               )}
             </Field>
           </div>
+          {shown && (
+            <div className="flex flex-col">
+              <Switch
+                layout="row"
+                label={<FlowLabel word="Skip preparing" hint="A new ticket has one button, Ready: for a drink made in a minute." />}
+                on={shown.skipPreparing}
+                onChange={(skipPreparing) => setFlowSet({ ...shown, skipPreparing })}
+              />
+              <Switch
+                layout="row"
+                label={<FlowLabel word="Ready when every dish is done" hint="The tap on a ticket's last dish puts it on the pass." />}
+                on={shown.readyWhenDone}
+                onChange={(readyWhenDone) => setFlowSet({ ...shown, readyWhenDone })}
+              />
+            </div>
+          )}
         </fieldset>
       )}
     </FormModal>
+  );
+}
+
+/** A flow switch's words: what it is, and what it does to the board, quieter. */
+function FlowLabel({ word, hint }: { word: string; hint: string }) {
+  return (
+    <span className="flex flex-col py-1.5">
+      <span className="font-semibold">{word}</span>
+      <span className="text-sm text-fg-muted">{hint}</span>
+    </span>
   );
 }
 

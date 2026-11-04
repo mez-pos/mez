@@ -159,11 +159,12 @@ func (w *menuWriter) write(ctx context.Context, spec MenuSpec) error {
 
 func (w *menuWriter) writeStations(ctx context.Context, stations []StationSpec) error {
 	for i, s := range stations {
-		// Its code's minutes: a bar's 3 and 6, a kitchen's 8 and 15 (ADR-447).
-		timing := kitchen.DefaultTiming(s.Code)
+		// Its code's minutes and flow: a bar's 3 and 6 with no Preparing, a kitchen's 8 and 15 (ADR-447, ADR-451).
+		set := kitchen.DefaultSettings(s.Code)
 		id, err := w.q.CreateStation(ctx, gen.CreateStationParams{
 			VenueID: w.venueID, Code: s.Code, Name: s.Name, SortOrder: int64(i),
-			WarnMinutes: timing.WarnMinutes, LateMinutes: timing.LateMinutes, CreatedAt: w.now, UpdatedAt: w.now,
+			WarnMinutes: set.WarnMinutes, LateMinutes: set.LateMinutes, SkipPreparing: set.SkipPreparing, ReadyWhenDone: set.ReadyWhenDone,
+			CreatedAt: w.now, UpdatedAt: w.now,
 		})
 		if err != nil {
 			return fmt.Errorf("station %q: %w", s.Code, err)

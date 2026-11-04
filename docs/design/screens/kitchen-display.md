@@ -190,8 +190,8 @@ of padding at its sides:
   at the station asks its own cook.
 - In Preparing, a bar towards late, mustard, then red once late.
 - **Its button**, full width, 56px, the screen's primary (ink on paper,
-  light on night): **Start** while New (**Ready** with Skip preparing on),
-  **Ready** while Preparing.
+  light on night): **Start** while New (**Ready** at a station that skips
+  Preparing, ADR-451), **Ready** while Preparing.
 
 **Coming next (N)** (ADR-181): what this station will be sent when a later
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
@@ -213,7 +213,8 @@ differs.
   `sent_by`, a name; `changed_seq`, the event that last changed it since it
   was sent; a line's `done`, ADR-449), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `warn_after_minutes` and `late_after_minutes` (the
-  station's, ADR-447; the order screen keeps the venue's late time). A kitchen device may read it, and
+  station's, ADR-447; the order screen keeps the venue's late time), and
+  `skip_preparing` and `ready_when_done` (the station's flow, ADR-451). A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
 - The moves, each answering with the board: `POST
   /api/v1/kitchen/orders/{id}/tickets/{seq}/start`, `.../bump`,
@@ -224,7 +225,9 @@ differs.
   noted elsewhere carries no station, so the board is also read every 20
   seconds.
 - Kept on the device (`mez.kitchen.prefs`): night, sound, group by table,
-  skip preparing, the late reminder. A
+  the late reminder. Skip preparing is the station's since ADR-451, set on
+  the back office's stations card; one kept on a device before is left
+  unread. A
   display starts on espresso night (ADR-381, over ADR-177's paper), with
   sound on (ADR-391), in the order tickets were sent. A display that kept its
   choices before ADR-391 takes sound on once, and keeps the rest. A display that kept any of its switches
@@ -239,7 +242,7 @@ differs.
 |---|---|---|---|
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
 | Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
-| Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done` | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449) |
+| Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done`; and `ticket.bumped` for the last dish at a station that readies with it (ADR-451) | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449). The last dish, at such a station: the ticket goes on the pass with "T6 marked ready · Undo", and Undo recalls it, takes the dish back and starts it if it was Preparing |
 | Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen; "T6 marked ready · Undo" for 5 s (ADR-450) |
 | Undo (the toast) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
@@ -253,7 +256,6 @@ differs.
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
-| Skip preparing | Toggles, off to start | | A new ticket's button is **Ready**: one tap puts it on the pass, for a bar (KDS-17, ADR-392) |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |

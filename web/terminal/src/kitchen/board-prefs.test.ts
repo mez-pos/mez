@@ -41,14 +41,13 @@ describe("readPrefs", () => {
   it("starts on night, with the chime on, ungrouped (ADR-391)", () => {
     expect(readPrefs(holding(null))).toEqual(defaultPrefs);
     expect(readPrefs(null)).toEqual(defaultPrefs);
-    expect(defaultPrefs).toEqual({ night: true, sound: true, groupByTable: false, skipPreparing: false, lateReminder: true });
+    expect(defaultPrefs).toEqual({ night: true, sound: true, groupByTable: false, lateReminder: true });
   });
   it("turns the chime on for a display that kept its choices before it was the default, and keeps the rest", () => {
     expect(readPrefs(holding('{"night":false,"sound":false,"groupByTable":true}'))).toEqual({
       night: false,
       sound: true,
       groupByTable: true,
-      skipPreparing: false,
       lateReminder: true,
     });
   });
@@ -66,12 +65,11 @@ describe("readPrefs", () => {
     ];
     for (const c of cases) expect(readPrefs(holding(c.kept)).night, c.kept).toBe(c.night);
   });
-  it("reads what was kept", () => {
+  it("reads what was kept, and leaves a Skip preparing kept before it was the station's (ADR-451)", () => {
     expect(readPrefs(holding('{"night":true,"sound":true,"groupByTable":true,"skipPreparing":true,"v":2}'))).toEqual({
       night: true,
       sound: true,
       groupByTable: true,
-      skipPreparing: true,
       lateReminder: true,
     });
   });
@@ -80,10 +78,9 @@ describe("readPrefs", () => {
       night: false,
       sound: true,
       groupByTable: false,
-      skipPreparing: false,
       lateReminder: true,
     });
-    expect(readPrefs(holding('{"groupByTable":true}'))).toEqual({ night: true, sound: true, groupByTable: true, skipPreparing: false, lateReminder: true });
+    expect(readPrefs(holding('{"groupByTable":true}'))).toEqual({ night: true, sound: true, groupByTable: true, lateReminder: true });
   });
   it("takes the defaults for what it cannot read", () => {
     for (const bad of ["not json", "[]", "7", '"night"']) expect(readPrefs(holding(bad))).toEqual(defaultPrefs);
@@ -100,12 +97,11 @@ describe("readPrefs", () => {
 describe("writePrefs", () => {
   it("keeps the choices where readPrefs finds them", () => {
     const kept = new Map<string, string>();
-    writePrefs({ setItem: (k, v) => void kept.set(k, v) }, { night: true, sound: false, groupByTable: true, skipPreparing: true, lateReminder: false });
+    writePrefs({ setItem: (k, v) => void kept.set(k, v) }, { night: true, sound: false, groupByTable: true, lateReminder: false });
     expect(readPrefs({ getItem: (k) => kept.get(k) ?? null })).toEqual({
       night: true,
       sound: false,
       groupByTable: true,
-      skipPreparing: true,
       lateReminder: false,
     });
   });

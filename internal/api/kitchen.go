@@ -134,6 +134,11 @@ type kitchenBoardResponse struct {
 	// ticket is Waiting, then Late, this long after it was sent.
 	WarnAfterMinutes int64 `json:"warn_after_minutes"`
 	LateAfterMinutes int64 `json:"late_after_minutes"`
+	// SkipPreparing and ReadyWhenDone are the station's flow (ADR-451): a
+	// new ticket's one button is Ready, and the tap on a ticket's last dish
+	// puts it on the pass.
+	SkipPreparing bool `json:"skip_preparing"`
+	ReadyWhenDone bool `json:"ready_when_done"`
 }
 
 func (s *Server) mountKitchen(mux *http.ServeMux) {
@@ -256,6 +261,8 @@ func (s *Server) writeBoard(w http.ResponseWriter, r *http.Request, station stri
 		RecallMinutes:    int64(svcorder.RecallWindow / time.Minute),
 		WarnAfterMinutes: int64(board.WarnAfter / time.Minute),
 		LateAfterMinutes: int64(board.LateAfter / time.Minute),
+		SkipPreparing:    board.Flow.SkipPreparing,
+		ReadyWhenDone:    board.Flow.ReadyWhenDone,
 	}
 	for _, bt := range board.Tickets {
 		out.Tickets = append(out.Tickets, kitchenTicket(bt, board.Tables, board.Staff))

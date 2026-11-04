@@ -50,33 +50,33 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
+**Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
+is split in three (the station's flow; the Expo station; the done
+drawer). Skip preparing is the station's, not the screen's (KDS-20), and
+beside it "Ready when every dish is done": the tap on a ticket's last
+dish puts it on the pass in the same command (`State.LastDish`, tested),
+with the board's "marked ready · Undo". Both on the back office's
+stations card under the minutes (migration 00063; the `bar` skips
+Preparing to start with); the kitchen's foot loses its switch.
+Before it, **Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
 finishes Task 14a. Ready and Recall are one tap each, with "T6 marked
 ready · Undo" (or "back on the board") for five seconds, in place of
 Recall's second tap. The keys: 1 to 9 pick a slot on the page, the
 arrows step, Enter or Space move the pick, Backspace recalls the newest on
 the pass, Escape lets go; the slots show once a key is pressed, kept on
 the device.
-Before it, **Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
-split in two (a dish done; Undo and the keys), and the ticket readying
-itself when every dish is done moved to 14b as a station's setting. A
-`ticket.line_done` event (done or not, each an event, domain tests); on
-the board a dish is a 48px button, done in green with DONE, never struck;
-the order's lines carry `done`, and the till's rail, the floor's panel
-and the waiter say the dish is Ready while the rest are made.
 
 ## Next task
 
-**Phase 19, Task 14b: Kitchen: roles.** The Expo station kind: every
+**Phase 19, Task 14b2: the Expo station.** A station kind, expo: every
 ticket with each line's station state ("Kitchen · Ready", "Bar ·
 Preparing", and a dish done, ADR-449) and one Served bump that clears the
-pass everywhere; Skip preparing kept per station, not per device (KDS-20),
-and beside it the station's "Ready when every dish is done" (ADR-449's
-ticket readying itself), both on the back office's stations card with the
-minutes (ADR-447, `SetupModals.tsx`); the done drawer. Then a beta: the
-till and the kitchen in the new language. Likely larger than one session:
-split it first. The walks are in the scratchpad of session 2fbf9f7d
-(`keys14.mjs`, `lines14.mjs`, `timing13.mjs`).
+pass everywhere (nothing marks a ticket collected today, ADR-090: a ready
+ticket stays for the recall window). The kind is the station's, on the
+stations card beside its flow (ADR-451, `SetupModals.tsx`). Then 14b3,
+the done drawer, then a beta: the till and the kitchen in the new
+language. The walks are in the scratchpad of session 2fbf9f7d
+(`flow14.mjs`, `keys14.mjs`, `lines14.mjs`).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

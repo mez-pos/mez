@@ -25,8 +25,11 @@ export interface KitchenBoardApi {
   start: (t: KitchenTicketResponse) => Promise<void>;
   bump: (t: KitchenTicketResponse) => Promise<void>;
   recall: (t: KitchenTicketResponse) => Promise<void>;
-  /** One dish on a ticket done, or not after all (ADR-449). */
-  markLine: (t: KitchenTicketResponse, lineId: number, done: boolean) => Promise<void>;
+  /**
+   * One dish on a ticket done, or not after all (ADR-449). Answers with the board as it stands: at a station
+   * that readies with the last dish, that dish's tap has put the ticket on the pass (ADR-451).
+   */
+  markLine: (t: KitchenTicketResponse, lineId: number, done: boolean) => Promise<KitchenBoardResponse>;
 }
 
 export function useKitchenBoard(station: string): KitchenBoardApi {
@@ -56,7 +59,7 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
         lostKeys.current.delete(slot);
         // The answer is the board as it stands; a backstop read still in
         // flight is older, and is dropped rather than put back over it.
-        return replaceQuery(queryClient, key, next);
+        return replaceQuery(queryClient, key, next).then(() => next);
       })
       .catch((err: unknown) => {
         if (tenderFailure(err) === "uncertain") lostKeys.current.set(slot, sent);
@@ -65,7 +68,8 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
       });
   };
   const ticketPath = (t: KitchenTicketResponse) => `/api/v1/kitchen/orders/${encodeURIComponent(t.order_id)}/tickets/${t.ticket_seq}`;
-  const move = (verb: "start" | "bump" | "recall") => (t: KitchenTicketResponse) => post(`${verb}|${t.order_id}|${t.ticket_seq}`, `${ticketPath(t)}/${verb}`);
+  const move = (verb: "start" | "bump" | "recall") => (t: KitchenTicketResponse) =>
+    post(`${verb}|${t.order_id}|${t.ticket_seq}`, `${ticketPath(t)}/${verb}`).then(() => undefined);
   // One dish on a ticket done, or not after all (ADR-449): its own key, so a tap and its undo are two.
   const markLine = (t: KitchenTicketResponse, lineId: number, done: boolean) => {
     const verb = done ? "done" : "undone";

@@ -97,6 +97,36 @@ func (p *projector) lineDone(e Event, pl TicketLineDone) error {
 	return nil
 }
 
+// LastDish reports whether marking lineID done finishes ticket seq
+// (ADR-451): lineID is a dish on it still to be made, the ticket is in the
+// kitchen, and every other dish on it is done or voided. A station that
+// readies its tickets with their dishes bumps the ticket in the same
+// command as that tap.
+func (s State) LastDish(seq, lineID int64) bool {
+	i := slices.IndexFunc(s.Tickets, func(t Ticket) bool { return t.Seq == seq })
+	if i < 0 {
+		return false
+	}
+	t := s.Tickets[i]
+	if (t.Status != kitchen.TicketFired && t.Status != kitchen.TicketInProgress) || !slices.Contains(t.LineIDs, lineID) {
+		return false
+	}
+	for _, l := range s.Lines {
+		if !slices.Contains(t.LineIDs, l.ID) {
+			continue
+		}
+		switch {
+		case l.ID == lineID:
+			if l.Done || l.Status == LineStatusVoided {
+				return false
+			}
+		case !l.Done && l.Status != LineStatusVoided:
+			return false
+		}
+	}
+	return true
+}
+
 func (p *projector) start(e Event, pl TicketStarted) error {
 	t, err := p.ticket(pl.TicketSeq, pl.Station)
 	if err != nil {

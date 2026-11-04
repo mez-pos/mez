@@ -281,7 +281,21 @@ touches it builds that repository too.
   everywhere; Skip preparing kept per station, not per device (KDS-20),
   and beside it the station's "Ready when every dish is done" (14a's
   ticket readying itself, ADR-449); the done drawer. Then a beta: the till and the kitchen in the new
-  language.
+  language. Split in three (2026-11-04): the station's flow is a
+  migration, the back office and the server; the Expo station is a board
+  of its own; the done drawer is the pass's.
+  - [x] **14b1 - The station's flow.** Skip preparing kept on the station,
+    not the device (KDS-20), and the station's "Ready when every dish is
+    done": the server readies the ticket in the same command as its last
+    dish (ADR-449); both on the back office's stations card with the
+    minutes; the foot loses its Skip preparing switch. **Done 2026-11-04
+    (ADR-451).**
+  - [ ] **14b2 - The Expo station.** A station kind, expo: every ticket
+    with each line's station state ("Kitchen · Ready", "Bar ·
+    Preparing", a dish done) and one Served bump that clears the pass
+    everywhere.
+  - [ ] **14b3 - The done drawer.** The tickets marked ready today past
+    the recall window, opened from the foot.
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the
   rate column; Font B for secondary lines; the round-off line; one QR (UPI
   with the amount on the unpaid bill, the e-bill on the invoice); the 42
