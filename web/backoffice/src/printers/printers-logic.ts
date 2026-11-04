@@ -5,6 +5,7 @@
 import { ApiError } from "../../../shared/api";
 import type { PrinterResponse, PrinterSettings, PrintersResponse, PrinterTransport, StationPrinterResponse } from "../../../shared/api-types";
 import { venueDate } from "../../../shared/venue-clock";
+import { DEFAULT_PAPER, paperByKey, paperOf, type PaperKey } from "../paper-logic";
 
 /** How the server reaches it: the address with its port, or the Windows printer's name. */
 export function connectionText(p: Pick<PrinterResponse, "transport" | "address">): string {
@@ -73,33 +74,40 @@ export interface PrinterForm {
   name: string;
   transport: PrinterTransport;
   address: string;
-  paperMM: 80 | 58;
+  /** Its paper and how many characters a line holds (ADR-458). */
+  paper: PaperKey;
 }
 
 export function emptyForm(): PrinterForm {
-  return { name: "", transport: "tcp", address: "", paperMM: 80 };
+  return { name: "", transport: "tcp", address: "", paper: DEFAULT_PAPER.key };
 }
 
 export function formFrom(p: PrinterResponse): PrinterForm {
-  return { name: p.name, transport: p.transport, address: p.address, paperMM: p.paper_mm === 58 ? 58 : 80 };
+  return { name: p.name, transport: p.transport, address: p.address, paper: paperOf(p.paper_mm, p.columns).key };
 }
 
 export function toSettings(f: PrinterForm): PrinterSettings {
-  return { name: f.name.trim(), transport: f.transport, address: f.address.trim(), paper_mm: f.paperMM };
+  const paper = paperByKey(f.paper);
+  return { name: f.name.trim(), transport: f.transport, address: f.address.trim(), paper_mm: paper.mm, columns: paper.columns };
 }
 
-/** A refusal as the form shows it: under its field, or over the form. */
+/**
+ * A refusal as the form shows it: under its field, or over the form. The
+ * paper and its line are one choice on the form, so a refusal of either is
+ * shown under it, as paper_mm.
+ */
 export interface Problem {
   field: "name" | "transport" | "address" | "paper_mm" | null;
   message: string;
 }
 
-const fields = ["name", "transport", "address", "paper_mm"] as const;
+const fields = ["name", "transport", "address", "paper_mm", "columns"] as const;
 
 export function problemOf(err: unknown): Problem {
   if (err instanceof ApiError) {
     if (err.unreachable) return { field: null, message: "Can't reach the mez server. Check this computer's connection." };
-    const field = (fields as readonly string[]).includes(err.field ?? "") ? (err.field as Problem["field"]) : null;
+    const named = (fields as readonly string[]).includes(err.field ?? "") ? err.field : null;
+    const field = (named === "columns" ? "paper_mm" : named) as Problem["field"];
     if (err.code === "forbidden") return { field: null, message: "Only someone who can change the venue's settings can do this." };
     return { field, message: err.message };
   }

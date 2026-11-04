@@ -58,7 +58,8 @@ func TestPrintersOverHTTP(t *testing.T) {
 		t.Fatalf("empty: %d %+v", status, out)
 	}
 	status, out, _ = call(http.MethodPost, "/api/v1/printers", `{"name":"Counter","transport":"tcp","address":"10.0.0.5","paper_mm":58}`)
-	if status != http.StatusCreated || len(out.Printers) != 1 || out.Printers[0].Name != "Counter" || out.Printers[0].PaperMM != 58 || !out.Printers[0].Active {
+	if status != http.StatusCreated || len(out.Printers) != 1 || out.Printers[0].Name != "Counter" || out.Printers[0].PaperMM != 58 ||
+		out.Printers[0].Columns != 32 || !out.Printers[0].Active {
 		t.Fatalf("created: %d %+v", status, out)
 	}
 	id := out.Printers[0].ID
@@ -81,8 +82,8 @@ func TestPrintersOverHTTP(t *testing.T) {
 		t.Errorf("last job = %+v", lj)
 	}
 
-	_, out, _ = call(http.MethodPut, fmt.Sprintf("/api/v1/printers/%d", id), `{"name":"Front","transport":"windows","address":"EPSON TM-T82","paper_mm":80}`)
-	if p := out.Printers[0]; p.Name != "Front" || p.Transport != printers.USB || p.Address != "EPSON TM-T82" {
+	_, out, _ = call(http.MethodPut, fmt.Sprintf("/api/v1/printers/%d", id), `{"name":"Front","transport":"windows","address":"EPSON TM-T82","paper_mm":80,"columns":42}`)
+	if p := out.Printers[0]; p.Name != "Front" || p.Transport != printers.USB || p.Address != "EPSON TM-T82" || p.PaperMM != 80 || p.Columns != 42 {
 		t.Errorf("updated: %+v", p)
 	}
 	_, out, _ = call(http.MethodPost, fmt.Sprintf("/api/v1/printers/%d/retire", id), "")
@@ -105,6 +106,7 @@ func TestPrintersOverHTTP(t *testing.T) {
 		field                    string
 	}{
 		{"no name", http.MethodPost, "/api/v1/printers", `{"name":"","transport":"tcp","address":"10.0.0.5","paper_mm":80}`, 422, CodeInvalidPrinter, "name"},
+		{"58mm at 42 characters", http.MethodPost, "/api/v1/printers", `{"name":"X","transport":"tcp","address":"10.0.0.5","paper_mm":58,"columns":42}`, 422, CodeInvalidPrinter, "columns"},
 		{"a URL", http.MethodPost, "/api/v1/printers", `{"name":"X","transport":"tcp","address":"http://x","paper_mm":80}`, 422, CodeInvalidPrinter, "address"},
 		{"a hostname", http.MethodPost, "/api/v1/printers", `{"name":"X","transport":"tcp","address":"printer.example.com","paper_mm":80}`, 422, CodeInvalidPrinter, "address"},
 		{"a public address", http.MethodPost, "/api/v1/printers", `{"name":"X","transport":"tcp","address":"203.0.113.9:9100","paper_mm":80}`, 422, CodeInvalidPrinter, "address"},

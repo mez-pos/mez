@@ -2,6 +2,7 @@ package settings
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -36,6 +37,10 @@ type Receipt struct {
 	ReceiptInput
 	MaxLines     int
 	MaxLineChars int
+	// PaperMM and Columns are the receipt printer's line, so a preview
+	// starts at the width the venue's receipts print at (Phase 19 Task
+	// 15b2); 0 and 0 with no receipt printer.
+	PaperMM, Columns int
 }
 
 // Receipt reads the venue's receipt template. An unset key reads as its
@@ -46,13 +51,20 @@ func (s *Service) Receipt(ctx context.Context, venueID int64) (Receipt, error) {
 		return Receipt{}, err
 	}
 	tpl := printing.TemplateOf(stored)
-	return Receipt{
+	out := Receipt{
 		ReceiptInput: ReceiptInput{
 			Header: nonNilLines(tpl.Header), Footer: nonNilLines(tpl.Footer),
 			HideBarcode: tpl.HideBarcode, HideOrderRef: tpl.HideOrderRef, HideModifiers: tpl.HideModifiers,
 		},
 		MaxLines: escpos.MaxTemplateLines, MaxLineChars: escpos.MaxTemplateLineChars,
-	}, nil
+	}
+	switch p, err := s.db.Queries().ReceiptPrinter(ctx, venueID); {
+	case err == nil:
+		out.PaperMM, out.Columns = int(p.PaperMm), int(p.LineColumns)
+	case !errors.Is(err, sql.ErrNoRows):
+		return Receipt{}, fmt.Errorf("reading the receipt printer of venue %d: %w", venueID, err)
+	}
+	return out, nil
 }
 
 // UpdateReceipt saves the receipt template, or nothing. Each line is trimmed
@@ -141,14 +153,18 @@ type ReceiptPreview struct {
 }
 
 // PreviewReceipt lays out a made-up paid bill, under the venue's own name,
-// registration and tax profile and the template in in, for paperMM (80 or 58).
+// registration and tax profile and the template in in, for paperMM (80 or 58)
+// at columns to a line (48 or 42 on 80mm; 0 is the paper's usual).
 // Nothing is saved. It runs the checks a save runs on the template, so a
 // draft a save would refuse is refused here with the same field and words, and
 // it lays the bill out with the same code that prints a real one.
-func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, paperMM int) (ReceiptPreview, error) {
-	paper, ok := map[int]escpos.Paper{80: escpos.Paper80, 58: escpos.Paper58}[paperMM]
-	if !ok {
+func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, paperMM, columns int) (ReceiptPreview, error) {
+	if paperMM != 80 && paperMM != 58 {
 		return ReceiptPreview{}, &Invalid{"paper_mm", "Choose 80mm or 58mm paper."}
+	}
+	paper, ok := escpos.PaperOf(int64(paperMM), int64(columns))
+	if !ok {
+		return ReceiptPreview{}, &Invalid{"columns", "Choose 48 or 42 characters on 80mm paper, 32 on 58mm."}
 	}
 	q := s.db.Queries()
 	v, stored, err := rawVenue(ctx, q, venueID)

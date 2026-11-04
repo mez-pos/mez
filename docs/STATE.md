@@ -50,21 +50,20 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15b1: the column model**, 2026-11-04 (ADR-457). Task
-15b is split in two (the column model; 42 at the printer). A bill's and
-an invoice's lines as "Qty Item Rate Amount", each figure's column as
-wide as the widest on the document, the name the rest (above its figures
-where it would be under ten characters); the rate the line's price with
-its choices', printed only where it multiplies out; the credit note on
-the same model without a rate; the number and the date on one line where
-they fit; a dish's choices and HSN in Font B (`ESC M`), read by `Replay`
-and drawn at three quarters of the size in the preview (`font_b`).
-`Paper` knows its dots: 48, 42 (`Paper80x42`, tested, chosen in 15b2)
-and 32 columns, and Font B's 64, 56 and 42.
-Before it, **Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). The
-venue's 14-digit FSSAI number on the venue card (`venue.fssai`), on the
-seller's snapshot of every bill, invoice and credit note, printed under
-the registration; the preview, the guest's receipt and the till show it.
+**Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
+(ADR-458), which finishes Task 15b. A printer's line, `line_columns`
+(migration 00066; 48 or 42 on 80mm, 32 on 58mm, every printer from before
+kept at its width): the printers form's three papers, `columns` on the
+API (left out of an edit on the same paper, the line is kept),
+`printq.Route.Paper` laying out every job at it, the test page saying
+whether to choose 42 and ruling Font B, `mez --test-print -columns 42`;
+the receipt preview's three lines from the same list (`paper-logic.ts`),
+starting at the receipt printer's, in Geist Mono.
+Before it, **Phase 19, Task 15b1: the column model**, 2026-11-04
+(ADR-457). "Qty Item Rate Amount", each figure's column as wide as the
+widest on the document; the rate where it multiplies out; the credit
+note without one; the number and the date on one line where they fit; a
+dish's choices and HSN in Font B, drawn smaller in the preview.
 
 ## Next task
 
@@ -72,14 +71,16 @@ the registration; the preview, the guest's receipt and the till show it.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15b2: 42 columns at the printer.** A
-printer's paper of 80mm at 42 columns beside 80 and 58: a migration (the
-`printers.paper_mm` check is 80 or 58; a column, or the check rebuilt),
-the printers service and form, `printq.Route` and `paperOf` in printing
-laying out at `escpos.Paper80x42`, the test page; the receipt preview's
-three widths, in Geist Mono (`ReceiptPaper.tsx` names a system
-monospace today). Then 15c (round-off, the bill's UPI QR) and 15d (the
-e-bill). Read `docs/02-domain.md` (money, invoices, tax) before each.
+alongside: **Phase 19, Task 15c: round-off and the bill's QR.** The
+round-off line on the receipt: the invoice's cash rounding,
+`Prices.Rounding` (ADR-377; total plus rounding is what was paid, and
+`KNOWN.md` owes the printed row); decide whether TOTAL prints before or
+after it. On the unpaid bill one QR, `upi://pay` with the venue's UPI
+address (`payment.upi_address`, `SettingUPIPayee`) and what is due
+(`Receipt.Due` or the total), none without an address or outside INR;
+`escpos.Builder.QR` exists and `Replay` reads it; the preview draws a
+QR as a square. Then 15d (the e-bill). Read `docs/02-domain.md` (money,
+invoices, tax) before it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

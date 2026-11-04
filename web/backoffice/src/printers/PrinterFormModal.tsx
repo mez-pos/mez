@@ -6,6 +6,7 @@ import type { PrinterTransport } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { Choice, Field, inputClass } from "../FormFields";
+import { PAPERS, type PaperKey } from "../paper-logic";
 import { problemOf, type PrinterForm, type PrintsFor, type Problem } from "./printers-logic";
 
 interface PrinterFormModalProps {
@@ -94,14 +95,12 @@ export function PrinterFormModal({ title, initial, prints, onSave, onClose }: Pr
         </Field>
         <Choice
           label="Paper"
-          value={String(form.paperMM)}
-          options={[
-            { value: "80", label: "80mm" },
-            { value: "58", label: "58mm" },
-          ]}
-          onChange={(v: string) => set({ paperMM: v === "58" ? 58 : 80 })}
+          value={form.paper}
+          options={PAPERS.map((p) => ({ value: p.key, label: p.label }))}
+          onChange={(v: PaperKey) => set({ paper: v })}
           error={on("paper_mm")}
         />
+        <p className="-mt-2 text-sm text-fg-muted">Most 80mm printers print 48 characters to a line, some 42. The test page's ruler says which.</p>
         {prints && <Choice label="What it prints" value={printsFor} options={prints.options} onChange={(v: PrintsFor) => setPrintsFor(v)} error={null} />}
       </div>
     </Modal>

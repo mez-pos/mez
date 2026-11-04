@@ -71,6 +71,7 @@ func parseTestPrintFlags(args []string, out io.Writer) (testPrintOptions, error)
 	set.SetOutput(out)
 	set.StringVar(&o.Addr, "test-print", "", "the printer's address, host or host:port (port 9100 if none)")
 	width := set.Int("paper", 80, "roll width in mm: 80 or 58")
+	columns := set.Int("columns", 0, "characters to a line: 48 or 42 on 80mm, 32 on 58mm (default: the paper's usual)")
 	set.BoolVar(&o.Drawer, "drawer", false, "also kick the cash drawer wired to the printer")
 	set.StringVar(&o.Save, "save", "", "write the page's bytes to this file instead of sending them")
 	if err := set.Parse(args); err != nil {
@@ -79,14 +80,14 @@ func parseTestPrintFlags(args []string, out io.Writer) (testPrintOptions, error)
 	if set.NArg() > 0 {
 		return o, fmt.Errorf("test-print: unexpected argument %q", set.Arg(0))
 	}
-	switch *width {
-	case 80:
-		o.Paper = escpos.Paper80
-	case 58:
-		o.Paper = escpos.Paper58
-	default:
+	if *width != 80 && *width != 58 {
 		return o, fmt.Errorf("test-print: paper is 80 or 58, not %d", *width)
 	}
+	paper, ok := escpos.PaperOf(int64(*width), int64(*columns))
+	if !ok {
+		return o, fmt.Errorf("test-print: %dmm paper does not print %d characters to a line: 48 or 42 on 80mm, 32 on 58mm", *width, *columns)
+	}
+	o.Paper = paper
 	if strings.TrimSpace(o.Addr) == "" && o.Save == "" {
 		return o, errors.New("test-print: give the printer's address, for example --test-print 192.168.1.50")
 	}

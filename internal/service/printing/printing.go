@@ -281,12 +281,8 @@ func job(in Input, e order.Event, route printq.Route, kind printjob.Kind, label,
 	return j
 }
 
-func paper(r printq.Route) escpos.Paper {
-	if r.PaperMM == 58 {
-		return escpos.Paper58
-	}
-	return escpos.Paper80
-}
+// paper is the line a job is laid out for: its printer's (Route.Paper).
+func paper(r printq.Route) escpos.Paper { return r.Paper() }
 
 func tookCash(s order.State) bool {
 	for _, t := range s.Tenders {

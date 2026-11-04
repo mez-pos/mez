@@ -368,16 +368,17 @@ type PrintVersion struct {
 }
 
 type Printer struct {
-	ID        int64
-	VenueID   int64
-	Name      string
-	Transport string
-	Address   string
-	PaperMm   int64
-	Active    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	IsReceipt bool
+	ID          int64
+	VenueID     int64
+	Name        string
+	Transport   string
+	Address     string
+	PaperMm     int64
+	Active      bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	IsReceipt   bool
+	LineColumns int64
 }
 
 type Role struct {

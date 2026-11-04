@@ -340,7 +340,7 @@ touches it builds that repository too.
     prints what the original did), and printed under the registration on
     every one of them, the duplicate too; the guest's receipt page and the
     back-office preview show it. **Done 2026-11-04 (ADR-456).**
-  - [ ] **15b - The columns.** One column model (quantity, rate and amount
+  - [x] **15b - The columns.** One column model (quantity, rate and amount
     fixed, the name flexible) laid out at 48, 42 and 32 columns: the rate
     column on the bill, the invoice and the credit note; a printer's paper
     of 80mm at 42 columns beside 80 and 58; the number and the date on one
@@ -359,10 +359,10 @@ touches it builds that repository too.
       its lines crediting shares; the number and the date on one line;
       Font B (`ESC M`) for the choices and HSN, which `Replay` reads and
       the preview draws smaller. **Done 2026-11-04 (ADR-457).**
-    - [ ] **15b2 - 42 columns at the printer.** A printer's paper of 80mm
+    - [x] **15b2 - 42 columns at the printer.** A printer's paper of 80mm
       at 42 columns beside 80 and 58 (migration; the printers form; the
       print queue and the test page lay out at it); the preview's three
-      widths, in Geist Mono.
+      widths, in Geist Mono. **Done 2026-11-04 (ADR-458).**
   - [ ] **15c - Round-off and the bill's QR.** The round-off line (the
     invoice's cash rounding, ADR-377's row owed in `KNOWN.md`); on the
     unpaid bill one QR, `upi://pay` with the venue's UPI address and what

@@ -145,19 +145,20 @@ func (q *Queries) CreatePrintJob(ctx context.Context, arg CreatePrintJobParams) 
 
 const createPrinter = `-- name: CreatePrinter :one
 
-INSERT INTO printers (venue_id, name, transport, address, paper_mm, active, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+INSERT INTO printers (venue_id, name, transport, address, paper_mm, line_columns, active, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
 RETURNING id
 `
 
 type CreatePrinterParams struct {
-	VenueID   int64
-	Name      string
-	Transport string
-	Address   string
-	PaperMm   int64
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	VenueID     int64
+	Name        string
+	Transport   string
+	Address     string
+	PaperMm     int64
+	LineColumns int64
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 // The print queue: printers and the jobs waiting for them (ADR-080).
@@ -168,6 +169,7 @@ func (q *Queries) CreatePrinter(ctx context.Context, arg CreatePrinterParams) (i
 		arg.Transport,
 		arg.Address,
 		arg.PaperMm,
+		arg.LineColumns,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -486,21 +488,22 @@ func (q *Queries) PrintVersion(ctx context.Context, venueID int64) (int64, error
 }
 
 const printerByID = `-- name: PrinterByID :one
-SELECT id, venue_id, name, transport, address, paper_mm, active, created_at, updated_at
+SELECT id, venue_id, name, transport, address, paper_mm, line_columns, active, created_at, updated_at
 FROM printers
 WHERE id = ?
 `
 
 type PrinterByIDRow struct {
-	ID        int64
-	VenueID   int64
-	Name      string
-	Transport string
-	Address   string
-	PaperMm   int64
-	Active    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID          int64
+	VenueID     int64
+	Name        string
+	Transport   string
+	Address     string
+	PaperMm     int64
+	LineColumns int64
+	Active      bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (q *Queries) PrinterByID(ctx context.Context, id int64) (PrinterByIDRow, error) {
@@ -513,6 +516,7 @@ func (q *Queries) PrinterByID(ctx context.Context, id int64) (PrinterByIDRow, er
 		&i.Transport,
 		&i.Address,
 		&i.PaperMm,
+		&i.LineColumns,
 		&i.Active,
 		&i.CreatedAt,
 		&i.UpdatedAt,
@@ -521,7 +525,7 @@ func (q *Queries) PrinterByID(ctx context.Context, id int64) (PrinterByIDRow, er
 }
 
 const printersForVenue = `-- name: PrintersForVenue :many
-SELECT p.id, p.name, p.transport, p.address, p.paper_mm, p.active, p.is_receipt,
+SELECT p.id, p.name, p.transport, p.address, p.paper_mm, p.line_columns, p.active, p.is_receipt,
        CAST(coalesce(j.id, 0) AS INTEGER) AS last_job_id, coalesce(j.state, '') AS last_job_state,
        coalesce(j.label, '') AS last_job_label, coalesce(j.last_error, '') AS last_job_error,
        j.updated_at AS last_job_at
@@ -537,6 +541,7 @@ type PrintersForVenueRow struct {
 	Transport    string
 	Address      string
 	PaperMm      int64
+	LineColumns  int64
 	Active       bool
 	IsReceipt    bool
 	LastJobID    int64
@@ -562,6 +567,7 @@ func (q *Queries) PrintersForVenue(ctx context.Context, venueID int64) ([]Printe
 			&i.Transport,
 			&i.Address,
 			&i.PaperMm,
+			&i.LineColumns,
 			&i.Active,
 			&i.IsReceipt,
 			&i.LastJobID,
@@ -584,21 +590,22 @@ func (q *Queries) PrintersForVenue(ctx context.Context, venueID int64) ([]Printe
 }
 
 const receiptPrinter = `-- name: ReceiptPrinter :one
-SELECT id, paper_mm
+SELECT id, paper_mm, line_columns
 FROM printers
 WHERE venue_id = ? AND is_receipt = 1 AND active = 1
 `
 
 type ReceiptPrinterRow struct {
-	ID      int64
-	PaperMm int64
+	ID          int64
+	PaperMm     int64
+	LineColumns int64
 }
 
-// The venue's receipt printer, if it has one in service.
+// The venue's receipt printer, if it has one in service, and its line.
 func (q *Queries) ReceiptPrinter(ctx context.Context, venueID int64) (ReceiptPrinterRow, error) {
 	row := q.db.QueryRowContext(ctx, receiptPrinter, venueID)
 	var i ReceiptPrinterRow
-	err := row.Scan(&i.ID, &i.PaperMm)
+	err := row.Scan(&i.ID, &i.PaperMm, &i.LineColumns)
 	return i, err
 }
 
@@ -725,7 +732,7 @@ func (q *Queries) SetStationPrinter(ctx context.Context, arg SetStationPrinterPa
 }
 
 const stationPrinter = `-- name: StationPrinter :one
-SELECT p.id, p.paper_mm
+SELECT p.id, p.paper_mm, p.line_columns
 FROM stations s
 JOIN printers p ON p.id = s.printer_id
 WHERE s.venue_id = ? AND s.code = ? AND p.active = 1
@@ -737,15 +744,17 @@ type StationPrinterParams struct {
 }
 
 type StationPrinterRow struct {
-	ID      int64
-	PaperMm int64
+	ID          int64
+	PaperMm     int64
+	LineColumns int64
 }
 
-// The printer a station's tickets go to, if it has one in service.
+// The printer a station's tickets go to, if it has one in service, and its
+// line.
 func (q *Queries) StationPrinter(ctx context.Context, arg StationPrinterParams) (StationPrinterRow, error) {
 	row := q.db.QueryRowContext(ctx, stationPrinter, arg.VenueID, arg.Code)
 	var i StationPrinterRow
-	err := row.Scan(&i.ID, &i.PaperMm)
+	err := row.Scan(&i.ID, &i.PaperMm, &i.LineColumns)
 	return i, err
 }
 
@@ -828,18 +837,19 @@ func (q *Queries) StuckPrintingJobs(ctx context.Context, before time.Time) ([]St
 const updatePrinter = `-- name: UpdatePrinter :execrows
 UPDATE printers
 SET name = ?1, transport = ?2, address = ?3,
-    paper_mm = ?4, updated_at = ?5
-WHERE id = ?6 AND venue_id = ?7
+    paper_mm = ?4, line_columns = ?5, updated_at = ?6
+WHERE id = ?7 AND venue_id = ?8
 `
 
 type UpdatePrinterParams struct {
-	Name      string
-	Transport string
-	Address   string
-	PaperMm   int64
-	Now       time.Time
-	ID        int64
-	VenueID   int64
+	Name        string
+	Transport   string
+	Address     string
+	PaperMm     int64
+	LineColumns int64
+	Now         time.Time
+	ID          int64
+	VenueID     int64
 }
 
 func (q *Queries) UpdatePrinter(ctx context.Context, arg UpdatePrinterParams) (int64, error) {
@@ -848,6 +858,7 @@ func (q *Queries) UpdatePrinter(ctx context.Context, arg UpdatePrinterParams) (i
 		arg.Transport,
 		arg.Address,
 		arg.PaperMm,
+		arg.LineColumns,
 		arg.Now,
 		arg.ID,
 		arg.VenueID,

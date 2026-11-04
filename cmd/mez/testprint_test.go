@@ -64,6 +64,18 @@ func TestRunTestPrint(t *testing.T) {
 		}
 	})
 
+	t.Run("an 80mm printer at 42 characters (Phase 19 Task 15b2)", func(t *testing.T) {
+		var out bytes.Buffer
+		rec := &recorder{}
+		if err := runTestPrint([]string{"--test-print", "10.0.0.5", "-columns", "42"}, &out, at, rec.send); err != nil {
+			t.Fatal(err)
+		}
+		want, _ := escpos.TestPage(escpos.Paper80x42, at, buildInfo().Version, false)
+		if !bytes.Equal(rec.data, want) || !strings.Contains(out.String(), "42 columns") {
+			t.Errorf("sent %d bytes, told %q: want the 42-column page", len(rec.data), out.String())
+		}
+	})
+
 	t.Run("saves instead of sending", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "test.bin")
 		rec := &recorder{}
@@ -92,6 +104,7 @@ func TestRunTestPrint(t *testing.T) {
 	}{
 		{"no address", []string{"--test-print="}, "give the printer's address"},
 		{"a paper width no printer has", []string{"--test-print", "10.0.0.5", "-paper", "76"}, "80 or 58"},
+		{"58mm at 42 characters", []string{"--test-print", "10.0.0.5", "-paper", "58", "-columns", "42"}, "48 or 42 on 80mm"},
 		{"a stray argument", []string{"--test-print", "10.0.0.5", "extra"}, "unexpected argument"},
 		{"an unknown flag", []string{"--test-print", "10.0.0.5", "-colour"}, "not defined"},
 	}

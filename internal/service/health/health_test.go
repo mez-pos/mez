@@ -62,7 +62,7 @@ func addPrinter(t *testing.T, d *db.DB, venueID int64, name string) int64 {
 	write(t, d, func(q *gen.Queries) error {
 		var err error
 		id, err = q.CreatePrinter(context.Background(), gen.CreatePrinterParams{
-			VenueID: venueID, Name: name, Transport: "tcp", Address: "192.168.1.50", PaperMm: 80, CreatedAt: now, UpdatedAt: now,
+			VenueID: venueID, Name: name, Transport: "tcp", Address: "192.168.1.50", PaperMm: 80, LineColumns: 48, CreatedAt: now, UpdatedAt: now,
 		})
 		return err
 	})

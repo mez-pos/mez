@@ -490,7 +490,7 @@ type Querier interface {
 	// only, so nothing a month old decides anything, and the table would
 	// otherwise grow by every PIN ever typed.
 	PruneSignInAttempts(ctx context.Context, at time.Time) (int64, error)
-	// The venue's receipt printer, if it has one in service.
+	// The venue's receipt printer, if it has one in service, and its line.
 	ReceiptPrinter(ctx context.Context, venueID int64) (ReceiptPrinterRow, error)
 	// The device's latest failed attempts, of any staff member, newest first,
 	// however they arrived.
@@ -662,7 +662,8 @@ type Querier interface {
 	StationDone(ctx context.Context, arg StationDoneParams) ([]StationDoneRow, error)
 	StationForEdit(ctx context.Context, arg StationForEditParams) (StationForEditRow, error)
 	StationIDs(ctx context.Context, venueID int64) ([]int64, error)
-	// The printer a station's tickets go to, if it has one in service.
+	// The printer a station's tickets go to, if it has one in service, and its
+	// line.
 	StationPrinter(ctx context.Context, arg StationPrinterParams) (StationPrinterRow, error)
 	// A station as retiring it needs to see it: whether it is in service, the
 	// printer its tickets go to, if any, and whether it makes items (ADR-453).

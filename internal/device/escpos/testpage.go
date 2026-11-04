@@ -20,6 +20,18 @@ func TestPage(p Paper, at time.Time, version string, kick bool) ([]byte, error) 
 
 	para(b, fmt.Sprintf("Paper: %d columns. The ruler below should fill one line exactly:", w), w)
 	b.Line(ruler(w))
+	// An 80mm printer prints 48 or 42 (Phase 19 Task 15b2): the ruler says
+	// which, and this says where to choose it.
+	switch w {
+	case Paper80.Columns:
+		para(b, "If it runs onto a second line, this printer prints 42: choose 80mm at 42 characters on the Printers page.", w)
+	case Paper80x42.Columns:
+		para(b, "If it stops short of the edge, this printer prints 48: choose 80mm at 48 characters on the Printers page.", w)
+	}
+
+	b.Line(rule('-', w))
+	para(b, "Small type (Font B), for a dish's choices: one line exactly:", w)
+	b.Font(FontB).Line(ruler(p.FontBColumns)).Font(FontA)
 
 	b.Line(rule('-', w)).Line("Alignment")
 	b.Align(Left).Line("left")

@@ -74,6 +74,7 @@ type printerResponse struct {
 	Transport printers.Transport `json:"transport"`
 	Address   string             `json:"address"`
 	PaperMM   int64              `json:"paper_mm"`
+	Columns   int64              `json:"columns"` // the characters its line holds: 48 or 42 on 80mm, 32 on 58mm
 	Active    bool               `json:"active"`
 	IsReceipt bool               `json:"is_receipt"`
 	Stations  []string           `json:"stations"` // the codes of the stations it prints for
@@ -249,7 +250,7 @@ func (s *Server) writePrinters(w http.ResponseWriter, r *http.Request, status in
 	for i, p := range o.Printers {
 		out.Printers[i] = printerResponse{
 			ID: p.ID, Name: p.Name, Transport: printers.Transport(p.Transport), Address: p.Address, PaperMM: p.PaperMm,
-			Active: p.Active, IsReceipt: p.IsReceipt, Stations: byPrinter[p.ID],
+			Columns: p.LineColumns, Active: p.Active, IsReceipt: p.IsReceipt, Stations: byPrinter[p.ID],
 		}
 		if out.Printers[i].Stations == nil {
 			out.Printers[i].Stations = []string{}

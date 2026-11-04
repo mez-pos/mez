@@ -10,6 +10,7 @@ import { useClock } from "../../../shared/use-clock";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
 import { cx } from "../../../shared/ui/cx";
+import { paperText } from "../paper-logic";
 import { RowMenu } from "../RowMenu";
 import { agoText, connectionText, printsText, problemOf } from "./printers-logic";
 import type { PrinterSettingsApi } from "./use-printers";
@@ -81,7 +82,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
                     </span>
                   </span>
                 </td>
-                <td className="py-2 pr-4 font-mono tabular-nums text-fg-2">{p.paper_mm}mm</td>
+                <td className="py-2 pr-4 tabular-nums text-fg-2">{paperText(p.paper_mm, p.columns)}</td>
                 <td className="whitespace-nowrap py-2 pr-4 text-fg-2">
                   {p.active ? printsText(p, stations) : <span className="text-sm text-fg-muted">Retired</span>}
                 </td>

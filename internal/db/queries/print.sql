@@ -1,12 +1,12 @@
 -- The print queue: printers and the jobs waiting for them (ADR-080).
 
 -- name: CreatePrinter :one
-INSERT INTO printers (venue_id, name, transport, address, paper_mm, active, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+INSERT INTO printers (venue_id, name, transport, address, paper_mm, line_columns, active, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
 RETURNING id;
 
 -- name: PrinterByID :one
-SELECT id, venue_id, name, transport, address, paper_mm, active, created_at, updated_at
+SELECT id, venue_id, name, transport, address, paper_mm, line_columns, active, created_at, updated_at
 FROM printers
 WHERE id = ?;
 
@@ -63,14 +63,15 @@ SET state = 'queued', next_attempt_at = sqlc.arg(now), updated_at = sqlc.arg(now
 WHERE state = 'printing';
 
 -- name: ReceiptPrinter :one
--- The venue's receipt printer, if it has one in service.
-SELECT id, paper_mm
+-- The venue's receipt printer, if it has one in service, and its line.
+SELECT id, paper_mm, line_columns
 FROM printers
 WHERE venue_id = ? AND is_receipt = 1 AND active = 1;
 
 -- name: StationPrinter :one
--- The printer a station's tickets go to, if it has one in service.
-SELECT p.id, p.paper_mm
+-- The printer a station's tickets go to, if it has one in service, and its
+-- line.
+SELECT p.id, p.paper_mm, p.line_columns
 FROM stations s
 JOIN printers p ON p.id = s.printer_id
 WHERE s.venue_id = ? AND s.code = ? AND p.active = 1;
@@ -133,7 +134,7 @@ ORDER BY j.id;
 
 -- name: PrintersForVenue :many
 -- The venue's printers with each one's newest job, for the back office.
-SELECT p.id, p.name, p.transport, p.address, p.paper_mm, p.active, p.is_receipt,
+SELECT p.id, p.name, p.transport, p.address, p.paper_mm, p.line_columns, p.active, p.is_receipt,
        CAST(coalesce(j.id, 0) AS INTEGER) AS last_job_id, coalesce(j.state, '') AS last_job_state,
        coalesce(j.label, '') AS last_job_label, coalesce(j.last_error, '') AS last_job_error,
        j.updated_at AS last_job_at
@@ -154,7 +155,7 @@ ORDER BY sort_order, id;
 -- name: UpdatePrinter :execrows
 UPDATE printers
 SET name = sqlc.arg(name), transport = sqlc.arg(transport), address = sqlc.arg(address),
-    paper_mm = sqlc.arg(paper_mm), updated_at = sqlc.arg(now)
+    paper_mm = sqlc.arg(paper_mm), line_columns = sqlc.arg(line_columns), updated_at = sqlc.arg(now)
 WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id);
 
 -- name: SetPrinterActive :execrows

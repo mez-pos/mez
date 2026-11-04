@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/domain/printjob"
 )
 
@@ -135,6 +136,21 @@ func venueJob(ctx context.Context, tx *gen.Queries, venueID, jobID int64) (gen.P
 type Route struct {
 	PrinterID int64 // 0: none set up
 	PaperMM   int64
+	Columns   int64 // the characters its line holds; 0 is the paper's usual
+}
+
+// Paper is the line a job is laid out for: the printer's, or 80mm at 48
+// columns for a job with no printer, which is kept dead and never prints.
+// A pairing no printer prints (one written by hand, not through the
+// printers service) is laid out at the paper's usual width.
+func (r Route) Paper() escpos.Paper {
+	if p, ok := escpos.PaperOf(r.PaperMM, r.Columns); ok {
+		return p
+	}
+	if p, ok := escpos.PaperOf(r.PaperMM, 0); ok {
+		return p
+	}
+	return escpos.Paper80
 }
 
 // RouteFor finds the printer for a kind of job at a venue: the receipt
@@ -159,7 +175,7 @@ func RouteFor(ctx context.Context, tx *gen.Queries, venueID int64, kind printjob
 	if err != nil {
 		return Route{}, fmt.Errorf("printq: finding the printer for a %s: %w", kind, err)
 	}
-	return Route{PrinterID: row.ID, PaperMM: row.PaperMm}, nil
+	return Route{PrinterID: row.ID, PaperMM: row.PaperMm, Columns: row.LineColumns}, nil
 }
 
 func printerFor(ctx context.Context, tx *gen.Queries, venueID int64, kind printjob.Kind, station string) (int64, error) {

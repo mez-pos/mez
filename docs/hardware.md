@@ -97,9 +97,11 @@ Windows hides the cable; this has not been tried.
 | 80mm | 48 | The default |
 | 58mm | 32 | Choose **58mm** for the printer in the back office, `-paper 58` for the test print |
 
-These are the widths in the printer's standard font. A few 80mm printers
-print 42 characters across in it, not 48; on those, lines will wrap. The
-ruler on the test page shows this at once, and there is no setting for it.
+These are the widths in the printer's standard font. Some 80mm printers
+print 42 characters across in it, not 48; laid out at 48, their lines wrap.
+The ruler on the test page shows this at once: in the back office, under
+Printers, choose "80mm, 42 characters" for such a printer, and every
+receipt, kitchen ticket and Z-report it prints is laid out at 42.
 
 ## Try it before service
 
@@ -107,14 +109,18 @@ From the computer mez will run on, with nothing set up and the server not
 running:
 
 ```sh
-mez --test-print 192.168.1.50            # 80mm
-mez --test-print 192.168.1.50 -paper 58  # 58mm
-mez --test-print 192.168.1.50 -drawer    # and open the drawer
+mez --test-print 192.168.1.50              # 80mm, 48 characters
+mez --test-print 192.168.1.50 -columns 42  # 80mm, 42 characters
+mez --test-print 192.168.1.50 -paper 58    # 58mm
+mez --test-print 192.168.1.50 -drawer      # and open the drawer
 ```
 
 One slip should come out and be cut, with:
 
-- a line of digits that fills exactly one line, no more and no less;
+- a line of digits that fills exactly one line, no more and no less (on
+  80mm, if it runs onto a second line, try `-columns 42`);
+- a line of smaller digits (Font B, which a receipt uses for a dish's
+  choices) that also fills one line;
 - left, centre and right text, bold, underline, and text at double height,
   double width and both;
 - a barcode that a phone reads as `NF/26-27/000001`;

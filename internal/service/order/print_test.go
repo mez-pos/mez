@@ -31,8 +31,8 @@ func printingService(t *testing.T, receipt bool) (*Service, *db.DB, *waker) {
 	}
 	ctx := context.Background()
 	for _, stmt := range []string{
-		`INSERT INTO printers (venue_id, name, transport, address, paper_mm, is_receipt, created_at, updated_at)
-		 VALUES (1, 'Counter', 'tcp', '10.0.0.5', 58, 1, '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
+		`INSERT INTO printers (venue_id, name, transport, address, paper_mm, line_columns, is_receipt, created_at, updated_at)
+		 VALUES (1, 'Counter', 'tcp', '10.0.0.5', 58, 32, 1, '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
 		`INSERT INTO printers (venue_id, name, transport, address, created_at, updated_at)
 		 VALUES (1, 'Kitchen', 'tcp', '10.0.0.6', '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
 		`INSERT INTO stations (venue_id, code, name, printer_id, created_at, updated_at)

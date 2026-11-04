@@ -32,6 +32,22 @@ var (
 	Paper58    = paperOf(384) // 32 columns, 42 in Font B
 )
 
+// PaperOf is the line a printer set up with mm-wide paper prints, holding
+// columns characters in Font A; 0 columns is the paper's usual, 48 or 32.
+// It is false for a pairing no printer prints (58mm at 42), which the
+// printers service refuses as it is saved.
+func PaperOf(mm, columns int64) (Paper, bool) {
+	switch {
+	case mm == 80 && (columns == 0 || columns == int64(Paper80.Columns)):
+		return Paper80, true
+	case mm == 80 && columns == int64(Paper80x42.Columns):
+		return Paper80x42, true
+	case mm == 58 && (columns == 0 || columns == int64(Paper58.Columns)):
+		return Paper58, true
+	}
+	return Paper{}, false
+}
+
 // substitutes are the characters a menu, a name or a currency brings that
 // PC437 cannot print, spelled in ASCII. A name with "é" prints "e" rather
 // than a stray byte the printer shows as a Greek letter.

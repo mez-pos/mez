@@ -6,15 +6,8 @@
 // costs nothing. No React in this file.
 
 import type { ReceiptPreviewRequest, ReceiptRequest, ReceiptResponse } from "../../../shared/api-types";
+import { DEFAULT_PAPER, paperOf, type Paper } from "../paper-logic";
 import { problemWith, type Problem } from "./problem";
-
-/** The paper widths a receipt printer takes. */
-export type PaperMM = 80 | 58;
-
-export const PAPERS: readonly { value: PaperMM; label: string }[] = [
-  { value: 80, label: "80mm paper" },
-  { value: 58, label: "58mm paper" },
-];
 
 export interface ReceiptForm {
   /** One line per row, as typed. */
@@ -54,7 +47,17 @@ export function toReceiptInput(f: ReceiptForm): ReceiptRequest {
   };
 }
 
-export const toPreviewInput = (f: ReceiptForm, paper: PaperMM): ReceiptPreviewRequest => ({ ...toReceiptInput(f), paper_mm: paper });
+/** Where the preview starts: the receipt printer's line, or 80mm at 48 with none (ADR-458). */
+export function previewPaperFrom(r: Pick<ReceiptResponse, "printer_paper_mm" | "printer_columns">): Paper {
+  return r.printer_paper_mm > 0 ? paperOf(r.printer_paper_mm, r.printer_columns) : DEFAULT_PAPER;
+}
+
+/** The draft, and the printer's line to lay its sample out on (ADR-458). */
+export const toPreviewInput = (f: ReceiptForm, paper: Paper): ReceiptPreviewRequest => ({
+  ...toReceiptInput(f),
+  paper_mm: paper.mm,
+  columns: paper.columns,
+});
 
 /** Whether the draft differs from what the server has: blank lines and spaces do not count. */
 export function receiptChanged(draft: ReceiptForm, saved: ReceiptForm): boolean {
@@ -83,4 +86,4 @@ export function receiptProblem(f: ReceiptForm, limits: { maxLines: number; maxCh
 }
 
 /** The key a preview is asked for: the same draft at the same width is never asked twice running. */
-export const receiptPreviewKey = (f: ReceiptForm, paper: PaperMM): string => JSON.stringify(toPreviewInput(f, paper));
+export const receiptPreviewKey = (f: ReceiptForm, paper: Paper): string => JSON.stringify(toPreviewInput(f, paper));

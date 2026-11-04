@@ -58,7 +58,7 @@ func newService(t *testing.T) (*Service, *db.DB, *queue) {
 				return err
 			}
 		}
-		_, err := q.CreatePrinter(ctx, gen.CreatePrinterParams{VenueID: 2, Name: "Elsewhere", Transport: "tcp", Address: "10.0.0.9", PaperMm: 80, CreatedAt: now, UpdatedAt: now})
+		_, err := q.CreatePrinter(ctx, gen.CreatePrinterParams{VenueID: 2, Name: "Elsewhere", Transport: "tcp", Address: "10.0.0.9", PaperMm: 80, LineColumns: 48, CreatedAt: now, UpdatedAt: now})
 		return err
 	})
 	if err != nil {
@@ -84,6 +84,9 @@ func TestSettingsAreChecked(t *testing.T) {
 		{"no name", func(s *Settings) { s.Name = "  " }, "name"},
 		{"a long name", func(s *Settings) { s.Name = string(bytes.Repeat([]byte("x"), 41)) }, "name"},
 		{"76mm paper", func(s *Settings) { s.PaperMM = 76 }, "paper_mm"},
+		{"58mm at 42 characters", func(s *Settings) { s.PaperMM, s.Columns = 58, 42 }, "columns"},
+		{"80mm at 32 characters", func(s *Settings) { s.Columns = 32 }, "columns"},
+		{"80mm at 40 characters", func(s *Settings) { s.Columns = 40 }, "columns"},
 		{"an unknown transport", func(s *Settings) { s.Transport = "bluetooth" }, "transport"},
 		{"no address", func(s *Settings) { s.Address = "" }, "address"},
 		{"a URL, not an address", func(s *Settings) { s.Address = "http://10.0.0.5" }, "address"},

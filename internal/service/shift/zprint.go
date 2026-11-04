@@ -119,10 +119,7 @@ func queueZ(ctx context.Context, q *gen.Queries, venueID, deviceID int64, v venu
 			return fmt.Errorf("reading device %d: %w", deviceID, err)
 		}
 	}
-	paper := escpos.Paper80
-	if route.PaperMM == 58 {
-		paper = escpos.Paper58
-	}
+	paper := route.Paper()
 	label := fmt.Sprintf("Z-report %d", doc.Number)
 	if copy {
 		label += " (copy)"

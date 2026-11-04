@@ -26,7 +26,7 @@ Inside the frame (`backoffice-shell.md`).
   | Column | Shows |
   |---|---|
   | Printer | its name, and how it is reached in the numeral face: `10.0.0.5:9100`, or `USB: EPSON TM-T82` for one this computer drives through Windows |
-  | Paper | "80mm" or "58mm" |
+  | Paper | "80mm, 48 characters", "80mm, 42 characters" or "58mm, 32 characters" (ADR-458) |
   | Prints | "Receipts", and each station's tickets ("Kitchen, Bar"); "Retired" muted for a retired one |
   | Last print | the newest job's state as a chip, with when ("12 min ago"); or "Nothing printed yet" |
   | | **...**: Test page, Edit, and Retire or Bring back |
@@ -40,7 +40,11 @@ Inside the frame (`backoffice-shell.md`).
 - **Add, Edit** (a modal): **Name**; **How it connects**, "Network (IP
   address)" or "USB, on this computer (Windows)"; the **IP address** ("Like
   192.168.1.50. Port 9100 unless you add another.") or **The printer's name
-  in Windows**; **Paper**, 80mm or 58mm; and, when adding, **What it
+  in Windows**; **Paper**, "80mm, 48 characters", "80mm, 42 characters" or
+  "58mm, 32 characters", under it "Most 80mm printers print 48 characters
+  to a line, some 42. The test page's ruler says which." (a refusal of
+  either the paper or its line shows here; ADR-458); and, when adding,
+  **What it
   prints**: Receipts, each station's tickets, or Decide later, starting on
   what nothing prints yet (receipts, then the first station with no
   printer) (BO-15); **Save**. Errors under their field.
@@ -48,7 +52,8 @@ Inside the frame (`backoffice-shell.md`).
 ## Data
 
 - `GET /api/v1/printers`, key `["printers"]`: `printers[]` (id, name,
-  transport, address, paper_mm, active, is_receipt, stations[], last_job)
+  transport, address, paper_mm, columns, active, is_receipt, stations[],
+  last_job)
   and `stations[]`. Read again after every change and on the stream's print
   notice, so a test page or a failing receipt moves Last print live.
 - `POST /api/v1/printers`, `PUT /api/v1/printers/{id}`, `POST

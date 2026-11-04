@@ -1879,6 +1879,7 @@ export interface PrinterSettings {
   transport: PrinterTransport;
   address: string;
   paper_mm: number;
+  columns?: number;
 }
 
 export interface AssignRequest {
@@ -1891,6 +1892,7 @@ export interface PrinterResponse {
   transport: PrinterTransport;
   address: string;
   paper_mm: number;
+  columns: number;
   active: boolean;
   is_receipt: boolean;
   stations: string[];
@@ -2066,6 +2068,8 @@ export interface ReceiptResponse {
   hide_barcode: boolean;
   hide_order_ref: boolean;
   hide_modifiers: boolean;
+  printer_paper_mm: number;
+  printer_columns: number;
   max_lines: number;
   max_line_chars: number;
 }
@@ -2077,6 +2081,7 @@ export interface ReceiptPreviewRequest {
   hide_order_ref: boolean;
   hide_modifiers: boolean;
   paper_mm: number;
+  columns?: number;
 }
 
 export interface ReceiptPreviewResponse {

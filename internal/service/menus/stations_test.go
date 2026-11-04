@@ -31,7 +31,7 @@ func (w *world) printerFor(t *testing.T, venue, station int64, name string) int6
 	err := w.d.WriteTx(ctx, func(q *gen.Queries) error {
 		var err error
 		id, err = q.CreatePrinter(ctx, gen.CreatePrinterParams{
-			VenueID: venue, Name: name, Transport: "tcp", Address: "10.0.0.9", PaperMm: 80, CreatedAt: now, UpdatedAt: now,
+			VenueID: venue, Name: name, Transport: "tcp", Address: "10.0.0.9", PaperMm: 80, LineColumns: 48, CreatedAt: now, UpdatedAt: now,
 		})
 		if err != nil {
 			return err

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). Task 15 is split in
+four (FSSAI; the columns; round-off and the bill's QR; the e-bill). The
+venue's 14-digit FSSAI licence number on the back office's venue card (a
+venue in rupees; the setting `venue.fssai`, the licence's spaces taken
+out, empty clears, absent leaves it), on the seller's snapshot of every
+bill, invoice and credit note (`fssai`, filled by `SellerFor`), and
+printed under the registration on each and on a duplicate; the receipt
+preview, the guest's receipt page and the till's invoice show it.
+
 **Phase 19, Task 14b3: the done drawer**, 2026-11-04 (ADR-455), which
 finishes Task 14b and the till's and kitchen's tasks (1 to 14). Done
 today in the board's foot opens a sheet of the station's tickets put on

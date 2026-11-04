@@ -114,6 +114,10 @@ type Settings struct {
 	Transport Transport `json:"transport"`
 	Address   string    `json:"address"`
 	PaperMM   int64     `json:"paper_mm"`
+	// Columns is how many characters its line holds (Phase 19 Task 15b2):
+	// 48 or 42 on 80mm, 32 on 58mm. Left out, it is the paper's usual, as
+	// every printer was before it could be chosen.
+	Columns int64 `json:"columns,omitempty"`
 }
 
 // maxName bounds a printer's name: it is a label, not a description.
@@ -130,6 +134,14 @@ func (s Settings) clean() (Settings, error) {
 	case s.PaperMM != 80 && s.PaperMM != 58:
 		return s, &Invalid{"paper_mm", "Choose 80mm or 58mm."}
 	}
+	paper, ok := escpos.PaperOf(s.PaperMM, s.Columns)
+	switch {
+	case !ok && s.PaperMM == 58:
+		return s, &Invalid{"columns", "A 58mm printer prints 32 characters to a line."}
+	case !ok:
+		return s, &Invalid{"columns", "An 80mm printer prints 48 or 42 characters to a line: its test page says which."}
+	}
+	s.Columns = int64(paper.Columns)
 	switch s.Transport {
 	case Network:
 		if !validNetworkAddress(s.Address) {
@@ -267,7 +279,7 @@ func (s *Service) Create(ctx context.Context, venueID int64, in Settings) (int64
 		var err error
 		id, err = tx.CreatePrinter(ctx, gen.CreatePrinterParams{
 			VenueID: venueID, Name: in.Name, Transport: string(in.Transport), Address: in.Address, PaperMm: in.PaperMM,
-			CreatedAt: now, UpdatedAt: now,
+			LineColumns: in.Columns, CreatedAt: now, UpdatedAt: now,
 		})
 		return err
 	})
@@ -275,15 +287,29 @@ func (s *Service) Create(ctx context.Context, venueID int64, in Settings) (int64
 }
 
 // Update changes a printer's name, connection or paper. Jobs already queued
-// keep the bytes they were laid out with (ADR-080).
+// keep the bytes they were laid out with (ADR-080). Settings that leave its
+// line out (a screen from before it could be chosen, the setup wizard)
+// keep the line it has on the same paper: an 80mm printer at 42 renamed
+// stays at 42. On another paper, the line is that paper's usual.
 func (s *Service) Update(ctx context.Context, venueID, id int64, in Settings) error {
+	keepLine := in.Columns == 0
 	in, err := in.clean()
 	if err != nil {
 		return err
 	}
 	return duplicate(s.write(ctx, func(tx *gen.Queries, now time.Time) (int64, error) {
+		if keepLine {
+			p, err := tx.PrinterByID(ctx, id)
+			switch {
+			case err == nil && p.VenueID == venueID && p.PaperMm == in.PaperMM:
+				in.Columns = p.LineColumns
+			case err != nil && !errors.Is(err, sql.ErrNoRows):
+				return 0, fmt.Errorf("printers: reading %d: %w", id, err)
+			}
+		}
 		return tx.UpdatePrinter(ctx, gen.UpdatePrinterParams{
-			Name: in.Name, Transport: string(in.Transport), Address: in.Address, PaperMm: in.PaperMM, Now: now, ID: id, VenueID: venueID,
+			Name: in.Name, Transport: string(in.Transport), Address: in.Address, PaperMm: in.PaperMM, LineColumns: in.Columns,
+			Now: now, ID: id, VenueID: venueID,
 		})
 	}))
 }
@@ -342,7 +368,7 @@ func (s *Service) SetStation(ctx context.Context, venueID int64, code string, id
 	})
 }
 
-// TestPage queues escpos.TestPage for a printer, at its paper width, and
+// TestPage queues escpos.TestPage for a printer, at its line's width, and
 // returns the job's id.
 func (s *Service) TestPage(ctx context.Context, venueID, id int64) (int64, error) {
 	p, err := s.printer(ctx, s.db.Queries(), venueID, id)
@@ -352,10 +378,7 @@ func (s *Service) TestPage(ctx context.Context, venueID, id int64) (int64, error
 	if !p.Active {
 		return 0, fmt.Errorf("%w: %s", ErrRetired, p.Name)
 	}
-	paper := escpos.Paper80
-	if p.PaperMm == 58 {
-		paper = escpos.Paper58
-	}
+	paper := printq.Route{PaperMM: p.PaperMm, Columns: p.LineColumns}.Paper()
 	page, err := escpos.TestPage(paper, s.clock.Now(), s.version, false)
 	if err != nil {
 		return 0, err

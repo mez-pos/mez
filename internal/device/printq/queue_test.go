@@ -87,7 +87,7 @@ func newFixture(t *testing.T) *fixture {
 			{"Bar", TCP, "bar"}, {"Kitchen", TCP, "kitchen"}, {"USB", Windows, "EPSON TM-T82"},
 		} {
 			if _, err := q.CreatePrinter(ctx, gen.CreatePrinterParams{
-				VenueID: 1, Name: p.name, Transport: p.transport, Address: p.addr, PaperMm: 80, CreatedAt: start, UpdatedAt: start,
+				VenueID: 1, Name: p.name, Transport: p.transport, Address: p.addr, PaperMm: 80, LineColumns: 48, CreatedAt: start, UpdatedAt: start,
 			}); err != nil {
 				return err
 			}

@@ -21,6 +21,7 @@ const printer = (extra: Partial<PrinterResponse> = {}): PrinterResponse => ({
   transport: "tcp",
   address: "10.0.0.5",
   paper_mm: 80,
+  columns: 48,
   active: true,
   is_receipt: false,
   stations: [],
@@ -66,9 +67,14 @@ describe("agoText", () => {
 
 describe("the form", () => {
   it("round-trips a printer, trimmed", () => {
-    const f = { ...formFrom(printer({ paper_mm: 58 })), name: "  Front ", address: " 10.0.0.6 " };
-    expect(toSettings(f)).toEqual({ name: "Front", transport: "tcp", address: "10.0.0.6", paper_mm: 58 });
-    expect(toSettings(emptyForm())).toEqual({ name: "", transport: "tcp", address: "", paper_mm: 80 });
+    const f = { ...formFrom(printer({ paper_mm: 58, columns: 32 })), name: "  Front ", address: " 10.0.0.6 " };
+    expect(toSettings(f)).toEqual({ name: "Front", transport: "tcp", address: "10.0.0.6", paper_mm: 58, columns: 32 });
+    expect(toSettings(emptyForm())).toEqual({ name: "", transport: "tcp", address: "", paper_mm: 80, columns: 48 });
+  });
+  it("keeps an 80mm printer's 42 characters (ADR-458)", () => {
+    const f = formFrom(printer({ columns: 42 }));
+    expect(f.paper).toBe("80-42");
+    expect(toSettings(f)).toMatchObject({ paper_mm: 80, columns: 42 });
   });
 });
 
@@ -76,6 +82,10 @@ describe("problemOf", () => {
   it("puts a refusal under its field", () => {
     const err = new ApiError("invalid_printer", "Choose 80mm or 58mm.", 422, "paper_mm");
     expect(problemOf(err)).toEqual({ field: "paper_mm", message: "Choose 80mm or 58mm." });
+  });
+  it("shows a refusal of the line under the paper, the one choice for both", () => {
+    const err = new ApiError("invalid_printer", "A 58mm printer prints 32 characters to a line.", 422, "columns");
+    expect(problemOf(err)).toEqual({ field: "paper_mm", message: "A 58mm printer prints 32 characters to a line." });
   });
   it("keeps other refusals over the form", () => {
     expect(problemOf(new ApiError("printer_retired", "That printer is retired.", 409)).field).toBeNull();

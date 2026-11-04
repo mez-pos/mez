@@ -36,6 +36,16 @@ func TestReceiptPreviewOverHTTP(t *testing.T) {
 	if !strings.Contains(text.String(), "Unit 4, MG Road") || !strings.Contains(text.String(), "Thanks") || !strings.Contains(text.String(), "Cafe") {
 		t.Errorf("preview text:\n%s", text.String())
 	}
+	// 80mm at 42 characters (Phase 19 Task 15b2).
+	rec = send(w.handler, http.MethodPost, path, `{"paper_mm":80,"columns":42}`, owner)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || out.Columns != 42 {
+		t.Fatalf("preview at 42: %d %s", rec.Code, rec.Body)
+	}
+	for _, l := range out.Lines {
+		if room := map[bool]int{false: 42, true: 56}[l.FontB]; len(l.Text)*l.Width > room {
+			t.Errorf("%q is wider than its line at 42", l.Text)
+		}
+	}
 
 	rec = send(w.handler, http.MethodGet, "/api/v1/settings/receipt", "", owner)
 	var saved receiptResponse
@@ -52,6 +62,7 @@ func TestReceiptPreviewOverHTTP(t *testing.T) {
 		{"too many lines", `{"header":["1","2","3","4","5"],"paper_mm":80}`, 422, CodeInvalidSetting, "header"},
 		{"text the printer cannot print", `{"footer":["谢"],"paper_mm":80}`, 422, CodeInvalidSetting, "footer"},
 		{"paper that is no width", `{"paper_mm":70}`, 422, CodeInvalidSetting, "paper_mm"},
+		{"58mm at 42 characters", `{"paper_mm":58,"columns":42}`, 422, CodeInvalidSetting, "columns"},
 		{"an unknown field", `{"paper_mm":80,"logo":"x"}`, 400, CodeInvalidRequest, ""},
 	}
 	for _, tt := range refusals {

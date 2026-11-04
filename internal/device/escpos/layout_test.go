@@ -305,7 +305,7 @@ func TestZReport(t *testing.T) {
 }
 
 func TestTestPage(t *testing.T) {
-	for _, paper := range []Paper{Paper80, Paper58} {
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		data, err := TestPage(paper, issued, "v1.2.3", true)
 		if err != nil {
 			t.Fatal(err)
@@ -313,7 +313,16 @@ func TestTestPage(t *testing.T) {
 		p := decode(t, data)
 		p.fits(t, paper)
 		p.has(t, "MEZ", "Printer test", "mez v1.2.3", ruler(paper.Columns), "bold", "double height",
-			"Cash drawer: kicked")
+			"Cash drawer: kicked", "Small type (Font")
+		// The Font B ruler fills Font B's line, in Font B.
+		if at := lineIndex(p, ruler(paper.FontBColumns)); at < 0 || p.lines[at].font != FontB {
+			t.Errorf("%d columns: no Font B ruler of %d:\n%s", paper.Columns, paper.FontBColumns, p.text())
+		}
+		// On 80mm it says which way to change the width; 58mm has one.
+		says := strings.Contains(strings.Join(strings.Fields(p.text()), " "), "on the Printers page")
+		if says != (paper != Paper58) {
+			t.Errorf("%d columns: the advice on the width is there %v", paper.Columns, says)
+		}
 		if p.kicks != 1 || len(p.cuts) != 1 || len(p.codes) != 2 || p.codes[1] != "qr:"+testQR {
 			t.Errorf("kicks %d, cuts %v, codes %v", p.kicks, p.cuts, p.codes)
 		}

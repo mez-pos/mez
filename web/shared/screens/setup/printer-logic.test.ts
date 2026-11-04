@@ -31,6 +31,7 @@ const printer = (over: Partial<PrinterResponse> = {}): PrinterResponse => ({
   transport: "tcp",
   address: "192.168.1.60",
   paper_mm: 80,
+  columns: 48,
   active: true,
   is_receipt: false,
   stations: [],

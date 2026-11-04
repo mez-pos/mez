@@ -24,15 +24,22 @@ type receiptRequest struct {
 // max_line_chars long.
 type receiptResponse struct {
 	receiptRequest
-	MaxLines     int `json:"max_lines"`
-	MaxLineChars int `json:"max_line_chars"`
+	// PrinterPaperMM and PrinterColumns are the receipt printer's line, for
+	// the preview to start at (ADR-458); 0 with no receipt printer.
+	PrinterPaperMM int `json:"printer_paper_mm"`
+	PrinterColumns int `json:"printer_columns"`
+	MaxLines       int `json:"max_lines"`
+	MaxLineChars   int `json:"max_line_chars"`
 }
 
 // receiptPreviewRequest is a draft template and the paper to lay a sample
-// receipt out for: paper_mm is 80 or 58.
+// receipt out for: paper_mm is 80 or 58, and columns the characters its
+// line holds, 48 or 42 on 80mm (Phase 19 Task 15b2); left out, the paper's
+// usual.
 type receiptPreviewRequest struct {
 	receiptRequest
 	PaperMM int `json:"paper_mm"`
+	Columns int `json:"columns,omitempty"`
 }
 
 // receiptPreviewResponse is a sample receipt as the printer would lay it out
@@ -89,7 +96,7 @@ func (s *Server) previewReceipt(w http.ResponseWriter, r *http.Request) {
 	if !s.decode(w, r, &req) {
 		return
 	}
-	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), req.PaperMM)
+	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), req.PaperMM, req.Columns)
 	if err != nil {
 		s.writeSettingsError(w, r, err)
 		return
@@ -110,5 +117,6 @@ func (s *Server) writeReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, s.log, http.StatusOK, receiptResponse{
 		receiptRequest: receiptRequest(t.ReceiptInput), MaxLines: t.MaxLines, MaxLineChars: t.MaxLineChars,
+		PrinterPaperMM: t.PaperMM, PrinterColumns: t.Columns,
 	})
 }

@@ -231,8 +231,10 @@ Two cards, each saving on its own.
     cannot print is refused with the line and the character.
   - **Print**, three boxes: the invoice number as a barcode, the order
     reference, the choices under each item.
-  - **Preview**, a sunken panel: **Paper**, 80mm or 58mm, and a sample
-    receipt on a paper strip as wide as the printer's line, laid out by the
+  - **Preview**, a sunken panel: **Paper**, the printers' three lines (80mm
+    at 48 or 42 characters, 58mm at 32; ADR-458), and a sample
+    receipt in Geist Mono (`font-receipt`) on a paper strip as wide as the
+    printer's line, laid out by the
     code that prints a real one: the venue's real name, registration and
     next invoice number, made-up items, and the draft template. A line the
     printer prints in Font B (a dish's choices, its HSN; ADR-457) is drawn
@@ -279,7 +281,7 @@ All need `settings.edit`.
   `tips_max_percent` left out of a `PUT` is the default, 50: 0 is a ceiling,
   so it cannot also mean "not given".
 - `GET` and `PUT /api/v1/settings/receipt`, and `POST
-  /api/v1/settings/receipt/preview` with `paper_mm`.
+  /api/v1/settings/receipt/preview` with `paper_mm` and `columns`.
 - Each write answers with its section as it now stands, which replaces the
   cache.
 

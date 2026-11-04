@@ -6,9 +6,9 @@ import type { CSSProperties } from "react";
 import type { ReceiptPreviewLine, ReceiptPreviewResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 
-// A real monospace: the numeral face is not one, and a receipt's columns only
-// line up in a face where every character is as wide as the next.
-const PAPER_FONT: CSSProperties = { fontFamily: 'ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace', fontSize: "13px", lineHeight: 1.45 };
+// Geist Mono (font-receipt, tokens.md): a receipt's columns only line up in a
+// face where every character is as wide as the next, as on the printer.
+const PAPER_FONT: CSSProperties = { fontSize: "13px", lineHeight: 1.45 };
 
 export function ReceiptPaper({ preview }: { preview: ReceiptPreviewResponse }) {
   return (
@@ -16,7 +16,7 @@ export function ReceiptPaper({ preview }: { preview: ReceiptPreviewResponse }) {
       <div
         role="img"
         aria-label={`A sample receipt, ${preview.columns} characters wide`}
-        className="mx-auto rounded border border-line bg-raised px-4 py-5 shadow-rest"
+        className="mx-auto rounded border border-line bg-raised px-4 py-5 font-receipt shadow-rest"
         style={{ ...PAPER_FONT, width: `calc(${preview.columns}ch + 2rem + 2px)` }}
       >
         {preview.lines.map((l, i) => (

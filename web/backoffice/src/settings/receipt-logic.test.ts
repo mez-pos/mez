@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { ReceiptResponse } from "../../../shared/api-types";
+import { paperByKey } from "../paper-logic";
 import {
-  PAPERS,
   linesOf,
+  previewPaperFrom,
   receiptChanged,
   receiptFormFrom,
   receiptPreviewKey,
@@ -22,6 +23,8 @@ const saved: ReceiptResponse = {
   hide_modifiers: false,
   max_lines: 4,
   max_line_chars: 48,
+  printer_paper_mm: 0,
+  printer_columns: 0,
 };
 const limits = { maxLines: 4, maxChars: 48 };
 const form = (patch: Partial<ReceiptForm> = {}): ReceiptForm => ({ ...receiptFormFrom(saved), ...patch });
@@ -55,12 +58,22 @@ describe("the receipt form", () => {
     });
   });
   it("round-trips what the server sent", () => {
-    const { max_lines: _l, max_line_chars: _c, ...sent } = saved;
+    const { max_lines: _l, max_line_chars: _c, printer_paper_mm: _m, printer_columns: _n, ...sent } = saved;
     expect(toReceiptInput(receiptFormFrom(saved))).toEqual(sent);
   });
-  it("is asked a preview at a paper width", () => {
-    expect(toPreviewInput(form(), 58)).toMatchObject({ paper_mm: 58, header: ["Unit 4, MG Road", "Tel 080 1234 5678"], hide_order_ref: true });
-    expect(PAPERS.map((p) => p.value)).toEqual([80, 58]);
+  it("starts its preview at the receipt printer's line, or 80mm at 48 with none", () => {
+    expect(previewPaperFrom(saved).key).toBe("80-48");
+    expect(previewPaperFrom({ printer_paper_mm: 80, printer_columns: 42 }).key).toBe("80-42");
+    expect(previewPaperFrom({ printer_paper_mm: 58, printer_columns: 32 }).key).toBe("58-32");
+  });
+  it("is asked a preview at a printer's line", () => {
+    expect(toPreviewInput(form(), paperByKey("58-32"))).toMatchObject({
+      paper_mm: 58,
+      columns: 32,
+      header: ["Unit 4, MG Road", "Tel 080 1234 5678"],
+      hide_order_ref: true,
+    });
+    expect(toPreviewInput(form(), paperByKey("80-42"))).toMatchObject({ paper_mm: 80, columns: 42 });
   });
   it("is changed by a real difference, not by blank lines or spaces", () => {
     const base = form();
@@ -73,10 +86,12 @@ describe("the receipt form", () => {
   });
   it("keys a preview by the draft and the paper", () => {
     const base = form();
-    expect(receiptPreviewKey(base, 80)).toBe(receiptPreviewKey({ ...base }, 80));
-    expect(receiptPreviewKey(base, 80)).not.toBe(receiptPreviewKey(base, 58));
-    expect(receiptPreviewKey(base, 80)).not.toBe(receiptPreviewKey(form({ footer: "x" }), 80));
-    expect(receiptPreviewKey(base, 80)).toBe(receiptPreviewKey(form({ footer: "  Thank you!  \n\n" }), 80));
+    const p80 = paperByKey("80-48");
+    expect(receiptPreviewKey(base, p80)).toBe(receiptPreviewKey({ ...base }, p80));
+    expect(receiptPreviewKey(base, p80)).not.toBe(receiptPreviewKey(base, paperByKey("58-32")));
+    expect(receiptPreviewKey(base, p80)).not.toBe(receiptPreviewKey(base, paperByKey("80-42")));
+    expect(receiptPreviewKey(base, p80)).not.toBe(receiptPreviewKey(form({ footer: "x" }), p80));
+    expect(receiptPreviewKey(base, p80)).toBe(receiptPreviewKey(form({ footer: "  Thank you!  \n\n" }), p80));
   });
 });
 

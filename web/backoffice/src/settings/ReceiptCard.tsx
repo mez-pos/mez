@@ -5,8 +5,9 @@ import { useState } from "react";
 import type { ReceiptRequest, ReceiptResponse } from "../../../shared/api-types";
 import { CheckField, Choice, Field, inputClass } from "../FormFields";
 import { ReceiptPaper } from "./ReceiptPaper";
+import { PAPERS, paperByKey, type PaperKey } from "../paper-logic";
 import {
-  PAPERS,
+  previewPaperFrom,
   receiptChanged,
   receiptFormFrom,
   receiptPreviewKey,
@@ -14,7 +15,6 @@ import {
   receiptProblemOf,
   toPreviewInput,
   toReceiptInput,
-  type PaperMM,
   type ReceiptForm,
 } from "./receipt-logic";
 import { SectionCard } from "./SectionCard";
@@ -40,7 +40,7 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
   });
   const { form, busy } = d;
   const set = (patch: Partial<ReceiptForm>) => d.update((f) => ({ ...f, ...patch }));
-  const [paper, setPaper] = useState<PaperMM>(80);
+  const [paper, setPaper] = useState(() => previewPaperFrom(receipt));
 
   const clientProblem = receiptProblem(form, limits);
   const preview = usePreview({
@@ -125,9 +125,9 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
         <p className="text-meta font-semibold uppercase text-fg-faint">Preview</p>
         <Choice
           label="Paper"
-          value={String(paper)}
-          options={PAPERS.map((p) => ({ value: String(p.value), label: p.label }))}
-          onChange={(v: string) => setPaper(v === "58" ? 58 : 80)}
+          value={paper.key}
+          options={PAPERS.map((p) => ({ value: p.key, label: p.label }))}
+          onChange={(v: PaperKey) => setPaper(paperByKey(v))}
           error={null}
         />
         <div aria-live="polite">
