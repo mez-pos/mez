@@ -293,7 +293,18 @@ touches it builds that repository too.
   - [ ] **14b2 - The Expo station.** A station kind, expo: every ticket
     with each line's station state ("Kitchen · Ready", "Bar ·
     Preparing", a dish done) and one Served bump that clears the pass
-    everywhere.
+    everywhere. Split in two (2026-11-04): nothing marks a ticket served
+    today (ADR-090), so Served is the server's first, then the board.
+    - [x] **14b2a - Served.** A `ticket.served` event (served, or back on
+      the pass: a flag, as a dish's done is; domain tests) taking a ready
+      ticket to collected; every ready ticket of an order served in one
+      command; the ticket index keeps it; every pass drops a served
+      ticket (the boards' rails, the till's rail, the waiter's progress),
+      and the order's lines read Served. **Done 2026-11-04 (ADR-452).**
+    - [ ] **14b2b - The Expo board.** The station kind (migration, the
+      stations card, no item made there), its board (every order with a
+      ticket in the kitchen or on the pass, each line's station and
+      state), Served with its Undo, the venue's stream.
   - [ ] **14b3 - The done drawer.** The tickets marked ready today past
     the recall window, opened from the foot.
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the

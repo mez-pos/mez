@@ -7,7 +7,7 @@ import { FlameIcon } from "lucide-react";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
 import { Button } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { courseGroups, type CourseGroup } from "./send-logic";
+import { courseGroups, servedLines, type CourseGroup } from "./send-logic";
 
 interface CourseViewProps {
   order: OrderResponse | undefined;
@@ -22,18 +22,21 @@ interface CourseViewProps {
 // A word and its chip colours for each state. Colour plus a word (tokens.md).
 const states: Readonly<Record<CourseGroup["state"], { word: string; chip: string }>> = {
   sent: { word: "With the kitchen", chip: "bg-chip-success-bg text-chip-success-fg" },
+  served: { word: "Served", chip: "bg-chip-neutral-bg text-chip-neutral-fg" },
   waiting: { word: "To send", chip: "bg-chip-warning-bg text-chip-warning-fg" },
   held: { word: "Held", chip: "bg-chip-info-bg text-chip-info-fg" },
 };
 
-function lineState(line: LineResponse, ready: boolean): string {
+function lineState(line: LineResponse, ready: boolean, served: boolean): string {
   if (ready) return "Ready";
+  if (served) return "Served";
   if (line.sent) return "With the kitchen";
   return (line.station ?? "") === "" ? "" : "Not sent";
 }
 
 export function CourseView({ order, courseName, ready, canFire, onFire }: CourseViewProps) {
   const groups = courseGroups(order, courseName);
+  const served = servedLines(order);
   if (groups.length === 0) {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-12 text-center">
@@ -57,7 +60,7 @@ export function CourseView({ order, courseName, ready, canFire, onFire }: Course
               <li key={line.id} className="flex items-baseline gap-3 text-base">
                 <span className="w-7 shrink-0 font-mono font-bold tabular-nums text-fg-muted">{line.qty}×</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{line.name}</span>
-                <span className="shrink-0 text-sm text-fg-muted">{lineState(line, ready.has(line.id))}</span>
+                <span className="shrink-0 text-sm text-fg-muted">{lineState(line, ready.has(line.id), served.has(line.id))}</span>
               </li>
             ))}
           </ul>

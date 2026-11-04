@@ -86,6 +86,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `order.tables_parted` | tables[]: joined tables let go again |
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
 | `ticket.recalled` | ticket_seq, station: a bump undone, back in the kitchen as new |
+| `ticket.served` | ticket_seq, station, served: taken from the pass to the guest (collected), or back on the pass (served false, an event of its own); only from the pass, and back only to it; allowed after a close and on hold (ADR-452) |
 | `ticket.started` | ticket_seq, station: a cook has picked it up, in progress; allowed after a close and on hold |
 | `ticket.line_done` | ticket_seq, station, line_id, done: one dish on a ticket made ahead of it, or not after all (done false, an event of its own); only while the ticket is new or in progress, never a voided line, never as it already is; allowed after a close and on hold (ADR-449) |
 
@@ -255,7 +256,7 @@ transaction of its settling payment, which also sends what waits: ADR-383)
 **Table:** free → seated → ordered → settling → dirty → free
 **Ticket at a station:** queued → fired → in progress → ready → collected,
 plus fired → ready (bumped straight off the display) and ready → fired
-(recalled), ADR-090
+(recalled), ADR-090, and collected → ready (a Served undone), ADR-452
 **Payment:** pending → captured → (voided | refunded)
 
 Illegal transitions return typed errors, not panics, and are tested explicitly.

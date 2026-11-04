@@ -61,13 +61,14 @@ The order by course, to see what the kitchen has and what is held, and to let
 the next course go. Nothing is changed here but by Fire.
 
 - A section for each course: its name in terracotta, and a chip for where it
-  stands. Under it each line: "2×", the name, and "Ready", "With the
-  kitchen" or "Not sent".
+  stands. Under it each line: "2×", the name, and "Ready", "Served"
+  (ADR-452), "With the kitchen" or "Not sent".
 - **Fire Main Course**, under the next course held back.
 
 | Course state | Tone | Word |
 |---|---|---|
 | sent | success | With the kitchen |
+| served (every dish a station makes taken to the table, ADR-452) | neutral | Served |
 | waiting (goes with the next Send) | warning | To send |
 | held (until its course is fired) | info | Held |
 

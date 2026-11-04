@@ -595,9 +595,10 @@ func indexed(s kitchen.TicketStatus) kitchen.TicketStatus {
 // ticket sent, with where it is at its station (ADR-090). Only tickets that
 // are new or moved are written.
 //
-// The index knows two states, in the kitchen ("fired") and on the pass
-// ("ready"): a ticket a cook has started is still in the kitchen (ADR-175).
-// Which of the two it is, the board reads from the order.
+// The index knows three states, in the kitchen ("fired"), on the pass
+// ("ready") and served from it ("collected", ADR-452): a ticket a cook has
+// started is still in the kitchen (ADR-175). Which of the two in the
+// kitchen it is, the board reads from the order.
 func syncTickets(ctx context.Context, q *gen.Queries, orderID, venueID int64, prev, next order.State) error {
 	before := make(map[int64]order.Ticket, len(prev.Tickets))
 	for _, t := range prev.Tickets {

@@ -41,6 +41,7 @@ func samplePayloads() []Payload {
 		TicketRecalled{TicketSeq: 7, Station: "kitchen"},
 		TicketStarted{TicketSeq: 7, Station: "kitchen"},
 		TicketLineDone{TicketSeq: 7, Station: "kitchen", LineID: 3, Done: true},
+		TicketServed{TicketSeq: 7, Station: "kitchen", Served: true},
 		LineModified{LineID: 2, From: []Modifier{{ModifierID: 3, Name: "Dairy", Price: inr(0)}},
 			To: []Modifier{{ModifierID: 4, Name: "Oat", Price: inr(5000)}}},
 		LineVoided{LineID: 2, ReasonCode: "wrong_item", AuthorisedBy: 3},
@@ -123,8 +124,8 @@ func TestSamplesCoverEveryType(t *testing.T) {
 	// 26 since a ticket is started (ADR-175), 27 since a discount can be
 	// removed (ADR-373), 28 since a bill prints before payment (ADR-434), 29
 	// since a receipt prints when asked (Phase 19 Task 9b), 30 since a dish is
-	// done ahead of its ticket (ADR-449).
-	if got, want := len(Types()), 30; got != want {
+	// done ahead of its ticket (ADR-449), 31 since a ticket is served (ADR-452).
+	if got, want := len(Types()), 31; got != want {
 		t.Errorf("Types() has %d types, docs/02-domain.md lists %d", got, want)
 	}
 }

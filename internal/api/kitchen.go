@@ -25,6 +25,8 @@ type Kitchen interface {
 	Recall(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	MarkLine(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.LineDone) (svcorder.Result, error)
 	Start(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
+	Serve(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ServeTickets) (svcorder.Result, error)
+	Unserve(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ServeTickets) (svcorder.Result, error)
 	Board(ctx context.Context, venueID int64, station string) (svcorder.Board, error)
 }
 
@@ -157,6 +159,18 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	// One dish on a ticket made ahead of it, or not after all (ADR-449).
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/done", auth.PermKitchenWork, s.kitchenLine(true))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/undone", auth.PermKitchenWork, s.kitchenLine(false))
+	// The expo's Served: an order's tickets, named, from the pass to the guest, every station's at once, and its Undo (ADR-452).
+	handle("POST /api/v1/kitchen/orders/{id}/served", auth.PermKitchenWork, s.kitchenServe(s.orders.Serve))
+	handle("POST /api/v1/kitchen/orders/{id}/unserved", auth.PermKitchenWork, s.kitchenServe(s.orders.Unserve))
+}
+
+// kitchenServe serves an order's tickets from the pass, or puts them back,
+// and answers with the order: Served is a table's, across stations, so no
+// one station's board is the answer. The body names the tickets.
+func (s *Server) kitchenServe(move func(context.Context, svcorder.Meta, int64, svcorder.ServeTickets) (svcorder.Result, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		bodyCommand(s, w, r, move)
+	}
 }
 
 // kitchenAccess lets the kitchen's API be used two ways (ADR-090, ADR-179).

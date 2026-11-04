@@ -26,6 +26,7 @@ import { focusButton } from "../../../shared/ui/focus";
 import { humanise } from "../../../shared/ui/timeline-entries";
 import { lineActions } from "./cart-logic";
 import { lineState, type LineState } from "./rail-logic";
+import { servedLines } from "./send-logic";
 import type { PendingLine } from "./ticket-queue";
 
 interface RailLinesProps {
@@ -68,6 +69,7 @@ export function RailLines(props: RailLinesProps) {
   const empty = (order?.lines.length ?? 0) === 0 && pending.length === 0;
   const orderNotes = order?.notes.filter((n) => n.scope === "order") ?? [];
   const paid = order?.tenders.some((t) => t.status !== "voided") ?? false;
+  const served = servedLines(order);
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4 py-1 2xl:px-5">
@@ -82,7 +84,7 @@ export function RailLines(props: RailLinesProps) {
             <OrderLine
               key={line.id}
               line={line}
-              state={lineState(line, order.tickets, ready.has(line.id), timezone, waitsFor.get(line.id) ?? null)}
+              state={lineState(line, order.tickets, ready.has(line.id), timezone, waitsFor.get(line.id) ?? null, served.has(line.id))}
               // A line waiting for its course says so under the price, not twice.
               course={waitsFor.has(line.id) ? null : (courseName?.(line) ?? null)}
               notes={order.notes}

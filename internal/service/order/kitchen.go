@@ -92,6 +92,54 @@ func (s *Service) MarkLine(ctx context.Context, meta Meta, orderID int64, cmd Li
 	})
 }
 
+// ServeTickets names the tickets a Served takes from the pass, or its Undo
+// puts back (ADR-452): the expo serves a table, every station's tickets at
+// once, and names them, so a ticket bumped a second before the tap, which
+// the expo has not seen, is not served unseen; an Undo puts back what its
+// Served took, and no more.
+type ServeTickets struct {
+	TicketSeqs []int64 `json:"ticket_seqs"`
+}
+
+// Serve takes an order's tickets from the pass to the guest, every station's
+// in one command: the pass is cleared everywhere at once (ADR-452).
+func (s *Service) Serve(ctx context.Context, meta Meta, orderID int64, cmd ServeTickets) (Result, error) {
+	return s.run(ctx, meta, orderID, "serve", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		if len(cmd.TicketSeqs) == 0 {
+			return nil, fmt.Errorf("%w: name the tickets to serve", ErrInvalidCommand)
+		}
+		return served(tx.State, cmd.TicketSeqs, true)
+	})
+}
+
+// Unserve puts served tickets back on the pass: a Served tapped by mistake.
+func (s *Service) Unserve(ctx context.Context, meta Meta, orderID int64, cmd ServeTickets) (Result, error) {
+	return s.run(ctx, meta, orderID, "unserve", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		if len(cmd.TicketSeqs) == 0 {
+			return nil, fmt.Errorf("%w: name the tickets to put back on the pass", ErrInvalidCommand)
+		}
+		return served(tx.State, cmd.TicketSeqs, false)
+	})
+}
+
+// served is a ticket.served for each ticket named, once each, at its station.
+func served(s order.State, seqs []int64, yes bool) ([]order.Payload, error) {
+	out := make([]order.Payload, 0, len(seqs))
+	seen := make(map[int64]bool, len(seqs))
+	for _, seq := range seqs {
+		if seen[seq] {
+			return nil, fmt.Errorf("%w: ticket %d is named twice", ErrInvalidCommand, seq)
+		}
+		seen[seq] = true
+		station, err := stationOfTicket(s, seq)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, order.TicketServed{TicketSeq: seq, Station: station, Served: yes})
+	}
+	return out, nil
+}
+
 // Recall puts a bumped ticket back in the kitchen.
 func (s *Service) Recall(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
 	return s.run(ctx, meta, orderID, "recall", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {

@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
+finishes Task 14a. Ready and Recall are one tap each, with "T6 marked
+ready · Undo" (or "back on the board") for five seconds, in place of
+Recall's second tap. The keys: 1 to 9 pick a slot on the page, the
+arrows step, Enter or Space move the pick, Backspace recalls the newest on
+the pass, Escape lets go; the slots show once a key is pressed, kept on
+the device.
+
 **Phase 19, Task 14a1: a dish done**, 2026-11-04 (ADR-449). Task 14a is
 split in two (a dish done; Undo and the keys), and the ticket readying
 itself when every dish is done moved to 14b as a station's setting. A

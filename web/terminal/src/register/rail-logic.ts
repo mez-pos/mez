@@ -179,7 +179,8 @@ export interface LineState {
 }
 
 /**
- * Where an active line stands with the kitchen: on the pass, sent (with when
+ * Where an active line stands with the kitchen: on the pass, served from it
+ * (its ticket taken to the guest, ADR-452), sent (with when
  * the ticket that took it went, from the order's tickets), held for a course
  * still to be fired ("Waits for Dessert": Send does not take it, ADR-433), or
  * not sent yet. Null for a voided or comped line, whose chip says what
@@ -193,9 +194,12 @@ export function lineState(
   timezone: string | null,
   /** The course it waits for, when it is held back; null when Send would take it. */
   heldFor: string | null = null,
+  /** Its ticket was taken from the pass to the guest (servedLines). */
+  served = false,
 ): LineState | null {
   if (line.status !== "active" || !line.station) return null;
   if (ready) return { word: "Ready", tone: "ready" };
+  if (served) return { word: "Served", tone: "quiet" };
   if (!line.sent && heldFor) return { word: `Waits for ${heldFor}`, tone: "quiet" };
   if (!line.sent) return { word: "Not sent", tone: "waiting" };
   const ticket = tickets.find((t) => t.line_ids.includes(line.id));

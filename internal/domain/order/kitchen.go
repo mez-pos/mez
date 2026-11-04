@@ -52,15 +52,26 @@ type TicketLineDone struct {
 	Done      bool   `json:"done"`
 }
 
+// TicketServed takes a ticket off the pass to the guest (Phase 19 Task
+// 14b2a, ADR-452): the expo's Served, which clears it from every pass.
+// Served false puts it back on the pass: a Served tapped by mistake, as an
+// event of its own.
+type TicketServed struct {
+	TicketSeq int64  `json:"ticket_seq"`
+	Station   string `json:"station"`
+	Served    bool   `json:"served"`
+}
+
 func (TicketBumped) EventType() Type   { return TypeTicketBumped }
 func (TicketRecalled) EventType() Type { return TypeTicketRecalled }
 func (TicketStarted) EventType() Type  { return TypeTicketStarted }
 func (TicketLineDone) EventType() Type { return TypeTicketLineDone }
+func (TicketServed) EventType() Type   { return TypeTicketServed }
 
 // kitchenEvent reports the events a closed or held order still takes: the
 // kitchen finishing what it was sent.
 func kitchenEvent(t Type) bool {
-	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted || t == TypeTicketLineDone
+	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted || t == TypeTicketLineDone || t == TypeTicketServed
 }
 
 // lineDone marks a dish made, or not (ADR-449). The line is on the ticket,
@@ -144,11 +155,57 @@ func (p *projector) bump(e Event, pl TicketBumped) error {
 	if err != nil {
 		return err
 	}
+	// The machine lets a ticket into ready from collected too, for a Served
+	// undone (ADR-452); a bump is the kitchen's, from the kitchen only. A
+	// second screen's bump after the expo served it is refused, not a serve
+	// undone by the back door.
+	if t.Status == kitchen.TicketCollected {
+		return fmt.Errorf("%w: ticket %d is served", fsm.ErrInvalidTransition, t.Seq)
+	}
 	if t.Status, err = kitchen.Transition(t.Status, kitchen.TicketReady); err != nil {
 		return err
 	}
 	t.ReadyAt = e.At.UTC()
 	return nil
+}
+
+// serve takes a ticket on the pass to the guest, or a served one back to
+// the pass (ADR-452). It keeps when it went on the pass either way: Served
+// is the guest's, not the kitchen's, and a station's times stay its own.
+// Each way says where it starts: served from the pass alone, and back only
+// what was served. The machine also lets a ticket into ready from the
+// kitchen (a bump), which is no undo of a serve.
+func (p *projector) serve(e Event, pl TicketServed) error {
+	t, err := p.ticket(pl.TicketSeq, pl.Station)
+	if err != nil {
+		return err
+	}
+	from, to := kitchen.TicketReady, kitchen.TicketCollected
+	if !pl.Served {
+		from, to = kitchen.TicketCollected, kitchen.TicketReady
+	}
+	if t.Status != from {
+		return fmt.Errorf("%w: ticket %d is %s, not %s", fsm.ErrInvalidTransition, t.Seq, t.Status, from)
+	}
+	if t.Status, err = kitchen.Transition(t.Status, to); err != nil {
+		return err
+	}
+	t.ServedAt = time.Time{}
+	if pl.Served {
+		t.ServedAt = e.At.UTC()
+	}
+	return nil
+}
+
+// OnThePass is the order's tickets on the pass, ready to be served, by seq.
+func (s State) OnThePass() []int64 {
+	var out []int64
+	for _, t := range s.Tickets {
+		if t.Status == kitchen.TicketReady {
+			out = append(out, t.Seq)
+		}
+	}
+	return out
 }
 
 func (p *projector) recall(pl TicketRecalled) error {

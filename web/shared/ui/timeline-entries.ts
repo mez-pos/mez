@@ -111,6 +111,11 @@ function describe(event: OrderEvent, ctx: Context): Described {
       return { title: `Ready at the ${event.payload.station}`, tone: "success" };
     case "ticket.recalled":
       return { title: `Recalled at the ${event.payload.station}`, tone: "warning" };
+    // Taken from the pass to the guest, or put back on it (ADR-452).
+    case "ticket.served":
+      return event.payload.served
+        ? { title: `Served from the ${event.payload.station}`, tone: "success" }
+        : { title: `Back on the pass at the ${event.payload.station}`, tone: "warning" };
     // One dish made ahead of its ticket, or not after all (ADR-449).
     case "ticket.line_done":
       return event.payload.done

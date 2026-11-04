@@ -50,7 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
+**Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
+split in two (Served on the server; the Expo's board). A `ticket.served`
+event (served, or back on the pass) takes a ticket from the pass to
+collected; one command serves an order's tickets it names, at every
+station (`POST /api/v1/kitchen/orders/{id}/served`, and `/unserved`
+naming what to put back). The index keeps it (migration
+00064), so a served ticket leaves every pass; the till's rail, the course
+view, the waiter's items and a fifth step on the waiter's Order status
+say Served.
+Before it, **Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
 is split in three (the station's flow; the Expo station; the done
 drawer). Skip preparing is the station's, not the screen's (KDS-20), and
 beside it "Ready when every dish is done": the tap on a ticket's last
@@ -58,25 +67,22 @@ dish puts it on the pass in the same command (`State.LastDish`, tested),
 with the board's "marked ready · Undo". Both on the back office's
 stations card under the minutes (migration 00063; the `bar` skips
 Preparing to start with); the kitchen's foot loses its switch.
-Before it, **Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
-finishes Task 14a. Ready and Recall are one tap each, with "T6 marked
-ready · Undo" (or "back on the board") for five seconds, in place of
-Recall's second tap. The keys: 1 to 9 pick a slot on the page, the
-arrows step, Enter or Space move the pick, Backspace recalls the newest on
-the pass, Escape lets go; the slots show once a key is pressed, kept on
-the device.
 
 ## Next task
 
-**Phase 19, Task 14b2: the Expo station.** A station kind, expo: every
-ticket with each line's station state ("Kitchen · Ready", "Bar ·
-Preparing", and a dish done, ADR-449) and one Served bump that clears the
-pass everywhere (nothing marks a ticket collected today, ADR-090: a ready
-ticket stays for the recall window). The kind is the station's, on the
-stations card beside its flow (ADR-451, `SetupModals.tsx`). Then 14b3,
-the done drawer, then a beta: the till and the kitchen in the new
-language. The walks are in the scratchpad of session 2fbf9f7d
-(`flow14.mjs`, `keys14.mjs`, `lines14.mjs`).
+**Phase 19, Task 14b2b: the Expo board.** A station kind, expo
+(migration, the stations card beside its flow, ADR-451's
+`SetupModals.tsx`; no item made there): its board is every order with a
+ticket in the kitchen or on the pass, each line with its station and
+state ("Kitchen · Ready", "Bar · Preparing", a dish done, ADR-449), and
+one **Served** per order (ADR-452's `.../served`, naming the tickets of
+it the board shows on the pass; `State.OnThePass` is there for the
+board) with a five-second Undo (`.../unserved` naming what it took);
+it listens to the venue's stream, not one station's. Then 14b3, the done
+drawer, then a beta: the till and the kitchen in the new language. The
+walks are in the scratchpad of session 2fbf9f7d (`served14.mjs`,
+`flow14.mjs`, `lines14.mjs`; the demo's tables all have orders: use a
+seated table's).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

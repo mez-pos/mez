@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
 import { Button, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { courseGroups, readyLines, type CourseGroup } from "../register/send-logic";
+import { courseGroups, readyLines, servedLines, type CourseGroup } from "../register/send-logic";
 
 interface TableItemsProps {
   order: OrderResponse;
@@ -20,13 +20,15 @@ interface TableItemsProps {
 
 const courseWords: Readonly<Record<CourseGroup["state"], { word: string; chip: string }>> = {
   sent: { word: "With the kitchen", chip: "bg-chip-success-bg text-chip-success-fg" },
+  served: { word: "Served", chip: "bg-chip-neutral-bg text-chip-neutral-fg" },
   waiting: { word: "To send", chip: "bg-chip-warning-bg text-chip-warning-fg" },
   held: { word: "Held", chip: "bg-chip-info-bg text-chip-info-fg" },
 };
 
-/** A line's own state as a chip: colour plus a word. */
-function lineChip(line: LineResponse, ready: boolean): { word: string; chip: string } | null {
+/** A line's own state as a chip: colour plus a word. Served is done, and quiet (ADR-452). */
+function lineChip(line: LineResponse, ready: boolean, served: boolean): { word: string; chip: string } | null {
   if (ready) return { word: "Ready", chip: "bg-chip-success-bg text-chip-success-fg" };
+  if (served) return { word: "Served", chip: "bg-chip-neutral-bg text-chip-neutral-fg" };
   if (line.sent) return { word: "In the kitchen", chip: "bg-chip-info-bg text-chip-info-fg" };
   if ((line.station ?? "") === "") return null;
   return { word: "Not sent", chip: "bg-chip-warning-bg text-chip-warning-fg" };
@@ -35,11 +37,12 @@ function lineChip(line: LineResponse, ready: boolean): { word: string; chip: str
 export function TableItems({ order, courseName, canFire, onFire, addDisabled, onAddItem }: TableItemsProps) {
   const [byCourse, setByCourse] = useState(true);
   const ready = readyLines(order);
+  const served = servedLines(order);
   const lines = order.lines.filter((l) => l.status !== "voided");
   const groups = courseGroups(order, courseName);
 
   const row = (line: LineResponse) => {
-    const chip = lineChip(line, ready.has(line.id));
+    const chip = lineChip(line, ready.has(line.id), served.has(line.id));
     const mods = (line.modifiers ?? []).map((m) => m.name).join(", ");
     return (
       <li key={line.id} className="flex items-center gap-3 border-b border-line-soft py-2.5 last:border-b-0">

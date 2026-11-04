@@ -220,6 +220,18 @@ describe("timelineEntries: the pass", () => {
     expect(bumped).toMatchObject({ title: "Ready at the kitchen", tone: "success" });
     expect(recalled).toMatchObject({ title: "Recalled at the kitchen", tone: "warning" });
   });
+  it("says a ticket was served from the pass, and put back on it (ADR-452)", () => {
+    const [, served, back] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "ticket.served", payload: { ticket_seq: 5, station: "bar", served: true } },
+        { ...base, seq: 3, type: "ticket.served", payload: { ticket_seq: 5, station: "bar", served: false } },
+      ],
+      (id) => names[id],
+    );
+    expect(served).toMatchObject({ title: "Served from the bar", tone: "success" });
+    expect(back).toMatchObject({ title: "Back on the pass at the bar", tone: "warning" });
+  });
 });
 
 describe("timelineEntries: the device", () => {

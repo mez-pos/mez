@@ -68,6 +68,22 @@ export function readyLines(order: OrderResponse | undefined): ReadonlySet<number
 }
 
 /**
+ * The lines served: their ticket taken from the pass to the guest by the expo
+ * (ADR-452). A line also on a ticket still made or on the pass is that, not
+ * served: the newer ticket is what the guest waits for.
+ */
+export function servedLines(order: OrderResponse | undefined): ReadonlySet<number> {
+  const ready = readyLines(order);
+  const waiting = new Set((order?.tickets ?? []).filter((t) => t.status !== "collected").flatMap((t) => t.line_ids));
+  const served = new Set<number>();
+  for (const t of order?.tickets ?? []) {
+    if (t.status !== "collected") continue;
+    for (const id of t.line_ids) if (!ready.has(id) && !waiting.has(id)) served.add(id);
+  }
+  return served;
+}
+
+/**
  * "Send to kitchen", or "Sent" once everything on the order has gone. An
  * order with nothing on it has sent nothing: it says Send to kitchen, shut
  * (TBS-10, ADR-393).
@@ -106,7 +122,8 @@ export interface CourseGroup {
   readonly course: number;
   readonly name: string;
   readonly lines: readonly LineResponse[];
-  readonly state: "sent" | "waiting" | "held";
+  /** Served once every dish of it a station makes has been taken to the table (ADR-452). */
+  readonly state: "sent" | "served" | "waiting" | "held";
   /** This is the next course held back: Fire sends it. */
   readonly canFire: boolean;
 }
@@ -115,11 +132,14 @@ export function courseGroups(order: OrderResponse | undefined, courseName: (cour
   const lines = (order?.lines ?? []).filter((l) => l.status !== "voided");
   const going = new Set(sendPreview(order).going.map((l) => l.id));
   const next = sendPlan(order).next?.course ?? null;
+  const served = servedLines(order);
   const numbers = [...new Set(lines.map(course))].sort((a, b) => a - b);
   return numbers.map((number) => {
     const mine = lines.filter((l) => course(l) === number);
     const unsent = mine.filter(pending);
-    const state = unsent.length === 0 ? "sent" : unsent.some((l) => going.has(l.id)) ? "waiting" : "held";
+    const made = mine.filter((l) => (l.station ?? "") !== "");
+    const allServed = made.length > 0 && made.every((l) => served.has(l.id));
+    const state = unsent.length > 0 ? (unsent.some((l) => going.has(l.id)) ? "waiting" : "held") : allServed ? "served" : "sent";
     return { course: number, name: courseName(number) ?? "No course", lines: mine, state, canFire: number === next };
   });
 }

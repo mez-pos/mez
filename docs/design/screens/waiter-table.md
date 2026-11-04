@@ -32,16 +32,19 @@ Three columns under the bar; only the notes and the items scroll.
   - By course: each course with an icon, its name and count, a chip (With
     the kitchen, To send, Held), and **Fire** on the next one held back.
     Each line: its quantity, name, choices, a chip (**Ready**, on the pass
-    or done by the kitchen ahead of its ticket, ADR-449; **In the
-    kitchen**, **Not sent**) and what it comes to. Ungrouped: the same
-    lines as one list.
+    or done by the kitchen ahead of its ticket, ADR-449; **Served**, taken
+    from the pass to the table, quiet, ADR-452; **In the kitchen**, **Not
+    sent**) and what it comes to. A course all served says **Served**.
+    Ungrouped: the same lines as one list.
   - **Add item** along the foot.
 - **Right, 300px:**
-  - **Order status**, with a "Live" pill: four steps, each done (green),
+  - **Order status**, with a "Live" pill: five steps, each done (green),
     where the order is now (mustard, ringed) or not reached: **Order
     placed**, **Sent to kitchen**, **In preparation**, **Ready to serve**,
-    each with a time where the order has one and a line of detail ("3
-    items", "2 items to send", "2 items at the pass").
+    **Served** (ADR-452), each with a time where the order has one and a
+    line of detail ("3 items", "2 items to send", "2 items at the pass",
+    "Nothing served yet"). A dish served is neither in preparation nor at
+    the pass.
   - Four tiles: **Bill and pay** (terracotta tint), **Details**,
     **Transfer**, **Merge**. Under them, why the bill is shut when it is.
   - The totals, tax by tax.

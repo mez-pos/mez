@@ -195,6 +195,9 @@ type Ticket struct {
 	Status    kitchen.TicketStatus
 	StartedAt time.Time
 	ReadyAt   time.Time
+	// ServedAt is when the expo took it from the pass to the guest
+	// (ADR-452): zero until it is served, and again once a Served is undone.
+	ServedAt time.Time
 	// SentBy is who sent it: the ticket.sent event's actor, 0 for a guest's
 	// order sent from a table's phone (Phase 19 Task 13b2, ADR-446).
 	SentBy int64

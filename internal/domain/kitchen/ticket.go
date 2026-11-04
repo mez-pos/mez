@@ -9,6 +9,10 @@
 //	fired -> ready     bumped straight off the screen: a display has no
 //	                   "picked up" tap, and a ticket is cooked while shown
 //	ready -> fired     recalled: bumped by mistake, back on the screen
+//
+// and the expo's (Phase 19 Task 14b2a, ADR-452): ready -> collected is
+// Served, taken to the guest, and collected -> ready a Served undone, back
+// on the pass.
 package kitchen
 
 import "github.com/mez-pos/mez/internal/domain/fsm"
@@ -33,6 +37,7 @@ var machine = fsm.Must("ticket",
 		TicketFired:      {TicketInProgress, TicketReady},
 		TicketInProgress: {TicketReady},
 		TicketReady:      {TicketCollected, TicketFired},
+		TicketCollected:  {TicketReady},
 	})
 
 // Transition checks a ticket status change. A refusal unwraps to

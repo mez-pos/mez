@@ -96,9 +96,11 @@ type ticketResponse struct {
 	Station string    `json:"station"`
 	LineIDs []int64   `json:"line_ids"`
 	At      time.Time `json:"at"`
-	// Status is where it is at its station, ready once bumped (ADR-090).
-	Status  kitchen.TicketStatus `json:"status"`
-	ReadyAt *time.Time           `json:"ready_at,omitempty"`
+	// Status is where it is at its station, ready once bumped (ADR-090),
+	// collected once served from the pass (ADR-452).
+	Status   kitchen.TicketStatus `json:"status"`
+	ReadyAt  *time.Time           `json:"ready_at,omitempty"`
+	ServedAt *time.Time           `json:"served_at,omitempty"`
 }
 
 type tenderResponse struct {
@@ -231,6 +233,10 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 		if !t.ReadyAt.IsZero() {
 			ready := t.ReadyAt.UTC()
 			out.Tickets[i].ReadyAt = &ready
+		}
+		if !t.ServedAt.IsZero() {
+			served := t.ServedAt.UTC()
+			out.Tickets[i].ServedAt = &served
 		}
 	}
 	out.Tenders = toTenderResponses(s.Tenders)

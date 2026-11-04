@@ -17,6 +17,7 @@ func TestTicketTransitionsAreExactlyTheDomainTable(t *testing.T) {
 			TicketFired:      {TicketInProgress, TicketReady},
 			TicketInProgress: {TicketReady},
 			TicketReady:      {TicketCollected, TicketFired},
+			TicketCollected:  {TicketReady},
 		})
 }
 
@@ -28,8 +29,9 @@ func TestATicketFromQueueToPass(t *testing.T) {
 			t.Fatalf("ticket stopped: %v", err)
 		}
 	}
-	if next := Machine().Next(TicketCollected); len(next) != 0 {
-		t.Errorf("a collected ticket can still move to %v", next)
+	// Served, it goes back only to the pass: a Served undone (ADR-452), never into the kitchen.
+	if next := Machine().Next(TicketCollected); len(next) != 1 || next[0] != TicketReady {
+		t.Errorf("a collected ticket can move to %v", next)
 	}
 }
 
@@ -40,7 +42,8 @@ func TestTicketShortcutsAreRefused(t *testing.T) {
 	}{
 		{"cook before the course is fired", TicketQueued, TicketInProgress},
 		{"collect from the queue", TicketQueued, TicketCollected},
-		{"un-collect", TicketCollected, TicketReady},
+		{"recall a served ticket into the kitchen", TicketCollected, TicketFired},
+		{"serve one still in the kitchen", TicketInProgress, TicketCollected},
 	}
 
 	for _, tt := range tests {

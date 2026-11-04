@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
-import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview } from "./send-logic";
+import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines } from "./send-logic";
 
 const line = (id: number, course: number, extra: Partial<LineResponse> = {}): LineResponse =>
   ({ id, course, station: "kitchen", status: "active", sent: false, course_fired: false, ...extra }) as LineResponse;
@@ -67,6 +67,42 @@ describe("readyLines", () => {
   });
 });
 
+describe("servedLines", () => {
+  it("is the lines on tickets taken from the pass to the guest (ADR-452)", () => {
+    const o = {
+      lines: [{ id: 2, done: false, status: "active" }],
+      tickets: [
+        { seq: 3, station: "bar", line_ids: [2], at: "", status: "collected" },
+        { seq: 5, station: "kitchen", line_ids: [4], at: "", status: "ready" },
+        { seq: 6, station: "kitchen", line_ids: [8], at: "", status: "fired" },
+      ],
+    } as unknown as OrderResponse;
+    expect([...servedLines(o)]).toEqual([2]);
+    expect(servedLines(undefined).size).toBe(0);
+  });
+  it("leaves out a line also on a ticket still made or on the pass: that ticket is what the guest waits for", () => {
+    const o = {
+      lines: [],
+      tickets: [
+        { seq: 3, station: "kitchen", line_ids: [2, 4], at: "", status: "collected" },
+        { seq: 7, station: "kitchen", line_ids: [4], at: "", status: "fired" },
+      ],
+    } as unknown as OrderResponse;
+    expect([...servedLines(o)]).toEqual([2]);
+    // Picked up by a cook, or on the pass: the same.
+    for (const status of ["in_progress", "ready"]) {
+      const again = {
+        lines: [],
+        tickets: [
+          { ...o.tickets[0], status: "collected" },
+          { ...o.tickets[1], status },
+        ],
+      } as unknown as OrderResponse;
+      expect([...servedLines(again)], status).toEqual([2]);
+    }
+  });
+});
+
 describe("sendPreview", () => {
   const ids = (lines: readonly LineResponse[]) => lines.map((l) => l.id);
 
@@ -118,6 +154,22 @@ describe("courseGroups", () => {
       ["Course 1", "sent", false, [2]],
       ["Course 2", "held", true, [3]],
       ["Course 3", "held", false, [4]],
+    ]);
+  });
+
+  it("says a course is served once every dish a station makes was taken to the table (ADR-452)", () => {
+    const sent = { sent: true, course_fired: true };
+    const o = {
+      lines: [line(2, 1, sent), line(3, 1, { ...sent, station: "" }), line(4, 2, sent), line(5, 2, sent)],
+      tickets: [
+        { seq: 6, station: "kitchen", line_ids: [2, 4], at: "", status: "collected" },
+        { seq: 7, station: "kitchen", line_ids: [5], at: "", status: "ready" },
+      ],
+    } as unknown as OrderResponse;
+    // A bottled drink in course 1 is no station's: the dosa served serves the course. Course 2 has one on the pass.
+    expect(shape(o)).toEqual([
+      ["Course 1", "served", false, [2, 3]],
+      ["Course 2", "sent", false, [4, 5]],
     ]);
   });
 

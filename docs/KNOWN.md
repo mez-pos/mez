@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Served** (ADR-452, Phase 19 Task 14b2a; 2026-11-04). Seen on the demo
+  venue at 1366, through the API: a coffee served off the bar's pass while
+  the dosa was made, the dosa served off the kitchen's, the waiter's five
+  steps and Served chips, the floor's panel, the history, Unserve.
+  **Not done:** nothing on a screen taps Served until the Expo's board
+  (14b2b); a ticket served by mistake is back only by the API until then.
+  **Not seen:** the till's rail and the course view saying Served (they
+  read `servedLines`, tested), the waiter's phone, the guest's order page
+  (it reads the domain's progress, where served was already ready).
+
 - **A station's flow** (ADR-451, Phase 19 Task 14b1; 2026-11-04). Seen on
   the demo venue at 1366: the stations card's rows and both switches, a
   new station's following its code, the foot without Skip preparing, a

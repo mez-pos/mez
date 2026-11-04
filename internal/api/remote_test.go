@@ -119,6 +119,8 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/done",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/undone",
+	"POST /api/v1/kitchen/orders/{id}/served",
+	"POST /api/v1/kitchen/orders/{id}/unserved",
 	// Printers and what is waiting for them.
 	"GET /api/v1/print-jobs",
 	"POST /api/v1/print-jobs/{id}/cancel",

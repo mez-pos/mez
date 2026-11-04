@@ -47,6 +47,7 @@ describe("orderProgress", () => {
       ["sent", "todo", "Nothing sent yet"],
       ["preparing", "todo", "Nothing in preparation"],
       ["ready", "todo", "Nothing at the pass"],
+      ["served", "todo", "Nothing served yet"],
     ]);
   });
 
@@ -56,6 +57,7 @@ describe("orderProgress", () => {
       ["sent", "now", "2 items to send"],
       ["preparing", "todo", "Nothing in preparation"],
       ["ready", "todo", "Nothing at the pass"],
+      ["served", "todo", "Nothing served yet"],
     ]);
   });
 
@@ -66,6 +68,29 @@ describe("orderProgress", () => {
       ["sent", "done", "3 items"],
       ["preparing", "now", "2 items"],
       ["ready", "done", "1 item at the pass"],
+      ["served", "todo", "Nothing served yet"],
+    ]);
+  });
+
+  it("says served, neither made nor at the pass, of what the expo took to the table (ADR-452)", () => {
+    const lines = [line(1, { sent: true }), line(2, { sent: true }), line(3, { sent: true })];
+    const o = order(lines, [
+      kot([1]),
+      kot([2], { seq: 2, status: "ready", ready_at: "2026-10-05T13:55:00Z" }),
+      kot([3], { seq: 3, status: "collected", ready_at: "2026-10-05T13:52:00Z", served_at: "2026-10-05T13:56:00Z" }),
+    ]);
+    expect(shape(o).slice(2)).toEqual([
+      ["preparing", "now", "1 item"],
+      ["ready", "done", "1 item at the pass"],
+      ["served", "done", "1 item"],
+    ]);
+    expect(orderProgress(o)[4]?.at).toBe("2026-10-05T13:56:00Z");
+    // Everything served: nothing in preparation, nothing at the pass.
+    const all = order([line(1, { sent: true })], [kot([1], { status: "collected", ready_at: "2026-10-05T13:52:00Z", served_at: "2026-10-05T13:56:00Z" })]);
+    expect(shape(all).slice(2)).toEqual([
+      ["preparing", "done", "Nothing in preparation"],
+      ["ready", "done", "Nothing at the pass"],
+      ["served", "done", "1 item"],
     ]);
   });
 
@@ -74,6 +99,7 @@ describe("orderProgress", () => {
     expect(shape(order(lines, [kot([1, 2], { status: "in_progress" })])).slice(2)).toEqual([
       ["preparing", "now", "1 item"],
       ["ready", "done", "1 item ready"],
+      ["served", "todo", "Nothing served yet"],
     ]);
   });
 
@@ -82,14 +108,15 @@ describe("orderProgress", () => {
     expect(shape(o).slice(2)).toEqual([
       ["preparing", "done", "Nothing in preparation"],
       ["ready", "done", "1 item at the pass"],
+      ["served", "todo", "Nothing served yet"],
     ]);
   });
 
   it("leaves voided lines out, and gives each step its time", () => {
     const o = order([line(1, { sent: true }), line(2, { status: "voided", sent: true })], [kot([1, 2])]);
     const steps = orderProgress(o);
-    expect(steps.map((s) => s.detail)).toEqual(["1 item", "1 item", "1 item", "Nothing at the pass"]);
-    expect(steps.map((s) => s.at)).toEqual(["2026-10-05T13:44:00Z", "2026-10-05T13:45:00Z", undefined, undefined]);
+    expect(steps.map((s) => s.detail)).toEqual(["1 item", "1 item", "1 item", "Nothing at the pass", "Nothing served yet"]);
+    expect(steps.map((s) => s.at)).toEqual(["2026-10-05T13:44:00Z", "2026-10-05T13:45:00Z", undefined, undefined, undefined]);
   });
 });
 

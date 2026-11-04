@@ -219,7 +219,11 @@ differs.
 - The moves, each answering with the board: `POST
   /api/v1/kitchen/orders/{id}/tickets/{seq}/start`, `.../bump`,
   `.../recall`. A kitchen device may make them; a person needs
-  `kitchen.work` (ADR-180).
+  `kitchen.work` (ADR-180). **Served** (ADR-452) is a table's, across
+  stations: `POST /api/v1/kitchen/orders/{id}/served` (the tickets named in
+  `ticket_seqs`, from every station's pass at once) and `.../unserved`
+  (those named, back on the pass), answering with the order. A served
+  ticket leaves every station's pass; the Expo's board taps it (14b2b).
 - The wall display's stream is subscribed to `station:{code}` alone; any
   event there reads the board again, and so does a resync. A line voided or
   noted elsewhere carries no station, so the board is also read every 20

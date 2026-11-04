@@ -5,7 +5,7 @@
 
 import type { LiveTableResponse, OrderResponse } from "../../../shared/api-types";
 import { clockText } from "../../../shared/venue-text";
-import { readyLines } from "../register/send-logic";
+import { readyLines, servedLines } from "../register/send-logic";
 import { elapsed } from "../register/ticket-time";
 import { route } from "../shell/routes";
 
@@ -20,7 +20,7 @@ export function detailOrder(t: LiveTableResponse): string | null {
 }
 
 export interface ProgressStep {
-  readonly key: "placed" | "sent" | "preparing" | "ready";
+  readonly key: "placed" | "sent" | "preparing" | "ready" | "served";
   readonly label: string;
   readonly detail: string;
   /** Done, where the order is now, or not reached. */
@@ -41,7 +41,15 @@ export function orderProgress(order: OrderResponse): ProgressStep[] {
   // On the pass is a bumped ticket's; a dish done ahead of its ticket is ready, not there yet (ADR-449).
   const bumped = new Set(order.tickets.filter((t) => t.status === "ready").flatMap((t) => t.line_ids));
   const onPass = sent.filter((l) => bumped.has(l.id)).length;
-  const preparing = sent.length - ready;
+  // Served is the expo's, from the pass to the guest (ADR-452): no longer made, nor waiting to be taken.
+  const servedIds = servedLines(order);
+  const served = sent.filter((l) => servedIds.has(l.id)).length;
+  const servedTickets = order.tickets.filter((t) => t.status === "collected");
+  const lastServed = servedTickets.reduce<string | undefined>(
+    (max, t) => (t.served_at && (max === undefined || t.served_at > max) ? t.served_at : max),
+    undefined,
+  );
+  const preparing = sent.length - ready - served;
   const firstSent = order.tickets.reduce<string | undefined>((min, t) => (min === undefined || t.at < min ? t.at : min), undefined);
 
   return [
@@ -63,13 +71,20 @@ export function orderProgress(order: OrderResponse): ProgressStep[] {
       key: "preparing",
       label: "In preparation",
       detail: preparing > 0 ? items(preparing) : "Nothing in preparation",
-      state: preparing > 0 ? "now" : ready > 0 ? "done" : "todo",
+      state: preparing > 0 ? "now" : ready + served > 0 ? "done" : "todo",
     },
     {
       key: "ready",
       label: "Ready to serve",
       detail: ready === 0 ? "Nothing at the pass" : onPass === ready ? `${items(ready)} at the pass` : `${items(ready)} ready`,
-      state: ready > 0 ? "done" : "todo",
+      state: ready + served > 0 ? "done" : "todo",
+    },
+    {
+      key: "served",
+      label: "Served",
+      detail: served > 0 ? items(served) : "Nothing served yet",
+      state: served > 0 ? "done" : "todo",
+      ...(served > 0 && lastServed ? { at: lastServed } : {}),
     },
   ];
 }

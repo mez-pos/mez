@@ -162,6 +162,8 @@ func (p *projector) apply(e Event) error {
 		return p.bump(e, pl)
 	case TicketRecalled:
 		return p.recall(pl)
+	case TicketServed:
+		return p.serve(e, pl)
 	default:
 		return invalid("no projection for %T", e.Payload)
 	}
