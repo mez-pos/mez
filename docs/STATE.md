@@ -69,16 +69,16 @@ for what is due, sized to the link and the roll; the preview's Shows.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15d2: the e-bill in hand.** The invoice's
-one QR, its e-bill address at the venue's public address
-(`Server.public()` + `/order/r/` + `EBillLink`; `EBillLink` answers ""
-for an invoice with no link, which only a test makes: no QR then), in
-place of the barcode where the venue has a public address (the barcode
-stays where it has none; the order service needs the address, which the
-API knows); the preview's paid invoice with it; the paid panel's third
-choice, **Send the e-bill**: the QR on the till's screen (a server-drawn
-SVG, as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
-before it.
+alongside: **Phase 19, Task 15d2a: the e-bill on paper.** Task 15d2 is
+split in two (2026-11-04): 15d2a the invoice's QR of its e-bill address
+(the guest app's public address from `cmd/mez`'s `venueLink.publicURL`
+and `web.MountGuest`, `r/`, `EBillLink`; "" for none, which only a test
+makes) in place of the barcode where the venue has a public address, on
+every receipt of an invoice, sized by `internal/domain/qr` (escpos's
+`qrBytesM` duplicates its capacities), and the preview's paid invoice
+with it; 15d2b **Send the e-bill** on the paid panel, a server-drawn QR
+(as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
+before each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
