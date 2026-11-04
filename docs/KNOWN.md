@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
+  15d; decided with the human 2026-11-04). **Left out, by choice:** the
+  barcode beside the e-bill's QR. A refund at a venue with a public
+  address types the invoice number printed above the QR into the Bills
+  search. If a venue that scans asks, the search can learn to read the
+  e-bill's address a 2D scanner types (`.../order/r/<link>`) and open
+  that bill, rather than the barcode coming back. **Kept at 80 bits:**
+  the e-bill link (ADR-460, ADR-463). **Broken until Task 15e:** a bill
+  settled with cash rounding shows its total before rounding in the
+  Bills list, and what was paid on its receipt and e-bill.
+
 - **The done drawer** (ADR-455, Phase 19 Task 14b3; 2026-11-04). Seen on
   the demo venue at 1366 and 1024 on a touch screen: Done today in the
   foot, the drawer's 39 tickets with their times, Recall from it with its
