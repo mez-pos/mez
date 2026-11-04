@@ -311,7 +311,7 @@ func (r *recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 // one. The matched route pattern says which segment it is, and that
 // segment is written as [code]. A path that matched no guest pattern, a
 // mistyped one say, is read by its shape instead: whatever follows the
-// guest API's t/ or c/ is masked, pattern or not, since a real code with a
+// guest API's t/, c/ or p/ is masked, pattern or not, since a real code with a
 // wrong path after it is a real code all the same. An invoice's e-bill link
 // is a credential too (ADR-460): written [link], by its pattern or after
 // the r/ of any path under the guest app, its page's as its API's.
@@ -338,20 +338,21 @@ func (s *Server) loggedPath(r *http.Request) string {
 		}
 	}
 	if !changed && s.guestMount != "" && strings.HasPrefix(r.URL.Path, s.guestMount) {
-		// An e-bill link follows r/, on the app's page and in its API.
+		// By shape, one pass, each credential on its own: in the guest API
+		// the segment after t/, c/ or p/ is a code, whatever follows it;
+		// anywhere under the app, the segment after r/ is an e-bill link.
+		// Masking one never stops the other being masked.
+		api := strings.HasPrefix(r.URL.Path, s.guestMount+"api/")
+		code, link := false, false
 		for i := 0; i+1 < len(masked); i++ {
-			if masked[i] == "r" && masked[i+1] != "" {
-				masked[i+1], changed = "[link]", true
-				break
+			if masked[i+1] == "" {
+				continue
 			}
-		}
-	}
-	if !changed && s.guestMount != "" && strings.HasPrefix(r.URL.Path, s.guestMount+"api/") {
-		// The segment after t/ or c/ is the code, whatever follows it.
-		for i := 0; i+1 < len(masked); i++ {
-			if (masked[i] == "t" || masked[i] == "c") && masked[i+1] != "" {
-				masked[i+1] = "[code]"
-				break
+			switch seg := masked[i]; {
+			case api && !code && (seg == "t" || seg == "c" || seg == "p"):
+				masked[i+1], code = "[code]", true
+			case !link && seg == "r":
+				masked[i+1], link = "[link]", true
 			}
 		}
 	}

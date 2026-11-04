@@ -374,6 +374,10 @@ func TestTheLogMasksAGuestsCode(t *testing.T) {
 		{"", "/order/api/r/0001abcdef10203040ff/x", "/order/api/r/[link]/x"},
 		{"", "/order/r/0001abcdef10203040ff", "/order/r/[link]"},
 		{"", "/api/v1/r/x", "/api/v1/r/x"},
+		// Masking one credential by shape never stops the other.
+		{"", "/order/api/t/ABCDEFGHJKLM/r/0001abcdef10203040ff", "/order/api/t/[code]/r/[link]"},
+		{"", "/order/api/r/0001abcdef10203040ff/t/ABCDEFGHJKLM", "/order/api/r/[link]/t/[code]"},
+		{"", "/order/api/p/ABCDEFGHJKLM", "/order/api/p/[code]"},
 		{"", "/api/v1/t/x", "/api/v1/t/x"},
 	}
 	s := newTestServer(t, testConfig())
