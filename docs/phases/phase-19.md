@@ -328,7 +328,35 @@ touches it builds that repository too.
   with the amount on the unpaid bill, the e-bill on the invoice); the 42
   and 32 column variants from the same column model; the back-office
   preview; the guest receipt page reached from the QR, and with it the
-  paid panel's third receipt choice, **Send the e-bill** (from 9b).
+  paid panel's third receipt choice, **Send the e-bill** (from 9b). Split
+  in four (2026-11-04): the FSSAI number is a setting and a snapshot
+  field; the columns and Font B are the layout's and the preview's; the
+  round-off and the bill's UPI QR are paper only; the e-bill is a page, an
+  address per invoice and a choice on the paid panel.
+  - [ ] **15a - FSSAI.** The venue's 14-digit FSSAI licence number in
+    settings (the back office's venue card, checked as 14 digits, empty
+    allowed; a food licence, so any tax profile), kept on the seller's
+    snapshot as a bill, an invoice and a credit note are issued (a reprint
+    prints what the original did), and printed under the registration on
+    every one of them, the duplicate too; the guest's receipt page and the
+    back-office preview show it.
+  - [ ] **15b - The columns.** One column model (quantity, rate and amount
+    fixed, the name flexible) laid out at 48, 42 and 32 columns: the rate
+    column on the bill, the invoice and the credit note; a printer's paper
+    of 80mm at 42 columns beside 80 and 58; the number and the date on one
+    line; Font B for the secondary lines (choices, HSN), which `Replay` and
+    the preview read; the back-office preview in Geist Mono at each width,
+    Font B drawn smaller.
+  - [ ] **15c - Round-off and the bill's QR.** The round-off line (the
+    invoice's cash rounding, ADR-377's row owed in `KNOWN.md`); on the
+    unpaid bill one QR, `upi://pay` with the venue's UPI address and what
+    is due (none without an address, or outside INR); the preview draws
+    it.
+  - [ ] **15d - The e-bill.** The guest receipt page reached from an
+    invoice's own address (a counter sale's too, not only a table's code),
+    that address as the invoice's one QR in place of the barcode where a
+    phone can reach it, and the paid panel's third choice, **Send the
+    e-bill**: the QR on the panel for the guest's phone. May split again.
 - [ ] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"

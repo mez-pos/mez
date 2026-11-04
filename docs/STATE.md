@@ -70,14 +70,15 @@ listens to the venue's stream (the kind kept on the device).
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15: the receipt.** FSSAI in settings and on
-every bill; the rate column; Font B for secondary lines; the round-off
-line; one QR (UPI with the amount on the unpaid bill, the e-bill on the
-invoice); the 42 and 32 column variants from the same column model; the
-back-office preview; the guest receipt page reached from the QR, and
-with it the paid panel's third receipt choice, **Send the e-bill** (from
-9b). Likely larger than one session: split it first. Read
-`docs/02-domain.md` (money, invoices, tax) before it.
+alongside: **Phase 19, Task 15a: FSSAI.** Task 15, the receipt, is split
+in four (2026-11-04): 15a the FSSAI number (a setting on the venue card,
+a field on the seller's snapshot, a line under the registration on every
+bill, invoice, duplicate and credit note, the guest's receipt page and
+the preview); 15b the columns (one model at 48, 42 and 32, the rate
+column, Font B for the secondary lines, the preview in Geist Mono); 15c
+the round-off line and the bill's UPI QR; 15d the e-bill (its page from
+an invoice's own address, its QR on the invoice, Send the e-bill on the
+paid panel). Read `docs/02-domain.md` (money, invoices, tax) before each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
