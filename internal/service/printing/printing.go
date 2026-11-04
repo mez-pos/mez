@@ -2,8 +2,9 @@
 // 5b, ADR-081): a receipt when an invoice is issued (or, at a venue that
 // prints one only when asked, the drawer's kick alone when cash was taken,
 // and the receipt when it is asked for), a DUPLICATE when one is reprinted,
-// a kitchen ticket for each ticket sent to a station that has a printer. It
-// lays each out with
+// a kitchen ticket for each ticket sent to a station that has a printer,
+// and one headed VOIDED or CHANGED when a ticket already sent changes
+// (Phase 19 Task 16a2). It lays each out with
 // escpos, finds its printer, and queues it with printq, all inside the
 // transaction that appends the events. So a job exists exactly when its
 // event does: a payment that commits has its receipt queued, and one that
@@ -106,6 +107,12 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			j, err = bill(ctx, tx, in, e, pl)
 		case order.TicketSent:
 			j, ok, err = kitchen(ctx, tx, in, e, pl)
+		case order.LineVoided, order.NoteAdded:
+			// A change to tickets already sent: a delta at each station it
+			// touches, so none here.
+			var more []printq.Job
+			more, err = deltas(ctx, tx, in, e)
+			jobs, ok = append(jobs, more...), false
 		case order.CreditNoteIssued:
 			j, err = creditNote(ctx, tx, in, e, pl)
 		default:
@@ -296,11 +303,7 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		if !ok {
 			continue
 		}
-		mods := make([]escpos.KitchenModifier, len(l.Modifiers))
-		for i, m := range l.Modifiers {
-			mods[i] = escpos.KitchenModifier{Name: m.Name, Alert: kitchenAlert(m.Kind)}
-		}
-		k.Lines = append(k.Lines, escpos.KitchenLine{Qty: l.Qty, Name: l.Name, Modifiers: mods, Note: lineNotes(in.State, id)})
+		k.Lines = append(k.Lines, kitchenLine(in.State, l))
 		courses[l.Course] = true
 	}
 	if len(courses) == 1 {
@@ -308,12 +311,7 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 			k.Course = c
 		}
 	}
-	// The print queue names the ticket's table as the ticket does.
-	where := "counter " + in.PublicID
-	if table != "" {
-		where = table
-	}
-	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), where)
+	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), ticketWhere(in, table))
 	data, layoutErr := k.Layout(paper(route))
 	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
 }

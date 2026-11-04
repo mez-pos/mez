@@ -50,17 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 16a1: the KOT's face**, 2026-11-04 (ADR-465). Task 16a
-is split in three (the face; delta tickets; REPRINT). The kitchen ticket
-heads with the order's number and the time at double size, then the
-table by its name ("T4 + T7"; "TABLE 4" where names are bare numbers;
-TAKEAWAY, DELIVERY or COUNTER at no table) at double width and height,
-then "DINE IN  3 guests  Priya" (a guest's phone as Guest); each line
-"2  MASALA DOSA", quantity first, the dish in capitals; the foot "Kitchen
-1 of 2" and "1 item / 2 pcs". The print queue's label names the table.
-Before it, **Phase 19, Task 15e: the Bills list at what was paid**,
-2026-11-04 (ADR-464), which finished Task 15 (the receipt): a rounded
-bill's row and panel show what was paid, as its receipt does.
+**Phase 19, Task 16a2: delta tickets**, 2026-11-04 (ADR-466). A sent
+line voided prints VOIDED / DO NOT MAKE at its station with the line and
+why; a note on a sent line, or the order's note, prints CHANGED / READ
+BEFORE MAKING at each printing station it touches, one slip a station.
+One rule for the board and the paper: `State.TicketsChangedBy` in the
+domain, which the projection's `ChangedSeq` uses too.
+Before it, **Phase 19, Task 16a1: the KOT's face**, 2026-11-04
+(ADR-465): the number and the table's name at size, "2  MASALA DOSA",
+who sent it, "Kitchen  1 of 2" and "1 item / 2 pcs".
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -70,13 +68,13 @@ bill's row and panel show what was paid, as its receipt does.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16a2: delta tickets.** A line voided after
-its ticket was sent prints a ticket headed VOIDED at its station, the
-line and why (ADR-446's void words); a note added after a send prints one
-headed CHANGED at each station it touches, by ADR-446's rule for the
-board's CHANGED. Today `printing.Plan` (`internal/service/printing`)
-prints only on ticket.sent for the kitchen; the face is 16a1's
-(`escpos.KitchenTicket`, ADR-465). None where a station has no printer.
+alongside: **Phase 19, Task 16a3: REPRINT.** A sent ticket printed
+again on asking, from the till's order: a new order event that says who
+asked (the order's events are append-only; printing plans from events,
+`internal/service/printing`), and the copy headed REPRINT
+(`escpos.KitchenTicket.Reprint`, already drawn: "*** REPRINT - ALREADY
+SENT ***"). The print queue's retry of a failed job stays a retry,
+unmarked. Read `docs/02-domain.md` (orders) before it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -333,4 +331,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 and 16a1 done, ADR-426 to ADR-465; Task 16a2 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15, 16a1 and 16a2 done, ADR-426 to ADR-466; Task 16a3 next)

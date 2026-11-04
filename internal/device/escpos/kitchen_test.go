@@ -2,7 +2,9 @@ package escpos
 
 import (
 	"slices"
+	"strings"
 	"testing"
+	"time"
 )
 
 // TestPhrases: the ticket's short phrases share a line two spaces apart, a
@@ -45,6 +47,57 @@ func TestCountText(t *testing.T) {
 	for _, tt := range tests {
 		if got := countText(tt.lines); got != tt.want {
 			t.Errorf("countText(%v) = %q, want %q", tt.lines, got, tt.want)
+		}
+	}
+}
+
+// TestKitchenDeltaTickets: a change to a ticket already sent prints headed
+// VOIDED or CHANGED at double size, says what to do and which ticket it
+// changes, and counts nothing and no "1 of 2" at its foot (Task 16a2).
+func TestKitchenDeltaTickets(t *testing.T) {
+	sent := time.Date(2026, 11, 4, 18, 8, 0, 0, time.UTC)
+	base := KitchenTicket{
+		Station: "Kitchen", OrderRef: "#0058", Table: "T1", Service: "Dine in", Covers: 3, At: sent.Add(12 * time.Minute),
+		By: "Priya", Part: 1, Parts: 2, SentAt: sent,
+	}
+	voided := base
+	voided.Delta = Voided
+	voided.Lines = []KitchenLine{{Qty: 1, Name: "Masala dosa", Modifiers: []KitchenModifier{{Name: "No onion", Alert: Removal}}, Why: "changed their mind"}}
+	noted := base
+	noted.Delta = Changed
+	noted.Lines = []KitchenLine{{Qty: 2, Name: "Idli vada", Note: "extra crispy"}}
+	ordered := base
+	ordered.Delta, ordered.SentAt, ordered.Note = Changed, time.Time{}, "birthday, a candle on the cake"
+
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		for _, tt := range []struct {
+			name string
+			k    KitchenTicket
+			want []string
+		}{
+			{"a void", voided, []string{"VOIDED", "DO NOT MAKE", "of the ticket sent 18:08", "#0058", "18:20", "T1", "1  MASALA DOSA", "- NO ONION", "Why: changed their mind"}},
+			{"a line's note", noted, []string{"CHANGED", "READ BEFORE MAKING", "of the ticket sent 18:08", "2  IDLI VADA", "NOTE: extra crispy"}},
+			{"the order's note", ordered, []string{"CHANGED", "READ BEFORE MAKING", "ORDER NOTE: birthday"}},
+		} {
+			p := decode(t, must(tt.k.Layout(paper)))
+			p.fits(t, paper)
+			p.has(t, tt.want...)
+			text := p.text()
+			if strings.Contains(text, " of 2") || strings.Contains(text, "item") {
+				t.Errorf("%s at %d columns counts or parts:\n%s", tt.name, paper.Columns, text)
+			}
+			if rule := rule('-', paper.Columns); strings.Contains(text, rule+"\n"+rule) {
+				t.Errorf("%s at %d columns has two rules together:\n%s", tt.name, paper.Columns, text)
+			}
+			if word := strings.TrimSpace(p.lines[0].text); word != string(tt.k.Delta) || p.lines[0].width != 2 || !p.lines[0].bold {
+				t.Errorf("%s heads with %q at width %d, bold %v", tt.name, word, p.lines[0].width, p.lines[0].bold)
+			}
+			if tt.k.SentAt.IsZero() && strings.Contains(text, "of the ticket sent") {
+				t.Errorf("%s names one ticket it changes, of several:\n%s", tt.name, text)
+			}
+			if last := strings.TrimSpace(p.lines[len(p.lines)-3].text); last != "Kitchen" {
+				t.Errorf("%s's foot = %q, want the station alone", tt.name, last)
+			}
 		}
 	}
 }

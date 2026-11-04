@@ -131,6 +131,87 @@ func TestTheKitchenTicketsFace(t *testing.T) {
 	}
 }
 
+// TestKitchenDeltaTickets: a sent line voided prints VOIDED at its station
+// with why, a note on a sent line CHANGED there, and the order's note
+// CHANGED at every station with a printer that has its tickets; a change
+// before a send, a note on a voided line and a station with no printer
+// print nothing (Phase 19 Task 16a2).
+func TestKitchenDeltaTickets(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	m := cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))   // line 2, the kitchen
+	must(t)(s.AddLine(ctx, m, id, coffee(1))) // line 3, the bar: no printer
+	must(t)(s.AddLine(ctx, m, id, dosa(2)))   // line 4, the kitchen
+	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeOrder, Text: "before the send"}))
+	must(t)(s.Send(ctx, m, id))
+	newest := func() []gen.PrintJobsForVenueRow {
+		t.Helper()
+		var out []gen.PrintJobsForVenueRow
+		for _, j := range jobs(t, d) {
+			if j.Label != "Kitchen ticket, Table 4" {
+				out = append(out, j)
+			}
+		}
+		return out
+	}
+	if got := newest(); len(got) != 0 {
+		t.Fatalf("a note before the send printed: %+v", got)
+	}
+
+	must(t)(s.VoidLine(ctx, m, id, VoidLine{LineID: 2, ReasonCode: "guest_changed_mind", AuthorisedBy: 7}))
+	got := newest()
+	if len(got) != 1 || got[0].Label != "Kitchen ticket VOIDED, Table 4" || got[0].Station != "kitchen" || got[0].PrinterID.Int64 != 2 {
+		t.Fatalf("after a void: %+v", got)
+	}
+	p := string(payload(t, d, got[0].ID))
+	for _, want := range []string{"VOIDED", "DO NOT MAKE", "of the ticket sent", "1  MASALA DOSA", "Why: changed their mind"} {
+		if !strings.Contains(p, want) {
+			t.Errorf("no %q on the void:\n%s", want, p)
+		}
+	}
+	if strings.Contains(p, "2  MASALA DOSA") {
+		t.Errorf("the void prints the line not voided:\n%s", p)
+	}
+
+	// A note on the voided line is history; a note on the bar's coffee goes
+	// to a display. Neither prints.
+	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeLine, LineID: 2, Text: "sent back"}))
+	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeLine, LineID: 3, Text: "extra hot"}))
+	if got := newest(); len(got) != 1 {
+		t.Fatalf("a note on a voided line or at a display printed: %d deltas", len(got))
+	}
+
+	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeLine, LineID: 4, Text: "extra crispy"}))
+	must(t)(s.AddNote(ctx, m, id, AddNote{Scope: order.ScopeOrder, Text: "birthday, a candle"}))
+	got = newest()
+	var changed []string
+	for _, j := range got {
+		if j.Label == "Kitchen ticket CHANGED, Table 4" {
+			changed = append(changed, string(payload(t, d, j.ID)))
+		}
+	}
+	if len(got) != 3 || len(changed) != 2 {
+		t.Fatalf("after two notes: %+v", got)
+	}
+	var line, whole string
+	for _, p := range changed {
+		if strings.Contains(p, "NOTE: extra crispy") {
+			line = p
+		}
+		if strings.Contains(p, "ORDER NOTE: birthday, a candle") {
+			whole = p
+		}
+	}
+	if !strings.Contains(line, "2  MASALA DOSA") || !strings.Contains(line, "READ BEFORE MAKING") {
+		t.Errorf("the line's note:\n%s", line)
+	}
+	if whole == "" || strings.Contains(whole, "before the send") || strings.Contains(whole, "MASALA") {
+		t.Errorf("the order's note prints it alone:\n%s", whole)
+	}
+}
+
 // TestPrintJobsFromOrders: a kitchen ticket when lines are sent, a receipt
 // with the drawer kick when a cash payment settles, a duplicate on reprint,
 // each in the command that caused it.

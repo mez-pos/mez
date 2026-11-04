@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15e: the Bills list at what was paid**, 2026-11-04
+(ADR-464), which finished Task 15 (the receipt, ADR-456 to ADR-464). A
+bill settled with cash rounding is listed at what was paid (139.50, as
+its receipt's TOTAL), not its total before rounding (139.70): the rows
+of `orders/today` and `orders/closed` carry `rounding`, and the till
+adds it by `roundedTotal`. The Bills panel shows "Round off" over Paid.
+
 **Phase 19, Task 15d2b: Send the e-bill**, 2026-11-04 (ADR-462). Where
 the venue has a public address (`ebills` on `GET /api/v1/venue`) and the
 bill is invoiced, the paid panel offers **Send the e-bill** under the

@@ -24,6 +24,12 @@ type KitchenTicket struct {
 	Part, Parts int
 	Reprint     bool   // a copy of a ticket already sent: marked, so it is not made twice
 	Note        string // the order's note, if any
+	// Delta marks a ticket printed for a change to one already sent
+	// (Phase 19 Task 16a2): VOIDED for its lines not to make after all,
+	// CHANGED for a note to read before making. SentAt is when the ticket
+	// it changes was sent, zero when it changes more than one.
+	Delta  Delta
+	SentAt time.Time
 }
 
 // KitchenLine is one thing to make.
@@ -32,6 +38,27 @@ type KitchenLine struct {
 	Name      string
 	Modifiers []KitchenModifier
 	Note      string
+	Why       string // why a voided line was voided, in a cook's words
+}
+
+// Delta is what a ticket printed after a send says of the one sent.
+type Delta string
+
+const (
+	NoDelta Delta = ""
+	Voided  Delta = "VOIDED"
+	Changed Delta = "CHANGED"
+)
+
+// instruction is what a delta asks of the station, under its word.
+func (d Delta) instruction() string {
+	switch d {
+	case Voided:
+		return "DO NOT MAKE"
+	case Changed:
+		return "READ BEFORE MAKING"
+	}
+	return ""
 }
 
 // KitchenModifier is one of a line's choices, and whether the kitchen must
@@ -70,6 +97,15 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	b := New()
 	if k.Reprint {
 		b.Align(Center).Bold(true).Line("*** REPRINT - ALREADY SENT ***").Bold(false)
+	}
+	if k.Delta != NoDelta {
+		// A change to a ticket already on the rail: its word at double
+		// size, what to do, and which ticket it changes.
+		b.Align(Center).Bold(true).Size(2, 2).Line(string(k.Delta)).Size(1, 1)
+		b.Line(k.Delta.instruction()).Bold(false)
+		if !k.SentAt.IsZero() {
+			b.Line("of the ticket sent " + k.SentAt.Format("15:04"))
+		}
 	}
 	b.Align(Left)
 	k.head(b, w)
@@ -110,9 +146,15 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 			hanging(b, hang, "NOTE: "+l.Note, w)
 			b.Bold(false)
 		}
+		if l.Why != "" {
+			hanging(b, hang, "Why: "+l.Why, w)
+		}
 	}
 	if k.Note != "" {
-		b.Line(rule('-', w)).Bold(true)
+		if len(k.Lines) > 0 {
+			b.Line(rule('-', w))
+		}
+		b.Bold(true)
 		for _, l := range wrap("ORDER NOTE: "+k.Note, w) {
 			b.Line(l)
 		}
@@ -120,19 +162,22 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	}
 
 	// The foot: which station's ticket this is, whether the order went to
-	// others too, and how much is on it, to check the ticket is whole.
+	// others too, and how much is on it, to check the ticket is whole. A
+	// change (a delta) has nothing to count: it is the station alone.
 	b.Line(rule('-', w)).Bold(true)
 	foot := []string{Printable(k.Station)}
-	if k.Parts > 1 {
+	if k.Parts > 1 && k.Delta == NoDelta {
 		foot = append(foot, fmt.Sprintf("%d of %d", k.Part, k.Parts))
 	}
 	if foot = phrases(foot, w); len(foot) == 0 {
 		foot = []string{""}
 	}
-	count := countText(k.Lines)
-	if last := foot[len(foot)-1]; len(last)+2+len(count) <= w {
+	count, last := countText(k.Lines), foot[len(foot)-1]
+	switch {
+	case k.Delta != NoDelta:
+	case len(last)+2+len(count) <= w:
 		foot[len(foot)-1] = last + strings.Repeat(" ", w-len(last)-len(count)) + count
-	} else {
+	default:
 		foot = append(foot, pad(count, w))
 	}
 	for _, s := range foot {

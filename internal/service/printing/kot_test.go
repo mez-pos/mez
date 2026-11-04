@@ -38,6 +38,20 @@ func TestDigits(t *testing.T) {
 	}
 }
 
+// TestVoidWords: why a line was voided, as the board's chip says it
+// (ADR-446): the till's reasons in a cook's words, others as their words.
+func TestVoidWords(t *testing.T) {
+	for code, want := range map[string]string{
+		"wrong_item": "wrong item", "entered_twice": "entered twice", order.ReasonEnteredInError: "entered in error",
+		"guest_changed_mind": "changed their mind", "kitchen_error": "kitchen error", "walked_out": "walked out",
+		"cold__and_late_": "cold and late", "Burnt": "Burnt", "": "",
+	} {
+		if got := voidWords(code); got != want {
+			t.Errorf("voidWords(%q) = %q, want %q", code, got, want)
+		}
+	}
+}
+
 // TestServiceWords: how an order is served, as the ticket says it, and
 // nothing for a kind it does not know.
 func TestServiceWords(t *testing.T) {

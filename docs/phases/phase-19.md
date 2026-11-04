@@ -435,12 +435,12 @@ touches it builds that repository too.
     station, "2 items / 3 pcs" and, when one send went to more than one
     station, "1 of 2"; at 48, 42 and 32 columns, read back by `Replay`.
     **Done 2026-11-04 (ADR-465).**
-  - [ ] **16a2 - Delta tickets.** A line voided after its ticket was sent
+  - [x] **16a2 - Delta tickets.** A line voided after its ticket was sent
     prints a ticket headed VOIDED at its station, the line and why (the
     till's reason in a cook's words, ADR-446); a note added after a send,
     on a sent line or on the order, prints one headed CHANGED at each
     station it touches, by the board's rule for CHANGED (ADR-446). None
-    where the station has no printer.
+    where the station has no printer. **Done 2026-11-04 (ADR-466).**
   - [ ] **16a3 - REPRINT.** A sent ticket printed again on asking, from
     the till's order: an event that says who asked, and the copy headed
     REPRINT so it is not made twice. The print queue's retry of a failed

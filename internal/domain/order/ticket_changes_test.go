@@ -1,6 +1,7 @@
 package order
 
 import (
+	"slices"
 	"testing"
 	"time"
 )
@@ -48,6 +49,54 @@ func TestTicketChanges(t *testing.T) {
 				t.Errorf("the bar's ticket changed at %d, want %d", got, tt.bar)
 			}
 		})
+	}
+}
+
+// TestTicketsChangedBy: what the printer reprints for a change is what the
+// board marks CHANGED for it, ticket for ticket (Phase 19 Task 16a2): the
+// tickets an event changes are those whose ChangedSeq it set.
+func TestTicketsChangedBy(t *testing.T) {
+	sent := []Payload{
+		opened(), kitchenItem("Masala dosa"), coffee(1), kitchenItem("Idli vada"),
+		TicketSent{Station: "kitchen", LineIDs: []int64{2, 4}},
+		TicketSent{Station: "bar", LineIDs: []int64{3}},
+	}
+	tests := []struct {
+		name   string
+		after  []Payload
+		wanted []string // the stations whose tickets the last payload changes
+	}{
+		{"a line voided", []Payload{void(4)}, []string{"kitchen"}},
+		{"a line noted", []Payload{NoteAdded{Scope: ScopeLine, LineID: 3, Text: "extra hot"}}, []string{"bar"}},
+		{"the order noted", []Payload{NoteAdded{Scope: ScopeOrder, Text: "birthday"}}, []string{"kitchen", "bar"}},
+		{"a line comped", []Payload{LineComped{LineID: 2, ReasonCode: "regular", AuthorisedBy: 3}}, nil},
+		{"a voided line noted", []Payload{void(4), NoteAdded{Scope: ScopeLine, LineID: 4, Text: "sent back: too salty"}}, nil},
+		{"paid for", []Payload{pay(PaymentCash, 1000)}, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := mustProject(t, append(append([]Payload{}, sent...), tt.after...)...)
+			last := tt.after[len(tt.after)-1]
+			seq := int64(len(sent) + len(tt.after))
+			var got, marked []string
+			for _, tk := range s.TicketsChangedBy(last) {
+				got = append(got, tk.Station)
+			}
+			for _, tk := range s.Tickets {
+				if tk.ChangedSeq == seq {
+					marked = append(marked, tk.Station)
+				}
+			}
+			if !slices.Equal(got, tt.wanted) || !slices.Equal(got, marked) {
+				t.Errorf("changed %q, the board marked %q, want %q", got, marked, tt.wanted)
+			}
+		})
+	}
+
+	// A change before the send changes no ticket: it goes out with it.
+	s := mustProject(t, opened(), kitchenItem("Masala dosa"), NoteAdded{Scope: ScopeOrder, Text: "birthday"})
+	if got := s.TicketsChangedBy(NoteAdded{Scope: ScopeOrder, Text: "birthday"}); len(got) != 0 {
+		t.Errorf("a note before any send changed %d tickets", len(got))
 	}
 }
 

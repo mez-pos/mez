@@ -15,7 +15,9 @@
   real printer's paper: the 2x2 head and the 1x2 dishes are the
   printer's own sizes, untested on a 58mm or 42-column roll by eye. No
   screen previews a kitchen ticket (the receipt preview has no KOT).
-  **Left out:** delta tickets (16a2) and REPRINT (16a3); a receipt and a
+  Delta tickets (16a2, ADR-466) seen the same way: VOIDED and CHANGED
+  replayed from the demo's queue, not on paper. **Left out:** REPRINT
+  (16a3); a receipt and a
   bill still print "Table 4" by the table's id, where the KOT prints its
   name; an order to collect's pickup code is on the board, not the KOT.
 

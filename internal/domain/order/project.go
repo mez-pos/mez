@@ -105,7 +105,9 @@ func (p *projector) apply(e Event) error {
 		if err := p.endLine(pl.LineID, LineStatusVoided, pl.ReasonCode, pl.AuthorisedBy); err != nil {
 			return err
 		}
-		p.ticketsChanged(e.Seq, pl.LineID)
+		if line, ok := kitchenChange(pl, p.voided); ok {
+			p.ticketsChanged(e.Seq, line)
+		}
 		return nil
 	case LineComped:
 		return p.endLine(pl.LineID, LineStatusComped, pl.ReasonCode, pl.AuthorisedBy)
@@ -427,12 +429,8 @@ func (p *projector) note(e Event, pl NoteAdded) error {
 		return invalid("note is empty")
 	}
 	p.s.Notes = append(p.s.Notes, Note{Seq: e.Seq, Scope: pl.Scope, LineID: pl.LineID, Text: pl.Text})
-	switch {
-	case pl.Scope != ScopeLine:
-		p.ticketsChanged(e.Seq, 0)
-	case !p.voided(pl.LineID):
-		// A note on a voided line ("sent back: too salty") is history, not something to make.
-		p.ticketsChanged(e.Seq, pl.LineID)
+	if line, ok := kitchenChange(pl, p.voided); ok {
+		p.ticketsChanged(e.Seq, line)
 	}
 	return nil
 }
