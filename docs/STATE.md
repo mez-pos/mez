@@ -76,7 +76,8 @@ tunnel's mask an e-bill link and never read a venue's name as a marker.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16a: the KOT.** The kitchen ticket
+alongside: **Phase 19, Task 16a1: the KOT's face** (16a is split in
+three: the face, delta tickets, REPRINT). The kitchen ticket
 (`internal/device/escpos/kitchen.go`, `KitchenTicket.Layout`): the number
 at double size, the table's name at double width and height, quantity
 first in uppercase, removals bold, delta tickets headed CHANGED or

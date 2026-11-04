@@ -420,7 +420,30 @@ touches it builds that repository too.
 - [ ] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"
-  across stations.
+  across stations. Split in three (2026-11-04): the ticket's face is the
+  layout and what a send already knows; a change after sending is new
+  jobs from events printing ignores today; a reprint is a new action, as
+  nothing prints a sent ticket again (the print queue's retry is for a
+  job that failed, and sends the same bytes).
+  - [ ] **16a1 - The KOT's face.** The order's number at double size, the
+    time beside it; the table by its name, never its id, at double width
+    and height (TAKEAWAY or COUNTER where there is none); how it is
+    served, the guests and who sent it (a guest's phone as Guest); each
+    line quantity first, the dish in capitals at double height, a wrapped
+    name hanging under itself; plain choices as typed, removals bold
+    capitals, allergies louder (ADR-445, kept); the foot with the
+    station, "2 items / 3 pcs" and, when one send went to more than one
+    station, "1 of 2"; at 48, 42 and 32 columns, read back by `Replay`.
+  - [ ] **16a2 - Delta tickets.** A line voided after its ticket was sent
+    prints a ticket headed VOIDED at its station, the line and why (the
+    till's reason in a cook's words, ADR-446); a note added after a send,
+    on a sent line or on the order, prints one headed CHANGED at each
+    station it touches, by the board's rule for CHANGED (ADR-446). None
+    where the station has no printer.
+  - [ ] **16a3 - REPRINT.** A sent ticket printed again on asking, from
+    the till's order: an event that says who asked, and the copy headed
+    REPRINT so it is not made twice. The print queue's retry of a failed
+    job stays a retry, unmarked.
 - [ ] **Task 16b - The logo on paper.** A 1-bit bitmap uploaded in the back
   office, printed as a raster above the name (ADR-079 revisited; `GS v 0`).
 - [ ] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar
