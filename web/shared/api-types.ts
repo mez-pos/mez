@@ -1234,6 +1234,7 @@ export interface GuestReceiptResponse {
   discounts: Money;
   taxes: GuestBillTaxResponse[];
   tax_included: boolean;
+  rounding: Money;
   total: Money;
   payments: GuestReceiptPaymentResponse[];
   credited: Money;
@@ -2082,10 +2083,12 @@ export interface ReceiptPreviewRequest {
   hide_modifiers: boolean;
   paper_mm: number;
   columns?: number;
+  bill?: boolean;
 }
 
 export interface ReceiptPreviewResponse {
   columns: number;
+  dots: number;
   lines: ReceiptPreviewLine[];
 }
 
@@ -2097,6 +2100,8 @@ export interface ReceiptPreviewLine {
   bold: boolean;
   barcode: boolean;
   font_b: boolean;
+  qr: boolean;
+  qr_dots: number;
 }
 
 export interface MenuCategoryInput {

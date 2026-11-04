@@ -80,6 +80,11 @@ export function receiptRows(receipt: GuestReceiptResponse): BillRow[] {
     const name = `${t.name} (${rateText(t.rate)})`;
     rows.push(receipt.tax_included ? { label: `Includes ${name}`, amount: t.amount, within: true } : { label: name, amount: t.amount });
   }
+  // Cash rounding, as the printed receipt shows it over its TOTAL (ADR-459).
+  // An older server sends none.
+  const r = receipt.rounding as GuestReceiptResponse["rounding"] | undefined;
+  if (r !== undefined && r.minor !== 0)
+    rows.push(r.minor < 0 ? { label: "Round off", amount: { ...r, minor: -r.minor }, minus: true } : { label: "Round off", amount: r });
   return rows;
 }
 

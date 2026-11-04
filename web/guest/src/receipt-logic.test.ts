@@ -36,6 +36,7 @@ const receipt: GuestReceiptResponse = {
     { name: "SGST", rate: 2500, amount: inr(1400) },
   ],
   tax_included: false,
+  rounding: inr(0),
   total: inr(58800),
   payments: [
     { method: "cash", amount: inr(20000) },
@@ -119,6 +120,15 @@ describe("the receipt in words", () => {
     const rows = receiptRows({ ...receipt, tax_included: true, discounts: inr(5000) });
     expect(rows[1]).toEqual({ label: "Discount", amount: inr(5000), minus: true });
     expect(rows[2]).toEqual({ label: "Includes CGST (2.5%)", amount: inr(1400), within: true });
+  });
+  it("shows the cash rounding the bill was settled with, as the receipt does (ADR-459)", () => {
+    expect(receiptRows({ ...receipt, rounding: inr(-25) }).at(-1)).toEqual({ label: "Round off", amount: inr(25), minus: true });
+    expect(receiptRows({ ...receipt, rounding: inr(20) }).at(-1)).toEqual({ label: "Round off", amount: inr(20) });
+    expect(receiptRows(receipt).some((r) => r.label === "Round off")).toBe(false);
+  });
+  it("reads a receipt from a server that sends no rounding", () => {
+    const { rounding: _r, ...older } = receipt;
+    expect(receiptRows(older as GuestReceiptResponse)).toHaveLength(3);
   });
   it("says how it was paid, by method", () => {
     expect(paidRows(receipt)).toEqual([

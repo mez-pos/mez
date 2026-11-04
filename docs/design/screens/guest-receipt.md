@@ -33,7 +33,10 @@ not a second working-out of the bill.
   - "Discount" with a minus, only when something was taken off
   - each tax by name and rate, or "Includes CGST (2.5%)", smaller and
     muted, when the prices already hold it
-  - a hairline, then "Total" and the figure in the serif
+  - "Round off" and the cash rounding the bill was settled with, with a
+    minus when it came off, only when there was one (ADR-459)
+  - a hairline, then "Total" and the figure in the serif: the total as
+    paid, the printed receipt's TOTAL
   - how it was paid, a row for each payment: "Paid by cash", "Paid by
     card", "Paid by UPI", "Paid another way", and the amount
   - "Taken off since, by credit note" and "Refunded", each with a minus,

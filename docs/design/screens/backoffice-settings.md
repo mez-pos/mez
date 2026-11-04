@@ -191,7 +191,8 @@ classes save at once.
 - **Invoice numbering.** For **Invoices** and **Credit notes**, a **Series
   code** and a **Prefix**; the **Number format**; **Financial year starts
   in**, a month, shut once a number has been issued; **Round cash to the
-  nearest**, with the honest note that payments do not apply it yet.
+  nearest**, with the note that a bill paid in cash is rounded to it and
+  the receipt prints the round-off (ADR-377, ADR-459).
   - **Next numbers**, a sunken panel: "The next numbers are" as saved; with
     a draft, "If you save, the next numbers are", from the server, 350ms
     after typing pauses. A draft it would refuse shows "No preview yet:" and
@@ -232,7 +233,9 @@ Two cards, each saving on its own.
   - **Print**, three boxes: the invoice number as a barcode, the order
     reference, the choices under each item.
   - **Preview**, a sunken panel: **Paper**, the printers' three lines (80mm
-    at 48 or 42 characters, 58mm at 32; ADR-458), and a sample
+    at 48 or 42 characters, 58mm at 32; ADR-458); **Shows**, "Paid invoice"
+    or "Bill before payment", the bill with no number and, once the venue
+    has a UPI address, its QR drawn as a square (ADR-459); and a sample
     receipt in Geist Mono (`font-receipt`) on a paper strip as wide as the
     printer's line, laid out by the
     code that prints a real one: the venue's real name, registration and
@@ -281,7 +284,7 @@ All need `settings.edit`.
   `tips_max_percent` left out of a `PUT` is the default, 50: 0 is a ceiling,
   so it cannot also mean "not given".
 - `GET` and `PUT /api/v1/settings/receipt`, and `POST
-  /api/v1/settings/receipt/preview` with `paper_mm` and `columns`.
+  /api/v1/settings/receipt/preview` with `paper_mm`, `columns` and `bill`.
 - Each write answers with its section as it now stands, which replaces the
   cache.
 

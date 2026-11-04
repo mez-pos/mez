@@ -30,6 +30,10 @@ type Receipt struct {
 	Copy      bool                 // a reprint: marked DUPLICATE, same number
 	Template  Template             // what the venue adds, and which optional parts print
 	Kick      bool                 // open the cash drawer as the receipt starts: cash was taken
+	// PayLink is the bill's one QR (Phase 19 Task 15c): a upi://pay link
+	// for what is due, read by the guest's phone. Empty prints none, and an
+	// invoice, which is paid, never prints it.
+	PayLink string
 }
 
 // Layout lays the receipt out for p and ends it with a partial cut.
@@ -74,18 +78,27 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 	} else {
 		total(b, "Subtotal", p2.Subtotal, w)
 	}
+	// A bill settled in cash at a venue that rounds (ADR-377): the rounding,
+	// then the TOTAL as paid, so the paper adds up to the tender under it.
+	grand, err := p2.RoundedTotal()
+	if err != nil {
+		return nil, fmt.Errorf("escpos: %w", err)
+	}
+	if !p2.Rounding.IsZero() {
+		total(b, "Round off", p2.Rounding, w)
+	}
 	b.Line(rule('=', w))
 	// The total at double height only: double width would halve the line and
 	// push a large total's digits onto a second line.
 	b.Bold(true).Size(1, 2)
-	for _, s := range columns("TOTAL", amountText(p2.Total, true), w) {
+	for _, s := range columns("TOTAL", amountText(grand, true), w) {
 		b.Line(s)
 	}
 	b.Size(1, 1).Bold(false)
 	b.Line(rule('=', w))
 
 	r.payments(b, w)
-	r.footer(b, w)
+	r.footer(b, p)
 	return b.Cut(true).Bytes()
 }
 
@@ -158,9 +171,16 @@ func (r Receipt) payments(b *Builder, w int) {
 	}
 }
 
-func (r Receipt) footer(b *Builder, w int) {
+func (r Receipt) footer(b *Builder, p Paper) {
+	w := p.Columns
 	b.Feed(1).Align(Center)
 	if r.InvoiceNo == "" {
+		// A link too long for the roll prints no QR: the bill still asks
+		// to be paid at the counter.
+		if module, fits := qrModule(p, r.PayLink); r.PayLink != "" && fits {
+			b.Line("Scan to pay by UPI")
+			b.QR(r.PayLink, module, QRMedium).Feed(1)
+		}
 		for _, l := range wrap("Pay at the counter to receive your "+strings.ToLower(notA(r.Prices.Seller.TaxProfile))+".", w) {
 			b.Line(l)
 		}

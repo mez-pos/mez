@@ -40,12 +40,16 @@ type receiptPreviewRequest struct {
 	receiptRequest
 	PaperMM int `json:"paper_mm"`
 	Columns int `json:"columns,omitempty"`
+	// Bill lays out the bill before payment in place of the paid invoice:
+	// no number, and the venue's UPI QR (Phase 19 Task 15c).
+	Bill bool `json:"bill,omitempty"`
 }
 
 // receiptPreviewResponse is a sample receipt as the printer would lay it out
 // at that width, line by line, for the settings screen to draw.
 type receiptPreviewResponse struct {
 	Columns int                  `json:"columns"`
+	Dots    int                  `json:"dots"` // the printer's line, in dots: how wide a QR is drawn
 	Lines   []receiptPreviewLine `json:"lines"`
 }
 
@@ -59,6 +63,9 @@ type receiptPreviewLine struct {
 	// FontB is a line printed in the printer's smaller face, which holds
 	// four characters to Font A's three (Phase 19 Task 15b1).
 	FontB bool `json:"font_b"`
+	// QR is a QR code, its data the text, QRDots wide (Phase 19 Task 15c).
+	QR     bool `json:"qr"`
+	QRDots int  `json:"qr_dots"`
 }
 
 func (s *Server) mountReceiptSettings(mux *http.ServeMux) {
@@ -96,12 +103,12 @@ func (s *Server) previewReceipt(w http.ResponseWriter, r *http.Request) {
 	if !s.decode(w, r, &req) {
 		return
 	}
-	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), req.PaperMM, req.Columns)
+	p, err := s.settings.PreviewReceipt(r.Context(), Meta(r).VenueID, settings.ReceiptInput(req.receiptRequest), req.PaperMM, req.Columns, req.Bill)
 	if err != nil {
 		s.writeSettingsError(w, r, err)
 		return
 	}
-	out := receiptPreviewResponse{Columns: p.Columns, Lines: make([]receiptPreviewLine, len(p.Lines))}
+	out := receiptPreviewResponse{Columns: p.Columns, Dots: p.Dots, Lines: make([]receiptPreviewLine, len(p.Lines))}
 	for i, l := range p.Lines {
 		out.Lines[i] = receiptPreviewLine(l)
 	}

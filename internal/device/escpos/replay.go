@@ -14,6 +14,11 @@ type Line struct {
 	Height  int // character height multiplier, 1 to 8
 	Bold    bool
 	Barcode bool
+	// QR is a QR code, its data the text (Phase 19 Task 15c): a line of its
+	// own, as a barcode is, so a preview draws it where it prints. QRDots is
+	// how wide it prints, its quiet zone left out, reckoned at level M.
+	QR     bool
+	QRDots int
 	// Font is the face it was printed in: FontB holds more to a line.
 	Font Font
 }
@@ -38,6 +43,7 @@ func Replay(data []byte) (Page, error) {
 	var cur strings.Builder
 	width, height, bold, align, font := 1, 1, false, Left, FontA
 	var qr string
+	qrDots := 0 // a QR's module, in dots
 	i := 0
 	var bad error
 	need := func(n int) []byte {
@@ -118,10 +124,20 @@ func Replay(data []byte) (Page, error) {
 					break
 				}
 				switch body[1] {
+				case 67:
+					if len(body) > 2 {
+						qrDots = int(body[2])
+					}
 				case 80:
 					qr = string(body[3:])
 				case 81:
 					p.Codes = append(p.Codes, "qr:"+qr)
+					l := line(qr)
+					l.QR = true
+					if modules, ok := qrModules(len(qr)); ok {
+						l.QRDots = modules * qrDots
+					}
+					p.Lines = append(p.Lines, l)
 				}
 			case 'V':
 				m := need(2)[0]

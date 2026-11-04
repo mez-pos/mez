@@ -2,6 +2,7 @@ package order
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -372,6 +373,21 @@ type InvoicePrices struct {
 	// bill was settled in cash (ADR-377); zero otherwise. Total plus
 	// Rounding is what was paid.
 	Rounding money.Amount `json:"rounding,omitempty"`
+}
+
+// RoundedTotal is the total as the bill was settled: the invoice's total
+// with its cash rounding (ADR-377), what a receipt's TOTAL prints under its
+// round-off line (Phase 19 Task 15c). Nothing rounded, it is the total; a
+// snapshot keeps a zero rounding with no currency, so zero is not added.
+func (p InvoicePrices) RoundedTotal() (money.Amount, error) {
+	if p.Rounding.IsZero() {
+		return p.Total, nil
+	}
+	sum, err := p.Total.Add(p.Rounding)
+	if err != nil {
+		return money.Amount{}, fmt.Errorf("the total %s with its rounding: %w", p.Total, err)
+	}
+	return sum, nil
 }
 
 // InvoiceSeller is the venue as the invoice names it, at issue.

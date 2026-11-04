@@ -5,7 +5,7 @@
 import type { IssuedInvoiceResponse, Money as Amount, PaymentMethod } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { declarationOf } from "../../../shared/tax-words";
-import { invoiceTitle, issuedAtText, rateText, registrationText } from "./invoice-format";
+import { invoiceTitle, issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 const methodWords: Record<PaymentMethod, string> = { cash: "Cash", card: "Card", upi: "UPI", other: "Other" };
 
@@ -85,10 +85,12 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
             ) : (
               <Row label="Subtotal" amount={p.subtotal} />
             )}
+            {/* Cash rounding, then the total as paid, as the receipt prints it (ADR-459). */}
+            {p.rounding && p.rounding.minor !== 0 && <Row label="Round off" amount={p.rounding} />}
           </div>
           <div className="mt-2 flex items-baseline justify-between border-t border-line-strong pt-2">
             <span className="font-serif text-xl">Total</span>
-            <Money amount={p.total} variant="total" />
+            <Money amount={roundedTotal(p)} variant="total" />
           </div>
         </>
       ) : (

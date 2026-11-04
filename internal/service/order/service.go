@@ -229,7 +229,7 @@ func (s *Service) run(ctx context.Context, meta Meta, orderID int64, name string
 			if s.prints != nil {
 				n, err := printing.Plan(ctx, q, printing.Input{
 					VenueID: meta.VenueID, OrderID: tx.OrderID, PublicID: tx.PublicID, Location: v.Location,
-					State: next, Appended: appended,
+					State: next, Appended: appended, UPI: v.UPI,
 					Stream: func(ctx context.Context) ([]order.Event, error) { return tx.Events(ctx, 0) },
 				}, at)
 				queued = n

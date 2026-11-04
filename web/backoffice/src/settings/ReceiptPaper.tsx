@@ -5,6 +5,7 @@
 import type { CSSProperties } from "react";
 import type { ReceiptPreviewLine, ReceiptPreviewResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
+import { qrWidth } from "./receipt-logic";
 
 // Geist Mono (font-receipt, tokens.md): a receipt's columns only line up in a
 // face where every character is as wide as the next, as on the printer.
@@ -20,14 +21,23 @@ export function ReceiptPaper({ preview }: { preview: ReceiptPreviewResponse }) {
         style={{ ...PAPER_FONT, width: `calc(${preview.columns}ch + 2rem + 2px)` }}
       >
         {preview.lines.map((l, i) => (
-          <PaperLine key={i} line={l} />
+          <PaperLine key={i} line={l} dots={preview.dots} />
         ))}
       </div>
     </div>
   );
 }
 
-function PaperLine({ line: l }: { line: ReceiptPreviewLine }) {
+function PaperLine({ line: l, dots }: { line: ReceiptPreviewLine; dots: number }) {
+  if (l.qr) {
+    // A QR as a square where the printer puts it, as wide as it prints on
+    // the line: the pattern says what it is; its data is a link, not text.
+    return (
+      <div className="flex justify-center py-1" role="img" aria-label="A QR code: the bill's UPI payment">
+        <div className="aspect-square border-4 border-fg" style={{ ...QR_SQUARE, width: qrWidth(l.qr_dots, dots) }} />
+      </div>
+    );
+  }
   if (l.barcode) {
     return (
       <div className="flex flex-col items-center py-1" aria-hidden="true">
@@ -50,6 +60,10 @@ function PaperLine({ line: l }: { line: ReceiptPreviewLine }) {
     </div>
   );
 }
+
+const QR_SQUARE: CSSProperties = {
+  background: "repeating-conic-gradient(var(--fg) 0 25%, transparent 0 50%) 0 0 / 12px 12px",
+};
 
 // Font B is 9 dots wide to Font A's 12: at three quarters of the size, its
 // line of characters is as wide on screen as it is on paper.

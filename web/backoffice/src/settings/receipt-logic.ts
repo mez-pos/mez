@@ -52,11 +52,25 @@ export function previewPaperFrom(r: Pick<ReceiptResponse, "printer_paper_mm" | "
   return r.printer_paper_mm > 0 ? paperOf(r.printer_paper_mm, r.printer_columns) : DEFAULT_PAPER;
 }
 
-/** The draft, and the printer's line to lay its sample out on (ADR-458). */
-export const toPreviewInput = (f: ReceiptForm, paper: Paper): ReceiptPreviewRequest => ({
+/** A QR's share of the paper's line, as a CSS width, as it prints (ADR-459): two fifths when the server did not say. */
+export function qrWidth(qrDots: number, lineDots: number): string {
+  return qrDots > 0 && lineDots > 0 ? `${Math.min(100, Math.round((qrDots / lineDots) * 100))}%` : "40%";
+}
+
+/** What the preview shows: the paid invoice, or the bill before payment with its UPI QR (ADR-459). */
+export type PreviewDocument = "invoice" | "bill";
+
+export const PREVIEW_DOCUMENTS: readonly { value: PreviewDocument; label: string }[] = [
+  { value: "invoice", label: "Paid invoice" },
+  { value: "bill", label: "Bill before payment" },
+];
+
+/** The draft, the printer's line to lay its sample out on (ADR-458), and which document. */
+export const toPreviewInput = (f: ReceiptForm, paper: Paper, shows: PreviewDocument = "invoice"): ReceiptPreviewRequest => ({
   ...toReceiptInput(f),
   paper_mm: paper.mm,
   columns: paper.columns,
+  ...(shows === "bill" ? { bill: true } : {}),
 });
 
 /** Whether the draft differs from what the server has: blank lines and spaces do not count. */
@@ -86,4 +100,4 @@ export function receiptProblem(f: ReceiptForm, limits: { maxLines: number; maxCh
 }
 
 /** The key a preview is asked for: the same draft at the same width is never asked twice running. */
-export const receiptPreviewKey = (f: ReceiptForm, paper: Paper): string => JSON.stringify(toPreviewInput(f, paper));
+export const receiptPreviewKey = (f: ReceiptForm, paper: Paper, shows: PreviewDocument = "invoice"): string => JSON.stringify(toPreviewInput(f, paper, shows));

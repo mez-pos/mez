@@ -7,6 +7,7 @@ import { CheckField, Choice, Field, inputClass } from "../FormFields";
 import { ReceiptPaper } from "./ReceiptPaper";
 import { PAPERS, paperByKey, type PaperKey } from "../paper-logic";
 import {
+  PREVIEW_DOCUMENTS,
   previewPaperFrom,
   receiptChanged,
   receiptFormFrom,
@@ -15,6 +16,7 @@ import {
   receiptProblemOf,
   toPreviewInput,
   toReceiptInput,
+  type PreviewDocument,
   type ReceiptForm,
 } from "./receipt-logic";
 import { SectionCard } from "./SectionCard";
@@ -41,13 +43,14 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
   const { form, busy } = d;
   const set = (patch: Partial<ReceiptForm>) => d.update((f) => ({ ...f, ...patch }));
   const [paper, setPaper] = useState(() => previewPaperFrom(receipt));
+  const [shows, setShows] = useState<PreviewDocument>("invoice");
 
   const clientProblem = receiptProblem(form, limits);
   const preview = usePreview({
     active: true,
-    input: clientProblem ? null : toPreviewInput(form, paper),
+    input: clientProblem ? null : toPreviewInput(form, paper, shows),
     missing: clientProblem?.message ?? "",
-    key: receiptPreviewKey(form, paper),
+    key: receiptPreviewKey(form, paper, shows),
     ask: api.preview,
   });
 
@@ -130,6 +133,7 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
           onChange={(v: PaperKey) => setPaper(paperByKey(v))}
           error={null}
         />
+        <Choice label="Shows" value={shows} options={PREVIEW_DOCUMENTS} onChange={(v: PreviewDocument) => setShows(v)} error={null} />
         <div aria-live="polite">
           {preview.state === "ok" && <ReceiptPaper preview={preview.value} />}
           {preview.state === "loading" && <p className="text-base text-fg-muted">Laying out a sample receipt</p>}

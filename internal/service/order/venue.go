@@ -117,6 +117,9 @@ type venue struct {
 	// NoReceipt is the till's "Only when asked" (Phase 19 Task 9b): an
 	// invoice issued here prints no receipt with its payment.
 	NoReceipt bool
+	// UPI is where the venue is paid by UPI, for the bill's QR (Phase 19
+	// Task 15c); no address when it has not said.
+	UPI payment.UPIAccount
 }
 
 // VenueTaxes is how the venue's orders are taxed, read through q, the same
@@ -190,6 +193,7 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 
 		TipMaxPercent: int64(TipMaxPercentOf(settings[SettingTipMaxPercent])),
 		NoReceipt:     menu.TillReceiptOf(settings[menu.SettingTillReceipt]) == menu.TillReceiptNone,
+		UPI:           UPIAccountOf(row.Name, settings),
 	}, nil
 }
 
@@ -385,16 +389,23 @@ func (s *Service) UPIAccount(ctx context.Context, venueID int64) (payment.UPIAcc
 	if err != nil {
 		return payment.UPIAccount{}, fmt.Errorf("reading the settings of venue %d: %w", venueID, err)
 	}
-	account := payment.UPIAccount{Payee: row.Name}
+	settings := make(map[string]string, len(rows))
 	for _, r := range rows {
-		switch value := strings.TrimSpace(r.Value); {
-		case r.Key == SettingUPIAddress:
-			account.Address = value
-		case r.Key == SettingUPIPayee && value != "":
-			account.Payee = value
-		}
+		settings[r.Key] = r.Value
 	}
-	return account, nil
+	return UPIAccountOf(row.Name, settings), nil
+}
+
+// UPIAccountOf is the venue named name's UPI account as its settings say:
+// the address, and the payee a guest's app shows, the venue's name unless
+// the owner gave another. One reading for the guest's bill on a phone, the
+// bill on paper and the back office's sample of it.
+func UPIAccountOf(name string, settings map[string]string) payment.UPIAccount {
+	account := payment.UPIAccount{Payee: name, Address: strings.TrimSpace(settings[SettingUPIAddress])}
+	if payee := strings.TrimSpace(settings[SettingUPIPayee]); payee != "" {
+		account.Payee = payee
+	}
+	return account
 }
 
 // PayMode is when a guest ordering from their phone pays.

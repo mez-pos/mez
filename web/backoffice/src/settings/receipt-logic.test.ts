@@ -5,6 +5,7 @@ import { paperByKey } from "../paper-logic";
 import {
   linesOf,
   previewPaperFrom,
+  qrWidth,
   receiptChanged,
   receiptFormFrom,
   receiptPreviewKey,
@@ -74,6 +75,17 @@ describe("the receipt form", () => {
       hide_order_ref: true,
     });
     expect(toPreviewInput(form(), paperByKey("80-42"))).toMatchObject({ paper_mm: 80, columns: 42 });
+  });
+  it("draws a QR as wide as it prints on the line", () => {
+    expect(qrWidth(270, 576)).toBe("47%");
+    expect(qrWidth(225, 384)).toBe("59%");
+    expect(qrWidth(0, 576)).toBe("40%");
+    expect(qrWidth(700, 576)).toBe("100%");
+  });
+  it("asks for the bill before payment, with its QR, only when the bill is chosen (ADR-459)", () => {
+    expect(toPreviewInput(form(), paperByKey("80-48"), "bill")).toMatchObject({ bill: true });
+    expect(toPreviewInput(form(), paperByKey("80-48"), "invoice")).not.toHaveProperty("bill");
+    expect(receiptPreviewKey(form(), paperByKey("80-48"), "bill")).not.toBe(receiptPreviewKey(form(), paperByKey("80-48")));
   });
   it("is changed by a real difference, not by blank lines or spaces", () => {
     const base = form();

@@ -1004,8 +1004,6 @@
   printer go off, print, and see the job come back after two minutes;
   ADR-371's eleven fixes as well (a count of the drawer with a cashier on
   another till, Enter after a tile, the Till pill). Still owed:
-  - The printed receipt's layout does not show the cash rounding row
-    (ADR-377); its figures add up through the tender line.
   - `pair` sends no idempotency key, so a code consumed with its answer
     lost needs a new code (one `ErrorBoundary` at the root no longer takes
     the whole till down: ADR-402); the lock screen's "Add staff in the back

@@ -133,7 +133,7 @@ export function NumberingCard({ numbering: n, api, onDirty }: NumberingCardProps
       </Field>
       <Field
         label={`Round cash to the nearest (${n.currency})`}
-        hint={`${stepRange(max)}. The smallest, ${stepText(1, max)}, rounds nothing. Saved now; payments do not apply it yet.`}
+        hint={`${stepRange(max)}. The smallest, ${stepText(1, max)}, rounds nothing. A bill paid in cash is rounded to it, and the receipt prints the round-off.`}
         error={d.on("cash_rounding_step")}
       >
         {(id, aria) => (

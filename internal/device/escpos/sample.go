@@ -39,7 +39,7 @@ func SampleReceipt(seller order.InvoiceSeller, currency, invoiceNo string, at ti
 	total := amt(240 + taxAmount)
 
 	return Receipt{
-		InvoiceNo: invoiceNo, IssuedAt: at, OrderRef: "ord_SAMPLE01", Table: 4,
+		InvoiceNo: invoiceNo, IssuedAt: at, OrderRef: "#0042", Table: 4,
 		Prices: order.InvoicePrices{
 			Seller: seller,
 			Lines: []order.InvoiceLine{

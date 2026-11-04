@@ -81,7 +81,7 @@ func TestTheVenueCardKeepsTheFSSAINumber(t *testing.T) {
 func TestThePreviewPrintsTheFSSAINumber(t *testing.T) {
 	s, _ := newService(t)
 	ctx := context.Background()
-	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, 80, 0)
+	p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, 80, 0, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestThePreviewPrintsTheFSSAINumber(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, mm := range []int{80, 58} {
-		p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, mm, 0)
+		p, err := s.PreviewReceipt(ctx, 1, ReceiptInput{}, mm, 0, false)
 		if err != nil {
 			t.Fatal(err)
 		}

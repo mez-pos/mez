@@ -44,7 +44,12 @@ type Receipt struct {
 	Taxes     []tax.ComponentTotal
 	// TaxIncluded says the prices already hold the tax.
 	TaxIncluded bool
-	Total       money.Amount
+	// Rounding is the cash rounding the bill was settled with (ADR-377),
+	// zero in the total's currency where there was none, and Total the
+	// total as paid, with it: the printed receipt's round-off and TOTAL
+	// (Phase 19 Task 15c).
+	Rounding money.Amount
+	Total    money.Amount
 	// Payments is what was paid and how, never by whom or with what card.
 	Payments []ReceiptPayment
 	// Credited is what credit notes have since taken off the total, and
@@ -101,12 +106,20 @@ func (s *Service) Receipt(ctx context.Context, venueID, tableID int64, bill stri
 	if err != nil {
 		return Receipt{}, fmt.Errorf("adding up the discounts of %s: %w", inv.InvoiceNo, err)
 	}
+	total, err := inv.Prices.RoundedTotal()
+	if err != nil {
+		return Receipt{}, fmt.Errorf("the total of %s: %w", inv.InvoiceNo, err)
+	}
+	rounding := inv.Prices.Rounding
+	if rounding.IsZero() {
+		rounding = money.Amount{Currency: total.Currency}
+	}
 	out := Receipt{
 		Bill: res.PublicID, InvoiceNo: inv.InvoiceNo, IssuedAt: inv.IssuedAt, TimeZone: inv.TimeZone,
 		Seller: inv.Prices.Seller, Lines: inv.Prices.Lines,
 		Items: inv.Prices.Gross, Discounts: discounts,
 		Taxes: inv.Tax.Components, TaxIncluded: inv.Tax.Pricing == tax.Inclusive,
-		Total:    inv.Prices.Total,
+		Rounding: rounding, Total: total,
 		Credited: st.Totals.Credited, Refunded: st.Totals.Refunded,
 	}
 	for _, t := range inv.Tenders {

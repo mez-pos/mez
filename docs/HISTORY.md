@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15b1: the column model**, 2026-11-04 (ADR-457). Task
+15b is split in two (the column model; 42 at the printer). A bill's and
+an invoice's lines as "Qty Item Rate Amount", each figure's column as
+wide as the widest on the document, the name the rest (above its figures
+where it would be under ten characters); the rate the line's price with
+its choices', printed only where it multiplies out; the credit note on
+the same model without a rate; the number and the date on one line where
+they fit; a dish's choices and HSN in Font B (`ESC M`), read by `Replay`
+and drawn at three quarters of the size in the preview (`font_b`).
+
 **Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). Task 15 is split in
 four (FSSAI; the columns; round-off and the bill's QR; the e-bill). The
 venue's 14-digit FSSAI licence number on the back office's venue card (a

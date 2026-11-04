@@ -1,7 +1,19 @@
-// Words and figures an invoice preview needs that are not money. Money goes
-// through <Money>; these never touch an amount.
+// Words and figures an invoice preview needs that are not money, and the one
+// sum the slip shows that the server's figures leave to it: the total as
+// paid. Money goes through <Money>.
 
+import type { InvoicePrices, Money } from "../../../shared/api-types";
 import { compositionProfile, registrationLabel } from "../../../shared/tax-words";
+
+/**
+ * The total as the bill was settled: the invoice's total with its cash
+ * rounding (ADR-377), as the printed receipt's TOTAL under its round-off
+ * line (ADR-459). Minor units are whole numbers, so the sum is exact.
+ */
+export function roundedTotal(p: Pick<InvoicePrices, "total" | "rounding">): Money {
+  if (!p.rounding || p.rounding.minor === 0) return p.total;
+  return { minor: p.total.minor + p.rounding.minor, currency: p.total.currency };
+}
 
 /** A tax rate in thousandths of a percent (tax.Rate, ADR-049) as text, by string: no float. */
 export function rateText(rate: number): string {

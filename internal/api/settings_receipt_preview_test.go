@@ -36,6 +36,21 @@ func TestReceiptPreviewOverHTTP(t *testing.T) {
 	if !strings.Contains(text.String(), "Unit 4, MG Road") || !strings.Contains(text.String(), "Thanks") || !strings.Contains(text.String(), "Cafe") {
 		t.Errorf("preview text:\n%s", text.String())
 	}
+	// The bill before payment (Phase 19 Task 15c): no number, no barcode.
+	rec = send(w.handler, http.MethodPost, path, `{"paper_mm":80,"bill":true}`, owner)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil {
+		t.Fatalf("the bill's preview: %d %s", rec.Code, rec.Body)
+	}
+	billText := ""
+	for _, l := range out.Lines {
+		billText += l.Text + "\n"
+		if l.Barcode {
+			t.Errorf("a barcode on the bill: %+v", l)
+		}
+	}
+	if !strings.Contains(billText, "BILL - NOT A TAX INVOICE") {
+		t.Errorf("the bill's preview:\n%s", billText)
+	}
 	// 80mm at 42 characters (Phase 19 Task 15b2).
 	rec = send(w.handler, http.MethodPost, path, `{"paper_mm":80,"columns":42}`, owner)
 	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &out) != nil || out.Columns != 42 {

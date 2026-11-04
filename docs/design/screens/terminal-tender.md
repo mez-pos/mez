@@ -155,7 +155,8 @@ columns scroll above the foot.
   its number ("Bill of supply" under the GST composition scheme, with the
   rule's line, "Composition taxable person, not eligible to collect tax on
   supplies", under it: ADR-401), when and where; each line with its choices and HSN; the taxable
-  value, each tax, the total; the payments and tips; how many times it has
+  value, each tax, "Round off" when the bill was settled with cash rounding
+  (ADR-459), the total as paid; the payments and tips; how many times it has
   been reprinted. Under it, what became of the receipt, from the print
   queue: "The receipt printed on Counter.", "...is printing on Counter.",
   "...has not printed yet: Counter did not answer. It tries again by

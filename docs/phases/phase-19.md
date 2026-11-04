@@ -363,11 +363,11 @@ touches it builds that repository too.
       at 42 columns beside 80 and 58 (migration; the printers form; the
       print queue and the test page lay out at it); the preview's three
       widths, in Geist Mono. **Done 2026-11-04 (ADR-458).**
-  - [ ] **15c - Round-off and the bill's QR.** The round-off line (the
+  - [x] **15c - Round-off and the bill's QR.** The round-off line (the
     invoice's cash rounding, ADR-377's row owed in `KNOWN.md`); on the
     unpaid bill one QR, `upi://pay` with the venue's UPI address and what
     is due (none without an address, or outside INR); the preview draws
-    it.
+    it. **Done 2026-11-04 (ADR-459).**
   - [ ] **15d - The e-bill.** The guest receipt page reached from an
     invoice's own address (a counter sale's too, not only a table's code),
     that address as the invoice's one QR in place of the barcode where a

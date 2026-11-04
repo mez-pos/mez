@@ -50,20 +50,20 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
-(ADR-458), which finishes Task 15b. A printer's line, `line_columns`
-(migration 00066; 48 or 42 on 80mm, 32 on 58mm, every printer from before
-kept at its width): the printers form's three papers, `columns` on the
-API (left out of an edit on the same paper, the line is kept),
-`printq.Route.Paper` laying out every job at it, the test page saying
-whether to choose 42 and ruling Font B, `mez --test-print -columns 42`;
-the receipt preview's three lines from the same list (`paper-logic.ts`),
-starting at the receipt printer's, in Geist Mono.
-Before it, **Phase 19, Task 15b1: the column model**, 2026-11-04
-(ADR-457). "Qty Item Rate Amount", each figure's column as wide as the
-widest on the document; the rate where it multiplies out; the credit
-note without one; the number and the date on one line where they fit; a
-dish's choices and HSN in Font B, drawn smaller in the preview.
+**Phase 19, Task 15c: round-off and the bill's QR**, 2026-11-04
+(ADR-459). A receipt settled with cash rounding prints "Round off" over
+its double rule and a TOTAL of what was paid (`RoundedTotal`), as do the
+till's invoice and the guest's receipt (`rounding`, `total` as paid). A
+bill before payment at a venue with a UPI address prints "Scan to pay by
+UPI" and one QR, `upi://pay` for what is due noted "Order #0142"
+(`printing.PayLink`, the venue's `UPIAccount` carried in), its module
+sized to the link and the roll (`qr.go`). `Replay` draws a QR as a line;
+the preview's **Shows** offers the bill. The rounding hint is true again.
+Before it, **Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
+(ADR-458). A printer's `line_columns` (migration 00066), the printers
+form's three papers, every job laid out at its printer's line, the test
+page's advice, `mez --test-print -columns 42`, the preview's three lines
+in Geist Mono.
 
 ## Next task
 
@@ -71,16 +71,16 @@ dish's choices and HSN in Font B, drawn smaller in the preview.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15c: round-off and the bill's QR.** The
-round-off line on the receipt: the invoice's cash rounding,
-`Prices.Rounding` (ADR-377; total plus rounding is what was paid, and
-`KNOWN.md` owes the printed row); decide whether TOTAL prints before or
-after it. On the unpaid bill one QR, `upi://pay` with the venue's UPI
-address (`payment.upi_address`, `SettingUPIPayee`) and what is due
-(`Receipt.Due` or the total), none without an address or outside INR;
-`escpos.Builder.QR` exists and `Replay` reads it; the preview draws a
-QR as a square. Then 15d (the e-bill). Read `docs/02-domain.md` (money,
-invoices, tax) before it.
+alongside: **Phase 19, Task 15d: the e-bill.** The guest receipt page
+reached from an invoice's own address (a counter sale's too, not only a
+table's code: today `GET` answers a table's code and its bill, ADR-240),
+that address as the invoice's one QR in place of the barcode where a
+phone can reach it (the venue's LAN address, or `public_url` with mez
+Cloud; `escpos` sizes a QR with `qrModule`), and the paid panel's third
+choice, **Send the e-bill**: the QR on the panel for the guest's phone
+(9b moved it here, ADR-438). The phase file says it may split again:
+likely the page and its address first, then the paper's QR and the
+panel. Read `docs/02-domain.md` (invoices) before it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

@@ -22,7 +22,9 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/device/printq"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/payment"
 	"github.com/mez-pos/mez/internal/domain/printjob"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
@@ -38,6 +40,26 @@ type Input struct {
 	// Stream reads the order's whole stream in the transaction: a reprint
 	// prints from the original invoice.issued, which is earlier.
 	Stream func(ctx context.Context) ([]order.Event, error)
+	// UPI is where the venue is paid by UPI: a bill before payment carries
+	// a QR of what is due to it (Phase 19 Task 15c). No address, no QR.
+	UPI payment.UPIAccount
+}
+
+// PayLink is a bill's UPI QR (Phase 19 Task 15c): the upi://pay link for
+// what is due, its note the order's number ("Order #0142") so the payment
+// that lands on the venue's phone says which bill it was. None where the
+// link cannot be made: no UPI address, nothing due, a bill not in rupees.
+// The till's cash rounding does not apply: UPI pays to the paisa.
+func PayLink(account payment.UPIAccount, due money.Amount, ref string) string {
+	note := ""
+	if ref != "" {
+		note = "Order " + ref
+	}
+	link, err := account.Link(due, note)
+	if err != nil {
+		return ""
+	}
+	return link
 }
 
 // orderRef is what paper calls the order: its daily number, "#0142", as the
@@ -150,7 +172,7 @@ func bill(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl orde
 	r := escpos.Receipt{
 		IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State), Table: in.State.TableID,
 		Prices: pl.Prices, Taxes: detail.Components, Tenders: in.State.Tenders, Template: tpl,
-		Due: in.State.Totals.BalanceDue,
+		Due: in.State.Totals.BalanceDue, PayLink: PayLink(in.UPI, in.State.Totals.BalanceDue, orderRef(in.State)),
 	}
 	label := "Bill"
 	switch {

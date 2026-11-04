@@ -142,23 +142,32 @@ type PreviewLine struct {
 	// FontB is a line in the printer's smaller face (Phase 19 Task 15b1):
 	// a dish's choices and its HSN.
 	FontB bool `json:"font_b"`
+	// QR is a QR code, its data the text (Phase 19 Task 15c): the bill's
+	// UPI pay link, QRDots wide.
+	QR     bool `json:"qr"`
+	QRDots int  `json:"qr_dots"`
 }
 
 // ReceiptPreview is a sample receipt laid out for a paper width: each line as
 // the printer would put it, so the screen shows the wrapping and which parts
 // print without a printer.
 type ReceiptPreview struct {
-	Columns int           `json:"columns"`
-	Lines   []PreviewLine `json:"lines"`
+	Columns int `json:"columns"`
+	// Dots is how many dots the printer's line is, so a QR is drawn as
+	// wide as it prints (Phase 19 Task 15c).
+	Dots  int           `json:"dots"`
+	Lines []PreviewLine `json:"lines"`
 }
 
 // PreviewReceipt lays out a made-up paid bill, under the venue's own name,
 // registration and tax profile and the template in in, for paperMM (80 or 58)
-// at columns to a line (48 or 42 on 80mm; 0 is the paper's usual).
+// at columns to a line (48 or 42 on 80mm; 0 is the paper's usual). With bill,
+// it is the same bill before payment: no number, what is due, and the UPI QR
+// the venue's address gives it (Phase 19 Task 15c).
 // Nothing is saved. It runs the checks a save runs on the template, so a
 // draft a save would refuse is refused here with the same field and words, and
 // it lays the bill out with the same code that prints a real one.
-func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, paperMM, columns int) (ReceiptPreview, error) {
+func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptInput, paperMM, columns int, bill bool) (ReceiptPreview, error) {
 	if paperMM != 80 && paperMM != 58 {
 		return ReceiptPreview{}, &Invalid{"paper_mm", "Choose 80mm or 58mm paper."}
 	}
@@ -204,7 +213,12 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 		Header: header, Footer: footer,
 		HideBarcode: in.HideBarcode, HideOrderRef: in.HideOrderRef, HideModifiers: in.HideModifiers,
 	}
-	data, err := escpos.SampleReceipt(seller, v.Currency, invoiceNo, s.clock.Now().In(loc), tpl).Layout(paper)
+	sample := escpos.SampleReceipt(seller, v.Currency, invoiceNo, s.clock.Now().In(loc), tpl)
+	if bill {
+		sample.InvoiceNo, sample.Tenders, sample.Due = "", nil, sample.Prices.Total
+		sample.PayLink = printing.PayLink(svcorder.UPIAccountOf(v.Name, stored), sample.Prices.Total, sample.OrderRef)
+	}
+	data, err := sample.Layout(paper)
 	if err != nil {
 		return ReceiptPreview{}, fmt.Errorf("laying out the sample receipt: %w", err)
 	}
@@ -212,11 +226,11 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 	if err != nil {
 		return ReceiptPreview{}, fmt.Errorf("replaying the sample receipt: %w", err)
 	}
-	out := ReceiptPreview{Columns: paper.Columns, Lines: make([]PreviewLine, len(page.Lines))}
+	out := ReceiptPreview{Columns: paper.Columns, Dots: paper.Dots, Lines: make([]PreviewLine, len(page.Lines))}
 	for i, l := range page.Lines {
 		out.Lines[i] = PreviewLine{
 			Text: l.Text, Align: map[escpos.Align]string{escpos.Left: "left", escpos.Center: "center", escpos.Right: "right"}[l.Align],
-			Width: l.Width, Height: l.Height, Bold: l.Bold, Barcode: l.Barcode, FontB: l.Font == escpos.FontB,
+			Width: l.Width, Height: l.Height, Bold: l.Bold, Barcode: l.Barcode, FontB: l.Font == escpos.FontB, QR: l.QR, QRDots: l.QRDots,
 		}
 	}
 	return out, nil

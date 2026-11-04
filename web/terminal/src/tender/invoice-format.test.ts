@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { invoiceTitle, issuedAtText, rateText, registrationText } from "./invoice-format";
+import { invoiceTitle, issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
+
+describe("roundedTotal", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  it("is the total where nothing was rounded", () => {
+    expect(roundedTotal({ total: inr(10125) })).toEqual(inr(10125));
+    expect(roundedTotal({ total: inr(10125), rounding: { minor: 0, currency: "" } })).toEqual(inr(10125));
+  });
+  it("is the total with its cash rounding, down or up (ADR-377)", () => {
+    expect(roundedTotal({ total: inr(10125), rounding: inr(-25) })).toEqual(inr(10100));
+    expect(roundedTotal({ total: inr(10130), rounding: inr(20) })).toEqual(inr(10150));
+  });
+});
 
 describe("rateText", () => {
   const cases: [number, string][] = [
