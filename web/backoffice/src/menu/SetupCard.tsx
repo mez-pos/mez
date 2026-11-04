@@ -67,9 +67,9 @@ export function SetupCard({
                 <p className={cx("text-base font-semibold", !r.active && "text-fg-muted line-through")}>{r.name}</p>
                 <p className="flex flex-wrap gap-x-3 text-sm text-fg-muted">
                   <span className="font-mono">{r.tag}</span>
-                  <span>{itemsText(r.items)}</span>
+                  {r.kind === "expo" ? <span>Expo: every station&apos;s tickets</span> : <span>{itemsText(r.items)}</span>}
                   {r.timing && <span>{timingText(r.timing)}</span>}
-                  {r.flow && flowText(r.flow) !== "" && <span>{flowText(r.flow)}</span>}
+                  {r.kind !== "expo" && r.flow && flowText(r.flow) !== "" && <span>{flowText(r.flow)}</span>}
                   {!r.active && <span>Retired</span>}
                 </p>
               </div>

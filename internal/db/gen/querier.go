@@ -22,6 +22,8 @@ type Querier interface {
 	ActiveItemsOnTaxClass(ctx context.Context, arg ActiveItemsOnTaxClassParams) ([]string, error)
 	ActiveModifierGroups(ctx context.Context, venueID int64) ([]ActiveModifierGroupsRow, error)
 	ActiveModifiers(ctx context.Context, venueID int64) ([]ActiveModifiersRow, error)
+	// The stations in service that make items: a venue keeps one (ADR-453).
+	ActivePrepStationCount(ctx context.Context, venueID int64) (int64, error)
 	//
 	// The index on (venue_id, active) is what this reads down, which is why it
 	// exists. The role's name rides along for the sign-in screen. Someone
@@ -29,7 +31,6 @@ type Querier interface {
 	// would only take PINs it refuses. The cloud's owner has no PIN to type
 	// (ADR-323).
 	ActiveStaffForVenue(ctx context.Context, venueID int64) ([]ActiveStaffForVenueRow, error)
-	ActiveStationCount(ctx context.Context, venueID int64) (int64, error)
 	ActiveStations(ctx context.Context, venueID int64) ([]ActiveStationsRow, error)
 	AddItemRecipePart(ctx context.Context, arg AddItemRecipePartParams) error
 	AddModifierRecipePart(ctx context.Context, arg AddModifierRecipePartParams) error
@@ -268,6 +269,12 @@ type Querier interface {
 	// A ticket at the table has closed: the sessions handed out there before
 	// it opened, and never bound, belonged to that sitting or to nobody.
 	EndUnboundGuestSessionsAtTable(ctx context.Context, arg EndUnboundGuestSessionsAtTableParams) error
+	// The orders with a ticket at any station still in the kitchen, or on the
+	// pass since a time (ADR-453): what an expo calls and serves, the one sent
+	// longest ago first. Capped by order, not by ticket, so an order is never
+	// half on the board: its tickets are read from the order. A served ticket
+	// is collected, and on no pass.
+	ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error)
 	ExportByID(ctx context.Context, id int64) (ExportByIDRow, error)
 	ExportsForShift(ctx context.Context, shiftID int64) ([]ExportsForShiftRow, error)
 	// Records how a send went. Only a job still printing can finish.
@@ -578,6 +585,7 @@ type Querier interface {
 	SetStaffHardLock(ctx context.Context, arg SetStaffHardLockParams) (int64, error)
 	SetStaffPIN(ctx context.Context, arg SetStaffPINParams) (int64, error)
 	SetStationActive(ctx context.Context, arg SetStationActiveParams) (int64, error)
+	// A station in service that makes items: an expo is no station to print for.
 	SetStationPrinter(ctx context.Context, arg SetStationPrinterParams) (int64, error)
 	SetStationPrinterByID(ctx context.Context, arg SetStationPrinterByIDParams) (int64, error)
 	//
@@ -651,13 +659,16 @@ type Querier interface {
 	StationIDs(ctx context.Context, venueID int64) ([]int64, error)
 	// The printer a station's tickets go to, if it has one in service.
 	StationPrinter(ctx context.Context, arg StationPrinterParams) (StationPrinterRow, error)
-	// A station as retiring it needs to see it: whether it is in service and the
-	// printer its tickets go to, if any.
+	// A station as retiring it needs to see it: whether it is in service, the
+	// printer its tickets go to, if any, and whether it makes items (ADR-453).
 	StationRouting(ctx context.Context, arg StationRoutingParams) (StationRoutingRow, error)
 	//
 	// A board's minutes and flow, by the code it is read by: a retired
 	// station's too, for the board left showing it.
 	StationSettingsByCode(ctx context.Context, arg StationSettingsByCodeParams) (StationSettingsByCodeRow, error)
+	// The stations a printer may print for: those in service that make items.
+	// Nothing is sent to an expo, so a printer of its would print nothing
+	// (ADR-453).
 	StationsWithPrinters(ctx context.Context, venueID int64) ([]StationsWithPrintersRow, error)
 	StockItemForEdit(ctx context.Context, arg StockItemForEditParams) (StockItemForEditRow, error)
 	//

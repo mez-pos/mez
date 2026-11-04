@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -64,6 +65,9 @@ type Station struct {
 	// ticket goes on the pass with its last dish.
 	SkipPreparing bool `json:"skip_preparing"`
 	ReadyWhenDone bool `json:"ready_when_done"`
+	// Kind is prep, where items are made, or expo, which makes none and
+	// sees every station's tickets (ADR-453).
+	Kind kitchen.StationKind `json:"kind"`
 }
 
 // Course is a numbered course.
@@ -146,7 +150,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 	for i, r := range rows.Stations {
 		out.Stations[i] = Station{
 			ID: r.ID, Code: r.Code, Name: r.Name, Active: r.Active, WarnMinutes: r.WarnMinutes, LateMinutes: r.LateMinutes,
-			SkipPreparing: r.SkipPreparing, ReadyWhenDone: r.ReadyWhenDone,
+			SkipPreparing: r.SkipPreparing, ReadyWhenDone: r.ReadyWhenDone, Kind: kitchen.StationKind(r.Kind),
 		}
 	}
 	for i, r := range rows.Courses {

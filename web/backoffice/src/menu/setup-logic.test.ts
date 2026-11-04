@@ -26,9 +26,9 @@ const item = (id: number, station: number, course: number, active = true): Edito
 
 const menu = {
   stations: [
-    { id: 1, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15, skip_preparing: false, ready_when_done: true },
-    { id: 2, code: "bar", name: "Bar", active: true, warn_minutes: 3, late_minutes: 6, skip_preparing: true, ready_when_done: false },
-    { id: 3, code: "pastry", name: "Pastry", active: false, warn_minutes: 10, late_minutes: 25, skip_preparing: false, ready_when_done: false },
+    { id: 1, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15, skip_preparing: false, ready_when_done: true, kind: "prep" },
+    { id: 2, code: "bar", name: "Bar", active: true, warn_minutes: 3, late_minutes: 6, skip_preparing: true, ready_when_done: false, kind: "prep" },
+    { id: 3, code: "pastry", name: "Pastry", active: false, warn_minutes: 10, late_minutes: 25, skip_preparing: false, ready_when_done: false, kind: "prep" },
   ],
   courses: [
     { id: 10, number: 1, name: "Starters", active: true },
@@ -41,9 +41,36 @@ const menu = {
 describe("the rows", () => {
   it("name each station with its code and every item made there, retired items too", () => {
     expect(stationRows(menu)).toEqual([
-      { id: 1, name: "Kitchen", tag: "kitchen", active: true, items: 2, timing: { warn: 8, late: 15 }, flow: { skipPreparing: false, readyWhenDone: true } },
-      { id: 2, name: "Bar", tag: "bar", active: true, items: 2, timing: { warn: 3, late: 6 }, flow: { skipPreparing: true, readyWhenDone: false } },
-      { id: 3, name: "Pastry", tag: "pastry", active: false, items: 1, timing: { warn: 10, late: 25 }, flow: { skipPreparing: false, readyWhenDone: false } },
+      {
+        id: 1,
+        name: "Kitchen",
+        tag: "kitchen",
+        active: true,
+        items: 2,
+        timing: { warn: 8, late: 15 },
+        flow: { skipPreparing: false, readyWhenDone: true },
+        kind: "prep",
+      },
+      {
+        id: 2,
+        name: "Bar",
+        tag: "bar",
+        active: true,
+        items: 2,
+        timing: { warn: 3, late: 6 },
+        flow: { skipPreparing: true, readyWhenDone: false },
+        kind: "prep",
+      },
+      {
+        id: 3,
+        name: "Pastry",
+        tag: "pastry",
+        active: false,
+        items: 1,
+        timing: { warn: 10, late: 25 },
+        flow: { skipPreparing: false, readyWhenDone: false },
+        kind: "prep",
+      },
     ]);
     expect(timingText({ warn: 3, late: 6 })).toBe("Waiting at 3 min, late at 6");
   });
@@ -111,6 +138,10 @@ describe("where a retired row's items can go", () => {
   it("is never a retired row, and never itself", () => {
     expect(destinations(rows, 3).map((r) => r.id)).toEqual([1, 2]);
     expect(destinations(rows, 99).map((r) => r.id)).toEqual([1, 2]);
+  });
+  it("is never an expo, which makes nothing (ADR-453)", () => {
+    const withExpo = [...rows, { id: 4, name: "Pass", tag: "pass", active: true, items: 0, kind: "expo" as const }];
+    expect(destinations(withExpo, 1).map((r) => r.id)).toEqual([2]);
   });
   it("is nowhere when it is the only one in service", () => {
     expect(destinations([{ id: 1, name: "K", tag: "k", active: true, items: 0 }], 1)).toEqual([]);

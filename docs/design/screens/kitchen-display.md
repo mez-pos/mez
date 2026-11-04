@@ -224,6 +224,13 @@ differs.
   `ticket_seqs`, from every station's pass at once) and `.../unserved`
   (those named, back on the pass), answering with the order. A served
   ticket leaves every station's pass; the Expo's board taps it (14b2b).
+- **The expo's board** (Task 14b2b1, ADR-453): `GET
+  /api/v1/kitchen/{station}/expo`, every order with a ticket in the
+  kitchen or on the pass, the oldest first, each ticket as above with its
+  `station`, the stations' names by code, the expo station's own minutes,
+  and `more` when more than sixty orders wait (the newest are left off
+  whole). A station that is not an expo is a 404. Its screen is 14b2b2; the till's menu names each station's
+  `kind`, prep or expo.
 - The wall display's stream is subscribed to `station:{code}` alone; any
   event there reads the board again, and so does a resync. A line voided or
   noted elsewhere carries no station, so the board is also read every 20

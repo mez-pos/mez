@@ -114,6 +114,7 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/guest-requests/{id}/accept",
 	"POST /api/v1/guest-requests/{id}/decline",
 	"GET /api/v1/kitchen/{station}/tickets",
+	"GET /api/v1/kitchen/{station}/expo",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start",

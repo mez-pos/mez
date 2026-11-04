@@ -164,7 +164,7 @@ func (w *menuWriter) writeStations(ctx context.Context, stations []StationSpec) 
 		id, err := w.q.CreateStation(ctx, gen.CreateStationParams{
 			VenueID: w.venueID, Code: s.Code, Name: s.Name, SortOrder: int64(i),
 			WarnMinutes: set.WarnMinutes, LateMinutes: set.LateMinutes, SkipPreparing: set.SkipPreparing, ReadyWhenDone: set.ReadyWhenDone,
-			CreatedAt: w.now, UpdatedAt: w.now,
+			Kind: string(kitchen.StationPrep), CreatedAt: w.now, UpdatedAt: w.now,
 		})
 		if err != nil {
 			return fmt.Errorf("station %q: %w", s.Code, err)

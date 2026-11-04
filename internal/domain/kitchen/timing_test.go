@@ -75,3 +75,19 @@ func TestDefaultFlow(t *testing.T) {
 		}
 	}
 }
+
+func TestStationKinds(t *testing.T) {
+	for _, k := range StationKinds() {
+		if !k.Valid() {
+			t.Errorf("%q is listed and not valid", k)
+		}
+	}
+	for _, k := range []StationKind{"", "Prep", "bar", "expedite"} {
+		if k.Valid() {
+			t.Errorf("%q is valid", k)
+		}
+	}
+	if !StationPrep.Makes() || StationExpo.Makes() {
+		t.Error("a prep station makes items, an expo makes none")
+	}
+}

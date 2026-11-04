@@ -28,13 +28,16 @@ const maxCodeLength = 32
 // SkipPreparing and ReadyWhenDone are how its tickets move (ADR-451): left
 // out, a new station takes its code's (a bar skips Preparing) and a saved
 // one keeps its own, so an editor that does not know them changes nothing.
+// Kind is prep or expo (ADR-453), chosen when the station is made, empty
+// for prep, and never changed after: an edit's is not read.
 type StationInput struct {
-	Code          string `json:"code"`
-	Name          string `json:"name"`
-	WarnMinutes   int64  `json:"warn_minutes,omitempty"`
-	LateMinutes   int64  `json:"late_minutes,omitempty"`
-	SkipPreparing *bool  `json:"skip_preparing,omitempty"`
-	ReadyWhenDone *bool  `json:"ready_when_done,omitempty"`
+	Code          string              `json:"code"`
+	Name          string              `json:"name"`
+	Kind          kitchen.StationKind `json:"kind,omitempty"`
+	WarnMinutes   int64               `json:"warn_minutes,omitempty"`
+	LateMinutes   int64               `json:"late_minutes,omitempty"`
+	SkipPreparing *bool               `json:"skip_preparing,omitempty"`
+	ReadyWhenDone *bool               `json:"ready_when_done,omitempty"`
 }
 
 // settings is set with what in changes, checked.
@@ -83,9 +86,20 @@ func (s *Service) CreateStation(ctx context.Context, venueID int64, in StationIn
 	if err != nil {
 		return 0, err
 	}
+	kind := in.Kind
+	if kind == "" {
+		kind = kitchen.StationPrep
+	}
+	if !kind.Valid() {
+		return 0, &Invalid{"kind", "A station is a prep station, where items are made, or an expo."}
+	}
 	set, err := in.settings(kitchen.DefaultSettings(code))
 	if err != nil {
 		return 0, err
+	}
+	if !kind.Makes() {
+		// An expo makes nothing: no Preparing to skip, no dishes to finish.
+		set.Flow = kitchen.Flow{}
 	}
 	now := s.now()
 	var id int64
@@ -97,7 +111,7 @@ func (s *Service) CreateStation(ctx context.Context, venueID int64, in StationIn
 		id, err = q.CreateStation(ctx, gen.CreateStationParams{
 			VenueID: venueID, Code: code, Name: name, SortOrder: next,
 			WarnMinutes: set.WarnMinutes, LateMinutes: set.LateMinutes, SkipPreparing: set.SkipPreparing, ReadyWhenDone: set.ReadyWhenDone,
-			CreatedAt: now, UpdatedAt: now,
+			Kind: string(kind), CreatedAt: now, UpdatedAt: now,
 		})
 		if db.IsUniqueViolation(err) {
 			return &Invalid{"code", fmt.Sprintf("A station already uses the code %q. Give this one a code of its own.", code)}
@@ -128,6 +142,9 @@ func (s *Service) RenameStation(ctx context.Context, venueID, id int64, in Stati
 		})
 		if err != nil {
 			return err
+		}
+		if !kitchen.StationKind(row.Kind).Makes() {
+			set.Flow = kitchen.Flow{}
 		}
 		now := s.now()
 		n, err := q.RenameStation(ctx, gen.RenameStationParams{Name: name, Now: now, VenueID: venueID, ID: id})
@@ -163,8 +180,8 @@ func (s *Service) OrderStations(ctx context.Context, venueID int64, ids []int64)
 // gone) and the printer, if it has none of its own. Tickets already sent to
 // the station stay on its board until they are done.
 //
-// A venue keeps at least one station in service. Retiring one already
-// retired changes nothing.
+// A venue keeps at least one station in service that makes items, and an
+// expo takes none (ADR-453). Retiring one already retired changes nothing.
 func (s *Service) RetireStation(ctx context.Context, venueID, id int64, in RetireInput) (StationRetired, error) {
 	var out StationRetired
 	err := s.edit(ctx, venueID, func(q *gen.Queries) error {
@@ -178,12 +195,14 @@ func (s *Service) RetireStation(ctx context.Context, venueID, id int64, in Retir
 		if !st.Active {
 			return nil
 		}
-		live, err := q.ActiveStationCount(ctx, venueID)
-		if err != nil {
-			return fmt.Errorf("menus: counting stations: %w", err)
-		}
-		if live < 2 {
-			return &Invalid{"id", "This is the only station in service. Add another before retiring it."}
+		if kitchen.StationKind(st.Kind).Makes() {
+			live, err := q.ActivePrepStationCount(ctx, venueID)
+			if err != nil {
+				return fmt.Errorf("menus: counting stations: %w", err)
+			}
+			if live < 2 {
+				return &Invalid{"id", "This is the only station in service that makes items. Add another before retiring it."}
+			}
 		}
 		items, err := q.ItemCountForStation(ctx, gen.ItemCountForStationParams{VenueID: venueID, StationID: id})
 		if err != nil {
@@ -202,6 +221,8 @@ func (s *Service) RetireStation(ctx context.Context, venueID, id int64, in Retir
 				return fmt.Errorf("menus: reading station %d: %w", in.MoveTo, err)
 			case !target.Active:
 				return &Invalid{"move_to", "That station is retired. Choose one in service."}
+			case !kitchen.StationKind(target.Kind).Makes():
+				return &Invalid{"move_to", "An expo makes nothing. Choose a station where items are made."}
 			}
 			now := s.now()
 			if out.ItemsMoved, err = q.MoveStationItems(ctx, gen.MoveStationItemsParams{

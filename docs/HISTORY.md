@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
+is split in three (the station's flow; the Expo station; the done
+drawer). Skip preparing is the station's, not the screen's (KDS-20), and
+beside it "Ready when every dish is done": the tap on a ticket's last
+dish puts it on the pass in the same command (`State.LastDish`, tested),
+with the board's "marked ready · Undo". Both on the back office's
+stations card under the minutes (migration 00063; the `bar` skips
+Preparing to start with); the kitchen's foot loses its switch.
+
 **Phase 19, Task 14a2: Undo and the keys**, 2026-11-04 (ADR-450), which
 finishes Task 14a. Ready and Recall are one tap each, with "T6 marked
 ready · Undo" (or "back on the board") for five seconds, in place of

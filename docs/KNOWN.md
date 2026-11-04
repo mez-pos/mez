@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The expo station** (ADR-453, Phase 19 Task 14b2b1; 2026-11-04). Seen
+  on the demo venue at 1366: an expo made on the stations card ("Pass"),
+  its row and edit form, the item form and Retire not offering it, the
+  till's menu naming its kind, the expo's board read by the API. **Not
+  done:** a display chosen for an expo shows an empty prep board until
+  the Expo's board (14b2b2); a course held back is not on the expo's
+  board until it is fired. **Not seen:** the setup wizard (it
+  makes prep stations only, through the seed), the menu import naming an
+  expo by code (refused as no such station: tested in the service).
+
 - **Served** (ADR-452, Phase 19 Task 14b2a; 2026-11-04). Seen on the demo
   venue at 1366, through the API: a coffee served off the bar's pass while
   the dosa was made, the dosa served off the kitchen's, the waiter's five

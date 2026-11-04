@@ -22,7 +22,7 @@ SET version = menu_versions.version + 1
 RETURNING version;
 
 -- name: ActiveStations :many
-SELECT id, code, name, sort_order
+SELECT id, code, name, sort_order, kind
 FROM stations
 WHERE venue_id = ? AND active = 1
 ORDER BY sort_order, id;
@@ -77,8 +77,8 @@ WHERE venue_id = ?
 ORDER BY item_id, sort_order, group_id;
 
 -- name: CreateStation :one
-INSERT INTO stations (venue_id, code, name, sort_order, warn_minutes, late_minutes, skip_preparing, ready_when_done, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO stations (venue_id, code, name, sort_order, warn_minutes, late_minutes, skip_preparing, ready_when_done, kind, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateCourse :one
@@ -123,7 +123,7 @@ VALUES (?, ?, ?, ?);
 -- transaction with MenuVersion.
 
 -- name: EditorStations :many
-SELECT id, code, name, active, warn_minutes, late_minutes, skip_preparing, ready_when_done
+SELECT id, code, name, active, warn_minutes, late_minutes, skip_preparing, ready_when_done, kind
 FROM stations
 WHERE venue_id = ?
 ORDER BY sort_order, id;
@@ -175,7 +175,7 @@ WHERE venue_id = sqlc.arg(venue_id) AND shortcode = sqlc.arg(shortcode) AND acti
 LIMIT 1;
 
 -- name: StationForEdit :one
-SELECT id, active, warn_minutes, late_minutes, skip_preparing, ready_when_done
+SELECT id, active, warn_minutes, late_minutes, skip_preparing, ready_when_done, kind
 FROM stations
 WHERE venue_id = ? AND id = ?;
 
@@ -363,16 +363,17 @@ WHERE venue_id = ?
 ORDER BY id;
 
 -- name: StationRouting :one
--- A station as retiring it needs to see it: whether it is in service and the
--- printer its tickets go to, if any.
-SELECT id, active, printer_id
+-- A station as retiring it needs to see it: whether it is in service, the
+-- printer its tickets go to, if any, and whether it makes items (ADR-453).
+SELECT id, active, printer_id, kind
 FROM stations
 WHERE venue_id = ? AND id = ?;
 
--- name: ActiveStationCount :one
+-- name: ActivePrepStationCount :one
+-- The stations in service that make items: a venue keeps one (ADR-453).
 SELECT COUNT(*)
 FROM stations
-WHERE venue_id = ? AND active = 1;
+WHERE venue_id = ? AND active = 1 AND kind = 'prep';
 
 -- name: RenameStation :execrows
 UPDATE stations
@@ -392,7 +393,7 @@ WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 --
 -- A board's minutes and flow, by the code it is read by: a retired
 -- station's too, for the board left showing it.
-SELECT warn_minutes, late_minutes, skip_preparing, ready_when_done
+SELECT warn_minutes, late_minutes, skip_preparing, ready_when_done, kind
 FROM stations
 WHERE venue_id = ? AND code = ?;
 

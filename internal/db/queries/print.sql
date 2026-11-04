@@ -143,9 +143,12 @@ WHERE p.venue_id = ?
 ORDER BY p.id;
 
 -- name: StationsWithPrinters :many
+-- The stations a printer may print for: those in service that make items.
+-- Nothing is sent to an expo, so a printer of its would print nothing
+-- (ADR-453).
 SELECT code, name, printer_id
 FROM stations
-WHERE venue_id = ? AND active = 1
+WHERE venue_id = ? AND active = 1 AND kind = 'prep'
 ORDER BY sort_order, id;
 
 -- name: UpdatePrinter :execrows
@@ -171,8 +174,9 @@ UPDATE printers SET is_receipt = 1, updated_at = sqlc.arg(now)
 WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND active = 1;
 
 -- name: SetStationPrinter :execrows
+-- A station in service that makes items: an expo is no station to print for.
 UPDATE stations SET printer_id = sqlc.narg(printer_id), updated_at = sqlc.arg(now)
-WHERE venue_id = sqlc.arg(venue_id) AND code = sqlc.arg(code) AND active = 1;
+WHERE venue_id = sqlc.arg(venue_id) AND code = sqlc.arg(code) AND active = 1 AND kind = 'prep';
 
 -- name: StuckPrintingJobs :many
 -- Jobs marked printing for longer than any send takes (ADR-376). One this

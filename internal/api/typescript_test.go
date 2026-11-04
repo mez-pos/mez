@@ -282,6 +282,7 @@ func generate() (*ts.Generator, error) {
 		{"TableShape", floor.Square, asStrings(floor.Shapes())},
 		{"TableStatus", table.StatusFree, asStrings(table.Machine().States())},
 		{"TicketStatus", kitchen.TicketFired, asStrings(kitchen.Machine().States())},
+		{"StationKind", kitchen.StationPrep, asStrings(kitchen.StationKinds())},
 		{"ShiftStatus", shift.StatusOpen, asStrings(shift.Machine().States())},
 		{"ShiftEventType", svcshift.EventOpened, asStrings(svcshift.EventTypes())},
 		{"CashMovementKind", shift.CashIn, asStrings(shift.MovementKinds())},
@@ -419,6 +420,7 @@ func generate() (*ts.Generator, error) {
 		csvResponse{},
 		// The kitchen display.
 		kitchenLineResponse{}, kitchenTicketResponse{}, kitchenSlowestResponse{}, kitchenStatsResponse{}, kitchenComingLine{}, kitchenComingResponse{}, kitchenBoardResponse{},
+		expoOrderResponse{}, expoStationResponse{}, expoBoardResponse{},
 		// Credit notes.
 		creditPreviewRequest{}, creditRequest{}, creditPlanResponse{}, creditResponse{},
 		pastBillResponse{}, pastBillsResponse{},

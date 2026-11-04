@@ -3,13 +3,14 @@
 
 import { useState } from "react";
 import { Button, Modal, Switch } from "../../../shared/ui";
-import { Field, inputClass } from "../FormFields";
+import { Choice, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import {
   codeOf,
   defaultFlow,
   destinations,
   itemsText,
+  kindWords,
   MAX_LATE_MINUTES,
   nameProblem,
   readTiming,
@@ -22,6 +23,7 @@ import {
   type StationTiming,
 } from "./setup-logic";
 import type { Problem } from "../settings/problem";
+import type { StationKind } from "../../../shared/api-types";
 
 interface NameModalProps {
   title: string;
@@ -39,14 +41,26 @@ interface NameModalProps {
    * one is set; a course has none.
    */
   flow?: StationFlow | "new" | null;
-  /** Saves it: a station's timing, or null to leave the minutes as they are; its flow as shown, or null for a course. */
-  onSave: (name: string, code: string, timing: StationTiming | null, flow: StationFlow | null) => Promise<void>;
+  /**
+   * A station's kind (ADR-453): "new" asks for it, a station's own is said
+   * and kept (it never changes), and a course has none.
+   */
+  kind?: StationKind | "new" | null;
+  /**
+   * Saves it: a station's timing, or null to leave the minutes as they are;
+   * its flow as shown, or null for a course or an expo; its kind, for a new
+   * station.
+   */
+  onSave: (name: string, code: string, timing: StationTiming | null, flow: StationFlow | null, kind: StationKind | null) => Promise<void>;
   onClose: () => void;
 }
 
-export function NameModal({ title, initial, code, timing = null, flow = null, onSave, onClose }: NameModalProps) {
+export function NameModal({ title, initial, code, timing = null, flow = null, kind = null, onSave, onClose }: NameModalProps) {
   const [name, setName] = useState(initial);
   const [chosen, setChosen] = useState("");
+  const [chosenKind, setChosenKind] = useState<StationKind>(kind && kind !== "new" ? kind : "prep");
+  // An expo makes nothing, so it has no Preparing to skip and no dishes to finish (ADR-453).
+  const expo = chosenKind === "expo";
   // Set by a switch, or the station's own; until then a new station's follows the code it will have.
   const [flowSet, setFlowSet] = useState<StationFlow | null>(flow && flow !== "new" ? flow : null);
   const shown = flow ? (flowSet ?? defaultFlow(codeOf(chosen, name))) : null;
@@ -67,7 +81,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, on
     }
     setBusy(true);
     try {
-      await onSave(name.trim(), chosen.trim(), times ? times.timing : null, shown);
+      await onSave(name.trim(), chosen.trim(), times ? times.timing : null, expo ? null : shown, kind === "new" ? chosenKind : null);
       onClose();
     } catch (err) {
       setProblem(setupProblemOf(err));
@@ -122,6 +136,22 @@ export function NameModal({ title, initial, code, timing = null, flow = null, on
           Its code, <span className="font-mono">{code.value}</span>, never changes.
         </p>
       )}
+      {kind === "new" && (
+        <div className="flex flex-col gap-1.5">
+          <Choice
+            label="What it is"
+            value={chosenKind}
+            options={(["prep", "expo"] as const).map((k) => ({ value: k, label: kindWords[k].label }))}
+            onChange={(k) => {
+              setChosenKind(k);
+              setProblem(null);
+            }}
+            error={on("kind")}
+          />
+          <p className="text-sm text-fg-muted">{kindWords[chosenKind].hint} It cannot be changed later.</p>
+        </div>
+      )}
+      {kind === "expo" && <p className="text-sm text-fg-muted">An expo. {kindWords.expo.hint}</p>}
       {timing && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-base font-semibold">On its kitchen display</legend>
@@ -163,7 +193,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, on
               )}
             </Field>
           </div>
-          {shown && (
+          {shown && !expo && (
             <div className="flex flex-col">
               <Switch
                 layout="row"
@@ -207,12 +237,14 @@ interface RetireModalProps {
 
 export function RetireModal({ kind, row, rows, onRetire, onClose }: RetireModalProps) {
   const options = destinations(rows, row.id);
+  // An expo makes nothing and prints nothing (ADR-453): it carries nothing to move, and retires alone.
+  const expo = row.kind === "expo";
   // A course with no items has nowhere to send anything, and asks nothing.
-  const asks = row.items > 0 || kind === "station";
+  const asks = !expo && (row.items > 0 || kind === "station");
   const [moveTo, setMoveTo] = useState(0);
   const [problem, setProblem] = useState<Problem<SetupField> | null>(null);
   const [busy, setBusy] = useState(false);
-  const onlyOne = options.length === 0;
+  const onlyOne = !expo && options.length === 0;
 
   const confirm = async () => {
     const refused = retireProblem(row, moveTo, kind);
@@ -250,9 +282,11 @@ export function RetireModal({ kind, row, rows, onRetire, onClose }: RetireModalP
         ) : (
           <>
             <p className="text-base">
-              {kind === "station"
-                ? "It stops taking new items and tickets. If it prints on a printer, the printer goes to the station you choose when that one has none."
-                : "It leaves the order screen. Orders already rung up keep the course they copied."}{" "}
+              {expo
+                ? "Its display stops showing every station's tickets. Nothing is made here, so nothing moves."
+                : kind === "station"
+                  ? "It stops taking new items and tickets. If it prints on a printer, the printer goes to the station you choose when that one has none."
+                  : "It leaves the order screen. Orders already rung up keep the course they copied."}{" "}
               {row.items > 0 ? `${itemsText(row.items)} ${row.items === 1 ? "is" : "are"} ${kind === "station" ? "made" : "served"} here.` : ""}
             </p>
             {asks && (

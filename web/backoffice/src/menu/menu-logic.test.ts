@@ -3,6 +3,7 @@ import { ApiError } from "../../../shared/api";
 import type { EditorItem, MenuEditor } from "../../../shared/api-types";
 import {
   choices,
+  madeAt,
   cleanShortcode,
   dietOptions,
   formChanged,
@@ -48,8 +49,8 @@ const menu: MenuEditor = {
   currency: "INR",
   needs_hsn: false,
   stations: [
-    { id: 1, code: "bar", name: "Bar", active: false, warn_minutes: 3, late_minutes: 6, skip_preparing: false, ready_when_done: false },
-    { id: 2, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15, skip_preparing: false, ready_when_done: false },
+    { id: 1, code: "bar", name: "Bar", active: false, warn_minutes: 3, late_minutes: 6, skip_preparing: false, ready_when_done: false, kind: "prep" },
+    { id: 2, code: "kitchen", name: "Kitchen", active: true, warn_minutes: 8, late_minutes: 15, skip_preparing: false, ready_when_done: false, kind: "prep" },
   ],
   courses: [{ id: 1, number: 1, name: "Mains", active: true }],
   tax_classes: [
@@ -107,6 +108,13 @@ describe("rateText and taxClassText", () => {
     expect(taxClassText({ id: 3, name: "Restaurant 5%", rate: 5000, exempt: false, active: true })).toBe("Restaurant 5%");
     expect(taxClassText({ id: 4, name: "Exempt", rate: 0, exempt: true, active: true })).toBe("Exempt");
     expect(taxClassText({ id: 5, name: "Food 5%", rate: 18000, exempt: false, active: true })).toBe("Food 5%, 18%");
+  });
+});
+
+describe("madeAt", () => {
+  it("offers every station but an expo, which makes nothing (ADR-453)", () => {
+    const stations = [...menu.stations, { ...menu.stations[0]!, id: 9, name: "Pass", kind: "expo" as const }];
+    expect(madeAt(stations).map((s) => s.name)).toEqual(menu.stations.map((s) => s.name));
   });
 });
 

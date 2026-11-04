@@ -166,6 +166,56 @@ func (q *Queries) DeleteOrderTables(ctx context.Context, orderID int64) error {
 	return err
 }
 
+const expoOrders = `-- name: ExpoOrders :many
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = ?1
+  AND (st.status = 'fired' OR (st.status = 'ready' AND st.ready_at >= ?2))
+GROUP BY st.order_id, o.public_id
+ORDER BY MIN(st.sent_at), st.order_id
+LIMIT ?3
+`
+
+type ExpoOrdersParams struct {
+	VenueID    int64
+	ReadySince sql.NullTime
+	MaxOrders  int64
+}
+
+type ExpoOrdersRow struct {
+	OrderID  int64
+	PublicID string
+}
+
+// The orders with a ticket at any station still in the kitchen, or on the
+// pass since a time (ADR-453): what an expo calls and serves, the one sent
+// longest ago first. Capped by order, not by ticket, so an order is never
+// half on the board: its tickets are read from the order. A served ticket
+// is collected, and on no pass.
+func (q *Queries) ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error) {
+	rows, err := q.db.QueryContext(ctx, expoOrders, arg.VenueID, arg.ReadySince, arg.MaxOrders)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ExpoOrdersRow{}
+	for rows.Next() {
+		var i ExpoOrdersRow
+		if err := rows.Scan(&i.OrderID, &i.PublicID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const nextOrderNumber = `-- name: NextOrderNumber :one
 INSERT INTO order_numbers (venue_id, trading_day, last)
 VALUES (?1, ?2, 1)

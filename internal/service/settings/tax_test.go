@@ -219,7 +219,7 @@ func menuFixture(t *testing.T, d *db.DB, classID int64, hsns ...string) []int64 
 		if err != nil {
 			return err
 		}
-		st, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, CreatedAt: now, UpdatedAt: now})
+		st, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, Kind: "prep", CreatedAt: now, UpdatedAt: now})
 		if err != nil {
 			return err
 		}

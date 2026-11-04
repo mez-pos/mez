@@ -107,6 +107,7 @@ var orderErrors = []struct {
 
 	// What the order itself refuses.
 	{order.ErrTicketNotFound, http.StatusNotFound, CodeTicketNotFound},
+	{svcorder.ErrNotExpo, http.StatusNotFound, CodeNotFound},
 	{order.ErrTableMismatch, http.StatusConflict, CodeTableMoved},
 	{order.ErrTableAlreadyAt, http.StatusConflict, CodeTableAlreadyAt},
 	{order.ErrTableNotJoined, http.StatusConflict, CodeTableNotJoined},

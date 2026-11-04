@@ -304,7 +304,20 @@ touches it builds that repository too.
     - [ ] **14b2b - The Expo board.** The station kind (migration, the
       stations card, no item made there), its board (every order with a
       ticket in the kitchen or on the pass, each line's station and
-      state), Served with its Undo, the venue's stream.
+      state), Served with its Undo, the venue's stream. Split in two
+      (2026-11-04): the kind and the board's read are the server's and
+      the back office's; the board is a screen of its own.
+      - [x] **14b2b1 - The expo station.** A station's kind, prep or expo,
+        chosen when it is made (migration; the stations card's form and
+        rows); no item made at an expo (the item form, the server, a
+        retired station's items not moved to one); the expo's board read
+        on the server (every order with a ticket in the kitchen or on the
+        pass, its tickets with their stations, lines and states). **Done
+        2026-11-04 (ADR-453).**
+      - [ ] **14b2b2 - The Expo board.** The screen: an order a card, its
+        dishes by station and state, one Served naming what it shows on
+        the pass, its five-second Undo; the venue's stream; a display
+        chooses an expo station as any other.
   - [ ] **14b3 - The done drawer.** The tickets marked ready today past
     the recall window, opened from the foot.
 - [ ] **Task 15 - The receipt.** FSSAI in settings and on every bill; the

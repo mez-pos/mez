@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"maps"
 	"net/http"
 	"slices"
 	"time"
@@ -28,6 +29,7 @@ type Kitchen interface {
 	Serve(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ServeTickets) (svcorder.Result, error)
 	Unserve(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ServeTickets) (svcorder.Result, error)
 	Board(ctx context.Context, venueID int64, station string) (svcorder.Board, error)
+	Expo(ctx context.Context, venueID int64, station string) (svcorder.ExpoBoard, error)
 }
 
 // kitchenLineResponse is a line as the pass reads it: what to make.
@@ -143,6 +145,37 @@ type kitchenBoardResponse struct {
 	ReadyWhenDone bool `json:"ready_when_done"`
 }
 
+// expoOrderResponse is one order on the expo's board (ADR-453): its tickets
+// in the kitchen or on the pass, every station's, in the order sent. Each
+// carries the order's table, number and notes, as a station's ticket does.
+type expoOrderResponse struct {
+	OrderID string                  `json:"order_id"`
+	Tickets []kitchenTicketResponse `json:"tickets"`
+}
+
+// expoStationResponse names a station by its code, for "Kitchen · Ready".
+type expoStationResponse struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+// expoBoardResponse is the expo's board: the orders with a ticket in the
+// kitchen or on the pass, the one sent longest ago first.
+type expoBoardResponse struct {
+	Station string              `json:"station"`
+	Orders  []expoOrderResponse `json:"orders"`
+	// More is true when more orders wait than the board reads: the newest
+	// are left off whole.
+	More     bool                  `json:"more"`
+	Stations []expoStationResponse `json:"stations"`
+	// RecallMinutes is how long a ticket stays on the pass, here as on its
+	// station's board; WarnAfterMinutes and LateAfterMinutes are the expo
+	// station's own (ADR-447).
+	RecallMinutes    int64 `json:"recall_minutes"`
+	WarnAfterMinutes int64 `json:"warn_after_minutes"`
+	LateAfterMinutes int64 `json:"late_after_minutes"`
+}
+
 func (s *Server) mountKitchen(mux *http.ServeMux) {
 	if s.devices == nil || s.orders == nil {
 		return
@@ -153,6 +186,8 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	// Seeing the board and moving its tickets are two permissions for a
 	// person (ADR-180); a kitchen display does both.
 	handle("GET /api/v1/kitchen/{station}/tickets", auth.PermKitchenView, s.kitchenBoard)
+	// The expo's board: every station's tickets in the kitchen or on the pass, a table's together (ADR-453).
+	handle("GET /api/v1/kitchen/{station}/expo", auth.PermKitchenView, s.expoBoard)
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start", auth.PermKitchenWork, s.kitchenMove(s.orders.Start))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump", auth.PermKitchenWork, s.kitchenMove(s.orders.Bump))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall", auth.PermKitchenWork, s.kitchenMove(s.orders.Recall))
@@ -200,6 +235,33 @@ func (s *Server) kitchenAccess(p auth.Permission, next http.HandlerFunc) http.Ha
 
 func (s *Server) kitchenBoard(w http.ResponseWriter, r *http.Request) {
 	s.writeBoard(w, r, r.PathValue("station"))
+}
+
+// expoBoard answers with the expo's board, timed by the station named.
+func (s *Server) expoBoard(w http.ResponseWriter, r *http.Request) {
+	station := r.PathValue("station")
+	board, err := s.orders.Expo(r.Context(), Meta(r).VenueID, station)
+	if err != nil {
+		s.writeOrderError(w, r, err)
+		return
+	}
+	out := expoBoardResponse{
+		Station: station, Orders: make([]expoOrderResponse, 0, len(board.Orders)), More: board.More, Stations: make([]expoStationResponse, 0, len(board.Stations)),
+		RecallMinutes:    int64(svcorder.RecallWindow / time.Minute),
+		WarnAfterMinutes: int64(board.WarnAfter / time.Minute),
+		LateAfterMinutes: int64(board.LateAfter / time.Minute),
+	}
+	for _, o := range board.Orders {
+		eo := expoOrderResponse{OrderID: o.PublicID, Tickets: make([]kitchenTicketResponse, 0, len(o.Tickets))}
+		for _, bt := range o.Tickets {
+			eo.Tickets = append(eo.Tickets, kitchenTicket(bt, board.Tables, board.Staff))
+		}
+		out.Orders = append(out.Orders, eo)
+	}
+	for _, code := range slices.Sorted(maps.Keys(board.Stations)) {
+		out.Stations = append(out.Stations, expoStationResponse{Code: code, Name: board.Stations[code]})
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }
 
 // kitchenLine marks a dish on a ticket done, or not (ADR-449), and answers

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -106,6 +107,9 @@ type stationResponse struct {
 	ID   int64  `json:"id"`
 	Code string `json:"code"`
 	Name string `json:"name"`
+	// Kind is prep or expo (ADR-453): a display chosen for an expo shows
+	// the Expo's board, and no item is made at one.
+	Kind kitchen.StationKind `json:"kind"`
 }
 
 type courseResponse struct {
@@ -192,7 +196,7 @@ func toMenuResponse(m menu.Menu) menuResponse {
 		ModifierGroups: make([]modifierGroupResponse, len(m.Groups)),
 	}
 	for i, st := range m.Stations {
-		out.Stations[i] = stationResponse{ID: st.ID, Code: st.Code, Name: st.Name}
+		out.Stations[i] = stationResponse{ID: st.ID, Code: st.Code, Name: st.Name, Kind: kitchen.StationKind(st.Kind)}
 	}
 	for i, c := range m.Courses {
 		out.Courses[i] = courseResponse{ID: c.ID, Number: c.Number, Name: c.Name}

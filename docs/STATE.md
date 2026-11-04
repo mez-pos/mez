@@ -50,7 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
+**Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
+14b2b is split in two (the station; its board). A station's kind, prep
+or expo, chosen when it is made (migration 00065; "What it is" on Add a
+station, no switches for an expo, its row "Expo: every station's
+tickets"); an expo makes nothing (no item made or moved there, nor
+offered on the item form or Retire); the expo's board read on the server,
+`GET /api/v1/kitchen/{station}/expo` (`order.Expo`): every order with a
+ticket in the kitchen or on the pass, its tickets with their stations.
+Before it, **Phase 19, Task 14b2a: Served**, 2026-11-04 (ADR-452). Task 14b2 is
 split in two (Served on the server; the Expo's board). A `ticket.served`
 event (served, or back on the pass) takes a ticket from the pass to
 collected; one command serves an order's tickets it names, at every
@@ -59,28 +67,19 @@ naming what to put back). The index keeps it (migration
 00064), so a served ticket leaves every pass; the till's rail, the course
 view, the waiter's items and a fifth step on the waiter's Order status
 say Served.
-Before it, **Phase 19, Task 14b1: a station's flow**, 2026-11-04 (ADR-451). Task 14b
-is split in three (the station's flow; the Expo station; the done
-drawer). Skip preparing is the station's, not the screen's (KDS-20), and
-beside it "Ready when every dish is done": the tap on a ticket's last
-dish puts it on the pass in the same command (`State.LastDish`, tested),
-with the board's "marked ready · Undo". Both on the back office's
-stations card under the minutes (migration 00063; the `bar` skips
-Preparing to start with); the kitchen's foot loses its switch.
 
 ## Next task
 
-**Phase 19, Task 14b2b: the Expo board.** A station kind, expo
-(migration, the stations card beside its flow, ADR-451's
-`SetupModals.tsx`; no item made there): its board is every order with a
-ticket in the kitchen or on the pass, each line with its station and
-state ("Kitchen · Ready", "Bar · Preparing", a dish done, ADR-449), and
-one **Served** per order (ADR-452's `.../served`, naming the tickets of
-it the board shows on the pass; `State.OnThePass` is there for the
-board) with a five-second Undo (`.../unserved` naming what it took);
-it listens to the venue's stream, not one station's. Then 14b3, the done
+**Phase 19, Task 14b2b2: the Expo board.** The screen for a display
+chosen for an expo station (the menu's stations carry `kind`, ADR-453):
+`GET /api/v1/kitchen/{station}/expo` (an order a card, its tickets with
+their stations, lines, a dish done, ADR-449), each dish by its station
+and state ("Kitchen · Ready", "Bar · Preparing"), one **Served** per
+order naming the tickets it shows on the pass (ADR-452's `.../served`)
+with a five-second Undo (`.../unserved` naming what it took); it listens
+to the venue's stream (`venue`), not one station's. Then 14b3, the done
 drawer, then a beta: the till and the kitchen in the new language. The
-walks are in the scratchpad of session 2fbf9f7d (`served14.mjs`,
+walks are in the scratchpad of session 2fbf9f7d (`expo14.mjs`, `served14.mjs`,
 `flow14.mjs`, `lines14.mjs`; the demo's tables all have orders: use a
 seated table's).
 

@@ -4,7 +4,7 @@
 // The server checks everything again (ADR-134); what is checked here costs
 // nothing. No React in this file, so all of it is tested directly.
 
-import type { CourseRetiredResponse, MenuEditor, StationRetiredResponse } from "../../../shared/api-types";
+import type { CourseRetiredResponse, MenuEditor, StationKind, StationRetiredResponse } from "../../../shared/api-types";
 import { problemWith, type Problem } from "../settings/problem";
 
 /** A station or a course as a row of its list. */
@@ -20,7 +20,15 @@ export interface SetupRow {
   timing?: StationTiming;
   /** How a station's tickets move on its board (ADR-451); a course has none. */
   flow?: StationFlow;
+  /** A station's kind (ADR-453): prep makes items, an expo makes none and sees every station's tickets. */
+  kind?: StationKind;
 }
+
+/** What a station's kind means, as its form says it and its row. */
+export const kindWords: Readonly<Record<StationKind, { label: string; hint: string }>> = {
+  prep: { label: "Makes items", hint: "Tickets are sent here to be made, on its own display and printer." },
+  expo: { label: "Expo", hint: "Makes nothing: sees every station's tickets, a table's together, and serves them from the pass." },
+};
 
 /** How a station's tickets move on its board (ADR-451), kept on the station, not on each screen (KDS-20). */
 export interface StationFlow {
@@ -111,6 +119,7 @@ export function stationRows(menu: MenuEditor): SetupRow[] {
     items: menu.items.filter((i) => i.station_id === s.id).length,
     timing: { warn: s.warn_minutes, late: s.late_minutes },
     flow: { skipPreparing: s.skip_preparing, readyWhenDone: s.ready_when_done },
+    kind: s.kind,
   }));
 }
 
@@ -126,7 +135,8 @@ export function courseRows(menu: MenuEditor): SetupRow[] {
 
 /** The rows an item can move to when one retires: in service, and not itself. */
 export function destinations(rows: readonly SetupRow[], leaving: number): SetupRow[] {
-  return rows.filter((r) => r.active && r.id !== leaving);
+  // An expo takes no items (ADR-453).
+  return rows.filter((r) => r.active && r.id !== leaving && r.kind !== "expo");
 }
 
 /** "no items", "1 item", "7 items". */
@@ -156,8 +166,8 @@ export function courseRetiredText(name: string, to: { name: string } | null, r: 
   return parts.join(" ");
 }
 
-export type SetupField = "name" | "code" | "move_to" | "warn_minutes" | "late_minutes";
-const setupFields: readonly SetupField[] = ["name", "code", "move_to", "warn_minutes", "late_minutes"];
+export type SetupField = "name" | "code" | "kind" | "move_to" | "warn_minutes" | "late_minutes";
+const setupFields: readonly SetupField[] = ["name", "code", "kind", "move_to", "warn_minutes", "late_minutes"];
 
 /** A failed request as words, under the field of the form it is about. */
 export const setupProblemOf = (err: unknown): Problem<SetupField> => problemWith(err, setupFields);

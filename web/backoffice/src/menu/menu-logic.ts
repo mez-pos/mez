@@ -72,6 +72,11 @@ export function courseText(c: EditorCourse): string {
   return `${c.number} ${c.name}`;
 }
 
+/** The stations an item may be made at: not an expo, which makes nothing (ADR-453). */
+export function madeAt<T extends { kind: string }>(stations: readonly T[]): T[] {
+  return stations.filter((s) => s.kind !== "expo");
+}
+
 /**
  * What a select may offer: the active rows, and the one already chosen even
  * if it has since been retired, so an old item's form still shows what it
@@ -116,7 +121,7 @@ export function newItemForm(menu: MenuEditor, categoryId: number): ItemForm {
     price: "",
     hsn: "",
     taxClassId: menu.tax_classes.find((t) => t.active)?.id ?? 0,
-    stationId: menu.stations.find((s) => s.active)?.id ?? 0,
+    stationId: madeAt(menu.stations).find((s) => s.active)?.id ?? 0,
     courseId: menu.courses.find((c) => c.active)?.id ?? 0,
     description: "",
     diet: "",

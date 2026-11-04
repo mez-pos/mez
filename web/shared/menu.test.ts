@@ -24,7 +24,7 @@ const menu: MenuResponse = {
   till_fast_cash: false,
   till_receipt: "print",
   till_next_order_seconds: 8,
-  stations: [{ id: 1, code: "bar", name: "Bar" }],
+  stations: [{ id: 1, code: "bar", name: "Bar", kind: "prep" }],
   courses: [{ id: 1, number: 1, name: "First" }],
   categories: [
     { id: 10, name: "Coffee" },

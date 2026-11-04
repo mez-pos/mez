@@ -158,6 +158,21 @@ WHERE st.venue_id = sqlc.arg(venue_id) AND st.station = sqlc.arg(station)
 ORDER BY st.sent_at, st.order_id, st.ticket_seq
 LIMIT sqlc.arg(max_tickets);
 
+-- name: ExpoOrders :many
+-- The orders with a ticket at any station still in the kitchen, or on the
+-- pass since a time (ADR-453): what an expo calls and serves, the one sent
+-- longest ago first. Capped by order, not by ticket, so an order is never
+-- half on the board: its tickets are read from the order. A served ticket
+-- is collected, and on no pass.
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = sqlc.arg(venue_id)
+  AND (st.status = 'fired' OR (st.status = 'ready' AND st.ready_at >= sqlc.arg(ready_since)))
+GROUP BY st.order_id, o.public_id
+ORDER BY MIN(st.sent_at), st.order_id
+LIMIT sqlc.arg(max_orders);
+
 -- name: StationDay :many
 -- Every ticket a station was sent since a time, in the order they were sent:
 -- what its day's figures are added up from (ADR-178). A busy station is a

@@ -114,7 +114,8 @@ below.
 
 - **Stations**, a card: "Where an item is made: each station has its own
   kitchen display, and prints on the printer you set for it under
-  Printers." One row per station: its name, its code, how many items are
+  Printers. An expo makes nothing: its display sees every station's
+  tickets." One row per station: its name, its code, how many items are
   made there, its two times ("Waiting at 8 min, late at 15") and what its
   board does that a kitchen's does not ("No Preparing · Ready with the
   last dish", ADR-451), then
@@ -130,7 +131,15 @@ below.
   made in a minute.") and **Ready when every dish is done** ("The tap on a
   ticket's last dish puts it on the pass."). A new station's follow the
   code it will have, `bar` with Skip preparing on, until one is set; the
-  form sends what it shows. A course's form is its name alone (**Rename**).
+  form sends what it shows. **Add a station** also asks **What it is**
+  (Task 14b2b1, ADR-453): **Makes items**, or **Expo** ("Makes nothing:
+  sees every station's tickets, a table's together, and serves them from
+  the pass. It cannot be changed later."); an expo's form has its minutes
+  and no switches, its Edit says "An expo." with what it does, and its
+  row says "Expo: every station's tickets" in place of its items. An
+  expo is never offered where an item is made (the item form's Made at)
+  nor where a retired station's items go, nor under Printers; retiring
+  one asks nothing. A course's form is its name alone (**Rename**).
 - **Courses**, the same: "When an item is fired: course 1 first, then the
   table asks for the next." A course's number follows its place.
 - **A new venue starts with one of each** (ADR-400): a Kitchen (code

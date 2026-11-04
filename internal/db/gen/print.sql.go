@@ -700,7 +700,7 @@ func (q *Queries) SetPrinterActive(ctx context.Context, arg SetPrinterActivePara
 
 const setStationPrinter = `-- name: SetStationPrinter :execrows
 UPDATE stations SET printer_id = ?1, updated_at = ?2
-WHERE venue_id = ?3 AND code = ?4 AND active = 1
+WHERE venue_id = ?3 AND code = ?4 AND active = 1 AND kind = 'prep'
 `
 
 type SetStationPrinterParams struct {
@@ -710,6 +710,7 @@ type SetStationPrinterParams struct {
 	Code      string
 }
 
+// A station in service that makes items: an expo is no station to print for.
 func (q *Queries) SetStationPrinter(ctx context.Context, arg SetStationPrinterParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, setStationPrinter,
 		arg.PrinterID,
@@ -751,7 +752,7 @@ func (q *Queries) StationPrinter(ctx context.Context, arg StationPrinterParams) 
 const stationsWithPrinters = `-- name: StationsWithPrinters :many
 SELECT code, name, printer_id
 FROM stations
-WHERE venue_id = ? AND active = 1
+WHERE venue_id = ? AND active = 1 AND kind = 'prep'
 ORDER BY sort_order, id
 `
 
@@ -761,6 +762,9 @@ type StationsWithPrintersRow struct {
 	PrinterID sql.NullInt64
 }
 
+// The stations a printer may print for: those in service that make items.
+// Nothing is sent to an expo, so a printer of its would print nothing
+// (ADR-453).
 func (q *Queries) StationsWithPrinters(ctx context.Context, venueID int64) ([]StationsWithPrintersRow, error) {
 	rows, err := q.db.QueryContext(ctx, stationsWithPrinters, venueID)
 	if err != nil {

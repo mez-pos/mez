@@ -59,6 +59,9 @@ type Station struct {
 	ID   int64
 	Code string
 	Name string
+	// Kind is prep or expo (ADR-453): an expo makes nothing, and a display
+	// chosen for one shows the Expo's board.
+	Kind string
 }
 
 // Course is a numbered course.

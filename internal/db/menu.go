@@ -192,7 +192,7 @@ func assembleMenu(version int64, currency string, r menuRows) (menu.Menu, error)
 	stations := make(map[int64]string, len(r.stations))
 	for _, s := range r.stations {
 		stations[s.ID] = s.Code
-		m.Stations = append(m.Stations, menu.Station{ID: s.ID, Code: s.Code, Name: s.Name})
+		m.Stations = append(m.Stations, menu.Station{ID: s.ID, Code: s.Code, Name: s.Name, Kind: s.Kind})
 	}
 	courses := make(map[int64]int64, len(r.courses))
 	for _, c := range r.courses {

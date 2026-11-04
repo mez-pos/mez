@@ -22,7 +22,7 @@ func TestPrintersOverHTTP(t *testing.T) {
 	w := newTill(t)
 	ctx := context.Background()
 	if err := w.db.WriteTx(ctx, func(q *gen.Queries) error {
-		_, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, CreatedAt: seededAt, UpdatedAt: seededAt})
+		_, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, Kind: "prep", CreatedAt: seededAt, UpdatedAt: seededAt})
 		return err
 	}); err != nil {
 		t.Fatal(err)

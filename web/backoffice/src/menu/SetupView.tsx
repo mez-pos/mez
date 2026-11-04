@@ -56,7 +56,12 @@ export function SetupView({ menu, api, onProblem }: SetupViewProps) {
     <div className="flex max-w-4xl flex-col gap-6">
       <SetupCard
         title="Stations"
-        description={<>Where an item is made: each station has its own kitchen display, and prints on the printer you set for it under Printers.</>}
+        description={
+          <>
+            Where an item is made: each station has its own kitchen display, and prints on the printer you set for it under Printers. An expo makes nothing: its
+            display sees every station&apos;s tickets.
+          </>
+        }
         addLabel="Add a station"
         empty={mirror ? "No stations yet." : "No stations yet. Add the first, then the items made there."}
         rows={stations}
@@ -116,11 +121,13 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
         // Left empty, the server gives a new station its code's times (ADR-447); its flow is sent as shown (ADR-451).
         timing={what === "station" ? "new" : null}
         flow={what === "station" ? "new" : null}
-        onSave={async (name, code, timing, flow) => {
+        kind={what === "station" ? "new" : null}
+        onSave={async (name, code, timing, flow, kind) => {
           await (what === "station"
             ? api.createStation({
                 code,
                 name,
+                ...(kind ? { kind } : {}),
                 ...(timing ? { warn_minutes: timing.warn, late_minutes: timing.late } : {}),
                 ...(flow ? { skip_preparing: flow.skipPreparing, ready_when_done: flow.readyWhenDone } : {}),
               })
@@ -140,6 +147,7 @@ function EditingModal({ editing, rows, api, onDone, onClose }: EditingModalProps
         code={what === "station" ? { mode: "fixed", value: row.tag } : null}
         timing={what === "station" ? (row.timing ?? null) : null}
         flow={what === "station" ? (row.flow ?? null) : null}
+        kind={what === "station" ? (row.kind ?? null) : null}
         onSave={async (name, _code, timing, flow) => {
           await (what === "station" ? api.renameStation(row.id, name, timing, flow) : api.renameCourse(row.id, name));
           onDone("Saved.");

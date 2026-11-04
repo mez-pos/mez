@@ -224,17 +224,24 @@ type SlowDish struct {
 // defaults for a station the venue does not have, so a board left on one
 // still times.
 func stationSettings(ctx context.Context, q *gen.Queries, venueID int64, station string) (kitchen.Settings, error) {
+	set, _, err := stationOf(ctx, q, venueID, station)
+	return set, err
+}
+
+// stationOf is a station's settings and its kind, by its code; found is
+// false for a code the venue does not have, whose settings are its code's.
+func stationOf(ctx context.Context, q *gen.Queries, venueID int64, station string) (set kitchen.Settings, kind kitchen.StationKind, err error) {
 	row, err := q.StationSettingsByCode(ctx, gen.StationSettingsByCodeParams{VenueID: venueID, Code: station})
 	if errors.Is(err, sql.ErrNoRows) {
-		return kitchen.DefaultSettings(station), nil
+		return kitchen.DefaultSettings(station), "", nil
 	}
 	if err != nil {
-		return kitchen.Settings{}, fmt.Errorf("reading the %q station's settings: %w", station, err)
+		return kitchen.Settings{}, "", fmt.Errorf("reading the %q station's settings: %w", station, err)
 	}
 	return kitchen.Settings{
 		Timing: kitchen.Timing{WarnMinutes: row.WarnMinutes, LateMinutes: row.LateMinutes},
 		Flow:   kitchen.Flow{SkipPreparing: row.SkipPreparing, ReadyWhenDone: row.ReadyWhenDone},
-	}, nil
+	}, kitchen.StationKind(row.Kind), nil
 }
 
 // Board reads a station's tickets for its display.
@@ -251,31 +258,20 @@ func (s *Service) Board(ctx context.Context, venueID int64, station string) (Boa
 	if err != nil {
 		return Board{}, fmt.Errorf("reading the %q board: %w", station, err)
 	}
-	tables, err := q.TablesForVenue(ctx, venueID)
-	if err != nil {
-		return Board{}, fmt.Errorf("reading the tables: %w", err)
-	}
-	staff, err := q.StaffNamesForVenue(ctx, venueID)
-	if err != nil {
-		return Board{}, fmt.Errorf("reading the staff: %w", err)
-	}
 	set, err := stationSettings(ctx, q, venueID, station)
 	if err != nil {
 		return Board{}, err
 	}
 	out := Board{
-		Tickets: make([]BoardTicket, 0, len(rows)), Tables: make(map[int64]string, len(tables)), Staff: make(map[int64]string, len(staff)),
+		Tickets:   make([]BoardTicket, 0, len(rows)),
 		WarnAfter: time.Duration(set.WarnMinutes) * time.Minute, LateAfter: time.Duration(set.LateMinutes) * time.Minute,
 		Flow: set.Flow,
 	}
-	for _, st := range staff {
-		out.Staff[st.ID] = st.Name
+	if out.Tables, out.Staff, err = names(ctx, q, venueID); err != nil {
+		return Board{}, err
 	}
 	if out.Day.DayStats, err = s.stationDay(ctx, q, v, venueID, station); err != nil {
 		return Board{}, err
-	}
-	for _, t := range tables {
-		out.Tables[t.ID] = t.Name
 	}
 	orders := map[int64]order.State{}
 	for _, r := range rows {

@@ -291,6 +291,10 @@ export type TicketStatus =
   | 'ready'
   | 'collected';
 
+export type StationKind =
+  | 'prep'
+  | 'expo';
+
 export type ShiftStatus =
   | 'open'
   | 'closed';
@@ -2133,6 +2137,7 @@ export interface EditorStation {
   late_minutes: number;
   skip_preparing: boolean;
   ready_when_done: boolean;
+  kind: StationKind;
 }
 
 export interface EditorCourse {
@@ -2196,6 +2201,7 @@ export interface EditorModifier {
 export interface StationInput {
   code: string;
   name: string;
+  kind?: StationKind;
   warn_minutes?: number;
   late_minutes?: number;
   skip_preparing?: boolean;
@@ -3167,6 +3173,26 @@ export interface KitchenBoardResponse {
   ready_when_done: boolean;
 }
 
+export interface ExpoOrderResponse {
+  order_id: string;
+  tickets: KitchenTicketResponse[];
+}
+
+export interface ExpoStationResponse {
+  code: string;
+  name: string;
+}
+
+export interface ExpoBoardResponse {
+  station: string;
+  orders: ExpoOrderResponse[];
+  more: boolean;
+  stations: ExpoStationResponse[];
+  recall_minutes: number;
+  warn_after_minutes: number;
+  late_after_minutes: number;
+}
+
 export interface CreditSelection {
   lines?: CreditItem[];
   amount?: Money;
@@ -3245,6 +3271,7 @@ export interface StationResponse {
   id: number;
   code: string;
   name: string;
+  kind: StationKind;
 }
 
 export interface CourseResponse {

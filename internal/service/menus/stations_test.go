@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
+	"github.com/mez-pos/mez/internal/domain/menu"
 )
 
 // station makes an active station of the venue through the service.
@@ -105,7 +107,7 @@ func TestCreateAStation(t *testing.T) {
 	e := w.editor(t, plain)
 	got, _ := stationByID(e, juice)
 	// A juice bar is not "bar": a station's minutes are its owner's to set (ADR-447).
-	if got != (Station{ID: juice, Code: "juice-bar", Name: "Juice Bar", Active: true, WarnMinutes: 8, LateMinutes: 15}) {
+	if got != (Station{ID: juice, Code: "juice-bar", Name: "Juice Bar", Active: true, WarnMinutes: 8, LateMinutes: 15, Kind: kitchen.StationPrep}) {
 		t.Errorf("juice = %+v: the code comes from the name, the name is trimmed", got)
 	}
 	if got, _ := stationByID(e, pastry); got.Code != "cakes" {
@@ -498,5 +500,82 @@ func TestAStationKeepsItsFlow(t *testing.T) {
 	}
 	if skip, _ := flow(juice); !skip {
 		t.Error("a refused edit turned Preparing back on")
+	}
+}
+
+// An expo (ADR-453): a station that makes nothing. Its kind is chosen when it
+// is made and kept; no item is made there, a retired station's items do not
+// go to it, a venue keeps a station that makes items, and an import does not
+// offer it.
+func TestAnExpoStation(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	r := w.refs[plain] // the kitchen in service, the bar retired
+	if _, err := w.s.CreateStation(ctx, plain, StationInput{Name: "Line", Kind: "line"}); fieldOf(err) != "kind" {
+		t.Errorf("a kind there is not: %v", err)
+	}
+	pass, err := w.s.CreateStation(ctx, plain, StationInput{Name: "Pass", Kind: kitchen.StationExpo})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kindOf := func(id int64) kitchen.StationKind {
+		t.Helper()
+		st, ok := stationByID(w.editor(t, plain), id)
+		if !ok {
+			t.Fatalf("no station %d", id)
+		}
+		return st.Kind
+	}
+	if kindOf(pass) != kitchen.StationExpo || kindOf(r.kitchen) != kitchen.StationPrep {
+		t.Errorf("kinds: the pass %q, the kitchen %q", kindOf(pass), kindOf(r.kitchen))
+	}
+	// Kept: an edit cannot make an expo a prep station.
+	if err := w.s.RenameStation(ctx, plain, pass, StationInput{Name: "Expo", Kind: kitchen.StationPrep}); err != nil {
+		t.Fatal(err)
+	}
+	if kindOf(pass) != kitchen.StationExpo {
+		t.Error("an edit changed the expo's kind")
+	}
+
+	// No item is made at an expo, made there or moved there.
+	cat := w.category(t, plain, "Food")
+	at := w.item(plain, cat, "Dosa", 12000, "")
+	at.StationID = pass
+	if _, err := w.s.CreateItem(ctx, plain, at); fieldOf(err) != "station_id" {
+		t.Errorf("an item made at the expo: %v", err)
+	}
+	dosa := w.create(t, plain, w.item(plain, cat, "Dosa", 12000, ""))
+	if err := w.s.UpdateItem(ctx, plain, dosa, at); fieldOf(err) != "station_id" {
+		t.Errorf("an item moved to the expo: %v", err)
+	}
+
+	// The kitchen is the only station in service that makes items: the expo beside it does not count.
+	if _, err := w.s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: pass}); fieldOf(err) != "id" {
+		t.Errorf("the last station that makes items retired: %v", err)
+	}
+	juice := w.station(t, plain, "juice", "Juice")
+	if _, err := w.s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: pass}); fieldOf(err) != "move_to" {
+		t.Errorf("the kitchen's items moved to the expo: %v", err)
+	}
+	// The expo retires alone: it carries nothing, and is not what keeps the venue making.
+	if _, err := w.s.RetireStation(ctx, plain, pass, RetireInput{}); err != nil {
+		t.Errorf("the expo retired: %v", err)
+	}
+	if _, err := w.s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: juice}); err != nil {
+		t.Errorf("the kitchen retired to the juice bar: %v", err)
+	}
+
+	// An import offers the stations items are made at, and not the expo.
+	if err := w.s.RestoreStation(ctx, plain, pass); err != nil {
+		t.Fatal(err)
+	}
+	var offered menu.ImportVenue
+	if err := w.d.WriteTx(ctx, func(q *gen.Queries) error { return importChoices(ctx, q, plain, &offered) }); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range offered.Stations {
+		if c.ID == pass {
+			t.Errorf("an import offers the expo: %+v", offered.Stations)
+		}
 	}
 }

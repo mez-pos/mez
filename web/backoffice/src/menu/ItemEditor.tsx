@@ -26,6 +26,7 @@ import { ItemGroupsField } from "./ItemGroupsField";
 import { ItemPhotoField, type PhotoChange } from "./ItemPhotoField";
 import {
   choices,
+  madeAt,
   courseText,
   dietOptions,
   formChanged,
@@ -296,7 +297,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
             <Field label="Made at" hint="Stations are set up under Stations and courses." error={on("station_id")}>
               {(id, aria) => (
                 <Select id={id} {...aria} value={form.stationId} onChange={(stationId) => set({ stationId })}>
-                  {choices(menu.stations, form.stationId).map((s) => (
+                  {choices(madeAt(menu.stations), form.stationId).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.active ? s.name : `${s.name} (retired)`}
                     </option>

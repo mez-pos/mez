@@ -22,6 +22,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/shift"
@@ -496,6 +497,9 @@ func (s *Service) checkRefs(ctx context.Context, q *gen.Queries, venueID int64, 
 	}
 	if !station.Active {
 		return &Invalid{"station_id", "That station is retired. Choose another."}
+	}
+	if !kitchen.StationKind(station.Kind).Makes() {
+		return &Invalid{"station_id", "An expo makes nothing. Choose where it is made."}
 	}
 	course, err := q.CourseForEdit(ctx, gen.CourseForEditParams{VenueID: venueID, ID: in.CourseID})
 	if err != nil {

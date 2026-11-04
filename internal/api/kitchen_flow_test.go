@@ -72,7 +72,7 @@ func TestAStationsFlowOverHTTP(t *testing.T) {
 	// On: the first dish leaves it in the kitchen, the last puts it on the pass.
 	err = r.db.WriteTx(ctx, func(q *gen.Queries) error {
 		_, err := q.CreateStation(ctx, gen.CreateStationParams{
-			VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, ReadyWhenDone: true,
+			VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, ReadyWhenDone: true, Kind: "prep",
 			CreatedAt: time.Now().UTC(), UpdatedAt: time.Now().UTC(),
 		})
 		return err

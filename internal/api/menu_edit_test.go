@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/service/menus"
 )
 
@@ -30,7 +31,7 @@ func newEditorTill(t *testing.T) *editorTill {
 	m := &editorTill{till: w}
 	if err := w.db.WriteTx(ctx, func(q *gen.Queries) error {
 		var err error
-		if m.station, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {
+		if m.station, err = q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: "kitchen", Name: "Kitchen", WarnMinutes: 8, LateMinutes: 15, Kind: "prep", CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {
 			return err
 		}
 		if m.course, err = q.CreateCourse(ctx, gen.CreateCourseParams{VenueID: 1, Number: 1, Name: "Mains", CreatedAt: seededAt, UpdatedAt: seededAt}); err != nil {
@@ -445,6 +446,18 @@ func TestStationsAndCoursesOverHTTP(t *testing.T) {
 	if e.Stations[0].ID != bar || e.Stations[0].Name != "Juices" || e.Courses[0].ID != starters || e.Courses[0].Name != "Small plates" || e.Courses[0].Number != 1 {
 		t.Fatalf("after renaming and ordering: stations %+v, courses %+v", e.Stations, e.Courses)
 	}
+
+	// An expo (ADR-453): made as one, and no item is made there.
+	pass := m.edit(t, http.MethodPost, "/api/v1/menu/stations", `{"name":"Pass","kind":"expo"}`, http.StatusCreated)
+	if st := m.editor(t).Stations; st[len(st)-1].ID != pass || st[len(st)-1].Kind != kitchen.StationExpo || st[0].Kind != kitchen.StationPrep {
+		t.Errorf("the stations' kinds: %+v", st)
+	}
+	atPass := strings.Replace(m.itemBody(cat, "Chai", 3000), fmt.Sprintf(`"station_id":%d`, m.station), fmt.Sprintf(`"station_id":%d`, pass), 1)
+	if !strings.Contains(atPass, fmt.Sprintf(`"station_id":%d`, pass)) {
+		t.Fatalf("the item names no station to swap: %s", atPass)
+	}
+	m.edit(t, http.MethodPost, "/api/v1/menu/items", atPass, http.StatusUnprocessableEntity)
+	m.edit(t, http.MethodPost, fmt.Sprintf("/api/v1/menu/stations/%d/retire", pass), `{}`, http.StatusOK)
 
 	retire := func(path, body string) (int, map[string]any, Error) {
 		t.Helper()

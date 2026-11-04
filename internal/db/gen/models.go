@@ -489,6 +489,7 @@ type Station struct {
 	LateMinutes   int64
 	SkipPreparing bool
 	ReadyWhenDone bool
+	Kind          string
 }
 
 type StationTicket struct {

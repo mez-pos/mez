@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -183,6 +184,10 @@ func importChoices(ctx context.Context, q *gen.Queries, venueID int64, out *menu
 		return fmt.Errorf("menus: reading stations: %w", err)
 	}
 	for _, st := range stations {
+		// An expo makes nothing (ADR-453): a row naming it names no station an item may be made at.
+		if !kitchen.StationKind(st.Kind).Makes() {
+			continue
+		}
 		out.Stations = append(out.Stations, menu.ImportChoice{ID: st.ID, Name: st.Name, Also: st.Code, Active: st.Active})
 	}
 	courses, err := q.EditorCourses(ctx, venueID)

@@ -51,8 +51,10 @@ func newService(t *testing.T) (*Service, *db.DB, *queue) {
 				return err
 			}
 		}
-		for i, code := range []string{"kitchen", "bar"} {
-			if _, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: code, Name: code, SortOrder: int64(i), WarnMinutes: 8, LateMinutes: 15, CreatedAt: now, UpdatedAt: now}); err != nil {
+		for i, code := range []string{"kitchen", "bar", "pass"} {
+			// The pass is an expo (ADR-453): it makes nothing, and is no station to print for.
+			kind := map[bool]string{true: "expo", false: "prep"}[code == "pass"]
+			if _, err := q.CreateStation(ctx, gen.CreateStationParams{VenueID: 1, Code: code, Name: code, SortOrder: int64(i), WarnMinutes: 8, LateMinutes: 15, Kind: kind, CreatedAt: now, UpdatedAt: now}); err != nil {
 				return err
 			}
 		}
@@ -311,6 +313,7 @@ func TestPrinterLifecycle(t *testing.T) {
 		{"another venue's printer as the receipt printer", s.SetReceipt(ctx, 1, 1), ErrNotFound},
 		{"another venue's printer at a station", s.SetStation(ctx, 1, "bar", 1), ErrNotFound},
 		{"a station that does not exist", s.SetStation(ctx, 1, "pastry", kitchen), ErrNoStation},
+		{"an expo, which prints nothing", s.SetStation(ctx, 1, "pass", kitchen), ErrNoStation},
 		{"editing another venue's printer", s.Update(ctx, 1, 1, Settings{Name: "Mine", Transport: "tcp", Address: "10.0.0.1", PaperMM: 80}), ErrNotFound},
 		{"retiring another venue's printer", s.SetActive(ctx, 1, 1, false), ErrNotFound},
 	}
