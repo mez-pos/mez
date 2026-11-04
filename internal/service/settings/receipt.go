@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/device/escpos"
-	"github.com/mez-pos/mez/internal/domain/order"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	"github.com/mez-pos/mez/internal/service/printing"
 )
@@ -173,13 +172,8 @@ func (s *Service) PreviewReceipt(ctx context.Context, venueID int64, in ReceiptI
 	if err != nil {
 		return ReceiptPreview{}, fmt.Errorf("venue %d's timezone %q: %w", venueID, v.Timezone, err)
 	}
-	seller := order.InvoiceSeller{Name: v.Name, LegalName: v.LegalName, TaxProfile: v.TaxProfile, Registration: v.TaxRegistrationID}
-	if seller.LegalName == "" {
-		seller.LegalName = v.Name
-	}
-	if v.TaxProfile == ProfileGST {
-		seller.StateCode = stored[svcorder.SettingTaxStateCode]
-	}
+	// The venue as a real invoice would name it today, FSSAI number and all.
+	seller := svcorder.SellerFor(v, stored)
 	// The real next number shows its real format; a venue whose numbering
 	// cannot issue one yet still gets a preview.
 	invoiceNo := "INV/0001"

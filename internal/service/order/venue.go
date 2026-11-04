@@ -64,6 +64,11 @@ const (
 	SettingUPIAddress = "payment.upi_address"
 	SettingUPIPayee   = "payment.upi_payee"
 
+	// SettingFSSAI is the venue's 14-digit FSSAI licence number, printed
+	// on every bill, invoice and credit note (Phase 19 Task 15a). Unset,
+	// none prints.
+	SettingFSSAI = "venue.fssai"
+
 	// SettingPayMode is when a guest ordering from a phone pays: PayAtTable,
 	// the default, or PayFirst (ADR-225).
 	SettingPayMode = "payment.mode"
@@ -180,7 +185,7 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 		ID: row.ID, Currency: row.Currency, Location: loc, Taxes: taxes, TaxCode: row.TaxProfile, CashStep: row.CashRoundingStepMinor,
 		Series: series, Credits: credits,
 		LateAfter: lateAfter(settings[SettingTicketLateMinutes]),
-		Seller:    sellerFor(row, settings),
+		Seller:    SellerFor(row, settings),
 		PayMode:   payModeOf(settings[SettingPayMode]),
 
 		TipMaxPercent: int64(TipMaxPercentOf(settings[SettingTipMaxPercent])),
@@ -188,11 +193,15 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 	}, nil
 }
 
-// sellerFor is the venue as its invoices name it. The legal name falls back
-// to the trading name, which is what setup does when none is given.
-func sellerFor(row gen.Venue, settings map[string]string) order.InvoiceSeller {
+// SellerFor is the venue as its invoices name it: what every invoice, bill
+// and credit note snapshots as it is issued, and what the back office's
+// sample receipt is laid out under. The legal name falls back to the trading
+// name, which is what setup does when none is given. The FSSAI number was
+// checked as it was saved; one written another way prints as it stands.
+func SellerFor(row gen.Venue, settings map[string]string) order.InvoiceSeller {
 	s := order.InvoiceSeller{
 		Name: row.Name, LegalName: row.LegalName, TaxProfile: row.TaxProfile, Registration: row.TaxRegistrationID,
+		FSSAI: order.CleanFSSAI(settings[SettingFSSAI]),
 	}
 	if s.LegalName == "" {
 		s.LegalName = row.Name

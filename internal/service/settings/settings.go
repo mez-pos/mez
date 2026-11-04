@@ -15,6 +15,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
@@ -87,13 +88,20 @@ type Venue struct {
 	LegalName string `json:"legal_name"`
 	Currency  string `json:"currency"`
 	Timezone  string `json:"timezone"`
+	// FSSAI is the venue's food licence number, empty when it has none
+	// (Phase 19 Task 15a). It is a setting, kept beside the venue's own
+	// columns because the owner edits it with them.
+	FSSAI string `json:"fssai"`
 }
 
-// Details is the part of a venue the owner edits here.
+// Details is the part of a venue the owner edits here. A nil FSSAI leaves
+// the number as it is, so a client that does not know of it cannot wipe it;
+// an empty one clears it, and no bill prints one from then on.
 type Details struct {
-	Name      string `json:"name"`
-	LegalName string `json:"legal_name"`
-	Timezone  string `json:"timezone"`
+	Name      string  `json:"name"`
+	LegalName string  `json:"legal_name"`
+	Timezone  string  `json:"timezone"`
+	FSSAI     *string `json:"fssai,omitempty"`
 }
 
 // Entry is one key: what it is set to, and what it is when it is not set.
@@ -129,7 +137,10 @@ func (s *Service) Read(ctx context.Context, venueID int64) (Overview, error) {
 		stored[r.Key] = r.Value
 	}
 	out := Overview{
-		Venue:   Venue{Name: v.Name, LegalName: v.LegalName, Currency: v.Currency, Timezone: v.Timezone},
+		Venue: Venue{
+			Name: v.Name, LegalName: v.LegalName, Currency: v.Currency, Timezone: v.Timezone,
+			FSSAI: stored[svcorder.SettingFSSAI],
+		},
 		Entries: make([]Entry, len(keys)),
 	}
 	for i, k := range keys {
@@ -205,11 +216,19 @@ func (d Details) clean() (Details, error) {
 	if _, err := time.LoadLocation(d.Timezone); err != nil {
 		return d, &Invalid{"timezone", "That is not a timezone name. Use one like Asia/Kolkata or Europe/London."}
 	}
+	// Last, as the card checks it: the name before the rest.
+	if d.FSSAI != nil {
+		n := order.CleanFSSAI(*d.FSSAI)
+		if n != "" && !order.ValidFSSAI(n) {
+			return d, &Invalid{"fssai", fssaiWords}
+		}
+		d.FSSAI = &n
+	}
 	return d, nil
 }
 
-// UpdateDetails saves the venue's name, legal name and timezone. Everything
-// else about the venue is left as it is.
+// UpdateDetails saves the venue's name, legal name, timezone and FSSAI
+// number, all or none. Everything else about the venue is left as it is.
 func (s *Service) UpdateDetails(ctx context.Context, venueID int64, in Details) error {
 	in, err := in.clean()
 	if err != nil {
@@ -231,7 +250,10 @@ func (s *Service) UpdateDetails(ctx context.Context, venueID int64, in Details) 
 		}); err != nil {
 			return fmt.Errorf("updating venue %d: %w", venueID, err)
 		}
-		return nil
+		if in.FSSAI == nil {
+			return nil
+		}
+		return saveKeys(ctx, q, venueID, map[string]string{svcorder.SettingFSSAI: *in.FSSAI}, s.clock.Now().UTC())
 	})
 }
 
@@ -250,6 +272,9 @@ func (s *Service) Set(ctx context.Context, venueID int64, values map[string]stri
 			return &Invalid{name, "That is not a setting."}
 		}
 		v := strings.TrimSpace(raw)
+		if k.Clean != nil {
+			v = k.Clean(v)
+		}
 		if v != "" {
 			if msg := k.Check(v); msg != "" {
 				return &Invalid{name, msg}

@@ -31,6 +31,8 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
                 {registrationText(seller.tax_profile)} {seller.registration}
               </p>
             )}
+            {/* The food licence, as the invoice carried it (Phase 19 Task 15a). */}
+            {seller.fssai && <p className="text-sm">FSSAI {seller.fssai}</p>}
           </>
         )}
         <p className="mt-3 text-meta font-semibold uppercase text-fg-muted">{invoiceTitle(seller?.tax_profile ?? "")}</p>

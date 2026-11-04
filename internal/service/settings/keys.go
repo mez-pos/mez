@@ -13,6 +13,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/hours"
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/tips"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -31,6 +32,9 @@ type key struct {
 	Name    string
 	Default string
 	Check   func(value string) string // "" when fine, else what to tell the owner
+	// Clean, when set, is the value as it is kept, applied to a trimmed
+	// value before the check: the FSSAI number without the licence's spaces.
+	Clean func(value string) string
 }
 
 // keys is every key anything reads from the settings table. Order is the
@@ -56,6 +60,7 @@ var keys = []key{
 	{Name: printing.SettingReceiptHideBarcode, Default: "false", Check: oneOf("true", "false")},
 	{Name: printing.SettingReceiptHideOrderRef, Default: "false", Check: oneOf("true", "false")},
 	{Name: printing.SettingReceiptHideModifiers, Default: "false", Check: oneOf("true", "false")},
+	{Name: svcorder.SettingFSSAI, Check: fssai, Clean: order.CleanFSSAI},
 	{Name: svcorder.SettingUPIAddress, Check: upiAddress},
 	{Name: svcorder.SettingUPIPayee, Check: upiPayee},
 	{Name: svcorder.SettingPayMode, Default: string(svcorder.PayAtTable), Check: oneOf(string(svcorder.PayAtTable), string(svcorder.PayFirst))},
@@ -64,6 +69,19 @@ var keys = []key{
 	{Name: menu.SettingTillFastCash, Default: "false", Check: oneOf("true", "false")},
 	{Name: menu.SettingTillReceipt, Default: string(menu.TillReceiptPrint), Check: oneOf(asStrings(menu.TillReceipts())...)},
 	{Name: menu.SettingTillNextOrderSeconds, Default: strconv.Itoa(menu.DefaultNextOrderSeconds), Check: nextOrderSeconds},
+}
+
+// fssaiWords is what the owner is told of a licence number that will not do.
+const fssaiWords = "An FSSAI licence number is 14 digits, as the licence prints it."
+
+// fssai accepts the venue's FSSAI licence number (Phase 19 Task 15a), with
+// the certificate's spaces or without: the key's Clean takes them out
+// before it is kept.
+func fssai(v string) string {
+	if !order.ValidFSSAI(order.CleanFSSAI(v)) {
+		return fssaiWords
+	}
+	return ""
 }
 
 // nextOrderSeconds accepts the paid panel's countdown as the till runs it

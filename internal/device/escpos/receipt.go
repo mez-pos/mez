@@ -99,17 +99,8 @@ func (r Receipt) Layout(p Paper) ([]byte, error) {
 
 func (r Receipt) header(b *Builder, w int) {
 	s := r.Prices.Seller
-	b.Align(Center).Bold(true).Size(1, 2)
-	for _, l := range wrap(s.LegalName, w) {
-		b.Line(l)
-	}
-	b.Size(1, 1).Bold(false)
-	if s.Name != "" && s.Name != s.LegalName {
-		b.Line(s.Name)
-	}
-	if s.Registration != "" {
-		b.Line(registrationLabel(s.TaxProfile) + " " + s.Registration)
-	}
+	b.Align(Center)
+	seller(b, s, w)
 	for _, l := range textLines(r.Template.Header, w) {
 		b.Line(l)
 	}
@@ -195,6 +186,28 @@ func (r Receipt) footer(b *Builder, w int) {
 		b.Line(l)
 	}
 	b.Align(Left).Feed(2)
+}
+
+// seller is who issues a receipt or a credit note, from the document's own
+// snapshot: the legal name large, the trading name under it when it differs,
+// the tax registration, and the FSSAI licence number (Phase 19 Task 15a),
+// which is a food licence and prints under any tax profile. Lines are
+// centred by the caller.
+func seller(b *Builder, s order.InvoiceSeller, w int) {
+	b.Bold(true).Size(1, 2)
+	for _, l := range wrap(s.LegalName, w) {
+		b.Line(l)
+	}
+	b.Size(1, 1).Bold(false)
+	if s.Name != "" && s.Name != s.LegalName {
+		b.Line(s.Name)
+	}
+	if s.Registration != "" {
+		b.Line(registrationLabel(s.TaxProfile) + " " + s.Registration)
+	}
+	if s.FSSAI != "" {
+		b.Line("FSSAI " + s.FSSAI)
+	}
 }
 
 // title is what the document is called under the venue's tax profile, the

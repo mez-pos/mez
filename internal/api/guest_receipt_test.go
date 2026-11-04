@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -125,10 +126,17 @@ func TestAReceiptIsItsTablesOwn(t *testing.T) {
 
 // TestGuestReceiptNamesTheRegistration: the receipt carries the profile its
 // invoice was issued under, so the phone says "GSTIN" as the paper one does
-// (GST-15).
+// (GST-15), and the venue's FSSAI number as the invoice carried it (Phase 19
+// Task 15a).
 func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	o := newOrderingWorld(t)
 	o.giveGST(t, "inclusive")
+	ctx := context.Background()
+	if err := o.db.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: svcorder.SettingFSSAI, Value: "11223344556677", UpdatedAt: seededAt})
+	}); err != nil {
+		t.Fatal(err)
+	}
 	seated := o.seat(t)
 	decodeRound(t, o.place("k1", 1))
 	bill, _ := o.bill(t)
@@ -142,7 +150,7 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
 		t.Fatalf("the receipt: %d %s", rec.Code, rec.Body)
 	}
-	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1Z5" {
-		t.Errorf("seller = %+v, want gst_in and its GSTIN", got.Seller)
+	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1Z5" || got.Seller.FSSAI != "11223344556677" {
+		t.Errorf("seller = %+v, want gst_in, its GSTIN and its FSSAI number", got.Seller)
 	}
 }

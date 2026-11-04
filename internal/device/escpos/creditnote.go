@@ -47,17 +47,8 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	if c.Kick {
 		b.KickDrawer(DrawerPin2, 2)
 	}
-	b.Align(Center).Bold(true).Size(1, 2)
-	for _, l := range wrap(c.Seller.LegalName, w) {
-		b.Line(l)
-	}
-	b.Size(1, 1).Bold(false)
-	if c.Seller.Name != "" && c.Seller.Name != c.Seller.LegalName {
-		b.Line(c.Seller.Name)
-	}
-	if c.Seller.Registration != "" {
-		b.Line(registrationLabel(c.Seller.TaxProfile) + " " + c.Seller.Registration)
-	}
+	b.Align(Center)
+	seller(b, c.Seller, w)
 	for _, l := range textLines(c.Header, w) {
 		b.Line(l)
 	}

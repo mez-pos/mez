@@ -179,6 +179,10 @@ func TestSetChecksEveryValue(t *testing.T) {
 		{"role weights", "tips.role_weights", `{"manager":2,"cashier":1}`, true},
 		{"role weights, zero", "tips.role_weights", `{"manager":0}`, false},
 		{"role weights, not json", "tips.role_weights", `manager=2`, false},
+		{"fssai", "venue.fssai", "11223344556677", true},
+		{"fssai, as the licence groups it", "venue.fssai", "112 2334 4556 677", true},
+		{"fssai, short", "venue.fssai", "1122334455667", false},
+		{"fssai, a GSTIN", "venue.fssai", "29ABCDE1234F1Z5", false},
 		{"an unknown key", "tax.prcing", "inclusive", false},
 	}
 	for _, tt := range tests {

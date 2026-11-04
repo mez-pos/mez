@@ -18,7 +18,9 @@ not a second working-out of the bill.
 - **The invoice,** a card, centred: the venue's name in the serif; its legal
   name under it, small, when it is another name; "GSTIN" ("VAT number";
   "Tax registration" under a profile with no name for it, as the invoice's
-  profile names it, GST-15) and the number in the mono. Under the
+  profile names it, GST-15) and the number in the mono; "FSSAI" and the
+  venue's licence number under it when the invoice carried one (Phase 19
+  Task 15a, ADR-456). Under the
   GST composition scheme, under the number, "Composition taxable person,
   not eligible to collect tax on supplies", and the card, its first row
   and the line at the foot call it a "Bill of supply" (ADR-401). Then, under a hairline, two rows: "Invoice" and its

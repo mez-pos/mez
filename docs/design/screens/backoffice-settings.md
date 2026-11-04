@@ -55,6 +55,12 @@ two across.
   and on receipts."
 - **Legal name**, 120 at most. "Printed on invoices. Leave empty to use the
   venue's name."
+- **FSSAI licence number** (Phase 19 Task 15a, ADR-456), for a venue in
+  rupees, or one that already has a number to clear: 14 digits, the
+  licence's spaces taken out, empty for none. "Printed on every bill and
+  invoice, as the law asks of a food business. 14 digits, from the
+  licence." Refused: "An FSSAI licence number is 14 digits, as the licence
+  prints it." Saved with the rest of the card (the setting `venue.fssai`).
 - **Timezone**, with the browser's list as suggestions. "Like Asia/Kolkata.
   Decides where a day starts and what time a receipt shows."
 - **Currency**, read only: the code and "Cannot be changed: every amount

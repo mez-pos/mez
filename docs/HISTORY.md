@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454), which
+finishes Task 14b2. A display chosen for an expo station shows an order a
+card, oldest first, each ticket under its station and where it is, and
+one Served per order ("Served", or "Served · Bar" for what is up) with a
+five-second Undo; it chimes when something reaches the pass and listens
+to the venue's stream (the kind kept on the device).
+
 **Phase 19, Task 14b2b1: the expo station**, 2026-11-04 (ADR-453). Task
 14b2b is split in two (the station; its board). A station's kind, prep
 or expo, chosen when it is made (migration 00065; "What it is" on Add a

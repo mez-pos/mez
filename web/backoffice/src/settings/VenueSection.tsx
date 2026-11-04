@@ -1,11 +1,12 @@
-// The venue's own details: its name, its legal name, its timezone, and the
-// currency it trades in, which is shown and never edited (backoffice-settings.md).
+// The venue's own details: its name, its legal name, its FSSAI licence
+// number (a venue in rupees), its timezone, and the currency it trades in,
+// which is shown and never edited (backoffice-settings.md).
 
 import { useMemo } from "react";
 import type { SettingsVenueResponse, VenueDetailsRequest } from "../../../shared/api-types";
 import { Field, inputClass } from "../FormFields";
 import { SectionCard } from "./SectionCard";
-import { problemOf, timezoneNames, toVenueInput, venueChanged, venueFormFrom, venueProblem } from "./settings-logic";
+import { asksFSSAI, problemOf, timezoneNames, toVenueInput, venueChanged, venueFormFrom, venueProblem } from "./settings-logic";
 import { useSectionDraft } from "./use-section-draft";
 
 export interface VenueSectionProps {
@@ -69,6 +70,27 @@ export function VenueSection({ venue, onSave, onDirty }: VenueSectionProps) {
           />
         )}
       </Field>
+      {asksFSSAI(venue) && (
+        <Field
+          label="FSSAI licence number"
+          hint="Printed on every bill and invoice, as the law asks of a food business. 14 digits, from the licence."
+          error={d.on("fssai")}
+        >
+          {(id, aria) => (
+            <input
+              id={id}
+              {...aria}
+              className={inputClass}
+              value={form.fssai}
+              disabled={busy}
+              autoComplete="off"
+              inputMode="numeric"
+              spellCheck={false}
+              onChange={(e) => d.update((f) => ({ ...f, fssai: e.target.value }))}
+            />
+          )}
+        </Field>
+      )}
       <Field label="Timezone" hint="Like Asia/Kolkata. Decides where a day starts and what time a receipt shows." error={d.on("timezone")}>
         {(id, aria) => (
           <>

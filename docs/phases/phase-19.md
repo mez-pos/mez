@@ -333,13 +333,13 @@ touches it builds that repository too.
   field; the columns and Font B are the layout's and the preview's; the
   round-off and the bill's UPI QR are paper only; the e-bill is a page, an
   address per invoice and a choice on the paid panel.
-  - [ ] **15a - FSSAI.** The venue's 14-digit FSSAI licence number in
+  - [x] **15a - FSSAI.** The venue's 14-digit FSSAI licence number in
     settings (the back office's venue card, checked as 14 digits, empty
     allowed; a food licence, so any tax profile), kept on the seller's
     snapshot as a bill, an invoice and a credit note are issued (a reprint
     prints what the original did), and printed under the registration on
     every one of them, the duplicate too; the guest's receipt page and the
-    back-office preview show it.
+    back-office preview show it. **Done 2026-11-04 (ADR-456).**
   - [ ] **15b - The columns.** One column model (quantity, rate and amount
     fixed, the name flexible) laid out at 48, 42 and 32 columns: the rate
     column on the bill, the invoice and the credit note; a printer's paper

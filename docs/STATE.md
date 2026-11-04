@@ -50,19 +50,20 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 14b3: the done drawer**, 2026-11-04 (ADR-455), which
-finishes Task 14b and the till's and kitchen's tasks (1 to 14). Done
-today in the board's foot opens a sheet of the station's tickets put on
-the pass today and off it now, served or past the recall window, newest
-first ("Ready 7:42 PM · Served 7:45 PM", or "Not served" with Recall,
-the pass's own, with its Undo); `GET /api/v1/kitchen/{station}/done`
-(`order.Done`), with `served_at` on a kitchen ticket.
-Before it, **Phase 19, Task 14b2b2: the Expo board**, 2026-11-04 (ADR-454),
-which finishes Task 14b2. A display chosen for an expo station shows an
-order a card, oldest first, each ticket under its station and where it
-is, and one Served per order ("Served", or "Served · Bar" for what is up)
-with a five-second Undo; it chimes when something reaches the pass and
-listens to the venue's stream (the kind kept on the device).
+**Phase 19, Task 15a: FSSAI**, 2026-11-04 (ADR-456). Task 15 is split
+in four (FSSAI; the columns; round-off and the bill's QR; the e-bill).
+The venue's 14-digit FSSAI licence number on the back office's venue
+card (a venue in rupees; the setting `venue.fssai`, the licence's spaces
+taken out, empty clears, absent leaves it), on the seller's snapshot of
+every bill, invoice and credit note (`fssai`, filled by `SellerFor`), and
+printed under the registration on each and on a duplicate; the receipt
+preview, the guest's receipt page and the till's invoice show it.
+Before it, **Phase 19, Task 14b3: the done drawer**, 2026-11-04
+(ADR-455), which finishes Task 14b and the till's and kitchen's tasks (1
+to 14). Done today in the board's foot opens a sheet of the station's
+tickets put on the pass today and off it now, served or past the recall
+window, newest first, with the pass's Recall and its Undo;
+`GET /api/v1/kitchen/{station}/done` (`order.Done`).
 
 ## Next task
 
@@ -70,15 +71,15 @@ listens to the venue's stream (the kind kept on the device).
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15a: FSSAI.** Task 15, the receipt, is split
-in four (2026-11-04): 15a the FSSAI number (a setting on the venue card,
-a field on the seller's snapshot, a line under the registration on every
-bill, invoice, duplicate and credit note, the guest's receipt page and
-the preview); 15b the columns (one model at 48, 42 and 32, the rate
-column, Font B for the secondary lines, the preview in Geist Mono); 15c
-the round-off line and the bill's UPI QR; 15d the e-bill (its page from
-an invoice's own address, its QR on the invoice, Send the e-bill on the
-paid panel). Read `docs/02-domain.md` (money, invoices, tax) before each.
+alongside: **Phase 19, Task 15b: the columns.** One column model
+(quantity, rate and amount fixed, the name flexible) laid out at 48, 42
+and 32 columns: the rate column on the bill, the invoice and the credit
+note; a printer's paper of 80mm at 42 columns beside 80 and 58 (the
+`paper_mm` check is a migration); the number and the date on one line;
+Font B (`ESC M 1`) for the secondary lines, which `Replay` and the
+preview read; the preview in Geist Mono at each width, Font B smaller.
+Then 15c (round-off, the bill's UPI QR) and 15d (the e-bill). Read
+`docs/02-domain.md` (money, invoices, tax) before each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

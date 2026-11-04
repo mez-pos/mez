@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import {
   DEFAULT_SECTION,
+  FSSAI_WORDS,
   MAX_LEGAL_NAME,
   MAX_NAME,
   SETTINGS_SECTIONS,
+  asksFSSAI,
   builtSectionFor,
   relatedScreens,
   problemOf,
@@ -15,7 +17,7 @@ import {
   venueProblem,
 } from "./settings-logic";
 
-const venue = { name: "Cafe", legal_name: "Cafe Pvt Ltd", currency: "INR", timezone: "Asia/Kolkata" };
+const venue = { name: "Cafe", legal_name: "Cafe Pvt Ltd", currency: "INR", timezone: "Asia/Kolkata", fssai: "" };
 
 describe("the sections", () => {
   it("have distinct ids and paths under /settings", () => {
@@ -40,13 +42,14 @@ describe("the sections", () => {
 
 describe("the venue form", () => {
   it("is what the server holds", () => {
-    expect(venueFormFrom(venue)).toEqual({ name: "Cafe", legalName: "Cafe Pvt Ltd", timezone: "Asia/Kolkata" });
+    expect(venueFormFrom(venue)).toEqual({ name: "Cafe", legalName: "Cafe Pvt Ltd", timezone: "Asia/Kolkata", fssai: "" });
   });
   it("sends trimmed text in the server's field names", () => {
-    expect(toVenueInput({ name: "  Blue Door ", legalName: " Blue Door LLP ", timezone: " Europe/London " })).toEqual({
+    expect(toVenueInput({ name: "  Blue Door ", legalName: " Blue Door LLP ", timezone: " Europe/London ", fssai: " 112 2334 4556 677 " })).toEqual({
       name: "Blue Door",
       legal_name: "Blue Door LLP",
       timezone: "Europe/London",
+      fssai: "11223344556677",
     });
   });
   it("is changed only by a real difference, not by stray spaces", () => {
@@ -56,6 +59,15 @@ describe("the venue form", () => {
     expect(venueChanged({ ...saved, name: "Cafe 2" }, saved)).toBe(true);
     expect(venueChanged({ ...saved, legalName: "" }, saved)).toBe(true);
     expect(venueChanged({ ...saved, timezone: "Europe/London" }, saved)).toBe(true);
+    expect(venueChanged({ ...saved, fssai: "11223344556677" }, saved)).toBe(true);
+    // The certificate's spaces are not a change.
+    const licensed = { ...saved, fssai: "11223344556677" };
+    expect(venueChanged({ ...licensed, fssai: "112 2334 4556 677" }, licensed)).toBe(false);
+  });
+  it("asks for an FSSAI number of a venue in rupees, or one that has a number to clear", () => {
+    expect(asksFSSAI(venue)).toBe(true);
+    expect(asksFSSAI({ ...venue, currency: "GBP" })).toBe(false);
+    expect(asksFSSAI({ ...venue, currency: "GBP", fssai: "11223344556677" })).toBe(true);
   });
 });
 
@@ -81,8 +93,18 @@ describe("what is refused before asking the server", () => {
   it("refuses no timezone", () => {
     expect(venueProblem({ ...ok, timezone: " " })).toEqual({ field: "timezone", message: "Choose a timezone, like Asia/Kolkata." });
   });
+  it("takes an FSSAI number of 14 digits, spaced or not, or none", () => {
+    expect(venueProblem({ ...ok, fssai: "11223344556677" })).toBeNull();
+    expect(venueProblem({ ...ok, fssai: "112 2334 4556 677" })).toBeNull();
+    expect(venueProblem({ ...ok, fssai: "  " })).toBeNull();
+  });
+  it("refuses an FSSAI number that is not 14 digits, in the server's words", () => {
+    for (const bad of ["1122334455667", "112233445566778", "1122334455667A", "29ABCDE1234F1Z5", "11223-344556677"]) {
+      expect(venueProblem({ ...ok, fssai: bad })).toEqual({ field: "fssai", message: FSSAI_WORDS });
+    }
+  });
   it("reports the first problem, name before the rest", () => {
-    expect(venueProblem({ name: "", legalName: "a".repeat(MAX_LEGAL_NAME + 1), timezone: "" })?.field).toBe("name");
+    expect(venueProblem({ name: "", legalName: "a".repeat(MAX_LEGAL_NAME + 1), timezone: "", fssai: "1" })?.field).toBe("name");
   });
 });
 

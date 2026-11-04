@@ -34,6 +34,9 @@ type guestReceiptSellerResponse struct {
 	// "gst_in_composition", "vat_uk"), so the receipt calls the number what
 	// it is (GST-15) and the document what it is (ADR-401).
 	TaxProfile string `json:"tax_profile,omitempty"`
+	// FSSAI is the venue's food licence number as the invoice carried it;
+	// absent when it carried none (Phase 19 Task 15a).
+	FSSAI string `json:"fssai,omitempty"`
 }
 
 // guestReceiptLineResponse is one line as it was billed.
@@ -104,6 +107,7 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 		Bill: rc.Bill, InvoiceNo: rc.InvoiceNo, IssuedAt: rc.IssuedAt.UTC(), TimeZone: rc.TimeZone,
 		Seller: guestReceiptSellerResponse{
 			Name: rc.Seller.Name, LegalName: rc.Seller.LegalName, Registration: rc.Seller.Registration, TaxProfile: rc.Seller.TaxProfile,
+			FSSAI: rc.Seller.FSSAI,
 		},
 		Lines: make([]guestReceiptLineResponse, len(rc.Lines)), Taxes: make([]guestBillTaxResponse, len(rc.Taxes)),
 		Items: rc.Items, Discounts: rc.Discounts, TaxIncluded: rc.TaxIncluded, Total: rc.Total,

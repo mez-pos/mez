@@ -320,8 +320,10 @@ func TestTestPage(t *testing.T) {
 	}
 }
 
-func TestCreditNote(t *testing.T) {
-	c := CreditNote{
+// creditNote is money back on receipt()'s invoice: a dosa in full and part of
+// a coffee, refunded in cash.
+func creditNote() CreditNote {
+	return CreditNote{
 		CreditNo: "CN/26-27/000001", AgainstInvoiceNo: "INV/26-27/000042", IssuedAt: issued, OrderRef: "ord_7K2M9Q4X",
 		Seller: order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1Z5", StateCode: "29"},
 		Reason: "one dosa was cold",
@@ -334,6 +336,10 @@ func TestCreditNote(t *testing.T) {
 		Refunds:    []CreditRefund{{Method: order.PaymentCash, Amount: inr(13600)}},
 		Kick:       true,
 	}
+}
+
+func TestCreditNote(t *testing.T) {
+	c := creditNote()
 	for _, paper := range []Paper{Paper80, Paper58} {
 		data, err := c.Layout(paper)
 		if err != nil {

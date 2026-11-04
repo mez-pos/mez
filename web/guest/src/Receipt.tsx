@@ -94,6 +94,8 @@ function Paper({ receipt }: { receipt: GuestReceiptResponse }) {
             {registrationName(seller)} <span className="font-mono break-all">{seller.registration}</span>
           </p>
         )}
+        {/* The food licence, as the invoice carried it (Phase 19 Task 15a). */}
+        {seller.fssai && <p className="text-sm text-fg-muted">FSSAI {seller.fssai}</p>}
         {declaration && <p className="mt-1 text-sm text-fg-muted">{declaration}</p>}
         <dl className="mt-3 border-t border-line-soft pt-3 text-left">
           <div className="flex items-baseline justify-between gap-3 py-1 text-base">

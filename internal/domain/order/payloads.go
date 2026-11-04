@@ -381,6 +381,10 @@ type InvoiceSeller struct {
 	TaxProfile   string `json:"tax_profile"`
 	Registration string `json:"registration,omitempty"` // GSTIN, VAT number
 	StateCode    string `json:"state_code,omitempty"`   // GST place of supply
+	// FSSAI is the venue's food licence number as the document was issued
+	// (Phase 19 Task 15a): empty for a venue without one, and for anything
+	// issued before the venue gave it, which a reprint keeps.
+	FSSAI string `json:"fssai,omitempty"`
 }
 
 // InvoiceLine is one active line of the bill as it was invoiced.

@@ -54,6 +54,10 @@ type venueDetailsRequest struct {
 	Name      string `json:"name"`
 	LegalName string `json:"legal_name"`
 	Timezone  string `json:"timezone"`
+	// FSSAI is the venue's 14-digit food licence number (Phase 19 Task
+	// 15a): empty clears it, and absent leaves it as it is, so a screen
+	// from before it cannot wipe it.
+	FSSAI *string `json:"fssai,omitempty"`
 }
 
 // venueNameResponse is what a paired device may know of the venue: its name,
@@ -74,6 +78,7 @@ type settingsVenueResponse struct {
 	LegalName string `json:"legal_name"`
 	Currency  string `json:"currency"`
 	Timezone  string `json:"timezone"`
+	FSSAI     string `json:"fssai"` // empty when the venue has given none
 }
 
 // settingEntryResponse is one key: what it is set to, and what it is when

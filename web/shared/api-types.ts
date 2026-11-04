@@ -707,6 +707,7 @@ export interface InvoiceSeller {
   tax_profile: string;
   registration?: string;
   state_code?: string;
+  fssai?: string;
 }
 
 export interface InvoiceLine {
@@ -1244,6 +1245,7 @@ export interface GuestReceiptSellerResponse {
   legal_name?: string;
   registration?: string;
   tax_profile?: string;
+  fssai?: string;
 }
 
 export interface GuestReceiptLineResponse {
@@ -1922,6 +1924,7 @@ export interface VenueDetailsRequest {
   name: string;
   legal_name: string;
   timezone: string;
+  fssai?: string;
 }
 
 export interface VenueNameResponse {
@@ -1936,6 +1939,7 @@ export interface SettingsVenueResponse {
   legal_name: string;
   currency: string;
   timezone: string;
+  fssai: string;
 }
 
 export interface SettingEntryResponse {

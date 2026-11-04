@@ -62,30 +62,59 @@ export function builtSectionFor(path: string): SettingsSection | null {
 export const MAX_NAME = 60;
 export const MAX_LEGAL_NAME = 120;
 
+/** An FSSAI licence number's length (Phase 19 Task 15a), as the server holds it. */
+export const FSSAI_DIGITS = 14;
+
+/** A licence number as the server takes it: 14 ASCII digits, the licence's spaces taken out. */
+const FSSAI_PATTERN = new RegExp(`^[0-9]{${FSSAI_DIGITS}}$`);
+
+/** What the owner is told of a licence number that will not do: the server's words. */
+export const FSSAI_WORDS = "An FSSAI licence number is 14 digits, as the licence prints it.";
+
 /** The venue details as typed. */
 export interface VenueForm {
   name: string;
   legalName: string;
   timezone: string;
+  /** The FSSAI licence number, as typed: the certificate groups it with spaces. */
+  fssai: string;
 }
 
 export function venueFormFrom(v: SettingsVenueResponse): VenueForm {
-  return { name: v.name, legalName: v.legal_name, timezone: v.timezone };
+  return { name: v.name, legalName: v.legal_name, timezone: v.timezone, fssai: v.fssai };
+}
+
+/** A licence number without the spaces the certificate prints it with, as the server keeps it. */
+export function cleanFSSAI(s: string): string {
+  return s.replace(/ /g, "");
 }
 
 /** What Save sends: trimmed, as the server trims it. */
 export function toVenueInput(form: VenueForm): VenueDetailsRequest {
-  return { name: form.name.trim(), legal_name: form.legalName.trim(), timezone: form.timezone.trim() };
+  return {
+    name: form.name.trim(),
+    legal_name: form.legalName.trim(),
+    timezone: form.timezone.trim(),
+    fssai: cleanFSSAI(form.fssai.trim()),
+  };
 }
 
 /** Whether the draft differs from what the server has, ignoring stray spaces. */
 export function venueChanged(draft: VenueForm, saved: VenueForm): boolean {
   const a = toVenueInput(draft);
   const b = toVenueInput(saved);
-  return a.name !== b.name || a.legal_name !== b.legal_name || a.timezone !== b.timezone;
+  return a.name !== b.name || a.legal_name !== b.legal_name || a.timezone !== b.timezone || a.fssai !== b.fssai;
 }
 
-export type VenueField = "name" | "legal_name" | "timezone";
+/**
+ * Whether the card asks for an FSSAI number: a venue that trades in rupees,
+ * or one that already has a number, which can then be cleared.
+ */
+export function asksFSSAI(v: SettingsVenueResponse): boolean {
+  return v.currency === "INR" || v.fssai !== "";
+}
+
+export type VenueField = "name" | "legal_name" | "timezone" | "fssai";
 
 export type Problem = FieldProblem<VenueField>;
 
@@ -99,10 +128,12 @@ export function venueProblem(form: VenueForm): Problem | null {
     return { field: "legal_name", message: `Keep the legal name to ${MAX_LEGAL_NAME} characters.` };
   }
   if (input.timezone === "") return { field: "timezone", message: "Choose a timezone, like Asia/Kolkata." };
+  const fssai = cleanFSSAI(form.fssai.trim());
+  if (fssai !== "" && !FSSAI_PATTERN.test(fssai)) return { field: "fssai", message: FSSAI_WORDS };
   return null;
 }
 
-const venueFields: readonly VenueField[] = ["name", "legal_name", "timezone"];
+const venueFields: readonly VenueField[] = ["name", "legal_name", "timezone", "fssai"];
 
 /** A failed request as words, and the field to put them under. */
 export const problemOf = (err: unknown): Problem => problemWith(err, venueFields);
