@@ -73,13 +73,17 @@ unasked for a venue already paired or with `public_url`.**
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 16a: the KOT.** The kitchen ticket
+alongside: **Phase 19, Task 15e: the Bills list at what was paid.** A
+bill settled with cash rounding shows 140.37 in the till's Bills list
+and 140.00 on its receipt and e-bill (15c): its row shows what was paid
+(`RoundedTotal`), sent on `DayOrderResponse` and `PastBillResponse`
+(`web/terminal/src/bills/OrdersScreen.tsx`). Read `docs/02-domain.md`
+(money) before it. After it, **Task 16a: the KOT.** The kitchen ticket
 (`internal/device/escpos/kitchen.go`, `KitchenTicket.Layout`): the number
 at double size, the table's name at double width and height, quantity
 first in uppercase, removals bold, delta tickets headed CHANGED or
 VOIDED, REPRINT, who sent it, "1 of 2" across stations; laid out on 15b's
-paper widths and read back by `Replay`, as the receipt is. Task 15 (the
-receipt) is done.
+paper widths and read back by `Replay`, as the receipt is.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -336,4 +340,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15 done, ADR-426 to ADR-462; Task 16a next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 15d done, ADR-426 to ADR-463; Task 15e next)
