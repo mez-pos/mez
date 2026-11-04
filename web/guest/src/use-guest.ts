@@ -151,6 +151,11 @@ export function readReceipt(code: string, bill: string, signal: AbortSignal): Pr
   return api.get<GuestReceiptResponse>(`${base(code)}/receipts/${encodeURIComponent(bill)}`, { signal });
 }
 
+/** The receipt an invoice's e-bill link opens, with no table code (ADR-460). */
+export function readReceiptByLink(link: string, signal: AbortSignal): Promise<GuestReceiptResponse> {
+  return api.get<GuestReceiptResponse>(`/order/api/r/${encodeURIComponent(link)}`, { signal });
+}
+
 /**
  * Where the page's code leads: a table at a venue, or for a pickup code the
  * venue alone. With no table its name is empty, which the screens read as

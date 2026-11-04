@@ -2,11 +2,14 @@ package order
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"slices"
 	"time"
 
+	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -92,7 +95,49 @@ func (s *Service) Receipt(ctx context.Context, venueID, tableID int64, bill stri
 	if !st.Invoiced || len(st.Invoices) == 0 {
 		return notFound("it is not settled")
 	}
-	inv, err := s.Invoice(ctx, venueID, row.ID, st.Invoices[len(st.Invoices)-1].Seq)
+	return s.receiptOf(ctx, venueID, res, st.Invoices[len(st.Invoices)-1].Seq, notFound)
+}
+
+// ReceiptByLink reads the receipt an invoice's e-bill link opens (Phase 19
+// Task 15d1): with no table code, so a counter sale's as a table's. The
+// link is the guest's only credential, as a table's code is; one of the
+// wrong shape is not looked up, and every refusal reads alike.
+func (s *Service) ReceiptByLink(ctx context.Context, link string) (Receipt, error) {
+	// The link is a credential: never in an error, which a log may keep.
+	notFound := func(why string) (Receipt, error) {
+		return Receipt{}, fmt.Errorf("%w: by an e-bill link: %s", ErrReceiptNotFound, why)
+	}
+	if !invoice.ValidLink(link) {
+		return notFound("not a link")
+	}
+	row, err := s.db.Queries().InvoiceByLink(ctx, sql.NullString{String: link, Valid: true})
+	if isNoRows(err) {
+		return notFound("no such invoice")
+	}
+	if err != nil {
+		return Receipt{}, fmt.Errorf("reading the invoice of an e-bill link: %w", err)
+	}
+	res, err := s.Order(ctx, row.VenueID, row.OrderID)
+	if err != nil {
+		return Receipt{}, err
+	}
+	// As the table's way in: a bill has a receipt while it is invoiced.
+	if !res.State.Invoiced {
+		return notFound("it is not settled")
+	}
+	for _, inv := range res.State.Invoices {
+		if inv.InvoiceNo == row.InvoiceNo {
+			return s.receiptOf(ctx, row.VenueID, res, inv.Seq, notFound)
+		}
+	}
+	return notFound("its order has no such invoice")
+}
+
+// receiptOf is the receipt of the invoice at seq on the order in res: from
+// its own snapshot, within ReceiptLife of its issue.
+func (s *Service) receiptOf(ctx context.Context, venueID int64, res Result, seq int64, notFound func(why string) (Receipt, error)) (Receipt, error) {
+	st := res.State
+	inv, err := s.Invoice(ctx, venueID, res.OrderID, seq)
 	if err != nil {
 		return Receipt{}, err
 	}
@@ -131,4 +176,17 @@ func (s *Service) Receipt(ctx context.Context, venueID, tableID int64, bill stri
 		out.Payments = append(out.Payments, ReceiptPayment{Method: t.Method, Amount: t.Amount})
 	}
 	return out, nil
+}
+
+// EBillLink is the e-bill link of an issued invoice, by its number, or ""
+// for one the register has none for (Phase 19 Task 15d1).
+func (s *Service) EBillLink(ctx context.Context, venueID int64, invoiceNo string) (string, error) {
+	link, err := s.db.Queries().InvoiceLink(ctx, gen.InvoiceLinkParams{VenueID: venueID, InvoiceNo: invoiceNo})
+	if isNoRows(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("reading the e-bill link of %s: %w", invoiceNo, err)
+	}
+	return link.String, nil
 }

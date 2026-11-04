@@ -50,20 +50,18 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 15c: round-off and the bill's QR**, 2026-11-04
-(ADR-459). A receipt settled with cash rounding prints "Round off" over
-its double rule and a TOTAL of what was paid (`RoundedTotal`), as do the
-till's invoice and the guest's receipt (`rounding`, `total` as paid). A
-bill before payment at a venue with a UPI address prints "Scan to pay by
-UPI" and one QR, `upi://pay` for what is due noted "Order #0142"
-(`printing.PayLink`, the venue's `UPIAccount` carried in), its module
-sized to the link and the roll (`qr.go`). `Replay` draws a QR as a line;
-the preview's **Shows** offers the bill. The rounding hint is true again.
-Before it, **Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
-(ADR-458). A printer's `line_columns` (migration 00066), the printers
-form's three papers, every job laid out at its printer's line, the test
-page's advice, `mez --test-print -columns 42`, the preview's three lines
-in Geist Mono.
+**Phase 19, Task 15d1: the e-bill's address**, 2026-11-04 (ADR-460).
+Task 15d is split in two (the address; the e-bill in hand). Every invoice
+has a random link (`invoices.link`, migration 00067: twenty hex digits
+from `invoice.NewLink`, drawn in the issuing transaction; every invoice
+before given one, the register's no-edit guard lifted for that backfill
+and put back); `GET /order/api/r/{link}` (`ReceiptByLink`) answers the
+receipt with no table code, a counter sale's too, within 45 days; the
+guest app shows it alone at `/order/r/<link>` (`LinkedReceipt`).
+Before it, **Phase 19, Task 15c: round-off and the bill's QR**,
+2026-11-04 (ADR-459). "Round off" and a TOTAL as paid on a cash-rounded
+receipt, the till's invoice and the guest's receipt; a bill's UPI QR
+for what is due, sized to the link and the roll; the preview's Shows.
 
 ## Next task
 
@@ -71,17 +69,16 @@ in Geist Mono.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15d1: the e-bill's address.** Task 15d is
-split in two (2026-11-04): 15d1 a random link on every invoice (a column
-on `invoices`, made in the issuing transaction, the migration giving one
-to every invoice before), `GET /order/api/r/{link}` answering its
-receipt with no table code (a counter sale's too, within `ReceiptLife`),
-and the guest app showing it at `/order/r/<link>` with no table and no
-menu; 15d2 the invoice's QR of that address at the venue's public
-address (`Server.public()`, as table codes use) in place of the barcode,
-the preview, and **Send the e-bill** on the paid panel (a server-drawn
-QR, as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
-before each.
+alongside: **Phase 19, Task 15d2: the e-bill in hand.** The invoice's
+one QR, its e-bill address at the venue's public address
+(`Server.public()` + `/order/r/` + `EBillLink`; `EBillLink` answers ""
+for an invoice with no link, which only a test makes: no QR then), in
+place of the barcode where the venue has a public address (the barcode
+stays where it has none; the order service needs the address, which the
+API knows); the preview's paid invoice with it; the paid panel's third
+choice, **Send the e-bill**: the QR on the till's screen (a server-drawn
+SVG, as `t/{code}/bill/upi.svg` is). Read `docs/02-domain.md` (invoices)
+before it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

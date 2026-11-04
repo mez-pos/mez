@@ -375,12 +375,13 @@ touches it builds that repository too.
     e-bill**: the QR on the panel for the guest's phone. May split again.
     Split in two (2026-11-04): the address is the server's and the guest
     app's; the QR is the paper's, the preview's and the till's.
-    - [ ] **15d1 - The e-bill's address.** A link of its own on every
+    - [x] **15d1 - The e-bill's address.** A link of its own on every
       invoice, random and unguessable, made in the transaction that
       issues it (an invoice from before given one by the migration);
       the guest API answers a receipt by its link alone, a counter
       sale's as a table's, within the receipt's 45 days; the guest app
       shows that receipt at `/order/r/<link>`, with no table and no menu.
+      **Done 2026-11-04 (ADR-460).**
     - [ ] **15d2 - The e-bill in hand.** The invoice's one QR, its
       address at the venue's public address, in place of the barcode
       where the venue has one (the barcode stays where it has none); the

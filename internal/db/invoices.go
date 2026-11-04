@@ -2,6 +2,8 @@ package db
 
 import (
 	"context"
+	"crypto/rand"
+	"database/sql"
 	"fmt"
 	"time"
 
@@ -52,13 +54,18 @@ func (a InvoiceAllocator) Next(ctx context.Context, key invoice.Key) (int64, err
 	return seq, nil
 }
 
-// recordInvoice writes an issued number to the register. The schema refuses
-// a number the counter has not reached, and one already written.
+// recordInvoice writes an issued number to the register, with its e-bill
+// link drawn at random (Phase 19 Task 15d1). The schema refuses a number the
+// counter has not reached, and one already written.
 func recordInvoice(ctx context.Context, q *gen.Queries, venueID, orderID int64, in invoice.Issued, at time.Time) error {
 	if in.Key.VenueID != venueID {
 		return fmt.Errorf("db: invoice %s was allocated for venue %d, the order is at venue %d", in.InvoiceNo, in.Key.VenueID, venueID)
 	}
-	_, err := q.CreateInvoice(ctx, gen.CreateInvoiceParams{
+	link, err := invoice.NewLink(rand.Reader)
+	if err != nil {
+		return fmt.Errorf("db: the e-bill link of invoice %s: %w", in.InvoiceNo, err)
+	}
+	_, err = q.CreateInvoice(ctx, gen.CreateInvoiceParams{
 		VenueID:   venueID,
 		OrderID:   orderID,
 		Series:    in.Key.Series,
@@ -66,6 +73,7 @@ func recordInvoice(ctx context.Context, q *gen.Queries, venueID, orderID int64, 
 		Seq:       in.Seq,
 		InvoiceNo: in.InvoiceNo,
 		IssuedAt:  at.UTC(),
+		Link:      sql.NullString{String: link, Valid: true},
 	})
 	if err != nil {
 		return fmt.Errorf("db: recording invoice %s: %w", in.InvoiceNo, err)

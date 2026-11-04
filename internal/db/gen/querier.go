@@ -307,12 +307,16 @@ type Querier interface {
 	// unit_cost is the item's cost as it stands, read here so no caller can
 	// forget it and none can pass another (ADR-124).
 	InsertStockMovement(ctx context.Context, arg InsertStockMovementParams) (int64, error)
+	// The invoice an e-bill link opens (Phase 19 Task 15d1).
+	InvoiceByLink(ctx context.Context, link sql.NullString) (InvoiceByLinkRow, error)
+	// An issued invoice's e-bill link, by its number.
+	InvoiceLink(ctx context.Context, arg InvoiceLinkParams) (sql.NullString, error)
 	InvoiceNoTaken(ctx context.Context, arg InvoiceNoTakenParams) (bool, error)
 	// How many counters the venue has ever started: more than none means a
 	// number has been issued.
 	InvoiceSeriesCount(ctx context.Context, venueID int64) (int64, error)
 	InvoiceSeriesLastSeq(ctx context.Context, arg InvoiceSeriesLastSeqParams) (int64, error)
-	InvoicesForVenue(ctx context.Context, venueID int64) ([]Invoice, error)
+	InvoicesForVenue(ctx context.Context, venueID int64) ([]InvoicesForVenueRow, error)
 	// Every item's category, retired ones included: a report names what was
 	// sold, even if it is off the menu now.
 	ItemCategoriesForVenue(ctx context.Context, venueID int64) ([]ItemCategoriesForVenueRow, error)

@@ -178,6 +178,7 @@ type Invoice struct {
 	Seq       int64
 	InvoiceNo string
 	IssuedAt  time.Time
+	Link      sql.NullString
 }
 
 type InvoiceSeries struct {

@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { hashFor, tableCodeFrom, viewFrom, wayFrom } from "./route";
+import { hashFor, receiptLinkFrom, tableCodeFrom, viewFrom, wayFrom } from "./route";
+
+describe("receiptLinkFrom (ADR-460)", () => {
+  const link = "0001abcdef10203040ff";
+  it("reads an e-bill link after r, under the app or through the relay", () => {
+    expect(receiptLinkFrom(`/order/r/${link}`)).toBe(link);
+    expect(receiptLinkFrom(`/r/${link}`)).toBe(link);
+    expect(receiptLinkFrom(`/order/r/${link}/`)).toBe(link);
+  });
+  it("reads nothing else as one: a table's code, a pickup code, the wrong shape", () => {
+    expect(receiptLinkFrom("/order/t/abcdefghjkmn")).toBeNull();
+    expect(receiptLinkFrom(`/order/t/${link}`)).toBeNull();
+    expect(receiptLinkFrom("/order/r/0001ABCDEF10203040FF")).toBeNull();
+    expect(receiptLinkFrom("/order/r/0001abcdef10203040f")).toBeNull();
+    expect(receiptLinkFrom("/order/r/")).toBeNull();
+    expect(receiptLinkFrom("/order/")).toBeNull();
+  });
+  it("is not a table's way in", () => {
+    expect(wayFrom(`/order/r/${link}`)).toBeNull();
+  });
+});
 
 const code = "dpyyd3kcn5ev";
 

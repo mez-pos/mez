@@ -2,7 +2,11 @@
 
 A settled bill, for a guest to keep. Built in phase 11 Task 5e1 (ADR-240,
 ADR-241). `web/guest/src/`: `Receipt.tsx`, `receipt-logic.ts`,
-`use-receipt.ts`. The hash `#receipt` on a table's path.
+`use-receipt.ts`. The hash `#receipt` on a table's path; or, opened by an
+invoice's **e-bill link** (Phase 19 Task 15d1, ADR-460), the path
+`/order/r/<link>` alone: the same receipt with no table, no Back and
+nothing else of the app (`LinkedReceipt`), the tab named "<venue>: your
+receipt".
 
 ## Purpose
 
@@ -43,7 +47,7 @@ not a second working-out of the bill.
     only when the venue has since done either
 - **At the foot,** small and muted: "This is the invoice Dev Cafe issued for
   your table. To keep it, take a screenshot: this page is here for a few
-  weeks."
+  weeks." Opened by its e-bill link, "...issued for your bill." (ADR-460).
 
 ## Data
 
@@ -51,6 +55,9 @@ not a second working-out of the bill.
   `["guest", "receipt", code, bill]`: by the table's code and the bill's own
   id together. Read when the screen opens and when the phone comes back.
   Never shown from an earlier look: a credit note can change it.
+- `GET /order/api/r/{link}`, key `["guest", "receipt-link", link]`: by
+  the invoice's e-bill link alone, twenty hex digits drawn when it was
+  issued, a counter sale's as a table's; read as the table's is.
 - **Which bill** is what the phone remembers under `mez.bill.<code>`: the
   id the open bill named (`bill` on `GET .../bill`), or the one an order it
   placed was on (`bill` on `GET .../orders/{round}`), whichever it saw
@@ -77,6 +84,9 @@ not a second working-out of the bill.
   than the venue gives, or the phone remembers none): "There is no receipt
   for this bill here. A bill has one once it is paid in full. Ask a member
   of staff for a copy." No Try again: asking again changes nothing.
+- **Gone**, opened by its link (no such receipt, or past its 45 days):
+  "This receipt is not here. A receipt stays for 45 days after the bill is
+  paid; ask the venue for a copy." No Try again.
 - **Not reached:** "Can't reach the kitchen to read your receipt. Check
   your connection and try again." with **Try again**.
 - **Failed:** "Your receipt could not be read. Try again, or ask a member

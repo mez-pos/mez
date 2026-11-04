@@ -103,11 +103,15 @@ export function paidRows(receipt: GuestReceiptResponse): BillRow[] {
   return rows;
 }
 
-export type ReceiptProblem = "none_yet" | "unreachable" | "failed";
+export type ReceiptProblem = "none_yet" | "gone" | "unreachable" | "failed";
 
-/** Why a receipt could not be read. */
-export function receiptProblem(error: unknown): ReceiptProblem {
+/**
+ * Why a receipt could not be read. Asked by an e-bill link (ADR-460), a
+ * receipt the venue does not give is gone: unknown, or past its 45 days.
+ */
+export function receiptProblem(error: unknown, byLink = false): ReceiptProblem {
   if (error instanceof ApiError) {
+    if (error.code === "receipt_not_found" && byLink) return "gone";
     if (error.code === "receipt_not_found" || error.code === "table_code_unknown") return "none_yet";
     if (isUnreachable(error)) return "unreachable";
   }
@@ -119,6 +123,8 @@ export function problemWords(problem: ReceiptProblem): string {
   switch (problem) {
     case "none_yet":
       return "There is no receipt for this bill here. A bill has one once it is paid in full. Ask a member of staff for a copy.";
+    case "gone":
+      return "This receipt is not here. A receipt stays for 45 days after the bill is paid; ask the venue for a copy.";
     case "unreachable":
       return "Can't reach the kitchen to read your receipt. Check your connection and try again.";
     case "failed":

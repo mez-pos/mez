@@ -36,6 +36,9 @@ type GuestOrders interface {
 	TrackRound(ctx context.Context, venueID, tableID int64, publicID string) (svcorder.Round, error)
 	TaxAdded(ctx context.Context, venueID int64) (bool, error)
 	Receipt(ctx context.Context, venueID, tableID int64, bill string) (svcorder.Receipt, error)
+	// ReceiptByLink is the receipt an invoice's e-bill link opens, with no
+	// table code (Phase 19 Task 15d1).
+	ReceiptByLink(ctx context.Context, link string) (svcorder.Receipt, error)
 	TableTicket(ctx context.Context, venueID, tableID int64) (svcorder.Result, bool, error)
 	UPIAccount(ctx context.Context, venueID int64) (payment.UPIAccount, error)
 	TellPaid(ctx context.Context, venueID, tableID int64) (svcorder.PaidNotice, error)

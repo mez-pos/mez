@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 15b2: 42 columns at the printer**, 2026-11-04
+(ADR-458), which finishes Task 15b. A printer's line, `line_columns`
+(migration 00066; 48 or 42 on 80mm, 32 on 58mm, every printer from before
+kept at its width): the printers form's three papers, `columns` on the
+API (left out of an edit on the same paper, the line is kept),
+`printq.Route.Paper` laying out every job at it, the test page saying
+whether to choose 42 and ruling Font B, `mez --test-print -columns 42`;
+the receipt preview's three lines from the same list (`paper-logic.ts`),
+starting at the receipt printer's, in Geist Mono.
+
 **Phase 19, Task 15b1: the column model**, 2026-11-04 (ADR-457). Task
 15b is split in two (the column model; 42 at the printer). A bill's and
 an invoice's lines as "Qty Item Rate Amount", each figure's column as

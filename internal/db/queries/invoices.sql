@@ -16,9 +16,21 @@ FROM invoice_series
 WHERE venue_id = ? AND series = ? AND fy_start = ?;
 
 -- name: CreateInvoice :one
-INSERT INTO invoices (venue_id, order_id, series, fy_start, seq, invoice_no, issued_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO invoices (venue_id, order_id, series, fy_start, seq, invoice_no, issued_at, link)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
+
+-- name: InvoiceByLink :one
+-- The invoice an e-bill link opens (Phase 19 Task 15d1).
+SELECT venue_id, order_id, invoice_no, issued_at
+FROM invoices
+WHERE link = ?;
+
+-- name: InvoiceLink :one
+-- An issued invoice's e-bill link, by its number.
+SELECT link
+FROM invoices
+WHERE venue_id = ? AND invoice_no = ?;
 
 -- name: InvoicesForVenue :many
 SELECT id, venue_id, order_id, series, fy_start, seq, invoice_no, issued_at

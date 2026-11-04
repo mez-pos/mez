@@ -6,7 +6,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { GuestReceiptResponse } from "../../shared/api-types";
 import { billIdOf, billStorageKey, parseKeptBill, type KeptBill } from "./receipt-logic";
-import { readReceipt } from "./use-guest";
+import { readReceipt, readReceiptByLink } from "./use-guest";
 
 /** The bills for the life of the page, when storage will not keep one. */
 const unkept = new Map<string, KeptBill>();
@@ -42,6 +42,18 @@ export function useReceipt(code: string, bill: string | null): UseQueryResult<Gu
     enabled: bill !== null,
     // A credit note or a refund can still change it: read when it is opened
     // and when the phone comes back, never shown from an earlier look.
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+/** The receipt an e-bill link opens (ADR-460), read as a table's is: fresh each time it is opened. */
+export function useReceiptByLink(link: string): UseQueryResult<GuestReceiptResponse> {
+  return useQuery({
+    queryKey: ["guest", "receipt-link", link],
+    queryFn: ({ signal }) => readReceiptByLink(link, signal),
     refetchOnWindowFocus: true,
     staleTime: 0,
     gcTime: 0,

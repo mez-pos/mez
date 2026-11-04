@@ -148,6 +148,9 @@ describe("the receipt in words", () => {
 describe("a receipt that could not be read", () => {
   it("is none yet when the venue has none to give", () => {
     expect(receiptProblem(new ApiError("receipt_not_found", "x", 404))).toBe("none_yet");
+    // Asked by its e-bill link, it is gone: unknown, or past its 45 days (ADR-460).
+    expect(receiptProblem(new ApiError("receipt_not_found", "x", 404), true)).toBe("gone");
+    expect(receiptProblem(new ApiError("network", "offline"), true)).toBe("unreachable");
     expect(problemWords("none_yet")).toContain("once it is paid in full");
   });
   it("is unreachable when the venue cannot be reached", () => {

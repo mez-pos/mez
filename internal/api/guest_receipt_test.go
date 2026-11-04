@@ -154,3 +154,37 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 		t.Errorf("seller = %+v, want gst_in, its GSTIN and its FSSAI number", got.Seller)
 	}
 }
+
+// TestGuestReceiptByItsLink (Phase 19 Task 15d1): an invoice's e-bill link
+// opens its receipt with no table code, never from a cache; a link of no
+// invoice, or not a link at all, is the same 404 a table's code gets.
+func TestGuestReceiptByItsLink(t *testing.T) {
+	o := newOrderingWorld(t)
+	seated := o.seat(t)
+	decodeRound(t, o.place("k1", 1))
+	bill, _ := o.bill(t)
+	paid, err := o.orders.TenderPayment(context.Background(), counterStaff, seated.OrderID, svcorder.TenderPayment{
+		Method: order.PaymentUPI, Amount: bill.BalanceDue, Reference: "upi-ref-15d",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := o.orders.EBillLink(context.Background(), 1, paid.State.Invoices[0].InvoiceNo)
+	if err != nil || link == "" {
+		t.Fatalf("the link: %q, %v", link, err)
+	}
+	rec := o.phoneSend(http.MethodGet, "/order/api/r/"+link, "", nil)
+	var got guestReceiptResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+		t.Fatalf("by its link: %d %s", rec.Code, rec.Body)
+	}
+	if got.InvoiceNo != paid.State.Invoices[0].InvoiceNo || got.Total != bill.BalanceDue || rec.Header().Get("Cache-Control") != "no-store" {
+		t.Errorf("receipt %s for %v, cache %q", got.InvoiceNo, got.Total, rec.Header().Get("Cache-Control"))
+	}
+	for _, bad := range []string{"00000000000000000000", "not-a-link"} {
+		rec := o.phoneSend(http.MethodGet, "/order/api/r/"+bad, "", nil)
+		if rec.Code != http.StatusNotFound || errorOf(t, rec).Code != CodeReceiptNotFound {
+			t.Errorf("%s: %d %s", bad, rec.Code, rec.Body)
+		}
+	}
+}

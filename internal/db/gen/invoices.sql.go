@@ -7,6 +7,7 @@ package gen
 
 import (
 	"context"
+	"database/sql"
 	"time"
 )
 
@@ -46,8 +47,8 @@ func (q *Queries) CreateCreditNote(ctx context.Context, arg CreateCreditNotePara
 }
 
 const createInvoice = `-- name: CreateInvoice :one
-INSERT INTO invoices (venue_id, order_id, series, fy_start, seq, invoice_no, issued_at)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO invoices (venue_id, order_id, series, fy_start, seq, invoice_no, issued_at, link)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
@@ -59,6 +60,7 @@ type CreateInvoiceParams struct {
 	Seq       int64
 	InvoiceNo string
 	IssuedAt  time.Time
+	Link      sql.NullString
 }
 
 func (q *Queries) CreateInvoice(ctx context.Context, arg CreateInvoiceParams) (int64, error) {
@@ -70,6 +72,7 @@ func (q *Queries) CreateInvoice(ctx context.Context, arg CreateInvoiceParams) (i
 		arg.Seq,
 		arg.InvoiceNo,
 		arg.IssuedAt,
+		arg.Link,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -133,6 +136,51 @@ func (q *Queries) CreditNotesForVenue(ctx context.Context, venueID int64) ([]Cre
 	return items, nil
 }
 
+const invoiceByLink = `-- name: InvoiceByLink :one
+SELECT venue_id, order_id, invoice_no, issued_at
+FROM invoices
+WHERE link = ?
+`
+
+type InvoiceByLinkRow struct {
+	VenueID   int64
+	OrderID   int64
+	InvoiceNo string
+	IssuedAt  time.Time
+}
+
+// The invoice an e-bill link opens (Phase 19 Task 15d1).
+func (q *Queries) InvoiceByLink(ctx context.Context, link sql.NullString) (InvoiceByLinkRow, error) {
+	row := q.db.QueryRowContext(ctx, invoiceByLink, link)
+	var i InvoiceByLinkRow
+	err := row.Scan(
+		&i.VenueID,
+		&i.OrderID,
+		&i.InvoiceNo,
+		&i.IssuedAt,
+	)
+	return i, err
+}
+
+const invoiceLink = `-- name: InvoiceLink :one
+SELECT link
+FROM invoices
+WHERE venue_id = ? AND invoice_no = ?
+`
+
+type InvoiceLinkParams struct {
+	VenueID   int64
+	InvoiceNo string
+}
+
+// An issued invoice's e-bill link, by its number.
+func (q *Queries) InvoiceLink(ctx context.Context, arg InvoiceLinkParams) (sql.NullString, error) {
+	row := q.db.QueryRowContext(ctx, invoiceLink, arg.VenueID, arg.InvoiceNo)
+	var link sql.NullString
+	err := row.Scan(&link)
+	return link, err
+}
+
 const invoiceNoTaken = `-- name: InvoiceNoTaken :one
 SELECT EXISTS (SELECT 1 FROM invoices WHERE venue_id = ? AND invoice_no = ?)
 `
@@ -190,15 +238,26 @@ WHERE venue_id = ?
 ORDER BY series, fy_start, seq
 `
 
-func (q *Queries) InvoicesForVenue(ctx context.Context, venueID int64) ([]Invoice, error) {
+type InvoicesForVenueRow struct {
+	ID        int64
+	VenueID   int64
+	OrderID   int64
+	Series    string
+	FyStart   int64
+	Seq       int64
+	InvoiceNo string
+	IssuedAt  time.Time
+}
+
+func (q *Queries) InvoicesForVenue(ctx context.Context, venueID int64) ([]InvoicesForVenueRow, error) {
 	rows, err := q.db.QueryContext(ctx, invoicesForVenue, venueID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []Invoice{}
+	items := []InvoicesForVenueRow{}
 	for rows.Next() {
-		var i Invoice
+		var i InvoicesForVenueRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.VenueID,

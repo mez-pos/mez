@@ -16,6 +16,16 @@ export interface Way {
   readonly collect: boolean;
 }
 
+/** An invoice's e-bill link (ADR-460): twenty hex digits. */
+const LINK = /^[0-9a-f]{20}$/;
+
+/** The e-bill link a path ends in, after "r" (/order/r/<link>), or null. */
+export function receiptLinkFrom(pathname: string): string | null {
+  const segments = pathname.split("/").filter((s) => s !== "");
+  const link = segments[segments.length - 1];
+  return segments[segments.length - 2] === "r" && link !== undefined && LINK.test(link) ? link : null;
+}
+
 /** The code from a path, or null when the path does not end in one. */
 export function wayFrom(pathname: string): Way | null {
   const segments = pathname.split("/").filter((s) => s !== "");

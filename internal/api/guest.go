@@ -116,6 +116,9 @@ func (s *Server) mountGuests(mux *http.ServeMux) {
 		handle("GET "+base+"t/{code}/orders/{round}", s.guestTrackOrder)
 		handle("GET "+base+"t/{code}/bill", s.guestBill)
 		handle("GET "+base+"t/{code}/receipts/{bill}", s.guestReceipt)
+		// A miss is not counted against guestBadCodeLimit as a table code's
+		// is: a link is eighty random bits, past guessing at guestLimit.
+		handle("GET "+base+"r/{link}", s.guestReceiptByLink)
 		handle("GET "+base+"t/{code}/bill/upi.svg", s.guestBillQR)
 		handle("POST "+base+"t/{code}/bill/paid", s.guestTellPaid)
 		if s.charges != nil {

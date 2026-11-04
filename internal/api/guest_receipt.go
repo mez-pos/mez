@@ -105,6 +105,28 @@ func (s *Server) guestReceipt(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, s.log, http.StatusOK, toGuestReceiptResponse(receipt))
 }
 
+// guestReceiptByLink is the receipt an invoice's e-bill link opens, for a
+// guest with no table code (Phase 19 Task 15d1):
+//
+//	GET /order/api/r/{link}
+//
+// The link is the credential, as a table's code is, so a wrong one and an
+// expired one read alike, and the route is held to the guests' rate.
+func (s *Server) guestReceiptByLink(w http.ResponseWriter, r *http.Request) {
+	// A credit note or a refund can still change it: never from a cache.
+	w.Header().Set("Cache-Control", "no-store")
+	receipt, err := s.guestOrders.ReceiptByLink(r.Context(), r.PathValue("link"))
+	if errors.Is(err, svcorder.ErrReceiptNotFound) {
+		writeError(w, s.log, http.StatusNotFound, CodeReceiptNotFound, "There is no receipt at this address, or it is more than 45 days old. Ask the venue for a copy.")
+		return
+	}
+	if err != nil {
+		s.internalError(w, r, "reading a receipt by its e-bill link failed", err)
+		return
+	}
+	writeJSON(w, s.log, http.StatusOK, toGuestReceiptResponse(receipt))
+}
+
 func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 	out := guestReceiptResponse{
 		Bill: rc.Bill, InvoiceNo: rc.InvoiceNo, IssuedAt: rc.IssuedAt.UTC(), TimeZone: rc.TimeZone,

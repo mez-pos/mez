@@ -1,5 +1,6 @@
 // The guest's app: a table's code in the path, and the landing, the menu or
 // the cart, the order placed, the bill or its receipt in the hash (route.ts).
+// An invoice's e-bill link in the path is its receipt alone (ADR-460).
 // With the venue's pickup code in the path it is the same screens with no
 // table: ordering to collect (guest-collect.md), which has no bill.
 
@@ -12,8 +13,8 @@ import { Menu } from "./Menu";
 import { Order, OrderStrip } from "./Order";
 import { problemOf } from "./menu-logic";
 import { Problem } from "./Problem";
-import { Receipt } from "./Receipt";
-import { hashFor, viewFrom, wayFrom, type View } from "./route";
+import { LinkedReceipt, Receipt } from "./Receipt";
+import { hashFor, receiptLinkFrom, viewFrom, wayFrom, type View } from "./route";
 import { useCart } from "./use-cart";
 import { hasStartedCharge, hasStartedRoundCharge } from "./use-charge";
 import { enterCollect, useGuestMenu, useTable } from "./use-guest";
@@ -21,6 +22,9 @@ import { useOrder } from "./use-order";
 import { keptBill } from "./use-receipt";
 
 export function App() {
+  // An e-bill's address (ADR-460): the receipt alone, no table, no menu.
+  const link = receiptLinkFrom(window.location.pathname);
+  if (link !== null) return <LinkedReceipt link={link} />;
   const way = wayFrom(window.location.pathname);
   // A path with no code in it was not written by a table's sticker.
   if (way === null) return <Problem kind="unknown_code" />;
