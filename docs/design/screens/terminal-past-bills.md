@@ -91,8 +91,9 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     **Take the balance**. Then, as many to a row as the width holds,
     **Reprint receipt** once there is an invoice, **Refund** (danger) while
     something can be credited and nothing is owed, and **More**, which opens
-    upward: **Invoice** once there is one, **Order history**, and **Void a
-    payment** while one can be voided. At 1024 that is two rows: Reprint
+    upward: **Invoice** once there is one, **Order history**, **Reprint a
+    kitchen ticket** while a sent ticket has a line still to make (ADR-467),
+    and **Void a payment** while one can be voided. At 1024 that is two rows: Reprint
     receipt, then Refund and More.
 
 **The four statuses**, a colour and a word each:
@@ -126,6 +127,12 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 
 ## Sheets
 
+- **Reprint a kitchen ticket** (ADR-467): the order's sent tickets, newest
+  first, each its station and time ("Kitchen · 6:49 pm") over what is still
+  on it ("2 × Masala dosa"), and **Print again**. A tap prints that one at
+  its station headed REPRINT: "The Kitchen ticket is printing again, headed
+  REPRINT." A station that works from its display is refused in the sheet:
+  "There is no printer set up for this...".
 - **Void a payment:** "Void the card payment", "The money was never taken",
   a reason (Card declined after, Charged twice, UPI reversed, Wrong method
   recorded), then the approval. On a closed bill: "The bill reopens so the
@@ -160,6 +167,7 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 - `POST .../credit-notes/preview`, on every change of what goes back;
   `POST .../credit-notes` with the approval, the chosen payment and the
   preview's total. One `Idempotency-Key` per attempt.
+- `POST .../tickets/{seq}/reprint`, no body, order.edit (ADR-467).
 - `POST .../payments/{id}/void` with the approval; a reprint with its
   approval; `GET .../invoices/{seq}`.
 - The credit note prints on the receipt printer through the print queue;
@@ -181,7 +189,8 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 | Pay | Opens payment on it | | Not drawn for a saved order or one that owes nothing |
 | Refund, a choice, a stepper or the pad | Asks for a preview | | The figures redraw |
 | Refund, the approval | Issues the credit note | `credit_note.issued`, `refund.issued` | A toast, "Credit note CN/26-27/000001 issued. It is printing."; the panel shows it |
-| More | Opens Invoice, Order history and Void a payment, upward | | A choice closes it |
+| More | Opens Invoice, Order history, Reprint a kitchen ticket and Void a payment, upward | | A choice closes it |
+| A ticket in Reprint a kitchen ticket | Prints it again at its station, headed REPRINT | `ticket.reprinted` | The toast; the sheet closes. No printer there: the words in the sheet, nothing recorded |
 | Void a payment, reason, the approval | Voids the payment, reopening a closed bill | `order.reopened`, `payment.voided` | **Take the balance** |
 | Take the balance | Opens payment on the bill | | The balance is paid again; no new invoice |
 | Reprint receipt | | `invoice.reprinted` | A DUPLICATE prints |

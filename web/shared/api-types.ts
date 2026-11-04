@@ -511,7 +511,8 @@ export type OrderEventType =
   | 'ticket.recalled'
   | 'ticket.started'
   | 'ticket.line_done'
-  | 'ticket.served';
+  | 'ticket.served'
+  | 'ticket.reprinted';
 
 export type StreamMessageType =
   | 'hello'
@@ -840,6 +841,11 @@ export interface TicketServed {
   served: boolean;
 }
 
+export interface TicketReprinted {
+  ticket_seq: number;
+  station: string;
+}
+
 export interface OrderEventOf<T extends OrderEventType, P> {
   seq: number;
   type: T;
@@ -881,7 +887,8 @@ export type OrderEvent =
   | OrderEventOf<'ticket.recalled', TicketRecalled>
   | OrderEventOf<'ticket.started', TicketStarted>
   | OrderEventOf<'ticket.line_done', TicketLineDone>
-  | OrderEventOf<'ticket.served', TicketServed>;
+  | OrderEventOf<'ticket.served', TicketServed>
+  | OrderEventOf<'ticket.reprinted', TicketReprinted>;
 
 export interface ApiError {
   code: ErrorCode;

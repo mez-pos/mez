@@ -166,6 +166,11 @@ func (p *projector) apply(e Event) error {
 		return p.recall(pl)
 	case TicketServed:
 		return p.serve(e, pl)
+	case TicketReprinted:
+		// Paper only: the ticket is there, at its station, and nothing about
+		// it changes. Who asked is the event's actor.
+		_, err := p.ticket(pl.TicketSeq, pl.Station)
+		return err
 	default:
 		return invalid("no projection for %T", e.Payload)
 	}

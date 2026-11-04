@@ -62,16 +62,28 @@ type TicketServed struct {
 	Served    bool   `json:"served"`
 }
 
-func (TicketBumped) EventType() Type   { return TypeTicketBumped }
-func (TicketRecalled) EventType() Type { return TypeTicketRecalled }
-func (TicketStarted) EventType() Type  { return TypeTicketStarted }
-func (TicketLineDone) EventType() Type { return TypeTicketLineDone }
-func (TicketServed) EventType() Type   { return TypeTicketServed }
+// TicketReprinted prints a sent ticket again on asking (Phase 19 Task 16a3,
+// ADR-467): a ticket lost, splashed or torn. The copy is headed REPRINT, so
+// the station does not make it twice; who asked is the event's actor. It
+// changes nothing to make, and the kitchen may ask for one after the bill,
+// as it finishes what it was sent.
+type TicketReprinted struct {
+	TicketSeq int64  `json:"ticket_seq"`
+	Station   string `json:"station"`
+}
+
+func (TicketBumped) EventType() Type    { return TypeTicketBumped }
+func (TicketRecalled) EventType() Type  { return TypeTicketRecalled }
+func (TicketStarted) EventType() Type   { return TypeTicketStarted }
+func (TicketLineDone) EventType() Type  { return TypeTicketLineDone }
+func (TicketServed) EventType() Type    { return TypeTicketServed }
+func (TicketReprinted) EventType() Type { return TypeTicketReprinted }
 
 // kitchenEvent reports the events a closed or held order still takes: the
 // kitchen finishing what it was sent.
 func kitchenEvent(t Type) bool {
-	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted || t == TypeTicketLineDone || t == TypeTicketServed
+	return t == TypeTicketBumped || t == TypeTicketRecalled || t == TypeTicketStarted || t == TypeTicketLineDone ||
+		t == TypeTicketServed || t == TypeTicketReprinted
 }
 
 // lineDone marks a dish made, or not (ADR-449). The line is on the ticket,

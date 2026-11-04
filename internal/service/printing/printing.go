@@ -107,6 +107,8 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			j, err = bill(ctx, tx, in, e, pl)
 		case order.TicketSent:
 			j, ok, err = kitchen(ctx, tx, in, e, pl)
+		case order.TicketReprinted:
+			j, ok, err = reprint(ctx, tx, in, e, pl)
 		case order.LineVoided, order.NoteAdded:
 			// A change to tickets already sent: a delta at each station it
 			// touches, so none here.
@@ -284,34 +286,14 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	if route.PrinterID == 0 {
 		return printq.Job{}, false, nil
 	}
-	table, err := tableText(ctx, tx, in.VenueID, in.State.Tables())
+	k, err := ticketHead(ctx, tx, in, e)
 	if err != nil {
 		return printq.Job{}, false, err
 	}
-	by, err := sentBy(ctx, tx, in.VenueID, e.ActorID)
-	if err != nil {
-		return printq.Job{}, false, err
-	}
-	part, parts := partOf(in.Appended, e.Seq)
-	k := escpos.KitchenTicket{
-		Station: title(pl.Station), OrderRef: orderRef(in.State), Table: table, Service: serviceWords(in.State.Service),
-		Covers: in.State.Covers, At: e.At.In(in.Location), By: by, Part: part, Parts: parts, Note: orderNotes(in.State),
-	}
-	courses := map[int64]bool{}
-	for _, id := range pl.LineIDs {
-		l, ok := line(in.State, id)
-		if !ok {
-			continue
-		}
-		k.Lines = append(k.Lines, kitchenLine(in.State, l))
-		courses[l.Course] = true
-	}
-	if len(courses) == 1 {
-		for c := range courses {
-			k.Course = c
-		}
-	}
-	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), ticketWhere(in, table))
+	k.Station, k.Note = title(pl.Station), orderNotes(in.State)
+	k.Part, k.Parts = partOf(in.Appended, e.Seq)
+	k.Lines, k.Course = ticketLines(in.State, pl.LineIDs)
+	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), ticketWhere(in, k.Table))
 	data, layoutErr := k.Layout(paper(route))
 	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
 }

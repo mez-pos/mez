@@ -34,6 +34,7 @@ type Orders interface {
 	Credit(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.IssueCredit) (svcorder.Result, error)
 	Hold(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	PrintBill(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
+	ReprintTicket(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	PrintReceipt(ctx context.Context, meta svcorder.Meta, orderID, invoiceSeq int64) (svcorder.Result, error)
 	MoveTable(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.MoveTable) (svcorder.Result, error)
 	JoinTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinTables) (svcorder.Result, error)
@@ -131,6 +132,9 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	// The bill before payment, on the receipt printer (ADR-434): whoever
 	// works the order brings it to the table, as they send it to the kitchen.
 	post("/api/v1/orders/{id}/bill", auth.PermOrderEdit, s.printBill)
+	// A sent ticket printed again, headed REPRINT (ADR-467): whoever works
+	// the order asks, as they sent it.
+	post("/api/v1/orders/{id}/tickets/{seq}/reprint", auth.PermOrderEdit, s.reprintTicket)
 	// The receipt after payment, at a venue that prints one only when asked
 	// (Phase 19 Task 9b): the bill's permission, as it is the same paper.
 	post("/api/v1/orders/{id}/invoices/{seq}/receipt", auth.PermOrderEdit, s.printReceipt)
@@ -290,6 +294,16 @@ func (s *Server) holdOrder(w http.ResponseWriter, r *http.Request) {
 func (s *Server) printBill(w http.ResponseWriter, r *http.Request) {
 	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
 		return s.orders.PrintBill(r.Context(), meta, orderID)
+	})
+}
+
+func (s *Server) reprintTicket(w http.ResponseWriter, r *http.Request) {
+	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
+		seq, ok := s.pathID(w, r, "seq")
+		if !ok {
+			return svcorder.Result{}, errAnswered
+		}
+		return s.orders.ReprintTicket(r.Context(), meta, orderID, svcorder.BumpTicket{TicketSeq: seq})
 	})
 }
 

@@ -50,6 +50,20 @@ const (
 	Changed Delta = "CHANGED"
 )
 
+// banner is the word a ticket that is not simply one to make is headed
+// with, and what it asks: VOIDED or CHANGED for a change (Task 16a2), or
+// REPRINT for a copy of one sent (Task 16a3, ADR-467). None for a ticket
+// as sent.
+func (k KitchenTicket) banner() (word, ask string) {
+	switch {
+	case k.Delta != NoDelta:
+		return string(k.Delta), k.Delta.instruction()
+	case k.Reprint:
+		return "REPRINT", "ALREADY SENT, MAKE IT ONCE"
+	}
+	return "", ""
+}
+
 // instruction is what a delta asks of the station, under its word.
 func (d Delta) instruction() string {
 	switch d {
@@ -95,14 +109,11 @@ const (
 func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	w := p.Columns
 	b := New()
-	if k.Reprint {
-		b.Align(Center).Bold(true).Line("*** REPRINT - ALREADY SENT ***").Bold(false)
-	}
-	if k.Delta != NoDelta {
-		// A change to a ticket already on the rail: its word at double
-		// size, what to do, and which ticket it changes.
-		b.Align(Center).Bold(true).Size(2, 2).Line(string(k.Delta)).Size(1, 1)
-		b.Line(k.Delta.instruction()).Bold(false)
+	if word, ask := k.banner(); word != "" {
+		// A copy of a ticket already on the rail, or a change to one: its
+		// word at double size, what it asks, and which ticket it is of.
+		b.Align(Center).Bold(true).Size(2, 2).Line(word).Size(1, 1)
+		b.Line(ask).Bold(false)
 		if !k.SentAt.IsZero() {
 			b.Line("of the ticket sent " + k.SentAt.Format("15:04"))
 		}

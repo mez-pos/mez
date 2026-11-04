@@ -3,6 +3,7 @@ package order
 import (
 	"bytes"
 	"context"
+	"errors"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -209,6 +210,69 @@ func TestKitchenDeltaTickets(t *testing.T) {
 	}
 	if whole == "" || strings.Contains(whole, "before the send") || strings.Contains(whole, "MASALA") {
 		t.Errorf("the order's note prints it alone:\n%s", whole)
+	}
+}
+
+// TestReprintTicket: a sent ticket printed again on asking is headed
+// REPRINT with its lines as they are now, a voided one left out, and who
+// asked; at a station with no printer, or for a ticket the order does not
+// have, it is refused and nothing is recorded (Phase 19 Task 16a3).
+func TestReprintTicket(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	m := cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))   // line 2, the kitchen
+	must(t)(s.AddLine(ctx, m, id, dosa(2)))   // line 3, the kitchen
+	must(t)(s.AddLine(ctx, m, id, coffee(1))) // line 4, the bar: no printer
+	sent := must(t)(s.Send(ctx, m, id)).State.Tickets
+	if len(sent) != 2 || sent[0].Station != "kitchen" || sent[1].Station != "bar" {
+		t.Fatalf("tickets = %+v", sent)
+	}
+	must(t)(s.VoidLine(ctx, m, id, VoidLine{LineID: 2, ReasonCode: "wrong_item", AuthorisedBy: 7}))
+
+	res := must(t)(s.ReprintTicket(ctx, cashier("reprint-1"), id, BumpTicket{TicketSeq: sent[0].Seq}))
+	if len(res.Events) != 1 || res.Events[0].Type != order.TypeTicketReprinted {
+		t.Fatalf("events = %+v", res.Events)
+	}
+	var reprinted gen.PrintJobsForVenueRow
+	for _, j := range jobs(t, d) {
+		if j.Label == "Kitchen ticket REPRINT, Table 4" {
+			reprinted = j
+		}
+	}
+	if reprinted.ID == 0 || reprinted.Station != "kitchen" || reprinted.PrinterID.Int64 != 2 {
+		t.Fatalf("no reprint queued: %+v", jobs(t, d))
+	}
+	p := string(payload(t, d, reprinted.ID))
+	for _, want := range []string{"REPRINT", "ALREADY SENT, MAKE IT ONCE", "of the ticket sent", "2  MASALA DOSA", "1 item / 2 pcs"} {
+		if !strings.Contains(p, want) {
+			t.Errorf("no %q on the reprint:\n%s", want, p)
+		}
+	}
+	if strings.Contains(p, "1  MASALA DOSA") {
+		t.Errorf("the reprint prints the voided line:\n%s", p)
+	}
+	// A replay of the same press prints nothing more.
+	before := len(jobs(t, d))
+	if again := must(t)(s.ReprintTicket(ctx, cashier("reprint-1"), id, BumpTicket{TicketSeq: sent[0].Seq})); !again.Replayed || len(jobs(t, d)) != before {
+		t.Errorf("a replayed press: replayed %v, %d jobs, want %d", again.Replayed, len(jobs(t, d)), before)
+	}
+
+	for _, tt := range []struct {
+		name string
+		seq  int64
+		want error
+	}{
+		{"the bar works from its display", sent[1].Seq, printq.ErrStillNoPrinter},
+		{"a ticket the order does not have", 99, order.ErrTicketNotFound},
+	} {
+		if _, err := s.ReprintTicket(ctx, m, id, BumpTicket{TicketSeq: tt.seq}); !errors.Is(err, tt.want) {
+			t.Errorf("%s: err = %v, want %v", tt.name, err, tt.want)
+		}
+	}
+	if got := len(jobs(t, d)); got != before {
+		t.Errorf("a refused reprint queued a job: %d, want %d", got, before)
 	}
 }
 

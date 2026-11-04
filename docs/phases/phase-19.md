@@ -417,14 +417,15 @@ touches it builds that repository too.
     keep the exact figures. Read `docs/02-domain.md` (money) before it.
     The panel also gained the receipt's "Round off" row, so it adds up.
     **Done 2026-11-04 (ADR-464).**
-- [ ] **Task 16a - The KOT.** The number at double size, the table's name
+- [x] **Task 16a - The KOT.** The number at double size, the table's name
   at double width and height, quantity first in uppercase, removals bold,
   delta tickets headed CHANGED or VOIDED, REPRINT, who sent it, "1 of 2"
   across stations. Split in three (2026-11-04): the ticket's face is the
   layout and what a send already knows; a change after sending is new
   jobs from events printing ignores today; a reprint is a new action, as
   nothing prints a sent ticket again (the print queue's retry is for a
-  job that failed, and sends the same bytes).
+  job that failed, and sends the same bytes). **Done 2026-11-04 (ADR-465
+  to ADR-467).**
   - [x] **16a1 - The KOT's face.** The order's number at double size, the
     time beside it; the table by its name, never its id, at double width
     and height (TAKEAWAY or COUNTER where there is none); how it is
@@ -441,10 +442,10 @@ touches it builds that repository too.
     on a sent line or on the order, prints one headed CHANGED at each
     station it touches, by the board's rule for CHANGED (ADR-446). None
     where the station has no printer. **Done 2026-11-04 (ADR-466).**
-  - [ ] **16a3 - REPRINT.** A sent ticket printed again on asking, from
+  - [x] **16a3 - REPRINT.** A sent ticket printed again on asking, from
     the till's order: an event that says who asked, and the copy headed
     REPRINT so it is not made twice. The print queue's retry of a failed
-    job stays a retry, unmarked.
+    job stays a retry, unmarked. **Done 2026-11-04 (ADR-467).**
 - [ ] **Task 16b - The logo on paper.** A 1-bit bitmap uploaded in the back
   office, printed as a raster above the name (ADR-079 revisited; `GS v 0`).
 - [ ] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar

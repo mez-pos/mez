@@ -113,6 +113,7 @@ var eventTypes = []struct {
 	{order.TypeTicketStarted, order.TicketStarted{}, "TicketStarted"},
 	{order.TypeTicketLineDone, order.TicketLineDone{}, "TicketLineDone"},
 	{order.TypeTicketServed, order.TicketServed{}, "TicketServed"},
+	{order.TypeTicketReprinted, order.TicketReprinted{}, "TicketReprinted"},
 }
 
 // errorCodes is every code the API answers with. A client switches on

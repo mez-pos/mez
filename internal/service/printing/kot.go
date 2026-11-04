@@ -158,17 +158,9 @@ func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]pr
 // tickets print it, who made the change, and what changed: the voided line
 // and why, the line with its new note, or the order's new note alone.
 func deltaHead(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (escpos.KitchenTicket, error) {
-	table, err := tableText(ctx, tx, in.VenueID, in.State.Tables())
+	k, err := ticketHead(ctx, tx, in, e)
 	if err != nil {
 		return escpos.KitchenTicket{}, err
-	}
-	by, err := sentBy(ctx, tx, in.VenueID, e.ActorID)
-	if err != nil {
-		return escpos.KitchenTicket{}, err
-	}
-	k := escpos.KitchenTicket{
-		OrderRef: orderRef(in.State), Table: table, Service: serviceWords(in.State.Service), Covers: in.State.Covers,
-		At: e.At.In(in.Location), By: by,
 	}
 	switch pl := e.Payload.(type) {
 	case order.LineVoided:
@@ -193,6 +185,74 @@ func deltaHead(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (e
 	return k, nil
 }
 
+// reprint is a sent ticket printed again on asking (Phase 19 Task 16a3,
+// ADR-467): headed REPRINT, of the ticket sent at its time, who asked, and
+// its lines as they are now: a line voided since is not to make, and its
+// VOIDED slip said so, so it is left out. Nothing where the station has no
+// printer, which the order service refuses before it is recorded.
+func reprint(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl order.TicketReprinted) (printq.Job, bool, error) {
+	route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Kitchen, pl.Station)
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	if route.PrinterID == 0 {
+		return printq.Job{}, false, nil
+	}
+	var sent order.Ticket
+	for _, t := range in.State.Tickets {
+		if t.Seq == pl.TicketSeq {
+			sent = t
+		}
+	}
+	k, err := ticketHead(ctx, tx, in, e)
+	if err != nil {
+		return printq.Job{}, false, err
+	}
+	k.Station, k.Note, k.Reprint, k.SentAt = title(pl.Station), orderNotes(in.State), true, sent.At.In(in.Location)
+	k.Lines, k.Course = ticketLines(in.State, sent.LineIDs)
+	label := fmt.Sprintf("%s ticket REPRINT, %s", title(pl.Station), ticketWhere(in, k.Table))
+	data, layoutErr := k.Layout(paper(route))
+	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
+}
+
+// ticketHead is what heads every kitchen ticket an event prints (ADR-465):
+// the order's number, the time of the event, the table as the board says
+// it, how the order is served, its guests, and who did it.
+func ticketHead(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (escpos.KitchenTicket, error) {
+	table, err := tableText(ctx, tx, in.VenueID, in.State.Tables())
+	if err != nil {
+		return escpos.KitchenTicket{}, err
+	}
+	by, err := sentBy(ctx, tx, in.VenueID, e.ActorID)
+	if err != nil {
+		return escpos.KitchenTicket{}, err
+	}
+	return escpos.KitchenTicket{
+		OrderRef: orderRef(in.State), Table: table, Service: serviceWords(in.State.Service), Covers: in.State.Covers,
+		At: e.At.In(in.Location), By: by,
+	}, nil
+}
+
+// ticketLines is a ticket's lines to make, voided ones left out, and its
+// course where its lines share one (0 where they do not).
+func ticketLines(s order.State, ids []int64) ([]escpos.KitchenLine, int64) {
+	var lines []escpos.KitchenLine
+	courses := map[int64]bool{}
+	var course int64
+	for _, id := range ids {
+		l, ok := line(s, id)
+		if !ok || l.Status == order.LineStatusVoided {
+			continue
+		}
+		lines = append(lines, kitchenLine(s, l))
+		courses[l.Course], course = true, l.Course
+	}
+	if len(courses) != 1 {
+		course = 0
+	}
+	return lines, course
+}
+
 // kitchenLine is a line as a kitchen ticket prints it: its quantity, name,
 // choices by kind (ADR-445) and notes.
 func kitchenLine(s order.State, l order.Line) escpos.KitchenLine {
@@ -204,12 +264,17 @@ func kitchenLine(s order.State, l order.Line) escpos.KitchenLine {
 }
 
 // ticketWhere is where a kitchen ticket goes, as the print queue's label
-// names it: the table as the ticket prints it, or the counter order.
+// names it: the table as the ticket prints it, or the counter order by its
+// daily number, "counter #0142" (ADR-431: no ord_ id on a screen); one from
+// before numbers is "counter".
 func ticketWhere(in Input, table string) string {
 	if table != "" {
 		return table
 	}
-	return "counter " + in.PublicID
+	if ref := orderRef(in.State); ref != "" {
+		return "counter " + ref
+	}
+	return "counter"
 }
 
 // voidWords is why a line was voided, as the kitchen reads it (ADR-446,

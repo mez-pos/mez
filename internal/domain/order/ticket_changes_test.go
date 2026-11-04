@@ -1,6 +1,8 @@
 package order
 
 import (
+	"errors"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -97,6 +99,26 @@ func TestTicketsChangedBy(t *testing.T) {
 	s := mustProject(t, opened(), kitchenItem("Masala dosa"), NoteAdded{Scope: ScopeOrder, Text: "birthday"})
 	if got := s.TicketsChangedBy(NoteAdded{Scope: ScopeOrder, Text: "birthday"}); len(got) != 0 {
 		t.Errorf("a note before any send changed %d tickets", len(got))
+	}
+}
+
+// TestTicketReprinted: a sent ticket printed again changes nothing about it,
+// not even CHANGED; a ticket the order does not have, or not at that
+// station, is refused (ADR-467).
+func TestTicketReprinted(t *testing.T) {
+	sent := []Payload{opened(), kitchenItem("Masala dosa"), TicketSent{Station: "kitchen", LineIDs: []int64{2}}}
+	before := mustProject(t, sent...)
+	after := mustProject(t, append(append([]Payload{}, sent...), TicketReprinted{TicketSeq: 3, Station: "kitchen"})...)
+	if !reflect.DeepEqual(before.Tickets, after.Tickets) || !reflect.DeepEqual(before.Lines, after.Lines) {
+		t.Errorf("a reprint changed the order:\n%+v\n%+v", before.Tickets, after.Tickets)
+	}
+	if got := after.TicketsChangedBy(TicketReprinted{TicketSeq: 3, Station: "kitchen"}); len(got) != 0 {
+		t.Errorf("a reprint is a change to make: %+v", got)
+	}
+	for _, bad := range []TicketReprinted{{TicketSeq: 9, Station: "kitchen"}, {TicketSeq: 3, Station: "bar"}} {
+		if _, err := Project(stream(append(append([]Payload{}, sent...), bad)...), untaxed); !errors.Is(err, ErrTicketNotFound) {
+			t.Errorf("reprint %+v: err = %v, want ErrTicketNotFound", bad, err)
+		}
 	}
 }
 

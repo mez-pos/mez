@@ -29,6 +29,22 @@ func TestPartOf(t *testing.T) {
 	}
 }
 
+// TestTicketWhere: the print queue names a ticket by its table, or a
+// counter order by its daily number, never its ord_ id (ADR-431).
+func TestTicketWhere(t *testing.T) {
+	in := Input{PublicID: "ord_3B2EKCEZ", State: order.State{Number: 60}}
+	if got := ticketWhere(in, "T1"); got != "T1" {
+		t.Errorf("at a table = %q", got)
+	}
+	if got := ticketWhere(in, ""); got != "counter #0060" {
+		t.Errorf("at the counter = %q", got)
+	}
+	in.State.Number = 0
+	if got := ticketWhere(in, ""); got != "counter" {
+		t.Errorf("from before numbers = %q", got)
+	}
+}
+
 // TestDigits: only a bare number is called "Table 4" on the ticket.
 func TestDigits(t *testing.T) {
 	for s, want := range map[string]bool{"4": true, "12": true, "T4": false, "Patio 2": false, "": false, "4a": false} {

@@ -54,6 +54,8 @@ const (
 	TypeTicketLineDone Type = "ticket.line_done"
 	// A ticket taken from the pass to the guest, or back on it (ADR-452).
 	TypeTicketServed Type = "ticket.served"
+	// A sent ticket printed again on asking, headed REPRINT (ADR-467).
+	TypeTicketReprinted Type = "ticket.reprinted"
 )
 
 // Payload is the type-specific body of an event. Each payload type knows its
@@ -94,11 +96,12 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeTablesJoined:      decodeAs[TablesJoined],
 	TypeTablesParted:      decodeAs[TablesParted],
 
-	TypeTicketBumped:   decodeAs[TicketBumped],
-	TypeTicketRecalled: decodeAs[TicketRecalled],
-	TypeTicketStarted:  decodeAs[TicketStarted],
-	TypeTicketLineDone: decodeAs[TicketLineDone],
-	TypeTicketServed:   decodeAs[TicketServed],
+	TypeTicketBumped:    decodeAs[TicketBumped],
+	TypeTicketRecalled:  decodeAs[TicketRecalled],
+	TypeTicketStarted:   decodeAs[TicketStarted],
+	TypeTicketLineDone:  decodeAs[TicketLineDone],
+	TypeTicketServed:    decodeAs[TicketServed],
+	TypeTicketReprinted: decodeAs[TicketReprinted],
 }
 
 // Types lists every event type this build knows, sorted, for tests and for

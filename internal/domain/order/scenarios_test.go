@@ -398,6 +398,8 @@ var scenarios = []struct {
 			closed,
 			TicketBumped{TicketSeq: 3, Station: "bar"},
 			TicketRecalled{TicketSeq: 3, Station: "bar"},
+			// The ticket lost after the bill, printed again: paper only (ADR-467).
+			TicketReprinted{TicketSeq: 3, Station: "bar"},
 			TicketStarted{TicketSeq: 3, Station: "bar"},
 			// The coffee done ahead of its ticket, after the bill: the kitchen's own (ADR-449).
 			TicketLineDone{TicketSeq: 3, Station: "bar", LineID: 2, Done: true},

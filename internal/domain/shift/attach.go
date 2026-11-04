@@ -21,6 +21,7 @@ var outsideShift = map[order.Type]bool{
 	order.TypeTicketStarted:    true,
 	order.TypeTicketLineDone:   true,
 	order.TypeTicketServed:     true,
+	order.TypeTicketReprinted:  true,
 	order.TypeInvoiceReprinted: true,
 	order.TypeReceiptPrinted:   true,
 }

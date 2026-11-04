@@ -425,6 +425,8 @@ func stationOf(e order.Event) string {
 		return p.Station
 	case order.TicketServed:
 		return p.Station
+	case order.TicketReprinted:
+		return p.Station
 	case order.LineAdded:
 		return p.Station
 	case order.LineVoided:

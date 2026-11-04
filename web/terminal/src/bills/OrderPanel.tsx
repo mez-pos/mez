@@ -30,6 +30,8 @@ import { BillMore } from "./BillMore";
 import { InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
 import { billActions, collectWords, paymentText, standing, statusOf, ticketName, timeText, voidableTenders, whereText } from "./orders-logic";
 import { RefundSheet } from "./RefundSheet";
+import { ReprintTicketSheet } from "./ReprintTicketSheet";
+import { reprintable } from "./ticket-logic";
 import { useBill } from "./use-bills";
 
 interface OrderPanelProps {
@@ -46,7 +48,14 @@ interface OrderPanelProps {
 }
 
 type Open =
-  { kind: "refund" } | { kind: "pick" } | { kind: "void"; tender: TenderResponse } | { kind: "reprint" } | { kind: "invoice" } | { kind: "history" } | null;
+  | { kind: "refund" }
+  | { kind: "pick" }
+  | { kind: "void"; tender: TenderResponse }
+  | { kind: "reprint" }
+  | { kind: "invoice" }
+  | { kind: "history" }
+  | { kind: "ticket" }
+  | null;
 
 const negate = (a: Amount): Amount => ({ ...a, minor: -a.minor });
 const shell = "flex w-panel shrink-0 flex-col border-l border-line bg-chrome";
@@ -73,6 +82,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
   const closed = order.status === "closed";
   const owed = order.totals.balance_due.minor > 0;
   const canRefund = invoice !== undefined && anythingLeft(order);
+  const tickets = reprintable(order);
   const canVoid = voidableTenders(order.tenders);
   const totals = order.totals;
   const payment = paymentText(order.tenders);
@@ -276,6 +286,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
             onInvoice={can.invoice ? () => setOpen({ kind: "invoice" }) : null}
             onHistory={() => setOpen({ kind: "history" })}
             onVoid={can.voidPayment ? () => setOpen(canVoid.length === 1 && canVoid[0] ? { kind: "void", tender: canVoid[0] } : { kind: "pick" }) : null}
+            onKitchenTicket={tickets.length > 0 ? () => setOpen({ kind: "ticket" }) : null}
           />
         </div>
         {closed && !canRefund && (
@@ -294,6 +305,17 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
       {open?.kind === "pick" && <PickPaymentSheet tenders={canVoid} onPick={(tender) => setOpen({ kind: "void", tender })} onClose={() => setOpen(null)} />}
       {open?.kind === "void" && <VoidSheet tender={open.tender} closed={closed} voidPayment={commands.voidPayment} onClose={() => setOpen(null)} />}
       {open?.kind === "history" && <HistorySheet orderId={order.id} number={order.number} onClose={() => setOpen(null)} />}
+      {open?.kind === "ticket" && (
+        <ReprintTicketSheet
+          choices={tickets}
+          reprint={commands.reprintTicket}
+          onPrinted={(choice) => {
+            toast(`The ${choice.station} ticket is printing again, headed REPRINT.`, { tone: "success" });
+            setOpen(null);
+          }}
+          onClose={() => setOpen(null)}
+        />
+      )}
       {open?.kind === "invoice" && invoice && <InvoiceSheet order={order} seq={invoice.seq} onClose={() => setOpen(null)} />}
       {open?.kind === "reprint" && invoice && (
         <ReprintSheet

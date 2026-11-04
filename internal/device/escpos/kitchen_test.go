@@ -102,6 +102,25 @@ func TestKitchenDeltaTickets(t *testing.T) {
 	}
 }
 
+// TestKitchenReprint: a sent ticket printed again is headed REPRINT at
+// double size, says it was already sent and when, and is otherwise the
+// whole ticket, its count at the foot (Task 16a3, ADR-467).
+func TestKitchenReprint(t *testing.T) {
+	sent := time.Date(2026, 11, 4, 18, 8, 0, 0, time.UTC)
+	k := KitchenTicket{
+		Station: "Kitchen", OrderRef: "#0058", Table: "T1", At: sent.Add(30 * time.Minute), By: "Priya",
+		Reprint: true, SentAt: sent, Lines: []KitchenLine{{Qty: 2, Name: "Masala dosa"}},
+	}
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		p := decode(t, must(k.Layout(paper)))
+		p.fits(t, paper)
+		p.has(t, "ALREADY SENT, MAKE IT ONCE", "of the ticket sent 18:08", "#0058", "18:38", "2  MASALA DOSA", "1 item / 2 pcs")
+		if first := p.lines[0]; strings.TrimSpace(first.text) != "REPRINT" || first.width != 2 || !first.bold {
+			t.Errorf("a reprint heads with %q at width %d, bold %v", first.text, first.width, first.bold)
+		}
+	}
+}
+
 // TestKitchenTicketWithNothingNamed: a ticket with no station, number,
 // time or table still lays out, its foot the count alone.
 func TestKitchenTicketWithNothingNamed(t *testing.T) {

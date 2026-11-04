@@ -111,6 +111,9 @@ function describe(event: OrderEvent, ctx: Context): Described {
       return { title: `Ready at the ${event.payload.station}`, tone: "success" };
     case "ticket.recalled":
       return { title: `Recalled at the ${event.payload.station}`, tone: "warning" };
+    // A sent ticket printed again, headed REPRINT (ADR-467).
+    case "ticket.reprinted":
+      return { title: `Ticket printed again at the ${event.payload.station}` };
     // Taken from the pass to the guest, or put back on it (ADR-452).
     case "ticket.served":
       return event.payload.served

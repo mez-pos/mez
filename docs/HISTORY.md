@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 16a1: the KOT's face**, 2026-11-04 (ADR-465). Task 16a
+is split in three (the face; delta tickets; REPRINT). The kitchen ticket
+heads with the order's number and the time at double size, then the
+table by its name ("T4 + T7"; "TABLE 4" where names are bare numbers;
+TAKEAWAY, DELIVERY or COUNTER at no table) at double width and height,
+then "DINE IN  3 guests  Priya" (a guest's phone as Guest); each line
+"2  MASALA DOSA", quantity first, the dish in capitals; the foot "Kitchen
+1 of 2" and "1 item / 2 pcs". The print queue's label names the table.
+
 **Phase 19, Task 15e: the Bills list at what was paid**, 2026-11-04
 (ADR-464), which finished Task 15 (the receipt, ADR-456 to ADR-464). A
 bill settled with cash rounding is listed at what was paid (139.50, as

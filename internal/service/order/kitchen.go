@@ -10,8 +10,10 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/printjob"
 	"github.com/mez-pos/mez/internal/domain/shift"
 )
 
@@ -56,6 +58,28 @@ func (s *Service) Start(ctx context.Context, meta Meta, orderID int64, cmd BumpT
 			return nil, err
 		}
 		return []order.Payload{order.TicketStarted{TicketSeq: cmd.TicketSeq, Station: station}}, nil
+	})
+}
+
+// ReprintTicket prints a sent ticket again at its station on asking (Phase
+// 19 Task 16a3, ADR-467), headed REPRINT so it is not made twice. It is
+// only paper: where the station has no printer, working from its display,
+// it is refused and nothing is recorded, as a bill is (PrintBill). Each
+// press is another copy; a replay of one press prints nothing more.
+func (s *Service) ReprintTicket(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
+	return s.run(ctx, meta, orderID, "reprint_ticket", cmd, func(ctx context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		station, err := stationOfTicket(tx.State, cmd.TicketSeq)
+		if err != nil {
+			return nil, err
+		}
+		route, err := printq.RouteFor(ctx, tx.Queries(), meta.VenueID, printjob.Kitchen, station)
+		if err != nil {
+			return nil, err
+		}
+		if route.PrinterID == 0 {
+			return nil, printq.ErrStillNoPrinter
+		}
+		return []order.Payload{order.TicketReprinted{TicketSeq: cmd.TicketSeq, Station: station}}, nil
 	})
 }
 

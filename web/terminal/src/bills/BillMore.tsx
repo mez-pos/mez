@@ -1,9 +1,10 @@
 // The order panel's More (terminal-past-bills.md): the invoice as issued, the
-// order's history and voiding a payment, which are needed now and then and
+// order's history, a kitchen ticket printed again and voiding a payment,
+// which are needed now and then and
 // cost the panel a row of buttons each when drawn (TBS-16). It opens upward:
 // it sits at the foot of the panel.
 
-import { BanIcon, ChevronDownIcon, FileTextIcon, HistoryIcon } from "lucide-react";
+import { BanIcon, ChefHatIcon, ChevronDownIcon, FileTextIcon, HistoryIcon } from "lucide-react";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
 import { cx } from "../../../shared/ui/cx";
 import { ActionItem } from "../register/MoreActions";
@@ -15,9 +16,11 @@ interface BillMoreProps {
   onHistory: () => void;
   /** Shown only while a payment can be voided. */
   onVoid: (() => void) | null;
+  /** Shown only while a sent ticket has something on it to make (ADR-467). */
+  onKitchenTicket: (() => void) | null;
 }
 
-export function BillMore({ onInvoice, onHistory, onVoid }: BillMoreProps) {
+export function BillMore({ onInvoice, onHistory, onVoid, onKitchenTicket }: BillMoreProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative flex flex-auto">
@@ -42,6 +45,7 @@ export function BillMore({ onInvoice, onHistory, onVoid }: BillMoreProps) {
         >
           {onInvoice && <ActionItem icon={FileTextIcon} label="Invoice" onClick={pick(onInvoice)} />}
           <ActionItem icon={HistoryIcon} label="Order history" onClick={pick(onHistory)} />
+          {onKitchenTicket && <ActionItem icon={ChefHatIcon} label="Reprint a kitchen ticket" onClick={pick(onKitchenTicket)} />}
           {onVoid && <ActionItem icon={BanIcon} label="Void a payment" onClick={pick(onVoid)} />}
         </div>
       )}

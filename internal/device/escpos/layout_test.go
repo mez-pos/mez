@@ -289,7 +289,7 @@ func TestKitchenTicket(t *testing.T) {
 	}
 
 	c.Reprint = true
-	decode(t, must(c.Layout(Paper80))).has(t, "REPRINT - ALREADY SENT")
+	decode(t, must(c.Layout(Paper80))).has(t, "REPRINT", "ALREADY SENT, MAKE IT ONCE", "1  FILTER COFFEE", "1 item / 1 pc")
 
 	// An order from before numbers prints no number (ADR-431), the time
 	// alone; with no guests and nobody named, no empty line.

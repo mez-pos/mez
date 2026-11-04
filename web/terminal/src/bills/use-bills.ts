@@ -74,6 +74,8 @@ export interface BillCommands {
   reprint: (invoiceSeq: number, reason: string, approval: Override) => Promise<void>;
   /** Prints the original receipt of an invoice issued with none (ADR-438): once, no manager. */
   printReceipt: (invoiceSeq: number) => Promise<void>;
+  /** Prints a sent kitchen ticket again at its station, headed REPRINT (ADR-467): no manager. */
+  reprintTicket: (ticketSeq: number) => Promise<void>;
   /** Closes a settled order: for one to collect, it has been handed over (ADR-253). */
   close: () => Promise<void>;
 }
@@ -127,6 +129,9 @@ export function useBill(orderId: string): { order: OrderResponse | undefined; er
       },
       voidPayment: async (paymentId, reason, approval) => {
         await post(`/payments/${paymentId}/void`, { ...approval, reason });
+      },
+      reprintTicket: async (ticketSeq) => {
+        await post(`/tickets/${ticketSeq}/reprint`, {});
       },
       reprint: async (invoiceSeq, reason, approval) => {
         await post(`/invoices/${invoiceSeq}/reprint`, { ...approval, reason });

@@ -16,8 +16,11 @@
   printer's own sizes, untested on a 58mm or 42-column roll by eye. No
   screen previews a kitchen ticket (the receipt preview has no KOT).
   Delta tickets (16a2, ADR-466) seen the same way: VOIDED and CHANGED
-  replayed from the demo's queue, not on paper. **Left out:** REPRINT
-  (16a3); a receipt and a
+  replayed from the demo's queue, not on paper; REPRINT (16a3, ADR-467)
+  the same, its sheet on the till seen at 1366 and 1024. The reprint sheet
+  lists a display-only station's tickets, which the server refuses in
+  words: the till does not know which stations print. **Left out:** a
+  receipt and a
   bill still print "Table 4" by the table's id, where the KOT prints its
   name; an order to collect's pickup code is on the board, not the KOT.
 
