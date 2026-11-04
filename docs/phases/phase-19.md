@@ -346,7 +346,23 @@ touches it builds that repository too.
     of 80mm at 42 columns beside 80 and 58; the number and the date on one
     line; Font B for the secondary lines (choices, HSN), which `Replay` and
     the preview read; the back-office preview in Geist Mono at each width,
-    Font B drawn smaller.
+    Font B drawn smaller. Split in two (2026-11-04): the paper's layout is
+    the escpos package's; the 42-column printer is a migration, the
+    printers form and the print queue.
+    - [ ] **15b1 - The column model.** Quantity, rate and amount as columns
+      sized to the widest figure on the document, the name taking the rest
+      and going above its figures where the paper is too narrow for it,
+      laid out at 48, 42 and 32 (`Paper` knows its dots, so Font B's
+      columns too); the rate on the bill and the invoice (the line's price
+      with its choices, so quantity times rate is the amount); the credit
+      note on the same model without a rate, its snapshot having none and
+      its lines crediting shares; the number and the date on one line;
+      Font B (`ESC M`) for the choices and HSN, which `Replay` reads and
+      the preview draws smaller.
+    - [ ] **15b2 - 42 columns at the printer.** A printer's paper of 80mm
+      at 42 columns beside 80 and 58 (migration; the printers form; the
+      print queue and the test page lay out at it); the preview's three
+      widths, in Geist Mono.
   - [ ] **15c - Round-off and the bill's QR.** The round-off line (the
     invoice's cash rounding, ADR-377's row owed in `KNOWN.md`); on the
     unpaid bill one QR, `upi://pay` with the venue's UPI address and what

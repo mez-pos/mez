@@ -71,15 +71,16 @@ window, newest first, with the pass's Recall and its Undo;
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 15b: the columns.** One column model
-(quantity, rate and amount fixed, the name flexible) laid out at 48, 42
-and 32 columns: the rate column on the bill, the invoice and the credit
-note; a printer's paper of 80mm at 42 columns beside 80 and 58 (the
-`paper_mm` check is a migration); the number and the date on one line;
-Font B (`ESC M 1`) for the secondary lines, which `Replay` and the
-preview read; the preview in Geist Mono at each width, Font B smaller.
-Then 15c (round-off, the bill's UPI QR) and 15d (the e-bill). Read
-`docs/02-domain.md` (money, invoices, tax) before each.
+alongside: **Phase 19, Task 15b1: the column model.** Task 15b is split
+in two (2026-11-04): 15b1 the paper's layout (quantity, rate and amount
+sized to the widest figure, the name the rest; the rate on the bill and
+the invoice, none on the credit note; the number and the date on one
+line; Font B for the choices and HSN, read by `Replay` and drawn smaller
+in the preview; tested at 48, 42 and 32); 15b2 the 42-column printer (a
+migration, the printers form, the print queue, the preview's three
+widths in Geist Mono). Then 15c (round-off, the bill's UPI QR) and 15d
+(the e-bill). Read `docs/02-domain.md` (money, invoices, tax) before
+each.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
