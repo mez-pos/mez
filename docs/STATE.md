@@ -71,7 +71,8 @@ backup at the sidebar's foot, 24px titles.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 17c: Needs attention.** Of Task 17:
+alongside: **Phase 19, Task 17c1: Needs attention from what is read
+already** (17c is split in two; 17c2 is a table waiting too long). Of Task 17:
 Header 56px, sidebar 224px with the chord hints behind one "?", titles
 at 24px; the dashboard as "Today against last Thursday at this hour",
 Needs attention linking to the fix, sales by hour, how guests paid, open
@@ -334,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a and 17b done, ADR-426 to ADR-471; Task 17c next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a and 17b done, ADR-426 to ADR-471; Task 17c1 next)

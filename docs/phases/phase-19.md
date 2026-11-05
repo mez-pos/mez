@@ -488,6 +488,24 @@ touches it builds that repository too.
     long, each with what it means and a link to where it is fixed, and
     "Everything else is fine" under them; "Right now: 6 open orders worth
     X on 5 tables."; the sidebar's counts beside Inventory and Printers.
+    Split in two (2026-11-05): four of the five are in reads the back
+    office already makes (the printers' last jobs, the stock, the menu's
+    sold-out marks, the day's orders, the devices and the backup); a table
+    waiting too long is the kitchen's to judge, by each station's own late
+    minutes, and no read the back office makes says it.
+    - [ ] **17c1 - From what is read already.** Needs attention in the
+      dashboard's narrow column, in place of Low stock alerts: a printer not
+      answering (an active printer whose last job failed or was given up),
+      ingredients low or out, a dish sold out and when it is back, each a
+      row with what it means and a link to where it is fixed, each for
+      whoever may fix it; "Everything else is fine" under them, with the
+      devices online and the last backup; "Right now: 6 open orders worth X
+      on 5 tables."; the sidebar's counts beside Inventory and Printers.
+    - [ ] **17c2 - A table waiting too long.** A read of the tables whose
+      tickets are past their station's late minutes, by the rule the
+      kitchen board and Expo already keep, and its row in Needs attention:
+      "Table 3 has waited 37 minutes", with what is at the pass and what is
+      held.
 - [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
   cells, the editors without icon circles; the item editor's photo field
   explained by the till's setting.
