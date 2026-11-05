@@ -466,7 +466,28 @@ touches it builds that repository too.
   224px with the chord hints behind one "?", titles at 24px; the dashboard
   as "Today against last Thursday at this hour", Needs attention linking to
   the fix, sales by hour, how guests paid, open orders now, backup state in
-  the sidebar.
+  the sidebar. Split in three (2026-11-05): the frame is the shell's alone;
+  the figures need a report of today so far against the same weekday last
+  week at the same time, which the sales report (whole trading days)
+  cannot give; Needs attention gathers what is wrong from five places.
+  - [ ] **17a - The frame.** The bar 56px; the sidebar 224px with no key
+    chord on every row and one "?" at its foot that shows them all; the
+    backup's state at the sidebar's foot for whoever may change it, in
+    place of the dashboard's band, linking to Settings, Backup when it is
+    not well; page titles at 24px across the back office; the script lines
+    gone (a retired role).
+  - [ ] **17b - The figures.** Today so far against the same weekday last
+    week at the same time: net sales, bills, the average bill, guests and
+    the busiest hour, from a report that cuts last week's day at this time
+    of day and says so where there is no such day yet; the figures without
+    icon circles; sales by hour, today's bars beside last week's; top
+    dishes; how guests paid. The old tiles, Active tables, Staff
+    performance and Quick actions go.
+  - [ ] **17c - Needs attention.** Problems before praise: a printer not
+    answering, ingredients low or out, a dish sold out, a table waiting too
+    long, each with what it means and a link to where it is fixed, and
+    "Everything else is fine" under them; "Right now: 6 open orders worth
+    X on 5 tables."; the sidebar's counts beside Inventory and Printers.
 - [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
   cells, the editors without icon circles; the item editor's photo field
   explained by the till's setting.

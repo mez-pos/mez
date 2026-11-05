@@ -70,7 +70,8 @@ the name on every receipt, bill, duplicate and credit note.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 17: back office shell and dashboard.**
+alongside: **Phase 19, Task 17a: the back office frame** (17 is split in
+three: the frame; the figures; Needs attention). Of Task 17:
 Header 56px, sidebar 224px with the chord hints behind one "?", titles
 at 24px; the dashboard as "Today against last Thursday at this hour",
 Needs attention linking to the fix, sales by hour, how guests paid, open
