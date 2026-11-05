@@ -208,3 +208,27 @@ WHERE venue_id = sqlc.arg(venue_id)
   AND (status != 'closed' OR opened_at >= sqlc.arg(since) OR closed_at >= sqlc.arg(since))
 ORDER BY opened_at DESC, id DESC
 LIMIT sqlc.arg(max);
+
+-- name: WaitingOrders :many
+-- The orders with a ticket still in the kitchen, sent since a time, at a
+-- station that has put a ticket on the pass since another (Phase 19 Task
+-- 17c2, ADR-473): a station worked from a board. One that only prints never
+-- puts a ticket on the pass, and its tickets stay in the kitchen for good.
+-- The one sent longest ago first, capped by order.
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = sqlc.arg(venue_id) AND st.status = 'fired' AND st.sent_at >= sqlc.arg(sent_since)
+  AND st.station IN (
+    SELECT p.station FROM station_tickets p
+    WHERE p.venue_id = sqlc.arg(also_venue_id) AND p.status IN ('ready', 'collected') AND p.ready_at >= sqlc.arg(worked_since)
+  )
+GROUP BY st.order_id, o.public_id
+ORDER BY MIN(st.sent_at), st.order_id
+LIMIT sqlc.arg(max_orders);
+
+-- name: WorkedStations :many
+-- The stations that have put a ticket on the pass since a time: those
+-- worked from a board (ADR-473).
+SELECT DISTINCT station FROM station_tickets
+WHERE venue_id = sqlc.arg(venue_id) AND status IN ('ready', 'collected') AND ready_at >= sqlc.arg(worked_since);

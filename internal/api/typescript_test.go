@@ -427,7 +427,7 @@ func generate() (*ts.Generator, error) {
 		// Credit notes.
 		creditPreviewRequest{}, creditRequest{}, creditPlanResponse{}, creditResponse{},
 		pastBillResponse{}, pastBillsResponse{},
-		dayOrderItem{}, dayOrderResponse{}, dayOrdersResponse{},
+		dayOrderItem{}, dayOrderResponse{}, dayOrdersResponse{}, waitingOrderResponse{}, waitingResponse{},
 		// The menu.
 		stationResponse{}, courseResponse{}, categoryResponse{}, modifierResponse{},
 		modifierGroupResponse{}, menuItemResponse{}, menuResponse{},

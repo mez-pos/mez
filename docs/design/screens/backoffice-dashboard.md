@@ -64,6 +64,13 @@ what is in it, and a card nobody could fill is not drawn.
     - a printer not answering (`settings.edit`): "Kitchen printer is not
       answering" over "Kitchen tickets have not printed since 1:20 PM. Last
       try at 1:44 PM: Could not reach the printer."; to Printers;
+    - a table waiting too long (`order.open`, ADR-473): a ticket late in the
+      kitchen by its station's own minutes, "Table 3 has waited 37 minutes"
+      over "Still with Kitchen; on the pass from Bar; a later course is
+      held."; it opens nothing, the kitchen's board being where it is put
+      right; past three, the two waiting longest and "3 more are waiting
+      too long" (counted as three in the title's count; "At least 1 more"
+      where the server read sixty and left more);
     - the backup off or failing (`settings.edit`); to Settings, Backup;
     - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli
       batter are low or out" over what is left; to Inventory;
@@ -74,8 +81,7 @@ what is in it, and a card nobody could fill is not drawn.
     backup was at 10:30 PM"); "Nothing needs attention." where nothing is
     wrong; "Could not read the printers." with **Try again** where a part's
     last read failed, and then nothing is called fine. A time on another day
-    than today carries its date. A table
-    waiting too long is Task 17c2's.
+    than today carries its date.
 
 ## Data
 
@@ -94,13 +100,16 @@ stream of its own.
   `GET /api/v1/stock` (`stock.manage`), `GET /api/v1/menu/editor`
   (`menu.edit`, read again on a menu change).
 - `GET /api/v1/orders/today` (`order.open`), for Right now.
+- `GET /api/v1/orders/waiting` (`order.open`), for a table waiting too long:
+  each order with a ticket late in the kitchen, at a station worked from a
+  board, sent since the trading day began (ADR-473).
 
 ## Interactions
 
 | Action | Does |
 |---|---|
 | View all (dishes) | Opens Sales reports |
-| A row of Needs attention | Opens where it is fixed: Printers, Settings, Backup, Inventory, or the dish in Menu |
+| A row of Needs attention | Opens where it is fixed: Printers, Settings, Backup, Inventory, or the dish in Menu; a table waiting opens nothing |
 
 Nothing here changes anything.
 
@@ -147,5 +156,6 @@ Nothing here changes anything.
   not while it sits connected (ADR-472).
 - **"Both run out tomorrow at this rate" and who marked a dish sold out:**
   neither is kept.
-- **A table waiting too long:** Task 17c2.
+- **"Mains are at the pass; dessert is held."** said by course: a ticket is
+  a station's, so the line names stations ("on the pass from Bar").
 - **The venue switcher and the profile in the sidebar:** ADR-470.

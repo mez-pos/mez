@@ -2,15 +2,25 @@
 // is wrong now, from reads the back office already makes, each in words
 // with what it means and the screen where it is fixed; then what was
 // checked and is fine. The order is what costs the venue most: a printer
-// the kitchen's tickets go to, then the backup, then the stock, then the
-// menu. A table waiting too long is Task 17c2's.
+// the kitchen's tickets go to, then a table waiting too long (Task 17c2),
+// then the backup, then the stock, then the menu.
 
-import type { BackupResponse, DayOrderResponse, EditorItem, PrinterResponse, PrintersResponse, StockItem } from "../../../shared/api-types";
+import type {
+  BackupResponse,
+  DayOrderResponse,
+  EditorItem,
+  PrinterResponse,
+  PrintersResponse,
+  StockItem,
+  WaitingOrderResponse,
+  WaitingResponse,
+} from "../../../shared/api-types";
 import { formatMoney } from "../../../shared/money";
+import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
 import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
 
-export type NeedKind = "printer" | "backup" | "stock" | "sold_out";
+export type NeedKind = "printer" | "table" | "backup" | "stock" | "sold_out";
 export type NeedTone = "danger" | "warning" | "neutral";
 
 /** One thing that needs someone. */
@@ -22,8 +32,10 @@ export interface Need {
   title: string;
   /** What it means, and what to do. */
   line: string;
-  /** The back office path where it is fixed. */
-  href: string;
+  /** The back office path where it is fixed; null where that is not in the back office, as a table waiting is the kitchen's. */
+  href: string | null;
+  /** How many problems the row stands for, where it is more than one: "3 more are waiting too long". */
+  count?: number;
 }
 
 /**
@@ -159,18 +171,82 @@ export function soldOutNeed(
   };
 }
 
+/** An order as a sentence names it: "Table 3" for a table named in figures, "Patio 2", "#0142" with no table. */
+export function waitName(o: Pick<WaitingOrderResponse, "table" | "number">): string {
+  if (o.table) return /^\d+$/.test(o.table) ? `Table ${o.table}` : o.table;
+  return orderNumberText(o.number) || "An order";
+}
+
+/** How long, in words: "1 minute", "37 minutes", "1 h 05 min". */
+export function waitedText(ms: number): string {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  if (minutes < 60) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+}
+
+/** How many waiting orders have a row each; past it, the rest are one row. */
+const waitRows = 3;
+
+/**
+ * Each order waiting too long (ADR-473): a ticket late in the kitchen by its
+ * station's own minutes. Said by its table and how long since the late
+ * ticket went in, with where the rest of the order is. The kitchen's board
+ * is where it is put right, so the row opens nothing here. Past three, the
+ * two waiting longest and one row for the rest.
+ */
+export function waitingNeeds(w: Pick<WaitingResponse, "at" | "orders" | "more">): Need[] {
+  const at = Date.parse(w.at);
+  const row = (o: WaitingOrderResponse): Need => {
+    const inKitchen = [...o.late, ...o.cooking.filter((s) => !o.late.includes(s))];
+    const parts = [
+      inKitchen.length > 0 ? `still with ${namesText(inKitchen)}` : "",
+      o.at_pass.length > 0 ? `on the pass from ${namesText(o.at_pass)}` : "",
+      o.held > 0 ? "a later course is held" : "",
+    ].filter(Boolean);
+    const line = parts.join("; ");
+    return {
+      key: `table-${o.id}`,
+      kind: "table",
+      tone: "danger",
+      title: `${waitName(o)} has waited ${waitedText(at - Date.parse(o.since))}`,
+      line: `${line.charAt(0).toUpperCase()}${line.slice(1)}.`,
+      href: null,
+    };
+  };
+  if (w.orders.length <= waitRows && !w.more) return w.orders.map(row);
+  // Past three, or where more were in the kitchen than the server read: the
+  // two waiting longest, and one row for the rest that says which it is.
+  const shown = w.orders.slice(0, waitRows - 1);
+  const rest = w.orders.length - shown.length;
+  const title = rest > 0 ? `${w.more ? "At least " : ""}${rest} more ${rest === 1 ? "is" : "are"} waiting too long` : "More may be waiting too long";
+  return [
+    ...shown.map(row),
+    {
+      key: "tables-more",
+      kind: "table",
+      tone: "danger",
+      title,
+      line: w.more ? "More orders are in the kitchen than are read here: each station's board shows its own." : "Each is late on its station's board.",
+      href: null,
+      count: Math.max(rest, 1),
+    },
+  ];
+}
+
 /** What was read for Needs attention: undefined where the role may not read it, or it has not come. */
 export interface Checked {
   printers?: Pick<PrintersResponse, "printers" | "stations">;
   backup?: Pick<BackupResponse, "status">;
   stock?: readonly StockItem[];
   menu?: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[];
+  waiting?: Pick<WaitingResponse, "at" | "orders" | "more">;
 }
 
 /** Every problem, in the order they cost the venue. */
 export function needs(c: Checked, now: number, time: (iso: string) => string): Need[] {
   return [
     ...(c.printers ? printerNeeds(c.printers, time) : []),
+    ...(c.waiting ? waitingNeeds(c.waiting) : []),
     backupNeed(c.backup, time),
     c.stock ? stockNeed(c.stock) : null,
     c.menu ? soldOutNeed(c.menu, now, time) : null,
@@ -188,6 +264,8 @@ export function fineText(c: Checked, found: readonly Need[], time: (iso: string)
   // Said only of printers that have printed: one never used, or with its jobs still waiting, is not known to work.
   const inUse = c.printers?.printers.filter((p) => p.active) ?? [];
   if (inUse.length > 0 && inUse.every((p) => p.last_printed_at && !isNotAnswering(p))) parts.push("no printer is failing");
+  // Not said where the server left orders in the kitchen unread.
+  if (c.waiting && !c.waiting.more && !has("table")) parts.push("nothing is late in the kitchen");
   const tracked = c.stock?.some((it) => it.active) ?? false;
   const lowFine = tracked && !has("stock");
   const soldFine = c.menu !== undefined && !has("sold_out");

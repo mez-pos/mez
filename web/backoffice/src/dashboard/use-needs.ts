@@ -1,12 +1,13 @@
-// What Needs attention reads (Phase 19 Task 17c1): the printers and the
-// backup for whoever holds settings.edit, the stock for stock.manage, the
-// menu's sold-out marks for menu.edit. Each problem is shown to whoever may
+// What Needs attention reads (Phase 19 Tasks 17c1 and 17c2): the printers
+// and the backup for whoever holds settings.edit, the orders waiting too
+// long for order.open, the stock for stock.manage, the menu's sold-out
+// marks for menu.edit. Each problem is shown to whoever may
 // fix it; a part nobody here may read is neither a problem nor fine.
 
 import type { Permission } from "../../../shared/api-types";
 import { useStockItems } from "../stock/use-stock";
 import { fineText, needs, whenText, type Checked, type Need } from "./needs-logic";
-import { useBackupStatus, useMenuMarks, usePrinterList } from "./use-dashboard";
+import { useBackupStatus, useMenuMarks, usePrinterList, useWaiting } from "./use-dashboard";
 
 export interface NeedsState {
   /** Whether this role reads any part of it: no card where it reads none. */
@@ -24,16 +25,19 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
   const canSettings = held.includes("settings.edit");
   const canStock = held.includes("stock.manage");
   const canMenu = held.includes("menu.edit");
+  const canOrders = held.includes("order.open");
   const printers = usePrinterList(canSettings);
   const backup = useBackupStatus(canSettings);
   const stock = useStockItems(canStock);
   const menu = useMenuMarks(canMenu);
+  const waiting = useWaiting(canOrders);
 
   const parts = [
     { held: canSettings, query: printers, name: "the printers" },
     { held: canSettings, query: backup, name: "the backup" },
     { held: canStock, query: stock, name: "the stock" },
     { held: canMenu, query: menu, name: "the menu" },
+    { held: canOrders, query: waiting, name: "the kitchen" },
   ].filter((p) => p.held);
 
   // A part keeps its figures through a read that failed after, so a problem
@@ -43,6 +47,7 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
     ...(canSettings && backup.data ? { backup: backup.data } : {}),
     ...(canStock && stock.data ? { stock: stock.data.items } : {}),
     ...(canMenu && menu.data ? { menu: menu.data.items } : {}),
+    ...(canOrders && waiting.data ? { waiting: waiting.data } : {}),
   };
   const time = (iso: string) => whenText(iso, now, timezone);
   const found = needs(checked, now, time);

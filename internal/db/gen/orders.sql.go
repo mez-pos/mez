@@ -899,3 +899,99 @@ func (q *Queries) VenueLastEventID(ctx context.Context, venueID int64) (int64, e
 	err := row.Scan(&last_id)
 	return last_id, err
 }
+
+const waitingOrders = `-- name: WaitingOrders :many
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = ?1 AND st.status = 'fired' AND st.sent_at >= ?2
+  AND st.station IN (
+    SELECT p.station FROM station_tickets p
+    WHERE p.venue_id = ?3 AND p.status IN ('ready', 'collected') AND p.ready_at >= ?4
+  )
+GROUP BY st.order_id, o.public_id
+ORDER BY MIN(st.sent_at), st.order_id
+LIMIT ?5
+`
+
+type WaitingOrdersParams struct {
+	VenueID     int64
+	SentSince   time.Time
+	AlsoVenueID int64
+	WorkedSince sql.NullTime
+	MaxOrders   int64
+}
+
+type WaitingOrdersRow struct {
+	OrderID  int64
+	PublicID string
+}
+
+// The orders with a ticket still in the kitchen, sent since a time, at a
+// station that has put a ticket on the pass since another (Phase 19 Task
+// 17c2, ADR-473): a station worked from a board. One that only prints never
+// puts a ticket on the pass, and its tickets stay in the kitchen for good.
+// The one sent longest ago first, capped by order.
+func (q *Queries) WaitingOrders(ctx context.Context, arg WaitingOrdersParams) ([]WaitingOrdersRow, error) {
+	rows, err := q.db.QueryContext(ctx, waitingOrders,
+		arg.VenueID,
+		arg.SentSince,
+		arg.AlsoVenueID,
+		arg.WorkedSince,
+		arg.MaxOrders,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []WaitingOrdersRow{}
+	for rows.Next() {
+		var i WaitingOrdersRow
+		if err := rows.Scan(&i.OrderID, &i.PublicID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const workedStations = `-- name: WorkedStations :many
+SELECT DISTINCT station FROM station_tickets
+WHERE venue_id = ?1 AND status IN ('ready', 'collected') AND ready_at >= ?2
+`
+
+type WorkedStationsParams struct {
+	VenueID     int64
+	WorkedSince sql.NullTime
+}
+
+// The stations that have put a ticket on the pass since a time: those
+// worked from a board (ADR-473).
+func (q *Queries) WorkedStations(ctx context.Context, arg WorkedStationsParams) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, workedStations, arg.VenueID, arg.WorkedSince)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var station string
+		if err := rows.Scan(&station); err != nil {
+			return nil, err
+		}
+		items = append(items, station)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

@@ -462,7 +462,7 @@ touches it builds that repository too.
   - [x] **16b2 - The logo in the back office.** The receipt settings'
     Logo: choose a file, see it as it prints, Remove; the preview drawing
     the raster line. **Done 2026-11-04 (ADR-469).**
-- [ ] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar
+- [x] **Task 17 - Back office shell and dashboard.** Header 56px, sidebar
   224px with the chord hints behind one "?", titles at 24px; the dashboard
   as "Today against last Thursday at this hour", Needs attention linking to
   the fix, sales by hour, how guests paid, open orders now, backup state in
@@ -502,11 +502,11 @@ touches it builds that repository too.
       devices online and the last backup; "Right now: 6 open orders worth X
       on 5 tables."; the sidebar's counts beside Inventory and Printers.
       **Done 2026-11-05 (ADR-472).**
-    - [ ] **17c2 - A table waiting too long.** A read of the tables whose
+    - [x] **17c2 - A table waiting too long.** A read of the tables whose
       tickets are past their station's late minutes, by the rule the
       kitchen board and Expo already keep, and its row in Needs attention:
       "Table 3 has waited 37 minutes", with what is at the pass and what is
-      held.
+      held. **Done 2026-11-06 (ADR-473).**
 - [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
   cells, the editors without icon circles; the item editor's photo field
   explained by the till's setting.

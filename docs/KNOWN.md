@@ -19,7 +19,15 @@
   problem alone at "2 out", "Could not read the printers." and its Try
   again, a role holding only some of `settings.edit`, `stock.manage` and
   `menu.edit`, and a printer that recovers (its row should go on the next
-  read). A table waiting too long is 17c2's.
+  read).
+
+- **A table waiting too long** (ADR-473, Phase 19 Task 17c2; 2026-11-06).
+  Seen at 1366x768 on a scratch copy of the demo venue with the kitchen's
+  late time cut to 2 minutes and one dish sent. **Not seen:** a line with
+  a ticket on the pass or a held course (every demo drink needs a choice the
+  seed did not make), more than three orders waiting and the summary row,
+  a wait past an hour, an order with no table ("#0142"), and a real
+  print-only kitchen (by design never timed).
 
 - **The dashboard's figures** (ADR-471, Phase 19 Task 17b; 2026-11-05).
   Seen at 1366x768, 1440x900, 1024x768 and 390x844 by day, on a scratch

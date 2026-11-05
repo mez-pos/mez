@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { PrinterResponse, StockItem } from "../../../shared/api-types";
-import { backupNeed, fineText, namesText, needs, printerNeeds, rightNowText, soldOutNeed, stockNeed, whenText, type Checked } from "./needs-logic";
+import type { PrinterResponse, StockItem, WaitingOrderResponse } from "../../../shared/api-types";
+import {
+  backupNeed,
+  fineText,
+  namesText,
+  needs,
+  printerNeeds,
+  rightNowText,
+  soldOutNeed,
+  stockNeed,
+  waitName,
+  waitedText,
+  waitingNeeds,
+  whenText,
+  type Checked,
+} from "./needs-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 // The clock as the screen writes it; the tests read the hour and minute in UTC.
@@ -169,6 +183,75 @@ describe("needs and fineText", () => {
     expect(fineText({ stock: [] }, [], time)).toBeNull();
     expect(fineText({ menu: [] }, [], time)).toBe("nothing is sold out");
     expect(fineText({ backup: { status: { state: "starting" } } }, [], time)).toBeNull();
+  });
+});
+
+describe("waitName and waitedText", () => {
+  it("names an order by its table, as a table named in figures is said, or by its number", () => {
+    expect(waitName({ table: "3", number: 142 })).toBe("Table 3");
+    expect(waitName({ table: "Patio 2", number: 142 })).toBe("Patio 2");
+    expect(waitName({ number: 142 })).toBe("#0142");
+    expect(waitName({ number: 0 })).toBe("An order");
+  });
+  it("says how long in minutes, and in hours past one", () => {
+    expect(waitedText(60_000)).toBe("1 minute");
+    expect(waitedText(37 * 60_000 + 59_000)).toBe("37 minutes");
+    expect(waitedText(65 * 60_000)).toBe("1 h 05 min");
+  });
+});
+
+describe("waitingNeeds", () => {
+  const at = "2026-11-05T14:00:00Z";
+  const order = (id: string, over: Partial<WaitingOrderResponse> = {}): WaitingOrderResponse => ({
+    id,
+    number: 142,
+    table: "3",
+    since: "2026-11-05T13:23:00Z",
+    late: ["Kitchen"],
+    cooking: [],
+    at_pass: [],
+    held: 0,
+    ...over,
+  });
+  it("says a table has waited since its late ticket went in, and where the rest of it is", () => {
+    const got = waitingNeeds({ at, orders: [order("a", { at_pass: ["Bar"], held: 1 })], more: false });
+    expect(got).toEqual([
+      {
+        key: "table-a",
+        kind: "table",
+        tone: "danger",
+        title: "Table 3 has waited 37 minutes",
+        line: "Still with Kitchen; on the pass from Bar; a later course is held.",
+        href: null,
+      },
+    ]);
+  });
+  it("names each station in the kitchen once, the late first", () => {
+    const got = waitingNeeds({ at, orders: [order("a", { late: ["Grill"], cooking: ["Kitchen", "Grill"], held: 2 })], more: false });
+    expect(got[0]?.line).toBe("Still with Grill and Kitchen; a later course is held.");
+  });
+  it("past three, gives the two waiting longest a row each and the rest one", () => {
+    const got = waitingNeeds({ at, orders: ["a", "b", "c", "d", "e"].map((id) => order(id)), more: false });
+    expect(got.map((n) => n.key)).toEqual(["table-a", "table-b", "tables-more"]);
+    expect(got[2]).toMatchObject({ title: "3 more are waiting too long", count: 3 });
+    expect(waitingNeeds({ at, orders: ["a", "b", "c"].map((id) => order(id)), more: false })).toHaveLength(3);
+  });
+  it("says so where more orders were in the kitchen than the server read", () => {
+    const three = waitingNeeds({ at, orders: ["a", "b", "c"].map((id) => order(id)), more: true });
+    expect(three[2]).toMatchObject({ title: "At least 1 more is waiting too long", count: 1 });
+    expect(three[2]?.line).toBe("More orders are in the kitchen than are read here: each station's board shows its own.");
+    expect(waitingNeeds({ at, orders: [], more: true })[0]?.title).toBe("More may be waiting too long");
+    expect(fineText({ waiting: { at, orders: [], more: true } }, [], time)).toBeNull();
+  });
+  it("comes after a printer and before the rest, and is fine where nothing is late", () => {
+    const now = Date.parse(at);
+    const c: Checked = {
+      printers: { printers: [printer(1, failing)], stations },
+      waiting: { at, orders: [order("a")], more: false },
+      stock: [stock(1, "Oat milk", 0, true)],
+    };
+    expect(needs(c, now, time).map((n) => n.kind)).toEqual(["printer", "table", "stock"]);
+    expect(fineText({ waiting: { at, orders: [], more: false } }, [], time)).toBe("nothing is late in the kitchen");
   });
 });
 

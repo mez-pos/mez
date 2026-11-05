@@ -31,6 +31,7 @@ type Orders interface {
 	PlanCredit(ctx context.Context, venueID, orderID int64, req order.CreditRequest) (order.CreditPlan, error)
 	PastBills(ctx context.Context, venueID int64, query string) ([]svcorder.Result, error)
 	DayOrders(ctx context.Context, venueID int64) (svcorder.Day, error)
+	Waiting(ctx context.Context, venueID int64) (svcorder.Waits, error)
 	Credit(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.IssueCredit) (svcorder.Result, error)
 	Hold(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	PrintBill(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
@@ -91,6 +92,9 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	// As is "today": the orders list of the trading day (rebuild Task 10a).
 	mux.Handle("GET /api/v1/orders/today", s.requireDevice(s.requireStaff(
 		s.requirePermission(auth.PermOrderOpen, http.HandlerFunc(s.listDayOrders)))))
+	// As is "waiting": the orders with a ticket late in the kitchen (ADR-473).
+	mux.Handle("GET /api/v1/orders/waiting", s.requireDevice(s.requireStaff(
+		s.requirePermission(auth.PermOrderOpen, http.HandlerFunc(s.listWaiting)))))
 	mux.Handle("GET /api/v1/orders/{id}", s.requireDevice(s.requireStaff(
 		s.requirePermission(auth.PermOrderOpen, http.HandlerFunc(s.readOrder)))))
 	mux.Handle("POST /api/v1/orders", s.requireDevice(s.requireStaff(

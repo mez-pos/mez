@@ -50,19 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 17c1: Needs attention from what is read already**,
-2026-11-05 (ADR-472). Task 17c is split in two (what is read already; a
-table waiting too long). In the dashboard's narrow column, in place of Low
-stock alerts: a printer not answering (its last failure after its last
-print: the printers' answer now carries both), the backup off or failing,
-ingredients low or out, dishes sold out, each a row opening where it is
-fixed and shown to whoever may fix it; "Everything else is fine:" with only
-what was read and found well; "Right now: N open orders worth X on N
-tables." under How guests paid; "2 low" and "1" beside Inventory and
-Printers in the sidebar.
-Before it, **Phase 19, Task 17b: the dashboard's figures**, 2026-11-05
-(ADR-471): today so far against the same weekday last week at this time
-(`GET /api/v1/reports/today`), sales by hour, top dishes, how guests paid.
+**Phase 19, Task 17c2: a table waiting too long**, 2026-11-06 (ADR-473),
+which finishes Task 17. `GET /api/v1/orders/waiting`: the orders with a
+ticket in the kitchen past its station's own late minutes, at a station
+seen to put a ticket on the pass in the last week (a print-only one is
+never timed), sent since the trading day began; and its row in Needs
+attention, "Table 3 has waited 37 minutes" over where the rest of the
+order is, after a printer, opening nothing.
+Before it, **Phase 19, Task 17c1: Needs attention**, 2026-11-05
+(ADR-472): a printer not answering, the backup, the stock, dishes sold
+out, Right now, and the sidebar's counts.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -72,13 +69,10 @@ Before it, **Phase 19, Task 17b: the dashboard's figures**, 2026-11-05
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 17c2: a table waiting too long.** Of Task 17:
-Header 56px, sidebar 224px with the chord hints behind one "?", titles
-at 24px; the dashboard as "Today against last Thursday at this hour",
-Needs attention linking to the fix, sales by hour, how guests paid, open
-orders now, backup state in the sidebar. Read the phase file's Task 17,
-`docs/design/tokens.md` and `docs/design/screens/backoffice-shell.md`
-and `backoffice-dashboard.md`; it may split.
+alongside: **Phase 19, Task 18a: Back office: Menu, Inventory, Staff.**
+44px rows, 13px cells, the editors without icon circles; the item editor's
+photo field explained by the till's setting. Read the phase file's Task
+18a, `docs/design/tokens.md` and those screens' specs; it may split.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -335,4 +329,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a, 17b and 17c1 done, ADR-426 to ADR-472; Task 17c2 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 17 done, ADR-426 to ADR-473; Task 18a next)

@@ -2,7 +2,7 @@
 // problem is a row that says what is wrong and what it means, and opens
 // the screen where it is fixed; under them, what was checked and is fine.
 
-import { ChevronRightIcon, CircleSlashIcon, DatabaseBackupIcon, PackageIcon, PrinterIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, CircleSlashIcon, DatabaseBackupIcon, PackageIcon, PrinterIcon, TimerIcon, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -11,6 +11,7 @@ import { Panel } from "./Panel";
 
 const icons: Record<NeedKind, LucideIcon> = {
   printer: PrinterIcon,
+  table: TimerIcon,
   backup: DatabaseBackupIcon,
   stock: PackageIcon,
   sold_out: CircleSlashIcon,
@@ -36,10 +37,12 @@ interface NeedsAttentionProps {
 }
 
 export function NeedsAttention({ found, fine, reading, unread, onRetry, className }: NeedsAttentionProps) {
+  // A row for "3 more" stands for three.
+  const count = found.reduce((sum, n) => sum + (n.count ?? 1), 0);
   const title = (
     <>
       Needs attention
-      {found.length > 0 && <span className="ml-2 text-fg-muted">{found.length}</span>}
+      {count > 0 && <span className="ml-2 text-fg-muted">{count}</span>}
     </>
   );
   return (
@@ -66,11 +69,8 @@ export function NeedsAttention({ found, fine, reading, unread, onRetry, classNam
 
 function NeedRow({ need: n }: { need: Need }) {
   const Icon = icons[n.kind];
-  return (
-    <Link
-      href={n.href}
-      className="-mx-2 flex min-h-tap items-center gap-3 rounded px-2 py-3 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-    >
+  const body = (
+    <>
       <span aria-hidden="true" className={cx("flex size-9 shrink-0 items-center justify-center rounded-tight", tints[n.tone])}>
         <Icon size={18} />
       </span>
@@ -78,6 +78,16 @@ function NeedRow({ need: n }: { need: Need }) {
         <span className="block text-base font-semibold">{n.title}</span>
         <span className="block text-sm text-fg-2">{n.line}</span>
       </span>
+    </>
+  );
+  // A table waiting is put right on the kitchen's board: nothing here to open.
+  if (!n.href) return <div className="flex min-h-tap items-center gap-3 py-3">{body}</div>;
+  return (
+    <Link
+      href={n.href}
+      className="-mx-2 flex min-h-tap items-center gap-3 rounded px-2 py-3 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+    >
+      {body}
       <ChevronRightIcon aria-hidden="true" size={18} className="shrink-0 text-fg-muted" />
     </Link>
   );

@@ -3339,6 +3339,24 @@ export interface DayOrdersResponse {
   orders: DayOrderResponse[];
 }
 
+export interface WaitingOrderResponse {
+  id: string;
+  number: number;
+  table_id?: number;
+  table?: string;
+  since: string;
+  late: string[];
+  cooking: string[];
+  at_pass: string[];
+  held: number;
+}
+
+export interface WaitingResponse {
+  at: string;
+  orders: WaitingOrderResponse[];
+  more: boolean;
+}
+
 export interface StationResponse {
   id: number;
   code: string;

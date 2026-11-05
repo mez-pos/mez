@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 17b: the dashboard's figures**, 2026-11-05 (ADR-471).
+`GET /api/v1/reports/today`: today so far beside the same weekday last
+week cut at the same time of day by the venue's clock (`report.Range.Until`,
+`report.WeekBefore`), last week's hours whole, and `traded` from the
+venue's first shift. The dashboard became "Today": net sales so far, bills,
+the average bill and guests with the busiest hour, without icon circles;
+net sales by hour, today's bars beside last week's; top dishes; how guests
+paid. The old tiles, Active tables, Staff performance and Quick actions
+went.
+
 **Phase 19, Task 17a: the back office frame**, 2026-11-05 (ADR-470).
 Task 17 is split in three (the frame; the figures; Needs attention). The
 bar is 56px; the sidebar 224px, the current entry in ink, its entries

@@ -786,11 +786,20 @@ type Querier interface {
 	// table by name, and whether that table has a ticket open now: a request
 	// there is a phone asking to join it (ADR-262).
 	WaitingGuestRounds(ctx context.Context, arg WaitingGuestRoundsParams) ([]WaitingGuestRoundsRow, error)
+	// The orders with a ticket still in the kitchen, sent since a time, at a
+	// station that has put a ticket on the pass since another (Phase 19 Task
+	// 17c2, ADR-473): a station worked from a board. One that only prints never
+	// puts a ticket on the pass, and its tickets stay in the kitchen for good.
+	// The one sent longest ago first, capped by order.
+	WaitingOrders(ctx context.Context, arg WaitingOrdersParams) ([]WaitingOrdersRow, error)
 	//
 	// What was written off between two instants (rebuild Task 16d1, ADR-186),
 	// oldest first. delta is below zero; unit_cost is the item's cost when it
 	// was written off, 0 for not known (ADR-124).
 	WastedBetween(ctx context.Context, arg WastedBetweenParams) ([]WastedBetweenRow, error)
+	// The stations that have put a ticket on the pass since a time: those
+	// worked from a board (ADR-473).
+	WorkedStations(ctx context.Context, arg WorkedStationsParams) ([]string, error)
 	ZReportByID(ctx context.Context, id int64) (ZReport, error)
 	ZReportByNumber(ctx context.Context, arg ZReportByNumberParams) (ZReport, error)
 	// The venue's reports in the order they were issued, past an id: the

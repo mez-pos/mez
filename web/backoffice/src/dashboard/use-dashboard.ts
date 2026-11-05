@@ -4,7 +4,7 @@
 // another screen makes too keeps that screen's key, so the two agree.
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { BackupResponse, DayOrdersResponse, MenuEditor, PrintersResponse, TodayReport } from "../../../shared/api-types";
+import type { BackupResponse, DayOrdersResponse, MenuEditor, PrintersResponse, TodayReport, WaitingResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { menuEditorKey } from "../menu/use-menu-editor";
@@ -82,6 +82,21 @@ export function useDayOrders(enabled: boolean) {
   return useQuery({
     queryKey: ["dashboard", "orders-today"],
     queryFn: ({ signal }) => store.api.get<DayOrdersResponse>("/api/v1/orders/today", { signal }),
+    enabled,
+    refetchInterval: everyMinute,
+  });
+}
+
+/**
+ * The orders waiting too long now (`order.open`, Task 17c2, ADR-473): a
+ * ticket late in the kitchen by its station's own minutes. Read every
+ * minute, as a ticket turns late with nobody touching it.
+ */
+export function useWaiting(enabled: boolean) {
+  const store = useAuthStore();
+  return useQuery({
+    queryKey: ["dashboard", "waiting"],
+    queryFn: ({ signal }) => store.api.get<WaitingResponse>("/api/v1/orders/waiting", { signal }),
     enabled,
     refetchInterval: everyMinute,
   });

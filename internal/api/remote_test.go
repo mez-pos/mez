@@ -81,6 +81,8 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/orders",
 	"GET /api/v1/orders/closed",
 	"GET /api/v1/orders/today",
+	// The tables waiting too long (ADR-473): the room, now, read where it is.
+	"GET /api/v1/orders/waiting",
 	// The e-bill's QR (ADR-462): shown on the till's screen to the guest at
 	// the counter, and a guest's link to their bill is not handed out from
 	// away.
