@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 16b2: the logo in the back office**, 2026-11-04
+(ADR-469), which finished Task 16b (the logo on paper). In "Shift, tips
+and receipt", a **Logo** card above Receipt, with no Save foot: choose a
+PNG or JPEG and it is kept at once; the logo shown as it prints (the
+server's PNG, now on a transparent ground, as a mask in the text colour)
+with its size in mm; Remove. The receipt's preview draws it at the head
+of the strip.
+
 **Phase 19, Task 16b1: the logo on paper**, 2026-11-04 (ADR-468). Task
 16b is split in two (the server and paper; the back office). A venue's
 logo is kept 1-bit in the database (`venue_logos`, migration 00068),

@@ -46,7 +46,8 @@ figures stay, dimmed.
 
 ## Sales (D15)
 
-- **Four figures**, as the dashboard's: **Total sales** (on the green
+- **Four figures**, as the dashboard's were before Phase 19 Task 17b
+  (`sales/StatTile.tsx`, until Task 18c): **Total sales** (on the green
   tint), **Total orders**, **Average order value**, **Total guests**, each
   against the same number of days just before ("8% up on the 7 days
   before").

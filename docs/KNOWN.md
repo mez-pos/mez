@@ -10,13 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The dashboard's figures** (ADR-471, Phase 19 Task 17b; 2026-11-05).
+  Seen at 1366x768, 1440x900, 1024x768 and 390x844 by day, on a scratch
+  copy of the demo venue whose two Thursdays were bills copied and moved in
+  time, not a week of real trade, and charging no tax, so net and total
+  were the same there. **Not seen:** a down arrow and "fewer" on screen
+  (tests only), "This hour so far" in the key and the stale figures' line, a role with `stock.manage` and not
+  `reports.view` (Low stock alone) or with neither, the read through the
+  relay, a day start other than 04:00, a bar after midnight widening the
+  chart, a week across a change of the clocks (tests only), and four or
+  more ways of paying in the stacked bar. The narrow column holds Low stock
+  alone until 17c, empty below it at 1366.
+
 - **The back office frame** (ADR-470, Phase 19 Task 17a; 2026-11-05).
   Seen at 1366x768, 1024x768 and 390x844 by day. **Not seen:** the backup
   note's danger and info tints and a long folder path in the note (it
   truncates), a staff member without `settings.edit` (no note, the "?"
   alone at the foot), and a screen between 821 and 900px tall, where the
-  entries are 48px again. The dashboard under the frame is the old one
-  until 17b.
+  entries are 48px again.
 
 - **The logo on paper** (ADR-468, Phase 19 Task 16b1; 2026-11-04). Seen
   as a printer reads it (`Replay` of the demo's queued bill) and as the

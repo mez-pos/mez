@@ -1,165 +1,92 @@
-// The back office home (D12): today at a glance. Four figures along the top,
-// then sales through the day beside what sold and the tables in use, then who
-// sold it beside what is running low and the shortcuts.
+// The back office home (Phase 19 Task 17b, B1): today so far against the
+// same weekday last week at this time. Four figures along the top; sales by
+// hour, today's bars beside last week's, over the dishes that took the most
+// and how guests paid; beside them what is running low, which Task 17c
+// turns into Needs attention.
 //
-// Each card is for whoever may read what is in it: the sales cards need
-// reports.view, the tables order.open and the stock stock.manage. A card
-// nobody could fill is not drawn.
+// Each card is for whoever may read what is in it: the figures and the
+// charts need reports.view, the stock stock.manage. A card nobody could
+// fill is not drawn.
 
-import { ArmchairIcon, BanknoteIcon, ReceiptTextIcon, TagIcon } from "lucide-react";
-import { useAuth } from "../../../shared/auth/use-auth";
-import { Card, Money } from "../../../shared/ui";
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { Permission, TodayReport } from "../../../shared/api-types";
+import { Button, Card, Money } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useVenueClock } from "../../../shared/use-venue";
-import { addDays, tradingDay } from "../../../shared/venue-clock";
-import { averageBill } from "../sales/sales-logic";
+import { dayShort, dayStartHour, tradingDay, venueHour, venueTime } from "../../../shared/venue-clock";
 import { usePermissions } from "../shell/BackOfficeShell";
+import { visibleNav } from "../shell/nav-logic";
 import { useStockItems } from "../stock/use-stock";
-import { ActiveTables, LowStock, StaffPerformance, TopItems } from "./DashLists";
-import { change, occupancy } from "./dashboard-logic";
+import { LowStock } from "./DashLists";
+import { BusiestLine, ChangeLine, Figure } from "./Figure";
+import { HourBars, HourKey } from "./HourBars";
 import { Nothing, Panel, ReadState } from "./Panel";
-import { BrandCard, QuickActions, quickActions } from "./QuickActions";
-import { SalesOverview } from "./SalesOverview";
-import { ChangeNote, StatTile } from "./StatTile";
-import { useDaySales, useFloorNow } from "./use-dashboard";
-
-// Three across from 1280px: the wide card, then two lists. From 1536px the
-// lists take the back office's side width (the design's 400px is 380 there)
-// and the wide card the rest. A named breakpoint, not min-[1800px]: Tailwind
-// writes px breakpoints before rem ones, so xl's columns won over it.
-const row =
-  "grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)] 2xl:grid-cols-[minmax(0,1fr)_var(--aside)_var(--aside)]";
-const wide = "lg:col-span-2 xl:col-span-1";
+import { figures, lastWeekday, weekdayOf } from "./today-logic";
+import { HowPaid, TopDishes } from "./TodayLists";
+import { useToday } from "./use-dashboard";
 
 export function Dashboard() {
-  const auth = useAuth();
   const held = usePermissions();
-  // The minute, so the day turns over and a table's wait moves on a screen left open.
-  const now = useClock(60_000);
-  // The venue's trading day, from its day start and in its zone (BO-1, ADR-385).
   const clock = useVenueClock();
-  const today = tradingDay(new Date(now), clock);
-  const yesterday = addDays(today, -1);
-
+  // The minute, so the date under the title turns over on a screen left open.
+  const now = useClock(60_000);
   const canSales = held.includes("reports.view");
-  const canFloor = held.includes("order.open");
   const canStock = held.includes("stock.manage");
-
-  const sales = useDaySales(today, canSales);
-  const before = useDaySales(yesterday, canSales);
-  const floor = useFloorNow(canFloor);
+  const today = useToday(canSales);
   const stock = useStockItems(canStock);
 
-  if (!canSales && !canFloor && !canStock && quickActions(held).length === 0) {
-    return (
-      <Card padding="lg" className="max-w-prose">
-        <h1 className="font-title text-title leading-tight">Dashboard</h1>
-        <p className="mt-2 text-base text-fg-2">Your role opens no back office sections. Ask the owner if you need one.</p>
-      </Card>
-    );
-  }
+  if (!canSales && !canStock) return <NothingHere held={held} />;
 
-  const day = sales.data?.totals.sales;
-  const prior = before.data?.totals.sales;
-  const average = day ? averageBill(day.total, day.bills) : null;
-  const priorAverage = prior ? averageBill(prior.total, prior.bills) : null;
-  const seats = floor.data ? occupancy(floor.data.tables) : null;
-  const reading = <span className="font-sans text-base font-normal text-fg-muted">{sales.isError ? "Not read" : "Reading"}</span>;
-
+  const t = today.data;
+  const startHour = dayStartHour(clock);
+  const nowHour = t ? venueHour(t.at, clock.timezone) : null;
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="sr-only">Dashboard{auth.kind === "signed_in" ? `, signed in as ${auth.staff.name}` : ""}</h1>
+      <header>
+        <h1 className="font-title text-title leading-tight">Today</h1>
+        <p className="mt-1 text-base text-fg-2">{t ? subtitle(t) : dateText(tradingDay(new Date(now), clock))}</p>
+        {/* A read that failed after one that worked: the figures stay, and say how old they are. */}
+        {t && today.isError && (
+          <div role="status" className="mt-2 flex flex-wrap items-center gap-3">
+            <p className="text-sm text-fg-2">These are the figures at {venueTime(t.at, clock.timezone)}: the latest could not be read.</p>
+            <Button size="tap" onClick={() => void today.refetch()}>
+              Try again
+            </Button>
+          </div>
+        )}
+      </header>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {canSales && (
-          <StatTile
-            icon={BanknoteIcon}
-            tone="success"
-            label="Today's sales"
-            featured
-            note={day && prior && <ChangeNote change={change(day.total.minor, prior.total.minor)} />}
-          >
-            {day ? <Money amount={day.total} variant="total" /> : reading}
-          </StatTile>
-        )}
-        {canSales && (
-          <StatTile icon={ReceiptTextIcon} tone="attention" label="Total orders" note={day && prior && <ChangeNote change={change(day.bills, prior.bills)} />}>
-            {day ? day.bills : reading}
-          </StatTile>
-        )}
-        {canFloor && (
-          <StatTile
-            icon={ArmchairIcon}
-            tone="warning"
-            label="Active tables"
-            note={seats && (seats.total > 0 ? `${seats.percent}% occupied` : "No tables on the floor plan")}
-          >
-            {seats ? (
-              `${seats.active} / ${seats.total}`
-            ) : (
-              <span className="font-sans text-base font-normal text-fg-muted">{floor.isError ? "Not read" : "Reading"}</span>
-            )}
-          </StatTile>
-        )}
-        {canSales && (
-          <StatTile
-            icon={TagIcon}
-            tone="info"
-            label="Average order value"
-            note={average && priorAverage && <ChangeNote change={change(average.minor, priorAverage.minor)} />}
-          >
-            {!day ? (
-              reading
-            ) : average ? (
-              <Money amount={average} variant="total" />
-            ) : (
-              <span className="font-sans text-lg font-normal text-fg-muted">No bills yet</span>
-            )}
-          </StatTile>
-        )}
-      </div>
+      {canSales && <TodayFigures today={today} startHour={startHour} />}
 
-      <div className={row}>
+      <div className={canSales && canStock ? "grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start" : "grid gap-4"}>
         {canSales && (
-          <Panel title="Sales overview" more={{ label: "View reports", href: "/sales" }} className={wide}>
-            {sales.data ? (
-              <SalesOverview hours={sales.data.hours} currency={sales.data.totals.currency} />
-            ) : (
-              <ReadState what="today's sales" failed={sales.isError} onRetry={() => void sales.refetch()} />
-            )}
-          </Panel>
-        )}
-        {canSales && (
-          <Panel title="Top selling items" more={{ label: "View all", href: "/sales" }}>
-            {sales.data ? (
-              <TopItems items={sales.data.totals.by_item} />
-            ) : (
-              <ReadState what="what sold" failed={sales.isError} onRetry={() => void sales.refetch()} />
-            )}
-          </Panel>
-        )}
-        {canFloor && (
-          <Panel title="Active tables">
-            {floor.data ? (
-              <ActiveTables tables={floor.data.tables} now={now} />
-            ) : (
-              <ReadState what="the floor" failed={floor.isError} onRetry={() => void floor.refetch()} />
-            )}
-          </Panel>
-        )}
-      </div>
-
-      <div className={row}>
-        {canSales && (
-          <Panel title="Staff performance" className={wide}>
-            {sales.data ? (
-              <div className="relative overflow-x-auto">
-                <StaffPerformance report={sales.data} />
-              </div>
-            ) : (
-              <ReadState what="who sold what" failed={sales.isError} onRetry={() => void sales.refetch()} />
-            )}
-          </Panel>
+          <div className="flex min-w-0 flex-col gap-4">
+            <Panel
+              title="Sales by hour"
+              aside={t && <HourKey against={lastWeekday(t)} compared={t.before.traded} running={t.hours.some((h) => h.hour === nowHour && h.bills > 0)} />}
+            >
+              {t ? (
+                <HourBars
+                  today={t.hours}
+                  before={t.before.traded ? t.before.hours : null}
+                  against={lastWeekday(t)}
+                  currency={t.currency}
+                  startHour={startHour}
+                  nowHour={nowHour}
+                />
+              ) : (
+                <ReadState what="today's sales" failed={today.isError} onRetry={() => void today.refetch()} />
+              )}
+            </Panel>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Panel title="Top dishes" more={{ label: "View all", href: "/sales" }}>
+                {t ? <TopDishes items={t.by_item} /> : <ReadState what="what sold" failed={today.isError} onRetry={() => void today.refetch()} />}
+              </Panel>
+              <Panel title="How guests paid">
+                {t ? <HowPaid payments={t.payments} /> : <ReadState what="how guests paid" failed={today.isError} onRetry={() => void today.refetch()} />}
+              </Panel>
+            </div>
+          </div>
         )}
         {canStock && (
           <Panel title="Low stock alerts" more={{ label: "View all", href: "/stock" }}>
@@ -172,11 +99,59 @@ export function Dashboard() {
             )}
           </Panel>
         )}
-        <div className="flex min-w-0 flex-col gap-4">
-          <QuickActions held={held} />
-          <BrandCard />
-        </div>
       </div>
     </div>
+  );
+}
+
+/** The four figures along the top: net sales, bills, the average bill and guests. */
+function TodayFigures({ today, startHour }: { today: UseQueryResult<TodayReport>; startHour: number }) {
+  const f = today.data ? figures(today.data, startHour) : null;
+  const reading = <span className="text-base font-normal text-fg-muted">{today.isError ? "Not read" : "Reading"}</span>;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Figure label="Net sales so far" note={f?.netNote && <ChangeLine note={f.netNote} />}>
+        {f ? <Money amount={f.net} variant="total" /> : reading}
+      </Figure>
+      <Figure label="Bills" note={f?.billsNote && <ChangeLine note={f.billsNote} />}>
+        {f ? f.bills : reading}
+      </Figure>
+      <Figure label="Average bill" note={f?.averageNote && <ChangeLine note={f.averageNote} />}>
+        {!f ? reading : f.average ? <Money amount={f.average} variant="total" /> : <span className="text-lg font-normal text-fg-muted">No bills yet</span>}
+      </Figure>
+      <Figure label="Guests" note={f?.busiest && <BusiestLine span={f.busiest} />}>
+        {f ? f.guests : reading}
+      </Figure>
+    </div>
+  );
+}
+
+/** "Thu 5 Nov" for a trading day. */
+function dateText(day: string): string {
+  return `${weekdayOf(day).slice(0, 3)} ${dayShort(day)}`.trim();
+}
+
+/** Under the title: the day, and what it is set beside, or that there is nothing yet to set it beside. */
+function subtitle(t: TodayReport): string {
+  const weekday = weekdayOf(t.day);
+  const against = t.before.traded ? `compared with ${lastWeekday(t)} at this time` : `nothing to compare with until next ${weekday}`;
+  return `${dateText(t.day)} · ${against}`;
+}
+
+/**
+ * For a role that reads neither the figures nor the stock: where its
+ * sections are, or, where it opens none, who to ask.
+ */
+function NothingHere({ held }: { held: readonly Permission[] }) {
+  const others = visibleNav(held).some((g) => g.sections.some((s) => s.id !== "dashboard" && s.built));
+  return (
+    <Card padding="lg" className="max-w-prose">
+      <h1 className="font-title text-title leading-tight">Today</h1>
+      <p className="mt-2 text-base text-fg-2">
+        {others
+          ? "Today's figures are for whoever may read the reports. Your sections are in the sidebar."
+          : "Your role opens no back office sections. Ask the owner if you need one."}
+      </p>
+    </Card>
   );
 }

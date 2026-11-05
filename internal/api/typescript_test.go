@@ -235,6 +235,8 @@ func generate() (*ts.Generator, error) {
 			reflect.TypeOf(audit.Analysis{}):          "AuditAnalysis",
 			reflect.TypeOf(reports.Sales{}):           "SalesReport",
 			reflect.TypeOf(reports.Items{}):           "ItemsReport",
+			reflect.TypeOf(reports.Today{}):           "TodayReport",
+			reflect.TypeOf(reports.WeekBefore{}):      "WeekBeforeReport",
 			reflect.TypeOf(report.Point{}):            "SalesPoint",
 			reflect.TypeOf(report.Hour{}):             "SalesHour",
 			reflect.TypeOf(order.CreditRequest{}):     "CreditSelection",
@@ -403,7 +405,7 @@ func generate() (*ts.Generator, error) {
 		// The audit trail.
 		audit.Person{}, audit.Entry{}, audit.Page{}, audit.Analysis{},
 		// The range reports.
-		reports.Sales{}, reports.Items{},
+		reports.Sales{}, reports.Items{}, reports.Today{},
 		// The floor plan.
 		areaRequest{}, tableRequest{}, gridResponse{}, areaResponse{}, tableResponse{}, floorResponse{},
 		liveTableResponse{}, liveFloorResponse{},

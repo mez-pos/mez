@@ -48,6 +48,10 @@ type Range struct {
 	Every    Every
 	Loc      *time.Location
 	DayStart time.Duration
+	// Until, when set, ends the range early: nothing at or after it is
+	// counted. A day so far is cut at now, and the same weekday last week
+	// at the same time of day (Phase 19 Task 17b, ADR-471).
+	Until time.Time
 }
 
 // Period is one point of sales over time: the trading days it covers, cut
@@ -67,12 +71,15 @@ type Point struct {
 // Hour is one cell of the heatmap: the bills invoiced on one weekday of
 // the range in one hour of the clock. Weekday is 1 for Monday to 7 for
 // Sunday, the weekday of the trading day, so 01:00 on a Saturday is
-// Friday night's trade. Only cells with a bill are listed.
+// Friday night's trade. Only cells with a bill are listed. Total is what
+// the guests owed; Net is after discounts and before tax, for a chart set
+// beside net sales (Phase 19 Task 17b, ADR-471).
 type Hour struct {
 	Weekday int          `json:"weekday"`
 	Hour    int          `json:"hour"`
 	Bills   int64        `json:"bills"`
 	Total   money.Amount `json:"total"`
+	Net     money.Amount `json:"net"`
 }
 
 // Result is a range's reports.
@@ -132,18 +139,22 @@ func Build(in Input) (Result, error) {
 		for h := range 24 {
 			s, ok := reports[hourKey(wd, h)]
 			if ok && s.Sales.Bills > 0 {
-				out.Hours = append(out.Hours, Hour{Weekday: wd, Hour: h, Bills: s.Sales.Bills, Total: s.Sales.Total})
+				out.Hours = append(out.Hours, Hour{Weekday: wd, Hour: h, Bills: s.Sales.Bills, Total: s.Sales.Total, Net: s.Sales.Net})
 			}
 		}
 	}
 	return out, nil
 }
 
-// keys places an event: in the totals when its trading day is in the range,
-// and, for a sale or a credit note, in its period; a sale also in its hour.
-// Only those feed the series and the heatmap, which read sales alone.
+// keys places an event: in the totals when its trading day is in the range
+// and it came before Until, and, for a sale or a credit note, in its period;
+// a sale also in its hour. Only those feed the series and the heatmap,
+// which read sales alone.
 func (r Range) keys(se shift.StampedEvent) []string {
 	// The range was checked in Periods, so the timezone and day start are good.
+	if !r.Until.IsZero() && !se.Event.At.Before(r.Until) {
+		return nil
+	}
 	day, err := shift.TradingDay(se.Event.At, r.Loc, r.DayStart)
 	if err != nil || day < r.From || day > r.To {
 		return nil

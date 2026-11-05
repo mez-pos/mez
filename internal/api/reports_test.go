@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mez-pos/mez/internal/service/reports"
 )
@@ -138,5 +139,37 @@ func TestTheItemsReportOverHTTP(t *testing.T) {
 				t.Errorf("%d %s, want %d %s", rec.Code, rec.Body, tt.status, tt.code)
 			}
 		})
+	}
+}
+
+func TestTodayOverHTTP(t *testing.T) {
+	w := newTill(t)
+	rs, err := reports.New(w.db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Thursday 8 October 2026, 2 PM in Kolkata.
+	now := time.Date(2026, 10, 8, 8, 30, 0, 0, time.UTC)
+	w.rebuild(t, WithReports(rs), WithClock(func() time.Time { return now }))
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+
+	rec := send(w.handler, http.MethodGet, "/api/v1/reports/today", "", owner)
+	var got reports.Today
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
+		t.Fatalf("today: %d %s", rec.Code, rec.Body)
+	}
+	if got.Day != "2026-10-08" || !got.At.Equal(now) || got.Before.Day != "2026-10-01" || !got.Before.At.Equal(now.AddDate(0, 0, -7)) {
+		t.Errorf("today %s at %s, against %s at %s", got.Day, got.At, got.Before.Day, got.Before.At)
+	}
+	if got.Hours == nil || got.Payments == nil || got.ByItem == nil || got.Before.Hours == nil {
+		t.Errorf("a list came as null: %s", rec.Body)
+	}
+	if rec.Header().Get("Cache-Control") != "no-store" {
+		t.Error("today's figures may be cached")
+	}
+
+	cashier := w.asStaff(w.signIn(t, "2468").Token)
+	if rec := send(w.handler, http.MethodGet, "/api/v1/reports/today", "", cashier); rec.Code != http.StatusForbidden {
+		t.Errorf("a cashier read today's figures: %d", rec.Code)
 	}
 }

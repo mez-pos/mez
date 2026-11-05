@@ -10,6 +10,22 @@ import (
 	"time"
 )
 
+const firstTradingDay = `-- name: FirstTradingDay :one
+SELECT CAST(COALESCE(MIN(trading_day), '') AS TEXT) AS first_day
+FROM shifts
+WHERE venue_id = ?1
+`
+
+// The venue's first trading day: its first shift's. Nothing is sold
+// outside a shift, so its sales begin there, and a day before it has no
+// sales to compare with (Phase 19 Task 17b, ADR-471). ” before the first.
+func (q *Queries) FirstTradingDay(ctx context.Context, venueID int64) (string, error) {
+	row := q.db.QueryRowContext(ctx, firstTradingDay, venueID)
+	var first_day string
+	err := row.Scan(&first_day)
+	return first_day, err
+}
+
 const orderEventsTouchingRange = `-- name: OrderEventsTouchingRange :many
 
 SELECT e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at, e.shift_id

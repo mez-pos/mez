@@ -476,13 +476,13 @@ touches it builds that repository too.
     place of the dashboard's band, linking to Settings, Backup when it is
     not well; page titles at 24px across the back office; the script lines
     gone (a retired role). **Done 2026-11-05 (ADR-470).**
-  - [ ] **17b - The figures.** Today so far against the same weekday last
+  - [x] **17b - The figures.** Today so far against the same weekday last
     week at the same time: net sales, bills, the average bill, guests and
     the busiest hour, from a report that cuts last week's day at this time
     of day and says so where there is no such day yet; the figures without
     icon circles; sales by hour, today's bars beside last week's; top
     dishes; how guests paid. The old tiles, Active tables, Staff
-    performance and Quick actions go.
+    performance and Quick actions go. **Done 2026-11-05 (ADR-471).**
   - [ ] **17c - Needs attention.** Problems before praise: a printer not
     answering, ingredients low or out, a dish sold out, a table waiting too
     long, each with what it means and a link to where it is fixed, and

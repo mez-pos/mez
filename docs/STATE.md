@@ -50,16 +50,18 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 17a: the back office frame**, 2026-11-05 (ADR-470).
-Task 17 is split in three (the frame; the figures; Needs attention). The
-bar is 56px; the sidebar 224px, the current entry in ink, its entries
-44px on a screen 820px tall or less; the chords shown only on asking (the
-"?" at its foot, or the ? key); the backup's state at its foot on every
-screen for `settings.edit` (the dashboard's band and `backupAlarm` gone);
-every page title 24px Geist 650.
-Before it, **Phase 19, Task 16b2: the logo in the back office**,
-2026-11-04 (ADR-469), which finished Task 16: a Logo card kept as chosen,
-shown as it prints, and the receipt's preview headed by it.
+**Phase 19, Task 17b: the dashboard's figures**, 2026-11-05 (ADR-471).
+`GET /api/v1/reports/today`: today so far beside the same weekday last
+week cut at the same time of day by the venue's clock (`report.Range.Until`,
+`report.WeekBefore`), last week's hours whole, and `traded` from the
+venue's first shift. The dashboard is "Today": net sales so far, bills,
+the average bill and guests with the busiest hour, without icon circles;
+sales by hour, today's bars beside last week's; top dishes; how guests
+paid. The old tiles, Active tables, Staff performance and Quick actions
+are gone; Low stock alerts waits for 17c.
+Before it, **Phase 19, Task 17a: the back office frame**, 2026-11-05
+(ADR-470): the 56px bar, the 224px sidebar, the chords behind "?", the
+backup at the sidebar's foot, 24px titles.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -69,7 +71,7 @@ shown as it prints, and the receipt's preview headed by it.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 17b: the dashboard's figures.** Of Task 17:
+alongside: **Phase 19, Task 17c: Needs attention.** Of Task 17:
 Header 56px, sidebar 224px with the chord hints behind one "?", titles
 at 24px; the dashboard as "Today against last Thursday at this hour",
 Needs attention linking to the fix, sales by hour, how guests paid, open
@@ -332,4 +334,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16 and 17a done, ADR-426 to ADR-470; Task 17b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a and 17b done, ADR-426 to ADR-471; Task 17c next)

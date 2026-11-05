@@ -14,7 +14,7 @@ import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { change } from "../dashboard/dashboard-logic";
 import { Panel } from "../dashboard/Panel";
-import { ChangeNote, StatTile } from "../dashboard/StatTile";
+import { ChangeNote, StatTile } from "./StatTile";
 import { beforeText } from "./overview-logic";
 import { useReportRange } from "./report-range";
 import { ReportState } from "./ReportState";

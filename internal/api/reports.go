@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/domain/export"
@@ -17,6 +18,7 @@ type Reports interface {
 	Sales(ctx context.Context, venueID int64, q reports.Query) (reports.Sales, error)
 	SalesTable(ctx context.Context, venueID int64, q reports.Query, sheet report.Sheet) (export.Table, error)
 	Items(ctx context.Context, venueID int64, q reports.Query) (reports.Items, error)
+	Today(ctx context.Context, venueID int64, now time.Time) (reports.Today, error)
 }
 
 // WithReports mounts the range reports. It needs WithDevices and WithStaff,
@@ -32,6 +34,7 @@ func (s *Server) mountReports(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/reports/sales", s.requireDevice(s.requireStaff(s.requirePermission(auth.PermReportsView, http.HandlerFunc(s.readSales)))))
 	mux.Handle("GET /api/v1/reports/items", s.requireDevice(s.requireStaff(s.requirePermission(auth.PermReportsView, http.HandlerFunc(s.readItems)))))
 	mux.Handle("GET /api/v1/reports/sales/csv", s.requireDevice(s.requireStaff(s.requirePermission(auth.PermReportsView, http.HandlerFunc(s.readSalesCSV)))))
+	mux.Handle("GET /api/v1/reports/today", s.requireDevice(s.requireStaff(s.requirePermission(auth.PermReportsView, http.HandlerFunc(s.readToday)))))
 }
 
 // readSales answers ?from=2026-10-01&to=2026-10-07, both trading days and
@@ -53,6 +56,20 @@ func (s *Server) readSales(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, s.log, http.StatusOK, res)
 	}
+}
+
+// readToday answers today so far beside the same weekday last week at the
+// same time of day, as of the server's clock: the dashboard's figures
+// (Phase 19 Task 17b, ADR-471). It takes nothing: the venue's day, its
+// zone and the moment are all the server's.
+func (s *Server) readToday(w http.ResponseWriter, r *http.Request) {
+	res, err := s.reports.Today(r.Context(), Meta(r).VenueID, s.now())
+	if err != nil {
+		s.internalError(w, r, "reading today's figures failed", err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, s.log, http.StatusOK, res)
 }
 
 // readItems answers ?from=2026-10-01&to=2026-10-07, both trading days and

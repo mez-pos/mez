@@ -284,6 +284,11 @@ type Querier interface {
 	// When the ledger first kept the dish on a sale: the oldest such movement,
 	// or no row for a venue that has none yet.
 	FirstSoldByDish(ctx context.Context, venueID int64) ([]time.Time, error)
+	//
+	// The venue's first trading day: its first shift's. Nothing is sold
+	// outside a shift, so its sales begin there, and a day before it has no
+	// sales to compare with (Phase 19 Task 17b, ADR-471). '' before the first.
+	FirstTradingDay(ctx context.Context, venueID int64) (string, error)
 	FloorVersion(ctx context.Context, venueID int64) (int64, error)
 	// The charge a provider's notice is about, by the provider's own id.
 	GatewayChargeByGatewayID(ctx context.Context, arg GatewayChargeByGatewayIDParams) (GatewayCharge, error)

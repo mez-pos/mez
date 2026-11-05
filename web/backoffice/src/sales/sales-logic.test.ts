@@ -127,7 +127,7 @@ const group = (name: string, qty: number, total: number): Group => ({
   tax: inr(0),
   total: inr(total),
 });
-const cell = (weekday: number, hour: number, bills: number, total: number): SalesHour => ({ weekday, hour, bills, total: inr(total) });
+const cell = (weekday: number, hour: number, bills: number, total: number): SalesHour => ({ weekday, hour, bills, total: inr(total), net: inr(total) });
 
 describe("sorting a table of groups", () => {
   const rows = [group("Dosa", 5, 60000), group("Chai", 9, 27000), group("Vada", 5, 25000)];

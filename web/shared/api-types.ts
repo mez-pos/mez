@@ -2818,6 +2818,7 @@ export interface SalesHour {
   hour: number;
   bills: number;
   total: Money;
+  net: Money;
 }
 
 export interface ItemsReport {
@@ -2839,6 +2840,25 @@ export interface ItemMargin {
   costed_qty: number;
   margin?: Money;
   margin_bp?: number;
+}
+
+export interface TodayReport {
+  day: string;
+  at: string;
+  currency: string;
+  sales: Sales;
+  payments: Payment[];
+  by_item: Group[];
+  hours: SalesHour[];
+  before: WeekBeforeReport;
+}
+
+export interface WeekBeforeReport {
+  day: string;
+  at: string;
+  traded: boolean;
+  sales: Sales;
+  hours: SalesHour[];
 }
 
 export interface AreaSettings {

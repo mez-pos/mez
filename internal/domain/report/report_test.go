@@ -213,8 +213,8 @@ func TestSeriesByWeekAndMonth(t *testing.T) {
 func TestHours(t *testing.T) {
 	r := build(t, Day, week(t))
 	want := []Hour{
-		{Weekday: 1, Hour: 13, Bills: 1, Total: inr(21000)}, // Monday lunch
-		{Weekday: 5, Hour: 1, Bills: 1, Total: inr(21000)},  // Friday night, after midnight
+		{Weekday: 1, Hour: 13, Bills: 1, Total: inr(21000), Net: inr(20000)}, // Monday lunch
+		{Weekday: 5, Hour: 1, Bills: 1, Total: inr(21000), Net: inr(20000)},  // Friday night, after midnight
 	}
 	if len(r.Hours) != len(want) {
 		t.Fatalf("hours %+v, want %+v", r.Hours, want)
@@ -223,6 +223,41 @@ func TestHours(t *testing.T) {
 		if r.Hours[i] != want[i] {
 			t.Errorf("cell %d: %+v, want %+v", i, r.Hours[i], want[i])
 		}
+	}
+}
+
+// A range cut at Until counts nothing at or after it: Monday 28th up to
+// 13:00 has A's payment but not its invoice, so no bill and no hour yet,
+// and a minute later it has both (Phase 19 Task 17b, ADR-471).
+func TestUntilCutsTheRange(t *testing.T) {
+	tests := []struct {
+		name     string
+		until    time.Time
+		bills    int64
+		hours    int
+		payments int64
+	}{
+		{"at the invoice", ist(9, 28, 13, 0), 0, 0, 21000},
+		{"a minute after it", ist(9, 28, 13, 1), 1, 1, 21000},
+		{"before the payment", ist(9, 28, 12, 59), 0, 0, 0},
+		{"not cut", time.Time{}, 1, 1, 21000},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r, err := Build(Input{
+				Range:    Range{From: "2026-09-28", To: "2026-09-28", Every: Day, Loc: kolkata, DayStart: shift.DefaultDayStart, Until: tt.until},
+				Currency: "INR", Taxes: gstCafe, Orders: week(t), Categories: menu,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Totals.Sales.Bills != tt.bills || len(r.Hours) != tt.hours || len(r.Series) != 1 || r.Series[0].Sales.Bills != tt.bills {
+				t.Errorf("%d bills, %d hours, series %+v; want %d bills, %d hours", r.Totals.Sales.Bills, len(r.Hours), r.Series, tt.bills, tt.hours)
+			}
+			if got := r.Totals.Balance.Payments.Minor; got != tt.payments {
+				t.Errorf("payments %d, want %d", got, tt.payments)
+			}
+		})
 	}
 }
 

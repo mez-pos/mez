@@ -11,6 +11,7 @@ import {
   venueClock,
   venueDate,
   venueDateTime,
+  venueHour,
   venueTime,
   type VenueClock,
 } from "./venue-clock";
@@ -104,6 +105,11 @@ describe("venueDate, venueTime and venueDateTime", () => {
     expect(venueTime("2026-10-31T18:30:00Z", "Asia/Kolkata")).toBe("12:00 AM");
     expect(venueTime("2026-10-31T06:30:00Z", "Asia/Kolkata")).toBe("12:00 PM");
     expect(venueTime(at("2026-10-31T15:10:00Z"), "Asia/Kolkata")).toBe("8:40 PM");
+  });
+  it("give the hour on the venue's wall, for the chart's hour still running", () => {
+    expect(venueHour("2026-10-31T08:35:00Z", "Asia/Kolkata")).toBe(14);
+    expect(venueHour("2026-10-31T18:30:00Z", "Asia/Kolkata")).toBe(0);
+    expect(venueHour("not a time", "Asia/Kolkata")).toBeNull();
   });
   it("put the two together", () => {
     expect(venueDateTime("2026-10-31T05:28:00Z", "Asia/Kolkata")).toBe("31 Oct 2026, 10:58 AM");

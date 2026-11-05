@@ -92,6 +92,12 @@ export function venueTime(at: string | Date, timezone: string | null): string {
   return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
 }
 
+/** The hour on the wall at the venue at an instant, 0 to 23; null for what is not a time. */
+export function venueHour(at: string | Date, timezone: string | null): number | null {
+  const wall = wallClock(toDate(at), timezone);
+  return wall ? Math.floor(wall.minutes / 60) : null;
+}
+
 /** Both: "31 Oct 2026, 10:58 AM". Empty for what is not a time. */
 export function venueDateTime(at: string | Date, timezone: string | null): string {
   const date = venueDate(at, timezone);

@@ -1,80 +1,82 @@
 # Back office: Dashboard
 
-Today at a glance: what has sold, which tables are in use, who sold it, and
-what is running low. Built from D12 in the rebuild's Task 16b (ADR-183).
-`web/backoffice/src/dashboard/`: `Dashboard.tsx`, `StatTile.tsx`, `Panel.tsx`,
-`SalesOverview.tsx`, `DashLists.tsx`, `QuickActions.tsx`,
-`dashboard-logic.ts`, `use-dashboard.ts`. At `/backoffice/`, keys `g d`.
+Today so far against the same weekday last week at this time: what has sold,
+how it stands against last week, when the day was busy and how guests paid.
+Built from D12 in the rebuild's Task 16b (ADR-183); redrawn as B1 in Phase
+19 Task 17b (ADR-471). `web/backoffice/src/dashboard/`: `Dashboard.tsx`,
+`Figure.tsx`, `HourBars.tsx`, `TodayLists.tsx`, `DashLists.tsx`, `Panel.tsx`,
+`today-logic.ts`, `dashboard-logic.ts`, `use-dashboard.ts`. At
+`/backoffice/`, keys `g d`.
 
 ## Purpose
 
 Open the laptop in the office and know how the day is going without opening a
-report.
+report, against a fair comparison: a quiet morning is set beside last week's
+morning, not beside a whole day.
 
 ## Layout
 
-Inside the frame (`backoffice-shell.md`). Three rows of cards. Each card is
-for whoever may read what is in it, and a card nobody could fill is not
-drawn.
+Inside the frame (`backoffice-shell.md`). Each card is for whoever may read
+what is in it, and a card nobody could fill is not drawn.
 
-- **The backup** is no longer a band here: its state is at the foot of the
-  sidebar on every screen (`backoffice-shell.md`, ADR-470).
-
-- **Four figures**, four across from 1280px, two from 640px. Each is an icon
-  in a tinted round, what it is, the figure in the serif, and a line under
-  it:
-  - **Today's sales** (`reports.view`), on the green tint with a leaf
-    behind: the total of the bills invoiced today, and "12% up on
-    yesterday" with an arrow.
-  - **Total orders** (`reports.view`): the paid bills, against yesterday.
-  - **Active tables** (`order.open`): "12 / 18", and "67% occupied".
-  - **Average order value** (`reports.view`): the total over the bills,
-    against yesterday; "No bills yet" before the first.
-- **Second row**, three across from 1280px (a wide card, then two lists),
-  the wide card three sevenths of the row and each list two (at 1366x768
-  about 448px, 299px and 299px). From 1536px the lists take the back
-  office's side width (`w-aside`, 369 to 380px; the design draws 400px) and
-  the wide card the rest (TECH-17). From 1024px it is two across, the wide
-  card over both; under that, one.
-  - **Sales overview**, with **View reports**: a bar for each hour of the
-    trading day against a round axis, every other hour named under it. One
-    green.
-  - **Top selling items**, with **View all**: the five that took the most,
-    each with its rank, name, "14 sold" and what it took.
-  - **Active tables**: up to five tables not free, each with its name, its
-    guests, its state as a chip and how long; "3 more tables in use" under
-    them.
-- **Third row**, the same widths:
-  - **Staff performance**: a table, #, Staff (initials and name), Role,
-    Orders, Sales, for the five who opened the most in bills today.
-  - **Low stock alerts** (`stock.manage`), with **View all**: up to five
-    items at or under their level, each with what is left in the warning or
-    danger ink and a **Low** or **Out** chip; "2 more items are low". With
-    no ingredient tracked it says "No ingredients tracked." and **Add what
-    you keep, in Inventory.**, never "Nothing is low." (BO-10).
-  - **Quick actions**, two by two: **Edit the menu**, **Inventory**, **View
-    reports**, **Manage staff**, each shown to whoever may open that
-    section. Under it the brand's card, a leaf and a script line.
+- **The title, "Today"**, 24px, and under it the date and what it is set
+  beside: "Thu 5 Nov · compared with last Thursday at this time", or, where
+  the venue was not yet trading on that day, "Thu 5 Nov · nothing to compare
+  with until next Thursday" (ADR-471).
+- **Four figures** (`reports.view`), four across from 1280px, two from 640px,
+  each a card with what it is, the figure at the total's size, and a line
+  under it. No icon circles.
+  - **Net sales so far:** after discounts and before tax; "21% up on last
+    Thursday, ₹16,890.00" with an arrow; "Under 1% up" for a difference
+    short of a whole percent; "Same as" only for the same amount.
+  - **Bills:** "4 more than last Thursday", "1 fewer", "Same as".
+  - **Average bill:** net sales over the bills; "₹12.00 down on last
+    Thursday"; "No bills yet" before the first.
+  - **Guests:** with "Busiest hour: 1 to 2 PM" under it.
+  Where there is no day to compare with, the figures have no comparison
+  line; the subtitle says why, once.
+- **Under them**, from 1280px a wide column (two thirds) and a narrow one;
+  under 1280px, one column.
+  - **Sales by hour** (`reports.view`), its key beside the title (Today in
+    ink, last Thursday in the light series), under it on a phone: for each
+    hour of the trading day from 8 AM to 10 PM (from the day's start where
+    that is later), wider where either day sold outside it, today's net
+    sales beside last week's against a round axis, every other hour named
+    (every fourth on a phone). Net, as the headline is, so the bars add up
+    to it. Last week's whole day is drawn; the hour still running is a
+    lighter ink, its name bold, and "This hour so far" in the key while it
+    has a bar. No scale while neither day has a bar.
+  - **Top dishes**, with **View all** to Sales reports, and **How guests
+    paid**, side by side from 768px:
+    - Top dishes: the five with the most net sales, each with a mustard bar
+      under its name against the best, "14 sold" and its net sales.
+    - How guests paid: one stacked bar, then each method with its swatch, its
+      share and its amount, the most first: money taken, tax included.
+  - **Low stock alerts** (`stock.manage`), in the narrow column, with **View
+    all**: up to five items at or under their level, each with what is left
+    in the warning or danger ink and a **Low** or **Out** chip; "2 more items
+    are low". With no ingredient tracked it says "No ingredients tracked." and
+    **Add what you keep, in Inventory.**, never "Nothing is low." (BO-10).
+    Task 17c folds it into Needs attention.
 
 ## Data
 
-Each read is for whoever may make it, and is asked again every minute: the
-dashboard is left open, and nothing here is worth a stream of its own.
+Read every minute: the dashboard is left open, and nothing here is worth a
+stream of its own.
 
-- `GET /api/v1/reports/sales?from=&to=&every=day` for today, and again for
-  yesterday (`reports.view`). Keyed by the day, so when the trading day
-  turns the old figures go. The report carries each person's role beside
-  their name.
-- `GET /api/v1/floor/live` (`order.open`).
+- `GET /api/v1/reports/today` (`reports.view`, ADR-471): today's trading day
+  up to the server's now (sales, payments by method, items, and each hour's
+  bills, net sales and total), and `before`, the same weekday last week: its sales up to the same
+  time of day by the venue's clock, its hours for the whole day, and
+  `traded`, whether the venue's first shift was on or before it.
 - The stock items, `GET /api/v1/stock` (`stock.manage`).
 
 ## Interactions
 
 | Action | Does |
 |---|---|
-| View reports, View all (items) | Opens Sales reports |
+| View all (dishes) | Opens Sales reports |
 | View all (stock) | Opens Inventory |
-| A quick action | Opens that section |
 
 Nothing here changes anything.
 
@@ -84,43 +86,38 @@ Nothing here changes anything.
   card.
 - **Not read:** "Not read" in a figure's place; the card says so with **Try
   again**.
+- **Not read again:** where a read fails after one that worked, the figures
+  stay, and under the title "These are the figures at 10:34 PM: the latest
+  could not be read." with **Try again**.
 - **Nothing yet:** "No bill has been paid yet today." under the bars;
-  "Nothing has sold yet today."; "Every table is free."; "Nobody has a paid
-  bill yet today."; "Nothing is low." where ingredients are tracked and none
-  is low, "No ingredients tracked." where none is; "No tables on the floor
-  plan".
-- **A person gone from the staff:** their role reads "No longer on record".
-- **A role that opens nothing:** one card, "Your role opens no back office
-  sections. Ask the owner if you need one."
+  "Nothing has sold yet today."; "Nothing has been paid yet today."; "Nothing
+  sold by this time last Thursday"; "No bill by this time last Thursday".
+- **No such day yet:** the subtitle's "nothing to compare with until next
+  Thursday", no comparison lines, no second series or key.
+- **A role that reads neither the figures nor the stock:** one card, "Today's
+  figures are for whoever may read the reports. Your sections are in the
+  sidebar.", or, for a role that opens nothing, "Your role opens no back
+  office sections. Ask the owner if you need one."
 - **Offline:** the last figures stay; the bar says the server is
   unreachable.
 
 ## Constraints
 
 - No primary: nothing here moves money.
-- Every figure is the server's; the only sums here are a change against
-  yesterday, an average, a share and a bar's height.
-- A change is an arrow, a percentage and words ("up on yesterday"), never a
-  colour alone.
-- Today so far is compared with the whole of yesterday, so a morning reads
-  as down. A table to clear counts as active.
-- Holds together down to 1366 wide.
-
-## On a mirror
-
-The shortcuts "Edit the menu" and "Manage staff" say "Menu" and "Staff"
-(ADR-330): the sections open, and nothing in them is changed.
+- Every figure is the server's; the only sums here are a difference, a
+  percentage, an average, a share and a bar's height.
+- A change is an arrow and words that say the direction ("up on", "more
+  than"), never a colour alone.
+- Today is cut at the server's now and last week at the same time of day by
+  the venue's clock, so the two windows are the same length of trade.
+- Holds together down to 1024 wide, and stacks on a phone.
 
 ## Reference
 
-`mez Desktop KDS and Dashboard.dc.html`, D12 Dashboard (line 280). Left out,
-and why:
+`mez Back Office.dc.html`, B1 Dashboard. Left out, and why:
 
-- **The bars stacked by Dine-in, Takeaway and Delivery, and their legend:**
-  the report's hours are not cut by how it was served. A bar is one green.
-- **"View floor" on Active tables:** the floor is the terminal's.
-- **The coffee spot art.**
-
-Changed: "vs. yesterday" reads "up on yesterday" or "down on yesterday", so
-the direction is in the words. "Add menu item" is **Edit the menu**, since
-the link opens the menu, and **Inventory** is a fourth shortcut.
+- **The Today, This week and This month switch:** Sales reports has ranges.
+- **"trading since 8:02 AM":** the shift's opening is not in this read; the
+  chart shows when trade began.
+- **Needs attention, "Right now" and "Everything else is fine":** Task 17c.
+- **The venue switcher and the profile in the sidebar:** ADR-470.

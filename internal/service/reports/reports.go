@@ -65,44 +65,19 @@ type Sales struct {
 // Sales reads a range's reports.
 func (s *Service) Sales(ctx context.Context, venueID int64, qy Query) (Sales, error) {
 	q := s.db.Queries()
-	v, err := q.VenueByID(ctx, venueID)
+	f, err := frameOf(ctx, q, venueID)
 	if err != nil {
-		return Sales{}, fmt.Errorf("reports: reading venue %d: %w", venueID, err)
-	}
-	loc, err := time.LoadLocation(v.Timezone)
-	if err != nil {
-		return Sales{}, fmt.Errorf("reports: venue timezone %q: %w", v.Timezone, err)
+		return Sales{}, err
 	}
 	if qy.Every == "" {
 		qy.Every = report.Day
 	}
-	dayStart, err := svcshift.DayStart(ctx, q, venueID)
-	if err != nil {
-		return Sales{}, fmt.Errorf("reports: %w", err)
-	}
-	rg := report.Range{From: qy.From, To: qy.To, Every: qy.Every, Loc: loc, DayStart: dayStart}
-	periods, err := rg.Periods()
+	rg := f.rangeOf(qy.From, qy.To, qy.Every)
+	orders, err := rangeOrders(ctx, q, venueID, rg)
 	if err != nil {
 		return Sales{}, err
 	}
-	from, to, err := instants(rg, periods)
-	if err != nil {
-		return Sales{}, err
-	}
-
-	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
-	if err != nil {
-		return Sales{}, fmt.Errorf("reports: %w", err)
-	}
-	orders, err := ordersTouching(ctx, q, venueID, from, to)
-	if err != nil {
-		return Sales{}, err
-	}
-	categories, err := itemCategories(ctx, q, venueID)
-	if err != nil {
-		return Sales{}, err
-	}
-	res, err := report.Build(report.Input{Range: rg, Currency: v.Currency, Taxes: taxes, Orders: orders, Categories: categories})
+	res, err := f.build(rg, orders)
 	if err != nil {
 		return Sales{}, fmt.Errorf("reports: %s to %s: %w", qy.From, qy.To, err)
 	}
@@ -185,6 +160,61 @@ func (s *Service) SalesTable(ctx context.Context, venueID int64, qy Query, sheet
 		return export.Table{}, err
 	}
 	return res.Table(sheet)
+}
+
+// frame is what every report of a venue is read with: its money, its
+// clock and its menu.
+type frame struct {
+	currency   string
+	loc        *time.Location
+	dayStart   time.Duration
+	taxes      order.Taxes
+	categories map[int64]zreport.Category
+}
+
+func frameOf(ctx context.Context, q *gen.Queries, venueID int64) (frame, error) {
+	v, err := q.VenueByID(ctx, venueID)
+	if err != nil {
+		return frame{}, fmt.Errorf("reports: reading venue %d: %w", venueID, err)
+	}
+	loc, err := time.LoadLocation(v.Timezone)
+	if err != nil {
+		return frame{}, fmt.Errorf("reports: venue timezone %q: %w", v.Timezone, err)
+	}
+	dayStart, err := svcshift.DayStart(ctx, q, venueID)
+	if err != nil {
+		return frame{}, fmt.Errorf("reports: %w", err)
+	}
+	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
+	if err != nil {
+		return frame{}, fmt.Errorf("reports: %w", err)
+	}
+	categories, err := itemCategories(ctx, q, venueID)
+	if err != nil {
+		return frame{}, err
+	}
+	return frame{currency: v.Currency, loc: loc, dayStart: dayStart, taxes: taxes, categories: categories}, nil
+}
+
+func (f frame) rangeOf(from, to string, every report.Every) report.Range {
+	return report.Range{From: from, To: to, Every: every, Loc: f.loc, DayStart: f.dayStart}
+}
+
+func (f frame) build(rg report.Range, orders [][]shift.StampedEvent) (report.Result, error) {
+	return report.Build(report.Input{Range: rg, Currency: f.currency, Taxes: f.taxes, Orders: orders, Categories: f.categories})
+}
+
+// rangeOrders is the whole streams of the orders touching a range's days.
+func rangeOrders(ctx context.Context, q *gen.Queries, venueID int64, rg report.Range) ([][]shift.StampedEvent, error) {
+	periods, err := rg.Periods()
+	if err != nil {
+		return nil, err
+	}
+	from, to, err := instants(rg, periods)
+	if err != nil {
+		return nil, err
+	}
+	return ordersTouching(ctx, q, venueID, from, to)
 }
 
 // instants is the UTC span the range's trading days run over, to read the

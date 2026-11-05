@@ -1,5 +1,5 @@
-// One card of the dashboard (D12): a serif title, a link to the screen that
-// has the rest, and the card's rows. While it reads, or when the read fails,
+// One card of the dashboard (D12): a title in the sans at 20px (Phase 19
+// Task 17b), a link to the screen that has the rest, and the card's rows. While it reads, or when the read fails,
 // the card says so in the rows' place, with a way to try again.
 
 import type { ReactNode } from "react";
@@ -18,13 +18,14 @@ interface PanelProps {
 }
 
 const moreClass =
-  "-my-3 inline-flex min-h-tap shrink-0 items-center rounded-tight text-base font-bold text-attention-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2";
+  "-my-3 inline-flex min-h-tap shrink-0 items-center rounded-tight text-base font-semibold text-accent-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2";
 
 export function Panel({ title, more, aside, className, children }: PanelProps) {
   return (
     <Card padding="lg" className={cx("flex min-w-0 flex-col", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-serif text-xl">{title}</h2>
+      {/* Wraps on a phone, so a key beside the title goes under it rather than squeezing it onto two lines. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="font-title text-xl">{title}</h2>
         {aside}
         {more && "href" in more && (
           <Link href={more.href} className={moreClass}>

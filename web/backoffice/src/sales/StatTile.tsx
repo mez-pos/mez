@@ -1,11 +1,12 @@
-// One of the four figures along the top of the dashboard (D12): an icon in a
-// tinted round, what the figure is, the figure in the serif, and a line under
-// it. The first tile is the day's sales, on the green tint with a leaf behind.
+// One of the four figures along the top of Sales reports, drawn as the
+// dashboard's were before Phase 19 Task 17b (D12): an icon in a tinted
+// round, what the figure is, the figure, and a line under it. The first tile
+// is the sales, on the green tint with a leaf behind. Task 18c redraws it.
 
 import { LeafIcon, MinusIcon, TrendingDownIcon, TrendingUpIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx } from "../../../shared/ui/cx";
-import { changeText, yesterday, type Change } from "./dashboard-logic";
+import { changeText, yesterday, type Change } from "../dashboard/dashboard-logic";
 import { stroke } from "../../../shared/ui/stroke";
 
 const rounds = {
