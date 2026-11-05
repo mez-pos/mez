@@ -17,14 +17,8 @@ Inside the frame (`backoffice-shell.md`). Three rows of cards. Each card is
 for whoever may read what is in it, and a card nobody could fill is not
 drawn.
 
-- **The backup band**, over the figures, for whoever holds `settings.edit`,
-  only while nothing is being backed up or the backup is failing (BO-11,
-  ADR-381 item 7, ADR-399): a warning icon and the backup's own sentence,
-  "Nothing is being backed up. If this computer's disk fails, the venue's
-  sales, menu and settings go with it." in the warning tone, or "The backup
-  is not reaching its destination. ..." in the danger tone; and **Set up
-  the backup** or **See why**, to Settings, Backup. It is read every minute
-  (`GET /api/v1/settings/backup`, the key Settings reads too).
+- **The backup** is no longer a band here: its state is at the foot of the
+  sidebar on every screen (`backoffice-shell.md`, ADR-470).
 
 - **Four figures**, four across from 1280px, two from 640px. Each is an icon
   in a tinted round, what it is, the figure in the serif, and a line under

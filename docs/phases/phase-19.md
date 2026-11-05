@@ -470,12 +470,12 @@ touches it builds that repository too.
   the figures need a report of today so far against the same weekday last
   week at the same time, which the sales report (whole trading days)
   cannot give; Needs attention gathers what is wrong from five places.
-  - [ ] **17a - The frame.** The bar 56px; the sidebar 224px with no key
+  - [x] **17a - The frame.** The bar 56px; the sidebar 224px with no key
     chord on every row and one "?" at its foot that shows them all; the
     backup's state at the sidebar's foot for whoever may change it, in
     place of the dashboard's band, linking to Settings, Backup when it is
     not well; page titles at 24px across the back office; the script lines
-    gone (a retired role).
+    gone (a retired role). **Done 2026-11-05 (ADR-470).**
   - [ ] **17b - The figures.** Today so far against the same weekday last
     week at the same time: net sales, bills, the average bill, guests and
     the busiest hour, from a report that cuts last week's day at this time

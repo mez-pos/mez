@@ -52,7 +52,7 @@ export function FloorScreen() {
     // Wider from 1280px, where the chosen table's card takes a column beside the grid.
     <div className="mx-auto flex max-w-5xl flex-col gap-6 short:gap-4 xl:max-w-7xl">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="font-serif text-total">Floor plan</h1>
+        <h1 className="font-title text-title leading-tight">Floor plan</h1>
         {mirror ? (
           <OnAMirror />
         ) : (

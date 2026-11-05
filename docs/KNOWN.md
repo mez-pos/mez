@@ -10,6 +10,14 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The back office frame** (ADR-470, Phase 19 Task 17a; 2026-11-05).
+  Seen at 1366x768, 1024x768 and 390x844 by day. **Not seen:** the backup
+  note's danger and info tints and a long folder path in the note (it
+  truncates), a staff member without `settings.edit` (no note, the "?"
+  alone at the foot), and a screen between 821 and 900px tall, where the
+  entries are 48px again. The dashboard under the frame is the old one
+  until 17b.
+
 - **The logo on paper** (ADR-468, Phase 19 Task 16b1; 2026-11-04). Seen
   as a printer reads it (`Replay` of the demo's queued bill) and as the
   PNG the API answers, not on real paper: `GS v 0` at normal density is

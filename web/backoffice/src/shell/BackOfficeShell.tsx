@@ -1,7 +1,9 @@
-// The frame around every back office screen (D12): a 72px bar with the logo,
-// the venue's date and time, whether the server is there and who is signed in;
-// the section navigation on the left; and the `g` chords that move between
-// sections. Each screen fills the rest and scrolls inside itself.
+// The frame around every back office screen (Phase 19 Task 17a, ADR-470): a
+// 56px bar with the logo, the venue's date and time, whether the server is
+// there and who is signed in; the section navigation on the left, with the
+// backup's state at its foot; and the `g` chords that move between sections,
+// shown beside each on asking (the "?" or the ? key). Each screen fills the
+// rest and scrolls inside itself.
 //
 // On a mirror (ADR-329) the bar also says so, and as of when: "Mirror, as of
 // 23:10". Under 768px, where the bar has no room for it, it is a line of its
@@ -58,6 +60,10 @@ function Frame({ children }: { children: ReactNode }) {
     navButton.current?.focus();
   };
   const leave = useLeave();
+  // The chords beside each section: hidden until asked for, by the "?" or the ? key.
+  const [keysShown, setKeysShown] = useState(false);
+  const toggleKeys = () => setKeysShown((k) => !k);
+  useQuestionMark(toggleKeys);
   useChords();
   useFreshWhenAway();
   useMirrorKeptUp();
@@ -67,7 +73,7 @@ function Frame({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas text-fg">
-      <header className="flex h-18 shrink-0 items-center gap-2 border-b border-line bg-chrome px-3 short:h-15 md:gap-6 md:px-5 2xl:px-7">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-chrome px-3 md:gap-6 md:px-5 2xl:px-7">
         {/* Under 768px: the way to the sections, which are a drawer there. */}
         <button
           ref={navButton}
@@ -83,7 +89,7 @@ function Frame({ children }: { children: ReactNode }) {
         {/* The mark alone under 640px, where the wordmark would cost the connection its words;
             never squeezed either way: a flex row shrinks an svg to nothing. */}
         <Logo variant="mark" className="h-7 shrink-0 sm:hidden" />
-        <Logo className="hidden h-8 shrink-0 sm:block md:h-9" />
+        <Logo className="hidden h-7 shrink-0 sm:block md:h-8" />
         <div className="ml-auto flex min-w-0 items-center gap-2 whitespace-nowrap md:gap-5">
           <MirrorNote className="hidden rounded-pill border px-3 py-1 md:inline-flex" />
           <ConnectionWord brief className="min-w-0 text-sm" />
@@ -113,7 +119,7 @@ function Frame({ children }: { children: ReactNode }) {
       </header>
       <MirrorNote className="flex shrink-0 justify-center border-b px-3 py-1.5 md:hidden" />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
-        <SectionNav current={sectionForPath(path)} held={auth.permissions} open={navOpen} onClose={closeNav} />
+        <SectionNav current={sectionForPath(path)} held={auth.permissions} open={navOpen} onClose={closeNav} keysShown={keysShown} onToggleKeys={toggleKeys} />
         {/* Positioned, so anything absolute in a screen (every sr-only label) scrolls
             and clips with it. Left to the page, one below the fold makes the whole
             page scroll, bar and navigation with it. */}
@@ -258,6 +264,23 @@ function useChords() {
         const { leave, navigate, location } = latest.current;
         if (to !== location) leave(() => navigate(to));
       }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
+/** The ? key, outside a field, with no modifier but the shift it takes to type it. */
+function useQuestionMark(toggle: () => void) {
+  const latest = useRef(toggle);
+  useEffect(() => {
+    latest.current = toggle;
+  }, [toggle]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "?" || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
+      e.preventDefault();
+      latest.current();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

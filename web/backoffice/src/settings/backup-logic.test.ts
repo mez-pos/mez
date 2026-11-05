@@ -4,7 +4,6 @@ import type { BackupResponse } from "../../../shared/api-types";
 import {
   BACKUP_KINDS,
   backUpNowProblem,
-  backupAlarm,
   backupChanged,
   backupFormFrom,
   backupProblem,
@@ -240,13 +239,6 @@ describe("how it is doing", () => {
 
   it("says off as what it risks", () => {
     expect(backupStanding({ state: "off" }, when).sentence).toContain("disk fails");
-  });
-
-  it("raises the dashboard's band for nothing backed up and for a backup failing, and for nothing else (BO-11)", () => {
-    expect(backupAlarm({ state: "off" }, when)).toMatchObject({ tone: "warning", sentence: expect.stringContaining("disk fails") });
-    expect(backupAlarm({ state: "failing" }, when)).toMatchObject({ tone: "danger" });
-    expect(backupAlarm({ state: "starting" }, when)).toBeNull();
-    expect(backupAlarm({ state: "ok" }, when)).toBeNull();
   });
 
   it("says when everything was last there", () => {

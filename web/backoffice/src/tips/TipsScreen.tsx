@@ -45,7 +45,7 @@ export function TipsScreen({ shiftId, onBack }: TipsScreenProps) {
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-total">Tips</h1>
+          <h1 className="font-title text-title leading-tight">Tips</h1>
           <Meta className="mt-1" items={[ruleWords(pool.data.rule)]} />
         </div>
         {back}

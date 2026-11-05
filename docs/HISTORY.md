@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 16b1: the logo on paper**, 2026-11-04 (ADR-468). Task
+16b is split in two (the server and paper; the back office). A venue's
+logo is kept 1-bit in the database (`venue_logos`, migration 00068),
+made once from a PNG or JPEG upload (`PUT`/`DELETE
+/api/v1/settings/receipt/logo`: trimmed, scaled to fit 384 by 192, black
+where darker than half; a light colour drops out), printed with `GS v 0`
+centred above the name on every receipt, bill, duplicate and credit
+note, read back by `Replay`, and carried in the receipt settings and the
+preview's first line as a PNG data address.
+
 **Phase 19, Task 16a3: REPRINT**, 2026-11-04 (ADR-467), which finished
 Task 16a (the KOT, ADR-465 to ADR-467). A new order event,
 `ticket.reprinted` (who asked is its actor; allowed after a close),

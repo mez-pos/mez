@@ -39,7 +39,7 @@ export function DevicesScreen() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-total">Devices</h1>
+          <h1 className="font-title text-title leading-tight">Devices</h1>
           {data && <p className="mt-1 text-base text-fg-muted">{devicesSummary(data.devices, now)}</p>}
         </div>
         {mirror ? (

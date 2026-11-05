@@ -33,13 +33,13 @@ keyboard-driven, and that is correct:
 The frame is the height of the screen and never scrolls; the sidebar and the
 screen each scroll on their own.
 
-- **The bar, 72px, chrome:** the logo; at the right the connection as a word
+- **The bar, 56px, chrome** (ADR-470): the logo; at the right the connection as a word
   ("Online", or what is wrong); the venue's date and time in a pill, to the
   second, in the venue's zone, from 1024px, and between midnight and the day
   start the trading day it still is where the date was, "Trading day 31 Oct
   · 1:05 AM" (BO-3, ADR-385); under 1024px the trading day alone, "31 Oct";
   the profile (initials, name,
-  role), whose menu is **Sign out**; and a script line from 1536px.
+  role), whose menu is **Sign out**.
 - **On a mirror** (ADR-329), the bar says so before the connection's word:
   "Mirror, as of 23:10", an info chip with the history icon, the time on
   the 24 hour clock in the venue's zone, with the day when it is not today
@@ -49,21 +49,27 @@ screen each scroll on their own.
   and "Nothing new from the venue", in the warning colour with the
   no-signal icon, once it is not (ADR-342: not "offline", which a quiet
   venue is not).
-- **The sidebar, 240px, chrome** (208px under 1280px): an icon and a name
-  on every entry, each 48px, with its key chord at the right, faint, in the
-  numeral face: `g m`, which says "Press g, then m, to open Menu" on hover;
-  where the screen is taller than 820px, a line at the sidebar's foot says
-  "Keys: press g, then the letter beside a section." (BO-14, ADR-388). These two widths are the frame's own and not `w-side`
-  (TECH-17): an entry is a fixed run of icon, name and chord, "Sales reports
-  g s" needs about 200px, and `w-side` is 184 to 191px from 1024 to 1366
-  wide. The screens beside the sidebar take the token widths.
-  The current one is the terracotta fill. Grouped, each group under a
-  small-caps label:
+- **The sidebar, 224px, chrome** (ADR-470): an icon and a name on every
+  entry, each 48px, and 44px on a screen 820px tall or less, so every entry
+  and the foot fit under the bar on a 768-tall laptop. The key chords are
+  on asking: the **?** at the sidebar's foot (or the ? key) shows `g m` at
+  the right of every entry, "Press g, then m, to open Menu" on hover, and a
+  line, "Press g, then the letter beside a section."; pressed again they go
+  (BO-14, ADR-388). The width is the frame's own and not `w-side`
+  (TECH-17): an entry with its chord, "Sales reports g s", needs about
+  200px, and `w-side` is 184 to 191px from 1024 to 1366 wide. The screens
+  beside the sidebar take the token widths. The current entry is filled in
+  ink. Grouped, each group under a small-caps label:
   - (no label) **Dashboard**
   - **Run the venue:** Menu, Inventory, Staff
   - **Reports:** Z-reports, Audit, Sales reports
   - **Settings:** Floor plan, Printers, Settings, Devices
-  - A script line at the foot, on a screen 900px tall or more.
+  - At the foot, for whoever holds `settings.edit`, **the backup** (ADR-470):
+    a dot and a word over a line, "Backed up at 9:56 PM" over "To
+    D:\mez-backups", "Starting the backup", "Not backed up" over "Set it up
+    in Settings" on the warning tint, "Not backing up" over when it last had
+    everything on the danger tint; it opens Settings, Backup. The **?**
+    beside it, from 768px.
   - **Under 768px there is no sidebar** (ADR-311). The bar has a menu
     button at its left, 48px, and the sections are a drawer it opens: from
     the left, 288px or 85% of the width, over the screen, with a scrim
@@ -117,6 +123,7 @@ device paired as a back office.
 |---|---|
 | `g` then a letter | Goes to that section, by the table above |
 | `Tab` | Moves through the sidebar, then the screen |
+| `?` | Shows or hides the chord beside each section, as the sidebar's ? does (ADR-470) |
 
 - The second key must come within 1.5 seconds of `g`, or the `g` is
   forgotten.
@@ -128,6 +135,8 @@ device paired as a back office.
 
 - The signed-in person and their permissions, from the auth store.
 - `GET /api/v1/venue`, for the zone the clock is read in.
+- `GET /api/v1/settings/backup` every minute, for whoever holds
+  `settings.edit`, under the key Settings reads (ADR-470).
 - The app's stream, for the connection word.
 - `X-Mez-Mirror` on every answer (`web/shared/mirror.ts`), for the mirror's
   chip. On a mirror and in view, `GET /api/v1/devices/me` every 20 seconds,

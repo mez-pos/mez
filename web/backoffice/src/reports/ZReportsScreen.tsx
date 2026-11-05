@@ -18,7 +18,7 @@ export function ZReportsScreen() {
   return (
     <div className="flex max-w-4xl flex-col gap-4">
       <div>
-        <h1 className="font-serif text-total">Z-reports</h1>
+        <h1 className="font-title text-title leading-tight">Z-reports</h1>
         <p className="mt-1 text-base text-fg-muted">One is issued each time a shift closes. Newest first.</p>
       </div>
       <ol aria-label="Z-reports" className="flex flex-col gap-tap-gap">

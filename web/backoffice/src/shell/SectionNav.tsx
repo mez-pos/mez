@@ -1,12 +1,13 @@
-// The back office's sidebar (D12): 240px from 1280 wide and 208px under, an
-// icon and a name on every entry, the current one filled terracotta. The
-// design draws nine entries in one run; the back office has eleven, so they
-// keep their groups, each under its label (rebuild.md, rule 4).
+// The back office's sidebar (Phase 19 Task 17a, B1): 224px, an icon and a
+// name on every entry, the current one filled in ink, the entries in their
+// groups, each under its label. The `g` chords are behind one "?" at its
+// foot: shown on every row, they were eleven faint labels nobody reads
+// twice. Under them, for whoever may change it, how the backup stands.
 //
-// Its widths are the frame's own, not `w-side` (TECH-17): an entry is a fixed
-// run of icon, name and chord ("Sales reports  g s" needs about 200px), and
-// w-side is 184 to 191px from 1024 to 1366 wide, where it would cut it. The
-// screens beside it are what take the token widths.
+// Its width is the frame's own, not `w-side` (TECH-17): an entry is a fixed
+// run of icon, name and, while the keys are shown, its chord ("Sales reports
+// g s" needs about 200px), and w-side is 184 to 191px from 1024 to 1366
+// wide, where it would cut it. The screens beside it take the token widths.
 //
 // Under 768px there is no room for a sidebar beside a screen, and laid across
 // the top it took half of a phone. There it is a drawer: closed until the
@@ -32,6 +33,7 @@ import { Link } from "wouter";
 import type { Permission } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { CloseIcon } from "../../../shared/ui/icons";
+import { BackupNote } from "./BackupNote";
 import { useGuardedLink } from "./leave-guard";
 import { visibleNav, type Section, type SectionId } from "./nav-logic";
 
@@ -59,9 +61,12 @@ interface SectionNavProps {
   /** Under 768px: whether the drawer is open. From 768px it is always there. */
   open: boolean;
   onClose: () => void;
+  /** Whether each entry shows its key chord: the "?" at the foot, or the ? key. */
+  keysShown: boolean;
+  onToggleKeys: () => void;
 }
 
-export function SectionNav({ current, held, open, onClose }: SectionNavProps) {
+export function SectionNav({ current, held, open, onClose, keysShown, onToggleKeys }: SectionNavProps) {
   const groups = visibleNav(held);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Opened under 768px, the drawer takes focus, so a keyboard is in it, not behind it.
@@ -81,7 +86,7 @@ export function SectionNav({ current, held, open, onClose }: SectionNavProps) {
           "fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] overflow-y-auto border-r border-line shadow-modal",
           open ? "flex" : "hidden",
           // A sidebar from there: in the page, always.
-          "md:static md:z-auto md:flex md:w-52 md:max-w-none md:shadow-none md:scrollbar-thin xl:w-60",
+          "md:static md:z-auto md:flex md:w-56 md:max-w-none md:shadow-none md:scrollbar-thin",
         )}
       >
         {/* The drawer's own way out, and where focus lands when it opens (BO-18). Not at 768px or over. */}
@@ -100,23 +105,47 @@ export function SectionNav({ current, held, open, onClose }: SectionNavProps) {
             <ul className="flex flex-col gap-0.5">
               {g.sections.map((s) => (
                 <li key={s.id}>
-                  <NavEntry section={s} active={current?.id === s.id} onPick={onClose} />
+                  <NavEntry section={s} active={current?.id === s.id} keysShown={keysShown} onPick={onClose} />
                 </li>
               ))}
             </ul>
           </div>
         ))}
-        {/* What the letters at the right are (BO-14). Where the screen is short the
-            entries need the height, and each letter says it on hover. */}
-        <p className="mt-auto hidden px-4 pt-4 text-sm text-fg-muted md:block short:hidden">Keys: press g, then the letter beside a section.</p>
+        {/* One row at the foot, so a 768-tall laptop keeps every entry and the
+            backup in view: how the backup stands, on every screen, for whoever
+            may change it (ADR-470), and the "?" beside it. */}
+        <div className="mt-auto flex flex-col gap-2 pt-4">
+          {keysShown && <p className="hidden px-1 text-sm leading-snug text-fg-2 md:block">Press g, then the letter beside a section.</p>}
+          <div className="flex items-center gap-2">
+            {held.includes("settings.edit") && <BackupNote onPick={onClose} className="min-w-0 flex-1" />}
+            {/* The keys are a keyboard's: under 768px it is a phone, which has none. */}
+            <button
+              type="button"
+              aria-label="Keys"
+              aria-pressed={keysShown}
+              title="Show the key beside each section (or press ?)"
+              onClick={onToggleKeys}
+              className={cx(
+                "hidden size-10 shrink-0 items-center justify-center rounded-button border text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2 md:flex",
+                keysShown ? "border-accent bg-accent text-accent-fg" : "border-line-strong bg-raised text-fg-2 hover:bg-raised-high",
+              )}
+            >
+              ?
+            </button>
+          </div>
+        </div>
       </nav>
     </>
   );
 }
 
-const entry = "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
+// 48px, and 44px on a screen 820px tall or less, where eleven entries and the
+// foot must fit under the bar: the back office's mouse-and-keyboard floor is
+// 40px (tokens.md, "Touch sizing").
+const entry =
+  "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 short:min-h-11";
 
-function NavEntry({ section: s, active, onPick }: { section: Section; active: boolean; onPick: () => void }) {
+function NavEntry({ section: s, active, keysShown, onPick }: { section: Section; active: boolean; keysShown: boolean; onPick: () => void }) {
   const Icon = icons[s.id];
   // Asks first when the screen open holds a draft (ADR-387).
   const guarded = useGuardedLink();
@@ -137,18 +166,20 @@ function NavEntry({ section: s, active, onPick }: { section: Section; active: bo
         guarded(e, s.path);
       }}
       aria-current={active ? "page" : undefined}
-      className={cx(entry, active ? "bg-attention font-semibold text-attention-fg" : "text-fg hover:bg-raised-high")}
+      className={cx(entry, active ? "bg-accent font-semibold text-accent-fg" : "text-fg hover:bg-raised-high")}
     >
       <Icon aria-hidden="true" size={19} className="shrink-0" />
       {s.label}
-      {/* The chords are a keyboard's. Under 768px it is a phone, which has none. */}
-      <kbd
-        aria-label={`Keys: g then ${s.key}`}
-        title={`Press g, then ${s.key}, to open ${s.label}`}
-        className={cx("ml-auto hidden font-mono text-meta md:inline", !active && "text-fg-faint")}
-      >
-        g {s.key}
-      </kbd>
+      {/* The chords are a keyboard's, shown on asking. Under 768px it is a phone, which has none. */}
+      {keysShown && (
+        <kbd
+          aria-label={`Keys: g then ${s.key}`}
+          title={`Press g, then ${s.key}, to open ${s.label}`}
+          className={cx("ml-auto hidden text-meta tabular-nums md:inline", !active && "text-fg-2")}
+        >
+          g {s.key}
+        </kbd>
+      )}
     </Link>
   );
 }

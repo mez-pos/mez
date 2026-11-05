@@ -40,7 +40,7 @@ export function AuditScreen() {
     <div className="flex max-w-6xl flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-total">Audit</h1>
+          <h1 className="font-title text-title leading-tight">Audit</h1>
           <p className="mt-1 text-base text-fg-muted">Every correction to a bill, from the record. Amounts are what the bill itself used.</p>
         </div>
         <RangePill range={{ from: filter.from, to: filter.to }} onChange={(range) => set(range)} note={`Both are trading days. ${dayRunsText(clock)}`} />

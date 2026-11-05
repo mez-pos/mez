@@ -64,7 +64,7 @@ export function StockScreen() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-total">Inventory</h1>
+          <h1 className="font-title text-title leading-tight">Inventory</h1>
           <p className="mt-1 text-base text-fg-muted">{items ? summaryText(summary(items)) : "Reading the stock"}</p>
         </div>
         {mirror && <OnAMirror />}

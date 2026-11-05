@@ -224,14 +224,6 @@ const words: Readonly<Record<BackupState, { tone: ChipTone; word: string }>> = {
 };
 
 /**
- * The dashboard's band: how the backup stands when nothing is being backed up
- * or it is failing, and null when there is nothing to raise (BO-11).
- */
-export function backupAlarm(status: BackupResponse["status"], when: (at: Date) => string): BackupStanding | null {
-  return status.state === "off" || status.state === "failing" ? backupStanding(status, when) : null;
-}
-
-/**
  * How the backup is doing, for the owner. `when` turns the time it last had
  * everything into the venue's words.
  */
