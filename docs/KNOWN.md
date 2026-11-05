@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Needs attention and the sidebar's counts** (ADR-472, Phase 19 Task
+  17c1; 2026-11-05). Seen at 1366x768, 1440x900, 1024x768 and 390x844 by
+  day on a scratch copy of the demo venue, every kind of problem at once.
+  **Not seen:** "no printer is failing" with a printer that has printed
+  (the demo's never has), a time with its date (a problem from another
+  day), Right now through the relay (absent there by design), the backup failing rather than off, a stock
+  problem alone at "2 out", "Could not read the printers." and its Try
+  again, a role holding only some of `settings.edit`, `stock.manage` and
+  `menu.edit`, and a printer that recovers (its row should go on the next
+  read). A table waiting too long is 17c2's.
+
 - **The dashboard's figures** (ADR-471, Phase 19 Task 17b; 2026-11-05).
   Seen at 1366x768, 1440x900, 1024x768 and 390x844 by day, on a scratch
   copy of the demo venue whose two Thursdays were bills copied and moved in
@@ -19,8 +30,7 @@
   `reports.view` (Low stock alone) or with neither, the read through the
   relay, a day start other than 04:00, a bar after midnight widening the
   chart, a week across a change of the clocks (tests only), and four or
-  more ways of paying in the stacked bar. The narrow column holds Low stock
-  alone until 17c, empty below it at 1366.
+  more ways of paying in the stacked bar.
 
 - **The back office frame** (ADR-470, Phase 19 Task 17a; 2026-11-05).
   Seen at 1366x768, 1024x768 and 390x844 by day. **Not seen:** the backup

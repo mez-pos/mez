@@ -1911,6 +1911,10 @@ export interface PrinterResponse {
   is_receipt: boolean;
   stations: string[];
   last_job?: LastJobResponse;
+  last_printed_at?: string;
+  last_failed_at?: string;
+  failure?: string;
+  given_up?: boolean;
 }
 
 export interface LastJobResponse {

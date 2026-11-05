@@ -3,8 +3,7 @@
 // has room for, and finds a round top for an axis. Today against last week
 // is `today-logic.ts` (Phase 19 Task 17b).
 
-import type { Group, StockItem } from "../../../shared/api-types";
-import type { StockLevel } from "../../../shared/ui/status";
+import type { Group } from "../../../shared/api-types";
 import { exponentOf } from "../../../shared/money";
 
 export interface Change {
@@ -64,31 +63,4 @@ export function axisTicks(top: number): number[] {
 export function hourLabel(hour: number): string {
   const h = hour % 12 === 0 ? 12 : hour % 12;
   return `${h} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-export interface LowRow {
-  item: StockItem;
-  level: StockLevel;
-}
-
-/**
- * What the low-stock card says with nothing to list: that nothing is tracked,
- * where no ingredient is, rather than that nothing is low (BO-10).
- */
-export function lowStockEmpty(items: readonly Pick<StockItem, "active">[]): string {
-  return items.some((it) => it.active) ? "Nothing is low." : "No ingredients tracked.";
-}
-
-/**
- * What is at or under its level, or has none left whether or not it has a
- * level (as the Inventory screen counts "out"), anything with none left
- * first; the rest in the server's order.
- */
-export function lowRows(items: readonly StockItem[], limit: number): { rows: LowRow[]; more: number } {
-  const low = items
-    .filter((it) => it.active && (it.low || it.on_hand <= 0))
-    .map((item): LowRow => ({ item, level: item.on_hand <= 0 ? "out" : "low" }))
-    .sort((a, b) => (a.level === "out" ? 0 : 1) - (b.level === "out" ? 0 : 1));
-  const rows = low.slice(0, limit);
-  return { rows, more: low.length - rows.length };
 }

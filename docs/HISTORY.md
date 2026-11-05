@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 17a: the back office frame**, 2026-11-05 (ADR-470).
+Task 17 is split in three (the frame; the figures; Needs attention). The
+bar is 56px; the sidebar 224px, the current entry in ink, its entries
+44px on a screen 820px tall or less; the chords shown only on asking (the
+"?" at its foot, or the ? key); the backup's state at its foot on every
+screen for `settings.edit` (the dashboard's band and `backupAlarm` gone);
+every page title 24px Geist 650.
+
 **Phase 19, Task 16b2: the logo in the back office**, 2026-11-04
 (ADR-469), which finished Task 16b (the logo on paper). In "Shift, tips
 and receipt", a **Logo** card above Receipt, with no Save foot: choose a

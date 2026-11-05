@@ -3,6 +3,7 @@
 // groups, each under its label. The `g` chords are behind one "?" at its
 // foot: shown on every row, they were eleven faint labels nobody reads
 // twice. Under them, for whoever may change it, how the backup stands.
+// Beside Inventory and Printers, how many are wrong there (Task 17c1).
 //
 // Its width is the frame's own, not `w-side` (TECH-17): an entry is a fixed
 // run of icon, name and, while the keys are shown, its chord ("Sales reports
@@ -33,9 +34,12 @@ import { Link } from "wouter";
 import type { Permission } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { CloseIcon } from "../../../shared/ui/icons";
+import { usePrinterList } from "../dashboard/use-dashboard";
+import { useStockItems } from "../stock/use-stock";
 import { BackupNote } from "./BackupNote";
 import { useGuardedLink } from "./leave-guard";
 import { visibleNav, type Section, type SectionId } from "./nav-logic";
+import { sectionCounts, type SectionCount } from "./section-counts";
 
 // A Record over the ids, so a section added to NAV fails the build until it has an icon.
 const icons: Record<SectionId, LucideIcon> = {
@@ -68,6 +72,10 @@ interface SectionNavProps {
 
 export function SectionNav({ current, held, open, onClose, keysShown, onToggleKeys }: SectionNavProps) {
   const groups = visibleNav(held);
+  // The reads Inventory and Printers make, each for whoever may open that section.
+  const stock = useStockItems(held.includes("stock.manage"));
+  const printers = usePrinterList(held.includes("settings.edit"));
+  const counts = sectionCounts(stock.data?.items, printers.data);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Opened under 768px, the drawer takes focus, so a keyboard is in it, not behind it.
   useEffect(() => {
@@ -105,7 +113,7 @@ export function SectionNav({ current, held, open, onClose, keysShown, onToggleKe
             <ul className="flex flex-col gap-0.5">
               {g.sections.map((s) => (
                 <li key={s.id}>
-                  <NavEntry section={s} active={current?.id === s.id} keysShown={keysShown} onPick={onClose} />
+                  <NavEntry section={s} active={current?.id === s.id} keysShown={keysShown} count={counts[s.id]} onPick={onClose} />
                 </li>
               ))}
             </ul>
@@ -145,7 +153,21 @@ export function SectionNav({ current, held, open, onClose, keysShown, onToggleKe
 const entry =
   "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 short:min-h-11";
 
-function NavEntry({ section: s, active, keysShown, onPick }: { section: Section; active: boolean; keysShown: boolean; onPick: () => void }) {
+const chips = {
+  danger: "bg-chip-danger-bg text-chip-danger-fg",
+  warning: "bg-chip-warning-bg text-chip-warning-fg",
+} as const;
+
+interface NavEntryProps {
+  section: Section;
+  active: boolean;
+  keysShown: boolean;
+  /** How many are wrong in the section: "2 low" beside Inventory. */
+  count?: SectionCount | undefined;
+  onPick: () => void;
+}
+
+function NavEntry({ section: s, active, keysShown, count, onPick }: NavEntryProps) {
   const Icon = icons[s.id];
   // Asks first when the screen open holds a draft (ADR-387).
   const guarded = useGuardedLink();
@@ -170,16 +192,26 @@ function NavEntry({ section: s, active, keysShown, onPick }: { section: Section;
     >
       <Icon aria-hidden="true" size={19} className="shrink-0" />
       {s.label}
-      {/* The chords are a keyboard's, shown on asking. Under 768px it is a phone, which has none. */}
-      {keysShown && (
-        <kbd
-          aria-label={`Keys: g then ${s.key}`}
-          title={`Press g, then ${s.key}, to open ${s.label}`}
-          className={cx("ml-auto hidden text-meta tabular-nums md:inline", !active && "text-fg-2")}
-        >
-          g {s.key}
-        </kbd>
-      )}
+      <span className="ml-auto flex items-center gap-2">
+        {count && (
+          <>
+            <span aria-hidden="true" className={cx("rounded-pill px-2 py-0.5 text-sm font-semibold leading-tight", chips[count.tone])}>
+              {count.text}
+            </span>
+            <span className="sr-only">, {count.label}</span>
+          </>
+        )}
+        {/* The chords are a keyboard's, shown on asking. Under 768px it is a phone, which has none. */}
+        {keysShown && (
+          <kbd
+            aria-label={`Keys: g then ${s.key}`}
+            title={`Press g, then ${s.key}, to open ${s.label}`}
+            className={cx("hidden text-meta tabular-nums md:inline", !active && "text-fg-2")}
+          >
+            g {s.key}
+          </kbd>
+        )}
+      </span>
     </Link>
   );
 }

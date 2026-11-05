@@ -53,7 +53,10 @@ Inside the frame (`backoffice-shell.md`).
 
 - `GET /api/v1/printers`, key `["printers"]`: `printers[]` (id, name,
   transport, address, paper_mm, columns, active, is_receipt, stations[],
-  last_job)
+  last_job, and when it last printed and last failed, the failure's words
+  and whether the queue gave up: `last_printed_at`, `last_failed_at`,
+  `failure`, `given_up`, which the dashboard and the sidebar's count read,
+  ADR-472)
   and `stations[]`. Read again after every change and on the stream's print
   notice, so a test page or a failing receipt moves Last print live.
 - `POST /api/v1/printers`, `PUT /api/v1/printers/{id}`, `POST

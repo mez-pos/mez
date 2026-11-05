@@ -8,12 +8,12 @@ import { Button, Card } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 
 interface PanelProps {
-  title: string;
+  title: ReactNode;
   /** The screen that has the whole of it, or a way to the rest of it further down this one. */
   more?: { label: string; href: string } | { label: string; onClick: () => void };
   /** Something beside the title: the chart's own note. */
   aside?: ReactNode;
-  className?: string;
+  className?: string | undefined;
   children: ReactNode;
 }
 

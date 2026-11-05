@@ -1,0 +1,216 @@
+// Needs attention (Phase 19 Task 17c1, B1): problems before praise. What
+// is wrong now, from reads the back office already makes, each in words
+// with what it means and the screen where it is fixed; then what was
+// checked and is fine. The order is what costs the venue most: a printer
+// the kitchen's tickets go to, then the backup, then the stock, then the
+// menu. A table waiting too long is Task 17c2's.
+
+import type { BackupResponse, DayOrderResponse, EditorItem, PrinterResponse, PrintersResponse, StockItem } from "../../../shared/api-types";
+import { formatMoney } from "../../../shared/money";
+import { formatQty } from "../../../shared/stock-qty";
+import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
+
+export type NeedKind = "printer" | "backup" | "stock" | "sold_out";
+export type NeedTone = "danger" | "warning" | "neutral";
+
+/** One thing that needs someone. */
+export interface Need {
+  key: string;
+  kind: NeedKind;
+  tone: NeedTone;
+  /** What is wrong: "Kitchen printer is not answering". */
+  title: string;
+  /** What it means, and what to do. */
+  line: string;
+  /** The back office path where it is fixed. */
+  href: string;
+}
+
+/**
+ * When something happened, as a problem's line says it: the time alone on
+ * the venue's today, "11:40 PM", and with its date otherwise, "31 Oct 2026,
+ * 11:40 PM", so a printer down since Saturday does not read as since last
+ * night.
+ */
+export function whenText(iso: string, now: number, timezone: string | null): string {
+  return venueDate(iso, timezone) === venueDate(new Date(now), timezone) ? venueTime(iso, timezone) : venueDateTime(iso, timezone);
+}
+
+/** "Oat milk", "Oat milk and Idli batter", "Oat milk, Idli batter and 3 more". */
+export function namesText(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}
+
+/** A printer's name as the subject of a sentence: "Kitchen printer", "Bar printer", "Epson printer". */
+function printerName(name: string): string {
+  return /printer/i.test(name) ? name : `${name} printer`;
+}
+
+/** What a printer puts on paper: "Kitchen and Bar tickets and bills", "Bills", "Its jobs". */
+function printsText(p: Pick<PrinterResponse, "stations" | "is_receipt">, stations: PrintersResponse["stations"]): string {
+  const names = p.stations.map((code) => stations.find((s) => s.code === code)?.name ?? code);
+  const tickets = names.length > 0 ? `${namesText(names)} tickets` : "";
+  if (tickets && p.is_receipt) return `${tickets} and bills`;
+  if (tickets) return tickets;
+  return p.is_receipt ? "Bills" : "Its jobs";
+}
+
+/**
+ * A printer in use whose last failure is after its last print, whatever is
+ * queued behind: its newest job often waits its turn behind one being tried
+ * again, so the newest says nothing (ADR-361's rule).
+ */
+export function isNotAnswering(p: Pick<PrinterResponse, "active" | "last_printed_at" | "last_failed_at">): boolean {
+  if (!p.active || !p.last_failed_at) return false;
+  return !p.last_printed_at || Date.parse(p.last_failed_at) > Date.parse(p.last_printed_at);
+}
+
+/**
+ * Each printer not answering: what is not reaching paper and since when,
+ * the last try in the queue's own words, and whether a person must retry a
+ * job the queue gave up on.
+ */
+export function printerNeeds(data: Pick<PrintersResponse, "printers" | "stations">, time: (iso: string) => string): Need[] {
+  return data.printers.filter(isNotAnswering).map((p) => {
+    const what = printsText(p, data.stations);
+    const since = p.last_printed_at ? `${what} have not printed since ${time(p.last_printed_at)}.` : `${what} have never printed on it.`;
+    const last = `Last try at ${time(p.last_failed_at!)}${p.failure ? `: ${p.failure.replace(/\.$/, "")}` : ""}.`;
+    const retry = p.given_up ? " A job was given up: retry it in Printers." : "";
+    return {
+      key: `printer-${p.id}`,
+      kind: "printer",
+      tone: "danger",
+      title: `${printerName(p.name)} is not answering`,
+      line: `${since} ${last}${retry}`,
+      href: "/printers",
+    };
+  });
+}
+
+/** The backup when it is not well: off, or failing. Its note at the sidebar's foot says it on every screen; here it is a problem among the others. */
+export function backupNeed(b: Pick<BackupResponse, "status"> | undefined, time: (iso: string) => string): Need | null {
+  if (!b) return null;
+  const href = "/settings/backup";
+  if (b.status.state === "off") {
+    return {
+      key: "backup",
+      kind: "backup",
+      tone: "warning",
+      title: "Nothing is being backed up",
+      line: "If this computer's disk fails, the sales, menu and settings go with it. Set it up in Settings.",
+      href,
+    };
+  }
+  if (b.status.state === "failing") {
+    const last = b.status.last_synced_at ? `It last had everything at ${time(b.status.last_synced_at)}.` : "It has not had everything yet.";
+    return { key: "backup", kind: "backup", tone: "danger", title: "The backup is failing", line: `${last} See why in Settings.`, href };
+  }
+  return null;
+}
+
+/** An ingredient at or under its level, or with none left: as the Inventory screen counts them. */
+export function isShort(it: Pick<StockItem, "active" | "low" | "on_hand">): boolean {
+  return it.active && (it.low || it.on_hand <= 0);
+}
+
+/** What is low or out, as one problem: what has none left first, each with what is left. */
+export function stockNeed(items: readonly StockItem[]): Need | null {
+  const low = items.filter(isShort).sort((a, b) => Number(a.on_hand > 0) - Number(b.on_hand > 0));
+  if (low.length === 0) return null;
+  const out = low.filter((it) => it.on_hand <= 0).length;
+  const state = out === low.length ? "out" : out === 0 ? "low" : "low or out";
+  const verb = low.length === 1 ? "is" : "are";
+  const left = low.slice(0, 2).map((it) => (it.on_hand <= 0 ? `${it.name}: none left` : `${it.name}: ${formatQty(it.on_hand, it.unit)} left`));
+  const more = low.length > 2 ? ` And ${low.length - 2} more in Inventory.` : "";
+  return {
+    key: "stock",
+    kind: "stock",
+    tone: out > 0 ? "danger" : "warning",
+    title: `${namesText(low.map((it) => it.name))} ${verb} ${state}`,
+    line: `${left.join(". ")}.${more}`,
+    href: "/stock",
+  };
+}
+
+/** The dishes sold out now, as one problem, with when they are back; one alone links straight to it. */
+export function soldOutNeed(
+  items: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[],
+  now: number,
+  time: (iso: string) => string,
+): Need | null {
+  const out = items
+    .filter((it) => it.active && it.sold_out_until && Date.parse(it.sold_out_until) > now)
+    .sort((a, b) => Date.parse(a.sold_out_until!) - Date.parse(b.sold_out_until!) || a.name.localeCompare(b.name));
+  if (out.length === 0) return null;
+  const first = out[0]!;
+  const back =
+    out.length === 1
+      ? `Back on sale at ${time(first.sold_out_until!)}, or sooner from Menu.`
+      : `The first is back on sale at ${time(first.sold_out_until!)}, or sooner from Menu.`;
+  return {
+    key: "sold-out",
+    kind: "sold_out",
+    tone: "neutral",
+    title: `${namesText(out.map((it) => it.name))} ${out.length === 1 ? "is" : "are"} sold out`,
+    line: back,
+    href: out.length === 1 ? `/menu?item=${first.id}` : "/menu",
+  };
+}
+
+/** What was read for Needs attention: undefined where the role may not read it, or it has not come. */
+export interface Checked {
+  printers?: Pick<PrintersResponse, "printers" | "stations">;
+  backup?: Pick<BackupResponse, "status">;
+  stock?: readonly StockItem[];
+  menu?: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[];
+}
+
+/** Every problem, in the order they cost the venue. */
+export function needs(c: Checked, now: number, time: (iso: string) => string): Need[] {
+  return [
+    ...(c.printers ? printerNeeds(c.printers, time) : []),
+    backupNeed(c.backup, time),
+    c.stock ? stockNeed(c.stock) : null,
+    c.menu ? soldOutNeed(c.menu, now, time) : null,
+  ].filter((n): n is Need => n !== null);
+}
+
+/**
+ * What was checked and is fine, in words: "no printer is failing,
+ * nothing is low or sold out, and the last backup was at 10:30 PM". Only
+ * what was read and found well; null where nothing was.
+ */
+export function fineText(c: Checked, found: readonly Need[], time: (iso: string) => string): string | null {
+  const has = (kind: NeedKind) => found.some((n) => n.kind === kind);
+  const parts: string[] = [];
+  // Said only of printers that have printed: one never used, or with its jobs still waiting, is not known to work.
+  const inUse = c.printers?.printers.filter((p) => p.active) ?? [];
+  if (inUse.length > 0 && inUse.every((p) => p.last_printed_at && !isNotAnswering(p))) parts.push("no printer is failing");
+  const tracked = c.stock?.some((it) => it.active) ?? false;
+  const lowFine = tracked && !has("stock");
+  const soldFine = c.menu !== undefined && !has("sold_out");
+  if (lowFine && soldFine) parts.push("nothing is low or sold out");
+  else if (lowFine) parts.push("nothing is low");
+  else if (soldFine) parts.push("nothing is sold out");
+  const synced = c.backup?.status.state === "ok" ? c.backup.status.last_synced_at : undefined;
+  if (synced) parts.push(`the last backup was at ${time(synced)}`);
+  if (parts.length === 0) return null;
+  if (parts.length === 1) return parts[0]!;
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/** "Right now: 6 open orders worth ₹4,980.00 on 5 tables." from the day's orders, those still open from before it included. */
+export function rightNowText(orders: readonly Pick<DayOrderResponse, "status" | "table_id" | "total">[], currency: string): string {
+  const open = orders.filter((o) => o.status === "open");
+  if (open.length === 0) return "Right now: no open orders.";
+  const worth = formatMoney({ minor: open.reduce((s, o) => s + o.total.minor, 0), currency });
+  const tables = new Set(open.filter((o) => (o.table_id ?? 0) > 0).map((o) => o.table_id)).size;
+  const atTables = open.filter((o) => (o.table_id ?? 0) > 0).length;
+  const count = `${open.length} open ${open.length === 1 ? "order" : "orders"} worth ${worth}`;
+  const tablesText = `${tables} ${tables === 1 ? "table" : "tables"}`;
+  if (tables === 0) return `Right now: ${count}, none at a table.`;
+  if (atTables === open.length) return `Right now: ${count} on ${tablesText}.`;
+  return `Right now: ${count}, ${atTables} of them on ${tablesText}.`;
+}

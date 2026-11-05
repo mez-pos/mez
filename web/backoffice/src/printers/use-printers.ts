@@ -37,6 +37,10 @@ export function usePrinters(): PrinterSettingsApi {
   });
 
   const keep = (next: PrintersResponse) => {
+    // A read that set out before this was answered (the dashboard's and the
+    // sidebar's are every minute) would land after it with the printers as
+    // they were, and show a change that went through as not made.
+    void queryClient.cancelQueries({ queryKey: printersKey });
     queryClient.setQueryData(printersKey, next);
   };
   const assign = (id: number | null): AssignRequest => ({ printer_id: id });

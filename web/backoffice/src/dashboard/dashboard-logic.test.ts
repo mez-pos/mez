@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Group, StockItem } from "../../../shared/api-types";
-import { axisTicks, axisTop, change, changeText, hourLabel, lowRows, lowStockEmpty, topItems } from "./dashboard-logic";
+import type { Group } from "../../../shared/api-types";
+import { axisTicks, axisTop, change, changeText, hourLabel, topItems } from "./dashboard-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -78,62 +78,4 @@ describe("hourLabel", () => {
   for (const [hour, want] of tests) {
     it(`${hour} is ${want}`, () => expect(hourLabel(hour)).toBe(want));
   }
-});
-
-describe("lowRows", () => {
-  const item = (id: number, on_hand: number, over: Partial<StockItem> = {}): StockItem => ({
-    id,
-    name: `Item ${id}`,
-    unit: "g",
-    low_level: 1000,
-    active: true,
-    on_hand,
-    count_at_close: false,
-    low: true,
-    cost: inr(0),
-    ...over,
-  });
-
-  it("puts what has run out first and keeps the rest in the server's order", () => {
-    const got = lowRows([item(1, 500), item(2, 0), item(3, 200), item(4, -50)], 5);
-    expect(got.rows.map((r) => [r.item.id, r.level])).toEqual([
-      [2, "out"],
-      [4, "out"],
-      [1, "low"],
-      [3, "low"],
-    ]);
-  });
-  it("lists what has run out even with no low level set", () => {
-    expect(lowRows([item(1, 0, { low: false, low_level: 0 })], 5).rows.map((r) => r.level)).toEqual(["out"]);
-  });
-  it("leaves out what is not low and what is retired", () => {
-    expect(lowRows([item(1, 5000, { low: false }), item(2, 0, { active: false })], 5).rows).toEqual([]);
-  });
-  it("says how many it had no room for", () => {
-    const got = lowRows([item(1, 1), item(2, 1), item(3, 1)], 2);
-    expect(got.rows).toHaveLength(2);
-    expect(got.more).toBe(1);
-  });
-});
-
-describe("lowStockEmpty", () => {
-  const item = (active: boolean): StockItem => ({
-    id: 1,
-    name: "Beans",
-    unit: "g",
-    low_level: 1000,
-    active,
-    on_hand: 5000,
-    count_at_close: false,
-    low: false,
-    cost: inr(0),
-  });
-
-  it("says nothing is tracked where nothing is, never that nothing is low (BO-10)", () => {
-    expect(lowStockEmpty([])).toBe("No ingredients tracked.");
-    expect(lowStockEmpty([item(false)])).toBe("No ingredients tracked.");
-  });
-  it("says nothing is low where something is tracked and nothing is", () => {
-    expect(lowStockEmpty([item(true)])).toBe("Nothing is low.");
-  });
 });

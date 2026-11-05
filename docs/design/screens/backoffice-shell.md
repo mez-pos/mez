@@ -61,9 +61,14 @@ screen each scroll on their own.
   beside the sidebar take the token widths. The current entry is filled in
   ink. Grouped, each group under a small-caps label:
   - (no label) **Dashboard**
-  - **Run the venue:** Menu, Inventory, Staff
+  - **Run the venue:** Menu, Inventory, Staff. Beside Inventory, for
+    whoever holds `stock.manage`, how many ingredients are low or out, "2
+    low" on the warning tint (danger once any is out, "2 out" where all
+    are) (ADR-472).
   - **Reports:** Z-reports, Audit, Sales reports
-  - **Settings:** Floor plan, Printers, Settings, Devices
+  - **Settings:** Floor plan, Printers, Settings, Devices. Beside Printers,
+    for whoever holds `settings.edit`, how many are not answering, "1" on
+    the danger tint (ADR-472).
   - At the foot, for whoever holds `settings.edit`, **the backup** (ADR-470):
     a dot and a word over a line, "Backed up at 9:56 PM" over "To
     D:\mez-backups", "Starting the backup", "Not backed up" over "Set it up
@@ -137,6 +142,9 @@ device paired as a back office.
 - `GET /api/v1/venue`, for the zone the clock is read in.
 - `GET /api/v1/settings/backup` every minute, for whoever holds
   `settings.edit`, under the key Settings reads (ADR-470).
+- For the counts, every minute and under the screens' own keys:
+  `GET /api/v1/stock` (`stock.manage`) and `GET /api/v1/printers`
+  (`settings.edit`, and on the stream's print notice) (ADR-472).
 - The app's stream, for the connection word.
 - `X-Mez-Mirror` on every answer (`web/shared/mirror.ts`), for the mirror's
   chip. On a mirror and in view, `GET /api/v1/devices/me` every 20 seconds,

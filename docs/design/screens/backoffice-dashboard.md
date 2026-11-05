@@ -3,9 +3,10 @@
 Today so far against the same weekday last week at this time: what has sold,
 how it stands against last week, when the day was busy and how guests paid.
 Built from D12 in the rebuild's Task 16b (ADR-183); redrawn as B1 in Phase
-19 Task 17b (ADR-471). `web/backoffice/src/dashboard/`: `Dashboard.tsx`,
-`Figure.tsx`, `HourBars.tsx`, `TodayLists.tsx`, `DashLists.tsx`, `Panel.tsx`,
-`today-logic.ts`, `dashboard-logic.ts`, `use-dashboard.ts`. At
+19 Tasks 17b and 17c1 (ADR-471, ADR-472). `web/backoffice/src/dashboard/`:
+`Dashboard.tsx`, `Figure.tsx`, `HourBars.tsx`, `TodayLists.tsx`,
+`NeedsAttention.tsx`, `Panel.tsx`, `today-logic.ts`, `needs-logic.ts`,
+`dashboard-logic.ts`, `use-dashboard.ts`, `use-needs.ts`. At
 `/backoffice/`, keys `g d`.
 
 ## Purpose
@@ -51,13 +52,30 @@ what is in it, and a card nobody could fill is not drawn.
     - Top dishes: the five with the most net sales, each with a mustard bar
       under its name against the best, "14 sold" and its net sales.
     - How guests paid: one stacked bar, then each method with its swatch, its
-      share and its amount, the most first: money taken, tax included.
-  - **Low stock alerts** (`stock.manage`), in the narrow column, with **View
-    all**: up to five items at or under their level, each with what is left
-    in the warning or danger ink and a **Low** or **Out** chip; "2 more items
-    are low". With no ingredient tracked it says "No ingredients tracked." and
-    **Add what you keep, in Inventory.**, never "Nothing is low." (BO-10).
-    Task 17c folds it into Needs attention.
+      share and its amount, the most first: money taken, tax included. At
+      its foot, for whoever also holds `order.open`, "Right now: 6 open
+      orders worth ₹4,980.00 on 5 tables." ("none at a table", "4 of them on
+      3 tables").
+  - **Needs attention** in the narrow column, the wide one's height from
+    1280px, and under 1280px straight after the figures, before the chart;
+    its count beside the title (ADR-472): problems before praise,
+    each a row with an icon on its tone's tint, what is wrong, what it means
+    and a chevron, opening where it is fixed, each for whoever may fix it:
+    - a printer not answering (`settings.edit`): "Kitchen printer is not
+      answering" over "Kitchen tickets have not printed since 1:20 PM. Last
+      try at 1:44 PM: Could not reach the printer."; to Printers;
+    - the backup off or failing (`settings.edit`); to Settings, Backup;
+    - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli
+      batter are low or out" over what is left; to Inventory;
+    - dishes sold out (`menu.edit`), one row, "Latte is sold out" over "Back
+      on sale at 4:00 AM, or sooner from Menu."; one dish opens in Menu.
+    At its foot, "Everything else is fine:" and what was read and found
+    well ("no printer is failing, nothing is low or sold out and the last
+    backup was at 10:30 PM"); "Nothing needs attention." where nothing is
+    wrong; "Could not read the printers." with **Try again** where a part's
+    last read failed, and then nothing is called fine. A time on another day
+    than today carries its date. A table
+    waiting too long is Task 17c2's.
 
 ## Data
 
@@ -69,14 +87,20 @@ stream of its own.
   bills, net sales and total), and `before`, the same weekday last week: its sales up to the same
   time of day by the venue's clock, its hours for the whole day, and
   `traded`, whether the venue's first shift was on or before it.
-- The stock items, `GET /api/v1/stock` (`stock.manage`).
+- For Needs attention, each for whoever may read it and under the key its
+  own screen reads: `GET /api/v1/printers` with each printer's
+  `last_printed_at`, `last_failed_at`, `failure` and `given_up`
+  (`settings.edit`), `GET /api/v1/settings/backup` (`settings.edit`),
+  `GET /api/v1/stock` (`stock.manage`), `GET /api/v1/menu/editor`
+  (`menu.edit`, read again on a menu change).
+- `GET /api/v1/orders/today` (`order.open`), for Right now.
 
 ## Interactions
 
 | Action | Does |
 |---|---|
 | View all (dishes) | Opens Sales reports |
-| View all (stock) | Opens Inventory |
+| A row of Needs attention | Opens where it is fixed: Printers, Settings, Backup, Inventory, or the dish in Menu |
 
 Nothing here changes anything.
 
@@ -119,5 +143,9 @@ Nothing here changes anything.
 - **The Today, This week and This month switch:** Sales reports has ranges.
 - **"trading since 8:02 AM":** the shift's opening is not in this read; the
   chart shows when trade began.
-- **Needs attention, "Right now" and "Everything else is fine":** Task 17c.
+- **"6 devices online":** a device's last seen is written on its requests,
+  not while it sits connected (ADR-472).
+- **"Both run out tomorrow at this rate" and who marked a dish sold out:**
+  neither is kept.
+- **A table waiting too long:** Task 17c2.
 - **The venue switcher and the profile in the sidebar:** ADR-470.

@@ -493,7 +493,7 @@ touches it builds that repository too.
     sold-out marks, the day's orders, the devices and the backup); a table
     waiting too long is the kitchen's to judge, by each station's own late
     minutes, and no read the back office makes says it.
-    - [ ] **17c1 - From what is read already.** Needs attention in the
+    - [x] **17c1 - From what is read already.** Needs attention in the
       dashboard's narrow column, in place of Low stock alerts: a printer not
       answering (an active printer whose last job failed or was given up),
       ingredients low or out, a dish sold out and when it is back, each a
@@ -501,6 +501,7 @@ touches it builds that repository too.
       whoever may fix it; "Everything else is fine" under them, with the
       devices online and the last backup; "Right now: 6 open orders worth X
       on 5 tables."; the sidebar's counts beside Inventory and Printers.
+      **Done 2026-11-05 (ADR-472).**
     - [ ] **17c2 - A table waiting too long.** A read of the tables whose
       tickets are past their station's late minutes, by the rule the
       kitchen board and Expo already keep, and its row in Needs attention:

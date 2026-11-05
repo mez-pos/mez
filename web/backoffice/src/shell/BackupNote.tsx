@@ -2,14 +2,12 @@
 // whoever may change it, on every screen: in place of the dashboard's band,
 // which only the dashboard showed. A tap opens Settings, Backup.
 
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import type { BackupResponse } from "../../../shared/api-types";
-import { useAuthStore } from "../../../shared/auth/use-auth";
 import { cx } from "../../../shared/ui/cx";
 import type { ChipTone } from "../../../shared/ui/status";
 import { useVenueClock } from "../../../shared/use-venue";
 import { clockText } from "../../../shared/venue-text";
+import { useBackupStatus } from "../dashboard/use-dashboard";
 import { backupNote } from "./backup-note";
 import { useGuardedLink } from "./leave-guard";
 
@@ -30,15 +28,10 @@ const alarmBoxes = {
 const path = "/settings/backup";
 
 export function BackupNote({ onPick, className }: { onPick: () => void; className?: string }) {
-  const store = useAuthStore();
   const clock = useVenueClock();
   const guarded = useGuardedLink();
-  // The key Settings reads, so a change made there is seen here at once.
-  const backup = useQuery({
-    queryKey: ["settings", "backup"],
-    queryFn: ({ signal }) => store.api.get<BackupResponse>("/api/v1/settings/backup", { signal }),
-    refetchInterval: 60_000,
-  });
+  // The key Settings reads, so a change made there is seen here at once; the dashboard's Needs attention shares it.
+  const backup = useBackupStatus(true);
   if (!backup.data) return null;
   const note = backupNote(backup.data, (at) => clockText(at, clock.timezone));
   // Written out whole, so Tailwind finds them: a class put together at run time is never built.

@@ -250,10 +250,28 @@ func windowsNameProblem(name string) string {
 type Overview struct {
 	Printers []gen.PrintersForVenueRow
 	Stations []gen.StationsWithPrintersRow
+	// Outcomes are when each printer last printed and last failed, by its
+	// ID; one with no finished job has none.
+	Outcomes map[int64]Outcome
 }
 
-// List reads the venue's printers, each with its newest job, and its
-// active stations with the printer each one prints on.
+// Outcome is how a printer's jobs last ended, whatever is queued behind
+// them: the newest job is often waiting its turn behind one that is being
+// tried again, so it says nothing (ADR-361, Phase 19 Task 17c1). A printer
+// whose last failure is after its last print is not answering.
+type Outcome struct {
+	// LastPrinted is when a job last printed whole; nil if none has.
+	LastPrinted *time.Time
+	// LastFailed is when a job last failed or was given up on; nil if none
+	// has. Error is its words, and GivenUp whether the queue stopped
+	// trying it, so a person must.
+	LastFailed *time.Time
+	Error      string
+	GivenUp    bool
+}
+
+// List reads the venue's printers, each with its newest job and how its
+// jobs last ended, and its active stations with the printer each prints on.
 func (s *Service) List(ctx context.Context, venueID int64) (Overview, error) {
 	q := s.db.Queries()
 	ps, err := q.PrintersForVenue(ctx, venueID)
@@ -264,7 +282,35 @@ func (s *Service) List(ctx context.Context, venueID int64) (Overview, error) {
 	if err != nil {
 		return Overview{}, fmt.Errorf("printers: listing stations: %w", err)
 	}
-	return Overview{Printers: ps, Stations: st}, nil
+	rows, err := q.PrintOutcomesForVenue(ctx, venueID)
+	if err != nil {
+		return Overview{}, fmt.Errorf("printers: reading how jobs ended: %w", err)
+	}
+	return Overview{Printers: ps, Stations: st, Outcomes: outcomesOf(rows)}, nil
+}
+
+// outcomesOf folds each printer's newest printed job and newest failed one
+// into its Outcome.
+func outcomesOf(rows []gen.PrintOutcomesForVenueRow) map[int64]Outcome {
+	out := make(map[int64]Outcome, len(rows))
+	for _, r := range rows {
+		if !r.PrinterID.Valid {
+			continue
+		}
+		o := out[r.PrinterID.Int64]
+		switch printjob.State(r.State) {
+		case printjob.Done:
+			if r.DoneAt.Valid {
+				at := r.DoneAt.Time.UTC()
+				o.LastPrinted = &at
+			}
+		case printjob.Failed, printjob.Dead:
+			at := r.UpdatedAt.UTC()
+			o.LastFailed, o.Error, o.GivenUp = &at, r.LastError, printjob.State(r.State) == printjob.Dead
+		}
+		out[r.PrinterID.Int64] = o
+	}
+	return out
 }
 
 // Create adds a printer.

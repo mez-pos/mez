@@ -83,13 +83,18 @@ export function useStock(): StockApi {
   };
 }
 
-/** The stock list alone, for the dashboard's low-stock card. Same key as the screen's, so they agree. */
+/**
+ * The stock list alone, for the dashboard's Needs attention and the
+ * sidebar's count. Same key as the screen's, so they agree; read every
+ * minute, since each sale takes from it.
+ */
 export function useStockItems(enabled: boolean) {
   const store = useAuthStore();
   return useQuery({
     queryKey: stockKey,
     queryFn: ({ signal }) => store.api.get<StockItemsResponse>("/api/v1/stock", { signal }),
     enabled,
+    refetchInterval: 60_000,
   });
 }
 

@@ -1,12 +1,13 @@
-// The back office home (Phase 19 Task 17b, B1): today so far against the
-// same weekday last week at this time. Four figures along the top; sales by
-// hour, today's bars beside last week's, over the dishes that took the most
-// and how guests paid; beside them what is running low, which Task 17c
-// turns into Needs attention.
+// The back office home (Phase 19 Tasks 17b and 17c1, B1): today so far
+// against the same weekday last week at this time. Four figures along the
+// top; sales by hour, today's bars beside last week's, over the dishes that
+// took the most and how guests paid, with the orders open right now; beside
+// them Needs attention, problems before praise.
 //
 // Each card is for whoever may read what is in it: the figures and the
-// charts need reports.view, the stock stock.manage. A card nobody could
-// fill is not drawn.
+// charts need reports.view, "Right now" order.open too, and each problem in
+// Needs attention is for whoever may fix it. A card nobody could fill is
+// not drawn.
 
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { Permission, TodayReport } from "../../../shared/api-types";
@@ -16,14 +17,15 @@ import { useVenueClock } from "../../../shared/use-venue";
 import { dayShort, dayStartHour, tradingDay, venueHour, venueTime } from "../../../shared/venue-clock";
 import { usePermissions } from "../shell/BackOfficeShell";
 import { visibleNav } from "../shell/nav-logic";
-import { useStockItems } from "../stock/use-stock";
-import { LowStock } from "./DashLists";
 import { BusiestLine, ChangeLine, Figure } from "./Figure";
 import { HourBars, HourKey } from "./HourBars";
-import { Nothing, Panel, ReadState } from "./Panel";
+import { rightNowText } from "./needs-logic";
+import { NeedsAttention } from "./NeedsAttention";
+import { Panel, ReadState } from "./Panel";
 import { figures, lastWeekday, weekdayOf } from "./today-logic";
 import { HowPaid, TopDishes } from "./TodayLists";
-import { useToday } from "./use-dashboard";
+import { useDayOrders, useToday } from "./use-dashboard";
+import { useNeeds } from "./use-needs";
 
 export function Dashboard() {
   const held = usePermissions();
@@ -31,13 +33,14 @@ export function Dashboard() {
   // The minute, so the date under the title turns over on a screen left open.
   const now = useClock(60_000);
   const canSales = held.includes("reports.view");
-  const canStock = held.includes("stock.manage");
   const today = useToday(canSales);
-  const stock = useStockItems(canStock);
+  const orders = useDayOrders(canSales && held.includes("order.open"));
+  const attention = useNeeds(held, now, clock.timezone);
 
-  if (!canSales && !canStock) return <NothingHere held={held} />;
+  if (!canSales && !attention.visible) return <NothingHere held={held} />;
 
   const t = today.data;
+  const rightNow = t && orders.data ? rightNowText(orders.data.orders, t.currency) : null;
   const startHour = dayStartHour(clock);
   const nowHour = t ? venueHour(t.at, clock.timezone) : null;
   return (
@@ -58,7 +61,8 @@ export function Dashboard() {
 
       {canSales && <TodayFigures today={today} startHour={startHour} />}
 
-      <div className={canSales && canStock ? "grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start" : "grid gap-4"}>
+      {/* The narrow column runs the height of the wide one, so what is fine sits at its foot, as B1 draws it. */}
+      <div className={canSales && attention.visible ? "grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "grid gap-4"}>
         {canSales && (
           <div className="flex min-w-0 flex-col gap-4">
             <Panel
@@ -83,21 +87,24 @@ export function Dashboard() {
                 {t ? <TopDishes items={t.by_item} /> : <ReadState what="what sold" failed={today.isError} onRetry={() => void today.refetch()} />}
               </Panel>
               <Panel title="How guests paid">
-                {t ? <HowPaid payments={t.payments} /> : <ReadState what="how guests paid" failed={today.isError} onRetry={() => void today.refetch()} />}
+                <div className="flex h-full flex-col">
+                  {t ? <HowPaid payments={t.payments} /> : <ReadState what="how guests paid" failed={today.isError} onRetry={() => void today.refetch()} />}
+                  {rightNow && <p className="mt-auto border-t border-line-soft pt-3 text-sm text-fg-2">{rightNow}</p>}
+                </div>
               </Panel>
             </div>
           </div>
         )}
-        {canStock && (
-          <Panel title="Low stock alerts" more={{ label: "View all", href: "/stock" }}>
-            {stock.data ? (
-              <LowStock items={stock.data.items} />
-            ) : stock.isPending || stock.isError ? (
-              <ReadState what="the stock" failed={stock.isError} onRetry={() => void stock.refetch()} />
-            ) : (
-              <Nothing>Nothing is low.</Nothing>
-            )}
-          </Panel>
+        {attention.visible && (
+          // Problems before praise: under 1280px, one column, it comes straight after the figures.
+          <NeedsAttention
+            found={attention.found}
+            fine={attention.fine}
+            reading={attention.reading}
+            unread={attention.unread}
+            onRetry={attention.retry}
+            className="order-first xl:order-none"
+          />
         )}
       </div>
     </div>

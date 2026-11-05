@@ -50,18 +50,19 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 17b: the dashboard's figures**, 2026-11-05 (ADR-471).
-`GET /api/v1/reports/today`: today so far beside the same weekday last
-week cut at the same time of day by the venue's clock (`report.Range.Until`,
-`report.WeekBefore`), last week's hours whole, and `traded` from the
-venue's first shift. The dashboard is "Today": net sales so far, bills,
-the average bill and guests with the busiest hour, without icon circles;
-sales by hour, today's bars beside last week's; top dishes; how guests
-paid. The old tiles, Active tables, Staff performance and Quick actions
-are gone; Low stock alerts waits for 17c.
-Before it, **Phase 19, Task 17a: the back office frame**, 2026-11-05
-(ADR-470): the 56px bar, the 224px sidebar, the chords behind "?", the
-backup at the sidebar's foot, 24px titles.
+**Phase 19, Task 17c1: Needs attention from what is read already**,
+2026-11-05 (ADR-472). Task 17c is split in two (what is read already; a
+table waiting too long). In the dashboard's narrow column, in place of Low
+stock alerts: a printer not answering (its last failure after its last
+print: the printers' answer now carries both), the backup off or failing,
+ingredients low or out, dishes sold out, each a row opening where it is
+fixed and shown to whoever may fix it; "Everything else is fine:" with only
+what was read and found well; "Right now: N open orders worth X on N
+tables." under How guests paid; "2 low" and "1" beside Inventory and
+Printers in the sidebar.
+Before it, **Phase 19, Task 17b: the dashboard's figures**, 2026-11-05
+(ADR-471): today so far against the same weekday last week at this time
+(`GET /api/v1/reports/today`), sales by hour, top dishes, how guests paid.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -71,8 +72,7 @@ backup at the sidebar's foot, 24px titles.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 17c1: Needs attention from what is read
-already** (17c is split in two; 17c2 is a table waiting too long). Of Task 17:
+alongside: **Phase 19, Task 17c2: a table waiting too long.** Of Task 17:
 Header 56px, sidebar 224px with the chord hints behind one "?", titles
 at 24px; the dashboard as "Today against last Thursday at this hour",
 Needs attention linking to the fix, sales by hour, how guests paid, open
@@ -335,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a and 17b done, ADR-426 to ADR-471; Task 17c1 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 16, 17a, 17b and 17c1 done, ADR-426 to ADR-472; Task 17c2 next)

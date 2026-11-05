@@ -1,0 +1,58 @@
+// What Needs attention reads (Phase 19 Task 17c1): the printers and the
+// backup for whoever holds settings.edit, the stock for stock.manage, the
+// menu's sold-out marks for menu.edit. Each problem is shown to whoever may
+// fix it; a part nobody here may read is neither a problem nor fine.
+
+import type { Permission } from "../../../shared/api-types";
+import { useStockItems } from "../stock/use-stock";
+import { fineText, needs, whenText, type Checked, type Need } from "./needs-logic";
+import { useBackupStatus, useMenuMarks, usePrinterList } from "./use-dashboard";
+
+export interface NeedsState {
+  /** Whether this role reads any part of it: no card where it reads none. */
+  visible: boolean;
+  found: Need[];
+  fine: string | null;
+  /** A part is still on its way. */
+  reading: boolean;
+  /** The parts that could not be read, as a sentence's object: "the printers". */
+  unread: string[];
+  retry: () => void;
+}
+
+export function useNeeds(held: readonly Permission[], now: number, timezone: string | null): NeedsState {
+  const canSettings = held.includes("settings.edit");
+  const canStock = held.includes("stock.manage");
+  const canMenu = held.includes("menu.edit");
+  const printers = usePrinterList(canSettings);
+  const backup = useBackupStatus(canSettings);
+  const stock = useStockItems(canStock);
+  const menu = useMenuMarks(canMenu);
+
+  const parts = [
+    { held: canSettings, query: printers, name: "the printers" },
+    { held: canSettings, query: backup, name: "the backup" },
+    { held: canStock, query: stock, name: "the stock" },
+    { held: canMenu, query: menu, name: "the menu" },
+  ].filter((p) => p.held);
+
+  // A part keeps its figures through a read that failed after, so a problem
+  // seen stays shown; but it is unread, and nothing is called fine meanwhile.
+  const checked: Checked = {
+    ...(canSettings && printers.data ? { printers: printers.data } : {}),
+    ...(canSettings && backup.data ? { backup: backup.data } : {}),
+    ...(canStock && stock.data ? { stock: stock.data.items } : {}),
+    ...(canMenu && menu.data ? { menu: menu.data.items } : {}),
+  };
+  const time = (iso: string) => whenText(iso, now, timezone);
+  const found = needs(checked, now, time);
+  const failed = parts.filter((p) => p.query.isError);
+  return {
+    visible: parts.length > 0,
+    found,
+    fine: fineText(checked, found, time),
+    reading: parts.some((p) => p.query.isPending),
+    unread: failed.map((p) => p.name),
+    retry: () => failed.forEach((p) => void p.query.refetch()),
+  };
+}

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -195,5 +196,70 @@ func TestSendErrorIsNotShown(t *testing.T) {
 	}
 	if body := rec.Body.String(); strings.Contains(body, "connection refused") || strings.Contains(body, "dial tcp") {
 		t.Errorf("the dial error reached the client: %s", body)
+	}
+}
+
+// A printer whose newest job waits its turn behind one that failed is not
+// answering, and the answer says so: when it last printed, when a job last
+// failed and in what words, whatever is queued (Phase 19 Task 17c1).
+func TestAPrinterNotAnsweringOverHTTP(t *testing.T) {
+	w := newTill(t)
+	ctx := context.Background()
+	q, err := printq.New(printq.Options{DB: w.db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc, err := printers.New(w.db, q, nil, "1.2.3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := svc.Create(ctx, 1, printers.Settings{Name: "Kitchen printer", Transport: "tcp", Address: "10.0.0.5", PaperMM: 80})
+	if err != nil {
+		t.Fatal(err)
+	}
+	printed := seededAt.Add(time.Hour)
+	failed := printed.Add(25 * time.Minute)
+	if err := w.db.WriteTx(ctx, func(qs *gen.Queries) error {
+		job := func(state, why string, at time.Time) (int64, error) {
+			return qs.CreatePrintJob(ctx, gen.CreatePrintJobParams{
+				VenueID: 1, PrinterID: sql.NullInt64{Int64: id, Valid: true}, Kind: "kitchen", Label: "KOT", Payload: []byte{0x1b},
+				State: state, NextAttemptAt: at, LastError: why, CreatedAt: at, UpdatedAt: at,
+			})
+		}
+		done, err := job("queued", "", printed)
+		if err != nil {
+			return err
+		}
+		if _, err := qs.ClaimPrintJob(ctx, gen.ClaimPrintJobParams{Now: printed, ID: done, FromState: "queued"}); err != nil {
+			return err
+		}
+		if _, err := qs.FinishPrintJob(ctx, gen.FinishPrintJobParams{State: "done", NextAttemptAt: printed, DoneAt: sql.NullTime{Time: printed, Valid: true}, Now: printed, ID: done}); err != nil {
+			return err
+		}
+		if _, err := job("failed", "Could not reach the printer", failed); err != nil {
+			return err
+		}
+		_, err = job("queued", "", failed.Add(time.Minute))
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	w.rebuild(t, WithPrinters(svc), WithPrints(q))
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+
+	rec := send(w.handler, http.MethodGet, "/api/v1/printers", "", owner)
+	var got printersResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || len(got.Printers) != 1 {
+		t.Fatalf("printers: %d %s", rec.Code, rec.Body)
+	}
+	p := got.Printers[0]
+	if p.LastJob == nil || p.LastJob.State != printjob.Queued {
+		t.Errorf("newest job %+v, want the one still queued", p.LastJob)
+	}
+	if p.LastPrintedAt == nil || !p.LastPrintedAt.Equal(printed) || p.LastFailedAt == nil || !p.LastFailedAt.Equal(failed) {
+		t.Errorf("printed %v, failed %v; want %v and %v", p.LastPrintedAt, p.LastFailedAt, printed, failed)
+	}
+	if p.Failure != "Could not reach the printer" || p.GivenUp {
+		t.Errorf("failure %q, given up %v", p.Failure, p.GivenUp)
 	}
 }

@@ -79,6 +79,15 @@ type printerResponse struct {
 	IsReceipt bool               `json:"is_receipt"`
 	Stations  []string           `json:"stations"` // the codes of the stations it prints for
 	LastJob   *lastJobResponse   `json:"last_job,omitempty"`
+	// LastPrintedAt and LastFailedAt are when a job last printed whole and
+	// last failed on it, whatever waits behind them (Phase 19 Task 17c1):
+	// a printer whose last failure is after its last print is not
+	// answering. Failure is that failure's words, and GivenUp whether the
+	// queue stopped trying it.
+	LastPrintedAt *time.Time `json:"last_printed_at,omitempty"`
+	LastFailedAt  *time.Time `json:"last_failed_at,omitempty"`
+	Failure       string     `json:"failure,omitempty"`
+	GivenUp       bool       `json:"given_up,omitempty"`
 }
 
 // lastJobResponse is a printer's newest job: its last result.
@@ -260,6 +269,10 @@ func (s *Server) writePrinters(w http.ResponseWriter, r *http.Request, status in
 				ID: p.LastJobID, State: printjob.State(p.LastJobState), Label: p.LastJobLabel, Error: p.LastJobError,
 				At: p.LastJobAt.Time.UTC(),
 			}
+		}
+		if oc, ok := o.Outcomes[p.ID]; ok {
+			out.Printers[i].LastPrintedAt, out.Printers[i].LastFailedAt = oc.LastPrinted, oc.LastFailed
+			out.Printers[i].Failure, out.Printers[i].GivenUp = oc.Error, oc.GivenUp
 		}
 	}
 	writeJSON(w, s.log, status, out)
