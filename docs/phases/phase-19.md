@@ -509,7 +509,28 @@ touches it builds that repository too.
       held. **Done 2026-11-06 (ADR-473).**
 - [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
   cells, the editors without icon circles; the item editor's photo field
-  explained by the till's setting.
+  explained by the till's setting. Split in three (2026-11-06), a screen
+  each: the three are some 5,200 lines, each checked at three sizes, and
+  the photo's line needs the till's setting in the menu editor's answer.
+  - [ ] **18a1 - Menu.** The back office's table at 44px rows and 13px
+    cells (the shared table, and classes the screens' own tables take);
+    the categories as 44px rows, the chosen one in ink, with no icons and
+    no script line; the items' rows, the editor's title at 20px, its
+    Choices and Kitchen and tax switch in ink, Add new item a secondary
+    beside Save, the one primary; the photo field saying whether the till
+    shows photos, from `till_photos` in the editor's answer, with the way
+    to Settings, Till for whoever may change it; Choices and Stations and
+    courses at the new density; the file dialogs' shared parts (the
+    numbered step, the note, the summary's first line), which Inventory's
+    two dialogs take as well. No retired role left in `menu/`.
+  - [ ] **18a2 - Inventory.** The stock table at the new density, with no
+    box icon on each row; the level's bar in its state's colour (ink is no
+    state); the wastage card without its script line, its link in ink;
+    the forms, the history and Recipes. No retired role left in `stock/`.
+  - [ ] **18a3 - Staff.** The staff table at the new density, the
+    initials at 32px, the chevron of the role shown in ink; the role
+    panel's title, pills and switches; the forms. No retired role left in
+    `people/`.
 - [ ] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
   The same density; the kitchen thresholds and the receipt fields where
   Tasks 13 and 15 put them.

@@ -69,10 +69,11 @@ out, Right now, and the sidebar's counts.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18a: Back office: Menu, Inventory, Staff.**
-44px rows, 13px cells, the editors without icon circles; the item editor's
-photo field explained by the till's setting. Read the phase file's Task
-18a, `docs/design/tokens.md` and those screens' specs; it may split.
+alongside: **Phase 19, Task 18a1: Menu** (18a is split in three, a
+screen each: Menu, Inventory, Staff). The back office's table at 44px rows
+and 13px cells, the categories, items and editor without retired roles,
+the photo field explained by the till's setting. Read the phase file's
+Task 18a, `docs/design/tokens.md` and `backoffice-menu.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
