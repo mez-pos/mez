@@ -82,7 +82,7 @@ Inside the frame (`backoffice-shell.md`).
     (ADR-320); the owner is never told a key or to restart (BO-8).
   - A table of the tables: the table's name; its code in groups of four,
     "sptd em4x 7abc", or "No code: no orders by phone", muted; the address
-    on its sticker, small; and a "..." with what can be done:
+    on its sticker, small; and a "..." with what can be done. On a card narrower than 40rem (640px, a phone or an upright tablet) the table is the phone's (ADR-485): the code and the address go under the name, and the row is the name and its "...". What the "..." does:
     - **Show the QR code** (a modal): the picture, 240px, black on white;
       the address under it; "Scan it with a phone to check it opens T4's
       menu."; **Close**. Not offered with no `public_url`.

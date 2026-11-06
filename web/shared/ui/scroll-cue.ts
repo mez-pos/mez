@@ -12,6 +12,8 @@ export interface Edges {
 
 /** What ScrollBox draws from: the edges, whether it scrolls down, and lengths it reads off the box and table. */
 export interface View extends Edges {
+  /** The box clips its table: always, unless it is one that lets a row's menu hang out while its table fits. */
+  clips: boolean;
   /** It scrolls down: a box with a limit over a longer table (the two in a modal). */
   down: boolean;
   /** The far shade's place in the frame: below the box's top edge and in from its right one, past a border or a scrollbar. */
@@ -24,7 +26,7 @@ export interface View extends Edges {
 }
 
 /** A table that fits, or a box not yet read: nothing to shade. */
-export const still: View = { start: false, end: false, down: false, top: 0, right: 0, height: 0, first: 0 };
+export const still: View = { clips: false, start: false, end: false, down: false, top: 0, right: 0, height: 0, first: 0 };
 
 /**
  * A pixel's slack: on a zoomed or high-density screen the browser stops
@@ -38,6 +40,11 @@ export function edgesOf(scrollLeft: number, scrollWidth: number, clientWidth: nu
     start: scrollLeft > slack,
     end: scrollWidth - clientWidth - scrollLeft > slack,
   };
+}
+
+/** A table wider than its box, by more than the slack: the box that let it hang out clips it and scrolls. */
+export function widerThan(tableWidth: number, clientWidth: number): boolean {
+  return tableWidth - clientWidth > slack;
 }
 
 /** Whether there is more of the box below what it shows. */
@@ -56,5 +63,14 @@ export function depthOf(tableBottom: number, scrollTop: number, clientHeight: nu
 
 /** The same view: drawing again would change nothing. */
 export function sameView(a: View, b: View): boolean {
-  return a.start === b.start && a.end === b.end && a.down === b.down && a.top === b.top && a.right === b.right && a.height === b.height && a.first === b.first;
+  return (
+    a.clips === b.clips &&
+    a.start === b.start &&
+    a.end === b.end &&
+    a.down === b.down &&
+    a.top === b.top &&
+    a.right === b.right &&
+    a.height === b.height &&
+    a.first === b.first
+  );
 }

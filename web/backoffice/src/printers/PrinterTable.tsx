@@ -3,7 +3,7 @@
 // edit, retire or bring back) is under the row's "...".
 
 import { useState } from "react";
-import type { PrinterResponse, StationPrinterResponse } from "../../../shared/api-types";
+import type { LastJobResponse, PrinterResponse, StationPrinterResponse } from "../../../shared/api-types";
 import { Card, StatusChip, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useAway } from "../../../shared/use-realtime";
@@ -13,7 +13,7 @@ import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/
 import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { paperText } from "../paper-logic";
 import { RowMenu } from "../RowMenu";
-import { agoText, connectionText, printsText, problemOf } from "./printers-logic";
+import { agoText, connectionText, paperPrintsText, printsText, problemOf } from "./printers-logic";
 import type { PrinterSettingsApi } from "./use-printers";
 
 interface PrinterTableProps {
@@ -27,6 +27,16 @@ interface PrinterTableProps {
 
 // The table runs to the card's edge, its first and last columns 16px in, as DataTable's do.
 const edge = "first:pl-4 last:pr-4";
+// Narrower than 42rem, the table's floor, the card holds the phone's table
+// (ADR-485): the name, the state and the "..." as columns, the rest in lines
+// under the name; nothing scrolls, and a row's menu hangs out of the card.
+// From the floor up the columns are back. Either way the box clips only a
+// table still wider than the card (a long name, say), and then keeps the
+// height a row's menu opens in.
+const wide = "hidden @min-[42rem]:table-cell";
+const narrow = "@min-[42rem]:hidden";
+// On a narrow card a chip's column and the "..." take what they need and the name the rest.
+const snug = "@max-[42rem]:w-px";
 
 export function PrinterTable({ printers, stations, api, onEdit, onProblem }: PrinterTableProps) {
   const toast = useToast();
@@ -48,24 +58,23 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
 
   return (
     <Card padding="none" className="min-w-0">
-      {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside. */}
-      <ScrollBox label="Printers" boxClassName="min-h-80 xl:min-h-0 xl:overflow-visible">
-        <table aria-label="Printers" className={cx(tableClass, "min-w-168")}>
+      <ScrollBox label="Printers" clip="when-wider" className="@container" boxClassName="data-clips:min-h-80">
+        <table aria-label="Printers" className={tableClass}>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={cx(headCellClass(), edge)}>
                 Printer
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, wide)}>
                 Paper
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, wide)}>
                 Prints
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 Last print
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -73,25 +82,29 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
           <tbody>
             {printers.map((p, row) => (
               <tr key={p.id} className={rowClass}>
-                <td className={cx(cellClass, edge, "leading-tight")}>
-                  <span className={cx("block whitespace-nowrap font-semibold", !p.active && "text-fg-muted")}>{p.name}</span>
+                <td className={cx(cellClass, edge, "leading-tight @max-[42rem]:wrap-anywhere")}>
+                  <span className={cx("block font-semibold @min-[42rem]:whitespace-nowrap", !p.active && "text-fg-muted")}>{p.name}</span>
                   <span className="block tabular-nums text-fg-muted">{connectionText(p)}</span>
+                  <span className={cx("block", p.active ? "text-fg-2" : "text-fg-muted", narrow)}>{paperPrintsText(p, stations)}</span>
+                  <span className={cx("flex flex-col gap-0.5", narrow)}>
+                    {p.last_job ? <JobWords job={p.last_job} now={now} timezone={timezone} /> : <span className="text-fg-muted">Nothing printed yet</span>}
+                  </span>
                 </td>
-                <td className={cx(cellClass, edge, "tabular-nums text-fg-2")}>{paperText(p.paper_mm, p.columns)}</td>
-                <td className={cx(cellClass, edge, "whitespace-nowrap text-fg-2")}>
+                <td className={cx(cellClass, edge, wide, "tabular-nums text-fg-2")}>{paperText(p.paper_mm, p.columns)}</td>
+                <td className={cx(cellClass, edge, wide, "whitespace-nowrap text-fg-2")}>
                   {p.active ? printsText(p, stations) : <span className="text-fg-muted">Retired</span>}
                 </td>
                 <td className={cx(cellClass, edge)}>
+                  {/* On a narrow card the chip alone: its words are under the name. */}
                   {p.last_job ? (
                     <span className="flex flex-col items-start gap-1">
                       <StatusChip status={{ kind: "print", status: p.last_job.state }} />
-                      <span className="text-fg-muted">
-                        {p.last_job.label} · {agoText(p.last_job.at, now, timezone)}
+                      <span className="hidden flex-col gap-1 @min-[42rem]:flex">
+                        <JobWords job={p.last_job} now={now} timezone={timezone} />
                       </span>
-                      {p.last_job.error && <span className="max-w-md text-danger">{p.last_job.error}</span>}
                     </span>
                   ) : (
-                    <span className="text-fg-muted">Nothing printed yet</span>
+                    <span className="hidden text-fg-muted @min-[42rem]:inline">Nothing printed yet</span>
                   )}
                 </td>
                 <td className={cx(cellClass, edge)}>
@@ -116,5 +129,17 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
         </table>
       </ScrollBox>
     </Card>
+  );
+}
+
+/** What the last job was and when, and why it failed if it did. */
+function JobWords({ job, now, timezone }: { job: LastJobResponse; now: Date; timezone: string | null }) {
+  return (
+    <>
+      <span className="text-fg-muted">
+        {job.label} · {agoText(job.at, now, timezone)}
+      </span>
+      {job.error && <span className="max-w-md text-danger">{job.error}</span>}
+    </>
   );
 }

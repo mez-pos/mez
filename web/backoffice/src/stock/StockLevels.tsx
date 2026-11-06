@@ -15,7 +15,7 @@ import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { RowMenu } from "../RowMenu";
-import { levelOf, levelPercent } from "./levels-logic";
+import { levelOf, levelPercent, lowAtText } from "./levels-logic";
 import { costMeasures, type HandKind } from "./stock-logic";
 
 export type RowAction = { kind: "move"; move: HandKind } | { kind: "history" } | { kind: "edit" };
@@ -35,6 +35,16 @@ interface StockLevelsProps {
 const edge = "first:pl-4 last:pr-4";
 // The bar repeats the chip beside it, so it takes the chip's state: ink is no state (tokens.md).
 const fills = { ok: "bg-rule-success", low: "bg-rule-warning", out: "bg-rule-danger" } as const;
+// Narrower than 40rem, the table's floor, the card holds the phone's table
+// (ADR-485): the name, the state and the "..." as columns, the rest in lines
+// under the name; nothing scrolls, and a row's menu hangs out of the card.
+// From the floor up the columns are back. Either way the box clips only a
+// table still wider than the card (a long name, say), and then keeps the
+// height a row's menu opens in.
+const wide = "hidden @min-[40rem]:table-cell";
+const narrow = "@min-[40rem]:hidden";
+// On a narrow card a chip's column and the "..." take what they need and the name the rest.
+const snug = "@max-[40rem]:w-px";
 
 export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = false }: StockLevelsProps) {
   if (rows.length === 0) {
@@ -57,30 +67,29 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
   }
   return (
     <Card padding="none" className="min-w-0">
-      {/* Under 1280px it scrolls sideways, and a scroll box clips what hangs out of it: it is kept tall enough for a row's menu to open inside. */}
-      <ScrollBox label="Stock levels" boxClassName="min-h-96 xl:min-h-0 xl:overflow-visible">
-        <table aria-label="Stock levels" className={cx(tableClass, "min-w-160")}>
+      <ScrollBox label="Stock levels" clip="when-wider" className="@container" boxClassName="data-clips:min-h-96">
+        <table aria-label="Stock levels" className={tableClass}>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={cx(headCellClass(), edge)}>
                 Ingredient
               </th>
-              <th scope="col" className={cx(headCellClass("right"), edge)}>
+              <th scope="col" className={cx(headCellClass("right"), edge, wide)}>
                 In stock
               </th>
-              <th scope="col" className={cx(headCellClass("right"), edge)}>
+              <th scope="col" className={cx(headCellClass("right"), edge, wide)}>
                 Low at
               </th>
-              <th scope="col" className={cx(headCellClass("right"), edge)}>
+              <th scope="col" className={cx(headCellClass("right"), edge, wide)}>
                 Unit cost
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, wide)}>
                 Stock level
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 Status
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -91,15 +100,29 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
               const percent = levelPercent(it);
               return (
                 <tr key={it.id} className={rowClass}>
-                  <td className={cx(cellClass, edge, "leading-tight")}>
+                  <td className={cx(cellClass, edge, "leading-tight @max-[40rem]:wrap-anywhere")}>
                     <span className={cx("block font-semibold", !it.active && "text-fg-muted")}>{it.name}</span>
+                    {/* The three figures a wide card gives columns; the bar waits for one, since the chip says what it does. */}
+                    <span className={cx("block tabular-nums text-fg-2", narrow)}>
+                      <span className={cx("font-semibold", it.on_hand < 0 && "text-danger")}>{formatQty(it.on_hand, it.unit)}</span> in stock · {lowAtText(it)}{" "}
+                      ·{" "}
+                      {it.cost.minor === 0 ? (
+                        "No cost set"
+                      ) : (
+                        <>
+                          <Money amount={it.cost} /> / {costMeasures[it.unit].short}
+                        </>
+                      )}
+                    </span>
                     {it.active && it.count_at_close && <span className="block text-fg-muted">Counted at the close</span>}
                   </td>
-                  <td className={cx(cellClass, edge, numericClass, "font-semibold", it.on_hand < 0 && "text-danger")}>{formatQty(it.on_hand, it.unit)}</td>
-                  <td className={cx(cellClass, edge, numericClass, "text-fg-2")}>
+                  <td className={cx(cellClass, edge, wide, numericClass, "font-semibold", it.on_hand < 0 && "text-danger")}>
+                    {formatQty(it.on_hand, it.unit)}
+                  </td>
+                  <td className={cx(cellClass, edge, wide, numericClass, "text-fg-2")}>
                     {it.low_level === 0 ? <span className="text-fg-muted">Not set</span> : formatQty(it.low_level, it.unit)}
                   </td>
-                  <td className={cx(cellClass, edge, numericClass, "whitespace-nowrap text-fg-2")}>
+                  <td className={cx(cellClass, edge, wide, numericClass, "whitespace-nowrap text-fg-2")}>
                     {it.cost.minor === 0 ? (
                       <span className="text-fg-muted">Not set</span>
                     ) : (
@@ -108,7 +131,7 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
                       </>
                     )}
                   </td>
-                  <td className={cx(cellClass, edge, "w-40")}>
+                  <td className={cx(cellClass, edge, wide, "w-40")}>
                     {it.active && percent !== null && (
                       <span aria-hidden="true" className="block h-2 overflow-hidden rounded-tight bg-sunken">
                         <span className={cx("block h-full", fills[level])} style={{ width: `${percent}%` }} />

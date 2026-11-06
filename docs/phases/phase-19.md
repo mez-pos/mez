@@ -593,13 +593,14 @@ touches it builds that repository too.
       the box reachable by keyboard under its table's name. DataTable,
       every hand-written table and the Z-report's use it; at 390 nothing
       is off screen without the shade. **Done 2026-11-06 (ADR-484).**
-    - [ ] **18c4b - Rows you act on, at 390.** Stock levels, Staff, Table
+    - [x] **18c4b - Rows you act on, at 390.** Stock levels, Staff, Table
       codes, Printers and Devices: the name, the state and the row's
       actions in view with no scrolling; what else a row says goes under
       its name or waits for a wider screen, and nothing is lost. Since
       18c4a their names are held as they scroll, but at 390 the held
       column is most of the box (Devices 278 of 356px, Staff 257), since
-      each table's minimum width spreads its spare width into it.
+      each table's minimum width spreads its spare width into it. **Done
+      2026-11-06 (ADR-485).**
     - [ ] **18c4c - The bundle by route (TECH-29).** Each screen its own
       chunk, fetched when first opened, with a quiet line while it comes;
       a chunk that cannot be fetched (from away, the line dropped) says so

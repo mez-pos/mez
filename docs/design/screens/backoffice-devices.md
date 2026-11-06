@@ -124,6 +124,8 @@ Inside the frame (`backoffice-shell.md`).
   | State | a chip: **In service**, **Quiet** (not heard from for a day), **Revoked** |
   | | **...**: Rename, and Revoke; none for a revoked device, and no Revoke on this device |
 
+  On a card narrower than 44rem (704px, a phone or an upright tablet) the table is the phone's (ADR-485): the device, its state and its "..." as columns, and under the name "Paired 3 Nov 2026 · Seen 12 min ago".
+
 - **The device called "mez Cloud"** (ADR-323, ADR-325; `cloud: true`), on
   a venue paired to a mez Cloud account: what the owner's sign-ins from
   their account are counted as coming from. Nobody holds it.

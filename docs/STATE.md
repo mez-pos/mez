@@ -50,17 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c4a: The scroll cue**, 2026-11-06 (ADR-484). Every
-back office table, and the Z-report's, is drawn in `ui/ScrollBox.tsx`:
-the column that names a row held in place (two where a rank comes
-first), a shade on each edge with more of the table beyond it
-(`--shadow-edge`, `ui/scroll-box.css`), and while it scrolls a region
-under the table's name that Tab reaches and the arrows move. At 390 the
-20 tables wider than their card say so (the split's 24 was a miscount);
-a table that fits gets none of it.
-Before it, **Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483):
-the three report screens at the new density, the range and Export as
-secondary buttons, colour only where it means something.
+**Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
+(ADR-485). Stock levels, Staff, Table codes, Printers and Devices fit
+their card at every width: below each table's floor, measured on its card
+(`@container`), the name, the state and the "..." are the columns and the
+rest goes in lines under the name. Their `ScrollBox` is
+`clip="when-wider"`: a row's menu hangs out of the card, and the box
+clips, with the cue, only a table still wider than it. The tall boxes
+kept for menus below 1280px are gone, and so is Stock's menu cut at 1024.
+Before it, **Phase 19, Task 18c4a: The scroll cue**, 2026-11-06
+(ADR-484): every back office table in `ui/ScrollBox.tsx`, a shade on
+each edge with more beyond it and the name column held.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,15 +75,14 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c4b: Rows you act on, at 390.** Stock
-levels, Staff, Table codes, Printers and Devices: the name, the state and
-the row's actions in view at 390 with no scrolling; what else a row says
-goes under its name or waits for a wider screen. They scroll in a
-`ScrollBox` since 18c4a, but their held name column is most of the box
-(each table's minimum width spreads its spare width into it), and their
-boxes are kept tall below 1280px so a row's menu opens inside. Read the
-phase file's Task 18c, `tokens.md` (Layout) and `components.md`
-(`ScrollBox`).
+alongside: **Phase 19, Task 18c4c: The bundle by route (TECH-29).**
+Each back office screen its own chunk, fetched when first opened, with a
+quiet line while it comes; a chunk that cannot be fetched (from away, the
+line dropped) says so with Try again, never a blank page. The first
+screen's script measured before and after (one 680 KB file, 195 KB
+gzipped, when 18c4 was split; `make build-web` warns of a chunk over
+500 KB). With it Task 18c is done. Read the phase file's Task 18c and
+`docs/03-conventions.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

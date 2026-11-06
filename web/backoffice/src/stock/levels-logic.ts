@@ -3,7 +3,16 @@
 // server's sum of the ledger; this only reads it.
 
 import type { StockItem } from "../../../shared/api-types";
+import { formatQty } from "../../../shared/stock-qty";
 import type { StockLevel } from "../../../shared/ui/status";
+
+/**
+ * An ingredient's low level as words, where a narrow card puts it under the
+ * name (ADR-485): "Low at 2 kg", or that none is set.
+ */
+export function lowAtText(item: Pick<StockItem, "low_level" | "unit">): string {
+  return item.low_level === 0 ? "No low level set" : `Low at ${formatQty(item.low_level, item.unit)}`;
+}
 
 /** Where an active ingredient stands: none left, at or under its low level, or neither. */
 export function levelOf(item: Pick<StockItem, "on_hand" | "low">): StockLevel {

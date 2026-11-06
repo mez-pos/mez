@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c4a: The scroll cue**, 2026-11-06 (ADR-484). Every
+back office table, and the Z-report's, is drawn in `ui/ScrollBox.tsx`:
+the column that names a row held in place (two where a rank comes
+first), a shade on each edge with more of the table beyond it
+(`--shadow-edge`, `ui/scroll-box.css`), and while it scrolls a region
+under the table's name that Tab reaches and the arrows move. At 390 the
+20 tables wider than their card say so (the split's 24 was a miscount).
+
 **Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483). The
 three report screens at the new density: the dashboard's figures, the
 range and Export as secondary buttons (`sales/RangeButton.tsx`, Audit's

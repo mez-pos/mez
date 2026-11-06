@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StockItem } from "../../../shared/api-types";
-import { levelOf, levelPercent, retiredCount, summary, summaryText, tableRows } from "./levels-logic";
+import { levelOf, levelPercent, lowAtText, retiredCount, summary, summaryText, tableRows } from "./levels-logic";
 
 const item = (name: string, on_hand: number, low_level: number, over: Partial<StockItem> = {}): StockItem => ({
   id: name.length,
@@ -14,6 +14,16 @@ const item = (name: string, on_hand: number, low_level: number, over: Partial<St
   count_at_close: false,
   cost: { minor: 0, currency: "INR" },
   ...over,
+});
+
+describe("lowAtText", () => {
+  it("says the low level in the ingredient's unit", () => {
+    expect(lowAtText(item("Milk", 0, 2_000_000, { unit: "ml" }))).toBe("Low at 2,000 ml");
+    expect(lowAtText(item("Eggs", 0, 12_000, { unit: "each" }))).toBe("Low at 12 each");
+  });
+  it("says when none is set", () => {
+    expect(lowAtText(item("Salt", 500, 0))).toBe("No low level set");
+  });
 });
 
 describe("levelOf", () => {

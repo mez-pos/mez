@@ -5,7 +5,7 @@
 import { ApiError } from "../../../shared/api";
 import type { PrinterResponse, PrinterSettings, PrintersResponse, PrinterTransport, StationPrinterResponse } from "../../../shared/api-types";
 import { venueDate } from "../../../shared/venue-clock";
-import { DEFAULT_PAPER, paperByKey, paperOf, type PaperKey } from "../paper-logic";
+import { DEFAULT_PAPER, paperByKey, paperOf, paperText, type PaperKey } from "../paper-logic";
 
 /** How the server reaches it: the address with its port, or the Windows printer's name. */
 export function connectionText(p: Pick<PrinterResponse, "transport" | "address">): string {
@@ -28,6 +28,19 @@ export function printsText(p: Pick<PrinterResponse, "is_receipt" | "stations">, 
   const names = new Map(stations.map((s) => [s.code, s.name]));
   const parts = [...(p.is_receipt ? ["Receipts"] : []), ...p.stations.map((code) => `${names.get(code) ?? code} tickets`)];
   return parts.length === 0 ? "Nothing yet" : parts.join(", ");
+}
+
+/**
+ * Under a printer's name where its card is narrow (ADR-485): its paper and
+ * what it prints, which a wide card gives two columns. A retired one prints
+ * nothing, and says so.
+ */
+export function paperPrintsText(
+  p: Pick<PrinterResponse, "paper_mm" | "columns" | "active" | "is_receipt" | "stations">,
+  stations: readonly StationPrinterResponse[],
+): string {
+  const nothing = !p.is_receipt && p.stations.length === 0;
+  return `${paperText(p.paper_mm, p.columns)} · ${!p.active ? "Retired" : nothing ? "Prints nothing yet" : printsText(p, stations)}`;
 }
 
 /** "just now", "12 min ago", "3 h ago", or the venue's date, "2 Oct 2026". */

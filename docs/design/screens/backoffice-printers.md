@@ -33,6 +33,8 @@ Inside the frame (`backoffice-shell.md`).
   | Last print | the newest job's state as a chip, with when ("12 min ago"); or "Nothing printed yet" |
   | | **...**: Test page, Edit, and Retire or Bring back |
 
+  On a card narrower than 42rem (672px, a phone or an upright tablet) the table is the phone's (ADR-485): the printer, its last print's chip and its "..." as columns; under the name its paper and what it prints ("80mm, 48 characters · Receipts", or "Prints nothing yet", or "Retired"), then the last print's words and its error, or "Nothing printed yet".
+
 - **Where things print**, a card beside it from 1280px, at the back
   office's side width (`w-aside`, 307 to 380px; TECH-17), and under the
   table below that: **Receipts**, then a row per

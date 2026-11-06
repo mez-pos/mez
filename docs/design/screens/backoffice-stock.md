@@ -45,6 +45,8 @@ wastage card sits under the table.
 | Status | a chip: **Healthy**, **Low** (at or under its level), **Out** (none left); "Retired" muted for a retired one |
 | | **...**: Receive, Log wastage, Count, History, Edit; a retired one has History and Edit only |
 
+On a card narrower than 40rem (640px, a phone or an upright tablet) the table is the phone's (ADR-485): the ingredient, its chip and its "..." as columns, and under the name "4,960 g in stock · Low at 1,000 g · ₹120.00 / kg" ("No low level set", "No cost set"); the bar waits for a wider card, since the chip says what it does.
+
 - Active ingredients first, by name; "Show the 2 retired" under the table
   adds the retired ones.
 - **Wastage this week** (`reports.view`), with **View report**: what was

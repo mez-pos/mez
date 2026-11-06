@@ -16,6 +16,7 @@ import {
   kindWords,
   listed,
   lastSeenText,
+  heardText,
   nameProblem,
   pairProblemOf,
   pairingPlaces,
@@ -70,6 +71,15 @@ describe("when a device was last heard from", () => {
     expect(isStale(device({ last_seen_at: ago(24 * HOUR) }), now)).toBe(true);
     expect(isStale(device({ last_seen_at: ago(5 * 24 * HOUR) }), now)).toBe(true);
     expect(isStale(device(), now)).toBe(false);
+  });
+});
+
+describe("the line under a name on a narrow card", () => {
+  it("says when it was paired and when last heard from", () => {
+    expect(heardText(device({ last_seen_at: ago(12 * MIN) }), now, "Asia/Kolkata")).toBe("Paired 28 Sep 2026 · Seen 12 min ago");
+  });
+  it("says so when it never was heard from", () => {
+    expect(heardText(device(), now, "Asia/Kolkata")).toBe("Paired 28 Sep 2026 · Not heard from since it was paired");
   });
 });
 

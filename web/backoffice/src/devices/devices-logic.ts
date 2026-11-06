@@ -41,6 +41,14 @@ export function lastSeenText(d: Pick<DeviceRecordResponse, "last_seen_at">, now:
   return `Seen ${agoText(d.last_seen_at, now, timezone)}`;
 }
 
+/**
+ * Under a device's name where its card is narrow (ADR-485): when it was
+ * paired and when last heard from, which a wide card gives two columns.
+ */
+export function heardText(d: Pick<DeviceRecordResponse, "paired_at" | "last_seen_at">, now: Date, timezone: string | null): string {
+  return `Paired ${dateText(d.paired_at, timezone)} · ${lastSeenText(d, now, timezone)}`;
+}
+
 /** A device heard from, but not for a day: a till in a drawer, or one that is off. */
 export function isStale(d: Pick<DeviceRecordResponse, "last_seen_at">, now: Date): boolean {
   return d.last_seen_at !== undefined && now.getTime() - Date.parse(d.last_seen_at) >= DAY_MS;

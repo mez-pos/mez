@@ -335,6 +335,13 @@ trims chrome and never text.
   edge with more of the table beyond it, and the box a region under the
   table's name that Tab reaches while it scrolls. Never a table cut at its
   card's edge with nothing to say there is more.
+- **A table whose rows are acted on fits its card** (ADR-485): below the
+  table's floor, measured on its card (a container query, since a side
+  column takes width the viewport does not show), it is the phone's
+  table: the name, the state and the "..." as columns, and the rest in
+  lines under the name, nothing left out. Its box lets a row's menu hang
+  out of the card and clips, with the cue, only a table that is wider
+  than its card after all.
 - **Chrome gives way before content.** Padding, gaps, a photo band and a
   header's height step down on a small screen; text sizes never do.
 - **No decoration on a working screen.** No script lines, taglines, icon

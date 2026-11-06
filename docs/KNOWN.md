@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Rows you act on, at 390** (ADR-485, Phase 19 Task 18c4b;
+  2026-11-06). Seen on the scratch copy of the demo venue at 390 (by day
+  and at night), 768, 1024 and 1366: Stock levels, Staff with a person
+  chosen, Table codes, Printers and Devices, each table its card's width
+  with nothing past it and no sideways scroll, the narrow layout at 390
+  and 768 and the wide one at 1024 and 1366, and the last row's "..."
+  opened whole at every size (Stock's five actions at 1024 were cut
+  before). A printer's address forced to an unbroken 140 characters
+  made the wide table 1318px at 1024, and its box clipped with the cue
+  and the menu's height; at 390 it wrapped and fitted, as a 51-character
+  name did in each of the five at 390 and 768. **Not seen:** a
+  retired ingredient or printer on a narrow card, a printer whose last
+  job failed (its error under the name), a locked person, an ingredient
+  below zero, a revoked device, and a real phone.
+
 - **The scroll cue** (ADR-484, Phase 19 Task 18c4a; 2026-11-06). Seen
   at 390x844 on the scratch copy of the demo venue: every table on every
   back office screen measured (the 20 wider than their card carry the
@@ -19,9 +34,9 @@
   end, by day and at night; Tab reaching Devices' box with the ring and
   the arrows moving it; the cards' corners round, scrolled and not. At
   1366 the same tables fit, with no region, no tab stop and clear rows;
-  a Z-report row's ring whole. **Left as it is:** at 390 Devices and
-  Staff hold a name column most of the box wide (278 and 257 of 356px),
-  for 18c4b. **Not seen:** the two tables in a modal (Prices to change,
+  a Z-report row's ring whole. At 390 Devices and Staff held a name
+  column most of the box wide; 18c4b gave them a narrow layout instead
+  (ADR-485). **Not seen:** the two tables in a modal (Prices to change,
   Problems in the file) at 390 and scrolled down, Tips' two tables (the
   demo has no tips), the till's Z-report, and a real phone: Safari's
   sticky table cells and a thumb's sideways scroll.
@@ -108,9 +123,7 @@
   2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
   of the demo venue: the stock table with each state's bar, the wastage
   card with one write-off, Recipes, a row's history, a count's sentence.
-  **Left as it is:** under 1280px the stock card keeps 384px so a row's
-  menu opens inside its sideways scroll, mostly empty with few
-  ingredients; the wastage card's View report wraps under its title at
+  **Left as it is:** the wastage card's View report wraps under its title at
   the side column's width; Devices' cells (64px, "the height of a row's
   menu") and the table codes' (56px) are sized for the old 40px "...",
   for 18b2 and 18b3. **Not seen:** a retired ingredient shown, the

@@ -37,6 +37,8 @@ table the rest; under 1280px the roles sit under the table.
   | State | a chip: **Active**, **Locked** (and under it "Too many wrong PINs, 12 min ago"), or **Deactivated** |
   | | **...**: Unlock for someone locked, Edit, New PIN, Deactivate, or Bring back for someone deactivated |
 
+  On a card narrower than 34rem (544px, a phone or an upright tablet) the table is the phone's (ADR-485): the person, their state and the "..." as columns; the role goes before "Since" under the name, why someone is locked under that, and the initials wait for a wider card.
+
   A row picks its person, and the panel beside shows their role. "Show the 2
   deactivated" under the table adds them. Your own row has no Deactivate.
 - **The roles**, beside it:

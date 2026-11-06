@@ -11,6 +11,7 @@ import {
   printersSummary,
   printsOptions,
   printsText,
+  paperPrintsText,
   problemOf,
   toSettings,
 } from "./printers-logic";
@@ -92,6 +93,19 @@ describe("problemOf", () => {
     expect(problemOf(new ApiError("network", "x")).message).toMatch(/server/);
     expect(problemOf(new ApiError("forbidden", "x", 403)).message).toMatch(/settings/);
     expect(problemOf(new Error("x")).field).toBeNull();
+  });
+});
+
+describe("paperPrintsText", () => {
+  const stations = [{ code: "kitchen", name: "Kitchen" }];
+  it("says the paper and what it prints", () => {
+    expect(paperPrintsText(printer({ is_receipt: true, stations: ["kitchen"] }), stations)).toBe("80mm, 48 characters · Receipts, Kitchen tickets");
+  });
+  it("says what has nothing to print, without the column's head to say it", () => {
+    expect(paperPrintsText(printer(), stations)).toBe("80mm, 48 characters · Prints nothing yet");
+  });
+  it("says a retired one is retired, not what it printed", () => {
+    expect(paperPrintsText(printer({ is_receipt: true, active: false }), stations)).toBe("80mm, 48 characters · Retired");
   });
 });
 

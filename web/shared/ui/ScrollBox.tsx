@@ -6,12 +6,17 @@
 // move with the arrow keys. scroll-box.css draws the held column and the
 // near shade; this draws the far one.
 //
+// A box clips what hangs out of it, a row's "..." menu among them. A table
+// whose rows have one (`clip="when-wider"`, ADR-485) is laid out to fit its
+// card, so its box lets the menu hang out and clips, and scrolls, only once
+// the table is wider than it after all: a long name, say.
+//
 // Back office and the Z-report only, like DataTable, so not in ui/index.ts.
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx";
 import { focusButton } from "./focus";
-import { depthOf, edgesOf, sameView, scrollsDown, still, type View } from "./scroll-cue";
+import { depthOf, edgesOf, sameView, scrollsDown, still, widerThan, type View } from "./scroll-cue";
 
 export interface ScrollBoxProps {
   /** The table's name, which the box takes as a region while it scrolls. */
@@ -24,13 +29,16 @@ export interface ScrollBoxProps {
   ground?: "card" | "page";
   /** The look around the table: a card's border and ground. */
   className?: string;
-  /** The scrolling box's own: a height a row's menu opens in, a limit with its border. */
+  /** When the box clips its table: always, or only once the table is wider than it, so a row's menu hangs out until then. */
+  clip?: "always" | "when-wider";
+  /** The scrolling box's own: a limit with its border; `data-clips:` for while it clips (a height a row's menu opens in). */
   boxClassName?: string;
 }
 
-export function ScrollBox({ label, children, hold = 1, ground = "card", className, boxClassName }: ScrollBoxProps) {
+export function ScrollBox({ label, children, hold = 1, ground = "card", clip = "always", className, boxClassName }: ScrollBoxProps) {
   const box = useRef<HTMLDivElement>(null);
-  const view = useView(box);
+  const whenWider = clip === "when-wider";
+  const view = useView(box, whenWider);
   const [focused, setFocused] = useState(false);
   // Kept while it has the focus, so a box that comes to fit as the screen turns does not drop it.
   const reachable = view.start || view.end || view.down || focused;
@@ -50,8 +58,9 @@ export function ScrollBox({ label, children, hold = 1, ground = "card", classNam
         tabIndex={reachable ? 0 : undefined}
         onFocus={(e) => setFocused(e.target === e.currentTarget)}
         onBlur={() => setFocused(false)}
+        data-clips={view.clips ? "" : undefined}
         // Positioned, so what only a screen reader hears, which is absolute, is clipped with the table.
-        className={cx("relative overflow-x-auto", focusButton, boxClassName)}
+        className={cx("relative", whenWider && !view.clips ? "overflow-visible" : "overflow-x-auto", focusButton, boxClassName)}
       >
         {children}
       </div>
@@ -61,13 +70,13 @@ export function ScrollBox({ label, children, hold = 1, ground = "card", classNam
 }
 
 /** Reads the box as it scrolls and as it, its table or the table's first column changes size. */
-function useView(ref: RefObject<HTMLDivElement | null>): View {
+function useView(ref: RefObject<HTMLDivElement | null>, whenWider: boolean): View {
   const [view, setView] = useState(still);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
     const look = () => {
-      const next = read(el);
+      const next = read(el, whenWider);
       setView((was) => (sameView(was, next) ? was : next));
     };
     look();
@@ -83,18 +92,20 @@ function useView(ref: RefObject<HTMLDivElement | null>): View {
       el.removeEventListener("scroll", look);
       sizes.disconnect();
     };
-  }, [ref]);
+  }, [ref, whenWider]);
   return view;
 }
 
-function read(el: HTMLDivElement): View {
-  // A box that does not clip scrolls nowhere: the five whose rows have a menu, at 1280 and over, let it hang out.
-  if (getComputedStyle(el).overflowX === "visible") return still;
+function read(el: HTMLDivElement, whenWider: boolean): View {
   const table = el.firstElementChild;
+  // A box that does not clip scrolls nowhere: one that lets a row's menu hang out while its table fits, or one a class lets hang out.
+  const clips = whenWider ? table instanceof HTMLElement && widerThan(table.offsetWidth, el.clientWidth) : getComputedStyle(el).overflowX !== "visible";
+  if (!clips) return still;
   const foot = table instanceof HTMLElement ? table.offsetTop + table.offsetHeight : el.scrollHeight;
   // The frame holds the box and its shade, nothing else; it is the box's offset parent.
   const frame = el.parentElement;
   return {
+    clips,
     ...edgesOf(el.scrollLeft, el.scrollWidth, el.clientWidth),
     down: scrollsDown(el.scrollHeight, el.clientHeight),
     top: el.offsetTop + el.clientTop,

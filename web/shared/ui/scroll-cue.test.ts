@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { depthOf, edgesOf, sameView, scrollsDown, still } from "./scroll-cue";
+import { depthOf, edgesOf, sameView, scrollsDown, still, widerThan } from "./scroll-cue";
 
 // A 358px box (a card at 390 wide) over a 704px table, the Devices table's width.
 const box = 358;
@@ -25,6 +25,18 @@ describe("edgesOf", () => {
   it("a box not laid out (hidden, or not yet drawn) has nothing to shade", () => {
     expect(edgesOf(0, 0, 0)).toEqual({ start: false, end: false });
   });
+});
+
+describe("widerThan", () => {
+  const tests = [
+    { name: "a table the box's width fits", table: box, want: false },
+    { name: "a table narrower fits", table: 300, want: false },
+    { name: "a pixel wider is rounding", table: box + 1, want: false },
+    { name: "a long name that pushes it wider does not fit", table: box + 40, want: true },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(widerThan(tt.table, box)).toBe(tt.want));
+  }
 });
 
 describe("scrollsDown", () => {
@@ -59,7 +71,7 @@ describe("sameView", () => {
   });
 
   it("differs on any one of them", () => {
-    const changes = [{ start: true }, { end: true }, { down: true }, { top: 1 }, { right: 1 }, { height: 1 }, { first: 1 }];
+    const changes = [{ clips: true }, { start: true }, { end: true }, { down: true }, { top: 1 }, { right: 1 }, { height: 1 }, { first: 1 }];
     for (const change of changes) {
       expect(sameView(still, { ...still, ...change })).toBe(false);
     }

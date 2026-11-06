@@ -36,6 +36,16 @@ type Asking = { action: "renew" | "revoke"; table: TableCodeResponse | null } | 
 
 // The table sits under the card's title and lines up with its words: no inset at either end.
 const edge = "first:pl-0 last:pr-0";
+// Narrower than 40rem, the table's floor, the card holds the phone's table
+// (ADR-485): the name, the state and the "..." as columns, the rest in lines
+// under the name; nothing scrolls, and a row's menu hangs out of the card.
+// From the floor up the columns are back. Either way the box clips only a
+// table still wider than the card (a long name, say), and then keeps the
+// height a row's menu opens in.
+const wide = "hidden @min-[40rem]:table-cell";
+const narrow = "@min-[40rem]:hidden";
+// On a narrow card a chip's column and the "..." take what they need and the name the rest.
+const snug = "@max-[40rem]:w-px";
 
 export function TableCodesCard() {
   const api = useTableCodes();
@@ -108,20 +118,20 @@ export function TableCodesCard() {
       )}
 
       {data && data.tables.length > 0 && (
-        <ScrollBox label="Table codes" boxClassName="min-h-64 xl:min-h-0 xl:overflow-visible">
-          <table aria-label="Table codes" className={cx(tableClass, "min-w-160")}>
+        <ScrollBox label="Table codes" clip="when-wider" className="@container" boxClassName="data-clips:min-h-64">
+          <table aria-label="Table codes" className={tableClass}>
             <thead>
               <tr className="border-b border-line">
                 <th scope="col" className={cx(headCellClass(), edge)}>
                   Table
                 </th>
-                <th scope="col" className={cx(headCellClass(), edge)}>
+                <th scope="col" className={cx(headCellClass(), edge, wide)}>
                   Code
                 </th>
-                <th scope="col" className={cx(headCellClass(), edge)}>
+                <th scope="col" className={cx(headCellClass(), edge, wide)}>
                   Address on the sticker
                 </th>
-                <th scope="col" className={cx(headCellClass(), edge)}>
+                <th scope="col" className={cx(headCellClass(), edge, snug)}>
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
@@ -130,15 +140,17 @@ export function TableCodesCard() {
               {data.tables.map((t, row) => (
                 // A table's code leaves out 0 and o, and 1, l and i (tablecodes' alphabet): Geist tells each symbol apart.
                 <tr key={t.table_id} className={rowClass}>
-                  <td className={cx(cellClass, edge, "font-semibold")}>{t.table_name}</td>
-                  <td className={cx(cellClass, edge, "whitespace-nowrap")}>
-                    {t.code === "" ? (
-                      <span className="text-fg-muted">No code: no orders by phone</span>
-                    ) : (
-                      <span className="font-semibold">{codeText(t.code)}</span>
-                    )}
+                  <td className={cx(cellClass, edge, "leading-tight @max-[40rem]:wrap-anywhere")}>
+                    <span className="block font-semibold">{t.table_name}</span>
+                    <span className={cx("block", narrow)}>
+                      <CodeWords code={t.code} />
+                    </span>
+                    {t.url !== "" && <span className={cx("block break-all text-fg-2", narrow)}>{t.url}</span>}
                   </td>
-                  <td className={cx(cellClass, edge, "text-fg-2")}>{t.url === "" ? "" : <span className="break-all">{t.url}</span>}</td>
+                  <td className={cx(cellClass, edge, wide, "whitespace-nowrap")}>
+                    <CodeWords code={t.code} />
+                  </td>
+                  <td className={cx(cellClass, edge, wide, "text-fg-2")}>{t.url === "" ? "" : <span className="break-all">{t.url}</span>}</td>
                   <td className={cx(cellClass, edge)}>
                     <span className="flex justify-end">
                       <RowMenu
@@ -306,4 +318,9 @@ function QRModal({
       )}
     </Modal>
   );
+}
+
+/** A table's code, or that it has none and takes no orders by phone. */
+function CodeWords({ code }: { code: string }) {
+  return code === "" ? <span className="text-fg-muted">No code: no orders by phone</span> : <span className="font-semibold">{codeText(code)}</span>;
 }

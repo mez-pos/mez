@@ -157,6 +157,16 @@ interface StaffTableProps {
 
 // The table runs to the card's edge, its first and last columns 16px in, as DataTable's do.
 const edge = "first:pl-4 last:pr-4";
+// Narrower than 34rem, the table's floor, the card holds the phone's table
+// (ADR-485): the name, the state and the "..." as columns, the rest in lines
+// under the name; nothing scrolls, and a row's menu hangs out of the card.
+// From the floor up the columns are back. Either way the box clips only a
+// table still wider than the card (a long name, say), and then keeps the
+// height a row's menu opens in.
+const wide = "hidden @min-[34rem]:table-cell";
+const narrow = "@min-[34rem]:hidden";
+// On a narrow card a chip's column and the "..." take what they need and the name the rest.
+const snug = "@max-[34rem]:w-px";
 // A Record over the actions, so one added in the logic fails the build until it has a label.
 const actionLabels: Record<StaffAction, string> = { unlock: "Unlock", edit: "Edit", pin: "New PIN", deactivate: "Deactivate", "bring-back": "Bring back" };
 
@@ -194,22 +204,21 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
       <p id={pickHint} className="px-4 pt-3 text-sm text-fg-muted">
         Pick a person to show their role&apos;s permissions.
       </p>
-      {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside,
-          with 4px at its foot so the last person's focus ring is not clipped by the scroll box. */}
-      <ScrollBox label="Staff" boxClassName="min-h-80 pb-1 xl:min-h-0 xl:overflow-visible">
-        <table aria-label="Staff" className={cx(tableClass, "min-w-136")}>
+      {/* While it clips, 4px at its foot, so the last person's focus ring is not cut. */}
+      <ScrollBox label="Staff" clip="when-wider" className="@container" boxClassName="data-clips:min-h-80 data-clips:pb-1">
+        <table aria-label="Staff" className={tableClass}>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={cx(headCellClass(), edge)}>
                 Person
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, wide)}>
                 Role
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 State
               </th>
-              <th scope="col" className={cx(headCellClass(), edge)}>
+              <th scope="col" className={cx(headCellClass(), edge, snug)}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -223,8 +232,8 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
                 // The person whose role is shown on the selected ground: the role's pill is the panel's choice in ink.
                 <tr key={p.id} className={cx(rowClass, shown && "bg-selected")}>
                   {/* Its own padding: the button is the row's 44px, and the cell's would add 12 to it. */}
-                  <td className="py-0 pl-2 pr-3">
-                    {/* The person is the button: picking them shows their role's permissions (BO-12). */}
+                  <td className="py-0 pl-2 pr-3 @max-[34rem]:wrap-anywhere">
+                    {/* The person is the button: picking them shows their role's permissions (BO-12). On a narrow card the name wraps: cut short, it would hold the table to its whole width. */}
                     <button
                       type="button"
                       onClick={() => onRole(p.role_id)}
@@ -232,27 +241,32 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
                       aria-describedby={pickHint}
                       className="flex min-h-11 w-full items-center gap-2.5 rounded px-2 text-left leading-tight outline-offset-2 outline-focus focus-visible:outline-2"
                     >
-                      {/* Initials in a round mark, 32px: an avatar is the one thing round besides a dot (tokens.md). */}
+                      {/* Initials in a round mark, 32px: an avatar is the one thing round besides a dot (tokens.md). It repeats the name, so a narrow card leaves it out for the words. */}
                       <span
                         aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg-2"
+                        className="hidden size-8 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg-2 @min-[34rem]:flex"
                       >
                         {initials(p.name) || "?"}
                       </span>
                       <span className="min-w-0">
-                        <span className={cx("block truncate text-base font-semibold", !p.active && "text-fg-muted")}>
+                        <span className={cx("block truncate text-base font-semibold @max-[34rem]:whitespace-normal", !p.active && "text-fg-muted")}>
                           {p.name}
                           {p.id === me && <span className="font-normal text-fg-muted"> (you)</span>}
                         </span>
-                        <span className="block text-sm tabular-nums text-fg-muted">{sinceText(p, timezone)}</span>
+                        <span className="block text-sm tabular-nums text-fg-muted">
+                          <span className={narrow}>{roleText(p.role_name)} · </span>
+                          {sinceText(p, timezone)}
+                        </span>
                       </span>
                       <ChevronRightIcon aria-hidden="true" size={18} className={cx("ml-auto shrink-0", shown ? "text-fg" : "text-fg-muted")} />
                     </button>
+                    {/* On a narrow card why they are locked goes under them, in line with their name: the button's 8 in. */}
+                    {lock && <span className={cx("block pb-1.5 pl-2 leading-tight text-fg-muted", narrow)}>{lock}</span>}
                   </td>
-                  <td className={cx(cellClass, edge, "text-fg-2")}>{roleText(p.role_name)}</td>
+                  <td className={cx(cellClass, edge, wide, "text-fg-2")}>{roleText(p.role_name)}</td>
                   <td className={cx(cellClass, edge)}>
                     <StatusChip status={{ kind: "staff", status: staffStateOf(p) }} />
-                    {lock && <span className="mt-1 block text-fg-muted">{lock}</span>}
+                    {lock && <span className="mt-1 hidden text-fg-muted @min-[34rem]:block">{lock}</span>}
                   </td>
                   <td className={cx(cellClass, edge)}>
                     {actions.length > 0 && (
