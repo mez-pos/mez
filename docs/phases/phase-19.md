@@ -534,7 +534,24 @@ touches it builds that repository too.
     `people/`.
 - [ ] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
   The same density; the kitchen thresholds and the receipt fields where
-  Tasks 13 and 15 put them.
+  Tasks 13 and 15 put them. Split in three (2026-11-06): five screens,
+  some 4,900 lines, each checked at three sizes. The kitchen thresholds
+  are on Menu's stations card (Task 13c1), at the new density since 18a1
+  (ADR-474); the receipt fields are Settings' and the printers form's.
+  - [ ] **18b1 - Settings.** The rail and every section (Venue with its
+    payments and On the till, Tax and numbering, Shift, tips and receipt
+    with the receipt's fields, logo and preview where Task 15 put them,
+    Backup) at the new density, with no retired role left in
+    `settings/`; the tax saves marking the menu editor's read stale, as
+    the till's do since 18a1, so a tax class added here is in the item
+    editor without a reload.
+  - [ ] **18b2 - Devices and Printers.** Both tables on the shared table
+    classes (ADR-474), their forms (the printer's paper of 80mm at 42
+    columns where Task 15b2 put it) and pairing; no retired role left in
+    `devices/` or `printers/`.
+  - [ ] **18b3 - Floor and Audit.** The floor plan's editor and the table
+    codes card, the audit log on the shared table; no retired role left
+    in `floor/` or `audit/`.
 - [ ] **Task 18c - Back office: Reports and Z-reports.** Reports at the new
   density; Z-reports as a list with the day's exports beside it and tips
   shared equally, by hours or to whoever took them; the owner's phone at

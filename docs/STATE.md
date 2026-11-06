@@ -75,7 +75,9 @@ shared table classes (`web/shared/ui/table.ts`, ADR-474), no box icon on
 each row, the level's bar in its state's colour, the wastage card without
 its script line, the forms, the history and Recipes; its two file dialogs
 are done. Read the phase file's Task 18a, `docs/design/tokens.md` and
-`backoffice-stock.md`.
+`backoffice-stock.md`. Taken out of order, at the owner's word: **Task
+18b1: Settings** (18b is split in three: Settings; Devices and Printers;
+Floor and Audit); 18a2 and 18a3 wait.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
