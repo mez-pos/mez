@@ -75,7 +75,7 @@ export function RolePanel({ roles, role, staff, held, readOnly = false, onRole, 
         {roles.map((r) => (
           <button key={r.id} type="button" aria-pressed={r.id === role.id} className={pillClass(r.id === role.id)} onClick={() => onRole(r.id)}>
             {roleText(r.name)}
-            <span className="font-mono text-sm tabular-nums" aria-label={r.people === 1 ? "1 person" : `${r.people} people`}>
+            <span className="text-sm tabular-nums" aria-label={r.people === 1 ? "1 person" : `${r.people} people`}>
               {r.people}
             </span>
           </button>
@@ -90,7 +90,7 @@ export function RolePanel({ roles, role, staff, held, readOnly = false, onRole, 
           if (mine) run(() => onSave(role.id, toRoleInput(form)));
         }}
       >
-        <h2 className="font-serif text-xl">Permissions · {roleText(role.name)}</h2>
+        <h2 className="font-title text-xl">Permissions · {roleText(role.name)}</h2>
         <p className="mt-1 text-sm text-fg-muted">{appliesText(staff, role)}</p>
         {!mine && !readOnly && (
           <p className="mt-3 rounded bg-chip-warning-bg px-3 py-2.5 text-sm leading-relaxed text-chip-warning-fg">
@@ -125,7 +125,7 @@ export function RolePanel({ roles, role, staff, held, readOnly = false, onRole, 
 
         {permissionGroups.map((g) => (
           <fieldset key={g.title} className="mt-5">
-            <legend className="text-meta font-bold uppercase text-fg-faint">{g.title}</legend>
+            <legend className="text-meta font-semibold uppercase text-fg-muted">{g.title}</legend>
             {g.permissions.map((p) => (
               <Switch
                 key={p}

@@ -85,7 +85,7 @@ function PinFields({
   onChange: (p: { pin?: string; again?: string }) => void;
   on: (f: string) => string | null;
 }) {
-  const props = { type: "password", inputMode: "numeric" as const, autoComplete: "new-password", maxLength: 8, className: `${inputClass} font-mono` };
+  const props = { type: "password", inputMode: "numeric" as const, autoComplete: "new-password", maxLength: 8, className: `${inputClass} tabular-nums` };
   return (
     <>
       <Field label="PIN" hint={pinHint(min)} error={on("pin")}>

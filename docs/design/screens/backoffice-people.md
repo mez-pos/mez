@@ -18,18 +18,21 @@ beside it the roles: from 1280px a column at the back office's side width
 (`w-aside`, 307px at 1280, 328px at 1366, 380px from 1584; TECH-17), the
 table the rest; under 1280px the roles sit under the table.
 
-- **The head:** "Staff", the nav's name for it, in the serif (BO-17,
-  ADR-404; D20 said "Staff & roles"), and "9 people · 2
-  deactivated". At the right, **Add a role** and **Add staff**
-  (terracotta).
+- **The head:** "Staff", the nav's name for it, at 24px in Geist (BO-17,
+  ADR-404, ADR-470; D20 said "Staff & roles"), and "9 people · 2
+  deactivated". At the right, **Add a role** and **Add staff**, both
+  secondary: the role panel's Save role is the screen's one primary
+  (ADR-477).
 - **The staff table:** under the card's top, "Pick a person to show their
   role's permissions.", which each person's button is described by; a
-  chevron ends each person, green on the one whose role is shown, which is
-  `aria-current` (BO-12, ADR-404).
+  chevron ends each person, in ink on the one whose role is shown, which is
+  `aria-current` (BO-12, ADR-404) and on the selected ground. The back
+  office's table: 44px rows, 13px cells under 12px headers, the person's
+  name at 15px since it is pressed (ADR-474, ADR-477).
 
   | Column | Shows |
   |---|---|
-  | Person | initials in a round mark, the name, "(you)" after your own, and "Since 12 Sep 2026" under it, on the venue's clock (BO-4) |
+  | Person | initials in a 32px round mark, the name, "(you)" after your own, and "Since 12 Sep 2026" under it, on the venue's clock (BO-4) |
   | Role | the role's name |
   | State | a chip: **Active**, **Locked** (and under it "Too many wrong PINs, 12 min ago"), or **Deactivated** |
   | | **...**: Unlock for someone locked, Edit, New PIN, Deactivate, or Bring back for someone deactivated |
@@ -160,7 +163,7 @@ when they come in from mez Cloud. `cloud: true` on the person.
 
 ## Constraints
 
-- One primary: Save role. Add staff is terracotta.
+- One primary: Save role. Add staff is a secondary.
 - A switch says On or Off in words, not by its colour alone.
 - A person is never deleted: their name stays on every order, payment and
   count they made.

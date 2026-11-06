@@ -507,7 +507,7 @@ touches it builds that repository too.
       kitchen board and Expo already keep, and its row in Needs attention:
       "Table 3 has waited 37 minutes", with what is at the pass and what is
       held. **Done 2026-11-06 (ADR-473).**
-- [ ] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
+- [x] **Task 18a - Back office: Menu, Inventory, Staff.** 44px rows, 13px
   cells, the editors without icon circles; the item editor's photo field
   explained by the till's setting. Split in three (2026-11-06), a screen
   each: the three are some 5,200 lines, each checked at three sizes, and
@@ -529,10 +529,10 @@ touches it builds that repository too.
     state); the wastage card without its script line, its link in ink;
     the forms, the history and Recipes. No retired role left in `stock/`.
     **Done 2026-11-06 (ADR-476).**
-  - [ ] **18a3 - Staff.** The staff table at the new density, the
+  - [x] **18a3 - Staff.** The staff table at the new density, the
     initials at 32px, the chevron of the role shown in ink; the role
     panel's title, pills and switches; the forms. No retired role left in
-    `people/`.
+    `people/`. **Done 2026-11-06 (ADR-477).**
 - [ ] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
   The same density; the kitchen thresholds and the receipt fields where
   Tasks 13 and 15 put them. Split in three (2026-11-06): five screens,

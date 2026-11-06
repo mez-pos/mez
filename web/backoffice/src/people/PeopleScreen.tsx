@@ -16,6 +16,7 @@ import { useAuth } from "../../../shared/auth/use-auth";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { Button, Card, Confirm, EmptyState, InboxIcon, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { useClock } from "../../../shared/use-clock";
 import { useOnMirror } from "../../../shared/use-mirror";
 import { CheckField } from "../FormFields";
@@ -76,7 +77,8 @@ export function PeopleScreen() {
             <Button disabled={!data} onClick={() => setOpen({ kind: "add-role" })}>
               Add a role
             </Button>
-            <Button variant="primary" disabled={!data} onClick={() => setOpen({ kind: "add-staff" })}>
+            {/* A secondary: the role panel's Save role is the screen's one primary (tokens.md). */}
+            <Button disabled={!data} onClick={() => setOpen({ kind: "add-staff" })}>
               <UserPlusIcon aria-hidden="true" size={18} />
               Add staff
             </Button>
@@ -152,7 +154,8 @@ interface StaffTableProps {
   onProblem: (message: string | null) => void;
 }
 
-const head = "pb-3 text-meta font-bold uppercase text-fg-muted";
+// The table runs to the card's edge, its first and last columns 16px in, as DataTable's do.
+const edge = "first:pl-4 last:pr-4";
 // A Record over the actions, so one added in the logic fails the build until it has a label.
 const actionLabels: Record<StaffAction, string> = { unlock: "Unlock", edit: "Edit", pin: "New PIN", deactivate: "Deactivate", "bring-back": "Bring back" };
 
@@ -186,25 +189,26 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
     );
   }
   return (
-    <Card padding="lg" className="min-w-0">
-      <p id={pickHint} className="mb-2 text-sm text-fg-muted">
+    <Card padding="none" className="min-w-0">
+      <p id={pickHint} className="px-4 pt-3 text-sm text-fg-muted">
         Pick a person to show their role&apos;s permissions.
       </p>
-      {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside. */}
-      <div className="min-h-80 relative overflow-x-auto xl:min-h-0 xl:overflow-visible">
-        <table aria-label="Staff" className="w-full min-w-136 text-base">
+      {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside,
+          with 4px at its foot so the last person's focus ring is not clipped by the scroll box. */}
+      <div className="min-h-80 relative overflow-x-auto pb-1 xl:min-h-0 xl:overflow-visible">
+        <table aria-label="Staff" className={cx(tableClass, "min-w-136")}>
           <thead>
-            <tr className="border-b border-line text-left">
-              <th scope="col" className={head}>
+            <tr className="border-b border-line">
+              <th scope="col" className={cx(headCellClass(), edge)}>
                 Person
               </th>
-              <th scope="col" className={head}>
+              <th scope="col" className={cx(headCellClass(), edge)}>
                 Role
               </th>
-              <th scope="col" className={head}>
+              <th scope="col" className={cx(headCellClass(), edge)}>
                 State
               </th>
-              <th scope="col" className={head}>
+              <th scope="col" className={cx(headCellClass(), edge)}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -215,38 +219,41 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
               const lock = lockedNote(p, now, timezone);
               const actions = staffActions(p, me, readOnly);
               return (
-                <tr key={p.id} className={cx("border-b border-line-soft last:border-b-0", shown && "bg-accent-tint")}>
-                  <td className="py-1">
+                // The person whose role is shown on the selected ground: the role's pill is the panel's choice in ink.
+                <tr key={p.id} className={cx(rowClass, shown && "bg-selected")}>
+                  {/* Its own padding: the button is the row's 44px, and the cell's would add 12 to it. */}
+                  <td className="py-0 pl-2 pr-3">
                     {/* The person is the button: picking them shows their role's permissions (BO-12). */}
                     <button
                       type="button"
                       onClick={() => onRole(p.role_id)}
                       aria-current={shown ? "true" : undefined}
                       aria-describedby={pickHint}
-                      className="flex min-h-tap w-full items-center gap-3 rounded px-2 text-left outline-offset-2 outline-focus focus-visible:outline-2"
+                      className="flex min-h-11 w-full items-center gap-2.5 rounded px-2 text-left leading-tight outline-offset-2 outline-focus focus-visible:outline-2"
                     >
+                      {/* Initials in a round mark, 32px: an avatar is the one thing round besides a dot (tokens.md). */}
                       <span
                         aria-hidden="true"
-                        className="flex size-10 shrink-0 items-center justify-center rounded-round bg-raised-high text-sm font-bold text-fg-2"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg-2"
                       >
                         {initials(p.name) || "?"}
                       </span>
                       <span className="min-w-0">
-                        <strong className={cx("block truncate", !p.active && "font-semibold text-fg-muted")}>
+                        <span className={cx("block truncate text-base font-semibold", !p.active && "text-fg-muted")}>
                           {p.name}
                           {p.id === me && <span className="font-normal text-fg-muted"> (you)</span>}
-                        </strong>
-                        <span className="block font-mono text-sm tabular-nums text-fg-muted">{sinceText(p, timezone)}</span>
+                        </span>
+                        <span className="block text-sm tabular-nums text-fg-muted">{sinceText(p, timezone)}</span>
                       </span>
-                      <ChevronRightIcon aria-hidden="true" size={18} className={cx("ml-auto shrink-0", shown ? "text-accent-text" : "text-fg-muted")} />
+                      <ChevronRightIcon aria-hidden="true" size={18} className={cx("ml-auto shrink-0", shown ? "text-fg" : "text-fg-muted")} />
                     </button>
                   </td>
-                  <td className="py-1 text-fg-2">{roleText(p.role_name)}</td>
-                  <td className="py-1">
+                  <td className={cx(cellClass, edge, "text-fg-2")}>{roleText(p.role_name)}</td>
+                  <td className={cx(cellClass, edge)}>
                     <StatusChip status={{ kind: "staff", status: staffStateOf(p) }} />
-                    {lock && <span className="mt-1 block text-sm text-fg-muted">{lock}</span>}
+                    {lock && <span className="mt-1 block text-fg-muted">{lock}</span>}
                   </td>
-                  <td className="py-1">
+                  <td className={cx(cellClass, edge)}>
                     {actions.length > 0 && (
                       <span className="flex justify-end">
                         <RowMenu

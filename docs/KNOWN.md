@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Staff at the new density** (ADR-477, Phase 19 Task 18a3;
+  2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
+  of the demo venue with five people, all active. **Left as it is:** the
+  role panel's twenty-one switches at 48px, 1,008px of it on their own.
+  **Not seen:** a locked person (the chip and its line under it, in a
+  row taller than 44), the deactivated shown, a role not yours to change,
+  the cloud person, the add, edit, PIN and role forms past the first, a
+  mirror's Staff.
+
 - **Inventory at the new density** (ADR-476, Phase 19 Task 18a2;
   2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
   of the demo venue: the stock table with each state's bar, the wastage

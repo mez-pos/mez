@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18b1: Settings**, 2026-11-06 (ADR-475), taken before
+18a2 at the owner's word; 18b is split in three (Settings; Devices and
+Printers; Floor and Audit). The rail 44px with the current section in
+ink, card titles 20px, cards 24px in, tax classes as 44px rows, every
+field in Geist, "Saved" and the like in green, the backup's chip in every
+chip's shape (`chipClass`). A tax write marks the menu editor's read
+stale and a menu edit the tax read (`query-keys.ts`), so a class added
+there and an HSN code given in Menu each show without a reload.
+
 **Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
 three, a screen each. The back office's table (`web/shared/ui/table.ts`):
 44px rows, 13px cells, 12px headers, DataTable on it, so Audit's and
