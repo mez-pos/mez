@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Inventory at the new density** (ADR-476, Phase 19 Task 18a2;
+  2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
+  of the demo venue: the stock table with each state's bar, the wastage
+  card with one write-off, Recipes, a row's history, a count's sentence.
+  **Left as it is:** under 1280px the stock card keeps 384px so a row's
+  menu opens inside its sideways scroll, mostly empty with few
+  ingredients; the wastage card's View report wraps under its title at
+  the side column's width; Devices' cells (64px, "the height of a row's
+  menu") and the table codes' (56px) are sized for the old 40px "...",
+  for 18b2 and 18b3. **Not seen:** a retired ingredient shown, the
+  card with five or more written off, a costed write-off, the recipe
+  form, the two import dialogs past their first step, a mirror's
+  Inventory, a role without `reports.view`.
+
 - **Settings at the new density** (ADR-475, Phase 19 Task 18b1;
   2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
   of the demo venue: every section's head and first cards, "Saved" in

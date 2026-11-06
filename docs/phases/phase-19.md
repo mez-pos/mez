@@ -524,10 +524,11 @@ touches it builds that repository too.
     numbered step, the note, the summary's first line), which Inventory's
     two dialogs take as well. No retired role left in `menu/`.
     **Done 2026-11-06 (ADR-474).**
-  - [ ] **18a2 - Inventory.** The stock table at the new density, with no
+  - [x] **18a2 - Inventory.** The stock table at the new density, with no
     box icon on each row; the level's bar in its state's colour (ink is no
     state); the wastage card without its script line, its link in ink;
     the forms, the history and Recipes. No retired role left in `stock/`.
+    **Done 2026-11-06 (ADR-476).**
   - [ ] **18a3 - Staff.** The staff table at the new density, the
     initials at 32px, the chevron of the role shown in ink; the role
     panel's title, pills and switches; the forms. No retired role left in

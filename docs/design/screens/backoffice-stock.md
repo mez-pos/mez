@@ -18,16 +18,19 @@ ledger, and keep the recipes that make sales take stock.
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Inventory" in the serif, and under it a line of counts:
+- **The head:** "Inventory" at 24px in Geist (ADR-470), and under it a line of counts:
   "55 tracked ingredients · 6 low · 1 out of stock". At the right, **Stock
-  count**, **Log wastage**, **Import**, and **Add ingredient** (terracotta).
+  count**, **Log wastage**, **Import**, and **Add ingredient**, the
+  screen's one primary, in ink (ADR-476).
   Import is of whatever the view shows: ingredients on Stock levels,
   recipes on Recipes.
 - **Two views**, as pills: **Stock levels** and **Recipes**.
 
 ### Stock levels (D19)
 
-The table in a card, and beside it the week's wastage: from 1280px a
+The table in a card, at the back office's density (44px rows, 13px
+cells, 12px headers; ADR-474, ADR-476), with no icon beside a name, and
+beside it the week's wastage: from 1280px a
 column at the back office's side width (`w-aside`, 307px at 1280, 328px at
 1366, 380px from 1584; TECH-17), the table the rest; under 1280px the
 wastage card sits under the table.
@@ -38,7 +41,7 @@ wastage card sits under the table.
 | In stock | tabular, in its unit: "4,750 g", "12 each"; below zero in danger |
 | Low at | its level; "Not set" muted when it has none |
 | Unit cost | what a kilogram, a litre or one of it costs: `Money` then "/ kg", "/ l" or "/ each"; "Not set" muted |
-| Stock level | a bar for how full it is, against three times its low level |
+| Stock level | a bar for how full it is, against three times its low level, in the colour of the state beside it: green Healthy, mustard Low, an empty track for Out (ADR-476) |
 | Status | a chip: **Healthy**, **Low** (at or under its level), **Out** (none left); "Retired" muted for a retired one |
 | | **...**: Receive, Log wastage, Count, History, Edit; a retired one has History and Edit only |
 
@@ -46,8 +49,10 @@ wastage card sits under the table.
   adds the retired ones.
 - **Wastage this week** (`reports.view`), with **View report**: what was
   written off in the last seven trading days, by ingredient, as bars at the
-  cost each had then, with the total against the seven days before. "To
-  write stock off, use Log wastage."
+  cost each had then, with the total against the seven days before, on
+  the well, the change's arrow in its colour beside its words. "To
+  write stock off, use Log wastage." Its rows 44px, its link in ink, and
+  no script line under it (ADR-476).
 
 **The forms** (modals):
 
@@ -142,7 +147,7 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
 
 - "A dish takes its own recipe plus each chosen choice's. Put milk on the
   milk choices, not on the latte."
-- A row per menu item: its name, what it takes ("Beans 18 g, Milk 200 ml")
+- A row per menu item, 44px: its name, what it takes ("Beans 18 g, Milk 200 ml")
   or "No ingredients tracked" muted (BO-9), and **Edit**. Then each group of choices, a row per
   choice.
 - **The recipe form**, "What one Latte takes": a row per ingredient (a
@@ -193,8 +198,7 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
 
 ## Constraints
 
-- No green primary on Stock levels: Add ingredient is terracotta, and
-  nothing here moves money. Each modal's Save is its one primary.
+- One primary on Stock levels: Add ingredient, in ink (ADR-476). Each modal's Save is its one primary.
 - Every amount tabular and right-aligned, its unit written after it.
 - A status is a chip with a word; the bar only repeats it. A full bar is
   three times the low level, a rule of ours, not a figure.

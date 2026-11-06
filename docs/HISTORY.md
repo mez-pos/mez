@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
+three, a screen each. The back office's table (`web/shared/ui/table.ts`):
+44px rows, 13px cells, 12px headers, DataTable on it, so Audit's and
+Sales reports' tables have it already. Menu without a retired role:
+categories and items as 44px rows, the chosen category in ink, the
+editor's switch in ink, Add new item and Spreadsheet secondary beside
+Save; the photo field says where a photo shows, from `till_photos` in the
+editor's answer, with the way to the till's settings; the file dialogs'
+shared parts (Inventory's two too).
+
 **Phase 19, Task 17c2: a table waiting too long**, 2026-11-06 (ADR-473),
 which finished Task 17. `GET /api/v1/orders/waiting`: the orders with a
 ticket in the kitchen past its station's own late minutes, at a station

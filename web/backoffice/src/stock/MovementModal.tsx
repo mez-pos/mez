@@ -67,7 +67,7 @@ export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementM
           <input
             id={id}
             {...aria}
-            className={cx(inputClass, "text-right font-mono tabular-nums")}
+            className={cx(inputClass, "text-right tabular-nums")}
             value={form.qty}
             inputMode="decimal"
             autoComplete="off"
@@ -78,11 +78,11 @@ export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementM
       </Field>
       {kind === "counted" && (
         <p role="status" className="rounded border border-line bg-sunken px-3 py-2.5 text-sm text-fg-2">
-          The ledger says <span className="font-mono">{formatQty(item.on_hand, item.unit)}</span>.
+          The ledger says <span className="font-semibold tabular-nums">{formatQty(item.on_hand, item.unit)}</span>.
           {delta !== null && (
             <>
               {" "}
-              This records <span className="font-mono">{formatDelta(delta, item.unit)}</span>.
+              This records <span className="font-semibold tabular-nums">{formatDelta(delta, item.unit)}</span>.
             </>
           )}
         </p>

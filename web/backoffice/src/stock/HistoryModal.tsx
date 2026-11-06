@@ -18,7 +18,7 @@ export function HistoryModal({ item, onClose }: { item: StockItem; onClose: () =
   return (
     <Modal open onClose={onClose} title={`${item.name}: history`} size="md" footer={<Button onClick={onClose}>Close</Button>}>
       <p className="mb-3 text-sm text-fg-3">
-        On hand now <span className="font-mono">{formatQty(item.on_hand, item.unit)}</span>
+        On hand now <span className="font-semibold tabular-nums text-fg">{formatQty(item.on_hand, item.unit)}</span>
       </p>
       {history.isPending && <p className="text-base text-fg-muted">Loading the history</p>}
       {history.error && (
@@ -38,7 +38,7 @@ export function HistoryModal({ item, onClose }: { item: StockItem; onClose: () =
               </span>
               {m.note && <span className="block text-fg-2">{m.note}</span>}
             </span>
-            <span className={cx("font-mono tabular-nums", m.delta < 0 ? "text-danger" : "text-fg")}>{formatDelta(m.delta, item.unit)}</span>
+            <span className={cx("font-semibold tabular-nums", m.delta < 0 ? "text-danger" : "text-fg")}>{formatDelta(m.delta, item.unit)}</span>
           </li>
         ))}
       </ol>

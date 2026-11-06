@@ -64,7 +64,7 @@ below.
   rows have one), the name at 15px over the price at 13px, and a chip only
   where the item is **Sold out** or **Retired** (BO-16, ADR-404). The open
   one is on the selected ground: the category beside it is the list's
-  choice in ink (ADR-474). Its 40px **...** holds
+  choice in ink (ADR-474). Its 32px **...** (ADR-476) holds
   **Sold out today** or **Back on sale**, **Retire** or **Bring back**, and
   **Move up**, **Move down**. The list scrolls inside itself. A retire is
   said in a toast with **Undo**.

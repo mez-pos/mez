@@ -67,7 +67,7 @@ export function StockItemModal({ item, currency, onSave, onCorrect, onSetActive,
           <input
             id={id}
             {...aria}
-            className={cx(inputClass, "text-right font-mono tabular-nums")}
+            className={cx(inputClass, "text-right tabular-nums")}
             value={form.low}
             inputMode="decimal"
             autoComplete="off"
@@ -84,7 +84,7 @@ export function StockItemModal({ item, currency, onSave, onCorrect, onSetActive,
           <input
             id={id}
             {...aria}
-            className={cx(inputClass, "text-right font-mono tabular-nums")}
+            className={cx(inputClass, "text-right tabular-nums")}
             value={form.cost}
             inputMode="decimal"
             autoComplete="off"

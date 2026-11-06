@@ -50,7 +50,12 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18b1: Settings**, 2026-11-06 (ADR-475), taken before
+**Phase 19, Task 18a2: Inventory**, 2026-11-06 (ADR-476). The stock
+table on the shared table, no icon beside a name, the bar in its state's
+rule colour; the row's "..." 32px everywhere (ADR-474's 40 made a table's
+rows 52); the wastage card without its script line, its link in ink, its
+total on the well; Recipes and the pick list in 44px rows.
+Before it, **Phase 19, Task 18b1: Settings**, 2026-11-06 (ADR-475), taken before
 18a2 at the owner's word; 18b is split in three (Settings; Devices and
 Printers; Floor and Audit). The rail 44px with the current section in
 ink, card titles 20px, cards 24px in, tax classes as 44px rows, every
@@ -58,15 +63,6 @@ field in Geist, "Saved" and the like in green, the backup's chip in
 every chip's shape (`chipClass`). A tax write marks the menu editor's
 read stale and a menu edit the tax read (`query-keys.ts`), so a class
 added here and an HSN code given in Menu each show without a reload.
-Before it, **Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
-three, a screen each. The back office's table (`web/shared/ui/table.ts`):
-44px rows, 13px cells, 12px headers, DataTable on it, so Audit's and
-Sales reports' tables have it already; the row's "..." 40px everywhere.
-Menu without a retired role: categories and items as 44px rows, the
-chosen category in ink, the editor's switch in ink, Add new item and
-Spreadsheet secondary beside Save; the photo field says where a photo
-shows, from `till_photos` in the editor's answer, with the way to the
-till's settings; the file dialogs' shared parts (Inventory's two too).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,14 +72,13 @@ till's settings; the file dialogs' shared parts (Inventory's two too).
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18a2: Inventory.** The stock table on the
-shared table classes (`web/shared/ui/table.ts`, ADR-474), no box icon on
-each row, the level's bar in its state's colour, the wastage card without
-its script line, the forms, the history and Recipes; its two file dialogs
-are done. Read the phase file's Task 18a, `docs/design/tokens.md` and
-`backoffice-stock.md`. 18b1 (Settings) was taken before it at the
-owner's word; 18a2, 18a3, 18b2 (Devices and Printers) and 18b3 (Floor and
-Audit) are open, in whichever order the owner names.
+alongside: **Phase 19, Task 18a3: Staff.** The staff table on the
+shared table (`web/shared/ui/table.ts`, ADR-474), the initials at 32px,
+the chevron of the role shown in ink, the role panel's title, pills and
+switches, the forms. Read the phase file's Task 18a,
+`docs/design/tokens.md` and `backoffice-people.md`. 18b2 (Devices and
+Printers) and 18b3 (Floor and Audit) are open too, in whichever order the
+owner names.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

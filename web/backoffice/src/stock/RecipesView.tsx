@@ -36,13 +36,14 @@ export function RecipesView({ menu, stock, api, onSaved, readOnly = false }: Rec
     const text = recipeLine(partsOf(t), byId);
     const tracked = partsOf(t).length > 0;
     return (
-      <li key={`${t.kind}-${t.id}`} className="flex min-h-tap items-center justify-between gap-4 border-b border-line-soft px-4 py-1.5 last:border-b-0">
-        <span className="min-w-0 text-sm">
+      // 44px, its Edit the back office's 32px (Phase 19 Task 18a2).
+      <li key={`${t.kind}-${t.id}`} className="flex min-h-11 items-center justify-between gap-4 border-b border-line-soft px-4 py-1.5 last:border-b-0">
+        <span className="min-w-0 text-sm leading-tight">
           <span className="font-semibold">{t.name}</span>
           <span className={cx("block", tracked ? "text-fg-2" : "text-fg-muted")}>{text}</span>
         </span>
         {!readOnly && (
-          <Button aria-label={`Edit the recipe of ${t.name}`} onClick={() => setEditing(t)}>
+          <Button size="sm" aria-label={`Edit the recipe of ${t.name}`} onClick={() => setEditing(t)}>
             Edit
           </Button>
         )}
@@ -169,7 +170,7 @@ function RecipeModal({ target, parts, stock, onSave, onDone, onClose }: RecipeMo
                   </select>
                   <input
                     aria-label={`Amount of stock item ${i + 1}${unit ? `, in ${unit}` : ""}`}
-                    className={cx(inputClass, "w-28 text-right font-mono tabular-nums")}
+                    className={cx(inputClass, "w-28 text-right tabular-nums")}
                     value={r.qty}
                     inputMode="decimal"
                     placeholder="0"

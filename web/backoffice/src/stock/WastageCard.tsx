@@ -10,6 +10,7 @@ import type { WasteReport } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { formatQty } from "../../../shared/stock-qty";
 import { Money } from "../../../shared/ui";
+import { focusButton } from "../../../shared/ui/focus";
 import { cx } from "../../../shared/ui/cx";
 import { useClock } from "../../../shared/use-clock";
 import { useVenueClock } from "../../../shared/use-venue";
@@ -52,11 +53,6 @@ export function WastageCard() {
       ) : (
         <ReadState what="what was written off" failed={report.isError} onRetry={() => void report.refetch()} />
       )}
-      <p aria-hidden="true" className="pt-5 text-center font-script text-xl leading-tight text-fg-2">
-        Good Teams,
-        <br />
-        Great Service ♡
-      </p>
     </Panel>
   );
 }
@@ -73,36 +69,37 @@ function Wastage({ report, prior }: { report: WasteReport; prior: WasteReport | 
     <>
       <ul>
         {shown.map((it) => (
-          <li key={it.stock_item_id} className="flex items-center gap-3 border-b border-line-soft py-2.5 last:border-b-0">
+          // 44px, as the back office's rows are (Phase 19 Task 18a2).
+          <li key={it.stock_item_id} className="flex min-h-11 items-center gap-3 border-b border-line-soft py-1 leading-tight last:border-b-0">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base font-semibold">{it.name}</span>
               <span className="block text-sm text-fg-muted">{entriesText(it.entries)}</span>
             </span>
-            <span className="shrink-0 font-mono text-sm tabular-nums text-fg-2">{formatQty(it.qty, it.unit)}</span>
+            <span className="shrink-0 text-sm tabular-nums text-fg-2">{formatQty(it.qty, it.unit)}</span>
             {it.uncosted >= it.entries ? (
               <span className="w-24 shrink-0 text-right text-sm text-fg-muted">Not costed</span>
             ) : (
-              <Money amount={it.value} tone="danger" className="w-24 shrink-0 font-bold" />
+              <Money amount={it.value} tone="danger" className="w-24 shrink-0 font-semibold" />
             )}
           </li>
         ))}
       </ul>
       {more > 0 && (
         <p className="pt-2.5 text-sm text-fg-muted">
-          <span className="font-mono tabular-nums">{more}</span> more {more === 1 ? "ingredient" : "ingredients"} written off
+          <span className="tabular-nums">{more}</span> more {more === 1 ? "ingredient" : "ingredients"} written off
         </p>
       )}
-      <div className="mt-4 flex items-start gap-3 rounded bg-danger-tint p-3.5 text-sm leading-relaxed">
+      <div className="mt-4 flex items-start gap-3 rounded bg-sunken p-3 text-sm leading-relaxed">
         {trend && <trend.icon aria-hidden="true" size={20} className={cx("mt-0.5 shrink-0", trend.ink)} />}
         <p>
-          Total <Money amount={report.value} className="font-bold" /> over {entriesText(report.entries)}.
+          Total <Money amount={report.value} className="font-semibold" /> over {entriesText(report.entries)}.
           {moved && <> {changeText(moved, "the 7 days before")}.</>}
           {leftOut && <> {leftOut}</>}
         </p>
       </div>
       <p className="pt-3 text-sm text-fg-muted">
         To write stock off, use <span className="font-semibold">Log wastage</span>. The full report is on{" "}
-        <Link href="/sales/items" className="font-semibold text-attention-text underline">
+        <Link href="/sales/items" className={`font-semibold text-accent-text underline ${focusButton}`}>
           Items and inventory
         </Link>
         .
