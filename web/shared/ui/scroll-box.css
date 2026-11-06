@@ -1,0 +1,79 @@
+/*
+ * The scroll cue (Phase 19 Task 18c4a, ADR-484; tokens.md, Layout): a table
+ * wider than its card scrolls inside ui/ScrollBox. The column that names a
+ * row is held in place, the first, or the first two where a rank comes
+ * before the name (data-scroll-cue="2"), and once the table is scrolled a
+ * shade hangs off its edge to say some of the table is under it. The far
+ * edge's shade is ScrollBox's own element.
+ *
+ * In the components layer, so a utility on a row (the chosen row's ground,
+ * a hover's) or on the box (a modal's own corners) wins over what is set
+ * here.
+ */
+@layer components {
+  /* Round as what holds it: a box that scrolls clips its rows to its card's corners. */
+  [data-scroll-cue],
+  [data-scroll-cue] > :first-child {
+    border-radius: inherit;
+  }
+
+  [data-scroll-cue] {
+    --held-ground: var(--raised);
+  }
+
+  [data-scroll-cue][data-ground="page"] {
+    --held-ground: var(--canvas);
+  }
+
+  /*
+   * Once the table is scrolled, a row's ground is what is behind the table,
+   * unless the row has its own, and a held cell takes its row's: nothing
+   * scrolling under it shows through. Not before: at rest, and wherever
+   * nothing scrolls, a row's square ground would cover its card's corners.
+   */
+  [data-scroll-cue][data-scrolled] :where(tr) {
+    background-color: var(--held-ground);
+  }
+
+  /* A cell that spans the row (a note, a "more" button) is never held: it is as wide as the table. */
+  [data-scroll-cue] :where(th, td):first-child:not([colspan]),
+  [data-scroll-cue="2"] :where(th, td):nth-child(2):not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: inherit;
+  }
+
+  [data-scroll-cue="2"] :where(th, td):nth-child(2):not([colspan]) {
+    left: var(--held-first, 0px);
+  }
+
+  /* A held cell with the focus over the next row's, so its ring is whole. */
+  [data-scroll-cue] :where(th, td):first-child:not([colspan]):focus-within,
+  [data-scroll-cue="2"] :where(th, td):nth-child(2):not([colspan]):focus-within {
+    z-index: 2;
+  }
+
+  [data-scroll-cue="1"][data-scrolled] :where(th, td):first-child:not([colspan])::after,
+  [data-scroll-cue="2"][data-scrolled] :where(th, td):nth-child(2):not([colspan])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 1rem;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--shadow-edge), transparent);
+  }
+
+  /* ScrollBox places it, inside the box's border and clear of its scrollbar. Over a head that sticks (z-3). */
+  [data-scroll-shade] {
+    position: absolute;
+    z-index: 3;
+    width: 1rem;
+    pointer-events: none;
+    background: linear-gradient(to left, var(--shadow-edge), transparent);
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}

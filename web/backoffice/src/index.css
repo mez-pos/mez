@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../../shared/fonts/fonts.css";
 @import "../../shared/tokens.css";
+@import "../../shared/ui/scroll-box.css";
 @config "../../shared/tailwind.preset.ts";
 /* Tailwind scans the app's own tree; shared components live outside it. */
 @source "../../shared";

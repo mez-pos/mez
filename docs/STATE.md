@@ -50,19 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483). The
-three report screens at the new density: the dashboard's figures, the
-range and Export as secondary buttons (`sales/RangeButton.tsx`, Audit's
-too), the tables on the shared classes, colour only where it means
-something (the series for charts, a state's ink beside its words), the
-payment card's bars under their words. No retired role left in `sales/`.
-Before it, **a fix outside the phase: the close no longer fails on a
-cash-rounded bill**, 2026-11-06 (ADR-482). An invoice's cash rounding is booked to a
-"Round off" ledger in its Tally voucher (a debit rounded down, a credit
-up), the day's sales say it in a last column, and the tax register values
-the invoice as printed; any other mismatch is still refused. Every
-invoice's price snapshot now carries the bill's rounding, whichever
-command issues it.
+**Phase 19, Task 18c4a: The scroll cue**, 2026-11-06 (ADR-484). Every
+back office table, and the Z-report's, is drawn in `ui/ScrollBox.tsx`:
+the column that names a row held in place (two where a rank comes
+first), a shade on each edge with more of the table beyond it
+(`--shadow-edge`, `ui/scroll-box.css`), and while it scrolls a region
+under the table's name that Tab reaches and the arrows move. At 390 the
+20 tables wider than their card say so (the split's 24 was a miscount);
+a table that fits gets none of it.
+Before it, **Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483):
+the three report screens at the new density, the range and Export as
+secondary buttons, colour only where it means something.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -77,13 +75,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c4a: The scroll cue.** Task 18c4 is split
-in three (the cue, rows you act on, the bundle by route); the phase file
-has what 390 wide measured. One shared box for a table wider than its
-card: a shade on each edge with more beyond it, the first column held in
-place, the box reachable by keyboard; DataTable, every hand-written table
-and the Z-report's on it. Read the phase file's Task 18c, `tokens.md`
-(Layout) and `components.md` (DataTable).
+alongside: **Phase 19, Task 18c4b: Rows you act on, at 390.** Stock
+levels, Staff, Table codes, Printers and Devices: the name, the state and
+the row's actions in view at 390 with no scrolling; what else a row says
+goes under its name or waits for a wider screen. They scroll in a
+`ScrollBox` since 18c4a, but their held name column is most of the box
+(each table's minimum width spreads its spare width into it), and their
+boxes are kept tall below 1280px so a row's menu opens inside. Read the
+phase file's Task 18c, `tokens.md` (Layout) and `components.md`
+(`ScrollBox`).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

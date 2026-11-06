@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import type { Group, Money as Amount } from "../api-types";
 import { Button, Card, Money } from "../ui";
 import { cx } from "../ui/cx";
+import { ScrollBox } from "../ui/ScrollBox";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../ui/table";
 
 // The table sits under its card's title and lines up with it: no inset at either end.
@@ -68,44 +69,46 @@ export function GroupTable({ title, groups, unit, name = (g) => g.name, fold }: 
   const shown = fold !== undefined && !all ? groups.slice(0, fold) : groups;
   return (
     <Section title={title}>
-      <table className={tableClass}>
-        <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className={cx(headCellClass(), edge)}>
-              Name
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              {unit}
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Gross
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Discounts
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Total
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((g) => (
-            <tr key={g.key} className={rowClass}>
-              <td className={cx(cellClass, edge)}>{name(g)}</td>
-              <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
-              <td className={cx(cellClass, edge, numericClass)}>
-                <Money amount={g.gross} />
-              </td>
-              <td className={cx(cellClass, edge, numericClass)}>
-                <Money amount={g.discounts} tone="muted" />
-              </td>
-              <td className={cx(cellClass, edge, numericClass)}>
-                <Money amount={g.total} />
-              </td>
+      <ScrollBox label={title}>
+        <table aria-label={title} className={tableClass}>
+          <thead>
+            <tr className="border-b border-line">
+              <th scope="col" className={cx(headCellClass(), edge)}>
+                Name
+              </th>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                {unit}
+              </th>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Gross
+              </th>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Discounts
+              </th>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Total
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {shown.map((g) => (
+              <tr key={g.key} className={rowClass}>
+                <td className={cx(cellClass, edge)}>{name(g)}</td>
+                <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={g.gross} />
+                </td>
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={g.discounts} tone="muted" />
+                </td>
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={g.total} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollBox>
       {shown.length < groups.length && (
         <Button className="self-start" onClick={() => setAll(true)}>
           Show all {groups.length} items

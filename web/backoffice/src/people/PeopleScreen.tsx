@@ -17,6 +17,7 @@ import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { Button, Card, Confirm, EmptyState, InboxIcon, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useClock } from "../../../shared/use-clock";
 import { useOnMirror } from "../../../shared/use-mirror";
 import { CheckField } from "../FormFields";
@@ -195,7 +196,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
       </p>
       {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside,
           with 4px at its foot so the last person's focus ring is not clipped by the scroll box. */}
-      <div className="min-h-80 relative overflow-x-auto pb-1 xl:min-h-0 xl:overflow-visible">
+      <ScrollBox label="Staff" boxClassName="min-h-80 pb-1 xl:min-h-0 xl:overflow-visible">
         <table aria-label="Staff" className={cx(tableClass, "min-w-136")}>
           <thead>
             <tr className="border-b border-line">
@@ -270,7 +271,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </Card>
   );
 }

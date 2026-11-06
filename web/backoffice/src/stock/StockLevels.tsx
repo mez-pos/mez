@@ -13,6 +13,7 @@ import { formatQty } from "../../../shared/stock-qty";
 import { Card, EmptyState, InboxIcon, Money, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { RowMenu } from "../RowMenu";
 import { levelOf, levelPercent } from "./levels-logic";
 import { costMeasures, type HandKind } from "./stock-logic";
@@ -57,7 +58,7 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
   return (
     <Card padding="none" className="min-w-0">
       {/* Under 1280px it scrolls sideways, and a scroll box clips what hangs out of it: it is kept tall enough for a row's menu to open inside. */}
-      <div className="relative min-h-96 overflow-x-auto xl:min-h-0 xl:overflow-visible">
+      <ScrollBox label="Stock levels" boxClassName="min-h-96 xl:min-h-0 xl:overflow-visible">
         <table aria-label="Stock levels" className={cx(tableClass, "min-w-160")}>
           <thead>
             <tr className="border-b border-line">
@@ -142,7 +143,7 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </Card>
   );
 }

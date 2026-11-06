@@ -17,6 +17,7 @@ import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
 import { pillClass } from "../../../shared/ui/pill";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 
 // The tables sit in the page's column and line up with its words: no inset at either end.
 const edge = "first:pl-0 last:pr-0";
@@ -123,68 +124,72 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
 
   return (
     <section aria-label={kept ? "Who keeps the tips" : "Who shares the tips"} className="flex flex-col gap-4">
-      <table className={tableClass}>
-        <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className={cx(headCellClass(), edge)}>
-              Name
-            </th>
-            {!kept && (
+      <ScrollBox label="The tips by person" ground="page">
+        <table aria-label="The tips by person" className={tableClass}>
+          <thead>
+            <tr className="border-b border-line">
               <th scope="col" className={cx(headCellClass(), edge)}>
-                In the pool
+                Name
               </th>
-            )}
-            {hours && (
-              <th scope="col" className={cx(headCellClass(), edge)}>
-                Hours worked
+              {!kept && (
+                <th scope="col" className={cx(headCellClass(), edge)}>
+                  In the pool
+                </th>
+              )}
+              {hours && (
+                <th scope="col" className={cx(headCellClass(), edge)}>
+                  Hours worked
+                </th>
+              )}
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Took
               </th>
-            )}
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Took
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Share
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => {
-            const share = shareOf(r.staffId);
-            return (
-              <tr key={r.staffId} className={rowClass}>
-                <td className={cx(cellClass, edge, "font-semibold")}>{r.name}</td>
-                {!kept && (
-                  <td className={cx(cellClass, edge)}>
-                    {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
-                    <button
-                      type="button"
-                      aria-pressed={r.inPool}
-                      onClick={() => set(i, { inPool: !r.inPool })}
-                      className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
-                    >
-                      {r.inPool ? "In" : "Out"}
-                    </button>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Share
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const share = shareOf(r.staffId);
+              return (
+                <tr key={r.staffId} className={rowClass}>
+                  <td className={cx(cellClass, edge, "font-semibold")}>{r.name}</td>
+                  {!kept && (
+                    <td className={cx(cellClass, edge)}>
+                      {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
+                      <button
+                        type="button"
+                        aria-pressed={r.inPool}
+                        onClick={() => set(i, { inPool: !r.inPool })}
+                        className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
+                      >
+                        {r.inPool ? "In" : "Out"}
+                      </button>
+                    </td>
+                  )}
+                  {hours && (
+                    <td className={cx(cellClass, edge)}>
+                      {r.inPool && (
+                        <span className="flex items-center gap-2">
+                          <TimeField label={`${r.name}'s hours`} value={r.hours} onChange={(v) => set(i, { hours: v })} />h
+                          <TimeField label={`${r.name}'s minutes`} value={r.minutes} onChange={(v) => set(i, { minutes: v })} />m
+                        </span>
+                      )}
+                    </td>
+                  )}
+                  <td className={cx(cellClass, edge, numericClass)}>
+                    <Money amount={tookOf(r.staffId)} tone="muted" />
                   </td>
-                )}
-                {hours && (
-                  <td className={cx(cellClass, edge)}>
-                    {r.inPool && (
-                      <span className="flex items-center gap-2">
-                        <TimeField label={`${r.name}'s hours`} value={r.hours} onChange={(v) => set(i, { hours: v })} />h
-                        <TimeField label={`${r.name}'s minutes`} value={r.minutes} onChange={(v) => set(i, { minutes: v })} />m
-                      </span>
-                    )}
+                  <td className={cx(cellClass, edge, numericClass)}>
+                    {r.inPool && share ? <Money amount={share} /> : <span className="text-fg-muted">–</span>}
                   </td>
-                )}
-                <td className={cx(cellClass, edge, numericClass)}>
-                  <Money amount={tookOf(r.staffId)} tone="muted" />
-                </td>
-                <td className={cx(cellClass, edge, numericClass)}>{r.inPool && share ? <Money amount={share} /> : <span className="text-fg-muted">–</span>}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </ScrollBox>
       {(problem ?? error) && (
         <p role="alert" className="text-base text-danger">
           {error ?? problem}
@@ -233,57 +238,59 @@ function Pooled({ pool }: { pool: TipPoolResponse }) {
   const weights = pool.rule === "role_weight";
   return (
     <section aria-label="The pool" className="flex flex-col gap-3">
-      <table className={tableClass}>
-        <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className={cx(headCellClass(), edge)}>
-              Name
-            </th>
-            <th scope="col" className={cx(headCellClass(), edge)}>
-              Role
-            </th>
-            {hours && (
-              <th scope="col" className={cx(headCellClass("right"), edge)}>
-                Hours
+      <ScrollBox label="The pool by person" ground="page">
+        <table aria-label="The pool by person" className={tableClass}>
+          <thead>
+            <tr className="border-b border-line">
+              <th scope="col" className={cx(headCellClass(), edge)}>
+                Name
               </th>
-            )}
-            {weights && (
-              <th scope="col" className={cx(headCellClass("right"), edge)}>
-                Weight
+              <th scope="col" className={cx(headCellClass(), edge)}>
+                Role
               </th>
-            )}
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Took
-            </th>
-            <th scope="col" className={cx(headCellClass("right"), edge)}>
-              Share
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {pool.members.map((m) => (
-            <tr key={m.staff_id} className={rowClass}>
-              <td className={cx(cellClass, edge)}>
-                <span className="font-semibold">{m.name}</span>
-                {!m.in_pool && <span className="ml-2 text-fg-muted">not in the pool</span>}
-              </td>
-              <td className={cx(cellClass, edge, "text-fg-2")}>{m.role}</td>
               {hours && (
-                <td className={cx(cellClass, edge, numericClass)}>
-                  {Math.trunc(m.minutes / 60)}h {String(m.minutes % 60).padStart(2, "0")}m
-                </td>
+                <th scope="col" className={cx(headCellClass("right"), edge)}>
+                  Hours
+                </th>
               )}
-              {weights && <td className={cx(cellClass, edge, numericClass)}>{m.weight}</td>}
-              <td className={cx(cellClass, edge, numericClass)}>
-                <Money amount={m.taken} tone="muted" />
-              </td>
-              <td className={cx(cellClass, edge, numericClass)}>
-                <Money amount={m.share} />
-              </td>
+              {weights && (
+                <th scope="col" className={cx(headCellClass("right"), edge)}>
+                  Weight
+                </th>
+              )}
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Took
+              </th>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Share
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {pool.members.map((m) => (
+              <tr key={m.staff_id} className={rowClass}>
+                <td className={cx(cellClass, edge)}>
+                  <span className="font-semibold">{m.name}</span>
+                  {!m.in_pool && <span className="ml-2 text-fg-muted">not in the pool</span>}
+                </td>
+                <td className={cx(cellClass, edge, "text-fg-2")}>{m.role}</td>
+                {hours && (
+                  <td className={cx(cellClass, edge, numericClass)}>
+                    {Math.trunc(m.minutes / 60)}h {String(m.minutes % 60).padStart(2, "0")}m
+                  </td>
+                )}
+                {weights && <td className={cx(cellClass, edge, numericClass)}>{m.weight}</td>}
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={m.taken} tone="muted" />
+                </td>
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={m.share} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollBox>
       <p className="text-sm text-fg-muted">
         {poolWords(pool.rule, pool.total, 0).when}
         {pool.pooled_at ? ` at ${clockText(pool.pooled_at, timezone)}` : ""}. It can't be changed.

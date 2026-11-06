@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483). The
+three report screens at the new density: the dashboard's figures, the
+range and Export as secondary buttons (`sales/RangeButton.tsx`, Audit's
+too), the tables on the shared classes, colour only where it means
+something (the series for charts, a state's ink beside its words), the
+payment card's bars under their words. No retired role left in `sales/`.
+
+**A fix outside the phase: the close no longer fails on a cash-rounded
+bill**, 2026-11-06 (ADR-482). An invoice's cash rounding is booked to a
+"Round off" ledger in its Tally voucher (a debit rounded down, a credit
+up), the day's sales say it in a last column, and the tax register
+values the invoice as printed; any other mismatch is still refused.
+Every invoice's price snapshot now carries the bill's rounding,
+whichever command issues it.
+
 **Phase 19, Task 18c2: Tips kept by whoever took them**, 2026-11-06
 (ADR-481). A fourth tip rule, `kept`: each keeps the tips on their own
 payments, the takers in by the rule, recorded rather than pooled in the

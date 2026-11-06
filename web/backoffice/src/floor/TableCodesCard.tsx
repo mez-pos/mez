@@ -8,6 +8,7 @@ import type { PickupCodeResponse, TableCodeResponse } from "../../../shared/api-
 import { Button, Card, Confirm, Modal, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useVenue } from "../../../shared/use-venue";
 import { CodeSheet } from "./CodeSheet";
 import { RowMenu } from "../RowMenu";
@@ -107,7 +108,7 @@ export function TableCodesCard() {
       )}
 
       {data && data.tables.length > 0 && (
-        <div className="min-h-64 relative overflow-x-auto xl:min-h-0 xl:overflow-visible">
+        <ScrollBox label="Table codes" boxClassName="min-h-64 xl:min-h-0 xl:overflow-visible">
           <table aria-label="Table codes" className={cx(tableClass, "min-w-160")}>
             <thead>
               <tr className="border-b border-line">
@@ -152,7 +153,7 @@ export function TableCodesCard() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       )}
 
       {data && <PickupCode pickup={data.pickup} printable={canPrint(data)} busy={busy} onAct={actPickup} />}

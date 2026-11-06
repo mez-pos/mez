@@ -18,6 +18,7 @@ import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { DietMark } from "../../../shared/ui/DietMark";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useMenu } from "../../../shared/use-menu";
 import { changeText, type Change } from "../dashboard/dashboard-logic";
 import { Nothing, Panel, ReadState } from "../dashboard/Panel";
@@ -164,7 +165,7 @@ function ItemPerformance({ report, prior, against, failed }: ItemPerformanceProp
   const note = costs.data ? costingNote(costs.data) : "";
   return (
     <div>
-      <div className="relative overflow-x-auto">
+      <ScrollBox label="Item performance">
         <table aria-label="Item performance" className={cx(tableClass, "min-w-184")}>
           <thead>
             <tr className="border-b border-line">
@@ -214,7 +215,7 @@ function ItemPerformance({ report, prior, against, failed }: ItemPerformanceProp
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p className="pt-3 text-sm text-fg-muted">
         Net sales are after discounts and before tax. Cost is what the stock ledger moved for the dish, at what the stock cost then.
         {note && <> {note}</>}

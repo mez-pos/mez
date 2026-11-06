@@ -9,6 +9,7 @@ import { Card, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { chipClass } from "../../../shared/ui/StatusChip";
 import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useOnMirror } from "../../../shared/use-mirror";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
@@ -36,9 +37,7 @@ export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTablePro
   return (
     <Card padding="none" className="min-w-0">
       {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside. */}
-      {/* Positioned, so the labels only a screen reader hears, which are absolute, are clipped
-          with the table and do not make the whole page scroll sideways on a phone. */}
-      <div className="min-h-80 relative overflow-x-auto xl:min-h-0 xl:overflow-visible">
+      <ScrollBox label="Devices" boxClassName="min-h-80 xl:min-h-0 xl:overflow-visible">
         <table aria-label="Devices" className={cx(tableClass, "min-w-176")}>
           <thead>
             <tr className="border-b border-line">
@@ -105,7 +104,7 @@ export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTablePro
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </Card>
   );
 }

@@ -10,14 +10,31 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The scroll cue** (ADR-484, Phase 19 Task 18c4a; 2026-11-06). Seen
+  at 390x844 on the scratch copy of the demo venue: every table on every
+  back office screen measured (the 20 wider than their card carry the
+  cue, the ones that fit none), and by eye Devices, Staff with a person
+  chosen, Staff performance (two columns held), the heatmap, the
+  Z-report's By item and Sales by category, at rest, part way and at the
+  end, by day and at night; Tab reaching Devices' box with the ring and
+  the arrows moving it; the cards' corners round, scrolled and not. At
+  1366 the same tables fit, with no region, no tab stop and clear rows;
+  a Z-report row's ring whole. **Left as it is:** at 390 Devices and
+  Staff hold a name column most of the box wide (278 and 257 of 356px),
+  for 18c4b. **Not seen:** the two tables in a modal (Prices to change,
+  Problems in the file) at 390 and scrolled down, Tips' two tables (the
+  demo has no tips), the till's Z-report, and a real phone: Safari's
+  sticky table cells and a thumb's sideways scroll.
+
 - **Sales reports at the new density** (ADR-483, Phase 19 Task 18c3;
   2026-11-06). Seen at 1024, 1366 and 1920 on the scratch copy of the
   demo venue over 30 days: the three tabs and Audit's head, every table,
   the range panel, the export menu. **Not seen:** a range whose days
   before had sales (the demo's start inside the 30 days, so every
   comparison read "Nothing before to compare"), a dish with a cost and a
-  margin, closing stock counts, corrections by more than one person, the
-  phone (Task 18c4), and a CSV downloaded from the new buttons.
+  margin, closing stock counts, corrections by more than one person, and
+  a CSV downloaded from the new buttons. The phone: the scroll cue's
+  entry (ADR-484).
 
 - **A full credit note on a bill rounded down in cash is refused**
   (found 2026-11-06 with ADR-482; ADR-377). **Broken, not mended.** A

@@ -12,6 +12,7 @@ import { initials, roleText } from "../../../shared/auth/format";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { Nothing, Panel } from "../dashboard/Panel";
 import { rangeText } from "./overview-logic";
 import { useReportRange } from "./report-range";
@@ -81,7 +82,7 @@ function Performance({ report }: { report: SalesReport }) {
   const rows = staffLines(report.totals, report.names, report.roles);
   if (rows.length === 0) return <Nothing>Nobody opened a bill or took a tip in these days.</Nothing>;
   return (
-    <div className="relative overflow-x-auto">
+    <ScrollBox label="Staff performance" hold={2}>
       <table aria-label="Staff performance" className={cx(tableClass, "min-w-160")}>
         <thead>
           <tr className="border-b border-line">
@@ -134,7 +135,7 @@ function Performance({ report }: { report: SalesReport }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollBox>
   );
 }
 

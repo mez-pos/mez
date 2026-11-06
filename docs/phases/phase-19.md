@@ -580,23 +580,26 @@ touches it builds that repository too.
     table a layout that fits, nothing off screen without a cue (TECH-30);
     the back office bundle split by route (TECH-29). Split in three
     (2026-11-06). Measured at 390x844 on the scratch copy of the demo
-    venue: no page scrolls sideways, but 24 tables are wider than their
+    venue: no page scrolls sideways, but 20 tables are wider than their
     card and nothing says so. The five whose rows are acted on (Stock
     levels, Staff, Table codes, Printers, Devices) hide their state and
     their actions; the reports' (Sales four with the heatmap, Items and
     inventory three, Staff reports two, Audit's trail, the Z-report's
     five) hide their figures. The bundle is one 680 KB file, 195 KB
     gzipped, with no service worker.
-    - [ ] **18c4a - The scroll cue.** One shared box for a table wider than
+    - [x] **18c4a - The scroll cue.** One shared box for a table wider than
       its card: a shade on each edge that has more beyond it, the first
       column held in place so a row keeps its name as it scrolls, and
       the box reachable by keyboard under its table's name. DataTable,
       every hand-written table and the Z-report's use it; at 390 nothing
-      is off screen without the shade.
+      is off screen without the shade. **Done 2026-11-06 (ADR-484).**
     - [ ] **18c4b - Rows you act on, at 390.** Stock levels, Staff, Table
       codes, Printers and Devices: the name, the state and the row's
       actions in view with no scrolling; what else a row says goes under
-      its name or waits for a wider screen, and nothing is lost.
+      its name or waits for a wider screen, and nothing is lost. Since
+      18c4a their names are held as they scroll, but at 390 the held
+      column is most of the box (Devices 278 of 356px, Staff 257), since
+      each table's minimum width spreads its spare width into it.
     - [ ] **18c4c - The bundle by route (TECH-29).** Each screen its own
       chunk, fetched when first opened, with a quiet line while it comes;
       a chunk that cannot be fetched (from away, the line dropped) says so

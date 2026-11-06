@@ -10,6 +10,7 @@ import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { paperText } from "../paper-logic";
 import { RowMenu } from "../RowMenu";
 import { agoText, connectionText, printsText, problemOf } from "./printers-logic";
@@ -48,7 +49,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
   return (
     <Card padding="none" className="min-w-0">
       {/* Under 1280px it scrolls sideways; kept tall enough there for a row's menu to open inside. */}
-      <div className="min-h-80 relative overflow-x-auto xl:min-h-0 xl:overflow-visible">
+      <ScrollBox label="Printers" boxClassName="min-h-80 xl:min-h-0 xl:overflow-visible">
         <table aria-label="Printers" className={cx(tableClass, "min-w-168")}>
           <thead>
             <tr className="border-b border-line">
@@ -113,7 +114,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </Card>
   );
 }

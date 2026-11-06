@@ -9,6 +9,7 @@ import { useId, type ReactNode } from "react";
 import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { whereOf, type FileProblem } from "./file-logic";
 
 /**
@@ -88,9 +89,10 @@ export function Problems({ line, problems, onChoose }: ProblemsProps) {
   return (
     <>
       <p className="font-semibold text-danger">{line}</p>
-      <div className="max-h-72 overflow-y-auto rounded border border-line">
+      <ScrollBox label="Problems in the file" boxClassName="max-h-72 overflow-y-auto rounded border border-line">
         <table aria-label="Problems in the file" className={tableClass}>
-          <thead className="sticky top-0 bg-raised">
+          {/* Over the held column's cells, which scroll up under it. */}
+          <thead className="sticky top-0 z-3 bg-raised">
             <tr className="border-b border-line">
               <th scope="col" className={headCellClass()}>
                 Where
@@ -113,7 +115,7 @@ export function Problems({ line, problems, onChoose }: ProblemsProps) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p>Fix them in the file and choose it again.</p>
       <div>
         <ChooseFile label="Choose the file again" onChoose={onChoose} />

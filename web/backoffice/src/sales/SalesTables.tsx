@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import type { Group, SalesReport } from "../../../shared/api-types";
 import { Card, EmptyState, InboxIcon, Money } from "../../../shared/ui";
 import { DataTable, type Column } from "../../../shared/ui/DataTable";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useVenueClock } from "../../../shared/use-venue";
 import { dayStartHour } from "../../../shared/venue-clock";
 import type { Sort } from "../../../shared/ui/table-state";
@@ -123,7 +124,7 @@ export function Heatmap({ report, csv }: { report: SalesReport; csv: ReactNode }
         </Card>
       ) : (
         <Card className="flex flex-col gap-3">
-          <div className="relative overflow-x-auto">
+          <ScrollBox label="Bills by weekday and hour">
             <table aria-label="Bills by weekday and hour" className="border-collapse text-sm">
               <thead>
                 <tr>
@@ -164,7 +165,7 @@ export function Heatmap({ report, csv }: { report: SalesReport; csv: ReactNode }
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
           <p className="text-sm text-fg-3">Busiest: {cellText(grid.busiest)}</p>
         </Card>
       )}

@@ -14,6 +14,7 @@ import { Button, buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { chipClass } from "../../../shared/ui/StatusChip";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
 import { dayText, venueDateTime } from "../../../shared/venue-clock";
@@ -62,33 +63,35 @@ export function ZReportsScreen() {
       {first.data && shown && (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_var(--aside)]">
           <Card padding="none" className="min-w-0">
-            <table aria-label="Z-reports" className={tableClass}>
-              <thead>
-                <tr className="border-b border-line">
-                  <th scope="col" className={cx(headCellClass(), "first:pl-4")}>
-                    Report
-                  </th>
-                  <th scope="col" className={headCellClass("right")}>
-                    Total
-                  </th>
-                  <th scope="col" className={cx(headCellClass(), "last:pr-4")}>
-                    <span className="sr-only">Correction</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {pages.map((before, i) => (
-                  <Page
-                    key={before}
-                    before={before}
-                    last={i === pages.length - 1}
-                    chosen={shown.number}
-                    onChoose={choose}
-                    onMore={(next) => setPages((p) => [...p, next])}
-                  />
-                ))}
-              </tbody>
-            </table>
+            <ScrollBox label="Z-reports" boxClassName="pb-1">
+              <table aria-label="Z-reports" className={tableClass}>
+                <thead>
+                  <tr className="border-b border-line">
+                    <th scope="col" className={cx(headCellClass(), "first:pl-4")}>
+                      Report
+                    </th>
+                    <th scope="col" className={headCellClass("right")}>
+                      Total
+                    </th>
+                    <th scope="col" className={cx(headCellClass(), "last:pr-4")}>
+                      <span className="sr-only">Correction</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pages.map((before, i) => (
+                    <Page
+                      key={before}
+                      before={before}
+                      last={i === pages.length - 1}
+                      chosen={shown.number}
+                      onChoose={choose}
+                      onMore={(next) => setPages((p) => [...p, next])}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </ScrollBox>
           </Card>
           <div ref={panel} className="order-first scroll-mt-4 lg:sticky lg:top-4 lg:order-none">
             <DayPanel z={shown} />

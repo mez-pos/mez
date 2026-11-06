@@ -10,6 +10,7 @@ import type { MenuPrices } from "../../../shared/api-types";
 import { Button, Modal, Money, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import type { CsvFile } from "../sales/use-csv-download";
 import { ChooseFile, FileNote, FileSummary, Problems, Step } from "../files/FileParts";
 import { asCsv, exportPath, fileProblem } from "./import-logic";
@@ -188,9 +189,10 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
         <>
           <FileSummary lines={unknown ? [...priceSummary(plan), unknown] : priceSummary(plan)} />
           {free > 0 && <FileNote strong>{freeText(free)}</FileNote>}
-          <div className="max-h-72 overflow-y-auto rounded border border-line">
+          <ScrollBox label="Prices to change" boxClassName="max-h-72 overflow-y-auto rounded border border-line">
             <table aria-label="Prices to change" className={tableClass}>
-              <thead className="sticky top-0 bg-raised">
+              {/* Over the held column's cells, which scroll up under it. */}
+              <thead className="sticky top-0 z-3 bg-raised">
                 <tr className="border-b border-line">
                   <th scope="col" className={headCellClass()}>
                     Item
@@ -232,7 +234,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollBox>
           <p className="text-sm text-fg-muted">Orders already open keep the prices they were rung up at. The next line rung up takes the new one.</p>
           <div>
             <ChooseFile label="Choose another file" onChoose={onChoose} />

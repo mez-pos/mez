@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
 import { focusButton } from "./focus";
+import { ScrollBox } from "./ScrollBox";
 import { SortIcon } from "./icons";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "./table";
 import { nextSort, type Sort } from "./table-state";
@@ -48,7 +49,7 @@ export interface DataTableProps<T> {
 export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSortChange, pagination, loading = false, empty }: DataTableProps<T>) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative overflow-x-auto rounded-card border border-line bg-raised shadow-rest">
+      <ScrollBox label={label} className="rounded-card border border-line bg-raised shadow-rest">
         <table aria-label={label} aria-busy={loading} className={tableClass}>
           <thead>
             <tr className="border-b border-line">
@@ -70,7 +71,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSort
           </tbody>
         </table>
         {rows.length === 0 && !loading && empty}
-      </div>
+      </ScrollBox>
       {pagination && <Pager {...pagination} disabled={loading} />}
     </div>
   );

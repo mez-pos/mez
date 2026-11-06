@@ -9,6 +9,7 @@ import { formatMoney, formatMoneyCompact } from "../../../shared/money";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { methodName } from "../../../shared/zreport/zreport-logic";
 import { axisTicks, topItems } from "../dashboard/dashboard-logic";
 import { Nothing } from "../dashboard/Panel";
@@ -160,36 +161,38 @@ export function TopSelling({ report }: { report: SalesReport }) {
   const top = topItems(report.totals.by_item, topRows);
   if (top.length === 0) return <Nothing>Nothing sold in these days.</Nothing>;
   return (
-    <table aria-label="Top selling items" className={tableClass}>
-      <thead>
-        <tr className="border-b border-line">
-          <th scope="col" className={cx(headCellClass(), edge, "w-8")}>
-            #
-          </th>
-          <th scope="col" className={cx(headCellClass(), edge)}>
-            Item
-          </th>
-          <th scope="col" className={cx(headCellClass("right"), edge)}>
-            Qty
-          </th>
-          <th scope="col" className={cx(headCellClass("right"), edge)}>
-            Sales
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {top.map((g, i) => (
-          <tr key={g.key} className={rowClass}>
-            <td className={cx(cellClass, edge, "text-fg-muted")}>{i + 1}</td>
-            <td className={cx(cellClass, edge, "font-semibold")}>{g.name}</td>
-            <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
-            <td className={cx(cellClass, edge, numericClass)}>
-              <Money amount={g.total} className="font-semibold" />
-            </td>
+    <ScrollBox label="Top selling items" hold={2}>
+      <table aria-label="Top selling items" className={tableClass}>
+        <thead>
+          <tr className="border-b border-line">
+            <th scope="col" className={cx(headCellClass(), edge, "w-8")}>
+              #
+            </th>
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              Item
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Qty
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Sales
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {top.map((g, i) => (
+            <tr key={g.key} className={rowClass}>
+              <td className={cx(cellClass, edge, "text-fg-muted")}>{i + 1}</td>
+              <td className={cx(cellClass, edge, "font-semibold")}>{g.name}</td>
+              <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
+              <td className={cx(cellClass, edge, numericClass)}>
+                <Money amount={g.total} className="font-semibold" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollBox>
   );
 }
 

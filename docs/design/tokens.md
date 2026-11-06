@@ -286,10 +286,13 @@ page padding 24 in the back office, 8 between adjacent tap targets.
 | `shadow-card` | `0 1px 2px rgba(27,25,22,.06)`, with the card's `line` edge | none (`0 0 #0000`): the `line` edge alone |
 | `shadow-modal` | `0 12px 32px rgba(27,25,22,.16)` | `0 12px 32px rgba(0,0,0,.45)` |
 | `shadow-action` | none (`0 0 #0000`) | none (`0 0 #0000`) |
+| `--shadow-edge` | `rgba(27,25,22,.12)` | `rgba(0,0,0,.5)` |
 
 No shadow is written `0 0 #0000`, never `none` (Task 13b2, ADR-446):
 Tailwind puts a shadow and a ring in one `box-shadow` list, and `none` in
-a list voids it, ring and all. One hairline and one shadow for a card, one shadow for a sheet. No glow
+a list voids it, ring and all. `--shadow-edge` is no class: it is the
+scroll cue's shade (`ui/scroll-box.css`, ADR-484), a 16px gradient from it
+to nothing at an edge of a table with more beyond it. One hairline and one shadow for a card, one shadow for a sheet. No glow
 under the primary and no warm maroon shadows: `shadow-action` stays defined
 as nothing so its call sites need no rename. `--scrim` is
 `rgba(27,25,22,.44)`, with no backdrop blur: a full-screen blur is the most
@@ -327,6 +330,11 @@ trims chrome and never text.
   its full 320px. With the list beside the grid, 1024 has room for two.
 - **Below `xl` the kitchen's pass rail becomes a one-line strip** above the
   foot ("On the pass: T3, T11 · Recall").
+- **A table wider than its card scrolls inside `ScrollBox`** (ADR-484),
+  and says so: the column that names a row held in place, a shade on each
+  edge with more of the table beyond it, and the box a region under the
+  table's name that Tab reaches while it scrolls. Never a table cut at its
+  card's edge with nothing to say there is more.
 - **Chrome gives way before content.** Padding, gaps, a photo band and a
   header's height step down on a small screen; text sizes never do.
 - **No decoration on a working screen.** No script lines, taglines, icon
