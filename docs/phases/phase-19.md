@@ -557,7 +557,26 @@ touches it builds that repository too.
   density; Z-reports as a list with the day's exports beside it and tips
   shared equally, by hours or to whoever took them; the owner's phone at
   390 wide gets a layout for every table (TECH-30); the bundle split by
-  route (TECH-29).
+  route (TECH-29). Split in four (2026-11-06): R2's layout is a screen of
+  its own; "to whoever took them" is a fourth tip rule (even, by hours and
+  by role weight exist), which is the domain's, the settings' and the
+  pool's, not a look; Sales reports are three screens; and the phone and
+  the bundle reach every screen.
+  - [ ] **18c1 - Z-reports and Tips.** R2: the list as the back office's
+    table, and beside it the day chosen with its exports and its tips
+    (pooled or not, and the way to pool them); the Z-report and the Tips
+    screen at the new density. No retired role left in `reports/` or
+    `tips/`.
+  - [ ] **18c2 - Tips kept by whoever took them.** A fourth rule beside
+    even, by hours and by role weight: each person keeps the tips on their
+    own payments, nothing shared from anyone else's. The domain with its
+    tests, the setting, the pool's preview and its words.
+  - [ ] **18c3 - Sales reports.** The overview, Items and inventory, and
+    Staff at the new density; the range a button, not a pill (Audit's
+    too). No retired role left in `sales/`.
+  - [ ] **18c4 - The phone and the bundle.** At 390 wide every back office
+    table a layout that fits, nothing off screen without a cue (TECH-30);
+    the back office bundle split by route (TECH-29).
 - [ ] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
   and every table at 768; the table detail and the bill on the new kit.
 - [ ] **Task 20 - The guest and setup.** The guest app on the one face

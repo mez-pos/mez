@@ -69,14 +69,12 @@ monospaced face), the links in ink.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c: Back office: Reports and Z-reports.**
-Reports at the new density (their DataTables have it since 18a1, the
-head's range is still a pill: `sales/RangePill.tsx`, which Audit shares);
-Z-reports as a list with the day's exports beside it and tips shared
-equally, by hours or to whoever took them; the owner's phone at 390 wide
-gets a layout for every table (TECH-30); the bundle split by route
-(TECH-29). Read the phase file's Task 18c, `docs/design/tokens.md` and
-`backoffice-reports.md`; it may split.
+alongside: **Phase 19, Task 18c1: Z-reports and Tips** (18c is split in
+four: Z-reports and Tips; tips kept by whoever took them; Sales reports;
+the phone and the bundle). R2: the Z-reports list as the back office's
+table with the chosen day's exports and tips beside it; the Z-report and
+Tips at the new density. Read the phase file's Task 18c,
+`docs/design/tokens.md`, `zreport.md` and `tips.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
