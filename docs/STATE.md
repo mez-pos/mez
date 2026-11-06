@@ -50,17 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06 (ADR-487).
-No greeting or promo; up to three "needs you" cards (food at the pass, a
-phone asking to order, a table to clear), each one tap from its table;
-every table the till's own tile (`TableTile`, exported) under the till's
-segmented control (`floor/segment.ts`); all twelve in view at 1024x768.
-The server says each table's food on the pass (`order.Pass`,
-`State.WaitingAtThePass`, `at_pass` on the live floor), and the requests
-sheet's open state is the terminal context's, so the phone card opens it.
-Before it, **Phase 19, Task 18c4c: The bundle by route**, 2026-11-06
-(ADR-486), which finished Task 18c: the back office boots with the
-dashboard (100.7 KB gzipped, from 191.8), every other screen fetched.
+**Phase 19, Task 19b: Seating and the table (W2, W3)**, 2026-11-06
+(ADR-488). The seat sheet: ten keys and "Seat 4 and take the order". A
+table's screen: a head with its state, Late and who is there; the items
+course by course, each saying Served, Ready at the pass, With the kitchen,
+To send or Held (Fire beside it), one Send for what waits; the pass card,
+the folded totals, Print bill, Take payment, Move and Join as equals, and
+Add to the order the one primary. The old Order status steps are gone.
+Before it, **Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06
+(ADR-487): "needs you" cards, the till's tiles, `at_pass` on the live floor.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,15 +73,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 19b: Seating and the table (W2, W3).** The
-seat sheet with ten number keys and two buttons that say what happens;
-the table course by course with each course's state, Fire on a held one,
-food at the pass as the one green card (`at_pass` is on the live floor
-since 19a), the total, Print bill, Take payment, Move and Join as equals,
-Add to the order the primary. Read the phase file's Task 19,
-`tokens.md`, `waiter-table.md`, and the comps `#W2` and `#W3`. A fresh
-demo venue (`mez setup -demo-menu`) walks better than the old scratch
-copy, whose tables all hold piles of open orders.
+alongside: **Phase 19, Task 19c: The bill (W5).** The lines and To
+collect on the left; how they are paying as four tiles (Card, UPI, Cash,
+Split), the tip said once as a segmented control, the amount to key on the
+card machine at the total's size with the tip in it, and a button that
+says what happened ("Card went through · mark paid"). `WaiterBill.tsx`
+(516 lines, and the one lint warning in the waiter), `BillCollect.tsx`,
+`BillShares.tsx`. Read the phase file's Task 19, `tokens.md`,
+`waiter-bill.md`, and the comp `#W5`. Walk on a fresh demo venue
+(`mez setup -demo-menu`); its dishes with a required choice (size, sugar,
+milk) need one to be rung up over the API.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

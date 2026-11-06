@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06 (ADR-487).
+No greeting or promo; up to three "needs you" cards (food at the pass, a
+phone asking to order, a table to clear), each one tap from its table;
+every table the till's own tile under the till's segmented control; all
+twelve in view at 1024x768. The server says each table's food on the pass
+(`order.Pass`, `at_pass` on the live floor).
+
 **Phase 19, Task 18c4c: The bundle by route**, 2026-11-06 (ADR-486),
 which finished Task 18c. The back office boots with its shell, the
 sign-in screens and the dashboard (100.7 KB of script gzipped, from

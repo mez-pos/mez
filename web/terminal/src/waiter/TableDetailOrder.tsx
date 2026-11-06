@@ -1,38 +1,40 @@
-// The table's own screen with its order (T03), in three columns: the table and
-// its notes, the items, and where the order stands with what to do next.
+// A table's own screen with its order (W3, Phase 19 Task 19b, ADR-488): its
+// name, where it is in its turn and how late, who is there since when; the
+// items course by course; and beside them the food at the pass, the total,
+// four equal actions (Print bill, Take payment, Move, Join) and Add to the
+// order, the one primary, at the thumb.
 //
-// Left out, as nothing feeds them before the guest channel (phase 11): Guest QR
-// orders, the items' "Rohan" and "QR" tabs and chips (a line does not say who
-// rang it up), and the bell. Also left out: Preferences, Split Bill and Print
-// KOT (nothing does them from here), Mark as Served (ADR-090 has no such step),
-// and the pencil on the table's name. Transfer and Merge open T06 (MoveTable).
+// Food at the pass is the kitchen's to clear (ADR-180): the card says it, and
+// the waiter takes it to the table. Splitting the bill is the pay screen's.
+// A note and the order's history are in the head, as their own small buttons.
 
-import { orderNumberText } from "../../../shared/order-number";
-import { ArrowLeftRightIcon, GitMergeIcon, InfoIcon, PlusIcon, ReceiptTextIcon, SendIcon, StickyNoteIcon, UsersIcon, UtensilsIcon } from "lucide-react";
+import { ArrowLeftRightIcon, ClockIcon, ConciergeBellIcon, GitMergeIcon, PlusIcon, PrinterIcon, ReceiptTextIcon, StickyNoteIcon } from "lucide-react";
 import { useState } from "react";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
-import { Button } from "../../../shared/ui";
-import { cx } from "../../../shared/ui/cx";
+import { orderNumberText } from "../../../shared/order-number";
+import { Button, StatusChip, useToast } from "../../../shared/ui";
+import { chipClass } from "../../../shared/ui/StatusChip";
+import { tablePaid } from "../../../shared/ui/status";
+import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { useVenue } from "../../../shared/use-venue";
-import type { FloorAction } from "../floor/floor-logic";
-import { toneClasses } from "../floor/tones";
+import { lateOf, type FloorAction } from "../floor/floor-logic";
 import { useTableOrder } from "../floor/use-table-order";
 import { ConfirmSend } from "../register/ConfirmSend";
 import { HistorySheet } from "../register/HistorySheet";
 import { NoteSheet } from "../register/NoteSheet";
 import { failureOf, wordsOf } from "../register/order-messages";
 import { OrderTotals } from "../register/OrderTotals";
-import { courseNamer, guestsText, serviceLabels } from "../register/rail-logic";
+import { billBlock, courseNamer, serviceLabels } from "../register/rail-logic";
 import { sendPlan } from "../register/send-logic";
+import { usePrintBill } from "../register/use-print-bill";
+import { useTerminal } from "../shell/terminal-context";
 import { chargeBlock, chargeLabel } from "../tender/tender-logic";
 import type { MoveMode } from "./move-logic";
 import { MoveTable } from "./MoveTable";
-import { OrderProgress } from "./OrderProgress";
-import { startedText } from "./table-logic";
+import { passText, seatedText } from "./table-logic";
 import { TableItems } from "./TableItems";
-import { cardWords } from "./waiter-logic";
 
 interface TableDetailOrderProps {
   table: LiveTableResponse;
@@ -43,23 +45,23 @@ interface TableDetailOrderProps {
   /** Brings the order to the front on the order screen, off hold if it was held. */
   onAddItems: (held: boolean) => Promise<void>;
   onBill: () => void;
-  /** The floor, to move the party or join tables to it (T06). */
+  /** The floor, to move the party or join tables to it. */
   floor: LiveFloorResponse;
   act: (action: FloorAction) => Promise<void>;
   onMoving: (to: number | null) => void;
 }
 
-const tile =
-  "flex min-h-charge items-center justify-center gap-2 rounded px-3 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40";
-
 export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving }: TableDetailOrderProps) {
-  const { order, loading, error, refetch, send, fire, addNote } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, addNote, printBill } = useTableOrder(orderId);
+  const { ticket } = useTerminal();
   const menu = useMenu();
   const venue = useVenue();
+  const toast = useToast();
   const now = useClock(30_000);
   const [sheet, setSheet] = useState<"note" | "history" | "send" | MoveMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const bill = usePrintBill({ printBill }, (err: unknown) => toast(`Couldn't print the bill: ${wordsOf(err)}`, { tone: "warning" }));
 
   if (!order) {
     return (
@@ -70,139 +72,122 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
     );
   }
 
-  const run = (act: () => Promise<void>) => {
+  const run = (todo: () => Promise<void>) => {
     setBusy(true);
     setFailure(null);
-    act()
+    todo()
       .catch((err: unknown) => setFailure(wordsOf(err)))
       .finally(() => setBusy(false));
   };
+  const timezone = venue?.timezone ?? null;
   const courseName = courseNamer(menu.data?.courses ?? []);
-  const group = cardWords(table);
-  const tone = toneClasses(group.tone);
   const held = order.status === "held";
   const plan = sendPlan(order);
   const block = chargeBlock(order, 0);
-  const billLabel = chargeLabel(order) === "Pay" ? "Bill and pay" : chargeLabel(order);
+  // Print waits as the till's does (ADR-434): never a bill short of what is still being added here.
+  const billShut = billBlock(order, sendWaits ? 1 : 0, bill.printing);
+  const sendShut = held ? "Put aside: Add to the order brings it back to send it." : sendWaits ? "Items rung up on this tablet are still on their way." : null;
   const notes = order.notes.filter((n) => n.scope === "order");
-  const started = startedText(table.since ?? order.opened_at, now, venue?.timezone ?? null);
-  const guests = guestsText(order.covers);
+  const late = lateOf(table, now, ticket.open?.late_after_minutes ?? 20);
+  const seated = seatedText(order.covers, table.since ?? order.opened_at, timezone);
 
   return (
-    <div className="flex min-w-0 flex-1 gap-4 overflow-hidden px-5 py-4">
-      <div className="flex w-74 shrink-0 flex-col gap-3">
-        <section aria-label="Table" className="rounded-card bg-accent p-5 text-accent-fg">
-          <h1 className="font-serif text-total leading-tight text-accent-fg">{title}</h1>
-          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-base">
-            {/* The order's daily number, small beside the table that names it (ADR-426, ADR-431). */}
-            {order.number > 0 && <span className="font-bold tabular-nums">{orderNumberText(order.number)}</span>}
-            {guests && (
-              <span className="inline-flex items-center gap-2">
-                <UsersIcon aria-hidden="true" size={17} />
-                {guests}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-2">
-              <UtensilsIcon aria-hidden="true" size={17} />
-              {serviceLabels[order.service]}
-            </span>
-          </p>
-          {started && <p className="mt-2 font-mono text-sm tabular-nums opacity-80">{started}</p>}
-        </section>
-
-        <div className="flex gap-2.5">
-          <span className={cx("flex min-h-tap flex-1 items-center justify-center gap-2 rounded-pill text-base font-bold", tone.fill, tone.ink)}>
-            <span aria-hidden="true" className={cx("size-2.5 rounded-round", tone.dot)} />
-            {held ? "Saved" : group.label}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-5 py-4 short:py-3">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="font-title text-title leading-tight">{title}</h1>
+        {held ? (
+          // An order put aside to finish later: not the table's turn, its own word.
+          <span className={chipClass("neutral")}>
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-round bg-current" />
+            Saved
           </span>
-          {(order.joined?.length ?? 0) > 0 && (
-            <span className="flex min-h-tap flex-1 items-center justify-center gap-2 rounded-pill border border-line-strong bg-raised text-base font-semibold">
-              <GitMergeIcon aria-hidden="true" size={16} />
-              Merged
-            </span>
-          )}
-        </div>
-
-        <section aria-label="Table notes" className="flex min-h-0 flex-1 flex-col rounded-card border border-line bg-raised p-4">
-          <h2 className="border-b border-line pb-2.5 text-base font-bold text-attention-text">Table Notes ({notes.length})</h2>
-          <ul className="mt-3 min-h-0 flex-1 space-y-3.5 overflow-y-auto">
-            {notes.map((n) => (
-              <li key={n.seq} className="flex gap-2.5">
-                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-tight bg-sunken">
-                  <StickyNoteIcon size={16} />
-                </span>
-                <p className="text-sm leading-snug text-fg">{n.text}</p>
-              </li>
-            ))}
-            {notes.length === 0 && <li className="text-sm text-fg-muted">No notes for this table yet.</li>}
-          </ul>
-          <button
-            type="button"
-            onClick={() => setSheet("note")}
-            className="mt-3 flex min-h-tap w-full items-center justify-center gap-2 rounded-pill border border-dashed border-line-strong text-base font-semibold text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-          >
-            <PlusIcon aria-hidden="true" size={16} />
-            Add note
-          </button>
-          <p aria-hidden="true" className="mt-3 rounded bg-accent-tint p-3 text-center font-script text-xl leading-tight text-fg-2">
-            Great Food,
-            <br />
-            Brighter Days ♡
-          </p>
-        </section>
-      </div>
-
-      <TableItems
-        order={order}
-        courseName={courseName}
-        canFire={!held && !busy}
-        onFire={(course) => run(() => fire(course))}
-        addDisabled={busy || order.status === "closed"}
-        onAddItem={() => run(() => onAddItems(held))}
-      />
-
-      <div className="flex w-75 shrink-0 flex-col gap-3 overflow-y-auto">
-        <OrderProgress order={order} timezone={venue?.timezone ?? null} />
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <button type="button" disabled={block !== null} onClick={onBill} className={cx(tile, "bg-attention-tint text-attention-text")}>
-            <ReceiptTextIcon aria-hidden="true" size={17} />
-            {billLabel}
-          </button>
-          <button type="button" onClick={() => setSheet("history")} className={cx(tile, "border border-line-strong bg-raised hover:bg-raised-high")}>
-            <InfoIcon aria-hidden="true" size={17} />
-            Details
-          </button>
-          <button type="button" onClick={() => setSheet("transfer")} className={cx(tile, "border border-line-strong bg-raised hover:bg-raised-high")}>
-            <ArrowLeftRightIcon aria-hidden="true" size={17} />
-            Transfer
-          </button>
-          <button type="button" onClick={() => setSheet("merge")} className={cx(tile, "border border-line-strong bg-raised hover:bg-raised-high")}>
-            <GitMergeIcon aria-hidden="true" size={17} />
-            Merge
-          </button>
-        </div>
-        {block && order.lines.length > 0 && <p className="-mt-1 text-sm text-fg-muted">{block}</p>}
-
-        <section aria-label="Totals" className="rounded-card border border-line bg-raised p-4">
-          <OrderTotals order={order} currency={order.currency} />
-        </section>
-
-        {failure && (
-          <p role="alert" className="text-base text-danger">
-            {failure}
-          </p>
+        ) : (
+          <StatusChip status={{ kind: "table", status: table.status, paid: tablePaid(table) }} />
         )}
-        <Button
-          variant="primary"
-          size="charge"
-          className="h-16 w-full shrink-0"
-          disabled={busy || held || sendWaits || plan.waiting === 0}
-          onClick={() => setSheet("send")}
-        >
-          <SendIcon aria-hidden="true" size={20} />
-          {plan.waiting > 0 ? `Send to kitchen (${plan.waiting})` : "Sent"}
+        {late && <span className={chipClass("danger")}>Late · {late}</span>}
+        {/* The order's daily number, small beside the table that names it (ADR-426, ADR-431). */}
+        {order.number > 0 && <span className="text-sm tabular-nums text-fg-3">{orderNumberText(order.number)}</span>}
+        <span className="ml-auto text-base text-fg-2">
+          {[seated, order.service === "dine_in" ? null : serviceLabels[order.service]].filter(Boolean).join(" · ")}
+        </span>
+        <Button onClick={() => setSheet("note")}>
+          <StickyNoteIcon aria-hidden="true" size={18} />
+          Note
         </Button>
+        <Button onClick={() => setSheet("history")}>
+          <ClockIcon aria-hidden="true" size={18} />
+          History
+        </Button>
+      </header>
+
+      <div className="flex min-h-0 flex-1 gap-4">
+        <TableItems
+          order={order}
+          atPass={table.at_pass}
+          courseName={courseName}
+          notes={notes}
+          canFire={!held && !busy}
+          onFire={(course) => run(() => fire(course))}
+          toSend={plan.waiting}
+          onSend={sendShut || busy ? null : () => setSheet("send")}
+          sendShut={sendShut}
+        />
+
+        <div className="flex w-rail shrink-0 flex-col gap-3">
+          {/* The pass and the totals scroll if they must; the actions below them never do. */}
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+            {table.at_pass && table.at_pass.dishes > 0 && (
+              // Good news is green: the one thing here a waiter must act on, food to take to the table.
+              <section
+                aria-label="At the pass"
+                className="flex gap-3 rounded-card border border-chip-success-border bg-chip-success-bg p-4 text-chip-success-fg"
+              >
+                <ConciergeBellIcon aria-hidden="true" size={22} strokeWidth={stroke.large} className="shrink-0" />
+                <div className="leading-tight">
+                  <p className="text-base font-semibold">At the pass</p>
+                  <p className="mt-1 text-sm">{passText(table.at_pass, timezone)}</p>
+                </div>
+              </section>
+            )}
+            <section aria-label="Totals" className="rounded-card border border-line bg-raised p-4 shadow-card">
+              <OrderTotals order={order} currency={order.currency} fold />
+            </section>
+          </div>
+
+          <div className="flex shrink-0 flex-col gap-2.5">
+            {/* Why Print or Take payment is shut, when one is; the bill's reason first. */}
+            {order.lines.length > 0 && (billShut ?? block) && <p className="text-sm text-fg-3">{billShut ?? block}</p>}
+            {failure && (
+              <p role="alert" className="text-base text-danger">
+                {failure}
+              </p>
+            )}
+            {/* Four actions, equals; the primary is the order's own. */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button disabled={billShut !== null} onClick={bill.print}>
+                <PrinterIcon aria-hidden="true" size={18} className="shrink-0" />
+                Print bill
+              </Button>
+              <Button disabled={block !== null} onClick={onBill}>
+                <ReceiptTextIcon aria-hidden="true" size={18} className="shrink-0" />
+                {/* A paid order still open is closed, not paid again. */}
+                {chargeLabel(order) === "Pay" ? "Take payment" : chargeLabel(order)}
+              </Button>
+              <Button onClick={() => setSheet("transfer")}>
+                <ArrowLeftRightIcon aria-hidden="true" size={18} className="shrink-0" />
+                Move
+              </Button>
+              <Button onClick={() => setSheet("merge")}>
+                <GitMergeIcon aria-hidden="true" size={18} className="shrink-0" />
+                Join
+              </Button>
+            </div>
+            <Button variant="primary" size="charge" className="w-full" disabled={busy || order.status === "closed"} onClick={() => run(() => onAddItems(held))}>
+              <PlusIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
+              Add to the order
+            </Button>
+          </div>
+        </div>
       </div>
 
       {sheet === "note" && <NoteSheet onSave={(text) => addNote({ scope: "order", text }).then(() => setSheet(null))} onClose={() => setSheet(null)} />}

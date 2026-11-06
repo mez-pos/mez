@@ -1,5 +1,6 @@
-// Transfer and merge (T06): a modal from the table's screen. Transfer moves the
-// party to a free table; Merge joins free tables to it and lets joined ones go.
+// Move and Join (T06, the till's words since Phase 19 Task 19b): a modal from
+// the table's screen. Move takes the party to a free table; Join joins free
+// tables to it and lets joined ones go.
 // The tables are tiles: a free one can be taken, the rest say why not.
 //
 // Left out: the note that guest QR sessions follow the table (phase 11) and
@@ -11,6 +12,7 @@ import { useState } from "react";
 import type { LiveFloorResponse, LiveTableResponse, OrderResponse } from "../../../shared/api-types";
 import { Button, Modal, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { segmentClass, segmentTrack } from "../floor/segment";
 import type { FloorAction } from "../floor/floor-logic";
 import { wordsOf } from "../register/order-messages";
 import { guestsText } from "../register/rail-logic";
@@ -30,8 +32,8 @@ interface MoveTableProps {
 }
 
 const modes: readonly { id: MoveMode; label: string; icon: LucideIcon; hint: string }[] = [
-  { id: "transfer", label: "Transfer", icon: ArrowLeftRightIcon, hint: "Choose the destination table" },
-  { id: "merge", label: "Merge", icon: GitMergeIcon, hint: "Choose free tables to join to this party. Tap a joined one to let it go." },
+  { id: "transfer", label: "Move", icon: ArrowLeftRightIcon, hint: "Choose the destination table" },
+  { id: "merge", label: "Join", icon: GitMergeIcon, hint: "Choose free tables to join to this party. Tap a joined one to let it go." },
 ];
 
 const tileLook = (tile: MoveTile, on: boolean): string => {
@@ -91,7 +93,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
         {guests && ` · ${guests}`}
       </p>
 
-      <div role="group" aria-label="What to do" className="mt-4 inline-flex gap-1 rounded-pill bg-sunken p-1">
+      <div role="group" aria-label="What to do" className={cx("mt-4 inline-flex", segmentTrack)}>
         {modes.map(({ id, label: name, icon: Icon }) => (
           <button
             key={id}
@@ -102,10 +104,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
               setPicked([]);
               setFailure(null);
             }}
-            className={cx(
-              "inline-flex min-h-tap items-center gap-2 rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-              mode === id ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
-            )}
+            className={segmentClass(mode === id)}
           >
             <Icon aria-hidden="true" size={17} />
             {name}
@@ -131,7 +130,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
                   !pickable && "opacity-60",
                 )}
               >
-                <span className="font-serif text-lg leading-none">{tile.table.name}</span>
+                <span className="font-title text-lg leading-none">{tile.table.name}</span>
                 <span className={cx("text-sm font-semibold", tile.state === "free" ? "text-chip-success-fg" : "text-fg-muted")}>{tile.word}</span>
               </button>
             </li>

@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Seating and a table's screen** (ADR-488, Phase 19 Task 19b;
+  2026-11-06). Seen on a fresh demo venue as Kabir at 1024x768, 1366x768
+  and at night: a table with a note, a coffee served and dosas on the pass
+  ("1 · First, Ready at the pass") and a tart held ("2 · Dessert, Held",
+  Fire dessert, then With the kitchen); a late table with two items to
+  send and one Send opening the confirm sheet; Print bill saying no
+  printer is set up; Move opening on Move and Join; the seat sheet's keys,
+  10+ and its stepper, Seat only, and as a side panel with a mouse at 1366;
+  a course whose dishes the boards had let go saying Served with no card,
+  and one just up saying Ready at the pass beside its card. **Not seen:** a long order scrolling at
+  768 tall, a paid order still open (Take payment's words), a joined party
+  ("Table T4 + T7"), an order held and resumed by Add to the order, a
+  printer printing the bill, a real tablet.
+
 - **The waiter's home** (ADR-487, Phase 19 Task 19a; 2026-11-06). Seen
   on a fresh demo venue (`mez setup -demo-menu`) as Kabir, the waiter, at
   1024x768, 1366x768, 1920x1080 and at night: the floor set up through

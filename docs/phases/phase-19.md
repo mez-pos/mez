@@ -629,7 +629,7 @@ touches it builds that repository too.
     **Done 2026-11-06 (ADR-487).** The tiles are the till's own
     (`TableTile`), `TableCard.tsx` is gone, and the server says each
     table's food on the pass (`at_pass`).
-  - [ ] **19b - Seating and the table (W2, W3).** The seat sheet from the
+  - [x] **19b - Seating and the table (W2, W3).** The seat sheet from the
     thumb's edge, ten number keys (10+ the last) and two buttons that say
     what happens ("Seat only", "Seat 4 and take the order"); the table
     course by course, each course's state (Served, Ready at the pass,
@@ -637,7 +637,8 @@ touches it builds that repository too.
     the total with the GST in it, Print bill, Take payment, Move and Join
     as equals and Add to the order the primary. `SeatTable.tsx`,
     `TableDetail.tsx`, `TableDetailOrder.tsx`, `TableItems.tsx`,
-    `OrderProgress.tsx`, `MoveTable.tsx`.
+    `OrderProgress.tsx`, `MoveTable.tsx`. **Done 2026-11-06 (ADR-488).**
+    `OrderProgress.tsx` is gone; each course says where it stands.
   - [ ] **19c - The bill (W5).** The lines and To collect on the left; how
     they are paying as four tiles (Card, UPI, Cash, Split), the tip as a
     segmented control (No tip, 5%, 10%, Other) said once, the amount to key

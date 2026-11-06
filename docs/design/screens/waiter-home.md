@@ -84,7 +84,7 @@ view under the filter and the three cards, in three rows and two.
 | **Ready to clear** | Asks "Clear Table T5?" | | Confirmed, the card goes and the tile turns Free |
 | Search | Finds tables by name; "t 10" finds "T10" | | |
 | A tile with one order | Opens the table's screen | | `waiter-table.md` |
-| A free table's tile | Opens **Seat Table T4**: "This table is free. It seats 4.", Guests on a stepper, **Seat and order** (the primary) and **Seat 4 guests** | `order.opened` | Seat and order goes to the order screen; Seat stays here |
+| A free table's tile | Opens **Seat Table T7**, a sheet from the thumb's edge (W2, ADR-488): "Seats 6. How many are sitting down?", ten keys (1 to 9, and **10+** with a stepper from ten), **Seat only** and **Seat 4 and take the order** (the primary) | `order.opened` | Seat and take the order goes to the order screen; Seat only stays here |
 | A tile to clear | Asks "Clear Table T4?" | | Confirmed, the tile turns Free |
 | A joined table's tile | Stands for the party's own table | | |
 | A table with several orders | Opens Tables with it picked | | Its panel asks which |

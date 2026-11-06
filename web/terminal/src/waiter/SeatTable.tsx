@@ -1,12 +1,17 @@
-// Seating a party from the waiter's home (ADR-171): how many guests, then "Seat
-// and order", which goes on to the menu with the table's order in front, or
-// plain "Seat", which leaves the order for later. The same two choices as the
-// floor's panel, with the waiter's usual one in green.
+// Seating a party from the waiter's home (W2, Phase 19 Task 19b, ADR-488): a
+// sheet from the thumb's edge, how many are sitting down as ten big keys (a
+// key beats a stepper tapped four times), and two buttons that say what
+// happens: "Seat 4 and take the order" goes on to the menu with the table's
+// order in front, "Seat only" stays on the floor (ADR-171). A party of more
+// than nine takes 10+, and a stepper beside it from ten up.
 
 import { ArrowRightIcon } from "lucide-react";
 import { useState } from "react";
 import type { LiveTableResponse } from "../../../shared/api-types";
-import { Button, Modal, Qty } from "../../../shared/ui";
+import { Button, Qty, Sheet } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
+import { radioGroup } from "../../../shared/ui/radio-group";
 import { startingCovers } from "../floor/floor-logic";
 import { wordsOf } from "../register/order-messages";
 
@@ -16,6 +21,10 @@ interface SeatTableProps {
   onSeat: (covers: number, thenOrder: boolean) => Promise<void>;
   onClose: () => void;
 }
+
+/** The keys: one to nine, then 10+ for a bigger party. */
+const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const most = 99;
 
 export function SeatTable({ table, onSeat, onClose }: SeatTableProps) {
   const [covers, setCovers] = useState(() => startingCovers(table.seats));
@@ -32,32 +41,57 @@ export function SeatTable({ table, onSeat, onClose }: SeatTableProps) {
   };
 
   return (
-    <Modal
+    <Sheet
       open
       onClose={onClose}
       title={`Seat Table ${table.name}`}
+      holdsForm
       footer={
-        <div className="flex w-full flex-col gap-3">
-          <Button variant="primary" size="charge" className="w-full" disabled={busy} onClick={() => seat(true)}>
-            Seat and order
-            <ArrowRightIcon aria-hidden="true" size={18} />
+        <div className="flex w-full flex-wrap gap-3">
+          <Button size="charge" disabled={busy} onClick={() => seat(false)}>
+            Seat only
           </Button>
-          <Button className="w-full" disabled={busy} onClick={() => seat(false)}>
-            Seat {covers} {covers === 1 ? "guest" : "guests"}
+          <Button variant="primary" size="charge" className="grow" disabled={busy} onClick={() => seat(true)}>
+            Seat {covers} and take the order
+            <ArrowRightIcon aria-hidden="true" size={18} />
           </Button>
         </div>
       }
     >
-      <p>This table is free. It seats {table.seats}.</p>
-      <div className="mt-5 flex items-center justify-between gap-4">
-        <span className="text-base font-semibold text-fg">Guests</span>
-        <Qty value={covers} onChange={setCovers} label="Guests" bounds={{ min: 1, max: 99 }} />
+      <p className="text-base text-fg-2">Seats {table.seats}. How many are sitting down?</p>
+      {/* A keypad, so a fixed count of keys a row: five, as a hand reaches them. */}
+      <div role="radiogroup" {...radioGroup} aria-label="Guests" className="mt-4 grid grid-cols-5 gap-2.5">
+        {keys.map((n) => {
+          const on = n === 10 ? covers >= 10 : covers === n;
+          return (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setCovers(n === 10 ? Math.max(covers, 10) : n)}
+              className={cx(
+                "flex min-h-charge items-center justify-center rounded-button text-xl font-semibold tabular-nums",
+                focusButton,
+                on ? "bg-accent text-accent-fg" : "bg-sunken text-fg hover:bg-raised-high",
+              )}
+            >
+              {n === 10 ? "10+" : n}
+            </button>
+          );
+        })}
       </div>
+      {covers >= 10 && (
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <span className="text-base font-semibold text-fg">Guests</span>
+          <Qty value={covers} onChange={setCovers} label="Guests, ten or more" bounds={{ min: 10, max: most }} />
+        </div>
+      )}
       {failure && (
         <p role="alert" className="mt-4 text-base text-danger">
           {failure}
         </p>
       )}
-    </Modal>
+    </Sheet>
   );
 }

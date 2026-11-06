@@ -97,7 +97,7 @@ export function WaiterHome() {
       // The register tile's floor: four across at 1024, five at 1366 (tokens.md, Layout).
       <ul aria-label="Tables" className="grid grid-cols-[repeat(auto-fill,minmax(var(--tile),1fr))] gap-3">
         {shown.map((t) => (
-          <li key={t.id} className="flex h-31 short:h-28">
+          <li key={t.id} className="flex h-31 short:h-30">
             <TableTile table={t} now={now} lateAfter={lateAfter} names={names} wants={wanting.has(t.id)} onTap={() => openTable(t)} />
           </li>
         ))}

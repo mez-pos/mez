@@ -1,62 +1,66 @@
-# Waiter: a table, and Transfer and merge
+# Waiter: a table, and Move and Join
 
-One table's own screen: who is at it, what they ordered and where it stands in
-the kitchen, and what to do next. Built from T03 and T06 in the rebuild's Task
-13 (ADR-169 to ADR-171). `web/terminal/src/waiter/TableDetail.tsx`,
-`TableDetailOrder.tsx`, `TableItems.tsx`, `OrderProgress.tsx`,
-`MoveTable.tsx`, `table-logic.ts`, `move-logic.ts`. At `/waiter/table/:id`.
-The top bar there is **Back** alone (`terminal-shell.md`).
+One table's own screen: who is at it, what they ordered and where each
+course stands in the kitchen, and what to do next. Built from T03 and T06 in
+the rebuild's Task 13 (ADR-169 to ADR-171), redrawn from W3 in Phase 19 Task
+19b (ADR-488). `web/terminal/src/waiter/TableDetail.tsx`,
+`TableDetailOrder.tsx`, `TableItems.tsx`, `MoveTable.tsx`, `table-logic.ts`,
+`move-logic.ts`. At `/waiter/table/:id`. The top bar there is **Back**
+alone (`terminal-shell.md`).
 
 ## Purpose
 
-Standing at a table, know what has reached the kitchen and what has not, and
-send, bill or move the party without leaving it.
+Standing at a table, know what has reached the kitchen and what is waiting
+at the pass, and fire, send, bill or move the party without leaving it.
 
 ## Layout
 
-Three columns under the bar; only the notes and the items scroll.
+A head, then two columns; the items scroll.
 
-- **Left, 296px:**
-  - **The table**, a green card: "Table T4" (or "Table T4 + T7") in the
-    serif, the order's daily number small beside it ("#0142", ADR-431: a
-    dine-in order is named by its table, and carries its number), the
-    guests, how it is served, and "Started 7:14 PM · 1h 12m".
-  - Its group as a pill in its tone (**Occupied**, **Needs Bill**, or
-    **Saved** for an order on hold), and **Merged** beside it for a joined
-    party.
-  - **Table Notes (2):** each note on the order, and **Add note**; a script
-    line under them.
-- **Middle, the rest:** a card.
-  - **All items (8)** as a green pill, and **Group by course**, a toggle, on
-    to start.
-  - By course: each course with an icon, its name and count, a chip (With
-    the kitchen, To send, Held), and **Fire** on the next one held back.
-    Each line: its quantity, name, choices, a chip (**Ready**, on the pass
-    or done by the kitchen ahead of its ticket, ADR-449; **Served**, taken
-    from the pass to the table, quiet, ADR-452; **In the kitchen**, **Not
-    sent**) and what it comes to. A course all served says **Served**.
-    Ungrouped: the same lines as one list.
-  - **Add item** along the foot.
-- **Right, 300px:**
-  - **Order status**, with a "Live" pill: five steps, each done (green),
-    where the order is now (mustard, ringed) or not reached: **Order
-    placed**, **Sent to kitchen**, **In preparation**, **Ready to serve**,
-    **Served** (ADR-452), each with a time where the order has one and a
-    line of detail ("3 items", "2 items to send", "2 items at the pass",
-    "Nothing served yet"). A dish served is neither in preparation nor at
-    the pass.
-  - Four tiles: **Bill and pay** (terracotta tint), **Details**,
-    **Transfer**, **Merge**. Under them, why the bill is shut when it is.
-  - The totals, tax by tax.
-  - **Send to kitchen (3)** (the primary, 56px), or "Sent".
+- **The head:** "Table T4" (or "Table T4 + T7" for a joined party) at the
+  title's size; the table's state as the till's chip (**Ordered**,
+  **Seated**, **Paying**, **Paid**), or **Saved** for an order put aside;
+  **Late · 1h 07m** in red past the venue's minutes; the order's daily
+  number small ("#0142", ADR-431); at the right "4 guests · seated 7:14 PM"
+  (and how it is served, for an order not eaten in), **Note** and
+  **History**.
+- **The items, a card, the rest of the width:**
+  - The order's notes first, each a mustard box.
+  - "2 items still to send" with **Send to kitchen**, while any wait, held at
+    the top as the items scroll: a Send sends everything waiting, so it is the
+    order's, not a course's. Shut, it says why ("Put aside: Add to the order
+    brings it back to send it.", or items rung up here still on their way).
+  - Course by course: "1 · First" in the small capitals ("Items" for an
+    order with no courses, "No course" for the lines without one beside
+    courses), and a chip for where the course stands (ADR-488): **Served**
+    (quiet), **Ready at the pass** (green, every dish of it a station makes
+    up or served, up being on the pass as the server says it, the table's
+    `at_pass`), **With the kitchen**, **To send** (mustard), **Held** (blue)
+    with **Fire Dessert** beside it on the next course held back; no chip for
+    a course nothing of which a station makes. A dish the boards have let go
+    is served. Each line: "2×", its name, its choices under it, what it comes
+    to; a line marked **Ready** or **Served** where it is ahead of its
+    course.
+- **The right column, the rail's width (`w-rail`):**
+  - **At the pass**, a green card while food of the order waits there:
+    "Ready since 7:48 PM · 2 dishes" (the live floor's `at_pass`, ADR-487).
+    It is the kitchen's to clear (ADR-180); the card says it.
+  - The totals, folded: "7 items · incl. GST ₹59.05" and the total. These
+    two scroll if they must; what follows never does.
+  - Why Print or Take payment is shut, when one is ("Resume this order to
+    print its bill.", "Wait for every item to be added."); then four equals:
+    **Print bill** (the till's rules, ADR-434), **Take payment** (or **Close
+    order**, **Invoice and close**, for an order paid and still open),
+    **Move**, **Join**; and **Add to the order**, the one primary, 56px.
 
-## Transfer and merge (T06)
+## Move and Join (T06)
 
 A modal, "Move Table T4", with "8 items · ₹2,445.00 · 6 guests" under the
 title.
 
-- **Transfer** and **Merge** as a segmented control; it opens on whichever
-  tile was tapped.
+- **Move** and **Join** as the till's segmented control (`floor/segment.ts`,
+  the till's words for them, ADR-488); it opens on whichever button was
+  tapped.
 - A line saying what to pick: "Choose the destination table", or "Choose free
   tables to join to this party. Tap a joined one to let it go."
 - **Every other table as a tile**, area by area: its name and a word. A free
@@ -72,8 +76,8 @@ title.
 - `GET /api/v1/orders/{id}`, read afresh on opening and kept current by the
   stream.
 - `GET /api/v1/menu` for the courses' names; `GET /api/v1/venue` for the
-  zone.
-- The order's `.../send`, its course's fire, and `.../notes`.
+  zone; the venue's late minutes from the open ticket.
+- The order's `.../send`, its course's fire, `.../notes` and `.../bill`.
 - Move: `POST /api/v1/orders/{id}/table` `{from, to}`. Join and let go:
   `.../tables/join` and `.../tables/part`, one request for each table, in
   turn.
@@ -83,15 +87,15 @@ title.
 | Action | Does | Emits | Then |
 |---|---|---|---|
 | Back | The tables | | |
-| Add note | The order's note sheet | `note.added` | Listed under Table Notes |
-| Group by course | Toggles the grouping | | |
-| Fire | Fires that course | `course.fired` | |
-| Add item | Brings the order to the order screen, off hold if it was saved | `order.resumed` if saved | `waiter-order.md`; its back arrow returns here |
-| Send to kitchen (3) | Opens Confirm and send | `ticket.sent` on sending | `waiter-order.md` |
-| Bill and pay | Opens the bill | | `waiter-bill.md`. Reads **Invoice and close** or **Close order** for a paid order still open |
-| Details | The order's history sheet | | |
-| Transfer, a free table, Move to T5 | Moves the party | `order.table_changed` | This screen follows it to T5 |
-| Merge, tiles, Join | Joins or lets go, a table at a time | `order.tables_joined`, `order.tables_parted` | The title reads "Table T4 + T5", with Merged |
+| Note | The order's note sheet | `note.added` | A box at the head of the items |
+| History | The order's history sheet | | |
+| Fire dessert | Fires that course | `course.fired` | The course says With the kitchen |
+| Send to kitchen | Opens Confirm and send | `ticket.sent` on sending | The courses say With the kitchen |
+| Print bill | Prints the bill | `bill.printed` | "The bill is on its way to the printer.", or why not |
+| Take payment | Opens the bill | | `waiter-bill.md`. Reads **Close order** or **Invoice and close** for an order paid and still open |
+| Move, a free table, Move to T5 | Moves the party | `order.table_changed` | This screen follows it to T5 |
+| Join, tiles, Join | Joins or lets go, a table at a time | `order.tables_joined`, `order.tables_parted` | The title reads "Table T4 + T5" |
+| Add to the order | Brings the order to the order screen, off hold if it was saved | `order.resumed` if saved | `waiter-order.md`; its back arrow returns here |
 
 ## States
 
@@ -111,31 +115,45 @@ title.
 
 ## Constraints
 
-- Colour and a word on every chip and step.
-- The tiles are 56px; Send to kitchen is 56px; everything else 48px or more.
-- One green commit: Send to kitchen. Bill and pay is the terracotta tint.
+- Colour and a word on every chip.
+- Add to the order is 56px; everything else 48px or more.
+- One primary: Add to the order. Print bill, Take payment, Move and Join are
+  equals.
 - Lines are read here and changed on the order screen.
 - A note keeps neither a time nor a name, so none is shown.
 
 ## Reference
 
-`mez Tablet Waiter.dc.html`, T03 Table Detail (line 247) and T06 Transfer
-Merge (line 489). Left out, and why:
+W3 in `new-claude-design/mez Waiter Tablet.dc.html` (not in the
+repository); before it T03 Table Detail (line 247) and T06 Transfer Merge
+(line 489) in `mez Tablet Waiter.dc.html`. From W3, changed, and why
+(ADR-488):
+
+- **"At the pass", not "Mains are at the pass":** a table's food on the pass
+  is any station's and any course's.
+- **Fire is a secondary button**, not W3's dark one: one primary on a
+  screen.
+- **Send to kitchen** stays, though W3 draws no order still to send: a line
+  rung up and not sent has to go from somewhere.
+- **Note and History** in the head: W3 has neither, and both were here.
+- **The old Order status steps** (Placed, Sent, In preparation, Ready,
+  Served) are gone: each course says where it stands.
+
+From T03, left out, and why:
 
 - **Guest QR orders, the "Rohan" and "QR Order" tabs, the QR chip on a line,
   and "(5 waiter, 3 QR)":** nothing feeds them before the guest channel
   (phase 11), and a line does not say who rang it up.
 - **Preferences, Split bill, Print KOT, and the pencil on the name:** nothing
   does them from here. A split is made on the bill.
-- **Mark as Served, and the Completed step:** no such step is kept
-  (ADR-090).
+- **Mark as Served:** the pass is the kitchen's to clear (ADR-180); the
+  expo or the kitchen serves it (ADR-452).
 - **"~6 min" on In preparation:** nothing estimates it.
 - **A note's time and author.**
 - **"Guest QR sessions follow the table"** in the modal: phase 11. **Notify
   the kitchen of the new table number:** the kitchen's board reads the table
   from the order, so it follows untold.
 
-Changed: "Request Bill" is **Bill and pay**, since the waiter takes the
-payment. The design's "Active" pill is the table's group, **Occupied**. Its
-second "Course view" button under the items is the Group by course toggle
-above them.
+Changed then: "Request Bill" became **Take payment**, since the waiter
+takes the payment, and **Print bill** prints one for the guests to read
+first.

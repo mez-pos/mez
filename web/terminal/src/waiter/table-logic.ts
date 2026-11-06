@@ -1,12 +1,12 @@
-// What the table's own screen works out (T03): whether a table has one order to
-// show, where that order stands with the kitchen, and when the party sat down.
-// The counts are read from the order's lines and kitchen tickets, as the server
-// projects them (ADR-089, ADR-090).
+// What the table's own screen works out (W3, Phase 19 Task 19b, ADR-488):
+// whether a table has one order to show, where each of its courses stands
+// with the kitchen, and when the party sat down. Read from the order's lines
+// and kitchen tickets, as the server projects them (ADR-089, ADR-090).
 
 import type { LiveTableResponse, OrderResponse } from "../../../shared/api-types";
+import type { ChipTone } from "../../../shared/ui";
 import { clockText } from "../../../shared/venue-text";
-import { readyLines, servedLines } from "../register/send-logic";
-import { elapsed } from "../register/ticket-time";
+import type { CourseGroup } from "../register/send-logic";
 import { route } from "../shell/routes";
 
 /**
@@ -19,85 +19,99 @@ export function detailOrder(t: LiveTableResponse): string | null {
   return t.orders.length === 1 ? (t.orders[0] ?? null) : null;
 }
 
-export interface ProgressStep {
-  readonly key: "placed" | "sent" | "preparing" | "ready" | "served";
-  readonly label: string;
-  readonly detail: string;
-  /** Done, where the order is now, or not reached. */
-  readonly state: "done" | "now" | "todo";
-  /** When it happened, where the order says. */
-  readonly at?: string;
-}
-
-const items = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
-
-/** The order's way through the kitchen, step by step, for "Order status". */
-export function orderProgress(order: OrderResponse): ProgressStep[] {
-  const lines = order.lines.filter((l) => l.status !== "voided");
-  const atPass = readyLines(order);
-  const sent = lines.filter((l) => l.sent);
-  const toSend = lines.filter((l) => !l.sent && (l.station ?? "") !== "").length;
-  const ready = sent.filter((l) => atPass.has(l.id)).length;
-  // On the pass is a bumped ticket's; a dish done ahead of its ticket is ready, not there yet (ADR-449).
-  const bumped = new Set(order.tickets.filter((t) => t.status === "ready").flatMap((t) => t.line_ids));
-  const onPass = sent.filter((l) => bumped.has(l.id)).length;
-  // Served is the expo's, from the pass to the guest (ADR-452): no longer made, nor waiting to be taken.
-  const servedIds = servedLines(order);
-  const served = sent.filter((l) => servedIds.has(l.id)).length;
-  const servedTickets = order.tickets.filter((t) => t.status === "collected");
-  const lastServed = servedTickets.reduce<string | undefined>(
-    (max, t) => (t.served_at && (max === undefined || t.served_at > max) ? t.served_at : max),
-    undefined,
-  );
-  const preparing = sent.length - ready - served;
-  const firstSent = order.tickets.reduce<string | undefined>((min, t) => (min === undefined || t.at < min ? t.at : min), undefined);
-
-  return [
-    {
-      key: "placed",
-      label: "Order placed",
-      detail: lines.length > 0 ? items(lines.length) : "Nothing ordered yet",
-      state: lines.length > 0 ? "done" : "todo",
-      ...(lines.length > 0 ? { at: order.opened_at } : {}),
-    },
-    {
-      key: "sent",
-      label: "Sent to kitchen",
-      detail: sent.length > 0 ? items(sent.length) : toSend > 0 ? `${items(toSend)} to send` : "Nothing sent yet",
-      state: sent.length > 0 ? "done" : toSend > 0 ? "now" : "todo",
-      ...(sent.length > 0 && firstSent ? { at: firstSent } : {}),
-    },
-    {
-      key: "preparing",
-      label: "In preparation",
-      detail: preparing > 0 ? items(preparing) : "Nothing in preparation",
-      state: preparing > 0 ? "now" : ready + served > 0 ? "done" : "todo",
-    },
-    {
-      key: "ready",
-      label: "Ready to serve",
-      detail: ready === 0 ? "Nothing at the pass" : onPass === ready ? `${items(ready)} at the pass` : `${items(ready)} ready`,
-      state: ready + served > 0 ? "done" : "todo",
-    },
-    {
-      key: "served",
-      label: "Served",
-      detail: served > 0 ? items(served) : "Nothing served yet",
-      state: served > 0 ? "done" : "todo",
-      ...(served > 0 && lastServed ? { at: lastServed } : {}),
-    },
-  ];
-}
-
 /** "7:14 PM", in the venue's zone. */
 export function timeText(at: string, timezone: string | null): string {
   return clockText(new Date(at), timezone).split(" · ")[1] ?? "";
 }
 
-/** "Started 7:14 PM · 1h 12m", or null for a table with no time. */
-export function startedText(since: string | undefined, now: number, timezone: string | null): string | null {
-  if (!since) return null;
-  return `Started ${timeText(since, timezone)} · ${elapsed(since, now, 0).text}`;
+/** The table's line in its head (W3): "4 guests · seated 7:14 PM", either part left out with nothing to say. */
+export function seatedText(covers: number, since: string | undefined, timezone: string | null): string {
+  const guests = covers > 0 ? `${covers} ${covers === 1 ? "guest" : "guests"}` : null;
+  return [guests, since ? `seated ${timeText(since, timezone)}` : null].filter(Boolean).join(" · ");
+}
+
+/** Where the dishes of bumped tickets are, as the server and the kitchen's boards have it. */
+export interface PassLines {
+  /** On the pass: a bumped ticket the boards still show. */
+  readonly onPass: ReadonlySet<number>;
+  /** Bumped and gone from the boards: on the pass longer than their recall window, so taken (the server's `offThePass`). */
+  readonly gone: ReadonlySet<number>;
+}
+
+/**
+ * The lines on the pass, and the lines gone from it. On the pass is a
+ * ticket the kitchen has bumped, not a dish a cook has marked done on a
+ * ticket still being made (ADR-449), and only while the boards show it: the
+ * table's own `at_pass`, the server's word (ADR-487), is when the earliest
+ * dish still there went up, so a bumped ticket from before it, or every one
+ * when the table has none, is gone. No window is kept here to drift from
+ * the server's.
+ */
+export function passLines(order: Pick<OrderResponse, "tickets">, atPass: { readonly since: string } | undefined): PassLines {
+  const since = atPass ? Date.parse(atPass.since) : Number.POSITIVE_INFINITY;
+  const onPass = new Set<number>();
+  const gone = new Set<number>();
+  for (const t of order.tickets) {
+    if (t.status !== "ready") continue;
+    const there = t.ready_at !== undefined && Date.parse(t.ready_at) >= since;
+    for (const id of t.line_ids) (there ? onPass : gone).add(id);
+  }
+  return { onPass, gone };
+}
+
+/**
+ * A course as the table says it (W3, ADR-488): the order's own groups
+ * (`courseGroups`), with Ready at the pass once every dish of it a station
+ * makes is on the pass or served, and one at least still on the pass; and
+ * no state at all for a course nothing of which a station makes (a bottle
+ * of water goes to no kitchen).
+ */
+export type CourseState = CourseGroup["state"] | "ready" | "none";
+
+export function courseState(group: Pick<CourseGroup, "state" | "lines">, onPass: ReadonlySet<number>, served: ReadonlySet<number>): CourseState {
+  const made = group.lines.filter((l) => (l.station ?? "") !== "");
+  if (group.state !== "sent") return group.state;
+  if (made.length === 0) return "none";
+  // Served, or gone from the pass as the boards have it (passed in with the served).
+  if (made.every((l) => served.has(l.id))) return "served";
+  const up = made.some((l) => onPass.has(l.id));
+  return up && made.every((l) => onPass.has(l.id) || served.has(l.id)) ? "ready" : "sent";
+}
+
+/**
+ * A course's heading: "2 · Dessert"; the lines with no course are "No course"
+ * beside courses, and plain "Items" on an order that has no courses at all
+ * (a venue that does not use them).
+ */
+export function courseHeading(group: Pick<CourseGroup, "course" | "name">, groups: number): string {
+  if (group.course > 0) return `${group.course} · ${group.name}`;
+  return groups === 1 ? "Items" : group.name;
+}
+
+/** Each course state's word and tone: good news green, a course to send in the asking mustard (tokens.md). */
+export const courseWords: Readonly<Record<Exclude<CourseState, "none">, { readonly word: string; readonly tone: ChipTone }>> = {
+  waiting: { word: "To send", tone: "warning" },
+  held: { word: "Held", tone: "info" },
+  sent: { word: "With the kitchen", tone: "neutral" },
+  ready: { word: "Ready at the pass", tone: "success" },
+  served: { word: "Served", tone: "neutral" },
+};
+
+/**
+ * A line's own word, where it is ahead of its course: a dish ready (on the
+ * pass, or done ahead of its ticket), or served, in a course still with the
+ * kitchen, still to send or held (a dish added to a course already out).
+ * Where the course says Ready at the pass or Served, it says it for them.
+ */
+export function lineMark(state: CourseState, lineId: number, ready: ReadonlySet<number>, served: ReadonlySet<number>): "Ready" | "Served" | null {
+  if (state === "ready" || state === "served") return null;
+  if (ready.has(lineId)) return "Ready";
+  return served.has(lineId) ? "Served" : null;
+}
+
+/** The pass card's line (W3): "Ready since 7:48 PM · 2 dishes". */
+export function passText(pass: { readonly since: string; readonly dishes: number }, timezone: string | null): string {
+  return `Ready since ${timeText(pass.since, timezone)} · ${pass.dishes} ${pass.dishes === 1 ? "dish" : "dishes"}`;
 }
 
 /**

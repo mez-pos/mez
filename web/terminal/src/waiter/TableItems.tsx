@@ -1,120 +1,110 @@
-// The middle of the table's screen (T03): every item on the order, by course
-// with where each course stands, or as one list. Fire is on the next course
-// held back. Lines are changed on the order screen, where Add Item goes.
+// The items on a table's screen (W3, Phase 19 Task 19b, ADR-488): course by
+// course, each with where it stands (Served, Ready at the pass, With the
+// kitchen, To send, Held), and Fire on the next one held back, right where
+// it is. The order's notes come first, each in a box, then what is still to
+// send with one Send for all of it: a Send sends everything waiting, so it
+// is the order's, not a course's. Lines are changed on the order screen,
+// where Add to the order goes.
 
-import { FlameIcon, PlusIcon, UtensilsIcon } from "lucide-react";
-import { useState } from "react";
-import type { LineResponse, OrderResponse } from "../../../shared/api-types";
+import { FlameIcon, SendIcon, StickyNoteIcon } from "lucide-react";
+import type { LineResponse, NoteResponse, OrderResponse } from "../../../shared/api-types";
 import { Button, Money } from "../../../shared/ui";
-import { cx } from "../../../shared/ui/cx";
-import { courseGroups, readyLines, servedLines, type CourseGroup } from "../register/send-logic";
+import { chipClass } from "../../../shared/ui/StatusChip";
+import { courseGroups, readyLines, servedLines } from "../register/send-logic";
+import { courseHeading, courseState, courseWords, lineMark, passLines, type CourseState } from "./table-logic";
 
 interface TableItemsProps {
   order: OrderResponse;
+  /** The table's food on the pass, the server's word: what the boards still show (ADR-487). */
+  atPass: { readonly since: string } | undefined;
   courseName: (course: number | undefined) => string | null;
+  /** The order's own notes, not a line's. */
+  notes: readonly NoteResponse[];
   canFire: boolean;
   onFire: (course: number) => void;
-  addDisabled: boolean;
-  onAddItem: () => void;
+  /** How many lines wait to be sent. */
+  toSend: number;
+  /** Opens the send; null where they cannot go from here. */
+  onSend: (() => void) | null;
+  /** Why they cannot go from here, said under the Send. */
+  sendShut: string | null;
 }
 
-const courseWords: Readonly<Record<CourseGroup["state"], { word: string; chip: string }>> = {
-  sent: { word: "With the kitchen", chip: "bg-chip-success-bg text-chip-success-fg" },
-  served: { word: "Served", chip: "bg-chip-neutral-bg text-chip-neutral-fg" },
-  waiting: { word: "To send", chip: "bg-chip-warning-bg text-chip-warning-fg" },
-  held: { word: "Held", chip: "bg-chip-info-bg text-chip-info-fg" },
-};
-
-/** A line's own state as a chip: colour plus a word. Served is done, and quiet (ADR-452). */
-function lineChip(line: LineResponse, ready: boolean, served: boolean): { word: string; chip: string } | null {
-  if (ready) return { word: "Ready", chip: "bg-chip-success-bg text-chip-success-fg" };
-  if (served) return { word: "Served", chip: "bg-chip-neutral-bg text-chip-neutral-fg" };
-  if (line.sent) return { word: "In the kitchen", chip: "bg-chip-info-bg text-chip-info-fg" };
-  if ((line.station ?? "") === "") return null;
-  return { word: "Not sent", chip: "bg-chip-warning-bg text-chip-warning-fg" };
-}
-
-export function TableItems({ order, courseName, canFire, onFire, addDisabled, onAddItem }: TableItemsProps) {
-  const [byCourse, setByCourse] = useState(true);
-  const ready = readyLines(order);
-  const served = servedLines(order);
-  const lines = order.lines.filter((l) => l.status !== "voided");
+export function TableItems({ order, atPass, courseName, notes, canFire, onFire, toSend, onSend, sendShut }: TableItemsProps) {
+  const { onPass, gone } = passLines(order, atPass);
+  // Gone from the pass is taken, as the boards have it: served, not ready.
+  const ready = new Set([...readyLines(order)].filter((id) => !gone.has(id)));
+  const served = new Set([...servedLines(order), ...gone]);
   const groups = courseGroups(order, courseName);
+  const lines = order.lines.filter((l) => l.status !== "voided");
 
-  const row = (line: LineResponse) => {
-    const chip = lineChip(line, ready.has(line.id), served.has(line.id));
-    const mods = (line.modifiers ?? []).map((m) => m.name).join(", ");
+  const row = (line: LineResponse, state: CourseState) => {
+    const mark = lineMark(state, line.id, ready, served);
+    const mods = (line.modifiers ?? []).map((m) => m.name).join(" · ");
     return (
-      <li key={line.id} className="flex items-center gap-3 border-b border-line-soft py-2.5 last:border-b-0">
-        <span className="min-w-5 font-mono text-base font-bold tabular-nums text-fg-muted">{line.qty}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-base font-bold">{line.name}</span>
-          {mods && <span className="block truncate text-sm text-fg-muted">{mods}</span>}
+      <li key={line.id} className="flex items-baseline gap-3 py-1.5">
+        <span className="w-7 shrink-0 text-base tabular-nums text-fg-3">{line.qty}×</span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-base font-semibold">{line.name}</span>
+          {mods && <span className="block text-sm text-fg-3">{mods}</span>}
         </span>
-        {chip && <span className={cx("inline-flex min-h-7 shrink-0 items-center rounded-pill px-3 text-sm font-bold", chip.chip)}>{chip.word}</span>}
-        <Money amount={line.gross} className="min-w-20 text-right font-semibold text-fg-heading" />
+        {mark && <span className={mark === "Ready" ? "text-sm font-semibold text-success" : "text-sm text-fg-3"}>{mark}</span>}
+        <Money amount={line.gross} className="shrink-0 text-right text-base" />
       </li>
     );
   };
 
   return (
-    <section aria-label="Items" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-raised">
-      <header className="flex items-center gap-2.5 border-b border-line px-4.5 py-4">
-        <h2 className="inline-flex min-h-11 items-center rounded-pill bg-accent px-5 text-base font-semibold text-accent-fg">All items ({lines.length})</h2>
-        <button
-          type="button"
-          aria-pressed={byCourse}
-          onClick={() => setByCourse((on) => !on)}
-          className={cx(
-            "ml-auto inline-flex min-h-tap items-center rounded-pill border px-4 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2",
-            byCourse ? "border-accent bg-accent-tint text-accent-text" : "border-line-strong hover:bg-raised-high",
-          )}
-        >
-          Group by course
-        </button>
-      </header>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-4.5 py-4">
-        {lines.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="font-serif text-xl text-fg-muted">No items yet</p>
-            <p className="mt-1.5 text-sm text-fg-muted">Add item to start the order</p>
-          </div>
-        )}
-        {byCourse ? (
-          groups.map((group) => (
-            <section key={group.course} aria-label={group.name} className="mb-5 last:mb-0">
-              <div className="mb-2 flex items-center gap-2.5">
-                <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-tight bg-attention-tint text-attention">
-                  <UtensilsIcon size={16} />
+    <section aria-label="Items" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto rounded-card border border-line bg-raised shadow-card">
+      {notes.length > 0 && (
+        <ul aria-label="Notes" className="flex flex-col gap-2 border-b border-line p-4">
+          {/* A note is a box the eye stops at, as on the kitchen's tickets. */}
+          {notes.map((n) => (
+            <li key={n.seq} className="flex gap-2.5 rounded-button bg-chip-warning-bg px-3 py-2.5 text-base leading-snug text-chip-warning-fg">
+              <StickyNoteIcon aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+              {n.text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {toSend > 0 && (
+        // Held at the top as the items scroll: what is still to send is never out of reach.
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-raised px-4 py-3">
+          <p className="text-base">
+            {toSend} {toSend === 1 ? "item" : "items"} still to send
+          </p>
+          <Button className="ml-auto" disabled={!onSend} onClick={onSend ?? undefined}>
+            <SendIcon aria-hidden="true" size={17} className="shrink-0" />
+            Send to kitchen
+          </Button>
+          {sendShut && <p className="basis-full text-sm text-fg-3">{sendShut}</p>}
+        </div>
+      )}
+      {lines.length === 0 && <p className="m-auto px-6 py-12 text-center text-base text-fg-muted">Nothing ordered yet. Add to the order to start it.</p>}
+      {groups.map((group) => {
+        const state = courseState(group, onPass, served);
+        const words = state === "none" ? null : courseWords[state];
+        return (
+          <section key={group.course} aria-label={group.name} className="border-b border-line px-4 py-3 last:border-b-0">
+            <div className="flex min-h-tap flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <h3 className="text-meta font-semibold uppercase text-fg-muted">{courseHeading(group, groups.length)}</h3>
+              {words && (
+                <span className={chipClass(words.tone, "row")}>
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-round bg-current" />
+                  {words.word}
                 </span>
-                <h3 className="font-serif text-lg">
-                  {group.name} ({group.lines.length})
-                </h3>
-                <span className={cx("ml-auto inline-flex min-h-7 items-center rounded-pill px-3 text-sm font-bold", courseWords[group.state].chip)}>
-                  {courseWords[group.state].word}
-                </span>
-                {group.canFire && (
-                  <Button disabled={!canFire} onClick={() => onFire(group.course)}>
-                    <FlameIcon aria-hidden="true" size={17} />
-                    Fire
-                  </Button>
-                )}
-              </div>
-              <ul>{group.lines.map(row)}</ul>
-            </section>
-          ))
-        ) : (
-          <ul>{lines.map(row)}</ul>
-        )}
-      </div>
-
-      <footer className="border-t border-line px-4.5 py-3.5">
-        <Button className="w-full" disabled={addDisabled} onClick={onAddItem}>
-          <PlusIcon aria-hidden="true" size={18} />
-          Add item
-        </Button>
-      </footer>
+              )}
+              {group.canFire && (
+                <Button className="ml-auto" disabled={!canFire} onClick={() => onFire(group.course)}>
+                  <FlameIcon aria-hidden="true" size={17} />
+                  Fire {group.name}
+                </Button>
+              )}
+            </div>
+            <ul>{group.lines.map((line) => row(line, state))}</ul>
+          </section>
+        );
+      })}
     </section>
   );
 }
