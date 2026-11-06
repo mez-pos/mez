@@ -98,7 +98,10 @@ closed shows the card; the back office has every report.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice and credit note by the columns your tax
   regime reports."), **Tally vouchers**, **Day's sales**, each with what it
-  holds, its file name and size, and **Download**.
+  holds, its file name and size, and **Download**. An invoice settled in
+  rounded cash is booked as paid: its Tally voucher puts the rounding on
+  a "Round off" ledger, the day's sales say it in a last column, and the
+  register's invoice value is the invoice as printed (ADR-482).
 
 ## Data
 

@@ -22,7 +22,9 @@ Rules:
   rounding (half-to-even). The rounding rule is a venue setting because tax
   regimes differ.
 - Every rounding operation that loses money records a `rounding_adjustment` on
-  the order so the Z-report still balances to zero.
+  the order so the Z-report still balances to zero. Cash rounding is the
+  bill's `Rounding` (ADR-377): total and rounding make what was paid, and
+  the accounting export books it to a "Round off" ledger (ADR-482).
 
 ### The tip ceiling
 

@@ -1,0 +1,126 @@
+package export
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/shift"
+)
+
+// snapshot is how an invoice in these tests records its prices.
+type snapshot int
+
+const (
+	withRounding    snapshot = iota // as the settling tender issues it (ADR-377)
+	withoutRounding                 // a snapshot that left the rounding out
+	noSnapshot                      // no prices at all, as an older invoice
+)
+
+// roundedBill is a coffee at price (5% GST) at a venue that rounds cash to
+// 50 paise, paid in cash as the till rounds it and invoiced with prices
+// recorded as snap says.
+func roundedBill(t *testing.T, price int64, no string, snap snapshot) *bill {
+	t.Helper()
+	b := &bill{t: t, taxes: gstCafe, cur: "INR"}
+	b.add(order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", Covers: 1, OpenedBy: 3, CashRoundingStep: 50})
+	b.line("Filter coffee", "996331", 1, price, 5000, false)
+	due := b.state().Totals
+	b.add(order.PaymentTendered{Method: order.PaymentCash, Amount: due.CashDue, Tip: b.m(0), TenderedBy: 3})
+	inv := order.InvoiceIssued{InvoiceNo: no, Series: "INV"}
+	switch snap {
+	case withRounding:
+		inv.Prices = &order.InvoicePrices{Total: due.Total, Rounding: b.state().Totals.Rounding}
+	case withoutRounding:
+		inv.Prices = &order.InvoicePrices{Total: due.Total}
+	}
+	b.add(inv)
+	return b
+}
+
+func roundedDay(t *testing.T, snap snapshot) Input {
+	t.Helper()
+	down := roundedBill(t, 13400, "INV/26-27/000001", snap) // 140.70, paid 140.50
+	up := roundedBill(t, 13600, "INV/26-27/000002", snap)   // 142.80, paid 143.00
+	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{down.events, up.events}}
+}
+
+// A bill settled in cash under the venue's rounding is booked as paid, the
+// difference on a round-off ledger: a debit where the bill was rounded
+// down, a credit where up (ADR-482). Before, the voucher did not balance
+// and the export, and with it the shift's close, failed.
+func TestACashRoundedBillBooksItsRoundOff(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		snap snapshot
+	}{
+		{"from the invoice's prices", withRounding},
+		{"from the bill, the prices without it", withoutRounding},
+		{"from the bill, an invoice without prices", noSnapshot},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f, err := Build(roundedDay(t, tt.snap))
+			if err != nil {
+				t.Fatal(err)
+			}
+			equalRows(t, "tally", f.Tally.Rows, [][]string{
+				{"28-09-2026", "Sales", "INV/26-27/000001", "", "Cash", "140.50", ""},
+				{"28-09-2026", "Sales", "INV/26-27/000001", "", "Sales @ 5%", "", "134.00"},
+				{"28-09-2026", "Sales", "INV/26-27/000001", "", "CGST @ 2.5%", "", "3.35"},
+				{"28-09-2026", "Sales", "INV/26-27/000001", "", "SGST @ 2.5%", "", "3.35"},
+				{"28-09-2026", "Sales", "INV/26-27/000001", "", "Round off", "0.20", ""},
+				{"28-09-2026", "Sales", "INV/26-27/000002", "", "Cash", "143.00", ""},
+				{"28-09-2026", "Sales", "INV/26-27/000002", "", "Sales @ 5%", "", "136.00"},
+				{"28-09-2026", "Sales", "INV/26-27/000002", "", "CGST @ 2.5%", "", "3.40"},
+				{"28-09-2026", "Sales", "INV/26-27/000002", "", "SGST @ 2.5%", "", "3.40"},
+				{"28-09-2026", "Sales", "INV/26-27/000002", "", "Round off", "", "0.20"},
+			})
+		})
+	}
+}
+
+// The day's sales keep the total before rounding, so taxable and tax still
+// make it, and say the round-off in a column of its own, the last, so a
+// sheet that reads the columns by place still finds the others: total and
+// round-off make what was paid.
+func TestTheDaysSalesSayTheRoundOff(t *testing.T) {
+	f, err := Build(roundedDay(t, withRounding))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last := f.Sales.Header[len(f.Sales.Header)-1]; last != "Round off" {
+		t.Errorf("the last column is %q, want Round off", last)
+	}
+	equalRows(t, "sales", f.Sales.Rows, [][]string{
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "3", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20"},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "3", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20"},
+	})
+}
+
+// The register's invoice value is the invoice as printed, its TOTAL under
+// the round-off line (ADR-459); its taxable value and tax are as computed.
+func TestTheRegisterValuesARoundedInvoiceAsPrinted(t *testing.T) {
+	f, err := Build(roundedDay(t, withRounding))
+	if err != nil {
+		t.Fatal(err)
+	}
+	equalRows(t, "register", f.Register.Rows, [][]string{
+		{"INV/26-27/000001", "2026-09-28", "29", "996331", "5%", "134.00", "3.35", "3.35", "0.00", "140.50"},
+		{"INV/26-27/000002", "2026-09-28", "29", "996331", "5%", "136.00", "3.40", "3.40", "0.00", "143.00"},
+	})
+}
+
+// The round-off is the invoice's own: one that does not account for what
+// was paid is still refused, so a voucher never balances by a guess.
+func TestARoundOffThatDoesNotMatchIsRefused(t *testing.T) {
+	b := &bill{t: t, taxes: gstCafe, cur: "INR"}
+	b.add(order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", Covers: 1, OpenedBy: 3, CashRoundingStep: 50})
+	b.line("Filter coffee", "996331", 1, 13400, 5000, false)
+	due := b.state().Totals
+	b.add(order.PaymentTendered{Method: order.PaymentCash, Amount: due.CashDue, Tip: b.m(0), TenderedBy: 3})
+	b.add(order.InvoiceIssued{InvoiceNo: "INV/26-27/000001", Series: "INV", Prices: &order.InvoicePrices{Total: due.Total, Rounding: b.m(-10)}})
+	in := Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}}
+	if _, err := Build(in); !errors.Is(err, ErrExport) {
+		t.Errorf("a round-off of -0.10 on 140.70 paid as 140.50: err = %v, want refused", err)
+	}
+}

@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
+the list as the back office's table, the day chosen beside it (above it
+on a phone) with Open the report, its tips in a line and its export
+files; the report's titles, group tables and slip in Geist at the new
+density; Tips' tables, a 32px In and Out toggle (`pillClass` size `sm`).
+
 **Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
 finished Task 18b. The table codes in the shared table inside their card,
 codes and addresses in Geist (a table's code leaves out 0, o, 1, l and

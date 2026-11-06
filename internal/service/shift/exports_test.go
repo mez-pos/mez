@@ -70,3 +70,38 @@ func TestAnOpenShiftHasNoExports(t *testing.T) {
 		t.Errorf("an open shift's exports = %+v", files)
 	}
 }
+
+// A bill settled in cash under the venue's rounding (ADR-377) closes with
+// its shift, and the files book the round-off (ADR-482). Before, the Tally
+// vouchers refused the invoice, its cash short of its sales and tax by the
+// rounding, and the close failed with it.
+func TestAShiftWithCashRoundedBillsCloses(t *testing.T) {
+	f := newFixture(t)
+	if err := f.db.Tx(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, "UPDATE venues SET cash_rounding_step_minor = 50 WHERE id = 1")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(13970, cash(13950, 0)) // 139.70 rounded down to 139.50
+	w.sale(13980, cash(14000, 0)) // 139.80 rounded up to 140.00
+	closeExact(t, f, cashier, open.ID)
+
+	files := must(f.svc.Exports(ctx, 1, open.ID))
+	if len(files) != 3 {
+		t.Fatalf("files = %+v, want three", files)
+	}
+	tally := must(f.svc.Export(ctx, 1, files[1].ID)).Text
+	for _, want := range []string{"Cash,139.50,", "Round off,0.20,", "Sales,,139.70", "Cash,140.00,", "Round off,,0.20", "Sales,,139.80"} {
+		if !strings.Contains(tally, want) {
+			t.Errorf("tally file has no %q:\n%s", want, tally)
+		}
+	}
+	sales := strings.Split(strings.TrimSpace(must(f.svc.Export(ctx, 1, files[2].ID)).Text), "\r\n")
+	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off") ||
+		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20") {
+		t.Errorf("sales file:\n%s", strings.Join(sales, "\n"))
+	}
+}

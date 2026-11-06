@@ -18,19 +18,27 @@ var tallyHeader = []string{"Date", "Voucher Type", "Voucher No", "Reference", "L
 // in this shift: what is left is owed to the guest.
 const customerCredit = "Customer credit"
 
+// roundOffLedger takes an invoice's cash rounding (ADR-482): a debit where
+// the bill was rounded down, an expense; a credit where up, an income.
+const roundOffLedger = "Round off"
+
 // tally writes a Sales voucher per invoice and a Credit Note voucher per
 // credit note. The payment ledgers are debited, the sales ledgers by rate
-// and the tax ledgers by component and rate are credited; a credit note is
-// the same reversed. Every voucher balances, or the export fails.
+// and the tax ledgers by component and rate are credited, and an invoice's
+// cash rounding goes to the round-off ledger; a credit note is the same
+// reversed. Every voucher balances, or the export fails.
 func tally(in Input, docs []document) (Table, error) {
 	t := Table{Header: tallyHeader}
 	for _, d := range docs {
 		debits := d.Paid
 		credits := salesLedgers(in.Currency, d.Detail)
+		if d.RoundOff.Minor != 0 {
+			credits = append(credits, entry{Name: roundOffLedger, Amount: d.RoundOff})
+		}
 		dr, cr := total(debits), total(credits)
 		if dr != cr {
 			if !d.Credit {
-				return Table{}, fmt.Errorf("%w: invoice %s's payments come to %d, its sales and tax to %d", ErrExport, d.Number, dr, cr)
+				return Table{}, fmt.Errorf("%w: invoice %s's payments come to %d, its sales, tax and round-off to %d", ErrExport, d.Number, dr, cr)
 			}
 			debits = append(debits, entry{Name: customerCredit, Amount: money.Amount{Minor: cr - dr, Currency: in.Currency}})
 		}
@@ -107,14 +115,18 @@ func total(es []entry) int64 {
 	return sum
 }
 
-// salesHeader is the day's sales: one row per invoice or credit note.
+// salesHeader is the day's sales: one row per invoice or credit note. The
+// round-off is last, added after the others (ADR-482), so a sheet that
+// reads the columns by place still finds them.
 var salesHeader = []string{
 	"Date", "Time", "Type", "Number", "Against", "Channel", "Opened by",
-	"Gross", "Discounts", "Taxable", "Tax", "Total", "Cash", "Card", "UPI", "Other",
+	"Gross", "Discounts", "Taxable", "Tax", "Total", "Cash", "Card", "UPI", "Other", "Round off",
 }
 
 // sales writes the day's sales. A credit note's figures are negative, and
 // its gross and discounts are blank: it credits value, not items as priced.
+// Total is before cash rounding, so taxable and tax make it; total and
+// round-off make what was paid.
 func sales(docs []document) Table {
 	t := Table{Header: salesHeader}
 	for _, d := range docs {
@@ -146,6 +158,11 @@ func sales(docs []document) Table {
 			}
 			row = append(row, cell)
 		}
+		roundOff := ""
+		if d.RoundOff.Minor != 0 {
+			roundOff = Decimal(d.RoundOff)
+		}
+		row = append(row, roundOff)
 		t.Rows = append(t.Rows, row)
 	}
 	return t

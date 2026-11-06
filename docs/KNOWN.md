@@ -10,18 +10,27 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
-- **Closing a shift fails on a cash-rounded bill** (found 2026-11-06 on
-  Phase 19 Task 18c1's walk; ADR-480, ADR-377). **Broken, not mended.** At
-  a venue that rounds cash, the Tally vouchers export
-  (`internal/domain/export/tally.go`) refuses an invoice whose payments
-  differ from its sales and tax, and a rounded cash bill's payment is the
-  rounded amount; the exports are written in the close's transaction, so
-  the close fails and the till says "internal error". Seen on the scratch
-  demo venue rounding to 50 paise: INV/26-27/000011, ₹139.70 paid
-  ₹139.50, "invoice INV/26-27/000011's payments come to 13950, its sales
-  and tax to 13970". No test closes a shift holding a rounded bill. The
-  tax register and the day's sales export may carry the same gap without
-  failing: unchecked.
+- **A full credit note on a bill rounded down in cash is refused**
+  (found 2026-11-06 with ADR-482; ADR-377). **Broken, not mended.** A
+  credit note credits the bill's total (₹140.70) and its refunds must come
+  to that exactly (`internal/service/order/credit.go`, `checkRefunds`), but
+  the cash tender holds what was paid (₹140.50), so the refund is refused
+  as more than the payment has left (`ErrOverRefund`). A part credit
+  under what was paid goes through; a bill rounded up credits in full and
+  the venue keeps the rounding, booked to Round off on the invoice. Seen
+  in a throwaway domain test, not at the till. The way out wants a
+  decision: the credit note's refund less the invoice's round-off, and
+  the credit note's Tally voucher booking it back.
+
+- **Cash rounding in the exports** (ADR-482, 2026-11-06). **Mended:** a
+  shift holding a bill settled in rounded cash failed to close, its Tally
+  voucher refused; now the voucher books the rounding to "Round off", the
+  day's sales say it in a last column, and the tax register values the
+  invoice as printed. Seen on the scratch copy of the demo venue that
+  failed on 18c1's walk, closed through its API. **Not seen:** the close
+  from the till's own screens, a bill paid part by card and part in
+  rounded cash closed through the till (a domain path the projection
+  covers), and TallyPrime's import of the file with the ledger made.
 
 - **Tips kept by whoever took them** (ADR-481, Phase 19 Task 18c2;
   2026-11-06). Seen at 1366x768 on a fresh scratch venue: the setting,

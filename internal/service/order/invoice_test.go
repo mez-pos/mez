@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 )
 
@@ -131,6 +132,29 @@ func TestInvoiceNumbersFollowTheirTimestamps(t *testing.T) {
 					t.Errorf("invoice %s at %s is dated no later than %s at %s",
 						cur.InvoiceNo, cur.IssuedAt.Format(time.TimeOnly), prev.InvoiceNo, prev.IssuedAt.Format(time.TimeOnly))
 				}
+			}
+		})
+	}
+}
+
+// An invoice issued after the bill was settled in rounded cash, by Close or
+// IssueInvoice rather than the tender that settled it, still carries the
+// rounding (ADR-482): it prints its round-off and its books balance. A bill
+// not rounded keeps the zero rounding a snapshot has always had.
+func TestAnInvoiceSnapshotCarriesTheBillsRounding(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		rounding money.Amount
+		want     money.Amount
+	}{
+		{"rounded down", inr(-20), inr(-20)},
+		{"rounded up", inr(20), inr(20)},
+		{"not rounded", inr(0), money.Amount{}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			st := order.State{Currency: "INR", Totals: order.Totals{Total: inr(13970), Rounding: tt.rounding}}
+			if got := pricesOf(st, order.InvoiceSeller{}).Rounding; got != tt.want {
+				t.Errorf("rounding = %+v, want %+v", got, tt.want)
 			}
 		})
 	}

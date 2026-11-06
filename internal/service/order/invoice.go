@@ -28,6 +28,12 @@ func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 		Gross: st.Totals.Gross, LineDiscounts: st.Totals.LineDiscounts, OrderDiscounts: st.Totals.OrderDiscounts,
 		Subtotal: st.Totals.Subtotal, Taxable: st.Totals.Taxable, Tax: st.Totals.Tax, Total: st.Totals.Total,
 	}
+	// A bill already settled in rounded cash says so, whichever command
+	// issues its invoice (ADR-482); unrounded, the snapshot keeps a zero
+	// rounding as it always has.
+	if !st.Totals.Rounding.IsZero() {
+		p.Rounding = st.Totals.Rounding
+	}
 	for _, l := range st.Lines {
 		if l.Status != order.LineStatusActive {
 			continue

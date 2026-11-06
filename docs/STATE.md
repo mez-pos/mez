@@ -50,30 +50,27 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c2: Tips kept by whoever took them**, 2026-11-06
-(ADR-481). A fourth tip rule, `kept`: each keeps the tips on their own
-payments, the takers in by the rule, recorded rather than pooled in the
-screens' words; migration 00069 widens `tip_pools`' CHECK; a zero tip is
-no longer a tip on the report.
-Before it, **Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
-the list as the back office's table, the day chosen beside it (above it
-on a phone) with Open the report, its tips in a line and its export
-files; the report's titles, group tables and slip in Geist at the new
-density; Tips' tables, a 32px In and Out toggle (`pillClass` size `sm`).
+**A fix outside the phase: the close no longer fails on a cash-rounded
+bill**, 2026-11-06 (ADR-482). An invoice's cash rounding is booked to a
+"Round off" ledger in its Tally voucher (a debit rounded down, a credit
+up), the day's sales say it in a last column, and the tax register values
+the invoice as printed; any other mismatch is still refused. Every
+invoice's price snapshot now carries the bill's rounding, whichever
+command issues it.
+Before it, **Phase 19, Task 18c2: Tips kept by whoever took them**,
+2026-11-06 (ADR-481). A fourth tip rule, `kept`: each keeps the tips on
+their own payments, the takers in by the rule, recorded rather than
+pooled in the screens' words; migration 00069 widens `tip_pools`' CHECK;
+a zero tip is no longer a tip on the report.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
 ## Next task
 
-**First: the close fails on a cash-rounded bill** (found 2026-11-06 on
-18c1's walk; `KNOWN.md`, ADR-480). At a venue that rounds cash, a shift
-holding a rounded cash bill cannot close: the Tally vouchers export
-refuses an invoice whose payments (the rounded cash) differ from its
-sales and tax, inside the close's transaction, and the till is told
-"internal error". It needs a round-off entry in the voucher (and a look
-at the tax register and the day's sales for the same gap), with tests,
-before the beta goes to a venue that rounds. Not a Phase 19 task: a fix
-of its own, at the owner's word.
+**Waiting at the owner's word:** a full credit note on a bill rounded
+down in cash is refused (its refund is more than the cash paid;
+`KNOWN.md`, ADR-482). A fix of its own, not a Phase 19 task; it wants a
+decision on how the credit note books the rounding back.
 
 **The beta is the human's.** Tasks 1 to 14 are built: the plan
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the

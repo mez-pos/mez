@@ -78,7 +78,7 @@ func fineRows(in Input, d document, lt tax.LineTax, perAuthority, hasExempt bool
 		"place_of_supply": in.Taxes.Venue.StateCode,
 		"hsn":             lt.HSN,
 		"rate":            rateText(lt.Rate),
-		"invoice_value":   Decimal(d.Detail.Total),
+		"invoice_value":   Decimal(d.printed()),
 	}
 	exempt := len(lt.Components) == 0
 	if perAuthority {

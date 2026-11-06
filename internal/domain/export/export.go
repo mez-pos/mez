@@ -74,6 +74,16 @@ type document struct {
 	Detail  tax.TaxResult // per line; a credit note's amounts are negative
 	State   order.State   // the bill as it stood when the document was issued
 	Paid    []entry       // what the guest paid by, or was refunded to
+	// RoundOff is what cash rounding added to or took off an invoice's
+	// total (ADR-377): its total and round-off make what was paid. Zero
+	// for a credit note, whose refunds are its total exactly.
+	RoundOff money.Amount
+}
+
+// printed is the document's total as printed: an invoice's under its
+// round-off line (ADR-459), a credit note's as it is.
+func (d document) printed() money.Amount {
+	return money.Amount{Minor: d.Detail.Total.Minor + d.RoundOff.Minor, Currency: d.Detail.Total.Currency}
 }
 
 // entry is an amount under a ledger or payment method.
@@ -153,7 +163,20 @@ func invoiceDoc(in Input, e order.Event, p order.InvoiceIssued, st order.State) 
 		}
 	}
 	d.Paid = byMethod(paid, in.Currency, 1)
+	d.RoundOff = roundOff(in.Currency, p, st)
 	return d, nil
+}
+
+// roundOff is an invoice's cash rounding: as its price snapshot recorded
+// it, the invoice as printed; where the snapshot has none, as the bill
+// stood at issue, so an invoice with no snapshot, or one issued by a
+// command that left the rounding out of it, is still booked as paid.
+func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amount {
+	minor := st.Totals.Rounding.Minor
+	if p.Prices != nil && p.Prices.Rounding.Minor != 0 {
+		minor = p.Prices.Rounding.Minor
+	}
+	return money.Amount{Minor: minor, Currency: currency}
 }
 
 // creditDoc is a credit note with its lines negative, their HSN and rate
