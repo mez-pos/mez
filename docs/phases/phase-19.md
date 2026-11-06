@@ -609,6 +609,44 @@ touches it builds that repository too.
       gzipped before the first screen, now 100.7 KB.
 - [ ] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
   and every table at 768; the table detail and the bill on the new kit.
+  Split in four (2026-11-06). The waiter is 13 files in `waiter/`, about
+  2,100 lines, and 10 of them still draw in the first language (the serif,
+  the retired numeral face, terracotta); the frame (`shell/WaiterNav.tsx`)
+  and the order screen, the till's register in its waiter variant, are
+  drawn already. The comps are W1 to W6 in `new-claude-design/mez Waiter
+  Tablet.dc.html` (not in the repository; serve the folder and open
+  `#W1`), each at 1024x768. W1's "needs you" cards are new work, not a
+  restyle: three at most above the floor, food at the pass, a guest's
+  phone asking to order and a table to clear, each one tap from its
+  table; and its tables take the till's floor fills and words.
+  - [ ] **19a - The home (W1).** No greeting, script line, promo card or
+    leaf; the till's words as a segmented control with counts, the search
+    behind an icon; the "needs you" cards; each table a tile in the till's
+    floor fills, Late and Wants to order as badges on its edge; all twelve
+    of the demo venue's tables in view at 1024x768; the foot: Open orders
+    with its count, and a takeaway order the primary. `WaiterHome.tsx`,
+    `TableCard.tsx`, `waiter-logic.ts`, no retired role left in them.
+  - [ ] **19b - Seating and the table (W2, W3).** The seat sheet from the
+    thumb's edge, ten number keys (10+ the last) and two buttons that say
+    what happens ("Seat only", "Seat 4 and take the order"); the table
+    course by course, each course's state (Served, Ready at the pass,
+    Held with its Fire beside it), food at the pass as the one green card,
+    the total with the GST in it, Print bill, Take payment, Move and Join
+    as equals and Add to the order the primary. `SeatTable.tsx`,
+    `TableDetail.tsx`, `TableDetailOrder.tsx`, `TableItems.tsx`,
+    `OrderProgress.tsx`, `MoveTable.tsx`.
+  - [ ] **19c - The bill (W5).** The lines and To collect on the left; how
+    they are paying as four tiles (Card, UPI, Cash, Split), the tip as a
+    segmented control (No tip, 5%, 10%, Other) said once, the amount to key
+    on the card machine in the total's size with the tip in it, and a
+    button that says what happened ("Card went through · mark paid").
+    `WaiterBill.tsx`, `BillCollect.tsx`, `BillShares.tsx`.
+  - [ ] **19d - The order's bar and the shift (W4, W6).** The waiter's
+    bar under the order on the tablet; the shift as one card: the four
+    figures in a row, tips by table as mustard bars against the largest,
+    and End shift with the one sentence on what it does.
+    `WaiterOrderBar.tsx`, `ShiftSummary.tsx`. With it no retired role is
+    left in `waiter/`.
 - [ ] **Task 20 - The guest and setup.** The guest app on the one face
   within its budgets and the tokens, its structure kept; the setup wizard
   retuned, not redrawn.

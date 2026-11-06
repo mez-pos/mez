@@ -75,11 +75,14 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 19: The waiter.** Home without a greeting:
-"needs you" cards and every table at 768; the table detail and the bill
-on the new kit. Read the phase file's Task 19, `docs/design/tokens.md`
-and the waiter's screens (`docs/design/screens/waiter-*.md`), each only
-as its part is built; it may want splitting like Task 18c.
+alongside: **Phase 19, Task 19a: The waiter's home (W1).** Task 19 is
+split in four (the home; seating and the table; the bill; the order's bar
+and the shift); the phase file says why and where the comps are. No
+greeting, script or promo card; the till's words as a segmented control
+with counts; up to three "needs you" cards (food at the pass, a phone
+asking to order, a table to clear); every table a tile in the till's
+floor fills; all twelve in view at 1024x768. Read the phase file's Task
+19, `tokens.md`, `waiter-home.md`, and the comp `#W1`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
