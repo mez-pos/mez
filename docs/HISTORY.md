@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 19b: Seating and the table (W2, W3)**, 2026-11-06
+(ADR-488). The seat sheet: ten keys and "Seat 4 and take the order". A
+table's screen: a head with its state, Late and who is there; the items
+course by course, each saying Served, Ready at the pass, With the kitchen,
+To send or Held (Fire beside it), one Send for what waits; the pass card
+from the table's `at_pass`, the folded totals, Print bill, Take payment,
+Move and Join as equals, and Add to the order the one primary.
+`OrderProgress.tsx` is gone.
+
 **Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06 (ADR-487).
 No greeting or promo; up to three "needs you" cards (food at the pass, a
 phone asking to order, a table to clear), each one tap from its table;

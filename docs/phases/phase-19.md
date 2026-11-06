@@ -639,12 +639,15 @@ touches it builds that repository too.
     `TableDetail.tsx`, `TableDetailOrder.tsx`, `TableItems.tsx`,
     `OrderProgress.tsx`, `MoveTable.tsx`. **Done 2026-11-06 (ADR-488).**
     `OrderProgress.tsx` is gone; each course says where it stands.
-  - [ ] **19c - The bill (W5).** The lines and To collect on the left; how
+  - [x] **19c - The bill (W5).** The lines and To collect on the left; how
     they are paying as four tiles (Card, UPI, Cash, Split), the tip as a
     segmented control (No tip, 5%, 10%, Other) said once, the amount to key
     on the card machine in the total's size with the tip in it, and a
     button that says what happened ("Card went through · mark paid").
-    `WaiterBill.tsx`, `BillCollect.tsx`, `BillShares.tsx`.
+    `WaiterBill.tsx`, `BillCollect.tsx`, `BillShares.tsx`. **Done
+    2026-11-07 (ADR-489).** The tip is the payment screen's row (5%, 10%,
+    15%, Custom; a second tap is No tip), so the till and the tablet
+    offer the same; the left is `BillLines.tsx`; the foot is gone.
   - [ ] **19d - The order's bar and the shift (W4, W6).** The waiter's
     bar under the order on the tablet; the shift as one card: the four
     figures in a row, tips by table as mustard bars against the largest,

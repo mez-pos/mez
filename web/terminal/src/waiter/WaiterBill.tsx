@@ -1,7 +1,10 @@
-// The waiter's bill (T05), at "/pay/:id" for whoever works from the waiter's
-// frame: the table and what it owes, how the bill is split, a row for each
-// share, the share being collected and how, and along the foot what has been
-// collected and Close table.
+// The waiter's bill (W5, Phase 19 Task 19c, ADR-489; before it T05), at
+// "/pay/:id" for whoever works from the waiter's frame: on the left what was
+// had and what it comes to; on the right how they are paying (Card, UPI,
+// Cash, or Split, which opens a row for each share), the tip, the sum to key
+// and a button that says what happened; once nothing is owed, Paid in full
+// and Close table. Print bill, or Print receipt once there is an invoice, is
+// in the head.
 //
 // The design has no "Complete split" step: the guests are counted and Collect
 // is tapped. So an equal split stays the server's live answer until a payment
@@ -21,10 +24,13 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, PrinterIcon } from "lucide-react";
+import { buttonClass } from "../../../shared/ui/Button";
+import { cx } from "../../../shared/ui/cx";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
+import { reportRenderError } from "../../../shared/error-report";
 import { Button, Money, applyAmountKey, useToast, type NumKey } from "../../../shared/ui";
 import { useVenue } from "../../../shared/use-venue";
 import { wordsOf } from "../register/order-messages";
@@ -37,6 +43,7 @@ import {
   afterFailure,
   approvalRefused,
   attemptKey,
+  isOfferedTip,
   methodNames,
   planTender,
   quickTenders,
@@ -47,8 +54,9 @@ import {
 } from "../tender/tender-logic";
 import { TipApprovalSheet } from "../tender/TipApprovalSheet";
 import { loadUnsettled, unsettledHold, type Kept } from "../tender/unsettled-store";
-import { closeBlock, eachShare, shareName, shareRows, tablePays, type PaidShares } from "./bill-logic";
-import { BillCollect } from "./BillCollect";
+import { closeBlock, eachShare, shareName, shareRows, splitIsShut, tablePays, type PaidShares } from "./bill-logic";
+import { BillCollect, PayTiles } from "./BillCollect";
+import { BillLines } from "./BillLines";
 import { BillShares } from "./BillShares";
 import { backFromOrder } from "./table-logic";
 import { billBlock } from "../register/rail-logic";
@@ -105,6 +113,8 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const due = order.totals.balance_due.minor;
   const [draft, setDraft] = useState<SplitDraft>({ kind: "evenly", ways: 1, amounts: [], payers: {} });
   const [making, setMaking] = useState(false);
+  // Split is chosen on its tile: the shares open above the payment.
+  const [splitting, setSplitting] = useState(false);
   const [settled, setSettled] = useState<Settled | null>(null);
   const [paid, setPaid] = useState<PaidShares>(nobodyPaid);
   const [picked, setPicked] = useState<number | null>(null);
@@ -121,7 +131,8 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const [attempt, setAttempt] = useState<Attempt | null>(held?.attempt ?? null);
   const [unsettled, setUnsettled] = useState<Unsettled | null>(held?.unsettled ?? null);
   const { hold: holdUnsettled, release: releaseUnsettled } = unsettledHold<Unsettled, Attempt>(order.id, setUnsettled);
-  const [checking, setChecking] = useState(false);
+  // Checking from the start when a payment's answer was lost before a reload: the order is asked at once, below.
+  const [checking, setChecking] = useState(() => held !== null);
   const [change, setChange] = useState<number | null>(null);
   const [reprinting, setReprinting] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
@@ -186,30 +197,40 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   };
 
   /** Reads the order to see whether a payment whose answer was lost is on it. */
-  const check = async (u: Unsettled) => {
+  const ask = (u: Unsettled): Promise<void> =>
+    ticket
+      .reread()
+      .then(
+        (read) => {
+          // Not there: the failure stands, and another method may be tried.
+          if (tenderOutcome(u.before, u.body, read) === "recorded") recorded(u);
+          else releaseUnsettled();
+        },
+        () => {
+          // Still not reached: the share says so and offers Check again.
+        },
+      )
+      // A throw in the answer's handling is a bug: told to the server, not dropped.
+      .catch((err: unknown) => reportRenderError("pay", err, null))
+      .finally(() => setChecking(false));
+
+  /** Check again: the same question, said to be under way. */
+  const check = (u: Unsettled) => {
     setChecking(true);
-    try {
-      const read = await ticket.reread();
-      // Not there: the failure stands, and another method may be tried.
-      if (tenderOutcome(u.before, u.body, read) === "recorded") recorded(u);
-      else releaseUnsettled();
-    } catch {
-      // Still not reached: the share says so and offers Check again.
-    } finally {
-      setChecking(false);
-    }
+    return ask(u);
   };
+
+  // Taken up from before a reload: the order is asked at once, already checking.
+  useEffect(() => {
+    if (held) void ask(held.unsettled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the screen appears
+  }, []);
 
   /**
    * Sends the payment, with a manager's approval for its tip when one was
    * given. A refusal of the approval itself rejects, for the approval sheet
    * to say; anything else is said on the share, as always.
    */
-  // Taken up from before a reload: the order is asked at once.
-  useEffect(() => {
-    if (held) void check(held.unsettled);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the screen appears
-  }, []);
 
   const send = async (override: Override | null = null) => {
     if (!split || collecting === null || plan.problem || busy || unsettled) return;
@@ -305,65 +326,98 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const back = backFromOrder(order);
   const each = split && (settled?.split.kind ?? "evenly") === "evenly" ? eachShare(split) : null;
   const methods = [...new Set(order.tenders.filter((t) => t.status !== "voided").map((t) => methodNames[t.method]))].join(" + ");
+  // The shares show while Split is chosen, while guests are counted, and once a split is settled.
+  const showSplit = splitting || draft.ways > 1 || (settled !== null && settled.split.shares.length > 1);
+  const from = share && split && split.shares.length > 1 ? shareName(split.kind, share.payer, amountsKeyed, split.shares.length) : null;
+  const toggleSplit = () => {
+    // Off is the whole bill again; on starts at two guests. A whole bill
+    // settled for a payment the server refused is let go first (splitIsShut).
+    letGo();
+    setSplitting(!showSplit);
+    setDraft({ ...draft, kind: "evenly", ways: showSplit ? 1 : Math.max(2, draft.ways) });
+  };
 
   return (
-    <div className="flex min-w-0 flex-1 justify-center overflow-hidden px-5 py-4">
-      <section aria-label="Settle bill" className="flex w-165 max-w-full flex-col overflow-hidden rounded-sheet border border-line bg-canvas shadow-modal">
-        <header className="flex min-h-18 shrink-0 items-center gap-3.5 border-b border-line bg-chrome px-5">
-          {unsettled ? (
-            // Held while a payment's answer is out: leaving would lose the
-            // question, and the next payment would be a second one.
-            <span
-              aria-label={back.label}
-              aria-disabled="true"
-              className="flex size-tap shrink-0 items-center justify-center rounded-round bg-sunken opacity-40"
-            >
-              <ArrowLeftIcon aria-hidden="true" size={20} />
-            </span>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-5 py-4 short:py-3">
+      <header className="flex flex-wrap items-center gap-3">
+        {unsettled ? (
+          // Held while a payment's answer is out: leaving would lose the
+          // question, and the next payment would be a second one.
+          <span role="link" aria-disabled="true" className={cx(buttonClass("secondary", "tap"), "opacity-40")}>
+            <ArrowLeftIcon aria-hidden="true" size={18} className="shrink-0" />
+            <span className="sr-only">Back to </span>
+            {order.table_id ? title : "Tables"}
+          </span>
+        ) : (
+          <Link href={back.href} className={buttonClass("secondary", "tap")}>
+            <ArrowLeftIcon aria-hidden="true" size={18} className="shrink-0" />
+            <span className="sr-only">Back to </span>
+            {order.table_id ? title : "Tables"}
+          </Link>
+        )}
+        <h1 className="font-title text-title leading-tight">The bill</h1>
+        <div className="ml-auto">
+          {invoice ? (
+            <Button disabled={busy} onClick={() => setReprinting(true)}>
+              <PrinterIcon aria-hidden="true" size={18} className="shrink-0" />
+              Print receipt
+            </Button>
           ) : (
-            <Link
-              href={back.href}
-              aria-label={back.label}
-              className="flex size-tap shrink-0 items-center justify-center rounded-round bg-sunken outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-            >
-              <ArrowLeftIcon aria-hidden="true" size={20} />
-            </Link>
+            <Button disabled={busy || billBlock(order, ticket.pending.length, bill.printing) !== null} onClick={bill.print}>
+              <PrinterIcon aria-hidden="true" size={18} className="shrink-0" />
+              Print the bill
+            </Button>
           )}
-          <h1 className="min-w-0 truncate font-serif text-xl">Settle bill · {title}</h1>
-          <Money amount={order.totals.total} variant="heading" className="ml-auto shrink-0" />
-        </header>
+        </div>
+      </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+      <div className="flex min-h-0 flex-1 gap-4">
+        <BillLines order={order} collect={due > 0 && share ? share.amount : null} tip={money(due > 0 ? tip : 0)} from={from} working={settling} />
+
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto">
           {due > 0 && (
             <>
-              <BillShares
-                kind={settled?.split.kind ?? "evenly"}
-                fixed={settled !== null}
-                partPaid={order.totals.net_paid.minor !== 0}
-                ways={settled ? settled.split.shares.length : draft.ways}
-                rows={split ? shareRows(split, amountsKeyed, paid, collecting) : []}
-                each={each !== null ? money(each) : null}
-                settling={settling}
+              <PayTiles
+                method={method}
+                splitting={showSplit}
+                splitShut={splitIsShut(settled?.split.shares.length ?? null, order.totals.net_paid.minor)}
                 disabled={busy || unsettled !== null}
-                onWays={(ways) => {
-                  setDraft({ ...draft, ways });
-                  setPicked(null);
+                onMethod={(next) => {
+                  setMethod(next);
                   fresh();
                 }}
-                onMode={openPanel}
-                onChange={letGo}
-                onCollect={(payer) => {
-                  setPicked(payer);
-                  fresh();
-                }}
+                onSplit={toggleSplit}
               />
+              {showSplit && (
+                <BillShares
+                  kind={settled?.split.kind ?? "evenly"}
+                  fixed={settled !== null}
+                  partPaid={order.totals.net_paid.minor !== 0}
+                  ways={settled ? settled.split.shares.length : draft.ways}
+                  rows={split ? shareRows(split, amountsKeyed, paid, collecting) : []}
+                  each={each !== null ? money(each) : null}
+                  settling={settling}
+                  disabled={busy || unsettled !== null}
+                  onWays={(ways) => {
+                    setDraft({ ...draft, ways });
+                    setPicked(null);
+                    fresh();
+                  }}
+                  onMode={openPanel}
+                  onChange={letGo}
+                  onCollect={(payer) => {
+                    setPicked(payer);
+                    fresh();
+                  }}
+                />
+              )}
               {!split && (
-                <p role={live.isError ? "alert" : undefined} className={live.isError ? "mt-4 text-base text-danger" : "mt-4 text-base text-fg-muted"}>
+                <p role={live.isError ? "alert" : undefined} className={live.isError ? "text-base text-danger" : "text-base text-fg-muted"}>
                   {live.isError ? wordsOf(live.error) : "Working it out"}
                 </p>
               )}
               {stale && (
-                <div role="alert" className="mt-4 rounded bg-danger-tint p-4 text-base text-danger">
+                <div role="alert" className="rounded-card bg-danger-tint p-4 text-base text-danger">
                   <p>The bill changed after it was split, or money was taken elsewhere. Split what is left again.</p>
                   <Button disabled={busy || unsettled !== null} onClick={letGo} className="mt-3">
                     Split it again
@@ -373,15 +427,17 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
               {change !== null && change > 0 && (
                 <p
                   aria-live="polite"
-                  className="mt-4 flex items-baseline justify-between gap-3 rounded-card border border-chip-success-border bg-accent-tint px-4 py-3 text-base"
+                  className="flex items-baseline justify-between gap-3 rounded-card border border-chip-success-border bg-chip-success-bg px-4 py-3 text-base text-chip-success-fg"
                 >
                   Change to return from the last payment
-                  <Money amount={money(change)} variant="heading" tone="accent" />
+                  <Money amount={money(change)} variant="heading" />
                 </p>
               )}
               {share && split && (
                 <BillCollect
-                  from={split.shares.length > 1 ? shareName(split.kind, share.payer, amountsKeyed, split.shares.length) : null}
+                  // A new method starts with nothing keyed and the keypad put away.
+                  key={method}
+                  from={from}
                   target={share.amount}
                   method={method}
                   entered={entered}
@@ -398,10 +454,6 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                   onCheck={() => {
                     if (unsettled) void check(unsettled);
                   }}
-                  onMethod={(next) => {
-                    setMethod(next);
-                    fresh();
-                  }}
                   onEntered={(minor) => {
                     setEntered(minor);
                     setError(null);
@@ -414,6 +466,11 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                     setTip(minor);
                     setError(null);
                   }}
+                  onTipKey={(k: NumKey) => {
+                    // A key typed onto one of the offered tips starts afresh, as on the payment screen.
+                    setTip((t) => applyAmountKey(isOfferedTip(t, target, currency) ? 0 : t, k, padCeiling));
+                    setError(null);
+                  }}
                   onReference={setReference}
                   // A tip over the ceiling is approved first, and the payment goes with it.
                   onSend={() => (note !== null ? setApproving(true) : void send())}
@@ -423,75 +480,51 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
           )}
 
           {due <= 0 && (
-            <div aria-live="polite" className="flex flex-col items-center px-4 py-8 text-center">
-              <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-round bg-chip-success-bg text-chip-success-fg">
-                <CircleCheckIcon size={34} />
-              </span>
-              <h2 className="mt-4 font-serif text-total">Paid in full</h2>
-              <p className="mt-2 text-base text-fg-2">{[methods, invoice ? `Invoice ${invoice.invoice_no}` : null].filter(Boolean).join(" · ")}</p>
+            <section
+              aria-live="polite"
+              className="flex flex-1 flex-col items-center justify-center gap-3 rounded-card border border-line bg-raised p-6 text-center shadow-card"
+            >
+              {/* The tick stands bare, in the good news green: no icon in a circle (tokens.md). */}
+              <CircleCheckIcon aria-hidden="true" size={40} className="text-success" />
+              <h2 className="font-title text-title">Paid in full</h2>
+              <p className="text-base text-fg-2">{[methods, invoice ? `Invoice ${invoice.invoice_no}` : null].filter(Boolean).join(" · ")}</p>
               {order.totals.tips.minor > 0 && (
-                <p className="mt-1 text-sm text-fg-muted">
+                <p className="text-sm text-fg-3">
                   Tips, apart from the bill <Money amount={order.totals.tips} />
                 </p>
               )}
               {change !== null && change > 0 && (
-                <div className="mt-5 rounded-card border border-chip-success-border bg-raised px-6 py-4">
-                  <p className="text-base text-fg-2">Change to return</p>
-                  <Money amount={money(change)} variant="total" tone="accent" className="block text-center leading-tight" />
+                <div className="rounded-card border border-chip-success-border bg-chip-success-bg px-6 py-4 text-chip-success-fg">
+                  <p className="text-base">Change to return</p>
+                  <Money amount={money(change)} variant="total" className="leading-tight" />
                 </div>
               )}
-              <p className="mt-5 text-sm text-fg-muted">The receipt went to the print queue with the payment.</p>
-              <p aria-hidden="true" className="mt-5 font-script text-xl text-fg-2">
-                Good Teams, Great Service ♡
-              </p>
+              <p className="text-sm text-fg-3">The receipt went to the print queue with the payment.</p>
               {error && (
-                <p role="alert" className="mt-4 text-base text-danger">
+                <p role="alert" className="text-base text-danger">
                   {error}
                 </p>
               )}
-            </div>
+              <Button
+                variant="primary"
+                size="charge"
+                disabled={busy || block !== null}
+                onClick={close}
+                aria-describedby={closeNote ? "close-note" : undefined}
+                className="mt-2 w-full max-w-sm"
+              >
+                {busy && block === null ? "Closing" : order.table_id ? "Close table" : "Close order"}
+                <ArrowRightIcon aria-hidden="true" size={19} />
+              </Button>
+              {closeNote && (
+                <p id="close-note" className="text-sm text-fg-3">
+                  {closeNote}
+                </p>
+              )}
+            </section>
           )}
         </div>
-
-        <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-chrome px-5 py-4">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-fg-muted">Collected so far</p>
-            <p className="flex items-baseline gap-2">
-              <Money amount={order.totals.net_paid} variant="heading" />
-              <span className="text-base text-fg-muted">
-                of <Money amount={order.totals.total} />
-              </span>
-            </p>
-          </div>
-          {invoice ? (
-            <Button size="charge" disabled={busy} onClick={() => setReprinting(true)}>
-              <PrinterIcon aria-hidden="true" size={18} />
-              Print receipt
-            </Button>
-          ) : (
-            <Button size="charge" disabled={busy || billBlock(order, ticket.pending.length, bill.printing) !== null} onClick={bill.print}>
-              <PrinterIcon aria-hidden="true" size={18} />
-              Print bill
-            </Button>
-          )}
-          <Button
-            variant="primary"
-            size="charge"
-            disabled={busy || block !== null}
-            onClick={close}
-            aria-describedby={closeNote ? "close-note" : undefined}
-            className="w-60"
-          >
-            {busy && block === null ? "Closing" : order.table_id ? "Close table" : "Close order"}
-            <ArrowRightIcon aria-hidden="true" size={19} />
-          </Button>
-          {closeNote && (
-            <p id="close-note" className="w-full text-sm text-fg-muted">
-              {closeNote}
-            </p>
-          )}
-        </footer>
-      </section>
+      </div>
 
       {approving && (
         <TipApprovalSheet

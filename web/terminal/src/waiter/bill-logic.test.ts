@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrderResponse, PaymentMethod, SplitResponse } from "../../../shared/api-types";
-import { closeBlock, eachShare, shareName, shareRows, shareStatus, tablePays } from "./bill-logic";
+import { billMethods, closeBlock, eachShare, paidLabel, shareName, shareRows, shareStatus, splitIsShut, tablePays } from "./bill-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const split = (amounts: number[], kind: SplitResponse["kind"] = "evenly"): SplitResponse => ({
@@ -92,5 +92,30 @@ describe("closeBlock", () => {
   });
   it("has nothing to close twice", () => {
     expect(closeBlock(order(0, "closed"))).toBe("This order is closed.");
+  });
+});
+
+describe("splitIsShut", () => {
+  it.each([
+    { name: "nothing settled", shares: null, paid: 0, shut: false },
+    { name: "a whole bill settled for a refused payment", shares: 1, paid: 0, shut: false },
+    { name: "two shares settled", shares: 2, paid: 0, shut: true },
+    { name: "a whole bill with money taken", shares: 1, paid: 50000, shut: true },
+    { name: "a whole bill with a refund over what was paid", shares: 1, paid: -100, shut: true },
+  ])("$name: shut $shut", ({ shares, paid, shut }) => {
+    expect(splitIsShut(shares, paid)).toBe(shut);
+  });
+});
+
+describe("paidLabel", () => {
+  it("says what the waiter has just seen happen", () => {
+    expect(paidLabel("card")).toBe("Card went through · mark paid");
+    expect(paidLabel("upi")).toBe("UPI came through · mark paid");
+    expect(paidLabel("cash")).toBe("Cash received");
+    expect(paidLabel("other")).toBe("Mark as paid");
+  });
+  it("names every way a share is paid here", () => {
+    expect(billMethods).toEqual(["card", "upi", "cash"]);
+    for (const m of billMethods) expect(paidLabel(m)).not.toBe("Mark as paid");
   });
 });

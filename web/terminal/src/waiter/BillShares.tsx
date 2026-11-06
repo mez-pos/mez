@@ -1,4 +1,4 @@
-// The top of the waiter's bill (T05): how it is split, between how many, and a
+// The shares on the waiter's bill (T05, opened by Split since W5, ADR-489): how it is split, between how many, and a
 // row for each share saying whether it is paid. Collect on a row makes it the
 // share the payment below is for. Split equally is made here; By item and
 // Custom open the split panel (tender/SplitPanel.tsx), and what it completes
@@ -11,6 +11,7 @@ import { cx } from "../../../shared/ui/cx";
 import { maxWays, type TillSplit } from "../tender/split-logic";
 import { billModes, shareStatus, type ShareRow } from "./bill-logic";
 import { radioGroup } from "../../../shared/ui/radio-group";
+import { segmentClass, segmentTrack } from "../floor/segment";
 
 interface BillSharesProps {
   /** The split on screen: equal while it is made here, or the one completed. */
@@ -37,7 +38,7 @@ export function BillShares({ kind, fixed, partPaid, ways, rows, each, settling, 
   return (
     <section aria-label="Split">
       <div className="flex flex-wrap items-center gap-3">
-        <div role="radiogroup" {...radioGroup} aria-label="How the bill is split" className="inline-flex gap-1 rounded-pill bg-sunken p-1">
+        <div role="radiogroup" {...radioGroup} aria-label="How the bill is split" className={cx("inline-flex", segmentTrack)}>
           {billModes.map((m) => {
             const on = m.kind === kind;
             return (
@@ -48,10 +49,7 @@ export function BillShares({ kind, fixed, partPaid, ways, rows, each, settling, 
                 aria-checked={on}
                 disabled={disabled || fixed || (m.kind === "item" && partPaid)}
                 onClick={() => onMode(m.kind)}
-                className={cx(
-                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-                  on ? "bg-accent font-semibold text-accent-fg" : "text-fg hover:bg-raised-high disabled:opacity-40",
-                )}
+                className={segmentClass(on)}
               >
                 {m.label}
               </button>
@@ -87,7 +85,7 @@ export function BillShares({ kind, fixed, partPaid, ways, rows, each, settling, 
               key={row.payer}
               className={cx(
                 "flex min-h-18 items-center gap-3 rounded-card border px-4 py-3",
-                paid ? "border-chip-success-border bg-accent-tint" : row.state === "collecting" ? "border-accent bg-raised" : "border-line bg-raised",
+                paid ? "border-chip-success-border bg-chip-success-bg" : row.state === "collecting" ? "border-accent bg-raised" : "border-line bg-raised",
               )}
             >
               <span

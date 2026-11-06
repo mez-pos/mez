@@ -10,6 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The waiter's bill** (ADR-489, Phase 19 Task 19c; 2026-11-07). Seen
+  on a fresh demo venue as Kabir at 1024x768, 1366x768 and at night: a
+  bill opening on UPI with the button in view; Card with a 10% tip ("Tip,
+  apart from the bill", To collect ₹649.00, the card's sum with the
+  tip's sentence), a custom tip keyed, Card went through · mark paid, Paid
+  in full with the invoice and the tips, Close table to the tables with
+  T12 To clear; Split at two guests, Guest 1 in cash at the exact quick
+  amount, Guest 2 by UPI, Paid in full as Cash + UPI; on T10 a card the
+  server refused (faked in the browser), then Split opening at two guests
+  and closing again. **Not seen:** a lost
+  answer (Check again; the logic is the payment screen's, tested), a tip
+  over the ceiling and its approval, By item and Custom from the tile,
+  three or more shares scrolling at 768 tall, change owed back on Paid in
+  full, Print receipt's approval, a real card machine, a real tablet.
+  **Left as it is (so it was before):** a held payment whose answer is
+  still out once the order reads paid has no Check again (it is drawn
+  only while money is owed); a share's payment taken up after a reload
+  comes back on a whole bill, so the share being collected can go
+  missing until Split is tapped, which lets go and divides what is left.
+
 - **Seating and a table's screen** (ADR-488, Phase 19 Task 19b;
   2026-11-06). Seen on a fresh demo venue as Kabir at 1024x768, 1366x768
   and at night: a table with a note, a coffee served and dosas on the pass

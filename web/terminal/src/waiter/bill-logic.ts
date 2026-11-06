@@ -15,8 +15,34 @@ export const billModes: readonly { kind: TillSplit; label: string }[] = [
   { kind: "amount", label: "Custom" },
 ];
 
-/** How a share is paid, in the design's order. Its Wallet is no payment method here. */
-export const billMethods: readonly PaymentMethod[] = ["upi", "card", "cash"];
+/** How a share is paid, in W5's order: Card, UPI, Cash. Its Wallet is no payment method here. */
+export const billMethods: readonly PaymentMethod[] = ["card", "upi", "cash"];
+
+/**
+ * The payment button's words (W5, ADR-489): what the waiter has just seen
+ * happen, since the tablet has no gateway and the waiter's word records it.
+ */
+export function paidLabel(method: PaymentMethod): string {
+  switch (method) {
+    case "card":
+      return "Card went through · mark paid";
+    case "upi":
+      return "UPI came through · mark paid";
+    case "cash":
+      return "Cash received";
+    default:
+      return "Mark as paid";
+  }
+}
+
+/**
+ * Whether Split is shut (ADR-489): a split settled by a payment begun on its
+ * shares, or a bill money has been taken on. A whole bill settled for a
+ * payment the server refused is not shut: nothing on it is kept by holding it.
+ */
+export function splitIsShut(settledShares: number | null, netPaid: number): boolean {
+  return settledShares !== null && (settledShares > 1 || netPaid !== 0);
+}
 
 /** The shares paid on this tablet, and how each was. */
 export type { PaidShares };

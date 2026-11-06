@@ -50,15 +50,14 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 19b: Seating and the table (W2, W3)**, 2026-11-06
-(ADR-488). The seat sheet: ten keys and "Seat 4 and take the order". A
-table's screen: a head with its state, Late and who is there; the items
-course by course, each saying Served, Ready at the pass, With the kitchen,
-To send or Held (Fire beside it), one Send for what waits; the pass card,
-the folded totals, Print bill, Take payment, Move and Join as equals, and
-Add to the order the one primary. The old Order status steps are gone.
-Before it, **Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06
-(ADR-487): "needs you" cards, the till's tiles, `at_pass` on the live floor.
+**Phase 19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489). The
+lines and the folded totals on the left, To collect with the tip only
+where it is not the balance; on the right Card, UPI, Cash and Split as
+four tiles, the payment screen's tip row, the sum to key at the total's
+size with the tip said once, and a button in the words of what happened
+("Card went through · mark paid"); Paid in full with Close table. The
+foot is gone; Print the bill is in the head. Before it, **Phase 19, Task
+19b: Seating and the table (W2, W3)**, 2026-11-06 (ADR-488).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -73,16 +72,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 19c: The bill (W5).** The lines and To
-collect on the left; how they are paying as four tiles (Card, UPI, Cash,
-Split), the tip said once as a segmented control, the amount to key on the
-card machine at the total's size with the tip in it, and a button that
-says what happened ("Card went through · mark paid"). `WaiterBill.tsx`
-(516 lines, and the one lint warning in the waiter), `BillCollect.tsx`,
-`BillShares.tsx`. Read the phase file's Task 19, `tokens.md`,
-`waiter-bill.md`, and the comp `#W5`. Walk on a fresh demo venue
-(`mez setup -demo-menu`); its dishes with a required choice (size, sugar,
-milk) need one to be rung up over the API.
+alongside: **Phase 19, Task 19d: The order's bar and the shift (W4,
+W6).** The waiter's bar under the order on the tablet; the shift as one
+card: the four figures in a row, tips by table as mustard bars against
+the largest, and End shift with the one sentence on what it does.
+`WaiterOrderBar.tsx` and `ShiftSummary.tsx` hold the last retired roles
+in `waiter/`; with them gone none is left. Read the
+phase file's Task 19, `tokens.md`, `waiter-order.md`, `waiter-shift.md`,
+and the comps `#W4` and `#W6`. Walk on a fresh demo venue (`mez setup
+-demo-menu`); its dishes with a required choice (size, sugar, milk)
+need one to be rung up over the API.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
