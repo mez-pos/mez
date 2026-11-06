@@ -18,14 +18,15 @@ Inside the frame (`backoffice-shell.md`).
 
 - **Opening it:** **Tips** beside Print a copy on a Z-report in the back
   office. A ghost button at the right leads back to the report.
-- **The head:** "Tips" in the serif; under it the rule in words ("Split
+- **The head:** "Tips" at 24px in Geist; under it the rule in words ("Split
   evenly", "Split by hours worked", "Split by role weight") and the trading
   day. Then the pool as the one total, with "In tips" beside it.
 - **Not yet pooled**, "Who shares the tips": a table of people, first those
   the server suggests (everyone who took a tip or rang up an order), then the
   rest of the staff:
   - **Name**
-  - **In the pool:** a toggle per row, "In" or "Out", a word and a colour.
+  - **In the pool:** a toggle per row, "In" or "Out", a word, In filled in
+    ink as a chosen toggle is (32px, inside the back office's 44px row).
   - **Hours worked**, only when the rule is by hours: hours and minutes.
   - **Took:** tips on their own payments.
   - **Share:** the server's preview for the people in, redrawn after each
@@ -73,7 +74,9 @@ Inside the frame (`backoffice-shell.md`).
 
 - No arithmetic: every share is the server's; the screen only turns hours
   and minutes into minutes.
-- Every number tabular and right-aligned; every target 48px.
+- Every number tabular and right-aligned; the back office's table (44px
+  rows, 13px cells), a toggle of 32px and an hours field of 40px in a row
+  (ADR-480).
 - One primary: Pool the tips.
 - A pool is made once per shift and cannot be corrected.
 - Hours are typed at pooling: there are no timesheets in v1.

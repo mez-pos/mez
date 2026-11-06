@@ -29,7 +29,7 @@ width (`w-aside`: 307px at 1280, 328px at 1366, 380px from 1584; TECH-17),
 that stays in sight as the report scrolls. Under 1280px the slip sits under
 the report.
 
-- **The head:** "Z-report 12" in the serif; under it the trading day, "5 Oct
+- **The head:** "Z-report 12" at 24px in Geist; under it the trading day, "5 Oct
   2026", "Opened 6:02 PM, closed 1:47 AM" on the venue's clock (ADR-385), and
   "Closed by Priya". At the
   right, the way back, **Print a copy**, and in the back office **Tips**.
@@ -62,7 +62,7 @@ the report.
   quoted under it.
 
 **The slip** (`ZPaper`, D23), "Z-report 12, in brief": the venue and the
-time, then four blocks between dashed rules, in the numeral face:
+time, then four blocks between dashed rules, in Geist with tabular figures:
 
 - Gross sales, Discounts, Net, each tax, **Total**, Tips collected.
 - Each payment method and what it took.
@@ -77,15 +77,26 @@ closed shows the card; the back office has every report.
 
 **In the back office:**
 
-- **Z-reports**, the list: the title, "One is issued each time a shift
-  closes. Newest first.", then a row per report: "Z 12" in the numeral face,
-  the trading day, the shift's id, the sales total, and **Correction** as a
-  warning label on one. **Older reports** loads the next fifty. A row opens
-  the report, with **All reports** back to the list.
-- **Exports**, under a report: a card per file the close wrote: **Tax
-  register** ("Every invoice and credit note by the columns your tax regime
-  reports."), **Tally vouchers**, **Day's sales**, each with its file name
-  and size and **Download**.
+- **Z-reports**, the list, as R2 draws it (ADR-480): the title, "One is
+  issued each time a shift closes. Newest first.", then the back office's
+  table (44px rows): a row per report, "Z-report 12" over its trading day
+  as the row's button, the sales total, and **Correction** as a warning
+  chip on one. **Older reports** loads the next fifty. A row chooses the
+  report, on the selected ground with its chevron in ink; the newest is
+  chosen to start.
+- **The day chosen**, beside the list from 1024px at the back office's side
+  width, above it on a narrower screen (and brought back into view when
+  another is chosen): "Z-report 12", its day and its shift, the correction
+  and its reason where it is one, **Total**, **Open the report** (to the
+  report, with **All reports** back to the list), **Tips** in a line ("No
+  tips were taken in this shift.", "₹70.00 in tips, not pooled yet.",
+  "₹70.00 in tips, pooled on 6 Oct 2026, 1:52 AM.") with **Pool the tips** or **See the
+  pool** (**See the tips** from away, where tips are not pooled), and
+  **Exports**, a row per file: its name, the file and its size, **Download**.
+- **Exports**, under a report, in a card: a row per file the close wrote:
+  **Tax register** ("Every invoice and credit note by the columns your tax
+  regime reports."), **Tally vouchers**, **Day's sales**, each with what it
+  holds, its file name and size, and **Download**.
 
 ## Data
 
@@ -134,7 +145,8 @@ closed shows the card; the back office has every report.
 
 - No arithmetic: every figure, total and count is the document's. The one
   sum on screen is the slip's average order, its total over its bills.
-- Every number tabular and right-aligned; every target 48px.
+- Every number tabular and right-aligned; every target 48px on the till,
+  the back office's 32 to 40px inside its rows.
 - No primary: nothing on a report moves money.
 - A difference is a word and a colour, never colour alone.
 - A report is issued once and never edited; a mistake is a correction, a new
@@ -156,8 +168,9 @@ report it summarises. Left out, and why:
   shift, not one device's.
 - **"Close day & lock terminal":** the close is the step before; Lock is
   under the profile.
-- **The slip in a monospace face:** the sheet has none. Figures are the
-  numeral face, which lines them up (tokens.md).
+- **The slip in a monospace face:** Geist Mono is the receipt's preview
+  alone. Figures are Geist, tabular from the root, which lines them up
+  (tokens.md).
 
 Changed: the slip's "Net sales" row is **Net**, then the taxes and a
 **Total**, since the design's slip has no total.

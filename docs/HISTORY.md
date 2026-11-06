@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
+Both tables on the shared table with no icon beside a name, a device's
+last cell no longer pinned at 64px, "This device" an info chip,
+addresses and the pairing code in Geist (Crockford base-32 needs no
+monospaced face), the links in ink.
+
 **Phase 19, Task 18a3: Staff**, 2026-11-06 (ADR-477), which finished
 Task 18a. The staff table on the shared table, the person's cell holding
 the row's 44px button, the initials 32px, the shown role's row on the

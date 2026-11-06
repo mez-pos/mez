@@ -10,6 +10,8 @@ import { focusButton } from "./focus";
 const base = `flex items-center gap-2 rounded-button border text-base ${focusButton}`;
 
 const sizes = {
+  /** 32px, inside a back office row of 44 (Phase 19 Task 18c1). */
+  sm: "min-h-8 px-3",
   /** 40px, the back office's. */
   md: "min-h-10 px-4",
   /** 48px, the touch floor: the till's. */

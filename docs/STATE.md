@@ -50,31 +50,41 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
+**Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
+the list as the back office's table, the day chosen beside it (above it
+on a phone) with Open the report, its tips in a line and its export
+files; the report's titles, group tables and slip in Geist at the new
+density; Tips' tables, a 32px In and Out toggle (`pillClass` size `sm`).
+Before it, **Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
 finishes Task 18b. The table codes in the shared table inside their
 card, codes and addresses in Geist (a table's code leaves out 0, o, 1, l
 and i); the headings and the plan's tables in Geist; Audit's two-line
 cell at a label's height, so its rows are 44px.
-Before it, **Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
-Both tables on the shared table with no icon beside a name, a device's
-last cell no longer pinned at 64px, "This device" an info chip,
-addresses and the pairing code in Geist (Crockford base-32 needs no
-monospaced face), the links in ink.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
 ## Next task
 
+**First: the close fails on a cash-rounded bill** (found 2026-11-06 on
+18c1's walk; `KNOWN.md`, ADR-480). At a venue that rounds cash, a shift
+holding a rounded cash bill cannot close: the Tally vouchers export
+refuses an invoice whose payments (the rounded cash) differ from its
+sales and tax, inside the close's transaction, and the till is told
+"internal error". It needs a round-off entry in the voucher (and a look
+at the tax register and the day's sales for the same gap), with tests,
+before the beta goes to a venue that rounds. Not a Phase 19 task: a fix
+of its own, at the owner's word.
+
 **The beta is the human's.** Tasks 1 to 14 are built: the plan
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c1: Z-reports and Tips** (18c is split in
-four: Z-reports and Tips; tips kept by whoever took them; Sales reports;
-the phone and the bundle). R2: the Z-reports list as the back office's
-table with the chosen day's exports and tips beside it; the Z-report and
-Tips at the new density. Read the phase file's Task 18c,
-`docs/design/tokens.md`, `zreport.md` and `tips.md`.
+alongside: **Phase 19, Task 18c2: Tips kept by whoever took them.** A
+fourth tip rule beside even, by hours and by role weight: each person
+keeps the tips on their own payments. The domain with its tests
+(`internal/domain/tips`), the setting, the pool's preview and its words.
+Read the phase file's Task 18c, `docs/02-domain.md`, `tips.md` and
+`backoffice-settings.md` (the rule's choice).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

@@ -10,6 +10,28 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Closing a shift fails on a cash-rounded bill** (found 2026-11-06 on
+  Phase 19 Task 18c1's walk; ADR-480, ADR-377). **Broken, not mended.** At
+  a venue that rounds cash, the Tally vouchers export
+  (`internal/domain/export/tally.go`) refuses an invoice whose payments
+  differ from its sales and tax, and a rounded cash bill's payment is the
+  rounded amount; the exports are written in the close's transaction, so
+  the close fails and the till says "internal error". Seen on the scratch
+  demo venue rounding to 50 paise: INV/26-27/000011, ₹139.70 paid
+  ₹139.50, "invoice INV/26-27/000011's payments come to 13950, its sales
+  and tax to 13970". No test closes a shift holding a rounded bill. The
+  tax register and the day's sales export may carry the same gap without
+  failing: unchecked.
+
+- **Z-reports and Tips at the new density** (ADR-480, Phase 19 Task 18c1;
+  2026-11-06). Seen at 1366x768, 1024x768, 1920x1080 and 390x844 on a
+  fresh scratch venue with two shifts closed through its API (the demo
+  venue's shift cannot close: the entry above). **Not seen:** a
+  correction in the list and the panel, Older reports (two reports), a
+  pooled day ("pooled at"), the tips by hours or role weight, a mirror's
+  Z-reports, a download's failure, the report on the till after a close
+  (its titles and slip changed with this, in the shared parts).
+
 - **Floor and Audit at the new density** (ADR-479, Phase 19 Task 18b3;
   2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
   of the demo venue: the plan, the table codes before and after they were

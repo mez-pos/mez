@@ -1,6 +1,8 @@
 // A closed shift's tips (docs/design/screens/tips.md): who shares them,
 // their hours when the rule needs them, each share as the server works it
-// out, and pooling once. Every share on screen is the server's.
+// out, and pooling once. Every share on screen is the server's. The tables
+// are the back office's (44px rows, 13px cells); a row with an hours field
+// in it is 52px, the field's 40 and the cell's padding (Phase 19 Task 18c1).
 
 import { useState } from "react";
 import type { TipPoolResponse } from "../../../shared/api-types";
@@ -14,6 +16,11 @@ import { clockText } from "../../../shared/zreport/zreport-logic";
 import { membersOf, ruleWords, startingRows, tipProblem, type Row } from "./tips-logic";
 import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
+import { pillClass } from "../../../shared/ui/pill";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
+
+// The tables sit in the page's column and line up with its words: no inset at either end.
+const edge = "first:pl-0 last:pr-0";
 
 interface TipsScreenProps {
   shiftId: number;
@@ -51,7 +58,7 @@ export function TipsScreen({ shiftId, onBack }: TipsScreenProps) {
         {back}
       </header>
       <p className="flex items-baseline justify-between border-b border-line pb-3">
-        <span className="font-serif text-xl">In tips</span>
+        <span className="font-title text-xl">In tips</span>
         <Money amount={pool.data.total} variant="total" />
       </p>
       {pool.data.total.minor === 0 && <p className="text-base text-fg-muted">No tips were taken in this shift.</p>}
@@ -114,37 +121,47 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
 
   return (
     <section aria-label="Who shares the tips" className="flex flex-col gap-4">
-      <table className="w-full text-base">
+      <table className={tableClass}>
         <thead>
-          <tr className="text-left text-sm text-fg-muted">
-            <th className="py-1 font-normal">Name</th>
-            <th className="py-1 font-normal">In the pool</th>
-            {hours && <th className="py-1 font-normal">Hours worked</th>}
-            <th className="py-1 text-right font-normal">Took</th>
-            <th className="py-1 text-right font-normal">Share</th>
+          <tr className="border-b border-line">
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              Name
+            </th>
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              In the pool
+            </th>
+            {hours && (
+              <th scope="col" className={cx(headCellClass(), edge)}>
+                Hours worked
+              </th>
+            )}
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Took
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Share
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => {
             const share = shareOf(r.staffId);
             return (
-              <tr key={r.staffId} className="border-t border-line">
-                <td className="py-2 pr-3">{r.name}</td>
-                <td className="py-2 pr-3">
+              <tr key={r.staffId} className={rowClass}>
+                <td className={cx(cellClass, edge, "font-semibold")}>{r.name}</td>
+                <td className={cx(cellClass, edge)}>
+                  {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
                   <button
                     type="button"
                     aria-pressed={r.inPool}
                     onClick={() => set(i, { inPool: !r.inPool })}
-                    className={cx(
-                      "min-h-tap min-w-20 rounded-pill border px-4 font-semibold outline-offset-2 outline-focus focus-visible:outline-2",
-                      r.inPool ? "border-accent bg-accent-tint text-accent-text" : "border-line-strong bg-raised text-fg-muted",
-                    )}
+                    className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
                   >
                     {r.inPool ? "In" : "Out"}
                   </button>
                 </td>
                 {hours && (
-                  <td className="py-2 pr-3">
+                  <td className={cx(cellClass, edge)}>
                     {r.inPool && (
                       <span className="flex items-center gap-2">
                         <TimeField label={`${r.name}'s hours`} value={r.hours} onChange={(v) => set(i, { hours: v })} />h
@@ -153,10 +170,10 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
                     )}
                   </td>
                 )}
-                <td className="py-2 text-right">
+                <td className={cx(cellClass, edge, numericClass)}>
                   <Money amount={tookOf(r.staffId)} tone="muted" />
                 </td>
-                <td className="py-2 text-right">{r.inPool && share ? <Money amount={share} /> : <span className="font-mono text-fg-muted">–</span>}</td>
+                <td className={cx(cellClass, edge, numericClass)}>{r.inPool && share ? <Money amount={share} /> : <span className="text-fg-muted">–</span>}</td>
               </tr>
             );
           })}
@@ -167,7 +184,12 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
           {error ?? problem}
         </p>
       )}
-      <Button variant="primary" size="charge" disabled={busy || problem !== null || !preview.data || preview.isFetching} onClick={() => setConfirming(true)}>
+      <Button
+        variant="primary"
+        className="self-start"
+        disabled={busy || problem !== null || !preview.data || preview.isFetching}
+        onClick={() => setConfirming(true)}
+      >
         Pool the tips
       </Button>
       <Confirm
@@ -196,7 +218,7 @@ function TimeField({ label, value, onChange }: { label: string; value: string; o
       value={value}
       maxLength={2}
       onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
-      className={cx(fieldClass, "min-h-tap w-14 px-2 text-right font-mono text-base")}
+      className={cx(fieldClass, "min-h-10 w-14 px-2 text-right text-base")}
     />
   );
 }
@@ -207,35 +229,51 @@ function Pooled({ pool }: { pool: TipPoolResponse }) {
   const weights = pool.rule === "role_weight";
   return (
     <section aria-label="The pool" className="flex flex-col gap-3">
-      <table className="w-full text-base">
+      <table className={tableClass}>
         <thead>
-          <tr className="text-left text-sm text-fg-muted">
-            <th className="py-1 font-normal">Name</th>
-            <th className="py-1 font-normal">Role</th>
-            {hours && <th className="py-1 text-right font-normal">Hours</th>}
-            {weights && <th className="py-1 text-right font-normal">Weight</th>}
-            <th className="py-1 text-right font-normal">Took</th>
-            <th className="py-1 text-right font-normal">Share</th>
+          <tr className="border-b border-line">
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              Name
+            </th>
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              Role
+            </th>
+            {hours && (
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Hours
+              </th>
+            )}
+            {weights && (
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
+                Weight
+              </th>
+            )}
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Took
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Share
+            </th>
           </tr>
         </thead>
         <tbody>
           {pool.members.map((m) => (
-            <tr key={m.staff_id} className="border-t border-line">
-              <td className="py-2 pr-3">
-                {m.name}
-                {!m.in_pool && <span className="ml-2 text-sm text-fg-muted">not in the pool</span>}
+            <tr key={m.staff_id} className={rowClass}>
+              <td className={cx(cellClass, edge)}>
+                <span className="font-semibold">{m.name}</span>
+                {!m.in_pool && <span className="ml-2 text-fg-muted">not in the pool</span>}
               </td>
-              <td className="py-2 pr-3 text-fg-2">{m.role}</td>
+              <td className={cx(cellClass, edge, "text-fg-2")}>{m.role}</td>
               {hours && (
-                <td className="py-2 text-right font-mono tabular-nums">
+                <td className={cx(cellClass, edge, numericClass)}>
                   {Math.trunc(m.minutes / 60)}h {String(m.minutes % 60).padStart(2, "0")}m
                 </td>
               )}
-              {weights && <td className="py-2 text-right font-mono tabular-nums">{m.weight}</td>}
-              <td className="py-2 text-right">
+              {weights && <td className={cx(cellClass, edge, numericClass)}>{m.weight}</td>}
+              <td className={cx(cellClass, edge, numericClass)}>
                 <Money amount={m.taken} tone="muted" />
               </td>
-              <td className="py-2 text-right">
+              <td className={cx(cellClass, edge, numericClass)}>
                 <Money amount={m.share} />
               </td>
             </tr>

@@ -43,7 +43,7 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
       <div className="flex min-w-0 flex-col gap-4">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="font-serif text-total">Z-report {z.number}</h1>
+            <h1 className="font-title text-title leading-tight">Z-report {z.number}</h1>
             <Meta
               className="mt-1"
               items={[

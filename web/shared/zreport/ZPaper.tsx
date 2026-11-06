@@ -34,9 +34,9 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
   const carried = carriedText(z.carried);
 
   return (
-    <Card padding="lg" role="region" aria-label={`Z-report ${z.number}, in brief`} className={cx("font-mono text-sm tabular-nums", className)}>
+    <Card padding="lg" role="region" aria-label={`Z-report ${z.number}, in brief`} className={cx("text-sm", className)}>
       <div className="border-b border-dashed border-line-strong pb-3.5 text-center">
-        <p className="text-base font-bold uppercase tracking-widest">Z-report {z.number}</p>
+        <p className="text-base font-semibold uppercase tracking-widest">Z-report {z.number}</p>
         {venueName && <p className="mt-1 text-fg-muted">{venueName}</p>}
         <p className="mt-1 text-fg-muted">{stampText(z.shift.trading_day, z.shift.closed_at, timezone)}</p>
       </div>
@@ -93,8 +93,8 @@ function Block({ children, last = false }: { children: ReactNode; last?: boolean
 
 function Line({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <p className={cx("flex justify-between gap-3", strong && "font-bold")}>
-      <span className="font-sans">{label}</span>
+    <p className={cx("flex justify-between gap-3", strong && "font-semibold")}>
+      <span>{label}</span>
       <span className="whitespace-nowrap">{value}</span>
     </p>
   );

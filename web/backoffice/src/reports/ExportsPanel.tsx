@@ -1,12 +1,13 @@
-// A closed shift's export files under its Z-report (zreport.md, ADR-104):
-// the tax register, the Tally vouchers and the day's sales, each saved
-// from the server as a CSV file.
+// A closed shift's export files (zreport.md, ADR-104): the tax register, the
+// Tally vouchers and the day's sales, each saved from the server as a CSV
+// file. Under a report, and beside the day chosen in the list (R2, Phase 19
+// Task 18c1): a row each, its name, what it holds, the file and Download.
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ExportFileResponse, ExportKind, ExportResponse, ExportsResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
-import { Button, Card, useToast } from "../../../shared/ui";
+import { Button, useToast } from "../../../shared/ui";
 import { saveFile } from "../save-file";
 
 const kinds: Readonly<Record<ExportKind, { title: string; what: string }>> = {
@@ -21,7 +22,14 @@ export function sizeText(bytes: number): string {
   return `${(Math.round((bytes / 1024) * 10) / 10).toString()} KB`;
 }
 
-export function ExportsPanel({ shiftId }: { shiftId: number }) {
+interface ExportsPanelProps {
+  shiftId: number;
+  /** Its heading's level: 2 under a report, 3 inside the day's panel. */
+  level?: 2 | 3;
+}
+
+export function ExportsPanel({ shiftId, level = 2 }: ExportsPanelProps) {
+  const Heading = level === 2 ? "h2" : "h3";
   const store = useAuthStore();
   const toast = useToast();
   const [busy, setBusy] = useState<number | null>(null);
@@ -44,27 +52,33 @@ export function ExportsPanel({ shiftId }: { shiftId: number }) {
   };
 
   return (
-    <section aria-label="Exports" className="mx-auto mt-4 flex w-full max-w-3xl flex-col gap-3">
-      <h2 className="font-serif text-xl">Exports</h2>
-      {files.isPending && <p className="text-base text-fg-muted">Loading the files</p>}
-      {files.isError && <p className="text-base text-danger">Can't reach the mez server to list the files.</p>}
+    // Inside the day's panel a rule parts it from the tips above; under a report it is a card of its own.
+    <section aria-label="Exports" className={level === 3 ? "flex min-w-0 flex-col gap-2 border-t border-line pt-4" : "flex min-w-0 flex-col gap-2"}>
+      <Heading className={level === 2 ? "font-title text-xl" : "text-base font-semibold"}>Exports</Heading>
+      {files.isPending && <p className="text-sm text-fg-muted">Loading the files</p>}
+      {files.isError && <p className="text-sm text-danger">Can't reach the mez server to list the files.</p>}
       {files.data?.files.length === 0 && (
-        <p className="text-base text-fg-muted">This shift has no export files. Shifts closed before exports existed have none.</p>
+        <p className="text-sm text-fg-muted">This shift has no export files. Shifts closed before exports existed have none.</p>
       )}
-      {files.data?.files.map((f) => (
-        <Card key={f.id} className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-base font-semibold">{kinds[f.kind].title}</p>
-            <p className="text-sm text-fg-muted">{kinds[f.kind].what}</p>
-            <p className="mt-1 truncate font-mono text-sm text-fg-2">
-              {f.filename} · {sizeText(f.size)}
-            </p>
-          </div>
-          <Button disabled={busy === f.id} onClick={() => void download(f)}>
-            Download
-          </Button>
-        </Card>
-      ))}
+      {files.data && files.data.files.length > 0 && (
+        <ul className="flex flex-col">
+          {files.data.files.map((f) => (
+            <li key={f.id} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line-soft py-1.5 last:border-b-0">
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="text-sm font-semibold">{kinds[f.kind].title}</p>
+                {/* What a file holds is said under a report; in the day's narrow panel the name and the file say enough. */}
+                {level === 2 && <p className="text-sm text-fg-muted">{kinds[f.kind].what}</p>}
+                <p className="truncate text-sm text-fg-2">
+                  {f.filename} · {sizeText(f.size)}
+                </p>
+              </div>
+              <Button size="sm" disabled={busy === f.id} onClick={() => void download(f)}>
+                Download
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

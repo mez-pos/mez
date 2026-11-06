@@ -9,13 +9,19 @@ import { useStaffList } from "../../../shared/use-staff-list";
 
 export const tipsKey = (shiftId: number) => ["tips", shiftId] as const;
 
-export function useTips(shiftId: number) {
+/** The shift's pool, or its preview: read alone beside a Z-report, and with the staff on the Tips screen, under one key. */
+export function useTipPool(shiftId: number) {
   const store = useAuthStore();
-  const queryClient = useQueryClient();
-  const pool = useQuery({
+  return useQuery({
     queryKey: tipsKey(shiftId),
     queryFn: ({ signal }) => store.api.get<TipPoolResponse>(`/api/v1/shift/${shiftId}/tips`, { signal }),
   });
+}
+
+export function useTips(shiftId: number) {
+  const store = useAuthStore();
+  const queryClient = useQueryClient();
+  const pool = useTipPool(shiftId);
   const staff = useStaffList({ staleTime: 60_000 });
   const commit = async (members: PoolMember[]) => {
     const res = await store.api.post<TipPoolResponse>(`/api/v1/shift/${shiftId}/tips`, { members });

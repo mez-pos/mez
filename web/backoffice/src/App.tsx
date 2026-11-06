@@ -26,7 +26,7 @@ import { StaffScreen } from "./sales/StaffScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { StockScreen } from "./stock/StockScreen";
 import { TipsScreen } from "./tips/TipsScreen";
-import { Button } from "../../shared/ui";
+import { Button, Card } from "../../shared/ui";
 import { ZReportScreen } from "../../shared/zreport/ZReportScreen";
 
 export function App() {
@@ -163,7 +163,11 @@ function ReportRoute({ number }: { number: number }) {
       backLabel="All reports"
       onBack={() => navigate("/reports")}
       extraActions={(z) => <Button onClick={() => navigate(`/shifts/${z.shift_id}/tips`)}>Tips</Button>}
-      footer={(z) => <ExportsPanel shiftId={z.shift_id} />}
+      footer={(z) => (
+        <Card padding="lg" className="mx-auto mt-4 w-full max-w-6xl">
+          <ExportsPanel shiftId={z.shift_id} />
+        </Card>
+      )}
     />
   );
 }

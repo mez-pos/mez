@@ -1,15 +1,21 @@
 // The pieces a Z-report is laid out from: a card, a row of figures, a
-// table of groups. Every amount is given; nothing is summed here.
+// table of groups. Every amount is given; nothing is summed here. A table
+// of groups is the back office's table (44px rows, 13px cells), lined up
+// with its card's title (Phase 19 Task 18c1).
 
 import { useState, type ReactNode } from "react";
 import type { Group, Money as Amount } from "../api-types";
 import { Button, Card, Money } from "../ui";
 import { cx } from "../ui/cx";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../ui/table";
+
+// The table sits under its card's title and lines up with it: no inset at either end.
+const edge = "first:pl-0 last:pr-0";
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card padding="lg" className="flex flex-col gap-2">
-      <h2 className="font-serif text-xl">{title}</h2>
+      <h2 className="font-title text-xl">{title}</h2>
       {children}
     </Card>
   );
@@ -29,7 +35,7 @@ export function Row({ label, amount, count, strong, tone = "default" }: RowProps
     <div className={cx("flex items-baseline justify-between gap-3 py-0.5 text-base", strong ? "font-semibold" : "text-fg-2")}>
       <span>
         {label}
-        {count !== undefined && <span className="ml-2 font-mono text-sm tabular-nums text-fg-muted">×{count}</span>}
+        {count !== undefined && <span className="ml-2 text-sm text-fg-muted">×{count}</span>}
       </span>
       <Money amount={amount} tone={tone} variant={strong ? "total" : "figure"} />
     </div>
@@ -40,7 +46,7 @@ export function Pair({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-0.5 text-base text-fg-2">
       <span>{label}</span>
-      <span className="font-mono tabular-nums">{value}</span>
+      <span>{value}</span>
     </div>
   );
 }
@@ -62,28 +68,38 @@ export function GroupTable({ title, groups, unit, name = (g) => g.name, fold }: 
   const shown = fold !== undefined && !all ? groups.slice(0, fold) : groups;
   return (
     <Section title={title}>
-      <table className="w-full text-base">
+      <table className={tableClass}>
         <thead>
-          <tr className="text-left text-sm text-fg-muted">
-            <th className="py-1 font-normal">Name</th>
-            <th className="py-1 text-right font-normal">{unit}</th>
-            <th className="py-1 text-right font-normal">Gross</th>
-            <th className="py-1 text-right font-normal">Discounts</th>
-            <th className="py-1 text-right font-normal">Total</th>
+          <tr className="border-b border-line">
+            <th scope="col" className={cx(headCellClass(), edge)}>
+              Name
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              {unit}
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Gross
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Discounts
+            </th>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
+              Total
+            </th>
           </tr>
         </thead>
         <tbody>
           {shown.map((g) => (
-            <tr key={g.key} className="border-t border-line">
-              <td className="py-1.5 pr-3">{name(g)}</td>
-              <td className="py-1.5 text-right font-mono tabular-nums">{g.qty}</td>
-              <td className="py-1.5 text-right">
+            <tr key={g.key} className={rowClass}>
+              <td className={cx(cellClass, edge)}>{name(g)}</td>
+              <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
+              <td className={cx(cellClass, edge, numericClass)}>
                 <Money amount={g.gross} />
               </td>
-              <td className="py-1.5 text-right">
+              <td className={cx(cellClass, edge, numericClass)}>
                 <Money amount={g.discounts} tone="muted" />
               </td>
-              <td className="py-1.5 text-right">
+              <td className={cx(cellClass, edge, numericClass)}>
                 <Money amount={g.total} />
               </td>
             </tr>

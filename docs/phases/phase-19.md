@@ -562,11 +562,11 @@ touches it builds that repository too.
   by role weight exist), which is the domain's, the settings' and the
   pool's, not a look; Sales reports are three screens; and the phone and
   the bundle reach every screen.
-  - [ ] **18c1 - Z-reports and Tips.** R2: the list as the back office's
+  - [x] **18c1 - Z-reports and Tips.** R2: the list as the back office's
     table, and beside it the day chosen with its exports and its tips
     (pooled or not, and the way to pool them); the Z-report and the Tips
     screen at the new density. No retired role left in `reports/` or
-    `tips/`.
+    `tips/`. **Done 2026-11-06 (ADR-480).**
   - [ ] **18c2 - Tips kept by whoever took them.** A fourth rule beside
     even, by hours and by role weight: each person keeps the tips on their
     own payments, nothing shared from anyone else's. The domain with its
