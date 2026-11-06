@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Devices and Printers at the new density** (ADR-478, Phase 19 Task
+  18b2; 2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch
+  copy of the demo venue: both tables, a pairing code made. **Left as it
+  is:** Printers' Last print is the newest job, so a printer nothing
+  answers shows a job Waiting while the dashboard calls it not answering
+  (ADR-472); the demo listens on 127.0.0.1, so the pairing dialog's
+  address band and its QR codes were not drawn. **Not seen:** the address
+  band and the tablet app's QR, a revoked device, the remote card with an
+  address, mez Cloud's pairing dialog, the printer form at 42 columns, a
+  USB printer's row, a mirror's Devices and Printers.
+
 - **Staff at the new density** (ADR-477, Phase 19 Task 18a3;
   2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
   of the demo venue with five people, all active. **Left as it is:** the

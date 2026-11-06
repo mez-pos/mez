@@ -50,16 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18a3: Staff**, 2026-11-06 (ADR-477), which finishes
+**Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
+Both tables on the shared table with no icon beside a name, a device's
+last cell no longer pinned at 64px, "This device" an info chip,
+addresses and the pairing code in Geist (Crockford base-32 needs no
+monospaced face), the links in ink.
+Before it, **Phase 19, Task 18a3: Staff**, 2026-11-06 (ADR-477), which finishes
 Task 18a. The staff table on the shared table, the person's cell holding
 the row's 44px button, the initials 32px, the shown role's row on the
 selected ground with its chevron in ink; Add staff a secondary beside
 Save role, the one primary; the role panel's title 20px.
-Before it, **Phase 19, Task 18a2: Inventory**, 2026-11-06 (ADR-476). The stock
-table on the shared table, no icon beside a name, the bar in its state's
-rule colour; the row's "..." 32px everywhere (ADR-474's 40 made a table's
-rows 52); the wastage card without its script line, its link in ink, its
-total on the well; Recipes and the pick list in 44px rows.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -69,14 +69,12 @@ total on the well; Recipes and the pick list in 44px rows.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18b2: Devices and Printers** (18b1,
-Settings, is done). Both tables on the shared table
-(`web/shared/ui/table.ts`, ADR-474) with the 32px "..." (ADR-476): a
-device's cell is 64px and a table code's 56, sized for the old 40px
-one; their forms, the printer's paper of 80mm at 42 columns, pairing.
+alongside: **Phase 19, Task 18b3: Floor and Audit**, the last of 18b.
+The floor plan's editor and the table codes card (its cell is 56px,
+sized for the old 40px "..."), the audit log on the shared table
+(`web/shared/ui/table.ts`, ADR-474; Audit's DataTable has it already).
 Read the phase file's Task 18b, `docs/design/tokens.md`,
-`backoffice-devices.md` and `backoffice-printers.md`. Then 18b3 (Floor
-and Audit).
+`backoffice-floor.md` and `backoffice-audit.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

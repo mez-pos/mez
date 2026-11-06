@@ -10,6 +10,7 @@ import { usePermissions } from "../shell/BackOfficeShell";
 import { problemOf } from "./printers-logic";
 import type { PrinterSettingsApi } from "./use-printers";
 import { inputClass } from "../../../shared/ui/field";
+import { focusButton } from "../../../shared/ui/focus";
 
 export function PrinterRouting({ data, api }: { data: PrintersResponse; api: PrinterSettingsApi }) {
   const mayEditMenu = usePermissions().includes("menu.edit");
@@ -27,7 +28,7 @@ export function PrinterRouting({ data, api }: { data: PrintersResponse; api: Pri
         {mayEditMenu && (
           <p className="text-sm text-fg-muted">
             Stations are added, renamed and retired in the menu:{" "}
-            <Link href="/menu?view=setup" className="text-attention-text underline">
+            <Link href="/menu?view=setup" className={`font-semibold text-accent-text underline ${focusButton}`}>
               Stations and courses
             </Link>
             .

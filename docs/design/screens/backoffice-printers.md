@@ -17,15 +17,17 @@ last job whether each one is working.
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Printers" in the serif, a line of counts under it ("3
+- **The head:** "Printers" at 24px in Geist (ADR-470), a line of counts under it ("3
   printers, 1 retired", or "None yet"), and **Add a printer** at the right.
 - A line over the table for what an action was refused for, named for the
   printer.
-- **The table**, in a card, in the order added:
+- **The table**, in a card, in the order added, the back office's table
+  (44px rows, 13px cells under 12px headers; ADR-474, ADR-478), with no
+  icon beside a name:
 
   | Column | Shows |
   |---|---|
-  | Printer | its name, and how it is reached in the numeral face: `10.0.0.5:9100`, or `USB: EPSON TM-T82` for one this computer drives through Windows |
+  | Printer | its name, and how it is reached, in Geist with tabular figures: `10.0.0.5:9100`, or `USB: EPSON TM-T82` for one this computer drives through Windows |
   | Paper | "80mm, 48 characters", "80mm, 42 characters" or "58mm, 32 characters" (ADR-458) |
   | Prints | "Receipts", and each station's tickets ("Kitchen, Bar"); "Retired" muted for a retired one |
   | Last print | the newest job's state as a chip, with when ("12 min ago"); or "Nothing printed yet" |

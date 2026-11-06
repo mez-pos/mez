@@ -17,11 +17,11 @@ when it should not be, without anyone opening a database.
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Devices" in the serif, a line of counts under it, and
+- **The head:** "Devices" at 24px in Geist (ADR-470), a line of counts under it, and
   **Pair a device** at the right.
 - **Ordering from phones**, a card over the list (phase 11, Task 2b,
   ADR-205; `TunnelCard.tsx`, `tunnel-logic.ts`, `use-tunnel.ts`): whether a
-  guest's phone can reach the venue. Its title in the serif, a chip at the
+  guest's phone can reach the venue. Its title at 20px, a chip at the
   right, and under them:
   - a sentence saying what the state means for guests, and for the two states
     waiting will not mend, what to do;
@@ -52,9 +52,9 @@ Inside the frame (`backoffice-shell.md`).
 
 - **Back office from anywhere**, a card under that one (phase 13, Task 4,
   ADR-310; `RemoteCard.tsx`, `remote-logic.ts`): whether the back office can
-  be opened away from the venue, and where. Its title in the serif, a chip
-  at the right, a sentence, the address when there is one (in the numeral
-  face, a link, with **Copy**), and a numbered list of what to do. It is not
+  be opened away from the venue, and where. Its title at 20px, a chip
+  at the right, a sentence, the address when there is one (in Geist with
+  tabular figures, a link in ink, with **Copy**), and a numbered list of what to do. It is not
   a switch: the setting is in the settings file and read when mez starts,
   and the card says how to turn it on. It reads the same request as the card
   above and shows nothing while that loads or fails.
@@ -90,7 +90,7 @@ Inside the frame (`backoffice-shell.md`).
 
   The button opens **Connect to mez Cloud**, a modal: two sentences on what
   pairing does ("The till works the same with or without it."), one field,
-  **Pairing code**, in the numeral face and capitals, with "From your mez
+  **Pairing code**, in Geist and capitals, with "From your mez
   Cloud account, under this venue. It works once, for an hour." under it,
   and **Cancel** and **Connect** (the modal's own primary). A code that
   could not be one is refused under the field before anything is sent
@@ -112,11 +112,13 @@ Inside the frame (`backoffice-shell.md`).
 
 - A line over the table for what an action was refused for.
 - **The table**, in a card: those in service first, in the order paired,
-  the revoked at the foot.
+  the revoked at the foot. The back office's table (44px rows, 13px cells
+  under 12px headers; ADR-474, ADR-478), with no icon beside a name: the
+  kind is in words under it.
 
   | Column | Shows |
   |---|---|
-  | Device | its name, "This device" beside the one the back office is running on, and its kind in words under it: **Terminal**, **Kitchen display**, **Back office** |
+  | Device | its name, "This device" in an info chip beside the one the back office is running on, and its kind in words under it: **Terminal**, **Kitchen display**, **Back office** |
   | Paired | the day ("3 Oct 2026") |
   | Last heard from | "just now", "12 min ago", "3 h ago", a date, or "Not heard from since it was paired" |
   | State | a chip: **In service**, **Quiet** (not heard from for a day), **Revoked** |
@@ -156,7 +158,8 @@ Inside the frame (`backoffice-shell.md`).
   one), and "Also at ..." small for virtual adapters' addresses. When the
   server knows no address: "On the new device, open this computer's
   address in a browser, with :7777 on the end..." Under that, **Pairing
-  code** and the code, large, in the numeral face, in the groups it is read
+  code** and the code, large, in Geist at 700 with tabular figures
+  (Crockford base-32 has no I, L, O or U to confuse; ADR-478), in the groups it is read
   in (`7K3M-9QX2`), with "Scanned, it is typed in by itself; opened by
   address, type it in. It works once and runs out at 17:42." The QR code
   is the address with `#code=7K3M-9QX2` on it: the pairing screen reads the

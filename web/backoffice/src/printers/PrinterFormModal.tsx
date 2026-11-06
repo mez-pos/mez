@@ -4,7 +4,6 @@
 import { useState } from "react";
 import type { PrinterTransport } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
-import { cx } from "../../../shared/ui/cx";
 import { Choice, Field, inputClass } from "../FormFields";
 import { PAPERS, type PaperKey } from "../paper-logic";
 import { problemOf, type PrinterForm, type PrintsFor, type Problem } from "./printers-logic";
@@ -85,7 +84,7 @@ export function PrinterFormModal({ title, initial, prints, onSave, onClose }: Pr
             <input
               id={id}
               {...aria}
-              className={cx(inputClass, !usb && "font-mono")}
+              className={inputClass}
               value={form.address}
               autoComplete="off"
               spellCheck={false}

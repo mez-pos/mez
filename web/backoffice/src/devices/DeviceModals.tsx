@@ -30,7 +30,7 @@ function StepCode({ svg, step, alt }: { svg: string; step: string; alt: string }
   return (
     <figure className="flex shrink-0 flex-col items-center gap-1.5">
       <img src={svgSrc(svg)} alt={alt} width={132} height={132} className="size-33 rounded" />
-      <figcaption className="text-meta font-bold uppercase text-fg-muted">{step}</figcaption>
+      <figcaption className="text-meta font-semibold uppercase text-fg-muted">{step}</figcaption>
     </figure>
   );
 }
@@ -56,9 +56,9 @@ function PlaceBand({ place, named, app }: { place: PairingPlaceResponse; named: 
           <img src={svgSrc(place.svg)} alt={`QR code for ${address}`} width={132} height={132} className="size-33 shrink-0 rounded" />
         ))}
       <div className="min-w-0 flex-1">
-        {named && place.adapter && <p className="text-meta font-bold uppercase text-fg-muted">On {place.adapter}</p>}
-        <p className="break-all font-mono text-lg font-semibold tabular-nums text-fg-heading">{address}</p>
-        {appAddress && <p className="mt-1 break-all font-mono text-sm tabular-nums text-fg-muted">The app: {appAddress}</p>}
+        {named && place.adapter && <p className="text-meta font-semibold uppercase text-fg-muted">On {place.adapter}</p>}
+        <p className="break-all text-lg font-semibold tabular-nums text-fg">{address}</p>
+        {appAddress && <p className="mt-1 break-all text-sm tabular-nums text-fg-muted">The app: {appAddress}</p>}
       </div>
     </div>
   );
@@ -73,7 +73,7 @@ function AppWords({ offer }: { offer: AppOffer }) {
     return (
       <p className="text-sm text-fg-muted">
         On an Android tablet, install the mez app first: open this computer&apos;s address in its browser with{" "}
-        <span className="font-mono tabular-nums">/app/mez.apk</span> on the end. Download it though the browser warns the file might be harmful, and allow
+        <span className="font-semibold tabular-nums">/app/mez.apk</span> on the end. Download it though the browser warns the file might be harmful, and allow
         installs from the browser when Android asks.
       </p>
     );
@@ -153,8 +153,8 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
               <AppWords offer={offer} />
               {code.named_url && (
                 <p className="text-sm text-fg-muted">
-                  By name, on an iPhone, iPad, Mac or Windows PC: <span className="font-mono tabular-nums">{typedAddress(code.named_url)}</span>. The name stays
-                  the same when the computer&apos;s address changes.
+                  By name, on an iPhone, iPad, Mac or Windows PC: <span className="font-semibold tabular-nums">{typedAddress(code.named_url)}</span>. The name
+                  stays the same when the computer&apos;s address changes.
                 </p>
               )}
               {others.length > 0 && (
@@ -163,7 +163,7 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
                   {others.map((p, i) => (
                     <span key={p.url}>
                       {i > 0 && ", "}
-                      <span className="font-mono tabular-nums">{typedAddress(p.url)}</span>
+                      <span className="font-semibold tabular-nums">{typedAddress(p.url)}</span>
                       {p.adapter && ` (${p.adapter})`}
                     </span>
                   ))}
@@ -173,16 +173,16 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
             </div>
           ) : (
             <p className="text-base">
-              On the new device, open this computer&apos;s address in a browser, with <span className="font-mono tabular-nums">:7777</span> on the end. mez
+              On the new device, open this computer&apos;s address in a browser, with <span className="font-semibold tabular-nums">:7777</span> on the end. mez
               could not tell this computer&apos;s address on the network; Settings, Network on this computer shows it.
             </p>
           )}
           {main.length === 0 && <AppWords offer={offer} />}
           <div className="flex flex-col items-center gap-2 text-center">
-            <p className="text-meta font-bold uppercase text-fg-muted">Pairing code</p>
+            <p className="text-meta font-semibold uppercase text-fg-muted">Pairing code</p>
             <p
               aria-label={`Pairing code ${code.code.replace("-", " ")}`}
-              className="font-mono text-display tracking-widest text-fg-heading"
+              className="text-display font-bold tabular-nums tracking-widest text-fg"
               data-testid="pairing-code"
             >
               {code.code}

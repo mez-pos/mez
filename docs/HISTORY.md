@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18a2: Inventory**, 2026-11-06 (ADR-476). The stock
+table on the shared table, no icon beside a name, the bar in its state's
+rule colour; the row's "..." 32px everywhere (ADR-474's 40 made a table's
+rows 52); the wastage card without its script line, its link in ink, its
+total on the well; Recipes and the pick list in 44px rows.
+
 **Phase 19, Task 18b1: Settings**, 2026-11-06 (ADR-475), taken before
 18a2 at the owner's word; 18b is split in three (Settings; Devices and
 Printers; Floor and Audit). The rail 44px with the current section in

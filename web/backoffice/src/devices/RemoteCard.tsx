@@ -64,7 +64,7 @@ export function RemoteCard() {
                 href={data.cloud.messages_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-tap items-center rounded-tight text-base font-semibold text-attention-text underline-offset-2 outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
+                className="inline-flex min-h-tap items-center rounded-tight text-base font-semibold text-accent-text underline-offset-2 outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
               >
                 Change what is sent
               </a>
@@ -77,7 +77,7 @@ export function RemoteCard() {
   );
 }
 
-/** The address, in the numeral face so each character is read as it is, with a way to copy it. */
+/** The address, in Geist with tabular figures, with a way to copy it. */
 function Address({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
@@ -95,7 +95,7 @@ function Address({ value }: { value: string }) {
         href={value}
         target="_blank"
         rel="noreferrer"
-        className="max-w-full min-w-0 rounded-tight font-mono text-base font-semibold break-all text-attention-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
+        className="max-w-full min-w-0 rounded-tight text-base font-semibold break-all tabular-nums text-accent-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
       >
         {value}
       </a>

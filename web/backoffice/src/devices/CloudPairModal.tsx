@@ -59,7 +59,7 @@ export function CloudPairModal({ onPair, onClose }: CloudPairModalProps) {
             </p>
           ))}
           <p className="text-base text-fg-2">From a phone or a computer elsewhere, the back office opens at:</p>
-          <p className="font-mono text-base font-semibold break-all">{backOfficeAddress(paired.hostname)}</p>
+          <p className="text-base font-semibold break-all tabular-nums">{backOfficeAddress(paired.hostname)}</p>
         </div>
       </Modal>
     );
@@ -111,7 +111,7 @@ export function CloudPairModal({ onPair, onClose }: CloudPairModalProps) {
             <input
               id={id}
               {...aria}
-              className={`${inputClass} font-mono tracking-widest uppercase`}
+              className={`${inputClass} tabular-nums tracking-widest uppercase`}
               value={typed}
               // Eight characters, and room for the spaces or the hyphen a person types between them.
               maxLength={16}

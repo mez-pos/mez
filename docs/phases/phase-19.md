@@ -546,10 +546,10 @@ touches it builds that repository too.
     `settings/`; the tax saves marking the menu editor's read stale, as
     the till's do since 18a1, so a tax class added here is in the item
     editor without a reload. **Done 2026-11-06 (ADR-475).**
-  - [ ] **18b2 - Devices and Printers.** Both tables on the shared table
+  - [x] **18b2 - Devices and Printers.** Both tables on the shared table
     classes (ADR-474), their forms (the printer's paper of 80mm at 42
     columns where Task 15b2 put it) and pairing; no retired role left in
-    `devices/` or `printers/`.
+    `devices/` or `printers/`. **Done 2026-11-06 (ADR-478).**
   - [ ] **18b3 - Floor and Audit.** The floor plan's editor and the table
     codes card, the audit log on the shared table; no retired role left
     in `floor/` or `audit/`.
