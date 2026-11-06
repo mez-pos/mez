@@ -6,6 +6,8 @@
 import { useEffect, useState } from "react";
 import type { PickupCodeResponse, TableCodeResponse } from "../../../shared/api-types";
 import { Button, Card, Confirm, Modal, useToast } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
+import { cellClass, headCellClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { useVenue } from "../../../shared/use-venue";
 import { CodeSheet } from "./CodeSheet";
 import { RowMenu } from "../RowMenu";
@@ -31,7 +33,8 @@ import { useTableCodes } from "./use-table-codes";
 // table is null for the venue's pickup code, which is no table's.
 type Asking = { action: "renew" | "revoke"; table: TableCodeResponse | null } | { action: "show"; table: TableCodeResponse | null };
 
-const head = "pb-3 text-meta font-bold uppercase text-fg-muted";
+// The table sits under the card's title and lines up with its words: no inset at either end.
+const edge = "first:pl-0 last:pr-0";
 
 export function TableCodesCard() {
   const api = useTableCodes();
@@ -66,7 +69,7 @@ export function TableCodesCard() {
     <Card padding="lg" className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl">Ordering from the table</h2>
+          <h2 className="font-title text-xl">Ordering from the table</h2>
           <p className="mt-1 text-base text-fg-2">
             Each table has a code. A guest scans it to see the menu and order to that table. Anyone with a table's code can order to it.
           </p>
@@ -105,32 +108,37 @@ export function TableCodesCard() {
 
       {data && data.tables.length > 0 && (
         <div className="min-h-64 relative overflow-x-auto xl:min-h-0 xl:overflow-visible">
-          <table aria-label="Table codes" className="w-full min-w-160 text-base">
+          <table aria-label="Table codes" className={cx(tableClass, "min-w-160")}>
             <thead>
-              <tr className="border-b border-line text-left">
-                <th scope="col" className={head}>
+              <tr className="border-b border-line">
+                <th scope="col" className={cx(headCellClass(), edge)}>
                   Table
                 </th>
-                <th scope="col" className={head}>
+                <th scope="col" className={cx(headCellClass(), edge)}>
                   Code
                 </th>
-                <th scope="col" className={head}>
+                <th scope="col" className={cx(headCellClass(), edge)}>
                   Address on the sticker
                 </th>
-                <th scope="col" className={head}>
+                <th scope="col" className={cx(headCellClass(), edge)}>
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {data.tables.map((t, row) => (
-                <tr key={t.table_id} className="border-b border-line-soft last:border-b-0">
-                  <td className="py-2 pr-4 font-semibold">{t.table_name}</td>
-                  <td className="whitespace-nowrap py-2 pr-4">
-                    {t.code === "" ? <span className="text-fg-muted">No code: no orders by phone</span> : <span className="font-mono">{codeText(t.code)}</span>}
+                // A table's code leaves out 0 and o, and 1, l and i (tablecodes' alphabet): Geist tells each symbol apart.
+                <tr key={t.table_id} className={rowClass}>
+                  <td className={cx(cellClass, edge, "font-semibold")}>{t.table_name}</td>
+                  <td className={cx(cellClass, edge, "whitespace-nowrap")}>
+                    {t.code === "" ? (
+                      <span className="text-fg-muted">No code: no orders by phone</span>
+                    ) : (
+                      <span className="font-semibold">{codeText(t.code)}</span>
+                    )}
                   </td>
-                  <td className="py-2 pr-4 text-sm text-fg-2">{t.url === "" ? "" : <span className="font-mono break-all">{t.url}</span>}</td>
-                  <td className="h-14 py-2">
+                  <td className={cx(cellClass, edge, "text-fg-2")}>{t.url === "" ? "" : <span className="break-all">{t.url}</span>}</td>
+                  <td className={cx(cellClass, edge)}>
                     <span className="flex justify-end">
                       <RowMenu
                         name={t.table_name}
@@ -207,7 +215,7 @@ function PickupCode({
   return (
     <section aria-labelledby="pickup-code-title" className="flex flex-col gap-3 border-t border-line pt-4">
       <div>
-        <h3 id="pickup-code-title" className="font-serif text-lg">
+        <h3 id="pickup-code-title" className="font-title text-lg">
           Ordering to collect
         </h3>
         <p className="mt-1 text-base text-fg-2">
@@ -225,8 +233,8 @@ function PickupCode({
           <p className="text-base text-fg-muted">No code: nobody can order to collect by phone.</p>
         ) : (
           <div className="min-w-0">
-            <p className="font-mono text-base">{codeText(pickup.code)}</p>
-            {pickup.url !== "" && <p className="mt-1 font-mono text-sm break-all text-fg-2">{pickup.url}</p>}
+            <p className="text-base font-semibold">{codeText(pickup.code)}</p>
+            {pickup.url !== "" && <p className="mt-1 text-sm break-all text-fg-2">{pickup.url}</p>}
           </div>
         )}
         <div className="flex flex-wrap gap-tap-gap">
@@ -291,7 +299,7 @@ function QRModal({
       {qr && (
         <div className="flex flex-col items-center gap-3 text-center">
           <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.svg)}`} alt={alt} width={240} height={240} className="size-60 rounded" />
-          <p className="font-mono text-sm break-all text-fg-2">{qr.url}</p>
+          <p className="text-sm break-all text-fg-2">{qr.url}</p>
           <p className="text-base text-fg-2">{line}</p>
         </div>
       )}

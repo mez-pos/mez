@@ -189,10 +189,8 @@ function TableShapeTile({ table: t, chosen }: { table: TableResponse; chosen: bo
         chosen && selectedRing,
       )}
     >
-      <span className="max-w-full truncate px-1 font-serif text-lg leading-tight">{t.name}</span>
-      <span className="text-sm text-fg-2">
-        <span className="font-mono">{t.seats}</span>
-      </span>
+      <span className="max-w-full truncate px-1 text-lg font-semibold leading-tight">{t.name}</span>
+      <span className="text-sm text-fg-2">{t.seats}</span>
     </span>
   );
 }

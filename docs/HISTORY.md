@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18a3: Staff**, 2026-11-06 (ADR-477), which finished
+Task 18a. The staff table on the shared table, the person's cell holding
+the row's 44px button, the initials 32px, the shown role's row on the
+selected ground with its chevron in ink; Add staff a secondary beside
+Save role, the one primary; the role panel's title 20px.
+
 **Phase 19, Task 18a2: Inventory**, 2026-11-06 (ADR-476). The stock
 table on the shared table, no icon beside a name, the bar in its state's
 rule colour; the row's "..." 32px everywhere (ADR-474's 40 made a table's

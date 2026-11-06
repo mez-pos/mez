@@ -70,7 +70,7 @@ export function AuditScreen() {
           return (
             <button key={k} type="button" aria-pressed={on} onClick={() => set({ kind: on ? null : k })} className={pillClass(on)}>
               {kindWords[k].many}
-              <span className="font-mono tabular-nums">{counts ? counts[k] : "·"}</span>
+              <span className="text-sm">{counts ? counts[k] : "·"}</span>
             </button>
           );
         })}
@@ -105,13 +105,14 @@ function Trail({ entries, empty }: { entries: readonly AuditEntry[]; empty: stri
     {
       id: "when",
       header: "When",
-      cell: (e) => <span className="whitespace-nowrap font-mono tabular-nums">{venueDateTime(e.at, timezone)}</span>,
+      cell: (e) => <span className="whitespace-nowrap">{venueDateTime(e.at, timezone)}</span>,
     },
     {
       id: "what",
       header: "What",
       cell: (e) => (
-        <span className="flex flex-col">
+        // Two lines at a label's height, so the row is 44px (Phase 19 Task 18b3).
+        <span className="flex flex-col leading-tight">
           <span className="font-semibold">{kindWords[e.kind].one}</span>
           {itemText(e) && <span className="text-fg-3">{itemText(e)}</span>}
         </span>
@@ -129,7 +130,7 @@ function Trail({ entries, empty }: { entries: readonly AuditEntry[]; empty: stri
     },
     { id: "why", header: "Why", cell: (e) => reasonWords(e.reason) },
     // The bill's daily number beside the entry's date, never its ord_ id (ADR-431).
-    { id: "bill", header: "Bill", cell: (e) => <span className="font-bold tabular-nums">{orderNumberText(e.number) || "–"}</span> },
+    { id: "bill", header: "Bill", cell: (e) => <span className="font-semibold">{orderNumberText(e.number) || "–"}</span> },
   ];
   return (
     <DataTable label="Corrections" columns={columns} rows={entries} rowKey={(e) => String(e.id)} empty={<EmptyState icon={<InboxIcon />} line={empty} />} />

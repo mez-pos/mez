@@ -10,6 +10,14 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Floor and Audit at the new density** (ADR-479, Phase 19 Task 18b3;
+  2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
+  of the demo venue: the plan, the table codes before and after they were
+  made, Audit's trail. **Left as it is:** Audit's range is Sales reports'
+  pill until 18c. **Not seen:** the printed sheet (printed), the door's
+  code made, a table chosen on the plan, the forms, a mirror's Floor and
+  Audit.
+
 - **Devices and Printers at the new density** (ADR-478, Phase 19 Task
   18b2; 2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch
   copy of the demo venue: both tables, a pairing code made. **Left as it

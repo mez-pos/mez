@@ -5,7 +5,6 @@
 import { useState } from "react";
 import type { AreaResponse, TableShape } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
-import { cx } from "../../../shared/ui/cx";
 import { Choice, Field, inputClass } from "../FormFields";
 import { problemOf, type Problem, type TableForm } from "./floor-logic";
 
@@ -79,7 +78,6 @@ export function TableFormModal({ title, initial, areas, columns, rows, onSave, o
     state.clear();
   };
   const choosable = areas.filter((a) => a.active || a.id === initial.areaId);
-  const numberClass = cx(inputClass, "font-mono");
 
   return (
     <Modal open onClose={onClose} title={title} size="md" footer={<Footer state={state} onClose={onClose} />}>
@@ -90,7 +88,7 @@ export function TableFormModal({ title, initial, areas, columns, rows, onSave, o
         </Field>
         <Field label="Seats" error={state.on("seats")}>
           {(id, aria) => (
-            <input id={id} {...aria} className={numberClass} inputMode="numeric" value={form.seats} onChange={(e) => set({ seats: e.target.value })} />
+            <input id={id} {...aria} className={inputClass} inputMode="numeric" value={form.seats} onChange={(e) => set({ seats: e.target.value })} />
           )}
         </Field>
         <Choice
@@ -119,12 +117,12 @@ export function TableFormModal({ title, initial, areas, columns, rows, onSave, o
         <div className="grid grid-cols-2 gap-4">
           <Field label="Column" hint={`1 to ${columns}, from the left`} error={state.on("x")}>
             {(id, aria) => (
-              <input id={id} {...aria} className={numberClass} inputMode="numeric" value={form.column} onChange={(e) => set({ column: e.target.value })} />
+              <input id={id} {...aria} className={inputClass} inputMode="numeric" value={form.column} onChange={(e) => set({ column: e.target.value })} />
             )}
           </Field>
           <Field label="Row" hint={`1 to ${rows}, from the top`} error={state.on("y")}>
             {(id, aria) => (
-              <input id={id} {...aria} className={numberClass} inputMode="numeric" value={form.row} onChange={(e) => set({ row: e.target.value })} />
+              <input id={id} {...aria} className={inputClass} inputMode="numeric" value={form.row} onChange={(e) => set({ row: e.target.value })} />
             )}
           </Field>
         </div>

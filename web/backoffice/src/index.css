@@ -47,7 +47,8 @@
   }
 
   .code-sheet-venue {
-    font-family: var(--font-serif, serif);
+    /* Geist at a title's weight: the serif retired (ADR-425). */
+    font-family: var(--font-sans, sans-serif);
     font-size: 16pt;
     font-weight: 600;
   }

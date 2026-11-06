@@ -533,7 +533,7 @@ touches it builds that repository too.
     initials at 32px, the chevron of the role shown in ink; the role
     panel's title, pills and switches; the forms. No retired role left in
     `people/`. **Done 2026-11-06 (ADR-477).**
-- [ ] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
+- [x] **Task 18b - Back office: Settings, Devices, Printers, Floor, Audit.**
   The same density; the kitchen thresholds and the receipt fields where
   Tasks 13 and 15 put them. Split in three (2026-11-06): five screens,
   some 4,900 lines, each checked at three sizes. The kitchen thresholds
@@ -550,9 +550,9 @@ touches it builds that repository too.
     classes (ADR-474), their forms (the printer's paper of 80mm at 42
     columns where Task 15b2 put it) and pairing; no retired role left in
     `devices/` or `printers/`. **Done 2026-11-06 (ADR-478).**
-  - [ ] **18b3 - Floor and Audit.** The floor plan's editor and the table
+  - [x] **18b3 - Floor and Audit.** The floor plan's editor and the table
     codes card, the audit log on the shared table; no retired role left
-    in `floor/` or `audit/`.
+    in `floor/` or `audit/`. **Done 2026-11-06 (ADR-479).**
 - [ ] **Task 18c - Back office: Reports and Z-reports.** Reports at the new
   density; Z-reports as a list with the day's exports beside it and tips
   shared equally, by hours or to whoever took them; the owner's phone at

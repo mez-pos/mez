@@ -16,7 +16,7 @@ week?" in one look, from the record itself.
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Audit" in the serif, and under it "Every correction to a
+- **The head:** "Audit" at 24px in Geist (ADR-470), and under it "Every correction to a
   bill, from the record. Amounts are what the bill itself used." At the
   right, **the range** as one pill, as on the reports: the quick ranges,
   From and To, and "Both are trading days. A trading day runs 4:00 AM to
@@ -25,7 +25,7 @@ Inside the frame (`backoffice-shell.md`).
   "31 Oct 2026, 10:58 AM" in the venue's zone.
 - **Person**, a select: Anyone, or someone on the staff. It finds what they
   did and what they authorised.
-- **Kinds**, a pill each, with its count in the numeral face: **Voids**,
+- **Kinds**, a pill each, with its count at 13px: **Voids**,
   **Comps**, **Discounts**, **Refunds**, **Payment voids**, **Reopens**,
   **Tips approved** (a payment whose tip a manager let through over the
   venue's ceiling, worth the tip, ADR-261). A

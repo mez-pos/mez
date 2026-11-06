@@ -108,7 +108,7 @@ export function FloorScreen() {
 function NoCodesOnAMirror() {
   return (
     <Card padding="lg" className="flex min-w-0 flex-col gap-3">
-      <h2 className="font-serif text-xl">Ordering from the table</h2>
+      <h2 className="font-title text-xl">Ordering from the table</h2>
       <OnAMirror>Nobody orders from a copy, so it shows no table codes. They are seen, renewed and printed at the venue.</OnAMirror>
     </Card>
   );

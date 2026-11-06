@@ -21,7 +21,7 @@ floor.
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Floor plan" in the serif; **Add an area** and **Add a
+- **The head:** "Floor plan" at 24px in Geist (ADR-470); **Add an area** and **Add a
   table** (the primary) at the right. With no area yet, only Add an area.
 - **Areas**, a row of 48px tabs, in the order added. A retired area's tab is
   struck. Under the tabs, the chosen area's **Rename** and **Retire** (or
@@ -56,7 +56,7 @@ Inside the frame (`backoffice-shell.md`).
 - **Add, Rename area** (a modal): name.
 - **Ordering from the table**, a card under all of that, for the tables of
   every area (ADR-244):
-  - "Ordering from the table" in the serif; "Each table has a code. A guest
+  - "Ordering from the table" at 20px; "Each table has a code. A guest
     scans it to see the menu and order to that table. Anyone with a table's
     code can order to it."; and how things stand: "All 12 tables have a
     code.", "3 of 12 tables have no code."
@@ -70,7 +70,7 @@ Inside the frame (`backoffice-shell.md`).
     the primary, which opens the browser's own print.
   - **The sheet**, on paper only: a card for each table with a code, two
     across and three down on A4, each inside a dashed line to cut along.
-    On a card, centred, black on white: the venue's name in the serif;
+    On a card, centred, black on white: the venue's name in Geist at 600;
     "Scan to see the menu and order"; the QR, 44mm; "Table T4", large; and
     the venue's host, small, so a guest can see whose code it is. A table
     with no code has no card. Nothing else of the back office prints.
@@ -98,7 +98,7 @@ Inside the frame (`backoffice-shell.md`).
       nothing: it stops nothing.
   - **Ordering to collect** (ADR-252), under the tables and a hairline, in
     the same card: the venue's one pickup code, which is no table's.
-    - "Ordering to collect" in the serif, a size under the card's heading;
+    - "Ordering to collect" at 17px, a size under the card's heading;
       "One code for the venue, for the door or the counter. A guest scans
       it, orders and pays on their phone, and collects at the counter when
       the code they are given is called. Anyone who has it can order:
@@ -230,9 +230,14 @@ Every one is the same `PUT /api/v1/floor/tables/{id}`.
 
 ## Constraints
 
-- One primary: **Add a table**, terracotta, as every screen's Add is
-  (BO-17, ADR-404). The chosen table is shown with a green ring inside its
-  edge, not a fill and not the focus outline (ADR-403).
+- One primary: **Add a table**, in ink (BO-17, ADR-404, ADR-425). The
+  chosen table is shown with a ring inside its edge in `fg`
+  (`selectedRing`, tokens.md), not a fill and not the focus outline
+  (ADR-403).
+- The table codes in the back office's table (44px rows, 13px cells under
+  12px headers, ADR-474, ADR-479), each code and its address in Geist: a
+  code leaves out 0 and o, and 1, l and i, so no monospaced face is needed
+  to tell them apart. A table on the plan, its name at 17px and 600.
 - Every control 48px; every cell 48px or more (56px at 1366). Seats,
   columns and rows tabular.
 - No hover-dependent behaviour: a drag is a shortcut, not the way.

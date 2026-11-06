@@ -50,16 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
+**Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
+finishes Task 18b. The table codes in the shared table inside their
+card, codes and addresses in Geist (a table's code leaves out 0, o, 1, l
+and i); the headings and the plan's tables in Geist; Audit's two-line
+cell at a label's height, so its rows are 44px.
+Before it, **Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
 Both tables on the shared table with no icon beside a name, a device's
 last cell no longer pinned at 64px, "This device" an info chip,
 addresses and the pairing code in Geist (Crockford base-32 needs no
 monospaced face), the links in ink.
-Before it, **Phase 19, Task 18a3: Staff**, 2026-11-06 (ADR-477), which finishes
-Task 18a. The staff table on the shared table, the person's cell holding
-the row's 44px button, the initials 32px, the shown role's row on the
-selected ground with its chevron in ink; Add staff a secondary beside
-Save role, the one primary; the role panel's title 20px.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -69,12 +69,14 @@ Save role, the one primary; the role panel's title 20px.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18b3: Floor and Audit**, the last of 18b.
-The floor plan's editor and the table codes card (its cell is 56px,
-sized for the old 40px "..."), the audit log on the shared table
-(`web/shared/ui/table.ts`, ADR-474; Audit's DataTable has it already).
-Read the phase file's Task 18b, `docs/design/tokens.md`,
-`backoffice-floor.md` and `backoffice-audit.md`.
+alongside: **Phase 19, Task 18c: Back office: Reports and Z-reports.**
+Reports at the new density (their DataTables have it since 18a1, the
+head's range is still a pill: `sales/RangePill.tsx`, which Audit shares);
+Z-reports as a list with the day's exports beside it and tips shared
+equally, by hours or to whoever took them; the owner's phone at 390 wide
+gets a layout for every table (TECH-30); the bundle split by route
+(TECH-29). Read the phase file's Task 18c, `docs/design/tokens.md` and
+`backoffice-reports.md`; it may split.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
