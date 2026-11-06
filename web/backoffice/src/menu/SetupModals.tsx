@@ -118,7 +118,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, ki
             <input
               id={id}
               {...aria}
-              className={`${inputClass} max-w-48 font-mono`}
+              className={`${inputClass} max-w-48`}
               value={chosen}
               maxLength={32}
               autoComplete="off"
@@ -133,7 +133,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, ki
       )}
       {code?.mode === "fixed" && (
         <p className="text-sm text-fg-muted">
-          Its code, <span className="font-mono">{code.value}</span>, never changes.
+          Its code, <span className="font-semibold">{code.value}</span>, never changes.
         </p>
       )}
       {kind === "new" && (
@@ -165,7 +165,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, ki
                 <input
                   id={id}
                   {...aria}
-                  className={`${inputClass} text-right font-mono`}
+                  className={`${inputClass} text-right`}
                   value={warn}
                   inputMode="numeric"
                   placeholder={timing === "new" ? "8" : undefined}
@@ -181,7 +181,7 @@ export function NameModal({ title, initial, code, timing = null, flow = null, ki
                 <input
                   id={id}
                   {...aria}
-                  className={`${inputClass} text-right font-mono`}
+                  className={`${inputClass} text-right`}
                   value={late}
                   inputMode="numeric"
                   placeholder={timing === "new" ? "15" : undefined}

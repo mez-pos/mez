@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 17c1: Needs attention**, 2026-11-05 (ADR-472). In the
+dashboard's narrow column, in place of Low stock alerts: a printer not
+answering (its last failure after its last print), the backup off or
+failing, ingredients low or out, dishes sold out, each opening where it is
+fixed, for whoever may fix it; "Everything else is fine" with what was
+read and found well; "Right now: 6 open orders worth X on 5 tables."; the
+sidebar's counts beside Inventory and Printers. The printers' answer
+carries `last_printed_at`, `last_failed_at`, `failure` and `given_up`.
+
 **Phase 19, Task 17b: the dashboard's figures**, 2026-11-05 (ADR-471).
 `GET /api/v1/reports/today`: today so far beside the same weekday last
 week cut at the same time of day by the venue's clock (`report.Range.Until`,

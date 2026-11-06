@@ -1,6 +1,7 @@
 // One list of the Stations and courses view (backoffice-menu.md): each row with
 // what names it, how many items it carries, and what can be done to it. A
-// station and a course are drawn the same way, so one card does both.
+// station and a course are drawn the same way, so one card does both. A row
+// is 44px at least, its buttons the back office's 32px (Phase 19 Task 18a1).
 
 import type { ReactNode } from "react";
 import { Button, Card, EmptyState, InboxIcon } from "../../../shared/ui";
@@ -42,10 +43,10 @@ export function SetupCard({
   onRestore,
 }: SetupCardProps) {
   return (
-    <Card padding="lg" className="min-w-0 md:p-8">
+    <Card padding="lg" className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="font-serif text-xl">{title}</h2>
+          <h2 className="font-title text-xl">{title}</h2>
           <p className="mt-1 text-base text-fg-2">{description}</p>
         </div>
         {!readOnly && (
@@ -56,17 +57,18 @@ export function SetupCard({
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <EmptyState icon={<InboxIcon />} line={empty} />
         </div>
       ) : (
-        <ul className="mt-6 flex flex-col divide-y divide-line-soft border-y border-line-soft">
+        <ul className="mt-4 flex flex-col divide-y divide-line-soft border-y border-line-soft">
           {rows.map((r, i) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-              <div className="min-w-0 flex-1">
-                <p className={cx("text-base font-semibold", !r.active && "text-fg-muted line-through")}>{r.name}</p>
-                <p className="flex flex-wrap gap-x-3 text-sm text-fg-muted">
-                  <span className="font-mono">{r.tag}</span>
+            <li key={r.id} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 py-1.5">
+              {/* The name and what is known of it on one line where they fit, so a row is 44px. */}
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className={cx("text-base font-semibold leading-tight", !r.active && "text-fg-muted line-through")}>{r.name}</p>
+                <p className="flex flex-wrap gap-x-3 text-sm leading-tight text-fg-muted">
+                  <span>{r.tag}</span>
                   {r.kind === "expo" ? <span>Expo: every station&apos;s tickets</span> : <span>{itemsText(r.items)}</span>}
                   {r.timing && <span>{timingText(r.timing)}</span>}
                   {r.kind !== "expo" && r.flow && flowText(r.flow) !== "" && <span>{flowText(r.flow)}</span>}
@@ -74,21 +76,21 @@ export function SetupCard({
                 </p>
               </div>
               <div hidden={readOnly} className="flex flex-wrap gap-2">
-                <Button size="md" aria-label={`${editLabel} ${r.name}`} disabled={busy} onClick={() => onRename(r)}>
+                <Button size="sm" aria-label={`${editLabel} ${r.name}`} disabled={busy} onClick={() => onRename(r)}>
                   {editLabel}
                 </Button>
-                <Button size="md" aria-label={`Move ${r.name} up`} disabled={busy || i === 0} onClick={() => onMove(r, -1)}>
+                <Button size="sm" aria-label={`Move ${r.name} up`} disabled={busy || i === 0} onClick={() => onMove(r, -1)}>
                   ↑
                 </Button>
-                <Button size="md" aria-label={`Move ${r.name} down`} disabled={busy || i === rows.length - 1} onClick={() => onMove(r, 1)}>
+                <Button size="sm" aria-label={`Move ${r.name} down`} disabled={busy || i === rows.length - 1} onClick={() => onMove(r, 1)}>
                   ↓
                 </Button>
                 {r.active ? (
-                  <Button size="md" variant="danger" disabled={busy} onClick={() => onRetire(r)}>
+                  <Button size="sm" variant="danger" disabled={busy} onClick={() => onRetire(r)}>
                     Retire
                   </Button>
                 ) : (
-                  <Button size="md" disabled={busy} onClick={() => onRestore(r)}>
+                  <Button size="sm" disabled={busy} onClick={() => onRestore(r)}>
                     Bring back
                   </Button>
                 )}

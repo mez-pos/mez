@@ -16,7 +16,7 @@ export interface RowMenuProps {
   hidden?: boolean;
 }
 
-/** The "..." at the end of a row. */
+/** The "..." at the end of a row: 40px, the back office's mouse-and-keyboard size, inside a 44px row (tokens.md). */
 export function RowMenu({ name, disabled, up, actions, hidden = false }: RowMenuProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   if (hidden) return null;
@@ -32,7 +32,7 @@ export function RowMenu({ name, disabled, up, actions, hidden = false }: RowMenu
         aria-disabled={disabled || undefined}
         onClick={disabled ? undefined : toggle}
         className={cx(
-          "flex size-12 items-center justify-center rounded text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          "flex size-10 items-center justify-center rounded-button text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
           disabled && "opacity-40",
         )}
       >

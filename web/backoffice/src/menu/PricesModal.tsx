@@ -8,8 +8,10 @@ import { useState } from "react";
 import { ApiError } from "../../../shared/api";
 import type { MenuPrices } from "../../../shared/api-types";
 import { Button, Modal, Money, useToast } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import type { CsvFile } from "../sales/use-csv-download";
-import { ChooseFile, Problems, Step } from "../files/FileParts";
+import { ChooseFile, FileNote, FileSummary, Problems, Step } from "../files/FileParts";
 import { asCsv, exportPath, fileProblem } from "./import-logic";
 import { problemOf } from "./menu-logic";
 import {
@@ -162,8 +164,7 @@ function Steps({ exported, onChoose }: { exported: CsvFile; onChoose: (file: Fil
   );
 }
 
-const head = "px-3 pb-2 pt-2.5 text-meta font-bold uppercase text-fg-muted";
-const figure = "whitespace-nowrap px-3 py-2 text-right";
+const figure = cx(cellClass, numericClass, "whitespace-nowrap");
 
 function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File | undefined) => void }) {
   const { plan, name, note } = checked;
@@ -172,7 +173,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
   const free = freeCount(plan);
   return (
     <>
-      {note && <p className="rounded bg-attention-tint p-3.5">{note}</p>}
+      {note && <FileNote>{note}</FileNote>}
       {verdict === "problems" && <Problems line={priceProblemsText(plan, name)} problems={plan.problems} onChoose={onChoose} />}
       {verdict === "nothing" && (
         <>
@@ -185,29 +186,22 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
       )}
       {verdict === "ready" && (
         <>
-          <ul className="flex flex-col gap-1">
-            {priceSummary(plan).map((line, i) => (
-              <li key={line} className={i === 0 ? "font-serif text-xl text-fg-heading" : undefined}>
-                {line}
-              </li>
-            ))}
-            {unknown && <li>{unknown}</li>}
-          </ul>
-          {free > 0 && <p className="rounded bg-attention-tint p-3.5 font-semibold">{freeText(free)}</p>}
+          <FileSummary lines={unknown ? [...priceSummary(plan), unknown] : priceSummary(plan)} />
+          {free > 0 && <FileNote strong>{freeText(free)}</FileNote>}
           <div className="max-h-72 overflow-y-auto rounded border border-line">
-            <table aria-label="Prices to change" className="w-full text-base">
+            <table aria-label="Prices to change" className={tableClass}>
               <thead className="sticky top-0 bg-raised">
                 <tr className="border-b border-line">
-                  <th scope="col" className={`${head} text-left`}>
+                  <th scope="col" className={headCellClass()}>
                     Item
                   </th>
-                  <th scope="col" className={`${head} text-right`}>
+                  <th scope="col" className={headCellClass("right")}>
                     Now
                   </th>
-                  <th scope="col" className={`${head} text-right`}>
+                  <th scope="col" className={headCellClass("right")}>
                     New
                   </th>
-                  <th scope="col" className={`${head} text-right`}>
+                  <th scope="col" className={headCellClass("right")}>
                     Change
                   </th>
                 </tr>
@@ -216,10 +210,10 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
                 {byLargestChange(plan.changes).map((c) => {
                   const by = differenceOf(c);
                   return (
-                    <tr key={c.item_id} className="border-b border-line-soft last:border-b-0">
-                      <td className="px-3 py-2">
+                    <tr key={c.item_id} className={rowClass}>
+                      <td className={cellClass}>
                         <span className="block font-semibold">{c.name}</span>
-                        <span className="block text-sm text-fg-muted">{c.category}</span>
+                        <span className="block text-fg-muted">{c.category}</span>
                       </td>
                       <td className={figure}>
                         <Money amount={c.old} tone="muted" />
@@ -227,7 +221,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
                       <td className={figure}>
                         <Money amount={c.new} className="font-bold" />
                       </td>
-                      <td className={`${figure} font-mono tabular-nums`}>
+                      <td className={figure}>
                         {/* The sign is a word for a reader that cannot see it. */}
                         <span aria-hidden="true">{by.direction === "up" ? "+" : "−"}</span>
                         <span className="sr-only">{by.direction === "up" ? "up by " : "down by "}</span>

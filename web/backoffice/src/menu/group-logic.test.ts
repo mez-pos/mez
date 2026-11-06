@@ -54,6 +54,7 @@ const menu = {
   version: 1,
   currency: "INR",
   needs_hsn: false,
+  till_photos: false,
   stations: [],
   courses: [],
   tax_classes: [],

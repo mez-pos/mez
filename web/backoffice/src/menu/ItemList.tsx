@@ -1,6 +1,9 @@
 // The menu items card of the menu editor (D18): each item with its photo or a
 // plain tile, its name and price, where it stands, and "..." for what can be
-// done to it without opening it. The row itself opens it in the editor.
+// done to it without opening it. The row itself opens it in the editor. A row
+// is 44px: the name at 15px, the price and a state under it at 13px (Phase 19
+// Task 18a1). The open one is on the selected ground: the category beside it
+// is the list's choice in ink.
 
 import { useState } from "react";
 import type { EditorItem, MenuEditor } from "../../../shared/api-types";
@@ -51,13 +54,13 @@ export function ItemList({ menu, filter, onOrder, openId, onOpen, api, onProblem
   return (
     <Card padding="none" className="flex min-w-0 flex-col overflow-hidden">
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-        <h2 className="min-w-40 flex-1 font-serif text-xl">{listTitle(items.length)}</h2>
+        <h2 className="min-w-40 flex-1 font-title text-xl">{listTitle(items.length)}</h2>
         <div className="w-36 shrink-0">
           <select
             aria-label="Order"
             value={filter.order}
             onChange={(e) => onOrder(e.target.value as Order)}
-            className={cx(inputClass, "rounded-pill text-base font-semibold")}
+            className={cx(inputClass, "text-base font-semibold")}
           >
             {orderOptions.map((o) => (
               <option key={o.value} value={o.value}>
@@ -73,38 +76,32 @@ export function ItemList({ menu, filter, onOrder, openId, onOpen, api, onProblem
       {items.length === 0 ? (
         <p className="p-4 text-sm text-fg-2">{emptyLine(menu, filter)}</p>
       ) : (
-        <ul aria-label="Menu items" className="flex max-h-[70vh] min-h-64 flex-col gap-1.5 overflow-y-auto p-2.5 scrollbar-thin">
+        <ul aria-label="Menu items" className="flex max-h-[70vh] min-h-64 flex-col gap-0.5 overflow-y-auto p-2 scrollbar-thin">
           {items.map((item, row) => {
             const state = itemState(item, now);
             const at = order ? order.indexOf(item.id) : -1;
             return (
-              <li
-                key={item.id}
-                className={cx(
-                  "flex min-w-0 shrink-0 items-center gap-1 rounded border",
-                  item.id === openId ? "border-chip-success-border bg-accent-tint" : "border-transparent hover:bg-raised-high",
-                )}
-              >
+              <li key={item.id} className={cx("flex min-w-0 shrink-0 items-center gap-1 rounded", item.id === openId ? "bg-selected" : "hover:bg-raised-high")}>
                 <button
                   type="button"
                   aria-current={item.id === openId ? "true" : undefined}
                   onClick={() => onOpen(item)}
-                  className="flex min-h-tap min-w-0 flex-1 items-center gap-2.5 rounded p-2 text-left outline-offset-2 outline-focus focus-visible:outline-2"
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded px-2 py-1 text-left outline-offset-2 outline-focus focus-visible:outline-2"
                 >
                   {/* A photo where there is one; where others have one, its room, so the names line up;
                       never a placeholder on every row (BO-16). */}
                   {item.photo ? (
-                    <img src={photoUrl(item.photo)} alt="" loading="lazy" className="size-11 shrink-0 rounded-tight object-cover" />
+                    <img src={photoUrl(item.photo)} alt="" loading="lazy" className="size-9 shrink-0 rounded-tight object-cover" />
                   ) : (
-                    anyPhoto && <span aria-hidden="true" className="size-11 shrink-0" />
+                    anyPhoto && <span aria-hidden="true" className="size-9 shrink-0" />
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className={cx("block truncate text-base font-bold", state === "retired" && "text-fg-muted")}>{item.name}</span>
+                    <span className={cx("block truncate text-base font-semibold leading-tight", state === "retired" && "text-fg-muted")}>{item.name}</span>
                     {/* The price and where it stands share the second line, so the name has the whole of the first. */}
-                    <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 leading-tight">
                       <Money amount={item.price} tone={state === "retired" ? "muted" : "default"} className="text-sm" />
                       {/* On sale is every item's state: only what differs is said (BO-16). */}
-                      {state !== "active" && <StatusChip status={{ kind: "menu", status: state }} className="px-2 py-0 text-sm" />}
+                      {state !== "active" && <StatusChip status={{ kind: "menu", status: state }} size="row" />}
                     </span>
                   </span>
                 </button>

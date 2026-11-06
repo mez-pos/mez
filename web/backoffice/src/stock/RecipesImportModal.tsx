@@ -9,7 +9,7 @@ import { ApiError } from "../../../shared/api";
 import type { RecipesImport } from "../../../shared/api-types";
 import { Button, Modal, useToast } from "../../../shared/ui";
 import { asCsv, fileProblem } from "../files/file-logic";
-import { ChooseFile, Problems, Step } from "../files/FileParts";
+import { ChooseFile, FileNote, FileSummary, Problems, Step } from "../files/FileParts";
 import { useCsvFile } from "../sales/use-csv-download";
 import {
   addRecipesLabel,
@@ -166,7 +166,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
   const verdict = recipesVerdict(plan);
   return (
     <>
-      {note && <p className="rounded bg-attention-tint p-3.5">{note}</p>}
+      {note && <FileNote>{note}</FileNote>}
       {verdict === "problems" && <Problems line={recipeProblemsText(plan, name)} problems={plan.problems} onChoose={onChoose} />}
       {verdict === "nothing" && (
         <>
@@ -181,13 +181,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
       )}
       {verdict === "ready" && (
         <>
-          <ul className="flex flex-col gap-1">
-            {recipesSummary(plan).map((line, i) => (
-              <li key={line} className={i === 0 ? "font-serif text-xl text-fg-heading" : undefined}>
-                {line}
-              </li>
-            ))}
-          </ul>
+          <FileSummary lines={recipesSummary(plan)} />
           <ul aria-label="Recipes to add" className="max-h-64 overflow-y-auto rounded border border-line">
             {plan.to_add.map((d) => (
               <li key={d.item_id} className="border-b border-line-soft px-3 py-2 last:border-b-0">

@@ -512,7 +512,7 @@ touches it builds that repository too.
   explained by the till's setting. Split in three (2026-11-06), a screen
   each: the three are some 5,200 lines, each checked at three sizes, and
   the photo's line needs the till's setting in the menu editor's answer.
-  - [ ] **18a1 - Menu.** The back office's table at 44px rows and 13px
+  - [x] **18a1 - Menu.** The back office's table at 44px rows and 13px
     cells (the shared table, and classes the screens' own tables take);
     the categories as 44px rows, the chosen one in ink, with no icons and
     no script line; the items' rows, the editor's title at 20px, its
@@ -523,6 +523,7 @@ touches it builds that repository too.
     courses at the new density; the file dialogs' shared parts (the
     numbered step, the note, the summary's first line), which Inventory's
     two dialogs take as well. No retired role left in `menu/`.
+    **Done 2026-11-06 (ADR-474).**
   - [ ] **18a2 - Inventory.** The stock table at the new density, with no
     box icon on each row; the level's bar in its state's colour (ink is no
     state); the wastage card without its script line, its link in ink;

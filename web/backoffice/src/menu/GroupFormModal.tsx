@@ -88,7 +88,7 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
             <input
               id={id}
               {...aria}
-              className={cx(inputClass, "text-right font-mono")}
+              className={cx(inputClass, "text-right")}
               value={form.min}
               inputMode="numeric"
               onChange={(e) => set({ min: e.target.value })}
@@ -100,7 +100,7 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
             <input
               id={id}
               {...aria}
-              className={cx(inputClass, "text-right font-mono")}
+              className={cx(inputClass, "text-right")}
               value={form.max}
               inputMode="numeric"
               onChange={(e) => set({ max: e.target.value })}
@@ -134,7 +134,7 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
                 />
                 <input
                   aria-label={`Choice ${i + 1} price`}
-                  className={cx(rowField, "w-28 text-right font-mono")}
+                  className={cx(rowField, "w-28 text-right")}
                   value={c.price}
                   inputMode="decimal"
                   placeholder="0"

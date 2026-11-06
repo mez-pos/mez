@@ -23,14 +23,14 @@ the change; every line already on an order keeps what it was rung up at
 
 Inside the frame (`backoffice-shell.md`).
 
-- **The head:** "Menu", the nav's name for it, in the serif (BO-17,
-  ADR-404; D18 said "Menu Management"), and "Create and manage
+- **The head:** "Menu", the nav's name for it, at 24px in Geist (BO-17,
+  ADR-404, ADR-470; D18 said "Menu Management"), and "Create and manage
   items, categories and their choices. Changes reach every order screen at
   once." At the right, on Items: the search ("Search menu items"), a select
   of what to show (**All items**, Active, Sold out, Retired), **Spreadsheet**
   (a menu: Export the menu, Import new items, Import choices, Change
-  prices), and **Add New
-  Item** (terracotta).
+  prices), and **Add new item**, the field's shape and two secondary
+  buttons: the editor's Save is the view's one primary (ADR-474).
 - **Three views**, as pills under the head: **Items**, **Choices**,
   **Stations and courses**.
 - The screen's problem line, for a refusal that belongs to no field.
@@ -46,25 +46,30 @@ three stack. At 1366x768 that is 191px, 328px and about 527px for the
 editor; at 1024x768, 184px beside the items, and the editor the full width
 below.
 
-- **Categories:** "Categories" in the serif. Then **All items**,
-  **Popular**, and each category in order, with its count; a retired one
-  says "Retired". A long name wraps to a second line rather than losing its
-  end. The list's last row is **+ Add a category** in terracotta: at the
+- **Categories:** "Categories" at 20px. Then **All items**,
+  **Popular**, and each category in order, with its count, each a 44px
+  row with no icon, the chosen one in ink as the till's categories are
+  (ADR-474); a retired one says "Retired". A long name wraps to a second
+  line rather than losing its end. The list's last row is **+ Add a
+  category** in ink: at the
   sidebar's 184px the design's round **+** beside the title does not fit.
+  No script line under the card.
   Under the list, for the category chosen: **Rename**, **Move up**, **Move
   down**, and **Retire** (danger, asked first with its count of items) or
   **Bring back**. The card's padding is 12px under
   1536px, 16px from there.
 - **Menu items (68):** the title with its count, and a select for the
-  order: **Menu order**, **A–Z**, **Price**. Each row is one button: the
-  photo where there is one (and its room, empty, where other rows have
-  one), the name, the price, and a chip only where the item is **Sold
-  out** or **Retired** (BO-16, ADR-404). The open one has the green tint. Its **...** holds
+  order: **Menu order**, **A–Z**, **Price**. Each row is one button, 44px:
+  the photo at 36px where there is one (and its room, empty, where other
+  rows have one), the name at 15px over the price at 13px, and a chip only
+  where the item is **Sold out** or **Retired** (BO-16, ADR-404). The open
+  one is on the selected ground: the category beside it is the list's
+  choice in ink (ADR-474). Its 40px **...** holds
   **Sold out today** or **Back on sale**, **Retire** or **Bring back**, and
   **Move up**, **Move down**. The list scrolls inside itself. A retire is
   said in a toast with **Undo**.
-- **The editor**, for the item open: "Edit menu item" or "Add menu item",
-  its chip, and beside the title **Sold out today** (or **Back on sale**)
+- **The editor**, for the item open: "Edit menu item" or "Add menu item"
+  at 20px, its chip, and beside the title **Sold out today** (or **Back on sale**)
   and **Retire item** in danger (or **Bring back**). Retiring is not asked:
   the toast says "Retired Filter coffee. It is off every order screen." with
   **Undo** for 8 seconds (BO-6, ADR-387).
@@ -72,13 +77,25 @@ below.
     charges it, like 180 or 180.50."); **Tax class** ("Food, 5%"); **HSN or
     SAC code** ("4, 6 or 8 digits. Every GST invoice line shows it." on a
     venue that needs one); **Description**, with its length counted.
-  - Two toggles: **Choices** (the groups the item offers, in order, with
+  - Two toggles, a segmented control with the chosen one in ink, 40px:
+    **Choices** (the groups the item offers, in order, with
     arrows and Remove, and **Offer another**) and **Kitchen and tax**
     (**Made at**, a station; **Course**).
   - Beside the fields from 1700px wide, in a column the sidebar width
     (`w-side`), or under them below that: the **photo** (a preview,
     **Choose a photo**, **Remove**) and **Tags** (the diet mark on the card,
     **Gluten free**, **Popular**).
+  - **Where the photo shows** (ADR-474), from `till_photos` in the editor's
+    answer, the venue's Show photos on the till (ADR-430): on, "The till
+    shows it across the top of the item's tile, and guests see it on their
+    phones."; off, "Guests see it on their phones. The till shows no
+    photos: Show photos on the till is off." with **Go to the till's
+    settings** (Settings, Venue) for whoever holds `settings.edit`, asking
+    first over a draft as every way out does, and for anyone else ", and
+    whoever keeps the venue's settings can turn it on." Under it, "It is
+    made smaller here before it is sent." A save of the till's settings
+    marks the editor's read stale, so Menu says the new state when it is
+    next opened.
   - **The save bar**, at the editor's foot at every width (ADR-381): a
     card holding "Unsaved changes" (or "Saving") at the left, a live
     region, while the form differs from what is saved, then **Cancel** and
@@ -95,11 +112,12 @@ below.
 
 ### Choices
 
-- A table of groups: Group, what it asks ("Pick 1", "Optional, up to 2",
+- A table of groups, at the back office's density (44px rows, 13px
+  cells, ADR-474): Group, what it asks ("Pick 1", "Optional, up to 2",
   "Pick 1 to 3"), its choices (each name, its price change, "(to start)" on
   a default, "(removal)" or "(allergy)" in red), how many items offer it, and **Edit**, **Retire** (danger,
   asked first: "Retire Milk?", "12 items stop offering it. Orders already
-  open keep their choices.") or **Bring back**. **Add a group of choices** is in the head.
+  open keep their choices.") or **Bring back**, each 32px. **Add a group of choices** is in the head, the view's one primary.
 - **The group form** (a modal): Name; **Fewest to pick** (0 makes it
   optional) and **Most to pick**; one row per choice: name, price change and
   its **kind** on one line (**Choice**, **Removal** or **Allergy**; a new
@@ -118,8 +136,9 @@ below.
   tickets." One row per station: its name, its code, how many items are
   made there, its two times ("Waiting at 8 min, late at 15") and what its
   board does that a kitchen's does not ("No Preparing · Ready with the
-  last dish", ADR-451), then
-  **Edit**, arrows, and **Retire** or **Bring back**. **Add a station** asks
+  last dish", ADR-451), on one line where they fit, then
+  **Edit**, arrows, and **Retire** or **Bring back**, each 32px, so a row
+  is 44px (ADR-474). **Add a station** asks
   a Name and a Code ("Short and lowercase, like bar. ... It cannot be
   changed later."), and **Edit** the name; both ask, under "On its kitchen
   display", **Waiting at (minutes)** and **Late at (minutes)** after a ticket is
@@ -153,7 +172,7 @@ below.
 
 ### The Spreadsheet menu (ADR-297)
 
-One pill in the head, **Spreadsheet**, opens the three things a file does,
+One button in the head, **Spreadsheet**, opens the three things a file does,
 each with a line under it saying what it does and does not touch:
 
 - **Export the menu**: "Save every item as a CSV file."
@@ -161,9 +180,9 @@ each with a line under it saying what it does and does not touch:
   changes."
 - **Change prices**: "Give back an export with its prices edited."
 
-It is one pill and not three buttons: with the search, the select and Add
-New Item the head had no room, and the three belong together. While a file
-is being saved the pill says **Exporting**.
+It is one button and not three: with the search, the select and Add
+new item the head had no room, and the three belong together. While a file
+is being saved it says **Exporting**.
 
 ### Export (ADR-293, ADR-294)
 
@@ -173,7 +192,7 @@ ones included, in menu order.
 - It is always the whole menu. The search, the select and the category
   chosen do not narrow it: a copy that leaves out what a filter hid is not
   a copy. Its title says so: "Save the whole menu as a CSV file".
-- While it is being read the pill says **Exporting** and does not open
+- While it is being read the button says **Exporting** and does not open
   again. There is no toast when it lands: the browser shows the
   download. A failure is a toast, "Couldn't download the file: ...".
 - The file has the import's columns and **Status**, so it opens in a
@@ -187,7 +206,8 @@ ones included, in menu order.
 A modal from **Import new items**, for a menu that is already written
 down somewhere. It adds items; it never changes or removes one.
 
-- **Choose a file.** Three numbered steps, each one line:
+- **Choose a file.** Three numbered steps, each one line, the number in
+  the margin with no circle (ADR-474):
   1. "Get the template. It has this venue's own category, tax class,
      station and course names in it." with **Download template**.
   2. "Fill it in, one item on each row, and save it as CSV UTF-8."
@@ -282,8 +302,10 @@ item.
 - **Ready:** "12 prices to change." Then, each only when it applies: "30
   rows keep the price they have."; "2 rows are not on the menu and are left
   out: Cortado, Idli. To add them, use Import new items." (the first five
-  names, then "and 3 more"); and, in the attention tint, "1 item would be
-  free." for a new price of zero.
+  names, then "and 3 more"); and, on the mustard tint, "1 item would be
+  free." for a new price of zero. The first of these lines is the
+  dialog's headline, at 20px; "The menu changed since this file was
+  checked." is on the mustard tint too (ADR-474).
   - The table: **Item** (its name over its category), **Now**, **New** and
     **Change** ("+₹10.00", "−₹5.00"), every figure tabular and
     right-aligned, the largest change first whichever way it goes, so a
@@ -359,7 +381,7 @@ the tax settings link items still without an HSN code this way.
 
 ## Constraints
 
-- One primary: Save in the editor. Add new item is terracotta. Retire item
+- One primary: Save in the editor. Add new item is a secondary. Retire item
   is the danger button in the editor, though it asks nothing: it is undone
   in one click.
 - Every number tabular and right-aligned: prices, counts, HSN.

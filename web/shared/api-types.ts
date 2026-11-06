@@ -2169,6 +2169,7 @@ export interface MenuEditor {
   categories: EditorCategory[];
   items: EditorItem[];
   modifier_groups: EditorGroup[];
+  till_photos: boolean;
 }
 
 export interface EditorStation {

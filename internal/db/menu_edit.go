@@ -22,6 +22,9 @@ type MenuEditorRows struct {
 	// Modifiers are the choices on offer; a retired one is gone from its
 	// group's form, and comes back only by being added again.
 	Modifiers []gen.ActiveModifiersRow
+	// TillPhotos is the venue's "Show photos on the till" (ADR-430), read with
+	// the rows so the editor can say whether the till draws a photo at all.
+	TillPhotos bool
 }
 
 // MenuEditor reads the editor's rows in one read-only transaction, so the
@@ -48,6 +51,7 @@ func (d *DB) MenuEditor(ctx context.Context, venueID int64) (MenuEditorRows, err
 		{"modifier links", func() (err error) { out.Links, err = q.ItemModifierGroupsForVenue(ctx, venueID); return }},
 		{"modifier groups", func() (err error) { out.Groups, err = q.EditorModifierGroups(ctx, venueID); return }},
 		{"modifiers", func() (err error) { out.Modifiers, err = q.ActiveModifiers(ctx, venueID); return }},
+		{"till photos", func() (err error) { out.TillPhotos, err = tillPhotos(ctx, q, venueID); return }},
 	}
 	for _, s := range steps {
 		if err := s.run(); err != nil {

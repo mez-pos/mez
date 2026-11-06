@@ -78,6 +78,8 @@ sent in thousandths.
 A modal from **Import** on Stock levels, for a store that is already
 written down somewhere. It is the menu's import (`backoffice-menu.md`,
 "Import") for ingredients: it adds them, and never changes or removes one.
+Its steps, its note and its headline are drawn with the menu's dialogs'
+parts (ADR-474).
 
 - **Choose a file.** Three numbered steps:
   1. "Get the template." with **Download template**

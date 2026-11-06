@@ -11,6 +11,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
@@ -159,6 +160,27 @@ func fieldOf(err error) string {
 		return invalid.Field
 	}
 	return ""
+}
+
+// The photo field says whether the till draws a photo at all (Phase 19 Task
+// 18a1): the editor carries the venue's "Show photos on the till".
+func TestTheEditorSaysWhetherTheTillShowsPhotos(t *testing.T) {
+	w := newWorld(t)
+	if w.editor(t, plain).TillPhotos {
+		t.Error("till_photos is on for a venue that never set it; the till's default is off")
+	}
+	err := w.d.WriteTx(context.Background(), func(q *gen.Queries) error {
+		return q.SetSetting(context.Background(), gen.SetSettingParams{VenueID: plain, Key: menu.SettingTillPhotos, Value: "true", UpdatedAt: now})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !w.editor(t, plain).TillPhotos {
+		t.Error("till_photos is off after the venue turned Show photos on the till on")
+	}
+	if w.editor(t, gst).TillPhotos {
+		t.Error("till_photos is on for a venue that never set it: one venue's setting reached another")
+	}
 }
 
 func TestAnEditBumpsTheVersionAndNudgesTheStream(t *testing.T) {

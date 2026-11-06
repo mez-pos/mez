@@ -20,6 +20,7 @@ import { useOnMirror } from "../../../shared/use-mirror";
 import { useVenueClock } from "../../../shared/use-venue";
 import { venueDateTime } from "../../../shared/venue-clock";
 import { CheckField, Choice, Field, inputClass, type FieldAria } from "../FormFields";
+import { usePermissions } from "../shell/BackOfficeShell";
 import { useDraftHeld } from "../shell/leave-guard";
 import { groupsChanged } from "./group-logic";
 import { ItemGroupsField } from "./ItemGroupsField";
@@ -72,6 +73,7 @@ interface ItemEditorProps {
 
 export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, onCancel, onSoldOut, onActive, busy }: ItemEditorProps) {
   const { timezone } = useVenueClock();
+  const held = usePermissions();
   const [form, setForm] = useState(initial);
   const [groups, setGroups] = useState<number[]>(item?.modifier_groups ?? []);
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
@@ -130,7 +132,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
         <Card padding="lg" className="min-w-0 short:p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-serif text-xl">{readOnly ? "Menu item" : item ? "Edit menu item" : "Add menu item"}</h2>
+              <h2 className="font-title text-xl">{readOnly ? "Menu item" : item ? "Edit menu item" : "Add menu item"}</h2>
               {state && <StatusChip status={{ kind: "menu", status: state }} />}
               {state === "sold_out" && soldOutUntil && <span className="text-sm text-fg-muted">Back on sale {venueDateTime(soldOutUntil, timezone)}</span>}
             </div>
@@ -182,7 +184,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 <input
                   id={id}
                   {...aria}
-                  className={cx(inputClass, "font-mono tabular-nums")}
+                  className={cx(inputClass, "tabular-nums")}
                   value={form.price}
                   inputMode="decimal"
                   autoComplete="off"
@@ -208,7 +210,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 <input
                   id={id}
                   {...aria}
-                  className={cx(inputClass, "font-mono")}
+                  className={inputClass}
                   value={form.shortcode}
                   maxLength={MAX_SHORTCODE}
                   autoComplete="off"
@@ -228,7 +230,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                   <input
                     id={id}
                     {...aria}
-                    className={cx(inputClass, "font-mono")}
+                    className={cx(inputClass, "tabular-nums")}
                     value={form.hsn}
                     inputMode="numeric"
                     maxLength={8}
@@ -259,13 +261,14 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 />
               )}
             </Field>
-            <p className="mt-1 text-right font-mono text-sm tabular-nums text-fg-muted">
+            <p className="mt-1 text-right text-sm tabular-nums text-fg-muted">
               {form.description.length} / {MAX_DESCRIPTION}
             </p>
           </fieldset>
 
-          {/* Two buttons that show one part or the other: plain toggles, reached by Tab like any button. */}
-          <div role="group" aria-label="More about the item" className="mt-4 flex w-fit max-w-full flex-wrap gap-1 rounded-pill bg-sunken p-1">
+          {/* Two buttons that show one part or the other: plain toggles, reached by Tab like any button.
+              A segmented control, the chosen part in ink (tokens.md, Focus and selection). */}
+          <div role="group" aria-label="More about the item" className="mt-4 flex w-fit max-w-full flex-wrap gap-1 rounded-button bg-sunken p-1">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -273,8 +276,8 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={cx(
-                  "min-h-tap rounded-pill px-5 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-                  tab === t.id ? "bg-attention font-semibold text-attention-fg" : "hover:bg-raised-high",
+                  "min-h-10 rounded-tight px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2",
+                  tab === t.id ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
                 )}
               >
                 {t.label}
@@ -329,10 +332,12 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 setProblem(null);
               }}
               error={on("photo")}
+              tillPhotos={menu.till_photos}
+              canChangeSettings={held.includes("settings.edit")}
             />
           </Card>
           <Card className="flex flex-col gap-3">
-            <h3 className="text-base font-bold">Tags</h3>
+            <h3 className="text-base font-semibold">Tags</h3>
             <Choice label="Mark on the card" value={form.diet} options={dietOptions} onChange={(diet) => set({ diet })} error={on("diet")} />
             <CheckField label="Gluten free" checked={form.glutenFree} onChange={(glutenFree) => set({ glutenFree })} />
             <CheckField label="Popular" hint="For the Popular tab on the order screen." checked={form.popular} onChange={(popular) => set({ popular })} />

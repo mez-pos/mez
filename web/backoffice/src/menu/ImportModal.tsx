@@ -9,7 +9,7 @@ import { ApiError } from "../../../shared/api";
 import type { MenuImport } from "../../../shared/api-types";
 import { Button, Modal, Money, useToast } from "../../../shared/ui";
 import { useCsvFile } from "../sales/use-csv-download";
-import { ChooseFile, Problems, Step } from "../files/FileParts";
+import { ChooseFile, FileNote, FileSummary, Problems, Step } from "../files/FileParts";
 import {
   addLabel,
   addedText,
@@ -165,7 +165,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
   const verdict = verdictOf(plan);
   return (
     <>
-      {note && <p className="rounded bg-attention-tint p-3.5">{note}</p>}
+      {note && <FileNote>{note}</FileNote>}
       {verdict === "problems" && <Problems line={problemsText(plan, name)} problems={plan.problems} onChoose={onChoose} />}
       {verdict === "nothing" && (
         <>
@@ -180,13 +180,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
       )}
       {verdict === "ready" && (
         <>
-          <ul className="flex flex-col gap-1">
-            {summaryLines(plan).map((line, i) => (
-              <li key={line} className={i === 0 ? "font-serif text-xl text-fg-heading" : undefined}>
-                {line}
-              </li>
-            ))}
-          </ul>
+          <FileSummary lines={summaryLines(plan)} />
           <ul aria-label="Items to add" className="max-h-64 overflow-y-auto rounded border border-line">
             {plan.to_add.map((it) => (
               <li key={it.row} className="flex items-center gap-3 border-b border-line-soft px-3 py-2 last:border-b-0">

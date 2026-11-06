@@ -6,9 +6,11 @@
 //
 // The card is the sidebar width (`w-side`), 184px at its floor. The design's
 // round "+" beside the title does not fit there, so adding is the list's last
-// row, and a long name wraps rather than losing its end (TECH-17).
+// row, and a long name wraps rather than losing its end (TECH-17). Each row
+// is 44px with the chosen one in ink, as the till's categories are, and no
+// icon: the till's have none either (Phase 19 Task 18a1).
 
-import { LayoutGridIcon, PlusIcon, StarIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import type { MenuEditor } from "../../../shared/api-types";
 import { Button, Card } from "../../../shared/ui";
@@ -31,10 +33,9 @@ interface CategoryRailProps {
   onProblem: (message: string) => void;
 }
 
-const icon = (scope: Scope): LucideIcon => (scope === "all" ? LayoutGridIcon : scope === "popular" ? StarIcon : UtensilsIcon);
-
-// A category's row, and Add a category under them.
-const row = "flex min-h-tap w-full items-center gap-2.5 rounded px-3 py-1.5 text-left text-base outline-offset-2 outline-focus focus-visible:outline-2";
+// A category's row, and Add a category under them: 44px, the back office's
+// list height (tokens.md), with a 15px label, the floor for anything pressed.
+const row = "flex min-h-11 w-full items-center gap-2 rounded px-3 py-1.5 text-left text-base outline-offset-2 outline-focus focus-visible:outline-2";
 
 export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onProblem }: CategoryRailProps) {
   const [confirmRetire, setConfirmRetire] = useState(false);
@@ -60,10 +61,9 @@ export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onPro
 
   return (
     <Card className="flex min-w-0 flex-col p-3 2xl:p-4">
-      <h2 className="font-serif text-xl">Categories</h2>
+      <h2 className="font-title text-xl">Categories</h2>
       <ul aria-label="Categories" className="mt-3 grid gap-0.5">
         {rows.map((r) => {
-          const Icon = icon(r.scope);
           const on = r.scope === scope;
           return (
             <li key={r.scope}>
@@ -71,19 +71,18 @@ export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onPro
                 type="button"
                 aria-current={on ? "true" : undefined}
                 onClick={() => onScope(r.scope)}
-                className={cx(row, on ? "bg-attention-tint font-bold text-attention-text" : "hover:bg-raised-high")}
+                className={cx(row, on ? "bg-accent font-semibold text-accent-fg" : "hover:bg-raised-high")}
               >
-                <Icon aria-hidden="true" size={18} className="shrink-0" />
                 <span className={cx("min-w-0 flex-1 wrap-break-word", r.retired && !on && "text-fg-muted line-through")}>{r.name}</span>
-                {r.retired && <span className="text-meta font-semibold uppercase text-fg-faint">Retired</span>}
-                <span className={cx("font-mono tabular-nums", !on && "text-fg-muted")}>{r.count}</span>
+                {r.retired && <span className={cx("text-meta font-semibold uppercase", on ? "text-accent-fg" : "text-fg-muted")}>Retired</span>}
+                <span className={cx("tabular-nums", !on && "text-fg-muted")}>{r.count}</span>
               </button>
             </li>
           );
         })}
       </ul>
       {!mirror && (
-        <button type="button" onClick={onAdd} className={cx(row, "mt-0.5 font-semibold text-attention-text hover:bg-raised-high")}>
+        <button type="button" onClick={onAdd} className={cx(row, "mt-0.5 font-semibold text-accent-text hover:bg-raised-high")}>
           <PlusIcon aria-hidden="true" size={18} className="shrink-0" />
           Add a category
         </button>
@@ -111,12 +110,6 @@ export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onPro
           )}
         </div>
       )}
-
-      <p aria-hidden="true" className="mt-auto hidden pt-5 font-script text-xl leading-tight text-fg-2 min-[1700px]:block">
-        Good Food
-        <br />
-        Happier People ♡
-      </p>
 
       {chosen && (
         <RetireConfirm

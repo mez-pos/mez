@@ -139,7 +139,7 @@ export function MenuScreen() {
               <SearchIcon aria-hidden="true" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
                 type="search"
-                className={cx(inputClass, "w-72 max-w-full rounded-pill pl-11")}
+                className={cx(inputClass, "w-72 max-w-full pl-11")}
                 placeholder="Search menu items"
                 value={filter.search}
                 onChange={(e) => pick({ search: e.target.value })}
@@ -148,7 +148,7 @@ export function MenuScreen() {
             <div className="w-40 shrink-0">
               <select
                 aria-label="Show"
-                className={cx(inputClass, "rounded-pill font-semibold")}
+                className={cx(inputClass, "font-semibold")}
                 value={filter.show}
                 onChange={(e) => pick({ show: e.target.value as Show })}
               >
@@ -167,8 +167,9 @@ export function MenuScreen() {
               onChoices={() => setFiling("choices")}
               onPrices={() => setFiling("prices")}
             />
+            {/* A secondary: the editor's Save is the view's one primary (tokens.md). */}
             {!mirror && (
-              <Button variant="primary" disabled={!menu} onClick={() => menu && leave(() => addItem(menu))}>
+              <Button disabled={!menu} onClick={() => menu && leave(() => addItem(menu))}>
                 <PlusIcon aria-hidden="true" size={18} />
                 Add new item
               </Button>

@@ -30,6 +30,10 @@ type Editor struct {
 	Items      []Item     `json:"items"`
 	// Groups are every modifier group, retired ones included, by name.
 	Groups []Group `json:"modifier_groups"`
+	// TillPhotos is the venue's "Show photos on the till" (ADR-430): off, the
+	// till draws no item's photo, and the photo field says so (Phase 19 Task
+	// 18a1).
+	TillPhotos bool `json:"till_photos"`
 }
 
 // Group is a modifier group with the choices it offers, in order.
@@ -146,6 +150,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 		Categories: make([]Category, len(rows.Categories)),
 		Items:      make([]Item, len(rows.Items)),
 		Groups:     groupsOf(rows, venue.Currency),
+		TillPhotos: rows.TillPhotos,
 	}
 	for i, r := range rows.Stations {
 		out.Stations[i] = Station{

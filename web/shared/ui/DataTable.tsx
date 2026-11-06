@@ -11,6 +11,7 @@ import { Button } from "./Button";
 import { cx } from "./cx";
 import { focusButton } from "./focus";
 import { SortIcon } from "./icons";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "./table";
 import { nextSort, type Sort } from "./table-state";
 
 export interface Column<T> {
@@ -48,7 +49,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSort
   return (
     <div className="flex flex-col gap-3">
       <div className="relative overflow-x-auto rounded-card border border-line bg-raised shadow-rest">
-        <table aria-label={label} aria-busy={loading} className="w-full border-collapse text-base">
+        <table aria-label={label} aria-busy={loading} className={tableClass}>
           <thead>
             <tr className="border-b border-line">
               {columns.map((column) => (
@@ -58,9 +59,9 @@ export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSort
           </thead>
           <tbody className={cx(loading && "opacity-40")}>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-line-soft last:border-b-0 hover:bg-raised-high">
+              <tr key={rowKey(row)} className={cx(rowClass, "hover:bg-raised-high")}>
                 {columns.map((column) => (
-                  <td key={column.id} className={cx("px-4 py-3.5 text-fg", column.align === "right" && "text-right tabular-nums")}>
+                  <td key={column.id} className={cx(cellClass, "first:pl-4 last:pr-4", column.align === "right" && numericClass)}>
                     {column.cell(row)}
                   </td>
                 ))}
@@ -79,27 +80,26 @@ function HeaderCell<T>({ column, sort, onSortChange }: { column: Column<T>; sort
   const right = column.align === "right";
   const direction = sort?.column === column.id ? sort.direction : null;
   const ariaSort = direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined;
-  const base = cx("whitespace-nowrap px-4 py-3 text-meta font-bold uppercase text-fg-muted", right ? "text-right" : "text-left");
-
   if (!column.sortable || !onSortChange) {
     return (
-      <th scope="col" className={base}>
+      <th scope="col" className={cx(headCellClass(right ? "right" : "left"), "first:pl-4 last:pr-4")}>
         {column.header}
       </th>
     );
   }
-  // Column headers are uppercase metadata, the one text allowed at 11px
-  // (tokens.md); a sortable one keeps a full-height target around it.
+  // Column headers are uppercase metadata at 12px (tokens.md); a sortable
+  // one is a button the header's full height, the padding its own. At the
+  // table's ends the cell adds 4px, so the button's 12 meets the body's 16.
   return (
-    <th scope="col" aria-sort={ariaSort} className={cx(base, "p-0")}>
+    <th scope="col" aria-sort={ariaSort} className="p-0 first:pl-1 last:pr-1">
       <button
         type="button"
         onClick={() => onSortChange(nextSort(sort, column.id))}
         className={cx(
-          "inline-flex h-10 w-full items-center gap-1.5 px-4 text-meta font-bold uppercase hover:text-fg",
+          "inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap px-3 text-meta font-semibold uppercase hover:text-fg",
           focusButton,
           right && "flex-row-reverse",
-          direction && "text-fg",
+          direction ? "text-fg" : "text-fg-muted",
         )}
       >
         {column.header}

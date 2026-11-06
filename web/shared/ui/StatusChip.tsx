@@ -21,17 +21,23 @@ const solidTones: Partial<Record<ChipTone, string>> = {
   success: "bg-success border-success text-success-fg",
 };
 
+// The chip's padding, chosen and never added beside it (`cx` joins, it does
+// not merge). `row` fits under a name in a 44px row of the back office.
+const sizes = { md: "px-2 py-1", row: "px-1.5 py-0" } as const;
+
 export interface StatusChipProps {
   status: ChipStatus;
+  size?: keyof typeof sizes;
   className?: string;
 }
 
-export function StatusChip({ status, className }: StatusChipProps) {
+export function StatusChip({ status, size = "md", className }: StatusChipProps) {
   const { tone, word, struck, solid } = chipSpec(status);
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-tight border px-2 py-1 text-meta font-semibold uppercase",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-tight border text-meta font-semibold uppercase",
+        sizes[size],
         (solid && solidTones[tone]) || tones[tone],
         className,
       )}

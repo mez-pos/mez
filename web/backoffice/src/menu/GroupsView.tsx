@@ -67,22 +67,23 @@ export function GroupsView({ menu, api, onEdit, onProblem }: GroupsViewProps) {
         </ul>
       ),
     },
-    { id: "used", header: "Items", align: "right", cell: (g) => <span className="font-mono tabular-nums">{usedBy(menu, g.id)}</span> },
+    { id: "used", header: "Items", align: "right", cell: (g) => usedBy(menu, g.id) },
     {
       id: "actions",
       header: "",
       align: "right",
       cell: (g) => (
-        <span className="flex justify-end gap-tap-gap">
-          <Button disabled={busy} onClick={() => onEdit(g)}>
+        // 32px buttons, so the row stays 44px (tokens.md: the back office's sm).
+        <span className="flex justify-end gap-2">
+          <Button size="sm" disabled={busy} onClick={() => onEdit(g)}>
             Edit
           </Button>
           {g.active ? (
-            <Button variant="danger" disabled={busy} onClick={() => setRetiring(g)}>
+            <Button size="sm" variant="danger" disabled={busy} onClick={() => setRetiring(g)}>
               Retire
             </Button>
           ) : (
-            <Button disabled={busy} onClick={() => activate(g)}>
+            <Button size="sm" disabled={busy} onClick={() => activate(g)}>
               Bring back
             </Button>
           )}

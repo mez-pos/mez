@@ -6,7 +6,8 @@
 import { ChevronDownIcon, DownloadIcon, FileSpreadsheetIcon, ListChecksIcon, TagIcon, UploadIcon, type LucideIcon } from "lucide-react";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
 import { cx } from "../../../shared/ui/cx";
-import { headPanel, headPill } from "../sales/RangePill";
+import { buttonClass } from "../../../shared/ui/Button";
+import { headPanel } from "../sales/RangePill";
 import type { CsvFile } from "../sales/use-csv-download";
 import { exportPath } from "./import-logic";
 
@@ -53,7 +54,8 @@ export function SpreadsheetMenu({ exported, disabled, readOnly = false, onImport
         disabled={disabled}
         aria-disabled={busy || undefined}
         onClick={busy ? undefined : toggle}
-        className={cx(headPill, "border border-line-strong bg-raised hover:bg-raised-high disabled:pointer-events-none disabled:opacity-40")}
+        // A secondary button, as Add new item beside it is (Phase 19 Task 18a1).
+        className={buttonClass("secondary", "tap")}
       >
         <FileSpreadsheetIcon aria-hidden="true" size={17} />
         {busy ? "Exporting" : "Spreadsheet"}

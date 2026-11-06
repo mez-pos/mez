@@ -8,7 +8,7 @@ import { Fragment, useState } from "react";
 import { ApiError } from "../../../shared/api";
 import type { ChoicesImport, ChoicesImportGroup } from "../../../shared/api-types";
 import { Button, Modal, Money, useToast } from "../../../shared/ui";
-import { ChooseFile, Problems, Step } from "../files/FileParts";
+import { ChooseFile, FileNote, FileSummary, Problems, Step } from "../files/FileParts";
 import { useCsvFile } from "../sales/use-csv-download";
 import { ruleText } from "./group-logic";
 import {
@@ -178,7 +178,7 @@ function ChoicesLine({ group }: { group: ChoicesImportGroup }) {
             {price && (
               <>
                 {" "}
-                <span className="whitespace-nowrap font-mono tabular-nums">
+                <span className="whitespace-nowrap tabular-nums">
                   {price.sign}
                   <Money amount={price.amount} />
                 </span>
@@ -196,7 +196,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
   const verdict = choicesVerdict(plan);
   return (
     <>
-      {note && <p className="rounded bg-attention-tint p-3.5">{note}</p>}
+      {note && <FileNote>{note}</FileNote>}
       {verdict === "problems" && <Problems line={choicesProblemsText(plan, name)} problems={plan.problems} onChoose={onChoose} />}
       {verdict === "nothing" && (
         <>
@@ -211,13 +211,7 @@ function Result({ checked, onChoose }: { checked: Checked; onChoose: (file: File
       )}
       {verdict === "ready" && (
         <>
-          <ul className="flex flex-col gap-1">
-            {choicesSummary(plan).map((line, i) => (
-              <li key={line} className={i === 0 ? "font-serif text-xl text-fg-heading" : undefined}>
-                {line}
-              </li>
-            ))}
-          </ul>
+          <FileSummary lines={choicesSummary(plan)} />
           <ul aria-label="Groups to add" className="max-h-64 overflow-y-auto rounded border border-line">
             {plan.to_add.map((g) => (
               <li key={g.row} className="border-b border-line-soft px-3 py-2 last:border-b-0">

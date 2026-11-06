@@ -50,16 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 17c2: a table waiting too long**, 2026-11-06 (ADR-473),
-which finishes Task 17. `GET /api/v1/orders/waiting`: the orders with a
-ticket in the kitchen past its station's own late minutes, at a station
-seen to put a ticket on the pass in the last week (a print-only one is
-never timed), sent since the trading day began; and its row in Needs
-attention, "Table 3 has waited 37 minutes" over where the rest of the
-order is, after a printer, opening nothing.
-Before it, **Phase 19, Task 17c1: Needs attention**, 2026-11-05
-(ADR-472): a printer not answering, the backup, the stock, dishes sold
-out, Right now, and the sidebar's counts.
+**Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
+three, a screen each. The back office's table (`web/shared/ui/table.ts`):
+44px rows, 13px cells, 12px headers, DataTable on it, so Audit's and
+Sales reports' tables have it already; the row's "..." 40px everywhere.
+Menu without a retired role: categories and items as 44px rows, the
+chosen category in ink, the editor's switch in ink, Add new item and
+Spreadsheet secondary beside Save; the photo field says where a photo
+shows, from `till_photos` in the editor's answer, with the way to the
+till's settings; the file dialogs' shared parts (Inventory's two too).
+Before it, **Phase 19, Task 17c2: a table waiting too long**, 2026-11-06
+(ADR-473), which finished Task 17.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -69,11 +70,12 @@ out, Right now, and the sidebar's counts.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18a1: Menu** (18a is split in three, a
-screen each: Menu, Inventory, Staff). The back office's table at 44px rows
-and 13px cells, the categories, items and editor without retired roles,
-the photo field explained by the till's setting. Read the phase file's
-Task 18a, `docs/design/tokens.md` and `backoffice-menu.md`.
+alongside: **Phase 19, Task 18a2: Inventory.** The stock table on the
+shared table classes (`web/shared/ui/table.ts`, ADR-474), no box icon on
+each row, the level's bar in its state's colour, the wastage card without
+its script line, the forms, the history and Recipes; its two file dialogs
+are done. Read the phase file's Task 18a, `docs/design/tokens.md` and
+`backoffice-stock.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
