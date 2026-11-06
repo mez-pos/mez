@@ -9,11 +9,17 @@
 // A reload is always safe on a till: the server holds every order, so
 // nothing sent is lost.
 //
+// A screen whose code could not be fetched (ADR-486) says so, not that it
+// failed to draw: the line dropped, and Try again fetches it afresh. It is
+// not told to the log: it is no fault of a screen's, with the line down the
+// report could not go, and after an update every open page would spend its
+// few reports on it.
+//
 // Imported by path, not through ./index, so the guest bundle takes only this
 // and the button.
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { fallbackWords, reportRenderError, type BoundaryPlace, type FallbackSize } from "../error-report";
+import { fallbackWords, fetchFailedWords, isFetchFailure, reportRenderError, type BoundaryPlace, type FallbackSize } from "../error-report";
 import { Button } from "./Button";
 import { cx } from "./cx";
 
@@ -37,6 +43,8 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   failed: boolean;
+  /** What failed was fetching the screen's code, not drawing it. */
+  unfetched?: boolean;
   /** Try again is reading the data afresh. */
   retrying?: boolean;
 }
@@ -44,17 +52,21 @@ interface ErrorBoundaryState {
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   override state: ErrorBoundaryState = { failed: false };
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { failed: true, unfetched: isFetchFailure(error) };
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
+    if (isFetchFailure(error)) {
+      console.warn("A screen's code could not be fetched", error);
+      return;
+    }
     console.error("A screen failed to draw", error, info.componentStack);
     reportRenderError(this.props.where ?? "root", error, info.componentStack);
   }
 
   override componentDidUpdate(prev: ErrorBoundaryProps) {
-    if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
+    if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false, unfetched: false });
   }
 
   private readonly again = async () => {
@@ -64,13 +76,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     } catch {
       // Drawn again all the same: the fallback comes back if it still fails.
     }
-    this.setState({ failed: false, retrying: false });
+    this.setState({ failed: false, unfetched: false, retrying: false });
   };
 
   override render() {
     if (!this.state.failed) return this.props.children;
     const size = this.props.size ?? "page";
-    const words = fallbackWords(size, this.props.line);
+    const words = this.state.unfetched ? fetchFailedWords(size) : fallbackWords(size, this.props.line);
     const reload = () => window.location.reload();
 
     if (size === "page") {

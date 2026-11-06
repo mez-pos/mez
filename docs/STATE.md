@@ -50,17 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
-(ADR-485). Stock levels, Staff, Table codes, Printers and Devices fit
-their card at every width: below each table's floor, measured on its card
-(`@container`), the name, the state and the "..." are the columns and the
-rest goes in lines under the name. Their `ScrollBox` is
-`clip="when-wider"`: a row's menu hangs out of the card, and the box
-clips, with the cue, only a table still wider than it. The tall boxes
-kept for menus below 1280px are gone, and so is Stock's menu cut at 1024.
-Before it, **Phase 19, Task 18c4a: The scroll cue**, 2026-11-06
-(ADR-484): every back office table in `ui/ScrollBox.tsx`, a shade on
-each edge with more beyond it and the name column held.
+**Phase 19, Task 18c4c: The bundle by route**, 2026-11-06 (ADR-486),
+which finished Task 18c4 and Task 18c. The back office boots with its
+shell, the sign-in screens and the dashboard (100.7 KB of script gzipped,
+from 191.8); every other screen is a `lazyScreen` (moved to
+`web/shared/lazy-screen.ts`), fetched when first opened and warmed once
+the first screen is up. One on its way says "Loading the screen" after
+300ms; one that cannot be fetched says "This screen did not load" with
+Try again, in the till's boundaries too (`isFetchFailure`). Held by
+`backoffice/src/bundle-split.test.ts` and `npm run size`.
+Before it, **Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
+(ADR-485): the five tables with a "..." fit their card at every width.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,14 +75,11 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c4c: The bundle by route (TECH-29).**
-Each back office screen its own chunk, fetched when first opened, with a
-quiet line while it comes; a chunk that cannot be fetched (from away, the
-line dropped) says so with Try again, never a blank page. The first
-screen's script measured before and after (one 680 KB file, 195 KB
-gzipped, when 18c4 was split; `make build-web` warns of a chunk over
-500 KB). With it Task 18c is done. Read the phase file's Task 18c and
-`docs/03-conventions.md`.
+alongside: **Phase 19, Task 19: The waiter.** Home without a greeting:
+"needs you" cards and every table at 768; the table detail and the bill
+on the new kit. Read the phase file's Task 19, `docs/design/tokens.md`
+and the waiter's screens (`docs/design/screens/waiter-*.md`), each only
+as its part is built; it may want splitting like Task 18c.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

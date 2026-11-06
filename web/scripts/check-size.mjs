@@ -21,6 +21,10 @@
 // each parse before their first screen, and what the till fetches once idle.
 // It fails if the parts are gone, or if the kitchen display's reach the till's.
 // Which source file imports which is held by terminal/src/bundle-split.test.ts.
+// The back office is fetched in parts too (TECH-29, ADR-486): what it parses
+// before its first screen, and what it fetches by screen and warms once idle.
+// It fails if the back office is one file again; its source's imports are
+// held by backoffice/src/bundle-split.test.ts.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
@@ -74,22 +78,14 @@ const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 // `import"./x.js"`. Not `import("./x.js")`, which is fetched apart.
 const STATIC_IMPORT = /(?:from|import)\s*"\.\/([^"]+\.js)"/g;
 
-/** What the terminal's devices parse, by the built files' own imports. Returns the failures. */
-function terminalParts(counted) {
-  const assets = join(root, "terminal", "dist", "assets");
+/** An app's built parts: each script's gzipped size by file name, its entry, and what a set of scripts parses with them. */
+function partsOf(app, counted) {
+  const assets = join(root, app, "dist", "assets");
   // By file name: `relative` writes assets\x.js on Windows and assets/x.js elsewhere.
   const gz = new Map(counted.map((f) => [basename(f.file), f.gz]));
-  const html = readFileSync(join(root, "terminal", "dist", "index.html"), "utf8");
-  const entry = html.match(/src="\/assets\/([^"]+\.js)"/)?.[1];
-  // A part is named for the file it starts from, then its hash: App-BD1cYF7F.js.
-  const chunk = (name) => [...gz.keys()].find((f) => f.startsWith(`${name}-`) && /^[\w-]+\.js$/.test(f));
-  const till = chunk("App");
-  const kitchen = chunk("KitchenApp");
-  if (!entry || !till || !kitchen) {
-    return [
-      "the terminal's parts are not where they were: no entry in index.html, or no App or KitchenApp file; the till and the kitchen display must each be fetched apart",
-    ];
-  }
+  const html = readFileSync(join(root, app, "dist", "index.html"), "utf8");
+  // Under the app's base: /assets/ for the terminal, /backoffice/assets/ for the back office.
+  const entry = html.match(/src="[^"]*\/assets\/([^"]+\.js)"/)?.[1];
   const parsed = (...starts) => {
     const seen = new Set(starts);
     const queue = [...starts];
@@ -104,6 +100,32 @@ function terminalParts(counted) {
     return seen;
   };
   const sum = (files) => [...files].reduce((total, f) => total + (gz.get(f) ?? 0), 0);
+  return { gz, entry, parsed, sum };
+}
+
+/** What the back office parses before its first screen, and what it fetches by screen. Returns the failures. */
+function backofficeParts(counted) {
+  const { gz, entry, parsed, sum } = partsOf("backoffice", counted);
+  if (!entry) return ["the back office's index.html names no script"];
+  const boot = parsed(entry);
+  const later = [...gz.keys()].filter((f) => f.endsWith(".js") && !boot.has(f));
+  console.log(`          ${kb(sum(boot)).padStart(9)}  script the back office parses before its first screen, the dashboard's`);
+  console.log(`          ${kb(sum(later)).padStart(9)}  script it fetches by screen, and once it is idle (${later.length} files)`);
+  return later.length === 0 ? ["the back office is one file again: every screen but the dashboard must be fetched apart"] : [];
+}
+
+/** What the terminal's devices parse, by the built files' own imports. Returns the failures. */
+function terminalParts(counted) {
+  const { gz, entry, parsed, sum } = partsOf("terminal", counted);
+  // A part is named for the file it starts from, then its hash: App-BD1cYF7F.js.
+  const chunk = (name) => [...gz.keys()].find((f) => f.startsWith(`${name}-`) && /^[\w-]+\.js$/.test(f));
+  const till = chunk("App");
+  const kitchen = chunk("KitchenApp");
+  if (!entry || !till || !kitchen) {
+    return [
+      "the terminal's parts are not where they were: no entry in index.html, or no App or KitchenApp file; the till and the kitchen display must each be fetched apart",
+    ];
+  }
   const kitchenFiles = parsed(entry, kitchen);
   const tillFiles = parsed(entry, till);
   // Everything the till does not boot with, the kitchen's own file among it: the cook's board on a till is drawn by it.
@@ -123,11 +145,9 @@ for (const app of ["terminal", "backoffice", "guest"]) {
   const { counted, fonts, other, total, fontTotal } = measure(app);
   if (app !== "guest") {
     console.log(`  size  ${app.padEnd(10)} ${kb(total)} gzipped (no budget)`);
-    if (app === "terminal") {
-      for (const failure of terminalParts(counted)) {
-        console.error(`  size  FAIL: ${failure}`);
-        failed = true;
-      }
+    for (const failure of app === "terminal" ? terminalParts(counted) : backofficeParts(counted)) {
+      console.error(`  size  FAIL: ${failure}`);
+      failed = true;
     }
     continue;
   }

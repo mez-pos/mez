@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ClientErrorRequest } from "./api-types";
-import { fallbackWords, MAX_REPORTS, ReportGate, reportOf, reportRenderError, setErrorReporter } from "./error-report";
+import { fallbackWords, fetchFailedWords, isFetchFailure, MAX_REPORTS, ReportGate, reportOf, reportRenderError, setErrorReporter } from "./error-report";
 
 describe("reportOf", () => {
   it("is the error's message and stack, React's component stack, and where", () => {
@@ -71,6 +71,42 @@ describe("reportRenderError", () => {
     });
     expect(() => reportRenderError("modal", new Error("two"), "")).not.toThrow();
     await Promise.resolve();
+  });
+});
+
+describe("isFetchFailure", () => {
+  const tests = [
+    {
+      name: "Chrome's",
+      error: new TypeError("Failed to fetch dynamically imported module: http://venue.local:7777/backoffice/assets/MenuScreen-B1x.js"),
+      want: true,
+    },
+    {
+      name: "Firefox's",
+      error: new TypeError("error loading dynamically imported module: http://venue.local:7777/backoffice/assets/MenuScreen-B1x.js"),
+      want: true,
+    },
+    { name: "Safari's", error: new TypeError("Importing a module script failed."), want: true },
+    { name: "Vite's, for a screen's stylesheet", error: new Error("Unable to preload CSS for /backoffice/assets/MenuScreen-Q2.css"), want: true },
+    { name: "not a screen that failed as it drew", error: new TypeError("Cannot read properties of undefined (reading 'qty')"), want: false },
+    { name: "not a thrown string about something else", error: "the till is closed", want: false },
+    { name: "not nothing", error: undefined, want: false },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(isFetchFailure(tt.error)).toBe(tt.want));
+  }
+});
+
+describe("fetchFailedWords", () => {
+  it("says the screen did not arrive, and the way on", () => {
+    expect(fetchFailedWords("region")).toEqual({
+      title: "This screen did not load",
+      line: "It could not be fetched from the venue's computer. Check the connection and try again; if it still fails, reload the page.",
+    });
+  });
+
+  it("offers only a reload where the whole page failed", () => {
+    expect(fetchFailedWords("page").line).toBe("It could not be fetched from the venue's computer. Check the connection, then reload.");
   });
 });
 

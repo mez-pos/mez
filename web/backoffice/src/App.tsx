@@ -1,33 +1,63 @@
 // The back office's routes, under /backoffice. Sign-in is the same staff PIN
 // as the terminal, on a device paired as a back office (ADR-056).
+//
+// Fetched in parts (Phase 19 Task 18c4c, ADR-486; TECH-29), as the till is
+// (ADR-408): the boot carries the shell, the sign-in screens and the
+// dashboard, the screen most visits open on; every other screen is fetched
+// when first opened, and all of them once the first screen is up and the
+// browser idle, so the next one opened draws at once and an update of mez
+// under an open page cannot take it away. A screen still on its way leaves
+// the shell standing with a quiet line; one that cannot be fetched says so
+// in its route's boundary, with Try again.
 
+import { Suspense, useEffect } from "react";
 import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { Gate } from "../../shared/auth/Gate";
+import { lazyScreen, warm } from "../../shared/lazy-screen";
 import { RouteBoundary } from "../../shared/RouteBoundary";
 import { LockScreen } from "../../shared/screens/LockScreen";
 import { PairScreen } from "../../shared/screens/PairScreen";
 import { Splash } from "../../shared/screens/Splash";
-import { DevicesScreen } from "./devices/DevicesScreen";
-import { section } from "./shell/nav-logic";
-import { FloorScreen } from "./floor/FloorScreen";
-import { MenuScreen } from "./menu/MenuScreen";
-import { PrintersScreen } from "./printers/PrintersScreen";
-import { ZReportsScreen } from "./reports/ZReportsScreen";
-import { ExportsPanel } from "./reports/ExportsPanel";
-import { BackOfficeShell } from "./shell/BackOfficeShell";
 import { Dashboard } from "./dashboard/Dashboard";
-import { SectionGate } from "./shell/SectionGate";
-import { AuditScreen } from "./audit/AuditScreen";
-import { PeopleScreen } from "./people/PeopleScreen";
-import { ItemsScreen } from "./sales/ItemsScreen";
 import { ReportRangeProvider } from "./sales/report-range";
-import { SalesScreen } from "./sales/SalesScreen";
-import { StaffScreen } from "./sales/StaffScreen";
-import { SettingsScreen } from "./settings/SettingsScreen";
-import { StockScreen } from "./stock/StockScreen";
-import { TipsScreen } from "./tips/TipsScreen";
-import { Button, Card } from "../../shared/ui";
-import { ZReportScreen } from "../../shared/zreport/ZReportScreen";
+import { BackOfficeShell } from "./shell/BackOfficeShell";
+import { section } from "./shell/nav-logic";
+import { ScreenLoading } from "./shell/ScreenLoading";
+import { SectionGate } from "./shell/SectionGate";
+
+const MenuScreen = lazyScreen("MenuScreen", () => import("./menu/MenuScreen").then((m) => m.MenuScreen));
+const AuditScreen = lazyScreen("AuditScreen", () => import("./audit/AuditScreen").then((m) => m.AuditScreen));
+const SalesScreen = lazyScreen("SalesScreen", () => import("./sales/SalesScreen").then((m) => m.SalesScreen));
+const ItemsScreen = lazyScreen("ItemsScreen", () => import("./sales/ItemsScreen").then((m) => m.ItemsScreen));
+const StaffScreen = lazyScreen("StaffScreen", () => import("./sales/StaffScreen").then((m) => m.StaffScreen));
+const PeopleScreen = lazyScreen("PeopleScreen", () => import("./people/PeopleScreen").then((m) => m.PeopleScreen));
+const StockScreen = lazyScreen("StockScreen", () => import("./stock/StockScreen").then((m) => m.StockScreen));
+const SettingsScreen = lazyScreen("SettingsScreen", () => import("./settings/SettingsScreen").then((m) => m.SettingsScreen));
+const DevicesScreen = lazyScreen("DevicesScreen", () => import("./devices/DevicesScreen").then((m) => m.DevicesScreen));
+const PrintersScreen = lazyScreen("PrintersScreen", () => import("./printers/PrintersScreen").then((m) => m.PrintersScreen));
+const ZReportsScreen = lazyScreen("ZReportsScreen", () => import("./reports/ZReportsScreen").then((m) => m.ZReportsScreen));
+// The report and its exports as one, so the report never waits on a second fetch for its foot.
+const ReportRoute = lazyScreen("ReportRoute", () => import("./reports/ReportRoute").then((m) => m.ReportRoute));
+const TipsScreen = lazyScreen("TipsScreen", () => import("./tips/TipsScreen").then((m) => m.TipsScreen));
+const FloorScreen = lazyScreen("FloorScreen", () => import("./floor/FloorScreen").then((m) => m.FloorScreen));
+
+/** Every screen fetched apart, warmed once the first screen is up. */
+const screens = [
+  MenuScreen,
+  AuditScreen,
+  SalesScreen,
+  ItemsScreen,
+  StaffScreen,
+  PeopleScreen,
+  StockScreen,
+  SettingsScreen,
+  DevicesScreen,
+  PrintersScreen,
+  ZReportsScreen,
+  ReportRoute,
+  TipsScreen,
+  FloorScreen,
+];
 
 export function App() {
   return (
@@ -62,6 +92,16 @@ export function App() {
 
 /** Every screen inside the shell, each behind the permission its section needs. */
 function SignedInRoutes() {
+  // Signed in and the first screen drawn: the rest are fetched while the browser is idle.
+  useEffect(() => warm(screens), []);
+  return (
+    <Suspense fallback={<ScreenLoading />}>
+      <Routes />
+    </Suspense>
+  );
+}
+
+function Routes() {
   return (
     <Switch>
       <Route path="/menu">
@@ -150,25 +190,6 @@ function SignedInRoutes() {
         <Redirect to="/" replace />
       </Route>
     </Switch>
-  );
-}
-
-/** A report by the number in its path; a path that is not one is sent back to the list. */
-function ReportRoute({ number }: { number: number }) {
-  const [, navigate] = useLocation();
-  if (!Number.isSafeInteger(number) || number < 1) return <Redirect to="/reports" replace />;
-  return (
-    <ZReportScreen
-      number={number}
-      backLabel="All reports"
-      onBack={() => navigate("/reports")}
-      extraActions={(z) => <Button onClick={() => navigate(`/shifts/${z.shift_id}/tips`)}>Tips</Button>}
-      footer={(z) => (
-        <Card padding="lg" className="mx-auto mt-4 w-full max-w-6xl">
-          <ExportsPanel shiftId={z.shift_id} />
-        </Card>
-      )}
-    />
   );
 }
 

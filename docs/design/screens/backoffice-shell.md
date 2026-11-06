@@ -158,6 +158,16 @@ device paired as a back office.
 - **Loading, offline:** the frame stays; each screen says its own words. The
   bar says "Server unreachable" or "Reconnecting" in its colour and its
   word.
+- **A screen's code on its way** (ADR-486): every screen but the dashboard
+  is fetched when first opened, and all of them once the first screen is up
+  and the browser idle. One still on its way shows nothing for 300ms, then
+  "Loading the screen" in the quiet ink, the frame standing around it.
+- **A screen's code that could not be fetched** (ADR-486; the line dropped,
+  from away or at the venue, or mez updated under an open page): "This
+  screen did not load. It could not be fetched from the venue's computer.
+  Check the connection and try again; if it still fails, reload the page."
+  with **Try again** and **Reload**, in the screen's place, the frame
+  standing.
 - **Permissions changed mid-session** (a role edited on Staff): the frame
   learns at the next sign-in or reload, and until then the server refuses as
   usual.

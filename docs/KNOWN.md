@@ -10,6 +10,23 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The back office in parts** (ADR-486, Phase 19 Task 18c4c;
+  2026-11-06). Seen in Chromium on the scratch copy of the demo venue at
+  390 and 1366: the boot is two files, the warm fetches the other 36
+  after sign-in, Menu opened after it draws with no fetch, Floor with its
+  file held 9s shows nothing at 100ms and "Loading the screen" at 600ms
+  and then the plan, Stock with its file refused says "This screen did
+  not load" and Try again draws it once the line is back, and a page
+  loaded afresh on `/printers` fetches Printers' file first, and one on a
+  Z-report its report and exports together. **Not
+  seen:** a real phone from away through mez Cloud, Safari and Firefox's
+  failed import (their words are matched, not seen), a screen opened
+  after mez is updated under an open page (Try again cannot help; Reload
+  does), the till's boundaries saying the new words. **Left as it is:** a
+  link to a screen opened on a locked back office comes to the dashboard
+  after sign-in, not to the screen (`shared/auth/route.ts` sends the lock
+  screen home); so it was before.
+
 - **Rows you act on, at 390** (ADR-485, Phase 19 Task 18c4b;
   2026-11-06). Seen on the scratch copy of the demo venue at 390 (by day
   and at night), 768, 1024 and 1366: Stock levels, Staff with a person

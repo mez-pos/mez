@@ -553,7 +553,7 @@ touches it builds that repository too.
   - [x] **18b3 - Floor and Audit.** The floor plan's editor and the table
     codes card, the audit log on the shared table; no retired role left
     in `floor/` or `audit/`. **Done 2026-11-06 (ADR-479).**
-- [ ] **Task 18c - Back office: Reports and Z-reports.** Reports at the new
+- [x] **Task 18c - Back office: Reports and Z-reports.** Reports at the new
   density; Z-reports as a list with the day's exports beside it and tips
   shared equally, by hours or to whoever took them; the owner's phone at
   390 wide gets a layout for every table (TECH-30); the bundle split by
@@ -576,7 +576,7 @@ touches it builds that repository too.
     Staff at the new density; the range a button, not a pill (Audit's
     too). No retired role left in `sales/`. **Done 2026-11-06
     (ADR-483).**
-  - [ ] **18c4 - The phone and the bundle.** At 390 wide every back office
+  - [x] **18c4 - The phone and the bundle.** At 390 wide every back office
     table a layout that fits, nothing off screen without a cue (TECH-30);
     the back office bundle split by route (TECH-29). Split in three
     (2026-11-06). Measured at 390x844 on the scratch copy of the demo
@@ -601,11 +601,12 @@ touches it builds that repository too.
       column is most of the box (Devices 278 of 356px, Staff 257), since
       each table's minimum width spreads its spare width into it. **Done
       2026-11-06 (ADR-485).**
-    - [ ] **18c4c - The bundle by route (TECH-29).** Each screen its own
+    - [x] **18c4c - The bundle by route (TECH-29).** Each screen its own
       chunk, fetched when first opened, with a quiet line while it comes;
       a chunk that cannot be fetched (from away, the line dropped) says so
       with Try again, never a blank page. The first screen's script
-      measured before and after.
+      measured before and after. **Done 2026-11-06 (ADR-486):** 191.8 KB
+      gzipped before the first screen, now 100.7 KB.
 - [ ] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
   and every table at 768; the table detail and the bill on the new kit.
 - [ ] **Task 20 - The guest and setup.** The guest app on the one face

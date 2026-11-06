@@ -18,7 +18,7 @@ import { SetupWizard } from "../../shared/screens/setup/SetupWizard";
 import { Splash } from "../../shared/screens/Splash";
 import { TablesScreen } from "./floor/TablesScreen";
 import { OrderScreen } from "./register/OrderScreen";
-import { lazyScreen, warm } from "./shell/lazy-screen";
+import { lazyScreen, warm } from "../../shared/lazy-screen";
 import { OrdersPage, Landing } from "./shell/pages";
 import { route } from "./shell/routes";
 import { ShiftGate } from "./shell/ShiftGate";

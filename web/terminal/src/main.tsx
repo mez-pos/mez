@@ -14,7 +14,7 @@ import { readPrefs, surfaceOf } from "./kitchen/board-prefs";
 import { readStation, stationKey } from "./kitchen/kitchen-logic";
 import { readStationKind, topicsFor, writeStationKind } from "./kitchen/expo-logic";
 import type { StationKind } from "../../shared/api-types";
-import { lazyScreen } from "./shell/lazy-screen";
+import { lazyScreen } from "../../shared/lazy-screen";
 import { applyHomeScreen, homeScreenOf, paintSurface } from "./shell/home-screen";
 import { installQuiet, pageQuiet } from "./shell/quiet";
 import { anyUnsettled } from "./tender/unsettled-store";

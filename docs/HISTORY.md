@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
+(ADR-485). Stock levels, Staff, Table codes, Printers and Devices fit
+their card at every width: below each table's floor, measured on its card
+(`@container`), the name, the state and the "..." are the columns and the
+rest goes in lines under the name. Their `ScrollBox` is
+`clip="when-wider"`: a row's menu hangs out of the card, and the box
+clips, with the cue, only a table still wider than it.
+
 **Phase 19, Task 18c4a: The scroll cue**, 2026-11-06 (ADR-484). Every
 back office table, and the Z-report's, is drawn in `ui/ScrollBox.tsx`:
 the column that names a row held in place (two where a rank comes

@@ -82,6 +82,29 @@ export function reportRenderError(where: BoundaryPlace, error: unknown, componen
 /** How much of the screen a boundary's fallback takes. */
 export type FallbackSize = "page" | "region" | "modal";
 
+// A screen's code that could not be fetched, as each browser words it:
+// Chrome and Firefox name the dynamically imported module, Safari says an
+// import failed; Vite's own, when the screen's stylesheet could not be.
+const FETCH_FAILED = [/dynamically imported module/i, /Importing a module script failed/i, /Unable to preload CSS/i];
+
+/**
+ * A screen whose code never arrived (ADR-486): the line dropped, from away
+ * or at the venue, or mez was updated under an open page and the old file
+ * is gone. Not a fault in the screen, so it is not worded as one.
+ */
+export function isFetchFailure(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return FETCH_FAILED.some((pattern) => pattern.test(message));
+}
+
+/** What a fallback says when the screen's code could not be fetched. A page has no Try again, only Reload. */
+export function fetchFailedWords(size: FallbackSize): { title: string; line: string } {
+  const title = "This screen did not load";
+  return size === "page"
+    ? { title, line: "It could not be fetched from the venue's computer. Check the connection, then reload." }
+    : { title, line: "It could not be fetched from the venue's computer. Check the connection and try again; if it still fails, reload the page." };
+}
+
 /** What a fallback says. `line` is a place's own words: the pay screen says what is kept. */
 export function fallbackWords(size: FallbackSize, line?: string): { title: string; line: string } {
   switch (size) {
