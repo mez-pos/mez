@@ -85,15 +85,30 @@ func (s *Service) Tips(ctx context.Context, venueID, shiftID int64) (TipPool, er
 	for _, id := range in.worked {
 		suggested = append(suggested, PoolMember{Staff: in.staff[id].PublicID})
 	}
-	pool, err := in.pool(row.ID, suggested)
-	if errors.Is(err, tips.ErrInvalidPool) {
-		// Hours not yet entered: show the people and what they took.
-		pool, _ = in.pool(row.ID, nil)
-		pool.Members = in.members(suggested, nil)
-		pool.Problem = strings.TrimPrefix(err.Error(), tips.ErrInvalidPool.Error()+": ")
-		return pool, nil
+	return in.preview(row.ID, suggested)
+}
+
+// preview is the split for the people suggested, or, where it cannot be
+// made yet (hours not entered; under Kept, tips that come to below nothing),
+// the people and what they took with why. It never splits again to say so:
+// a split that failed once fails the same way (Phase 19 Task 18c2).
+func (in tipInput) preview(shiftID int64, suggested []PoolMember) (TipPool, error) {
+	pool, err := in.pool(shiftID, suggested)
+	if !errors.Is(err, tips.ErrInvalidPool) {
+		return pool, err
 	}
-	return pool, err
+	total, terr := in.total()
+	if terr != nil {
+		return TipPool{}, terr
+	}
+	listed := suggested
+	if in.rule == tips.Kept {
+		listed = in.takers()
+	}
+	return TipPool{
+		ShiftID: shiftID, Rule: in.rule, Total: total, Members: in.members(listed, nil),
+		Problem: strings.TrimPrefix(err.Error(), tips.ErrInvalidPool.Error()+": "),
+	}, nil
 }
 
 // PreviewTips is the split for these members, worked out and not
@@ -139,7 +154,9 @@ func (s *Service) PoolTips(ctx context.Context, meta Meta, shiftID int64, member
 		if stored, ok, err := storedPool(ctx, q, row.ID); err != nil {
 			return err
 		} else if ok {
-			if stored.PooledBy == meta.ActorID && samePool(stored, members) {
+			// Under Kept the rule chose the members, so the same person retrying
+			// is the same pool whoever they name.
+			if stored.PooledBy == meta.ActorID && (stored.Rule == tips.Kept || samePool(stored, members)) {
 				return nil
 			}
 			return fmt.Errorf("%w: %s", ErrAlreadyPooled, row.PublicID)
@@ -216,19 +233,32 @@ func tipInputs(ctx context.Context, q *gen.Queries, venueID, shiftID int64) (tip
 	return in, nil
 }
 
-// pool splits the tips taken among members. Everyone who took a tip is on
-// the report, in the pool or not.
-func (in tipInput) pool(shiftID int64, members []PoolMember) (TipPool, error) {
+// total is every tip taken in the shift: the pool.
+func (in tipInput) total() (money.Amount, error) {
 	total, err := money.New(0, in.currency)
 	if err != nil {
-		return TipPool{}, err
+		return money.Amount{}, err
 	}
 	for _, t := range in.taken {
 		if total, err = total.Add(t); err != nil {
-			return TipPool{}, err
+			return money.Amount{}, err
 		}
 	}
+	return total, nil
+}
+
+// pool splits the tips taken among members. Everyone who took a tip is on
+// the report, in the pool or not.
+func (in tipInput) pool(shiftID int64, members []PoolMember) (TipPool, error) {
+	total, err := in.total()
+	if err != nil {
+		return TipPool{}, err
+	}
 	out := TipPool{ShiftID: shiftID, Rule: in.rule, Total: total}
+	if in.rule == tips.Kept {
+		// Each keeps their own: the members are whoever took a tip, whoever was asked for.
+		members = in.takers()
+	}
 	if members == nil {
 		return out, nil
 	}
@@ -238,7 +268,7 @@ func (in tipInput) pool(shiftID int64, members []PoolMember) (TipPool, error) {
 		if !ok {
 			return TipPool{}, fmt.Errorf("%w: %q", ErrNotStaff, m.Staff)
 		}
-		split[i] = tips.Member{StaffID: id, Minutes: m.Minutes, Weight: in.weightOf(in.staff[id].RoleName)}
+		split[i] = tips.Member{StaffID: id, Minutes: m.Minutes, Weight: in.weightOf(in.staff[id].RoleName), Taken: in.taken[id]}
 	}
 	shares, err := tips.Split(total, in.rule, split)
 	if err != nil {
@@ -249,7 +279,8 @@ func (in tipInput) pool(shiftID int64, members []PoolMember) (TipPool, error) {
 }
 
 // members is the report's lines: the pool's members with their shares,
-// then anyone who took a tip and is not in it.
+// then anyone who took a tip and is not in it. A payment whose tip was
+// nothing is not a tip taken (Phase 19 Task 18c2).
 func (in tipInput) members(members []PoolMember, shares []tips.Share) []TipMember {
 	zero := money.Amount{Currency: in.currency}
 	line := func(id, minutes int64, pooled bool) TipMember {
@@ -272,8 +303,28 @@ func (in tipInput) members(members []PoolMember, shares []tips.Share) []TipMembe
 		out = append(out, l)
 	}
 	for _, id := range slices.Sorted(maps.Keys(in.taken)) {
+		if in.taken[id].Minor == 0 {
+			continue
+		}
 		if !slices.ContainsFunc(members, func(m PoolMember) bool { return in.byPublic[m.Staff] == id }) {
 			out = append(out, line(id, 0, false))
+		}
+	}
+	return out
+}
+
+// takers is everyone whose own payments carried a tip that still stands, by
+// ID, as the members Kept gives their own to. Never nil: with no tips it is
+// nobody. A taker not on the venue's staff (none can be: a guest's payment
+// carries no tip, and staff are never deleted) is left out, and the split
+// then refuses, its shares short of the pool, rather than giving it to
+// nobody.
+func (in tipInput) takers() []PoolMember {
+	out := []PoolMember{}
+	for _, id := range slices.Sorted(maps.Keys(in.taken)) {
+		r, ok := in.staff[id]
+		if ok && in.taken[id].Minor != 0 {
+			out = append(out, PoolMember{Staff: r.PublicID})
 		}
 	}
 	return out

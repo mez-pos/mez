@@ -221,14 +221,16 @@ the logo as it is chosen.
   - **A drawer may be out by (INR)**: "Over or short by more than this,
     closing the shift needs a reason. 0 asks for a reason on any
     difference."
-  - **Tips are shared**: Shared evenly, By hours worked, By role weight.
-    By role weight: **Weight of each role**, a whole number from 1 to 100;
-    one left empty counts as 1.
+  - **Tips are shared**: Shared evenly, By hours worked, By role weight,
+    Kept by whoever took them (ADR-481). By role weight: **Weight of each
+    role**, a whole number from 1 to 100; one left empty counts as 1. Kept:
+    "Each person keeps the tips on the payments they took. Nothing is
+    shared, and no hours are entered.
   - **A tip over this share of the payment needs a manager (%)**, a whole
     number from 0 to 1000, 50 to start: over it, a payment's tip waits for
     someone holding `tip.approve` and their PIN, at the till and the
     waiter's bill alike (ADR-261). 0 asks for a manager on every tip. A card
-    or UPI tip is never counted in the drawer and every tip is shared out,
+    or UPI tip is never counted in the drawer and every tip is paid out to staff,
     which is why a large one is a manager's to let through.
   - **An order is late after (minutes)**, 1 to 600: "The order screen
     shows its time as late once it has been open this long."

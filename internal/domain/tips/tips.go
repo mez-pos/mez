@@ -24,10 +24,14 @@ const (
 	Even         Rule = "even"        // the same to everyone
 	ByHours      Rule = "hours"       // in proportion to the time each worked
 	ByRoleWeight Rule = "role_weight" // in proportion to each role's weight
+	// Kept is no sharing: each keeps the tips on their own payments (Phase
+	// 19 Task 18c2). The members are whoever took a tip, and the pool is
+	// recorded as it is for the other rules.
+	Kept Rule = "kept"
 )
 
 // Rules is every rule, for the generated vocabulary.
-func Rules() []Rule { return []Rule{Even, ByHours, ByRoleWeight} }
+func Rules() []Rule { return []Rule{Even, ByHours, ByRoleWeight, Kept} }
 
 // ErrInvalidPool refuses a split that cannot be made.
 var ErrInvalidPool = errors.New("invalid tip pool")
@@ -40,6 +44,9 @@ type Member struct {
 	StaffID int64 `json:"staff_id"`
 	Minutes int64 `json:"minutes"` // time worked, for ByHours
 	Weight  int64 `json:"weight"`  // their role's weight, for ByRoleWeight
+	// Taken is the tips on their own payments in the shift (Taken), what
+	// Kept gives them.
+	Taken money.Amount `json:"taken"`
 }
 
 // Share is a member's part of the pool.
@@ -51,10 +58,13 @@ type Share struct {
 // Split divides the pool among the members by the rule. Each member
 // appears once; ByHours needs everyone's minutes and ByRoleWeight
 // everyone's weight above nothing, since a member worth nothing should not
-// be in the pool.
+// be in the pool. Kept gives each what they took (kept).
 func Split(pool money.Amount, rule Rule, members []Member) ([]Share, error) {
 	if pool.Minor < 0 {
 		return nil, fmt.Errorf("%w: a pool of %s", ErrInvalidPool, pool)
+	}
+	if rule == Kept {
+		return kept(pool, members)
 	}
 	if len(members) == 0 {
 		return nil, fmt.Errorf("%w: nobody is in it", ErrInvalidPool)
@@ -83,6 +93,37 @@ func Split(pool money.Amount, rule Rule, members []Member) ([]Share, error) {
 	out := make([]Share, len(members))
 	for i, m := range members {
 		out[i] = Share{Member: m, Share: parts[i]}
+	}
+	return out, nil
+}
+
+// kept gives each member the tips on their own payments, and nothing from
+// anyone else's. The members must be everyone who took a tip: what they
+// took adds up to the pool, or a tip would go to nobody. One whose tips
+// came to below nothing (a tip of theirs from an earlier shift voided in
+// this one) gives it back. With no tips, nobody is in it.
+func kept(pool money.Amount, members []Member) ([]Share, error) {
+	sum := money.Amount{Minor: 0, Currency: pool.Currency}
+	out := make([]Share, len(members))
+	for i, m := range members {
+		if m.StaffID < 1 {
+			return nil, fmt.Errorf("%w: member %d has no staff member", ErrInvalidPool, i)
+		}
+		if slices.ContainsFunc(members[:i], func(o Member) bool { return o.StaffID == m.StaffID }) {
+			return nil, fmt.Errorf("%w: staff %d is in it twice", ErrInvalidPool, m.StaffID)
+		}
+		took := m.Taken
+		if took == (money.Amount{}) {
+			took = money.Amount{Minor: 0, Currency: pool.Currency}
+		}
+		var err error
+		if sum, err = sum.Add(took); err != nil {
+			return nil, fmt.Errorf("%w: staff %d took %s: %w", ErrInvalidPool, m.StaffID, took, err)
+		}
+		out[i] = Share{Member: m, Share: took}
+	}
+	if sum.Minor != pool.Minor {
+		return nil, fmt.Errorf("%w: the tips on their payments come to %s, the pool to %s", ErrInvalidPool, sum, pool)
 	}
 	return out, nil
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { ErrorCode, TipPoolResponse } from "../../../shared/api-types";
-import { membersOf, ruleWords, startingRows, tipProblem, toMinutes } from "./tips-logic";
+import { membersOf, poolWords, ruleWords, startingRows, tipProblem, toMinutes } from "./tips-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -70,5 +70,42 @@ describe("words", () => {
     expect(tipProblem(new ApiError("bad_response", "bad gateway", 502), "even")).toBe("Can't reach the mez server to load the tips.");
     expect(tipProblem(new ApiError("network", "x"), "even")).toBe("Can't reach the mez server to load the tips.");
     expect(tipProblem(refused("forbidden"), "even")).toMatch(/permission/);
+  });
+});
+
+// Kept by whoever took them (Phase 19 Task 18c2).
+describe("tips kept by whoever took them", () => {
+  const kept: TipPoolResponse = { ...pool, rule: "kept" };
+  const staff = [
+    { id: "stf_RAVI0001", name: "Ravi", role: "cashier", active: true },
+    { id: "stf_ASHA0001", name: "Asha", role: "cashier", active: true },
+  ] as unknown as Parameters<typeof startingRows>[1];
+
+  it("names the rule", () => {
+    expect(ruleWords("kept")).toBe("Kept by whoever took them");
+  });
+
+  it("starts from the takers alone, each in: nobody else is the rule's to add", () => {
+    expect(startingRows(kept, staff).map((r) => [r.name, r.inPool])).toEqual([
+      ["Ravi", true],
+      ["Priya", true],
+    ]);
+    // The other rules still offer the rest of the staff, out.
+    expect(startingRows(pool, staff).map((r) => r.name)).toEqual(["Ravi", "Priya", "Asha"]);
+  });
+
+  it("records rather than pools, in its words", () => {
+    expect(poolWords("kept", inr(7000), 2)).toEqual({
+      button: "Record the tips",
+      confirm: "Each keeps the tips on their own payments: ₹70.00 among 2 people. Once recorded it can't be changed.",
+      done: "The tips are recorded.",
+      when: "Recorded",
+    });
+    expect(poolWords("even", inr(7000), 1)).toEqual({
+      button: "Pool the tips",
+      confirm: "Pool ₹70.00 among 1 person? A pool can't be changed once it's made.",
+      done: "The tips are pooled.",
+      when: "Pooled",
+    });
   });
 });

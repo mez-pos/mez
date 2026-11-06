@@ -313,7 +313,8 @@ export type CashMovementKind =
 export type TipRule =
   | 'even'
   | 'hours'
-  | 'role_weight';
+  | 'role_weight'
+  | 'kept';
 
 export type ExportKind =
   | 'tax_register'

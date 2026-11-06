@@ -144,6 +144,9 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
 
       <Choice label="Tips are shared" value={form.tipRule} options={TIP_RULES} onChange={(tipRule) => set({ tipRule })} error={d.on("tip_rule")} />
       {form.tipRule === "hours" && <p className="text-sm text-fg-muted">Each person's share follows the hours entered when the tips are pooled.</p>}
+      {form.tipRule === "kept" && (
+        <p className="text-sm text-fg-muted">Each person keeps the tips on the payments they took. Nothing is shared, and no hours are entered.</p>
+      )}
       {form.tipRule === "role_weight" && (
         <fieldset className="flex flex-col gap-2" disabled={busy}>
           <legend className="text-base font-semibold">Weight of each role</legend>
@@ -178,7 +181,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
 
       <Field
         label="A tip over this share of the payment needs a manager (%)"
-        hint={`A card or UPI tip is never counted in the drawer, and every tip is shared out. 0 to ${MAX_TIP_MAX_PERCENT}; 0 asks for a manager on every tip.`}
+        hint={`A card or UPI tip is never counted in the drawer, and every tip is paid out to staff. 0 to ${MAX_TIP_MAX_PERCENT}; 0 asks for a manager on every tip.`}
         error={d.on("tips_max_percent")}
       >
         {(id, aria) => (

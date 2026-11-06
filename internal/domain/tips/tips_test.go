@@ -133,3 +133,64 @@ func equal(a, b []int64) bool {
 	}
 	return true
 }
+
+// Kept by whoever took them (Phase 19 Task 18c2): each keeps the tips on
+// their own payments, nothing shared from anyone else's.
+func TestSplitKept(t *testing.T) {
+	asha := Member{StaffID: 1, Minutes: 480, Weight: 1, Taken: inr(7000)}
+	priya := Member{StaffID: 2, Minutes: 240, Weight: 2, Taken: inr(2050)}
+	ravi := Member{StaffID: 3, Taken: inr(-500)}
+	tests := []struct {
+		name    string
+		pool    int64
+		members []Member
+		want    []int64 // each share, then their sum
+	}{
+		// Hours and weights count for nothing: what each took is theirs.
+		{"each their own", 9050, []Member{asha, priya}, []int64{7000, 2050, 9050}},
+		// A tip of Ravi's from an earlier shift voided in this one comes off
+		// what he keeps, below nothing: he gives it back, and the others
+		// keep theirs whole.
+		{"one gives back", 8550, []Member{asha, priya, ravi}, []int64{7000, 2050, -500, 8550}},
+		// Nobody took a tip: nothing to give, and nobody to give it to.
+		{"no tips, nobody", 0, nil, []int64{0}},
+		// One gives back what another keeps: a pool of nothing, still each their own.
+		{"one gives back what another keeps", 0, []Member{{StaffID: 1, Taken: inr(500)}, {StaffID: 2, Taken: inr(-500)}}, []int64{500, -500, 0}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := Split(inr(tt.pool), Kept, tt.members)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s := shares(t, got); !equal(s, tt.want) {
+				t.Errorf("shares = %v, want %v", s, tt.want)
+			}
+		})
+	}
+}
+
+func TestSplitKeptRefusals(t *testing.T) {
+	asha := Member{StaffID: 1, Taken: inr(7000)}
+	tests := []struct {
+		name    string
+		pool    int64
+		members []Member
+	}{
+		// The pool is every tip taken: one left out would go to nobody.
+		{"a taker left out", 9050, []Member{asha}},
+		{"more given than taken", 5000, []Member{asha}},
+		{"tips, and nobody", 100, nil},
+		{"twice", 14000, []Member{asha, asha}},
+		{"no staff member", 0, []Member{{StaffID: 0}}},
+		{"a pool below nothing", -500, []Member{{StaffID: 1, Taken: inr(-500)}}},
+		{"another currency", 7000, []Member{{StaffID: 1, Taken: money.Amount{Minor: 7000, Currency: "GBP"}}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := Split(inr(tt.pool), Kept, tt.members); !errors.Is(err, ErrInvalidPool) {
+				t.Errorf("err = %v, want ErrInvalidPool", err)
+			}
+		})
+	}
+}

@@ -567,10 +567,11 @@ touches it builds that repository too.
     (pooled or not, and the way to pool them); the Z-report and the Tips
     screen at the new density. No retired role left in `reports/` or
     `tips/`. **Done 2026-11-06 (ADR-480).**
-  - [ ] **18c2 - Tips kept by whoever took them.** A fourth rule beside
+  - [x] **18c2 - Tips kept by whoever took them.** A fourth rule beside
     even, by hours and by role weight: each person keeps the tips on their
     own payments, nothing shared from anyone else's. The domain with its
-    tests, the setting, the pool's preview and its words.
+    tests, the setting, the pool's preview and its words. **Done
+    2026-11-06 (ADR-481).**
   - [ ] **18c3 - Sales reports.** The overview, Items and inventory, and
     Staff at the new density; the range a button, not a pill (Audit's
     too). No retired role left in `sales/`.

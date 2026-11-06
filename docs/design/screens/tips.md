@@ -19,8 +19,8 @@ Inside the frame (`backoffice-shell.md`).
 - **Opening it:** **Tips** beside Print a copy on a Z-report in the back
   office. A ghost button at the right leads back to the report.
 - **The head:** "Tips" at 24px in Geist; under it the rule in words ("Split
-  evenly", "Split by hours worked", "Split by role weight") and the trading
-  day. Then the pool as the one total, with "In tips" beside it.
+  evenly", "Split by hours worked", "Split by role weight", "Kept by whoever
+  took them") and the trading day. Then the pool as the one total, with "In tips" beside it.
 - **Not yet pooled**, "Who shares the tips": a table of people, first those
   the server suggests (everyone who took a tip or rang up an order), then the
   rest of the staff:
@@ -35,6 +35,14 @@ Inside the frame (`backoffice-shell.md`).
     hours for everyone in the pool."). **Pool the tips** (the one primary)
     asks first: "Pool ₹70.00 among 3 people? A pool can't be changed once
     it's made."
+- **Kept by whoever took them** (ADR-481), "Who keeps the tips": the same
+  table without **In the pool**, its rows only the people whose payments
+  carried a tip, each keeping what they took (Took and Share the same);
+  nobody is added or left out, and a shift with no tips has nobody.
+  **Record the tips** (the one primary) asks first: "Each keeps the tips on
+  their own payments: ₹70.00 among 3 people. Once recorded it can't be
+  changed."; then "The tips are recorded." and "Recorded at 1:52 AM. It
+  can't be changed."
 - **Pooled**, "The pool": the table read-only: Name, Role, Hours or Weight,
   Took, Share; and under it "Pooled at 01:52. It can't be changed." Someone
   who took a tip and was left out is listed with a share of nothing.

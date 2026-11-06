@@ -22,7 +22,7 @@ import { statusOf, useZReports } from "../../../shared/zreport/use-zreport";
 import { tillPath } from "../shell/nav-logic";
 import { useTipPool } from "../tips/use-tips";
 import { ExportsPanel } from "./ExportsPanel";
-import { tipsLine } from "./zlist-logic";
+import { tipsAction, tipsLine } from "./zlist-logic";
 
 const COLUMNS = 3;
 
@@ -243,7 +243,7 @@ function TipsPart({ shiftId }: { shiftId: number }) {
       </p>
       {pool.data && pool.data.total.minor > 0 && (
         <Link href={`/shifts/${shiftId}/tips`} className={cx(buttonClass("secondary", "md"), "self-start")}>
-          {pool.data.pooled ? "See the pool" : away ? "See the tips" : "Pool the tips"}
+          {tipsAction(pool.data, away)}
         </Link>
       )}
     </section>

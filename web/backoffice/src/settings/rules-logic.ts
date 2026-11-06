@@ -4,18 +4,25 @@
 // may be before a manager lets it through, and what a ticket's clock means. The server checks everything again, and a weight must name a
 // role it knows; what is checked here costs nothing. No React in this file.
 
-import type { RulesRequest, RulesResponse } from "../../../shared/api-types";
+import type { RulesRequest, RulesResponse, TipRule } from "../../../shared/api-types";
 import { hoursFormFrom, hoursProblem, toHoursInput, type HoursForm } from "./hours-logic";
 import { majorText, parseMajor } from "./money-text";
 import { problemWith, type Problem } from "./problem";
 
-export type TipRule = "even" | "hours" | "role_weight";
+export type { TipRule };
 
-export const TIP_RULES: readonly { value: TipRule; label: string }[] = [
-  { value: "even", label: "Shared evenly" },
-  { value: "hours", label: "By hours worked" },
-  { value: "role_weight", label: "By role weight" },
-];
+// A Record over the server's rules, so a rule added in Go fails the build until it has words here.
+const tipRuleLabels: Readonly<Record<TipRule, string>> = {
+  even: "Shared evenly",
+  hours: "By hours worked",
+  role_weight: "By role weight",
+  kept: "Kept by whoever took them",
+};
+
+export const TIP_RULES: readonly { value: TipRule; label: string }[] = (Object.keys(tipRuleLabels) as TipRule[]).map((value) => ({
+  value,
+  label: tipRuleLabels[value],
+}));
 
 // The server's limits (internal/service/settings/keys.go).
 export const MAX_VARIANCE_MINOR = 100_000_000;

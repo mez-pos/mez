@@ -224,7 +224,10 @@ Close sequence, in order, each step recorded:
 5. Z-report generated, immutable, numbered. Orders still open are not closed
    with the shift: they carry into the next one, and the report records how
    many and what was still to pay on them, read at the close (ADR-384).
-6. Tips pooled and split per the venue's configured rule.
+6. Tips pooled and split per the venue's configured rule: evenly, by
+   hours worked, by role weight, or kept by whoever took them, each
+   keeping the tips on their own payments and nothing shared (ADR-481).
+   Under every rule the shares add up to the pool exactly.
 7. Tax register and accounting export queued.
 
 A Z-report, once generated, is immutable. A correction is a new document

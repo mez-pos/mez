@@ -2,13 +2,15 @@
 // (docs/design/screens/tips.md). Shares are the server's; the only sum
 // here is hours and minutes into minutes.
 
-import type { PoolMember, StaffResponse, TipPoolResponse, TipRule } from "../../../shared/api-types";
+import type { Money, PoolMember, StaffResponse, TipPoolResponse, TipRule } from "../../../shared/api-types";
 import { ApiError, isUnreachable } from "../../../shared/api";
+import { formatMoney } from "../../../shared/money";
 
 const rules: Readonly<Record<TipRule, string>> = {
   even: "Split evenly",
   hours: "Split by hours worked",
   role_weight: "Split by role weight",
+  kept: "Kept by whoever took them",
 };
 
 export function ruleWords(r: TipRule): string {
@@ -39,6 +41,8 @@ export interface Row {
 /**
  * The rows to start from: the server's suggested members, in, then the
  * rest of the staff, out. A suggestion's time, if it has one, is kept.
+ * Kept by whoever took them has no one to add: its members are the takers,
+ * each in, and the rest of the staff are not offered (Phase 19 Task 18c2).
  */
 export function startingRows(pool: TipPoolResponse, staff: readonly StaffResponse[]): Row[] {
   const rows: Row[] = pool.members.map((m) => ({
@@ -48,10 +52,38 @@ export function startingRows(pool: TipPoolResponse, staff: readonly StaffRespons
     hours: m.minutes > 0 ? String(Math.trunc(m.minutes / 60)) : "",
     minutes: m.minutes > 0 ? String(m.minutes % 60) : "",
   }));
+  if (pool.rule === "kept") return rows;
   for (const s of staff) {
     if (!rows.some((r) => r.staffId === s.id)) rows.push({ staffId: s.id, name: s.name, inPool: false, hours: "", minutes: "" });
   }
   return rows;
+}
+
+/** What pooling is called under a rule: kept by whoever took them is recorded, not pooled, since nothing is shared. */
+export interface PoolWords {
+  button: string;
+  confirm: string;
+  done: string;
+  /** Before "at 1:52 AM" on a pool already made. */
+  when: string;
+}
+
+export function poolWords(rule: TipRule, total: Money, count: number): PoolWords {
+  const people = `${count} ${count === 1 ? "person" : "people"}`;
+  if (rule === "kept") {
+    return {
+      button: "Record the tips",
+      confirm: `Each keeps the tips on their own payments: ${formatMoney(total)} among ${people}. Once recorded it can't be changed.`,
+      done: "The tips are recorded.",
+      when: "Recorded",
+    };
+  }
+  return {
+    button: "Pool the tips",
+    confirm: `Pool ${formatMoney(total)} among ${people}? A pool can't be changed once it's made.`,
+    done: "The tips are pooled.",
+    when: "Pooled",
+  };
 }
 
 /** The members to send, or null when someone in has hours that are not a time. */

@@ -46,10 +46,6 @@ describe("the rules form", () => {
   it("starts from even when the server names a rule it does not know", () => {
     expect(rulesFormFrom({ ...saved, tip_rule: "coin_toss" }).tipRule).toBe("even");
   });
-  it("offers the three ways to share tips", () => {
-    expect(TIP_RULES.map((r) => r.value)).toEqual(["even", "hours", "role_weight"]);
-  });
-
   it("sends the threshold in minor units and only the weights that were given", () => {
     const f = form({ variance: "12.5", tipRule: "role_weight", weights: { cashier: "1", manager: " 3 ", owner: "" }, tipMax: " 0 ", lateMinutes: " 15 " });
     expect(toRulesInput(f, per)).toEqual({
@@ -154,5 +150,16 @@ describe("a failed request", () => {
     expect(rulesProblemOf(new ApiError("invalid_setting", "x", 422, "tips_max_percent")).field).toBe("tips_max_percent");
     expect(rulesProblemOf(new ApiError("invalid_setting", "x", 422, "currency")).field).toBeNull();
     expect(rulesProblemOf(new ApiError("network", "down")).message).toMatch(/Can't reach/);
+  });
+});
+
+// Kept by whoever took them (Phase 19 Task 18c2): a choice like the others.
+describe("the tip rules offered", () => {
+  it("offers every rule the server has, in its order, kept by whoever took them among them", () => {
+    expect(TIP_RULES.map((r) => r.value)).toEqual(["even", "hours", "role_weight", "kept"]);
+    expect(TIP_RULES.find((r) => r.value === "kept")?.label).toBe("Kept by whoever took them");
+  });
+  it("reads it back as saved", () => {
+    expect(rulesFormFrom({ ...saved, tip_rule: "kept" }).tipRule).toBe("kept");
   });
 });

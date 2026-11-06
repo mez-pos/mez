@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
+finished Task 18b. The table codes in the shared table inside their card,
+codes and addresses in Geist (a table's code leaves out 0, o, 1, l and
+i); the headings and the plan's tables in Geist; Audit's two-line cell at
+a label's height, so its rows are 44px.
+
 **Phase 19, Task 18b2: Devices and Printers**, 2026-11-06 (ADR-478).
 Both tables on the shared table with no icon beside a name, a device's
 last cell no longer pinned at 64px, "This device" an info chip,

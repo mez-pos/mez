@@ -11,9 +11,8 @@ import { cx } from "../../../shared/ui/cx";
 import { AtTheVenue } from "../../../shared/shell/AtTheVenue";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
-import { formatMoney } from "../../../shared/money";
 import { clockText } from "../../../shared/zreport/zreport-logic";
-import { membersOf, ruleWords, startingRows, tipProblem, type Row } from "./tips-logic";
+import { membersOf, poolWords, ruleWords, startingRows, tipProblem, type Row } from "./tips-logic";
 import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
 import { pillClass } from "../../../shared/ui/pill";
@@ -96,11 +95,14 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
   const shareOf = (id: string) => preview.data?.members.find((m) => m.staff_id === id && m.in_pool)?.share;
   const tookOf = (id: string) => pool.members.find((m) => m.staff_id === id)?.taken ?? { ...pool.total, minor: 0 };
   const hours = pool.rule === "hours";
+  // Kept by whoever took them: the takers are in by the rule, with no one to add or leave out (Phase 19 Task 18c2).
+  const kept = pool.rule === "kept";
   const count = members?.length ?? 0;
+  const words = poolWords(pool.rule, pool.total, count);
   const problem =
     members === null
       ? "Hours are whole hours and 0 to 59 minutes."
-      : count === 0
+      : count === 0 && !kept
         ? "Put at least one person in the pool."
         : preview.isError
           ? tipProblem(preview.error, pool.rule)
@@ -111,7 +113,7 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
     setBusy(true);
     try {
       await commit(members);
-      toast("The tips are pooled.", { tone: "success" });
+      toast(words.done, { tone: "success" });
     } catch (err) {
       setError(tipProblem(err, pool.rule));
     } finally {
@@ -120,16 +122,18 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
   };
 
   return (
-    <section aria-label="Who shares the tips" className="flex flex-col gap-4">
+    <section aria-label={kept ? "Who keeps the tips" : "Who shares the tips"} className="flex flex-col gap-4">
       <table className={tableClass}>
         <thead>
           <tr className="border-b border-line">
             <th scope="col" className={cx(headCellClass(), edge)}>
               Name
             </th>
-            <th scope="col" className={cx(headCellClass(), edge)}>
-              In the pool
-            </th>
+            {!kept && (
+              <th scope="col" className={cx(headCellClass(), edge)}>
+                In the pool
+              </th>
+            )}
             {hours && (
               <th scope="col" className={cx(headCellClass(), edge)}>
                 Hours worked
@@ -149,17 +153,19 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
             return (
               <tr key={r.staffId} className={rowClass}>
                 <td className={cx(cellClass, edge, "font-semibold")}>{r.name}</td>
-                <td className={cx(cellClass, edge)}>
-                  {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
-                  <button
-                    type="button"
-                    aria-pressed={r.inPool}
-                    onClick={() => set(i, { inPool: !r.inPool })}
-                    className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
-                  >
-                    {r.inPool ? "In" : "Out"}
-                  </button>
-                </td>
+                {!kept && (
+                  <td className={cx(cellClass, edge)}>
+                    {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
+                    <button
+                      type="button"
+                      aria-pressed={r.inPool}
+                      onClick={() => set(i, { inPool: !r.inPool })}
+                      className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
+                    >
+                      {r.inPool ? "In" : "Out"}
+                    </button>
+                  </td>
+                )}
                 {hours && (
                   <td className={cx(cellClass, edge)}>
                     {r.inPool && (
@@ -190,21 +196,19 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
         disabled={busy || problem !== null || !preview.data || preview.isFetching}
         onClick={() => setConfirming(true)}
       >
-        Pool the tips
+        {words.button}
       </Button>
       <Confirm
         open={confirming}
-        title="Pool the tips"
-        confirmLabel="Pool the tips"
+        title={words.button}
+        confirmLabel={words.button}
         onClose={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
           void pool_();
         }}
       >
-        <p className="text-base">
-          Pool {formatMoney(pool.total)} among {count} {count === 1 ? "person" : "people"}? A pool can't be changed once it's made.
-        </p>
+        <p className="text-base">{words.confirm}</p>
       </Confirm>
     </section>
   );
@@ -280,7 +284,10 @@ function Pooled({ pool }: { pool: TipPoolResponse }) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm text-fg-muted">Pooled{pool.pooled_at ? ` at ${clockText(pool.pooled_at, timezone)}` : ""}. It can't be changed.</p>
+      <p className="text-sm text-fg-muted">
+        {poolWords(pool.rule, pool.total, 0).when}
+        {pool.pooled_at ? ` at ${clockText(pool.pooled_at, timezone)}` : ""}. It can't be changed.
+      </p>
     </section>
   );
 }

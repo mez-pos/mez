@@ -23,6 +23,15 @@
   tax register and the day's sales export may carry the same gap without
   failing: unchecked.
 
+- **Tips kept by whoever took them** (ADR-481, Phase 19 Task 18c2;
+  2026-11-06). Seen at 1366x768 on a fresh scratch venue: the setting,
+  the line beside a Z-report before and after, Tips with one taker,
+  recorded. **Not seen:** several takers, one giving back a voided tip,
+  a day with no tips recorded by nobody, the rule changed after tips
+  were recorded under another, the migration on a venue's own database
+  with pools recorded (its test copies pools, on a test database), and
+  the waiter's shift summary under the rule.
+
 - **Z-reports and Tips at the new density** (ADR-480, Phase 19 Task 18c1;
   2026-11-06). Seen at 1366x768, 1024x768, 1920x1080 and 390x844 on a
   fresh scratch venue with two shifts closed through its API (the demo

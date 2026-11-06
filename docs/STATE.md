@@ -50,16 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
+**Phase 19, Task 18c2: Tips kept by whoever took them**, 2026-11-06
+(ADR-481). A fourth tip rule, `kept`: each keeps the tips on their own
+payments, the takers in by the rule, recorded rather than pooled in the
+screens' words; migration 00069 widens `tip_pools`' CHECK; a zero tip is
+no longer a tip on the report.
+Before it, **Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
 the list as the back office's table, the day chosen beside it (above it
 on a phone) with Open the report, its tips in a line and its export
 files; the report's titles, group tables and slip in Geist at the new
 density; Tips' tables, a 32px In and Out toggle (`pillClass` size `sm`).
-Before it, **Phase 19, Task 18b3: Floor and Audit**, 2026-11-06 (ADR-479), which
-finishes Task 18b. The table codes in the shared table inside their
-card, codes and addresses in Geist (a table's code leaves out 0, o, 1, l
-and i); the headings and the plan's tables in Geist; Audit's two-line
-cell at a label's height, so its rows are 44px.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -79,12 +79,10 @@ of its own, at the owner's word.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c2: Tips kept by whoever took them.** A
-fourth tip rule beside even, by hours and by role weight: each person
-keeps the tips on their own payments. The domain with its tests
-(`internal/domain/tips`), the setting, the pool's preview and its words.
-Read the phase file's Task 18c, `docs/02-domain.md`, `tips.md` and
-`backoffice-settings.md` (the rule's choice).
+alongside: **Phase 19, Task 18c3: Sales reports.** The overview, Items
+and inventory, and Staff at the new density; the range a button, not a
+pill (`sales/RangePill.tsx`, which Audit shares). Read the phase file's
+Task 18c, `docs/design/tokens.md` and `backoffice-reports.md`.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

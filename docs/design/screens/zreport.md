@@ -91,7 +91,9 @@ closed shows the card; the back office has every report.
   report, with **All reports** back to the list), **Tips** in a line ("No
   tips were taken in this shift.", "₹70.00 in tips, not pooled yet.",
   "₹70.00 in tips, pooled on 6 Oct 2026, 1:52 AM.") with **Pool the tips** or **See the
-  pool** (**See the tips** from away, where tips are not pooled), and
+  pool** (**See the tips** from away, where tips are not pooled); kept by
+  whoever took them, "₹70.00 in tips, each keeping their own, not recorded
+  yet." with **Record the tips**, then **See the tips** (ADR-481); and
   **Exports**, a row per file: its name, the file and its size, **Download**.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice and credit note by the columns your tax

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tips"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -234,5 +235,96 @@ func TestATipPoolCannotBeRewritten(t *testing.T) {
 		if err == nil {
 			t.Errorf("the database let %q through", stmt)
 		}
+	}
+}
+
+// Kept by whoever took them (Phase 19 Task 18c2): each keeps the tips on
+// their own payments. The rule decides who is in, not the request.
+func TestATipPoolKeptByWhoeverTookThem(t *testing.T) {
+	f, open := tippedDay(t)
+	setting(t, f, SettingTipRule, "kept")
+
+	preview := must(f.svc.Tips(ctx, 1, open.ID))
+	if preview.Rule != tips.Kept || preview.Problem != "" || preview.Total != inr(7000) || len(preview.Members) != 2 {
+		t.Fatalf("preview = %+v; want Priya and Ravi, and no problem", preview)
+	}
+	if member(preview, 3).Share != inr(5000) || member(preview, 2).Share != inr(2000) || !member(preview, 3).InPool {
+		t.Errorf("preview members = %+v; want Ravi 50.00 and Priya 20.00, each what they took", preview.Members)
+	}
+
+	closeExact(t, f, cashier, open.ID)
+	// Asha sent in and Ravi left out: Asha took nothing, Ravi took 50.00.
+	asked := []PoolMember{{Staff: "stf_Asha0001"}, {Staff: "stf_Priya0001"}}
+	pool := must(f.svc.PoolTips(ctx, cashier, open.ID, asked))
+	if !pool.Pooled || len(pool.Members) != 2 || member(pool, 1).StaffID != 0 {
+		t.Fatalf("pool = %+v; want Priya and Ravi alone", pool.Members)
+	}
+	if member(pool, 3).Share != inr(5000) || member(pool, 2).Share != inr(2000) || !member(pool, 3).InPool || !member(pool, 2).InPool {
+		t.Errorf("pool = %+v; want each keeping what they took", pool.Members)
+	}
+	// The same person retrying is the same pool, whoever they name: the rule made it.
+	if _, err := f.svc.PoolTips(ctx, cashier, open.ID, asked); err != nil {
+		t.Errorf("the same pool retried: %v", err)
+	}
+	if _, err := f.svc.PoolTips(ctx, Meta{VenueID: 1, ActorID: 2}, open.ID, asked); !errors.Is(err, ErrAlreadyPooled) {
+		t.Errorf("someone else pooling again: err = %v, want ErrAlreadyPooled", err)
+	}
+}
+
+// A day with no tips under Kept is recorded with nobody in it.
+func TestATipPoolKeptWithNoTips(t *testing.T) {
+	f := newFixture(t)
+	withRoles(t, f)
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(45000, cash(45000, 0))
+	setting(t, f, SettingTipRule, "kept")
+
+	preview := must(f.svc.Tips(ctx, 1, open.ID))
+	if preview.Problem != "" || preview.Total != inr(0) || len(preview.Members) != 0 {
+		t.Errorf("preview = %+v; want nothing and nobody", preview)
+	}
+	closeExact(t, f, cashier, open.ID)
+	pool := must(f.svc.PoolTips(ctx, cashier, open.ID, []PoolMember{}))
+	if !pool.Pooled || pool.Total != inr(0) || len(pool.Members) != 0 {
+		t.Errorf("pool = %+v", pool)
+	}
+}
+
+// Under Kept, tips that come to below nothing (a day that only voids a tip
+// from an earlier shift) cannot be split: the preview says why, with the
+// rule, the pool and the person, and never comes back empty (the review of
+// Phase 19 Task 18c2 found the fallback splitting again and losing it all).
+func TestAKeptPreviewThatCannotBeSplitSaysWhy(t *testing.T) {
+	ravi := gen.StaffRolesForVenueRow{ID: 3, PublicID: "stf_Ravi0001", Name: "Ravi", RoleName: "cashier"}
+	tests := []struct {
+		name  string
+		taken map[int64]int64
+		total int64
+	}{
+		{"tips below nothing", map[int64]int64{3: -500}, -500},
+		// A taker not on the staff list (none can be today): the shares fall short of the pool.
+		{"a taker who is nobody", map[int64]int64{3: 500, 99: 200}, 700},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			in := tipInput{
+				currency: "INR", rule: tips.Kept, taken: map[int64]money.Amount{},
+				staff: map[int64]gen.StaffRolesForVenueRow{3: ravi}, byPublic: map[string]int64{"stf_Ravi0001": 3},
+			}
+			for id, m := range tt.taken {
+				in.taken[id] = inr(m)
+			}
+			got, err := in.preview(9, []PoolMember{{Staff: "stf_Ravi0001"}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Rule != tips.Kept || got.ShiftID != 9 || got.Total != inr(tt.total) || got.Problem == "" {
+				t.Errorf("preview = %+v; want the rule, the shift, a pool of %d and why", got, tt.total)
+			}
+			if member(got, 3).Name != "Ravi" || member(got, 3).Share != inr(0) {
+				t.Errorf("members = %+v; want Ravi with no share yet", got.Members)
+			}
+		})
 	}
 }
