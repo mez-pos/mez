@@ -77,11 +77,13 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c4: The phone and the bundle.** At 390
-wide every back office table a layout that fits, nothing off screen
-without a cue (TECH-30); the back office bundle split by route (TECH-29;
-`make build-web` warns of a chunk over 500 KB). Read the phase file's Task
-18c and `docs/design/tokens.md` (Layout).
+alongside: **Phase 19, Task 18c4a: The scroll cue.** Task 18c4 is split
+in three (the cue, rows you act on, the bundle by route); the phase file
+has what 390 wide measured. One shared box for a table wider than its
+card: a shade on each edge with more beyond it, the first column held in
+place, the box reachable by keyboard; DataTable, every hand-written table
+and the Z-report's on it. Read the phase file's Task 18c, `tokens.md`
+(Layout) and `components.md` (DataTable).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
