@@ -46,11 +46,10 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const store = useAuthStore();
   const [path, navigate] = useLocation();
-  const { shift, guests, ticket } = useTerminal();
+  const { shift, guests, ticket, requestsOpen, setRequestsOpen } = useTerminal();
   const venue = useVenue();
   const queue = usePrintJobs();
   const [printOpen, setPrintOpen] = useState(false);
-  const [requestsOpen, setRequestsOpen] = useState(false);
   // One list for the chime: a table asking to order and a table saying it
   // has paid both need a person, and their ids never collide.
   const calling = useMemo(() => [...guests.requests, ...guests.paid, ...guests.unapplied], [guests.requests, guests.paid, guests.unapplied]);

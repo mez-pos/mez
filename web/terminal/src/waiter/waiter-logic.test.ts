@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
-import { cardMeta, cardWords, filterCounts, firstName, greeting, groupOf, groupOrder, hourIn, tableGroupOf, tableGroups, tablesShown } from "./waiter-logic";
+import { agoWords, cardWords, filterCounts, groupOf, groupOrder, needsYou, needWords, tableGroupOf, tableGroups, tablesShown } from "./waiter-logic";
 
 const table = (extra: Partial<LiveTableResponse> = {}): LiveTableResponse => ({
   id: 1,
@@ -42,7 +42,7 @@ describe("groupOf", () => {
     expect([groupOf("free"), groupOf("settling"), groupOf("dirty")]).toEqual(["free", "paying", "clear"]);
   });
   it("says each in the till's words", () => {
-    expect(groupOrder.map((g) => tableGroups[g].label)).toEqual(["Seated", "Ordered", "Paying", "To clear", "Free"]);
+    expect(groupOrder.map((g) => tableGroups[g].label)).toEqual(["Free", "Seated", "Ordered", "Paying", "To clear"]);
   });
 });
 
@@ -97,64 +97,90 @@ describe("tablesShown", () => {
   });
 });
 
-describe("cardMeta", () => {
-  const names = new Map([[1, "T1"]]);
-  it("says a free table has nobody, and how many it seats", () => {
-    expect(cardMeta(table({ seats: 4 }), names)).toBe("No guests · 4 seats");
-    expect(cardMeta(table({ seats: 1 }), names)).toBe("No guests · 1 seat");
+describe("needsYou", () => {
+  const at = (m: number) => new Date(Date.UTC(2026, 10, 6, 14, m)).toISOString();
+  const pass = (id: number, name: string, m: number, dishes: number) =>
+    table({ id, name, status: "ordered", covers: 2, orders: ["o"], at_pass: { since: at(m), dishes } });
+  const dirty = (id: number, name: string, m: number) => table({ id, name, status: "dirty", since: at(m) });
+  const asks = (table_id: number, m: number) => ({ table_id, placed_at: at(m) });
+  const said = (tables: LiveTableResponse[], requests: { table_id: number; placed_at: string }[] = []) =>
+    needsYou(tables, requests).map((n) => `${n.kind} ${n.table.name}`);
+
+  it("is nothing on a quiet floor: tables free, seated and ordering, no food up, no phone asking", () => {
+    expect(
+      said([table({ id: 2, name: "T2" }), table({ id: 4, name: "T4", status: "seated", covers: 2 }), table({ id: 1, name: "T1", status: "ordered" })]),
+    ).toEqual([]);
   });
-  it("says a seated table has not ordered", () => {
-    expect(cardMeta(table({ status: "seated", covers: 2 }), names)).toBe("2 guests · No order yet");
+
+  it("takes a table to clear with no time on it as nothing to date", () => {
+    expect(said([table({ id: 5, name: "P1", status: "dirty" })])).toEqual([]);
   });
-  it("says a party with no count has none, not Seated (TBS-9)", () => {
-    expect(cardMeta(table({ status: "ordered", covers: 0 }), names)).toBe("No guest count");
+
+  it("puts food on the pass first, then a phone, then a table to clear", () => {
+    expect(said([dirty(5, "T5", 10), table({ id: 4, name: "T4", status: "seated", covers: 2 }), pass(3, "T3", 20, 2)], [asks(4, 25)])).toEqual([
+      "pass T3",
+      "phone T4",
+      "clear T5",
+    ]);
   });
-  it("leaves the balance to be shown as money", () => {
-    expect(cardMeta(table({ status: "ordered", covers: 1 }), names)).toBe("1 guest");
-    expect(cardMeta(table({ status: "settling", covers: 5 }), names)).toBe("5 guests");
+
+  it("puts the longest waiting first within each", () => {
+    expect(said([pass(3, "T3", 20, 2), pass(6, "T6", 12, 1), dirty(5, "T5", 9), dirty(7, "T7", 3)])).toEqual(["pass T6", "clear T7", "pass T3"]);
   });
-  it("names the party's table for a table joined to it", () => {
-    expect(cardMeta(table({ id: 2, status: "ordered", joined_to: 1 }), names)).toBe("With T1");
+
+  it("gives each kind a card before any has a second: food left on the pass never hides a guest asking", () => {
+    const left = [pass(1, "T1", 1, 1), pass(2, "T2", 2, 1), pass(3, "T3", 3, 1)];
+    expect(said([...left, table({ id: 4, name: "T4", status: "seated", covers: 2 })], [asks(4, 25)])).toEqual(["pass T1", "phone T4", "pass T2"]);
   });
-  it("says a table to clear needs clearing", () => {
-    expect(cardMeta(table({ status: "dirty" }), names)).toBe("Needs clearing");
+
+  it("fills from the next of each kind when one has run out", () => {
+    expect(said([pass(1, "T1", 1, 1), dirty(5, "T5", 2), dirty(6, "T6", 3), dirty(7, "T7", 4)])).toEqual(["pass T1", "clear T5", "clear T6"]);
+  });
+
+  it("shows three at most", () => {
+    expect(needsYou([pass(1, "T1", 1, 1), pass(2, "T2", 2, 1), pass(3, "T3", 3, 1), pass(4, "T4", 4, 1)], [])).toHaveLength(3);
+  });
+
+  it("dates a phone's ask from its first request, and shows the table once", () => {
+    const needs = needsYou([table({ id: 4, name: "T4", status: "seated", covers: 2 })], [asks(4, 30), asks(4, 21)]);
+    expect(needs).toHaveLength(1);
+    expect(needs[0]?.since).toBe(at(21));
+  });
+
+  it("takes a table with no dishes on the pass as having nothing there", () => {
+    expect(said([table({ id: 3, name: "T3", status: "ordered", at_pass: { since: at(1), dishes: 0 } })])).toEqual([]);
   });
 });
 
-describe("greeting", () => {
-  it("follows the clock", () => {
-    expect(greeting(5)).toEqual({ hello: "Good morning", when: "this morning" });
-    expect(greeting(11)).toEqual({ hello: "Good morning", when: "this morning" });
-    expect(greeting(12)).toEqual({ hello: "Good afternoon", when: "this afternoon" });
-    expect(greeting(16)).toEqual({ hello: "Good afternoon", when: "this afternoon" });
-    expect(greeting(17)).toEqual({ hello: "Good evening", when: "tonight" });
-    expect(greeting(23)).toEqual({ hello: "Good evening", when: "tonight" });
-  });
-  it("is still the evening for a service that runs past midnight", () => {
-    expect(greeting(0)).toEqual({ hello: "Good evening", when: "tonight" });
-    expect(greeting(4)).toEqual({ hello: "Good evening", when: "tonight" });
-  });
-});
-
-describe("hourIn", () => {
-  const at = new Date("2026-10-05T14:45:00Z");
-  it("reads the hour in the venue's zone, not the tablet's", () => {
-    expect(hourIn(at, "Asia/Kolkata")).toBe(20);
-    expect(hourIn(at, "UTC")).toBe(14);
-  });
-  it("reads midnight as 0", () => {
-    expect(hourIn(new Date("2026-10-05T18:30:00Z"), "Asia/Kolkata")).toBe(0);
-  });
-  it("falls back to the device's clock for a zone the browser does not know", () => {
-    expect(hourIn(at, "Mars/Olympus")).toBe(at.getHours());
-    expect(hourIn(at, null)).toBe(at.getHours());
+describe("needWords", () => {
+  const now = Date.UTC(2026, 10, 6, 14, 30);
+  const since = (m: number) => new Date(now - m * 60_000).toISOString();
+  it("says the table, what it wants and since when", () => {
+    const t3 = table({ name: "T3", status: "ordered" });
+    expect(needWords({ kind: "pass", table: t3, since: since(1), dishes: 2 }, now)).toEqual({ title: "T3 · At the pass", line: "Ready 1 min ago · 2 dishes" });
+    expect(needWords({ kind: "pass", table: t3, since: since(0), dishes: 1 }, now).line).toBe("Ready just now · 1 dish");
+    expect(needWords({ kind: "phone", table: table({ name: "T4" }), since: since(3), dishes: 0 }, now)).toEqual({
+      title: "T4 · A phone wants to order",
+      line: "Asked 3 min ago",
+    });
+    expect(needWords({ kind: "clear", table: table({ name: "T5" }), since: since(4), dishes: 0 }, now)).toEqual({
+      title: "T5 · Ready to clear",
+      line: "Guests left 4 min ago",
+    });
   });
 });
 
-describe("firstName", () => {
-  it("takes the first word of a name", () => {
-    expect(firstName("Kabir Singh")).toBe("Kabir");
-    expect(firstName("  Kabir ")).toBe("Kabir");
-    expect(firstName("")).toBe("");
+describe("agoWords", () => {
+  const now = Date.UTC(2026, 10, 6, 14, 30);
+  const ago = (ms: number) => agoWords(new Date(now - ms).toISOString(), now);
+  it("is in minutes, then hours", () => {
+    expect(ago(20_000)).toBe("just now");
+    expect(ago(60_000)).toBe("1 min ago");
+    expect(ago(59 * 60_000)).toBe("59 min ago");
+    expect(ago(60 * 60_000)).toBe("1 h ago");
+    expect(ago(150 * 60_000)).toBe("2 h ago");
+  });
+  it("never says a time to come", () => {
+    expect(ago(-90_000)).toBe("just now");
   });
 });

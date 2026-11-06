@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The waiter's home** (ADR-487, Phase 19 Task 19a; 2026-11-06). Seen
+  on a fresh demo venue (`mez setup -demo-menu`) as Kabir, the waiter, at
+  1024x768, 1366x768, 1920x1080 and at night: the floor set up through
+  the API (seated, two ordered, two dosas bumped to the pass, paid and
+  gone, half paid, a guest's phone order), all twelve tables in view at
+  every size, the three cards in their order, the phone's card opening
+  the requests sheet on that order, the clear card asking, a filter, the
+  search folding back. **Not seen:** a real tablet, more than three needs
+  at once on screen (the logic is tested), a table joined to a party with
+  food on the pass, and the card going once the food is served from the
+  till (tested at the service, not watched). **Left as it is:** the frame
+  (`WaiterNav`, Home, Orders, Menu, More) is not W1's Tables, Bills,
+  More; the tile's small print says "0m" for a party just seated, as the
+  till's does.
+
 - **The back office in parts** (ADR-486, Phase 19 Task 18c4c;
   2026-11-06). Seen in Chromium on the scratch copy of the demo venue at
   390 and 1366: the boot is two files, the warm fetches the other 36

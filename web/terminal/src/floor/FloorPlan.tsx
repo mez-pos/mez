@@ -102,17 +102,19 @@ const stateIcons: Readonly<Record<TableStatus, LucideIcon>> = {
 
 interface TableTileProps {
   table: LiveTableResponse;
-  /** How much of its column the tile spans, in percent: its share by seats. */
-  width: number;
+  /** How much of its column the tile spans on the plan, in percent: its share by seats. Left out, it fills its cell (the waiter's grid, W1). */
+  width?: number;
   now: number;
   lateAfter: number;
   names: ReadonlyMap<number, string>;
-  picked: boolean;
+  /** Picked on the plan, its panel open; left out where nothing is picked. */
+  picked?: boolean;
   wants: boolean;
   onTap: () => void;
 }
 
-function TableTile({ table: t, width, now, lateAfter, names, picked, wants, onTap }: TableTileProps) {
+/** A table in its state's look, its badges on its head: on the till's plan, and the waiter's home (ADR-487). */
+export function TableTile({ table: t, width, now, lateAfter, names, picked, wants, onTap }: TableTileProps) {
   const text = tileText(t, now, names);
   const paid = tablePaid(t);
   const look = tableLook(t.status, paid);
@@ -128,12 +130,14 @@ function TableTile({ table: t, width, now, lateAfter, names, picked, wants, onTa
       onClick={onTap}
       aria-pressed={picked}
       aria-label={said.filter(Boolean).join(", ")}
-      style={{ width: `${width}%`, maxWidth: `${tileCeiling(t.seats)}rem` }}
+      style={width === undefined ? undefined : { width: `${width}%`, maxWidth: `${tileCeiling(t.seats)}rem` }}
       className={cx(
         // A tile is never narrower than its words, whatever its seats.
         "flex h-full min-w-[min(100%,5.75rem)] flex-col overflow-hidden rounded-card border-2 text-left hover:shadow-card",
         focusButton,
         look.tile,
+        // With no share of a column, the whole of its cell (the waiter's grid).
+        width === undefined && "w-full",
         // Picked is an ink ring outside the edge, apart from focus: an Ordered tile's edge is ink already.
         picked && "ring-2 ring-fg ring-offset-2 ring-offset-sunken",
       )}

@@ -50,17 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18c4c: The bundle by route**, 2026-11-06 (ADR-486),
-which finished Task 18c4 and Task 18c. The back office boots with its
-shell, the sign-in screens and the dashboard (100.7 KB of script gzipped,
-from 191.8); every other screen is a `lazyScreen` (moved to
-`web/shared/lazy-screen.ts`), fetched when first opened and warmed once
-the first screen is up. One on its way says "Loading the screen" after
-300ms; one that cannot be fetched says "This screen did not load" with
-Try again, in the till's boundaries too (`isFetchFailure`). Held by
-`backoffice/src/bundle-split.test.ts` and `npm run size`.
-Before it, **Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
-(ADR-485): the five tables with a "..." fit their card at every width.
+**Phase 19, Task 19a: The waiter's home (W1)**, 2026-11-06 (ADR-487).
+No greeting or promo; up to three "needs you" cards (food at the pass, a
+phone asking to order, a table to clear), each one tap from its table;
+every table the till's own tile (`TableTile`, exported) under the till's
+segmented control (`floor/segment.ts`); all twelve in view at 1024x768.
+The server says each table's food on the pass (`order.Pass`,
+`State.WaitingAtThePass`, `at_pass` on the live floor), and the requests
+sheet's open state is the terminal context's, so the phone card opens it.
+Before it, **Phase 19, Task 18c4c: The bundle by route**, 2026-11-06
+(ADR-486), which finished Task 18c: the back office boots with the
+dashboard (100.7 KB gzipped, from 191.8), every other screen fetched.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,14 +75,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 19a: The waiter's home (W1).** Task 19 is
-split in four (the home; seating and the table; the bill; the order's bar
-and the shift); the phase file says why and where the comps are. No
-greeting, script or promo card; the till's words as a segmented control
-with counts; up to three "needs you" cards (food at the pass, a phone
-asking to order, a table to clear); every table a tile in the till's
-floor fills; all twelve in view at 1024x768. Read the phase file's Task
-19, `tokens.md`, `waiter-home.md`, and the comp `#W1`.
+alongside: **Phase 19, Task 19b: Seating and the table (W2, W3).** The
+seat sheet with ten number keys and two buttons that say what happens;
+the table course by course with each course's state, Fire on a held one,
+food at the pass as the one green card (`at_pass` is on the live floor
+since 19a), the total, Print bill, Take payment, Move and Join as equals,
+Add to the order the primary. Read the phase file's Task 19,
+`tokens.md`, `waiter-table.md`, and the comps `#W2` and `#W3`. A fresh
+demo venue (`mez setup -demo-menu`) walks better than the old scratch
+copy, whose tables all hold piles of open orders.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

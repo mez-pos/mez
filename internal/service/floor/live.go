@@ -24,6 +24,10 @@ type LiveTable struct {
 	// 0 when it has a party of its own or none. A joined table shows the
 	// party's state; its covers and balance are shown at the party's own.
 	JoinedTo int64
+	// Pass is what of its orders waits on the kitchen's pass to be taken to
+	// it (ADR-487): what a waiter's home says first. Shown at the party's
+	// own table, as its covers are; nothing at a table joined to it.
+	Pass order.Pass
 }
 
 // Live is the floor as terminals show it in service: the areas in service
@@ -57,7 +61,11 @@ func (s *Service) Live(ctx context.Context, venueID int64) (Live, error) {
 		states   []order.State
 		ids      []string
 		joinedTo int64
+		pass     order.Pass
 	}
+	// As the kitchen's boards have it: a ticket on the pass longer than the
+	// recall window is gone from them.
+	passSince := s.clock.Now().Add(-svcorder.RecallWindow)
 	byTable := map[int64]*atTable{}
 	for _, o := range open.Orders {
 		for _, id := range o.State.Tables() {
@@ -68,6 +76,7 @@ func (s *Service) Live(ctx context.Context, venueID int64) (Live, error) {
 			}
 			at.states = append(at.states, o.State)
 			at.ids = append(at.ids, o.PublicID)
+			at.pass = at.pass.Add(o.State.WaitingAtThePass(passSince))
 			if id != o.State.TableID {
 				at.joinedTo = o.State.TableID
 			}
@@ -93,11 +102,13 @@ func (s *Service) Live(ctx context.Context, venueID int64) (Live, error) {
 		if ids == nil {
 			ids = []string{}
 		}
+		pass := at.pass
 		if at.joinedTo != 0 {
-			// The party is counted, and owes, at its own table.
+			// The party is counted, owes and is served at its own table.
 			v.Covers, v.BalanceValid = 0, false
+			pass = order.Pass{}
 		}
-		out.Tables = append(out.Tables, LiveTable{Table: r, View: v, Orders: ids, JoinedTo: at.joinedTo})
+		out.Tables = append(out.Tables, LiveTable{Table: r, View: v, Orders: ids, JoinedTo: at.joinedTo, Pass: pass})
 	}
 	return out, nil
 }

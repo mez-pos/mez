@@ -38,8 +38,8 @@ import { TableList } from "./TableList";
 import type { PartyMode } from "./TableOrderView";
 import { TablePanel } from "./TablePanel";
 import { cx } from "../../../shared/ui/cx";
-import { focusButton } from "../../../shared/ui/focus";
 import { radioGroup } from "../../../shared/ui/radio-group";
+import { segmentClass, segmentTrack } from "./segment";
 
 /** The two ways to look at the same tables. */
 type TablesView = "plan" | "list";
@@ -213,14 +213,6 @@ export function TablesScreen() {
   );
 }
 
-/** One segment of a control: 48px, the chosen one in ink (tokens.md). */
-const segment = (on: boolean) =>
-  cx(
-    "flex min-h-tap items-center justify-center gap-2 whitespace-nowrap rounded-pill px-4 text-base disabled:opacity-40",
-    focusButton,
-    on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
-  );
-
 interface AreaControlProps {
   areas: readonly { id: number; name: string }[];
   counts: ReadonlyMap<number, number>;
@@ -235,7 +227,7 @@ function AreaControl({ areas, counts, chosen, onChoose }: AreaControlProps) {
     { id: "all", name: "All areas" },
   ];
   return (
-    <div role="radiogroup" {...radioGroup} aria-label="Areas" className="flex flex-wrap gap-1 rounded-pill bg-sunken p-1">
+    <div role="radiogroup" {...radioGroup} aria-label="Areas" className={cx("flex flex-wrap", segmentTrack)}>
       {options.map((a) => (
         <button
           key={a.id}
@@ -244,7 +236,7 @@ function AreaControl({ areas, counts, chosen, onChoose }: AreaControlProps) {
           aria-checked={a.id === chosen}
           aria-label={a.count === undefined ? a.name : `${a.name}, ${a.count} ${a.count === 1 ? "table" : "tables"}`}
           onClick={() => onChoose(a.id)}
-          className={segment(a.id === chosen)}
+          className={segmentClass(a.id === chosen)}
         >
           {a.name}
           {a.count !== undefined && <span className={cx("tabular-nums", a.id === chosen ? "opacity-80" : "text-fg-3")}>{a.count}</span>}
@@ -262,7 +254,7 @@ const views: readonly { view: TablesView; label: string; icon: LucideIcon }[] = 
 /** The plan or the list: two ways to look at the same tables, in the floor's head (T12). */
 function ViewControl({ view, onView }: { view: TablesView; onView: (view: TablesView) => void }) {
   return (
-    <div role="radiogroup" {...radioGroup} aria-label="Look at the tables as" className="flex shrink-0 gap-1 rounded-pill bg-sunken p-1">
+    <div role="radiogroup" {...radioGroup} aria-label="Look at the tables as" className={cx("flex shrink-0", segmentTrack)}>
       {views.map(({ view: v, label, icon: Icon }) => (
         <button
           key={v}
@@ -272,7 +264,7 @@ function ViewControl({ view, onView }: { view: TablesView; onView: (view: Tables
           aria-label={label}
           title={label}
           onClick={() => onView(v)}
-          className={segment(v === view)}
+          className={segmentClass(v === view)}
         >
           <Icon aria-hidden="true" size={19} />
         </button>

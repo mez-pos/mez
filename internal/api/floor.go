@@ -101,6 +101,17 @@ type liveTableResponse struct {
 	Orders []string `json:"orders"`
 	// JoinedTo is the table whose party this one is joined to (ADR-088).
 	JoinedTo int64 `json:"joined_to,omitempty"`
+	// AtPass is food of its orders waiting on the kitchen's pass to be
+	// taken to it (ADR-487); absent with none.
+	AtPass *atPassResponse `json:"at_pass,omitempty"`
+}
+
+// atPassResponse is how long a table's food has waited on the pass, and how
+// many dishes of it.
+type atPassResponse struct {
+	// Since is when the earliest of it was put on the pass.
+	Since  time.Time `json:"since"`
+	Dishes int64     `json:"dishes"`
 }
 
 type liveFloorResponse struct {
@@ -190,6 +201,9 @@ func (s *Server) writeLiveFloor(w http.ResponseWriter, r *http.Request) {
 		if v.BalanceValid {
 			balance := v.Balance
 			out.Tables[i].Balance = &balance
+		}
+		if lt.Pass.Dishes > 0 {
+			out.Tables[i].AtPass = &atPassResponse{Since: lt.Pass.Since.UTC(), Dishes: lt.Pass.Dishes}
 		}
 	}
 	writeJSON(w, s.log, http.StatusOK, out)

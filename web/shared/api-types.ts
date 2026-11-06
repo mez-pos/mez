@@ -2922,6 +2922,12 @@ export interface LiveTableResponse {
   balance?: Money;
   orders: string[];
   joined_to?: number;
+  at_pass?: AtPassResponse;
+}
+
+export interface AtPassResponse {
+  since: string;
+  dishes: number;
 }
 
 export interface LiveFloorResponse {

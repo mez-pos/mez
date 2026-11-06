@@ -167,7 +167,8 @@ cannot be moved from here.
 
 - `GET /api/v1/floor/live` (`order.open`), key `["floor", "live"]`: `grid`,
   `areas[]`, `tables[]` (id, area_id, name, seats, shape, x, y, status,
-  covers, since, balance, orders[], joined_to). Read again on the stream's
+  covers, since, balance, orders[], joined_to, and `at_pass` `{since,
+  dishes}`, its food on the kitchen's pass, ADR-487). Read again on the stream's
   `floor_changed`, on any order event, and on a resync. Held above the
   routes, so the order screen names tables from the same read.
 - `GET /api/v1/orders/{id}` for the order in the panel, read afresh each

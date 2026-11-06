@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c4c: The bundle by route**, 2026-11-06 (ADR-486),
+which finished Task 18c. The back office boots with its shell, the
+sign-in screens and the dashboard (100.7 KB of script gzipped, from
+191.8); every other screen is a `lazyScreen` (`web/shared/lazy-screen.ts`),
+fetched when first opened and warmed once the first screen is up; one
+that cannot be fetched says "This screen did not load" with Try again.
+
 **Phase 19, Task 18c4b: Rows you act on, at 390**, 2026-11-06
 (ADR-485). Stock levels, Staff, Table codes, Printers and Devices fit
 their card at every width: below each table's floor, measured on its card

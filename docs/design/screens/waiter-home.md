@@ -1,10 +1,13 @@
 # Waiter: Home
 
-Where a waiter lands: the tables as cards, sorted by what each wants. Built
-from T01 in the rebuild's Task 11 (ADR-163, ADR-164) with seating and clearing
-added (ADR-171). `web/terminal/src/waiter/WaiterHome.tsx`, `TableCard.tsx`,
-`SeatTable.tsx`, `waiter-logic.ts`, `table-logic.ts`. At `/waiter`, inside the
-waiter's frame (`terminal-shell.md`).
+Where a waiter lands: what needs a waiter now, then every table. Built from
+T01 in the rebuild's Task 11 (ADR-163, ADR-164) with seating and clearing
+added (ADR-171), and redrawn from W1 in Phase 19 Task 19a (ADR-487).
+`web/terminal/src/waiter/WaiterHome.tsx`, `SeatTable.tsx`,
+`waiter-logic.ts`, `table-logic.ts`; the tiles are the till's
+(`floor/FloorPlan.tsx`, `TableTile`) and so is the filter
+(`floor/segment.ts`). At `/waiter`, inside the waiter's frame
+(`terminal-shell.md`).
 
 ## Purpose
 
@@ -12,58 +15,61 @@ See at a glance which table needs something, and be at it in one tap.
 
 ## Layout
 
-Drawn for a tablet at 1366x1024. The cards scroll; the bar along the bottom
-does not. A faint leaf sits behind.
+A working screen (W1): no greeting, script line, promo card or leaf. The
+tables scroll; the foot does not.
 
-- **The greeting:** "Good evening, Kabir!" in the serif, by the hour in the
-  venue's zone (morning from 5, afternoon from 12, evening from 5 PM; before 5
-  AM is still last night). Under it, "Here are the tables for tonight." At
-  the right, a script line from 1280px and a green card ("Same Tables. New
-  Stories.") from 1024px, on a screen taller than 820px.
-- **The pills**, 52px, each with its count: **All tables**, then
-  **Seated**, **Ordered**, **Paying**, **To clear**, **Free**: the till's own
-  words, so the tablet and the till name a table one way (TBS-11, ADR-381,
-  ADR-394), each with a dot in its tone. The pressed one is green. At the right, the search, "Search
-  table number".
-- **The cards**, four across from 1280px, three from 1024px, two under it.
-  Each is one button, 120px or taller, washed in its group's tone: a chair in
-  an 80px block, the table's name in the serif, the group's word with its
-  dot, "Wants to order" in terracotta while a guest's phone has asked
-  (`terminal-requests.md`), and a line of small print with what is owed after it: "No guests · 4
-  seats", "3 guests · No order yet", "3 guests · ₹930.00", "With T4". A
-  chevron at the right.
-- **The bar, 96px, chrome:** **Active orders** with the count of open orders
-  at the venue; a script line; and **New order** (the primary, 64px).
+- **The filter**, the till's segmented control (`floor/segment.ts`): **All**,
+  then **Free**, **Seated**, **Ordered**, **Paying** and **To clear**, a
+  table's turn in the till's own words (TBS-11, ADR-381, ADR-394), each
+  with its count; the chosen one in ink. At the right, the search behind an
+  icon, 48px; opened, "Search table number", folding back to its icon when
+  it is left empty.
+- **Needs you**, three cards at most, each one tap from its table (ADR-487):
+  - **T3 · At the pass**, "Ready 1 min ago · 2 dishes": food of its
+    orders bumped to the kitchen's pass and not yet served, within the
+    boards' 30 minutes (`at_pass` on the live floor). A concierge bell in
+    the success ink. Opens the table.
+  - **T4 · A phone wants to order**, "Asked 3 min ago": a guest's request
+    nobody has answered, dated from the table's first. A phone in the
+    mustard ink. Opens the frame's requests sheet, where every request is
+    answered.
+  - **T5 · Ready to clear**, "Guests left 4 min ago". Sparkles in the quiet
+    ink. Asks to clear it.
+  Food first, since it goes cold, then a phone, then a table to clear; the
+  longest waiting first within each, and each kind a card before any has a
+  second, so food left on the pass never hides a guest asking to order. Every table counts, whatever the
+  filter shows. Each icon stands bare, in no tinted circle or square
+  (tokens.md).
+- **The tables**, each the till's own tile (T12, ADR-440): its name on its
+  head with Request and Late as badges, its state's word with its icon, who
+  is there since when, what is owed; Free, Seated, Paying and To clear in
+  their tints, Ordered an ink outline with an ink head, Paid solid green.
+  The grid is `auto-fill` on the register tile's floor (`--tile`): five
+  across at 1024, six at 1366, nine at 1920; every tile 112px tall on a
+  screen 820px tall or less (`short:`), 124px above it.
+- **The foot, chrome:** **Open orders** with their count, and **New order**,
+  the primary, 56px.
 
-**On a screen 820px tall or less** (`short:`, the 1024x768 tablet and the
-1366x768 laptop), the home is a working screen and its decoration gives way
-(tokens.md, TBS-12): the green card is not drawn, and the search takes its
-place at the right of the greeting, so it costs no row of its own; the pills
-are 48px; the paddings step down; the bar is 72px, without its script line,
-New order 56px. The tables start under the pills at about y=235 instead of
-350.
-
-- **At 1024x768:** the greeting with the search beside it, the five pills in
-  one row, then the cards three across: three full rows, nine tables, in
-  view.
-- **At 1366x768:** the greeting, the script line and the search in one row,
-  the pills, then the cards four across: all twelve of the demo venue's
-  tables in view.
+**At 1024x768 and 1366x768** all twelve of the demo venue's tables are in
+view under the filter and the three cards, in three rows and two.
 
 | Group | Table states | Tone | Word |
 |---|---|---|---|
+| free | free | success | Free |
 | seated | seated | info | Seated |
-| ordered | ordered; settling with nothing owed, whose card says **Paid** in the success tone (ADR-383) | danger | Ordered |
+| ordered | ordered; settling with nothing owed, whose tile says **Paid** in solid green (ADR-383) | ink | Ordered |
 | paying | settling, something owed | warning | Paying |
 | clear | dirty | neutral | To clear |
-| free | free | success | Free |
 
 ## Data
 
 - The live floor, `GET /api/v1/floor/live`, held above the routes and read
-  again on the stream's floor and order events.
+  again on the stream's floor and order events (a bump and a serve are
+  order events). Each table's `at_pass`, `{since, dishes}`, is its food on
+  the pass (ADR-487).
 - `GET /api/v1/orders`: the open orders, for the count.
-- `GET /api/v1/venue`: the zone, for the greeting.
+- `GET /api/v1/guest-requests`: the phones asking to order, held above the
+  routes with the frame's pill.
 - Seat: `POST /api/v1/orders` `{table_id, covers}`. Clear:
   `POST /api/v1/floor/tables/{id}/clear`.
 
@@ -71,14 +77,18 @@ New order 56px. The tables start under the pills at about y=235 instead of
 
 | Action | Does | Emits | Then |
 |---|---|---|---|
-| A pill | Shows that group | | |
+| A segment of the filter | Shows that group | | |
+| The search's icon | Opens the search, its field focused | | Left empty, it folds back |
+| **At the pass** | Opens the table's screen | | `waiter-table.md` |
+| **A phone wants to order** | Opens the frame's requests sheet | | `terminal-requests.md` |
+| **Ready to clear** | Asks "Clear Table T5?" | | Confirmed, the card goes and the tile turns Free |
 | Search | Finds tables by name; "t 10" finds "T10" | | |
-| A card with one order | Opens the table's screen | | `waiter-table.md` |
-| A free table's card | Opens **Seat Table T4**: "This table is free. It seats 4.", Guests on a stepper, **Seat and order** (the primary) and **Seat 4 guests** | `order.opened` | Seat and order goes to the order screen; Seat stays here |
-| A card to clear | Asks "Clear Table T4?" | | Confirmed, the card turns Free |
-| A joined table's card | Stands for the party's own table | | |
+| A tile with one order | Opens the table's screen | | `waiter-table.md` |
+| A free table's tile | Opens **Seat Table T4**: "This table is free. It seats 4.", Guests on a stepper, **Seat and order** (the primary) and **Seat 4 guests** | `order.opened` | Seat and order goes to the order screen; Seat stays here |
+| A tile to clear | Asks "Clear Table T4?" | | Confirmed, the tile turns Free |
+| A joined table's tile | Stands for the party's own table | | |
 | A table with several orders | Opens Tables with it picked | | Its panel asks which |
-| Active orders | Opens the day's orders | | `terminal-past-bills.md` |
+| Open orders | Opens the day's orders | | `terminal-past-bills.md` |
 | New order | Starts a fresh order and opens the order screen | | Its bar asks for a table and how it is served |
 
 ## States
@@ -94,22 +104,33 @@ New order 56px. The tables start under the pills at about y=235 instead of
 
 ## Constraints
 
-- Colour and a word on every card and pill, never colour alone.
-- Every target is 48px or more; the cards are far past it, for a hand that is
-  not looking.
+- Colour and a word on every card, tile and segment, never colour alone.
+- Every target is 48px or more; the tiles and cards are far past it, for a
+  hand that is not looking.
 - One primary: New order.
 - Every table at the venue is listed, not this waiter's own: no table is
   assigned to anyone. So the line reads "the tables", not "your tables".
 
 ## Reference
 
-`mez Tablet Waiter.dc.html`, T01 Waiter Home (line 36). Left out, and why:
+W1 in `new-claude-design/mez Waiter Tablet.dc.html` (not in the
+repository), before it T01 in `mez Tablet Waiter.dc.html`. Taken from W1 and
+changed, and why (ADR-487):
 
-- **Table Requests, QR Orders and the bell:** nothing rings them before the
-  guest channel (phase 11).
-- **Reserved:** not a state a table has (D06 is out of scope). The fifth
-  pill is **To Clear**, which is one.
-- **"your tables":** see above.
+- **The needs' icons stand bare**, not in tinted squares: no icon in a
+  circle or a square on a working screen (tokens.md).
+- **"At the pass", not "Mains at the pass":** a table's food on the pass is
+  from any station and any course.
+- **Five tiles across at 1024, not four:** the grid takes the register
+  tile's floor (`--tile`), and all twelve fit either way.
+- **No line of kitchen progress on a tile** ("Mains ready", "2 of 5
+  ready"): the tile is the till's, and the card above says what is on the
+  pass.
+- **New order, not "Takeaway order":** the order it starts asks how it is
+  served; it is not always a takeaway.
+- **The frame** (Tables, Bills, More in W1) is the waiter's own
+  (`terminal-shell.md`), drawn before this task.
+- **Reserved:** not a state a table has (D06 is out of scope).
 
 Kept, though not drawn (rule 4): seating a free table and clearing one from
 here (ADR-171), so the commonest two things need no trip to the floor.

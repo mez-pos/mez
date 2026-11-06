@@ -26,6 +26,9 @@ export interface Terminal {
   /** The Z-report this till's last close issued, until the page is reloaded. */
   lastZ: number | null;
   setLastZ: (number: number | null) => void;
+  /** The guests' requests sheet is open: from the header's pill, or the waiter's "A phone wants to order" (ADR-487). */
+  requestsOpen: boolean;
+  setRequestsOpen: (open: boolean) => void;
 }
 
 const TerminalContext = createContext<Terminal | null>(null);
@@ -37,10 +40,11 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
   const guests = useGuestRequests();
   const wanting = useMemo(() => wantingTables(guests.requests), [guests.requests]);
   const [lastZ, setLastZ] = useState<number | null>(null);
+  const [requestsOpen, setRequestsOpen] = useState(false);
   const names = useMemo(() => tableNames(floor.data), [floor.data]);
   // Not memoised: each hook returns a fresh object every render, so a memo
   // here would never hold.
-  const value: Terminal = { ticket, floor, shift, guests, wanting, names, lastZ, setLastZ };
+  const value: Terminal = { ticket, floor, shift, guests, wanting, names, lastZ, setLastZ, requestsOpen, setRequestsOpen };
   return <TerminalContext.Provider value={value}>{children}</TerminalContext.Provider>;
 }
 

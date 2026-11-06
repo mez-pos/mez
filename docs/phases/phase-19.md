@@ -619,13 +619,16 @@ touches it builds that repository too.
   restyle: three at most above the floor, food at the pass, a guest's
   phone asking to order and a table to clear, each one tap from its
   table; and its tables take the till's floor fills and words.
-  - [ ] **19a - The home (W1).** No greeting, script line, promo card or
+  - [x] **19a - The home (W1).** No greeting, script line, promo card or
     leaf; the till's words as a segmented control with counts, the search
     behind an icon; the "needs you" cards; each table a tile in the till's
     floor fills, Late and Wants to order as badges on its edge; all twelve
     of the demo venue's tables in view at 1024x768; the foot: Open orders
     with its count, and a takeaway order the primary. `WaiterHome.tsx`,
     `TableCard.tsx`, `waiter-logic.ts`, no retired role left in them.
+    **Done 2026-11-06 (ADR-487).** The tiles are the till's own
+    (`TableTile`), `TableCard.tsx` is gone, and the server says each
+    table's food on the pass (`at_pass`).
   - [ ] **19b - Seating and the table (W2, W3).** The seat sheet from the
     thumb's edge, ten number keys (10+ the last) and two buttons that say
     what happens ("Seat only", "Seat 4 and take the order"); the table

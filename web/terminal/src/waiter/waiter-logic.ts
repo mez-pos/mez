@@ -1,12 +1,14 @@
-// What the waiter's home works out (T01): the four groups its tables fall in,
-// the count on each pill, the tables a pill and the search leave, each card's
-// small print, and the greeting. The tables and their states are the server's
-// (ADR-086); the floor's own logic lists and names them (floor-logic.ts).
+// What the waiter's home works out (W1, Phase 19 Task 19a, ADR-487): the
+// groups its tables fall in, the count on each, the tables a group and the
+// search leave, and what needs a waiter now. The tables and their states are
+// the server's (ADR-086); the floor's own logic lists and names them, and
+// draws them (floor-logic.ts, FloorPlan.tsx), so a table is one thing on the
+// till and the tablet.
 
-import type { LiveFloorResponse, LiveTableResponse, TableStatus } from "../../../shared/api-types";
+import type { GuestRequestResponse, LiveFloorResponse, LiveTableResponse, TableStatus } from "../../../shared/api-types";
 import type { ChipTone } from "../../../shared/ui";
 import { tableChip, tablePaid, tableStatuses } from "../../../shared/ui/status";
-import { listRows, tileText } from "../floor/floor-logic";
+import { listRows } from "../floor/floor-logic";
 
 /**
  * A table as a waiter sorts it, in the till's own words, so the tablet and
@@ -57,8 +59,8 @@ export function cardWords(t: Pick<LiveTableResponse, "status" | "balance">): { r
   return { label: chip.word, tone: chip.tone };
 }
 
-/** The groups in the order of their pills: what a waiter does next, then the free tables. */
-export const groupOrder: readonly TableGroup[] = ["seated", "ordered", "paying", "clear", "free"];
+/** The groups in the order of the till's counts: a table's turn, from free to cleared (W1). */
+export const groupOrder: readonly TableGroup[] = ["free", "seated", "ordered", "paying", "clear"];
 
 export function filterCounts(tables: readonly LiveTableResponse[]): Record<TableFilter, number> {
   const count = (group: TableGroup) => tables.filter((t) => tableGroupOf(t) === group).length;
@@ -83,40 +85,76 @@ export function tablesShown(floor: LiveFloorResponse, filter: TableFilter, query
     .filter((t) => wanted === "" || squash(t.name).includes(wanted));
 }
 
-/** A card's small print, before its balance, which is shown apart as money. */
-export function cardMeta(t: LiveTableResponse, names: ReadonlyMap<number, string>): string {
-  const { people } = tileText(t, 0, names);
-  if (t.status === "free") return `No guests · ${people}`;
-  if (t.status === "seated" && !t.joined_to) return `${people} · No order yet`;
-  return people;
+/**
+ * What needs a waiter, above the floor (W1): food on the pass for a table,
+ * a guest's phone asking to order, a table the guests have left.
+ */
+export type NeedKind = "pass" | "phone" | "clear";
+
+export interface Need {
+  readonly kind: NeedKind;
+  readonly table: LiveTableResponse;
+  /** Since when it has waited: the food put on the pass, the phone's first ask, the guests gone. */
+  readonly since: string;
+  /** How many dishes wait on the pass; 0 for the other two. */
+  readonly dishes: number;
 }
 
-export interface Greeting {
-  readonly hello: string;
-  /** How the line under it names this service: "tonight", "this morning". */
-  readonly when: string;
-}
+/** The most the home shows: three cards above the floor, never a list to scroll. */
+export const needsShown = 3;
 
-/** The greeting for an hour of the day, 0 to 23. Before 05:00 is still last night's service. */
-export function greeting(hour: number): Greeting {
-  if (hour >= 5 && hour < 12) return { hello: "Good morning", when: "this morning" };
-  if (hour >= 12 && hour < 17) return { hello: "Good afternoon", when: "this afternoon" };
-  return { hello: "Good evening", when: "tonight" };
-}
+const oldestFirst = (a: Need, b: Need) => Date.parse(a.since) - Date.parse(b.since);
 
-/** The hour in the venue's zone, or the device's own when there is none or the browser does not know it. */
-export function hourIn(at: Date, timezone: string | null): number {
-  if (!timezone) return at.getHours();
-  try {
-    const text = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: timezone }).format(at);
-    const hour = Number.parseInt(text, 10);
-    return Number.isInteger(hour) ? hour % 24 : at.getHours();
-  } catch {
-    return at.getHours();
+/**
+ * What needs a waiter now, at most three: food on the pass first, since it
+ * goes cold, then a phone asking to order, then a table to clear; the
+ * longest waiting first within each. Each kind has a card before any has a
+ * second, so food left on the pass (nobody marked it served: it stays there
+ * the boards' 30 minutes) never hides a guest asking to order. Every
+ * table, whatever the floor below is showing.
+ */
+export function needsYou(tables: readonly LiveTableResponse[], requests: readonly Pick<GuestRequestResponse, "table_id" | "placed_at">[]): Need[] {
+  const asked = new Map<number, string>();
+  for (const r of requests) {
+    const first = asked.get(r.table_id);
+    if (first === undefined || Date.parse(r.placed_at) < Date.parse(first)) asked.set(r.table_id, r.placed_at);
   }
+  const pass: Need[] = tables.flatMap((t) =>
+    t.at_pass && t.at_pass.dishes > 0 ? [{ kind: "pass", table: t, since: t.at_pass.since, dishes: t.at_pass.dishes }] : [],
+  );
+  const phone: Need[] = tables.flatMap((t) => {
+    const since = asked.get(t.id);
+    return since === undefined ? [] : [{ kind: "phone", table: t, since, dishes: 0 }];
+  });
+  const clear: Need[] = tables.flatMap((t) => (t.status === "dirty" && t.since ? [{ kind: "clear", table: t, since: t.since, dishes: 0 }] : []));
+  const queues = [pass.sort(oldestFirst), phone.sort(oldestFirst), clear.sort(oldestFirst)];
+  const out: Need[] = [];
+  for (let round = 0; out.length < needsShown && queues.some((q) => q.length > round); round++) {
+    for (const q of queues) {
+      const need = q[round];
+      if (need && out.length < needsShown) out.push(need);
+    }
+  }
+  return out;
 }
 
-/** "Kabir Singh" is greeted as "Kabir". */
-export function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? "";
+/** How long ago, as a waiter says it: "just now", "4 min ago", "2 h ago". */
+export function agoWords(iso: string, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  return `${Math.floor(minutes / 60)} h ago`;
+}
+
+/** A need's card: the table and what it wants, then since when. */
+export function needWords(need: Need, now: number): { readonly title: string; readonly line: string } {
+  const ago = agoWords(need.since, now);
+  switch (need.kind) {
+    case "pass":
+      return { title: `${need.table.name} · At the pass`, line: `Ready ${ago} · ${need.dishes} ${need.dishes === 1 ? "dish" : "dishes"}` };
+    case "phone":
+      return { title: `${need.table.name} · A phone wants to order`, line: `Asked ${ago}` };
+    case "clear":
+      return { title: `${need.table.name} · Ready to clear`, line: `Guests left ${ago}` };
+  }
 }
