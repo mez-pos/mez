@@ -8,6 +8,7 @@ import type { SalesReport } from "../../../shared/api-types";
 import { formatMoney, formatMoneyCompact } from "../../../shared/money";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { methodName } from "../../../shared/zreport/zreport-logic";
 import { axisTicks, topItems } from "../dashboard/dashboard-logic";
 import { Nothing } from "../dashboard/Panel";
@@ -60,7 +61,7 @@ export function SalesTrend({ report }: { report: SalesReport }) {
 
   return (
     <div className="flex gap-4">
-      <div aria-hidden="true" className="flex h-52 flex-col justify-between text-right font-mono text-meta tracking-normal tabular-nums text-fg-muted">
+      <div aria-hidden="true" className="flex h-52 flex-col justify-between text-right text-meta tracking-normal text-fg-muted">
         {axisTicks(chart.top).map((minor) => (
           <span key={minor}>{formatMoneyCompact({ minor, currency })}</span>
         ))}
@@ -79,7 +80,7 @@ export function SalesTrend({ report }: { report: SalesReport }) {
             </li>
           ))}
         </ul>
-        <div aria-hidden="true" className="mt-2 flex justify-around gap-px font-mono text-meta tracking-normal tabular-nums text-fg-muted sm:gap-1 xl:gap-1.5">
+        <div aria-hidden="true" className="mt-2 flex justify-around gap-px text-meta tracking-normal text-fg-muted sm:gap-1 xl:gap-1.5">
           {chart.bars.map((b, i) => (
             // A name is wider than its bar, so it is let out over the bars beside it.
             <span key={b.start} className="flex min-w-0 max-w-16 flex-1 justify-center overflow-visible whitespace-nowrap">
@@ -110,7 +111,7 @@ function Ring({ parts, colours, centre, label, detail }: RingProps) {
     <div className="flex flex-wrap items-center gap-6">
       <div aria-hidden="true" className="relative size-40 shrink-0 rounded-round" style={ring}>
         <div className="absolute inset-8 flex flex-col items-center justify-center rounded-round bg-raised text-center">
-          <div className="font-serif text-lg tabular-nums leading-tight">{centre}</div>
+          <div className="font-title text-lg leading-tight">{centre}</div>
           <div className="text-meta tracking-normal text-fg-muted">{label}</div>
         </div>
       </div>
@@ -119,7 +120,7 @@ function Ring({ parts, colours, centre, label, detail }: RingProps) {
           <li key={s.key} className="flex items-center gap-2.5">
             <Dot colour={colours[Math.min(i, colours.length - 1)] ?? "transparent"} />
             <span className="min-w-0 truncate">{s.name}</span>
-            <strong className="ml-auto whitespace-nowrap font-mono tabular-nums">{detail(s)}</strong>
+            <strong className="ml-auto whitespace-nowrap font-semibold">{detail(s)}</strong>
           </li>
         ))}
       </ul>
@@ -140,7 +141,7 @@ export function OrderTypes({ report }: { report: SalesReport }) {
   const rows = byBills(report.totals.by_service, (g) => serviceName(g.key));
   const parts = slices(rows, services.length + 1).sort((a, b) => order(a.key) - order(b.key));
   if (parts.length === 0) return <Nothing>No bills in these days.</Nothing>;
-  const colours = parts.map((s) => serviceColours[s.key as keyof typeof serviceColours] ?? "var(--fg-faint)");
+  const colours = parts.map((s) => serviceColours[s.key as keyof typeof serviceColours] ?? "var(--series-4)");
   return <Ring parts={parts} colours={colours} centre={report.totals.sales.bills} label="Orders" detail={(s) => `${s.percent}% (${s.value})`} />;
 }
 
@@ -149,7 +150,8 @@ const order = (key: string): number => {
   return at === -1 ? services.length : at;
 };
 
-const head = "pb-2.5 text-meta font-bold uppercase text-fg-muted";
+// Inside the card's padding: the table's first and last cells meet it, not the card's edge.
+const edge = "first:pl-0 last:pr-0";
 
 /** How many of the top sellers the card lists; the table further down has them all. */
 const topRows = 5;
@@ -158,33 +160,31 @@ export function TopSelling({ report }: { report: SalesReport }) {
   const top = topItems(report.totals.by_item, topRows);
   if (top.length === 0) return <Nothing>Nothing sold in these days.</Nothing>;
   return (
-    <table className="w-full text-base">
+    <table aria-label="Top selling items" className={tableClass}>
       <thead>
-        <tr className="border-b border-line text-left">
-          <th scope="col" className={cx(head, "w-8")}>
+        <tr className="border-b border-line">
+          <th scope="col" className={cx(headCellClass(), edge, "w-8")}>
             #
           </th>
-          <th scope="col" className={head}>
+          <th scope="col" className={cx(headCellClass(), edge)}>
             Item
           </th>
-          <th scope="col" className={cx(head, "text-right")}>
+          <th scope="col" className={cx(headCellClass("right"), edge)}>
             Qty
           </th>
-          <th scope="col" className={cx(head, "text-right")}>
+          <th scope="col" className={cx(headCellClass("right"), edge)}>
             Sales
           </th>
         </tr>
       </thead>
       <tbody>
         {top.map((g, i) => (
-          <tr key={g.key} className="border-b border-line-soft last:border-b-0">
-            <td className="py-2.5 font-mono tabular-nums text-fg-muted">{i + 1}</td>
-            <td className="py-2.5">
-              <strong>{g.name}</strong>
-            </td>
-            <td className="py-2.5 text-right font-mono tabular-nums">{g.qty}</td>
-            <td className="py-2.5 text-right">
-              <Money amount={g.total} className="font-bold" />
+          <tr key={g.key} className={rowClass}>
+            <td className={cx(cellClass, edge, "text-fg-muted")}>{i + 1}</td>
+            <td className={cx(cellClass, edge, "font-semibold")}>{g.name}</td>
+            <td className={cx(cellClass, edge, numericClass)}>{g.qty}</td>
+            <td className={cx(cellClass, edge, numericClass)}>
+              <Money amount={g.total} className="font-semibold" />
             </td>
           </tr>
         ))}
@@ -193,23 +193,33 @@ export function TopSelling({ report }: { report: SalesReport }) {
   );
 }
 
+// No track under bars that take the series in turn: the fourth, rule-strong,
+// is 1.35:1 on the sunken well and 1.6:1 on the card's white, and a chart's
+// colours stand 1.5:1 or more from what is beside them (tokens.md, Charts).
 const methodFills = ["bg-series-1", "bg-series-2", "bg-series-3", "bg-series-4"];
 
+/**
+ * Each method's words on one line and its bar the card's width under them
+ * (Phase 19 Task 18c3): beside them, in a card a third of the page wide, the
+ * bar was squeezed to a stub and the amount pushed past the card's edge.
+ */
 export function PaymentBars({ report }: { report: SalesReport }) {
   const payments = report.totals.payments;
   // Null when a method refunded more than it took: a share of that means nothing.
   const share = shares(payments.map((p) => p.net.minor));
   if (payments.length === 0) return <Nothing>Nothing was paid in these days.</Nothing>;
   return (
-    <ul className="grid gap-4 text-base">
+    <ul className="grid gap-3 text-base">
       {payments.map((p, i) => (
-        <li key={p.method} className="flex items-center gap-3">
-          <span className="w-14 shrink-0 text-fg-2">{methodName(p.method)}</span>
-          <span aria-hidden="true" className="h-2.5 min-w-8 flex-1 overflow-hidden rounded-pill bg-sunken">
-            <span className={cx("block h-full rounded-pill", methodFills[Math.min(i, methodFills.length - 1)])} style={{ width: `${share?.[i] ?? 0}%` }} />
+        <li key={p.method} className="grid gap-1">
+          <span className="flex items-baseline gap-3">
+            <span className="min-w-0 flex-1 truncate">{methodName(p.method)}</span>
+            {share && <span className="font-semibold">{share[i]}%</span>}
+            <Money amount={p.net} className="text-fg-2" />
           </span>
-          {share && <span className="w-10 shrink-0 text-right font-mono font-bold tabular-nums">{share[i]}%</span>}
-          <Money amount={p.net} className="w-28 shrink-0 text-fg-2" />
+          <span aria-hidden="true" className="block h-2">
+            <span className={cx("block h-full rounded-tight", methodFills[Math.min(i, methodFills.length - 1)])} style={{ width: `${share?.[i] ?? 0}%` }} />
+          </span>
         </li>
       ))}
     </ul>

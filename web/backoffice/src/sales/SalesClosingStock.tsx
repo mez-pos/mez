@@ -28,7 +28,7 @@ const notCosted = <span className="text-fg-muted">Not costed</span>;
 
 /** A signed quantity; below zero, short, in the danger colour as well as by its sign. */
 function Variance({ qty, unit }: { qty: number; unit: StockUnit }) {
-  return <span className={cx("whitespace-nowrap font-mono tabular-nums", qty < 0 && "text-danger")}>{formatDelta(qty, unit)}</span>;
+  return <span className={cx("whitespace-nowrap", qty < 0 && "text-danger")}>{formatDelta(qty, unit)}</span>;
 }
 
 /** A variance at cost: a loss in the danger colour as well as by its sign. */
@@ -109,11 +109,9 @@ function ByItem({ items }: { items: readonly ClosingStockItemTotal[] }) {
 }
 
 function ByShift({ rows }: { rows: readonly ClosingRow[] }) {
-  const qty = (pick: (r: ClosingRow) => number) => (r: ClosingRow) => (
-    <span className="whitespace-nowrap font-mono tabular-nums">{formatQty(pick(r), r.line.unit)}</span>
-  );
+  const qty = (pick: (r: ClosingRow) => number) => (r: ClosingRow) => <span className="whitespace-nowrap">{formatQty(pick(r), r.line.unit)}</span>;
   const columns: Column<ClosingRow>[] = [
-    { id: "day", header: "Day", cell: (r) => <span className="whitespace-nowrap font-mono tabular-nums">{dayText(r.tradingDay)}</span> },
+    { id: "day", header: "Day", cell: (r) => <span className="whitespace-nowrap">{dayText(r.tradingDay)}</span> },
     { id: "item", header: "Item", cell: (r) => r.line.name },
     { id: "expected", header: "Expected", align: "right", cell: qty((r) => r.line.expected) },
     { id: "counted", header: "Counted", align: "right", cell: qty((r) => r.line.counted) },

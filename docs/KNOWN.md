@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Sales reports at the new density** (ADR-483, Phase 19 Task 18c3;
+  2026-11-06). Seen at 1024, 1366 and 1920 on the scratch copy of the
+  demo venue over 30 days: the three tabs and Audit's head, every table,
+  the range panel, the export menu. **Not seen:** a range whose days
+  before had sales (the demo's start inside the 30 days, so every
+  comparison read "Nothing before to compare"), a dish with a cost and a
+  margin, closing stock counts, corrections by more than one person, the
+  phone (Task 18c4), and a CSV downloaded from the new buttons.
+
 - **A full credit note on a bill rounded down in cash is refused**
   (found 2026-11-06 with ADR-482; ADR-377). **Broken, not mended.** A
   credit note credits the bill's total (₹140.70) and its refunds must come

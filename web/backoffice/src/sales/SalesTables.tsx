@@ -131,7 +131,7 @@ export function Heatmap({ report, csv }: { report: SalesReport; csv: ReactNode }
                     <span className="sr-only">Weekday</span>
                   </th>
                   {grid.hours.map((h) => (
-                    <th key={h} scope="col" className="px-1 pb-1.5 text-right font-mono font-normal tabular-nums text-fg-muted">
+                    <th key={h} scope="col" className="px-1 pb-1 text-right font-normal text-fg-muted">
                       {hourText(h)}
                     </th>
                   ))}
@@ -150,9 +150,9 @@ export function Heatmap({ report, csv }: { report: SalesReport; csv: ReactNode }
                           <div className="h-8 min-w-10 rounded-tight bg-sunken" />
                         ) : (
                           <div title={cellText(c)} className="relative flex h-8 min-w-10 items-center justify-end overflow-hidden rounded-tight px-1.5">
-                            {/* The tint repeats the count beside it; its strength is data. */}
-                            <span aria-hidden className="absolute inset-0 bg-accent" style={{ opacity: tint(c.total.minor, top) * 0.45 }} />
-                            <span aria-hidden className="relative font-mono tabular-nums text-fg">
+                            {/* The tint repeats the count beside it; its strength is data, in the first series colour (tokens.md, Charts). At its strongest the count is 6:1 on it. */}
+                            <span aria-hidden className="absolute inset-0 bg-series-1" style={{ opacity: tint(c.total.minor, top) * 0.45 }} />
+                            <span aria-hidden className="relative text-fg">
                               {c.bills}
                             </span>
                             <span className="sr-only">{cellText(c)}</span>
@@ -165,9 +165,7 @@ export function Heatmap({ report, csv }: { report: SalesReport; csv: ReactNode }
               </tbody>
             </table>
           </div>
-          <p className="text-sm text-fg-3">
-            Busiest: <span className="font-mono tabular-nums">{cellText(grid.busiest)}</span>
-          </p>
+          <p className="text-sm text-fg-3">Busiest: {cellText(grid.busiest)}</p>
         </Card>
       )}
     </Section>

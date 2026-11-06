@@ -10,7 +10,8 @@ import { DataTable, type Column } from "../../../shared/ui/DataTable";
 import { channelName, methodName } from "../../../shared/zreport/zreport-logic";
 import { averageBill, periodText, shares } from "./sales-logic";
 
-export const count = (n: number) => <span className="font-mono tabular-nums">{n}</span>;
+/** A count in a cell or a sentence: the root sets every figure tabular. */
+export const count = (n: number): ReactNode => n;
 
 /**
  * A titled part of the screen. `csv` is its Download CSV button, or null for a
@@ -20,7 +21,7 @@ export function Section({ title, csv, id, children }: { title: string; csv: Reac
   return (
     <section id={id} aria-label={title} className="flex min-w-0 scroll-mt-4 flex-col gap-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-4">
-        <h2 className="font-serif text-xl">{title}</h2>
+        <h2 className="font-title text-xl">{title}</h2>
         {csv}
       </div>
       {children}
@@ -33,7 +34,7 @@ function Figure({ label, amount, note }: { label: string; amount: Amount; note?:
     <div className="flex items-baseline justify-between gap-4 border-b border-line-soft py-1.5 last:border-b-0">
       <dt className="text-sm text-fg-2">
         {label}
-        {note && <span className="ml-2 font-mono text-fg-muted">{note}</span>}
+        {note && <span className="ml-2 text-fg-muted">{note}</span>}
       </dt>
       <dd>
         <Money amount={amount} />
@@ -94,15 +95,15 @@ export function OverTime({ report, csv }: { report: SalesReport; csv: ReactNode 
   );
 }
 
-/** A share as a green bar and a whole percentage. */
+/** A share as a bar in the first series colour (tokens.md, Charts) and a whole percentage. */
 export function Share({ percent }: { percent: number | undefined }) {
   if (percent === undefined) return null;
   return (
     <span className="flex items-center justify-end gap-2">
-      <span aria-hidden className="h-2 w-16 overflow-hidden rounded-pill bg-sunken">
-        <span className="block h-full rounded-pill bg-accent" style={{ width: `${percent}%` }} />
+      <span aria-hidden className="h-2 w-16 overflow-hidden rounded-tight bg-sunken">
+        <span className="block h-full rounded-tight bg-series-1" style={{ width: `${percent}%` }} />
       </span>
-      <span className="w-10 font-mono tabular-nums">{percent}%</span>
+      <span className="w-10">{percent}%</span>
     </span>
   );
 }

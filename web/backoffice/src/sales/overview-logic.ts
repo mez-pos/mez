@@ -4,7 +4,8 @@
 // (ADR-118); these are heights, shares and words.
 
 import type { Group, Money, SalesPoint, ServiceType } from "../../../shared/api-types";
-import { axisTop } from "../dashboard/dashboard-logic";
+import { axisTop, changeText, type Change } from "../dashboard/dashboard-logic";
+import type { Note } from "../dashboard/today-logic";
 import { dayShort } from "../../../shared/venue-clock";
 import { daysIn, type SalesRange } from "./sales-logic";
 
@@ -41,6 +42,15 @@ export function insightText(range: SalesRange): string {
   const days = daysIn(range);
   if (!usable(range)) return "Pick a first and a last day";
   return days === 1 ? "Insight into one day of trading" : `Insight into ${days} days of trading`;
+}
+
+/**
+ * A figure beside the days before, as the dashboard's figures say theirs
+ * (Phase 19 Task 18c3): "Up 12% on the 7 days before", the arrow drawn from
+ * the direction. Nothing before to compare has no arrow.
+ */
+export function compareNote(change: Change | null, against: string): Note {
+  return { direction: change?.direction ?? null, text: changeText(change, against) };
 }
 
 /** What a figure is compared with: "the 7 days before". */

@@ -1,7 +1,8 @@
 // The head of a report screen (D15, D16): the tabs that move between the
-// reports, the title, and beside it the range and Export. The design draws
-// the range as one pill; it opens what the old screen had laid out in a row:
-// the quick ranges, a first and a last day, and how the range is cut. Export
+// reports, the title, and beside it the range and Export, two secondary
+// buttons (Phase 19 Task 18c3): nothing on a report moves money, so it has
+// no primary. The range opens what the old screen had laid out in a row: the
+// quick ranges, a first and a last day, and how the range is cut. Export
 // lists the screen's CSV files (ADR-119). The design's outlet and order type
 // filters are not drawn: a venue is one outlet, and the server does not
 // filter a report by how it was served.
@@ -11,12 +12,13 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import type { ReportEvery, ReportSheet } from "../../../shared/api-types";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
+import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { pillClass } from "../../../shared/ui/pill";
 import { useVenueClock } from "../../../shared/use-venue";
 import { dayRunsText } from "../../../shared/venue-clock";
 import { insightText } from "./overview-logic";
-import { RangePill, headPanel, headPill } from "./RangePill";
+import { RangeButton, headPanel } from "./RangeButton";
 import { useReportRange } from "./report-range";
 import { everyWords } from "./sales-logic";
 import type { CsvFile } from "./use-csv-download";
@@ -58,7 +60,7 @@ export function ReportHead({ tab, title, cut = false, children }: ReportHeadProp
           <h1 className="font-title text-title leading-tight">{title}</h1>
           <p className="mt-1 text-base text-fg-muted">{insightText(range)}</p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2">
           <RangeMenu cut={cut} />
           {children}
         </div>
@@ -71,9 +73,9 @@ function RangeMenu({ cut }: { cut: boolean }) {
   const { range, setRange, every, setEvery } = useReportRange();
   const clock = useVenueClock();
   return (
-    <RangePill range={range} onChange={setRange} note={`A sale counts on the trading day its bill was invoiced. ${dayRunsText(clock)}`}>
+    <RangeButton range={range} onChange={setRange} note={`A sale counts on the trading day its bill was invoiced. ${dayRunsText(clock)}`}>
       {cut && (
-        <div role="group" aria-label="By" className="flex flex-col gap-1.5 text-sm font-semibold">
+        <div role="group" aria-label="By" className="flex flex-col gap-1 text-sm font-semibold">
           By
           <div className="flex gap-tap-gap">
             {everys.map((e) => (
@@ -84,7 +86,7 @@ function RangeMenu({ cut }: { cut: boolean }) {
           </div>
         </div>
       )}
-    </RangePill>
+    </RangeButton>
   );
 }
 
@@ -126,20 +128,20 @@ export function ExportMenu({ file, files, disabled }: ExportMenuProps) {
         disabled={disabled}
         aria-disabled={busy || undefined}
         onClick={busy ? undefined : toggle}
-        className={cx(headPill, "bg-attention text-attention-fg hover:bg-attention-hover disabled:pointer-events-none disabled:opacity-40")}
+        className={buttonClass("secondary", "md")}
       >
-        <DownloadIcon aria-hidden="true" size={17} />
+        <DownloadIcon aria-hidden="true" size={18} />
         {busy ? "Downloading" : "Export"}
       </button>
       {open && (
         <div ref={panel} id={panelId} role="group" aria-label="Download as CSV" className={cx(headPanel, "w-64 p-2")}>
-          <p className="px-4 pb-1 pt-2 text-meta font-bold uppercase text-fg-faint">Download as CSV</p>
+          <p className="px-3 pb-1 pt-2 text-meta font-semibold uppercase text-fg-muted">Download as CSV</p>
           {files.map((f) => (
             <button
               key={f.path}
               type="button"
               onClick={pick(() => void file.download(f.path))}
-              className="flex min-h-tap w-full items-center rounded px-4 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+              className="flex min-h-10 w-full items-center rounded px-3 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
             >
               {f.label}
             </button>

@@ -14,8 +14,10 @@ import type { ItemMargin, ItemsReport, ReportSheet, SalesReport, WasteReport } f
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { formatQty } from "../../../shared/stock-qty";
 import { Money } from "../../../shared/ui";
+import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { DietMark } from "../../../shared/ui/DietMark";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { useMenu } from "../../../shared/use-menu";
 import { changeText, type Change } from "../dashboard/dashboard-logic";
 import { Nothing, Panel, ReadState } from "../dashboard/Panel";
@@ -120,7 +122,7 @@ export function ItemsScreen() {
 
       {picked && (
         <>
-          <h2 className="mt-4 text-meta font-bold uppercase text-fg-faint">In detail</h2>
+          <h2 className="mt-4 text-meta font-semibold uppercase text-fg-muted">In detail</h2>
           <div className="flex max-w-6xl flex-col gap-6">
             {shown && (
               <div aria-busy={stale} className={cx("flex flex-col gap-6", stale && "opacity-40")}>
@@ -136,7 +138,8 @@ export function ItemsScreen() {
   );
 }
 
-const head = "pb-2.5 text-meta font-bold uppercase text-fg-muted";
+// Inside the card's padding: the table's first and last cells meet it, not the card's edge.
+const edge = "first:pl-0 last:pr-0";
 
 interface ItemPerformanceProps {
   report: SalesReport;
@@ -162,49 +165,49 @@ function ItemPerformance({ report, prior, against, failed }: ItemPerformanceProp
   return (
     <div>
       <div className="relative overflow-x-auto">
-        <table className="w-full min-w-184 text-base">
+        <table aria-label="Item performance" className={cx(tableClass, "min-w-184")}>
           <thead>
-            <tr className="border-b border-line text-left">
-              <th scope="col" className={head}>
+            <tr className="border-b border-line">
+              <th scope="col" className={cx(headCellClass(), edge)}>
                 Item
               </th>
-              <th scope="col" className={cx(head, "text-right")}>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
                 Qty
               </th>
-              <th scope="col" className={cx(head, "text-right")}>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
                 Net sales
               </th>
-              <th scope="col" className={cx(head, "text-right")}>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
                 Cost
               </th>
-              <th scope="col" className={cx(head, "text-right")}>
+              <th scope="col" className={cx(headCellClass("right"), edge)}>
                 Margin
               </th>
-              <th scope="col" className={cx(head, "pl-6")}>
+              <th scope="col" className={cx(headCellClass(), edge, "pl-6")}>
                 Trend
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.key} className="border-b border-line-soft last:border-b-0">
-                <td className="py-2.5">
-                  <span className="flex items-center gap-2.5">
+              <tr key={r.key} className={rowClass}>
+                <td className={cx(cellClass, edge)}>
+                  <span className="flex items-center gap-2 font-semibold">
                     <DietMark diet={r.diet} className="" />
-                    <strong>{r.name}</strong>
+                    {r.name}
                   </span>
                 </td>
-                <td className="py-2.5 text-right font-mono tabular-nums">{r.qty}</td>
-                <td className="py-2.5 text-right">
-                  <Money amount={r.net} className="font-bold" />
+                <td className={cx(cellClass, edge, numericClass)}>{r.qty}</td>
+                <td className={cx(cellClass, edge, numericClass)}>
+                  <Money amount={r.net} className="font-semibold" />
                 </td>
-                <td className="py-2.5 text-right">
+                <td className={cx(cellClass, edge, numericClass)}>
                   <Cost margin={r.margin} failed={costs.isError} />
                 </td>
-                <td className="py-2.5 text-right">
+                <td className={cx(cellClass, edge, numericClass)}>
                   <Margin margin={r.margin} />
                 </td>
-                <td className="w-44 py-2.5 pl-6">
+                <td className={cx(cellClass, edge, "w-44 pl-6")}>
                   <Trend change={r.trend} against={against} failed={failed} />
                 </td>
               </tr>
@@ -220,7 +223,7 @@ function ItemPerformance({ report, prior, against, failed }: ItemPerformanceProp
   );
 }
 
-const quiet = "text-sm text-fg-muted";
+const quiet = "text-fg-muted";
 
 /** What a dish cost to make: the figure, the figure marked as short of the whole, or why there is none. */
 function Cost({ margin, failed }: { margin: ItemMargin | undefined; failed: boolean }) {
@@ -245,8 +248,8 @@ function Margin({ margin }: { margin: ItemMargin | undefined }) {
   const ink = margin.margin.minor < 0 ? "text-danger" : "text-success";
   return (
     <span className="flex flex-col items-end">
-      <Money amount={margin.margin} className={cx("font-bold", ink)} />
-      {margin.margin_bp !== undefined && <span className={cx("font-mono text-sm tabular-nums", ink)}>{marginText(margin.margin_bp)}</span>}
+      <Money amount={margin.margin} className={cx("font-semibold", ink)} />
+      {margin.margin_bp !== undefined && <span className={ink}>{marginText(margin.margin_bp)}</span>}
     </span>
   );
 }
@@ -259,11 +262,11 @@ const trends: Record<Change["direction"], { icon: LucideIcon; ink: string }> = {
 
 /** How many sold beside the days before: an arrow and the percentage, with the words for a screen reader. */
 function Trend({ change, against, failed }: { change: Change | null | undefined; against: string; failed: boolean }) {
-  if (change === undefined) return failed ? <span className="text-sm text-fg-muted">Not compared</span> : null;
-  if (change === null) return <span className="text-sm text-fg-muted">New in these days</span>;
+  if (change === undefined) return failed ? <span className="text-fg-muted">Not compared</span> : null;
+  if (change === null) return <span className="text-fg-muted">New in these days</span>;
   const { icon: Icon, ink } = trends[change.direction];
   return (
-    <span className={cx("flex items-center gap-1.5 text-sm font-bold", ink)} title={changeText(change, against)}>
+    <span className={cx("flex items-center gap-1 font-semibold", ink)} title={changeText(change, against)}>
       <span className="sr-only">{changeText(change, against)}</span>
       <Icon aria-hidden="true" size={15} strokeWidth={stroke.bold} />
       <span aria-hidden="true">{change.direction === "same" ? "Level" : `${change.percent}%`}</span>
@@ -271,6 +274,9 @@ function Trend({ change, against, failed }: { change: Change | null | undefined;
   );
 }
 
+// No track under bars that take the series in turn: the fourth, rule-strong,
+// is 1.35:1 on the sunken well and 1.6:1 on the card's white, and a chart's
+// colours stand 1.5:1 or more from what is beside them (tokens.md, Charts).
 const wasteFills = ["bg-series-1", "bg-series-2", "bg-series-3", "bg-series-4", "bg-series-5"];
 
 function Wastage({ report }: { report: WasteReport }) {
@@ -280,29 +286,30 @@ function Wastage({ report }: { report: WasteReport }) {
   const leftOut = wasteLeftOut(report);
   return (
     <div>
-      <ul className="grid gap-3.5 text-base">
+      <ul className="grid gap-3 text-base">
         {bars.map((b, i) => (
           <li key={b.item.stock_item_id} className="flex items-center gap-3">
             <span className="w-32 shrink-0 truncate text-fg-2">{b.item.name}</span>
-            <span aria-hidden="true" className="h-2.5 min-w-8 flex-1 overflow-hidden rounded-pill bg-sunken">
-              <span className={cx("block h-full rounded-pill", wasteFills[Math.min(i, wasteFills.length - 1)])} style={{ width: `${b.percent}%` }} />
+            <span aria-hidden="true" className="h-2 min-w-8 flex-1">
+              <span className={cx("block h-full rounded-tight", wasteFills[Math.min(i, wasteFills.length - 1)])} style={{ width: `${b.percent}%` }} />
             </span>
-            <span className="w-24 shrink-0 text-right font-mono text-sm tabular-nums text-fg-muted">{formatQty(b.item.qty, b.item.unit)}</span>
+            <span className="w-24 shrink-0 text-right text-sm text-fg-muted">{formatQty(b.item.qty, b.item.unit)}</span>
             {b.notCosted ? (
               <span className="w-28 shrink-0 text-right text-sm text-fg-muted">Not costed</span>
             ) : (
-              <Money amount={b.item.value} className="w-28 shrink-0 font-bold" />
+              <Money amount={b.item.value} className="w-28 shrink-0 font-semibold" />
             )}
           </li>
         ))}
       </ul>
       {more > 0 && (
         <p className="pt-3 text-sm text-fg-muted">
-          <span className="font-mono tabular-nums">{more}</span> more {more === 1 ? "item" : "items"} written off
+          {more} more {more === 1 ? "item" : "items"} written off
         </p>
       )}
-      <p className="mt-5 rounded bg-chip-warning-bg p-3.5 text-sm leading-relaxed text-fg">
-        Total wastage <Money amount={report.value} className="font-bold" /> over {entriesText(report.entries)}.
+      {/* A sentence under a rule: what the bars come to is a figure, not a warning. */}
+      <p className="mt-4 border-t border-line-soft pt-3 text-sm text-fg-2">
+        Total wastage <Money amount={report.value} className="font-semibold text-fg" /> over {entriesText(report.entries)}.
         {worst && (
           <>
             {" "}
@@ -315,21 +322,21 @@ function Wastage({ report }: { report: WasteReport }) {
   );
 }
 
-const healthTiles = {
-  healthy: { icon: CheckIcon, round: "bg-chip-success-bg text-chip-success-fg" },
-  low: { icon: TriangleAlertIcon, round: "bg-chip-warning-bg text-chip-warning-fg" },
-  out: { icon: CircleXIcon, round: "bg-chip-danger-bg text-chip-danger-fg" },
+// The state's icon in its ink beside the words that say it (tokens.md: a
+// state's colour always beside a word), with no tinted square behind it.
+const healthIcons = {
+  healthy: { icon: CheckIcon, ink: "text-success" },
+  low: { icon: TriangleAlertIcon, ink: "text-warning" },
+  out: { icon: CircleXIcon, ink: "text-danger" },
 } as const;
 
-function HealthRow({ kind, title, note }: { kind: keyof typeof healthTiles; title: string; note: string }) {
-  const { icon: Icon, round } = healthTiles[kind];
+function HealthRow({ kind, title, note }: { kind: keyof typeof healthIcons; title: string; note: string }) {
+  const { icon: Icon, ink } = healthIcons[kind];
   return (
-    <li className="flex items-center gap-3">
-      <span aria-hidden="true" className={cx("flex size-11 shrink-0 items-center justify-center rounded", round)}>
-        <Icon size={20} />
-      </span>
+    <li className="flex items-start gap-3 border-b border-line-soft py-2 last:border-b-0">
+      <Icon aria-hidden="true" size={18} className={cx("mt-0.5 shrink-0", ink)} />
       <span className="min-w-0">
-        <span className="block text-base font-bold">{title}</span>
+        <span className="block text-base font-semibold">{title}</span>
         <span className="block truncate text-sm text-fg-muted">{note}</span>
       </span>
     </li>
@@ -339,24 +346,16 @@ function HealthRow({ kind, title, note }: { kind: keyof typeof healthTiles; titl
 function StockHealthCard({ health }: { health: ReturnType<typeof stockHealth> }) {
   if (health.healthy + health.low + health.out === 0) return <Nothing>No stock items yet.</Nothing>;
   return (
-    <div className="flex h-full flex-col">
-      <ul className="grid gap-3.5">
+    <div className="flex flex-col">
+      <ul>
         <HealthRow kind="healthy" title={`${itemsText(health.healthy)} healthy`} note="Above their low level" />
         <HealthRow kind="low" title={`${itemsText(health.low)} low`} note="At or under their low level" />
         <HealthRow kind="out" title={`${itemsText(health.out)} out`} note={health.out > 0 ? namesText(health.outNames) : "Nothing has run out"} />
       </ul>
-      <Link
-        href="/stock"
-        className="mt-6 inline-flex min-h-tap items-center justify-center gap-2 rounded-pill bg-attention px-5 text-base font-semibold text-attention-fg outline-offset-2 outline-focus hover:bg-attention-hover focus-visible:outline-2"
-      >
-        <PackageIcon aria-hidden="true" size={17} />
+      <Link href="/stock" className={cx(buttonClass("secondary", "md"), "mt-4 self-start")}>
+        <PackageIcon aria-hidden="true" size={18} />
         Go to inventory
       </Link>
-      <p aria-hidden="true" className="mt-auto pt-5 text-center font-script text-xl leading-tight text-fg-2">
-        Great Food,
-        <br />
-        Brighter Days ♡
-      </p>
     </div>
   );
 }

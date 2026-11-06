@@ -50,18 +50,19 @@ list below.
 
 ## Last completed task
 
-**A fix outside the phase: the close no longer fails on a cash-rounded
-bill**, 2026-11-06 (ADR-482). An invoice's cash rounding is booked to a
+**Phase 19, Task 18c3: Sales reports**, 2026-11-06 (ADR-483). The
+three report screens at the new density: the dashboard's figures, the
+range and Export as secondary buttons (`sales/RangeButton.tsx`, Audit's
+too), the tables on the shared classes, colour only where it means
+something (the series for charts, a state's ink beside its words), the
+payment card's bars under their words. No retired role left in `sales/`.
+Before it, **a fix outside the phase: the close no longer fails on a
+cash-rounded bill**, 2026-11-06 (ADR-482). An invoice's cash rounding is booked to a
 "Round off" ledger in its Tally voucher (a debit rounded down, a credit
 up), the day's sales say it in a last column, and the tax register values
 the invoice as printed; any other mismatch is still refused. Every
 invoice's price snapshot now carries the bill's rounding, whichever
 command issues it.
-Before it, **Phase 19, Task 18c2: Tips kept by whoever took them**,
-2026-11-06 (ADR-481). A fourth tip rule, `kept`: each keeps the tips on
-their own payments, the takers in by the rule, recorded rather than
-pooled in the screens' words; migration 00069 widens `tip_pools`' CHECK;
-a zero tip is no longer a tip on the report.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,10 +77,11 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 18c3: Sales reports.** The overview, Items
-and inventory, and Staff at the new density; the range a button, not a
-pill (`sales/RangePill.tsx`, which Audit shares). Read the phase file's
-Task 18c, `docs/design/tokens.md` and `backoffice-reports.md`.
+alongside: **Phase 19, Task 18c4: The phone and the bundle.** At 390
+wide every back office table a layout that fits, nothing off screen
+without a cue (TECH-30); the back office bundle split by route (TECH-29;
+`make build-web` warns of a chunk over 500 KB). Read the phase file's Task
+18c and `docs/design/tokens.md` (Layout).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

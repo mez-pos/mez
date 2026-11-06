@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 18c2: Tips kept by whoever took them**, 2026-11-06
+(ADR-481). A fourth tip rule, `kept`: each keeps the tips on their own
+payments, the takers in by the rule, recorded rather than pooled in the
+screens' words; migration 00069 widens `tip_pools`' CHECK; a zero tip is
+no longer a tip on the report.
+
 **Phase 19, Task 18c1: Z-reports and Tips**, 2026-11-06 (ADR-480). R2:
 the list as the back office's table, the day chosen beside it (above it
 on a phone) with Open the report, its tips in a line and its export

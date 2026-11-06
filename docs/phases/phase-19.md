@@ -572,9 +572,10 @@ touches it builds that repository too.
     own payments, nothing shared from anyone else's. The domain with its
     tests, the setting, the pool's preview and its words. **Done
     2026-11-06 (ADR-481).**
-  - [ ] **18c3 - Sales reports.** The overview, Items and inventory, and
+  - [x] **18c3 - Sales reports.** The overview, Items and inventory, and
     Staff at the new density; the range a button, not a pill (Audit's
-    too). No retired role left in `sales/`.
+    too). No retired role left in `sales/`. **Done 2026-11-06
+    (ADR-483).**
   - [ ] **18c4 - The phone and the bundle.** At 390 wide every back office
     table a layout that fits, nothing off screen without a cue (TECH-30);
     the back office bundle split by route (TECH-29).

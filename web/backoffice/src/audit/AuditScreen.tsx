@@ -16,7 +16,7 @@ import { DataTable, type Column } from "../../../shared/ui/DataTable";
 import { cx } from "../../../shared/ui/cx";
 import { pillClass } from "../../../shared/ui/pill";
 import { inputClass } from "../FormFields";
-import { RangePill } from "../sales/RangePill";
+import { RangeButton } from "../sales/RangeButton";
 import { auditQuery, authorisedText, filterFromSearch, itemText, kinds, kindWords, reasonWords, type AuditFilter } from "./audit-logic";
 
 export function AuditScreen() {
@@ -43,7 +43,7 @@ export function AuditScreen() {
           <h1 className="font-title text-title leading-tight">Audit</h1>
           <p className="mt-1 text-base text-fg-muted">Every correction to a bill, from the record. Amounts are what the bill itself used.</p>
         </div>
-        <RangePill range={{ from: filter.from, to: filter.to }} onChange={(range) => set(range)} note={`Both are trading days. ${dayRunsText(clock)}`} />
+        <RangeButton range={{ from: filter.from, to: filter.to }} onChange={(range) => set(range)} note={`Both are trading days. ${dayRunsText(clock)}`} />
       </div>
 
       <div role="group" aria-label="Filter" className="flex flex-wrap items-end gap-4">

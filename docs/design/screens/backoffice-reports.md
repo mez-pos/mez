@@ -5,7 +5,7 @@ paid, how each item did and how the stock stands, and who sold it. Built in
 phase 10 (ADR-118 to ADR-126) and rebuilt from D15, D16 and D17 in the
 rebuild's Tasks 16c to 16e (ADR-184 to ADR-189). `web/backoffice/src/sales/`:
 `SalesScreen.tsx`, `ItemsScreen.tsx`, `StaffScreen.tsx`, `SalesHead.tsx`,
-`RangePill.tsx`, `SalesCharts.tsx`, the tables under "In detail"
+`RangeButton.tsx`, `SalesCharts.tsx`, the tables under "In detail"
 (`SalesSections.tsx`, `SalesTables.tsx`, `SalesCorrections.tsx`,
 `SalesClosingStock.tsx`), `report-range.tsx`, `use-range-sales.ts`,
 `use-csv-download.tsx`. Section **Sales reports**, `reports.view`, keys
@@ -24,11 +24,14 @@ whose numbers are the ones on the screen.
 
 ## The head, on every tab
 
-- **The tabs** as pills: **Sales**, **Items and inventory**, **Staff**.
-- **The title** in the serif ("Sales reports", "Item and inventory reports",
-  "Staff reports"), and under it "Insight into 7 days of trading".
-- At the right, **the range** as one pill, "29 Sep – 5 Oct 2026" with a
-  chevron. It opens:
+- **The tabs** as toggles (`pillClass`, 40px; the chosen one in ink):
+  **Sales**, **Items and inventory**, **Staff**.
+- **The title** at 24px in Geist ("Sales reports", "Item and inventory
+  reports", "Staff reports"), and under it "Insight into 7 days of trading".
+- At the right, **the range** as one secondary button, 40px, "29 Sep – 5
+  Oct 2026" between a calendar and a chevron (a button since Phase 19 Task
+  18c3, ADR-483; Audit's is the same). It opens a panel 384px wide, so
+  both days show their year:
   - the quick ranges as toggles: **Today**, **7 days**, **30 days**, **This
     month**. The pressed one is the one the days match; none is pressed for
     days typed by hand;
@@ -38,7 +41,9 @@ whose numbers are the ones on the screen.
   - "A sale counts on the trading day its bill was invoiced. A trading day
     runs 4:00 AM to 4:00 AM.", the venue's own day start (ADR-385); the quick
     ranges are trading days on the venue's clock."
-- **Export**, beside it: a menu, "Download as CSV", listing that tab's files.
+- **Export**, beside it, a secondary button of the same height (nothing on
+  a report moves money, so there is no primary): a menu, "Download as CSV",
+  listing that tab's files at 40px each.
 
 The range is shared by the three tabs and starts at the last seven days,
 today included. It applies as it changes; while a new range is read the old
@@ -46,22 +51,24 @@ figures stay, dimmed.
 
 ## Sales (D15)
 
-- **Four figures**, as the dashboard's were before Phase 19 Task 17b
-  (`sales/StatTile.tsx`, until Task 18c): **Total sales** (on the green
-  tint), **Total orders**, **Average order value**, **Total guests**, each
-  against the same number of days just before ("8% up on the 7 days
-  before").
+- **Four figures**, drawn as the dashboard's are (`dashboard/Figure.tsx`,
+  Phase 19 Task 18c3): what it is, the figure, a line under it, no icon in
+  a tinted round. **Total sales**, **Total orders**, **Average order
+  value**, **Total guests**, each against the same number of days just
+  before, an arrow and the words: "Up 8% on the 7 days before", "Same as
+  the 7 days before", or "Nothing before to compare".
 - **Sales trend**, with a legend: a bar for each period, stacked by how it
-  was served, Dine-in green, Takeaway terracotta, Delivery mustard, against a
-  round axis.
+  was served, Dine-in ink, Takeaway mustard, Delivery the third series
+  (tokens.md, Charts), against a round axis.
 - **Sales by category**, a ring: the total in its middle, and each category
   with its share. Past six, the rest are "Others".
 - **Top selling items**, with **View all** to the Items tab: #, Item, Qty,
   Sales.
 - **Order type breakdown**, a ring: the orders in its middle, and "Dine-in
   52% (223)".
-- **Sales by payment method**: a bar for each method with its share and what
-  it took.
+- **Sales by payment method**: each method's name, share and what it took
+  on one line, and its bar the card's width under them, so a card a third
+  of the page wide never squeezes the bar or pushes the amount out.
 - **The rows' widths:** Sales trend beside Sales by category from 1280px,
   the ring's card up to 464px, so its legend stays beside the ring; under
   1280px one over the other. Top selling items, Order type breakdown and
@@ -85,8 +92,9 @@ draw. Each card has its own **Download CSV**:
 - **When it sold**, the heatmap: a row per weekday, Monday first; a column
   per hour from the first with a bill to the last, in the order the trading
   day runs them (the venue's day start first), so 01:00 sits after the evening it belongs
-  to. A cell shows its count over a green tint in four steps; the count is
-  the figure, the tint only repeats it. Under it, "Busiest: Friday 13:00, 3
+  to. A cell shows its count over a tint of the first series (ink) in four
+  steps, at most 45%, where the count is still 6:1; the count is the
+  figure, the tint only repeats it. Under it, "Busiest: Friday 13:00, 3
   bills, 630.00".
 - **Corrections:** every void, comp, discount, refund, payment void and
   reopen in the range, added up. "8 corrections worth 330.00", and "What
@@ -108,11 +116,14 @@ draw. Each card has its own **Download CSV**:
   - Trend is the item's sales against the days before: an arrow and a
     percentage, "Level", or "New in these days".
 - **Wastage:** up to five stock items as bars, each with what was written
-  off at cost, or "Not costed"; "2 more items written off"; "Total wastage
-  ₹2,800.00 over 4 write-offs."; and which reason cost the most.
-- **Stock health** (`stock.manage`): three rows with an icon each: "48 items
+  off at cost, or "Not costed"; "2 more items written off"; and under a
+  rule, as a sentence and not in a tinted box, "Total wastage ₹2,800.00
+  over 4 write-offs." and which reason cost the most.
+- **Stock health** (`stock.manage`): three rows, each its state's icon in
+  the state's ink beside the words, with no tinted square: "48 items
   healthy · Above their low level", "6 items low · At or under their low
-  level", "1 item out" and its name. A link to Inventory under them. From
+  level", "1 item out" and its name. **Go to inventory** under them, a
+  secondary button. No script line. From
   1024px it sits beside Wastage at the back office's side width
   (`w-aside`, 288px at 1024, 328px at 1366), Wastage the rest; under that,
   under it.
@@ -132,7 +143,8 @@ draw. Each card has its own **Download CSV**:
 ## Staff (D17)
 
 - **Staff performance · 29 Sep – 5 Oct 2026**, with "Tips are those on the
-  payments each person took": #, Staff, Role, Orders, Sales, Average, Tips.
+  payments each person took": #, Staff (initials in a 32px round), Role,
+  Orders, Sales, Average, Tips, the tips in the ink as every other figure.
   By who opened the bill. A guest who ordered for themselves reads "Ordered
   for themselves"; someone gone, "No longer on record".
 - **Removed in error:** each person with what the lines they rang up and
@@ -195,8 +207,13 @@ Discounts, Total, Average bill, and their share.
 - Sorting a table reorders the server's rows; it changes no figure.
 - No chart library: a bar is an element with a height, a ring a conic
   gradient. Each picture says its figures in words for a screen reader.
-- The chart colours are green, terracotta, mustard, in that order, then the
-  quieter inks (tokens.md).
+- The chart colours are the series, `series-1` to `series-6` in order:
+  ink, mustard, then the quieter inks (tokens.md, Charts); a share's bar and
+  the heatmap's tint are the first. A chart never borrows a state's colour.
+  Bars that take the series in turn stand on the card's white with no track
+  under them: the fourth would all but vanish on the sunken well.
+- The tables are the back office's (`shared/ui/table.ts`): 44px rows, 13px
+  cells; a cell of two lines (Corrections' people) is at a label's height.
 - One download at a time.
 - The range is not in the address: a reload returns to seven days.
 

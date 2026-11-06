@@ -8,14 +8,13 @@
 // CSV (ADR-119). What sold, in full, and the stock are on Items and inventory
 // (D16); who sold it is on Staff (D17).
 
-import { BanknoteIcon, ReceiptTextIcon, TagIcon, UsersIcon } from "lucide-react";
 import type { ReportSheet, SalesReport } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { change } from "../dashboard/dashboard-logic";
+import { ChangeLine, Figure } from "../dashboard/Figure";
 import { Panel } from "../dashboard/Panel";
-import { ChangeNote, StatTile } from "./StatTile";
-import { beforeText } from "./overview-logic";
+import { beforeText, compareNote } from "./overview-logic";
 import { useReportRange } from "./report-range";
 import { ReportState } from "./ReportState";
 import { CategoryRing, OrderTypes, PaymentBars, SalesTrend, ServiceLegend, TopSelling } from "./SalesCharts";
@@ -74,7 +73,7 @@ export function SalesScreen() {
             </Panel>
           </div>
 
-          <h2 className="mt-4 text-meta font-bold uppercase text-fg-faint">In detail</h2>
+          <h2 className="mt-4 text-meta font-semibold uppercase text-fg-muted">In detail</h2>
           <div className="flex max-w-6xl flex-col gap-6">
             <Headline report={shown} csv={csv("summary")} />
             <OverTime report={shown} csv={csv("over_time")} />
@@ -101,28 +100,33 @@ interface FiguresProps {
   against: string;
 }
 
-/** The four figures along the top (D15): sales, orders, the average order and the guests. */
+/**
+ * The four figures along the top (D15): sales, orders, the average order and
+ * the guests, drawn as the dashboard's are (Phase 19 Task 18c3): no icon in a
+ * tinted round, the number is the thing.
+ */
 function Figures({ report, prior, against }: FiguresProps) {
   const now = report.totals.sales;
   const then = prior?.totals.sales ?? null;
   const average = averageBill(now.total, now.bills);
   const priorAverage = then ? averageBill(then.total, then.bills) : null;
-  const note = (today: number, before: number | undefined) => before !== undefined && <ChangeNote change={change(today, before)} against={against} />;
+  // Beside the days before only once they are read.
+  const note = (today: number, before: number | undefined) => before !== undefined && <ChangeLine note={compareNote(change(today, before), against)} />;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <StatTile icon={BanknoteIcon} tone="success" label="Total sales" featured note={note(now.total.minor, then?.total.minor)}>
+      <Figure label="Total sales" note={note(now.total.minor, then?.total.minor)}>
         <Money amount={now.total} variant="total" />
-      </StatTile>
-      <StatTile icon={ReceiptTextIcon} tone="attention" label="Total orders" note={note(now.bills, then?.bills)}>
+      </Figure>
+      <Figure label="Total orders" note={note(now.bills, then?.bills)}>
         {now.bills}
-      </StatTile>
-      <StatTile icon={TagIcon} tone="warning" label="Average order value" note={average && note(average.minor, then ? (priorAverage?.minor ?? 0) : undefined)}>
-        {average ? <Money amount={average} variant="total" /> : <span className="font-sans text-lg font-normal text-fg-muted">No bills</span>}
-      </StatTile>
-      <StatTile icon={UsersIcon} tone="info" label="Total guests" note={note(now.covers, then?.covers)}>
+      </Figure>
+      <Figure label="Average order value" note={average && note(average.minor, then ? (priorAverage?.minor ?? 0) : undefined)}>
+        {average ? <Money amount={average} variant="total" /> : <span className="text-lg font-normal text-fg-muted">No bills</span>}
+      </Figure>
+      <Figure label="Total guests" note={note(now.covers, then?.covers)}>
         {now.covers}
-      </StatTile>
+      </Figure>
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function Corrections({ range }: { range: SalesRange }) {
   return (
     <section aria-label="Corrections" aria-busy={stale} className={cx("flex flex-col gap-6", stale && "opacity-40")}>
       <div>
-        <h2 className="font-serif text-xl">Corrections</h2>
+        <h2 className="font-title text-xl">Corrections</h2>
         {data && (
           <p className="mt-1 text-base">
             {count(data.total.count)} {data.total.count === 1 ? "correction" : "corrections"} worth <Money amount={data.total.amount} />
@@ -151,8 +151,9 @@ function People({ label, heading, nobody, rows, analysis }: PeopleProps) {
     {
       id: "person",
       header: heading,
+      // Two lines at a label's height, as Audit's (Phase 19 Task 18b3).
       cell: (p) => (
-        <span className="flex flex-col">
+        <span className="flex flex-col leading-tight">
           {who(p)}
           <span className="text-fg-3">{kindsText(p.kinds)}</span>
         </span>

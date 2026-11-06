@@ -7,7 +7,7 @@ import { ChevronDownIcon, DownloadIcon, FileSpreadsheetIcon, ListChecksIcon, Tag
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
 import { cx } from "../../../shared/ui/cx";
 import { buttonClass } from "../../../shared/ui/Button";
-import { headPanel } from "../sales/RangePill";
+import { headPanel } from "../sales/RangeButton";
 import type { CsvFile } from "../sales/use-csv-download";
 import { exportPath } from "./import-logic";
 

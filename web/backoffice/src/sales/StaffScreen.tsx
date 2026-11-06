@@ -11,6 +11,7 @@ import type { SalesReport } from "../../../shared/api-types";
 import { initials, roleText } from "../../../shared/auth/format";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { Nothing, Panel } from "../dashboard/Panel";
 import { rangeText } from "./overview-logic";
 import { useReportRange } from "./report-range";
@@ -54,7 +55,7 @@ export function StaffScreen() {
             </Panel>
           </div>
 
-          <h2 className="mt-4 text-meta font-bold uppercase text-fg-faint">In detail</h2>
+          <h2 className="mt-4 text-meta font-semibold uppercase text-fg-muted">In detail</h2>
           <div className="flex max-w-6xl flex-col gap-6">
             <WhoSold report={shown} csv={button(staffCsv, stale)} />
           </div>
@@ -64,11 +65,13 @@ export function StaffScreen() {
   );
 }
 
-const head = "pb-2.5 text-meta font-bold uppercase text-fg-muted";
+// Inside the card's padding: the table's first and last cells meet it, not the card's edge.
+const edge = "first:pl-0 last:pr-0";
 
+/** Their initials in a round: 32px, inside a row of 44. */
 function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-round bg-raised-high text-sm font-bold text-fg-2">
+    <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-round bg-raised-high text-sm font-semibold text-fg-2">
       {initials(name) || "?"}
     </span>
   );
@@ -79,50 +82,53 @@ function Performance({ report }: { report: SalesReport }) {
   if (rows.length === 0) return <Nothing>Nobody opened a bill or took a tip in these days.</Nothing>;
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-160 text-base">
+      <table aria-label="Staff performance" className={cx(tableClass, "min-w-160")}>
         <thead>
-          <tr className="border-b border-line text-left">
-            <th scope="col" className={cx(head, "w-8")}>
+          <tr className="border-b border-line">
+            <th scope="col" className={cx(headCellClass(), edge, "w-8")}>
               #
             </th>
-            <th scope="col" className={head}>
+            <th scope="col" className={cx(headCellClass(), edge)}>
               Staff
             </th>
-            <th scope="col" className={head}>
+            <th scope="col" className={cx(headCellClass(), edge)}>
               Role
             </th>
-            <th scope="col" className={cx(head, "text-right")}>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
               Orders
             </th>
-            <th scope="col" className={cx(head, "text-right")}>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
               Sales
             </th>
-            <th scope="col" className={cx(head, "text-right")}>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
               Average
             </th>
-            <th scope="col" className={cx(head, "text-right")}>
+            <th scope="col" className={cx(headCellClass("right"), edge)}>
               Tips
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((s, i) => (
-            <tr key={s.id} className="border-b border-line-soft last:border-b-0">
-              <td className="py-3 font-mono tabular-nums text-fg-muted">{i + 1}</td>
-              <td className="py-3">
-                <span className="flex items-center gap-2.5">
+            <tr key={s.id} className={rowClass}>
+              <td className={cx(cellClass, edge, "text-fg-muted")}>{i + 1}</td>
+              {/* Its own padding: the 32px avatar with the cell's 6px above and below would make the row 45. */}
+              <td className={cx("px-3 py-1", edge)}>
+                <span className="flex items-center gap-2 font-semibold">
                   <Avatar name={s.name} />
-                  <strong>{s.name}</strong>
+                  {s.name}
                 </span>
               </td>
-              <td className="py-3 text-fg-2">{s.guest ? "Ordered for themselves" : s.role ? roleText(s.role) : "No longer on record"}</td>
-              <td className="py-3 text-right font-mono tabular-nums">{s.bills}</td>
-              <td className="py-3 text-right">
-                <Money amount={s.sales} className="font-bold" />
+              <td className={cx(cellClass, edge, "text-fg-2")}>{s.guest ? "Ordered for themselves" : s.role ? roleText(s.role) : "No longer on record"}</td>
+              <td className={cx(cellClass, edge, numericClass)}>{s.bills}</td>
+              <td className={cx(cellClass, edge, numericClass)}>
+                <Money amount={s.sales} className="font-semibold" />
               </td>
-              <td className="py-3 text-right">{s.average ? <Money amount={s.average} /> : <span className="text-sm text-fg-muted">No bills</span>}</td>
-              <td className="py-3 text-right">
-                <Money amount={s.tips} className="font-bold text-chip-warning-fg" />
+              <td className={cx(cellClass, edge, numericClass)}>
+                {s.average ? <Money amount={s.average} /> : <span className="text-fg-muted">No bills</span>}
+              </td>
+              <td className={cx(cellClass, edge, numericClass)}>
+                <Money amount={s.tips} />
               </td>
             </tr>
           ))}
@@ -132,7 +138,8 @@ function Performance({ report }: { report: SalesReport }) {
   );
 }
 
-const row = "flex items-center gap-3 border-b border-line-soft py-2.5 last:border-b-0";
+// A row of 44, as the tables' are.
+const row = "flex min-h-11 items-center gap-3 border-b border-line-soft py-1.5 last:border-b-0";
 
 function Removed({ report }: { report: SalesReport }) {
   const rows = removedLines(report.totals.removed, report.names);
@@ -144,8 +151,8 @@ function Removed({ report }: { report: SalesReport }) {
           <li key={r.id} className={row}>
             <Avatar name={r.name} />
             <span className="min-w-0 flex-1 truncate text-base font-semibold">{r.name}</span>
-            <span className="shrink-0 font-mono text-sm tabular-nums text-fg-muted">{linesText(r.count)}</span>
-            <Money amount={r.amount} className="w-28 shrink-0 font-bold" />
+            <span className="shrink-0 text-sm text-fg-muted">{linesText(r.count)}</span>
+            <Money amount={r.amount} className="w-28 shrink-0 font-semibold" />
           </li>
         ))}
       </ul>

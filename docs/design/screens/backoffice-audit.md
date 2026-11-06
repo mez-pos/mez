@@ -3,8 +3,8 @@
 Every void, comp, discount, refund, payment void and reopen: who did it, who
 let it through, why, and what it was worth. Built in phase 10 (ADR-117) and
 given the reports' head in the rebuild's Task 16k (ADR-195).
-`web/backoffice/src/audit/AuditScreen.tsx`, `audit-logic.ts`; the range pill
-is `sales/RangePill.tsx`. Section **Audit**, path `/audit`, `reports.view`,
+`web/backoffice/src/audit/AuditScreen.tsx`, `audit-logic.ts`; the range
+button is `sales/RangeButton.tsx` (a button since Phase 19 Task 18c3). Section **Audit**, path `/audit`, `reports.view`,
 keys `g a`. It has its own entry in the sidebar so it is never buried.
 
 ## Purpose
@@ -18,7 +18,7 @@ Inside the frame (`backoffice-shell.md`).
 
 - **The head:** "Audit" at 24px in Geist (ADR-470), and under it "Every correction to a
   bill, from the record. Amounts are what the bill itself used." At the
-  right, **the range** as one pill, as on the reports: the quick ranges,
+  right, **the range** as one button, as on the reports: the quick ranges,
   From and To, and "Both are trading days. A trading day runs 4:00 AM to
   4:00 AM.", the venue's own day start (ADR-385). The last seven trading
   days on the venue's clock, today included, to start; each row's time is

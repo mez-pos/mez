@@ -4,6 +4,7 @@ import {
   beforeText,
   byBills,
   byTotal,
+  compareNote,
   insightText,
   namedBars,
   othersKey,
@@ -203,5 +204,18 @@ describe("ringGradient", () => {
   });
   it("repeats the last colour when it runs out", () => {
     expect(ringGradient([{ percent: 50 }, { percent: 50 }], ["a"])).toBe("conic-gradient(a 0% 50%, a 50% 100%)");
+  });
+});
+
+describe("compareNote", () => {
+  it("says the change in words, with the direction for its arrow", () => {
+    expect(compareNote({ direction: "up", percent: 12 }, "the 7 days before")).toEqual({ direction: "up", text: "Up 12% on the 7 days before" });
+    expect(compareNote({ direction: "down", percent: 4 }, "the day before")).toEqual({ direction: "down", text: "Down 4% on the day before" });
+  });
+  it("says a figure held level", () => {
+    expect(compareNote({ direction: "same", percent: 0 }, "the 7 days before")).toEqual({ direction: "same", text: "Same as the 7 days before" });
+  });
+  it("has no arrow where the days before had nothing", () => {
+    expect(compareNote(null, "the 7 days before")).toEqual({ direction: null, text: "Nothing before to compare" });
   });
 });
