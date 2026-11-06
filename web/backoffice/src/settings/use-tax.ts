@@ -2,13 +2,15 @@
 // (docs/design/screens/backoffice-settings.md). Every change answers with its
 // part as it now stands, which replaces the cache, so a form shows what the
 // server holds and not what was typed. A tax class change also moves the menu
-// version: the stream tells the menu editor, which reads again.
+// version: the stream tells the menu editor, which reads again while it is
+// open; every write here also marks the editor's read stale, so Menu opened
+// after it has the new class and the HSN rule (query-keys.ts, Phase 19 Task
+// 18b1).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { NumberingRequest, NumberingResponse, TaxClassRequest, TaxSettingsRequest, TaxSettingsResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
-
-export const taxKey = ["settings", "tax"] as const;
+import { menuEditorKey, taxKey } from "../query-keys";
 export const numberingKey = ["settings", "numbering"] as const;
 
 export interface TaxApi {
@@ -34,6 +36,7 @@ export function useTax(): TaxApi {
   });
   const keep = (next: TaxSettingsResponse): TaxSettingsResponse => {
     queryClient.setQueryData(taxKey, next);
+    void queryClient.invalidateQueries({ queryKey: menuEditorKey });
     return next;
   };
 

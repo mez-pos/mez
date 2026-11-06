@@ -10,15 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Settings at the new density** (ADR-475, Phase 19 Task 18b1;
+  2026-11-06). Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy
+  of the demo venue: every section's head and first cards, "Saved" in
+  green, a tax class added here in the item editor, an HSN code given in
+  Menu leaving the list. A tax class added in Settings no longer waits
+  for a reload to reach the item editor (ADR-474's entry below). **Left
+  as it is:** Open on's seven rows of 48px time fields; each card's Save
+  is ink, shut until there is something to save, so a section of three
+  cards has three. **Not seen:** a mirror's Settings, the backup failing
+  or starting (its chip in danger and info), Back up now, a logo chosen
+  or removed ("Kept" in green), payments arriving through a gateway, the
+  VAT and US sales tax profiles, and the receipt preview past its first
+  screen, and an item's name too long for its button. An HSN code given on
+  another back office reaches this one's list on a reload.
+
 - **Menu at the new density** (ADR-474, Phase 19 Task 18a1; 2026-11-06).
   Seen at 1366x768, 1024x768 and 1920x1080 on a scratch copy of the demo
   venue: the items view, Choices, Stations and courses, the prices
   dialog's first step, the photo line both ways and its link with and
-  without a draft, a sold-out row at 44px. **Left as it is:** a tax class added in Settings, or a
-  change of tax profile, reaches the item editor only on a reload (its
-  read never goes stale and its notice is heard only while Menu is open;
-  the till's settings now mark it stale, the tax saves do not: Task 18b);
-  at 1024 wide the editor begins under the two lists, below a 768-tall
+  without a draft, a sold-out row at 44px. **Left as it is:** at 1024 wide the editor begins under the two lists, below a 768-tall
   screen (TECH-17); the editor's Choices offered rows keep 48px buttons;
   the till's sold-out chip on a tile still sets its padding beside the
   chip's own (ItemGrid), where the chip now has a `row` size; Sales

@@ -25,8 +25,8 @@ export function BackupSection({ onDirty }: BackupSectionProps) {
 
 function MirrorBackup() {
   return (
-    <Card padding="lg" className="min-w-0 flex-1 md:p-8">
-      <h2 className="font-serif text-xl">Backup</h2>
+    <Card padding="lg" className="min-w-0 flex-1">
+      <h2 className="font-title text-xl">Backup</h2>
       <p className="mt-1 max-w-prose text-base text-fg-2">
         What you are reading is the venue's backup. The time at the top of the page is when the venue last added to it.
       </p>

@@ -4,22 +4,15 @@
 
 import { useState } from "react";
 import type { BackupResponse, BackupState } from "../../../shared/api-types";
-import { Button, Card, type ChipTone } from "../../../shared/ui";
+import { Button, Card } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { chipClass } from "../../../shared/ui/StatusChip";
 import { useAway } from "../../../shared/use-realtime";
 import { clockText } from "../../../shared/venue-text";
 import { backUpNowProblem, backupStanding, destinationText } from "./backup-logic";
 
-// The status chip's tones (StatusChip.tsx). That chip takes a status from a
-// vocabulary of the floor's and the kitchen's; this is neither.
-const tones: Record<ChipTone, string> = {
-  neutral: "bg-chip-neutral-bg border-chip-neutral-border text-chip-neutral-fg",
-  success: "bg-chip-success-bg border-chip-success-border text-chip-success-fg",
-  warning: "bg-chip-warning-bg border-chip-warning-border text-chip-warning-fg",
-  danger: "bg-chip-danger-bg border-chip-danger-border text-chip-danger-fg",
-  info: "bg-chip-info-bg border-chip-info-border text-chip-info-fg",
-  ink: "bg-raised border-fg text-fg",
-};
+// The chip is the status chip's look (chipClass): StatusChip itself takes a
+// status from a vocabulary of status.ts, and the backup's words are its own.
 
 export interface BackupStatusCardProps {
   backup: BackupResponse;
@@ -51,18 +44,13 @@ export function BackupStatusCard({ backup, onBackUpNow }: BackupStatusCardProps)
   };
 
   return (
-    <Card padding="lg" className="min-w-0 md:p-8">
-      <h2 className="font-serif text-xl">How the backup is doing</h2>
+    <Card padding="lg" className="min-w-0">
+      <h2 className="font-title text-xl">How the backup is doing</h2>
       <p className="mt-1 text-base text-fg-2">A second copy of everything the venue has sold, kept somewhere other than this computer.</p>
 
       <div className="mt-6 flex max-w-xl flex-col gap-4">
         <div role="status" className="flex flex-col gap-2">
-          <span
-            className={cx(
-              "inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-pill border px-3 py-1 text-sm font-semibold",
-              tones[standing.tone],
-            )}
-          >
+          <span className={cx(chipClass(standing.tone), "self-start")}>
             <span aria-hidden="true" className="size-1.5 shrink-0 rounded-round bg-current" />
             {standing.word}
           </span>
@@ -71,15 +59,15 @@ export function BackupStatusCard({ backup, onBackUpNow }: BackupStatusCardProps)
 
         {standing.reason && (
           <div className="rounded border border-line bg-sunken p-4">
-            <p className="text-meta font-bold uppercase text-fg-faint">What mez was told</p>
-            <p className="mt-1 wrap-break-word font-mono text-sm text-fg-2">{standing.reason}</p>
+            <p className="text-meta font-semibold uppercase text-fg-muted">What mez was told</p>
+            <p className="mt-1 wrap-break-word text-sm text-fg-2">{standing.reason}</p>
           </div>
         )}
         {standing.lastGood && <p className="text-base text-fg-2">{standing.lastGood}</p>}
 
         {where && (
           <p className="text-base text-fg-2">
-            Saved destination: <span className="break-all font-mono text-fg">{where}</span>
+            Saved destination: <span className="break-all font-semibold text-fg">{where}</span>
           </p>
         )}
 
@@ -101,7 +89,7 @@ export function BackupStatusCard({ backup, onBackUpNow }: BackupStatusCardProps)
           </Button>
           {asked.state === "busy" && <p className="text-base text-fg-2">This can take up to half a minute.</p>}
           {asked.state === "done" && asked.at === now && now === "ok" && (
-            <p role="status" className="text-base font-semibold text-accent-text">
+            <p role="status" className="text-base font-semibold text-success">
               Everything is at the destination.
             </p>
           )}

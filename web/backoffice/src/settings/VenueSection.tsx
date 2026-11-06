@@ -115,7 +115,7 @@ export function VenueSection({ venue, onSave, onDirty }: VenueSectionProps) {
       </Field>
       <div className="flex flex-col gap-1.5">
         <p className="text-base font-semibold">Currency</p>
-        <p className="font-mono text-lg" data-testid="venue-currency">
+        <p className="text-lg font-semibold" data-testid="venue-currency">
           {venue.currency}
         </p>
         <p className="text-sm text-fg-muted">Cannot be changed: every amount recorded would change what it means.</p>

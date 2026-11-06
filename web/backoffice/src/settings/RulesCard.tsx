@@ -66,7 +66,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
             id={id}
             {...aria}
             type="time"
-            className={`${inputClass} max-w-40 font-mono`}
+            className={`${inputClass} max-w-40 tabular-nums`}
             value={form.dayStart}
             disabled={busy}
             onChange={(e) => set({ dayStart: e.target.value })}
@@ -93,7 +93,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
                 <input
                   type="time"
                   aria-label={`${label} opens at`}
-                  className={`${inputClass} max-w-32 font-mono`}
+                  className={`${inputClass} max-w-32 tabular-nums`}
                   value={day.open}
                   disabled={day.closed}
                   onChange={(e) => setDay(key, { ...day, open: e.target.value })}
@@ -102,7 +102,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
                 <input
                   type="time"
                   aria-label={`${label} closes at`}
-                  className={`${inputClass} max-w-32 font-mono`}
+                  className={`${inputClass} max-w-32 tabular-nums`}
                   value={day.close}
                   disabled={day.closed}
                   onChange={(e) => setDay(key, { ...day, close: e.target.value })}
@@ -132,7 +132,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
           <input
             id={id}
             {...aria}
-            className={`${inputClass} max-w-40 font-mono`}
+            className={`${inputClass} max-w-40 tabular-nums`}
             value={form.variance}
             disabled={busy}
             inputMode="decimal"
@@ -155,7 +155,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
                 </label>
                 <input
                   id={`weight-${role}`}
-                  className={`${inputClass} max-w-24 font-mono`}
+                  className={`${inputClass} max-w-24 tabular-nums`}
                   value={form.weights[role] ?? ""}
                   placeholder="1"
                   inputMode="numeric"
@@ -185,7 +185,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
           <input
             id={id}
             {...aria}
-            className={`${inputClass} max-w-28 font-mono`}
+            className={`${inputClass} max-w-28 tabular-nums`}
             value={form.tipMax}
             disabled={busy}
             inputMode="numeric"
@@ -204,7 +204,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
           <input
             id={id}
             {...aria}
-            className={`${inputClass} max-w-28 font-mono`}
+            className={`${inputClass} max-w-28 tabular-nums`}
             value={form.lateMinutes}
             disabled={busy}
             inputMode="numeric"

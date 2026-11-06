@@ -7,7 +7,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TillSettingsRequest, TillSettingsResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
-import { menuEditorKey } from "../menu/use-menu-editor";
+import { menuEditorKey } from "../query-keys";
 
 const tillKey = ["settings", "till"] as const;
 

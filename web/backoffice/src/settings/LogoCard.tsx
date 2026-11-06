@@ -51,8 +51,8 @@ export function LogoCard({ logo, api }: LogoCardProps) {
   };
 
   return (
-    <Card padding="lg" className="min-w-0 flex-1 md:p-8">
-      <h2 className="font-serif text-xl">Logo</h2>
+    <Card padding="lg" className="min-w-0 flex-1">
+      <h2 className="font-title text-xl">Logo</h2>
       <p className="mt-1 max-w-xl text-base text-fg-2">
         Your mark above the venue's name on every receipt, bill and credit note. It prints in black, trimmed to what it draws: light colours do not print, so a
         black version prints best. A picture is kept as soon as you choose it.
@@ -98,7 +98,7 @@ export function LogoCard({ logo, api }: LogoCardProps) {
           )}
         </div>
         {mirror && <OnAMirror />}
-        <p role="status" className="text-base text-accent-text empty:hidden">
+        <p role="status" className="text-base font-semibold text-success empty:hidden">
           {said}
         </p>
         {problem && (

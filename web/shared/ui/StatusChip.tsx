@@ -25,6 +25,17 @@ const solidTones: Partial<Record<ChipTone, string>> = {
 // not merge). `row` fits under a name in a 44px row of the back office.
 const sizes = { md: "px-2 py-1", row: "px-1.5 py-0" } as const;
 
+const shape = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-tight border text-meta font-semibold uppercase";
+
+/**
+ * A chip's look in a tone, for a word that is not a status of status.ts (the
+ * backup's state, whose words are its own). Put a dot before the word, as
+ * StatusChip does: a colour is never alone.
+ */
+export function chipClass(tone: ChipTone, size: keyof typeof sizes = "md"): string {
+  return cx(shape, sizes[size], tones[tone]);
+}
+
 export interface StatusChipProps {
   status: ChipStatus;
   size?: keyof typeof sizes;
@@ -34,14 +45,7 @@ export interface StatusChipProps {
 export function StatusChip({ status, size = "md", className }: StatusChipProps) {
   const { tone, word, struck, solid } = chipSpec(status);
   return (
-    <span
-      className={cx(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-tight border text-meta font-semibold uppercase",
-        sizes[size],
-        (solid && solidTones[tone]) || tones[tone],
-        className,
-      )}
-    >
+    <span className={cx(shape, sizes[size], (solid && solidTones[tone]) || tones[tone], className)}>
       <span aria-hidden="true" className="size-1.5 shrink-0 rounded-round bg-current" />
       <span className={struck ? "line-through" : undefined}>{word}</span>
     </span>

@@ -31,38 +31,39 @@ export function TaxClassesCard({ classes, api }: { classes: TaxClassResponse[]; 
   };
 
   return (
-    <Card padding="lg" className="min-w-0 md:p-8">
+    <Card padding="lg" className="min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl">Tax classes</h2>
+          <h2 className="font-title text-xl">Tax classes</h2>
           <p className="mt-1 text-base text-fg-2">A rate that items share. A new rate is for lines rung up from then on: orders already open keep theirs.</p>
         </div>
         {!mirror && <Button onClick={() => setEditing({ kind: "add" })}>Add a tax class</Button>}
       </div>
 
       {classes.length === 0 ? (
-        <div className="mt-6">
+        <div className="mt-4">
           <EmptyState icon={<InboxIcon />} line={mirror ? "No tax classes yet." : "No tax classes yet. Items need one, so add the first."} />
         </div>
       ) : (
-        <ul className="mt-6 flex max-w-xl flex-col divide-y divide-line-soft border-y border-line-soft">
+        <ul className="mt-4 flex max-w-xl flex-col divide-y divide-line-soft border-y border-line-soft">
           {classes.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+            // 44px, its buttons the back office's 32px (Phase 19 Task 18b1).
+            <li key={c.id} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 py-1.5">
               <div className="min-w-0 flex-1">
                 <p className={c.active ? "text-base font-semibold" : "text-base text-fg-muted line-through"}>{c.name}</p>
                 {!c.active && <p className="text-sm text-fg-muted">Retired</p>}
               </div>
-              <p className="font-mono text-base tabular-nums">{classRateText(c)}</p>
+              <p className="text-base tabular-nums">{classRateText(c)}</p>
               <div hidden={mirror} className="flex gap-2">
-                <Button size="md" disabled={busy !== null} onClick={() => setEditing({ kind: "edit", cls: c })}>
+                <Button size="sm" disabled={busy !== null} onClick={() => setEditing({ kind: "edit", cls: c })}>
                   Edit
                 </Button>
                 {c.active ? (
-                  <Button size="md" variant="danger" disabled={busy !== null} onClick={() => run(c.id, () => api.retireClass(c.id), `${c.name} retired.`)}>
+                  <Button size="sm" variant="danger" disabled={busy !== null} onClick={() => run(c.id, () => api.retireClass(c.id), `${c.name} retired.`)}>
                     Retire
                   </Button>
                 ) : (
-                  <Button size="md" disabled={busy !== null} onClick={() => run(c.id, () => api.restoreClass(c.id), `${c.name} is back.`)}>
+                  <Button size="sm" disabled={busy !== null} onClick={() => run(c.id, () => api.restoreClass(c.id), `${c.name} is back.`)}>
                     Bring back
                   </Button>
                 )}
@@ -156,7 +157,7 @@ function ClassModal({
               <input
                 id={id}
                 {...aria}
-                className={`${inputClass} max-w-32 font-mono`}
+                className={`${inputClass} max-w-32 tabular-nums`}
                 value={form.rate}
                 inputMode="decimal"
                 autoComplete="off"

@@ -1,7 +1,8 @@
 // The menu as the editor reads and writes it (backoffice-menu.md). Every
 // edit answers only an id, so each is followed by a fresh read; the
 // stream's menu_changed does the same, so a second back office follows the
-// first.
+// first. An edit also marks the tax settings' read stale: it lists the items
+// without an HSN code, which an edit here may have given one (query-keys.ts).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -21,9 +22,8 @@ import type {
 } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
+import { menuEditorKey, taxKey } from "../query-keys";
 import type { StationFlow } from "./setup-logic";
-
-export const menuEditorKey = ["menu-editor"] as const;
 
 export interface MenuEditorApi {
   data: MenuEditor | undefined;
@@ -89,6 +89,7 @@ export function useMenuEditor(): MenuEditorApi {
     try {
       return (await send()).id ?? 0;
     } finally {
+      void queryClient.invalidateQueries({ queryKey: taxKey });
       await queryClient.invalidateQueries({ queryKey: menuEditorKey });
     }
   };
@@ -98,6 +99,7 @@ export function useMenuEditor(): MenuEditorApi {
     try {
       return await send();
     } finally {
+      void queryClient.invalidateQueries({ queryKey: taxKey });
       await queryClient.invalidateQueries({ queryKey: menuEditorKey });
     }
   };

@@ -127,7 +127,7 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
       </div>
 
       <div className="flex flex-col gap-3 rounded border border-line bg-sunken p-4">
-        <p className="text-meta font-semibold uppercase text-fg-faint">Preview</p>
+        <p className="text-meta font-semibold uppercase text-fg-muted">Preview</p>
         <Choice
           label="Paper"
           value={paper.key}

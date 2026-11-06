@@ -5,6 +5,7 @@
 import { Link } from "wouter";
 import type { TaxSettingsRequest, TaxSettingsResponse } from "../../../shared/api-types";
 import { Button } from "../../../shared/ui";
+import { buttonClass } from "../../../shared/ui/Button";
 import { Choice, Field, inputClass } from "../FormFields";
 import { SectionCard } from "./SectionCard";
 import {
@@ -87,7 +88,7 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
             <input
               id={id}
               {...aria}
-              className={`${inputClass} font-mono`}
+              className={`${inputClass} tabular-nums`}
               value={form.registrationId}
               disabled={busy}
               autoComplete="off"
@@ -103,7 +104,7 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
             <input
               id={id}
               {...aria}
-              className={`${inputClass} max-w-32 font-mono`}
+              className={`${inputClass} max-w-32 tabular-nums`}
               value={form.stateCode}
               disabled={busy}
               maxLength={2}
@@ -153,7 +154,7 @@ function Jurisdiction({
             />
             <input
               aria-label={`Percent of rate ${i + 1}`}
-              className={`${inputClass} max-w-28 font-mono`}
+              className={`${inputClass} max-w-28 tabular-nums`}
               value={r.rate}
               disabled={disabled}
               placeholder="7.25"
@@ -192,16 +193,14 @@ function WithoutHSN({ tax }: { tax: TaxSettingsResponse }) {
       <p className="mt-1 text-sm text-fg-2">They still sell, but their invoices fall short until each is edited.</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {shown.map((it) => (
-          <li key={it.id}>
-            <Link
-              href={menuItemPath(it.id)}
-              className="inline-flex min-h-tap items-center rounded-pill border border-line-strong bg-raised px-4 text-base text-attention-text underline hover:bg-attention-tint"
-            >
-              {it.name}
+          <li key={it.id} className="max-w-full">
+            {/* A button's one line: a long name is cut short, and said whole in its title. */}
+            <Link href={menuItemPath(it.id)} title={it.name} className={`${buttonClass("secondary", "md")} max-w-full`}>
+              <span className="min-w-0 truncate">{it.name}</span>
             </Link>
           </li>
         ))}
-        {more > 0 && <li className="inline-flex min-h-tap items-center px-2 text-base text-fg-2">and {more} more in the menu</li>}
+        {more > 0 && <li className="inline-flex min-h-10 items-center px-2 text-base text-fg-2">and {more} more in the menu</li>}
       </ul>
     </div>
   );

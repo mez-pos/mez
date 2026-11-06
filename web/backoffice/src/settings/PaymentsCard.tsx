@@ -69,7 +69,7 @@ export function PaymentsCard({ payments, onSave, onDirty }: PaymentsCardProps) {
           <input
             id={id}
             {...aria}
-            className={`${inputClass} font-mono`}
+            className={`${inputClass} tabular-nums`}
             value={form.address}
             disabled={busy}
             autoComplete="off"
@@ -119,7 +119,7 @@ export function PaymentsCard({ payments, onSave, onDirty }: PaymentsCardProps) {
           online.tone === "warning" ? "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg" : "border-line bg-sunken text-fg-2",
         )}
       >
-        <p className={cx("text-base font-semibold", online.tone === "good" && "text-accent-text", online.tone === "none" && "text-fg")}>{online.title}</p>
+        <p className={cx("text-base font-semibold", online.tone === "good" && "text-success", online.tone === "none" && "text-fg")}>{online.title}</p>
         {online.lines.map((line) => (
           <p key={line} className="mt-1 text-base">
             {line}

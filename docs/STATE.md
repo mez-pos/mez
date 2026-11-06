@@ -50,7 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
+**Phase 19, Task 18b1: Settings**, 2026-11-06 (ADR-475), taken before
+18a2 at the owner's word; 18b is split in three (Settings; Devices and
+Printers; Floor and Audit). The rail 44px with the current section in
+ink, card titles 20px, cards 24px in, tax classes as 44px rows, every
+field in Geist, "Saved" and the like in green, the backup's chip in
+every chip's shape (`chipClass`). A tax write marks the menu editor's
+read stale and a menu edit the tax read (`query-keys.ts`), so a class
+added here and an HSN code given in Menu each show without a reload.
+Before it, **Phase 19, Task 18a1: Menu**, 2026-11-06 (ADR-474). 18a is split in
 three, a screen each. The back office's table (`web/shared/ui/table.ts`):
 44px rows, 13px cells, 12px headers, DataTable on it, so Audit's and
 Sales reports' tables have it already; the row's "..." 40px everywhere.
@@ -59,8 +67,6 @@ chosen category in ink, the editor's switch in ink, Add new item and
 Spreadsheet secondary beside Save; the photo field says where a photo
 shows, from `till_photos` in the editor's answer, with the way to the
 till's settings; the file dialogs' shared parts (Inventory's two too).
-Before it, **Phase 19, Task 17c2: a table waiting too long**, 2026-11-06
-(ADR-473), which finished Task 17.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,9 +81,9 @@ shared table classes (`web/shared/ui/table.ts`, ADR-474), no box icon on
 each row, the level's bar in its state's colour, the wastage card without
 its script line, the forms, the history and Recipes; its two file dialogs
 are done. Read the phase file's Task 18a, `docs/design/tokens.md` and
-`backoffice-stock.md`. Taken out of order, at the owner's word: **Task
-18b1: Settings** (18b is split in three: Settings; Devices and Printers;
-Floor and Audit); 18a2 and 18a3 wait.
+`backoffice-stock.md`. 18b1 (Settings) was taken before it at the
+owner's word; 18a2, 18a3, 18b2 (Devices and Printers) and 18b3 (Floor and
+Audit) are open, in whichever order the owner names.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

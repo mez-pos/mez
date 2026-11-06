@@ -95,9 +95,10 @@ function Frame({ section }: { section: SettingsSection }) {
 const sectionIcons: Record<SettingsSectionId, LucideIcon> = { venue: StoreIcon, tax: PercentIcon, shifts: ReceiptTextIcon, backup: DatabaseIcon };
 const relatedIcons: Record<RelatedScreen["id"], LucideIcon> = { printers: PrinterIcon, devices: MonitorSmartphoneIcon, floor: ArmchairIcon };
 
-// The same entries as the shell's navigation: the current one terracotta, a
-// section not built yet muted with Soon, and not a link.
-const entry = "flex min-h-tap items-center gap-3 rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
+// The same entries as the shell's navigation: the current one in ink, a
+// section not built yet muted with Soon, and not a link. 44px, the back
+// office's list height (Phase 19 Task 18b1).
+const entry = "flex min-h-11 items-center gap-3 rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
 
 function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEvent, path: string) => void }) {
   const related = relatedScreens(usePermissions());
@@ -115,7 +116,7 @@ function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEven
                     href={s.path}
                     onClick={(e) => onGo(e, s.path)}
                     aria-current={s.id === current.id ? "page" : undefined}
-                    className={cx(entry, s.id === current.id ? "bg-attention font-semibold text-attention-fg" : "hover:bg-raised-high")}
+                    className={cx(entry, s.id === current.id ? "bg-accent font-semibold text-accent-fg" : "hover:bg-raised-high")}
                   >
                     <Icon aria-hidden="true" size={19} className="shrink-0" />
                     {s.label}
@@ -135,7 +136,7 @@ function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEven
 
       {related.length > 0 && (
         <nav aria-label="Settings on other screens" className="border-t border-line-soft pt-3">
-          <h2 className="px-4 pb-1 text-meta font-bold uppercase text-fg-faint">On their own screens</h2>
+          <h2 className="px-4 pb-1 text-meta font-semibold uppercase text-fg-muted">On their own screens</h2>
           <ul className="flex flex-wrap gap-1 lg:flex-col">
             {related.map((r) => {
               const Icon = relatedIcons[r.id];
@@ -153,7 +154,7 @@ function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEven
       )}
 
       <div className="rounded-card bg-raised-high p-4">
-        <p className="text-sm font-bold">{versionText(version)}</p>
+        <p className="text-sm font-semibold">{versionText(version)}</p>
         <p className="mt-1 text-sm leading-relaxed text-fg-muted">Open source · AGPL-3.0 · self-hosted on your own hardware.</p>
       </div>
     </Card>

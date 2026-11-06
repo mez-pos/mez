@@ -96,7 +96,7 @@ export function NumberingCard({ numbering: n, api, onDirty }: NumberingCardProps
           <input
             id={id}
             {...aria}
-            className={`${inputClass} font-mono`}
+            className={`${inputClass} tabular-nums`}
             value={form.template}
             disabled={busy}
             autoComplete="off"
@@ -140,7 +140,7 @@ export function NumberingCard({ numbering: n, api, onDirty }: NumberingCardProps
           <input
             id={id}
             {...aria}
-            className={`${inputClass} max-w-32 font-mono`}
+            className={`${inputClass} max-w-32 tabular-nums`}
             value={form.step}
             disabled={busy}
             inputMode="decimal"
@@ -174,7 +174,7 @@ function Series(props: {
             <input
               id={id}
               {...aria}
-              className={`${inputClass} font-mono uppercase`}
+              className={`${inputClass} uppercase tabular-nums`}
               value={props.series}
               disabled={props.disabled}
               maxLength={8}
@@ -189,7 +189,7 @@ function Series(props: {
             <input
               id={id}
               {...aria}
-              className={`${inputClass} font-mono`}
+              className={`${inputClass} tabular-nums`}
               value={props.prefix}
               disabled={props.disabled}
               maxLength={8}
@@ -219,7 +219,7 @@ function NextNumbers({ dirty, saved, preview }: { dirty: boolean; saved: Numberi
   }
   return (
     <div className="rounded border border-line bg-sunken p-4">
-      <p className="text-meta font-semibold uppercase text-fg-faint">{heading}</p>
+      <p className="text-meta font-semibold uppercase text-fg-muted">{heading}</p>
       <div aria-live="polite" className="mt-2">
         {body}
       </div>
@@ -231,9 +231,9 @@ function Numbers({ invoice, credit }: { invoice: string; credit: string }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-base">
       <dt className="text-fg-2">Invoice</dt>
-      <dd className="font-mono">{invoice}</dd>
+      <dd className="font-semibold tabular-nums">{invoice}</dd>
       <dt className="text-fg-2">Credit note</dt>
-      <dd className="font-mono">{credit}</dd>
+      <dd className="font-semibold tabular-nums">{credit}</dd>
     </dl>
   );
 }

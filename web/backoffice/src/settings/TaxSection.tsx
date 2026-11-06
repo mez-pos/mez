@@ -21,7 +21,10 @@ export function TaxSection({ onDirty }: TaxSectionProps) {
   const numberingDirty = useCallback((d: boolean) => onDirty("tax-numbering", d), [onDirty]);
 
   const failed = tax.error ?? numbering.error;
-  if (!tax.loading && !numbering.loading && failed !== null && failed !== undefined) {
+  // Only where there is nothing to show: a read again that fails over what
+  // was read keeps the cards, and any draft typed in them. Settings is read
+  // again after a menu edit (query-keys.ts), so that can happen offline.
+  if ((!tax.data || !numbering.data) && !tax.loading && !numbering.loading && failed !== null && failed !== undefined) {
     return (
       <EmptyState
         icon={<InboxIcon />}

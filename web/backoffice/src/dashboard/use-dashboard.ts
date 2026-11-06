@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BackupResponse, DayOrdersResponse, MenuEditor, PrintersResponse, TodayReport, WaitingResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
-import { menuEditorKey } from "../menu/use-menu-editor";
+import { menuEditorKey } from "../query-keys";
 import { printersKey } from "../printers/use-printers";
 
 const everyMinute = 60_000;

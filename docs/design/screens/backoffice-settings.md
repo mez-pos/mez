@@ -20,14 +20,15 @@ on.
 
 ## Layout
 
-Inside the frame (`backoffice-shell.md`). "Settings" in the serif, then a rail
-beside the section open; under 1024px the rail sits above it.
+Inside the frame (`backoffice-shell.md`). "Settings" at 24px in Geist
+(ADR-470), then a rail beside the section open; under 1024px the rail sits
+above it.
 
 - **The rail, a card at the back office's side width** (`w-aside`: 288px at
   1024, 328px at 1366, 380px from 1584; TECH-17):
-  - The sections, an icon and a name each, 48px, the current one the
-    terracotta fill. One not built is muted with a faint **SOON** and is not
-    a link.
+  - The sections, an icon and a name each, 44px, the current one filled
+    in ink (ADR-475). One not built is muted with a faint **SOON** and is
+    not a link.
 
     | Section | Path |
     |---|---|
@@ -42,9 +43,9 @@ beside the section open; under 1024px the rail sits above it.
   - **The version box:** "mez v1.0.0" and "Open source · AGPL-3.0 ·
     self-hosted on your own hardware."
 - **The section**, across the rest: one or more cards, each with its title
-  in the serif, one line saying what it is for, its fields, and a foot with
+  at 20px, one line saying what it is for, its fields, and a foot with
   the state at the left and **Discard** and **Save** (the primary) at the
-  right (`SectionCard`).
+  right (`SectionCard`). A card's padding is 24px at every width.
 
 ### Venue
 
@@ -75,7 +76,7 @@ made at the counter." It reads and saves on its own
 (`GET`/`PUT /api/v1/settings/payments`), so a failure to read it leaves the
 venue's card usable. Fields one across.
 
-- **UPI address**, in the monospace. "Like cafe@okbank: the one on your
+- **UPI address**. "Like cafe@okbank: the one on your
   counter's UPI sticker. Leave empty to offer no UPI on a guest's phone."
   Refused unless it is written like one: "Enter a UPI address like
   cafe@okbank: a name, an @, and the bank's handle."
@@ -180,10 +181,14 @@ classes save at once.
     while any order is open. Settle or void them first."
   - **Items without an HSN**, on a profile that prints one on every line:
     "3 items have no HSN or SAC code. They still sell, but their invoices
-    fall short until each is edited.", each a link to `/menu?item=<id>`; at
-    most eight, then "and N more in the menu".
-- **Tax classes.** A row per class: its name, its rate ("5%", "Exempt"),
-  and **Edit** and **Retire**, or **Bring back** for a retired one. **Add a
+    fall short until each is edited.", each a link to `/menu?item=<id>`
+    drawn as a 40px secondary button; at most eight, then "and N more in
+    the menu". An item given its code in Menu leaves the list without a
+    reload (ADR-475).
+- **Tax classes.** A row per class, 44px: its name, its rate ("5%",
+  "Exempt"), and **Edit** and **Retire**, or **Bring back** for a retired
+  one, each 32px. A class added, changed or retired here is in the item
+  editor's Tax class without a reload (ADR-475). **Add a
   tax class** opens a modal: name; "Charged at a rate" or "Exempt"; the rate
   ("The whole rate, like 5 or 12. Under GST it is split in half into CGST
   and SGST on the invoice."). A retire is refused while items still charge
@@ -308,7 +313,9 @@ All need `settings.edit`.
   (`image/png` or `image/jpeg`), and `DELETE`; each answers with the
   receipt.
 - Each write answers with its section as it now stands, which replaces the
-  cache.
+  cache. A tax write marks the menu editor's read stale, and a menu edit
+  the tax read, so each screen opened after the other's save shows it
+  (`query-keys.ts`, ADR-475).
 
 ## States
 
@@ -334,7 +341,8 @@ first is true now and the second is what the owner is typing.
 sold, kept somewhere other than this computer." Read again every 15
 seconds while the section is open.
 
-- A chip, colour and a word, and one sentence under it:
+- A chip, colour and a word, in the shape every chip has (8px corners,
+  the 12px capitals; ADR-475), and one sentence under it:
 
   | State | Chip | Sentence |
   |---|---|---|
@@ -343,7 +351,7 @@ seconds while the section is open.
   | `ok` | **Backing up**, success | "Everything is at the destination, as of 14:02." (the venue's clock, from `last_synced_at`) |
   | `failing` | **Not backing up**, danger | "The backup is not reaching its destination. Sales carry on, and are copied when it does." Then the server's reason, in a sunken box, as it came. Then "It last had everything at 14:02." when it ever did. |
 
-- **Where:** the saved destination in mono, the folder or
+- **Where:** the saved destination, the folder or
   `s3://bucket/path`, when there is one.
 - **Restart owed** (`restart_needed`), a warning box: "The destination
   below is saved and not yet in use. mez is still backing up to the one
@@ -360,18 +368,18 @@ small note there, and keeps the setting only if it could." A `SectionCard`.
 
 - **Back up to**, three choices: **Nowhere**, **A folder**, **A bucket**.
 - **A folder:**
-  - **Folder**, mono. "Written in full, like D:\mez-backup or
+  - **Folder**. "Written in full, like D:\mez-backup or
     \\nas\backups\cafe. On another disk, a USB drive or a network share:
     a folder on this computer's own disk is lost with it."
 - **A bucket** (Amazon S3, Cloudflare R2, or anything that speaks S3):
-  - **Bucket**, mono. "The bucket's name."
-  - **Folder in the bucket**, mono. "Leave empty to use mez."
-  - **Endpoint**, mono. "For Cloudflare R2 and other services, their
+  - **Bucket**. "The bucket's name."
+  - **Folder in the bucket**. "Leave empty to use mez."
+  - **Endpoint**. "For Cloudflare R2 and other services, their
     address, like https://account.r2.cloudflarestorage.com. Leave empty
     for Amazon S3."
-  - **Region**, mono. "Amazon S3 needs it, like ap-south-1. Others can
+  - **Region**. "Amazon S3 needs it, like ap-south-1. Others can
     leave it empty."
-  - **Access key ID**, mono.
+  - **Access key ID**.
   - **Secret access key**, a password field. The secret is never sent to
     this screen. With one saved (`secret_set`) and the bucket, endpoint,
     region and key id as they were, it is empty with the placeholder
@@ -404,8 +412,11 @@ design's guess at a backup that was not yet built.
 
 ## Constraints
 
-- One primary per card: **Save**. Nothing else is green.
-- Every control 48px, form controls 16px.
+- One primary per card: **Save**, in ink, shut until there is something
+  to save. Green says what went well: **Saved**, "Everything is at the
+  destination.", a logo kept, payments arriving.
+- Every control 48px, form controls 16px; a button inside a list's 44px
+  row is 32px.
 - Errors in words under the field; the currency is shown, never edited.
 - A save reaches an order screen when it next reads the venue, at its next
   sign-in or reload.

@@ -538,13 +538,13 @@ touches it builds that repository too.
   some 4,900 lines, each checked at three sizes. The kitchen thresholds
   are on Menu's stations card (Task 13c1), at the new density since 18a1
   (ADR-474); the receipt fields are Settings' and the printers form's.
-  - [ ] **18b1 - Settings.** The rail and every section (Venue with its
+  - [x] **18b1 - Settings.** The rail and every section (Venue with its
     payments and On the till, Tax and numbering, Shift, tips and receipt
     with the receipt's fields, logo and preview where Task 15 put them,
     Backup) at the new density, with no retired role left in
     `settings/`; the tax saves marking the menu editor's read stale, as
     the till's do since 18a1, so a tax class added here is in the item
-    editor without a reload.
+    editor without a reload. **Done 2026-11-06 (ADR-475).**
   - [ ] **18b2 - Devices and Printers.** Both tables on the shared table
     classes (ADR-474), their forms (the printer's paper of 80mm at 42
     columns where Task 15b2 put it) and pairing; no retired role left in

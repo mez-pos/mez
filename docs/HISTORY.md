@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 17c2: a table waiting too long**, 2026-11-06 (ADR-473),
+which finished Task 17. `GET /api/v1/orders/waiting`: the orders with a
+ticket in the kitchen past its station's own late minutes, at a station
+seen to put a ticket on the pass in the last week (a print-only one is
+never timed), sent since the trading day began; and its row in Needs
+attention, "Table 3 has waited 37 minutes" over where the rest of the
+order is, after a printer, opening nothing.
+
 **Phase 19, Task 17c1: Needs attention**, 2026-11-05 (ADR-472). In the
 dashboard's narrow column, in place of Low stock alerts: a printer not
 answering (its last failure after its last print), the backup off or

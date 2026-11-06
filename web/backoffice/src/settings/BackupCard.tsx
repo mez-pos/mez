@@ -16,7 +16,8 @@ export interface BackupCardProps {
   onDirty: (dirty: boolean) => void;
 }
 
-const mono = `${inputClass} font-mono`;
+// Written exactly as typed: no capital, no correction, no fill.
+const verbatimField = inputClass;
 // What a path, a name or a key must not have done to it by a keyboard.
 const verbatim = { autoComplete: "off", autoCapitalize: "none", autoCorrect: "off", spellCheck: false } as const;
 
@@ -65,7 +66,15 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
           error={d.on("folder")}
         >
           {(id, aria) => (
-            <input id={id} {...aria} className={mono} value={form.folder} disabled={busy} {...verbatim} onChange={(e) => set({ folder: e.target.value })} />
+            <input
+              id={id}
+              {...aria}
+              className={verbatimField}
+              value={form.folder}
+              disabled={busy}
+              {...verbatim}
+              onChange={(e) => set({ folder: e.target.value })}
+            />
           )}
         </Field>
       )}
@@ -75,7 +84,15 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
           <p className="text-base text-fg-2">Amazon S3, Cloudflare R2, or any other service that speaks S3.</p>
           <Field label="Bucket" hint="The bucket's name." error={d.on("bucket")}>
             {(id, aria) => (
-              <input id={id} {...aria} className={mono} value={form.bucket} disabled={busy} {...verbatim} onChange={(e) => set({ bucket: e.target.value })} />
+              <input
+                id={id}
+                {...aria}
+                className={verbatimField}
+                value={form.bucket}
+                disabled={busy}
+                {...verbatim}
+                onChange={(e) => set({ bucket: e.target.value })}
+              />
             )}
           </Field>
           <Field label="Folder in the bucket" hint="Leave empty to use mez." error={d.on("path")}>
@@ -83,7 +100,7 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
               <input
                 id={id}
                 {...aria}
-                className={mono}
+                className={verbatimField}
                 value={form.path}
                 placeholder="mez"
                 disabled={busy}
@@ -101,7 +118,7 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
               <input
                 id={id}
                 {...aria}
-                className={mono}
+                className={verbatimField}
                 value={form.endpoint}
                 disabled={busy}
                 inputMode="url"
@@ -112,7 +129,15 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
           </Field>
           <Field label="Region" hint="Amazon S3 needs it, like ap-south-1. Others can leave it empty." error={d.on("region")}>
             {(id, aria) => (
-              <input id={id} {...aria} className={mono} value={form.region} disabled={busy} {...verbatim} onChange={(e) => set({ region: e.target.value })} />
+              <input
+                id={id}
+                {...aria}
+                className={verbatimField}
+                value={form.region}
+                disabled={busy}
+                {...verbatim}
+                onChange={(e) => set({ region: e.target.value })}
+              />
             )}
           </Field>
           <Field label="Access key ID" error={d.on("access_key_id")}>
@@ -120,7 +145,7 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
               <input
                 id={id}
                 {...aria}
-                className={mono}
+                className={verbatimField}
                 value={form.accessKeyId}
                 disabled={busy}
                 {...verbatim}
@@ -142,7 +167,7 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
                 id={id}
                 {...aria}
                 type="password"
-                className={mono}
+                className={verbatimField}
                 value={form.secret}
                 placeholder={kept ? "Saved. Leave empty to keep it." : undefined}
                 disabled={busy}

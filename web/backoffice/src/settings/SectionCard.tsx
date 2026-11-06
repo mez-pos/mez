@@ -59,22 +59,19 @@ export function SectionCard({
   const state = busy ? "Saving" : dirty ? "Unsaved changes" : saved ? "Saved" : "";
 
   return (
-    <Card padding="lg" className="min-w-0 flex-1 md:p-8">
+    <Card padding="lg" className="min-w-0 flex-1">
       <form onSubmit={submit} noValidate>
-        <h2 className="font-serif text-xl">{title}</h2>
+        <h2 className="font-title text-xl">{title}</h2>
         <p className="mt-1 text-base text-fg-2">{description}</p>
         {/* A fieldset, so that disabling it disables every field a section brings, whatever they are. */}
-        <fieldset disabled={readOnly} className={columns === 2 ? "mt-6 grid max-w-4xl gap-5 sm:grid-cols-2" : "mt-6 flex max-w-xl flex-col gap-5"}>
+        <fieldset disabled={readOnly} className={columns === 2 ? "mt-6 grid max-w-4xl gap-4 sm:grid-cols-2" : "mt-6 flex max-w-xl flex-col gap-4"}>
           {children}
         </fieldset>
         {mirror && <OnAMirror className="mt-8 border-t border-line pt-6" />}
         {readOnly && !mirror && <AtTheVenue className="mt-8 border-t border-line pt-6">This is changed at the venue.</AtTheVenue>}
         <div hidden={readOnly} className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <div className="flex min-h-tap flex-col justify-center">
-            <p
-              role="status"
-              className={saved && !dirty && !busy ? "flex items-center gap-1.5 text-base font-semibold text-accent-text" : "text-base text-fg-2"}
-            >
+            <p role="status" className={saved && !dirty && !busy ? "flex items-center gap-1.5 text-base font-semibold text-success" : "text-base text-fg-2"}>
               {saved && !dirty && !busy && <Check />}
               {state}
             </p>
