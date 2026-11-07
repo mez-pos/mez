@@ -24,14 +24,10 @@ interface ServiceControlProps {
   value: ServiceType;
   locked: boolean;
   onChange: (next: ServiceType) => void;
-  /** Wider buttons, for a bar with room: the waiter's top bar (T02). */
-  roomy?: boolean;
 }
 
-export function ServiceControl({ value, locked, onChange, roomy = false }: ServiceControlProps) {
+export function ServiceControl({ value, locked, onChange }: ServiceControlProps) {
   const reasonId = useId();
-  // The waiter's bar is one row with no line to spare: there the reason stays a title.
-  const said = locked && !roomy;
   const group = (
     <div role="group" aria-label="How it is served" className="flex rounded-pill bg-sunken p-1">
       {options.map(({ value: option, icon: Icon }) => {
@@ -44,23 +40,22 @@ export function ServiceControl({ value, locked, onChange, roomy = false }: Servi
             aria-pressed={on}
             disabled={shut}
             title={shut ? serviceLockReason : undefined}
-            aria-describedby={shut && said ? reasonId : undefined}
+            aria-describedby={shut ? reasonId : undefined}
             onClick={() => onChange(option)}
             className={cx(
-              "flex min-h-tap flex-1 items-center justify-center whitespace-nowrap rounded-pill text-base outline-offset-2 outline-focus focus-visible:outline-2",
-              roomy ? "gap-2 px-4" : "gap-1.5 px-1.5 2xl:px-2",
+              "flex min-h-tap flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-1.5 text-base outline-offset-2 outline-focus focus-visible:outline-2 2xl:px-2",
               on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high disabled:opacity-40 disabled:hover:bg-transparent",
             )}
           >
             {/* In the rail the icon gives way to the word below 1536 wide: three words fit a narrow rail, three words and icons do not. */}
-            <Icon aria-hidden="true" size={16} className={roomy ? undefined : "hidden 2xl:block"} />
+            <Icon aria-hidden="true" size={16} className="hidden 2xl:block" />
             {serviceLabels[option]}
           </button>
         );
       })}
     </div>
   );
-  if (!said) return group;
+  if (!locked) return group;
   return (
     <div>
       {group}

@@ -11,8 +11,8 @@
 // head at every width (ADR-430).
 //
 // A waiter's is T02, the same screen rearranged (ADR-165): Popular first, and
-// a rail that ends in Save and Send to Kitchen. The table, the guests and how
-// it is served are in the top bar (WaiterOrderBar).
+// a rail that ends in Save and Send to Kitchen. The table and the guests are in
+// the top bar (WaiterOrderBar); how it is served, before it opens, in the rail.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";

@@ -80,9 +80,12 @@ export function TerminalShell({ children }: { children: ReactNode }) {
           waiter ? "h-22 px-5 short:h-18 2xl:gap-6 2xl:px-7" : "h-14 px-4 2xl:gap-6 2xl:px-6",
         )}
       >
-        <Logo className={waiter ? "h-9" : "h-7"} />
+        {/* A waiter's frame carries the mark alone (W1, W6): the wordmark beside four
+            tall tiles was squeezed to 18px at 1024. The mark gives way before the
+            profile runs off the screen, never below 20px tall: 32px wide (tokens.md, Logo; ADR-490). */}
+        <Logo variant={waiter ? "mark" : "full"} className={waiter ? "h-9 min-w-8" : "h-7"} />
         {waiter && path === route.order ? (
-          // Taking an order, the bar is the order's: where, how many, how served (T02).
+          // Taking an order, the bar is the order's: where, and how many (W4).
           <WaiterOrderBar />
         ) : waiter && path.startsWith(`${route.waiter}/table/`) ? (
           <WaiterBack />

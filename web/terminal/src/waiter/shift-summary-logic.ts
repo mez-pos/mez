@@ -1,4 +1,4 @@
-// What the shift summary (T08) says besides the server's figures, which come
+// What the shift summary (W6) says besides the server's figures, which come
 // whole from GET /api/v1/shift/mine: the hours of the shift, how long the
 // person has been at it, and the tips by table as bars. No money is added here.
 
@@ -6,10 +6,12 @@ import type { Money, MyShiftResponse, TableTipsResponse } from "../../../shared/
 import { clockText } from "../../../shared/venue-text";
 import { elapsed } from "../register/ticket-time";
 
-/** "Sat, 19 Sep 2026 · 4:00 PM – 11:30 PM": the shift's day, and from its opening until now. */
-export function shiftSpan(openedAt: string, now: number, timezone: string | null): string {
-  const [, until = ""] = clockText(new Date(now), timezone).split(" · ");
-  return `${clockText(new Date(openedAt), timezone)} – ${until}`;
+/**
+ * "Sat, 19 Sep 2026 · 4:00 PM to now" (W6): the shift is open while this is
+ * read, so it runs to now, and the chip beside it says for how long.
+ */
+export function shiftSpan(openedAt: string, timezone: string | null): string {
+  return `${clockText(new Date(openedAt), timezone)} to now`;
 }
 
 /**

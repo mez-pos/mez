@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, LiveTableResponse } from "../../../shared/api-types";
-import { backFromOrder, cardOpens, courseHeading, courseState, courseWords, detailOrder, lineMark, passLines, passText, seatedText } from "./table-logic";
+import {
+  backFromOrder,
+  cardOpens,
+  courseHeading,
+  courseState,
+  courseWords,
+  detailOrder,
+  lineMark,
+  orderBarLine,
+  passLines,
+  passText,
+  seatedText,
+} from "./table-logic";
 
 const table = (extra: Partial<LiveTableResponse> = {}): LiveTableResponse => ({
   id: 1,
@@ -164,5 +176,36 @@ describe("backFromOrder", () => {
   });
   it("goes back to the tables for an order with no table", () => {
     expect(backFromOrder({})).toEqual({ href: "/waiter", label: "Back to the tables" });
+  });
+});
+
+describe("orderBarLine", () => {
+  const floor = (areas: string[]) => ({
+    areas: areas.map((name, i) => ({ id: 10 + i, name, active: true })),
+    tables: [table({ id: 4, area_id: 11 })],
+  });
+  it("says the guests and the area: the rail's head has the order's number", () => {
+    expect(orderBarLine({ table_id: 4, covers: 4 }, true, floor(["Inside", "Terrace"]))).toBe("4 guests · Terrace");
+  });
+  it("leaves the area out where the floor has one", () => {
+    expect(orderBarLine({ table_id: 4, covers: 1 }, true, { ...floor(["Floor"]), tables: [table({ id: 4, area_id: 10 })] })).toBe("1 guest");
+  });
+  it("counts only the areas in use", () => {
+    const shut = {
+      ...floor(["Inside", "Terrace"]),
+      areas: [
+        { id: 10, name: "Inside", active: false },
+        { id: 11, name: "Terrace", active: true },
+      ],
+    };
+    expect(orderBarLine({ table_id: 4, covers: 2 }, true, shut)).toBe("2 guests");
+  });
+  it("is a new order before the order opens", () => {
+    expect(orderBarLine({ table_id: 4, covers: 4 }, false, floor(["Inside", "Terrace"]))).toBe("4 guests · Terrace · New order");
+    expect(orderBarLine({ covers: 0 }, false, floor(["Inside", "Terrace"]))).toBe("New order");
+  });
+  it("is nothing for an open counter order, and waits for a floor it has not read", () => {
+    expect(orderBarLine({ covers: 0 }, true, floor(["Inside", "Terrace"]))).toBe("");
+    expect(orderBarLine({ table_id: 4, covers: 3 }, true, undefined)).toBe("3 guests");
   });
 });

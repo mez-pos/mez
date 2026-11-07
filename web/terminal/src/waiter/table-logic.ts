@@ -3,9 +3,10 @@
 // with the kitchen, and when the party sat down. Read from the order's lines
 // and kitchen tickets, as the server projects them (ADR-089, ADR-090).
 
-import type { LiveTableResponse, OrderResponse } from "../../../shared/api-types";
+import type { LiveFloorResponse, LiveTableResponse, OrderResponse } from "../../../shared/api-types";
 import type { ChipTone } from "../../../shared/ui";
 import { clockText } from "../../../shared/venue-text";
+import { guestsText } from "../register/rail-logic";
 import type { CourseGroup } from "../register/send-logic";
 import { route } from "../shell/routes";
 
@@ -131,4 +132,21 @@ export function cardOpens(t: LiveTableResponse): CardOpens {
 /** Where the order screen's back arrow leads a waiter: the order's table, or the tables. */
 export function backFromOrder(where: { readonly table_id?: number }): { readonly href: string; readonly label: string } {
   return where.table_id ? { href: route.waiterTable(where.table_id), label: "Back to the table" } : { href: route.waiter, label: "Back to the tables" };
+}
+
+/**
+ * The line under the table in the waiter's order bar (W4): the guests, the
+ * table's area where the floor has more than one in use, and "New order"
+ * before it opens. "4 guests · Terrace". The order's daily number is not said:
+ * it leads the rail's head beside it.
+ */
+export function orderBarLine(
+  where: { readonly table_id?: number; readonly covers: number },
+  opened: boolean,
+  floor: Pick<LiveFloorResponse, "areas" | "tables"> | undefined,
+): string {
+  const areas = (floor?.areas ?? []).filter((a) => a.active);
+  const areaId = floor?.tables.find((t) => t.id === where.table_id)?.area_id;
+  const area = areas.length > 1 ? areas.find((a) => a.id === areaId)?.name : undefined;
+  return [guestsText(where.covers), area, opened ? null : "New order"].filter(Boolean).join(" · ");
 }

@@ -10,6 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The waiter's order bar and shift** (ADR-490, Phase 19 Task 19d;
+  2026-11-07). Seen on the demo venue as Kabir at 1024x768, 1366x768 and
+  at night, a guest's request and Not printed up throughout: an open
+  order's bar on T10 ("Table T10" over "4 guests · Terrace"), Back to the
+  table's screen, New order with the choice in the rail and Delivery
+  renaming the bar, a free table seated for three and its name opening the
+  floor; the shift card with Kabir's figures, the server refusing (faked),
+  long sums and ten tables (faked), and the home's header with the mark.
+  **Not seen:** a joined party's name in the bar ("Table T4 + T7"; its
+  area is its first table's), the bar while offline with Try again in the
+  header, the shift for someone who has done nothing (zero figures, "No
+  tips yet this shift."), a real tablet. **Left as it is:** choosing
+  Takeaway, the choice goes when the first dish opens the order and the
+  rail's lines move up by its height; the tips list scrolls with no shade
+  at its foot, its last row cut at the edge (the kit's scroll cue is for
+  wide tables); `ServiceControl` and the waiter's segmented controls are
+  still pills (`rounded-pill`, ADR-428's call sites left for the till's
+  own task); Sales handled past ₹9,99,999.99 runs into its cell's padding
+  at 1024.
+
 - **The waiter's bill** (ADR-489, Phase 19 Task 19c; 2026-11-07). Seen
   on a fresh demo venue as Kabir at 1024x768, 1366x768 and at night: a
   bill opening on UPI with the button in view; Card with a 10% tip ("Tip,

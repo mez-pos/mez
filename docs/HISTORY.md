@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489). The lines
+and the folded totals on the left, To collect with the tip only where it
+is not the balance; on the right Card, UPI, Cash and Split as four tiles,
+the payment screen's tip row, the sum to key at the total's size with the
+tip said once, and a button in the words of what happened ("Card went
+through · mark paid"); Paid in full with Close table. The foot is gone;
+Print the bill is in the head. Split is shut only for a split of two or
+more or money taken (`splitIsShut`).
+
 **Phase 19, Task 19b: Seating and the table (W2, W3)**, 2026-11-06
 (ADR-488). The seat sheet: ten keys and "Seat 4 and take the order". A
 table's screen: a head with its state, Late and who is there; the items

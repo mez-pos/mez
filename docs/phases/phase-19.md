@@ -607,7 +607,7 @@ touches it builds that repository too.
       with Try again, never a blank page. The first screen's script
       measured before and after. **Done 2026-11-06 (ADR-486):** 191.8 KB
       gzipped before the first screen, now 100.7 KB.
-- [ ] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
+- [x] **Task 19 - The waiter.** Home without a greeting: "needs you" cards
   and every table at 768; the table detail and the bill on the new kit.
   Split in four (2026-11-06). The waiter is 13 files in `waiter/`, about
   2,100 lines, and 10 of them still draw in the first language (the serif,
@@ -648,12 +648,15 @@ touches it builds that repository too.
     2026-11-07 (ADR-489).** The tip is the payment screen's row (5%, 10%,
     15%, Custom; a second tap is No tip), so the till and the tablet
     offer the same; the left is `BillLines.tsx`; the foot is gone.
-  - [ ] **19d - The order's bar and the shift (W4, W6).** The waiter's
+  - [x] **19d - The order's bar and the shift (W4, W6).** The waiter's
     bar under the order on the tablet; the shift as one card: the four
     figures in a row, tips by table as mustard bars against the largest,
     and End shift with the one sentence on what it does.
     `WaiterOrderBar.tsx`, `ShiftSummary.tsx`. With it no retired role is
-    left in `waiter/`.
+    left in `waiter/`. **Done 2026-11-07 (ADR-490).** The bar is Back and
+    the order's name over its guests and area; how it is served is chosen
+    in the rail before the order opens; the waiter's frame carries the mark
+    alone; the kit's test keeps `waiter/` clear of retired roles.
 - [ ] **Task 20 - The guest and setup.** The guest app on the one face
   within its budgets and the tokens, its structure kept; the setup wizard
   retuned, not redrawn.

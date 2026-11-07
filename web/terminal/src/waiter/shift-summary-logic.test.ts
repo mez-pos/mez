@@ -16,8 +16,11 @@ const mine = (extra: Partial<MyShiftResponse> = {}): MyShiftResponse => ({
 const at = (iso: string) => Date.parse(iso);
 
 describe("shiftSpan", () => {
-  it("is the day and the hours from the shift's opening until now, in the venue's zone", () => {
-    expect(shiftSpan("2026-09-19T10:30:00Z", at("2026-09-19T18:00:00Z"), "Asia/Kolkata")).toBe("Sat, 19 Sep 2026 · 4:00 PM – 11:30 PM");
+  it("is the shift's opening to now, in the venue's zone", () => {
+    expect(shiftSpan("2026-09-19T10:30:00Z", "Asia/Kolkata")).toBe("Sat, 19 Sep 2026 · 4:00 PM to now");
+  });
+  it("names the day a shift began the night before", () => {
+    expect(shiftSpan("2026-09-18T17:00:00Z", "Asia/Kolkata")).toBe("Fri, 18 Sep 2026 · 10:30 PM to now");
   });
 });
 

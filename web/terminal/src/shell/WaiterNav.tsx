@@ -1,8 +1,10 @@
 // The waiter's navigation (T01): tall tiles, an icon over a word, for a tablet
 // held in one hand. Home, Orders and Menu are screens; More opens a menu of what
 // the app has and T01 does not draw: the floor plan, the shift summary (T08) and
-// the print queue. The label is 15px,
-// not the design's 12.5: the floor for anything tapped (ADR-014).
+// the print queue. The label is 15px, not the design's 12.5: the floor for
+// anything tapped (ADR-014). Below xl a tile is 80px, not 96: at 1024, with a
+// guest's request and Not printed beside the profile, four at 96 ran the
+// profile off the screen once the mark stopped shrinking (ADR-490).
 
 import { ClockIcon, EllipsisIcon, HouseIcon, LayoutGridIcon, PrinterIcon, ReceiptTextIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
@@ -19,7 +21,7 @@ const icons: Record<Exclude<WaiterNavId, "more">, LucideIcon> = {
 
 const tile = (pressed: boolean) =>
   cx(
-    "flex h-15 w-24 flex-col items-center justify-center gap-0.5 rounded text-base outline-offset-2 outline-focus focus-visible:outline-2",
+    "flex h-15 w-20 flex-col items-center justify-center gap-0.5 rounded text-base outline-offset-2 outline-focus focus-visible:outline-2 xl:w-24",
     pressed ? "bg-accent font-bold text-accent-fg" : "font-medium text-fg hover:bg-raised-high",
   );
 

@@ -17,21 +17,25 @@ and send it.
 
 ## What differs from the cashier's order screen
 
-- **The top bar is the order's** (`WaiterOrderBar`), in place of the
-  navigation: a round back arrow; the table as a terracotta pill ("Table T4",
-  or **Pick a table**), which opens Tables; the guests as a pill; and how it
-  is served. Before the order opens that is a choice, Dine-in, Takeaway,
-  Delivery: wide buttons from 1280px, narrow ones below. Once it is open the
-  service cannot change (ADR-146), so it is a pill with one word and its
-  icon ("Dine-in"), not three buttons (TBS-3). The table's pill is the one
-  that gives way: its name is cut short with an ellipsis before anything in
-  the bar runs under the connection, Not printed or the profile at the
-  header's right. At 1024x768 an open order's bar reads: back, "Table T5",
-  "4 guests", "Dine-in", and none of it overlaps.
-- **The rail has no service control of its own**, and in the waiter's frame
-  its head drops the guests chip, the service chip and the order's id: the
-  bar above says the first two, and the room goes to the table's name
-  (TBS-13).
+- **The top bar is the order's** (`WaiterOrderBar`, W4, ADR-490), in place
+  of the navigation: **Back** (a secondary button, named "Back to the table"
+  or "Back to the tables"), then the order's name in the title's weight,
+  "Table T4" (or **Pick a table**, or "Takeaway"), with a quiet line under
+  it: the guests, the table's area where the floor has more than one in use,
+  and **New order** before the order opens ("4 guests · Terrace"). The
+  order's daily number is not in it: it leads the rail's head beside it. A
+  dine-in order's name, with a chevron, opens Tables. How it is served is not
+  in the bar: the table says dine-in and the name says Takeaway or Delivery.
+  The bar holds Back and the name alone, so it never runs under a guest's
+  request, Not printed or the profile at the header's right (TBS-3): the name
+  is cut short first. At 1024x768, with a request and Not printed both up, an
+  open order's bar reads: the mark, Back, "Table T10" over "4 guests ·
+  Terrace", and none of it overlaps.
+- **The rail chooses how it is served before the order opens**, as the
+  till's does (Dine-in, Takeaway, Delivery under the head), while it is
+  still empty; once the order is open the choice is not drawn (ADR-146). Its
+  head drops the guests chip, the service chip and the order's id: the bar
+  says the guests, and the room goes to the table's name (TBS-13).
 - **Categories, `w-side`:** the search is on top of them, "Search" (the
   cashier's register has it there too since ADR-381); the chosen one is
   green, not terracotta; a script line at the foot. The menu's head has the
@@ -97,8 +101,8 @@ decides again on Send.
 
 | Action | Does | Emits | Then |
 |---|---|---|---|
-| The back arrow | An order at a table: its table's screen. Otherwise the tables | | Nothing is saved or lost; the order stays as it is |
-| The table pill | Opens Tables | | A table is picked, or the party moved |
+| Back | An order at a table: its table's screen. Otherwise the tables | | Nothing is saved or lost; the order stays as it is |
+| The order's name (dine-in) | Opens Tables | | A table is picked, or the party moved |
 | Clear | Asks "Clear the order?": "The 2 items the kitchen has not seen will be taken off. Anything already sent stays." | `line.voided` each | They stay on the rail, struck through |
 | Send to kitchen | Opens Confirm and send | | |
 | Send 3 items to kitchen | Sends | `ticket.sent`, `course.fired` | A toast, "Order sent to kitchen · Table T4"; the button reads "Sent" |
@@ -118,7 +122,7 @@ As the cashier's, and:
 
 ## Constraints
 
-- The top bar's controls are 56px; a waiter's hand is not steady.
+- The top bar's controls are 48px at least; a waiter's hand is not steady.
 - One green: Send to kitchen, and in the modal Send N items.
 - Items added and not sent stay unsent after Save, and the table's card does
   not say so: the table's screen does, under Order status.
@@ -138,6 +142,6 @@ As the cashier's, and:
 - **"HOLD UNTIL CALLED" on a line:** a held course's lines are not on the
   ticket at all; the banner counts them.
 
-Changed: the design has no way back in the order's bar, and a waiter needs
-one, so an arrow stands first. Course view's layout is ours: the design
+Changed: T02's bar had no way back; W4's goes to the tables, and a
+waiter's goes to the order's table where it has one. Course view's layout is ours: the design
 draws the tab's name and nothing under it.

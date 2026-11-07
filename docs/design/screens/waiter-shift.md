@@ -2,10 +2,10 @@
 
 What the person signed in has done in the open shift, and the way to sign out
 at the end of it. Built from T08 in the rebuild's Tasks 14b and 14c (ADR-173,
-ADR-174). `web/terminal/src/waiter/ShiftSummary.tsx`,
-`shift-summary-logic.ts`; the figures are `shift.MineOf` in
-`internal/domain/shift/mine.go`. At `/waiter/shift`, under **More** in the
-waiter's navigation.
+ADR-174), redrawn as W6 in Phase 19 Task 19d (ADR-490).
+`web/terminal/src/waiter/ShiftSummary.tsx`, `shift-summary-logic.ts`; the
+figures are `shift.MineOf` in `internal/domain/shift/mine.go`. At
+`/waiter/shift`, under **More** in the waiter's navigation.
 
 ## Purpose
 
@@ -13,26 +13,26 @@ See your own tables, orders, sales and tips for the shift before you go.
 
 ## Layout
 
-One column, 660px, as a card in the middle of the screen. Its head and foot
-stay; the middle scrolls.
+One card, 680px, in the middle of the screen under the waiter's frame (the
+mark alone, then the navigation). Its head and foot stay; the middle
+scrolls.
 
-- **The head, chrome:** "Your shift" in the serif, and at the right the
-  shift's day and span in the numeral face, "Sat, 19 Sep 2026 · 4:00 PM –
-  11:30 PM", from its opening until now.
-- **Who:** initials in a round mark, the name in the serif, the role under
-  it, and a green pill, "On shift · 7h 26m".
-- **Four figures**, two by two, each in the serif:
-  - **Tables served** (green tint)
-  - **Orders taken**
-  - **Sales handled**
-  - **Tips collected** (mustard tint)
-- A line under them: "Orders and tables are the ones you opened; sales and
-  tips are on the payments you took. Tips are shared out after the shift
+- **The head:** the initials in an ink round mark, as the header's profile
+  draws them; "Kabir’s shift" at the title's size; under it the shift's
+  opening and "to now" ("Fri, 6 Nov 2026 · 9:47 PM to now"); and at the
+  right a success chip, "On shift · 7h 26m".
+- **Four figures in a row**, divided by hairlines, each a label over a
+  figure at the title's size: **Tables served**, **Orders taken**, **Sales
+  handled**, **Tips collected**. The two sums take the wider columns, so
+  "₹1,24,800.00" fits.
+- **Tips by table**, under a meta-caps label: a row for each table, its
+  name, a mustard bar against the largest on a sunken track, and the tips.
+  Orders with no table are "No table".
+- A line under them: "Tables and orders are the ones you opened; sales and
+  tips are on the payments you took. Tips are shared out after the day
   closes."
-- **Tips by table:** a row for each table, its name, a mustard bar against
-  the largest, and the tips. Orders with no table are "No table".
-- **The foot, chrome:** "End shift signs you out. A manager counts the
-  drawer and closes the shift.", and **End shift** (terracotta, 56px).
+- **The foot:** "End shift signs you out. A manager counts the drawer and
+  closes the day.", and **End shift** (the primary, ink, 56px).
 
 ## Data
 
@@ -50,7 +50,7 @@ stay; the middle scrolls.
 
 ## States
 
-- **Loading:** "Adding up your shift" under the person's card.
+- **Loading:** "Adding up your shift" under the head.
 - **Error:** the server's words, with **Try again**.
 - **No tips:** "No tips yet this shift."
 - **Someone who has done nothing:** the figures are zero, and "On shift"
@@ -67,18 +67,21 @@ stay; the middle scrolls.
   for the cashier, not the waiter who served it.
 - Tips are those taken, not this person's share of the pool: the pool is
   worked out after the close (`tips.md`).
-- One button, and it is terracotta: it ends something, it takes no money.
+- One button: End shift, the screen's one primary in ink (W6). It takes no
+  money and ends nothing but the person's session.
 
 ## Reference
 
-`mez Tablet Waiter.dc.html`, T08 Shift Summary (line 552). Left out, and why:
+W6 in `mez Waiter Tablet.dc.html` (Phase 19). Before it, `mez Tablet
+Waiter.dc.html`, T08 Shift Summary (line 552). Left out, and why:
 
 - **Guest ratings** ("4.9 average from 11 guest ratings"): nothing collects
   them before phase 11.
-- **The area beside the role** ("Main Dining"): nobody is assigned an area.
+- **The area beside the role** ("Main Dining"), and the role: nobody is
+  assigned an area, and the person knows their role.
 - **Print summary:** nothing prints one.
 
-Changed: "Tips earned" is **Tips collected**, because what a person takes
+Changed: W6's "Tips" is **Tips collected**, because what a person takes
 and what they are paid from the pool are two figures. **End shift** signs
-the person out and no more: closing the shift is a manager's, with the
-drawer count (`terminal-close.md`).
+the person out and no more: closing the day is a manager's, with the drawer
+count (`terminal-close.md`).

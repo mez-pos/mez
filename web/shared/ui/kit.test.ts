@@ -52,9 +52,11 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
     }
   });
 
-  it("asks for no retired role in the kit (tokens.md, From the old roles)", () => {
-    const kit = Object.entries(sources).filter(([file]) => named(file).startsWith("shared/ui/"));
+  // The kit, and each screen's folder once its Phase 19 task has drawn the last of it (the waiter's, 19d).
+  it.each(["shared/ui/", "terminal/src/waiter/"])("asks for no retired role in %s (tokens.md, From the old roles)", (folder) => {
+    const files = Object.entries(sources).filter(([file]) => named(file).startsWith(folder));
     const retired = /\b(font-serif|font-mono|font-script|(bg|text|border|outline)-attention[\w-]*|shadow-action)\b/;
-    expect(kit.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
   });
 });

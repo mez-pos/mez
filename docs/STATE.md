@@ -50,14 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489). The
-lines and the folded totals on the left, To collect with the tip only
-where it is not the balance; on the right Card, UPI, Cash and Split as
-four tiles, the payment screen's tip row, the sum to key at the total's
-size with the tip said once, and a button in the words of what happened
-("Card went through · mark paid"); Paid in full with Close table. The
-foot is gone; Print the bill is in the head. Before it, **Phase 19, Task
-19b: Seating and the table (W2, W3)**, 2026-11-06 (ADR-488).
+**Phase 19, Task 19d: The order's bar and the shift (W4, W6)**,
+2026-11-07 (ADR-490), which finished Task 19. The bar is Back and the
+order's name over its guests and area ("4 guests · Terrace"); how it is
+served is chosen in the rail before the order opens; the shift is one
+card, four figures in a row, tips as mustard bars, End shift in ink. The
+waiter's frame carries the mark alone and its tiles are 80px below xl, so
+the header fits at 1024 with a request and Not printed up. No retired role
+is left in `waiter/`, and the kit's test holds it so. Before it, **Phase
+19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -72,16 +73,14 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 19d: The order's bar and the shift (W4,
-W6).** The waiter's bar under the order on the tablet; the shift as one
-card: the four figures in a row, tips by table as mustard bars against
-the largest, and End shift with the one sentence on what it does.
-`WaiterOrderBar.tsx` and `ShiftSummary.tsx` hold the last retired roles
-in `waiter/`; with them gone none is left. Read the
-phase file's Task 19, `tokens.md`, `waiter-order.md`, `waiter-shift.md`,
-and the comps `#W4` and `#W6`. Walk on a fresh demo venue (`mez setup
--demo-menu`); its dishes with a required choice (size, sugar, milk)
-need one to be rung up over the API.
+alongside: **Phase 19, Task 20: The guest and setup.** The guest app
+on the one face within its budgets (60 KB of script, 72 KB of fonts) and
+the tokens, its structure kept; the setup wizard retuned, not redrawn.
+Eight guest screens and the wizard are likely more than one session:
+split it first. Read the phase file's Task 20, `tokens.md`, the
+`guest-*.md` screen docs and `setup-wizard.md` as each part needs them,
+and the comps in `new-claude-design/` (`mez Guest Ordering.dc.html`,
+`mez Setup.dc.html`; served, not opened as files).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

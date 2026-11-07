@@ -16,10 +16,12 @@
 // served (an order at a table is always dine-in, and takeaway and delivery
 // have no table); the lines and the foot close up.
 //
-// A waiter's rail (T02): how it is served, and how many guests, are in the top
-// bar, so the head is the number, the table's name and the "..." alone, and the
-// name wraps rather than being cut short (TBS-13). Each line says its course, Clear takes off what
-// the kitchen has not seen, and the foot is Save and Send to Kitchen.
+// A waiter's rail (T02): how many guests are in the top bar, so the head is the
+// number, the table's name and the "..." alone, and the name wraps rather than
+// being cut short (TBS-13). How it is served is chosen here before the order
+// opens, as on the till, and is not shown after (W4, ADR-490). Each line says
+// its course, Clear takes off what the kitchen has not seen, and the foot is
+// Save and Send to Kitchen.
 
 import { ArmchairIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
@@ -168,7 +170,9 @@ export function OrderRail(props: OrderRailProps) {
         />
       </header>
 
-      {!waiter && (
+      {/* A waiter chooses here only before the order opens, while the rail is empty;
+          their top bar has no room for it beside a guest's request and Not printed (ADR-490). */}
+      {(!waiter || !locked) && (
         <div className={cx("border-b border-line px-4 py-3 short:py-2 2xl:px-5 2xl:py-3.5", locked && "short:hidden")}>
           <ServiceControl value={service} locked={locked} onChange={chooseService} />
         </div>
