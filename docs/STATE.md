@@ -73,14 +73,17 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 20: The guest and setup.** The guest app
-on the one face within its budgets (60 KB of script, 72 KB of fonts) and
-the tokens, its structure kept; the setup wizard retuned, not redrawn.
-Eight guest screens and the wizard are likely more than one session:
-split it first. Read the phase file's Task 20, `tokens.md`, the
-`guest-*.md` screen docs and `setup-wizard.md` as each part needs them,
-and the comps in `new-claude-design/` (`mez Guest Ordering.dc.html`,
-`mez Setup.dc.html`; served, not opened as files).
+alongside: **Phase 19, Task 20a: Scan and choose (G1, G2, G3).** Task
+20 is split in five (scan and choose; send and wait; pay and keep; the
+wizard's frame and questions; its printer, mez Cloud, ready and I had mez
+before); the phase file says why, what of the comps is not taken, and
+where they are. The landing led by the venue's name and the table, then
+the three things that happen and one Start ordering; the menu's quiet Add
+on the tokens; a dish's choices as rows a thumb can hit, "Add · ₹230"
+that fits at 360. Read the phase file's Task 20, `tokens.md`,
+`guest-landing.md`, `guest-menu.md`, `guest-item.md`, and the comps
+`#G1` to `#G3` in `new-claude-design/mez Guest Ordering.dc.html` (served,
+not opened as a file).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

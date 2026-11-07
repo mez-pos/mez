@@ -660,6 +660,66 @@ touches it builds that repository too.
 - [ ] **Task 20 - The guest and setup.** The guest app on the one face
   within its budgets and the tokens, its structure kept; the setup wizard
   retuned, not redrawn.
+  Split in five (2026-11-07). The one face is in already: the guest has
+  loaded Geist alone since Task 2a (ADR-397), and the retired roles render
+  as Geist and ink through their aliases; its build is 51.3 KB of its 60 KB
+  of script and 18.1 KB of its 72 KB of fonts. What is left is each
+  screen. The guest is 11 files in `guest/src/`, about 1,750 lines, with 48
+  uses of a retired role in 8 of them; the wizard is 8 in
+  `shared/screens/setup/`, about 1,950 lines, with 26 in 7, and green or
+  terracotta where ink is the one action colour now. The guest's comps are
+  G1 to G9 in `new-claude-design/mez Guest Ordering.dc.html`, each 390
+  wide; the wizard's are S1 to S5 in `mez Setup.dc.html`, at 1366x768 (not
+  in the repository; serve the folder and open `#G1` or `#S1`). The wizard already
+  does what its comps ask beyond the look (Skipped never ticked, "Nothing
+  came out", mez.local before the number, Add your menu last: SET-1 to
+  SET-9), so its parts are the look alone. Not taken, since they are
+  features and not a retune, and the server carries none of them: G1's
+  venue photo and hours, G4's note for the kitchen, G6's progress per dish
+  and the name of who accepted, G7's tip from the phone and its "My items"
+  split; nor S1's steps down the left (the row is kept: retuned, not
+  redrawn) or S3's four-digit PIN (it stays 6 to 8).
+  - [ ] **20a - Scan and choose (G1, G2, G3).** The landing led by the
+    venue's name and the table, then the three things that happen (pick
+    from the menu; the staff check it and send it to the kitchen; pay when
+    you are ready, here or at the counter) and one Start ordering; the
+    menu's one quiet Add per dish and its stepper once added (ADR-396) on
+    the tokens; a dish's choices as rows a thumb can hit, each extra at the
+    right, and "Add · ₹230" that fits at 360. `Landing.tsx`,
+    `Problem.tsx`, `Menu.tsx`, `ItemSheet.tsx`, no retired role left in
+    them. Checked at 360 and 390 wide.
+  - [ ] **20b - Send and wait (G4, G5, G6, G9).** The cart as "Your order",
+    the tax said as it is ("Prices include GST" where they do) and that
+    nothing is charged yet, and a button that says who gets it ("Send to
+    the staff", with the one line on what they do next); the order placed
+    with when it was sent and how long ago, the check on the connection in
+    words, the round's state as the server has it, Order more and See the
+    bill; to collect, the code readable across a counter and that it is
+    paid. `Cart.tsx`, `Order.tsx` (with its strip), `Notice.tsx`.
+  - [ ] **20c - Pay and keep (G7, G8).** The bill for the whole table, the
+    GST in its total, the split as it is (the rest, equal parts, an
+    amount), UPI and Card as rows and Pay with the amount, and "Or just pay
+    at the counter"; the receipt as the tax invoice it is (number, seller,
+    GSTIN, the taxable value and the GST, the tip apart) under "Paid" and
+    that the table is settled. `Bill.tsx`, `Receipt.tsx`. With it no
+    retired role is left in `guest/`, and the kit's test holds it so; the
+    two budgets measured against the figures above.
+  - [ ] **20d - Setup: the frame and the questions (S1, S2, S3).** The
+    head without the small-caps line, the serif or the pale round; the
+    steps' row in ink and the tokens (done, here, Skipped, and mez Cloud
+    marked Optional before it is reached); the card's title a weight, its
+    one primary in ink; the foot without the script line. The venue, tax
+    and you steps as the comps word them where the words are better (the
+    first invoice number shown, "A ₹190 coffee becomes ₹199.50").
+    `SetupFrame.tsx`, `SetupWizard.tsx`, `steps.tsx`, `fields.tsx`.
+    Continue in view at 1366x768 and 1024x768 (SET-4).
+  - [ ] **20e - Setup: the printer, mez Cloud, ready, and I had mez
+    before (S4, S5).** `PrinterStep.tsx`, `CloudStep.tsx`, `ReadyStep.tsx`,
+    `RecoverFlow.tsx` on the tokens: the numeral face gone from the
+    address and the codes, Show a pairing code and every primary in ink.
+    With it no retired role is left in `shared/screens/setup/`, and the
+    kit's test holds it so. Skip for now and Add your menu in view at
+    1366x768 and 1024x768.
 - [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
   profiles and the pad on the canvas; the float count and its button in
   view at 768; nothing else.
