@@ -19,32 +19,38 @@ but the screen.
 
 ## Layout
 
-One column, 58rem at most, centred on the sunken ground with D24's pale
-round behind the head. It scrolls as a page; the one thing held still is
-the card's row of buttons, below.
+One column, 58rem at most, centred on the canvas. It scrolls as a page;
+the one thing held still is the card's row of buttons, below. Retuned in
+Phase 19 Task 20d (ADR-494): no decoration, ink the one action colour.
 
 At 768px high (`short:`, 820px or less) the head gives way, never its text
-size: the small-caps line goes, the logo steps down from 48px to 36px, and
-the lead shows only on the first step of a run (step 1, the printer step
-after Create, and the number of I had mez before). The card's last row, its
+size: the logo steps down from 36px to 28px, and the lead shows only on
+the first step of a run (step 1, the printer step after Create, and the
+number of I had mez before). The card's last row, its
 buttons, stays at the foot of the window while the card runs past it, on
 the card's own ground and over its padding, and comes to rest at the card's
 foot as before; the page keeps room above it, so a field that takes the
 focus is never under it. So Continue, Skip for now and Add your menu are in
 view on every step at 1366x768 and 1024x768 (SET-4).
 
-- **Head:** the logo with "Good food brings people together" in small caps;
-  "Welcome. Let's set up your venue." in the serif; one line saying how many
-  steps there are and that everything can be changed later in Settings.
+- **Head:** the logo; "Welcome. Let's set up your venue." at the title's
+  size and weight; one line saying how many steps there are and that
+  everything can be changed later in Settings.
 - **The steps:** a numbered round for each, joined by a rule, with its name
-  under it. Done is the green fill and a tick, and can be gone back to; the
-  one in hand is green with its number and its name in green; the rest are
-  sunken. A step passed over (the printer or mez Cloud, skipped) is a dashed
-  round with a dash and "Skipped" under its name, never a tick (SET-2).
-- **The card:** the step's title in the serif, a line under it, its fields,
-  and along the foot "Step 2 of 6", **Back** and the green **Continue**
-  with its arrow (**Create the venue** on the last of the questions).
-- **Foot:** a script line, and where the wizard is being served from.
+  under it. Done is solid green with a tick (tokens.md: green is done and
+  good to go), and can be gone back to; the one in hand is ink with its
+  number, its name in ink; the rest are outlined. The rule after a done
+  step is green, after any other grey. A step passed over (the printer or mez Cloud,
+  skipped) is a dashed round with a dash and "Skipped" under its name,
+  never a tick (SET-2). **The printer and mez Cloud say "Optional"** under
+  their names until reached, so skipping either is no surprise (S1).
+- **The card:** what the step asks, as a sentence at the title's size
+  ("Tell mez about the venue", "Tax and invoice numbers", "You, and your
+  PIN"; the step's short name is in the row above), a line under it saying
+  why, its fields, and along the foot "Step 2 of 6", **Back** and the ink
+  **Continue** with its arrow (**Create the venue** on the last of the
+  questions).
+- **Foot:** where the wizard is being served from.
 
 The steps:
 
@@ -59,8 +65,16 @@ The steps:
    "No GST is added. Bills show your GSTIN and say you are on the scheme."
    (SET-7, ADR-401) and asks the GSTIN, not how prices are quoted; the
    registration number, where the profile
-   has one; prices include tax or tax is added, where the profile lets that
-   be chosen; the month the financial year starts; the invoice prefix.
+   has one (the GSTIN's hint ends "Not registered for GST? Choose No tax
+   above.", the VAT number's "Not registered for VAT? Choose No tax
+   above.": GST is the guess in India and VAT in the UK, and a venue not
+   registered was stuck on it otherwise, ADR-494; an empty one is refused
+   shortly, "Enter the venue's GSTIN.", the way out being under it);
+   prices include tax or tax is added, where the profile lets that be
+   chosen, each said as a coffee where the tax and the currency go together
+   (`pricingWords`, tested: "A ₹190.00 coffee at 5% GST is ₹199.50 on the
+   bill.", or £3.50 and £4.20 at 20% VAT), and in plain words anywhere else;
+   the month the financial year starts; the invoice prefix.
 3. **You.** Your name; a PIN of 6 to 8 digits; the PIN again. What the PIN
    is for, and that more people are added later in the back office.
 4. **Printer**, after Create, when the venue exists and the owner is signed
@@ -356,3 +370,21 @@ PIN is in memory until the wizard is left.
 
 **Kept, not drawn:** what this till is called; the stages of Create and
 their failures; every state above but the questions themselves.
+
+**The second language** (`new-claude-design/mez Setup.dc.html`, S1 to S3;
+Phase 19 Task 20d, ADR-494). Retuned, not redrawn. Taken: no decoration,
+the welcome and each step's question at the title's size, done steps green
+with a tick, the step in hand in ink, the printer and mez Cloud marked Optional, the
+choice cards' chosen one as the till's, and the coffee for what prices
+including tax means. Kept against it: the steps as a row over the card,
+where S1 to S3 draw them down the left (a redraw, and a left column takes
+1024's width from the fields); the five tax cards with No tax first, where
+S2 draws GST, VAT and Sales tax (a venue not registered for GST, and the
+composition scheme, need their own); a PIN of 6 to 8 digits in two masked
+fields, where S3 draws a four-digit PIN on a pad (ADR-267: the owner's PIN
+opens everything, and a keyboard is at hand); "Step 2 of 6" in the foot.
+Not taken: S1's address and "the trading day turns at" (the address is
+Settings', the trading day's turn is ADR-385's and set there); S2's first
+invoice number shown and its GSTIN's state named (above: the server cannot
+be asked before there is a venue); S3's owner card; "About 5 minutes in
+all" (nothing has timed it).

@@ -7,6 +7,7 @@ import { ApiError, type ApiClient } from "../../api";
 import type { NumberingRequest, NumberingResponse, SetupRequest, SetupResponse } from "../../api-types";
 import { formatWait } from "../../auth/format";
 import { unreachableMessage } from "../../auth/messages";
+import { formatMoney } from "../../money";
 import { setupHeaders } from "./setup-token";
 
 export type TaxProfile = "none" | "gst_in" | "gst_in_composition" | "vat_uk" | "sales_tax_us";
@@ -64,7 +65,12 @@ export type StepKey = (typeof steps)[number]["key"];
  * venue exists and the owner is signed in. Those are not questions: they act
  * through the API as they go, and each can be skipped.
  */
-export const allSteps = [...steps, { key: "printer", name: "Printer" }, { key: "cloud", name: "mez Cloud" }, { key: "ready", name: "More devices" }] as const;
+export const allSteps = [
+  ...steps,
+  { key: "printer", name: "Printer", optional: true },
+  { key: "cloud", name: "mez Cloud", optional: true },
+  { key: "ready", name: "More devices" },
+] as const;
 
 /** The steps after the venue is made, in the order they are shown. */
 export const afterSteps = ["printer", "cloud", "ready"] as const;
@@ -124,7 +130,7 @@ export const profiles: Readonly<Record<TaxProfile, ProfileFacts>> = {
     fyStartMonth: 4,
     pricing: "inclusive",
     pricingChoice: true,
-    registration: { label: "GSTIN", hint: "15 characters. Its first two digits are your state.", required: true },
+    registration: { label: "GSTIN", hint: "15 characters, the first two your state. Not registered for GST? Choose No tax above.", required: true },
   },
   // The composition scheme (ADR-401): a GSTIN on every bill, and no tax on it.
   gst_in_composition: {
@@ -134,7 +140,7 @@ export const profiles: Readonly<Record<TaxProfile, ProfileFacts>> = {
     fyStartMonth: 4,
     pricing: "inclusive",
     pricingChoice: false,
-    registration: { label: "GSTIN", hint: "15 characters. Its first two digits are your state.", required: true },
+    registration: { label: "GSTIN", hint: "15 characters, the first two your state. Not registered for GST? Choose No tax above.", required: true },
   },
   vat_uk: {
     label: "VAT, UK",
@@ -143,7 +149,7 @@ export const profiles: Readonly<Record<TaxProfile, ProfileFacts>> = {
     fyStartMonth: 4,
     pricing: "inclusive",
     pricingChoice: true,
-    registration: { label: "VAT number", hint: "As it is on your VAT certificate.", required: true },
+    registration: { label: "VAT number", hint: "As it is on your VAT certificate. Not registered for VAT? Choose No tax above.", required: true },
   },
   sales_tax_us: {
     label: "Sales tax, US",
@@ -157,6 +163,46 @@ export const profiles: Readonly<Record<TaxProfile, ProfileFacts>> = {
 };
 
 export const profileOrder: readonly TaxProfile[] = ["none", "gst_in", "gst_in_composition", "vat_uk", "sales_tax_us"];
+
+export interface PricingWords {
+  readonly inclusive: string;
+  readonly exclusive: string;
+}
+
+const plainPricing: PricingWords = {
+  inclusive: "The menu price is what the guest pays.",
+  exclusive: "Tax goes on top of the menu price at the till.",
+};
+
+/**
+ * A coffee for each tax that lets prices hold it or not, in that tax's own
+ * currency and at a rate said aloud: an example, not the venue's rate, which
+ * is set in Settings (ADR-400). Each rate takes its price to whole minor units.
+ */
+const coffees: Partial<Record<TaxProfile, { readonly currency: string; readonly minor: number; readonly percent: number; readonly tax: string }>> = {
+  gst_in: { currency: "INR", minor: 19_000, percent: 5, tax: "GST" },
+  vat_uk: { currency: "GBP", minor: 350, percent: 20, tax: "VAT" },
+};
+
+/**
+ * What "Prices include tax" and "Tax is added" mean, as a coffee (S2: an
+ * example beats a definition), where the venue's tax and currency go
+ * together; said plainly anywhere else, since a guessed figure is worse than
+ * none.
+ */
+export function pricingWords(profile: TaxProfile, currency: string): PricingWords {
+  const coffee = coffees[profile];
+  if (!coffee || coffee.currency !== currency) return plainPricing;
+  const price = formatMoney({ minor: coffee.minor, currency });
+  const tax = (coffee.minor * coffee.percent) / 100;
+  // Whole minor units, or no example: never a fraction of a paisa (formatMoney refuses one).
+  if (!Number.isInteger(tax)) return plainPricing;
+  const billed = formatMoney({ minor: coffee.minor + tax, currency });
+  return {
+    inclusive: `A ${price} coffee costs the guest ${price}, the ${coffee.tax} in it.`,
+    exclusive: `A ${price} coffee at ${coffee.percent}% ${coffee.tax} is ${billed} on the bill.`,
+  };
+}
 
 /** The currencies offered. The server takes any ISO code; these are the ones a first venue is likely to be in. */
 export const currencies: readonly { code: string; name: string }[] = [
@@ -248,7 +294,10 @@ export function checkStep(step: StepKey, a: Answers, timezones: readonly string[
   if (step === "taxes") {
     const facts = profiles[a.taxProfile];
     const registration = a.taxRegistration.trim();
-    if ((a.taxProfile === "gst_in" || a.taxProfile === "gst_in_composition") && !gstin.test(registration)) {
+    if ((a.taxProfile === "gst_in" || a.taxProfile === "gst_in_composition") && registration === "") {
+      // Short: the hint under it says where a venue not registered for GST goes (No tax).
+      problems.tax_registration = "Enter the venue's GSTIN.";
+    } else if ((a.taxProfile === "gst_in" || a.taxProfile === "gst_in_composition") && !gstin.test(registration)) {
       problems.tax_registration = "Enter the venue's 15 character GSTIN. It begins with two digits.";
     } else if (facts.registration?.required && registration === "") {
       problems.tax_registration = `Enter the venue's ${facts.registration.label}.`;

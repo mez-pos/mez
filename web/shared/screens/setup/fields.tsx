@@ -7,8 +7,8 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cx } from "../../ui/cx";
 import { radioGroup } from "../../ui/radio-group";
 import { inputClass } from "../../ui/field";
+import { focusButton } from "../../ui/focus";
 
-// 16px text: a smaller field makes a phone's browser zoom in (tokens.md).
 // The kit's field, at 16px so a phone does not zoom into it (tokens.md).
 const control = `${inputClass} text-[1rem]`;
 
@@ -29,7 +29,7 @@ function FieldFrame({ label, hint, error, optional, children }: FrameProps) {
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-base font-semibold">
         {label}
-        {optional && <span className="ml-2 font-normal text-fg-muted">Optional</span>}
+        {optional && <span className="ml-2 font-normal text-fg-3">Optional</span>}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error && (
@@ -38,7 +38,7 @@ function FieldFrame({ label, hint, error, optional, children }: FrameProps) {
         </p>
       )}
       {hint && (
-        <p id={hintId} className="text-sm text-fg-muted">
+        <p id={hintId} className="text-sm text-fg-3">
           {hint}
         </p>
       )}
@@ -120,8 +120,8 @@ export interface CardChoiceProps<T extends string> {
 /**
  * A choice among a few, each a card with a line saying what it means
  * (components.md, "an option inside a form"). The chosen one has a radio's
- * filled dot as well as the green border and tint: a choice is never shown by
- * colour alone (SET-9).
+ * filled dot as well as the ink edge on the selected ground, as the till's
+ * choices do: a choice is never shown by colour alone (SET-9).
  */
 export function CardChoice<T extends string>({ label, value, options, onChange, min = "11.5rem" }: CardChoiceProps<T>) {
   return (
@@ -144,8 +144,9 @@ export function CardChoice<T extends string>({ label, value, options, onChange, 
               aria-checked={chosen}
               onClick={() => onChange(o.value)}
               className={cx(
-                "flex min-h-tap items-start gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2",
-                chosen ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
+                "flex min-h-tap items-start gap-3 rounded border px-4 py-3 text-left",
+                focusButton,
+                chosen ? "border-accent bg-selected" : "border-line-strong bg-raised hover:bg-raised-high",
               )}
             >
               <span
@@ -158,7 +159,7 @@ export function CardChoice<T extends string>({ label, value, options, onChange, 
                 {chosen && <span className="size-2.5 rounded-round bg-accent" />}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className={cx("text-base font-semibold", chosen && "text-accent-text")}>{o.label}</span>
+                <span className="text-base font-semibold">{o.label}</span>
                 {o.blurb && <span className="text-sm text-fg-2">{o.blurb}</span>}
               </span>
             </button>

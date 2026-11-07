@@ -262,10 +262,10 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     <SetupFrame lead={lead} leadWhenShort={step === 0} steps={allSteps} current={step} onStep={setStep}>
       <form ref={form} onSubmit={submit} noValidate className="flex flex-1 flex-col">
         {/* Focused as the step arrives (use-step-arrival.ts). */}
-        <h2 tabIndex={-1} className="font-serif text-xl">
-          {current.name}
+        <h2 tabIndex={-1} className="text-title leading-tight font-title">
+          {titles[current.key]}
         </h2>
-        <p className="mt-1 text-sm text-fg-muted">{blurbs[current.key]}</p>
+        <p className="mt-1 max-w-2xl text-base text-fg-2">{blurbs[current.key]}</p>
         {step === 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-sunken px-4 py-3">
             <p className="min-w-56 flex-1 text-sm text-fg-2">
@@ -291,7 +291,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
           {current.key === "you" && <YouStep {...stepProps} />}
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-          <p className="text-sm text-fg-muted">
+          <p className="text-sm text-fg-3">
             Step {step + 1} of {allSteps.length}
           </p>
           <div className="ml-auto flex gap-3">
@@ -317,9 +317,18 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   );
 }
 
+// What each step asks, and why (S1 to S3): the step's name is in the row above.
+const titles: Readonly<Record<(typeof steps)[number]["key"], string>> = {
+  venue: "Tell mez about the venue",
+  taxes: "Tax and invoice numbers",
+  you: "You, and your PIN",
+};
+
 const blurbs: Readonly<Record<(typeof steps)[number]["key"], string>> = {
-  venue: "What the venue is called, and where and in what money it trades.",
-  taxes: "How tax is charged and how invoices are numbered. Ask your accountant if you are unsure: both can be changed until the first invoice.",
+  venue: "This is what bills, the guest menu and the Z-report will say, and the day and the money they count in.",
+  taxes:
+    "How tax is charged, and how invoices are numbered: without gaps, starting again each financial year. Ask your accountant if you are unsure: both can be changed until the first invoice.",
+  // The name's hint says it is the owner's, and the PIN's that it signs in at every till.
   you: "The first person on the till. Everyone else is added afterwards, each with a PIN of their own.",
 };
 
@@ -338,7 +347,7 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
   if (!failure) {
     return (
       <Notice title={stageWords[progress.stage]} body="This takes a moment. Leave this page open.">
-        <p role="status" className="text-sm text-fg-muted">
+        <p role="status" className="text-sm text-fg-3">
           {busy ? "Working" : "Finishing"}
         </p>
       </Notice>
@@ -381,7 +390,7 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
 function Notice({ title, body, alert, children }: { title: string; body: string; alert?: boolean; children?: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col items-start justify-center gap-3 py-6">
-      <h2 className="font-serif text-xl">{title}</h2>
+      <h2 className="text-title leading-tight font-title">{title}</h2>
       <p role={alert ? "alert" : undefined} className="max-w-xl text-base text-fg">
         {body}
       </p>

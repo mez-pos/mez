@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 20c: Pay and keep (G7, G8)**, 2026-11-07 (ADR-493),
+which finished the guest. The bill and the receipt on the tokens: Geist's
+own figures, the totals at the title's size, the split's choice in ink,
+Pay by UPI in the kit's button, payment received and staff told green
+again. No retired role is left in `guest/`, and the kit's test holds it
+so. The guest was 51.7 KB of 60 and its fonts 18.1 KB of 72.
+
 **Phase 19, Task 20b: Send and wait (G4, G5, G6, G9)**, 2026-11-07
 (ADR-492). The cart: its lines in one card, the way back to the menu
 inside it, the total at the title's size; "Your cart" and "Place order"

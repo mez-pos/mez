@@ -728,7 +728,7 @@ touches it builds that repository too.
     moment of paying. Payment received and staff told are green again (the
     old tint had turned grey); Pay by UPI wears the kit's button. The
     cart, the bill and the receipt share one Back (`BackButton.tsx`).
-  - [ ] **20d - Setup: the frame and the questions (S1, S2, S3).** The
+  - [x] **20d - Setup: the frame and the questions (S1, S2, S3).** The
     head without the small-caps line, the serif or the pale round; the
     steps' row in ink and the tokens (done, here, Skipped, and mez Cloud
     marked Optional before it is reached); the card's title a weight, its
@@ -736,7 +736,16 @@ touches it builds that repository too.
     and you steps as the comps word them where the words are better (the
     first invoice number shown, "A ₹190 coffee becomes ₹199.50").
     `SetupFrame.tsx`, `SetupWizard.tsx`, `steps.tsx`, `fields.tsx`.
-    Continue in view at 1366x768 and 1024x768 (SET-4).
+    Continue in view at 1366x768 and 1024x768 (SET-4). **Done 2026-11-07
+    (ADR-494).** Done steps are green with a tick, the step in hand ink;
+    the printer as well as mez Cloud says Optional; each step's card asks
+    a sentence ("Tell mez about the venue"). The coffee is taken
+    (`pricingWords`, tested, in the profile's own currency); the first
+    invoice number is not (the server cannot be asked before there is a
+    venue, as the wizard's spec says). At the owner's question: a venue not
+    registered for GST or VAT is pointed to No tax by its field's hint, since
+    the guess in India and the UK picked the tax for it. Continue's foot at
+    744 of 768 at most, at both sizes.
   - [ ] **20e - Setup: the printer, mez Cloud, ready, and I had mez
     before (S4, S5).** `PrinterStep.tsx`, `CloudStep.tsx`, `ReadyStep.tsx`,
     `RecoverFlow.tsx` on the tokens: the numeral face gone from the

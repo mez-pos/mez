@@ -13,6 +13,7 @@ import {
   indexOfAfter,
   nextAfter,
   profileOrder,
+  pricingWords,
   profiles,
   notStarted,
   startingAnswers,
@@ -176,6 +177,21 @@ describe("checkStep", () => {
   ])("%s", (_name, step, change, field) => {
     const problems = checkStep(step, { ...filled, ...change }, zones);
     expect(Object.keys(problems)).toEqual(field ? [field] : []);
+  });
+
+  // GST is the guess in India and VAT in the UK (guessProfile), and an owner
+  // not registered for it gets out only by choosing No tax: each registration's
+  // hint, always under its field, says so; the refusal is short, so a screen
+  // reader does not hear the way out twice.
+  it("points a venue that is not registered to No tax, in the hint", () => {
+    for (const p of ["gst_in", "gst_in_composition", "vat_uk"] as const) expect(profiles[p].registration?.hint).toMatch(/Choose No tax above\.$/);
+    expect(checkStep("taxes", { ...filled, taxRegistration: "" }, zones).tax_registration).toBe("Enter the venue's GSTIN.");
+    expect(checkStep("taxes", { ...filled, taxProfile: "vat_uk", currency: "GBP", taxRegistration: "" }, zones).tax_registration).toBe(
+      "Enter the venue's VAT number.",
+    );
+    expect(checkStep("taxes", { ...filled, taxRegistration: "29ABC" }, zones).tax_registration).toBe(
+      "Enter the venue's 15 character GSTIN. It begins with two digits.",
+    );
   });
 
   it("takes any time zone where the browser has no list to check against", () => {
@@ -397,5 +413,31 @@ describe("the steps after the venue is made", () => {
     expect(indexOfAfter("printer")).toBe(3);
     expect(indexOfAfter("cloud")).toBe(4);
     expect(indexOfAfter("ready")).toBe(5);
+  });
+});
+
+describe("pricingWords", () => {
+  // An example beats a definition (S2), but only where it is the venue's own:
+  // its tax and its currency, the rate said, never one guessed for it.
+  it("shows a coffee under GST in rupees", () => {
+    expect(pricingWords("gst_in", "INR")).toEqual({
+      inclusive: "A ₹190.00 coffee costs the guest ₹190.00, the GST in it.",
+      exclusive: "A ₹190.00 coffee at 5% GST is ₹199.50 on the bill.",
+    });
+  });
+
+  it("shows a coffee under VAT in pounds", () => {
+    expect(pricingWords("vat_uk", "GBP")).toEqual({
+      inclusive: "A £3.50 coffee costs the guest £3.50, the VAT in it.",
+      exclusive: "A £3.50 coffee at 20% VAT is £4.20 on the bill.",
+    });
+  });
+
+  it("says it plainly where the currency is not the tax's own, or there is no choice", () => {
+    const plain = { inclusive: "The menu price is what the guest pays.", exclusive: "Tax goes on top of the menu price at the till." };
+    expect(pricingWords("gst_in", "USD")).toEqual(plain);
+    expect(pricingWords("vat_uk", "INR")).toEqual(plain);
+    expect(pricingWords("sales_tax_us", "USD")).toEqual(plain);
+    expect(pricingWords("none", "INR")).toEqual(plain);
   });
 });

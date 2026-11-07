@@ -7,6 +7,7 @@ import {
   maxOwnerPin,
   minOwnerPin,
   months,
+  pricingWords,
   profileOrder,
   profiles,
   type Answers,
@@ -92,13 +93,14 @@ export function VenueStep({ answers, problems, onChange, zones }: StepProps & { 
   );
 }
 
-const pricingOptions: readonly { value: Pricing; label: string; blurb: string }[] = [
-  { value: "inclusive", label: "Prices include tax", blurb: "The menu price is what the guest pays." },
-  { value: "exclusive", label: "Tax is added", blurb: "Tax goes on top of the menu price at the till." },
-];
-
 export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps & { onProfile: (profile: TaxProfile) => void }) {
   const facts = profiles[answers.taxProfile];
+  // A coffee says what each means, where the tax and the currency go together (S2).
+  const words = pricingWords(answers.taxProfile, answers.currency);
+  const pricingOptions: readonly { value: Pricing; label: string; blurb: string }[] = [
+    { value: "inclusive", label: "Prices include tax", blurb: words.inclusive },
+    { value: "exclusive", label: "Tax is added", blurb: words.exclusive },
+  ];
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <div className="md:col-span-2">
@@ -117,7 +119,7 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
             onChange={(v) => onChange("taxRegistration", v)}
             error={problems.tax_registration}
             hint={facts.registration.hint}
-            className="font-mono uppercase"
+            className="uppercase"
             maxLength={40}
           />
         </div>
@@ -141,7 +143,7 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
         onChange={(v) => onChange("invoicePrefix", v)}
         error={problems.invoice_prefix}
         hint="What every invoice number begins with. The rest of the pattern is in Settings."
-        className="font-mono uppercase"
+        className="uppercase"
         maxLength={12}
       />
     </div>
@@ -172,7 +174,7 @@ export function YouStep({ answers, problems, onChange }: StepProps) {
         onChange={(v) => onChange("pin", digits(v))}
         error={problems.owner_pin}
         hint={`${minOwnerPin} to ${maxOwnerPin} digits. You sign in with it at every till.`}
-        className="font-mono tracking-widest"
+        className="tracking-widest"
       />
       <TextField
         label="Your PIN again"
@@ -182,7 +184,7 @@ export function YouStep({ answers, problems, onChange }: StepProps) {
         value={answers.pinAgain}
         onChange={(v) => onChange("pinAgain", digits(v))}
         error={problems.pin_again}
-        className="font-mono tracking-widest"
+        className="tracking-widest"
       />
     </div>
   );
