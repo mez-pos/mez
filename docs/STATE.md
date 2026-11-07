@@ -50,16 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23a: The audit again, the working screens**, 2026-11-08
-(ADR-505). Walked at five sizes, three reviewers, 626 screenshots: the
-till 29/40 (28 on 2026-11-01), the tables and waiter 28/40 (28), the
-kitchen **26/40 (28)**. **A P0, TILL-35:** a counter sale with a dish of
-a later course (every demo cake) is paid and closed with that dish never
-sent, in v0.2.0-beta.2 too. **A P1, KDS-27:** at 768 tall the kitchen
-holds one ticket a column, 4 at 1366 where it held 8. The record is the
-audit file's "Re-run, 2026-11-07"; nothing fixed in the part. Before it,
-**Phase 19, Task 22b5: The Android app turned in the hand**, 2026-11-07
-(ADR-504), which finishes Task 22b.
+**Phase 19, Task 23a2: The kitchen holds two tickets a column at 768**,
+2026-11-08 (ADR-506): 8 at 1366x768 in any state (was 4), 6 at 1280x800,
+and the kitchen back to 28/40 by a reviewer of its own. The card's chrome,
+the gaps, the bar (now the band's foot), a pass rail of 264 at 1366 and a
+narrow band's words gave the room; never the type. Enter with nothing
+picked moves the first ticket; the keys are said on the station choice
+and in `docs/hardware.md`. KDS-38, a P1 the re-score found in this
+part's own Enter, fixed. Before it, **Phase 19, Task 23a: The audit
+again, the working screens**, 2026-11-08 (ADR-505): the till 29/40, the
+tables 28, the kitchen 26, and **TILL-35, a P0** (23a1, next).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -80,8 +80,7 @@ a fire; ADR-383's settle of a counter sale sends that and closes, so the
 course is never sent. The settle of a counter sale sends every unsent
 line, every course; the till counts and names what goes from the same
 rule; domain tests; an ADR amending ADR-383; walked with coffee and a
-tart paid in cash. Then **23a2** (the kitchen's two tickets a column at
-768, KDS-27 and KDS-31, re-scored to 28 or more), then 23b (the back
+tart paid in cash. 23a2 (the kitchen at 768) is done. Then 23b (the back
 office, the guest, setup, the technical audit), 23c `DESIGN.md`, 23d the
 README and the "Done when".
 
@@ -359,4 +358,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; its fixes 23a1 (a P0) and 23a2 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23a1, a P0, next)

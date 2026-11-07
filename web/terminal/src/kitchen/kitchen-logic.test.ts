@@ -19,9 +19,11 @@ import {
   latePercent,
   moveFailure,
   msToNextTone,
+  sourceParts,
   sourceText,
   toneCheckIn,
   TONE_RECHECK_MS,
+  stateParts,
   stateWord,
   readFailure,
   readStation,
@@ -142,6 +144,14 @@ describe("the board", () => {
     for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
   });
 
+  it("keeps who sent a ticket apart, for a narrow band to drop first (KDS-27)", () => {
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, sent_by: "Meera" }))).toEqual({ what: "2 guests", by: "Meera" });
+    expect(sourceParts(ticket({ service: "takeaway", covers: 0, sent_by: "Priya" }))).toEqual({ what: "Takeaway", by: "Priya" });
+    // A guest's phone sent it, so no one; and nothing at all for a table with no covers.
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, channel: "qr_table" }))).toEqual({ what: "From a phone · 2 guests", by: null });
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, covers: 0, sent_by: "" }))).toEqual({ what: "", by: null });
+  });
+
   it("draws a line's plain choices together and each removal or allergy apart (ADR-445)", () => {
     expect(choiceParts([])).toEqual({ plain: "", alerts: [] });
     expect(choiceParts([{ name: "Extra chutney" }, { name: "Ghee", kind: "choice" }])).toEqual({ plain: "Extra chutney, Ghee", alerts: [] });
@@ -187,6 +197,10 @@ describe("the board", () => {
     expect(stateWord("preparing", "waiting")).toBe("Waiting · Preparing");
     expect(stateWord("fresh", "late")).toBe("Late · New");
     expect(stateWord("preparing", "late")).toBe("Late · Preparing");
+    // Apart, for a narrow band to say the time alone once it asks first (KDS-27).
+    expect(stateParts("preparing", "calm")).toEqual({ time: null, stage: "Preparing" });
+    expect(stateParts("preparing", "waiting")).toEqual({ time: "Waiting", stage: "Preparing" });
+    expect(stateParts("fresh", "late")).toEqual({ time: "Late", stage: "New" });
   });
 
   it("says how long until a timer changes its tone, and nothing once late", () => {

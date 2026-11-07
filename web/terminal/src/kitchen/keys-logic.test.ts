@@ -17,12 +17,32 @@ describe("the kitchen's keys (ADR-450)", () => {
     expect(keyMove("0", board())).toBeNull();
   });
 
-  it("moves the picked ticket on Enter or Space, and nothing with none picked", () => {
+  it("moves the picked ticket on Enter or Space", () => {
     expect(keyMove("Enter", board({ selected: "b" }))).toEqual({ kind: "act", id: "b" });
     expect(keyMove(" ", board({ selected: "b" }))).toEqual({ kind: "act", id: "b" });
-    expect(keyMove("Enter", board())).toBeNull();
-    // Picked, then gone from the board on another screen: nothing to move.
+    // Picked, then gone from the board on another screen: nothing to move, not the next one along.
     expect(keyMove("Enter", board({ selected: "gone" }))).toBeNull();
+  });
+
+  it("moves the first ticket in view with none picked, as a bump bar's one Bump key asks (KDS-31)", () => {
+    expect(keyMove("Enter", board())).toEqual({ kind: "act", id: "a" });
+    expect(keyMove(" ", board())).toEqual({ kind: "act", id: "a" });
+    // On a later page, the first there: what the cook is looking at.
+    expect(keyMove("Enter", board({ slots: ["d"] }))).toEqual({ kind: "act", id: "d" });
+    expect(keyMove("Enter", board({ order: [], slots: [] }))).toBeNull();
+  });
+
+  it("moves nothing on Enter once a pick has left the board, until a new pick or Escape (KDS-38)", () => {
+    // Picked T3, another display readied it: the board let go of the pick, and remembers it did.
+    const lost = board({ lost: true });
+    expect(keyMove("Enter", lost)).toBeNull();
+    expect(keyMove(" ", lost)).toBeNull();
+    // Escape says the cook has seen it; a new pick is a new pick.
+    expect(keyMove("Escape", lost)).toEqual({ kind: "clear" });
+    expect(keyMove("2", lost)).toEqual({ kind: "select", id: "b" });
+    expect(keyMove("ArrowDown", lost)).toEqual({ kind: "select", id: "a" });
+    // Nothing lost and nothing picked: Escape has nothing to let go of.
+    expect(keyMove("Escape", board())).toBeNull();
   });
 
   it("steps through the board in its order, past the page, and stops at its ends", () => {

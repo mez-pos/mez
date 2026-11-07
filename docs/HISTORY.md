@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23a: The audit again, the working screens**, 2026-11-08
+(ADR-505). Walked at five sizes, three reviewers, 626 screenshots: the
+till 29/40 (28 on 2026-11-01), the tables and waiter 28/40 (28), the
+kitchen 26/40 (28). A P0, TILL-35: a counter sale with a dish of a later
+course is paid and closed with that dish never sent, in v0.2.0-beta.2
+too. A P1, KDS-27: at 768 tall the kitchen held one ticket a column. The
+record is the audit file's "Re-run, 2026-11-07"; nothing fixed in it.
+
 **Phase 19, Task 22b5: The Android app turned in the hand**, 2026-11-07
 (ADR-504), which finishes **Task 22b** (portrait and the narrow screen,
 ADR-500 to ADR-504). On the emulator the till, the tender, the tables and

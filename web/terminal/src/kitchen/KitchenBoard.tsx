@@ -304,13 +304,19 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // a device that has a keyboard.
   const [keyboard, setKeyboard] = useState(() => readKeyboard(browserStorage("local")));
   const [picked, setPicked] = useState<string | null>(null);
+  // A pick let go because its ticket left: Enter then moves nothing until a new pick or Escape (KDS-38).
+  const [lostPick, setLostPick] = useState(false);
   const slots = making
     .filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) === shown)
     .slice(0, SLOTS)
     .map(ticketId);
   const selected = picked !== null && making.some((t) => ticketId(t) === picked) ? picked : null;
-  // A pick whose ticket left the board is let go, so an Undo that brings it back does not bring the pick.
-  if (picked !== null && selected === null && board.data) setPicked(null);
+  // A pick whose ticket left the board is let go, so an Undo that brings it back does not bring the pick;
+  // and the board remembers it let go, so the next Enter does not move the first ticket instead (KDS-38).
+  if (picked !== null && selected === null && board.data) {
+    setPicked(null);
+    setLostPick(true);
+  }
   const keyMovedAt = useRef(0);
   const onKey = (e: KeyboardEvent) => {
     // The drawer is a sheet over the board: the board's keys sleep under it, so Backspace does not recall
@@ -329,12 +335,23 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       setKeyboard(true);
       writeKeyboard(browserStorage("local"));
     }
-    const move = keyMove(e.key, { order: making.map(ticketId), slots, selected, lastReady: cols.ready[0] ? ticketId(cols.ready[0]) : null });
+    const move = keyMove(e.key, {
+      order: making.map(ticketId),
+      slots,
+      selected,
+      lastReady: cols.ready[0] ? ticketId(cols.ready[0]) : null,
+      lost: lostPick,
+    });
     if (!move) return;
     e.preventDefault();
-    if (move.kind === "clear") return setPicked(null);
+    if (move.kind === "clear") {
+      setPicked(null);
+      setLostPick(false);
+      return;
+    }
     if (move.kind === "select") {
       setPicked(move.id);
+      setLostPick(false);
       const page = paging.pageOf.get(move.id) ?? 0;
       if (page !== shown) setPage(page);
       return;

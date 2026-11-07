@@ -158,6 +158,11 @@ tint), says WAITING in a solid mustard chip, and turns the timer mustard;
 **Late** changes the whole card, a red band, a 2px red edge all round, LATE
 in a chip outlined in red on `raised`, and the timer in red ink. A calm
 card's band is not tinted, so the tint itself says the time asks first.
+A Preparing card's bar towards late is a 4px line across the band's foot,
+mustard, then red once late. On a band under 20rem (the cards at 1024,
+1280 and 1366) the chip row keeps one line: who sent the ticket and when
+are dropped, and a Waiting or Late chip says WAITING or LATE alone, the
+bar and the button (Start or Ready) saying the stage (ADR-506).
 
 ## Charts
 
@@ -322,7 +327,7 @@ trims chrome and never text.
 | `--rail` | `clamp(20rem, 26vw, 25rem)` | `w-rail` | The order, table and payment rails (320 at 1024, 355 at 1366, 400 at 1920) |
 | `--panel` | `clamp(17rem, 23vw, 27.5rem)` | `w-panel` | The Orders screen's panel; the tender's keypad; the split's column |
 | `--aside` | `clamp(18rem, 24vw, 23.75rem)` | `w-aside` | A back-office side column |
-| `--pass` | `clamp(18.75rem, 20vw, 23.75rem)` | `w-pass` | The kitchen's pass rail (300 at 1366, 380 at 1920) |
+| `--pass` | `clamp(16.5rem, 21vw - 1.5rem, 23.75rem)` | `w-pass` | The kitchen's pass rail (264 at 1280 and 1366, 380 at 1920; ADR-506) |
 | `--tile` | `11.5rem` | `min-w-tile` | The register tile's floor: `repeat(auto-fill, minmax(var(--tile), 1fr))` |
 | `--ticket` | `clamp(15rem, 17.5vw, 22.5rem)` | `min-w-ticket` | The kitchen card's floor: 240 at 1024 and 1366, 336 at 1920 |
 
@@ -404,13 +409,15 @@ directory, a scripted Chromium). Every task checks 1024x768, 1366x768 and
 | Register tiles in view (of the demo's 18) | 12, 3 columns | 18, 4 columns | 18 of 18; 30 for a larger menu, 6 columns |
 | Order lines in view, collapsed | 5 | 7 | 7 or more |
 | Tender | one screen | one screen | one screen |
-| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip; **3 measured** with the pass and Coming next strips (6 with neither) | 8, 4 columns, pass beside; **8 measured** when every name holds a line | 12, 4 columns, pass beside; **8 measured** |
+| Kitchen tickets, three lines with two modifiers | 6, 3 columns, pass as a strip; **3 measured** with the pass strip (6 with none) | 8, 4 columns, pass beside; **8 measured**, calm, Waiting and Late, a counter ticket past ten minutes too (ADR-506) | 12, 4 columns, pass beside; **8 measured** |
 
 The arithmetic behind them. Till at 1366: 1366 less the side (191) and the
 rail (355) leaves 820, less 32 of padding, which holds four 184px tiles and
 three 8px gaps (760). At 1024 the categories fold (above), leaving 680 for
-three columns. Kitchen at 1366: 1366 less 32 of padding, the pass (300) and
-a 12px gap leaves 1022, which holds four 240px cards and three gaps (996).
+three columns. Kitchen at 1366: 1366 less 40 of padding, the pass (264) and
+a 16px gap leaves 1046, which holds four 253px cards and three 12px gaps:
+253, not 240, is what "#0002 10:08" needs on one row at the display
+size's 40px floor (ADR-506).
 
 **The ticket's height budget.** Two per column at 768 tall (head 48 and
 foot 48 under `short:`) and three per column at 1080 (head 56, foot 48)
@@ -428,6 +435,17 @@ and **344px at 1080** (359 wide). At 1366 that is two to a 654px column,
 so 8, while every dish's name holds one line (about 183px at 24px); at
 1024 the pass and Coming next strips leave 566, so 3; at 1920 three to a
 944 column needs 304, so 8. The numbers drop; the type stays.
+
+**Measured again in Task 23a2** (ADR-506), after the audit found 4 at
+1366: the card had grown to 319px calm and 345 Late (its chip row on two
+lines), a counter ticket's "#0002 10:08" wrapped past ten minutes, and a
+Preparing card carried its bar under the dishes, 16px more. Now the band
+is 4px at its head and its rows 2px apart, the button 6px under the
+dishes, the foot 8, the gaps 12; the bar is the band's foot; a band under
+20rem drops who sent the ticket and when, and once Waiting or Late says
+the time alone. A card is **311px calm and 314 Late** at 768 (253 wide),
+any state, so **8 at 1366**, 6 at 1280x800, 3 at 1024 with the pass strip,
+8 at 1920, 6 upright at 800x1280.
 
 ## Touch sizing
 

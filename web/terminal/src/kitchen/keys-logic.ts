@@ -2,9 +2,10 @@
 // which is a keyboard, moves the board without a wet hand on the glass. 1 to 9
 // pick the ticket in that slot on the page in view; the arrows step through
 // the tickets in the board's order; Enter or Space does what the picked
-// ticket's button does (Start, or Ready); Backspace brings back the newest
-// ticket on the pass; Escape lets go. The keys move whole tickets: a dish is
-// done by a tap (ADR-449).
+// ticket's button does (Start, or Ready), and with none picked the first in
+// view does, so a bump bar's one Bump key works (KDS-31); Backspace brings
+// back the newest ticket on the pass; Escape lets go. The keys move whole
+// tickets: a dish is done by a tap (ADR-449).
 
 /** What a key asks of the board, by ticket id; null for a key that asks nothing now. */
 export type KeyMove = { kind: "select"; id: string } | { kind: "act"; id: string } | { kind: "recall"; id: string } | { kind: "clear" };
@@ -18,6 +19,12 @@ export interface KeyBoard {
   readonly selected: string | null;
   /** The newest on the pass: Backspace brings it back. */
   readonly lastReady: string | null;
+  /**
+   * The board let go of a pick because its ticket left (another display
+   * readied it, or its last dish did): Enter moves nothing until a new pick
+   * or Escape, so it never moves a ticket the cook did not mean (KDS-38).
+   */
+  readonly lost?: boolean;
 }
 
 /** How many slots the keys have: 1 to 9. */
@@ -31,12 +38,19 @@ export function keyMove(key: string, b: KeyBoard): KeyMove | null {
   const picked = b.selected !== null && b.order.includes(b.selected) ? b.selected : null;
   switch (key) {
     case "Enter":
-    case " ":
-      return picked ? { kind: "act", id: picked } : null;
+    case " ": {
+      if (picked) return { kind: "act", id: picked };
+      // A pick whose ticket went on another screen moves nothing: the cook meant that one. The board lets
+      // go of such a pick as it renders, so it says so by `lost` (KDS-38).
+      if (b.selected !== null || b.lost) return null;
+      // None picked: the first in view, so a bump bar's one Bump key works the board (KDS-31).
+      const first = b.slots[0] ?? b.order[0];
+      return first ? { kind: "act", id: first } : null;
+    }
     case "Backspace":
       return b.lastReady ? { kind: "recall", id: b.lastReady } : null;
     case "Escape":
-      return picked ? { kind: "clear" } : null;
+      return picked || b.lost ? { kind: "clear" } : null;
     case "ArrowRight":
     case "ArrowDown":
       return step(b, picked, 1);

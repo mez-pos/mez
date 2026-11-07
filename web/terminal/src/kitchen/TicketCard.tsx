@@ -23,7 +23,7 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { clockText } from "../../../shared/venue-text";
-import { cardTone, latePercent, sourceText, stateWord, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import { cardTone, latePercent, sourceParts, stateParts, stateWord, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
@@ -142,8 +142,11 @@ export const TicketCard = memo(function TicketCard({
   const tone = useTimerTone(t.sent_at, warnAfter, lateAfter);
   const look = looks[cardTone(stage, tone)];
   const state = stateWord(stage, tone);
+  const words = stateParts(stage, tone);
   const placed = clockText(new Date(t.sent_at), null).split(" · ")[1] ?? "";
-  const source = sourceText(t);
+  const source = sourceParts(t);
+  // Who sent it and when: what a narrow band drops first (KDS-27).
+  const after = [source.by, placed].filter(Boolean).join(" · ");
   // New in its first minute is solid mustard (KDS-1); once Waiting or Late, the time speaks first.
   const stateChip = isNew && tone === "calm" && stage === "fresh" ? "bg-highlight text-highlight-fg" : look.chip;
   const readies = stage === "preparing" || skipPreparing;
@@ -160,7 +163,8 @@ export const TicketCard = memo(function TicketCard({
       // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
       // edge; never an outline, which is focus's (ADR-403).
       className={cx(
-        "box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2.5 pb-2.5 pt-10 shadow-rest",
+        // Its chrome is trimmed to the pixel: two three-line tickets to a 654px column at 768 (KDS-27, ADR-506).
+        "box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2 pb-2 pt-10 shadow-rest",
         look.card,
         changed === "unseen" &&
           "relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-4 after:ring-inset after:ring-highlight",
@@ -170,13 +174,15 @@ export const TicketCard = memo(function TicketCard({
       )}
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
-      <header className={cx("@container -mx-2.5 -mt-10 break-inside-avoid px-2.5 pb-1.5 pt-1.5", look.band)}>
-        <div className="flex flex-wrap items-baseline gap-x-2">
+      {/* Preparing, the bar towards late takes the band's foot, in its padding's place, so it costs no height. */}
+      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pt-1", stage === "preparing" ? "pb-0" : "pb-1.5", look.band)}>
+        {/* 6px apart, not 8: "#0002 10:08" holds one row on 1366's card (KDS-27). */}
+        <div className="flex flex-wrap items-baseline gap-x-1.5">
           {/* What a runner reads first: the table, or the counter's daily number (ADR-431). */}
           <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(t).main}</h3>
           <Timer sentAt={t.sent_at} className={look.timer} />
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
           {/* Its key on a keyboard or a bump bar (ADR-450): a key cap, before the state. */}
           {slot && (
             <span
@@ -186,7 +192,11 @@ export const TicketCard = memo(function TicketCard({
               {slot}
             </span>
           )}
-          <span className={cx(chipShape, stateChip)}>{state}</span>
+          {/* Waiting or Late, a band under 20rem says the time alone: the bar and the button say the stage (KDS-27). */}
+          <span className={cx(chipShape, stateChip)}>
+            {words.time ?? words.stage}
+            {words.time && <span className="@max-[20rem]:hidden"> · {words.stage}</span>}
+          </span>
           {changed === "unseen" && (
             // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.
             <button
@@ -209,17 +219,20 @@ export const TicketCard = memo(function TicketCard({
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
           {chip && <span className={cx(chipShape, "border border-line-strong text-fg-2")}>{chip}</span>}
           <span className="min-w-0">
-            {source}
-            {/* When it was placed, where the band has the room: on 1366's 241px card the timer says
-                how long, and the clock would take the chip row onto a second line (ADR-444). */}
-            {placed && (
-              <span className="@max-[16rem]:hidden">
-                {source ? " · " : ""}
-                {placed}
+            {source.what}
+            {/* Who sent it and when it was placed, where the band has the room (20rem, wider than the
+                cards at 1024, 1280 and 1366): there the timer says how long, and the name and the clock
+                take a Late chip row onto a second line, which costs a column its second ticket
+                (ADR-444; KDS-27, ADR-506). */}
+            {after && (
+              <span className="@max-[20rem]:hidden">
+                {source.what ? " · " : ""}
+                {after}
               </span>
             )}
           </span>
         </p>
+        {stage === "preparing" && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
       </header>
 
       {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
@@ -238,8 +251,6 @@ export const TicketCard = memo(function TicketCard({
         })}
       </ul>
 
-      {stage === "preparing" && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
-
       {onAct && (
         <button ref={actionRef} type="button" disabled={disabled} onClick={() => onAct(t, stage)} className={action}>
           {readies ? <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} /> : <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />}
@@ -250,13 +261,17 @@ export const TicketCard = memo(function TicketCard({
   );
 });
 
-/** How far a ticket in preparation is towards late, by the second: mustard, then red once late. */
+/**
+ * How far a ticket in preparation is towards late, by the second: mustard,
+ * then red once late. A 4px line across the head band's foot, edge to edge,
+ * 2px under the chip row: the 6px the band's padding would take (KDS-27).
+ */
 function LateBar({ sentAt, warnAfter, lateAfter }: { sentAt: string; warnAfter: number; lateAfter: number }) {
   const elapsed = useClock(1000) - Date.parse(sentAt);
   return (
-    <div aria-hidden="true" className="mt-2 h-2 rounded-pill bg-sunken">
+    <div aria-hidden="true" className="-mx-2 mt-0.5 h-1 bg-sunken">
       <div
-        className={cx("h-2 rounded-pill", timerTone(elapsed, { warn: warnAfter, late: lateAfter }) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
+        className={cx("h-1", timerTone(elapsed, { warn: warnAfter, late: lateAfter }) === "late" ? "bg-rule-danger" : "bg-rule-warning")}
         style={{ width: `${latePercent(elapsed, lateAfter)}%` }}
       />
     </div>

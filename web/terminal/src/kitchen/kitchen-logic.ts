@@ -75,9 +75,20 @@ export function cardTone(stage: "fresh" | "preparing", tone: TimerTone): CardTon
 
 /** The card's state in words, in its chip row: "New", "Preparing", "Waiting · New", "Late · Preparing". */
 export function stateWord(stage: "fresh" | "preparing", tone: TimerTone): string {
+  const { time, stage: word } = stateParts(stage, tone);
+  return time ? `${time} · ${word}` : word;
+}
+
+/**
+ * The same, its two words apart: on a band under 20rem "Waiting · Preparing"
+ * and the source run to a second line, so there the chip says the time alone,
+ * and the bar (Preparing's) and the button (Start or Ready) say the stage
+ * (KDS-27, ADR-506). `time` is null while the ticket is in time.
+ */
+export function stateParts(stage: "fresh" | "preparing", tone: TimerTone): { time: "Waiting" | "Late" | null; stage: "New" | "Preparing" } {
   const word = stage === "fresh" ? "New" : "Preparing";
-  if (tone === "late") return `Late · ${word}`;
-  return tone === "waiting" ? `Waiting · ${word}` : word;
+  if (tone === "late") return { time: "Late", stage: word };
+  return { time: tone === "waiting" ? "Waiting" : null, stage: word };
 }
 
 /** "0:42", "7:05", "1:02:09": minutes and seconds, hours when it comes to that. */
@@ -236,10 +247,21 @@ const cameFrom: Partial<Readonly<Record<KitchenTicketResponse["channel"], string
  * placed, where it has the room.
  */
 export function sourceText(t: KitchenTicketResponse): string {
+  const { what, by } = sourceParts(t);
+  return [what, by].filter(Boolean).join(" · ");
+}
+
+/**
+ * The same, with who sent it apart: on a card under 20rem (at 1024, 1280 and
+ * 1366) the chip row holds one line only without the name, so a narrow band
+ * drops it, as it drops the clock (KDS-27, ADR-506). `by` is null when no one
+ * did: a guest's phone.
+ */
+export function sourceParts(t: KitchenTicketResponse): { what: string; by: string | null } {
   const atTable = Boolean(t.table || t.table_id);
   const guests = atTable && t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
   const leaves = t.service === "dine_in" ? (atTable || t.number <= 0 ? null : "Counter") : leavesAs[t.service];
-  return [cameFrom[t.channel] ?? null, guests, leaves, t.sent_by ?? null].filter(Boolean).join(" · ");
+  return { what: [cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · "), by: t.sent_by || null };
 }
 
 /** "now", "2m", "1h 05m": how long ago, for a ticket on the pass. */

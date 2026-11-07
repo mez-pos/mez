@@ -185,7 +185,9 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           role="list"
           // Upright (below 900px, Task 22b4) a ticket is under half the screen, so the board is two columns at
           // any width from 640 to 900, with about 50px to spare for a scrollbar or padding: three would need a third.
-          className="absolute inset-0 gap-x-3 overflow-hidden upright:[--ticket:calc(50vw-3rem)] xl:gap-x-4"
+          // 12px between columns and between cards at every width, not 16 from 1280: at 1366 the cards are 3px
+          // wider for it, and two to a column at 768 have 4px more to spare (KDS-27, ADR-506).
+          className="absolute inset-0 gap-x-3 overflow-hidden upright:[--ticket:calc(50vw-3rem)]"
           style={{ columnWidth: "var(--ticket)", columnFill: "auto" }}
         >
           {tickets.map((t) => {
@@ -198,7 +200,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
                 role="listitem"
                 data-ticket={id}
                 data-where={whereParts(t).main}
-                className={cx("mb-3 xl:mb-4", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
+                className={cx("mb-3", measured.long.has(id) ? "break-inside-auto" : "break-inside-avoid")}
               >
                 {render(t)}
               </div>

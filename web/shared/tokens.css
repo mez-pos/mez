@@ -165,7 +165,7 @@
   --rail: clamp(20rem, 26vw, 25rem); /* the order, table and payment rails */
   --panel: clamp(17rem, 23vw, 27.5rem); /* the orders screen's panel, the tender's keypad */
   --aside: clamp(18rem, 24vw, 23.75rem); /* a back-office screen's side column */
-  --pass: clamp(18.75rem, 20vw, 23.75rem); /* the kitchen's pass rail: 300 at 1366, 380 at 1920 */
+  --pass: clamp(16.5rem, 21vw - 1.5rem, 23.75rem); /* the kitchen's pass rail: 264 at 1366, 380 at 1920; 264, not 300, gives 1366's cards the 253px "#0002 10:08" needs on one row (KDS-27) */
   --tile: 11.5rem; /* the register tile's floor in its auto-fill grid */
   --ticket: clamp(15rem, 17.5vw, 22.5rem); /* the kitchen card's floor: 240 to 360 */
 

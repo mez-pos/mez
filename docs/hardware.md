@@ -418,6 +418,29 @@ HTTP but not names, and older Android tablets cannot look up `.local`
 names at all. Reserve the PC's address in the router, as for every tablet
 in a browser.
 
+## A keyboard or a bump bar on the kitchen display
+
+A kitchen display can be worked without touching the screen: plug a USB
+keyboard, or a bump bar (a keyboard with a few large keys), into the
+computer or tablet that shows the board. Nothing needs setting up in mez.
+
+| Key | What it does |
+|---|---|
+| 1 to 9 | Picks the ticket with that number. The numbers show on the tickets once a key has been pressed, and stay on that display. |
+| Enter or Space | Does what the picked ticket's button says: Start, or Ready. With no ticket picked, the first ticket on the screen (the oldest, on the first page). |
+| The arrows | Step to the next ticket, or the one before. |
+| Backspace | Brings back the last ticket sent to the pass. |
+| Escape | Lets go of the picked ticket. |
+
+Each move can be undone for five seconds from the message at the top of
+the board. A dish is marked done with a tap, not a key. A ticket picked
+and then readied on another display is let go: Enter then does nothing
+until another ticket is picked, or Escape is pressed. The expo's board
+(a station set up as the expo) takes no keys. If the bump bar's
+keys can be set, set its Bump key to Enter and its Recall key to
+Backspace. The same list is on the screen that asks "Which station is
+this?".
+
 ## Not supported
 
 - Printers that do not speak ESC/POS: Star printers in their own Star

@@ -18,7 +18,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
 import { action, chipShape, figures } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
-import { sourceText, whereParts, whereText } from "./kitchen-logic";
+import { sourceParts, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
@@ -79,22 +79,27 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
   const label = servedLabel(o, names);
   if (!lead) return null;
   const notes = lead.notes;
+  const source = sourceParts(lead);
 
   return (
     <article
       aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
-      className={cx("box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2.5 pb-2.5 pt-10 shadow-rest", look.card)}
+      className={cx("box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2 pb-2 pt-10 shadow-rest", look.card)}
     >
-      <header className={cx("-mx-2.5 -mt-10 break-inside-avoid px-2.5 pb-1.5 pt-1.5", look.band)}>
-        <div className="flex flex-wrap items-baseline gap-x-2">
+      {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506). */}
+      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pb-1.5 pt-1", look.band)}>
+        <div className="flex flex-wrap items-baseline gap-x-1.5">
           <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(lead).main}</h3>
           {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
           <Timer sentAt={sent} className={time === "calm" ? "" : looks[time].timer} />
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
-          <span className="min-w-0">{sourceText(lead)}</span>
+          <span className="min-w-0">
+            {source.what}
+            {source.by && <span className="@max-[20rem]:hidden">{source.what ? ` · ${source.by}` : source.by}</span>}
+          </span>
         </p>
       </header>
 

@@ -995,7 +995,7 @@ touches it builds that repository too.
       Domain tests for the send, the till's count tested; an ADR that
       amends ADR-383. Walked: coffee and a tart paid in cash, the tart on
       the kitchen as DESSERT, the order closed.
-    - [ ] **23a2 - The kitchen holds two tickets a column at 768 (KDS-27,
+    - [x] **23a2 - The kitchen holds two tickets a column at 768 (KDS-27,
       P1).** The kitchen scores below its 2026-11-01 28. The card's own
       bottom margin goes into the flow's gap (TicketFlow.tsx:201), and the
       chip row and the timer hold one line on a 241px card for Waiting,
@@ -1007,6 +1007,20 @@ touches it builds that repository too.
       so a bump bar's Bump key works. The "Done when" line's 12 at 1920
       becomes ADR-444's 8. The kitchen walked again at the five sizes and
       scored by the same rubric: 28 or more, recorded under 23a's section.
+      **Done 2026-11-08 (ADR-506): the kitchen 28/40 again.** The margin
+      was not the cause (Chrome drops it at a column's end); the cards
+      had grown, a Late chip row and a counter ticket's timer wrapped, and
+      a Preparing card's bar added 16px. Now the band, the button, the
+      foot and the gaps give 10px back, the bar is the band's foot, the
+      pass rail is 264 at 1366 (300) so "#0002 10:08" holds a row, and a
+      band under 20rem drops the sender and the clock and says WAITING or
+      LATE alone. A card is 311px calm, 314 Late: 8 at 1366 in any state,
+      6 at 1280x800 (3 to 4), 3 at 1024, 8 at 1920, 6 upright. Enter with
+      nothing picked moves the first in view; the keys are said on the
+      station choice and in `docs/hardware.md`. The re-score's reviewer
+      found KDS-38, a P1 of this part's own (Enter after a pick left the
+      board readied another ticket), fixed and walked here; KDS-39, the
+      fit's lack of slack under any band, is a P2 for later.
   - [ ] **23b - The rest and the technical audit.** The back office (every
     screen and dialog, and the phone drawer at 390x844), the guest
     (390x844 and 360x740, its order and bill calls answered by
@@ -1043,8 +1057,9 @@ touches it builds that repository too.
 ## Done when
 - At 1366x768 the demo till shows 18 dishes and 7 collapsed order lines;
   at 1024x768, 12 and 5; the tender fits one screen.
-- At 1920x1080 the kitchen shows 12 three-line tickets with the pass
-  beside them; at 1366, 8; a USB keyboard bumps a ticket.
+- At 1920x1080 the kitchen shows 8 three-line tickets with the pass
+  beside them (12 as planned; 8 measured at the type's floors, ADR-444,
+  ADR-506); at 1366, 8; a USB keyboard bumps a ticket.
 - A tablet held portrait (800x1280) sells: the rail as a sheet, the total
   and Pay always in view, the kitchen in two columns; a 600px-wide screen
   says to turn the tablet rather than squeezing.

@@ -10,13 +10,25 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The kitchen at 768, and its keys** (ADR-506, Phase 19 Task 23a2;
+  2026-11-08). Seen: 8 tickets at 1366x768 calm, Waiting and Late, a
+  counter ticket past ten minutes too; Enter with nothing picked, and a
+  pick readied on a second display, on two wall displays. **Broken:**
+  KDS-39, any band over the board (the sound band until the first tap,
+  a failed tap's line for 8 s, the stale band) takes 1366 from 8 to 4;
+  a counter ticket past an hour wraps its timer (KDS-26). **Left as it
+  is:** on cards under 20rem, who sent a ticket and when are gone, and a
+  Waiting or Late chip says the time alone (KDS-40); the expo's board
+  takes no keys (KDS-41 says so now). **Not seen:** a real bump bar,
+  "Ready when every dish is done" readying a picked ticket, a ticket
+  voided whole while picked, the expo on the till.
 - **The audit again: the till, the tables and the kitchen** (ADR-505,
   Phase 19 Task 23a; 2026-11-08). The record is
   `docs/design/ui-audit-2026-10-31.md`, "Re-run, 2026-11-07". **Broken:**
   TILL-35 (P0), a counter sale with a dish of a later course (every demo
   cake) is paid and closed with that dish never sent, in v0.2.0-beta.2
-  too (23a1); KDS-27 (P1), at 768 tall the kitchen holds one ticket a
-  column, 4 at 1366 where `tokens.md` says 8 (23a2). **Open from earlier
+  too (23a1). **Mended:** KDS-27 (P1), at 768 tall the kitchen held one
+  ticket a column, 4 at 1366; 8 since 23a2 (ADR-506, the entry above). **Open from earlier
   runs:** TILL-25 and TILL-26 with TBS-21 (the discount keyed from the
   right, the approval sheet), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,
   TBS-29, KDS-7 (as KDS-27), KDS-23, KDS-24. 14 new P2 and 24 P3 are

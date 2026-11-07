@@ -118,6 +118,15 @@ export function StationBoard({ station, onStation, signedIn, onListenAgain }: St
           </button>
         ))}
       </div>
+      {stations.length > 0 && (
+        // Said where a display is set up, when a keyboard or a bump bar is plugged in: the board says
+        // nothing of its keys until one is pressed (KDS-31, ADR-506; docs/hardware.md).
+        <p className="max-w-3xl text-lg text-fg-2">
+          On a station&apos;s board, a keyboard or a bump bar works the tickets: 1 to 9 pick one, Enter starts it or marks it ready (with none picked, the first
+          on the screen), the arrows step from one to the next, Backspace brings back the last one sent to the pass, and Escape lets go. The expo&apos;s board
+          takes no keys.
+        </p>
+      )}
       {signedIn && (
         // A cook who is signed in and cannot choose (no stations, the server
         // not reached) must still be able to lock the screen.
