@@ -830,9 +830,16 @@ touches it builds that repository too.
     stock and the counted screen a waiter sees retuned. T17's preset reasons,
     paid-out lines and "Closing will" list are not taken. Walked from opening
     a shift with ₹2,000 to a count of ₹1,900, its reason and the close.
-- [ ] **Task 22a - Device settings.** Text size (Compact, Regular, Large)
+- [x] **Task 22a - Device settings.** Text size (Compact, Regular, Large)
   and night mode for the till, kept per device with the kitchen's board
-  preferences.
+  preferences. **Done 2026-11-07 (ADR-499).** "Text size and night" in
+  the profile's menu, a sheet whose choices are drawn and kept at once
+  (`till-prefs.ts`, `mez.terminal.prefs`), `data-text-size` on the root;
+  night for the whole till, the sign-in included; the kitchen's board on a
+  till keeps its own night and Regular, and gives the till's back. Large
+  broke the rail's head and cut the menu's search: the head holds Regular,
+  the search is sized in em. Walked at 1024x768 and 1366x768 in each size
+  and at night.
 - [ ] **Task 22b - Portrait and the narrow screen.** The orientation rule
   built: below 900px wide the register's rail is a sheet opened from a
   sticky bar (the count, the total, Send, Pay) that never scrolls away,

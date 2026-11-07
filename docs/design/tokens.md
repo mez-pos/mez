@@ -46,8 +46,9 @@ primary. Ink is the one colour nothing else uses.
 ## Surfaces
 
 Two surfaces, as before. `data-surface="paper"` is every screen but one.
-`data-surface="ink"` is **night**, the kitchen display's ground (and the
-till's, when a device turns night on in Task 22a).
+`data-surface="ink"` is **night**, the kitchen display's ground, and the
+till's when a device turns it on ("Text size and night" in the profile's
+menu, Task 22a, ADR-499).
 
 | Role | Paper | Night | Use |
 |---|---|---|---|
@@ -257,7 +258,15 @@ here, so the existing `text-lg` call sites keep their size.
   stay in px. Each size is `max(floor, size x scale)`: Compact shrinks
   titles, rows, totals and the
   kitchen's lines, and never takes a label below 15px, a field below 16px,
-  a sentence below 13px or meta below 12px.
+  a sentence below 13px or meta below 12px. Chosen in the profile's menu
+  and kept on the device (`till-prefs.ts`, `mez.terminal.prefs`, ADR-499):
+  `data-text-size` on the root sets the scale in `tokens.css`.
+- **What a fixed box holds at Large.** The rail's head, the ticket's
+  number and its name in a rail of fixed px, holds its Regular size
+  (`text-head-number`, `text-head-xl`, `text-head-title`) and still shrinks
+  with Compact: "Takeaway" broke mid-word beside the number. A box sized
+  for words is sized in em, so it grows with them. The kitchen's board on
+  a till keeps Regular: its tickets have a measured budget.
 
 ## Shape
 

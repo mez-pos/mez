@@ -7,14 +7,15 @@
 // The header carries the mark, the navigation as a segmented control (Till,
 // Tables, Bills, and Menu and Reports for those who may), and at the right a
 // guest's request in mustard, a print that failed, the connection, the
-// venue's clock and who is signed in.
+// venue's clock and who is signed in. Its menu holds Lock, Close the day, the
+// print queue, and the device's text size and night (Task 22a, DisplaySheet).
 //
 // A waiter's frame is T01's: an 88px bar with the tall tiles of their own
 // navigation, and no status bar, on every screen they reach. Their bar says
 // whether the server is there in the status bar's own words (ADR-164), beside
 // the way to try it again and the "Not printed" pill.
 
-import { BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
+import { ALargeSmallIcon, BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
@@ -30,6 +31,7 @@ import { pillLabel } from "../requests/request-logic";
 import { RequestsSheet } from "../requests/RequestsSheet";
 import { useRequestChime } from "../requests/use-request-chime";
 import { ConnectionRetry } from "./ConnectionRetry";
+import { DisplaySheet } from "./DisplaySheet";
 import { ConnectionWord } from "../../../shared/shell/ConnectionWord";
 import { activeNav, activeWaiterNav, navItems } from "./nav-logic";
 import { NavPills } from "./NavPills";
@@ -50,6 +52,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   const venue = useVenue();
   const queue = usePrintJobs();
   const [printOpen, setPrintOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(false);
   // One list for the chime: a table asking to order and a table saying it
   // has paid both need a person, and their ids never collide.
   const calling = useMemo(() => [...guests.requests, ...guests.paid, ...guests.unapplied], [guests.requests, guests.paid, guests.unapplied]);
@@ -70,6 +73,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
     { icon: LockIcon, label: "Lock", onClick: () => void store.signOut() },
     ...(canCloseShift ? [{ icon: DoorClosedIcon, label: "Close the day", onClick: () => navigate(route.shiftClose) }] : []),
     { icon: PrinterIcon, label: "Print queue", onClick: () => setPrintOpen(true) },
+    { icon: ALargeSmallIcon, label: "Text size and night", onClick: () => setDisplayOpen(true) },
   ];
 
   return (
@@ -142,6 +146,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
       </header>
       <main className="flex min-h-0 flex-1">{children}</main>
       {printOpen && <PrintQueueSheet queue={queue} onClose={() => setPrintOpen(false)} />}
+      {displayOpen && <DisplaySheet onClose={() => setDisplayOpen(false)} />}
       {requestsOpen && (
         <RequestsSheet
           guests={guests}

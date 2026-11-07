@@ -133,7 +133,8 @@ export function OrderRail(props: OrderRailProps) {
     <aside aria-label="Order" className="flex w-rail shrink-0 flex-col border-l border-line bg-chrome">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3 short:py-2.5 2xl:px-5 2xl:py-4">
         {/* The ticket's token (ADR-426, ADR-431): the first thing read, what the counter calls. */}
-        {number && <p className="shrink-0 border-r border-line pr-3 text-number font-bold tabular-nums text-fg">{number}</p>}
+        {/* Held at Regular, as the name beside it is: the rail does not grow with the text (Task 22a). */}
+        {number && <p className="shrink-0 border-r border-line pr-3 text-head-number font-bold tabular-nums text-fg">{number}</p>}
         <div className="min-w-0 flex-1">
           {pickTable ? (
             <Button onClick={onTables}>
@@ -143,7 +144,7 @@ export function OrderRail(props: OrderRailProps) {
             </Button>
           ) : (
             // Two lines rather than an ellipsis: a joined party's tables are all named (TBS-13).
-            <h2 className="line-clamp-2 font-title text-xl leading-tight wrap-break-word xl:text-title">{title}</h2>
+            <h2 className="line-clamp-2 font-title text-head-xl leading-tight wrap-break-word xl:text-head-title">{title}</h2>
           )}
           {details && <p className="mt-0.5 truncate text-sm text-fg-3">{details}</p>}
         </div>

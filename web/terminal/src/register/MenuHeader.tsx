@@ -29,7 +29,9 @@ export function MenuHeader({ title, shown, search, filter, onFilter }: MenuHeade
     <div className="flex flex-wrap items-center gap-2">
       <h1 className="min-w-0 truncate font-title text-title">{title}</h1>
       <span className="mr-auto shrink-0 text-sm tabular-nums text-fg-3">{shown === 1 ? "1 item" : `${shown} items`}</span>
-      <div role="search" aria-label="Search the menu" className="w-56 min-w-36 shrink-4 2xl:w-64">
+      {/* The row's spare room, up to a width in em: at Large it grows with its placeholder, which
+          a 224px box cut, and it never pushes Diet to a second row; it gives way first (Task 22a). */}
+      <div role="search" aria-label="Search the menu" className="min-w-36 max-w-[15em] flex-1 2xl:max-w-[17em]">
         {search}
       </div>
       <button

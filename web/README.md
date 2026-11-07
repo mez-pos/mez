@@ -55,5 +55,8 @@ exist, and says which it used. `make clean` removes them. `make dist` always
 rebuilds them, so a release cannot ship a stale one.
 
 Every app shares `shared/vite-app.ts`, `shared/tokens.css` and
-`shared/tailwind.preset.ts`. The surface is set once, on `<html>` in each
-`index.html`: `data-surface="ink"` for the terminal, `"paper"` for the others.
+`shared/tailwind.preset.ts`. The surface is set on `<html>` in each
+`index.html`, `data-surface="paper"`; the terminal repaints it before
+anything is drawn: night (`"ink"`) for the kitchen display unless it has
+chosen paper, and the till's own choice of night and text size
+(`terminal/src/shell/till-prefs.ts`).

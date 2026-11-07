@@ -94,7 +94,8 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
         autoComplete="off"
         spellCheck={false}
         className={cx(
-          "h-tap w-full pl-11 pr-12",
+          // A placeholder longer than the box ends in an ellipsis, not a letter cut in half.
+          "h-tap w-full text-ellipsis pl-11 pr-12",
           fieldClass,
           // The browser's own clear button would be a second, smaller one.
           "[&::-webkit-search-cancel-button]:appearance-none",

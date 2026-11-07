@@ -139,6 +139,10 @@ const preset = {
       total: v("text-total"),
       // The daily number where it names a ticket: the rail's head, the paid panel.
       number: v("text-number"),
+      // The rail's head, held at Regular in a rail of fixed px (Task 22a).
+      "head-number": v("text-head-number"),
+      "head-xl": v("text-head-xl"),
+      "head-title": v("text-head-title"),
       kitchen: v("text-kitchen"),
       display: v("text-display"),
       hero: v("text-hero"),

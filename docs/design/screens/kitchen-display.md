@@ -30,7 +30,9 @@ One board, two ways in:
 - **A cook signed in on a terminal, `/pass`** (ADR-179). The kitchen role
   lands here. It is the same board with the person's own session, outside
   the terminal's frame and its shift gate, so the kitchen works before a
-  shift is open. Their moves carry their name.
+  shift is open. Their moves carry their name. It keeps the kitchen's
+  night and Regular size over the till's own (`terminal-shell.md`, Text
+  size and night), which come back when it is left (Task 22a, ADR-499).
 
 Both keep the station on the device (`mez.kitchen.station`).
 

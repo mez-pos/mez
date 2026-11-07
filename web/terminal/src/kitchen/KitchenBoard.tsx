@@ -125,8 +125,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
 
   // Night is the page's surface, so every token under it turns (tokens.md),
   // set before the screen is drawn. Leaving the board does not give the page
-  // back to paper: the choice of station keeps the board's surface, and
-  // StationBoard gives it back when the kitchen is left (KDS-18).
+  // back to the till's surface: the choice of station keeps the board's, and
+  // StationBoard gives the till's back when the kitchen is left (KDS-18).
   useLayoutEffect(() => {
     paintSurface(document, surfaceOf(prefs));
   }, [prefs]);

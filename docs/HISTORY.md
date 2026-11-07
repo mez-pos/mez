@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 21c: Close the day (T16, T17, T18)**, 2026-11-07
+(ADR-498), which finished Task 21. The close's steps named (Count, Check,
+Z-report) over each step's title; the counter's columns in the open's
+words, the picked row in ink, "Counted so far"; Balanced green again; the
+kit's test holds `terminal/src/shift/` clear.
+
 **Phase 19, Task 21b: Open the shift (T03)**, 2026-11-07 (ADR-497). The
 notes and coins counted in rows; the opening float at the total's size and
 "Open the shift with ₹3,300.00" in the card's sticky foot, in view at every

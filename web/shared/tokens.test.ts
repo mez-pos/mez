@@ -153,6 +153,24 @@ describe("type", () => {
     expect(primitives.get(token)).toMatch(new RegExp(`^max\\(${floor}px, calc\\(\\d+px \\* var\\(--text-scale\\)\\)\\)$`));
   });
 
+  // The rail's head sits in a rail of fixed px: it shrinks with Compact and
+  // never grows past Regular, so each is the scaled size or its Regular one,
+  // whichever is smaller (Task 22a).
+  it("holds the rail's head at its Regular size", () => {
+    const regularTotal = /^calc\((clamp\(.+\)) \* var\(--text-scale\)\)$/.exec(primitives.get("text-total") ?? "")?.[1];
+    expect(regularTotal).toBeDefined();
+    expect(primitives.get("text-head-number")).toBe(`min(var(--text-number), ${regularTotal})`);
+    // Each size's Regular px, as its own token has it: `calc(20px * ...)`.
+    const regular = (token: string) => /calc\((\d+px) \* var\(--text-scale\)\)/.exec(primitives.get(token) ?? "")?.[1];
+    for (const [head, size] of [
+      ["text-head-xl", "text-xl"],
+      ["text-head-title", "text-title"],
+    ] as const) {
+      expect(regular(size), size).toBeDefined();
+      expect(primitives.get(head)).toBe(`min(var(--${size}), ${regular(size)})`);
+    }
+  });
+
   it("sets tabular figures on every surface", () => {
     expect(css).toMatch(/\[data-surface\] \{[^}]*font-variant-numeric: tabular-nums/);
   });

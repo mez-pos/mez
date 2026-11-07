@@ -14,6 +14,7 @@ import { Splash } from "../../../shared/screens/Splash";
 import { EmptyState, InboxIcon } from "../../../shared/ui";
 import { useMenu } from "../../../shared/use-menu";
 import { paintSurface } from "../shell/home-screen";
+import { paintTill, readTillPrefs, type TextSize } from "../shell/till-prefs";
 import { readPrefs, surfaceOf } from "./board-prefs";
 import type { SignedIn } from "./BoardFoot";
 import { KitchenBoard } from "./KitchenBoard";
@@ -56,17 +57,18 @@ export function StationBoard({ station, onStation, signedIn, onListenAgain }: St
   const chosen = stations.find((s) => s.code === station);
   // The choice of station is on the board's surface, so Change station at
   // night on /pass does not flash paper (KDS-18); the board sets it while it
-  // is up. Leaving the kitchen gives the page back to paper: on a terminal
-  // the next screen is the sign-in, which is never dark.
+  // is up. The board is drawn at the kitchen's own sizes, which were measured
+  // for its tickets: a till's text size waits while it is up, as the till's
+  // night does. Leaving the kitchen gives the page back to the till's choices:
+  // on a terminal the next screen is the sign-in, dark only where the till has
+  // night on (Task 22a).
   useLayoutEffect(() => {
     if (!chosen) paintSurface(document, surfaceOf(readPrefs(browserStorage("local"))));
   }, [chosen]);
-  useLayoutEffect(
-    () => () => {
-      paintSurface(document, "paper");
-    },
-    [],
-  );
+  useLayoutEffect(() => {
+    document.documentElement.dataset.textSize = "regular" satisfies TextSize;
+    return () => paintTill(document, readTillPrefs(browserStorage("local")));
+  }, []);
   // A station chosen before its kind was kept: kept now, so the next load listens right (ADR-453).
   useLayoutEffect(() => {
     const durable = browserStorage("local");

@@ -80,7 +80,8 @@ its word at every width.
 - **No status bar.** The top bar says whether the server is there.
 
 **The profile menu** opens under the name: **Lock**; **Close the day** (the name of what it opens, TBS-18), for
-someone with `shift.manage` while a shift is open; **Print queue**.
+someone with `shift.manage` while a shift is open; **Print queue**; **Text size and night**
+(below, Task 22a).
 
 ## Paths
 
@@ -127,6 +128,7 @@ Anywhere else is landed again by role.
 | Lock | Ends the session, locally even if the server cannot be told | Staff login |
 | Close the day | Opens `/shift/close` | Close the day |
 | Print queue, Not printed | Opens the print queue sheet | `terminal-print-queue.md` |
+| Text size and night | Opens its sheet | The sheet; a choice is drawn and kept at once |
 | Retry now | Tries the stream at once | The connection word follows |
 | More (waiter) | Opens Floor plan, Your shift, Print queue | Pressed on the floor plan and the shift summary |
 
@@ -141,6 +143,24 @@ Every screen inside the frame waits on the shift (`shiftGate`, ADR-094):
   close is the only way on.
 - **A shift open:** the screen asked for stands; `/shift` itself goes to the
   order screen.
+
+## Text size and night
+
+The device's, not the person's (Phase 19 Task 22a, ADR-499): kept on the
+till (`mez.terminal.prefs`, beside the kitchen's `mez.kitchen.prefs`) for
+everyone who signs in on it, and drawn before anything else, the sign-in
+included. A till starts at Regular, on paper.
+
+- **The sheet**, from the profile's menu on both frames: "Kept on this
+  device, for everyone who signs in on it." Then **Text size**, a segmented
+  control (Compact, Regular, Large) with "Compact makes titles, rows and
+  totals smaller; Large makes every word larger. Buttons keep their size."
+  Then **Night**, a switch, "Light words on a dark ground, for a dim room."
+  A choice is drawn and kept at once: the screen behind the sheet is the
+  preview, so there is no Save.
+- **The kitchen's board on a till** (`/pass`) keeps the kitchen's night
+  and Regular size; the till's come back when it is left
+  (`kitchen-display.md`).
 
 ## States
 
@@ -178,8 +198,8 @@ Every screen inside the frame waits on the shift (`shiftGate`, ADR-094):
   while a request waits (`terminal-requests.md`, ADR-212).
 - **Search in the top bar:** each screen that searches has its own.
 
-Kept, though the design does not draw it (rule 4): Lock, Close the day and
-Print queue under the profile; Floor plan, Your shift and Print queue under a
+Kept, though the design does not draw it (rule 4): Lock, Close the day,
+Print queue and Text size and night under the profile; Floor plan, Your shift and Print queue under a
 waiter's More; the Not printed pill, because a receipt that did not print must
 not wait for someone to look for it.
 

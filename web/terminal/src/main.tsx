@@ -17,6 +17,7 @@ import type { StationKind } from "../../shared/api-types";
 import { lazyScreen } from "../../shared/lazy-screen";
 import { applyHomeScreen, homeScreenOf, paintSurface } from "./shell/home-screen";
 import { installQuiet, pageQuiet } from "./shell/quiet";
+import { paintTill, readTillPrefs } from "./shell/till-prefs";
 import { anyUnsettled } from "./tender/unsettled-store";
 import "./index.css";
 import { stroke } from "../../shared/ui/stroke";
@@ -51,6 +52,10 @@ if (kitchen) {
   const surface = surfaceOf(readPrefs(durable));
   paintSurface(document, surface);
   applyHomeScreen(document, homeScreenOf("kitchen", surface));
+} else {
+  // The till's text size and night, kept on the device (Task 22a): the
+  // sign-in is drawn in them too, so a dim room is never lit by a lock.
+  paintTill(document, readTillPrefs(durable));
 }
 const station = kitchen ? readStation(durable) : null;
 // A station's display listens to it alone; an expo's to the whole venue, every station (ADR-453).

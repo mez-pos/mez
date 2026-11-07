@@ -1,7 +1,8 @@
 // Who is signed in, and what they may do about it. The avatar and name are the
 // button; the choices open under it, as a disclosure (use-disclosure.ts). The
-// terminal gives it Lock, Close the day and Print queue (flow map); the back
-// office gives it Sign out (D12).
+// terminal gives it Lock, Close the day, Print queue (flow map) and the
+// device's Text size and night (Phase 19 Task 22a); the back office gives it
+// Sign out (D12).
 
 import { ChevronDownIcon, type LucideIcon } from "lucide-react";
 import { initials, roleText } from "../auth/format";

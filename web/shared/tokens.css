@@ -122,6 +122,12 @@
   /* The total and the daily number grow a little with the screen's shorter side. */
   --text-total: calc(clamp(28px, 1rem + 1.6vmin, 32px) * var(--text-scale));
   --text-number: var(--text-total);
+  /* The rail's head, the ticket's number and its name, in a rail of fixed px:
+     they shrink with Compact and hold their Regular size at Large, where a
+     one-word name such as "Takeaway" broke mid-word beside the number (Task 22a). */
+  --text-head-number: min(var(--text-number), clamp(28px, 1rem + 1.6vmin, 32px));
+  --text-head-xl: min(var(--text-xl), 20px);
+  --text-head-title: min(var(--text-title), 24px);
   /* The kitchen's two sizes, read from two metres: 24px and 40px on a 768
      screen, 30px and 48px on a 1080 one (ADR-381, ADR-425). */
   --text-kitchen: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
@@ -167,6 +173,16 @@
   /* The scroll cue's shade, at the edge of a table with more beyond it (scroll-box.css, ADR-484). */
   --e-edge: rgba(27, 25, 22, 0.12);
   --e-night-edge: rgba(0, 0, 0, 0.5);
+}
+
+/* The device's text size, a word on the root (till-prefs.ts, Task 22a). Regular
+   is the root's own 1. Only the scale moves: every size keeps its floor. */
+:root[data-text-size="compact"] {
+  --text-scale: 0.93;
+}
+
+:root[data-text-size="large"] {
+  --text-scale: 1.12;
 }
 
 [data-surface="paper"] {

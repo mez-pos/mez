@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { credentialStore, type AppKind, type KeyValue } from "../../shared/auth/storage";
 import { prefsKey } from "./kitchen/board-prefs";
 import { stationKey } from "./kitchen/kitchen-logic";
+import { tillPrefsKey } from "./shell/till-prefs";
 
 // The mez app for Android tablets follows the PC to a new address by
 // carrying every localStorage key that starts with "mez." from the old
@@ -28,5 +29,9 @@ describe("what a tablet carries to the PC's new address", () => {
 
   it("keeps the kitchen display's station and board under the same prefix", () => {
     for (const key of [stationKey, prefsKey]) expect(key).toMatch(/^mez\.kitchen\./);
+  });
+
+  it("keeps the till's text size and night under the till's prefix", () => {
+    expect(tillPrefsKey).toMatch(/^mez\.terminal\./);
   });
 });
