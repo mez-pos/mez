@@ -50,12 +50,13 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 22b4: The tables and the kitchen upright**, 2026-11-07
-(ADR-503). Below 900px the tables open on the list and the table picked
-opens under it across the width; the kitchen board is two columns on
-`/pass`, the wall display and the expo board, its foot wrapping to two
-rows. Before it, **Phase 19, Task 22b3: The tender upright**, 2026-11-07
-(ADR-502).
+**Phase 19, Task 22b5: The Android app turned in the hand**, 2026-11-07
+(ADR-504), which finishes **Task 22b** (portrait and the narrow screen,
+ADR-500 to ADR-504). On the emulator the till, the tender, the tables and
+the kitchen held up both ways, an order turned six times with no reload,
+the sheet as it was after a turn, the page at 15px under 130% font size;
+nothing to fix. Before it, **Phase 19, Task 22b4: The tables and the
+kitchen upright**, 2026-11-07 (ADR-503).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -70,15 +71,11 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 22b5: The Android app turned in the hand.**
-Task 22b (portrait, `tokens.md` Orientation) is split in five; 22b1 to
-22b4 are done in the browser (the top bar and the one line, the register,
-the tender, the tables and the kitchen). 22b5: on `mez_tablet_33` (how to
-walk it is below), portrait and landscape at 130% font size (ADR-413):
-the till, the tender, the tables and the kitchen, and the turn itself in
-the middle of an order; whether the bar and the order's sheet need a
-safe-area inset (ADR-501); what it finds is fixed there, which finishes
-Task 22b.
+alongside: **Phase 19, Task 23: The audit again**, the phase's last: the
+walk of 2026-10-31 re-run at its sizes plus 1280x800 and 800x1280, scores
+beside the 2026-11-01 ones; `DESIGN.md` written by impeccable's
+documenter from the shipped build; the README's screenshots replaced.
+Task 22b (portrait and the narrow screen) is done, ADR-500 to ADR-504.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -92,14 +89,23 @@ secrets and its fingerprint's variable on GitHub (`docs/releasing.md`).
 shape is in the ADR, and the spike's patch is not in the repository. The
 next phase is the human's to choose (Open questions).
 The AVD `mez_tablet_33` holds the spike's release build (610, Task 11)
-signed with 8b's throwaway key, paired as "Tablet TLS" at a scratch TLS
-front's address that is gone, **and mez is its device owner, a locked
-kiosk**: release it through the way out (two
+signed with 8b's throwaway key, **and mez is its device owner**
+(`dpm list-owners`, 2026-11-07), so a debug build will not install over
+it; since 22b5 it has forgotten the gone TLS front (10.0.2.2:7443) and
+waits on "Pair this tablet", and it reaches no plain `http` address. Its
+way out checks the PIN with a PC it can no longer reach: to walk the
+current app, make a scratch AVD from the same image (22b5 did:
+`avdmanager create avd -k "system-images;android-33;google_apis_playstore;x86_64"
+-d pixel_tablet`, `adb` restarted with `ADB_VENDOR_KEYS` set to
+`D:\AndroidSDK\Android\.android\adbkey` so the Play image trusts it with
+no prompt), and delete it after: it took 6.3 GB of D:, then 9.4 GB free.
+A wipe of `mez_tablet_33` is the other way, the human's to choose.
+Release it through the way out (two
 fingers held, a manager's PIN, "Release it") before uninstalling, which
 Android refuses meanwhile. On a walk the offer goes back to the till
-after two minutes untouched: tap within that. Start it with `-dns-server 127.0.0.1` to walk with no internet. It is a device
-owner no more; `adb shell dpm set-device-owner
-com.mezpos.meztablet/.Admin` makes it a kiosk again. Walk on it: two
+after two minutes untouched: tap within that. Start it with `-dns-server 127.0.0.1` to walk with no internet.
+`adb shell dpm set-device-owner com.mezpos.meztablet/.Admin` makes an AVD
+with no accounts a kiosk. Walk on it: two
 fingers through the emulator's gRPC
 controller (a scratch `touch.py` with the SDK's `emulator_controller.proto`;
 the token and port are in `%LOCALAPPDATA%\Temp\avd\running\pid_*.ini`),
@@ -335,4 +341,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21, 22a and 22b1 to 22b4 done, ADR-426 to ADR-503; 22b5 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 next)

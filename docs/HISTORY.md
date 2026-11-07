@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22b4: The tables and the kitchen upright**, 2026-11-07
+(ADR-503). Below 900px the tables open on the list and the table picked
+opens under it across the width; the kitchen board is two columns on
+`/pass`, the wall display and the expo board, its foot wrapping to two
+rows.
+
 **Phase 19, Task 22b3: The tender upright**, 2026-11-07 (ADR-502). Below
 900px the order's column folds to a strip above the payment (Back to
 order, where it is, its count and total opening the rest), the pad stands

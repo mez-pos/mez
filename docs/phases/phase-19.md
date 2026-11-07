@@ -840,7 +840,7 @@ touches it builds that repository too.
   broke the rail's head and cut the menu's search: the head holds Regular,
   the search is sized in em. Walked at 1024x768 and 1366x768 in each size
   and at night.
-- [ ] **Task 22b - Portrait and the narrow screen.** The orientation rule
+- [x] **Task 22b - Portrait and the narrow screen.** The orientation rule
   built: below 900px wide the register's rail is a sheet opened from a
   sticky bar (the count, the total, Send, Pay) that never scrolls away,
   the tender stacks its pad under the amount, the tables screen lists,
@@ -926,11 +926,21 @@ touches it builds that repository too.
     wall display and the expo board. The board's foot wraps (it ran past
     the edge at 800). The station choice was two across already. 1280x800
     as before.
-  - [ ] **22b5 - The Android app turned in the hand.** On `mez_tablet_33`
+  - [x] **22b5 - The Android app turned in the hand.** On `mez_tablet_33`
     (STATE has how), portrait and landscape at 130% font size (ADR-413):
     the till, the tender, the tables and the kitchen, and the turn itself
     in the middle of an order. What it finds is fixed here, which
-    finishes Task 22b.
+    finishes Task 22b. **Done 2026-11-07 (ADR-504), which finishes Task
+    22b.** The current debug app on a scratch AVD of the same Android 13
+    image (`mez_tablet_33`'s own mez is the TLS spike's device owner and
+    reaches no plain address), driven over CDP and turned with adb: a dish
+    rung up sideways, turned upright to the bar, the order's sheet opened,
+    turned sideways (the rail beside) and back (the sheet as it was), six
+    turns and no reload; the tender upright and sideways, cash to the paid
+    panel; the tables; the kitchen both ways. At 130% font size the page
+    keeps 15px (`textZoom` 100). Nothing past the edge anywhere, nothing
+    to fix: the app pads its frame by the system bars, so the bar and the
+    sheet need no safe-area inset.
 - [ ] **Task 23 - The audit again.** The walk of 2026-10-31 re-run at the
   same sizes plus 1280x800 and 800x1280, scores beside the 2026-11-01
   ones; `DESIGN.md` written by
