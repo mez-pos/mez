@@ -6,7 +6,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
+import { cx } from "../../shared/ui/cx";
 import { DietMark } from "../../shared/ui/DietMark";
+import { focusButton } from "../../shared/ui/focus";
 import { Qty } from "../../shared/ui/Qty";
 import { MAX_QTY, itemsText, totalNote } from "./cart-logic";
 import { Notice } from "./Notice";
@@ -46,7 +48,7 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
             type="button"
             aria-label="Back to the menu"
             onClick={onBack}
-            className="flex size-tap items-center justify-center rounded-round outline-focus hover:bg-raised-high focus-visible:outline-2"
+            className={cx("flex size-tap items-center justify-center rounded-button hover:bg-sunken", focusButton)}
           >
             <svg
               aria-hidden="true"
@@ -61,9 +63,10 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </svg>
           </button>
-          <h1 className="font-serif text-xl">Your cart</h1>
+          {/* "Your cart", where G4 says "Your order": the strip over this screen names the order placed, and one name for two things is none. */}
+          <h1 className="text-xl font-title">Your cart</h1>
           {/* The count steps aside while Clear asks, so the question fits a 360 phone (GST-7). */}
-          {cart.count > 0 && !armed && <p className="rounded-pill bg-accent-tint px-3 py-1 text-sm font-bold text-accent-text">{itemsText(cart.count)}</p>}
+          {cart.count > 0 && !armed && <p className="rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{itemsText(cart.count)}</p>}
           {cart.count > 0 && !order.placing && (
             <Button variant="danger" className="mr-2 ml-auto" onClick={armed ? cart.clear : arm}>
               {armed ? "Tap again to clear" : "Clear"}
@@ -77,7 +80,7 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
 
         {cart.count === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
-            <h2 className="font-serif text-xl">Your cart is empty</h2>
+            <h2 className="text-xl font-title">Your cart is empty</h2>
             <p className="mt-2 max-w-64 text-base text-fg-2">Add something delicious and it'll show up right here.</p>
             <Button variant="primary" className="mt-5" onClick={onBack}>
               Browse the menu
@@ -90,48 +93,57 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
           </div>
         ) : (
           <>
-            <ul className="mt-4 flex flex-col gap-3">
-              {cart.lines.map((line) => (
-                <li key={line.key} className="rounded-card border border-line bg-raised p-4 shadow-rest">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-1.5">
-                      <DietMark diet={line.item.diet} className="mt-1" />
-                      <h2 className="font-serif text-lg leading-snug">{line.item.name}</h2>
+            {/* The lines in one card, on hairlines (G4), and the way back to the menu as its last row. */}
+            <div className="mt-4 rounded-card border border-line bg-raised">
+              <ul>
+                {cart.lines.map((line) => (
+                  <li key={line.key} className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="flex items-start gap-1.5">
+                        <DietMark diet={line.item.diet} className="mt-1" />
+                        <h2 className="text-base leading-snug font-semibold">{line.item.name}</h2>
+                      </div>
+                      {line.options && <p className="mt-0.5 text-sm text-fg-2">{line.options}</p>}
+                      <p className="mt-1 text-base font-semibold">
+                        {formatMoney(line.total)}
+                        {line.qty > 1 && <span className="text-sm font-normal text-fg-3"> · {formatMoney(line.unit)} each</span>}
+                      </p>
                     </div>
-                    <p className="shrink-0 font-serif text-lg">{formatMoney(line.total)}</p>
-                  </div>
-                  {line.options && <p className="mt-1 text-sm text-fg-muted">{line.options}</p>}
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <p className="text-sm text-fg-muted">{line.qty > 1 ? `${formatMoney(line.unit)} each` : ""}</p>
                     {/* Down from one takes the line out: there is no other way to remove a dish. */}
                     <Qty value={line.qty} onChange={(qty) => cart.setQty(line.key, qty)} bounds={{ min: 0, max: MAX_QTY }} label={line.item.name} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <button
-              type="button"
-              onClick={onBack}
-              className="mt-3 flex min-h-tap items-center justify-between gap-3 rounded-card border border-line bg-accent-tint px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2"
-            >
-              <span>
-                <span className="block text-base font-bold text-accent-text">Add more dishes</span>
-                <span className="block text-sm text-fg-2">Back to the menu</span>
-              </span>
-              <span aria-hidden="true" className="text-xl text-accent-text">
-                +
-              </span>
-            </button>
+                  </li>
+                ))}
+              </ul>
+              {/* Inside the card, so its focus ring is drawn inside it, as TableList's rows. */}
+              <button
+                type="button"
+                onClick={onBack}
+                className="flex min-h-tap w-full items-center gap-3 rounded-b-card px-4 text-left text-base font-semibold outline-offset-[-3px] outline-focus hover:bg-raised-high focus-visible:outline-2"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-4.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Add more dishes
+              </button>
+            </div>
 
             <section aria-label="Summary" className="mt-4 rounded-card border border-line bg-raised p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-serif text-lg">
-                  Total <span className="font-sans text-sm font-normal text-fg-muted">({itemsText(cart.count)})</span>
+                <h2 className="text-lg font-semibold">
+                  Total <span className="text-sm font-normal text-fg-3">({itemsText(cart.count)})</span>
                 </h2>
-                <p className="font-serif text-xl">{formatMoney(cart.total)}</p>
+                <p className="text-title font-title">{formatMoney(cart.total)}</p>
               </div>
-              <p className="mt-1 text-sm text-fg-muted">{totalNote(taxAdded, collect ? "pay" : "bill")}</p>
+              <p className="mt-1 text-sm text-fg-3">{totalNote(taxAdded, collect ? "pay" : "bill")}</p>
             </section>
 
             <p className="mt-4 text-center text-sm text-fg-muted">Allergies or a special request? Please tell a member of staff.</p>

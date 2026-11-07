@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 20a: Scan and choose (G1, G2, G3)**, 2026-11-07
+(ADR-491). The landing: the venue's name, the table as a tag, three steps
+that hold at every venue (`landingSteps`: a phone's first order waits for
+staff; the bill is promised, not a way to pay), Start ordering. The menu:
+the kit's toggles in ink, a quiet table tag and Popular, the count badge
+on the cart's bar; two cards to a row kept, and "2 in cart", not a
+stepper. A dish: no serif, the group's hint in a tag, mustard while
+unmet. The guest was 51.5 KB of 60.
+
 **Phase 19, Task 19d: The order's bar and the shift (W4, W6)**,
 2026-11-07 (ADR-490), which finished Task 19. The bar is Back and the
 order's name over its guests and area ("4 guests · Terrace"); how it is

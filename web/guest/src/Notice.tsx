@@ -2,6 +2,9 @@
 // ordered. It stays until dismissed, since a toast that fades is how someone
 // finds out at the counter instead.
 
+import { cx } from "../../shared/ui/cx";
+import { focusButton } from "../../shared/ui/focus";
+
 interface NoticeProps {
   text: string;
   onDismiss: () => void;
@@ -15,7 +18,7 @@ export function Notice({ text, onDismiss }: NoticeProps) {
       <button
         type="button"
         onClick={onDismiss}
-        className="-my-2 -mr-2 min-h-tap shrink-0 rounded-pill px-3 text-base font-bold underline outline-focus focus-visible:outline-2"
+        className={cx("-my-2 -mr-2 min-h-tap shrink-0 rounded-button px-3 text-base font-semibold underline", focusButton)}
       >
         OK
       </button>

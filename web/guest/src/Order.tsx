@@ -8,29 +8,50 @@
 // page. Whether it was paid is the venue's server's to say, never this
 // page's.
 
-import type { GuestRoundProgress, GuestRoundStatus, GuestTableResponse } from "../../shared/api-types";
+import type { GuestTableResponse } from "../../shared/api-types";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
+import { focusButton } from "../../shared/ui/focus";
 import { useClock } from "../../shared/use-clock";
 import { chargeTones } from "./Bill";
 import { itemsText, toPayLabel, totalNote } from "./cart-logic";
 import { canPayRound, chargeOpen, checkoutUrlOf, paymentStuck, roundChargeWords, stuckWords } from "./charge-logic";
 import { tableLabel } from "./Landing";
-import { checkNote, dueOf, kitchenSteps, orderWords, pickupCodeOf, placedText, sentNote, stepIndex, waitingNudge, type Placed } from "./order-logic";
+import {
+  checkNote,
+  dueOf,
+  kitchenSteps,
+  orderTone,
+  orderWords,
+  pickupCodeOf,
+  placedText,
+  sentNote,
+  stepIndex,
+  waitingNudge,
+  type OrderTone,
+  type Placed,
+} from "./order-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
 
-const tones: Readonly<Record<GuestRoundStatus, string>> = {
-  waiting: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
-  unpaid: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
-  sent: "border-line bg-accent-tint text-accent-text",
-  declined: "border-line bg-danger-tint text-danger",
+/** The strip over the menu and the cart: a band in the state's tint, its ink on it. */
+const bands: Readonly<Record<OrderTone, string>> = {
+  warning: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
+  info: "border-chip-info-border bg-chip-info-bg text-chip-info-fg",
+  success: "border-chip-success-border bg-chip-success-bg text-chip-success-fg",
+  danger: "border-chip-danger-border bg-chip-danger-bg text-chip-danger-fg",
 };
 
-/** The tone of an order as it stands: a cancelled one reads as a declined one does. */
-function toneOf(status: GuestRoundStatus, progress: GuestRoundProgress | undefined): string {
-  return status === "sent" && progress === "cancelled" ? tones.declined : tones[status];
-}
+/** On the order's card: the line over its title in the state's ink, with a dot. */
+const inks: Readonly<Record<OrderTone, string>> = { warning: "text-warning", info: "text-info", success: "text-success", danger: "text-danger" };
+const dots: Readonly<Record<OrderTone, string>> = { warning: "bg-rule-warning", info: "bg-rule-info", success: "bg-rule-success", danger: "bg-rule-danger" };
+/** The steps it has reached, in the state's rule colour. */
+const rules: Readonly<Record<OrderTone, string>> = {
+  warning: "border-rule-warning",
+  info: "border-rule-info",
+  success: "border-rule-success",
+  danger: "border-rule-danger",
+};
 
 interface OrderProps {
   code: string;
@@ -62,6 +83,7 @@ export function Order({ code, table, placed, onRefresh, onMenu, onBill, onAgain,
   const online = useCharge(code, { round: round.id, onAnswered: onRefresh });
   const stuck = paymentStuck(round.status, online.charge?.status);
   const words = stuck ? stuckWords : orderWords(placed, table.venue.name, collect);
+  const tone = orderTone(round.status, round.progress, stuck);
   const pickup = pickupCodeOf(round);
   const at = round.status === "sent" ? stepIndex(round.progress) : -1;
   const count = round.lines.reduce((sum, l) => sum + l.qty, 0);
@@ -69,21 +91,22 @@ export function Order({ code, table, placed, onRefresh, onMenu, onBill, onAgain,
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
       <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-4">
-        <h1 className="font-serif text-xl">Your order</h1>
-        <p className="ml-auto text-sm text-fg-muted">{tableLabel(table.table.name)}</p>
+        <h1 className="text-xl font-title">Your order</h1>
+        <p className="ml-auto min-w-0 truncate rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{tableLabel(table.table.name)}</p>
       </header>
 
       <main className="flex flex-1 flex-col px-4 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
-        <section
-          role="status"
-          aria-live="polite"
-          className={cx("mt-4 rounded-card border p-5 text-center", stuck ? tones.declined : toneOf(round.status, round.progress))}
-        >
-          <h2 className="font-serif text-xl">{words.title}</h2>
-          {words.line !== "" && <p className="mt-2 text-base">{words.line}</p>}
-          {/* When it went: a guest can judge a slow venue only by the time (GST-3). */}
-          <p className="mt-2 text-sm">{placedText(placed.at, now)}</p>
-          {nudge && <p className="mt-2 text-base font-semibold">{nudge}</p>}
+        {/* How it stands (G5, G6): when it went, in the state's colour beside the words, then the words. */}
+        <section role="status" aria-live="polite" className="mt-4 rounded-card border border-line bg-raised p-5 shadow-card">
+          {/* When it went: a guest can judge a slow venue only by the time (GST-3). Not announced:
+              "3 minutes ago" moves every minute, and the card is announced for what it says. */}
+          <p aria-live="off" className={cx("flex items-center gap-2 text-sm font-semibold", inks[tone])}>
+            <span aria-hidden="true" className={cx("size-2 shrink-0 rounded-pill", dots[tone])} />
+            {placedText(placed.at, now)}
+          </p>
+          <h2 className="mt-2 text-title leading-tight font-title">{words.title}</h2>
+          {words.line !== "" && <p className="mt-2 text-base text-fg-2">{words.line}</p>}
+          {nudge && <p className="mt-3 text-base font-semibold">{nudge}</p>}
           {/* Where it is among the kitchen's steps: each is a word, and the one it is at is said as well as drawn. */}
           {at >= 0 && (
             <ol className="mt-4 grid grid-cols-3 gap-2 text-sm">
@@ -91,7 +114,7 @@ export function Order({ code, table, placed, onRefresh, onMenu, onBill, onAgain,
                 <li
                   key={step}
                   aria-current={i === at ? "step" : undefined}
-                  className={cx("border-t-4 pt-2", i <= at ? "border-accent font-semibold" : "border-line-strong text-fg-muted")}
+                  className={cx("border-t-4 pt-2", i <= at ? rules[tone] : "border-line-strong text-fg-3", i === at && "font-semibold")}
                 >
                   {label}
                 </li>
@@ -111,44 +134,47 @@ export function Order({ code, table, placed, onRefresh, onMenu, onBill, onAgain,
             {note.text}
           </p>
         )}
-        {/* What the counter calls out. Large, since it is read at arm's length and said aloud. */}
+        {/* What the counter calls out. Large, since it is read at arm's length and said aloud (G9). */}
         {pickup !== null && round.progress !== "cancelled" && (
           <section aria-label="Your pickup code" className="mt-4 rounded-card border border-line bg-raised p-5 text-center shadow-card">
-            <h2 className="text-base text-fg-muted">Your code</h2>
-            <p className="mt-1 font-mono text-display font-bold tracking-[.16em] text-accent-text">{pickup}</p>
+            <h2 className="text-base font-semibold text-fg-2">Your code</h2>
+            <p className="mt-1 text-display font-bold tracking-[.12em]">{pickup}</p>
+            {/* An order to collect is held until paid (ADR-248), and a code is on it only once it is sent. */}
+            {collect && <p className="mt-1 text-sm text-fg-2">Paid. Nothing more to pay.</p>}
           </section>
         )}
         {round.status === "sent" && round.progress !== "cancelled" && (
           <p className="mt-3 text-center text-sm text-fg-muted">{sentNote(placed.paidFirst, collect)}</p>
         )}
 
-        <ul className="mt-4 rounded-card border border-line bg-raised px-4 shadow-rest">
+        {/* Every root sets tabular figures (tokens.md), so the rupees align with no face of their own. */}
+        <ul className="mt-4 rounded-card border border-line bg-raised px-4">
           {round.lines.map((line, i) => (
             <li key={i} className="flex items-start justify-between gap-3 border-b border-line-soft py-3 last:border-b-0">
               <div className="min-w-0">
                 <p className="text-base">
-                  <span className="font-mono tabular-nums">{line.qty}</span> × {line.name}
+                  {line.qty} × {line.name}
                 </p>
-                {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-muted">{line.choices.join(", ")}</p>}
+                {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
               </div>
-              <p className="shrink-0 font-mono text-base tabular-nums">{formatMoney(line.total)}</p>
+              <p className="shrink-0 text-base">{formatMoney(line.total)}</p>
             </li>
           ))}
         </ul>
 
         <section aria-label="Summary" className="mt-4 rounded-card border border-line bg-raised p-4">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-serif text-lg">
-              Total <span className="font-sans text-sm font-normal text-fg-muted">({itemsText(count)})</span>
+            <h2 className="text-lg font-semibold">
+              Total <span className="text-sm font-normal text-fg-3">({itemsText(count)})</span>
             </h2>
-            <p className="font-serif text-xl">{formatMoney(round.subtotal)}</p>
+            <p className="text-xl font-title">{formatMoney(round.subtotal)}</p>
           </div>
           {due === null ? (
-            <p className="mt-1 text-sm text-fg-muted">{totalNote(table.venue.tax_added, collect ? "paid" : "bill")}</p>
+            <p className="mt-1 text-sm text-fg-3">{totalNote(table.venue.tax_added, collect ? "paid" : "bill")}</p>
           ) : (
             <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-line-soft pt-2">
               <p className="text-base">{toPayLabel(table.venue.tax_added)}</p>
-              <p className="font-mono text-base font-semibold tabular-nums">{formatMoney(due)}</p>
+              <p className="text-base font-semibold">{formatMoney(due)}</p>
             </div>
           )}
         </section>
@@ -203,7 +229,7 @@ function PayForOrder({ placed, online }: { placed: Placed; online: ChargeApi }) 
           </p>
           <p className="mt-1 text-base">{words.line}</p>
           {again && (
-            <a href={again} className="mt-2 inline-flex min-h-tap items-center font-semibold underline outline-focus focus-visible:outline-2">
+            <a href={again} className={cx("mt-2 inline-flex min-h-tap items-center font-semibold underline", focusButton)}>
               Open the payment page again
             </a>
           )}
@@ -234,19 +260,22 @@ function PayForOrder({ placed, online }: { placed: Placed; online: ChargeApi }) 
 export function OrderStrip({ placed, venue, onOpen, collect = false }: { placed: Placed; venue: string; onOpen: () => void; collect?: boolean }) {
   const { status, progress } = placed.round;
   const pickup = pickupCodeOf(placed.round);
+  const said = `Your order: ${orderWords(placed, venue, collect).brief}${pickup !== null ? ` · ${pickup}` : ""}`;
   return (
+    // A band across the page, so its focus ring is drawn inside it, as TableList's rows.
+    // Named in full, the words in the order they are seen: a live region's words are left out
+    // of its button's name, which was "View" alone. Its tone is the order's alone: whether a
+    // payment is stuck is the charge's, which only the order's screen asks about.
     <button
       type="button"
+      aria-label={`${said}. View`}
       onClick={onOpen}
       className={cx(
         "mx-auto flex min-h-tap w-full max-w-md items-center justify-between gap-3 border-b px-4 py-2 text-left text-base font-semibold outline-offset-[-3px] outline-focus focus-visible:outline-2",
-        toneOf(status, progress),
+        bands[orderTone(status, progress, false)],
       )}
     >
-      <span role="status">
-        Your order: {orderWords(placed, venue, collect).brief}
-        {pickup !== null && <span className="font-mono"> · {pickup}</span>}
-      </span>
+      <span role="status">{said}</span>
       <span className="shrink-0 underline">View</span>
     </button>
   );

@@ -15,30 +15,37 @@ guess at how long, and never "being made" before a cook has started it.
 
 ## Layout
 
-- **The bar,** stuck to the top: "Your order" in the serif, and the table at
-  the right.
-- **How it stands,** a card in the state's tone, announced when it changes:
-  - waiting, in the warning tone: "Waiting for Demo Cafe to accept your
+- **The bar,** stuck to the top: "Your order" at 20px in the title's
+  weight, and the table at the right in a sunken tag.
+- **How it stands,** a card on the raised ground, announced when it
+  changes (G5, G6; Phase 19 Task 20b, ADR-492). Its first line is when it
+  was placed (below), with a dot, both in the state's colour
+  (`orderTone`, tested): mustard while it waits on someone (staff to
+  accept it, the guest to pay), blue while the kitchen has it, green once
+  it is ready or accepted at no station, red when it was turned down,
+  cancelled, or its payment is stuck. Then the words below as a title at
+  24px and a line in the second ink:
+  - waiting, in mustard: "Waiting for Demo Cafe to accept your
     order. A member of staff will confirm it in a moment. Nothing is being
     made yet."
-  - sent, in the green tint, by what the kitchen has done (ADR-236):
+  - sent, by what the kitchen has done (ADR-236), in blue, then green once ready:
     - "Your order is with the kitchen. Nobody has started on it yet."
     - "Your order is being made. The kitchen has started on it."
     - "Your order is ready. A member of staff will bring it to your table."
     - "Your order is accepted. It is on your table's bill.", for dishes
       made at no station.
-    - in the danger tint: "This order was cancelled. Nothing in it is being
+    - in red: "This order was cancelled. Nothing in it is being
       made. Please ask a member of staff.", when every dish in it was voided.
     - "Your order is with the kitchen" alone, for an order the venue says
       nothing more of.
   - **The steps,** in the card under the words, while it is on one of
     them: With the kitchen, Being made, Ready, three across, each a word
-    under a bar. The bars up to where the order is are green and their
-    words bold; the rest are muted. The one it is at is marked for a screen
+    under a bar. The bars up to where the order is are in the state's
+    colour, and the word of the one it is at bold; the rest are muted. The one it is at is marked for a screen
     reader.
   - Under the card, small and muted, for a sent order: "You can order more
     from the menu at any time. You pay when you are ready to leave."
-  - declined, in the danger tint: "This order was not accepted. Nothing was
+  - declined, in red: "This order was not accepted. Nothing was
     sent to the kitchen. Please ask a member of staff."
   - under each, small: "Placed at 6:42 PM · 3 minutes ago", by the phone's
     clock; and after five minutes still waiting, "No answer yet? Please ask
@@ -48,13 +55,13 @@ guess at how long, and never "being made" before a cook has started it.
   now, so this may be out of date. Trying again."; once the venue answers
   that it no longer has the order, in the danger tint, "The venue no longer
   has this order. Please ask a member of staff." (GST-3)
-  - unpaid, where guests pay first, in the warning tone: "Pay to send your
+  - unpaid, where guests pay first, in mustard: "Pay to send your
     order. Nothing is sent to the kitchen until this order is paid for."
   - sent after paying first: "Paid, and with the kitchen" until a cook
     starts it, then as any other. The line under the card is "You can order
     more from the menu at any time." and never says "you pay when you are
     ready to leave".
-  - the payment taken and not usable, in the danger tint: "There is a
+  - the payment taken and not usable, in red: "There is a
     problem with your payment. Your order has not been sent to the kitchen.
     Please show this to a member of staff."
 - **What was ordered,** a card: each line's count and dish, its choices in
@@ -82,8 +89,13 @@ guess at how long, and never "being made" before a cook has started it.
   cart it emptied, to change and place again (GST-5, ADR-395).
 - **The strip,** over the menu and the cart while the phone remembers an
   order: "Your order: Waiting to be accepted", "Sent to the kitchen",
-  "Being made", "Ready", "Accepted", "Cancelled" or "Not accepted", in the
-  state's tone, and **View**. The whole strip is the button. It sits with
+  "Being made", "Ready", "Accepted", "Cancelled" or "Not accepted", a band
+  in the state's tint with its ink on it, and **View**. The whole strip is
+  the button, named in full for a screen reader, the words in the order
+  they are seen ("Your order: Being made. View"): its words are a live
+  region, which a button's name leaves out, so it was "View" alone until
+  ADR-492. Its tone is the order's: a stuck payment turns the order's card
+  red, not the strip, which is not told of the charge. It sits with
   the screen's head in one sticky block, so it is in sight wherever the page
   is scrolled: a decline is never scrolled out of view (GST-4, ADR-395).
 
@@ -191,7 +203,7 @@ guess at how long, and never "being made" before a cook has started it.
 - Whether an order was paid for is the venue's server's to say. Nothing in
   the address a gateway sends a guest back with is read.
 - Pay is never offered while a payment may yet land, or has.
-- The guest's bundle is 45.6 KB gzipped of 60.
+- The guest's bundle is 51.9 KB gzipped of 60 (Phase 19 Task 20b).
 
 ## Reference
 
@@ -214,3 +226,17 @@ Tracking, was not read: the steps here are the ones the kitchen records.
 
 **Kept that the design does not draw:** the waiting and declined states
 (ADR-209), the strip, and every refusal.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G5 and G6; Phase 19 Task 20b, ADR-492). Taken: a plain card with when it
+was placed, in the state's colour with a dot, over the title; the steps in
+the state's colour; the lines and the total on hairlines in Geist's own
+figures. Kept against it: the venue's own words for each state ("Waiting
+for Corner Cafe to accept your order", where G5 says "Waiting for the
+staff"; G5's "It usually takes under a minute" is a guess, which this
+screen never makes) and three steps from the kitchen, where G5 and G6
+draw four with Accepted (an order with the kitchen has been accepted, so
+the step says nothing the title does not). Not taken, the server carrying
+none of it: G6's progress per dish and "Accepted by Meera at 1:48 PM";
+G5's "Connected to Corner Cafe · checked 3 s ago" on every check (the
+screen says so only when checking has failed for twenty seconds, GST-3).

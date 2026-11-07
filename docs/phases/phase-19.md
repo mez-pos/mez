@@ -693,14 +693,24 @@ touches it builds that repository too.
     the bill, not a way to pay, is promised; the toggles are the kit's
     `pillClass`; Popular is a quiet tag; a group's unmet hint is mustard,
     never red. The guest is 51.5 KB of 60.
-  - [ ] **20b - Send and wait (G4, G5, G6, G9).** The cart as "Your order",
+  - [x] **20b - Send and wait (G4, G5, G6, G9).** The cart as "Your order",
     the tax said as it is ("Prices include GST" where they do) and that
     nothing is charged yet, and a button that says who gets it ("Send to
     the staff", with the one line on what they do next); the order placed
     with when it was sent and how long ago, the check on the connection in
     words, the round's state as the server has it, Order more and See the
     bill; to collect, the code readable across a counter and that it is
-    paid. `Cart.tsx`, `Order.tsx` (with its strip), `Notice.tsx`.
+    paid. `Cart.tsx`, `Order.tsx` (with its strip), `Notice.tsx`. **Done
+    2026-11-07 (ADR-492), with three of those words not taken:** the cart
+    stays "Your cart" (the strip over it says "Your order" of the one
+    placed), the button "Place order · ₹840.00" (G4's "Send to the staff,
+    they check it" is false once a phone's order was accepted, where guests
+    pay first, and to collect), and the tax "Prices include any taxes." (the
+    guest is not told the venue's tax, nor whether it charges at the end).
+    The order's state is a coloured line over a plain card (`orderTone`,
+    tested), the steps in its colour; the code in plain figures with "Paid"
+    to collect; the strip named in full for a screen reader, which heard
+    "View" alone. The guest is 51.9 KB of 60.
   - [ ] **20c - Pay and keep (G7, G8).** The bill for the whole table, the
     GST in its total, the split as it is (the rest, equal parts, an
     amount), UPI and Card as rows and Pay with the amount, and "Or just pay

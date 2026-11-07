@@ -20,10 +20,10 @@ food being brought to them.
 
 Each screen is as its own spec draws it, with these differences.
 
-- **The landing:** "Order ahead" where a table's says "You're at", **Order to
-  collect** where the table's name is, and under "Welcome to <venue>": "Order
-  and pay here. We give you a code, and call it at the counter when your
-  order is ready."
+- **The landing:** **Order to collect** in the tag where a table's says
+  "You're at Table T4", and its own three steps (`landingSteps`, Phase 19
+  Task 20a): "Pick what you'd like from the menu.", "Pay for it here, on
+  this phone.", "We call your code at the counter when it's ready."
 - **The menu** and **the order's bar:** "To collect" where the table is named.
 - **The cart:** under the total, "Before tax, which is added before you
   pay." where the venue adds tax, or "Prices include any taxes." (ADR-386).
@@ -36,8 +36,10 @@ Each screen is as its own spec draws it, with these differences.
     with the kitchen", "Your order is being made", "Your order is ready".
     Ready says "Collect it at the counter with your code." A cancelled one
     says "Please ask at the counter."
-  - **Your code,** a card under it: "Your code" and the code at the display
-    size (44px) in the numeral face, bold, green, letter-spaced. It is read
+  - **Your code,** a card under it: "Your code", the code at the display
+    size (40 to 48px), bold, in ink, letter-spaced, and "Paid. Nothing more
+    to pay.": it is on an order only once it is sent, and an order to
+    collect is sent once paid (G9; Phase 19 Task 20b, ADR-492). It is read
     at arm's length and said aloud.
   - under it, small and muted: "Your code is called at the counter when your
     order is ready."
@@ -100,11 +102,19 @@ Each screen is as its own spec draws it, with these differences.
 - The code is never the only thing that says an order is ready: the words
   and the steps say it.
 - Whether an order was paid for is the venue's server's to say.
-- The guest's bundle is 46.3 KB gzipped of 60.
+- The guest's bundle is 51.9 KB gzipped of 60 (Phase 19 Task 20b).
 
 ## Reference
 
 `mez Mobile Customer.dc.html` draws no ordering to collect. Not read.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G9; Phase 19 Task 20b, ADR-492). Taken: the code in plain figures, large,
+and that it is paid. Not taken: G9's dark screen of its own with a 108px
+number in mustard (the order's screen holds the code with the words and
+the steps that say it is ready, and the display size is the largest the
+scale has), the venue's initials, and "Show this screen at the counter"
+(the code is called, and said back).
 
 **Left out:**
 - A receipt: one is asked by a table's code (ADR-240).

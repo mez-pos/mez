@@ -12,21 +12,23 @@ each, how many, and the total.
 
 ## Layout
 
-- **The bar,** stuck to the top: back to the menu, "Your cart" in the
-  serif, the count in a green-tint pill ("3 items"), and **Clear** at the
-  right, 48px like everything else a guest taps (GST-7). While Clear asks
-  ("Tap again to clear") the count steps aside, so the question fits a 360
-  phone. The count and Clear are left out of an empty cart.
+- **The bar,** stuck to the top: back to the menu, "Your cart" at 20px in
+  the title's weight, the count in a sunken tag ("3 items"), and **Clear**
+  at the right, 48px like everything else a guest taps (GST-7). While Clear
+  asks ("Tap again to clear") the count steps aside, so the question fits a
+  360 phone. The count and Clear are left out of an empty cart.
 - **A notice,** when a dish was taken out (see States).
-- **Each line,** a card: the diet mark and the dish's name in the serif,
-  the line's total at the right; its choices in words under it ("Large,
-  Regular sugar"); "₹100.00 each" when there is more than one; and the
-  count with − and +.
-- **Add more dishes,** a green-tint row back to the menu.
-- **The total,** a card: "Total (3 items)", the figure in the serif, and
-  "Before tax, which is added on the bill." where the venue adds tax to its
-  prices (the landing's `tax_added`), or "Prices include any taxes." where
-  the prices hold it or the venue charges none (GST-2, ADR-386).
+- **The lines, in one card** on hairlines (G4; Phase 19 Task 20b,
+  ADR-492). Each: the diet mark and the dish's name in semibold; its
+  choices in words under it ("Large, Regular sugar"); the line's total, and
+  beside it "· ₹100.00 each" when there is more than one; and the count with
+  − and + at the right.
+- **Add more dishes,** the card's last row, with a plus, back to the menu.
+- **The total,** a card: "Total (3 items)", the figure at the title's size
+  and weight, and "Before tax, which is added on the bill." where the venue
+  adds tax to its prices (the landing's `tax_added`), or "Prices include any
+  taxes." where the prices hold it or the venue charges none (GST-2,
+  ADR-386).
 - "Allergies or a special request? Please tell a member of staff."
 - **Why it was not placed,** when it was not, in the danger tint.
 - **Place order · ₹530.00**, the primary button, 58px, full width. While it
@@ -106,3 +108,19 @@ added; with other choices it is another.
 
 **Kept that the design does not draw:** the notice for a dish that can no
 longer be ordered, and "each" under a line of more than one.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G4; Phase 19 Task 20b, ADR-492). Taken: the lines in one card with the
+count at the right, the way back to the menu inside it, the total at the
+title's size. Kept against it: **"Your cart"**, where G4 says "Your
+order" (once an order is placed the strip over this screen says "Your
+order: Being made", and one name for two things is none); **"Place order
+· ₹840.00"**, where G4 says "Send to the staff" over "They check it and
+send it to the kitchen." (false for a phone whose order was accepted
+already, which goes straight to the kitchen, at a venue where guests pay
+first, and for an order to collect; the cart cannot tell which it is);
+"Prices include any taxes.", where G4 says "Prices include GST" (the
+guest is not told the venue's tax); and the diet marks. Not taken: "Add a
+note for the kitchen" (the kitchen has nowhere to read one) and "Nothing
+is charged now: you pay at the end, here or at the counter" (false where
+guests pay first).

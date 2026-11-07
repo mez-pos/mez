@@ -251,6 +251,29 @@ export function progressWords(progress: GuestRoundProgress, collect = false): St
   }
 }
 
+/** The tones an order takes: the kit's, less neutral and ink, which no order is. */
+export type OrderTone = "warning" | "info" | "success" | "danger";
+
+/**
+ * The colour an order's state is drawn in, always beside its words
+ * (tokens.md): mustard while it waits on someone (staff to accept it, the
+ * guest to pay), blue while it is with the kitchen, green once it is ready or
+ * done, red when it was turned down or cancelled, or its payment is stuck.
+ */
+export function orderTone(status: GuestRoundStatus, progress: GuestRoundProgress | undefined, stuck: boolean): OrderTone {
+  if (stuck || status === "declined") return "danger";
+  if (status === "waiting" || status === "unpaid") return "warning";
+  switch (progress) {
+    case "ready":
+    case "accepted":
+      return "success";
+    case "cancelled":
+      return "danger";
+    default:
+      return "info";
+  }
+}
+
 /** The steps a sent order passes through, in order, for the row under its words. */
 export const kitchenSteps: readonly { step: GuestRoundProgress; label: string }[] = [
   { step: "sent", label: "With the kitchen" },

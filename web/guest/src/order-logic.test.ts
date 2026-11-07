@@ -14,6 +14,7 @@ import {
   parseKey,
   kitchenSteps,
   orderGone,
+  orderTone,
   orderWords,
   parsePlaced,
   pickupCodeOf,
@@ -232,6 +233,29 @@ describe("the kitchen's steps", () => {
   it("tells an order that paid first nothing of paying on leaving", () => {
     expect(sentNote(false)).toContain("You pay when you are ready to leave");
     expect(sentNote(true)).not.toContain("pay");
+  });
+});
+
+describe("orderTone", () => {
+  // tokens.md: mustard asks, blue is with the kitchen and being made, green is
+  // ready and done, red is what went wrong. Every tone sits beside the words.
+  it.each<[GuestRoundResponse["status"], GuestRoundProgress | undefined, ReturnType<typeof orderTone>]>([
+    ["waiting", undefined, "warning"],
+    ["unpaid", undefined, "warning"],
+    ["declined", undefined, "danger"],
+    ["sent", undefined, "info"],
+    ["sent", "sent", "info"],
+    ["sent", "preparing", "info"],
+    ["sent", "ready", "success"],
+    ["sent", "accepted", "success"],
+    ["sent", "cancelled", "danger"],
+  ])("gives %s, %s the %s tone", (status, progress, want) => {
+    expect(orderTone(status, progress, false)).toBe(want);
+  });
+
+  it("gives a payment taken and not usable the danger tone, whatever the order says", () => {
+    expect(orderTone("unpaid", undefined, true)).toBe("danger");
+    expect(orderTone("sent", "preparing", true)).toBe("danger");
   });
 });
 
