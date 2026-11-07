@@ -657,7 +657,7 @@ touches it builds that repository too.
     the order's name over its guests and area; how it is served is chosen
     in the rail before the order opens; the waiter's frame carries the mark
     alone; the kit's test keeps `waiter/` clear of retired roles.
-- [ ] **Task 20 - The guest and setup.** The guest app on the one face
+- [x] **Task 20 - The guest and setup.** The guest app on the one face
   within its budgets and the tokens, its structure kept; the setup wizard
   retuned, not redrawn.
   Split in five (2026-11-07). The one face is in already: the guest has
@@ -746,13 +746,20 @@ touches it builds that repository too.
     registered for GST or VAT is pointed to No tax by its field's hint, since
     the guess in India and the UK picked the tax for it. Continue's foot at
     744 of 768 at most, at both sizes.
-  - [ ] **20e - Setup: the printer, mez Cloud, ready, and I had mez
+  - [x] **20e - Setup: the printer, mez Cloud, ready, and I had mez
     before (S4, S5).** `PrinterStep.tsx`, `CloudStep.tsx`, `ReadyStep.tsx`,
     `RecoverFlow.tsx` on the tokens: the numeral face gone from the
     address and the codes, Show a pairing code and every primary in ink.
     With it no retired role is left in `shared/screens/setup/`, and the
     kit's test holds it so. Skip for now and Add your menu in view at
-    1366x768 and 1024x768.
+    1366x768 and 1024x768. **Done 2026-11-07 (ADR-495), which finishes
+    Task 20.** Each card's title at the title's size (the printer's asks
+    "Your receipt printer"); the printer and venue cards as the till's
+    choices; the address, codes and phone in Geist. "Show a pairing code"
+    was the kit's secondary already. The kit's test now holds
+    `shared/screens/setup/` clear, and its paths for the rest of `shared/`
+    are right: a folder there could not be matched before. Every step's
+    buttons in view, at 744 of 768 at most, at both sizes.
 - [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
   profiles and the pad on the canvas; the float count and its button in
   view at 768; nothing else.

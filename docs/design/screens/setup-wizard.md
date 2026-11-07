@@ -86,29 +86,29 @@ The steps:
    ("Searched this network and this computer's own printers"), never a
    network's number (SET-8). Once one is picked: **Paper**, 80mm or 58mm.
    Then what became of the test page. The foot has **Skip for now** and the
-   green **Print a test page**; after a page is sent, **Nothing came out,
-   skip**, **Print again** and the green **It printed** (SET-5).
+   ink **Print a test page**; after a page is sent, **Nothing came out,
+   skip**, **Print again** and the ink **It printed** (SET-5).
 5. **mez Cloud** (phase 14, Task 4c2, ADR-322; `CloudStep.tsx`, with its
    words in `web/shared/cloud-pair.ts`). "Connect to mez Cloud": a line
    saying what a code from a mez Cloud account does, that the till works
    the same without it, and that it can be done any time later in the back
-   office under Devices. One field, **Pairing code**, in the numeral face
-   and capitals, half the card wide, with "From your mez Cloud account,
+   office under Devices. One field, **Pairing code**, in
+   capitals, half the card wide, with "From your mez Cloud account,
    under this venue. It works once, for an hour." under it. The foot has
-   **Skip for now** and the green **Connect**. A code that could not be
+   **Skip for now** and the ink **Connect**. A code that could not be
    one is refused under the field before anything is sent, and what the
    server refuses is said there in its words. While it works the buttons
-   are held, the green one reads **Connecting**, and the hint says it can
+   are held, the ink one reads **Connecting**, and the hint says it can
    take up to twenty seconds. Then the card is **Connected to mez Cloud**:
    whose account, a line for the backup, "Restart mez to finish" if part
    of it waits for a start, the address the back office opens at from
-   away, in the numeral face, and the green **Continue**.
+   away, and the ink **Continue**.
 6. **More devices.** "Add another device", as three numbered things to do
    on it. **1. What is it?** Another till, Kitchen display or Back office,
    as cards. **2. On that device, scan this or open the address**: first, where the
    server answers for its name (ADR-379), a sunken band holding a QR code
    of `mez.local:7777` with that app's path, 132px on white, and beside it
-   the address in the numeral face (the display size from 1280px wide, the
+   the address (the display size from 1280px wide, the
    total size under), with "By name, on an iPhone, iPad, Mac, Windows PC or
    Android 12 and later. The name stays the same when this computer's
    address changes." (SET-1). Then "Or by number, on an older Android
@@ -118,11 +118,11 @@ The steps:
    device is on: none is put first as the likely one. Virtual adapters'
    addresses are named under the bands, small. Then what to check if it
    does not open.
-   **3. Enter this code there**: the terracotta **Show a pairing code**,
+   **3. Enter this code there**: **Show a pairing code**, a secondary button,
    then the code at the same size on the same band, what it is for and
    until when. The foot says "Next, your menu: the till sells what is on
    it.", and has **Another code** once one is shown, **Go to the till**,
-   and the green **Add your menu** (SET-6).
+   and the ink **Add your menu** (SET-6).
 
 ### I had mez before
 
@@ -135,18 +135,18 @@ and goes back to step 1.
 
 1. **Your number.** "Bring your venue back", what comes back and that the
    account's phone is needed. One field, **Phone number of your mez Cloud
-   account**, in the numeral face, beginning "+91 ". The green **Send the
+   account**, beginning "+91 ". The ink **Send the
    code**.
 2. **The code.** "Enter the code": that a code is on its way to that
    number if it has an account. One field, **Code from your phone**, six
-   digits in the numeral face. **Change the number**, **Send another
-   code**, and the green **Continue**.
+   digits. **Change the number**, **Send another
+   code**, and the ink **Continue**.
 3. **Your venue.** The owner's name and what bringing a venue back does.
    The account's venues, each a card with its name and "Last backed up 12
-   Oct 2026, 21:32" in this computer's time; the one chosen has the green
-   border and tint. A venue with no backup is listed, says so, and cannot
+   Oct 2026, 21:32" in this computer's time; the one chosen has the ink
+   edge on the selected ground, as the till's choices. A venue with no backup is listed, says so, and cannot
    be chosen. The only one that can be is chosen already. Under them
-   **What this till is called**. The green **Bring it back**. An account
+   **What this till is called**. The ink **Bring it back**. An account
    with nothing to bring back says so, and has only the way back.
 4. **Bring it back.** Three cards in turn, the first two with nothing to
    press. "Bringing Corner Cafe back": downloading and checking, a few
@@ -154,9 +154,9 @@ and goes back to step 1.
    mez is starting again, a few seconds. "Corner Cafe is back": what is
    on this computer now; a line for photos that did not come, if any; a
    line for its pairing to the account, which changes from being paired
-   to paired, with the address the back office opens at in the numeral
-   face, or to not paired and how to; "Sign in with your PIN, as you did
-   before"; and the green **Sign in**.
+   to paired, with the address the back office opens at, or to not
+   paired and how to; "Sign in with your PIN, as you did
+   before"; and the ink **Sign in**.
 
 ## Data
 
@@ -388,3 +388,16 @@ Settings', the trading day's turn is ADR-385's and set there); S2's first
 invoice number shown and its GSTIN's state named (above: the server cannot
 be asked before there is a venue); S3's owner card; "About 5 minutes in
 all" (nothing has timed it).
+
+S4 and S5 (Phase 19 Task 20e, ADR-495): the printer, mez Cloud, the last
+step and I had mez before take the same titles, ink and choice cards, and
+the address, the codes and the phone lose the numeral face; the printer's
+card asks "Your receipt printer". Kept against them: the address and the
+code in Geist, where S5 sets them in a monospace face (tokens.md keeps
+Geist Mono for the receipt and ticket previews); "Add another device",
+where S5 says "Ready to sell" over "Corner Cafe is set up" (a venue with
+no menu is not ready to sell, which is why the step ends on Add your
+menu, SET-6); the three answers to the test page as the foot's buttons,
+as they are already (SET-5). Not taken: S5's green "Next: your menu" card
+beside the code (the foot's sentence and its primary say it), and "import
+them from a spreadsheet" (no import exists).

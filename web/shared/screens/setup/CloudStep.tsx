@@ -42,7 +42,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
   if (paired) {
     return (
       <div className="flex flex-1 flex-col">
-        <h2 className="font-serif text-xl">Connected to mez Cloud</h2>
+        <h2 className="text-title leading-tight font-title">Connected to mez Cloud</h2>
         <div role="status" className="mt-5 flex flex-col gap-3" data-testid="cloud-paired">
           {pairedLines(paired).map((line) => (
             <p key={line} className="text-base">
@@ -50,7 +50,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
             </p>
           ))}
           <p className="text-base text-fg-2">From a phone or a computer elsewhere, the back office opens at:</p>
-          <p className="font-mono text-lg font-semibold break-all">{backOfficeAddress(paired.hostname)}</p>
+          <p className="text-lg font-semibold break-all">{backOfficeAddress(paired.hostname)}</p>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-end gap-3 pt-6">
           <Button variant="primary" className="min-w-44" onClick={() => onDone(true)}>
@@ -64,8 +64,8 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
 
   return (
     <form onSubmit={(event) => void connect(event)} noValidate className="flex flex-1 flex-col">
-      <h2 className="font-serif text-xl">Connect to mez Cloud</h2>
-      <p className="mt-1 text-sm text-fg-muted">
+      <h2 className="text-title leading-tight font-title">Connect to mez Cloud</h2>
+      <p className="mt-1 max-w-2xl text-base text-fg-2">
         If you have a mez Cloud account, a code from it joins this venue to it: the back office opens from anywhere, guests can order from their phones, and a
         backup is kept away from this computer. The till works the same without it, and you can do this any time later, in the back office under Devices.
       </p>
@@ -86,7 +86,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
           // Eight characters, and room for the spaces or the hyphen a person types between them.
           maxLength={16}
           autoCapitalize="characters"
-          className="font-mono tracking-widest uppercase"
+          className="tracking-widest uppercase"
         />
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-end gap-3 pt-6">

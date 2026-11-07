@@ -9,6 +9,7 @@ import type { ApiClient } from "../../api";
 import type { DiscoverResponse } from "../../api-types";
 import { Button } from "../../ui";
 import { cx } from "../../ui/cx";
+import { focusButton } from "../../ui/focus";
 import { CardChoice, TextField } from "./fields";
 import {
   addAndTest,
@@ -113,8 +114,8 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
 
   return (
     <div className="flex flex-1 flex-col">
-      <h2 className="font-serif text-xl">Receipt printer</h2>
-      <p className="mt-1 text-sm text-fg-muted">
+      <h2 className="text-title leading-tight font-title">Your receipt printer</h2>
+      <p className="mt-1 max-w-2xl text-base text-fg-2">
         Pick the printer receipts come out of and print a test page. Kitchen printers, and any others, are added in the back office.
       </p>
 
@@ -151,7 +152,6 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
                 onPick={() => pick(choiceKey(c))}
                 label={c.label}
                 detail={c.known ? `${c.detail} · already added` : c.detail}
-                mono={c.transport === "tcp"}
               />
             ))}
             <Option
@@ -161,7 +161,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
               detail="For a network printer the search did not find."
             />
           </div>
-          {search.state === "found" && <p className="text-sm text-fg-muted">{searchedWords(search.found)}</p>}
+          {search.state === "found" && <p className="text-sm text-fg-3">{searchedWords(search.found)}</p>}
         </div>
 
         {picked === typedKey && (
@@ -176,7 +176,6 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
             hint="Its IP address on this network. Most receipt printers print it on a self-test page: hold the feed button while switching the printer on."
             placeholder="192.168.1.50"
             inputMode="decimal"
-            className="font-mono"
             autoFocus
           />
         )}
@@ -197,7 +196,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-        <p className="text-sm text-fg-muted">You can add or change printers later in the back office.</p>
+        <p className="text-sm text-fg-3">You can add or change printers later in the back office.</p>
         <div className="ml-auto flex flex-wrap gap-3">
           {outcome?.kind === "sent" ? (
             <>
@@ -230,7 +229,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
   );
 }
 
-function Option({ chosen, onPick, label, detail, mono }: { chosen: boolean; onPick: () => void; label: string; detail: string; mono?: boolean }) {
+function Option({ chosen, onPick, label, detail }: { chosen: boolean; onPick: () => void; label: string; detail: string }) {
   return (
     <button
       type="button"
@@ -238,8 +237,10 @@ function Option({ chosen, onPick, label, detail, mono }: { chosen: boolean; onPi
       aria-checked={chosen}
       onClick={onPick}
       className={cx(
-        "flex min-h-tap items-center gap-3 rounded border px-4 py-2.5 text-left outline-offset-2 outline-focus focus-visible:outline-2",
-        chosen ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
+        "flex min-h-tap items-center gap-3 rounded border px-4 py-2.5 text-left",
+        focusButton,
+        // Chosen as the till's choices are: an ink edge on the selected ground.
+        chosen ? "border-accent bg-selected" : "border-line-strong bg-raised hover:bg-raised-high",
       )}
     >
       <span
@@ -249,7 +250,7 @@ function Option({ chosen, onPick, label, detail, mono }: { chosen: boolean; onPi
         {chosen && <span className="size-2.5 rounded-round bg-accent" />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className={cx("truncate text-base font-semibold", chosen && "text-accent-text", mono && "tabular-nums")}>{label}</span>
+        <span className="truncate text-base font-semibold">{label}</span>
         <span className="text-sm text-fg-2">{detail}</span>
       </span>
     </button>

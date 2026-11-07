@@ -12,6 +12,7 @@ import type { ApiClient } from "../../api";
 import type { RecoverOutcomeResponse, RecoverRestoreResponse, RecoverVerifyResponse } from "../../api-types";
 import { Button } from "../../ui";
 import { cx } from "../../ui/cx";
+import { focusButton } from "../../ui/focus";
 import { TextField } from "./fields";
 import {
   alreadySetUp,
@@ -252,7 +253,6 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
                 ? "Asking mez Cloud to send a code."
                 : "With its country code. A 6-digit code is sent to it on WhatsApp or by SMS, if it has a mez Cloud account."
             }
-            className="font-mono"
             maxLength={24}
             autoFocus
           />
@@ -274,7 +274,8 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
     return (
       <form onSubmit={(event) => void submitCode(event)} noValidate className="flex flex-1 flex-col">
         <Head title="Enter the code">
-          If <span className="font-mono">{stage.phone}</span> has a mez Cloud account, a code is on its way to it, on WhatsApp or by SMS. It can take a minute.
+          If <span className="font-semibold">{stage.phone}</span> has a mez Cloud account, a code is on its way to it, on WhatsApp or by SMS. It can take a
+          minute.
         </Head>
         {problem && problem.field !== "code" && <Alert>{problem.message}</Alert>}
         <div className="mt-5 max-w-xs">
@@ -289,7 +290,7 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
             }}
             error={problem?.field === "code" ? problem.message : undefined}
             hint={busy ? "Checking with mez Cloud." : "6 digits. It works once, for a few minutes."}
-            className="font-mono text-lg tracking-widest"
+            className="tracking-widest"
             maxLength={9}
             autoFocus
           />
@@ -334,13 +335,15 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
                     setProblem(null);
                   }}
                   className={cx(
-                    "flex min-h-tap flex-col items-start gap-1 rounded-card border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2",
-                    picked ? "border-accent bg-accent-tint" : "border-line-strong bg-raised",
+                    "flex min-h-tap flex-col items-start gap-1 rounded-card border px-4 py-3 text-left",
+                    focusButton,
+                    // Chosen as the till's choices are: an ink edge on the selected ground.
+                    picked ? "border-accent bg-selected" : "border-line-strong bg-raised",
                     able ? "hover:border-accent" : "opacity-70",
                   )}
                 >
                   <span className="text-base font-semibold">{venue.name}</span>
-                  <span className={cx("text-sm", able ? "text-fg-2" : "text-fg-muted")}>{lastBackedUp(venue)}</span>
+                  <span className={cx("text-sm", able ? "text-fg-2" : "text-fg-3")}>{lastBackedUp(venue)}</span>
                 </button>
               );
             })}
@@ -415,7 +418,7 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
         <p className="text-base">Its menu, its staff and its sales are on this computer, as they were at its last backup.</p>
         {photos && <p className="text-base">{photos}</p>}
         {cloudSays && <p className="text-base">{cloudSays}</p>}
-        {address && <p className="font-mono text-lg font-semibold break-all">{address}</p>}
+        {address && <p className="text-lg font-semibold break-all">{address}</p>}
         <p className="text-base">{stage.paired ? "Sign in with your PIN, as you did before. Look at the last invoices before you sell on it." : needsCode}</p>
       </div>
       <Foot>
@@ -439,7 +442,7 @@ function Arrived({ children }: { children: ReactNode }) {
     heading.current?.focus();
   }, [children]);
   return (
-    <h2 ref={heading} tabIndex={-1} className="font-serif text-xl outline-none">
+    <h2 ref={heading} tabIndex={-1} className="text-title leading-tight font-title outline-none">
       {children}
     </h2>
   );
@@ -448,8 +451,8 @@ function Arrived({ children }: { children: ReactNode }) {
 function Head({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <h2 className="font-serif text-xl">{title}</h2>
-      <p className="mt-1 max-w-2xl text-sm text-fg-muted">{children}</p>
+      <h2 className="text-title leading-tight font-title">{title}</h2>
+      <p className="mt-1 max-w-2xl text-base text-fg-2">{children}</p>
     </>
   );
 }
@@ -472,7 +475,7 @@ function Waiting({ title, status, children }: { title: string; status: string; c
     <div className="flex flex-1 flex-col items-start justify-center gap-3 py-6">
       <Arrived>{title}</Arrived>
       <p className="max-w-xl text-base text-fg">{children}</p>
-      <p role="status" className="text-sm text-fg-muted">
+      <p role="status" className="text-sm text-fg-3">
         {status}
       </p>
     </div>

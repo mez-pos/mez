@@ -50,15 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 20d: Setup, the frame and the questions (S1, S2, S3)**,
-2026-11-07 (ADR-494). The wizard's head without its decorations, the
-welcome and each step's question at the title's size; done steps green
-with a tick, the step in hand ink, the printer and mez Cloud marked
-Optional; the chosen card as the till's. The coffee for what tax in the
-price means (`pricingWords`). At the owner's question, a venue not
-registered for GST or VAT is pointed to No tax by its field's hint. Before
-it, **Phase 19, Task 20c: Pay and keep (G7, G8)**, 2026-11-07 (ADR-493),
-which finished the guest.
+**Phase 19, Task 20e: Setup, the printer, mez Cloud, ready, and I had
+mez before (S4, S5)**, 2026-11-07 (ADR-495), which finished Task 20. The
+wizard's last steps and its way back for a venue that was on mez Cloud
+take the questions' titles, ink and choice cards; the address, codes and
+phone are in Geist. No retired role is left in `shared/screens/setup/`,
+and the kit's test holds it so; its paths for `shared/` outside the kit
+were wrong, so no folder there could be held before. Before it, **Phase
+19, Task 20d: Setup, the frame and the questions (S1, S2, S3)**,
+2026-11-07 (ADR-494).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -73,20 +73,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 20e: Setup, the printer, mez Cloud, ready,
-and I had mez before (S4, S5).** The last of Task 20. `PrinterStep.tsx`,
-`CloudStep.tsx`, `ReadyStep.tsx`, `RecoverFlow.tsx` in
-`web/shared/screens/setup/` on the tokens: the numeral face gone from the
-address and the codes, Show a pairing code and every primary in ink, each
-card's title at the title's size as 20d's questions are. With it no
-retired role is left in `shared/screens/setup/`, and the kit's test holds
-it so. Skip for now and Add your menu in view at 1366x768 and 1024x768.
-Read the phase file's Task 20, `tokens.md`, `setup-wizard.md` (steps 4 to
-6 and I had mez before), and the comps `#S4` and `#S5` in
-`new-claude-design/mez Setup.dc.html` (served, not opened as a file). A
-walk needs a fresh data directory with no venue, the server on its own
-port and `mez setup-link -data-dir` for the token; Create then reaches the
-printer step.
+alongside: **Phase 19, Task 21: Login and open shift.** Task 20 is done
+(the guest in 20a to 20c, the wizard in 20d and 20e). The mark, the
+venue's name, the profiles and the pad on the canvas; the float count and
+its button in view at 768; nothing else. `text-hero` retires with the
+login poster (tokens.md). Read the phase file's Task 21, `tokens.md`, and
+the login and open-shift screen docs in `docs/design/screens/`; walk at
+1024x768, 1366x768 and 1920x1080 on a demo venue (`mez setup
+-demo-menu`), whose staff PINs it prints. It may want splitting, login
+and open shift being two screens.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

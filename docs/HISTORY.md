@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 20d: Setup, the frame and the questions (S1, S2, S3)**,
+2026-11-07 (ADR-494). The wizard's head without its decorations, the
+welcome and each step's question at the title's size; done steps green
+with a tick, the step in hand ink, the printer and mez Cloud marked
+Optional; the chosen card as the till's. The coffee for what tax in the
+price means (`pricingWords`). At the owner's question, a venue not
+registered for GST or VAT is pointed to No tax by its field's hint.
+
 **Phase 19, Task 20c: Pay and keep (G7, G8)**, 2026-11-07 (ADR-493),
 which finished the guest. The bill and the receipt on the tokens: Geist's
 own figures, the totals at the title's size, the split's choice in ink,
