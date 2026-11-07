@@ -70,15 +70,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 22b: Portrait and the narrow screen.**
-Task 22a is done (text size and night). The orientation rule built
-(`tokens.md`, Orientation): below 900px wide the register's rail is a
-sheet opened from a sticky bar (the count, the total, Send, Pay), the
-tender stacks its pad under the amount, the tables screen lists, the
-kitchen board runs two columns with the pass as a strip; below 640px the
-one line and the way out. Checked at 800x1280 and 1280x800 on the till,
-the tender, the tables and the kitchen, and on the Android app turned in
-the hand. Four screens: likely more than one session, so split it first.
+alongside: **Phase 19, Task 22b1: The rule's variants, the top bar and
+the one line.** Task 22b (portrait and the narrow screen, `tokens.md`
+Orientation) is split in five (2026-11-07): 22b1 the variants, the top
+bar and the one line, 22b2 the register, 22b3 the tender, 22b4 the
+tables and the kitchen, 22b5 the Android app turned in the hand. 22b1:
+the two widths as variants beside `short:`, the top bar within 800 (it
+is 839px today, the profile cut off), and below 640px the terminal's
+bundle shows "Turn the tablet sideways, or open the back office" and
+nothing else. Walked at 600x960 and 800x1280.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -335,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21 and 22a done, ADR-426 to ADR-499; Task 22b next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21 and 22a done, ADR-426 to ADR-499; Task 22b split in five, 22b1 next)

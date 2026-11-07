@@ -849,6 +849,50 @@ touches it builds that repository too.
   the till, the tender, the tables and the kitchen, and on the Android
   app turned in the hand (ADR-413 holds the layout at 130% font size; this
   holds it turned).
+  Split in five (2026-11-07), after a walk of today's build at 800x1280,
+  1280x800 and 600x960. At 1280x800 nothing runs past the edge. At
+  800x1280 the top bar is 839px wide on every till screen (Till, Tables,
+  Bills, Menu, Reports, Not printed, the connection, the clock and the
+  profile), so the profile's button is cut off; the register keeps the
+  rail at its 320px floor and the menu two columns of tiles; the tender's
+  three columns leave its tip buttons 33px wide and "Amount to collect" on
+  three lines; the floor plan fits; the kitchen's `--ticket` floor puts
+  three 240px columns in 800. At 600x960 the page scrolls sideways (686px).
+  The pass is a strip below 1280 already (ADR-450) and the table list
+  drops Area below 1024 already (TBS-5). Each part is checked by eye at
+  800x1280 and 1280x800 as well as 1024x768, 1366x768 and 1920x1080.
+  - [ ] **22b1 - The rule's variants, the top bar and the one line.** The
+    two widths as named variants beside `short:` in `tokens.css` (below
+    900px, below 640px; mind ADR-382's order); the top bar within 800
+    with every pill, Not printed, the connection, the clock and the
+    profile kept reachable; below 640px the terminal's bundle (the till,
+    the sign-in, the pairing, `/pass` and the wall display at `/kitchen`)
+    shows "Turn the tablet sideways, or open the back office" with the
+    back office as a link, and nothing else. Walked at 600x960 and
+    800x1280 on the till, the sign-in and the kitchen.
+  - [ ] **22b2 - The register upright.** Below 900px the rail is a sheet
+    opened from a bar at the foot (the count, the total, Send, Pay) that
+    never scrolls away, and the menu takes the width; the sheets the rail
+    opens (a line, a discount, a note, More) still open over it, and
+    Pay leaves for the tender as now. `OrderScreen` serves the waiter's
+    order too, so it gets the same; the waiter's table and bill screens
+    are walked at 800 and fixed where small, else noted in `KNOWN.md`.
+    Walked at 800x1280 from the first tap to Pay, and 1280x800 unchanged.
+  - [ ] **22b3 - The tender upright.** Below 900px the order's summary
+    folds above, the amount over the pad, the tips at their full size;
+    cash, card, UPI and split each walked at 800x1280 to the paid panel,
+    and at 1280x800.
+  - [ ] **22b4 - The tables and the kitchen upright.** Below 900px the
+    tables open on the list (the plan still a choice) and the table's
+    panel opens across the list; the kitchen board runs two columns with
+    the pass as its strip, on `/pass` and the wall display, the expo
+    board and the station choice included. Walked at 800x1280 and
+    1280x800.
+  - [ ] **22b5 - The Android app turned in the hand.** On `mez_tablet_33`
+    (STATE has how), portrait and landscape at 130% font size (ADR-413):
+    the till, the tender, the tables and the kitchen, and the turn itself
+    in the middle of an order. What it finds is fixed here, which
+    finishes Task 22b.
 - [ ] **Task 23 - The audit again.** The walk of 2026-10-31 re-run at the
   same sizes plus 1280x800 and 800x1280, scores beside the 2026-11-01
   ones; `DESIGN.md` written by
