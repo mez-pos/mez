@@ -50,12 +50,12 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 21b: Open the shift (T03)**, 2026-11-07 (ADR-497). The
-notes and coins counted in rows; the opening float at the total's size and
-"Open the shift with ₹3,300.00" in the card's sticky foot, in view at every
-size; no leaf, step label or tinted panel; the waiter's "isn't open yet"
-retuned. Before it, **Phase 19, Task 21a: Sign in and pair (T01, T02)**,
-2026-11-07 (ADR-496).
+**Phase 19, Task 21c: Close the day (T16, T17, T18)**, 2026-11-07
+(ADR-498), which finished Task 21. The close's steps named (Count, Check,
+Z-report) over each step's title; the counter's columns in the open's
+words, the picked row in ink, "Counted so far"; Balanced green again; the
+kit's test holds `terminal/src/shift/` clear. Before it, **Phase 19, Task
+21b: Open the shift (T03)**, 2026-11-07 (ADR-497).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -70,19 +70,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 21c: Close the day (T16, T17, T18).** The
-last of Task 21. The drawer counted blind as the float is, the check and
-close with its open orders and closing stock, and the Z-report's arrival,
-on the tokens; the steps said as T16 to T18 say them. Over or short is
-said only in the second step, once the count is in. `CloseDayScreen.tsx`,
-`DrawerCounter.tsx`, `ClosingStock.tsx`, `ShiftClosing.tsx`,
-`OpenOrdersNote.tsx` in `web/terminal/src/shift/` (`ShiftStage` lost its
-leaf in 21b). With it the kit's test holds `terminal/src/shift/` clear.
-Read the phase file's Task 21, `tokens.md`, `terminal-close.md`, and the
-comps `#T16` to `#T18` in `new-claude-design/mez Terminal Floor and
-Shift.dc.html` (served, not opened as a file). Walk at 1024x768, 1366x768
-and 1920x1080 on a demo venue with a shift opened and a sale or two, as a
-manager (close is `shift.manage`).
+alongside: **Phase 19, Task 22a: Device settings.** Task 21 is done
+(sign in, pair, open the shift and close the day). Text size (Compact,
+Regular, Large) and night mode for the till, kept per device with the
+kitchen's board preferences. tokens.md has the scale (`--text-scale`:
+Compact 0.93, Regular 1, Large 1.12, each size never under its floor) and
+night (`data-surface="ink"`). Read the phase file's Task 22a and
+`tokens.md` (Floors, Surfaces); find where the kitchen keeps its board
+preferences per device before adding the till's. Walk the till at
+1024x768 and 1366x768 in each text size and at night.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

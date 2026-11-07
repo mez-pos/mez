@@ -760,7 +760,7 @@ touches it builds that repository too.
     `shared/screens/setup/` clear, and its paths for the rest of `shared/`
     are right: a folder there could not be matched before. Every step's
     buttons in view, at 744 of 768 at most, at both sizes.
-- [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
+- [x] **Task 21 - Login and open shift.** The mark, the venue's name, the
   profiles and the pad on the canvas; the float count and its button in
   view at 768; nothing else.
   Split in three (2026-11-07). Sign in is shared by the till and the back
@@ -818,12 +818,18 @@ touches it builds that repository too.
     keypad is not taken (the boxes take a keyboard and a tablet's own pad).
     All nine of INR's rows are in view over the foot at 768 high, each the
     box's 48px.
-  - [ ] **21c - Close the day (T16, T17, T18).** The drawer counted blind
+  - [x] **21c - Close the day (T16, T17, T18).** The drawer counted blind
     as the float is, the check and close with its open orders and closing
     stock, and the Z-report's arrival, on the tokens; the steps said as
     T16 to T18 say them. `CloseDayScreen.tsx`, `DrawerCounter.tsx`,
     `ClosingStock.tsx`, `ShiftClosing.tsx`, `OpenOrdersNote.tsx`. With it
-    the kit's test holds `terminal/src/shift/` clear.
+    the kit's test holds `terminal/src/shift/` clear. **Done 2026-11-07
+    (ADR-498), which finishes Task 21.** The steps named over each step's
+    title (`CloseSteps`); the counter's columns in the open's words and the
+    picked row in ink; "Counted so far"; Balanced green again; the closing
+    stock and the counted screen a waiter sees retuned. T17's preset reasons,
+    paid-out lines and "Closing will" list are not taken. Walked from opening
+    a shift with ₹2,000 to a count of ₹1,900, its reason and the close.
 - [ ] **Task 22a - Device settings.** Text size (Compact, Regular, Large)
   and night mode for the till, kept per device with the kitchen's board
   preferences.

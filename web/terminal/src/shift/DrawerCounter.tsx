@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Money, NumPad } from "../../../shared/ui";
 import { applyAmountKey, type NumKey } from "../../../shared/ui/numpad-keys";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton, selectedRing } from "../../../shared/ui/focus";
 import { faceText } from "./open-shift-logic";
 import { facesFor, keyCount, nextFace, tallyTotal, type Tally } from "./shift-logic";
 
@@ -27,7 +28,8 @@ export interface Counted {
 }
 
 interface DrawerCounterProps {
-  title: string;
+  /** The section's name for a screen reader: the page's title says it to the eye (T16). */
+  label: string;
   currency: string;
   value: Counted;
   onChange: (next: Counted) => void;
@@ -39,7 +41,7 @@ interface DrawerCounterProps {
   totalBeside?: boolean;
 }
 
-export function DrawerCounter({ title, currency, value, onChange, disabled = false, totalBeside = false }: DrawerCounterProps) {
+export function DrawerCounter({ label, currency, value, onChange, disabled = false, totalBeside = false }: DrawerCounterProps) {
   const rows = facesFor(currency);
   const [picked, setPicked] = useState<number | null>(rows[0] ?? null);
   const list = useRef<HTMLOListElement>(null);
@@ -57,15 +59,15 @@ export function DrawerCounter({ title, currency, value, onChange, disabled = fal
   const total = rows.length > 0 ? tallyTotal(value.tally) : value.typed;
 
   return (
-    <section aria-label={title} className="flex w-full max-w-3xl flex-col gap-4 short:gap-3">
-      <h2 className="font-serif text-xl">{title}</h2>
+    <section aria-label={label} className="flex w-full max-w-3xl flex-col gap-4 short:gap-3">
       <div className="flex flex-wrap items-start gap-6">
         {rows.length > 0 ? (
           <div className="flex min-w-72 flex-1 flex-col gap-1">
-            <p className={cx(columns, "text-meta font-bold uppercase text-fg-muted")}>
-              <span>Note</span>
-              <span className="text-right">Count</span>
-              <span className="text-right">Value</span>
+            {/* The columns in the open's words (T16): Note or coin, How many, Amount. */}
+            <p className={cx(columns, "text-meta font-semibold text-fg-3 uppercase")}>
+              <span>Note or coin</span>
+              <span className="text-right">How many</span>
+              <span className="text-right">Amount</span>
             </p>
             <ol ref={list} aria-label="Notes and coins" className="flex flex-col gap-1">
               {rows.map((face) => {
@@ -79,19 +81,23 @@ export function DrawerCounter({ title, currency, value, onChange, disabled = fal
                       disabled={disabled}
                       aria-pressed={here}
                       onClick={() => setPicked(face)}
+                      // The row the pad types into: the ink ring inside its edge, as a chosen option's (tokens.md).
                       className={cx(
                         columns,
-                        "min-h-tap w-full rounded border text-left",
-                        "outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40",
-                        here ? "border-accent bg-accent-tint text-accent-text" : "border-line bg-raised hover:bg-raised-high",
+                        "min-h-tap w-full rounded border border-line bg-raised text-left disabled:opacity-40",
+                        focusButton,
+                        here ? cx(selectedRing, "font-semibold") : "hover:bg-raised-high",
                       )}
                     >
-                      <span className="font-mono text-base tabular-nums">{faceText(face, currency)}</span>
-                      <span className="text-right font-mono text-base tabular-nums">
-                        <span className="sr-only">Count </span>
+                      <span className="text-base">{faceText(face, currency)}</span>
+                      <span className="text-right text-base">
+                        <span className="sr-only">How many </span>
                         {count}
                       </span>
-                      <Money amount={{ minor: face * count, currency }} tone={count === 0 ? "muted" : "default"} className="text-right" />
+                      <span className="text-right">
+                        <span className="sr-only">Amount </span>
+                        <Money amount={{ minor: face * count, currency }} tone={count === 0 ? "muted" : "default"} />
+                      </span>
                     </button>
                   </li>
                 );
@@ -99,7 +105,7 @@ export function DrawerCounter({ title, currency, value, onChange, disabled = fal
             </ol>
           </div>
         ) : (
-          <p className="min-w-72 flex-1 text-base text-fg-muted">Type the total counted on the pad.</p>
+          <p className="min-w-72 flex-1 text-base text-fg-2">Type the total counted on the pad.</p>
         )}
         <div className="flex flex-col gap-tap-gap">
           <NumPad
@@ -117,7 +123,7 @@ export function DrawerCounter({ title, currency, value, onChange, disabled = fal
         </div>
       </div>
       <p className={cx("flex items-baseline justify-between border-t border-line pt-3", totalBeside && "lg:hidden")}>
-        <span className="font-serif text-xl">Counted</span>
+        <span className="text-lg font-semibold">Counted so far</span>
         <Money amount={{ minor: total, currency }} variant="total" />
       </p>
     </section>

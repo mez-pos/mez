@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 21b: Open the shift (T03)**, 2026-11-07 (ADR-497). The
+notes and coins counted in rows; the opening float at the total's size and
+"Open the shift with ₹3,300.00" in the card's sticky foot, in view at every
+size; no leaf, step label or tinted panel; the waiter's "isn't open yet"
+retuned.
+
 **Phase 19, Task 21a: Sign in and pair (T01, T02)**, 2026-11-07 (ADR-496).
 No brand panel, slogan or arch: the mark, the venue's name and the day,
 "Who's signing in?", the profiles as cards in two rows, the chosen one with

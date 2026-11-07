@@ -21,8 +21,14 @@ Reached from **Close the day** under the profile, for someone with
 on the right from 1024px; under that the rail's facts are one line under the
 title.
 
-**The head, both steps:** "Step 1 of 2" or "Step 2 of 2" in small caps,
-**Close the day** in the serif, and a line saying what this step is for.
+**The head, both steps** (T16, T17; Phase 19 Task 21c, ADR-498): the three
+steps named, **Count**, **Check**, **Z-report** (`CloseSteps`): a step done
+green with a tick, the one in hand ink, the next sunken, each saying so in
+words as well. Then the step's title at the title's size, **Count the
+drawer** or **Check and close**, and a line: "What the drawer should hold
+stays hidden until the count is in, so the count is honest." on the first,
+"Check the drawer against what was expected, then close. The Z-report
+follows." on the second.
 
 **Step 1, count the drawer:**
 
@@ -35,13 +41,15 @@ title.
   its next round is paid, not open (ADR-383). With none open, or while the
   day's orders are read, it is not shown; when they cannot be read, a quiet
   line says so, with **Orders**.
-- **The counter** (`DrawerCounter`), titled "Count the drawer": over the
-  rows, their labels in small caps, **Note**, **Count**, **Value**; then a
+- **The counter** (`DrawerCounter`), named "Count the drawer" for a screen
+  reader (the page's title says it to the eye): over the rows, their labels
+  in small caps, **Note or coin**, **How many**, **Amount**, as opening the
+  shift has them; then a
   row for each note and coin of the venue's currency, largest first: the
   face as staff name it ("₹500", not "₹500.00"; a coin under the unit keeps
-  its fraction, "$0.25"), the count, and the row's value. The picked row has
-  the green border and tint. Beside the rows the pad (`NumPad`, amount
-  layout, large) and **Next**. Under them, "Counted" and the total, below
+  its fraction, "$0.25"), the count, and the row's amount. The picked row has
+  the ink ring inside its edge, as a chosen option has (tokens.md). Beside the rows the pad (`NumPad`, amount
+  layout, large) and **Next**. Under them, "Counted so far" and the total, below
   1024px only: from 1024px the rail says it, so the screen has one total.
 - **A row picked is always in sight** (TBS-15). At 768 tall the last coins
   start under the sticky foot; a row picked by a tap or by Next scrolls into
@@ -73,8 +81,8 @@ after a reload or on another device:
 **The rail, 22rem:** "The shift" in small caps; Trading day ("31 Oct
 2026"), Opened ("12:25 PM", the venue's clock) and Opening float, and no
 shift id (TBS-17, ADR-385); under 1024px "31 Oct 2026 · Opened 12:25 PM"
-under the title. On step 1, "Counted" with the counter's
-total as the one total on the screen; a script line at the foot.
+under the title. On step 1, "Counted so far" with the counter's
+total as the one total on the screen.
 
 ## Closing stock (ADR-114)
 
@@ -160,3 +168,18 @@ the steps, and the Z-report with its slip is the screen after
 count here is blind, so step 1 has no figure to copy.
 
 Not in the design and kept: closing stock, and the note's limit in words.
+
+**The second language** (`new-claude-design/mez Terminal Floor and Shift.dc.html`,
+T16 to T18; Phase 19 Task 21c, ADR-498). Taken: the three steps named, each
+step titled by what it does, T16's line on why the count is blind, the
+counter's columns in the open's words, the picked row in ink, "Counted so
+far", the variance's word in its tint (Balanced green again). Kept against
+them: the steps' structure (the check and close as one step, the Z-report
+the screen after, `zreport.md`, drawn in Phase 19 Task 18c1); the pad and
+Next beside the rows; Submit count, where T16 says "Done counting" (the
+count is final, and the button says so). Not taken: T17's preset reasons
+(the note is the manager's own words), its cash sales, refunds and paid-out
+lines (the reconciliation carries the expected figure, not its parts), its
+"Closing will" list (the Z-report's number is not known until the close,
+and its other lines are the report's), and "The drawer is ₹20.00 short" as
+the title (the word is the reconciliation card's, in its tint).

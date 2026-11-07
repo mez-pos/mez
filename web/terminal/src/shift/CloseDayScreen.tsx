@@ -1,6 +1,7 @@
-// Close the day (D23): two steps. Count the drawer, blind; then the cash
-// reconciliation, the note when one is owed, the closing stock, and close.
-// The Z-report the close issues is the screen after this one, with its slip.
+// Close the day (D23, T16, T17): two steps on this screen. Count the drawer,
+// blind; then the cash reconciliation, the note when one is owed, the closing
+// stock, and close. The strip over them names a third, the Z-report, which the
+// close issues and is the screen after this one, with its slip.
 //
 // The design shows the expected figure above the count. Here the count is
 // blind (ADR-093): the expected figure is never on this screen until the
@@ -23,6 +24,7 @@ import { useVenueClock } from "../../../shared/use-venue";
 import { useQuietHold } from "../shell/quiet";
 import { dayText, venueTime } from "../../../shared/venue-clock";
 import { useDayOrders } from "../bills/use-bills";
+import { CloseSteps } from "./CloseSteps";
 import { ClosingStock } from "./ClosingStock";
 import { stockCountOwed } from "./closing-stock-logic";
 import { DrawerCounter, emptyCount, type Counted } from "./DrawerCounter";
@@ -89,16 +91,17 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
       <section aria-label="Close the day" className="flex min-w-0 flex-1 scroll-pb-28 justify-center overflow-y-auto px-6 py-6 short:py-4">
         <div className={cx("flex w-full flex-col gap-5 short:gap-3", rec ? "max-w-2xl" : "max-w-3xl")}>
           <header>
-            <p className="text-meta font-bold uppercase text-attention-text">Step {rec ? 2 : 1} of 2</p>
-            <h1 className="mt-2 font-serif text-total short:mt-1">Close the day</h1>
+            <CloseSteps at={rec ? 1 : 0} />
+            {/* Each step titled by what it does (T16, T17); the steps above say it is the close. */}
+            <h1 className="mt-4 text-title leading-tight font-title short:mt-3">{rec ? "Check and close" : "Count the drawer"}</h1>
             {/* The rail beside the steps holds the shift's facts; without room for it they are said here. */}
-            <p className="mt-1 text-sm text-fg-muted lg:hidden">
+            <p className="mt-1 text-sm text-fg-3 lg:hidden">
               {tradingDay} · Opened {opened}
             </p>
-            <p className="mt-1 text-base text-fg-muted">
+            <p className="mt-1 text-base text-fg-2">
               {rec
                 ? "Check the drawer against what was expected, then close. The Z-report follows."
-                : "Count the drawer. What was expected shows once the count is in."}
+                : "What the drawer should hold stays hidden until the count is in, so the count is honest."}
             </p>
           </header>
 
@@ -110,7 +113,7 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
               {stock.sheet.data && <ClosingStock sheet={stock.sheet.data} onRecord={stock.record} />}
             </>
           ) : (
-            <DrawerCounter title="Count the drawer" currency={currency} value={counted} onChange={setCounted} disabled={busy} totalBeside />
+            <DrawerCounter label="Drawer count" currency={currency} value={counted} onChange={setCounted} disabled={busy} totalBeside />
           )}
 
           {/* Kept in sight under a long closing count: the way on, and what went wrong, stay at the foot. */}
@@ -153,7 +156,7 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
       </section>
 
       <aside aria-label="The shift" className="hidden w-rail shrink-0 flex-col gap-4 border-l border-line bg-chrome p-5 lg:flex">
-        <p className="text-meta font-bold uppercase text-fg-faint">The shift</p>
+        <p className="text-meta font-semibold text-fg-3 uppercase">The shift</p>
         <dl className="grid gap-3 text-base">
           <Fact label="Trading day" value={tradingDay} />
           <Fact label="Opened" value={opened} />
@@ -165,7 +168,7 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
           </div>
           {!rec && (
             <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
-              <dt className="font-serif text-xl">Counted</dt>
+              <dt className="text-lg font-semibold">Counted so far</dt>
               <dd>
                 <Money amount={request.total} variant="total" />
               </dd>
@@ -195,7 +198,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-fg-2">{label}</dt>
-      <dd className="font-mono tabular-nums">{value}</dd>
+      <dd className="font-semibold">{value}</dd>
     </div>
   );
 }
@@ -206,7 +209,12 @@ interface ReconciliationProps {
   onExplain: (reason: string) => void;
 }
 
-const tones = { danger: "bg-danger-tint text-danger", warning: "bg-chip-warning-bg text-chip-warning-fg", success: "bg-accent-tint text-accent-text" } as const;
+// How it came out, a word in its tint: Balanced is green again (the old green tint had turned grey).
+const tones = {
+  danger: "bg-chip-danger-bg text-chip-danger-fg",
+  warning: "bg-chip-warning-bg text-chip-warning-fg",
+  success: "bg-chip-success-bg text-chip-success-fg",
+} as const;
 
 /** The cash reconciliation card (D23): what was expected, what was counted, how it came out, and the note for it. */
 function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
@@ -218,10 +226,10 @@ function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
 
   return (
     <Card padding="lg" role="region" aria-label="Cash reconciliation">
-      <h2 className="text-meta font-bold uppercase text-fg-faint">Cash reconciliation</h2>
+      <h2 className="text-meta font-semibold text-fg-3 uppercase">Cash reconciliation</h2>
       <dl className="mt-3 grid gap-2.5 text-base">
         <Figure label="Opening float" amount={shift.float} />
-        <div className="flex items-baseline justify-between border-t border-line pt-2.5 font-bold">
+        <div className="flex items-baseline justify-between border-t border-line pt-2.5 font-semibold">
           <dt>Expected in drawer</dt>
           <dd>
             <Money amount={rec.expected} />
@@ -233,7 +241,7 @@ function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
       <div className={cx("mt-4 flex items-start gap-3 rounded p-3.5", tones[words.tone])}>
         {words.tone !== "success" && <TriangleAlertIcon aria-hidden="true" size={20} className="mt-0.5 shrink-0" />}
         <div>
-          <p className="text-base font-bold">{words.text}</p>
+          <p className="text-base font-semibold">{words.text}</p>
           <p className="text-sm text-fg">{owed ?? toleranceText(rec, shift.reason !== undefined)}</p>
         </div>
       </div>
@@ -241,7 +249,7 @@ function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
       {shift.reason ? (
         <blockquote className="mt-4 border-l-2 border-line pl-4 text-base text-fg-2">
           <p>{shift.reason.reason}</p>
-          <footer className="mt-1 text-sm text-fg-muted">Saved with the count. It can't be changed.</footer>
+          <footer className="mt-1 text-sm text-fg-3">Saved with the count. It can't be changed.</footer>
         </blockquote>
       ) : (
         <form

@@ -24,19 +24,19 @@ export function ClosingStock({ sheet, onRecord }: ClosingStockProps) {
   if (sheet.done) {
     return (
       <section aria-label="Closing stock" className="flex flex-col gap-3">
-        <h2 className="font-serif text-xl">Closing stock</h2>
+        <h2 className="text-lg font-semibold">Closing stock</h2>
         <dl className="flex flex-col">
           {sheet.results.map((r) => (
             <div key={r.stock_item_id} className="flex items-baseline justify-between gap-4 py-1 text-base">
               <dt className="text-fg-2">{r.name}</dt>
-              <dd className="flex gap-4 font-mono tabular-nums">
+              <dd className="flex gap-4">
                 <span>{formatQty(r.counted, r.unit)}</span>
-                <span className={cx("w-28 text-right", r.delta < 0 ? "text-danger" : "text-fg-muted")}>{formatDelta(r.delta, r.unit)}</span>
+                <span className={cx("w-28 text-right", r.delta < 0 ? "text-danger" : "text-fg-3")}>{formatDelta(r.delta, r.unit)}</span>
               </dd>
             </div>
           ))}
         </dl>
-        <p className="text-sm text-fg-muted">The change is the count against what the stock record said.</p>
+        <p className="text-sm text-fg-3">The change is the count against what the stock record said.</p>
       </section>
     );
   }
@@ -62,7 +62,7 @@ export function ClosingStock({ sheet, onRecord }: ClosingStockProps) {
   return (
     <section aria-label="Closing stock" className="flex flex-col gap-4">
       <div>
-        <h2 className="font-serif text-xl">Count the stock</h2>
+        <h2 className="text-lg font-semibold">Count the stock</h2>
         <p className="mt-1 text-base text-fg-2">How much of each is there now? The record is shown once the count is in.</p>
       </div>
       <form
@@ -79,7 +79,7 @@ export function ClosingStock({ sheet, onRecord }: ClosingStockProps) {
               <span className="flex items-center gap-2">
                 <input
                   aria-label={`${it.name}, in ${it.unit}`}
-                  className={cx(fieldClass, "min-h-tap w-36 px-4 text-right font-mono text-base tabular-nums")}
+                  className={cx(fieldClass, "min-h-tap w-36 px-4 text-right text-base")}
                   inputMode="decimal"
                   autoComplete="off"
                   value={typed[it.id] ?? ""}
@@ -89,7 +89,7 @@ export function ClosingStock({ sheet, onRecord }: ClosingStockProps) {
                     setProblem(null);
                   }}
                 />
-                <span className="w-10 text-sm text-fg-muted">{it.unit}</span>
+                <span className="w-10 text-sm text-fg-3">{it.unit}</span>
               </span>
             </label>
             {problem?.itemId === it.id && (

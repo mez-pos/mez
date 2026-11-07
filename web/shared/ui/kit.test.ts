@@ -61,8 +61,8 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
     }
   });
 
-  // The kit, and each screen's folder once its Phase 19 task has drawn the last of it (the waiter's, 19d; the guest's, 20c; setup's, 20e, and the rest of shared/screens/, 21a).
-  it.each(["shared/ui/", "terminal/src/waiter/", "guest/src/", "shared/screens/"])(
+  // The kit, and each screen's folder once its Phase 19 task has drawn the last of it (the waiter's, 19d; the guest's, 20c; setup's, 20e, the rest of shared/screens/, 21a; the shift's, 21c).
+  it.each(["shared/ui/", "terminal/src/waiter/", "guest/src/", "shared/screens/", "terminal/src/shift/"])(
     "asks for no retired role in %s (tokens.md, From the old roles)",
     (folder) => {
       const files = Object.entries(sources).filter(([file]) => named(file).startsWith(folder));

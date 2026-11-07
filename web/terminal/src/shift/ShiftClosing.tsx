@@ -19,12 +19,11 @@ export function ShiftClosing({ details, onLock }: ShiftClosingProps) {
     <ShiftStage
       main={
         <>
-          <p className="text-meta font-bold uppercase text-attention-text">Closing the day</p>
-          <h1 className="mt-2.5 font-serif text-total">The drawer has been counted</h1>
-          <p className="mt-2 text-base text-fg-muted">
+          <h1 className="text-title leading-tight font-title">The drawer has been counted</h1>
+          <p className="mt-1 text-base text-fg-2">
             A manager is closing the day. Nothing more can be rung up on this shift; once the Z-report is issued, a new shift can be opened.
           </p>
-          <p className="mt-6 text-base text-fg-muted">Lock this screen so the next person can sign in.</p>
+          <p className="mt-6 text-base text-fg-2">Lock this screen so the next person can sign in.</p>
           <Button size="charge" className="mt-4 w-full sm:w-auto" onClick={onLock}>
             <LockIcon aria-hidden="true" size={19} />
             Lock
