@@ -121,7 +121,7 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
 
 function Waiting({ line }: { line: string }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg-muted">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg-3">
       <p role="status" className="text-base">
         {line}
       </p>

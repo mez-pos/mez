@@ -17,18 +17,18 @@ not a second working-out of the bill.
 
 ## Layout
 
-- **The bar,** stuck to the top: back to the bill, "Your receipt" in the
-  serif, and the table at the right.
-- **The invoice,** a card, centred: the venue's name in the serif; its legal
+- **The bar,** stuck to the top: back to the bill, "Your receipt" at 20px in
+  the title's weight, and the table at the right in a sunken tag.
+- **The invoice,** a card, centred: the venue's name at 20px in the title's weight; its legal
   name under it, small, when it is another name; "GSTIN" ("VAT number";
   "Tax registration" under a profile with no name for it, as the invoice's
-  profile names it, GST-15) and the number in the mono; "FSSAI" and the
+  profile names it, GST-15) and the number; "FSSAI" and the
   venue's licence number under it when the invoice carried one (Phase 19
   Task 15a, ADR-456). Under the
   GST composition scheme, under the number, "Composition taxable person,
   not eligible to collect tax on supplies", and the card, its first row
   and the line at the foot call it a "Bill of supply" (ADR-401). Then, under a hairline, two rows: "Invoice" and its
-  number in the mono; "Issued" and when, as "Tue, 6 Oct 2026 · 1:17 PM".
+  number, whole; "Issued" and when, as "Tue, 6 Oct 2026 · 1:17 PM".
 - **The lines,** a card: each line's count and dish, its choices in small
   print, and what it comes to. Only what was charged: a dish given away or
   voided is on no invoice.
@@ -39,7 +39,7 @@ not a second working-out of the bill.
     muted, when the prices already hold it
   - "Round off" and the cash rounding the bill was settled with, with a
     minus when it came off, only when there was one (ADR-459)
-  - a hairline, then "Total" and the figure in the serif: the total as
+  - a hairline, then "Total" and the figure at the title's size: the total as
     paid, the printed receipt's TOTAL
   - how it was paid, a row for each payment: "Paid by cash", "Paid by
     card", "Paid by UPI", "Paid another way", and the amount
@@ -100,7 +100,7 @@ not a second working-out of the bill.
   reference, no member of staff, no line or table id.
 - Money is integer minor units, and a rate is words from an integer.
 - The invoice number is shown whole and may wrap; it is never shortened.
-- The guest's bundle is 45.3 KB gzipped of 60.
+- The guest's bundle is 51.7 KB gzipped of 60 (Phase 19 Task 20c).
 
 ## Reference
 
@@ -121,3 +121,17 @@ not a second working-out of the bill.
 **Kept that the design does not draw:** the invoice number and when it was
 issued, the venue's tax registration, each line, the tax, how it was paid,
 and every state with no receipt.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G8; Phase 19 Task 20c, ADR-493). Taken: the invoice's number, seller and
+registration, the lines, the tax and how it was paid, in Geist with its
+own figures. Not taken: G8's "Paid. Thank you!" over a green tick, with
+the amount, the time and "Table 4 is settled" (a page opened weeks later
+by its e-bill link is no moment of paying, and the bill says the payment
+was received); its receipt in a monospace face (the guest loads Geist
+alone, ADR-397); "Taxable value" (the invoice says what the prices
+include, as the printed one does); a tip on the receipt (no tip is taken
+on the phone); and "Share the receipt" (a table's receipt is opened by
+the table's code, which is not the guest's to send; the e-bill link is
+the one to share, and is on the printed bill as a QR where the venue can
+be reached from away, ADR-460).

@@ -50,17 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 20b: Send and wait (G4, G5, G6, G9)**, 2026-11-07
-(ADR-492). The cart: its lines in one card, the way back to the menu
-inside it, the total at the title's size; "Your cart" and "Place order"
-kept (G4's "Your order" would name two things on one screen, and "Send to
-the staff, they check it" is not always so). The order placed: when it was
-placed, in the state's colour with a dot, over a plain card
-(`orderTone`: mustard waiting, blue with the kitchen, green ready, red
-turned down), the steps in its colour; the code in plain figures, "Paid"
-to collect; the strip named in full for a screen reader. The guest is
-51.9 KB of 60. Before it, **Phase 19, Task 20a: Scan and choose (G1, G2,
-G3)**, 2026-11-07 (ADR-491).
+**Phase 19, Task 20c: Pay and keep (G7, G8)**, 2026-11-07 (ADR-493),
+which finishes the guest. The bill and the receipt on the tokens: Geist's
+own figures, the totals at the title's size, the split's choice in ink,
+Pay by UPI in the kit's button, payment received and staff told green
+again (the old tint had turned grey). No retired role is left in
+`guest/`, and the kit's test holds it so. The guest is 51.7 KB of 60
+(51.3 before Task 20) and its fonts 18.1 KB of 72. G7's tip and G8's
+"Paid. Thank you!" and Share are not taken. Before it, **Phase 19, Task
+20b: Send and wait (G4, G5, G6, G9)**, 2026-11-07 (ADR-492).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,18 +73,19 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 20c: Pay and keep (G7, G8).** Task 20 is
-split in five; the phase file says why and what of the comps is not
-taken. The bill for the whole table, the GST in its total, the split as
-it is, UPI and Card as rows and Pay with the amount, "Or just pay at the
-counter"; the receipt as the tax invoice it is under "Paid". `Bill.tsx`
-and `Receipt.tsx` hold the guest's last retired roles: with them the
-kit's test holds `guest/` clear. `Order.tsx` borrows `chargeTones` from
-`Bill.tsx`. Read the phase file's Task 20, `tokens.md`, `guest-bill.md`,
-`guest-receipt.md`, and the comps `#G7` and `#G8` in
-`new-claude-design/mez Guest Ordering.dc.html` (served, not opened as a
-file). The walk mocks the order's calls where the demo venue has no
-shift: `page.route` on `/order/api/t/<code>/orders`.
+alongside: **Phase 19, Task 20d: Setup, the frame and the questions (S1,
+S2, S3).** The guest is done (20a to 20c); the wizard is retuned, not
+redrawn, in two parts. The head without the small-caps line, the serif or
+the pale round; the steps' row in ink and the tokens, Done, here, Skipped,
+and mez Cloud marked Optional before it is reached; the card's title a
+weight, its one primary in ink; the foot without the script line; the
+venue, tax and you steps in the comps' words where they are better.
+`SetupFrame.tsx`, `SetupWizard.tsx`, `steps.tsx`, `fields.tsx` in
+`web/shared/screens/setup/`; Continue in view at 1366x768 and 1024x768
+(SET-4). Read the phase file's Task 20, `tokens.md`, `setup-wizard.md`,
+and the comps `#S1` to `#S3` in `new-claude-design/mez Setup.dc.html`
+(served, not opened as a file). A walk needs a fresh data directory with
+no venue: `/setup` is the terminal's, outside the guard.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

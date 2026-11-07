@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 20b: Send and wait (G4, G5, G6, G9)**, 2026-11-07
+(ADR-492). The cart: its lines in one card, the way back to the menu
+inside it, the total at the title's size; "Your cart" and "Place order"
+kept (G4's "Your order" would name two things on one screen, and "Send to
+the staff, they check it" is not always so). The order placed: when it was
+placed, in the state's colour with a dot, over a plain card
+(`orderTone`: mustard waiting, blue with the kitchen, green ready, red
+turned down), the steps in its colour; the code in plain figures, "Paid"
+to collect; the strip named in full for a screen reader. The guest was
+51.9 KB of 60.
+
 **Phase 19, Task 20a: Scan and choose (G1, G2, G3)**, 2026-11-07
 (ADR-491). The landing: the venue's name, the table as a tag, three steps
 that hold at every venue (`landingSteps`: a phone's first order waits for

@@ -120,7 +120,7 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
 
         <div className="mt-5 flex items-end justify-between gap-3">
           <h1 className="text-xl font-title">{headingFor(menu, filter)}</h1>
-          <p aria-live="polite" className="shrink-0 text-sm text-fg-muted">
+          <p aria-live="polite" className="shrink-0 text-sm text-fg-3">
             {countText(items.length)}
           </p>
         </div>
@@ -224,12 +224,12 @@ function DishCard({ item, framed, inCart, onOpen, onAdd }: DishCardProps) {
             <DietMark diet={item.diet} className="mt-0.5" />
             <span className="text-base leading-snug font-semibold">{item.name}</span>
           </span>
-          {item.description && <span className="mt-1 line-clamp-2 text-sm text-fg-muted">{item.description}</span>}
+          {item.description && <span className="mt-1 line-clamp-2 text-sm text-fg-3">{item.description}</span>}
           {/* Said quietly: on a menu of coffees it is on nearly every card (GST-9). */}
-          {item.gluten_free && <span className="mt-1 text-sm text-fg-muted">Gluten free</span>}
+          {item.gluten_free && <span className="mt-1 text-sm text-fg-3">Gluten free</span>}
           {/* What is in the cart already, beside the price; under it on a narrow card (GST-8). */}
           <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
-            <span className={cx("text-lg font-semibold", item.sold_out && "text-fg-muted")}>{formatMoney(item.price)}</span>
+            <span className={cx("text-lg font-semibold", item.sold_out && "text-fg-3")}>{formatMoney(item.price)}</span>
             {inCart > 0 && <span className="text-sm font-semibold text-fg">{inCartText(inCart)}</span>}
           </span>
         </span>

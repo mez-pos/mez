@@ -5,11 +5,13 @@
 
 import type { GuestBillResponse, GuestTableResponse } from "../../shared/api-types";
 import { formatMoney } from "../../shared/money";
-import { Button } from "../../shared/ui/Button";
+import { Button, buttonClass } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
+import { focusButton } from "../../shared/ui/focus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { billState, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { BackButton } from "./BackButton";
 import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
 import { chargeOpen, chargeWords, checkoutUrlOf } from "./charge-logic";
@@ -39,41 +41,23 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
       <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-2">
-        <button
-          type="button"
-          aria-label="Back to the menu"
-          onClick={onBack}
-          className="flex size-tap items-center justify-center rounded-round outline-focus hover:bg-raised-high focus-visible:outline-2"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </button>
-        <h1 className="font-serif text-xl">The bill</h1>
-        <p className="mr-2 ml-auto text-sm text-fg-muted">{tableLabel(table.table.name)}</p>
+        <BackButton label="Back to the menu" onBack={onBack} />
+        <h1 className="text-xl font-title">The bill</h1>
+        <p className="mr-2 ml-auto min-w-0 truncate rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{tableLabel(table.table.name)}</p>
       </header>
 
       <main className="flex flex-1 flex-col px-4 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
         {bill === undefined ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
             {query.isPending ? (
-              <p role="status" className="text-base text-fg-muted">
+              <p role="status" className="text-base text-fg-3">
                 Reading the bill
               </p>
             ) : needsSession(query.error) ? (
               // The table has a bill this phone is not yet part of (ADR-262).
               <>
-                <div role="status" className="w-full max-w-sm rounded-card border border-line bg-raised p-5 text-left shadow-rest">
-                  <h2 className="font-serif text-lg">Ask a member of staff to accept your first order</h2>
+                <div role="status" className="w-full max-w-sm rounded-card border border-line bg-raised p-5 text-left">
+                  <h2 className="text-lg font-semibold">Ask a member of staff to accept your first order</h2>
                   <p className="mt-2 text-base text-fg-2">
                     The table&apos;s bill shows on this phone once staff have let it join the table. Order from the menu and they will be asked, or ask them in
                     person.
@@ -99,19 +83,21 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
         ) : (
           <>
             {bill.lines.length > 0 && (
-              <ul className="mt-4 rounded-card border border-line bg-raised px-4 shadow-rest">
+              // Every root sets tabular figures (tokens.md), so the rupees align with no face of their own.
+              <ul className="mt-4 rounded-card border border-line bg-raised px-4">
                 {bill.lines.map((line, i) => (
                   <li key={i} className="flex items-start justify-between gap-3 border-b border-line-soft py-3 last:border-b-0">
                     <div className="min-w-0">
                       <p className="text-base">
-                        <span className="font-mono tabular-nums">{line.qty}</span> × {line.name}
+                        {line.qty} × {line.name}
                       </p>
-                      {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-muted">{line.choices.join(", ")}</p>}
+                      {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
                     </div>
+                    {/* Free is green, and says so (tokens.md: green is money in and good to go). */}
                     {line.comped ? (
-                      <p className="shrink-0 text-base font-semibold text-accent-text">On the house</p>
+                      <p className="shrink-0 text-base font-semibold text-success">On the house</p>
                     ) : (
-                      <p className="shrink-0 font-mono text-base tabular-nums">{formatMoney(line.amount)}</p>
+                      <p className="shrink-0 text-base">{formatMoney(line.amount)}</p>
                     )}
                   </li>
                 ))}
@@ -122,27 +108,27 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
               <section aria-label="Summary" className="mt-4 rounded-card border border-line bg-raised p-4">
                 <dl>
                   {summaryRows(bill).map((row) => (
-                    <div key={row.label} className={cx("flex items-baseline justify-between gap-3 py-1 text-base", row.within && "text-sm text-fg-muted")}>
+                    <div key={row.label} className={cx("flex items-baseline justify-between gap-3 py-1 text-base", row.within && "text-sm text-fg-3")}>
                       <dt>{row.label}</dt>
-                      <dd className="font-mono tabular-nums">
+                      <dd>
                         {row.minus && "−"}
                         {formatMoney(row.amount)}
                       </dd>
                     </div>
                   ))}
                   <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-3">
-                    <dt className="font-serif text-lg">Bill total</dt>
-                    <dd className="font-serif text-xl">{formatMoney(bill.total)}</dd>
+                    <dt className="text-lg font-semibold">Bill total</dt>
+                    <dd className="text-title font-title">{formatMoney(bill.total)}</dd>
                   </div>
                   {bill.paid.minor > 0 && (
                     <>
                       <div className="flex items-baseline justify-between gap-3 py-1 text-base">
                         <dt>Paid</dt>
-                        <dd className="font-mono tabular-nums">{formatMoney(bill.paid)}</dd>
+                        <dd>{formatMoney(bill.paid)}</dd>
                       </div>
-                      <div className="flex items-baseline justify-between gap-3 py-1 text-base font-bold">
+                      <div className="flex items-baseline justify-between gap-3 py-1 text-base font-semibold">
                         <dt>Left to pay</dt>
-                        <dd className="font-mono tabular-nums">{formatMoney(bill.balance_due)}</dd>
+                        <dd>{formatMoney(bill.balance_due)}</dd>
                       </div>
                     </>
                   )}
@@ -160,7 +146,7 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
                 See your receipt
               </Button>
             )}
-            <p className="mt-3 text-center text-sm text-fg-muted">This is the whole table's bill, whoever ordered.</p>
+            <p className="mt-3 text-center text-sm text-fg-3">This is the whole table's bill, whoever ordered.</p>
           </>
         )}
       </main>
@@ -173,11 +159,6 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
  * button: the phone hands it to its UPI app, and this page learns nothing
  * of what happens there.
  */
-// One primary on the screen: where paying online is offered it is that, and
-// this is drawn as the secondary.
-const upiLoud = "bg-accent text-accent-fg shadow-action hover:bg-accent-hover";
-const upiQuiet = "border border-line-strong bg-raised text-fg hover:bg-raised-high";
-
 function PayByUPI({ bill, code, quiet }: { bill: GuestBillResponse; code: string; quiet: boolean }) {
   // The QR is read only once it is asked for.
   const [shown, setShown] = useState(false);
@@ -185,28 +166,37 @@ function PayByUPI({ bill, code, quiet }: { bill: GuestBillResponse; code: string
   if (link === null || !bill.upi) return null;
   return (
     <section aria-label="Pay by UPI" className="mt-4 rounded-card border border-line bg-raised p-4 text-center">
-      <a
-        href={link}
-        className={cx(
-          "flex min-h-charge w-full items-center justify-center rounded-pill px-5 text-lg font-bold outline-offset-2 outline-focus focus-visible:outline-2",
-          quiet ? upiQuiet : upiLoud,
-        )}
-      >
+      {/* A link that must look like a Button wears its classes (ADR-406). One primary on the
+          screen: where paying online is offered it is that, and this is drawn as the secondary. */}
+      <a href={link} className={cx(buttonClass(quiet ? "secondary" : "primary", "charge"), "w-full")}>
         Pay {formatMoney(bill.upi.amount)} by UPI
       </a>
-      <p className="mt-3 text-sm text-fg-muted">
-        To {bill.upi.payee}, <span className="font-mono break-all">{bill.upi.address}</span>
+      <p className="mt-3 text-sm text-fg-3">
+        To {bill.upi.payee}, <span className="break-all">{bill.upi.address}</span>
       </p>
       {/* Once staff are told, the green line under it says the same and more. */}
       {bill.paid_told !== true && <p className="mt-2 text-base text-fg-2">{upiAfter}</p>}
       <IHavePaid code={code} told={bill.paid_told === true} />
       {/* For paying from another phone. Closed until asked for: a code on screen invites a scan by the next table. */}
-      <details className="mt-3 border-t border-line-soft pt-3 text-left" onToggle={(e) => setShown(e.currentTarget.open)}>
-        <summary className="flex min-h-tap cursor-pointer items-center justify-center text-base font-semibold text-accent-text outline-focus focus-visible:outline-2">
+      <details className="group mt-3 border-t border-line-soft pt-3 text-left" onToggle={(e) => setShown(e.currentTarget.open)}>
+        {/* A flex summary has no marker of its own: the chevron says it opens, and turns when it has. */}
+        <summary className={cx("flex min-h-tap cursor-pointer items-center justify-center gap-2 rounded-button text-base font-semibold text-fg", focusButton)}>
           Pay from another phone
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-4.5 shrink-0 group-open:rotate-180"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
         </summary>
         {shown && <UpiQr code={code} amountMinor={bill.upi.amount.minor} alt={`QR code to pay ${formatMoney(bill.upi.amount)} to ${bill.upi.payee} by UPI`} />}
-        <p className="mt-2 text-center text-sm text-fg-muted">Scan with any UPI app. It pays {formatMoney(bill.upi.amount)}, what is left on this bill now.</p>
+        <p className="mt-2 text-center text-sm text-fg-3">Scan with any UPI app. It pays {formatMoney(bill.upi.amount)}, what is left on this bill now.</p>
       </details>
     </section>
   );
@@ -248,7 +238,8 @@ function IHavePaid({ code, told }: { code: string; told: boolean }) {
   const [error, setError] = useState("");
   if (told) {
     return (
-      <p role="status" className="mt-3 rounded border border-line bg-accent-tint p-3 text-base font-semibold text-accent-text">
+      // Good news is green beside its words (tokens.md); the old green tint had turned grey (Task 2a).
+      <p role="status" className="mt-3 rounded border border-chip-success-border bg-chip-success-bg p-3 text-base font-semibold text-chip-success-fg">
         {paidTold}
       </p>
     );
@@ -276,10 +267,11 @@ function IHavePaid({ code, told }: { code: string; told: boolean }) {
   );
 }
 
+/** How a payment stands, the bill's and an order's: mustard waits, green is paid, red went wrong. */
 export const chargeTones = {
   waiting: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
-  good: "border-line bg-accent-tint text-accent-text",
-  bad: "border-line bg-danger-tint text-danger",
+  good: "border-chip-success-border bg-chip-success-bg text-chip-success-fg",
+  bad: "border-chip-danger-border bg-chip-danger-bg text-chip-danger-fg",
 } as const;
 
 /**
@@ -306,7 +298,7 @@ function PayOnline({ bill, online }: { bill: GuestBillResponse; online: ChargeAp
           </p>
           <p className="mt-1 text-base">{words.line}</p>
           {again && (
-            <a href={again} className="mt-2 inline-flex min-h-tap items-center font-semibold underline outline-focus focus-visible:outline-2">
+            <a href={again} className={cx("mt-2 inline-flex min-h-tap items-center font-semibold underline", focusButton)}>
               Open the payment page again
             </a>
           )}
@@ -342,7 +334,7 @@ function PayOnline({ bill, online }: { bill: GuestBillResponse; online: ChargeAp
               {asking.why}
             </p>
           )}
-          <p className="mt-2 text-sm text-fg-muted">Card, UPI and more, on the payment provider's own page. This bill is marked paid by itself.</p>
+          <p className="mt-2 text-sm text-fg-3">Card, UPI and more, on the payment provider's own page. This bill is marked paid by itself.</p>
         </>
       )}
       {online.error && (
@@ -377,15 +369,17 @@ function SplitChooser({ bill, choice, onChoose, gap }: SplitChooserProps) {
   const range = peopleRange(bill);
   return (
     <fieldset className={cx("text-left", gap && "mt-3")}>
-      <legend className="font-serif text-lg">Split the bill</legend>
+      <legend className="text-lg font-semibold">Split the bill</legend>
       <div className="mt-2 grid grid-cols-3 gap-2">
+        {/* The chosen one is filled in ink, as a segmented control's is (tokens.md); the ring is the
+            radio's, which is hidden, so it is drawn on the label while the radio has the keyboard. */}
         {ways.map(({ way, label }) => (
           <label
             key={way}
             className={cx(
-              "flex min-h-tap cursor-pointer items-center justify-center rounded border px-2 text-center text-base font-semibold",
-              "has-focus-visible:outline-2 has-focus-visible:outline-focus",
-              choice.way === way ? "border-accent bg-accent-tint text-accent-text" : "border-line-strong bg-raised text-fg",
+              "flex min-h-tap cursor-pointer items-center justify-center rounded-button border px-2 text-center text-base font-semibold",
+              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
+              choice.way === way ? "border-accent bg-accent text-accent-fg" : "border-line-strong bg-raised text-fg hover:bg-raised-high",
             )}
           >
             <input type="radio" name="split" className="sr-only" checked={choice.way === way} onChange={() => onChoose({ ...choice, way })} />
@@ -403,7 +397,7 @@ function SplitChooser({ bill, choice, onChoose, gap }: SplitChooserProps) {
             −
           </Button>
           <p role="status" className="text-base">
-            Among <span className="font-mono tabular-nums">{choice.people}</span> people
+            Among <span className="font-semibold">{choice.people}</span> people
           </p>
           <Button
             aria-label="One more person"
@@ -423,7 +417,7 @@ function SplitChooser({ bill, choice, onChoose, gap }: SplitChooserProps) {
             autoComplete="off"
             value={choice.typed}
             onChange={(e) => onChoose({ ...choice, typed: e.target.value })}
-            className={cx(fieldClass, "mt-1 block min-h-tap w-full px-3 text-right font-mono text-lg tabular-nums")}
+            className={cx(fieldClass, "mt-1 block min-h-tap w-full px-3 text-right text-lg")}
           />
         </label>
       )}

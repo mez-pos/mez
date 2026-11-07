@@ -6,10 +6,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
-import { cx } from "../../shared/ui/cx";
 import { DietMark } from "../../shared/ui/DietMark";
-import { focusButton } from "../../shared/ui/focus";
 import { Qty } from "../../shared/ui/Qty";
+import { BackButton } from "./BackButton";
 import { MAX_QTY, itemsText, totalNote } from "./cart-logic";
 import { Notice } from "./Notice";
 import type { CartApi } from "./use-cart";
@@ -44,25 +43,7 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
       <div className="sticky top-0 z-10">
         {strip}
         <header className="flex h-14 items-center gap-3 border-b border-line bg-chrome px-2">
-          <button
-            type="button"
-            aria-label="Back to the menu"
-            onClick={onBack}
-            className={cx("flex size-tap items-center justify-center rounded-button hover:bg-sunken", focusButton)}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
-          </button>
+          <BackButton label="Back to the menu" onBack={onBack} />
           {/* "Your cart", where G4 says "Your order": the strip over this screen names the order placed, and one name for two things is none. */}
           <h1 className="text-xl font-title">Your cart</h1>
           {/* The count steps aside while Clear asks, so the question fits a 360 phone (GST-7). */}
@@ -146,7 +127,7 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               <p className="mt-1 text-sm text-fg-3">{totalNote(taxAdded, collect ? "pay" : "bill")}</p>
             </section>
 
-            <p className="mt-4 text-center text-sm text-fg-muted">Allergies or a special request? Please tell a member of staff.</p>
+            <p className="mt-4 text-center text-sm text-fg-3">Allergies or a special request? Please tell a member of staff.</p>
 
             {order.error && (
               <p role="alert" className="mt-4 rounded-card border border-line bg-danger-tint p-4 text-base text-danger">

@@ -12,30 +12,30 @@ anyone brings it: so the figure at the counter is no surprise.
 
 ## Layout
 
-- **The bar,** stuck to the top: back to the menu, "The bill" in the serif,
-  and the table at the right.
+- **The bar,** stuck to the top: back to the menu, "The bill" at 20px in
+  the title's weight, and the table at the right in a sunken tag.
 - **The lines,** a card: each line's count and dish, its choices in small
   print, and what it comes to. A line the venue gave away reads "On the
-  house" in green where its amount would be. A voided line is not shown.
+  house" in the success ink where its amount would be. A voided line is not shown.
 - **The summary,** a card:
   - "Items (3)" and what the charged dishes come to
   - "Discount" with a minus, only when something was taken off
   - each tax by name and rate, "CGST (2.5%)". When the venue's prices
     already hold the tax, each reads "Includes CGST (2.5%)", smaller and
     muted, so nobody adds it to a total that already has it.
-  - a hairline, then "Bill total" and the figure in the serif
+  - a hairline, then "Bill total" and the figure at the title's size
   - "Paid" and "Left to pay", only once something has been paid
 - **Pay online,** a card, first, only at a venue with a payment gateway and
   with something owed (ADR-222):
-  - **Split the bill** (ADR-235), a heading in the serif and three choices
-    in a row, 48px, one chosen, in the green tint:
+  - **Split the bill** (ADR-235), a heading in semibold and three choices
+    in a row, 48px, the chosen one filled in ink as a segmented control's is:
     - **All of it**, the choice to begin with: what is left on the bill. It
       reads **The rest** once some of the bill is paid, or being paid by
       someone else at the table.
     - **Split evenly**: under the row, minus and plus either side of "Among
       3 people", from 2 to 20.
     - **An amount**: under the row, "The amount you are paying, up to
-      ₹540.00" over a field for figures, right aligned in the mono.
+      ₹540.00" over a field for figures, right aligned.
     Drawn only where this phone can take a share: it has a name, and
     something is left that nobody else is paying.
   - **Pay ₹540.00 online**, the primary button, 58px, with the figure of
@@ -56,11 +56,11 @@ anyone brings it: so the figure at the counter is no surprise.
       you can open it again.", with **Open the payment page again** and
       **I am not paying this**, a secondary button, full width (ADR-234).
       Neither the choices nor Pay is offered while one waits.
-    - paid, in the green tint: "Payment received. It is on this bill. Thank
+    - paid, in the success chip's colours: "Payment received. It is on this bill. Thank
       you."
-    - failed, in the danger tint: "That payment did not go through. Nothing
+    - failed, in the danger chip's colours: "That payment did not go through. Nothing
       was taken. Try again, or pay a member of staff."
-    - taken and not on the bill, in the danger tint: "Your payment was
+    - taken and not on the bill, in the danger chip's colours: "Your payment was
       taken, and is not on this bill. Please show this to a member of
       staff. They will put it right."
     Once answered it has **OK**, which puts it away.
@@ -78,7 +78,7 @@ anyone brings it: so the figure at the counter is no surprise.
   - **I have paid**, a secondary button, full width (ADR-218). It tells
     staff to look for the payment and pays nothing. While it is being sent
     it reads "Telling staff". Once staff are told, the button and the
-    sentence above it give way to one line in the green tint: "Staff have
+    sentence above it give way to one line in the success chip's colours: "Staff have
     been told you paid. This bill is marked paid once they have seen the
     payment."
   - **Pay from another phone**, closed until tapped (ADR-217): the same
@@ -239,7 +239,7 @@ anyone brings it: so the figure at the counter is no surprise.
 - One guest sees the whole table's bill. The table's code is the table's,
   a paper bill would show the same, and nothing records whose phone
   ordered which dish.
-- The guest's bundle is 43.3 KB gzipped of 60. The QR encoder is on the
+- The guest's bundle is 51.7 KB gzipped of 60 (Phase 19 Task 20c). The QR encoder is on the
   server and costs it nothing.
 
 ## Reference
@@ -266,3 +266,17 @@ anyone brings it: so the figure at the counter is no surprise.
 **Kept that the design does not draw:** each line of the bill, On the
 house, the discount row, tax that is already in the prices, Paid and Left
 to pay, and the state with nothing open.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G7; Phase 19 Task 20c, ADR-493). Taken: the lines and the total in
+Geist's own figures, the total at the title's size, the split's choices
+with the chosen one in ink, and "Or pay a member of staff, or at the
+counter." under the ways to pay. Kept against it: the summary as its own
+card with each tax by name and rate, where G7 folds one "Includes ₹29.52
+GST" under the lines; "All of it", "Split evenly" and "An amount", where
+G7 says "Whole bill", "Split equally", "My items" (nothing records whose
+phone ordered which dish, ADR-232). Not taken: G7's tip on the phone (no
+tip is taken online), and its choice of "Any UPI app" or "Card" on this
+screen (the provider's page asks; UPI to the venue's own address is its
+own card here, ADR-215). Pay by UPI is a link in the kit's button classes
+(ADR-406), no longer a pill with a glow.

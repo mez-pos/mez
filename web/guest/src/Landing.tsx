@@ -41,7 +41,7 @@ export function landingSteps(collect: boolean): readonly string[] {
 /** "Ordering by mez", small, at the foot of the landing and the menu: the software, not the venue (GST-10). */
 export function OrderingBy({ className }: { className?: string }) {
   return (
-    <p className={cx("flex items-center justify-center gap-1.5 text-sm text-fg-muted", className)}>
+    <p className={cx("flex items-center justify-center gap-1.5 text-sm text-fg-3", className)}>
       Ordering by <Logo className="h-4" />
     </p>
   );

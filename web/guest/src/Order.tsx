@@ -144,7 +144,7 @@ export function Order({ code, table, placed, onRefresh, onMenu, onBill, onAgain,
           </section>
         )}
         {round.status === "sent" && round.progress !== "cancelled" && (
-          <p className="mt-3 text-center text-sm text-fg-muted">{sentNote(placed.paidFirst, collect)}</p>
+          <p className="mt-3 text-center text-sm text-fg-3">{sentNote(placed.paidFirst, collect)}</p>
         )}
 
         {/* Every root sets tabular figures (tokens.md), so the rupees align with no face of their own. */}
@@ -241,7 +241,7 @@ function PayForOrder({ placed, online }: { placed: Placed; online: ChargeApi }) 
           <Button variant="primary" size="charge" className={cx("w-full", charge && "mt-3")} disabled={online.starting} onClick={() => online.pay()}>
             {online.starting ? "Opening the payment page" : `Pay ${formatMoney(due)}`}
           </Button>
-          <p className="mt-2 text-sm text-fg-muted">Card, UPI and more, on the payment provider's own page. Your order is sent as soon as it is paid.</p>
+          <p className="mt-2 text-sm text-fg-3">Card, UPI and more, on the payment provider's own page. Your order is sent as soon as it is paid.</p>
         </>
       )}
       {online.error && (

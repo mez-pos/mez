@@ -9,6 +9,7 @@ import type { GuestReceiptResponse, GuestTableResponse } from "../../shared/api-
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
+import { BackButton } from "./BackButton";
 import type { BillRow } from "./bill-logic";
 import { tableLabel } from "./Landing";
 import { declarationOf } from "../../shared/tax-words";
@@ -58,16 +59,16 @@ function ReceiptScreen({ query, problem, onBack, place }: ReceiptScreenProps) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
       <header className={cx("sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome", onBack ? "px-2" : "px-4")}>
-        {onBack && <BackButton onBack={onBack} />}
-        <h1 className="font-serif text-xl">Your receipt</h1>
-        {place && <p className="mr-2 ml-auto text-sm text-fg-muted">{place}</p>}
+        {onBack && <BackButton label="Back to the bill" onBack={onBack} />}
+        <h1 className="text-xl font-title">Your receipt</h1>
+        {place && <p className="mr-2 ml-auto min-w-0 truncate rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{place}</p>}
       </header>
 
       <main className="flex flex-1 flex-col px-4 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
         {receipt === undefined ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
             {problem === null ? (
-              <p role="status" className="text-base text-fg-muted">
+              <p role="status" className="text-base text-fg-3">
                 Reading your receipt
               </p>
             ) : (
@@ -91,30 +92,6 @@ function ReceiptScreen({ query, problem, onBack, place }: ReceiptScreenProps) {
   );
 }
 
-function BackButton({ onBack }: { onBack: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label="Back to the bill"
-      onClick={onBack}
-      className="flex size-tap items-center justify-center rounded-round outline-focus hover:bg-raised-high focus-visible:outline-2"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M19 12H5M11 6l-6 6 6 6" />
-      </svg>
-    </button>
-  );
-}
-
 /** issuedFor is whose it is in the words under it: a table's, or a bill opened by its link (ADR-460). */
 function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFor: "your table" | "your bill" }) {
   const issued = issuedText(receipt);
@@ -123,21 +100,23 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
   const declaration = declarationOf(seller.tax_profile ?? "");
   return (
     <>
-      <section aria-label={document} className="mt-4 rounded-card border border-line bg-raised p-4 text-center shadow-rest">
-        <h2 className="font-serif text-xl">{seller.name}</h2>
-        {seller.legal_name && seller.legal_name !== seller.name && <p className="text-sm text-fg-muted">{seller.legal_name}</p>}
+      {/* The venue's document in the app's one face: the guest loads Geist alone (ADR-397), and
+          every root sets tabular figures, so its numbers align with no face of their own. */}
+      <section aria-label={document} className="mt-4 rounded-card border border-line bg-raised p-4 text-center shadow-card">
+        <h2 className="text-xl font-title">{seller.name}</h2>
+        {seller.legal_name && seller.legal_name !== seller.name && <p className="text-sm text-fg-2">{seller.legal_name}</p>}
         {seller.registration && (
-          <p className="mt-1 text-sm text-fg-muted">
-            {registrationName(seller)} <span className="font-mono break-all">{seller.registration}</span>
+          <p className="mt-1 text-sm text-fg-2">
+            {registrationName(seller)} <span className="break-all">{seller.registration}</span>
           </p>
         )}
         {/* The food licence, as the invoice carried it (Phase 19 Task 15a). */}
-        {seller.fssai && <p className="text-sm text-fg-muted">FSSAI {seller.fssai}</p>}
-        {declaration && <p className="mt-1 text-sm text-fg-muted">{declaration}</p>}
+        {seller.fssai && <p className="text-sm text-fg-2">FSSAI {seller.fssai}</p>}
+        {declaration && <p className="mt-1 text-sm text-fg-2">{declaration}</p>}
         <dl className="mt-3 border-t border-line-soft pt-3 text-left">
           <div className="flex items-baseline justify-between gap-3 py-1 text-base">
-            <dt>{document}</dt>
-            <dd className="font-mono break-all tabular-nums">{receipt.invoice_no}</dd>
+            <dt className="font-semibold">{document}</dt>
+            <dd className="text-right break-all">{receipt.invoice_no}</dd>
           </div>
           {issued !== "" && (
             <div className="flex items-baseline justify-between gap-3 py-1 text-base">
@@ -148,16 +127,16 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
         </dl>
       </section>
 
-      <ul className="mt-4 rounded-card border border-line bg-raised px-4 shadow-rest">
+      <ul className="mt-4 rounded-card border border-line bg-raised px-4">
         {receipt.lines.map((line, i) => (
           <li key={i} className="flex items-start justify-between gap-3 border-b border-line-soft py-3 last:border-b-0">
             <div className="min-w-0">
               <p className="text-base">
-                <span className="font-mono tabular-nums">{line.qty}</span> × {line.name}
+                {line.qty} × {line.name}
               </p>
-              {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-muted">{line.choices.join(", ")}</p>}
+              {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
             </div>
-            <p className="shrink-0 font-mono text-base tabular-nums">{formatMoney(line.amount)}</p>
+            <p className="shrink-0 text-base">{formatMoney(line.amount)}</p>
           </li>
         ))}
       </ul>
@@ -166,14 +145,14 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
         <dl>
           <Rows rows={receiptRows(receipt)} />
           <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-3">
-            <dt className="font-serif text-lg">Total</dt>
-            <dd className="font-serif text-xl">{formatMoney(receipt.total)}</dd>
+            <dt className="text-lg font-semibold">Total</dt>
+            <dd className="text-title font-title">{formatMoney(receipt.total)}</dd>
           </div>
           <Rows rows={paidRows(receipt)} />
         </dl>
       </section>
 
-      <p className="mt-4 text-center text-sm text-fg-muted">
+      <p className="mt-4 text-center text-sm text-fg-3">
         This is the {document.toLowerCase()} {seller.name} issued for {issuedFor}. To keep it, take a screenshot: this page is here for a few weeks.
       </p>
     </>
@@ -184,9 +163,9 @@ function Rows({ rows }: { rows: readonly BillRow[] }) {
   return (
     <>
       {rows.map((row) => (
-        <div key={row.label} className={cx("flex items-baseline justify-between gap-3 py-1 text-base", row.within && "text-sm text-fg-muted")}>
+        <div key={row.label} className={cx("flex items-baseline justify-between gap-3 py-1 text-base", row.within && "text-sm text-fg-3")}>
           <dt>{row.label}</dt>
-          <dd className="font-mono tabular-nums">
+          <dd>
             {row.minus && "−"}
             {formatMoney(row.amount)}
           </dd>

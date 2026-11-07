@@ -711,14 +711,23 @@ touches it builds that repository too.
     tested), the steps in its colour; the code in plain figures with "Paid"
     to collect; the strip named in full for a screen reader, which heard
     "View" alone. The guest is 51.9 KB of 60.
-  - [ ] **20c - Pay and keep (G7, G8).** The bill for the whole table, the
+  - [x] **20c - Pay and keep (G7, G8).** The bill for the whole table, the
     GST in its total, the split as it is (the rest, equal parts, an
     amount), UPI and Card as rows and Pay with the amount, and "Or just pay
     at the counter"; the receipt as the tax invoice it is (number, seller,
     GSTIN, the taxable value and the GST, the tip apart) under "Paid" and
     that the table is settled. `Bill.tsx`, `Receipt.tsx`. With it no
     retired role is left in `guest/`, and the kit's test holds it so; the
-    two budgets measured against the figures above.
+    two budgets measured against the figures above. **Done 2026-11-07
+    (ADR-493).** No retired role is left in `guest/`, and the kit's test
+    holds it so. The guest is 51.7 KB of 60 (51.3 before Task 20) and its
+    fonts 18.1 KB of 72 (the same). The bill keeps its ways to pay as they
+    are (online with the split, UPI to the venue's address): G7's tip and
+    its UPI-or-Card rows are not taken; the receipt has no "Paid. Thank
+    you!" over it, since a page opened weeks later by its link is no
+    moment of paying. Payment received and staff told are green again (the
+    old tint had turned grey); Pay by UPI wears the kit's button. The
+    cart, the bill and the receipt share one Back (`BackButton.tsx`).
   - [ ] **20d - Setup: the frame and the questions (S1, S2, S3).** The
     head without the small-caps line, the serif or the pale round; the
     steps' row in ink and the tokens (done, here, Skipped, and mez Cloud
