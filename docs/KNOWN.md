@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The audit again: the till, the tables and the kitchen** (ADR-505,
+  Phase 19 Task 23a; 2026-11-08). The record is
+  `docs/design/ui-audit-2026-10-31.md`, "Re-run, 2026-11-07". **Broken:**
+  TILL-35 (P0), a counter sale with a dish of a later course (every demo
+  cake) is paid and closed with that dish never sent, in v0.2.0-beta.2
+  too (23a1); KDS-27 (P1), at 768 tall the kitchen holds one ticket a
+  column, 4 at 1366 where `tokens.md` says 8 (23a2). **Open from earlier
+  runs:** TILL-25 and TILL-26 with TBS-21 (the discount keyed from the
+  right, the approval sheet), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,
+  TBS-29, KDS-7 (as KDS-27), KDS-23, KDS-24. 14 new P2 and 24 P3 are
+  listed there and wait. **Not seen:** the till's header offline, the
+  receipt choice, split equally and by amount to the end, a tip needing
+  approval, a held order, a waiter's own Move and Join, the kitchen's
+  "No stations", a real printer, sound, a bump bar, touch on glass.
 - **The waiter's order bar and shift** (ADR-490, Phase 19 Task 19d;
   2026-11-07). Seen on the demo venue as Kabir at 1024x768, 1366x768 and
   at night, a guest's request and Not printed up throughout: an open

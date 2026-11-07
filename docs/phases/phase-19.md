@@ -960,7 +960,7 @@ touches it builds that repository too.
   `docs/design/ui-audit-2026-10-31.md`, "Re-run, <date> (Phase 19 Task
   23)", and a third column in its scores table. `DESIGN.md` and the README
   come after, from the build the audit passed.
-  - [ ] **23a - The working screens.** The till (lock, register, tender,
+  - [x] **23a - The working screens.** The till (lock, register, tender,
     invoice), the tables, history, close of day and the waiter, and the
     kitchen, at 1366x768, 1024x768, 1920x1080, 1280x800 and 800x1280 (the
     one line at 600x960), by three reviewers. Phase 19's own is walked too:
@@ -976,6 +976,37 @@ touches it builds that repository too.
     1366, a ticket bumped from the keyboard, a sale held upright. The
     re-run's open P1s (TBS-21 with TILL-26, TILL-25) are scored as found.
     Three scores and the findings recorded; nothing fixed in the part.
+    **Walked 2026-11-08 (ADR-505).** Till 29/40 (28 before), tables and
+    waiter 28/40 (28), kitchen **26/40 (28)**; 626 screenshots, three
+    reviewers; the till's fit numbers met, the kitchen's 1366 not (4 of
+    8). 40 new entries: **TILL-35, a P0**, KDS-27 a P1, 14 P2, 24 P3; of
+    the earlier 41, 16 fixed, 13 partly, 12 open. Two results hold the
+    phase open, so their fixes come before 23b:
+    - [ ] **23a1 - Nothing paid goes unsent, a held course either
+      (TILL-35, P0).** A counter sale with a later course (every demo
+      cake is Dessert) closes on its payment with that dish unsent and no
+      way to fire it: the settle sends what Send would and closes
+      (`order.ToSend`, `closesWhenPaid`, ADR-383, which held that only a
+      table has courses). The settle of a counter sale sends every line
+      still unsent, every course, so nothing paid waits on a fire that
+      cannot come (the kitchen's course chip tells it to hold the
+      dessert); the till counts and names what goes ("2 items go to the
+      kitchen with the payment, Dessert included") from the same rule.
+      Domain tests for the send, the till's count tested; an ADR that
+      amends ADR-383. Walked: coffee and a tart paid in cash, the tart on
+      the kitchen as DESSERT, the order closed.
+    - [ ] **23a2 - The kitchen holds two tickets a column at 768 (KDS-27,
+      P1).** The kitchen scores below its 2026-11-01 28. The card's own
+      bottom margin goes into the flow's gap (TicketFlow.tsx:201), and the
+      chip row and the timer hold one line on a 241px card for Waiting,
+      Late and a counter ticket past ten minutes, never by a type floor;
+      measured back to 8 at 1366x768 and 3 at 1024x768 with those cards
+      in. KDS-31 too, which costs the help heuristic: the keys said on the
+      board (a line in the foot or the station's sheet) and in
+      `docs/hardware.md`, and Enter with nothing picked bumps the oldest,
+      so a bump bar's Bump key works. The "Done when" line's 12 at 1920
+      becomes ADR-444's 8. The kitchen walked again at the five sizes and
+      scored by the same rubric: 28 or more, recorded under 23a's section.
   - [ ] **23b - The rest and the technical audit.** The back office (every
     screen and dialog, and the phone drawer at 390x844), the guest
     (390x844 and 360x740, its order and bill calls answered by

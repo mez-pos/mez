@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22b5: The Android app turned in the hand**, 2026-11-07
+(ADR-504), which finishes **Task 22b** (portrait and the narrow screen,
+ADR-500 to ADR-504). On the emulator the till, the tender, the tables and
+the kitchen held up both ways, an order turned six times with no reload,
+the sheet as it was after a turn, the page at 15px under 130% font size;
+nothing to fix.
+
 **Phase 19, Task 22b4: The tables and the kitchen upright**, 2026-11-07
 (ADR-503). Below 900px the tables open on the list and the table picked
 opens under it across the width; the kitchen board is two columns on

@@ -50,13 +50,16 @@ list below.
 
 ## Last completed task
 
+**Phase 19, Task 23a: The audit again, the working screens**, 2026-11-08
+(ADR-505). Walked at five sizes, three reviewers, 626 screenshots: the
+till 29/40 (28 on 2026-11-01), the tables and waiter 28/40 (28), the
+kitchen **26/40 (28)**. **A P0, TILL-35:** a counter sale with a dish of
+a later course (every demo cake) is paid and closed with that dish never
+sent, in v0.2.0-beta.2 too. **A P1, KDS-27:** at 768 tall the kitchen
+holds one ticket a column, 4 at 1366 where it held 8. The record is the
+audit file's "Re-run, 2026-11-07"; nothing fixed in the part. Before it,
 **Phase 19, Task 22b5: The Android app turned in the hand**, 2026-11-07
-(ADR-504), which finishes **Task 22b** (portrait and the narrow screen,
-ADR-500 to ADR-504). On the emulator the till, the tender, the tables and
-the kitchen held up both ways, an order turned six times with no reload,
-the sheet as it was after a turn, the page at 15px under 130% font size;
-nothing to fix. Before it, **Phase 19, Task 22b4: The tables and the
-kitchen upright**, 2026-11-07 (ADR-503).
+(ADR-504), which finishes Task 22b.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -71,15 +74,21 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23a: The audit again, the working screens.**
-Task 23, the phase's last, is split in four (2026-11-07): 23a the till,
-the tables and waiter, and the kitchen; 23b the back office, the guest,
-setup and the technical audit; 23c `DESIGN.md`; 23d the README's
-screenshots and the phase's "Done when". 23a: the 2026-10-31 walk at
-1366x768, 1024x768, 1920x1080, 1280x800 and 800x1280, one demo venue
-and one reviewer per surface, Phase 19's own screens and fit numbers
-included, three scores beside 2026-11-01's in a new section of
-`docs/design/ui-audit-2026-10-31.md`; nothing fixed in it.
+alongside: **Phase 19, Task 23a1: Nothing paid goes unsent, a held
+course either (TILL-35, P0).** `order.ToSend` leaves a later course for
+a fire; ADR-383's settle of a counter sale sends that and closes, so the
+course is never sent. The settle of a counter sale sends every unsent
+line, every course; the till counts and names what goes from the same
+rule; domain tests; an ADR amending ADR-383; walked with coffee and a
+tart paid in cash. Then **23a2** (the kitchen's two tickets a column at
+768, KDS-27 and KDS-31, re-scored to 28 or more), then 23b (the back
+office, the guest, setup, the technical audit), 23c `DESIGN.md`, 23d the
+README and the "Done when".
+
+**Before the venue installs v0.2.0-beta.2, the human should know:**
+TILL-35 is in it. A counter sale with a cake (any dish in a later course)
+loses the cake unless the course is fired from "..." before Pay (read in
+the code, not walked).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -350,4 +359,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; its fixes 23a1 (a P0) and 23a2 next)
