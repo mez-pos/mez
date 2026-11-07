@@ -71,11 +71,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23: The audit again**, the phase's last: the
-walk of 2026-10-31 re-run at its sizes plus 1280x800 and 800x1280, scores
-beside the 2026-11-01 ones; `DESIGN.md` written by impeccable's
-documenter from the shipped build; the README's screenshots replaced.
-Task 22b (portrait and the narrow screen) is done, ADR-500 to ADR-504.
+alongside: **Phase 19, Task 23a: The audit again, the working screens.**
+Task 23, the phase's last, is split in four (2026-11-07): 23a the till,
+the tables and waiter, and the kitchen; 23b the back office, the guest,
+setup and the technical audit; 23c `DESIGN.md`; 23d the README's
+screenshots and the phase's "Done when". 23a: the 2026-10-31 walk at
+1366x768, 1024x768, 1920x1080, 1280x800 and 800x1280, one demo venue
+and one reviewer per surface, Phase 19's own screens and fit numbers
+included, three scores beside 2026-11-01's in a new section of
+`docs/design/ui-audit-2026-10-31.md`; nothing fixed in it.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -310,6 +314,11 @@ accepts, and whether Android 17's local network prompt is met at the venue.
 "Re-run, 2026-11-01". The P1s are put next above. For the rest: tasks
 added to Phase 17, a new phase before Phase 16, or after it.
 
+**Is `DESIGN.md` committed?** (Phase 19 Task 23c, 2026-11-07.) The
+phase asks for it; `.gitignore` keeps it, `PRODUCT.md` and `.impeccable/`
+on this machine (ADR-381), and `tokens.md` is the repository's record.
+23c follows ADR-381 unless the human says to commit it.
+
 None other is open. The fourteen that stood here were answered on 2026-10-13
 (ADR-341 for where `mez-cloud` lives, ADR-342 for the rest). Two answers
 wait on the human's accountant before anything is published or built on
@@ -341,4 +350,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a next)

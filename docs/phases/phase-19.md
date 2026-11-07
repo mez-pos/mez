@@ -946,6 +946,68 @@ touches it builds that repository too.
   ones; `DESIGN.md` written by
   impeccable's documenter from the shipped build; the README's screenshots
   replaced.
+  Split in four (2026-11-07). The re-run of 2026-11-01 (Phase 17 Task 33)
+  filled a session at three sizes: about 940 screenshots and seven
+  reviewers. This one walks five, about 1,500, and compares with both
+  earlier runs, so the walk is in two halves, each about that run's size,
+  each walked and reviewed in its own session (the scratchpad is not
+  kept). The method is the first run's: one demo venue per surface
+  (`mez setup -demo-menu`, GST India, GSTIN 29ABCDE1234F1Z5, prices
+  inclusive), each on its own port and data directory, scripted Chromium,
+  one reviewer per surface with its findings from both runs and the code,
+  `impeccable` critique (Nielsen's ten, 0-4) and the technical audit's
+  five dimensions (0-4). The record is a section of
+  `docs/design/ui-audit-2026-10-31.md`, "Re-run, <date> (Phase 19 Task
+  23)", and a third column in its scores table. `DESIGN.md` and the README
+  come after, from the build the audit passed.
+  - [ ] **23a - The working screens.** The till (lock, register, tender,
+    invoice), the tables, history, close of day and the waiter, and the
+    kitchen, at 1366x768, 1024x768, 1920x1080, 1280x800 and 800x1280 (the
+    one line at 600x960), by three reviewers. Phase 19's own is walked too:
+    the daily number, Find with `/` and a shortcode, the tender's tabs,
+    Fast Cash and the paid panel, Split by guest, the floor's six states,
+    Print the bill, the pass, a dish done, Undo, the keys, the Expo
+    station, the done drawer, text size and night. A guest order sent with
+    a shift open, so the requests sheet (TILL-17, TILL-18, not seen on
+    2026-11-01) is seen; a late ticket from a bar station's 6 minutes, or
+    a kitchen's set down on the stations card, not by waiting out 20. The
+    "Done when" fit numbers measured: 18 dishes and 7 lines at 1366, 12
+    and 5 at 1024, the tender on one screen, 12 tickets at 1920 and 8 at
+    1366, a ticket bumped from the keyboard, a sale held upright. The
+    re-run's open P1s (TBS-21 with TILL-26, TILL-25) are scored as found.
+    Three scores and the findings recorded; nothing fixed in the part.
+  - [ ] **23b - The rest and the technical audit.** The back office (every
+    screen and dialog, and the phone drawer at 390x844), the guest
+    (390x844 and 360x740, its order and bill calls answered by
+    `page.route` as 20b did) and the setup wizard (an empty data
+    directory, offline, and at 390x844), at the five sizes where each
+    applies; the technical audit over `web/`: `impeccable detect` with and
+    without the project's config, the rendered rules, contrast, focus,
+    the bundle budgets. Four scores and the findings recorded, then the
+    section's head: how many of the 2026-11-01 entries are fixed, partly
+    or open, and the new ones by priority.
+    A surface below its 2026-11-01 score, or either P0 open again, holds
+    the phase open: its fix is split in here as parts of their own,
+    before 23c.
+  - [ ] **23c - DESIGN.md.** impeccable's documenter
+    (`impeccable-documenter`, to its `reference/document.md`) writes
+    `DESIGN.md` and `.impeccable/design.json` at the root from the shipped
+    build (`tokens.css`, the preset, the primitives, the screens), given
+    the till's and the kitchen's direction contracts and `PRODUCT.md`.
+    Both stay on this machine, ignored as ADR-381 has them; the
+    repository's record stays `docs/design/tokens.md`. Where the two
+    disagree the build decides: `tokens.md` is corrected to it, or the
+    build is, and each disagreement listed. Nothing the craft floor
+    refuses is written into it as a rule. To commit `DESIGN.md` instead
+    overturns ADR-381's line: the human's choice (STATE, Open questions).
+  - [ ] **23d - The README's screenshots.** `docs/img/till.png` (1366x900,
+    the first language, Phase 12) replaced from a demo venue on a fresh
+    build: the till at 1366x768 with a takeaway order of three lines, and
+    the kitchen board at 1920x1080 added under it, each with alt text
+    saying what it shows and under 200 KB. The plan's GIF
+    (the redesign's move 1) is not taken. Then the phase's "Done when"
+    read line by line against the record, `make build-web` and
+    `mez-cloud`'s build, which finishes the phase.
 
 ## Done when
 - At 1366x768 the demo till shows 18 dishes and 7 collapsed order lines;
