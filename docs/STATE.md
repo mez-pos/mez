@@ -73,15 +73,18 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 21: Login and open shift.** Task 20 is done
-(the guest in 20a to 20c, the wizard in 20d and 20e). The mark, the
-venue's name, the profiles and the pad on the canvas; the float count and
-its button in view at 768; nothing else. `text-hero` retires with the
-login poster (tokens.md). Read the phase file's Task 21, `tokens.md`, and
-the login and open-shift screen docs in `docs/design/screens/`; walk at
-1024x768, 1366x768 and 1920x1080 on a demo venue (`mez setup
--demo-menu`), whose staff PINs it prints. It may want splitting, login
-and open shift being two screens.
+alongside: **Phase 19, Task 21a: Sign in and pair (T01, T02).** Task 21
+is split in three (sign in and pair; open the shift; and the close of the
+day, which was in no task); the phase file says why and what of the comps
+is not taken. No brand panel, slogan or arch: the mark, the venue's name,
+one question over the profiles as cards, the pad in its own panel, Login
+in ink; Pair as one question with where the code comes from. Shared by
+the till and the back office. `text-hero` retires with the login poster
+(tokens.md). Read the phase file's Task 21, `tokens.md`,
+`terminal-lock.md`, and the comps `#T01` and `#T02` in
+`new-claude-design/mez Terminal Floor and Shift.dc.html` (served, not
+opened as a file). Walk at 1024x768, 1366x768 and 1920x1080 on a demo
+venue (`mez setup -demo-menu`, which prints the staff PINs) in both apps.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

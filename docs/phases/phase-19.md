@@ -763,6 +763,52 @@ touches it builds that repository too.
 - [ ] **Task 21 - Login and open shift.** The mark, the venue's name, the
   profiles and the pad on the canvas; the float count and its button in
   view at 768; nothing else.
+  Split in three (2026-11-07). Sign in is shared by the till and the back
+  office (`shared/screens/LockScreen.tsx`, `login/`, and the pairing
+  screen beside it, `PairScreen.tsx`), about 620 lines with 21 uses of a
+  retired role; opening the shift is four files in `terminal/src/shift/`,
+  about 350 lines with 16. The comps are T01 (pair), T02 (sign in) and
+  T03 (open the shift) in `new-claude-design/mez Terminal Floor and
+  Shift.dc.html`, at 1366x768, and both change more than a look: T02
+  drops the brand panel for one question over the profiles as cards and
+  the pad in a panel of its own, and T03 counts the notes in a table with
+  a keypad and the float and its button beside it. The close of the day
+  (`CloseDayScreen.tsx`, `DrawerCounter.tsx`, `ClosingStock.tsx`,
+  `ShiftClosing.tsx`, `OpenOrdersNote.tsx`, about 620 lines with 26 uses)
+  was in no task; it is the other end of the same shift, drawn by T16 to
+  T18, and is the third part here. Not taken, as features the server does
+  not carry or a rule forbids: T02's "Signed in today" on each profile,
+  its line on who opened the shift and with what float (a lock screen
+  shows nothing of the drawer), and signing in on the fourth digit (PINs
+  are 4 to 8, ADR-056); T03's "Matches the ₹3,500.00 left in last night"
+  (the count is blind, ADR-094; the close says over or short only in its
+  second step, once the count is in, as T17 draws it).
+  - [ ] **21a - Sign in and pair (T01, T02).** No brand panel, slogan,
+    script line or arch: the mark, the venue's name and the day, one
+    question ("Who's on the till?" on the till, the back office's own
+    words there), the profiles as cards with their initials, name and
+    role, as many as the space holds with the paging kept for more, the
+    chosen one ink; the pad in its own panel with the chosen name over the
+    dots, Login the twelfth key in ink; the connection and the time where
+    T02 has them. Pair: one question, where the code comes from in three
+    steps, the code field in Geist, Pair in ink. `LockScreen.tsx`,
+    `BrandPanel.tsx` (gone), `ProfileTiles.tsx`, `LoginPad.tsx`,
+    `PairScreen.tsx`, in both apps. Nothing scrolls at 1024x768, 1366x768
+    or 1920x1080. With it the kit's test holds `shared/screens/login/`
+    clear.
+  - [ ] **21b - Open the shift (T03).** The notes and coins counted in
+    rows (the face, how many, what they come to), the opening float at the
+    total's size and Open the shift with the figure in it, both in view at
+    768 without a scroll; the screen for someone who cannot open as it is,
+    retuned; no leaf. The keypad only if it fits beside the rows at 1024;
+    the boxes typed into stay either way. `OpenShiftScreen.tsx`,
+    `ShiftNotOpen.tsx`, `ShiftStage.tsx`, `FloatCount.tsx`.
+  - [ ] **21c - Close the day (T16, T17, T18).** The drawer counted blind
+    as the float is, the check and close with its open orders and closing
+    stock, and the Z-report's arrival, on the tokens; the steps said as
+    T16 to T18 say them. `CloseDayScreen.tsx`, `DrawerCounter.tsx`,
+    `ClosingStock.tsx`, `ShiftClosing.tsx`, `OpenOrdersNote.tsx`. With it
+    the kit's test holds `terminal/src/shift/` clear.
 - [ ] **Task 22a - Device settings.** Text size (Compact, Regular, Large)
   and night mode for the till, kept per device with the kitchen's board
   preferences.
