@@ -46,6 +46,10 @@ and send it.
 - **At 768 tall the rail folds its totals** into Subtotal and one "incl.
   GST" row that opens on a tap, and each line puts its stepper and bin side
   by side under the name.
+- **Held upright, below 900px** (Phase 19 Task 22b2): the menu takes the
+  width and the order is a bar at the foot, the order's button, **Save** and
+  **Send to kitchen**; the rail opens from it as a sheet
+  (`terminal-register.md`, "Upright, below 900px").
 - **Popular is where it starts**, on a menu that marks anything popular.
 - **Cards are narrower**, `minmax(13rem, 1fr)`, so three fit beside the rail
   at 1366 wide.

@@ -19,9 +19,7 @@ import { useDialog } from "../../../shared/ui/use-dialog";
 import { cx } from "../../../shared/ui/cx";
 import { useMedia } from "../../../shared/use-media";
 import { backOffice } from "./nav-logic";
-
-/** Below 640px, as Tailwind's `sm` is 40rem (tokens.md, Orientation). */
-const tooNarrow = "(width < 40rem)";
+import { tooNarrow } from "./widths";
 
 export function TooNarrow({ children }: { children: ReactNode }) {
   const narrow = useMedia(tooNarrow);

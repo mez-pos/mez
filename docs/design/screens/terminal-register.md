@@ -173,6 +173,31 @@ the name about 65px even on the widest rail, 400px at 1920 (ADR-432). A dish til
 it reads, name first: "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2
 on the order" (TILL-14); a sold-out one, "Latte, sold out".
 
+### Upright, below 900px
+
+A 10-inch tablet held upright (800x1280; tokens.md, Orientation; Phase 19
+Task 22b2, ADR-501). The menu takes the width and the order is a bar at the
+foot that never scrolls away; the rail opens from it as a sheet.
+
+- **The menu:** the categories as the strip, four columns of tiles at 800,
+  all 18 of the demo's dishes in view.
+- **The bar** (`RailFooter` with `summary`), 81px, 109 with its sentence:
+  one button with where the order is and its count over what it comes to
+  ("#0142 Takeaway · 2 items" over "₹200.00", and a panel icon), which opens
+  the sheet; then **Print**, **Send** with its count, and **Pay**, 176px at
+  the far end, so it never moves under a thumb; under them the rail's
+  sentence ("2 items go to the kitchen with the payment."). A waiter's is
+  the button, **Save** and **Send to kitchen**, whose confirmation shows
+  from the bar as from the rail.
+- **The sheet** (`RailSheet`): the rail itself, its head, lines and foot,
+  down the right-hand side at 400px over the menu, with **Close** at the end
+  of its head; a tap on the scrim or Escape closes it too. A line's sheet,
+  a discount, the order's note, the open orders and the history open over
+  it and close back to it. Pay leaves for the tender as from the rail.
+  Turned sideways and back, it is as it was.
+
+At 900px and wider nothing changes: 1280x800 is the rail beside the menu.
+
 ## The item modal (D04)
 
 The item dialog (T05, Phase 19 Task 7, ADR-435): across the middle, up to

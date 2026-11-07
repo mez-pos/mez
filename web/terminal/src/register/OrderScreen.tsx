@@ -10,6 +10,11 @@
 // tablet shows three columns, twelve dishes; the search stands in the menu's
 // head at every width (ADR-430).
 //
+// Below 900px wide, a tablet held upright (Task 22b2, tokens.md Orientation),
+// the menu takes the width and the order is a bar at the foot, the count, the
+// total, Send and Pay, that never scrolls away; the rail opens from it as a
+// sheet (OrderRail's `fold`). Turned sideways, the rail stands beside the menu.
+//
 // A waiter's is T02, the same screen rearranged (ADR-165): Popular first, and
 // a rail that ends in Save and Send to Kitchen. The table and the guests are in
 // the top bar (WaiterOrderBar); how it is served, before it opens, in the rail.
@@ -26,6 +31,7 @@ import { useMenu } from "../../../shared/use-menu";
 import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
 import { useWaiterFrame } from "../shell/use-waiter-frame";
+import { useUpright } from "../shell/widths";
 import { CategorySidebar, CategoryStrip } from "./CategorySidebar";
 import { TillFoot } from "./TillFoot";
 import { HistorySheet } from "./HistorySheet";
@@ -76,6 +82,10 @@ export function OrderScreen() {
   const [panel, setPanelState] = useState<Panel | null>(null);
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  // Upright, the rail is a sheet, and this says whether it is open: turned
+  // sideways and back, it is as it was.
+  const upright = useUpright();
+  const [railOpen, setRailOpen] = useState(false);
   const toast = useToast();
   const fail = (what: string) => (err: unknown) => toast(`${what}: ${err instanceof Error ? err.message : String(err)}`, { tone: "warning" });
   // One sheet at a time: opening one closes the other.
@@ -194,10 +204,10 @@ export function OrderScreen() {
   };
 
   return (
-    <div className="flex min-w-0 flex-1">
+    <div className="flex min-w-0 flex-1 upright:flex-col">
       <CategorySidebar entries={entries} chosen={searching ? null : view} onChoose={choose} waiter={waiter} foot={waiter ? undefined : <TillFoot />} />
       {/* Each band keeps its own side padding, so a focus ring and a tile's count badge are never clipped by the scroll. */}
-      <section aria-label="Menu" className="relative flex min-w-0 flex-1 flex-col pt-4 short:pt-3 2xl:pt-5">
+      <section aria-label="Menu" className="relative flex min-h-0 min-w-0 flex-1 flex-col pt-4 short:pt-3 2xl:pt-5">
         <div className="px-4 2xl:px-6">
           <MenuHeader
             title={title}
@@ -251,7 +261,7 @@ export function OrderScreen() {
         size="region"
         resetKey={ticket.orderId ?? ""}
         onRetry={retry}
-        frame="w-rail shrink-0 border-l border-line bg-chrome p-6"
+        frame={upright ? "shrink-0 border-t border-line bg-chrome p-6" : "w-rail shrink-0 border-l border-line bg-chrome p-6"}
         line="The ticket's lines are kept on the server. Try again, or reload."
       >
         <OrderRail
@@ -275,6 +285,7 @@ export function OrderScreen() {
           waiter={waiter}
           courseName={courseName}
           {...(waiter ? { onSaved: () => navigate(route.waiter) } : {})}
+          {...(upright ? { fold: { open: railOpen, onOpen: () => setRailOpen(true), onClose: () => setRailOpen(false) } } : {})}
         />
       </ErrorBoundary>
 
@@ -298,6 +309,8 @@ export function OrderScreen() {
           }}
           onNew={(opening) => {
             setPanel(null);
+            // A new order starts from the menu: upright, the order's sheet gives way to it.
+            setRailOpen(false);
             ticket.startNew(opening);
           }}
           onPastBills={() => navigate(route.orders)}

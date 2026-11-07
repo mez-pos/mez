@@ -882,7 +882,7 @@ touches it builds that repository too.
     is a media query, since nothing is laid out below it. Walked at 1920 to
     700 wide online and offline, Regular and Large, both frames, and the
     one line at 600 and 639, with keys typed under it and a sheet open.
-  - [ ] **22b2 - The register upright.** The `upright:` variant (below
+  - [x] **22b2 - The register upright.** The `upright:` variant (below
     900px) beside `short:` and `fit-*:`, mind ADR-382 and ADR-500's
     order. Below 900px the rail is a sheet
     opened from a bar at the foot (the count, the total, Send, Pay) that
@@ -892,6 +892,16 @@ touches it builds that repository too.
     order too, so it gets the same; the waiter's table and bill screens
     are walked at 800 and fixed where small, else noted in `KNOWN.md`.
     Walked at 800x1280 from the first tap to Pay, and 1280x800 unchanged.
+    **Done 2026-11-07 (ADR-501).** `upright:` in `tokens.css` and its
+    twin for the code in `widths.ts`, held together by a test. Upright,
+    the rail's foot is the bar (`RailFooter` with `summary`): the order's
+    button, count and what it comes to, opening the rail as a sheet
+    (`RailSheet`, 400px from the right, Close in its head), then Print,
+    Send and Pay at 176px; the waiter's Save and Send to kitchen, its
+    confirmation from the bar. One rail either way. At 800x1280 four columns
+    and all 18 dishes; a line's sheet, the note and Send walked from the
+    bar and the sheet; 1280x800 and 1024x768 unchanged. The waiter's table
+    and bill fit at 800: nothing to note.
   - [ ] **22b3 - The tender upright.** Below 900px the order's summary
     folds above, the amount over the pad, the tips at their full size;
     cash, card, UPI and split each walked at 800x1280 to the paid panel,

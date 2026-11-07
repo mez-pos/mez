@@ -22,8 +22,13 @@
 // opens, as on the till, and is not shown after (W4, ADR-490). Each line says
 // its course, Clear takes off what the kitchen has not seen, and the foot is
 // Save and Send to Kitchen.
+//
+// Below 900px wide, a tablet held upright (Task 22b2, `fold`), the menu takes
+// the width: the rail's foot is a bar at the screen's foot (RailFooter), and
+// the rail opens from it as a sheet (RailSheet), with Close in its head. One
+// rail either way, so Send, Clear and the bill keep one set of rules.
 
-import { ArmchairIcon, ChevronDownIcon } from "lucide-react";
+import { ArmchairIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import type { LineResponse } from "../../../shared/api-types";
 import { Button, Confirm, StatusChip } from "../../../shared/ui";
@@ -35,6 +40,7 @@ import { ConfirmSend } from "./ConfirmSend";
 import { CourseView } from "./CourseView";
 import { MoreActions } from "./MoreActions";
 import { RailFooter } from "./RailFooter";
+import { RailSheet } from "./RailSheet";
 import { RailLines } from "./RailLines";
 import { billBlock, needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
 import { usePrintBill } from "./use-print-bill";
@@ -71,12 +77,21 @@ interface OrderRailProps {
   courseName?: (course: number | undefined) => string | null;
   /** After Save has parked the order. */
   onSaved?: () => void;
+  /** Below 900px: the rail is a sheet opened from a bar at the screen's foot. */
+  fold?: RailFold;
+}
+
+/** The rail as a sheet (Task 22b2): whether it is open, and the ways to open and close it. */
+export interface RailFold {
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
 }
 
 export function OrderRail(props: OrderRailProps) {
   const { ticket, currency, names, onOpenLine, onDiscountLine, onVoidLine, onNote, onDiscount, onOrders, onHistory, onPastBills, onTables, onPay, onFail } =
     props;
-  const { waiter = false, courseName, onSaved } = props;
+  const { waiter = false, courseName, onSaved, fold } = props;
   const [clearing, setClearing] = useState(false);
   const [confirmingSend, setConfirmingSend] = useState(false);
   const [tab, setTab] = useState<"order" | "courses">("order");
@@ -121,7 +136,11 @@ export function OrderRail(props: OrderRailProps) {
     }
     ticket
       .hold()
-      .then(() => onSaved?.())
+      .then(() => {
+        // The till goes on to a new order: upright, the menu is what it wants next.
+        fold?.onClose();
+        onSaved?.();
+      })
       .catch(onFail("Couldn't save"));
   };
 
@@ -129,8 +148,25 @@ export function OrderRail(props: OrderRailProps) {
     if (next !== service) ticket.startNew({ ...opening, service: next });
   };
 
-  return (
-    <aside aria-label="Order" className="flex w-rail shrink-0 flex-col border-l border-line bg-chrome">
+  const footer = {
+    ...(props.onRemoveDiscount ? { onRemoveDiscount: props.onRemoveDiscount } : {}),
+    order,
+    currency,
+    sendPlan: plan,
+    chargeBlock,
+    chargeLabel,
+    // A waiter reads what will go before it goes (T04).
+    onSend: waiter ? () => setConfirmingSend(true) : () => void ticket.send().catch(onFail("Couldn't send")),
+    onSave: save,
+    onPrint: bill.print,
+    printBlock: billBlock(order, ticket.pending.length, bill.printing),
+    onPay,
+    waiter,
+  };
+
+  const rail = (
+    // As a sheet it is the dialog that is named "Order".
+    <aside aria-label={fold ? undefined : "Order"} className={cx("flex flex-col bg-chrome", fold ? "h-full" : "w-rail shrink-0 border-l border-line")}>
       <header className="flex items-center gap-3 border-b border-line px-4 py-3 short:py-2.5 2xl:px-5 2xl:py-4">
         {/* The ticket's token (ADR-426, ADR-431): the first thing read, what the counter calls. */}
         {/* Held at Regular, as the name beside it is: the rail does not grow with the text (Task 22a). */}
@@ -169,6 +205,11 @@ export function OrderRail(props: OrderRailProps) {
                 },
               })}
         />
+        {fold && (
+          <Button variant="ghost" aria-label="Close" onClick={fold.onClose} className="-mr-2 shrink-0">
+            <XIcon aria-hidden="true" size={20} />
+          </Button>
+        )}
       </header>
 
       {/* A waiter chooses here only before the order opens, while the rail is empty;
@@ -243,22 +284,13 @@ export function OrderRail(props: OrderRailProps) {
         />
       )}
 
-      <RailFooter
-        {...(props.onRemoveDiscount ? { onRemoveDiscount: props.onRemoveDiscount } : {})}
-        order={order}
-        currency={currency}
-        sendPlan={plan}
-        chargeBlock={chargeBlock}
-        chargeLabel={chargeLabel}
-        // A waiter reads what will go before it goes (T04).
-        onSend={waiter ? () => setConfirmingSend(true) : () => ticket.send().catch(onFail("Couldn't send"))}
-        onSave={save}
-        onPrint={bill.print}
-        printBlock={billBlock(order, ticket.pending.length, bill.printing)}
-        onPay={onPay}
-        waiter={waiter}
-      />
+      <RailFooter {...footer} />
+    </aside>
+  );
 
+  // What the rail asks before it acts: modals of their own, so they show from the bar as from the rail.
+  const asks = (
+    <>
       {confirmingSend && order && (
         <ConfirmSend
           order={order}
@@ -273,6 +305,24 @@ export function OrderRail(props: OrderRailProps) {
       <Confirm open={clearing} onClose={() => setClearing(false)} onConfirm={() => void clear()} title="Clear the order?" confirmLabel="Clear" tone="danger">
         {clearable.length === 1 ? "The 1 item" : `The ${clearable.length} items`} the kitchen has not seen will be taken off. Anything already sent stays.
       </Confirm>
-    </aside>
+    </>
+  );
+
+  if (!fold) {
+    return (
+      <>
+        {rail}
+        {asks}
+      </>
+    );
+  }
+  return (
+    <>
+      <RailFooter {...footer} summary={{ number, title, open: fold.open, onOpen: fold.onOpen }} />
+      <RailSheet open={fold.open} onClose={fold.onClose}>
+        {rail}
+      </RailSheet>
+      {asks}
+    </>
   );
 }

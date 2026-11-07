@@ -369,6 +369,11 @@ trims chrome and never text.
   away; the tender stacks its pad under the amount; the tables screen
   lists; the kitchen board runs two columns with the pass as a strip. The
   back office keeps its phone layout; the guest app is portrait already.
+  Where only a look changes, CSS says it with the `upright:` variant
+  (`tokens.css`, beside `short:`); where what is drawn changes (the rail as
+  a sheet, Task 22b2), the code asks the same question
+  (`terminal/src/shell/widths.ts`). Both are in rem, as Tailwind's
+  breakpoints are, and a test holds them together.
 - **Too narrow, below 640px**: the till and the kitchen show one line,
   "Turn the tablet sideways, or open the back office", and nothing else.
   Three columns are never squeezed into a phone's width. Built in Task

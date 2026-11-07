@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22b1: The top bar and the one line**, 2026-11-07
+(ADR-500). The till's and the waiter's bar give way in nine measured
+steps until they fit (`bar-fit.ts`, `fit-<step>:` variants): it ran
+178px past the edge at 1024 with the server gone, and 39px at 800. Below
+640px the terminal's bundle shows "Turn the tablet sideways, or open the
+back office" over its screens, hidden (`TooNarrow.tsx`).
+
 **Phase 19, Task 22a: Device settings**, 2026-11-07 (ADR-499). "Text
 size and night" in the till's profile menu: Compact, Regular, Large and
 night, kept on the device (`mez.terminal.prefs`) and drawn at once, the

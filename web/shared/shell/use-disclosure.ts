@@ -37,6 +37,9 @@ export function useDisclosure(): Disclosure {
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Its own: inside a dialog (the order's sheet held upright) one Escape
+        // closes the menu, not the dialog with it.
+        e.preventDefault();
         setOpen(false);
         trigger.current?.focus();
       }

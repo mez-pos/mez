@@ -10,13 +10,20 @@
 //
 // A waiter's foot (T02) is Save and Send to Kitchen: sending is the one primary
 // there, and the bill (T05) is reached from the rail's "...", as Bill and pay.
+//
+// Below 900px (a tablet held upright, Task 22b2) the rail is a sheet, and this
+// foot is the bar at the screen's foot that never scrolls away: in place of
+// the totals, one button with where the order is, its count and what it
+// comes to, which opens the sheet; beside it the same buttons, Pay at the far
+// end; the sentence under them.
 
-import { ArrowRightIcon, BookmarkIcon, PrinterIcon, SendIcon } from "lucide-react";
+import { ArrowRightIcon, BookmarkIcon, PanelRightOpenIcon, PrinterIcon, SendIcon } from "lucide-react";
+import { useId } from "react";
 import type { DiscountResponse, OrderResponse } from "../../../shared/api-types";
 import { Button, buttonClass, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { OrderTotals } from "./OrderTotals";
-import { amountOwed, payNote } from "./rail-logic";
+import { amountOwed, itemsText, payNote } from "./rail-logic";
 import type { SendPlan } from "./send-logic";
 import { sendLabel } from "./send-logic";
 
@@ -39,16 +46,36 @@ interface RailFooterProps {
   waiter?: boolean;
   /** Takes an order discount off (ADR-373). */
   onRemoveDiscount?: (discount: DiscountResponse) => void;
+  /** Below 900px: the foot is the screen's bar, and this is the order it opens. */
+  summary?: RailSummary;
+}
+
+/** The order the bar stands for, and how to open it (Task 22b2). */
+export interface RailSummary {
+  /** "#0142", or "" before the order has a number. */
+  number: string;
+  /** Where it is: "Takeaway", a table's name. */
+  title: string;
+  /** Whether the sheet is open. */
+  open: boolean;
+  onOpen: () => void;
 }
 
 const foot = "border-t border-line px-4 pb-4 pt-2 short:pb-3 2xl:px-5 2xl:pb-5 2xl:pt-3";
 const row = "mt-3 flex gap-tap-gap short:mt-2 2xl:gap-3";
+// The bar: one row across the screen's foot, on the rail's ground.
+const barFoot = "shrink-0 border-t border-line bg-chrome px-4 py-3";
+const barRow = "flex gap-tap-gap";
 // The waiter's Save gives Send to kitchen the room: its word and icon, its own width, no more.
 const save = "shrink-0 px-4 2xl:px-5";
 
 export function RailFooter(props: RailFooterProps) {
-  const { order, currency, sendPlan, chargeBlock, chargeLabel, onSend, onPrint, printBlock, onSave, onPay, waiter = false, onRemoveDiscount } = props;
+  const { order, currency, sendPlan, chargeBlock, chargeLabel, onSend, onPrint, printBlock, onSave, onPay, waiter = false, onRemoveDiscount, summary } = props;
   const totalsProps = { order, currency, fold: true, ...(onRemoveDiscount ? { onRemoveDiscount } : {}) };
+  // The bar and the sheet's own foot can both be in the page: each its own id.
+  const noteId = useId();
+  // In the bar the order's button stands where the totals stood.
+  const head = summary ? <OrderButton summary={summary} order={order} currency={currency} /> : <OrderTotals {...totalsProps} />;
   const live = order?.lines.some((l) => l.status === "active") ?? false;
   const held = order?.status === "held";
   const owed = amountOwed(order?.totals, currency);
@@ -58,14 +85,21 @@ export function RailFooter(props: RailFooterProps) {
 
   if (waiter) {
     return (
-      <footer className={foot}>
-        <OrderTotals {...totalsProps} />
-        <div className={row}>
+      <footer className={summary ? barFoot : foot}>
+        {!summary && head}
+        <div className={summary ? barRow : row}>
+          {summary && head}
           <Button size="charge" className={save} disabled={order?.status !== "open"} onClick={onSave}>
             <BookmarkIcon aria-hidden="true" size={17} />
             Save
           </Button>
-          <Button variant="primary" size="charge" className="min-w-0 flex-1 px-4 2xl:px-7" disabled={waiting === 0} onClick={onSend}>
+          <Button
+            variant="primary"
+            size="charge"
+            className={summary ? "shrink-0 px-6" : "min-w-0 flex-1 px-4 2xl:px-7"}
+            disabled={waiting === 0}
+            onClick={onSend}
+          >
             {/* Below xl the words need the icon's room: the rail is 320px at 1024. */}
             <SendIcon aria-hidden="true" size={19} className="hidden shrink-0 xl:block" />
             {live ? sendLabel(sendPlan) : "Send to kitchen"}
@@ -76,9 +110,10 @@ export function RailFooter(props: RailFooterProps) {
   }
 
   return (
-    <footer className={foot}>
-      <OrderTotals {...totalsProps} />
-      <div className={row}>
+    <footer className={summary ? barFoot : foot}>
+      {!summary && head}
+      <div className={summary ? barRow : row}>
+        {summary && head}
         {/* The bill before payment (ADR-434): a square, so Send and Pay keep the row at 1024. */}
         <button
           type="button"
@@ -114,8 +149,9 @@ export function RailFooter(props: RailFooterProps) {
           size="charge"
           disabled={chargeBlock !== null}
           onClick={onPay}
-          aria-describedby={note ? "pay-note" : undefined}
-          className="min-w-0 flex-1 px-4 2xl:px-6"
+          aria-describedby={note ? noteId : undefined}
+          // In the bar Pay keeps its own width at the far end: the order's button takes the rest.
+          className={summary ? "w-44 shrink-0 px-4" : "min-w-0 flex-1 px-4 2xl:px-6"}
         >
           {chargeLabel}
           {/* Beside Print and Send the amount fits from 2xl; the total is just above it. */}
@@ -128,10 +164,36 @@ export function RailFooter(props: RailFooterProps) {
         </Button>
       </div>
       {note && (
-        <p id="pay-note" className="mt-2 text-sm text-fg-3">
+        <p id={noteId} className="mt-2 text-sm text-fg-3">
           {note}
         </p>
       )}
     </footer>
+  );
+}
+
+/**
+ * The bar's order (Task 22b2): where it is and its count over what it comes
+ * to, the one total on the bar. It opens the rail as a sheet.
+ */
+function OrderButton({ summary, order, currency }: { summary: RailSummary; order: OrderResponse | undefined; currency: string }) {
+  const where = [summary.number, summary.title].filter(Boolean).join(" ");
+  return (
+    <button
+      type="button"
+      onClick={summary.onOpen}
+      aria-haspopup="dialog"
+      aria-expanded={summary.open}
+      className="flex min-h-charge min-w-0 flex-1 items-center gap-3 rounded-button border border-line bg-raised px-4 text-left outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+    >
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="sr-only">Open the order: </span>
+        <span className="block truncate text-sm text-fg-2">
+          {where} · {itemsText(order?.lines)}
+        </span>
+        <Money amount={amountOwed(order?.totals, currency)} className="block text-xl font-bold" />
+      </span>
+      <PanelRightOpenIcon aria-hidden="true" size={20} className="shrink-0 text-fg-3" />
+    </button>
   );
 }

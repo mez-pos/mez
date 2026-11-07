@@ -30,6 +30,11 @@
    shells never scroll, so on one of these every fixed height is paid for out
    of the list in the middle. `short:` trims chrome; it never shrinks text. */
 @custom-variant short (@media (max-height: 820px));
+/* A tablet held upright, below 900px wide (tokens.md, Orientation): the
+   till's rail folds into a sheet under a bar at the foot. The code asks the
+   same question in terminal/src/shell/widths.ts, and a test holds the two
+   together. Written after the breakpoints, before `fit-*:`. */
+@custom-variant upright (@media (width < 56.25rem));
 /* The ink surface (night): what only the dark ground needs, like an edge a
    button loses against a dark card (KDS-9, ADR-391). */
 @custom-variant ink (&:where([data-surface="ink"] *));
