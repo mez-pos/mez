@@ -37,6 +37,14 @@ and the day's bills are the top bar's **Bills**.
   While Move, Join or Part is on, the panel is not drawn, so every tile can
   be tapped; Done brings it back. Under 820px tall (`short:`) the section's
   padding and gaps and the panel's head and foot step down.
+- **Upright, below 900px** (800x1280; Phase 19 Task 22b4, ADR-503): the
+  tables open on the **list**, until a person picks the plan, which is still
+  a choice. A table picked opens its panel **under** the floor across the
+  width, 55% of the screen's height, over none of it: at 800x1280 the list
+  keeps five rows in view above the panel and scrolls the rest, the table
+  picked brought into view (a waiter's link may name one far down). Close gives
+  the floor back its height. Move, Join and Part take the panel away as
+  sideways.
 
 - **The floor's head:** the **areas** as a segmented control when the
   venue has more than one, each with how many tables it has ("Inside 8"),

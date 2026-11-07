@@ -1,8 +1,9 @@
 // The board (K1; Phase 19 Task 12a, ADR-442): one flow of the tickets to make,
 // oldest first, down a column and on into the next, as many columns as the
-// width holds on the `--ticket` floor (240 to 360px, tokens.md, ADR-426), each
-// card as tall as what it holds. A card is kept whole in its column; one
-// taller than a column goes on into the next, marked "T6 · continued" where it
+// width holds on the `--ticket` floor (240 to 360px, tokens.md, ADR-426; held
+// upright, two, Task 22b4), each card as tall as what it holds. A card is
+// kept whole in its column; one taller than a column goes on into the next,
+// marked "T6 · continued" where it
 // picks up (Toast's CONTINUED). The columns past the screen are the next
 // page: the board pages rather than scrolls, with "4 more" under it, and the
 // oldest are always on the first, where an idle board goes back after a
@@ -182,7 +183,9 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           ref={box}
           aria-label={label}
           role="list"
-          className="absolute inset-0 gap-x-3 overflow-hidden xl:gap-x-4"
+          // Upright (below 900px, Task 22b4) a ticket is under half the screen, so the board is two columns at
+          // any width from 640 to 900, with about 50px to spare for a scrollbar or padding: three would need a third.
+          className="absolute inset-0 gap-x-3 overflow-hidden upright:[--ticket:calc(50vw-3rem)] xl:gap-x-4"
           style={{ columnWidth: "var(--ticket)", columnFill: "auto" }}
         >
           {tickets.map((t) => {

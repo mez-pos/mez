@@ -4,6 +4,7 @@
 // tiles are, Paid apart from Paying and from Free (TBS-24). A row picks its
 // table for the panel, as a tile does.
 
+import { useEffect, useRef } from "react";
 import type { AreaResponse, LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
 import { Money, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -33,6 +34,12 @@ const columns =
   "grid grid-cols-[minmax(4rem,1fr)_minmax(6rem,1.6fr)_minmax(7.5rem,1.4fr)_6rem] items-center gap-4 lg:grid-cols-[minmax(4rem,1fr)_minmax(5rem,1.2fr)_minmax(6rem,1.4fr)_minmax(8rem,1.6fr)_4rem_6rem]";
 
 export function TableList({ data, areas, now, lateAfter, names, picked, onTap, wanting }: TableListProps) {
+  // The table picked stays in view: upright its panel opens under the list and
+  // takes half the height, and a waiter's link may name a table far down it.
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (picked !== null) list.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
   const rows = listRows(data, areas);
   const areaNames = new Map(data.areas.map((a) => [a.id, a.name]));
   return (
@@ -52,7 +59,7 @@ export function TableList({ data, areas, now, lateAfter, names, picked, onTap, w
         {rows.length === 0 ? (
           <p className="px-4 py-8 text-base text-fg-3">No tables in this area.</p>
         ) : (
-          <ul aria-label="Tables" className="min-h-0 flex-1 overflow-y-auto">
+          <ul ref={list} aria-label="Tables" className="min-h-0 flex-1 overflow-y-auto">
             {rows.map((t) => {
               const text = tileText(t, now, names);
               const late = lateOf(t, now, lateAfter);

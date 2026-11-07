@@ -6,6 +6,10 @@
 // settles it. Moving a party and joining tables start from the panel's More
 // Actions and turn the next taps into steps of that, until Done (ADR-088).
 // The day's bills are the top bar's, so the floor keeps no sidebar.
+//
+// Below 900px wide, a tablet held upright (Phase 19 Task 22b4), the tables
+// open on the list, the plan still a choice, and the table picked opens under
+// it across the width rather than over its right edge.
 
 import { LayoutGridIcon, ListIcon, type LucideIcon } from "lucide-react";
 import { useState } from "react";
@@ -18,6 +22,7 @@ import { useClock } from "../../../shared/use-clock";
 import { failureOf, wordsOf } from "../register/order-messages";
 import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
+import { useUpright } from "../shell/widths";
 import { FloorCounts, FloorPlan } from "./FloorPlan";
 import {
   areaCounts,
@@ -31,6 +36,8 @@ import {
   partyTable,
   stepMode,
   tableInSearch,
+  tablesView,
+  type TablesView,
   type AreaChoice,
   type Mode,
 } from "./floor-logic";
@@ -41,15 +48,15 @@ import { cx } from "../../../shared/ui/cx";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { segmentClass, segmentTrack } from "./segment";
 
-/** The two ways to look at the same tables. */
-type TablesView = "plan" | "list";
-
 export function TablesScreen() {
   const auth = useAuth();
   const floorHref = auth.kind === "signed_in" && auth.permissions.includes("settings.edit") ? backOffice.floor : null;
   const { floor, ticket, names, wanting } = useTerminal();
   const [, navigate] = useLocation();
-  const [view, setView] = useState<TablesView>("plan");
+  // The plan, or upright the list, until a person chooses (tablesView).
+  const upright = useUpright();
+  const [chosen, setChosen] = useState<TablesView | null>(null);
+  const view = tablesView(chosen, upright);
   // A waiter's card leads here with its table named: it starts picked, in its
   // own area (every area, if the floor has not been read yet).
   const linked = tableInSearch(useSearch());
@@ -134,9 +141,9 @@ export function TablesScreen() {
   };
 
   return (
-    // Relative: below xl the panel lies over the floor rather than beside it (TablePanel).
-    <div className="relative flex min-w-0 flex-1">
-      <section aria-label="Floor" className="flex min-w-0 flex-1 flex-col gap-4 px-4 py-4 short:gap-3 short:py-3 xl:px-5 2xl:px-6 2xl:py-5">
+    // Relative: below xl the panel lies over the floor rather than beside it (TablePanel); upright, under it.
+    <div className="relative flex min-w-0 flex-1 upright:flex-col">
+      <section aria-label="Floor" className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 px-4 py-4 short:gap-3 short:py-3 xl:px-5 2xl:px-6 2xl:py-5">
         {data && tables.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {data.areas.length > 1 && (
@@ -153,7 +160,7 @@ export function TablesScreen() {
               <FloorCounts tables={shown} />
             </div>
             <div className="ml-auto 2xl:ml-0">
-              <ViewControl view={view} onView={setView} />
+              <ViewControl view={view} onView={setChosen} />
             </div>
           </div>
         )}

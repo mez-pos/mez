@@ -7,7 +7,9 @@
 //
 // Below xl the floor needs the whole width (ADR-381): the panel is drawn only
 // once a table is picked, over the floor's right edge, with a way to close it,
-// and it steps aside while a move or a join wants taps on the tiles.
+// and it steps aside while a move or a join wants taps on the tiles. Upright
+// (below 900px, Task 22b4) it lies under the floor across the width, over
+// none of it: the table picked and the rest of the list in view together.
 
 import { ArmchairIcon, ArrowRightIcon, ChevronLeftIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -55,6 +57,8 @@ export function TablePanel(props: TablePanelProps) {
       className={cx(
         "flex w-rail shrink-0 flex-col border-l border-line bg-chrome",
         "max-xl:absolute max-xl:inset-y-0 max-xl:right-0 max-xl:z-20 max-xl:shadow-modal",
+        // Custom variants are written after the breakpoints, so these win over max-xl's (ADR-382).
+        "upright:static upright:z-auto upright:w-full upright:basis-[55%] upright:border-l-0 upright:border-t upright:shadow-none",
         (!props.table || props.stepAside) && "max-xl:hidden",
       )}
     >

@@ -50,12 +50,12 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 22b3: The tender upright**, 2026-11-07 (ADR-502). Below
-900px the order's column folds to a strip above the payment (Back to
-order, where it is, its count and total opening the rest), the pad stands
-under the amount and the tip, and the paid panel shares a row with the
-invoice. Before it, **Phase 19, Task 22b2: The register upright**,
-2026-11-07 (ADR-501).
+**Phase 19, Task 22b4: The tables and the kitchen upright**, 2026-11-07
+(ADR-503). Below 900px the tables open on the list and the table picked
+opens under it across the width; the kitchen board is two columns on
+`/pass`, the wall display and the expo board, its foot wrapping to two
+rows. Before it, **Phase 19, Task 22b3: The tender upright**, 2026-11-07
+(ADR-502).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -70,16 +70,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 22b4: The tables and the kitchen upright.**
+alongside: **Phase 19, Task 22b5: The Android app turned in the hand.**
 Task 22b (portrait, `tokens.md` Orientation) is split in five; 22b1 to
-22b3 are done (the top bar and the one line, the register, the tender).
-22b4: below 900px the tables open on the list (the plan still a choice)
-and the table's panel opens across it; the kitchen board in two columns
-(three 240px columns at 800 today, the `--ticket` floor) with the pass as
-its strip, on `/pass` and the wall display, the expo board and the
-station choice included. Walked at 800x1280 and 1280x800. Use `upright:`
-for a look and `useUpright()` (`widths.ts`) where what is drawn changes.
-Then 22b5, the Android app turned in the hand.
+22b4 are done in the browser (the top bar and the one line, the register,
+the tender, the tables and the kitchen). 22b5: on `mez_tablet_33` (how to
+walk it is below), portrait and landscape at 130% font size (ADR-413):
+the till, the tender, the tables and the kitchen, and the turn itself in
+the middle of an order; whether the bar and the order's sheet need a
+safe-area inset (ADR-501); what it finds is fixed there, which finishes
+Task 22b.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -336,4 +335,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21, 22a and 22b1 to 22b3 done, ADR-426 to ADR-502; 22b4 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21, 22a and 22b1 to 22b4 done, ADR-426 to ADR-503; 22b5 next)

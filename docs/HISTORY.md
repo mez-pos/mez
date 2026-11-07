@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22b3: The tender upright**, 2026-11-07 (ADR-502). Below
+900px the order's column folds to a strip above the payment (Back to
+order, where it is, its count and total opening the rest), the pad stands
+under the amount and the tip, and the paid panel shares a row with the
+invoice.
+
 **Phase 19, Task 22b2: The register upright**, 2026-11-07 (ADR-501).
 Below 900px the menu takes the width and the order is a bar at the foot,
 the order's button (count and what it comes to), Print, Send and Pay,

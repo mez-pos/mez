@@ -343,6 +343,13 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 
 ## Constraints
 
+- **Upright, below 900px** (800x1280; Phase 19 Task 22b4, ADR-503): two
+  columns of tickets at any width from 640 to 900 (`--ticket` a little
+  under half the screen; 378px used at 800), on the wall display, `/pass` and the
+  expo board; the pass is the strip it is below 1280. The tickets still run
+  down a column before the next, so a quiet board at 1280 tall has one
+  column in use. The foot wraps to a second row (at 800 it ran past the
+  edge, Night and Lock with it). The choice of station is two across.
 - **Not below 640px wide** (tokens.md, Orientation; Task 22b1): the wall
   display and `/pass` show one line, "Turn the tablet sideways, or open the
   back office", and no board. The board waits under the line, hidden, and

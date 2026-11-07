@@ -2,7 +2,7 @@
 // name, its state as a chip with one line of who is there and since when, and,
 // for a table with an order, three figures (how long the party has sat, the
 // bill, the kitchen). Below xl it carries the way to close the panel, which
-// lies over the floor there.
+// lies over the floor there, or upright under it (Task 22b4), taking its height.
 
 import { XIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -19,7 +19,7 @@ export interface PanelHeadProps {
   table: LiveTableResponse;
   /** "6 guests · seated 1:32 PM". */
   subline: string;
-  /** Lets go of the table: below xl, that uncovers the floor. */
+  /** Lets go of the table: below xl, that gives the floor back its room. */
   onClose: () => void;
   /** The order's More actions, beside the name. */
   more?: ReactNode;

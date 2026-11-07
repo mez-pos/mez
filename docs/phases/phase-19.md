@@ -913,12 +913,19 @@ touches it builds that repository too.
     800x1280 cash, card, UPI and an equal split reached the paid panel
     with nothing past the edge and nothing to scroll, the tips 186px wide
     (33 before); 1280x800 as before.
-  - [ ] **22b4 - The tables and the kitchen upright.** Below 900px the
+  - [x] **22b4 - The tables and the kitchen upright.** Below 900px the
     tables open on the list (the plan still a choice) and the table's
     panel opens across the list; the kitchen board runs two columns with
     the pass as its strip, on `/pass` and the wall display, the expo
     board and the station choice included. Walked at 800x1280 and
-    1280x800.
+    1280x800. **Done 2026-11-07 (ADR-503).** The tables open on the list
+    until a view is chosen; the panel lies under the floor at 55% of the
+    height, not over its right edge, where at 800 it hid the plan or list
+    control and three tables. The ticket flow's `--ticket` is
+    `calc(50vw-3rem)` upright: two 378px columns at 800 on `/pass`, the
+    wall display and the expo board. The board's foot wraps (it ran past
+    the edge at 800). The station choice was two across already. 1280x800
+    as before.
   - [ ] **22b5 - The Android app turned in the hand.** On `mez_tablet_33`
     (STATE has how), portrait and landscape at 130% font size (ADR-413):
     the till, the tender, the tables and the kitchen, and the turn itself

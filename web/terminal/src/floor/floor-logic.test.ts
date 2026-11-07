@@ -18,6 +18,7 @@ import {
   seatWeight,
   startingCovers,
   stepMode,
+  tablesView,
   tableInSearch,
   tableNames,
   tileCeiling,
@@ -47,6 +48,17 @@ const floor = (tables: LiveTableResponse[]): LiveFloorResponse => ({
     { id: 20, name: "Terrace", active: true },
   ],
   tables,
+});
+
+describe("tablesView", () => {
+  it.each([
+    [null, false, "plan"],
+    [null, true, "list"],
+    ["plan", true, "plan"],
+    ["list", false, "list"],
+  ] as const)("chosen %s, upright %s: the %s", (chosen, upright, view) => {
+    expect(tablesView(chosen, upright)).toBe(view);
+  });
 });
 
 describe("tilesOf", () => {

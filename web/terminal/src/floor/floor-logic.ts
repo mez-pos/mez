@@ -10,6 +10,17 @@ import { elapsed } from "../register/ticket-time";
 export type Tile = LiveTableResponse | null;
 
 /** The area laid out as the back office drew it, row by row. */
+/** The two ways to look at the same tables. */
+export type TablesView = "plan" | "list";
+
+/**
+ * How the tables are shown: as a person chose, or else the plan, and upright
+ * (below 900px, Task 22b4) the list, a plan drawn for a room on its side.
+ */
+export function tablesView(chosen: TablesView | null, upright: boolean): TablesView {
+  return chosen ?? (upright ? "list" : "plan");
+}
+
 export function tilesOf(floor: LiveFloorResponse, areaId: number): Tile[][] {
   const at = new Map<string, LiveTableResponse>();
   for (const t of floor.tables) {

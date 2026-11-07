@@ -5,7 +5,8 @@
 // "Sound On" (K2): the chime, a table's tickets kept together, the late
 // reminder, and night, which is on until a bright kitchen turns it off. Each
 // is the device's own choice (board-prefs.ts, ADR-381, ADR-392). On a
-// terminal, Lock at the right.
+// terminal, Lock at the right. Held upright (below 900px, Task 22b4) the row
+// wraps to two: at 800 it ran past the screen's edge, Night and Lock with it.
 //
 // The word, in its colour, is the state, never the command: "Sound off" on a
 // button read as "turn the sound off" (KDS-16), so the label is the thing and
@@ -67,7 +68,7 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
   }, [armed]);
   return (
     // A minimum, not a height: a 48px control and the 1px edge are 49, and a fixed 48 would scroll.
-    <footer className="flex min-h-14 shrink-0 items-center gap-1 border-t border-line bg-chrome px-3 short:min-h-12 xl:gap-2 xl:px-4">
+    <footer className="flex min-h-14 shrink-0 items-center gap-1 border-t border-line bg-chrome px-3 short:min-h-12 upright:flex-wrap upright:py-1 xl:gap-2 xl:px-4">
       <button
         type="button"
         onClick={() => {
