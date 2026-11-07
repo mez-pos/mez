@@ -33,6 +33,19 @@
 /* The ink surface (night): what only the dark ground needs, like an edge a
    button loses against a dark card (KDS-9, ADR-391). */
 @custom-variant ink (&:where([data-surface="ink"] *));
+/* The steps a top bar gives way in when what it holds is wider than it
+   (bar-fit.ts, Task 22b1): `fit-room:px-3` is a part's look once the bar
+   has taken the step "room". Custom variants are written after the
+   breakpoints, so a step taken wins over `xl:` (ADR-382). */
+@custom-variant fit-logo (&:where([data-fit~="logo"] *));
+@custom-variant fit-icons (&:where([data-fit~="icons"] *));
+@custom-variant fit-detail (&:where([data-fit~="detail"] *));
+@custom-variant fit-room (&:where([data-fit~="room"] *));
+@custom-variant fit-profile (&:where([data-fit~="profile"] *));
+@custom-variant fit-pills (&:where([data-fit~="pills"] *));
+@custom-variant fit-clock (&:where([data-fit~="clock"] *));
+@custom-variant fit-connection (&:where([data-fit~="connection"] *));
+@custom-variant fit-retry (&:where([data-fit~="retry"] *));
 
 :root {
   /* Paper grounds */

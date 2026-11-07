@@ -17,8 +17,8 @@ export interface NavItem {
   external: boolean;
 }
 
-/** The back office's own pages that the pills open. */
-export const backOffice = { menu: "/backoffice/menu", reports: "/backoffice/sales", floor: "/backoffice/floor" } as const;
+/** The back office's own pages that the pills open, and its home, where a screen too narrow for the till sends you. */
+export const backOffice = { home: "/backoffice/", menu: "/backoffice/menu", reports: "/backoffice/sales", floor: "/backoffice/floor" } as const;
 
 export function navItems(permissions: readonly Permission[]): NavItem[] {
   const items: NavItem[] = [

@@ -10,13 +10,21 @@
 // venue's clock and who is signed in. Its menu holds Lock, Close the day, the
 // print queue, and the device's text size and night (Task 22a, DisplaySheet).
 //
+// When what the bar holds is wider than the screen (a guest asking, a print
+// failed, the server gone, Large text, a tablet held upright) it gives way in
+// steps, least needed first, until it fits (Task 22b1, bar-fit.ts): the
+// wordmark to the mark, the navigation's icons, the connection's detail, the
+// room between the parts, the profile to its initials, the pills to their counts, the
+// clock, the connection to its icon, and Retry to its icon. Nothing runs off
+// the edge, so Lock is always reachable.
+//
 // A waiter's frame is T01's: an 88px bar with the tall tiles of their own
 // navigation, and no status bar, on every screen they reach. Their bar says
 // whether the server is there in the status bar's own words (ADR-164), beside
 // the way to try it again and the "Not printed" pill.
 
 import { ALargeSmallIcon, BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
 import { Logo } from "../../../shared/ui";
@@ -32,6 +40,7 @@ import { RequestsSheet } from "../requests/RequestsSheet";
 import { useRequestChime } from "../requests/use-request-chime";
 import { ConnectionRetry } from "./ConnectionRetry";
 import { DisplaySheet } from "./DisplaySheet";
+import { folded, useBarFit } from "../../../shared/shell/bar-fit";
 import { ConnectionWord } from "../../../shared/shell/ConnectionWord";
 import { activeNav, activeWaiterNav, navItems } from "./nav-logic";
 import { NavPills } from "./NavPills";
@@ -59,6 +68,8 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   useRequestChime(calling, guests.loaded);
   const waiter = useWaiterFrame();
   const live = useRealtime().status.state === "live";
+  const bar = useRef<HTMLElement>(null);
+  useBarFit(bar);
   if (auth.kind !== "signed_in") return null; // the Gate never lets this happen
 
   const failing = trouble(queue.jobs);
@@ -79,6 +90,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas text-fg">
       <header
+        ref={bar}
         className={cx(
           "flex shrink-0 items-center gap-4 border-b border-line bg-chrome",
           waiter ? "h-22 px-5 short:h-18 2xl:gap-6 2xl:px-7" : "h-14 px-4 2xl:gap-6 2xl:px-6",
@@ -87,7 +99,14 @@ export function TerminalShell({ children }: { children: ReactNode }) {
         {/* A waiter's frame carries the mark alone (W1, W6): the wordmark beside four
             tall tiles was squeezed to 18px at 1024. The mark gives way before the
             profile runs off the screen, never below 20px tall: 32px wide (tokens.md, Logo; ADR-490). */}
-        <Logo variant={waiter ? "mark" : "full"} className={waiter ? "h-9 min-w-8" : "h-7"} />
+        {waiter ? (
+          <Logo variant="mark" className="h-9 min-w-8" />
+        ) : (
+          <>
+            <Logo variant="full" className={cx("h-7 shrink-0", folded.logo)} />
+            <Logo variant="mark" className="hidden h-7 shrink-0 fit-logo:block" />
+          </>
+        )}
         {waiter && path === route.order ? (
           // Taking an order, the bar is the order's: where, and how many (W4).
           <WaiterOrderBar />
@@ -109,8 +128,8 @@ export function TerminalShell({ children }: { children: ReactNode }) {
         )}
         {/* Below xl the cluster gives way to the bar beside it (TBS-3): tighter, and the
             connection, while it is Online, is its icon alone. Anything else keeps its word. */}
-        <div className="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap xl:gap-5">
-          {waiter && <ConnectionWord brief className={cx("text-sm", live && "max-xl:w-4 max-xl:overflow-hidden")} />}
+        <div className="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap xl:gap-5 fit-room:gap-2">
+          {waiter && <ConnectionWord brief className={cx("text-sm", folded.connection, live && "max-xl:w-4 max-xl:overflow-hidden")} />}
           <ConnectionRetry />
           {waiting > 0 && (
             <button
@@ -124,7 +143,8 @@ export function TerminalShell({ children }: { children: ReactNode }) {
               )}
             >
               <BellRingIcon aria-hidden="true" size={18} />
-              <span className="tabular-nums">{waiting}</span> {pillLabel(asking, paying, stray)}
+              <span className="tabular-nums">{waiting}</span>
+              <span className={folded.pills}>{pillLabel(asking, paying, stray)}</span>
             </button>
           )}
           {failing > 0 && (
@@ -135,12 +155,13 @@ export function TerminalShell({ children }: { children: ReactNode }) {
               className="inline-flex min-h-tap items-center gap-2 rounded-button bg-danger-tint px-4 text-base font-semibold text-danger outline-offset-2 outline-focus focus-visible:outline-2"
             >
               <PrinterIcon aria-hidden="true" size={18} />
-              Not printed <span className="tabular-nums">{failing}</span>
+              <span className={folded.pills}>Not printed</span>
+              <span className="tabular-nums">{failing}</span>
             </button>
           )}
           {/* The status bar's connection and clock, folded in (T04). While Online, below xl, the word gives way to its icon. */}
-          {!waiter && <ConnectionWord className={cx("text-sm", live && "max-xl:w-4 max-xl:overflow-hidden")} />}
-          {!waiter && <HeaderClock clock={venueClock(venue)} className="border-l border-line pl-3 xl:pl-5" />}
+          {!waiter && <ConnectionWord className={cx("text-sm", folded.connection, live && "max-xl:w-4 max-xl:overflow-hidden")} />}
+          {!waiter && <HeaderClock clock={venueClock(venue)} className={cx("border-l border-line pl-3 xl:pl-5", folded.clock)} />}
           <ProfileMenu name={auth.staff.name} role={auth.staff.role} actions={account} />
         </div>
       </header>

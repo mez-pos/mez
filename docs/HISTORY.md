@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22a: Device settings**, 2026-11-07 (ADR-499). "Text
+size and night" in the till's profile menu: Compact, Regular, Large and
+night, kept on the device (`mez.terminal.prefs`) and drawn at once, the
+sign-in included; the kitchen's board on a till keeps its own. The rail's
+head holds Regular at Large; the menu's search is sized in em. Task 22b
+was split in five after it (2026-11-07).
+
 **Phase 19, Task 21c: Close the day (T16, T17, T18)**, 2026-11-07
 (ADR-498), which finished Task 21. The close's steps named (Count, Check,
 Z-report) over each step's title; the counter's columns in the open's

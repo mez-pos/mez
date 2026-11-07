@@ -18,6 +18,7 @@ import { lazyScreen } from "../../shared/lazy-screen";
 import { applyHomeScreen, homeScreenOf, paintSurface } from "./shell/home-screen";
 import { installQuiet, pageQuiet } from "./shell/quiet";
 import { paintTill, readTillPrefs } from "./shell/till-prefs";
+import { TooNarrow } from "./shell/TooNarrow";
 import { anyUnsettled } from "./tender/unsettled-store";
 import "./index.css";
 import { stroke } from "../../shared/ui/stroke";
@@ -106,10 +107,13 @@ createRoot(root).render(
             {/* The design's line icons: 1.75px strokes (tokens.md, Icons). */}
             <LucideProvider strokeWidth={stroke.base}>
               <ToastProvider placement="top">
-                {/* While the device's own app is fetched: the splash the Gate shows next, so the boot reads as one screen. */}
-                <Suspense fallback={<Splash />}>
-                  <Screen />
-                </Suspense>
+                {/* Below 640px wide, one line over every screen (tokens.md, Orientation); the screens wait under it, hidden. */}
+                <TooNarrow>
+                  {/* While the device's own app is fetched: the splash the Gate shows next, so the boot reads as one screen. */}
+                  <Suspense fallback={<Splash />}>
+                    <Screen />
+                  </Suspense>
+                </TooNarrow>
               </ToastProvider>
             </LucideProvider>
           </AuthProvider>

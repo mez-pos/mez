@@ -371,7 +371,17 @@ trims chrome and never text.
   back office keeps its phone layout; the guest app is portrait already.
 - **Too narrow, below 640px**: the till and the kitchen show one line,
   "Turn the tablet sideways, or open the back office", and nothing else.
-  Three columns are never squeezed into a phone's width.
+  Three columns are never squeezed into a phone's width. Built in Task
+  22b1 (`TooNarrow.tsx`): a media query in the code, not a variant, since
+  nothing is laid out below it; the screens wait under the line, hidden,
+  and no key reaches them.
+- **A full top bar gives way, at any width** (Task 22b1, ADR-500): what the
+  terminal's bar holds changes while the width does not (a guest asking, a
+  print failed, the server gone, Large text), so it is measured and steps
+  down until it fits (`terminal-shell.md` lists the steps). Each step is a
+  variant beside `short:` in `tokens.css`, `fit-<step>:` (`fit-room:px-3`);
+  custom variants are written after the breakpoints, so a step taken wins
+  over `xl:` (ADR-382).
 
 Task 22b builds both. A 2560-wide monitor needs no rule: Windows scaling
 makes the browser see 1700 to 2048 CSS pixels, and the grids fill what

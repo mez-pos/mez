@@ -7,6 +7,7 @@ import { cx } from "../ui/cx";
 import { useClock } from "../use-clock";
 import { useMirror } from "../use-mirror";
 import { useRealtime } from "../use-realtime";
+import { folded } from "./bar-fit";
 import { connectionText, venueSilent } from "./status-logic";
 import { stroke } from "../ui/stroke";
 
@@ -43,7 +44,7 @@ export function ConnectionWord({ brief = false, className }: ConnectionWordProps
       <span role="status" aria-live="polite" className="min-w-0 truncate">
         {link.word}
       </span>
-      {link.detail && !brief && <span className="font-normal text-fg-muted">{link.detail}</span>}
+      {link.detail && !brief && <span className={cx("font-normal text-fg-muted", folded.detail)}>{link.detail}</span>}
     </span>
   );
 }

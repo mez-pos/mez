@@ -76,8 +76,43 @@ own bar beside it (the waiter's order bar on a 1024 tablet) never runs under
 it: its gaps close from 20px to 12px, and a waiter's connection, while it is
 "Online", is its Wi-Fi icon alone, in green, the word still read out to a
 screen reader. Any other state ("Reconnecting", "Server unreachable") keeps
-its word at every width.
+its word while there is room.
 - **No status bar.** The top bar says whether the server is there.
+
+**Either bar gives way when it is full** (Phase 19 Task 22b1, ADR-500,
+`shared/shell/bar-fit.ts`). A guest asking, a print that failed, the server
+gone and Large text each widen it, and at 1024 with the server gone it ran
+178px past the edge, taking the profile and Lock. It is measured, not set by
+width: when what it holds is wider than the screen it takes these steps, in
+order, until it fits, and gives each back once there is room again with 16px
+to spare:
+
+1. The wordmark gives way to the mark.
+2. The navigation's icons (already gone below 1280px).
+3. The connection's "retrying in 4s".
+4. The parts close up: the segments to 12px a side, the gaps at the right
+   to 8px.
+5. The profile is its initials; its menu names who it is.
+6. Each pill is its icon and count ("Not printed" and the table requests
+   keep their words for a screen reader).
+7. The clock.
+8. The connection is its icon, in the word's colour.
+9. Retry now is its icon.
+
+Online with a print failed, a till at 1024 takes none, a tablet held upright
+(800) takes five and keeps "Not printed 2" and the clock; with the server
+gone too, 1024 takes six and 800 eight. The waiter's frame takes the same
+steps: at 800 its profile is the initials (its mark is counted at its full
+width; ADR-490 let it shrink first).
+
+**Below 640px wide** (a phone, a small tablet held upright) no frame and no
+screen: one line, "Turn the tablet sideways, or open the back office", the
+back office a link (`TooNarrow.tsx`, tokens.md Orientation). The same goes for
+the sign-in, the pairing, `/pass` and the wall display. The screens wait
+under the line, hidden, so the lines of an order still being added and an
+open sheet are there when the tablet is turned back. The line is a modal of
+its own and holds the focus itself; no key reaches the screens under it (a
+typed dish code, a bump bar's Enter).
 
 **The profile menu** opens under the name: **Lock**; **Close the day** (the name of what it opens, TBS-18), for
 someone with `shift.manage` while a shift is open; **Print queue**; **Text size and night**

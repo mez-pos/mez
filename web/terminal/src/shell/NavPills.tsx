@@ -2,10 +2,12 @@
 // for those who may open them, Menu and Reports. Each segment is 48px, the
 // floor for anything tapped during service (ADR-014), at the button's 10px
 // corners; the one you are on is filled in ink, as the screen's chosen thing
-// is (tokens.md). Below xl the icons give way and the words stay.
+// is (tokens.md). Below xl the icons give way and the words stay; so they do
+// in a bar with no room, whose segments close up too (bar-fit.ts).
 
 import { ArmchairIcon, ChartColumnIcon, LayoutGridIcon, ReceiptTextIcon, UtensilsIcon, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
+import { folded } from "../../../shared/shell/bar-fit";
 import { cx } from "../../../shared/ui/cx";
 import type { NavId, NavItem } from "./nav-logic";
 
@@ -36,11 +38,12 @@ export function NavPills({ items, active, mayLeave }: NavPillsProps) {
         const pressed = item.id === active;
         const shape = cx(
           "inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 xl:px-5",
+          folded.room,
           pressed ? "bg-accent font-semibold text-accent-fg" : "font-medium text-fg-2 hover:bg-sunken hover:text-fg",
         );
         const body = (
           <>
-            <Icon aria-hidden="true" size={20} className="shrink-0 max-xl:hidden" />
+            <Icon aria-hidden="true" size={20} className={cx("shrink-0 max-xl:hidden", folded.icons)} />
             {item.label}
           </>
         );

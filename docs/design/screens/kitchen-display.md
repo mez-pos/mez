@@ -343,6 +343,10 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 
 ## Constraints
 
+- **Not below 640px wide** (tokens.md, Orientation; Task 22b1): the wall
+  display and `/pass` show one line, "Turn the tablet sideways, or open the
+  back office", and no board. The board waits under the line, hidden, and
+  a bump bar bumps nothing it cannot show; turned back, it is as it was.
 - **Type for two metres and more** (ADR-381, over ADR-176's 32px and 20px;
   K1 from Task 13a): `text-display` for a ticket's name and its timer,
   `text-kitchen` for its lines, `text-xl` for its choices and notes. The

@@ -861,7 +861,7 @@ touches it builds that repository too.
   The pass is a strip below 1280 already (ADR-450) and the table list
   drops Area below 1024 already (TBS-5). Each part is checked by eye at
   800x1280 and 1280x800 as well as 1024x768, 1366x768 and 1920x1080.
-  - [ ] **22b1 - The rule's variants, the top bar and the one line.** The
+  - [x] **22b1 - The rule's variants, the top bar and the one line.** The
     two widths as named variants beside `short:` in `tokens.css` (below
     900px, below 640px; mind ADR-382's order); the top bar within 800
     with every pill, Not printed, the connection, the clock and the
@@ -869,8 +869,22 @@ touches it builds that repository too.
     the sign-in, the pairing, `/pass` and the wall display at `/kitchen`)
     shows "Turn the tablet sideways, or open the back office" with the
     back office as a link, and nothing else. Walked at 600x960 and
-    800x1280 on the till, the sign-in and the kitchen.
-  - [ ] **22b2 - The register upright.** Below 900px the rail is a sheet
+    800x1280 on the till, the sign-in and the kitchen. **Done 2026-11-07
+    (ADR-500).** Measuring the bar found it 178px past the edge at 1024
+    too, with the server gone and a print failed. So it is measured, not
+    set by width: it gives way in nine steps, least needed first, until it
+    fits (`bar-fit.ts`; `terminal-shell.md` lists them), each a
+    `fit-<step>:` variant beside `short:`. Online at 1024 it takes none;
+    at 800 five, keeping "Not printed 2" and the clock. Below 640px
+    `TooNarrow.tsx` lays the one line, a modal of its own, over the screens
+    hidden under it; no key reaches them.
+    The `upright:` variant waits for 22b2, its first use; the 640px width
+    is a media query, since nothing is laid out below it. Walked at 1920 to
+    700 wide online and offline, Regular and Large, both frames, and the
+    one line at 600 and 639, with keys typed under it and a sheet open.
+  - [ ] **22b2 - The register upright.** The `upright:` variant (below
+    900px) beside `short:` and `fit-*:`, mind ADR-382 and ADR-500's
+    order. Below 900px the rail is a sheet
     opened from a bar at the foot (the count, the total, Send, Pay) that
     never scrolls away, and the menu takes the width; the sheets the rail
     opens (a line, a discount, a note, More) still open over it, and
