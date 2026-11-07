@@ -804,13 +804,20 @@ touches it builds that repository too.
     The version went with the brand panel (the till's foot and Settings say
     it). `NoVenueScreen.tsx` came along, and the kit's test holds all of
     `shared/screens/`. Nothing scrolls at the three sizes, in either app.
-  - [ ] **21b - Open the shift (T03).** The notes and coins counted in
+  - [x] **21b - Open the shift (T03).** The notes and coins counted in
     rows (the face, how many, what they come to), the opening float at the
     total's size and Open the shift with the figure in it, both in view at
     768 without a scroll; the screen for someone who cannot open as it is,
     retuned; no leaf. The keypad only if it fits beside the rows at 1024;
     the boxes typed into stay either way. `OpenShiftScreen.tsx`,
-    `ShiftNotOpen.tsx`, `ShiftStage.tsx`, `FloatCount.tsx`.
+    `ShiftNotOpen.tsx`, `ShiftStage.tsx`, `FloatCount.tsx`. **Done
+    2026-11-07 (ADR-497).** The count in rows of 48px under one line naming
+    the columns; the float at the total's size and "Open the shift with
+    ₹3,300.00" in the card's sticky foot, in view at every size; no leaf,
+    step label or tinted panel; "This shift" for "Tonight's shift". The
+    keypad is not taken (the boxes take a keyboard and a tablet's own pad).
+    All nine of INR's rows are in view over the foot at 768 high, each the
+    box's 48px.
   - [ ] **21c - Close the day (T16, T17, T18).** The drawer counted blind
     as the float is, the check and close with its open orders and closing
     stock, and the Z-report's arrival, on the tokens; the steps said as

@@ -20,24 +20,21 @@ export function ShiftNotOpen({ openers, details, soldOut, onLock }: ShiftNotOpen
     <ShiftStage
       main={
         <>
-          <p className="text-meta font-bold uppercase text-attention-text">Shift not open</p>
-          <h1 className="mt-2.5 font-serif text-total">{"The shift isn't open yet"}</h1>
-          <p className="mt-2 text-base text-fg-muted">{"Orders can't be taken until the cash drawer is counted and the shift is opened."}</p>
+          <h1 className="text-title leading-tight font-title">{"The shift isn't open yet"}</h1>
+          <p className="mt-1 text-base text-fg-2">{"Orders can't be taken until the cash drawer is counted and the shift is opened."}</p>
 
-          <h2 className="mt-8 text-meta font-bold uppercase text-fg-muted">Who can open it</h2>
+          <h2 className="mt-6 text-meta font-semibold text-fg-3 uppercase">Who can open it</h2>
           {openers.length > 0 ? (
             <ul className="mt-3 flex flex-col gap-2">
               {openers.map((person) => (
                 <li key={person.id} className="flex items-center gap-3 rounded border border-line p-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-10 shrink-0 items-center justify-center rounded-round bg-accent-tint text-sm font-bold text-accent-text"
-                  >
+                  {/* Their initials as the sign-in's cards draw them. */}
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-round bg-sunken text-base font-semibold">
                     {initials(person.name)}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-base font-semibold">{person.name}</span>
-                    <span className="block text-sm text-fg-muted">{roleText(person.role)}</span>
+                    <span className="block text-sm text-fg-3">{roleText(person.role)}</span>
                   </span>
                 </li>
               ))}
@@ -46,7 +43,7 @@ export function ShiftNotOpen({ openers, details, soldOut, onLock }: ShiftNotOpen
             <p className="mt-3 text-base">Ask the owner or a manager.</p>
           )}
 
-          <p className="mt-6 text-base text-fg-muted">Lock this screen and they can sign in.</p>
+          <p className="mt-6 text-base text-fg-2">Lock this screen and they can sign in.</p>
           <Button size="charge" className="mt-4 w-full sm:w-auto" onClick={onLock}>
             <LockIcon aria-hidden="true" size={19} />
             Lock

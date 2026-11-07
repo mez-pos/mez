@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 21a: Sign in and pair (T01, T02)**, 2026-11-07 (ADR-496).
+No brand panel, slogan or arch: the mark, the venue's name and the day,
+"Who's signing in?", the profiles as cards in two rows, the chosen one with
+the ink ring; the pad in a panel a rail wide with the chosen person over
+the dots. Pair beside three steps in the back office's words. Shared by
+the till and the back office; the kit's test holds all of `shared/screens/`
+clear.
+
 **Phase 19, Task 20e: Setup, the printer, mez Cloud, ready, and I had
 mez before (S4, S5)**, 2026-11-07 (ADR-495), which finished Task 20. The
 wizard's last steps and its way back for a venue that was on mez Cloud

@@ -1,8 +1,9 @@
-// The opening float, counted (D02): a card for each note and coin with a box
-// for how many and the value of that row beside it; the counted total is
-// FloatTotal, a green panel the screen keeps in its foot. It shows what has
-// been counted and nothing else: no expected figure reaches it, as at the
-// close (ADR-094, ADR-150).
+// The opening float, counted (D02, T03): a row for each note and coin, its
+// face, a box for how many and what they come to, the way a drawer is counted;
+// the counted total is FloatTotal, which the screen keeps in its foot. It
+// shows what has been counted and nothing else: no expected figure reaches it,
+// as at the close (ADR-094, ADR-150). T03's "Matches the float left in last
+// night" is not taken for that reason.
 //
 // A currency with no table of notes is one box for the whole amount.
 
@@ -21,40 +22,50 @@ interface FloatCountProps {
   disabled?: boolean;
 }
 
-// The kit's field (TECH-23, ADR-406), sized for a count.
-const boxClass = `${fieldClass} h-tap min-w-0 flex-1 px-3 text-right font-mono text-lg font-semibold tabular-nums`;
+// The kit's field (TECH-23, ADR-406), sized for a count. Every root sets
+// tabular figures (tokens.md), so the counts align with no face of their own.
+const boxClass = `${fieldClass} h-tap w-24 shrink-0 px-3 sm:w-28 text-right text-lg font-semibold`;
 
 export function FloatCount({ currency, value, onChange, disabled = false }: FloatCountProps) {
   const faces = facesFor(currency);
 
   return (
-    <section aria-label="Opening float" className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-4">
-      <h2 className="col-span-full text-meta font-bold uppercase text-fg-muted">Denomination count</h2>
+    <section aria-label="Opening float">
       {faces.length > 0 ? (
-        faces.map((face) => {
-          const count = value.tally[face] ?? 0;
-          const name = faceText(face, currency);
-          return (
-            <label key={face} className="flex flex-col gap-2 rounded border border-line p-3.5">
-              {/* The note's name, as staff say it: the row's value beside the box is the figure. */}
-              <span className="self-start whitespace-nowrap font-mono text-sm tabular-nums text-fg-muted">{name}</span>
-              <span className="flex items-center gap-2">
-                <input
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="0"
-                  aria-label={`How many of ${name}`}
-                  value={count === 0 ? "" : String(count)}
-                  disabled={disabled}
-                  onFocus={(e) => e.currentTarget.select()}
-                  onChange={(e) => onChange({ ...value, tally: setFaceCount(value.tally, face, e.target.value) })}
-                  className={boxClass}
-                />
-                <Money amount={{ minor: face * count, currency }} tone={count === 0 ? "muted" : "default"} className="min-w-16 text-base" />
-              </span>
-            </label>
-          );
-        })
+        <>
+          {/* The columns' words, for the eye: each box says its own to a screen reader. */}
+          <p aria-hidden="true" className="flex items-center gap-3 border-b border-line pb-2 text-meta font-semibold text-fg-3 uppercase sm:gap-4">
+            <span className="w-20 shrink-0 sm:w-28">Note or coin</span>
+            <span className="w-24 shrink-0 text-right sm:w-28">How many</span>
+            <span className="ml-auto">Amount</span>
+          </p>
+          <ul>
+            {faces.map((face) => {
+              const count = value.tally[face] ?? 0;
+              const name = faceText(face, currency);
+              return (
+                <li key={face}>
+                  <label className="flex min-h-tap items-center gap-3 border-b border-line-soft sm:gap-4">
+                    {/* The note as staff say it; the figure is the row's amount. */}
+                    <span className="w-20 shrink-0 text-base font-semibold whitespace-nowrap sm:w-28">{name}</span>
+                    <input
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="0"
+                      aria-label={`How many of ${name}`}
+                      value={count === 0 ? "" : String(count)}
+                      disabled={disabled}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => onChange({ ...value, tally: setFaceCount(value.tally, face, e.target.value) })}
+                      className={boxClass}
+                    />
+                    <Money amount={{ minor: face * count, currency }} tone={count === 0 ? "muted" : "default"} className="ml-auto text-base" />
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
         <TotalBox currency={currency} typed={value.typed} disabled={disabled} onTyped={(typed) => onChange({ ...value, typed })} />
       )}
@@ -62,12 +73,12 @@ export function FloatCount({ currency, value, onChange, disabled = false }: Floa
   );
 }
 
-/** The counted opening float: the one total on the screen, in a green panel. */
+/** The counted opening float: the one total on the screen, at the total's size (T03). */
 export function FloatTotal({ currency, total, className }: { currency: string; total: number; className?: string }) {
   return (
-    <div className={cx("rounded-card bg-accent-tint px-6 py-5 short:py-3", className)}>
-      <p className="text-base text-fg-2">Counted opening float</p>
-      <Money amount={{ minor: total, currency }} variant="total" tone="accent" />
+    <div className={cx("min-w-0", className)}>
+      <p className="text-sm text-fg-2">Opening float</p>
+      <Money amount={{ minor: total, currency }} variant="total" />
     </div>
   );
 }
@@ -87,8 +98,8 @@ function TotalBox({
   const [text, setText] = useState(typed === null || typed === 0 ? "" : amountInputText({ minor: typed, currency }));
   const bad = typedFloat(text, currency) === null;
   return (
-    <label className="col-span-full flex flex-col gap-2 rounded border border-line p-3.5 sm:col-span-2">
-      <span className="text-sm text-fg-muted">Total counted ({currency})</span>
+    <label className="flex max-w-sm flex-col gap-2">
+      <span className="text-base font-semibold">Total counted ({currency})</span>
       <input
         inputMode="decimal"
         autoComplete="off"
@@ -101,7 +112,7 @@ function TotalBox({
           setText(e.target.value);
           onTyped(typedFloat(e.target.value, currency));
         }}
-        className={boxClass}
+        className={cx(fieldClass, "h-tap w-full px-3 text-right text-lg font-semibold")}
       />
       {bad && (
         <span role="alert" className="text-sm text-danger">

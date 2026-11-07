@@ -1,20 +1,20 @@
-// The ground of the shift screens (D02): a card for the task on the left, and
-// the shift's own details on the right, with a leaf faint behind them. Below
-// 1280px the right column drops under the card.
+// The ground of the shift screens (D02, T03): a card for the task on the left,
+// and the shift's own details on the right, at the aside's width. Below 1280px
+// the right column drops under the card. No leaf behind them: no decoration on
+// a working screen (tokens.md).
 
-import { CircleAlertIcon, LeafIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Card } from "../../../shared/ui";
-import { stroke } from "../../../shared/ui/stroke";
+import { buttonClass, Card } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
 
 export function ShiftStage({ main, aside }: { main: ReactNode; aside: ReactNode }) {
   return (
-    <div className="relative flex min-w-0 flex-1 overflow-hidden">
-      <LeafIcon aria-hidden="true" strokeWidth={stroke.hairline} className="pointer-events-none absolute -bottom-10 -left-10 size-72 text-accent opacity-10" />
-      <div className="relative flex min-w-0 flex-1 justify-center overflow-y-auto px-6 py-8 xl:px-11 xl:py-11">
+    <div className="flex min-w-0 flex-1 overflow-hidden">
+      <div className="flex min-w-0 flex-1 justify-center overflow-y-auto px-6 py-6 short:py-4 xl:px-8">
         <div className="flex w-full max-w-300 flex-col gap-7 xl:flex-row xl:items-start">
-          <div className="min-w-0 flex-1 rounded-sheet border border-line bg-raised p-6 shadow-card sm:p-9">{main}</div>
-          <aside className="flex w-full flex-col gap-4 xl:w-105 xl:shrink-0">{aside}</aside>
+          <div className="min-w-0 flex-1 rounded-card border border-line bg-raised p-6 shadow-card">{main}</div>
+          <aside className="flex w-full flex-col gap-4 xl:w-aside xl:shrink-0">{aside}</aside>
         </div>
       </div>
     </div>
@@ -26,11 +26,12 @@ export interface DetailRow {
   value: string;
 }
 
-/** "Tonight's shift": who and where, as label and value pairs. */
+/** "This shift": who and where, as label and value pairs. */
 export function ShiftDetailsCard({ rows }: { rows: readonly DetailRow[] }) {
   return (
     <Card padding="lg" className="rounded-card">
-      <h2 className="mb-4 text-meta font-bold uppercase text-fg-muted">{"Tonight's shift"}</h2>
+      {/* "This shift": a cafe opens in the morning. */}
+      <h2 className="mb-4 text-meta font-semibold uppercase text-fg-3">This shift</h2>
       <dl className="grid gap-3 text-base">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-4">
@@ -55,10 +56,8 @@ export function SoldOutCard({ title, body, menuHref }: { title: string; body: st
         </div>
       </div>
       {menuHref && (
-        <a
-          href={menuHref}
-          className="mt-3.5 inline-flex min-h-tap w-full items-center justify-center rounded-pill border border-chip-warning-border bg-raised px-5 text-base font-bold outline-offset-2 outline-focus focus-visible:outline-2"
-        >
+        // A link that must look like a Button wears its classes (ADR-406).
+        <a href={menuHref} className={cx(buttonClass("secondary"), "mt-3.5 w-full")}>
           Review the menu
         </a>
       )}

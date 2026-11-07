@@ -1,11 +1,12 @@
-// Open the shift (D02): step one of the cashier's day. The drawer is counted
-// into a float, the float is the shift's opening figure, and the order screen
-// follows. The shift's details and anything sold out sit beside it, so what
-// matters before service is in view, not behind a wall (ADR-150).
+// Open the shift (D02, T03): the first thing of the cashier's day. The drawer
+// is counted into a float, the float is the shift's opening figure, and the
+// order screen follows. The float and the button that opens with it stay in
+// the card's foot, in view at any size; the shift's details and anything sold
+// out sit beside it, so what matters before service is in view (ADR-150).
 //
-// Left out because the server cannot do them: the expected figure from the last
-// close (the count is blind, ADR-094), a note for the manager, the shift's
-// window, who else is on the floor, the low-stock count, and the artwork.
+// Left out because the server cannot do them, or a rule forbids: the expected
+// figure from the last close (the count is blind, ADR-094), a note for the
+// manager, the shift's window, who else is on the floor, the low-stock count.
 
 import { LockIcon, UnlockIcon } from "lucide-react";
 import { useState } from "react";
@@ -56,9 +57,8 @@ export function OpenShiftScreen({ currency, open, details, soldOut, menuHref, la
     <ShiftStage
       main={
         <>
-          <p className="text-meta font-bold uppercase text-attention-text">Step 1 of 2</p>
-          <h1 className="mt-2.5 font-serif text-total">Open the shift</h1>
-          <p className="mt-2 text-base text-fg-muted">{"Count the cash drawer before the first order. This becomes tonight's opening float."}</p>
+          <h1 className="text-title leading-tight font-title">Open the shift</h1>
+          <p className="mt-1 text-base text-fg-2">Count the cash in the drawer before the first sale. It becomes the shift&rsquo;s opening float.</p>
           {lastZ !== null && lastZ > 0 && (
             <Card className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <p className="text-base">
@@ -67,29 +67,39 @@ export function OpenShiftScreen({ currency, open, details, soldOut, menuHref, la
               <Button onClick={onViewZ}>View the report</Button>
             </Card>
           )}
-          <div className="mt-8 short:mt-6">
+          <div className="mt-5 short:mt-4">
             <FloatCount currency={currency} value={counted} onChange={setCounted} disabled={busy} />
           </div>
-          {/* The foot stays in view while the notes scroll under it (ADR-381): on a 768 screen nine boxes
-              put the total and Open shift below the fold. It runs to the card's edges, over the padding
-              ShiftStage gives the card (p-6, sm:p-9). */}
-          <div className="sticky bottom-0 -mx-6 -mb-6 mt-6 rounded-b-sheet border-t border-line bg-raised px-6 pb-6 pt-5 sm:-mx-9 sm:-mb-9 sm:px-9 sm:pb-9 short:pb-5 short:pt-4">
+          {/* The foot stays in view while the notes scroll under it (ADR-381): the float and the button that
+              opens with it are never below the fold (T03). It runs to the card's edges, over the padding
+              ShiftStage gives the card (p-6). */}
+          <div className="sticky bottom-0 -mx-6 -mb-6 mt-5 rounded-b-card border-t border-line bg-raised px-6 pt-4 pb-6 short:pt-3 short:pb-4">
             {error && (
-              <p role="alert" className="mb-3.5 text-base text-danger">
+              <p role="alert" className="mb-3 text-base text-danger">
                 {error}
               </p>
             )}
             {/* One row where the total and both buttons fit; otherwise the buttons wrap under the total. */}
-            <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex flex-wrap items-center gap-3">
               <FloatTotal currency={currency} total={countedTotal(currency, counted)} className="grow" />
-              <div className="flex grow flex-wrap gap-3.5">
-                <Button size="charge" className="grow sm:w-48 sm:grow-0 lg:w-auto" disabled={busy} onClick={onCancel}>
+              <div className="flex grow flex-wrap gap-3">
+                <Button size="charge" className="grow sm:w-40 sm:grow-0" disabled={busy} onClick={onCancel}>
                   <LockIcon aria-hidden="true" size={19} />
                   Lock
                 </Button>
+                {/* What it commits, in its words (T03): the figure is the one recorded. */}
                 <Button variant="primary" size="charge" className="grow" disabled={busy || float === null} onClick={() => void submit()}>
                   <UnlockIcon aria-hidden="true" size={19} />
-                  Open shift &amp; start selling
+                  {float === null ? (
+                    "Open the shift"
+                  ) : (
+                    // Shorter on a phone's width, where the whole would run past the card (it cannot wrap).
+                    // One span: the button is a flex row with a gap, which would part the figure from its words.
+                    <span>
+                      <span className="sm:hidden">Open with</span>
+                      <span className="hidden sm:inline">Open the shift with</span> {formatMoney(float.total)}
+                    </span>
+                  )}
                 </Button>
               </div>
             </div>

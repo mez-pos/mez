@@ -171,7 +171,7 @@ What a service looks like once the venue is set up. Every step below was
 walked against the demo venue on 2026-10-07.
 
 1. **Open the shift.** The till asks for it before the first order: count
-   the float by denomination and press **Open shift & start selling**.
+   the float by denomination and press **Open the shift with** the figure counted.
    Anyone who may take payment can open it.
 2. **Take orders.** Tap a dish to add it; tap the dish's card for its
    choices, course and a kitchen note. **Takeaway** is the default;
