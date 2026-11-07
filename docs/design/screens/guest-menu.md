@@ -14,38 +14,43 @@ or by what they do not eat.
 
 One column, at most a phone and a half wide.
 
-- **The bar,** stuck to the top: the venue's name in the serif, cut short
-  with an ellipsis when it is long, and the table in a terracotta-tint pill
-  ("Table T4") that keeps its place (GST-10).
+- **The bar,** stuck to the top: the venue's name at 20px in the title's
+  weight, cut short with an ellipsis when it is long, and the table in a
+  sunken tag ("Table T4") that keeps its place (GST-10).
 - **Search,** "Search for dishes".
-- **Categories,** a row of pills that scrolls sideways: **All**, then each
-  category that has a dish in it. The chosen one is the green fill. Left out
-  when the menu has one category.
-- **Diets,** a second row: **Veg**, **Vegan**, **Gluten free**, each only if
-  some dish is it. They are switches; a chosen one is the green tint.
-- **The title** in the serif: the search ('Results for "dosa"') when there
-  is one, else the category, else "All dishes"; and the count at the right
-  ("18 dishes").
+- **Categories,** a row of the kit's toggles (`pillClass`, 48px, the
+  button's 10px corners) that scrolls sideways: **All**, then each
+  category that has a dish in it. The chosen one is filled in ink. Left
+  out when the menu has one category.
+- **Diets,** a second row of the same: **Veg**, **Vegan**, **Gluten
+  free**, each only if some dish is it. They are switches; a chosen one is
+  filled in ink, as a chosen category is.
+- **The title** at 20px in the title's weight: the search ('Results for
+  "dosa"') when there is one, else the category, else "All dishes"; and
+  the count at the right ("18 dishes").
 - **The dishes,** two to a row, each a card:
   - a frame for its photo, 4 by 3, on every card once any dish on the menu
     has a photo, so the grid is even; a dish without one has the frame
     empty. A menu with no photos at all has no frames;
-  - **Popular**, a mustard pill, when it is and is not sold out;
+  - **Popular**, a quiet tag (sunken, 8px corners), when it is and is not
+    sold out: mustard asks for attention, and a popular dish asks nothing;
   - the diet mark (a dot in a square for veg, a triangle for non-veg, as
-    FSSAI marks them, GST-1) and the name in the serif;
+    FSSAI marks them, GST-1) and the name in semibold;
   - the description, two lines at most;
   - "Gluten free" when it is, quietly: regular weight, muted. On a menu of
     coffees it is on nearly every card, and it should not outweigh the
     dishes (GST-9);
-  - the price in the serif, in full ("₹60.00"), and beside it, in green,
-    **"2 in cart"** when the cart holds any of the dish, whatever was
-    chosen on it; under the price on a card too narrow for both (GST-8);
-  - **+ Add**, the green tint button (`tint`), across the foot of the card,
-    or **Sold out** in its place. A sold-out card is sunken (Constraints).
+  - the price in semibold, in full ("₹60.00"), and beside it **"2 in
+    cart"** when the cart holds any of the dish, whatever was chosen on it;
+    under the price on a card too narrow for both (GST-8);
+  - **+ Add**, the tint button (`tint`, ink words on the sunken ground),
+    across the foot of the card, or **Sold out** in its place. A sold-out
+    card is sunken (Constraints).
 - **The cart's bar,** fixed to the foot while the cart has anything in it:
-  "View cart" and "3 items · ₹350.00", in green. It is the screen's one
-  primary. On a phone with a home bar it keeps at least the bar's inset
-  clear (GST-6).
+  the count in a mustard badge with ink on it (tokens.md: a count on a
+  button), "View cart", and the total at the right, in ink. A screen
+  reader hears "3 items, ₹350.00". It is the screen's one primary. On a
+  phone with a home bar it keeps at least the bar's inset clear (GST-6).
 - **A notice** over the dishes when a dish was taken out of the cart
   (`guest-cart.md`, States).
 - **"Ordering by mez"** under the dishes, small and muted, as on the
@@ -88,10 +93,10 @@ dish that does not say what it is is in no diet's list.
 
 ## Constraints
 
-- Nothing tapped is under 48px. Chips are pills with a word; a chosen one
-  also says so to a screen reader (`aria-pressed`).
+- Nothing tapped is under 48px. Chips are the kit's toggles with a word; a
+  chosen one also says so to a screen reader (`aria-pressed`).
 - Sold out is a word and a sunken card (the well's fill, the photo in grey,
-  the price muted, "Sold out" in a warning-chip pill where Add would be),
+  the price muted, "Sold out" in the warning chip's colours where Add would be),
   never a fade: every word keeps full contrast (TECH-13, ADR-390).
 - Prices are whole figures as the bill will show them, through `formatMoney`.
   The compact form is for chart axes and is never a price.
@@ -137,3 +142,16 @@ dish that does not say what it is is in no diet's list.
 **Kept that the design does not draw:** the count beside the title, the
 empty and no-match states, sold-out dishes sinking to the end, and "2 in
 cart" on a card (GST-8).
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G2; Phase 19 Task 20a, ADR-491). Taken: the venue's name and a quiet
+table tag in the bar, toggles in ink, the count badge on the cart's bar.
+Kept against it: two cards to a row with their photo frames, where G2
+draws a list (the structure is kept, and a photo needs the card); the
+search field in view, where G2 puts it behind an icon; **All** first,
+where G2 starts on Popular; the diets' row; "2 in cart" where G2 draws a
+stepper (ADR-396 rejected one: a dish with choices has several lines, and
+− would not know which); "View cart", the cart's own word until Task 20b
+names the cart; and prices with their paise. Left out: G2's green "The staff said
+yes" line (the menu is not told; the order's strip says how an order
+stands).

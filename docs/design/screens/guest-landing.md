@@ -12,19 +12,31 @@ are at, and whose. Then one thing to do.
 
 ## Layout
 
-One column, at most a phone and a half wide, on parchment.
+One column, at most a phone and a half wide, on the canvas, set to the
+left (G1; Phase 19 Task 20a, ADR-491).
 
-- **The venue's name**, centred, under "Welcome to": the serif at the
-  page-title size. It is where mez's logo was: the guest is at the venue's
-  table, not mez's (GST-10).
-- **A card:** "You're at", the table in the serif at the page-title size and
-  in green ("Table T4"; a table already named "Window table" is left as it
-  is), a hairline, and "The whole menu, at your table.".
+- **The venue's name**, the page's heading, at the title's size and
+  weight. It is where mez's logo was: the guest is at the venue's table,
+  not mez's (GST-10).
+- **The table** under it in a tag, sunken and without an edge as on the
+  menu's bar, so it is never taken for a button: "You're at Table T4" (a
+  table already named "Window table" is left as it is), or "Order to
+  collect".
+- **What happens, in three numbered steps** (`landingSteps`, tested), said
+  once before the menu, each only what holds at every venue. At a table:
+  "Pick what you'd like from the menu.", "The staff check your first
+  order, then the kitchen makes it." (a phone's later orders go straight
+  through, `guest-order.md`), and "See the bill here any time, and pay
+  when you're ready." (the landing does not know whether the venue takes
+  payment online, so it promises the bill, not a way to pay). To collect:
+  the same first step, "Pay for it here, on this phone.", and "We call
+  your code at the counter when it's ready.". The numbers sit in sunken
+  rounds: ink fills only what is chosen.
 - **Start ordering**, the primary button, full width, at the foot of the
   screen where a thumb is, at least a home bar's inset clear of the edge
   (GST-6). On a screen wider than the column (768 and up: a tablet, a
   laptop) the whole stands in the middle and the button sits under the
-  card, not far below it (GST-14).
+  steps, not far below them (GST-14).
 - **"Ordering by mez"** under the button, small and muted, with the logo at
   16px: the software, said once (GST-10).
 - **The tab's title** is the venue's name, once the table is known.
@@ -77,11 +89,10 @@ One column, at most a phone and a half wide, on parchment.
   it): no router, no icon pack, nothing from `shared/ui`'s index, only the
   files it uses.
 - Fonts are `font-display: swap`: the text is there before the faces are.
-  The guest has its own lighter cuts (`shared/fonts/guest.css`): Fraunces at
-  600 alone and DM Sans at one optical size, both preloaded by `index.html`,
-  and Archivo, fetched when a count or a bill shows. No script face. They
-  count against their own budget, 72 KB, and the build fails over it
-  (GST-11, TECH-18, ADR-397).
+  The guest loads Geist alone (`shared/fonts/guest.css`), 18 KB, preloaded
+  by `index.html`; no Geist Mono and no Indic face. It counts against its
+  own budget, 72 KB, and the build fails over it (GST-11, TECH-18,
+  ADR-397, ADR-425).
 
 ## Reference
 
@@ -103,9 +114,10 @@ One column, at most a phone and a half wide, on parchment.
 - "Welcome!" is "Welcome to <venue>": the design shows only mez's name, and a
   guest should see whose table they are at. The venue's name stands where
   the logo was drawn; mez is a line at the foot (GST-10, ADR-397).
-- "Scan. Order. Relax." is "The whole menu, at your table." The button was
-  "See the menu" until a guest could order (Task 4c), and is the design's
-  "Start ordering" since, in sentence case like every button (GST-13).
+- "Scan. Order. Relax." was "The whole menu, at your table." until Phase
+  19, and is G1's three steps since. The button was "See the menu" until
+  a guest could order (Task 4c), and is the design's "Start ordering"
+  since, in sentence case like every button (GST-13).
 - M11d's "Session ended" is "This code does not lead to a table": that is
   what happened. A session that has ended (ADR-262) is never a screen: the
   app drops it and reads the landing again, which hands out another where it
@@ -113,3 +125,12 @@ One column, at most a phone and a half wide, on parchment.
 
 **Kept that the design does not draw:** the "Finding your table" state, and
 the plain "Something went wrong".
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G1; Phase 19 Task 20a, ADR-491). Taken: the venue leading, the table as a
+tag, the three steps, one Start ordering. Left out: the venue's photo, its
+initials in a square and "Indiranagar · open until 11 PM" (the venue
+records no photo, area or hours for a guest); the icon in the table's
+tag; and the steps' words where they would not hold at every venue (G1's
+"The staff check it" for every order, and "here or at the counter" for
+paying).

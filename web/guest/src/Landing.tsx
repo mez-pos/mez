@@ -21,6 +21,23 @@ export function tableLabel(name: string): string {
   return /^table\b/i.test(name) || /\btable$/i.test(name) ? name : `Table ${name}`;
 }
 
+/**
+ * What happens from here, in three steps (G1). Only what holds at every
+ * venue: a table's first order from a phone waits for staff (ADR-262), and
+ * the landing does not know whether the venue takes payment online, so it
+ * promises the bill and not a way to pay. An order to collect is paid first.
+ */
+export function landingSteps(collect: boolean): readonly string[] {
+  if (collect) {
+    return ["Pick what you'd like from the menu.", "Pay for it here, on this phone.", "We call your code at the counter when it's ready."];
+  }
+  return [
+    "Pick what you'd like from the menu.",
+    "The staff check your first order, then the kitchen makes it.",
+    "See the bill here any time, and pay when you're ready.",
+  ];
+}
+
 /** "Ordering by mez", small, at the foot of the landing and the menu: the software, not the venue (GST-10). */
 export function OrderingBy({ className }: { className?: string }) {
   return (
@@ -34,22 +51,29 @@ export function Landing({ table, collect = false, onStart }: LandingProps) {
   return (
     // On a phone the button is at the foot, where a thumb is. On a screen wider
     // than the column the whole stands in the middle, the button under the
-    // card, not far below it (GST-14).
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas px-5 pt-10 pb-[max(--spacing(8),env(safe-area-inset-bottom))] text-center text-fg md:justify-center">
+    // steps, not far below them (GST-14).
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas px-6 pt-12 pb-[max(--spacing(8),env(safe-area-inset-bottom))] text-fg md:justify-center">
       {/* The venue's name where mez's logo was, and no claim made for it (GST-10). */}
-      <p className="text-base text-fg-muted">Welcome to</p>
-      <p className="mt-1 font-serif text-total leading-tight">{table.venue.name}</p>
+      <h1 className="text-title leading-tight font-title">{table.venue.name}</h1>
+      {/* A tag, as on the menu's bar: sunken and without an edge, so it is never taken for a button. */}
+      <p className="mt-3 self-start rounded-tight bg-sunken px-3 py-1.5 text-base font-semibold">
+        {collect ? "Order to collect" : `You're at ${tableLabel(table.table.name)}`}
+      </p>
 
-      <div className="mt-8 rounded-sheet border border-line bg-raised p-6 shadow-card">
-        <p className="text-base text-fg-muted">{collect ? "Order ahead" : "You're at"}</p>
-        <h1 className="mt-1 font-serif text-total text-accent-text">{collect ? "Order to collect" : tableLabel(table.table.name)}</h1>
-        <hr className="my-4 border-line" />
-        <p className="text-base text-fg-2">
-          {collect ? "Order and pay here. We give you a code, and call it at the counter when your order is ready." : "The whole menu, at your table."}
-        </p>
-      </div>
+      {/* What happens, said once before the menu (G1). role="list": with no list style, Safari's
+          VoiceOver stops calling it a list, and the numbers are hidden from it. */}
+      <ol role="list" aria-label="How ordering works" className="mt-8 flex flex-col gap-4">
+        {landingSteps(collect).map((step, i) => (
+          <li key={step} className="flex items-start gap-3 text-base text-fg-2">
+            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{step}</span>
+          </li>
+        ))}
+      </ol>
 
-      <div className="mt-auto pt-8 md:mt-0">
+      <div className="mt-auto pt-10 md:mt-0">
         <Button variant="primary" size="charge" className="w-full" onClick={onStart}>
           Start ordering
           <svg

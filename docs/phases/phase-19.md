@@ -679,15 +679,20 @@ touches it builds that repository too.
   and the name of who accepted, G7's tip from the phone and its "My items"
   split; nor S1's steps down the left (the row is kept: retuned, not
   redrawn) or S3's four-digit PIN (it stays 6 to 8).
-  - [ ] **20a - Scan and choose (G1, G2, G3).** The landing led by the
+  - [x] **20a - Scan and choose (G1, G2, G3).** The landing led by the
     venue's name and the table, then the three things that happen (pick
     from the menu; the staff check it and send it to the kitchen; pay when
     you are ready, here or at the counter) and one Start ordering; the
-    menu's one quiet Add per dish and its stepper once added (ADR-396) on
-    the tokens; a dish's choices as rows a thumb can hit, each extra at the
-    right, and "Add · ₹230" that fits at 360. `Landing.tsx`,
-    `Problem.tsx`, `Menu.tsx`, `ItemSheet.tsx`, no retired role left in
-    them. Checked at 360 and 390 wide.
+    menu's one quiet Add per dish and "2 in cart" (ADR-396, which rejected
+    a stepper on each card) on the tokens; a dish's choices as rows a
+    thumb can hit, each extra at the right, and "Add · ₹230" that fits at
+    360. `Landing.tsx`, `Problem.tsx`, `Menu.tsx`, `ItemSheet.tsx`, no
+    retired role left in them. Checked at 360 and 390 wide. **Done
+    2026-11-07 (ADR-491).** The steps say only what holds at every venue
+    (`landingSteps`, tested): a phone's first order waits for staff, and
+    the bill, not a way to pay, is promised; the toggles are the kit's
+    `pillClass`; Popular is a quiet tag; a group's unmet hint is mustard,
+    never red. The guest is 51.5 KB of 60.
   - [ ] **20b - Send and wait (G4, G5, G6, G9).** The cart as "Your order",
     the tax said as it is ("Prices include GST" where they do) and that
     nothing is charged yet, and a button that says who gets it ("Send to

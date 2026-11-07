@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 19d: The order's bar and the shift (W4, W6)**,
+2026-11-07 (ADR-490), which finished Task 19. The bar is Back and the
+order's name over its guests and area ("4 guests · Terrace"); how it is
+served is chosen in the rail before the order opens; the shift is one
+card, four figures in a row, tips as mustard bars, End shift in ink. The
+waiter's frame carries the mark alone and its tiles are 80px below xl, so
+the header fits at 1024 with a request and Not printed up. No retired role
+is left in `waiter/`, and the kit's test holds it so.
+
 **Phase 19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489). The lines
 and the folded totals on the left, To collect with the tip only where it
 is not the balance; on the right Card, UPI, Cash and Split as four tiles,

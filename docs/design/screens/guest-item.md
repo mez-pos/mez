@@ -15,21 +15,23 @@ A sheet: from the bottom on a phone, at most 85% of the height, the menu
 dimmed behind it. Its ground runs under a phone's home bar, and its foot
 sits above it (GST-6).
 
-- **The head:** the dish's name in the serif, and a close control.
+- **The head:** the dish's name in the title's weight, and a close control.
 - **The body,** which scrolls:
   - its photo, 4 by 3, when it has one;
-  - its price in the serif;
+  - its price at 20px in the title's weight;
   - its description, in full;
-  - pills, each only when true: **Vegetarian**, **Vegan** or
-    **Non-vegetarian**; **Gluten free**; **Popular** in mustard;
-  - **each group of choices,** in the dish's order: its name in the serif,
-    and at the right what it asks for ("Required", "Optional", "Select
-    multiple", "Up to 2", "Required · Choose 2 to 3"), in brick while a
-    required group is still unmet. Under it one row for each choice: a
+  - quiet tags (sunken, 8px corners), each only when true:
+    **Vegetarian**, **Vegan** or **Non-vegetarian**; **Gluten free**;
+    **Popular**. The diet mark on the menu's card is the coloured one;
+  - **each group of choices,** in the dish's order: its name in semibold,
+    and at the right, in a tag, what it asks for ("Required", "Optional",
+    "Select multiple", "Up to 2", "Required · Choose 2 to 3"), mustard
+    while a required group is still unmet, as the till's is: it asks, and
+    nothing has failed, so never red. Under it one row for each choice: a
     round mark for a choose-one group and a square one for choose-several,
     the choice's name, and what it adds ("+₹40.00"), takes off ("−₹10.00")
-    or nothing when it costs the same. A chosen row is the green tint with
-    a green border.
+    or nothing when it costs the same. A chosen row is the till's (an ink
+    edge on the selected ground, its name in semibold, the mark in ink).
 - **The foot,** which stays: how many (1 to 20), and **Add · ₹200.00**,
   the primary button, with the figure for the dish, its choices and the
   count. One line beside the count on a 360 phone, at twelve of a dish
@@ -96,3 +98,12 @@ its defaults. Nothing is sent.
 
 **Kept that the design does not draw:** the button naming the unmet
 group, the dimmed rows of a full group, and the sold-out state.
+
+**The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
+G3; Phase 19 Task 20a, ADR-491). Taken: no serif, what a group asks for
+in a tag, "Add · ₹230" beside the count (it fits at 360 with twelve of a
+dish: "Add · ₹2,280.00"). Kept against it: the price under the name, not
+beside it in the head (the sheet's head is the kit's); rows in their own
+edges, where G3 draws them on hairlines, so a chosen one shows as the
+till's does; prices with their paise; and the group's words from the
+till's rules ("Required", where G3 says "Pick 1").

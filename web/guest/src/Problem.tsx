@@ -46,7 +46,7 @@ export function Problem({ kind, collect = false, onRetry }: ProblemProps) {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-canvas p-6 text-center text-fg">
       <Logo className="h-10" />
       <div role="alert" className="w-full max-w-sm rounded-card border border-line bg-raised p-6 shadow-card">
-        <h1 className="font-serif text-xl">{title}</h1>
+        <h1 className="text-xl font-title">{title}</h1>
         <p className="mt-2 text-base text-fg-2">{line}</p>
         {onRetry && (
           <Button variant="secondary" className="mt-5" onClick={onRetry}>

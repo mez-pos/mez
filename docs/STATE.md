@@ -50,15 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 19d: The order's bar and the shift (W4, W6)**,
-2026-11-07 (ADR-490), which finished Task 19. The bar is Back and the
-order's name over its guests and area ("4 guests · Terrace"); how it is
-served is chosen in the rail before the order opens; the shift is one
-card, four figures in a row, tips as mustard bars, End shift in ink. The
-waiter's frame carries the mark alone and its tiles are 80px below xl, so
-the header fits at 1024 with a request and Not printed up. No retired role
-is left in `waiter/`, and the kit's test holds it so. Before it, **Phase
-19, Task 19c: The bill (W5)**, 2026-11-07 (ADR-489).
+**Phase 19, Task 20a: Scan and choose (G1, G2, G3)**, 2026-11-07
+(ADR-491). The landing: the venue's name, the table as a tag, three steps
+that hold at every venue (`landingSteps`: a phone's first order waits for
+staff; the bill is promised, not a way to pay), Start ordering. The menu:
+the kit's toggles in ink, a quiet table tag and Popular, the count badge
+on the cart's bar; two cards to a row kept, and "2 in cart", not a
+stepper. A dish: no serif, the group's hint in a tag, mustard while
+unmet. No retired role is left in the four files; the guest is 51.5 KB
+of 60. Before it, **Phase 19, Task 19d: The order's bar and the shift
+(W4, W6)**, 2026-11-07 (ADR-490), which finished Task 19.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -73,17 +74,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 20a: Scan and choose (G1, G2, G3).** Task
-20 is split in five (scan and choose; send and wait; pay and keep; the
-wizard's frame and questions; its printer, mez Cloud, ready and I had mez
-before); the phase file says why, what of the comps is not taken, and
-where they are. The landing led by the venue's name and the table, then
-the three things that happen and one Start ordering; the menu's quiet Add
-on the tokens; a dish's choices as rows a thumb can hit, "Add · ₹230"
-that fits at 360. Read the phase file's Task 20, `tokens.md`,
-`guest-landing.md`, `guest-menu.md`, `guest-item.md`, and the comps
-`#G1` to `#G3` in `new-claude-design/mez Guest Ordering.dc.html` (served,
-not opened as a file).
+alongside: **Phase 19, Task 20b: Send and wait (G4, G5, G6, G9).** Task
+20 is split in five; the phase file says why and what of the comps is not
+taken. The cart as "Your order" with the tax said as it is and that
+nothing is charged yet, and "Send to the staff" with its line; the order
+placed with when it was sent and the connection's check in words; to
+collect, the code readable across a counter. The menu's "View cart" is
+the cart's word until this names it. Read the phase file's Task 20,
+`tokens.md`, `guest-cart.md`, `guest-order.md`, `guest-collect.md`, and
+the comps `#G4` to `#G6` and `#G9` in `new-claude-design/mez Guest
+Ordering.dc.html` (served, not opened as a file).
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

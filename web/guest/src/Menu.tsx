@@ -9,6 +9,8 @@ import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
 import { DietMark } from "../../shared/ui/DietMark";
+import { focusButton } from "../../shared/ui/focus";
+import { pillClass } from "../../shared/ui/pill";
 import { SearchField } from "../../shared/ui/SearchField";
 import { countsByDish, inCartText, itemsText } from "./cart-logic";
 import { ItemSheet } from "./ItemSheet";
@@ -38,9 +40,8 @@ interface MenuProps {
   strip?: ReactNode;
 }
 
-const chip = "inline-flex min-h-tap shrink-0 items-center rounded-pill border px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
-const chipOff = "border-line-strong bg-raised text-fg";
-const chipOn = "border-accent bg-accent font-semibold text-accent-fg";
+/** A category or a diet: the kit's toggle at the touch floor, the chosen one in ink (TECH-23). */
+const chip = (on: boolean) => cx(pillClass(on, { size: "tap" }), "shrink-0");
 
 export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
   // The dish that is open, by id: read from the menu each time, so a sheet
@@ -69,8 +70,8 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         {strip}
         {/* The venue's name in the bar, where mez's logo was (GST-10). */}
         <header className="flex h-14 items-center justify-between gap-3 border-b border-line bg-chrome px-4">
-          <p className="min-w-0 truncate font-serif text-xl">{table.venue.name}</p>
-          <p className="shrink-0 rounded-pill bg-attention-tint px-3.5 py-1.5 text-base font-bold text-attention-text">{tableLabel(table.table.name)}</p>
+          <p className="min-w-0 truncate text-xl font-title">{table.venue.name}</p>
+          <p className="shrink-0 rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold text-fg">{tableLabel(table.table.name)}</p>
         </header>
       </div>
 
@@ -80,11 +81,12 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         <SearchField key={searchKey} className="mt-3" label="Search for dishes" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />
 
         {categories.length > 1 && (
-          <nav aria-label="Categories" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 scrollbar-none">
+          // The rows scroll sideways, which clips up and down too: room for the focus ring, given back below.
+          <nav aria-label="Categories" className="-mx-4 mt-1.5 -mb-1.5 flex gap-2 overflow-x-auto px-4 py-1.5 scrollbar-none">
             <button
               type="button"
               aria-pressed={filter.category === null}
-              className={cx(chip, filter.category === null ? chipOn : chipOff)}
+              className={chip(filter.category === null)}
               onClick={() => setFilter((f) => ({ ...f, category: null }))}
             >
               All
@@ -94,7 +96,7 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
                 key={c.id}
                 type="button"
                 aria-pressed={filter.category === c.id}
-                className={cx(chip, filter.category === c.id ? chipOn : chipOff)}
+                className={chip(filter.category === c.id)}
                 onClick={() => setFilter((f) => ({ ...f, category: c.id }))}
               >
                 {c.name}
@@ -104,17 +106,11 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         )}
 
         {diets.length > 0 && (
-          <div role="group" aria-label="Diet" className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 scrollbar-none">
+          <div role="group" aria-label="Diet" className="-mx-4 mt-0.5 -mb-1.5 flex gap-2 overflow-x-auto px-4 py-1.5 scrollbar-none">
             {diets.map((diet) => {
               const on = filter.diets.includes(diet);
               return (
-                <button
-                  key={diet}
-                  type="button"
-                  aria-pressed={on}
-                  className={cx(chip, on ? "border-success bg-accent-tint font-semibold text-accent-text" : chipOff)}
-                  onClick={() => setFilter((f) => toggleDiet(f, diet))}
-                >
+                <button key={diet} type="button" aria-pressed={on} className={chip(on)} onClick={() => setFilter((f) => toggleDiet(f, diet))}>
                   {dietFilterWords[diet]}
                 </button>
               );
@@ -123,7 +119,7 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         )}
 
         <div className="mt-5 flex items-end justify-between gap-3">
-          <h1 className="font-serif text-xl">{headingFor(menu, filter)}</h1>
+          <h1 className="text-xl font-title">{headingFor(menu, filter)}</h1>
           <p aria-live="polite" className="shrink-0 text-sm text-fg-muted">
             {countText(items.length)}
           </p>
@@ -162,11 +158,19 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
           <button
             type="button"
             onClick={onViewCart}
-            className="flex min-h-charge w-full items-center justify-between gap-3 rounded-card bg-accent px-5 text-accent-fg shadow-modal outline-offset-2 outline-focus focus-visible:outline-2"
+            className={cx("flex min-h-charge w-full items-center gap-3 rounded-button bg-accent px-4 text-accent-fg shadow-modal", focusButton)}
           >
-            <span className="text-lg font-bold">View cart</span>
-            <span aria-live="polite" className="text-base">
-              {itemsText(cart.count)} · {formatMoney(cart.total)}
+            {/* A count on a button is mustard with ink on it (tokens.md, Buttons). */}
+            <span
+              aria-hidden="true"
+              className="flex h-7 min-w-7 items-center justify-center rounded-pill bg-highlight px-1.5 text-sm font-semibold text-highlight-fg"
+            >
+              {cart.count}
+            </span>
+            <span className="text-lg font-semibold">View cart</span>
+            <span aria-live="polite" className="ml-auto text-lg font-semibold">
+              <span className="sr-only">{itemsText(cart.count)}, </span>
+              {formatMoney(cart.total)}
             </span>
           </button>
         </div>
@@ -191,8 +195,9 @@ function DishCard({ item, framed, inCart, onOpen, onAdd }: DishCardProps) {
   return (
     // Sold out is a sunken card with its photo in grey and every word at full
     // contrast, never a fade (TECH-13, ADR-390).
-    <li className={cx("flex flex-col overflow-hidden rounded-card border border-line", item.sold_out ? "bg-sunken" : "bg-raised shadow-rest")}>
-      {/* The whole of the card above the button opens the dish. */}
+    <li className={cx("flex flex-col overflow-hidden rounded-card border border-line", item.sold_out ? "bg-sunken" : "bg-raised")}>
+      {/* The whole of the card above the button opens the dish. The card clips, so the focus ring is
+          the kit's drawn inside the edge (as TableList's rows), not focusButton, whose offset is outside. */}
       <button type="button" onClick={onOpen} className="flex flex-1 flex-col text-left outline-offset-[-3px] outline-focus focus-visible:outline-2">
         {framed &&
           (item.photo ? (
@@ -203,34 +208,35 @@ function DishCard({ item, framed, inCart, onOpen, onAdd }: DishCardProps) {
               alt=""
               loading="lazy"
               decoding="async"
-              className={cx("aspect-[4/3] w-full bg-sunken object-cover", item.sold_out && "grayscale")}
+              className={cx("aspect-4/3 w-full bg-sunken object-cover", item.sold_out && "grayscale")}
             />
           ) : (
             // The menu has photos and this dish has none yet: the frame is
             // kept, empty, so the cards line up.
-            <span aria-hidden="true" className="block aspect-[4/3] w-full bg-sunken" />
+            <span aria-hidden="true" className="block aspect-4/3 w-full bg-sunken" />
           ))}
         <span className="flex flex-1 flex-col p-3 pb-2">
+          {/* A word, not mustard: mustard asks for attention, and a popular dish asks nothing (tokens.md). */}
           {item.popular && !item.sold_out && (
-            <span className="mb-1.5 self-start rounded-pill bg-highlight px-2.5 py-0.5 text-sm font-bold text-highlight-fg">Popular</span>
+            <span className="mb-1.5 self-start rounded-tight bg-sunken px-2 py-0.5 text-sm font-semibold text-fg-2">Popular</span>
           )}
           <span className="flex items-start gap-1.5">
             <DietMark diet={item.diet} className="mt-0.5" />
-            <span className="font-serif text-base leading-snug">{item.name}</span>
+            <span className="text-base leading-snug font-semibold">{item.name}</span>
           </span>
           {item.description && <span className="mt-1 line-clamp-2 text-sm text-fg-muted">{item.description}</span>}
           {/* Said quietly: on a menu of coffees it is on nearly every card (GST-9). */}
           {item.gluten_free && <span className="mt-1 text-sm text-fg-muted">Gluten free</span>}
           {/* What is in the cart already, beside the price; under it on a narrow card (GST-8). */}
           <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
-            <span className={cx("font-serif text-lg", item.sold_out && "text-fg-muted")}>{formatMoney(item.price)}</span>
-            {inCart > 0 && <span className="text-sm font-bold text-accent-text">{inCartText(inCart)}</span>}
+            <span className={cx("text-lg font-semibold", item.sold_out && "text-fg-muted")}>{formatMoney(item.price)}</span>
+            {inCart > 0 && <span className="text-sm font-semibold text-fg">{inCartText(inCart)}</span>}
           </span>
         </span>
       </button>
       <div className="px-3 pb-3">
         {item.sold_out ? (
-          <p className="flex min-h-tap items-center justify-center rounded-pill border border-chip-warning-border bg-chip-warning-bg text-base font-semibold text-chip-warning-fg">
+          <p className="flex min-h-tap items-center justify-center rounded-tight border border-chip-warning-border bg-chip-warning-bg text-base font-semibold text-chip-warning-fg">
             Sold out
           </p>
         ) : (
