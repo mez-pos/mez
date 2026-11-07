@@ -1,14 +1,15 @@
-// The profiles to tap on the sign-in screen (D01): a round avatar with the
-// person's initials, their name and their role under it, as many to a page as
-// one row holds, and a More for the rest. The design draws photographs; nobody
-// has one yet, so the initials are the avatar.
+// The profiles to tap on the sign-in screen (T02): a card for each person with
+// their initials, their name and their role under it, in two rows, as many to
+// a page as the rows hold, and More and Back for the rest. Nobody has a
+// photograph, so the initials are the avatar.
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { StaffResponse } from "../../api-types";
 import { initials, roleText } from "../../auth/format";
 import { cx } from "../../ui/cx";
-import { pageOf, perPage, tilePage } from "./login-logic";
+import { focusButton, selectedRing } from "../../ui/focus";
+import { pageOf, profilesPerPage, tilePage } from "./login-logic";
 import { useSlotsAcross } from "./use-slots-across";
 import { stroke } from "../../ui/stroke";
 
@@ -20,48 +21,45 @@ interface ProfileTilesProps {
   onPage: (page: number) => void;
 }
 
-// One width for every tile, Back and More included, so the row is counted in
-// whole slots (use-slots-across.ts).
-const slot = "w-26 2xl:w-31";
+// One width for every card, Back and More included, so a row is counted in
+// whole cards (use-slots-across.ts).
+const card = cx(
+  "flex h-full w-40 flex-col items-start rounded-card border border-line bg-raised p-4 text-left hover:bg-raised-high short:p-3 2xl:w-48",
+  focusButton,
+);
+const avatar = "flex size-12 shrink-0 items-center justify-center rounded-round text-lg font-semibold short:size-10";
 
 export function ProfileTiles({ people, selectedId, page, onChoose, onPage }: ProfileTilesProps) {
-  const [row, slots] = useSlotsAcross<HTMLUListElement>();
-  const size = perPage(slots, people.length);
+  const [row, across] = useSlotsAcross<HTMLUListElement>();
+  const size = profilesPerPage(across, people.length);
   const view = tilePage(people, page, size);
 
   // A row that changed width pages differently: whoever is chosen, or else
-  // whoever led the page, stays in view.
-  const shownSize = useRef(size);
+  // whoever led the page, stays in view. Not before the row is measured
+  // (`across` 0): the size until then is a guess, and paging from it moved
+  // the page on every mount.
+  const shownSize = useRef<number | null>(null);
   useEffect(() => {
+    if (across === 0) return;
     const before = shownSize.current;
-    if (before === size) return;
     shownSize.current = size;
+    if (before === null || before === size) return;
     onPage(selectedId !== null ? pageOf(people, selectedId, size) : Math.floor((view.page * before) / size));
-  }, [size, people, selectedId, view.page, onPage]);
+  }, [across, size, people, selectedId, view.page, onPage]);
 
   return (
-    <ul ref={row} className="mt-10 flex flex-wrap items-start gap-x-4 gap-y-6 2xl:gap-x-6 [@media(min-height:821px)_and_(max-height:900px)]:mt-5 short:mt-4">
+    <ul ref={row} className="mt-6 flex flex-wrap gap-3 short:mt-4 2xl:gap-4">
       {view.shown.map((member) => {
         const chosen = member.id === selectedId;
         return (
           <li key={member.id}>
-            <button
-              type="button"
-              aria-pressed={chosen}
-              onClick={() => onChoose(member)}
-              className={cx(slot, "group flex flex-col items-center rounded text-center outline-offset-4 outline-focus focus-visible:outline-2")}
-            >
-              <span
-                aria-hidden="true"
-                className={cx(
-                  "flex size-20 items-center justify-center rounded-round border-3 bg-sunken font-serif text-total text-fg-2 transition-colors 2xl:size-27.5",
-                  chosen ? "border-attention bg-attention-tint text-attention-text" : "border-line-strong group-hover:bg-raised-high",
-                )}
-              >
+            {/* Chosen: an ink ring inside its edge, and its initials filled in ink (tokens.md, Focus and selection). */}
+            <button type="button" aria-pressed={chosen} onClick={() => onChoose(member)} className={cx(card, chosen && selectedRing)}>
+              <span aria-hidden="true" className={cx(avatar, chosen ? "bg-accent text-accent-fg" : "bg-sunken text-fg")}>
                 {initials(member.name)}
               </span>
-              <span className="mt-3 block max-w-full truncate text-base font-bold">{member.name}</span>
-              <span className="mt-0.5 block max-w-full truncate text-sm text-fg-muted">{roleText(member.role)}</span>
+              <span className="mt-3 block max-w-full truncate text-base font-semibold short:mt-2">{member.name}</span>
+              <span className="block max-w-full truncate text-sm text-fg-3">{roleText(member.role)}</span>
             </button>
           </li>
         );
@@ -70,34 +68,40 @@ export function ProfileTiles({ people, selectedId, page, onChoose, onPage }: Pro
         // Back a page, for a team of more than two pages: More alone went
         // round the whole way to reach the page before.
         <li>
-          <button
-            type="button"
-            onClick={() => onPage(view.prev ?? 0)}
-            aria-label={`Previous profiles, page ${view.page} of ${view.pages}`}
-            className={cx(slot, "flex flex-col items-center pt-3 text-center outline-offset-4 outline-focus focus-visible:outline-2 2xl:pt-6")}
-          >
-            <span className="flex size-14 items-center justify-center rounded-round border border-line-strong bg-raised hover:bg-raised-high">
-              <ChevronLeftIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
-            </span>
-            <span className="mt-2.5 text-sm text-fg-muted">Back</span>
-          </button>
+          <PageCard word="Back" to={(view.prev ?? 0) + 1} of={view.pages} onClick={() => onPage(view.prev ?? 0)}>
+            <ChevronLeftIcon aria-hidden="true" size={22} strokeWidth={stroke.bold} />
+          </PageCard>
         </li>
       )}
       {view.hasMore && (
         <li>
-          <button
-            type="button"
-            onClick={() => onPage(view.next)}
-            aria-label={`More profiles, page ${view.page + 1} of ${view.pages}`}
-            className={cx(slot, "flex flex-col items-center pt-3 text-center outline-offset-4 outline-focus focus-visible:outline-2 2xl:pt-6")}
-          >
-            <span className="flex size-14 items-center justify-center rounded-round border border-line-strong bg-raised hover:bg-raised-high">
-              <ChevronRightIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
-            </span>
-            <span className="mt-2.5 text-sm text-fg-muted">More</span>
-          </button>
+          <PageCard word="More" to={view.next + 1} of={view.pages} onClick={() => onPage(view.next)}>
+            <ChevronRightIcon aria-hidden="true" size={22} strokeWidth={stroke.bold} />
+          </PageCard>
         </li>
       )}
     </ul>
+  );
+}
+
+/**
+ * More or Back, a card like the people beside it: the page it goes to is its
+ * second line, so it is as tall as theirs alone in a row, and its name for a
+ * screen reader is what is seen ("More profiles, Page 2 of 3").
+ */
+function PageCard({ word, to, of, onClick, children }: { word: string; to: number; of: number; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className={card}>
+      <span aria-hidden="true" className={cx(avatar, "bg-sunken text-fg")}>
+        {children}
+      </span>
+      <span className="mt-3 text-base font-semibold short:mt-2">
+        {word}
+        <span className="sr-only"> profiles,</span>
+      </span>
+      <span className="text-sm text-fg-3">
+        Page {to} of {of}
+      </span>
+    </button>
   );
 }

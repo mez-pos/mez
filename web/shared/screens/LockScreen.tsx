@@ -3,7 +3,6 @@
 // everyone; where they land after it depends on their role (ADR-148).
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { CircleHelpIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { StaffResponse } from "../api-types";
 import { formatWait } from "../auth/format";
@@ -14,9 +13,8 @@ import { applyPinKey, Button, EmptyState, InboxIcon, Logo, type NumKey } from ".
 import { keyFromKeyboard } from "../ui/numpad-keys";
 import { useClock } from "../use-clock";
 import { useStaffList } from "../use-staff-list";
-import { useServerVersion, useVenue } from "../use-venue";
-import { clockText } from "../venue-text";
-import { BrandPanel } from "./login/BrandPanel";
+import { useVenue, useVenueClock } from "../use-venue";
+import { headClock } from "../venue-text";
 import { LoginPad } from "./login/LoginPad";
 import { ProfileTiles } from "./login/ProfileTiles";
 import { minPin } from "./PinDots";
@@ -134,30 +132,28 @@ export function LockScreen() {
   };
 
   const notice = status.kind === "locked" && status.notice === "expired" ? "Your session ended. Sign in again to carry on." : null;
-  const clock = useClock(15_000);
+  const tick = useClock(15_000);
+  const venueClock = useVenueClock();
+  const clock = headClock(new Date(tick), venueClock);
   const venue = useVenue();
-  const version = useServerVersion();
 
+  // T02: the mark, the venue and the day, one question and the profiles on the
+  // canvas; the pad in a panel of its own, a rail's width, with the time over
+  // it. No brand panel, slogan or script: a screen staff use forty times a day.
   return (
-    <main className="flex min-h-screen bg-canvas text-fg">
-      <BrandPanel version={version} />
-
-      <section aria-labelledby="lock-title" className="relative flex min-w-0 flex-1 flex-col p-10 short:py-5 2xl:px-18 2xl:py-14">
-        {/* The script line sits beside the title, not over it: placed on top, it ran into the subtitle on a narrow column. */}
-        <div className="flex items-start justify-between gap-6">
-          <div className="min-w-0">
-            <Logo className="mb-6 h-10 short:mb-3 xl:hidden" />
-            <h1 id="lock-title" className="font-serif text-display leading-tight">
-              Staff login
-            </h1>
-            <p className="mt-2 text-lg text-fg-muted">Select your profile and enter your PIN</p>
-          </div>
-          <p aria-hidden="true" className="hidden shrink-0 text-right font-script text-total leading-tight text-fg-2 md:block">
-            Good Teams,
-            <br />
-            Great Service ♡
-          </p>
-        </div>
+    <main className="flex min-h-screen flex-col bg-canvas text-fg lg:flex-row">
+      <section aria-labelledby="lock-title" className="flex min-w-0 flex-1 flex-col p-8 short:p-5">
+        <header className="flex items-center justify-between gap-4">
+          <Logo className="h-9 short:h-7" />
+          <ConnectionIndicator />
+        </header>
+        <p className="mt-10 text-base text-fg-2 short:mt-5">
+          {venue?.name ? `${venue.name} · ` : ""}
+          {clock.date}
+        </p>
+        <h1 id="lock-title" className="mt-1 text-title leading-tight font-title">
+          Who&rsquo;s signing in?
+        </h1>
         {notice && (
           <p
             role="status"
@@ -170,30 +166,27 @@ export function LockScreen() {
         <p className="sr-only" aria-live="polite">
           {selected ? `${selected.name} is chosen. Enter your PIN.` : "Choose your profile."}
         </p>
+      </section>
 
-        <LoginPad
-          name={selected?.name ?? null}
-          length={pin.length}
-          disabled={locked || busy}
-          canSubmit={canSubmit}
-          busy={busy}
-          onKey={key}
-          onSubmit={() => void submit()}
-        />
-        <p role="alert" className="mt-2 min-h-6 text-base text-danger short:mt-1">
-          {error}
-          {locked && lockedUntil !== null && ` Try again in ${formatWait(lockedUntil - now)}.`}
-        </p>
-        <p className="flex items-center gap-2 text-sm text-fg-muted">
-          <CircleHelpIcon aria-hidden="true" size={17} />
-          Forgot your PIN? Ask a manager to reset it.
-        </p>
-
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-6 text-sm text-fg-muted short:pt-3">
-          <span>{venue?.name ?? ""}</span>
-          <ConnectionIndicator />
-          <span className="font-mono tabular-nums">{clockText(new Date(clock), venue?.timezone ?? null)}</span>
-        </footer>
+      <section aria-label="Your PIN" className="flex shrink-0 flex-col border-t border-line bg-raised p-8 short:p-5 lg:w-rail lg:border-t-0 lg:border-l">
+        <p className="self-end text-base font-semibold">{clock.time}</p>
+        <div className="mx-auto flex w-full max-w-120 flex-1 flex-col justify-center py-6 short:py-3">
+          <LoginPad
+            name={selected?.name ?? null}
+            length={pin.length}
+            disabled={locked || busy}
+            canSubmit={canSubmit}
+            busy={busy}
+            onKey={key}
+            onSubmit={() => void submit()}
+          />
+          <p role="alert" className="mt-2 min-h-6 text-center text-base text-danger short:mt-1">
+            {error}
+            {/* It ticks each second: said once with the error, not again at every tick. */}
+            {locked && lockedUntil !== null && <span aria-live="off"> Try again in {formatWait(lockedUntil - now)}.</span>}
+          </p>
+        </div>
+        <p className="text-center text-sm text-fg-3">Forgot your PIN? A manager resets it in the back office, under Staff.</p>
       </section>
     </main>
   );
@@ -208,17 +201,17 @@ interface StaffPickerProps {
 }
 
 function StaffPicker({ query, selected, page, onChoose, onPage }: StaffPickerProps) {
-  if (query.isPending) return <p className="mt-10 text-base text-fg-muted">Loading staff&hellip;</p>;
+  if (query.isPending) return <p className="mt-8 text-base text-fg-3">Loading staff&hellip;</p>;
   if (query.isError) {
     return (
-      <div role="alert" className="mt-10 flex max-w-md flex-col items-start gap-3">
+      <div role="alert" className="mt-8 flex max-w-md flex-col items-start gap-3">
         <p className="text-base text-danger">{unreachableMessage(window.location.host)}</p>
         <Button onClick={() => void query.refetch()}>Try again</Button>
       </div>
     );
   }
   if (query.data.length === 0) {
-    return <EmptyState icon={<InboxIcon />} line="Nobody can sign in here yet. Add staff in the back office." className="mt-10 items-start px-0 text-left" />;
+    return <EmptyState icon={<InboxIcon />} line="Nobody can sign in here yet. Add staff in the back office." className="mt-8 items-start px-0 text-left" />;
   }
   return <ProfileTiles people={query.data} selectedId={selected?.id ?? null} page={page} onChoose={onChoose} onPage={onPage} />;
 }

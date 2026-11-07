@@ -29,6 +29,19 @@ export function perPage(slots: number, count: number): number {
   return Math.ceil(count / besideOne) <= 2 ? besideOne : slots - 2;
 }
 
+/** How many rows of profile cards a page has (T02: eight people in two rows of four at 1366). */
+export const profileRows = 2;
+
+/**
+ * How many profiles a page shows when `across` cards fit in a row: the
+ * page is counted over both rows, More and Back each taking a card's place.
+ * A row of fewer than two cards (a phone held upright) shows four and wraps.
+ */
+export function profilesPerPage(across: number, count: number): number {
+  if (across < 2) return defaultPerPage;
+  return perPage(across * profileRows, count);
+}
+
 export interface TilePage<T> {
   /** The profiles to show, in the list's order. */
   shown: readonly T[];

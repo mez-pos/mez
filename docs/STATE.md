@@ -50,15 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 20e: Setup, the printer, mez Cloud, ready, and I had
-mez before (S4, S5)**, 2026-11-07 (ADR-495), which finished Task 20. The
-wizard's last steps and its way back for a venue that was on mez Cloud
-take the questions' titles, ink and choice cards; the address, codes and
-phone are in Geist. No retired role is left in `shared/screens/setup/`,
-and the kit's test holds it so; its paths for `shared/` outside the kit
-were wrong, so no folder there could be held before. Before it, **Phase
-19, Task 20d: Setup, the frame and the questions (S1, S2, S3)**,
-2026-11-07 (ADR-494).
+**Phase 19, Task 21a: Sign in and pair (T01, T02)**, 2026-11-07 (ADR-496).
+No brand panel, slogan or arch: the mark, the venue's name and the day,
+"Who's signing in?", the profiles as cards in two rows, the chosen one with
+the ink ring; the pad in a panel a rail wide with the chosen person over
+the dots. Pair beside three steps in the back office's words. Shared by
+the till and the back office; the kit's test holds all of `shared/screens/`
+clear. Before it, **Phase 19, Task 20e: Setup, the printer, mez Cloud,
+ready, and I had mez before (S4, S5)**, 2026-11-07 (ADR-495), which
+finished Task 20.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -73,18 +73,20 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 21a: Sign in and pair (T01, T02).** Task 21
-is split in three (sign in and pair; open the shift; and the close of the
-day, which was in no task); the phase file says why and what of the comps
-is not taken. No brand panel, slogan or arch: the mark, the venue's name,
-one question over the profiles as cards, the pad in its own panel, Login
-in ink; Pair as one question with where the code comes from. Shared by
-the till and the back office. `text-hero` retires with the login poster
-(tokens.md). Read the phase file's Task 21, `tokens.md`,
-`terminal-lock.md`, and the comps `#T01` and `#T02` in
+alongside: **Phase 19, Task 21b: Open the shift (T03).** The notes and
+coins counted in rows (the face, how many, what they come to), the opening
+float at the total's size and Open the shift with the figure in it, both
+in view at 768 without a scroll; the screen for someone who cannot open
+retuned; no leaf. The keypad only if it fits beside the rows at 1024; the
+boxes typed into stay either way. Not T03's comparison with last night's
+drawer: the count is blind (ADR-094). `OpenShiftScreen.tsx`,
+`ShiftNotOpen.tsx`, `ShiftStage.tsx`, `FloatCount.tsx` in
+`web/terminal/src/shift/`. Read the phase file's Task 21, `tokens.md`,
+`terminal-open-shift.md`, and the comp `#T03` in
 `new-claude-design/mez Terminal Floor and Shift.dc.html` (served, not
 opened as a file). Walk at 1024x768, 1366x768 and 1920x1080 on a demo
-venue (`mez setup -demo-menu`, which prints the staff PINs) in both apps.
+venue (`mez setup -demo-menu` prints the PINs; no shift is open on a new
+one), as a cashier and as a waiter, who cannot open.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed

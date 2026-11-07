@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 20e: Setup, the printer, mez Cloud, ready, and I had
+mez before (S4, S5)**, 2026-11-07 (ADR-495), which finished Task 20. The
+wizard's last steps and its way back for a venue that was on mez Cloud
+take the questions' titles, ink and choice cards; the address, codes and
+phone are in Geist. No retired role is left in `shared/screens/setup/`,
+and the kit's test holds it so.
+
 **Phase 19, Task 20d: Setup, the frame and the questions (S1, S2, S3)**,
 2026-11-07 (ADR-494). The wizard's head without its decorations, the
 welcome and each step's question at the title's size; done steps green

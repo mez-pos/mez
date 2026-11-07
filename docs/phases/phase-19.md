@@ -783,7 +783,7 @@ touches it builds that repository too.
   are 4 to 8, ADR-056); T03's "Matches the ₹3,500.00 left in last night"
   (the count is blind, ADR-094; the close says over or short only in its
   second step, once the count is in, as T17 draws it).
-  - [ ] **21a - Sign in and pair (T01, T02).** No brand panel, slogan,
+  - [x] **21a - Sign in and pair (T01, T02).** No brand panel, slogan,
     script line or arch: the mark, the venue's name and the day, one
     question ("Who's on the till?" on the till, the back office's own
     words there), the profiles as cards with their initials, name and
@@ -795,7 +795,15 @@ touches it builds that repository too.
     `BrandPanel.tsx` (gone), `ProfileTiles.tsx`, `LoginPad.tsx`,
     `PairScreen.tsx`, in both apps. Nothing scrolls at 1024x768, 1366x768
     or 1920x1080. With it the kit's test holds `shared/screens/login/`
-    clear.
+    clear. **Done 2026-11-07 (ADR-496).** One question for every app,
+    "Who's signing in?" (the screen signs in a waiter's tablet and the back
+    office too); the profiles as cards in two rows (`profilesPerPage`,
+    tested), the chosen one with the ink ring; the pad a rail wide with the
+    chosen person over the dots and the time over it; Pair beside its three
+    steps, the code's hint as the server reads it (O as 0, I or L as 1).
+    The version went with the brand panel (the till's foot and Settings say
+    it). `NoVenueScreen.tsx` came along, and the kit's test holds all of
+    `shared/screens/`. Nothing scrolls at the three sizes, in either app.
   - [ ] **21b - Open the shift (T03).** The notes and coins counted in
     rows (the face, how many, what they come to), the opening float at the
     total's size and Open the shift with the figure in it, both in view at

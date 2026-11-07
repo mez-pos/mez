@@ -3,7 +3,7 @@
 The sign-in screen everyone starts a shift on, and before it the pairing
 screen a device sees once. Rebuilt from D01 in the rebuild's Task 2 (ADR-148).
 The same two screens serve the back office: `web/shared/screens/LockScreen.tsx`
-with `login/BrandPanel.tsx`, `ProfileTiles.tsx` and `LoginPad.tsx`, and
+with `login/ProfileTiles.tsx` and `LoginPad.tsx` (the brand panel went in Phase 19 Task 21a), and
 `PairScreen.tsx`.
 
 ## Purpose
@@ -13,60 +13,59 @@ plainly when that cannot happen, and send them on to their own work.
 
 ## Layout
 
-**Staff login**, two columns from 1280px wide and one under it; nothing
-scrolls at 1024x768 or 1366x768:
+**Staff login** (T02; Phase 19 Task 21a, ADR-496), two columns from 1024px
+wide and one under it, on the canvas; nothing scrolls at 1024x768,
+1366x768 or 1920x1080. No brand panel, slogan, script line or arch: a
+screen staff use forty times a day carries the mark, the venue's name, the
+profiles and the pad, and nothing else.
 
-- **Left, 46% wide, on the sunken ground** (`BrandPanel`), from 1280px wide:
-  the logo, "Good food brings people together" in small caps, "Great Food /
-  Brighter Days" in the serif, a script line under it, and along the foot the
-  server's version ("mez v1.0.0") and a second small-caps line. A pale arch
-  sits behind and runs to the panel's foot, however tall. It is decoration,
-  hidden from a screen reader, and hidden altogether under 1280px: on a 1024
-  tablet it took half the screen, More wrapped to a second row and the foot
-  needed a scroll (ADR-381, TILL-6).
-- **Right, the rest** (the whole screen under 1280px):
-  - Along the top, the title on the left and a script line on the right
-    ("Good Teams, Great Service"), from 768px wide. The script sits beside
-    the title, never over it.
-  - The logo above the title, only where the left panel is hidden.
-  - **Staff login** in the serif, and "Select your profile and enter your PIN".
+- **Left, the rest of the width:**
+  - Along the top, the mark and the connection indicator.
+  - The venue's name and the day, from the venue's clock ("Corner Cafe ·
+    Sat 7 Nov"; between midnight and the day start, the trading day still
+    running), over **Who's signing in?** at the title's size and weight.
+    The same question on the till, a waiter's tablet and the back office.
   - A notice, when the last session ended on its own.
-  - **The profiles** (`ProfileTiles`): as many to a page as one row holds,
-    never a fixed count (ADR-255, TILL-21). The row's width is measured and
-    counted in slots, every tile, Back and More one slot wide. Everyone shows
-    when everyone fits. Otherwise a page keeps one slot for More or Back when
-    there are two pages, and two when there are more. Each profile is a round
-    avatar with the person's initials, their name, and their role under it.
-    The chosen one has the terracotta ring and tint. A round **More** follows
-    the last profile and goes to the next page, round to the first; on the
-    second of two pages only **Back** shows, since More would go to the same
-    page. A row too narrow for a profile, Back and More (a phone held
-    upright) keeps four to a page and wraps.
-  - **The pad** (`LoginPad`), 30rem at most: a well with the chosen person's
-    name at its left ("Choose a profile" before anyone is) and the PIN dots in
-    its middle; under it a 3 by 4 grid of keys: 1 to 9, delete, 0, and the
-    green **Login** with its arrow as the twelfth key. The keys are live
-    before a name is chosen: one pressed says "Tap your name first." on the
-    error line (TILL-22, ADR-381, ADR-393).
-  - The error line, always reserved.
-  - "Forgot your PIN? Ask a manager to reset it."
-  - **The foot:** the venue's name, the connection indicator, and the venue's
-    date and time.
+  - **The profiles** (`ProfileTiles`): a card for each person, their
+    initials in a round, their name and their role under it, in two rows,
+    as many to a page as two rows hold (`profilesPerPage`, tested; never a
+    fixed count, ADR-255). A row is measured and counted in cards, More and
+    Back a card each. Everyone shows when everyone fits; otherwise a page
+    keeps one card for More or Back over two pages, two over more. The
+    chosen one has the ink ring inside its edge and its initials filled in
+    ink. **More** goes to the next page, round to the first; on the second
+    of two pages only **Back** shows. A row of fewer than two cards (a
+    phone held upright) shows four to a page and wraps.
+- **Right, a panel a rail wide** (`w-rail`: 320 at 1024, 355 at 1366, 400
+  at 1920), on the raised ground with a hairline; under 1024 it is under
+  the profiles:
+  - The venue's time at the top right.
+  - **The pad** (`LoginPad`): the chosen person's initials in an ink round
+    over their name and "Enter your PIN" ("Choose your profile" and "Then
+    enter your PIN here" before anyone is, the round sunken and empty, so
+    nothing moves), the PIN's dots, then a 3 by 4 grid of keys: 1 to 9,
+    delete, 0, and **Login** in ink with its arrow as the twelfth key. The
+    keys are live before a name is chosen: one pressed says "Tap your name
+    first." on the error line (TILL-22, ADR-381, ADR-393).
+  - The error line, always reserved, under the pad.
+  - "Forgot your PIN? A manager resets it in the back office, under Staff."
+    at the foot.
 
-At **1024x768** the right column is the whole screen: the logo, the title,
-one row of up to eight profiles, the pad, the error line, the help line and
-the foot, without a scroll. At **1366x768** it sits beside the brand panel
-and its row holds five. Under 820px high (`short:`) the padding, the space
-above the profiles, the pad, the error line and the foot, and the gaps
-between the keys (to the 8px two targets need) step down; no text changes
-size. A notice of an ended session costs about 50px more: at 1024x768 it
-pushes the foot below the fold, never the pad or the error line.
+Under 820px high (`short:`) the padding, the space above the profiles,
+the cards' padding and the pad's round step down; no text changes size.
+The server's version is not on this screen: the till's foot and the back
+office's Settings say it.
 
-**Pair**, one centred column, 28rem: the logo, the trail (`TERMINAL ·
-PAIRING`), "Pair this terminal" in the serif, where a code comes from (a
-manager, in the back office under Devices) and how long it lasts, a notice if the device was just unpaired, the code field (the numeral
-face, 20px, `XXXX-XXXX`), the error line, **Pair**, and the server's address.
-The words follow the app: terminal, back office, kitchen display.
+**Pair** (T01): the mark and the server along the top; then, side by side
+from 1024 wide, **Pair this terminal** (back office, kitchen display) with
+"It needs a code from the back office, once." and three numbered steps in
+the back office's own words ("In the back office, open Devices.", "Choose
+Pair a device, pick what this device is, and Make a code.", "Type its eight
+characters here. A code works once, for 10 minutes."); and a card with a
+notice if the device was just unpaired, the code field in Geist (20px,
+letter-spaced, `XXXX-XXXX`), "Letters and numbers. O is read as 0, and I or
+L as 1." (the server reads them so, `id.Normalize`), the error line, and
+**Pair** in ink at the charge size.
 
 ## Data
 
@@ -150,11 +149,25 @@ Departures:
 - **No illustration.** The design's chef at the pass and the dark script card
   beside it are placeholders for artwork that does not exist.
 - **Login is the twelfth key**, where the design has Clear: delete is enough
-  for eight digits.
+  for eight digits. T02 signs in on the fourth digit; with PINs of 4 to 8
+  (ADR-056) Login is pressed.
 - **A connection indicator in the foot.** The design has none here, but a PIN
   refused by a server that is not there reads as a wrong PIN otherwise.
-- **Pair is ours.** The design draws no pairing. While the venue is not made
+- **Pair was ours** until T01 drew it, which Phase 19 Task 21a follows but
+  for its six boxes: the code is eight characters in one field. While the venue is not made
   (`GET /api/v1/setup` says `needed`) Pair has no code field: the terminal
   on the server's own machine goes to the wizard (`setup-wizard.md`), the
   back office there links to it, and any other device is told to go to that
   computer, with Check again.
+
+**The second language** (`new-claude-design/mez Terminal Floor and Shift.dc.html`,
+T01 and T02; Phase 19 Task 21a, ADR-496). Taken: no brand panel, one
+question, the profiles as cards in two rows, the pad in its own panel with
+the chosen person over the dots, the time over the pad; Pair as one
+question with where the code comes from, and the form on a card. Not
+taken: "Signed in today" on a card (the list says nothing of who signed in
+today), the line on who opened the shift and with what float (a screen
+anyone can read says nothing of the drawer), signing in on the fourth
+digit (above), the till's name beside the connection (the device's name is
+not the sign-in's to say), and "Who's on the till?" (the same screen signs
+in a waiter's tablet and the back office).

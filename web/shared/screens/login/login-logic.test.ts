@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPerPage, pageOf, perPage, slotsAcross, tilePage } from "./login-logic";
+import { defaultPerPage, pageOf, perPage, profilesPerPage, slotsAcross, tilePage } from "./login-logic";
 
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `stf_${i + 1}` }));
 
@@ -114,5 +114,29 @@ describe("perPage", () => {
         }
       }
     }
+  });
+});
+
+describe("profilesPerPage", () => {
+  // T02: the profiles are cards in two rows, More and Back taking a card's
+  // place, so a page is counted over both rows.
+  it("shows everyone when both rows hold them", () => {
+    for (const [across, count] of [
+      [4, 8],
+      [3, 5],
+    ] as const) {
+      const page = tilePage(people(count), 0, profilesPerPage(across, count));
+      expect([page.shown.length, page.hasMore]).toEqual([count, false]);
+    }
+  });
+
+  it("keeps a card for More over two pages, and two over more", () => {
+    expect(profilesPerPage(4, 9)).toBe(7);
+    expect(profilesPerPage(3, 12)).toBe(4);
+  });
+
+  it("falls back to four where a row holds less than two cards", () => {
+    expect(profilesPerPage(1, 9)).toBe(defaultPerPage);
+    expect(profilesPerPage(0, 9)).toBe(defaultPerPage);
   });
 });

@@ -13,7 +13,7 @@ import { pairingError } from "../auth/messages";
 import { linkedCode } from "../auth/pairing-link";
 import type { AppKind } from "../auth/storage";
 import { useAuth, useAuthStore } from "../auth/use-auth";
-import { Button, Logo, Meta } from "../ui";
+import { Button, buttonClass, Logo, Meta } from "../ui";
 import { setupPath } from "./setup/setup-path";
 import { useSetupStatus } from "./setup/use-setup-status";
 import { Splash } from "./Splash";
@@ -53,9 +53,9 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6 text-fg">
       <div className="flex w-full max-w-md flex-col gap-6">
         <div>
-          <Logo className="mb-6 h-12" />
+          <Logo className="mb-6 h-9" />
           <Meta items={["First run"]} />
-          <h1 className="mt-3 font-serif text-total">This venue is not set up yet</h1>
+          <h1 className="mt-3 text-title leading-tight font-title">This venue is not set up yet</h1>
           <p className="mt-3 text-base text-fg-2">
             {here
               ? "It takes a few minutes, and it is done once, here."
@@ -64,10 +64,8 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
         </div>
         {here ? (
           // A plain link: the wizard is the terminal's, outside this app's own routes.
-          <a
-            href={setupPath}
-            className="inline-flex min-h-tap items-center justify-center rounded-pill bg-accent px-5 text-base font-semibold text-accent-fg shadow-action outline-offset-2 outline-focus hover:bg-accent-hover focus-visible:outline-2"
-          >
+          // A link that must look like a Button wears its classes (ADR-406).
+          <a href={setupPath} className={buttonClass("primary")}>
             Set up this venue
           </a>
         ) : (
@@ -80,6 +78,13 @@ function NotSetUp({ here, onCheck }: { here: boolean; onCheck: () => void }) {
     </main>
   );
 }
+
+/** Where a code comes from, in the back office's own words (DevicesScreen, DeviceModals). */
+const pairSteps = [
+  "In the back office, open Devices.",
+  "Choose Pair a device, pick what this device is, and Make a code.",
+  "Type its eight characters here. A code works once, for 10 minutes.",
+] as const;
 
 function PairForm({ app }: { app: AppKind }) {
   const status = useAuth();
@@ -120,65 +125,82 @@ function PairForm({ app }: { app: AppKind }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the first draw only
   }, []);
 
+  // T01: one question, where the code comes from in the back office's own
+  // words, and the form on a card beside it from 1024 wide.
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas p-6 text-fg">
-      <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-6" noValidate>
+    <main className="flex min-h-screen flex-col bg-canvas p-6 text-fg md:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <Logo className="h-9" />
+        <Meta items={["Server", host]} />
+      </header>
+      <div className="m-auto grid w-full max-w-4xl items-center gap-8 py-8 lg:grid-cols-2 lg:gap-12">
         <div>
-          <Logo className="mb-6 h-12" />
-          <Meta items={[appNames[app], "Pairing"]} />
-          <h1 className="mt-3 font-serif text-total">Pair this {appNames[app]}</h1>
-          <p className="mt-3 text-base text-fg-2">
-            Enter the eight-character code a manager gives you. They make one in the back office, under Devices. A code lasts 10 minutes and works once.
-          </p>
+          <h1 className="text-title leading-tight font-title">Pair this {appNames[app]}</h1>
+          <p className="mt-2 text-base text-fg-2">It needs a code from the back office, once.</p>
+          {/* role="list": with no list style, Safari's VoiceOver stops calling it a list. */}
+          <ol role="list" className="mt-6 flex flex-col gap-4">
+            {pairSteps.map((step, i) => (
+              <li key={step} className="flex items-start gap-3 text-base">
+                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{step}</span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        {notice && (
-          <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-base text-chip-warning-fg">
-            {notice}
-            {back && (
-              <>
-                {" "}
-                <a href={back} className="font-semibold underline underline-offset-2">
-                  Back to mez Cloud
-                </a>
-              </>
-            )}
+        <form onSubmit={submit} className="flex flex-col gap-5 rounded-card border border-line bg-raised p-6 shadow-card" noValidate>
+          {notice && (
+            <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-base text-chip-warning-fg">
+              {notice}
+              {back && (
+                <>
+                  {" "}
+                  <a href={back} className="font-semibold underline underline-offset-2">
+                    Back to mez Cloud
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+
+          <label className="flex flex-col gap-2">
+            <span className="text-base font-semibold">Pairing code</span>
+            <input
+              value={code}
+              onChange={(event) => {
+                setCode(formatPairingCode(event.target.value));
+                setError(null);
+              }}
+              placeholder="XXXX-XXXX"
+              autoComplete="one-time-code"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              aria-invalid={error !== null}
+              aria-describedby={error ? "pair-error pair-hint" : "pair-hint"}
+              className={cx(fieldClass, "h-14 px-4 text-center text-xl tracking-widest uppercase")}
+              autoFocus
+            />
+          </label>
+          {/* The server reads them so (internal/domain/id, Normalize): a code read aloud survives. */}
+          <p id="pair-hint" className="-mt-3 text-sm text-fg-3">
+            Letters and numbers. O is read as 0, and I or L as 1.
           </p>
-        )}
 
-        <label className="flex flex-col gap-2">
-          <span className="text-base font-semibold">Pairing code</span>
-          <input
-            value={code}
-            onChange={(event) => {
-              setCode(formatPairingCode(event.target.value));
-              setError(null);
-            }}
-            placeholder="XXXX-XXXX"
-            autoComplete="one-time-code"
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            aria-invalid={error !== null}
-            aria-describedby={error ? "pair-error" : undefined}
-            className={cx(fieldClass, "h-14 px-4 text-center font-mono text-xl tracking-widest uppercase")}
-            autoFocus
-          />
-        </label>
+          {error && (
+            <p id="pair-error" role="alert" className="text-base text-danger">
+              {error}
+            </p>
+          )}
 
-        {error && (
-          <p id="pair-error" role="alert" className="text-base text-danger">
-            {error}
-          </p>
-        )}
-
-        <Button type="submit" variant="primary" disabled={!ready} className="w-full">
-          {busy ? "Pairing\u2026" : "Pair"}
-        </Button>
-
-        <Meta items={["Server", host]} />
-      </form>
+          <Button type="submit" variant="primary" size="charge" disabled={!ready} className="w-full">
+            {busy ? "Pairing\u2026" : "Pair"}
+          </Button>
+        </form>
+      </div>
     </main>
   );
 }

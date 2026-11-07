@@ -36,9 +36,9 @@ export function NoVenueScreen() {
     <main className="flex min-h-screen items-center justify-center bg-canvas p-6 text-fg">
       <div className="flex w-full max-w-md flex-col gap-6">
         <div>
-          <Logo className="mb-6 h-12" />
+          <Logo className="mb-6 h-9" />
           <Meta items={["Waiting for the venue"]} />
-          <h1 className="mt-3 font-serif text-total">This computer has no venue yet</h1>
+          <h1 className="mt-3 text-title leading-tight font-title">This computer has no venue yet</h1>
           <p className="mt-3 text-base text-fg-2" role="status">
             mez is running there, and the venue is still to be set up or brought back. This device keeps its pairing. It carries on by itself when the venue is
             there.

@@ -1,6 +1,8 @@
-// The PIN and the keypad of the sign-in screen (D01): dots in a well, the
-// kit's keypad at its sign-in size, and the green Login as the twelfth key
-// where a Clear would be (TECH-23, ADR-406: one keypad). Keys report
+// The PIN and the keypad of the sign-in screen (T02): whose PIN it is, their
+// initials over their name, the dots, the kit's keypad at its sign-in size,
+// and Login in ink as the twelfth key where a Clear would be (TECH-23,
+// ADR-406: one keypad). Not T02's sign-in on the fourth digit: a PIN is 4 to
+// 8 digits (ADR-056), so Login is pressed. Keys report
 // themselves; the screen owns what is typed and what Login does. Keys are
 // 76px on a tall screen and shrink with its height, never below the 48px a
 // thumb needs (ADR-014).
@@ -9,6 +11,7 @@
 // `short:`, and would otherwise win over it on a 768 screen.
 
 import { ArrowRightIcon } from "lucide-react";
+import { initials } from "../../auth/format";
 import { cx } from "../../ui/cx";
 import { focusButton } from "../../ui/focus";
 import { NumPad } from "../../ui/NumPad";
@@ -32,12 +35,23 @@ interface LoginPadProps {
 export function LoginPad({ name, length, disabled, canSubmit, busy, onKey, onSubmit }: LoginPadProps) {
   const slots = Math.max(minPin, length);
   return (
-    <div className="mt-12 w-full max-w-120 [@media(min-height:821px)_and_(max-height:900px)]:mt-6 short:mt-4">
-      <div className="relative flex h-[clamp(3rem,6.7vh,4.5rem)] items-center justify-center gap-5.5 rounded-card bg-sunken">
-        <span className="absolute left-5 max-w-[30%] truncate text-sm font-semibold text-fg-2">{name ?? "Choose a profile"}</span>
-        <span role="img" aria-label={`${length} of ${slots} digits entered`} className="flex gap-5.5">
+    <div className="w-full">
+      <div className="flex flex-col items-center text-center">
+        {/* The same mark as the chosen card's; a sunken round before anyone is chosen, so nothing moves. */}
+        <span
+          aria-hidden="true"
+          className={cx(
+            "flex size-14 items-center justify-center rounded-round text-xl font-semibold short:size-11",
+            name ? "bg-accent text-accent-fg" : "bg-sunken text-fg-3",
+          )}
+        >
+          {name ? initials(name) : ""}
+        </span>
+        <p className="mt-3 max-w-full truncate text-xl font-title short:mt-2">{name ?? "Choose your profile"}</p>
+        <p className="text-sm text-fg-3">{name ? "Enter your PIN" : "Then enter your PIN here"}</p>
+        <span role="img" aria-label={`${length} of ${slots} digits entered`} className="mt-4 flex h-4 items-center gap-4 short:mt-3">
           {Array.from({ length: slots }, (_, i) => (
-            <span key={i} className={cx("size-4 rounded-round", i < length ? "bg-accent" : "bg-line-strong")} />
+            <span key={i} className={cx("size-3.5 rounded-round", i < length ? "bg-accent" : "border-2 border-fg-3")} />
           ))}
         </span>
       </div>
@@ -54,9 +68,9 @@ export function LoginPad({ name, length, disabled, canSubmit, busy, onKey, onSub
             disabled={!canSubmit}
             onClick={onSubmit}
             className={cx(
-              "flex h-[clamp(3rem,7vh,4.75rem)] items-center justify-center gap-2.5 rounded-card bg-accent text-lg font-semibold text-accent-fg shadow-action",
+              "flex h-[clamp(3rem,7vh,4.75rem)] items-center justify-center gap-2.5 rounded-button bg-accent text-lg font-semibold text-accent-fg",
               focusButton,
-              "transition-colors hover:bg-accent-hover disabled:opacity-50 disabled:shadow-none disabled:hover:bg-accent",
+              "transition-colors hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent",
             )}
           >
             {busy ? "Signing in" : "Login"}
