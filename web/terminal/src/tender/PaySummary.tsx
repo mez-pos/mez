@@ -3,15 +3,21 @@
 // the two things that can still change the bill: a discount and a note. The
 // totals and the payments are pinned at the foot, as the order rail's are, so
 // the balance never scrolls away; the lines scroll above them (ADR-381).
+//
+// Below 900px wide, a tablet held upright (Phase 19 Task 22b3), it folds into
+// a strip above the payment, so the amount and the pad have the width: the
+// way back, where the order is, and its count and total on a button that
+// opens the lines, the discount and the note, and the totals under it.
 
-import { ArrowLeftIcon, FileTextIcon, TagIcon, UsersIcon, UtensilsIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronDownIcon, FileTextIcon, TagIcon, UsersIcon, UtensilsIcon } from "lucide-react";
+import { useId, useState } from "react";
 import type { OrderResponse, TenderResponse } from "../../../shared/api-types";
 import { Button, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { useVenueClock } from "../../../shared/use-venue";
 import { ticketName } from "../bills/orders-logic";
 import { OrderTotals } from "../register/OrderTotals";
-import { guestsText, serviceLabels } from "../register/rail-logic";
+import { guestsText, itemsText, serviceLabels } from "../register/rail-logic";
 import { methodNames } from "./tender-logic";
 
 interface PaySummaryProps {
@@ -23,13 +29,17 @@ interface PaySummaryProps {
   onDiscount: (() => void) | null;
   onNote: (() => void) | null;
   onBack: () => void;
+  /** Below 900px: a strip above the payment, not a column beside it. */
+  folded?: boolean;
 }
 
-export function PaySummary({ order, title, busy, onDiscount, onNote, onBack }: PaySummaryProps) {
+export function PaySummary(props: PaySummaryProps) {
+  return props.folded ? <SummaryStrip {...props} /> : <SummaryColumn {...props} />;
+}
+
+function SummaryColumn({ order, title, busy, onDiscount, onNote, onBack }: PaySummaryProps) {
   const { timezone } = useVenueClock();
   const guests = guestsText(order.covers);
-  const payments = order.tenders.filter((t) => t.status !== "voided");
-  const lines = order.lines.filter((l) => l.status !== "voided");
 
   return (
     <aside aria-label="Order" className="flex w-rail shrink-0 flex-col border-r border-line bg-chrome">
@@ -60,57 +70,130 @@ export function PaySummary({ order, title, busy, onDiscount, onNote, onBack }: P
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 short:pb-3">
-        <ol aria-label="Items">
-          {lines.map((line) => (
-            <li key={line.id} className="flex items-start gap-3 border-b border-line-soft py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold">{line.name}</span>
-                {line.modifiers && line.modifiers.length > 0 && (
-                  <span className="block text-sm text-fg-muted">{line.modifiers.map((m) => m.name).join(", ")}</span>
-                )}
-                {line.status === "comped" && <span className="block text-sm text-fg-muted">Comped</span>}
-              </span>
-              <span className="font-mono text-base tabular-nums text-fg-2">×{line.qty}</span>
-              <Money amount={line.gross} className={cx("min-w-18 font-semibold", line.status === "active" ? "text-fg-heading" : "text-fg-muted")} />
-            </li>
-          ))}
-        </ol>
-
-        {(onDiscount || onNote) && (
-          <div className="mt-5 grid gap-2.5 short:mt-3">
-            {onDiscount && (
-              <Button disabled={busy} onClick={onDiscount} className="w-full justify-start">
-                <TagIcon aria-hidden="true" size={17} />
-                Add discount
-              </Button>
-            )}
-            {onNote && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={onNote}
-                className="flex min-h-tap w-full items-center gap-2.5 rounded-pill bg-raised-high px-5 text-left text-base text-fg-muted outline-offset-2 outline-focus hover:bg-sunken focus-visible:outline-2 disabled:opacity-40"
-              >
-                <FileTextIcon aria-hidden="true" size={17} />
-                Add order note
-              </button>
-            )}
-          </div>
-        )}
+        <Lines order={order} />
+        <Changes busy={busy} onDiscount={onDiscount} onNote={onNote} />
       </div>
 
       <footer className="shrink-0 border-t border-line px-5 pb-4 pt-3 short:pb-3">
-        <OrderTotals order={order} currency={order.currency} />
-        {payments.length > 0 && (
-          // A bill split many ways scrolls its payments here rather than push the lines off.
-          <ol aria-label="Payments taken" className="mt-3 max-h-40 overflow-y-auto border-t border-line pt-2">
-            {payments.map((t) => (
-              <PaymentRow key={t.id} tender={t} />
-            ))}
-          </ol>
-        )}
+        <Totals order={order} />
       </footer>
     </aside>
+  );
+}
+
+/** Upright (Task 22b3): one row above the payment, the order behind its button. */
+function SummaryStrip({ order, title, busy, onDiscount, onNote, onBack }: PaySummaryProps) {
+  const { timezone } = useVenueClock();
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  const about = [title !== serviceLabels[order.service] ? serviceLabels[order.service] : null, guestsText(order.covers), ticketName(order, timezone)]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <section aria-label="Order" className="shrink-0 border-b border-line bg-chrome px-4 py-3">
+      <div className="flex items-center gap-3">
+        <Button disabled={busy} onClick={onBack} className="shrink-0">
+          <ArrowLeftIcon aria-hidden="true" size={18} />
+          Back to order
+        </Button>
+        <div className="min-w-0 flex-1 leading-tight">
+          <h1 className="truncate text-xl font-semibold">{title}</h1>
+          <p className="truncate text-sm text-fg-muted">{about}</p>
+        </div>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={() => setOpen((o) => !o)}
+          className="flex min-h-tap shrink-0 items-center gap-2 rounded-button border border-line bg-raised px-4 text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+        >
+          {/* Heard as "Order: 2 items, ₹200.00": what it opens, then what it says. */}
+          <span className="sr-only">Order: </span>
+          <span className="text-fg-2">
+            {itemsText(order.lines)} <span aria-hidden="true">·</span>
+          </span>
+          <Money amount={order.totals.total} className="font-semibold" />
+          <ChevronDownIcon aria-hidden="true" size={18} className={cx("text-fg-3 transition-transform", open && "rotate-180")} />
+        </button>
+      </div>
+      {open && (
+        // Under the strip, never over the pad: it scrolls on its own past 40% of the screen.
+        <div id={bodyId} className="mt-3 max-h-[40dvh] overflow-y-auto">
+          <Lines order={order} />
+          <Changes busy={busy} onDiscount={onDiscount} onNote={onNote} />
+          <div className="mt-3 border-t border-line pt-3">
+            <Totals order={order} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Lines({ order }: { order: OrderResponse }) {
+  return (
+    <ol aria-label="Items">
+      {order.lines
+        .filter((l) => l.status !== "voided")
+        .map((line) => (
+          <li key={line.id} className="flex items-start gap-3 border-b border-line-soft py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block text-base font-bold">{line.name}</span>
+              {line.modifiers && line.modifiers.length > 0 && (
+                <span className="block text-sm text-fg-muted">{line.modifiers.map((m) => m.name).join(", ")}</span>
+              )}
+              {line.status === "comped" && <span className="block text-sm text-fg-muted">Comped</span>}
+            </span>
+            <span className="font-mono text-base tabular-nums text-fg-2">×{line.qty}</span>
+            <Money amount={line.gross} className={cx("min-w-18 font-semibold", line.status === "active" ? "text-fg-heading" : "text-fg-muted")} />
+          </li>
+        ))}
+    </ol>
+  );
+}
+
+/** The two things that can still change the bill. */
+function Changes({ busy, onDiscount, onNote }: Pick<PaySummaryProps, "busy" | "onDiscount" | "onNote">) {
+  if (!onDiscount && !onNote) return null;
+  return (
+    <div className="mt-5 grid gap-2.5 short:mt-3">
+      {onDiscount && (
+        <Button disabled={busy} onClick={onDiscount} className="w-full justify-start">
+          <TagIcon aria-hidden="true" size={17} />
+          Add discount
+        </Button>
+      )}
+      {onNote && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onNote}
+          className="flex min-h-tap w-full items-center gap-2.5 rounded-pill bg-raised-high px-5 text-left text-base text-fg-muted outline-offset-2 outline-focus hover:bg-sunken focus-visible:outline-2 disabled:opacity-40"
+        >
+          <FileTextIcon aria-hidden="true" size={17} />
+          Add order note
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** What the bill comes to, and what has been paid of it. */
+function Totals({ order }: { order: OrderResponse }) {
+  const payments = order.tenders.filter((t) => t.status !== "voided");
+  return (
+    <>
+      <OrderTotals order={order} currency={order.currency} />
+      {payments.length > 0 && (
+        // A bill split many ways scrolls its payments here rather than push the lines off.
+        <ol aria-label="Payments taken" className="mt-3 max-h-40 overflow-y-auto border-t border-line pt-2">
+          {payments.map((t) => (
+            <PaymentRow key={t.id} tender={t} />
+          ))}
+        </ol>
+      )}
+    </>
   );
 }
 

@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 22b2: The register upright**, 2026-11-07 (ADR-501).
+Below 900px the menu takes the width and the order is a bar at the foot,
+the order's button (count and what it comes to), Print, Send and Pay,
+that opens the rail as a sheet from the right; the waiter's the same with
+Save and Send to kitchen. `upright:` in `tokens.css`, its twin in
+`widths.ts`.
+
 **Phase 19, Task 22b1: The top bar and the one line**, 2026-11-07
 (ADR-500). The till's and the waiter's bar give way in nine measured
 steps until they fit (`bar-fit.ts`, `fit-<step>:` variants): it ran

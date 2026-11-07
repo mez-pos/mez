@@ -902,10 +902,17 @@ touches it builds that repository too.
     and all 18 dishes; a line's sheet, the note and Send walked from the
     bar and the sheet; 1280x800 and 1024x768 unchanged. The waiter's table
     and bill fit at 800: nothing to note.
-  - [ ] **22b3 - The tender upright.** Below 900px the order's summary
+  - [x] **22b3 - The tender upright.** Below 900px the order's summary
     folds above, the amount over the pad, the tips at their full size;
     cash, card, UPI and split each walked at 800x1280 to the paid panel,
-    and at 1280x800.
+    and at 1280x800. **Done 2026-11-07 (ADR-502).** `PaySummary` folds to
+    a strip (Back to order, where the order is, and its count and total on
+    a button that opens the lines, discount, note and totals); the entry
+    grid is one column, the pad under the amount and the tip at its widest;
+    paid, the invoice and the paid panel share a row under the strip. At
+    800x1280 cash, card, UPI and an equal split reached the paid panel
+    with nothing past the edge and nothing to scroll, the tips 186px wide
+    (33 before); 1280x800 as before.
   - [ ] **22b4 - The tables and the kitchen upright.** Below 900px the
     tables open on the list (the plan still a choice) and the table's
     panel opens across the list; the kitchen board runs two columns with

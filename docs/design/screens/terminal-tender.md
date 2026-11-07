@@ -191,6 +191,28 @@ columns scroll above the foot.
   kitchen with the payment"; on a table's ticket a warning in the warning
   tint, "2 items have not gone to the kitchen", with **Send now** (48px).
 
+### Upright, below 900px
+
+A 10-inch tablet held upright (800x1280; tokens.md, Orientation; Phase 19
+Task 22b3, ADR-502). The order's column would leave the payment 448px
+beside it (its tips 33px wide at 800), so it folds:
+
+- **The order is a strip above the payment** (`PaySummary` folded): **Back
+  to order**; where it is ("Takeaway", or "Table T4") over one line, how it
+  is served when the title does not say it, the guests and the ticket's
+  name; and a button, "2 items · ₹200.00" with a chevron, which opens the
+  lines, **Add discount** and **Add order note**, and the totals and the
+  payments taken under the strip (it scrolls on its own past 40% of the
+  screen). The Split tab hides it, as it hides the column.
+- **The payment tab stacks:** the amount, its quick amounts and the tip row
+  across the width (the tips 186px each at 800), and the pad under them,
+  no wider than its widest beside them (27.5rem). The foot is where it is.
+  Nothing scrolls at 800x1280 on Cash, Card, UPI or a share of a split.
+- **Paid:** the strip on top, and the invoice and the paid panel side by
+  side under it.
+
+At 900px and wider nothing changes.
+
 ## Data
 
 - The order is the one in front (`useTicket()`), key `["order", id]`, redrawn

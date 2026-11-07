@@ -50,13 +50,12 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 22b2: The register upright**, 2026-11-07 (ADR-501).
-Below 900px the menu takes the width and the order is a bar at the foot,
-the order's button (count and what it comes to), Print, Send and Pay,
-that opens the rail as a sheet from the right; the waiter's the same with
-Save and Send to kitchen. `upright:` in `tokens.css`, its twin in
-`widths.ts`. Before it, **Phase 19, Task 22b1: The top bar and the one
-line**, 2026-11-07 (ADR-500).
+**Phase 19, Task 22b3: The tender upright**, 2026-11-07 (ADR-502). Below
+900px the order's column folds to a strip above the payment (Back to
+order, where it is, its count and total opening the rest), the pad stands
+under the amount and the tip, and the paid panel shares a row with the
+invoice. Before it, **Phase 19, Task 22b2: The register upright**,
+2026-11-07 (ADR-501).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -71,14 +70,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 22b3: The tender upright.** Task 22b
-(portrait, `tokens.md` Orientation) is split in five; 22b1 (the top bar,
-the one line) and 22b2 (the register) are done. 22b3: below 900px the
-order's summary folds above, the amount over the pad, the tips at their
-full size (33px wide at 800 today); cash, card, UPI and split each walked
-at 800x1280 to the paid panel, and at 1280x800. Use `upright:` for a
-look and `useUpright()` (`widths.ts`) where what is drawn changes. Then
-22b4 the tables and the kitchen, 22b5 the Android app turned in the hand.
+alongside: **Phase 19, Task 22b4: The tables and the kitchen upright.**
+Task 22b (portrait, `tokens.md` Orientation) is split in five; 22b1 to
+22b3 are done (the top bar and the one line, the register, the tender).
+22b4: below 900px the tables open on the list (the plan still a choice)
+and the table's panel opens across it; the kitchen board in two columns
+(three 240px columns at 800 today, the `--ticket` floor) with the pass as
+its strip, on `/pass` and the wall display, the expo board and the
+station choice included. Walked at 800x1280 and 1280x800. Use `upright:`
+for a look and `useUpright()` (`widths.ts`) where what is drawn changes.
+Then 22b5, the Android app turned in the hand.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -335,4 +336,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21, 22a, 22b1 and 22b2 done, ADR-426 to ADR-501; 22b3 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 21, 22a and 22b1 to 22b3 done, ADR-426 to ADR-502; 22b4 next)

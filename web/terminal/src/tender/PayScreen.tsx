@@ -39,6 +39,7 @@ import { ReceivedCard, RefusedCard, UncertainCard, WaitingCard, type Received } 
 import { PayTabs, type PayTab } from "./PayTabs";
 import { cx } from "../../../shared/ui/cx";
 import { PaySummary } from "./PaySummary";
+import { useUpright } from "../shell/widths";
 import { UnsentNote } from "./UnsentNote";
 import { sendPlan } from "../register/send-logic";
 import { draftFor, nextShare, payerLabel, splitStale, type PaidShares, type SplitDraft } from "./split-logic";
@@ -153,6 +154,8 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const [sending, setSending] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
   const venue = useVenue();
+  // A tablet held upright (Task 22b3): the order folds into a strip above, and the pad stands under the amount.
+  const upright = useUpright();
   const ceiling = venue?.tips_max_percent ?? null;
   // Send the e-bill's sheet (ADR-462), open or not.
   const [showingEBill, setShowingEBill] = useState(false);
@@ -379,7 +382,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
 
   return (
     <div
-      className="flex min-w-0 flex-1"
+      className="flex min-w-0 flex-1 upright:flex-col"
       onPointerDownCapture={() => step === "complete" && setStopped(true)}
       onKeyDownCapture={() => step === "complete" && setStopped(true)}
     >
@@ -394,309 +397,315 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
           onDiscount={open ? () => setPanel({ kind: "discount", lineId: null }) : null}
           onNote={open ? () => setPanel({ kind: "note" }) : null}
           onBack={onBack}
+          folded={upright}
         />
       )}
 
-      <section aria-label="Payment" className="flex min-w-0 flex-1 flex-col">
-        {/* A paid bill has no way left to pay: "Paid in full" heads the invoice instead, and nothing wraps beside the paid panel. */}
-        {step !== "complete" && (
-          <div className="shrink-0 px-4 pt-4 short:pt-3 xl:px-6 xl:pt-5 2xl:px-7 2xl:pt-6">
-            <PayTabs
-              tab={splitting ? "split" : method}
-              disabled={busy || view !== "entry"}
-              onChoose={(next: PayTab) => {
-                setError(null);
-                if (next === "split") {
-                  // By item is shut once anything is paid: the split opens on Equally then.
-                  setDraft((d) => draftFor(d, order.totals.net_paid.minor !== 0));
-                  setSplitting(true);
-                  return;
-                }
-                setSplitting(false);
-                if (next !== method) choose(next);
-              }}
-            />
-          </div>
-        )}
-
-        {step === "split" ? (
-          // The split scrolls its own columns and keeps its foot where the payment's is.
-          <div className="mt-5 flex min-h-0 flex-1 flex-col short:mt-3">
-            {inUse ? (
-              <SplitShares
-                order={order}
-                title={title}
-                split={inUse.split}
-                amountsKeyed={inUse.amountsKeyed}
-                paid={inUse.paid}
-                current={inUse.current}
-                stale={stale}
-                disabled={busy}
-                onCollect={(payer) => {
-                  setInUse({ ...inUse, current: payer });
-                  setEntered(cash ? 0 : null);
-                  setTip(0);
-                  setField(cash ? "amount" : "tip");
-                  // Another share is another payment: it never reuses a failed one's key.
-                  setAttempt(null);
+      {/* The work and, once paid, the paid panel beside it: a row under the order's strip when upright. */}
+      <div className="flex min-h-0 min-w-0 flex-1">
+        <section aria-label="Payment" className="flex min-w-0 flex-1 flex-col">
+          {/* A paid bill has no way left to pay: "Paid in full" heads the invoice instead, and nothing wraps beside the paid panel. */}
+          {step !== "complete" && (
+            <div className="shrink-0 px-4 pt-4 short:pt-3 xl:px-6 xl:pt-5 2xl:px-7 2xl:pt-6">
+              <PayTabs
+                tab={splitting ? "split" : method}
+                disabled={busy || view !== "entry"}
+                onChoose={(next: PayTab) => {
                   setError(null);
+                  if (next === "split") {
+                    // By item is shut once anything is paid: the split opens on Equally then.
+                    setDraft((d) => draftFor(d, order.totals.net_paid.minor !== 0));
+                    setSplitting(true);
+                    return;
+                  }
                   setSplitting(false);
+                  if (next !== method) choose(next);
                 }}
-                onClear={() => {
-                  setInUse(null);
-                  setDraft((d) => draftFor(d, order.totals.net_paid.minor !== 0));
-                  setEntered(cash ? 0 : null);
-                  setTip(0);
-                  setField("amount");
-                }}
-                backDisabled={busy || unsettled !== null}
-                onBack={onBack}
               />
-            ) : (
-              <SplitPanel
-                order={order}
-                title={title}
-                draft={draft}
-                onDraft={setDraft}
-                onUse={takeSplit}
-                backDisabled={busy || unsettled !== null}
-                onBack={onBack}
-              />
-            )}
-          </div>
-        ) : (
-          <div
-            className={cx(
-              "flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 short:pb-3 xl:px-6 xl:pb-5 2xl:px-7",
-              step === "complete" && "pt-4 short:pt-3 xl:pt-5 2xl:pt-6",
-            )}
-          >
-            {step === "complete" && (
-              <div className="flex min-h-0 flex-1 flex-col">
-                <InvoicePanel order={order} ticket={ticket} onError={setError} />
-              </div>
-            )}
+            </div>
+          )}
 
-            {step === "payment" && view === "waiting" && waiting !== null && (
-              <div className="mt-6 short:mt-3">
-                <WaitingCard
-                  method={method}
-                  charge={money(plan.charge)}
-                  tip={money(tip)}
-                  reference={reference}
-                  since={waiting}
-                  busy={busy}
-                  onReference={setReference}
-                  onCancel={() => setWaiting(null)}
-                  onPaid={() => (needsManager ? setApproving(true) : void send())}
-                />
-              </div>
-            )}
-
-            {step === "payment" && view === "refused" && (
-              <div className="mt-6 short:mt-3">
-                <RefusedCard
-                  method={method}
-                  reason={error ?? ""}
-                  busy={busy}
-                  onOther={() => {
-                    setWaiting(null);
+          {step === "split" ? (
+            // The split scrolls its own columns and keeps its foot where the payment's is.
+            <div className="mt-5 flex min-h-0 flex-1 flex-col short:mt-3">
+              {inUse ? (
+                <SplitShares
+                  order={order}
+                  title={title}
+                  split={inUse.split}
+                  amountsKeyed={inUse.amountsKeyed}
+                  paid={inUse.paid}
+                  current={inUse.current}
+                  stale={stale}
+                  disabled={busy}
+                  onCollect={(payer) => {
+                    setInUse({ ...inUse, current: payer });
+                    setEntered(cash ? 0 : null);
+                    setTip(0);
+                    setField(cash ? "amount" : "tip");
+                    // Another share is another payment: it never reuses a failed one's key.
+                    setAttempt(null);
                     setError(null);
+                    setSplitting(false);
                   }}
-                  onRetry={() => (needsManager ? setApproving(true) : void send())}
-                />
-              </div>
-            )}
-
-            {step === "payment" && view === "uncertain" && unsettled && (
-              <div className="mt-6 short:mt-3">
-                <UncertainCard
-                  method={unsettled.sent.body.method}
-                  amount={unsettled.sent.body.amount}
-                  checking={checking}
-                  onCheck={() => void check(unsettled)}
-                />
-              </div>
-            )}
-
-            {step === "payment" && view === "received" && received && (
-              <div className="mt-6 short:mt-3">
-                <ReceivedCard
-                  received={received}
-                  next={inUse ? "Next share" : "Next payment"}
-                  onNext={() => {
-                    setReceived(null);
-                    // Back to the guests' cards, to see who has paid and collect the next.
-                    if (inUse) setSplitting(true);
+                  onClear={() => {
+                    setInUse(null);
+                    setDraft((d) => draftFor(d, order.totals.net_paid.minor !== 0));
+                    setEntered(cash ? 0 : null);
+                    setTip(0);
+                    setField("amount");
                   }}
+                  backDisabled={busy || unsettled !== null}
+                  onBack={onBack}
                 />
-              </div>
-            )}
-
-            {step === "payment" && view === "entry" && (
-              <>
-                {inUse && (
-                  <div className="mt-5 short:mt-3">
-                    <ShareStrip
-                      split={inUse.split}
-                      amountsKeyed={inUse.amountsKeyed}
-                      paid={inUse.paid}
-                      current={inUse.current}
-                      stale={stale}
-                      disabled={busy}
-                      onShares={() => setSplitting(true)}
-                    />
-                  </div>
-                )}
-                {unsent && (
-                  <div className="mt-4 short:mt-3">
-                    <UnsentNote words={unsent} onSend={sentWithPayment ? null : sendNow} busy={busy || sending} />
-                  </div>
-                )}
-                {/* The amount and the tip down one side and the pad beside them, so an odd sum is keyed with the amount in view, and nothing is a scroll away at 768. */}
-                <div className="mt-4 grid grid-cols-[minmax(0,1fr)_var(--panel)] items-start gap-5 short:mt-3 2xl:mt-6 2xl:gap-6">
-                  <div className="flex min-w-0 flex-col gap-5 short:gap-4">
-                    <AmountCard
-                      method={method}
-                      target={money(target)}
-                      share={whole}
-                      amount={money(amountShown)}
-                      active={field === "amount"}
-                      // The tip comes out of the cash: "exact" is the bill and the tip.
-                      quick={cash ? quickTenders(target + tip, currency) : []}
-                      withTip={tip > 0}
-                      fast={fastCash({ on: tillMenu?.till_fast_cash === true, cash, tip, blocked: stale || unsettled !== null })}
-                      // Fast Cash (ADR-438): the exact sum, paid in the same tap, through the same send as Complete payment.
-                      onFast={() => {
-                        setEntered(target);
-                        setField("amount");
-                        void send(null, false, planTender({ method: "cash", entered: target, tip: 0, due: target, whole }));
-                      }}
-                      busy={busy}
-                      onActivate={() => setField("amount")}
-                      onKey={(k) => keyIn("amount", k)}
-                      onQuick={(q) => {
-                        setEntered(q);
-                        setField("amount");
-                        setError(null);
-                      }}
-                      onCustom={() => {
-                        setEntered(0);
-                        setField("amount");
-                        setError(null);
-                      }}
-                    />
-                    <TipCard
-                      base={target}
-                      tip={money(tip)}
-                      cash={cash}
-                      note={note}
-                      active={field === "tip"}
-                      busy={busy}
-                      onActivate={() => setField("tip")}
-                      onKey={(k) => keyIn("tip", k)}
-                      onTip={(minor) => {
-                        setTip(minor);
-                        setError(null);
-                      }}
-                    />
-                  </div>
-                  {/* The keypad the design leaves to a keyboard: a touch till has none (rule 4). */}
-                  <div className="rounded-card border border-line bg-raised p-4 short:p-3">
-                    <NumPad
-                      layout="amount"
-                      label={field === "tip" ? "Tip" : cash ? "Amount received" : "Amount"}
-                      onKey={(k) => keyIn(field, k)}
-                      disabled={busy}
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {step === "payment" && view === "entry" && (
-          <div className="flex shrink-0 items-center gap-5 border-t border-line bg-canvas px-4 py-3.5 short:py-2 xl:px-6 2xl:px-7">
-            <div aria-live="polite" className="min-w-0 flex-1">
-              {changeDue ? (
-                <p className="flex flex-wrap items-baseline gap-x-2.5 text-total font-semibold leading-tight text-success">
-                  Change <Money amount={changeDue} variant="total" tone="success" />
-                </p>
               ) : (
-                <p
-                  role={message?.tone === "error" ? "alert" : undefined}
-                  className={message?.tone === "error" ? "text-base text-danger" : "text-base text-fg-muted"}
-                >
-                  {message?.text}
-                  {short > 0 && (
-                    <>
-                      A part payment: <Money amount={money(short)} /> stays owed.
-                    </>
-                  )}
-                </p>
+                <SplitPanel
+                  order={order}
+                  title={title}
+                  draft={draft}
+                  onDraft={setDraft}
+                  onUse={takeSplit}
+                  backDisabled={busy || unsettled !== null}
+                  onBack={onBack}
+                />
               )}
             </div>
-            <Button
-              variant="primary"
-              size="charge"
-              disabled={busy || plan.problem !== null}
-              onClick={() => {
-                // A tip over the ceiling is approved first. Cash is in the
-                // hand; a card or UPI payment is taken first, then marked paid.
-                if (needsManager) setApproving(true);
-                else if (cash) void send();
-                else {
-                  setError(null);
-                  setWaiting(Date.now());
-                }
-              }}
+          ) : (
+            <div
+              className={cx(
+                "flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 short:pb-3 xl:px-6 xl:pb-5 2xl:px-7",
+                step === "complete" && "pt-4 short:pt-3 xl:pt-5 2xl:pt-6",
+              )}
             >
-              {busy ? "Sending" : cash ? "Complete payment" : `Collect by ${methodNames[method]}`}
-              {!busy && (
+              {step === "complete" && (
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <InvoicePanel order={order} ticket={ticket} onError={setError} />
+                </div>
+              )}
+
+              {step === "payment" && view === "waiting" && waiting !== null && (
+                <div className="mt-6 short:mt-3">
+                  <WaitingCard
+                    method={method}
+                    charge={money(plan.charge)}
+                    tip={money(tip)}
+                    reference={reference}
+                    since={waiting}
+                    busy={busy}
+                    onReference={setReference}
+                    onCancel={() => setWaiting(null)}
+                    onPaid={() => (needsManager ? setApproving(true) : void send())}
+                  />
+                </div>
+              )}
+
+              {step === "payment" && view === "refused" && (
+                <div className="mt-6 short:mt-3">
+                  <RefusedCard
+                    method={method}
+                    reason={error ?? ""}
+                    busy={busy}
+                    onOther={() => {
+                      setWaiting(null);
+                      setError(null);
+                    }}
+                    onRetry={() => (needsManager ? setApproving(true) : void send())}
+                  />
+                </div>
+              )}
+
+              {step === "payment" && view === "uncertain" && unsettled && (
+                <div className="mt-6 short:mt-3">
+                  <UncertainCard
+                    method={unsettled.sent.body.method}
+                    amount={unsettled.sent.body.amount}
+                    checking={checking}
+                    onCheck={() => void check(unsettled)}
+                  />
+                </div>
+              )}
+
+              {step === "payment" && view === "received" && received && (
+                <div className="mt-6 short:mt-3">
+                  <ReceivedCard
+                    received={received}
+                    next={inUse ? "Next share" : "Next payment"}
+                    onNext={() => {
+                      setReceived(null);
+                      // Back to the guests' cards, to see who has paid and collect the next.
+                      if (inUse) setSplitting(true);
+                    }}
+                  />
+                </div>
+              )}
+
+              {step === "payment" && view === "entry" && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <Money amount={money(collect)} className="text-lg" />
-                  <ArrowRightIcon aria-hidden="true" size={20} />
+                  {inUse && (
+                    <div className="mt-5 short:mt-3">
+                      <ShareStrip
+                        split={inUse.split}
+                        amountsKeyed={inUse.amountsKeyed}
+                        paid={inUse.paid}
+                        current={inUse.current}
+                        stale={stale}
+                        disabled={busy}
+                        onShares={() => setSplitting(true)}
+                      />
+                    </div>
+                  )}
+                  {unsent && (
+                    <div className="mt-4 short:mt-3">
+                      <UnsentNote words={unsent} onSend={sentWithPayment ? null : sendNow} busy={busy || sending} />
+                    </div>
+                  )}
+                  {/* The amount and the tip down one side and the pad beside them, so an odd sum is keyed with the amount in view, and nothing is a scroll away at 768.
+                    Upright the column has the width: the pad stands under them (Task 22b3). */}
+                  <div className="mt-4 grid grid-cols-[minmax(0,1fr)_var(--panel)] items-start gap-5 short:mt-3 upright:grid-cols-1 2xl:mt-6 2xl:gap-6">
+                    <div className="flex min-w-0 flex-col gap-5 short:gap-4">
+                      <AmountCard
+                        method={method}
+                        target={money(target)}
+                        share={whole}
+                        amount={money(amountShown)}
+                        active={field === "amount"}
+                        // The tip comes out of the cash: "exact" is the bill and the tip.
+                        quick={cash ? quickTenders(target + tip, currency) : []}
+                        withTip={tip > 0}
+                        fast={fastCash({ on: tillMenu?.till_fast_cash === true, cash, tip, blocked: stale || unsettled !== null })}
+                        // Fast Cash (ADR-438): the exact sum, paid in the same tap, through the same send as Complete payment.
+                        onFast={() => {
+                          setEntered(target);
+                          setField("amount");
+                          void send(null, false, planTender({ method: "cash", entered: target, tip: 0, due: target, whole }));
+                        }}
+                        busy={busy}
+                        onActivate={() => setField("amount")}
+                        onKey={(k) => keyIn("amount", k)}
+                        onQuick={(q) => {
+                          setEntered(q);
+                          setField("amount");
+                          setError(null);
+                        }}
+                        onCustom={() => {
+                          setEntered(0);
+                          setField("amount");
+                          setError(null);
+                        }}
+                      />
+                      <TipCard
+                        base={target}
+                        tip={money(tip)}
+                        cash={cash}
+                        note={note}
+                        active={field === "tip"}
+                        busy={busy}
+                        onActivate={() => setField("tip")}
+                        onKey={(k) => keyIn("tip", k)}
+                        onTip={(minor) => {
+                          setTip(minor);
+                          setError(null);
+                        }}
+                      />
+                    </div>
+                    {/* The keypad the design leaves to a keyboard: a touch till has none (rule 4). Upright,
+                      under the amount and the tip, no wider than its widest beside them. */}
+                    <div className="rounded-card border border-line bg-raised p-4 short:p-3 upright:max-w-[27.5rem]">
+                      <NumPad
+                        layout="amount"
+                        label={field === "tip" ? "Tip" : cash ? "Amount received" : "Amount"}
+                        onKey={(k) => keyIn(field, k)}
+                        disabled={busy}
+                      />
+                    </div>
+                  </div>
                 </>
               )}
-            </Button>
-          </div>
-        )}
-      </section>
+            </div>
+          )}
 
-      {step === "complete" && (
-        <PaidPanel
-          order={order}
-          invoice={invoice}
-          change={lastChange !== null ? money(lastChange) : null}
-          busy={busy}
-          message={error ? { text: error, tone: "error" } : !order.invoiced ? { text: "Issue the invoice first.", tone: "hint" } : null}
-          onPrintReceipt={() => {
-            if (!invoice) return;
-            setBusy(true);
-            setError(null);
-            ticket
-              .printReceipt(invoice.seq)
-              .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
-              .finally(() => setBusy(false));
-          }}
-          onPrintCopy={() => setReprinting(true)}
-          onSendEBill={
-            invoice && offersEBill(venue?.ebills, order.invoiced)
-              ? () => {
-                  setStopped(true);
-                  setShowingEBill(true);
-                }
-              : null
-          }
-          unsent={unsent ? { words: unsent, onSend: sendNow, busy: sending } : null}
-          nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
-          stopped={stopped}
-          onStop={() => setStopped(true)}
-          onNewOrder={closeOrder}
-        />
-      )}
+          {step === "payment" && view === "entry" && (
+            <div className="flex shrink-0 items-center gap-5 border-t border-line bg-canvas px-4 py-3.5 short:py-2 xl:px-6 2xl:px-7">
+              <div aria-live="polite" className="min-w-0 flex-1">
+                {changeDue ? (
+                  <p className="flex flex-wrap items-baseline gap-x-2.5 text-total font-semibold leading-tight text-success">
+                    Change <Money amount={changeDue} variant="total" tone="success" />
+                  </p>
+                ) : (
+                  <p
+                    role={message?.tone === "error" ? "alert" : undefined}
+                    className={message?.tone === "error" ? "text-base text-danger" : "text-base text-fg-muted"}
+                  >
+                    {message?.text}
+                    {short > 0 && (
+                      <>
+                        A part payment: <Money amount={money(short)} /> stays owed.
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
+              <Button
+                variant="primary"
+                size="charge"
+                disabled={busy || plan.problem !== null}
+                onClick={() => {
+                  // A tip over the ceiling is approved first. Cash is in the
+                  // hand; a card or UPI payment is taken first, then marked paid.
+                  if (needsManager) setApproving(true);
+                  else if (cash) void send();
+                  else {
+                    setError(null);
+                    setWaiting(Date.now());
+                  }
+                }}
+              >
+                {busy ? "Sending" : cash ? "Complete payment" : `Collect by ${methodNames[method]}`}
+                {!busy && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <Money amount={money(collect)} className="text-lg" />
+                    <ArrowRightIcon aria-hidden="true" size={20} />
+                  </>
+                )}
+              </Button>
+            </div>
+          )}
+        </section>
+
+        {step === "complete" && (
+          <PaidPanel
+            order={order}
+            invoice={invoice}
+            change={lastChange !== null ? money(lastChange) : null}
+            busy={busy}
+            message={error ? { text: error, tone: "error" } : !order.invoiced ? { text: "Issue the invoice first.", tone: "hint" } : null}
+            onPrintReceipt={() => {
+              if (!invoice) return;
+              setBusy(true);
+              setError(null);
+              ticket
+                .printReceipt(invoice.seq)
+                .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
+                .finally(() => setBusy(false));
+            }}
+            onPrintCopy={() => setReprinting(true)}
+            onSendEBill={
+              invoice && offersEBill(venue?.ebills, order.invoiced)
+                ? () => {
+                    setStopped(true);
+                    setShowingEBill(true);
+                  }
+                : null
+            }
+            unsent={unsent ? { words: unsent, onSend: sendNow, busy: sending } : null}
+            nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
+            stopped={stopped}
+            onStop={() => setStopped(true)}
+            onNewOrder={closeOrder}
+          />
+        )}
+      </div>
       {step === "complete" && showingEBill && invoice && <EBillSheet orderId={order.id} seq={invoice.seq} onClose={() => setShowingEBill(false)} />}
 
       {approving && (
