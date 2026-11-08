@@ -77,15 +77,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b3: What reaches the guest's phone (GST-28,
-GST-27).** The server sends a gzipped copy of each app's `.js`, `.css` and
-`.html` to a browser that asks for one (made once, never per request), so
-what reaches a phone is what ADR-063's 60 KB counts, tested in
-`internal/api`; at a GST venue the guest's receipt is a tax invoice with
-its taxable value; GST-16, GST-19, GST-21, GST-23, GST-29, GST-31 and
-GST-36; the guest walked again at 390x844 and 360x740 and scored, 31 or
-more. 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b (with
-23b1) are done. Then **23b4 to 23b8**, the rest 23b found (ADR-507): the
+alongside: **Phase 19, Task 23b3a: What reaches the phone, and its
+receipt (GST-28, GST-27).** 23b3 is split in three (2026-11-08): 23b3a
+the server keeping a gzipped copy of each app's files, made once, sent to
+a browser that asks (tested in `internal/api`, measured with `curl
+--compressed`), and the guest's receipt at a GST venue a tax invoice with
+its taxable value; 23b3b the smaller findings (GST-16, a table's answer
+saying whether it takes orders, then GST-19, GST-21, GST-23, GST-31,
+GST-36); 23b3c the guest walked again and scored, 31 or more. GST-29 was
+already fixed by 23b2a. 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and
+23a2) and 23b (with 23b1) are done. Then **23b4 to 23b8**, the rest 23b found (ADR-507): the
 wizard (23b4, 23b5), the back office (23b6, 23b7) and the kit (23b8),
 each surface's last part walking it again to its 2026-11-01 score. Then
 23c `DESIGN.md`, 23d the README and the "Done when".
@@ -374,4 +375,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 next, then 23b4 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a next, then 23b4 to 23b8)

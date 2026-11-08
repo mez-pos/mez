@@ -1163,6 +1163,44 @@ touches it builds that repository too.
       order says so on the landing), GST-19, GST-21, GST-23, GST-29,
       GST-31 and GST-36. The guest walked again at 390x844 and 360x740 and
       scored: 31 or more.
+      Split in three (2026-11-08): two server changes with their screens,
+      a table's answer saying whether it takes orders (GST-16, the phone
+      assumes every table does: `use-guest.ts`), five smaller fixes, and a
+      walk scored by the audit's rubric are more than a session. GST-29
+      (two ink primaries on a cancelled order) is already fixed: since
+      23b2a a card that offers its dishes back takes the screen's one
+      primary (ADR-510).
+      - [ ] **23b3a - What reaches the phone, and its receipt (GST-28,
+        GST-27).** The server keeps a gzipped copy of each app's `.js`,
+        `.css`, `.html` and `.svg`, made once (`compress/gzip`, never per
+        request), and sends it with `Content-Encoding: gzip` and `Vary:
+        Accept-Encoding` to a browser that asks for gzip, the plain file to
+        one that does not; the page itself as well as its assets; tested in
+        `internal/api`. At a GST venue the guest's receipt is a tax invoice
+        ("Tax invoice", as the paper and the till's preview say) with its
+        taxable value, the response carrying the figure the invoice's
+        snapshot has; a bill of supply stays one; tested in the service or
+        the API and in `receipt-logic`. Measured on a fresh build with
+        `curl --compressed`: the guest's script and CSS on the wire against
+        ADR-063's 60 KB. Walked: a GST venue's paid bill's receipt at
+        390x844.
+      - [ ] **23b3b - The guest's smaller findings (GST-16, GST-19, GST-21,
+        GST-23, GST-31, GST-36).** The table's answer says whether it takes
+        orders now (no shift open, the bill being settled), and the landing
+        and the menu say so before a cart is built, with the bill still
+        reachable (GST-16, tested in `internal/api`); the bill reachable
+        from the menu and the landing once the table has one (GST-19); the
+        heading names the filter that is on (GST-21); the order screen has
+        a way back (GST-23); a dish's sheet with choices made is not closed
+        by a tap above it (GST-31, ADR-387's held form); one wording for
+        a venue not reached (GST-36). Logic tests; the bundle under 60 KB.
+        Walked at 390x844 and 360x740.
+      - [ ] **23b3c - The guest walked again and scored.** A reviewer of its
+        own walks the guest as 23b did, at 390x844 and 360x740 and on a
+        tablet and a laptop, offline, a real order accepted, declined and
+        paid, and scores it by the audit's rubric: 31 or more, the guest's
+        2026-11-01 score. A finding that holds the score below is fixed
+        here or, if larger, split out; the record goes in the audit file.
     - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
       `/setup` is let through the one line and walked at 390x844 and
       844x390; the sticky foot has an edge, and a step's last fields are
