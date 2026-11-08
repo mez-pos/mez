@@ -1169,7 +1169,8 @@ touches it builds that repository too.
       walk scored by the audit's rubric are more than a session. GST-29
       (two ink primaries on a cancelled order) is already fixed: since
       23b2a a card that offers its dishes back takes the screen's one
-      primary (ADR-510).
+      primary (ADR-510). The walk scored 30 (23b3c, ADR-514), so two more
+      parts: the findings that hold it (23b3d) and the walk again (23b3e).
       - [x] **23b3a - What reaches the phone, and its receipt (GST-28,
         GST-27).** The server keeps a gzipped copy of each app's `.js`,
         `.css`, `.html` and `.svg`, made once (`compress/gzip`, never per
@@ -1221,12 +1222,49 @@ touches it builds that repository too.
         note corrected: a paid table's next order goes on a new bill.
         Walked offline on a fresh demo venue at 390x844 and 360x740. 54.4 KB
         of 60.
-      - [ ] **23b3c - The guest walked again and scored.** A reviewer of its
+      - [x] **23b3c - The guest walked again and scored.** A reviewer of its
         own walks the guest as 23b did, at 390x844 and 360x740 and on a
         tablet and a laptop, offline, a real order accepted, declined and
         paid, and scores it by the audit's rubric: 31 or more, the guest's
         2026-11-01 score. A finding that holds the score below is fixed
         here or, if larger, split out; the record goes in the audit file.
+        **Done 2026-11-08 (ADR-514): 30/40 Good**, one below. Walked on
+        build cfc5725e at the four sizes, offline, a real order declined
+        and another accepted, moved through the kitchen and paid in part
+        at the till and the rest; 206 screenshots. Of GST-16 to GST-36, 15
+        fixed and 6 open (GST-20, GST-22, GST-24, GST-32 to GST-34); new,
+        GST-37 (P2) and GST-38 to GST-43 (P3). No heuristic reached 4:
+        visibility is held by GST-37 and GST-39. Their fix needs its own
+        walk scored by a reviewer that did not make it (ADR-507), so they
+        are split out: 23b3d and 23b3e. The record is the audit file's
+        "The guest again, Task 23b3c".
+      - [ ] **23b3d - An order dealt with goes quiet, and a bill out of date
+        says so (GST-37, P2; GST-38 to GST-43).** An order whose dishes
+        were put back is answered: the phone keeps that it was (with the
+        order, read back as `placedOf` reads the rest), its card says the
+        dishes went back to the cart and offers no second Put these back,
+        and the strip no longer counts it; the strip also stops counting a
+        declined, cancelled or lost order once the order screen has shown
+        it. The strip's band is the newest order's tone, and what an
+        earlier one needs is its own line, marked in its own: good news is
+        never drawn in the danger band (GST-37). An order of an earlier,
+        paid bill says its own bill is paid, not the table's, and the order
+        screen tells which bill each order is on (GST-38). The bill read
+        and failing says, after the order screen's wait (`checkNote`), that
+        it may be out of date (GST-39). At a table being settled, a phone
+        of no sitting is not promised a first order checked by staff on
+        the landing or the bill (GST-40). The empty cart offers the bill
+        only where the menu and the landing do (GST-41). The cart's refusal
+        gives way to the table's note once the table takes no orders
+        (GST-42). Two cards placed in one minute are named apart (GST-43).
+        Logic tests in `visit-logic` and `order-logic`; the bundle under
+        60 KB. Walked at 390x844 and 360x740: an order declined, put back,
+        placed again and paid, the strip and the card at each step, and the
+        bill offline.
+      - [ ] **23b3e - The guest walked and scored again.** As 23b3c, by a
+        reviewer of its own, on the build with 23b3d: 31 or more. A finding
+        that holds it below is fixed here or, if larger, split out; the
+        record goes in the audit file.
     - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
       `/setup` is let through the one line and walked at 390x844 and
       844x390; the sticky foot has an edge, and a step's last fields are

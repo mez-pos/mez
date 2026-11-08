@@ -10,6 +10,22 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The guest walked again: 30 of 40** (ADR-514, Phase 19 Task 23b3c;
+  2026-11-08). The record is `docs/design/ui-audit-2026-10-31.md`, "The
+  guest again, Task 23b3c": one below its 2026-11-01 score, so the guest
+  holds the phase open until 23b3e scores it 31. **Broken:** GST-37 (P2),
+  a declined order's card and the strip stay loud for three hours after
+  its dishes were put back, and a second Put these back adds them again,
+  which the sitting's phone would send straight to the kitchen (23b3d).
+  GST-38 to GST-43 (P3): an earlier bill's orders say the table's bill is
+  paid while the new one owes; the bill read offline keeps its figures
+  without a word; a settling table's landing promises a first order
+  checked; the empty cart offers a bill there is not; a stale refusal over
+  the closed note; two cards of one minute named alike (23b3d). **Open
+  from earlier runs:** GST-20, GST-22, GST-24, GST-32 to GST-34. **Not
+  seen:** paying online, a pay-first venue, an e-bill's receipt, a real
+  shift closed while a cart is built, a bill with a discount or a credit
+  note, a real phone, 3G, Safari, a screen reader.
 - **The guest told whether it can order, and its bill from the menu**
   (ADR-513, Phase 19 Task 23b3b; 2026-11-08). Seen offline on a fresh demo
   venue at 390x844 and 360x740: with no shift open the landing ("See the

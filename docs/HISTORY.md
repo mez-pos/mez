@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b3b: The guest's smaller findings**, 2026-11-08
+(ADR-513, correcting ADR-511's note): GST-16, GST-19, GST-21, GST-23,
+GST-31 and GST-36 fixed. The table's answer says whether this phone can
+order now (`TableOrdering`, by the phone's session: a paid bill rolls for
+the sitting's phone only) and whether it has a bill; the landing, the
+menu, a dish's sheet and the cart say so before an order is refused. Bill
+from the menu and the landing, the heading names the diets, Back on the
+order screen, a sheet holds a choice made, "Can't reach the venue".
+
 **Phase 19, Task 23b3a: What reaches the phone, and its receipt**,
 2026-11-08 (ADR-512, amending ADR-493's "Taxable value" not taken): GST-28
 and GST-27 fixed. The server sends each app's text files gzipped to a
