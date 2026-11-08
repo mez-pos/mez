@@ -13,6 +13,7 @@ import {
   keyFor,
   parseKey,
   kitchenSteps,
+  lostWords,
   orderGone,
   orderTone,
   orderWords,
@@ -25,7 +26,6 @@ import {
   statusWords,
   stepIndex,
   toRequest,
-  trackedAnswer,
   waitingNudge,
   withRound,
   type Placed,
@@ -390,31 +390,16 @@ describe("an order to collect", () => {
   });
 });
 
-describe("trackedAnswer", () => {
-  const placed: Placed = { key: "k1", request, at: 1_000, round: { ...round, status: "sent" }, paidFirst: false, tracked: false };
-  const later: GuestRoundResponse = { ...round, status: "sent", progress: "preparing" };
-
-  it("takes the answer when it is about the order held now", () => {
-    const next = trackedAnswer(placed, placed.round.id, later);
-    expect(next?.round.progress).toBe("preparing");
-    expect(next?.tracked).toBe(true);
-  });
-
-  it("drops an answer about an order no longer held, or none at all", () => {
-    expect(trackedAnswer(placed, "rnd_NEWER", later)).toBeNull();
-    expect(trackedAnswer(placed, null, later)).toBeNull();
-  });
-});
-
 describe("an order screen that tells the truth (GST-3)", () => {
-  it("says an order the venue no longer has is lost", () => {
-    expect(checkNote(true, null, 0)).toEqual({ text: "The venue no longer has this order. Please ask a member of staff.", tone: "danger" });
-  });
   it("says nothing of a check that failed for a moment, and that the venue cannot be reached after twenty seconds", () => {
-    expect(checkNote(false, null, 50_000)).toBeNull();
-    expect(checkNote(false, 40_000, 59_999)).toBeNull();
-    expect(checkNote(false, 40_000, 60_000)?.tone).toBe("warning");
-    expect(checkNote(false, 40_000, 60_000)?.text).toMatch(/^We can't reach the venue right now/);
+    expect(checkNote(null, 50_000)).toBeNull();
+    expect(checkNote(40_000, 59_999)).toBeNull();
+    expect(checkNote(40_000, 60_000)).toMatch(/^We can't reach the venue right now/);
+  });
+  it("says of an order the venue no longer has only that, and never that it is waiting (GST-30)", () => {
+    expect(lostWords.title).toBe("The venue no longer has this order");
+    expect(`${lostWords.title} ${lostWords.line} ${lostWords.brief}`).not.toMatch(/wait|accept|kitchen|being made/i);
+    expect(lostWords.line).toContain("member of staff");
   });
   it("says when it was placed, by the phone's clock", () => {
     const at = new Date("2026-10-31T13:12:00Z").getTime();

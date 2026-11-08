@@ -88,6 +88,19 @@ export function linesOfRequest(request: unknown): CartLine[] {
 /** What the cart says when it could not take all of an order added again. */
 export const cartFullText = "Your cart could not take all of that order: it holds 20 of one dish at most.";
 
+/**
+ * Takes out of the cart what an order took (GST-26): each line's count, and
+ * the line once none of it is left. Anything added while the order was being
+ * placed stays, to be placed next, where emptying the cart lost it.
+ */
+export function takeOut(cart: Cart, lines: readonly CartLine[]): Cart {
+  return lines.reduce((left, line) => {
+    const key = lineKey(line);
+    const held = left.find((l) => lineKey(l) === key);
+    return held === undefined ? left : setQty(left, key, held.qty - line.qty);
+  }, cart);
+}
+
 /** Sets how many of a line. None takes the line out. */
 export function setQty(cart: Cart, key: string, qty: number): Cart {
   const next = clampQty(qty);

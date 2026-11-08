@@ -15,6 +15,7 @@ import {
   serialize,
   setQty,
   storageKey,
+  takeOut,
   totalOf,
   type Cart,
   type CartLine,
@@ -34,6 +35,8 @@ export interface CartApi {
   /** Adds an order's lines onto what is in the cart, and says if not all of it went in. */
   addMany: (lines: readonly CartLine[]) => void;
   setQty: (key: string, qty: number) => void;
+  /** Takes out what an order took, and nothing added since (GST-26). */
+  takeOut: (lines: readonly CartLine[]) => void;
   clear: () => void;
 }
 
@@ -89,6 +92,7 @@ export function useCart(code: string, menu: GuestMenuResponse | undefined): Cart
       setNotice(added.short ? cartFullText : "");
     },
     setQty: (lineKey, qty) => setCart((c) => setQty(c, lineKey, qty)),
+    takeOut: (taken) => setCart((c) => takeOut(c, taken)),
     clear: () => setCart(emptyCart),
   };
 }

@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23a1: Nothing paid goes unsent, a held course either**,
+2026-11-08 (ADR-509, amending ADR-383): TILL-35, the P0, fixed. The
+payment that settles a counter sale sends every line still unsent, every
+course (`order.ToSettle`): what Send would, then each later course's lines
+on tickets of their own, with no course fired, so the kitchen's chip reads
+DESSERT and the cook holds it. The till counts and names it from the same
+rule: "2 items go to the kitchen with the payment, Dessert included."
+Walked: coffee and a Lemon tart paid in cash, the order closed, the tart on
+the Kitchen station as DESSERT.
+
 **Phase 19, Task 23b1: Nothing the wizard tried stays an alarm**,
 2026-11-08 (ADR-508), SET-14: a print job can be let go, cancelled, a
 sixth state no screen counts as not printed (migration 00070). Cancel

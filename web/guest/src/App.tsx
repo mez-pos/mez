@@ -46,7 +46,7 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
   // order or the bill, and not the landing.
   useEffect(() => {
     if (viewFrom(window.location.hash) !== "landing") return;
-    if (order.placed && hasStartedRoundCharge(code, order.placed.round.id)) go("order");
+    if (order.visit.orders.some((o) => hasStartedRoundCharge(code, o.round.id))) go("order");
     else if (hasStartedCharge(code)) go("bill");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arriving
   }, []);
@@ -61,28 +61,26 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
     const kind = problemOf(table.error);
     return <Problem kind={kind} collect={collect} onRetry={kind === "unknown_code" ? undefined : () => void table.refetch()} />;
   }
-  // An order already placed still shows, with its code: only a new one is refused.
-  if (!table.data.ordering && !(view === "order" && order.placed)) return <Problem kind="collect_off" onRetry={() => void table.refetch()} />;
+  // The orders already placed still show, with their codes: only a new one is refused.
+  const placed = order.visit.orders.length > 0;
+  if (!table.data.ordering && !(view === "order" && placed)) return <Problem kind="collect_off" onRetry={() => void table.refetch()} />;
   if (view === "landing") return <Landing table={table.data} collect={collect} onStart={() => go("menu")} />;
-  // The order placed is the server's answer, kept on the phone: it shows
-  // with or without the menu.
-  if (view === "order" && order.placed) {
+  // The orders placed are the server's answers, kept on the phone: they
+  // show with or without the menu.
+  if (view === "order" && placed) {
     return (
       <Order
-        key={order.placed.round.id}
         code={code}
         table={table.data}
-        placed={order.placed}
+        visit={order.visit}
         onRefresh={order.refresh}
         onMenu={() => go("menu")}
         onBill={() => go("bill")}
-        onAgain={() => {
-          cart.addMany(linesOfRequest(order.placed?.request));
+        onAgain={(again) => {
+          cart.addMany(linesOfRequest(again.request));
           go("cart");
         }}
         collect={collect}
-        lost={order.lost}
-        failingSince={order.failingSince}
       />
     );
   }
@@ -95,7 +93,7 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
     const kind = problemOf(menu.error);
     return <Problem kind={kind} collect={collect} onRetry={kind === "unknown_code" ? undefined : () => void menu.refetch()} />;
   }
-  const strip = order.placed && <OrderStrip placed={order.placed} venue={table.data.venue.name} onOpen={() => go("order")} collect={collect} />;
+  const strip = placed && <OrderStrip visit={order.visit} venue={table.data.venue.name} onOpen={() => go("order")} collect={collect} />;
   if (view === "cart") {
     return (
       <>

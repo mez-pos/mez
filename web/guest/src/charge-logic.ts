@@ -25,8 +25,17 @@ export function chargeStorageKey(code: string): string {
   return `mez.charge.${code}`;
 }
 
-/** Where the charge of an order held until paid is kept, apart from the bill's. */
-export function roundChargeStorageKey(code: string): string {
+/**
+ * Where the charge of an order held until paid is kept, apart from the
+ * bill's, and apart from another order's: a phone with two orders held can
+ * start paying for each (ADR-510).
+ */
+export function roundChargeStorageKey(code: string, round: string): string {
+  return `mez.round-charge.${code}.${round}`;
+}
+
+/** Where a page from before ADR-510 kept the one order's charge, by table. Read, never written. */
+export function oldRoundChargeStorageKey(code: string): string {
   return `mez.round-charge.${code}`;
 }
 

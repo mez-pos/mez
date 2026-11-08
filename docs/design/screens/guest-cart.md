@@ -32,11 +32,13 @@ each, how many, and the total.
 - "Allergies or a special request? Please tell a member of staff."
 - **Why it was not placed,** when it was not, in the danger tint.
 - **Place order · ₹530.00**, the primary button, 58px, full width. While it
-  is being sent it reads "Placing your order" and is off, and Clear is
-  hidden. The page's end keeps at least a phone's home-bar inset clear
-  (GST-6).
+  is being sent it reads "Placing your order" and is off, Clear is hidden,
+  and the steppers, **Add more dishes** and Back are shut, dimmed with the
+  counts still shown: what is shown is what goes (GST-26, ADR-510). The
+  page's end keeps at least a phone's home-bar inset clear (GST-6).
 - **The strip** over the screen while the phone remembers an order placed
-  (`guest-order.md`), sticking with the head (GST-4).
+  (`guest-order.md`), sticking with the head (GST-4): the newest, and what
+  an earlier one needs the guest to see (GST-25).
 
 ## Data
 
@@ -58,7 +60,7 @@ each, how many, and the total.
 | Clear | Arms: the button reads "Tap again to clear" for four seconds, and the count steps aside for it | A second tap empties the cart |
 | Add more dishes, Back | The menu | The cart's bar is at its foot |
 | OK on a notice | Dismisses it | |
-| Place order | Sends the cart as ids and counts | The order placed, and the cart is empty; refused, the cart stays and says why |
+| Place order | Sends the cart as ids and counts | The orders placed, and what the order took is out of the cart; refused, the cart stays and says why |
 
 The same dish with the same choices is one line, however many times it is
 added; with other choices it is another.
@@ -79,7 +81,10 @@ added; with other choices it is another.
 
 - **The figure on Place order is the menu's arithmetic**, as the total is.
   What the venue will bill is in its answer, on the next screen.
-- The cart is emptied only once the venue has the order.
+- What the order took leaves the cart only once the venue has it, and
+  nothing else does: a dish added from the menu while it was being placed
+  (by the phone's own Back, which the page cannot shut) stays, to be placed
+  next (GST-26, ADR-510).
 - Money is integer minor units from the menu to the total, never a float.
 - What is in storage is not trusted: anything that is not a line is left
   out, a count is held to 20 and a cart to 50 lines.

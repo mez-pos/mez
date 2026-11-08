@@ -13,6 +13,7 @@ import {
   letGoFailure,
   chargeStorageKey,
   checkoutUrlOf,
+  oldRoundChargeStorageKey,
   parseStarted,
   parseStartedFor,
   roundChargeStorageKey,
@@ -49,18 +50,28 @@ export interface ChargeApi {
 
 function load(code: string, round?: string): StartedCharge | null {
   try {
-    if (round === undefined) return parseStarted(window.localStorage.getItem(chargeStorageKey(code)), Date.now());
-    return parseStartedFor(window.localStorage.getItem(roundChargeStorageKey(code)), Date.now(), round);
+    const now = Date.now();
+    if (round === undefined) return parseStarted(window.localStorage.getItem(chargeStorageKey(code)), now);
+    // A charge started before each order had its own key is still found, for its 45 minutes.
+    return (
+      parseStartedFor(window.localStorage.getItem(roundChargeStorageKey(code, round)), now, round) ??
+      parseStartedFor(window.localStorage.getItem(oldRoundChargeStorageKey(code)), now, round)
+    );
   } catch {
     return null;
   }
 }
 
 function save(code: string, started: StartedCharge | null, round?: string): void {
-  const key = round === undefined ? chargeStorageKey(code) : roundChargeStorageKey(code);
+  const key = round === undefined ? chargeStorageKey(code) : roundChargeStorageKey(code, round);
   try {
     if (started === null) window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, JSON.stringify(started));
+    // The table's one key from before is let go once its order's charge is.
+    if (started === null && round !== undefined) {
+      const old = oldRoundChargeStorageKey(code);
+      if (parseStartedFor(window.localStorage.getItem(old), Date.now(), round) !== null) window.localStorage.removeItem(old);
+    }
   } catch {
     // With storage refused the phone forgets the charge on leaving the
     // page. The venue does not: its own sweep puts the payment on the bill.

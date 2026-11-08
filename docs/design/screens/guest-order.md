@@ -1,23 +1,34 @@
-# Guest: the order placed
+# Guest: the orders placed
 
-How the order a guest placed stands. Built in phase 11 Task 4c (ADR-213).
-`web/guest/src/`: `Order.tsx` (the screen and the strip), `order-logic.ts`,
-`use-order.ts`. The hash `#order` on a table's path. Paying first was
-added in Task 4e5c (ADR-228): `use-charge.ts` and `charge-logic.ts`, shared
-with the bill. Following the kitchen was added in Task 5c (ADR-239).
+How each order a guest placed at the table this visit stands. Built in
+phase 11 Task 4c (ADR-213). `web/guest/src/`: `Order.tsx` (the screen and
+the strip), `order-logic.ts` (one order), `visit-logic.ts` (every order of
+the visit), `use-order.ts`. The hash `#order` on a table's path. Paying
+first was added in Task 4e5c (ADR-228): `use-charge.ts` and
+`charge-logic.ts`, shared with the bill. Following the kitchen was added in
+Task 5c (ADR-239). Every order of the visit, where the phone had kept the
+last, in Phase 19 Task 23b2a (ADR-510, GST-25).
 
 ## Purpose
 
 Tell a guest who pressed Place order the truth about it: the venue has not
 answered yet, the kitchen has it, or it was not accepted; and once the
 kitchen has it, each thing the kitchen does with it. Never a timer, never a
-guess at how long, and never "being made" before a cook has started it.
+guess at how long, and never "being made" before a cook has started it. A
+second order does not hide the first: a dish the till declined while the
+next order went through is told (GST-25).
 
 ## Layout
 
-- **The bar,** stuck to the top: "Your order" at 20px in the title's
-  weight, and the table at the right in a sunken tag.
-- **How it stands,** a card on the raised ground, announced when it
+- **The bar,** stuck to the top: "Your order", or "Your orders" with more
+  than one, at 20px in the title's weight, and the table at the right in a
+  sunken tag.
+- **Can't reach the venue,** once, over every order (below).
+- **Each order, a card,** newest first (ADR-510): how it stands, its code
+  to be called by, what was in it and the total on hairlines, paying for
+  it, and its dishes again, in one raised card with the card's shadow, so
+  two orders are two things. The time on each tells them apart.
+- **How it stands,** the card's head, announced when it
   changes (G5, G6; Phase 19 Task 20b, ADR-492). Its first line is when it
   was placed (below), with a dot, both in the state's colour
   (`orderTone`, tested): mustard while it waits on someone (staff to
@@ -43,18 +54,22 @@ guess at how long, and never "being made" before a cook has started it.
     under a bar. The bars up to where the order is are in the state's
     colour, and the word of the one it is at bold; the rest are muted. The one it is at is marked for a screen
     reader.
-  - Under the card, small and muted, for a sent order: "You can order more
-    from the menu at any time. You pay when you are ready to leave."
+  - Over the foot's buttons, small and muted, once any order is sent: "You
+    can order more from the menu at any time. You pay when you are ready to
+    leave."
   - declined, in red: "This order was not accepted. Nothing was
     sent to the kitchen. Please ask a member of staff."
   - under each, small: "Placed at 6:42 PM · 3 minutes ago", by the phone's
     clock; and after five minutes still waiting, "No answer yet? Please ask
     a member of staff: they may not have seen it." (GST-3, ADR-395)
-- **What the screen cannot know,** under the card: after twenty seconds
-  of failed checks, in the warning tone, "We can't reach the venue right
-  now, so this may be out of date. Trying again."; once the venue answers
-  that it no longer has the order, in the danger tint, "The venue no longer
-  has this order. Please ask a member of staff." (GST-3)
+- **What the screen cannot know:** after twenty seconds of failed checks,
+  over the cards, once, in the warning tone, "We can't reach the venue
+  right now, so this may be out of date. Trying again." (GST-3). An order
+  the venue answers "not found" for is lost: its card says, in red, "The
+  venue no longer has this order. Please ask a member of staff whether it
+  is coming.", with no "Waiting", no nudge and no steps, since what the
+  phone last knew is no longer the venue's word, and offers **Put these
+  back in my cart** (GST-30, ADR-510).
   - unpaid, where guests pay first, in mustard: "Pay to send your
     order. Nothing is sent to the kitchen until this order is paid for."
   - sent after paying first: "Paid, and with the kitchen" until a cook
@@ -64,13 +79,13 @@ guess at how long, and never "being made" before a cook has started it.
   - the payment taken and not usable, in red: "There is a
     problem with your payment. Your order has not been sent to the kitchen.
     Please show this to a member of staff."
-- **What was ordered,** a card: each line's count and dish, its choices in
-  small print, and what it comes to.
-- **The total,** a card: "Total (3 items)", the figure, and "Before tax,
-  which is added on the bill." where the venue adds tax, or "Prices include
-  any taxes." (GST-2, ADR-386).
+- **What was ordered,** in the card under a hairline: each line's count
+  and dish, its choices in small print, and what it comes to.
+- **The total,** under the next: "Total (3 items)", the figure, and
+  "Before tax, which is added on the bill." where the venue adds tax, or
+  "Prices include any taxes." (GST-2, ADR-386).
 - **To pay,** on an unpaid order: under the total, "To pay, with tax" ("To
-  pay" where no tax is added) and the server's figure. Then a card with **Pay ₹360.00**, the
+  pay" where no tax is added) and the server's figure. Then, in the card, **Pay ₹360.00**, the
   primary, and "Card, UPI and more, on the payment provider's own page. Your
   order is sent as soon as it is paid." Above the button, once this phone
   has started a payment, how it stands, with its amount:
@@ -81,21 +96,31 @@ guess at how long, and never "being made" before a cook has started it.
   - taken and not usable, danger: "Your payment was taken, and something
     went wrong. Please show this to a member of staff. They will put it
     right. Do not pay again." No Pay button.
-- **At the foot:** **Order more**, the primary, once sent; under it
-  **Order this again** (ADR-242), secondary, unless the order was
-  cancelled; and **See the table's bill** (`guest-bill.md`). **Back to the
-  menu**, secondary, while waiting or declined. A declined or cancelled order
-  has **Put these back in my cart**, the primary: its dishes go back in the
-  cart it emptied, to change and place again (GST-5, ADR-395).
+- **At the foot of each card:** **Order this again** (ADR-242), secondary,
+  on a sent order unless it was cancelled; a declined, cancelled or lost
+  order has **Put these back in my cart**, the primary: its dishes go back
+  in the cart it emptied, to change and place again (GST-5, ADR-395).
+- **At the foot of the screen:** **Order more** once any order is sent,
+  the primary unless a card offers its dishes back (one primary on a
+  screen), and **See the table's bill** (`guest-bill.md`). **Back to the
+  menu**, secondary, while none is sent.
 - **The strip,** over the menu and the cart while the phone remembers an
   order: "Your order: Waiting to be accepted", "Sent to the kitchen",
-  "Being made", "Ready", "Accepted", "Cancelled" or "Not accepted", a band
-  in the state's tint with its ink on it, and **View**. The whole strip is
-  the button, named in full for a screen reader, the words in the order
-  they are seen ("Your order: Being made. View"): its words are a live
-  region, which a button's name leaves out, so it was "View" alone until
-  ADR-492. Its tone is the order's: a stuck payment turns the order's card
-  red, not the strip, which is not told of the charge. It sits with
+  "Being made", "Ready", "Accepted", "Cancelled", "Not accepted" or "Not
+  found", a band in the state's tint with its ink on it, and **View**. With
+  more than one order it names the newest ("Latest order: Being made") and,
+  on a second line, what an earlier one needs the guest to see: "1 earlier
+  order not accepted", "2 earlier orders cancelled", "1 earlier order not
+  found", "1 earlier order to pay for", or with more than one kind
+  "Earlier orders: 1 not accepted, 1 to pay for". An earlier order waiting,
+  with the kitchen or ready is not repeated. Its tone is the loudest of
+  what it says: red once an earlier order was not made, mustard for one to
+  pay for (GST-25, ADR-510). The whole strip is the button, named in full
+  for a screen reader, the words in the order they are seen ("Latest
+  order: Sent to the kitchen. 1 earlier order not accepted. View"): its
+  words are a live region, which a button's name leaves out, so it was
+  "View" alone until ADR-492. A stuck payment turns its order's card red,
+  not the strip, which is not told of the charge. It sits with
   the screen's head in one sticky block, so it is in sight wherever the page
   is scrolled: a decline is never scrolled out of view (GST-4, ADR-395).
 
@@ -119,26 +144,35 @@ guess at how long, and never "being made" before a cook has started it.
   sent, in `localStorage` under `mez.order-key.<code>`. The same cart sent
   again goes with the same key and is the same order; a cart that changed
   gets another. It is forgotten once the venue has the order.
-- **The order placed** is kept under `mez.placed.<code>`: the key, what was
-  sent, and the answer. It is forgotten after three hours, and what is read
-  back is not trusted. The phone remembers one order, the latest.
-- **How it stands** is asked at `GET /order/api/t/{code}/orders/{round}`
-  (ADR-238), which answers the order and, once sent, `progress`. Not while
-  the page is hidden, and at once when the phone comes back from a locked
-  screen:
+- **The orders placed** are kept under `mez.placed.<code>`, a list,
+  newest first: for each the key, what was sent, and the answer. Each is
+  forgotten three hours after it was placed, and the list keeps twelve at
+  most, the oldest let go first. What is read back is not trusted: each
+  entry is checked as one order, and one that is not is left out without
+  the rest. A page from before ADR-510 kept one order there, not a list: it
+  is read as a list of one.
+- **How each stands** is asked at `GET /order/api/t/{code}/orders/{round}`
+  (ADR-238), which answers the order and, once sent, `progress`. Each order
+  at its own pace, one question at a time for each, looked at every two
+  seconds; every order at once when the page opens and when the phone comes
+  back from a locked screen; not while the page is hidden. An answer that
+  lands after its order was let go changes nothing:
   - waiting or unpaid: every 8 seconds
   - just sent, and not asked about yet: at once
   - with the kitchen or being made: every 10 seconds
   - ready: every 30 seconds, since only a recall moves it
   - cancelled, declined, or sent with nothing said of the kitchen: no more
+  - answered "not found" (404): no more, and the order is lost (above)
 - Whether an order has been asked about since it was sent is kept with it
   (`tracked`), so "nothing said of the kitchen" is the venue's answer and
   not a question still to ask.
-- The cart is emptied when the venue has the order, and not before.
+- What the order took leaves the cart when the venue has it, and not
+  before; anything added meanwhile stays (GST-26, ADR-510).
 - **Paying,** `POST /order/api/t/{code}/orders/{round}/charge` (ADR-227): the
   phone goes to the address it answers, if it is https. The charge it
-  started is kept under `mez.round-charge.<code>` with the order's id, for
-  45 minutes, and is asked about every 4 seconds while it is open
+  started is kept under `mez.round-charge.<code>.<round>`, each order's
+  apart (ADR-510; one under `mez.round-charge.<code>` from an older page is
+  still read), for 45 minutes, and is asked about every 4 seconds while it is open
   (`GET .../bill/charge/{id}`). When it has an answer the order is asked
   about again at once, and reads sent.
 - **Back from the gateway** the address is the table's alone: a phone that
@@ -161,7 +195,10 @@ guess at how long, and never "being made" before a cook has started it.
 ## States
 
 - **Placing:** the cart's button reads "Placing your order" and is off;
-  Clear is hidden. A second tap sends nothing.
+  Clear is hidden, and the steppers, **Add more dishes** and Back are shut,
+  so what is shown is what goes (GST-26). A second tap sends nothing. A
+  dish added from the menu meanwhile, by the phone's own Back, stays in the
+  cart when the order is placed.
 - **Not placed:** the cart stays as it was, with why above the button:
   - a dish or its choices moved: the server's own sentence ("Chocolate
     brownie is no longer available. Take it out of your cart to order the
@@ -203,7 +240,7 @@ guess at how long, and never "being made" before a cook has started it.
 - Whether an order was paid for is the venue's server's to say. Nothing in
   the address a gateway sends a guest back with is read.
 - Pay is never offered while a payment may yet land, or has.
-- The guest's bundle is 51.9 KB gzipped of 60 (Phase 19 Task 20b).
+- The guest's bundle is 53.0 KB gzipped of 60 (Phase 19 Task 23b2a).
 
 ## Reference
 
@@ -219,8 +256,8 @@ Tracking, was not read: the steps here are the ones the kitchen records.
 - "Served", "on its way": no event says an order left the pass.
 - Each dish's own step: an order is one thing to wait for, ready when all
   of it is.
-- A list of past orders to order again from (M10): the phone remembers
-  one order, the latest.
+- A list of past orders to order again from (M10): the phone shows this
+  visit's orders, and no earlier visit's.
 - The receipt is `guest-receipt.md`. An order to collect, with its pickup
   code, is `guest-collect.md`.
 

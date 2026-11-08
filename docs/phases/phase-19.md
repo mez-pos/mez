@@ -1094,7 +1094,7 @@ touches it builds that repository too.
       the second needs the server's "told" (`PaidTold`, any open notice
       today) to know the amount and the bill it was told of, with its own
       tests. Both are walked; together they are more than a session.
-      - [ ] **23b2a - Every order of a visit (GST-25, P1).** The phone
+      - [x] **23b2a - Every order of a visit (GST-25, P1).** The phone
         keeps the orders it placed at this table this visit, a list where
         it kept one (storage holds the list and reads the one an older
         page kept), each asked after at its own address until nothing more
@@ -1109,6 +1109,20 @@ touches it builds that repository too.
         tests; the bundle under 60 KB. Walked as 23b did: two orders from
         one phone, the first declined at the till, the phone saying so on
         the strip and the order screen.
+        **Done 2026-11-08 (ADR-510).** `visit-logic.ts` keeps the visit's
+        orders, newest first, twelve at most, under the same key; each is
+        asked after at its own pace by a two-second look, and a 404 marks
+        one lost. The order screen is a card an order, named by its words
+        and time; the strip names the newest and, on a second line, what an
+        earlier one needs seen, in the loudest tone. The cart is shut while
+        placing, and the order takes out of it only what it took. Each
+        order's charge has its own key. Walked offline on a fresh demo
+        venue at 390x844 and 360x740: a coffee, then three dishes while it
+        waited (the cart shut, a tap on + adding nothing); the till declined
+        the coffee; "Your order is with the kitchen" over "This order was
+        not accepted" with Put these back, the strip in red "1 earlier order
+        not accepted"; a reload, an older page's one order, and a 404 at T3
+        reading "The venue no longer has this order". 53.0 KB of 60.
       - [ ] **23b2b - The bill after "I have paid" (GST-17, GST-18,
         GST-35).** "Staff have been told you paid" holds only for the bill
         and the amount told: a later order that raises it, or a payment

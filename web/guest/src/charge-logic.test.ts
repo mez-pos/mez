@@ -13,6 +13,7 @@ import {
   checkoutUrlOf,
   parseStarted,
   parseStartedFor,
+  oldRoundChargeStorageKey,
   roundChargeStorageKey,
   roundChargeWords,
   roundStartFailure,
@@ -105,8 +106,10 @@ describe("an order's charge", () => {
   const now = 1_800_000_000_000;
   const text = JSON.stringify({ id: "chg_7K3M9QX2", at: now - 1000, round: "rnd_YFMKJXT5" });
 
-  it("is kept apart from the bill's", () => {
-    expect(roundChargeStorageKey("abc")).not.toBe(chargeStorageKey("abc"));
+  it("is kept apart from the bill's, and from another order's (ADR-510)", () => {
+    expect(roundChargeStorageKey("abc", "rnd_A")).not.toBe(chargeStorageKey("abc"));
+    expect(roundChargeStorageKey("abc", "rnd_A")).not.toBe(roundChargeStorageKey("abc", "rnd_B"));
+    expect(roundChargeStorageKey("abc", "rnd_A")).not.toBe(oldRoundChargeStorageKey("abc"));
   });
   it("is read back for its own order and no other", () => {
     expect(parseStartedFor(text, now, "rnd_YFMKJXT5")).toEqual({ id: "chg_7K3M9QX2", at: now - 1000, round: "rnd_YFMKJXT5" });

@@ -8,15 +8,18 @@ interface BackButtonProps {
   /** Where it goes, for a screen reader: "Back to the menu". */
   label: string;
   onBack: () => void;
+  /** Shut while what the screen holds is being sent: the cart's, while its order is placed (GST-26). */
+  disabled?: boolean;
 }
 
-export function BackButton({ label, onBack }: BackButtonProps) {
+export function BackButton({ label, onBack, disabled = false }: BackButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onBack}
-      className={cx("flex size-tap shrink-0 items-center justify-center rounded-button hover:bg-sunken", focusButton)}
+      disabled={disabled}
+      className={cx("flex size-tap shrink-0 items-center justify-center rounded-button enabled:hover:bg-sunken disabled:opacity-40", focusButton)}
     >
       <svg
         aria-hidden="true"

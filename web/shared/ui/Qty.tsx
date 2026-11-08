@@ -16,9 +16,11 @@ export interface QtyProps {
   /** What is being counted, for screen readers: "Flat white". */
   label?: string;
   className?: string;
+  /** Both steps shut, the count still shown: the guest's cart while its order is being placed (GST-26). */
+  disabled?: boolean;
 }
 
-export function Qty({ value, onChange, bounds = defaultQtyBounds, label, className }: QtyProps) {
+export function Qty({ value, onChange, bounds = defaultQtyBounds, label, className, disabled = false }: QtyProps) {
   const figure = <span className="min-w-8 px-1 text-center text-lg font-semibold tabular-nums">{value}</span>;
   if (!onChange) {
     return <span className={cx("inline-flex items-center", className)}>{figure}</span>;
@@ -33,11 +35,11 @@ export function Qty({ value, onChange, bounds = defaultQtyBounds, label, classNa
       aria-label={label ? `Quantity of ${label}` : "Quantity"}
       className={cx("inline-flex items-center rounded-button border border-line-strong bg-raised", className)}
     >
-      <button type="button" aria-label="Decrease" className={cx(button, "text-fg")} onClick={step(-1)} disabled={!canStep(value, -1, bounds)}>
+      <button type="button" aria-label="Decrease" className={cx(button, "text-fg")} onClick={step(-1)} disabled={disabled || !canStep(value, -1, bounds)}>
         {"−"}
       </button>
       <output aria-live="polite">{figure}</output>
-      <button type="button" aria-label="Increase" className={cx(button, "text-fg")} onClick={step(1)} disabled={!canStep(value, 1, bounds)}>
+      <button type="button" aria-label="Increase" className={cx(button, "text-fg")} onClick={step(1)} disabled={disabled || !canStep(value, 1, bounds)}>
         +
       </button>
     </span>

@@ -10,6 +10,22 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The guest follows every order of the visit** (ADR-510, Phase 19
+  Task 23b2a; 2026-11-08). Seen offline on a fresh demo venue at 390x844
+  and 360x740: two orders from one phone at T2, the cart shut while the
+  second was placed, the till declining the first; the order screen's two
+  cards, "Your order is with the kitchen" over "This order was not
+  accepted"; the strip in red, "1 earlier order not accepted"; Put these
+  back; a reload; an older page's one order; a 404 at T3 (faked in the
+  browser) reading "The venue no longer has this order". **Left as it
+  is:** the hook that asks is walked, not tested (the guest has no
+  component tests); two tabs at one table each write the whole list, the
+  last winning; a phone with three orders asks about up to three times as
+  often as it did with one; the paid bill's receipt and "I have paid" are
+  23b2b's (GST-17, GST-18, GST-35). **Not seen:** two orders held for
+  payment at a pay-first venue, each paid (each order's charge now has its
+  own key); orders to collect, several from one phone; past twelve orders;
+  a screen reader on the cards and the two-line strip; a real phone on 3G.
 - **A counter sale's dessert goes with its payment** (ADR-509, Phase 19
   Task 23a1; 2026-11-08). Seen on the demo venue at 1366x768: Filter
   coffee and a Lemon tart, the words under Pay and on the payment screen,
@@ -43,9 +59,9 @@
   score below their 2026-11-01 scores; their fixes are 23b1 to 23b8.
   **Mended:** SET-14 (P1), a test page the setup wizard could not print
   left a dead job the till counted as "Not printed" for good (23b1,
-  ADR-508, the entry above). **Broken:** GST-25 (P1), a second
-  order from one phone hides the first, so a dish the till declines is
-  never told to the guest (23b2). GST-28, the server sends every app's
+  ADR-508), and GST-25 (P1), a second order from one phone hid the
+  first, so a dish the till declined was never told (23b2a, ADR-510),
+  with GST-26 and GST-30. **Broken:** GST-28, the server sends every app's
   files uncompressed: a phone gets 182 KB where the guest's budget counts
   52 (23b3). SET-17, the wizard cannot be used under 640px wide, behind
   the till's one line (23b4). BO-29, the items report calls tax-inclusive

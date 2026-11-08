@@ -43,7 +43,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
       <div className="sticky top-0 z-10">
         {strip}
         <header className="flex h-14 items-center gap-3 border-b border-line bg-chrome px-2">
-          <BackButton label="Back to the menu" onBack={onBack} />
+          {/* Shut while the order is being placed, with the steppers and Add more dishes: what is shown is what goes (GST-26). */}
+          <BackButton label="Back to the menu" onBack={onBack} disabled={order.placing} />
           {/* "Your cart", where G4 says "Your order": the strip over this screen names the order placed, and one name for two things is none. */}
           <h1 className="text-xl font-title">Your cart</h1>
           {/* The count steps aside while Clear asks, so the question fits a 360 phone (GST-7). */}
@@ -91,7 +92,13 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
                       </p>
                     </div>
                     {/* Down from one takes the line out: there is no other way to remove a dish. */}
-                    <Qty value={line.qty} onChange={(qty) => cart.setQty(line.key, qty)} bounds={{ min: 0, max: MAX_QTY }} label={line.item.name} />
+                    <Qty
+                      value={line.qty}
+                      onChange={(qty) => cart.setQty(line.key, qty)}
+                      bounds={{ min: 0, max: MAX_QTY }}
+                      label={line.item.name}
+                      disabled={order.placing}
+                    />
                   </li>
                 ))}
               </ul>
@@ -99,7 +106,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               <button
                 type="button"
                 onClick={onBack}
-                className="flex min-h-tap w-full items-center gap-3 rounded-b-card px-4 text-left text-base font-semibold outline-offset-[-3px] outline-focus hover:bg-raised-high focus-visible:outline-2"
+                disabled={order.placing}
+                className="flex min-h-tap w-full items-center gap-3 rounded-b-card px-4 text-left text-base font-semibold outline-offset-[-3px] outline-focus enabled:hover:bg-raised-high focus-visible:outline-2 disabled:opacity-40"
               >
                 <svg
                   aria-hidden="true"

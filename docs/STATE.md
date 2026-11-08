@@ -50,18 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23a1: Nothing paid goes unsent, a held course either**,
-2026-11-08 (ADR-509, amending ADR-383): **TILL-35, the P0, is fixed.**
-The payment that settles a counter sale sends every line still unsent,
-every course (`order.ToSettle`): what Send would, then each later
-course's lines on tickets of their own, with no course fired, so the
-kitchen's chip reads DESSERT and the cook holds it. The till counts and
-names it from the same rule: "2 items go to the kitchen with the
-payment, Dessert included." Walked: coffee and a Lemon tart paid in
-cash, the order closed, the tart on the Kitchen station as DESSERT.
-Before it, **Task 23b1** (ADR-508): a print job can be let go,
-cancelled, and the wizard's failed test pages no longer light the till's
-"Not printed" (SET-14).
+**Phase 19, Task 23b2a: Every order of a visit**, 2026-11-08 (ADR-510,
+amending ADR-213): **GST-25, the guest's P1, is fixed**, with GST-26 and
+GST-30. The phone keeps every order it placed at the table this visit
+(`visit-logic.ts`), each asked after at its own pace; the order screen is a
+card an order, newest first; the strip names the newest and, on a second
+line in red, "1 earlier order not accepted". A lost order (404) says so and
+offers its dishes back. The cart is shut while placing, and the order takes
+out of it only what it took. Each order's charge has its own key. Walked
+offline: two orders from one phone, the first declined at the till.
+Before it, **Task 23a1** (ADR-509): a counter sale's payment sends its
+dessert too (TILL-35, the P0).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,12 +75,14 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b2a: Every order of a visit (GST-25,
-P1).** 23b2 is split in two (2026-11-08): 23b2a the guest's orders (the
-phone keeps each order of a visit, not the last, so a dish the till
-declined is told; with GST-26 and GST-30), then 23b2b the bill after "I
-have paid" (GST-17, which needs the server's `PaidTold`; GST-18; GST-35). 23a (with 23a1 and 23a2) and 23b
-(with 23b1) are done. Then **23b3 to 23b8**, the rest 23b found
+alongside: **Phase 19, Task 23b2b: The bill after "I have paid" (GST-17,
+GST-18, GST-35).** "Staff have been told you paid" holds only for the bill
+and amount told (the server's `PaidTold` answers any open notice today:
+it needs the notice's amount and due, tested in the service and the API);
+Pay by UPI stops being the primary once told; a paid table reads paid; the
+paid bill's receipt stays reachable after a new order. 23b2a (every order
+of a visit, GST-25) is done, and 23a (with 23a1 and 23a2) and 23b (with
+23b1). Then **23b3 to 23b8**, the rest 23b found
 (ADR-507): what reaches the
 guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
 23b5), the back office (23b6, 23b7) and the kit (23b8), each surface's
@@ -91,8 +92,10 @@ last part walking it again to its 2026-11-01 score. Then 23c
 **Before the venue installs v0.2.0-beta.2, the human should know:**
 TILL-35 is in it (fixed on main by 23a1, ADR-509, not released). A
 counter sale with a cake (any dish in a later course) loses the cake
-unless the course is fired from "..." before Pay. A release from main
-carries the fix; cutting one is the human's.
+unless the course is fired from "..." before Pay. GST-25 is in it too
+(a guest who orders twice is never told a dish was declined), fixed on
+main by 23b2a (ADR-510). A release from main carries both fixes;
+cutting one is the human's.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -370,4 +373,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two, 23b2a next, then 23b2b and 23b3 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two, 23b2a done, ADR-510; 23b2b next, then 23b3 to 23b8)

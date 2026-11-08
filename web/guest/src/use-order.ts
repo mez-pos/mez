@@ -1,46 +1,30 @@
-// Placing an order, and remembering the one placed (guest-order.md,
-// ADR-213). The phone sends its cart with a key, keeps the answer by table
-// code, and asks about it at the order's own address (ADR-238): whether it
-// was accepted or declined, and once it is sent how far the kitchen has come.
+// Placing an order, and following every order placed at this table this
+// visit (guest-order.md, ADR-213, ADR-510). The phone sends its cart with a
+// key, keeps each answer by table code, and asks about each order at its own
+// address (ADR-238): whether it was accepted or declined, and once it is
+// sent how far the kitchen has come.
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import {
-  askAfterMs,
-  drawKey,
-  keyFor,
-  keyStorageKey,
-  orderGone,
-  parseKey,
-  parsePlaced,
-  placedStorageKey,
-  refusalOf,
-  toRequest,
-  trackedAnswer,
-  withRound,
-  type Placed,
-} from "./order-logic";
+import { drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
 import type { CartApi } from "./use-cart";
 import { menuKey, sendOrder, trackOrder } from "./use-guest";
 import { keepBill } from "./use-receipt";
+import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withFailure, withPlaced, type Visit } from "./visit-logic";
 
 export interface OrderApi {
-  /** The order this phone last placed at this table, if it still remembers one. */
-  placed: Placed | null;
+  /** The orders this phone placed at this table this visit, newest first, and what asking about them has met. */
+  visit: Visit;
   placing: boolean;
   /** Why the last try did not place it, or empty. */
   error: string;
   /** Sends the cart. Resolves true once the venue has it. */
   place: () => Promise<boolean>;
-  /** Asks now how the order placed stands: its payment has just been answered. */
-  refresh: () => void;
-  /** The venue answered "not found" for the order placed: it no longer has it (GST-3). */
-  lost: boolean;
-  /** Since when asking about the order has failed, by the phone's clock, or null while it is answered (GST-3). */
-  failingSince: number | null;
+  /** Asks now how one order stands: its payment has just been answered. */
+  refresh: (id: string) => void;
 }
 
-// Storage can be refused. An order is then remembered for as long as the
+// Storage can be refused. The orders are then remembered for as long as the
 // page, and a retry after a reload is a new order: the venue's staff see
 // two requests and decline one.
 function load(key: string): string | null {
@@ -62,70 +46,81 @@ function save(key: string, value: string | null): void {
 
 export function useOrder(code: string, cart: CartApi): OrderApi {
   const queryClient = useQueryClient();
-  const [placed, setPlaced] = useState<Placed | null>(() => parsePlaced(load(placedStorageKey(code)), Date.now()));
+  const [visit, setVisit] = useState<Visit>(() => ({ ...noVisit, orders: parseOrders(load(placedStorageKey(code)), Date.now()) }));
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   const busy = useRef(false);
-  // The id of an order the venue answered "not found" for: asking again
-  // would say the same, every few seconds, for hours. What the phone
-  // remembers of it stays on the screen.
-  const [gone, setGone] = useState<string | null>(null);
-  // The id of the order held now, for an answer that arrives after it was
-  // asked: a poll can take ten seconds on 3G, and a newer order may have
-  // been placed meanwhile.
-  const currentId = useRef<string | null>(placed?.round.id ?? null);
-  // Since when asking has failed: one failure is not news, a run of them is
-  // a connection the screen must not hide (GST-3, ADR-395).
-  const [failingSince, setFailingSince] = useState<number | null>(null);
+  // The visit as it stands, for answers that land between renders: several
+  // orders are asked about at once, and each answer goes into the list the
+  // one before it left.
+  const current = useRef(visit);
+  // When each order was last asked about, and which are being asked now: a
+  // poll can take ten seconds on 3G, and no order is asked twice at once. One
+  // wanted again while it was being asked (its payment just answered) is due
+  // again once that answer lands, which may be from before the payment: the
+  // next look asks it.
+  const lastAsked = useRef<ReadonlyMap<string, number>>(new Map());
+  const asking = useRef<ReadonlySet<string>>(new Set());
+  const again = useRef<ReadonlySet<string>>(new Set());
 
-  const keep = (next: Placed) => {
-    currentId.current = next.round.id;
-    setFailingSince(null);
-    setPlaced(next);
-    // A sent order says which bill it is on: remembered for the receipt.
-    keepBill(code, next.round.bill);
-    save(placedStorageKey(code), JSON.stringify(next));
+  const commit = (next: Visit) => {
+    const before = current.current;
+    if (next === before) return;
+    current.current = next;
+    setVisit(next);
+    if (next.orders === before.orders) return;
+    save(placedStorageKey(code), next.orders.length === 0 ? null : JSON.stringify(next.orders));
+    // The newest order says which bill the table is on once it is sent:
+    // remembered for the receipt.
+    keepBill(code, next.orders[0]?.round.bill);
   };
 
-  // An order with an answer still to come is asked about, at its own
-  // address: accepted or declined, then each thing the kitchen does with it.
-  // How often follows where it is, and it stops when nothing more is coming.
-  // A failure to ask is not news; the next ask says. Not while the page is
-  // hidden, and at once when it is shown again.
-  const lost = placed !== null && placed.round.id === gone;
-  const every = lost ? null : askAfterMs(placed);
-  const ask = () => {
-    if (placed === null || lost || document.visibilityState === "hidden") return;
-    const asked = placed;
-    trackOrder(code, asked.round.id)
-      .then((round) => {
-        // A late answer about an order no longer held is dropped.
-        const next = trackedAnswer(asked, currentId.current, round);
-        if (next) keep(next);
-      })
-      .catch((err: unknown) => {
-        if (currentId.current !== asked.round.id) return;
-        if (orderGone(err)) setGone(asked.round.id);
-        else setFailingSince((since) => since ?? Date.now());
+  // One order, at its own address. A failure to ask is not news; the next
+  // ask says. Not while the page is hidden.
+  const ask = (id: string) => {
+    if (document.visibilityState === "hidden" || !liveOrders(current.current).includes(id)) return;
+    if (asking.current.has(id)) {
+      again.current = new Set([...again.current, id]);
+      return;
+    }
+    asking.current = new Set([...asking.current, id]);
+    lastAsked.current = new Map([...lastAsked.current, [id, Date.now()]]);
+    trackOrder(code, id)
+      // Two hands, so a fault in putting the answer away is not taken for the connection's.
+      .then(
+        (round) => commit(withAnswer(current.current, id, round)),
+        (err: unknown) => commit(withFailure(current.current, id, orderGone(err), Date.now())),
+      )
+      .finally(() => {
+        asking.current = new Set([...asking.current].filter((a) => a !== id));
+        if (!again.current.has(id)) return;
+        again.current = new Set([...again.current].filter((a) => a !== id));
+        lastAsked.current = new Map([...lastAsked.current].filter(([a]) => a !== id));
       });
   };
-  // An order just sent has not been asked about at its own address yet:
-  // ask now, and not at the next tick, for where it is in the kitchen.
-  const unasked = placed !== null && !lost && placed.round.status === "sent" && !placed.tracked;
+  const askDue = () => {
+    for (const id of dueAsks(current.current, lastAsked.current, Date.now())) ask(id);
+  };
+  // Back from a locked screen, every order is asked about at once.
+  const askAll = () => {
+    for (const id of liveOrders(current.current)) ask(id);
+  };
+
+  // While any order has an answer still to come, each is asked about at its
+  // own pace (askAfterMs): accepted or declined, then each thing the kitchen
+  // does with it. A page just opened asks about each at once.
+  const live = liveOrders(visit).length > 0;
   useEffect(() => {
-    if (unasked) ask();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each order that becomes sent
-  }, [unasked, code]);
-  useEffect(() => {
-    if (every === null) return;
-    const t = setInterval(ask, every);
-    document.addEventListener("visibilitychange", ask);
+    if (!live) return;
+    askDue();
+    const t = setInterval(askDue, ASK_TICK_MS);
+    document.addEventListener("visibilitychange", askAll);
     return () => {
       clearInterval(t);
-      document.removeEventListener("visibilitychange", ask);
+      document.removeEventListener("visibilitychange", askAll);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ask closes over the order as it stands
-  }, [code, every, placed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- askDue and askAll read the visit from current, never from this render
+  }, [code, live]);
 
   const place = async (): Promise<boolean> => {
     // Two taps are one order: the second finds the first still going.
@@ -138,9 +133,16 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     save(keyStorageKey(code), JSON.stringify(record));
     try {
       const round = await sendOrder(code, request, record.key);
-      keep(withRound({ key: record.key, request, at: Date.now() }, round));
+      const now = Date.now();
+      // The venue has just answered. An order sent straight to the kitchen
+      // is asked about at once, for where it is there; one waiting on staff
+      // is next asked at its pace.
+      if (round.status !== "sent") lastAsked.current = new Map([...lastAsked.current, [round.id, now]]);
+      commit(withPlaced(current.current, withRound({ key: record.key, request, at: now }, round), now));
       save(keyStorageKey(code), null);
-      cart.clear();
+      // What the order took leaves the cart, and nothing else: a dish added
+      // meanwhile, from the menu by the phone's own Back, stays (GST-26).
+      cart.takeOut(request.lines);
       return true;
     } catch (err) {
       const refusal = refusalOf(err);
@@ -155,7 +157,5 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     }
   };
 
-  const refresh = ask;
-
-  return { placed, placing, error, place, refresh, lost, failingSince };
+  return { visit, placing, error, place, refresh: ask };
 }

@@ -19,6 +19,7 @@ import {
   serialize,
   setQty,
   storageKey,
+  takeOut,
   toPayLabel,
   totalNote,
   totalOf,
@@ -112,6 +113,27 @@ describe("addLine", () => {
     const cart = addLine(emptyCart, flatWhiteOat);
     addLine(cart, flatWhiteOat);
     expect(cart).toEqual([flatWhiteOat]);
+  });
+});
+
+describe("takeOut", () => {
+  const cart = addLine(addLine(emptyCart, flatWhiteOat), filter);
+
+  it("takes out what the order took, and the cart is empty when that was all of it", () => {
+    expect(takeOut(cart, cart)).toEqual([]);
+  });
+
+  it("keeps a dish added while the order was being placed (GST-26)", () => {
+    // Upma, or here a second filter coffee, went to 2 while the order went with 1.
+    const more = setQty(cart, lineKey(filter), filter.qty + 1);
+    expect(takeOut(more, cart)).toEqual([{ ...filter, qty: 1 }]);
+    const added: CartLine = { item_id: 77, modifier_ids: [], qty: 2 };
+    expect(takeOut(addLine(cart, added), cart)).toEqual([added]);
+  });
+
+  it("takes a line out once none of it is left, and leaves alone a line the order did not have", () => {
+    expect(takeOut(cart, [{ ...filter, qty: filter.qty + 5 }])).toEqual([flatWhiteOat]);
+    expect(takeOut(cart, [{ item_id: 99, modifier_ids: [], qty: 1 }])).toEqual(cart);
   });
 });
 

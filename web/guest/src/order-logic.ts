@@ -47,7 +47,7 @@ export function keyFor(stored: KeyRecord | null, request: GuestOrderRequest, dra
 }
 
 export function parseKey(text: string | null): KeyRecord | null {
-  const raw = json(text);
+  const raw = jsonOf(text);
   if (!isRecord(raw) || typeof raw.key !== "string" || raw.key === "" || typeof raw.body !== "string") return null;
   return { key: raw.key, body: raw.body };
 }
@@ -57,9 +57,9 @@ export function drawKey(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// The order the phone placed. It is kept so a reload, or the phone coming
-// back from a locked screen, still says what was ordered and how it stands,
-// and so a waiting order can ask again with the key it was sent with.
+// An order the phone placed. Each of the visit's is kept (visit-logic.ts),
+// so a reload, or the phone coming back from a locked screen, still says
+// what was ordered and how it stands.
 
 export interface Placed {
   readonly key: string;
@@ -96,16 +96,6 @@ export function withRound(placed: Before, round: GuestRoundResponse, asked = fal
     paidFirst: placed.paidFirst === true || round.status === "unpaid",
     tracked: round.status === "sent" && (asked || placed.tracked === true),
   };
-}
-
-/**
- * The order with a late answer in it, or null when the answer is not about
- * the order the phone holds now. A question that left for one order and
- * lands after a newer one was placed (a slow poll on 3G) must not put the
- * old one back on the screen or into storage.
- */
-export function trackedAnswer(asked: Placed, currentId: string | null, round: GuestRoundResponse): Placed | null {
-  return currentId === asked.round.id ? withRound(asked, round, true) : null;
 }
 
 /**
@@ -169,7 +159,11 @@ const steps: readonly GuestRoundProgress[] = ["accepted", "sent", "preparing", "
  * older than REMEMBER_MS, is nothing.
  */
 export function parsePlaced(text: string | null, now: number): Placed | null {
-  const raw = json(text);
+  return placedOf(jsonOf(text), now);
+}
+
+/** parsePlaced for a value already read from JSON: one entry of the visit's list (visit-logic.ts). */
+export function placedOf(raw: unknown, now: number): Placed | null {
   if (!isRecord(raw) || typeof raw.key !== "string" || typeof raw.at !== "number") return null;
   if (!Number.isFinite(raw.at) || now - raw.at > REMEMBER_MS || raw.at - now > REMEMBER_MS) return null;
   const { request, round } = raw;
@@ -204,7 +198,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function json(text: string | null): unknown {
+/** What storage held, as JSON, or null for nothing or for anything that is not JSON. */
+export function jsonOf(text: string | null): unknown {
   if (!text) return null;
   try {
     return JSON.parse(text) as unknown;
@@ -377,25 +372,31 @@ export const UNREACHED_AFTER_MS = 20_000;
 /** How long an order may wait to be accepted before the guest is told to ask (GST-3). */
 export const ASK_STAFF_AFTER_MS = 5 * 60_000;
 
-export interface CheckNote {
-  readonly text: string;
-  /** danger: the order is lost; warning: what is shown may be out of date. */
-  readonly tone: "danger" | "warning";
-}
-
 /**
  * What the order screen says of its own knowledge, or null when it has
- * nothing to add (GST-3, ADR-395). A screen that kept saying "Waiting" could
- * not tell a slow venue from a lost connection or a lost order: the venue no
- * longer has it, or it has not been reached for twenty seconds.
+ * nothing to add (GST-3, ADR-395): the venue has not been reached for twenty
+ * seconds, so what it shows may be out of date. Said once, over every order:
+ * it is the connection's, not one order's. A screen that kept saying
+ * "Waiting" could not tell a slow venue from a lost connection.
  */
-export function checkNote(lost: boolean, failingSince: number | null, now: number): CheckNote | null {
-  if (lost) return { text: "The venue no longer has this order. Please ask a member of staff.", tone: "danger" };
+export function checkNote(failingSince: number | null, now: number): string | null {
   if (failingSince !== null && now - failingSince >= UNREACHED_AFTER_MS) {
-    return { text: "We can't reach the venue right now, so this may be out of date. Trying again.", tone: "warning" };
+    return "We can't reach the venue right now, so this may be out of date. Trying again.";
   }
   return null;
 }
+
+/**
+ * An order the venue answered "not found" for (GST-3, GST-30): what the
+ * phone last knew of it is no longer the venue's word, so it is not shown
+ * ("Waiting to be accepted" for an order nobody can accept), and nothing
+ * here can say whether it is coming.
+ */
+export const lostWords: StatusWords = {
+  title: "The venue no longer has this order",
+  line: "Please ask a member of staff whether it is coming.",
+  brief: "Not found",
+};
 
 /** "Placed at 6:42 PM · 3 minutes ago", by the phone's clock (GST-3). */
 export function placedText(at: number, now: number): string {
