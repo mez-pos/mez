@@ -33,6 +33,7 @@ func TestPrintQueueOverHTTP(t *testing.T) {
 		`{"item_id":1,"name":"Filter coffee","qty":1,"unit_price":{"minor":4000,"currency":"INR"},"station":"bar","tax_rate":5000,"hsn":"996331"}`)
 	r.ok(t, http.MethodPost, path+"/payments", fmt.Sprintf(`{"method":"cash","amount":{"minor":%d,"currency":"INR"}}`, added.Order.Totals.BalanceDue.Minor))
 
+	var receiptPrinter bool
 	list := func() []printJobResponse {
 		t.Helper()
 		rec := send(r.handler, http.MethodGet, "/api/v1/print-jobs", "", r.asStaff(r.staffToken))
@@ -43,9 +44,13 @@ func TestPrintQueueOverHTTP(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 			t.Fatal(err)
 		}
+		receiptPrinter = out.ReceiptPrinter
 		return out.Jobs
 	}
 	jobs := list()
+	if receiptPrinter {
+		t.Error("a venue with no printer has a receipt printer")
+	}
 	if len(jobs) != 1 || jobs[0].Kind != printjob.Receipt || jobs[0].State != printjob.Dead ||
 		jobs[0].LastError != printq.NoPrinter || jobs[0].Label != "Receipt INV/26-27/000001" || jobs[0].MaxAttempts != printjob.MaxAttempts {
 		t.Fatalf("jobs = %+v", jobs)
@@ -64,13 +69,13 @@ func TestPrintQueueOverHTTP(t *testing.T) {
 	if rec := send(r.handler, http.MethodPost, job+"/retry", "", r.asStaff(r.staffToken)); rec.Code != http.StatusNoContent {
 		t.Fatalf("retry: %d %s", rec.Code, rec.Body)
 	}
-	if jobs := list(); jobs[0].State != printjob.Queued || jobs[0].Printer != "Counter" {
-		t.Errorf("after the retry: %+v", jobs[0])
+	if jobs := list(); jobs[0].State != printjob.Queued || jobs[0].Printer != "Counter" || !receiptPrinter {
+		t.Errorf("after the retry: %+v, receipt printer %v", jobs[0], receiptPrinter)
 	}
 	if rec := send(r.handler, http.MethodPost, job+"/cancel", "", r.asStaff(r.staffToken)); rec.Code != http.StatusNoContent {
 		t.Fatalf("cancel: %d %s", rec.Code, rec.Body)
 	}
-	if jobs := list(); jobs[0].State != printjob.Dead || jobs[0].LastError != "cancelled by Asha" {
+	if jobs := list(); jobs[0].State != printjob.Cancelled || jobs[0].LastError != "cancelled by Asha" {
 		t.Errorf("after the cancel: %+v", jobs[0])
 	}
 

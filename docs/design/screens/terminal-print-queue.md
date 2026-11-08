@@ -15,7 +15,9 @@ person at the terminal retry it or stop it.
 
 - **Where it opens from:**
   - **Not printed 2**, a danger pill in the top bar on every screen, there
-    only while a job is failing or has been given up on.
+    only while a receipt, a kitchen ticket or a Z-report is failing or has
+    been given up on. A test page never counts: it is the Printers screen's
+    and the setup wizard's, which show how it went (SET-14, ADR-508).
   - **Print queue** under the profile menu; for a waiter, under **More**.
   - **Print queue** beside the title on Orders, in danger with "(2 not
     printed)" while anything has failed.
@@ -29,9 +31,13 @@ person at the terminal retry it or stop it.
     10; next try in 8s." counting down, or why it was given up on ("There is
     no printer for this. A manager adds one in the back office, under
     Printers; then Retry.", in a cashier's words where the server's are for
-    its log, TILL-19; "Cancelled by Asha.")
-  - **Retry**, for a job failing or given up on, and **Cancel**, for one
-    still waiting or failing; 48px. A refusal shows under them in words.
+    its log, TILL-19; "Printer "Kitchen" has been retired. Retry prints it
+    on the printer set up for it now."; "Cancelled by Asha."; "The printer
+    was retired.")
+  - **Retry**, for a job failing, given up on or cancelled, and **Cancel**,
+    for one waiting, failing or given up on: Cancel is how a person clears
+    a "Not printed" that need not print (ADR-508). A test page has Cancel
+    and never Retry here. 48px. A refusal shows under them in words.
 
 | State | Tone | Word |
 |---|---|---|
@@ -40,20 +46,25 @@ person at the terminal retry it or stop it.
 | done | success | Printed |
 | failed | warning | Retrying |
 | dead | danger | Not printed |
+| cancelled | neutral | Cancelled |
 
 ## Data
 
-- `GET /api/v1/print-jobs`, key `["print-jobs"]`: every job not printed, and
-  those printed in the last two hours.
+- `GET /api/v1/print-jobs`, key `["print-jobs"]`: every job not printed or
+  cancelled, and those printed or cancelled in the last two hours; and
+  `receipt_printer`, whether the venue has one in service, so the till says
+  a credit note or a Z-report "is printing" only when it is (TBS-28).
 - The stream's print notice, and a resync, read it again: a job printing on
   another device's receipt printer shows here as it moves.
-- `POST /api/v1/print-jobs/{id}/retry`: a failed or given-up job back to the
-  queue with ten fresh tries. One that had no printer takes the one set up
-  for it since; if there is still none, "There is still no printer set up
-  for this."
-- `POST /api/v1/print-jobs/{id}/cancel` (`order.edit`): a waiting job stops
-  being tried, kept as Not printed with who cancelled it. It can still be
-  retried.
+- `POST /api/v1/print-jobs/{id}/retry`: a failed, given-up or cancelled job
+  back to the queue with ten fresh tries. One that had no printer, or whose
+  printer has been retired since, takes the one set up for it now; if there
+  is still none, "There is still no printer set up for this." A test page
+  whose printer is retired is refused (`printer_retired`).
+- `POST /api/v1/print-jobs/{id}/cancel` (`order.edit`): a job waiting,
+  failing or given up on is let go, Cancelled, with who let it go. It no
+  longer counts as Not printed, leaves the list after two hours like a
+  printed one, and can be retried until then (ADR-508).
 
 ## Interactions
 
@@ -61,7 +72,7 @@ person at the terminal retry it or stop it.
 |---|---|---|
 | Not printed, or Print queue | Opens the sheet | |
 | Retry | Queues it again | Waiting, then Printed when the printer takes it |
-| Cancel | Stops it | Not printed, "Cancelled by ..." |
+| Cancel | Lets it go | Cancelled, "Cancelled by ..."; the pill counts it no more |
 
 ## States
 

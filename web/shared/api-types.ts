@@ -261,7 +261,8 @@ export type PrintJobState =
   | 'printing'
   | 'done'
   | 'failed'
-  | 'dead';
+  | 'dead'
+  | 'cancelled';
 
 export type PrintJobKind =
   | 'receipt'
@@ -1887,6 +1888,7 @@ export interface PrintJobResponse {
 
 export interface PrintJobsResponse {
   jobs: PrintJobResponse[];
+  receipt_printer: boolean;
 }
 
 export interface PrinterSettings {

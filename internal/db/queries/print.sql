@@ -90,30 +90,49 @@ UPDATE print_versions SET version = version + 1;
 SELECT CAST(coalesce((SELECT version FROM print_versions WHERE venue_id = ?), 0) AS INTEGER) AS version;
 
 -- name: PrintJobsForVenue :many
--- The queue as staff see it: every job not yet printed, and what printed
--- since the given time, newest first. Payloads stay behind.
+-- The queue as staff see it: every job not yet printed or let go, and what
+-- printed or was let go since the given time, newest first. Payloads stay
+-- behind.
 SELECT j.id, j.printer_id, coalesce(p.name, '') AS printer_name, j.kind, j.label, j.state, j.attempts,
        j.next_attempt_at, j.last_error, j.order_id, j.station, j.created_at, j.updated_at, j.done_at
 FROM print_jobs j
 LEFT JOIN printers p ON p.id = j.printer_id
-WHERE j.venue_id = sqlc.arg(venue_id) AND (j.state != 'done' OR j.updated_at >= sqlc.arg(since))
+WHERE j.venue_id = sqlc.arg(venue_id) AND (j.state NOT IN ('done', 'cancelled') OR j.updated_at >= sqlc.arg(since))
 ORDER BY j.id DESC
 LIMIT sqlc.arg(max_jobs);
 
 -- name: RetryPrintJob :execrows
--- A person's retry: a failed or dead job back to the queue with its tries
--- restored, on the printer given (the one it had, or one set up since).
+-- A person's retry: a failed, dead or cancelled job back to the queue with
+-- its tries restored, on the printer given (the one it had, or the one set
+-- up for it now).
 UPDATE print_jobs
 SET state = 'queued', attempts = 0, printer_id = sqlc.arg(printer_id), next_attempt_at = sqlc.arg(now),
     last_error = '', updated_at = sqlc.arg(now)
-WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND state IN ('failed', 'dead');
+WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND state IN ('failed', 'dead', 'cancelled');
 
 -- name: CancelPrintJob :execrows
--- A person's cancel: a job that has not printed stops being tried. It is
--- kept, dead, with who cancelled it, and can still be retried.
+-- A person's cancel: a job that has not printed, waiting, failing or given
+-- up on, is let go, with who let it go (ADR-508). It can still be retried
+-- while it is listed.
+UPDATE print_jobs
+SET state = 'cancelled', last_error = sqlc.arg(reason), updated_at = sqlc.arg(now)
+WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND state IN ('queued', 'failed', 'dead');
+
+-- name: LetGoPrinterTests :execrows
+-- A printer retired or moved: its test pages not printed are let go. A test
+-- page is for that printer, where it was; on another it tests nothing.
+UPDATE print_jobs
+SET state = 'cancelled', last_error = sqlc.arg(reason), updated_at = sqlc.arg(now)
+WHERE printer_id = sqlc.arg(printer_id) AND venue_id = sqlc.arg(venue_id) AND kind = 'test'
+  AND state IN ('queued', 'failed', 'dead');
+
+-- name: StopRetiredPrinterJobs :execrows
+-- A printer retired: what still waits for it goes dead at once, in plain
+-- view, where the worker would have put it at its next try. A person's
+-- retry prints it on the printer set up for it now.
 UPDATE print_jobs
 SET state = 'dead', last_error = sqlc.arg(reason), updated_at = sqlc.arg(now)
-WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id) AND state IN ('queued', 'failed');
+WHERE printer_id = sqlc.arg(printer_id) AND venue_id = sqlc.arg(venue_id) AND state IN ('queued', 'failed');
 
 -- name: PrintOutcomesForVenue :many
 -- Each printer's newest job printed whole, and its newest that failed or

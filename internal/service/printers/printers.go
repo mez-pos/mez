@@ -44,9 +44,11 @@ type Invalid struct {
 func (e *Invalid) Error() string { return e.Field + ": " + e.Message }
 
 // Queue is what the service needs of the print queue: a test page is a job
-// like any other, so it retries and shows on the terminals' queue.
+// like any other, so it retries and shows on the terminals' queue; and a
+// printer retired or moved changes its jobs, which the tills must hear of.
 type Queue interface {
 	Enqueue(ctx context.Context, j printq.Job) (int64, error)
+	Notify(venueID int64)
 }
 
 // Clock is where the service gets the time.
@@ -343,31 +345,71 @@ func (s *Service) Update(ctx context.Context, venueID, id int64, in Settings) er
 	if err != nil {
 		return err
 	}
-	return duplicate(s.write(ctx, func(tx *gen.Queries, now time.Time) (int64, error) {
-		if keepLine {
-			p, err := tx.PrinterByID(ctx, id)
-			switch {
-			case err == nil && p.VenueID == venueID && p.PaperMm == in.PaperMM:
-				in.Columns = p.LineColumns
-			case err != nil && !errors.Is(err, sql.ErrNoRows):
-				return 0, fmt.Errorf("printers: reading %d: %w", id, err)
-			}
+	moved := false
+	err = duplicate(s.write(ctx, func(tx *gen.Queries, now time.Time) (int64, error) {
+		p, err := tx.PrinterByID(ctx, id)
+		switch {
+		case errors.Is(err, sql.ErrNoRows) || (err == nil && p.VenueID != venueID):
+			return 0, nil
+		case err != nil:
+			return 0, fmt.Errorf("printers: reading %d: %w", id, err)
 		}
-		return tx.UpdatePrinter(ctx, gen.UpdatePrinterParams{
+		if keepLine && p.PaperMm == in.PaperMM {
+			in.Columns = p.LineColumns
+		}
+		n, err := tx.UpdatePrinter(ctx, gen.UpdatePrinterParams{
 			Name: in.Name, Transport: string(in.Transport), Address: in.Address, PaperMm: in.PaperMM, LineColumns: in.Columns,
 			Now: now, ID: id, VenueID: venueID,
 		})
+		if err != nil {
+			// Wrapped with %w: a name taken is still seen as one (duplicate).
+			return 0, fmt.Errorf("printers: updating %d: %w", id, err)
+		}
+		if n != 1 {
+			return n, nil
+		}
+		// Somewhere else now: its test pages were for where it was (ADR-508).
+		if p.Transport != string(in.Transport) || p.Address != in.Address {
+			moved = true
+			if err := printq.Moved(ctx, tx, venueID, id, now); err != nil {
+				return 0, err
+			}
+		}
+		return n, nil
 	}))
+	if err == nil && moved {
+		s.queue.Notify(venueID)
+	}
+	return err
 }
 
 // SetActive retires a printer or brings it back. Retired, it prints
-// nothing: its waiting jobs go dead, it stops printing receipts, and its
-// stations print nowhere until given another. Brought back, it does not
-// take the receipts back.
+// nothing: its test pages not printed are let go, what else waits for it
+// goes dead, to be retried on the printer set up for it now (ADR-508), it
+// stops printing receipts, and its stations print nowhere until given
+// another. Brought back, it does not take the receipts back.
 func (s *Service) SetActive(ctx context.Context, venueID, id int64, active bool) error {
-	return s.write(ctx, func(tx *gen.Queries, now time.Time) (int64, error) {
-		return tx.SetPrinterActive(ctx, gen.SetPrinterActiveParams{Active: active, Now: now, ID: id, VenueID: venueID})
+	err := s.write(ctx, func(tx *gen.Queries, now time.Time) (int64, error) {
+		n, err := tx.SetPrinterActive(ctx, gen.SetPrinterActiveParams{Active: active, Now: now, ID: id, VenueID: venueID})
+		if err != nil {
+			return 0, fmt.Errorf("printers: setting %d in service %v: %w", id, active, err)
+		}
+		if n != 1 || active {
+			return n, nil
+		}
+		p, err := tx.PrinterByID(ctx, id)
+		if err != nil {
+			return 0, fmt.Errorf("printers: reading %d: %w", id, err)
+		}
+		if err := printq.Retired(ctx, tx, venueID, id, p.Name, now); err != nil {
+			return 0, err
+		}
+		return n, nil
 	})
+	if err == nil && !active {
+		s.queue.Notify(venueID)
+	}
+	return err
 }
 
 // SetReceipt makes a printer the receipt printer, or, with id 0, leaves the

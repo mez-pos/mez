@@ -107,13 +107,23 @@ export interface Sent {
  * A printer the venue already has at that address is used as it is (brought
  * back if it was retired, and given the paper chosen), so trying the same
  * printer twice adds it once. `replaces` is the printer an earlier try added
- * and the owner has now moved on from: it is retired, so a wrong guess does
- * not stay in the list as a printer.
+ * and the owner has now moved on from. At an address the venue has no
+ * printer for, it is that printer, moved there: one printer however many
+ * addresses are tried, not "Receipt printer 2" and "3" (SET-23), and the
+ * server lets its old test page go as it moves (ADR-508). Where the venue has
+ * one already, the earlier is retired, so a wrong guess does not stay in the
+ * list as a printer.
  */
 export async function addAndTest(api: ApiClient, choice: PrinterChoice, paper: PaperMM, replaces: number | null): Promise<Sent> {
   const before = await api.get<PrintersResponse>("/api/v1/printers");
   let printer = find(before.printers, choice);
-  if (!printer) {
+  const earlier = replaces === null ? undefined : before.printers.find((p) => p.id === replaces);
+  if (!printer && earlier) {
+    const body: PrinterSettings = { name: earlier.name, transport: choice.transport, address: choice.address.trim(), paper_mm: paper };
+    await api.put<PrintersResponse>(`/api/v1/printers/${earlier.id}`, body);
+    if (!earlier.active) await api.post<PrintersResponse>(`/api/v1/printers/${earlier.id}/restore`);
+    printer = earlier;
+  } else if (!printer) {
     const body: PrinterSettings = { name: freeName(before.printers), transport: choice.transport, address: choice.address.trim(), paper_mm: paper };
     const after = await api.post<PrintersResponse>("/api/v1/printers", body);
     printer = find(after.printers, choice);
@@ -164,6 +174,8 @@ export async function forget(api: ApiClient, printerId: number | null): Promise<
 export interface TestOutcome {
   readonly kind: "sent" | "failed" | "unknown";
   readonly message: string;
+  /** No retry of the queue's can change it: a page let go (ADR-508). */
+  readonly final?: boolean;
 }
 
 const pollEveryMs = 600;
@@ -179,6 +191,9 @@ export function outcomeOf(printers: readonly PrinterResponse[], sent: Sent): Tes
     case "failed":
     case "dead":
       return { kind: "failed", message: job.error ? `The printer did not take the page: ${job.error}` : "The printer did not take the page." };
+    case "cancelled":
+      // Let go on a till, or with its printer moved: nothing more will come of it (ADR-508).
+      return { kind: "failed", message: "The test page was cancelled before it printed.", final: true };
     default:
       return null;
   }
@@ -206,7 +221,7 @@ export async function watchTest(
       continue; // one missed look is not an answer
     }
     const outcome = outcomeOf(list.printers, sent);
-    if (outcome?.kind === "sent") return outcome;
+    if (outcome?.kind === "sent" || outcome?.final) return outcome;
     // A failed send is retried by the queue: it is the answer only if nothing better comes.
     if (outcome?.kind === "failed") failed = outcome;
   }

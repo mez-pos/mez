@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b: The audit again, the rest and the technical
+audit**, 2026-11-08 (ADR-507): the back office 29/40 (30 on 2026-11-01),
+the guest 29/40 (31), setup 29/40 (34), the technical audit 16/20 (17);
+all four below, so their fixes are 23b1 to 23b8. Two P1s: SET-14 (the
+wizard's failed test pages left the till's "Not printed" red for good)
+and GST-25 (a second order from one phone hides the first). Of the
+2026-11-01 run's 74 entries, 25 fixed, 16 partly, 33 open; 93 new in
+the run. Nothing fixed in it.
+
 **Phase 19, Task 23a2: The kitchen holds two tickets a column at 768**,
 2026-11-08 (ADR-506): 8 at 1366x768 in any state (was 4), 6 at 1280x800,
 and the kitchen back to 28/40 by a reviewer of its own. The card's

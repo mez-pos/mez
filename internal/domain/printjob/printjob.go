@@ -5,7 +5,9 @@
 //
 // Printers jam mid-service, and a receipt that never printed is an invoice
 // the guest never got. So a job is never dropped: it is done, still being
-// tried, or dead, waiting in plain view for a person to retry it.
+// tried, dead, waiting in plain view for a person to retry it, or
+// cancelled, which only a person, or the retirement of a test page's
+// printer, does (ADR-508).
 package printjob
 
 import (
@@ -25,15 +27,21 @@ const (
 	Done     State = "done"     // the printer took every byte
 	Failed   State = "failed"   // the last send failed; it will be tried again
 	Dead     State = "dead"     // no more automatic tries; a person must retry or cancel it
+	// Cancelled is a job let go: a person said it need not print, or it was
+	// a test page of a printer since retired or moved. It is not printed and
+	// asks nobody for anything, so no screen counts it as not printed; it
+	// can still be retried while it is listed (ADR-508).
+	Cancelled State = "cancelled"
 )
 
 var machine = fsm.Must("print job",
-	[]State{Queued, Printing, Done, Failed, Dead},
+	[]State{Queued, Printing, Done, Failed, Dead, Cancelled},
 	map[State][]State{
-		Queued:   {Printing, Dead},         // dead at once: no printer to send it to
-		Printing: {Done, Failed, Dead},     // the outcome of one send
-		Failed:   {Printing, Queued, Dead}, // retried by the queue, by a person, or given up
-		Dead:     {Queued},                 // a person's retry
+		Queued:    {Printing, Dead, Cancelled},         // dead at once: no printer to send it to
+		Printing:  {Done, Failed, Dead},                // the outcome of one send; it is at the printer, so not cancelled
+		Failed:    {Printing, Queued, Dead, Cancelled}, // retried by the queue, by a person, given up, or let go
+		Dead:      {Queued, Cancelled},                 // a person's retry, or a person letting it go
+		Cancelled: {Queued},                            // a person's retry after all
 	})
 
 // Machine is the job state machine, for tests and for anything that must

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PrintJobResponse } from "../../../shared/api-types";
-import { actionsFor, detailOf, receiptState, trouble } from "./print-queue";
+import { actionsFor, detailOf, printingWords, receiptState, trouble } from "./print-queue";
 
 const job = (extra: Partial<PrintJobResponse>): PrintJobResponse => ({
   id: 1,
@@ -22,6 +22,17 @@ describe("trouble", () => {
     expect(trouble(jobs)).toBe(2);
     expect(trouble([])).toBe(0);
   });
+
+  it("leaves out a job let go, and a test page however it went (SET-14, ADR-508)", () => {
+    const jobs = [
+      job({ state: "cancelled" }),
+      job({ kind: "test", label: "Test page, Receipt printer 2", state: "dead" }),
+      job({ kind: "test", label: "Test page, Counter", state: "failed" }),
+      job({ kind: "kitchen", label: "Kitchen ticket, table 4", state: "dead" }),
+      job({ kind: "z_report", label: "Z-report 3", state: "failed" }),
+    ];
+    expect(trouble(jobs)).toBe(2);
+  });
 });
 
 describe("actionsFor", () => {
@@ -30,10 +41,16 @@ describe("actionsFor", () => {
     ["printing", false, false],
     ["done", false, false],
     ["failed", true, true],
-    ["dead", true, false],
+    // A job given up on is cleared by letting it go (ADR-508).
+    ["dead", true, true],
+    ["cancelled", true, false],
   ];
   it.each(cases)("%s: retry %s, cancel %s", (state, retry, cancel) => {
     expect(actionsFor(job({ state }))).toEqual({ retry, cancel });
+  });
+  it("never retries a test page from the till, and lets one go", () => {
+    expect(actionsFor(job({ kind: "test", state: "cancelled" }))).toEqual({ retry: false, cancel: false });
+    expect(actionsFor(job({ kind: "test", state: "dead" }))).toEqual({ retry: false, cancel: true });
   });
 });
 
@@ -59,7 +76,14 @@ describe("detailOf", () => {
       // The server's words are for its log: a cashier is told who sets one up (TILL-19).
       "There is no printer for this. A manager adds one in the back office, under Printers; then Retry.",
     ],
-    ["cancelled", { state: "dead", last_error: "cancelled by Asha" }, "Cancelled by Asha."],
+    ["cancelled", { state: "cancelled", last_error: "cancelled by Asha" }, "Cancelled by Asha."],
+    ["let go with its printer", { state: "cancelled", kind: "test", last_error: "the printer was retired" }, "The printer was retired."],
+    ["cancelled, no reason", { state: "cancelled" }, "Cancelled."],
+    [
+      "its printer retired",
+      { state: "dead", last_error: 'printer "Kitchen" has been retired' },
+      'Printer "Kitchen" has been retired. Retry prints it on the printer set up for it now.',
+    ],
   ];
   it.each(cases)("%s", (_name, extra, want) => {
     expect(detailOf(job(extra), now)).toBe(want);
@@ -68,6 +92,12 @@ describe("detailOf", () => {
 
 describe("receiptState (TILL-19)", () => {
   const no = "INV/26-27/000001";
+  it("says a receipt let go on the queue was cancelled, as no failure (ADR-508)", () => {
+    expect(receiptState([job({ state: "cancelled", last_error: "cancelled by Asha" })], no)).toEqual({
+      text: "The receipt was cancelled on the print queue. Retry it there to print it.",
+      failed: false,
+    });
+  });
   it("says nothing until the queue has the receipt", () => {
     expect(receiptState([], no)).toBeNull();
     expect(receiptState([job({ label: "Receipt INV/26-27/000009" })], no)).toBeNull();
@@ -93,5 +123,14 @@ describe("receiptState (TILL-19)", () => {
   it("reads the newest job for the receipt, and not a duplicate's", () => {
     const jobs = [job({ id: 1, state: "dead", last_error: "x" }), job({ id: 2, state: "done" }), job({ id: 3, label: `Duplicate ${no}`, state: "dead" })];
     expect(receiptState(jobs, no)?.text).toBe("The receipt printed on Counter.");
+  });
+});
+
+describe("printingWords (TBS-28, BO-30)", () => {
+  it("says it is printing only where there is a receipt printer", () => {
+    expect(printingWords(true)).toBe("It is printing.");
+    expect(printingWords(false)).toBe("There is no receipt printer to print it on.");
+    // The queue not read yet: as before.
+    expect(printingWords(undefined)).toBe("It is printing.");
   });
 });

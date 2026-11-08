@@ -35,8 +35,8 @@ func (q *Queries) BumpPrintVersion(ctx context.Context, venueID int64) error {
 
 const cancelPrintJob = `-- name: CancelPrintJob :execrows
 UPDATE print_jobs
-SET state = 'dead', last_error = ?1, updated_at = ?2
-WHERE id = ?3 AND venue_id = ?4 AND state IN ('queued', 'failed')
+SET state = 'cancelled', last_error = ?1, updated_at = ?2
+WHERE id = ?3 AND venue_id = ?4 AND state IN ('queued', 'failed', 'dead')
 `
 
 type CancelPrintJobParams struct {
@@ -46,8 +46,9 @@ type CancelPrintJobParams struct {
 	VenueID int64
 }
 
-// A person's cancel: a job that has not printed stops being tried. It is
-// kept, dead, with who cancelled it, and can still be retried.
+// A person's cancel: a job that has not printed, waiting, failing or given
+// up on, is let go, with who let it go (ADR-508). It can still be retried
+// while it is listed.
 func (q *Queries) CancelPrintJob(ctx context.Context, arg CancelPrintJobParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, cancelPrintJob,
 		arg.Reason,
@@ -279,6 +280,35 @@ func (q *Queries) FinishPrintJob(ctx context.Context, arg FinishPrintJobParams) 
 	return result.RowsAffected()
 }
 
+const letGoPrinterTests = `-- name: LetGoPrinterTests :execrows
+UPDATE print_jobs
+SET state = 'cancelled', last_error = ?1, updated_at = ?2
+WHERE printer_id = ?3 AND venue_id = ?4 AND kind = 'test'
+  AND state IN ('queued', 'failed', 'dead')
+`
+
+type LetGoPrinterTestsParams struct {
+	Reason    string
+	Now       time.Time
+	PrinterID sql.NullInt64
+	VenueID   int64
+}
+
+// A printer retired or moved: its test pages not printed are let go. A test
+// page is for that printer, where it was; on another it tests nothing.
+func (q *Queries) LetGoPrinterTests(ctx context.Context, arg LetGoPrinterTestsParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, letGoPrinterTests,
+		arg.Reason,
+		arg.Now,
+		arg.PrinterID,
+		arg.VenueID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const markReceiptPrinter = `-- name: MarkReceiptPrinter :execrows
 UPDATE printers SET is_receipt = 1, updated_at = ?1
 WHERE id = ?2 AND venue_id = ?3 AND active = 1
@@ -353,7 +383,7 @@ SELECT j.id, j.printer_id, coalesce(p.name, '') AS printer_name, j.kind, j.label
        j.next_attempt_at, j.last_error, j.order_id, j.station, j.created_at, j.updated_at, j.done_at
 FROM print_jobs j
 LEFT JOIN printers p ON p.id = j.printer_id
-WHERE j.venue_id = ?1 AND (j.state != 'done' OR j.updated_at >= ?2)
+WHERE j.venue_id = ?1 AND (j.state NOT IN ('done', 'cancelled') OR j.updated_at >= ?2)
 ORDER BY j.id DESC
 LIMIT ?3
 `
@@ -381,8 +411,9 @@ type PrintJobsForVenueRow struct {
 	DoneAt        sql.NullTime
 }
 
-// The queue as staff see it: every job not yet printed, and what printed
-// since the given time, newest first. Payloads stay behind.
+// The queue as staff see it: every job not yet printed or let go, and what
+// printed or was let go since the given time, newest first. Payloads stay
+// behind.
 func (q *Queries) PrintJobsForVenue(ctx context.Context, arg PrintJobsForVenueParams) ([]PrintJobsForVenueRow, error) {
 	rows, err := q.db.QueryContext(ctx, printJobsForVenue, arg.VenueID, arg.Since, arg.MaxJobs)
 	if err != nil {
@@ -651,7 +682,7 @@ const retryPrintJob = `-- name: RetryPrintJob :execrows
 UPDATE print_jobs
 SET state = 'queued', attempts = 0, printer_id = ?1, next_attempt_at = ?2,
     last_error = '', updated_at = ?2
-WHERE id = ?3 AND venue_id = ?4 AND state IN ('failed', 'dead')
+WHERE id = ?3 AND venue_id = ?4 AND state IN ('failed', 'dead', 'cancelled')
 `
 
 type RetryPrintJobParams struct {
@@ -661,8 +692,9 @@ type RetryPrintJobParams struct {
 	VenueID   int64
 }
 
-// A person's retry: a failed or dead job back to the queue with its tries
-// restored, on the printer given (the one it had, or one set up since).
+// A person's retry: a failed, dead or cancelled job back to the queue with
+// its tries restored, on the printer given (the one it had, or the one set
+// up for it now).
 func (q *Queries) RetryPrintJob(ctx context.Context, arg RetryPrintJobParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, retryPrintJob,
 		arg.PrinterID,
@@ -795,6 +827,35 @@ func (q *Queries) StationsWithPrinters(ctx context.Context, venueID int64) ([]St
 		return nil, err
 	}
 	return items, nil
+}
+
+const stopRetiredPrinterJobs = `-- name: StopRetiredPrinterJobs :execrows
+UPDATE print_jobs
+SET state = 'dead', last_error = ?1, updated_at = ?2
+WHERE printer_id = ?3 AND venue_id = ?4 AND state IN ('queued', 'failed')
+`
+
+type StopRetiredPrinterJobsParams struct {
+	Reason    string
+	Now       time.Time
+	PrinterID sql.NullInt64
+	VenueID   int64
+}
+
+// A printer retired: what still waits for it goes dead at once, in plain
+// view, where the worker would have put it at its next try. A person's
+// retry prints it on the printer set up for it now.
+func (q *Queries) StopRetiredPrinterJobs(ctx context.Context, arg StopRetiredPrinterJobsParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, stopRetiredPrinterJobs,
+		arg.Reason,
+		arg.Now,
+		arg.PrinterID,
+		arg.VenueID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const stuckPrintingJobs = `-- name: StuckPrintingJobs :many

@@ -26,7 +26,7 @@ func TestReason(t *testing.T) {
 		{"a timeout", fmt.Errorf("escpos: connecting to the printer at 192.168.1.9:9100: %w", context.DeadlineExceeded), Unreachable},
 		{"no route", errors.New("dial tcp 10.9.9.9:9100: connect: no route to host"), Unreachable},
 		{"a permanent transport error", fmt.Errorf("spooler: loading winspool.drv: oops: %w", printjob.ErrPermanent), Unreachable},
-		{"a reason of the queue's own", shown(fmt.Errorf("printer %q has been retired: %w", "Kitchen", printjob.ErrPermanent)), `printer "Kitchen" has been retired: will not succeed on a retry`},
+		{"a reason of the queue's own", shown(permanent{RetiredReason("Kitchen")}), `printer "Kitchen" has been retired`},
 		{"a shown reason wrapped again", fmt.Errorf("sending: %w", shown(errors.New("no printer named \"EPSON\" on this computer"))), `no printer named "EPSON" on this computer`},
 	}
 	for _, tt := range tests {
@@ -59,5 +59,17 @@ func TestDialErrorStaysInTheLog(t *testing.T) {
 	out := logged.String()
 	if !strings.Contains(out, "level=WARN") || !strings.Contains(out, "connection refused") || !strings.Contains(out, "10.0.0.7:9100") {
 		t.Errorf("the log lost the detail: %s", out)
+	}
+}
+
+// TestRetiredIsPermanent: a retired printer's send is not tried again by the
+// queue, though its words no longer say a retry fails (ADR-508).
+func TestRetiredIsPermanent(t *testing.T) {
+	err := shown(permanent{RetiredReason("Kitchen")})
+	if !errors.Is(err, printjob.ErrPermanent) {
+		t.Fatalf("%v is not permanent", err)
+	}
+	if out := printjob.After(1, err, start); out.State != printjob.Dead || out.Error != `printer "Kitchen" has been retired` {
+		t.Errorf("outcome = %+v", out)
 	}
 }

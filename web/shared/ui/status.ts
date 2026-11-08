@@ -60,6 +60,8 @@ export const printStatuses: Readonly<Record<PrintJobState, ChipSpec>> = {
   done: { tone: "success", word: "Printed" },
   failed: { tone: "warning", word: "Retrying" },
   dead: { tone: "danger", word: "Not printed" },
+  // Let go by a person, or with a test page's printer (ADR-508): nothing to see to.
+  cancelled: { tone: "neutral", word: "Cancelled" },
 };
 
 // A table's turn (terminal-floor.md, ADR-086). The words are the floor's:

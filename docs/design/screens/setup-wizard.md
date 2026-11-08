@@ -228,9 +228,15 @@ PIN is in memory until the wizard is left.
   receipt printer, and queues a test page. Sent means the bytes reached
   it: the screen asks whether a page came out, because a printer cannot
   say. A send that failed says the queue's reason and offers Try again.
-- Picking another printer and printing again retires the one the first try
-  added. **Skip for now** and **Continue without it** leave no printer
-  behind: one that was added and never confirmed is retired.
+- Picking another printer and printing again moves the printer the first
+  try added to the new address, so however many addresses are tried the
+  venue has one printer, "Receipt printer", never "Receipt printer 2"
+  (SET-23); the server lets the old address's test page go as it moves
+  (ADR-508). Where the venue has a printer at the new address already, the
+  first try's is retired instead. **Skip for now** and **Continue without
+  it** leave no printer behind: one that was added and never confirmed is
+  retired, and its test pages go with it, so a page that never came out
+  does not stay "Not printed" on the till (SET-14).
 - **It printed**, and each way of leaving the printer (**Skip for now**,
   **Continue without it**, **Nothing came out, skip**), go to the mez Cloud
   step; **Skip for now** there, and **Continue** once paired, go to the

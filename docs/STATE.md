@@ -50,17 +50,20 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b: The audit again, the rest and the technical
-audit**, 2026-11-08 (ADR-507): the back office 29/40 (30 on 2026-11-01),
-the guest 29/40 (31), setup 29/40 (34), the technical audit 16/20 (17).
-**All four below, so all four hold the phase open**: their fixes are
-23b1 to 23b8 in the phase file. Two P1s: SET-14 (the wizard's failed
-test pages leave the till's "Not printed" red for good) and GST-25 (a
-second order from one phone hides the first, and a declined dish is
-never told). Of the 2026-11-01 run's 74 entries, 25 fixed, 16 partly, 33
-open; 93 new in the run (1 P0, 4 P1, 34 P2, 54 P3). Nothing fixed in it.
-Before it, **Task 23a2** (ADR-506): the kitchen 8 at 1366x768 again and
-28/40; **TILL-35, Task 23a's P0, is still open** (23a1, next).
+**Phase 19, Task 23b1: Nothing the wizard tried stays an alarm**,
+2026-11-08 (ADR-508), SET-14, the first of 23b's P1s. A print job can be
+let go: **cancelled**, a sixth state no screen counts as not printed,
+gone from the list after two hours (migration 00070 rebuilds
+`print_jobs` and lets go what venues already carry). Cancel reaches a
+job given up on; retiring a printer lets its test pages go, moving it
+too; Retry takes the printer set up now; the till's "Not printed" counts
+receipts, tickets and Z-reports only. The wizard moves its one printer
+from address to address (SET-23). A Z-report copy with no printer is
+refused in words, and the till says there is no printer to print a
+credit note or a close on (`receipt_printer`, BO-30, TBS-28). Walked
+offline on an empty server. Before it, **Task 23b** (ADR-507): the back
+office, the guest, setup and the technical audit all below their
+2026-11-01 scores; **TILL-35, Task 23a's P0, is still open** (23a1).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -82,9 +85,9 @@ course is never sent. The settle of a counter sale sends every unsent
 line, every course; the till counts and names what goes from the same
 rule; domain tests; an ADR amending ADR-383; walked with coffee and a
 tart paid in cash. 23a2 (the kitchen at 768) and 23b (the audit of the
-rest) are done. Then **23b1 to 23b8**, the fixes 23b found (ADR-507),
-the two P1s first: 23b1 the print queue and the wizard's printers
-(SET-14), 23b2 the guest's every order (GST-25); then what reaches the
+rest) are done, and 23b1 (SET-14). Then **23b2 to 23b8**, the fixes 23b
+found (ADR-507), the other P1 first: 23b2 the guest's every order
+(GST-25); then what reaches the
 guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
 23b5), the back office (23b6, 23b7) and the kit (23b8), each surface's
 last part walking it again to its 2026-11-01 score. Then 23c
@@ -371,4 +374,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23a1, a P0, next, then 23b1 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1, a P0, next, then 23b2 to 23b8)

@@ -13,6 +13,12 @@ export interface PrintJobs {
   jobs: PrintJobsResponse["jobs"];
   loading: boolean;
   error: string | null;
+  /**
+   * Whether the venue has a receipt printer in service, where receipts,
+   * credit notes and Z-reports print; undefined until the queue is read
+   * (TBS-28, ADR-508).
+   */
+  receiptPrinter: boolean | undefined;
   /** Rejects with the till's words when the server refuses. */
   retry: (id: number) => Promise<void>;
   cancel: (id: number) => Promise<void>;
@@ -43,6 +49,7 @@ export function usePrintJobs(): PrintJobs {
     jobs: query.data?.jobs ?? [],
     loading: query.isPending,
     error: query.isError ? failureOf(query.error) : null,
+    receiptPrinter: query.data?.receipt_printer,
     retry: (id) => act(id, "retry"),
     cancel: (id) => act(id, "cancel"),
   };

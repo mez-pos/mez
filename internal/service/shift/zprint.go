@@ -138,7 +138,11 @@ func queueZ(ctx context.Context, q *gen.Queries, venueID, deviceID int64, v venu
 }
 
 // PrintZReport prints a copy of a report, marked COPY, on the venue's
-// report printer.
+// report printer. With none set up it is refused, printq.ErrStillNoPrinter,
+// and nothing is queued: a copy is asked for by a person who is there to be
+// told, where a job kept dead only lit "Not printed" while they read "Printing
+// a copy" (BO-30, ADR-508). The report the close prints is kept dead as
+// before, to print once a printer is set up.
 func (s *Service) PrintZReport(ctx context.Context, meta Meta, number int64) error {
 	if err := meta.validate(); err != nil {
 		return err
@@ -149,6 +153,13 @@ func (s *Service) PrintZReport(ctx context.Context, meta Meta, number int64) err
 	}
 	now := s.clock.Now().UTC()
 	err = s.db.WriteTx(ctx, func(q *gen.Queries) error {
+		route, err := printq.RouteFor(ctx, q, meta.VenueID, printjob.ZReport, "")
+		if err != nil {
+			return err
+		}
+		if route.PrinterID == 0 {
+			return printq.ErrStillNoPrinter
+		}
 		v, err := venueOf(ctx, q, meta.VenueID)
 		if err != nil {
 			return err

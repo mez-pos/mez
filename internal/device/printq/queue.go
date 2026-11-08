@@ -309,7 +309,7 @@ func (q *Queue) send(ctx context.Context, job gen.DuePrintJobsRow) {
 
 func (q *Queue) transmit(ctx context.Context, job gen.DuePrintJobsRow) error {
 	if !job.PrinterActive {
-		return shown(fmt.Errorf("printer %q has been retired: %w", job.PrinterName, printjob.ErrPermanent))
+		return shown(permanent{RetiredReason(job.PrinterName)})
 	}
 	t, ok := q.transports[job.Transport]
 	if !ok {

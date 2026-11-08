@@ -17,6 +17,17 @@ var (
 	ErrJobNotFound    = errors.New("no such print job at this venue")
 	ErrJobState       = errors.New("the print job is not in a state that allows that")
 	ErrStillNoPrinter = errors.New(NoPrinter)
+	// ErrPrinterRetired refuses a retry of a test page whose printer is
+	// retired: a test page is for that printer, and nothing else can print
+	// it in its place.
+	ErrPrinterRetired = errors.New("its printer is retired")
+)
+
+// The reasons a job is let go with when its printer is retired or moved,
+// which the queue screen shows as they are.
+const (
+	LetGoRetired = "the printer was retired"
+	LetGoMoved   = "the printer's address changed"
 )
 
 // ShownFor is how long a printed job stays on the queue screen: long enough
@@ -31,8 +42,8 @@ const maxShown = 200
 // JobView is a job as staff see it on the queue: no payload.
 type JobView = gen.PrintJobsForVenueRow
 
-// Jobs lists a venue's queue: every job not printed, and the printed ones
-// from the last ShownFor, newest first.
+// Jobs lists a venue's queue: every job not printed or let go, and the
+// printed and cancelled ones from the last ShownFor, newest first.
 func (q *Queue) Jobs(ctx context.Context, venueID int64) ([]JobView, error) {
 	jobs, err := q.db.Queries().PrintJobsForVenue(ctx, gen.PrintJobsForVenueParams{
 		VenueID: venueID, Since: q.clock.Now().UTC().Add(-ShownFor), MaxJobs: maxShown,
@@ -41,6 +52,17 @@ func (q *Queue) Jobs(ctx context.Context, venueID int64) ([]JobView, error) {
 		return nil, fmt.Errorf("printq: listing the jobs of venue %d: %w", venueID, err)
 	}
 	return jobs, nil
+}
+
+// HasReceiptPrinter reports whether the venue has a receipt printer in
+// service: receipts, credit notes and Z-reports go to it, so a screen can
+// say whether one is printing or there is nothing to print it on.
+func (q *Queue) HasReceiptPrinter(ctx context.Context, venueID int64) (bool, error) {
+	r, err := RouteFor(ctx, q.db.Queries(), venueID, printjob.Receipt, "")
+	if err != nil {
+		return false, err
+	}
+	return r.PrinterID != 0, nil
 }
 
 // Version is the venue's print version: it moves on every change to the
@@ -53,9 +75,12 @@ func (q *Queue) Version(ctx context.Context, venueID int64) (int64, error) {
 	return v, nil
 }
 
-// Retry puts a failed or dead job back in the queue with its tries
-// restored. A job that had no printer takes the one set up for it since:
-// the receipt printer for a receipt, its station's for a kitchen ticket.
+// Retry puts a failed, dead or cancelled job back in the queue with its
+// tries restored. A job that had no printer, or whose printer has been
+// retired since, takes the one set up for it now: the receipt printer for a
+// receipt, its station's for a kitchen ticket. Sent again to a retired
+// printer it would only die again (SET-14). A test page is its printer's
+// alone, so one whose printer is retired is refused.
 func (q *Queue) Retry(ctx context.Context, venueID, jobID int64) error {
 	err := q.db.WriteTx(ctx, func(tx *gen.Queries) error {
 		job, err := venueJob(ctx, tx, venueID, jobID)
@@ -66,6 +91,18 @@ func (q *Queue) Retry(ctx context.Context, venueID, jobID int64) error {
 			return fmt.Errorf("%w: it is %s", ErrJobState, job.State)
 		}
 		printer := job.PrinterID
+		if printer.Valid {
+			p, err := tx.PrinterByID(ctx, printer.Int64)
+			if err != nil {
+				return fmt.Errorf("printq: reading printer %d: %w", printer.Int64, err)
+			}
+			if !p.Active {
+				if printjob.Kind(job.Kind) == printjob.Test {
+					return fmt.Errorf("%w: %s", ErrPrinterRetired, p.Name)
+				}
+				printer = sql.NullInt64{}
+			}
+		}
 		if !printer.Valid {
 			id, err := printerFor(ctx, tx, venueID, printjob.Kind(job.Kind), job.Station)
 			if err != nil {
@@ -91,16 +128,18 @@ func (q *Queue) Retry(ctx context.Context, venueID, jobID int64) error {
 	return nil
 }
 
-// Cancel stops a job that has not printed from being tried. It is kept,
-// dead, with who cancelled it, and can be retried.
+// Cancel lets go of a job that has not printed: one waiting its turn, one
+// failing, or one given up on, which is how a person clears "Not printed"
+// for a job that need not print (ADR-508). It is kept, cancelled, with who
+// let it go, and can be retried while it is listed.
 func (q *Queue) Cancel(ctx context.Context, venueID, jobID int64, by string) error {
 	err := q.db.WriteTx(ctx, func(tx *gen.Queries) error {
 		job, err := venueJob(ctx, tx, venueID, jobID)
 		if err != nil {
 			return err
 		}
-		// Only a job waiting its turn: one printing is already at the printer.
-		if st := printjob.State(job.State); st != printjob.Queued && st != printjob.Failed {
+		// Not one printing: it is already at the printer.
+		if _, err := printjob.Transition(printjob.State(job.State), printjob.Cancelled); err != nil {
 			return fmt.Errorf("%w: it is %s", ErrJobState, job.State)
 		}
 		n, err := tx.CancelPrintJob(ctx, gen.CancelPrintJobParams{
@@ -119,6 +158,50 @@ func (q *Queue) Cancel(ctx context.Context, venueID, jobID int64, by string) err
 	}
 	q.changed(venueID)
 	return nil
+}
+
+// Retired is what retiring a printer does to its jobs, in the caller's
+// transaction (ADR-508). Its test pages not printed are let go: they tested
+// that printer, and a page nobody needs must not stay "Not printed" on every
+// till (SET-14). What else waits for it goes dead at once, in plain view, as
+// the worker would have made it at its next try; a person's retry prints it
+// on the printer set up for it now. It moves the venue's print version;
+// tell the tills with Notify once the transaction commits.
+func Retired(ctx context.Context, tx *gen.Queries, venueID, printerID int64, name string, now time.Time) error {
+	if _, err := tx.LetGoPrinterTests(ctx, gen.LetGoPrinterTestsParams{
+		Reason: LetGoRetired, Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
+	}); err != nil {
+		return fmt.Errorf("printq: letting go of printer %d's test pages: %w", printerID, err)
+	}
+	if _, err := tx.StopRetiredPrinterJobs(ctx, gen.StopRetiredPrinterJobsParams{
+		Reason: RetiredReason(name), Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
+	}); err != nil {
+		return fmt.Errorf("printq: stopping printer %d's jobs: %w", printerID, err)
+	}
+	return tx.BumpPrintVersion(ctx, venueID)
+}
+
+// Moved is what giving a printer another address does to its jobs, in the
+// caller's transaction: its test pages not printed are let go, since they
+// were for where it was, and one still failing would otherwise hold back
+// the next test page behind its wait (the setup wizard trying address after
+// address, SET-23). Receipts and tickets stay: they print at the new address.
+// Tell the tills with Notify once the transaction commits.
+func Moved(ctx context.Context, tx *gen.Queries, venueID, printerID int64, now time.Time) error {
+	if _, err := tx.LetGoPrinterTests(ctx, gen.LetGoPrinterTestsParams{
+		Reason: LetGoMoved, Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
+	}); err != nil {
+		return fmt.Errorf("printq: letting go of printer %d's test pages: %w", printerID, err)
+	}
+	return tx.BumpPrintVersion(ctx, venueID)
+}
+
+// Notify tells the tills a venue's jobs moved, after a change made outside
+// the queue (Retired, Moved) has committed, and wakes the worker: a job let
+// go may have been holding back its printer's next one.
+func (q *Queue) Notify(venueID int64) {
+	q.Wake()
+	q.changed(venueID)
 }
 
 func venueJob(ctx context.Context, tx *gen.Queries, venueID, jobID int64) (gen.PrintJobByIDRow, error) {

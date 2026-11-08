@@ -12,6 +12,8 @@ import { LockIcon, UnlockIcon } from "lucide-react";
 import { useState } from "react";
 import { formatMoney } from "../../../shared/money";
 import { Button, Card, useToast } from "../../../shared/ui";
+import { printingWords } from "../print/print-queue";
+import { usePrintJobs } from "../print/use-print-jobs";
 import { FloatCount, FloatTotal } from "./FloatCount";
 import { countedTotal, emptyFloat, floatRequest, type FloatCounted } from "./open-shift-logic";
 import { ShiftDetailsCard, ShiftStage, SoldOutCard, type DetailRow } from "./ShiftStage";
@@ -36,6 +38,8 @@ export function OpenShiftScreen({ currency, open, details, soldOut, menuHref, la
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  // The report prints on the receipt printer: said only where there is one (TBS-28).
+  const { receiptPrinter } = usePrintJobs();
 
   // Null while the amount typed is not one: nothing is sent as a guessed zero.
   const float = floatRequest(currency, counted);
@@ -62,7 +66,7 @@ export function OpenShiftScreen({ currency, open, details, soldOut, menuHref, la
           {lastZ !== null && lastZ > 0 && (
             <Card className="mt-6 flex flex-wrap items-center justify-between gap-4">
               <p className="text-base">
-                <span className="font-semibold">Z-report {lastZ} issued.</span> It is printing.
+                <span className="font-semibold">Z-report {lastZ} issued.</span> {printingWords(receiptPrinter)}
               </p>
               <Button onClick={onViewZ}>View the report</Button>
             </Card>

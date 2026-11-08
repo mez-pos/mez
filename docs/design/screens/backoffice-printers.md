@@ -75,9 +75,9 @@ Inside the frame (`backoffice-shell.md`).
 | Action | Does | Then |
 |---|---|---|
 | Add a printer, Save | Creates it, then sets it to what it prints | Its row appears, and Where things print shows it. If setting it fails, the printer is kept and the screen says so: pick it under Where things print |
-| Edit, Save | Changes its name, connection or paper | Jobs already queued keep their bytes (ADR-080) |
+| Edit, Save | Changes its name, connection or paper | Jobs already queued keep their bytes (ADR-080); given another address, its test pages not printed are let go, cancelled, since they were for where it was (ADR-508) |
 | Test page | Queues one | A toast, "Test page queued. Check the printer."; Last print follows it |
-| Retire | Stops sending to it | "Counter retired." Its queued jobs are given up on; it stops printing receipts; its stations print nowhere until given another |
+| Retire | Stops sending to it | "Counter retired." Its test pages not printed are let go, cancelled; its other queued jobs are given up on, and a retry of one prints it on the printer set up for it now (ADR-508); it stops printing receipts; its stations print nowhere until given another. A cancelled last print says why in the muted colour, not as a fault (BO-42) |
 | Bring back | Puts it in service | "Counter is back in service." It does not take back the receipts or stations |
 | A select under Where things print | Sets that printer | "Saved" |
 

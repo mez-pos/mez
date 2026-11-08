@@ -2,6 +2,7 @@ package shift
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/device/printq"
@@ -114,6 +115,7 @@ func TestZReportsPrintOnCloseCorrectionAndRequest(t *testing.T) {
 // correction and a copy each say the venue changed.
 func TestPrintingAReportTellsTheStream(t *testing.T) {
 	f := newFixture(t)
+	withPrinter(t, f)
 	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
 	closeExact(t, f, cashier, open.ID)
 	before := len(f.changed)
@@ -123,5 +125,20 @@ func TestPrintingAReportTellsTheStream(t *testing.T) {
 	}
 	if got := len(f.changed) - before; got != 2 {
 		t.Errorf("told of %d changes, want one for the correction and one for the copy", got)
+	}
+}
+
+// TestACopyWithNoPrinterIsRefused (BO-30, ADR-508): a copy asked for with no
+// receipt printer is refused in words, and nothing is queued to light "Not
+// printed"; the report the close printed stays on the queue as before.
+func TestACopyWithNoPrinterIsRefused(t *testing.T) {
+	f := newFixture(t)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	closeExact(t, f, cashier, open.ID)
+	if err := f.svc.PrintZReport(ctx, cashier, 1); !errors.Is(err, printq.ErrStillNoPrinter) {
+		t.Fatalf("a copy with no printer: %v", err)
+	}
+	if jobs := zJobs(t, f); len(jobs) != 1 || jobs[0].label != "Z-report 1" {
+		t.Errorf("jobs = %+v, want the close's alone", jobs)
 	}
 }

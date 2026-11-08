@@ -139,7 +139,8 @@ function JobWords({ job, now, timezone }: { job: LastJobResponse; now: Date; tim
       <span className="text-fg-muted">
         {job.label} · {agoText(job.at, now, timezone)}
       </span>
-      {job.error && <span className="max-w-md text-danger">{job.error}</span>}
+      {/* A job let go (a test page with its printer retired, ADR-508) says why, as no fault (BO-42). */}
+      {job.error && <span className={cx("max-w-md", job.state === "cancelled" ? "text-fg-muted" : "text-danger")}>{job.error}</span>}
     </>
   );
 }

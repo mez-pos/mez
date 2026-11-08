@@ -4,16 +4,28 @@
 
 import type { PrintJobResponse } from "../../../shared/api-types";
 
-/** Jobs that need a person: failing, or given up on. */
+/**
+ * Jobs that need a person: a receipt, a ticket or a Z-report failing or
+ * given up on. A test page is the back office's and the setup wizard's, which
+ * show its outcome where it was asked for; on the till it would light "Not
+ * printed" for a page nobody needs (SET-14, ADR-508). A job let go asks for
+ * nothing.
+ */
 export function trouble(jobs: readonly PrintJobResponse[]): number {
-  return jobs.filter((j) => j.state === "failed" || j.state === "dead").length;
+  return jobs.filter((j) => j.kind !== "test" && (j.state === "failed" || j.state === "dead")).length;
 }
 
-/** Retry for a job that has not printed and is not being tried now; cancel for one still waiting its turn. */
+/**
+ * Retry for a job that has not printed and is not being tried now, or was
+ * let go; Cancel for one that has not printed and is not at the printer,
+ * which for one given up on is how a person clears it (ADR-508). A test page
+ * is never retried from the till: it is tried again on the Printers screen
+ * or in the setup wizard, and one whose printer was retired would be refused.
+ */
 export function actionsFor(job: PrintJobResponse): { retry: boolean; cancel: boolean } {
   return {
-    retry: job.state === "failed" || job.state === "dead",
-    cancel: job.state === "queued" || job.state === "failed",
+    retry: job.kind !== "test" && (job.state === "failed" || job.state === "dead" || job.state === "cancelled"),
+    cancel: job.state === "queued" || job.state === "failed" || job.state === "dead",
   };
 }
 
@@ -31,8 +43,16 @@ export function detailOf(job: PrintJobResponse, now: Date): string {
       return `${printer}: ${job.last_error ?? "it failed"}. Try ${job.attempts} of ${job.max_attempts}; ${nextTry(job, now)}`;
     case "dead":
       if (noPrinter(job)) return noPrinterWords;
+      if (retired(job)) return `${sentence(job.last_error ?? "")} Retry prints it on the printer set up for it now.`;
       return job.last_error ? sentence(job.last_error) : "Gave up. Retry when the printer is ready.";
+    case "cancelled":
+      return job.last_error ? sentence(job.last_error) : "Cancelled.";
   }
+}
+
+/** The server's words for a job whose printer was retired (printq.RetiredReason): a retry takes the one set up now. */
+function retired(job: PrintJobResponse): boolean {
+  return /has been retired$/.test(job.last_error ?? "");
 }
 
 /** The server's words for a job with nowhere to go (printq.NoPrinter), which are for its log, not a cashier. */
@@ -71,7 +91,20 @@ export function receiptState(jobs: readonly PrintJobResponse[], invoiceNo: strin
       return noPrinter(job)
         ? { text: "No receipt printed: this venue has no receipt printer. A manager adds one in the back office.", failed: true }
         : { text: "The receipt did not print. Retry it from the print queue.", failed: true };
+    case "cancelled":
+      return { text: "The receipt was cancelled on the print queue. Retry it there to print it.", failed: false };
   }
+}
+
+/**
+ * What a till says of a credit note or a Z-report it has just issued, which
+ * print on the receipt printer: that it is printing, or that there is no
+ * printer to print it on. It said "It is printing" with none (TBS-28,
+ * ADR-508). Unknown while the queue has not been read: said as printing, as
+ * before.
+ */
+export function printingWords(receiptPrinter: boolean | undefined): string {
+  return receiptPrinter === false ? "There is no receipt printer to print it on." : "It is printing.";
 }
 
 function nextTry(job: PrintJobResponse, now: Date): string {

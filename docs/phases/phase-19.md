@@ -1044,7 +1044,7 @@ touches it builds that repository too.
     34 P2, 54 P3. The fixes, the P1s first; each surface's last part
     walks it again and scores it by the same rubric, under the audit's
     23b heading:
-    - [ ] **23b1 - Nothing the wizard tried stays an alarm (SET-14, P1).**
+    - [x] **23b1 - Nothing the wizard tried stays an alarm (SET-14, P1).**
       A printer retired takes its unprinted jobs with it, and a job given
       up on can be cleared by a person, on the till's queue and the back
       office's, so a red "Not printed" means a receipt or a ticket a
@@ -1055,6 +1055,20 @@ touches it builds that repository too.
       none to print on (BO-30, TBS-28). Tests for the queue's rules and
       the till's count. Walked: two test pages that do not answer, then
       Continue without it, and the till opens with no "Not printed".
+      **Done 2026-11-08 (ADR-508).** A sixth job state, cancelled: let
+      go, counted by no screen, gone from the list after two hours, still
+      retried till then (migration 00070, which lets go what a venue
+      already carries). A person's Cancel reaches a job given up on;
+      retiring a printer lets its test pages go and stops the rest, moving
+      it lets its test pages go; Retry takes the printer set up now; the
+      till's pill counts receipts, tickets and Z-reports only, and offers
+      no Retry on a test page. The wizard moves its one printer from
+      address to address. A Z-report copy with no printer is refused in
+      words; the till's credit note and close say there is no printer to
+      print on (`receipt_printer`). Walked offline on an empty server: two
+      addresses, one "Receipt printer", both pages Cancelled, the till
+      quiet; a Z-report with no printer still lit "Not printed 1", and
+      Cancel cleared it.
     - [ ] **23b2 - The guest follows every order it placed (GST-25, P1).**
       The phone keeps each order of this visit, not the last: the strip
       and the order screen say each one's answer (a dish declined among

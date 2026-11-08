@@ -15,6 +15,7 @@ import (
 // implementation.
 type Prints interface {
 	Jobs(ctx context.Context, venueID int64) ([]printq.JobView, error)
+	HasReceiptPrinter(ctx context.Context, venueID int64) (bool, error)
 	Retry(ctx context.Context, venueID, jobID int64) error
 	Cancel(ctx context.Context, venueID, jobID int64, by string) error
 }
@@ -40,6 +41,7 @@ var printErrors = []struct {
 	{printq.ErrJobNotFound, http.StatusNotFound, CodePrintJobNotFound},
 	{printq.ErrJobState, http.StatusConflict, CodePrintJobState},
 	{printq.ErrStillNoPrinter, http.StatusConflict, CodeNoPrinter},
+	{printq.ErrPrinterRetired, http.StatusConflict, CodePrinterRetired},
 }
 
 func (s *Server) mountPrints(mux *http.ServeMux) {
@@ -78,6 +80,10 @@ type printJobResponse struct {
 
 type printJobsResponse struct {
 	Jobs []printJobResponse `json:"jobs"`
+	// ReceiptPrinter is whether the venue has a receipt printer in service:
+	// receipts, credit notes and Z-reports print on it, so a till says one
+	// is printing only when it is (BO-30, TBS-28, ADR-508).
+	ReceiptPrinter bool `json:"receipt_printer"`
 }
 
 func (s *Server) listPrintJobs(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +92,12 @@ func (s *Server) listPrintJobs(w http.ResponseWriter, r *http.Request) {
 		s.writePrintError(w, r, err)
 		return
 	}
-	out := printJobsResponse{Jobs: make([]printJobResponse, len(jobs))}
+	receipt, err := s.prints.HasReceiptPrinter(r.Context(), Meta(r).VenueID)
+	if err != nil {
+		s.writePrintError(w, r, err)
+		return
+	}
+	out := printJobsResponse{Jobs: make([]printJobResponse, len(jobs)), ReceiptPrinter: receipt}
 	for i, j := range jobs {
 		out.Jobs[i] = printJobResponse{
 			ID: j.ID, Kind: printjob.Kind(j.Kind), Label: j.Label, State: printjob.State(j.State),

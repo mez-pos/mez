@@ -249,7 +249,7 @@ func TestRetiredPrinterAndMissingTransport(t *testing.T) {
 	}
 	retired := f.add(t, 2, "Ticket 1")
 	f.pass(t)
-	if j := f.job(t, retired); j.State != "dead" || j.LastError != `printer "Kitchen" has been retired: will not succeed on a retry` {
+	if j := f.job(t, retired); j.State != "dead" || j.LastError != `printer "Kitchen" has been retired` {
 		t.Errorf("a retired printer's job: %+v", j)
 	}
 
@@ -385,11 +385,12 @@ func TestRetryCancelAndList(t *testing.T) {
 		t.Errorf("a send moved the version %d to %d, told %v", v1, version(), changed)
 	}
 
-	// A cancel stops a waiting job, and says who.
+	// A cancel lets a waiting job go, and says who: it is not "Not printed"
+	// (ADR-508).
 	if err := f.q.Cancel(ctx, 1, waiting, "Asha"); err != nil {
 		t.Fatal(err)
 	}
-	if j := f.job(t, waiting); j.State != "dead" || j.LastError != "cancelled by Asha" {
+	if j := f.job(t, waiting); j.State != "cancelled" || j.LastError != "cancelled by Asha" {
 		t.Errorf("cancelled job = %+v", j)
 	}
 	if err := f.q.Cancel(ctx, 1, waiting, "Asha"); !errors.Is(err, ErrJobState) {
@@ -422,10 +423,149 @@ func TestRetryCancelAndList(t *testing.T) {
 	if len(list) != 2 || list[0].ID != waiting || list[1].ID != stuck || list[1].PrinterName != "Bar" {
 		t.Errorf("list = %+v", list)
 	}
-	// A printed job leaves the list once it is old news.
+	// A printed job and a cancelled one leave the list once they are old
+	// news; one given up on stays until a person sees to it.
+	gaveUp := f.add(t, 0, "Receipt 3")
+	f.pass(t)
 	f.clock.add(ShownFor + time.Minute)
-	if list, _ := f.q.Jobs(ctx, 1); len(list) != 1 || list[0].ID != waiting {
+	if list, _ := f.q.Jobs(ctx, 1); len(list) != 1 || list[0].ID != gaveUp {
 		t.Errorf("list later = %+v", list)
+	}
+}
+
+// TestCancelAndRetryAfterGivingUp (ADR-508): a job given up on can be let
+// go by a person, which is how "Not printed" is cleared for one that need
+// not print, and a job let go can be retried after all. One printing cannot
+// be cancelled: it is at the printer.
+func TestCancelAndRetryAfterGivingUp(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	dead := f.add(t, 0, "Receipt 1")
+	f.pass(t)
+	if err := f.q.Cancel(ctx, 1, dead, "Asha"); err != nil {
+		t.Fatal(err)
+	}
+	if j := f.job(t, dead); j.State != "cancelled" || j.LastError != "cancelled by Asha" {
+		t.Errorf("a dead job let go: %+v", j)
+	}
+	if err := f.q.Retry(ctx, 1, dead); !errors.Is(err, ErrStillNoPrinter) {
+		t.Errorf("a retry with still no printer: %v", err)
+	}
+	if _, err := f.db.Writer().ExecContext(ctx, `UPDATE printers SET is_receipt = 1 WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.q.Retry(ctx, 1, dead); err != nil {
+		t.Fatal(err)
+	}
+	if j := f.job(t, dead); j.State != "queued" || j.PrinterID.Int64 != 1 || j.LastError != "" {
+		t.Errorf("a cancelled job retried: %+v", j)
+	}
+	if _, err := f.db.Writer().ExecContext(ctx, `UPDATE print_jobs SET state = 'printing' WHERE id = ?`, dead); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.q.Cancel(ctx, 1, dead, "Asha"); !errors.Is(err, ErrJobState) {
+		t.Errorf("a cancel of a job printing: %v", err)
+	}
+}
+
+// addKind queues a job of a kind, its bytes its label.
+func (f *fixture) addKind(t *testing.T, printerID int64, kind printjob.Kind, label string) int64 {
+	t.Helper()
+	f.fake.mu.Lock()
+	f.fake.byBytes[label] = label
+	f.fake.mu.Unlock()
+	id, err := f.q.Enqueue(context.Background(), Job{VenueID: 1, PrinterID: printerID, Kind: kind, Label: label, Payload: []byte(label)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+// TestRetiredAndMoved (ADR-508, SET-14): retiring a printer lets its test
+// pages go and stops the rest at once, in plain view; a retry of those takes
+// the printer set up for them now, and a test page of a retired printer
+// cannot be retried. Moving a printer lets its test pages go, so a failing
+// one no longer holds back the next.
+func TestRetiredAndMoved(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	f.fake.fail("kitchen", errors.New("connection refused"))
+	failingTest := f.addKind(t, 2, printjob.Test, "Test page 1")
+	f.pass(t)
+	deadTest := f.addKind(t, 2, printjob.Test, "Test page 2")
+	if _, err := f.db.Writer().ExecContext(ctx, `UPDATE print_jobs SET state = 'dead' WHERE id = ?`, deadTest); err != nil {
+		t.Fatal(err)
+	}
+	receipt := f.add(t, 2, "Receipt 1")
+	printed := f.addKind(t, 1, printjob.Test, "Test page, Bar")
+	f.pass(t)
+
+	v := func() int64 { n, _ := f.q.Version(ctx, 1); return n }
+	before := v()
+	err := f.db.WriteTx(ctx, func(tx *gen.Queries) error {
+		if _, err := tx.SetPrinterActive(ctx, gen.SetPrinterActiveParams{Active: false, Now: start, ID: 2, VenueID: 1}); err != nil {
+			return err
+		}
+		return Retired(ctx, tx, 1, 2, "Kitchen", start)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v() <= before {
+		t.Error("retiring did not move the print version")
+	}
+	for _, id := range []int64{failingTest, deadTest} {
+		if j := f.job(t, id); j.State != "cancelled" || j.LastError != LetGoRetired {
+			t.Errorf("a retired printer's test page: %+v", j)
+		}
+	}
+	if j := f.job(t, receipt); j.State != "dead" || j.LastError != `printer "Kitchen" has been retired` {
+		t.Errorf("a retired printer's receipt: %+v", j)
+	}
+	if j := f.job(t, printed); j.State != "done" {
+		t.Errorf("another printer's printed page: %+v", j)
+	}
+	if err := f.q.Retry(ctx, 1, failingTest); !errors.Is(err, ErrPrinterRetired) {
+		t.Errorf("a retry of a retired printer's test page: %v", err)
+	}
+	// The receipt goes to the receipt printer set up now, not the retired one.
+	if _, err := f.db.Writer().ExecContext(ctx, `UPDATE printers SET is_receipt = 1 WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.q.Retry(ctx, 1, receipt); err != nil {
+		t.Fatal(err)
+	}
+	f.pass(t)
+	if j := f.job(t, receipt); j.State != "done" || j.PrinterID.Int64 != 1 {
+		t.Errorf("a retried receipt of a retired printer: %+v", j)
+	}
+
+	// Moved: the bar's failing test page is let go; its failing receipt stays.
+	f.fake.fail("bar", errors.New("connection refused"))
+	oldTest := f.addKind(t, 1, printjob.Test, "Test page 3")
+	f.pass(t)
+	waiting := f.add(t, 1, "Receipt 2")
+	err = f.db.WriteTx(ctx, func(tx *gen.Queries) error { return Moved(ctx, tx, 1, 1, start) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if j := f.job(t, oldTest); j.State != "cancelled" || j.LastError != LetGoMoved {
+		t.Errorf("a moved printer's test page: %+v", j)
+	}
+	if j := f.job(t, waiting); j.State != "queued" {
+		t.Errorf("a moved printer's receipt: %+v", j)
+	}
+	// The failing page let go no longer holds the bar back: its receipt
+	// prints at once, and the next test page after it, one a pass.
+	f.fake.fail("bar", nil)
+	newTest := f.addKind(t, 1, printjob.Test, "Test page 4")
+	f.pass(t)
+	if j := f.job(t, waiting); j.State != "done" {
+		t.Errorf("the receipt behind the test page let go: %+v", j)
+	}
+	f.pass(t)
+	if j := f.job(t, newTest); j.State != "done" {
+		t.Errorf("the next test page: %+v", j)
 	}
 }
 

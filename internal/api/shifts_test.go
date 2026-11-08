@@ -324,6 +324,12 @@ func TestZReportsOverHTTP(t *testing.T) {
 		t.Errorf("Z 1 = %+v", z)
 	}
 	w.refused(t, w.owner, http.MethodGet, "/api/v1/z-reports/99", "", http.StatusNotFound, CodeZReportNotFound)
+	// A copy with no receipt printer is refused in words (BO-30, ADR-508).
+	w.refused(t, w.owner, http.MethodPost, "/api/v1/z-reports/1/print", "", http.StatusConflict, CodeNoPrinter)
+	if _, err := w.db.Writer().ExecContext(context.Background(), `INSERT INTO printers (venue_id, name, transport, address, is_receipt, created_at, updated_at)
+		VALUES (1, 'Counter', 'tcp', '127.0.0.1:1', 1, '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`); err != nil {
+		t.Fatal(err)
+	}
 	if status, raw := w.do(w.owner, http.MethodPost, "/api/v1/z-reports/1/print", "", ""); status != http.StatusNoContent {
 		t.Errorf("printing a copy: %d %s", status, raw)
 	}

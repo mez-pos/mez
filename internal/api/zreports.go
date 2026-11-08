@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
+	"github.com/mez-pos/mez/internal/device/printq"
 	"github.com/mez-pos/mez/internal/domain/zreport"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
@@ -165,6 +166,9 @@ func (s *Server) writeZError(w http.ResponseWriter, r *http.Request, err error) 
 		writeError(w, s.log, http.StatusNotFound, CodeZReportNotFound, "No such Z-report.")
 	case errors.Is(err, svcshift.ErrShiftStillOpen):
 		writeError(w, s.log, http.StatusConflict, CodeShiftStillOpen, "The shift is still open: its Z-report comes with the close.")
+	case errors.Is(err, printq.ErrStillNoPrinter):
+		// Said to the person who asked for a copy (BO-30, ADR-508).
+		writeError(w, s.log, http.StatusConflict, CodeNoPrinter, "There is no receipt printer to print it on. A manager adds one in the back office, under Printers.")
 	default:
 		s.writeShiftError(w, r, err)
 	}

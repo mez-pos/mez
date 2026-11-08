@@ -54,6 +54,11 @@ function server(start: PrinterResponse[] = [], fail: Record<string, unknown> = {
       const s = body as { name: string; transport: "tcp" | "windows"; address: string; paper_mm: number };
       printers = [...printers, printer({ id: printers.length + 1, name: s.name, transport: s.transport, address: s.address, paper_mm: s.paper_mm })];
     }
+    const moved = /^PUT \/api\/v1\/printers\/(\d+)$/.exec(call);
+    if (moved) {
+      const s = body as { transport: "tcp" | "windows"; address: string; paper_mm: number };
+      printers = printers.map((p) => (p.id === Number(moved[1]) ? { ...p, transport: s.transport, address: s.address, paper_mm: s.paper_mm } : p));
+    }
     const retire = /^POST \/api\/v1\/printers\/(\d+)\/(retire|restore)$/.exec(call);
     if (retire) printers = printers.map((p) => (p.id === Number(retire[1]) ? { ...p, active: retire[2] === "restore" } : p));
     if (/\/test$/.test(path)) return { job_id: 77 };
@@ -146,14 +151,36 @@ describe("addAndTest", () => {
     expect(calls).toContain('PUT /api/v1/printers/4 {"name":"Counter","transport":"tcp","address":"192.168.1.60","paper_mm":58}');
   });
 
-  it("retires the printer an earlier try added, once the new one is the receipt printer", async () => {
+  it("moves the printer an earlier try added to a new address, and adds none (SET-23)", async () => {
     const { api, calls, list } = server([printer({ id: 1, address: "192.168.1.61" })]);
     const sent = await addAndTest(api, usb, 80, 1);
+    expect(sent).toEqual({ printerId: 1, jobId: 77 });
+    expect(calls).toEqual([
+      "GET /api/v1/printers",
+      'PUT /api/v1/printers/1 {"name":"Receipt printer","transport":"windows","address":"EPSON TM-T82","paper_mm":80}',
+      'PUT /api/v1/printers/receipt {"printer_id":1}',
+      "POST /api/v1/printers/1/test",
+    ]);
+    expect(list().map((p) => [p.name, p.address, p.active])).toEqual([["Receipt printer", "EPSON TM-T82", true]]);
+  });
+
+  it("brings the earlier try's printer back as it moves it, if it was retired", async () => {
+    const { api, calls, list } = server([printer({ id: 1, address: "192.168.1.61", active: false })]);
+    await addAndTest(api, typedChoice("192.168.1.62"), 80, 1);
+    expect(calls.indexOf("POST /api/v1/printers/1/restore")).toBeGreaterThan(
+      calls.indexOf('PUT /api/v1/printers/1 {"name":"Receipt printer","transport":"tcp","address":"192.168.1.62","paper_mm":80}'),
+    );
+    expect(list()).toHaveLength(1);
+  });
+
+  it("retires the printer an earlier try added when the venue has one at the new address", async () => {
+    const { api, calls, list } = server([printer({ id: 1, address: "192.168.1.61" }), printer({ id: 2, name: "Counter", address: "192.168.1.60" })]);
+    const sent = await addAndTest(api, typedChoice("192.168.1.60"), 80, 1);
     expect(sent.printerId).toBe(2);
     expect(calls.indexOf("POST /api/v1/printers/1/retire")).toBeGreaterThan(calls.indexOf('PUT /api/v1/printers/receipt {"printer_id":2}'));
     expect(list().map((p) => [p.name, p.active])).toEqual([
       ["Receipt printer", false],
-      ["Receipt printer 2", true],
+      ["Counter", true],
     ]);
   });
 
@@ -164,10 +191,18 @@ describe("addAndTest", () => {
   });
 
   it("still prints when the old printer could not be retired", async () => {
-    const { api } = server([printer({ id: 1, address: "192.168.1.61" })], {
+    const { api } = server([printer({ id: 1, address: "192.168.1.61" }), printer({ id: 2, name: "Counter", address: "192.168.1.60" })], {
       "POST /api/v1/printers/1/retire": new ApiError("internal", "internal error", 500),
     });
-    await expect(addAndTest(api, usb, 80, 1)).resolves.toEqual({ printerId: 2, jobId: 77 });
+    await expect(addAndTest(api, typedChoice("192.168.1.60"), 80, 1)).resolves.toEqual({ printerId: 2, jobId: 77 });
+  });
+
+  it("leaves the earlier try's printer where it was when the new address is refused", async () => {
+    const refusal = new ApiError("invalid_printer", "A printer's address is its IP on this network.", 422, "address");
+    const { api, calls, list } = server([printer({ id: 1, address: "192.168.1.61" })], { "PUT /api/v1/printers/1": refusal });
+    await expect(addAndTest(api, typedChoice("8.8.8.8"), 80, 1)).rejects.toBe(refusal);
+    expect(calls).toEqual(["GET /api/v1/printers"]);
+    expect(list()[0]?.address).toBe("192.168.1.61");
   });
 
   it("fails with the server's refusal, and prints nothing", async () => {
@@ -196,6 +231,7 @@ describe("outcomeOf", () => {
     ["a page that was sent", [withJob(77, "done")], "sent"],
     ["a page the printer did not take", [withJob(77, "failed", "connection refused")], "failed"],
     ["a page given up on", [withJob(77, "dead", "no printer named that")], "failed"],
+    ["a page let go", [withJob(77, "cancelled", "cancelled by Asha")], "failed"],
     ["a page still queued", [withJob(77, "queued")], null],
     ["a page being sent", [withJob(77, "printing")], null],
     ["another job's result", [withJob(76, "done")], null],
@@ -207,6 +243,15 @@ describe("outcomeOf", () => {
 
   it("gives the queue's reason for a failure", () => {
     expect(outcomeOf([withJob(77, "failed", "connection refused")], sent)?.message).toContain("connection refused");
+  });
+
+  it("says a page let go is final, so nothing waits on it (ADR-508)", () => {
+    expect(outcomeOf([withJob(77, "cancelled", "cancelled by Asha")], sent)).toEqual({
+      kind: "failed",
+      message: "The test page was cancelled before it printed.",
+      final: true,
+    });
+    expect(outcomeOf([withJob(77, "failed", "connection refused")], sent)?.final).toBeUndefined();
   });
 });
 
@@ -232,6 +277,12 @@ describe("watchTest", () => {
     const w = watching([[withJob(77, "queued")], [withJob(77, "printing")], [withJob(77, "done")]]);
     expect((await w.run()).kind).toBe("sent");
     expect(w.looks()).toBe(3);
+  });
+
+  it("answers at once for a page let go: no retry will come (ADR-508)", async () => {
+    const w = watching([[withJob(77, "queued")], [withJob(77, "cancelled", "the printer's address changed")]]);
+    expect(await w.run()).toMatchObject({ kind: "failed", final: true });
+    expect(w.looks()).toBe(2);
   });
 
   it("waits out a failed send in case the queue's retry gets through", async () => {

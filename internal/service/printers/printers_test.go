@@ -3,6 +3,7 @@ package printers
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"path/filepath"
 	"strings"
@@ -21,13 +22,18 @@ type clock struct{}
 
 func (clock) Now() time.Time { return now }
 
-// queue records what was queued.
-type queue struct{ jobs []printq.Job }
+// queue records what was queued, and which venues' tills were told.
+type queue struct {
+	jobs     []printq.Job
+	notified []int64
+}
 
 func (q *queue) Enqueue(_ context.Context, j printq.Job) (int64, error) {
 	q.jobs = append(q.jobs, j)
 	return int64(len(q.jobs)), nil
 }
+
+func (q *queue) Notify(venueID int64) { q.notified = append(q.notified, venueID) }
 
 // newService is the settings over a fresh database: venue 1 with kitchen
 // and bar stations, and venue 2 with a printer of its own (id 1).
@@ -377,5 +383,101 @@ func TestPrinterLifecycle(t *testing.T) {
 func TestNewNeedsItsParts(t *testing.T) {
 	if _, err := New(nil, &queue{}, nil, ""); err == nil {
 		t.Error("no database")
+	}
+}
+
+// TestRetiredOrMovedLetsTestPagesGo (ADR-508, SET-14): a test page is for
+// its printer where it is. Retiring the printer lets its test pages go and
+// stops its receipts, in plain view; giving it another address lets its
+// test pages go and keeps its receipts; saving it where it was changes
+// nothing. Each change tells the tills.
+func TestRetiredOrMovedLetsTestPagesGo(t *testing.T) {
+	s, d, q := newService(t)
+	ctx := context.Background()
+	printer, err := s.Create(ctx, 1, Settings{Name: "Receipt printer", Transport: "tcp", Address: "192.168.1.50", PaperMM: 80})
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := func(kind printjob.Kind, state printjob.State) int64 {
+		t.Helper()
+		var id int64
+		err := d.WriteTx(ctx, func(tx *gen.Queries) error {
+			var err error
+			id, err = tx.CreatePrintJob(ctx, gen.CreatePrintJobParams{
+				VenueID: 1, PrinterID: sql.NullInt64{Int64: printer, Valid: true}, Kind: string(kind), Label: string(kind),
+				Payload: []byte("x"), State: string(state), NextAttemptAt: now, CreatedAt: now, UpdatedAt: now,
+			})
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	state := func(id int64) (string, string) {
+		t.Helper()
+		j, err := d.Queries().PrintJobByID(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return j.State, j.LastError
+	}
+
+	// Saved where it was: nothing moves, nobody is told.
+	test1 := job(printjob.Test, printjob.Failed)
+	if err := s.Update(ctx, 1, printer, Settings{Name: "Receipt printer", Transport: "tcp", Address: "192.168.1.50", PaperMM: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := state(test1); st != "failed" || len(q.notified) != 0 {
+		t.Errorf("saved where it was: %s, told %v", st, q.notified)
+	}
+	// Another address: its test page is let go, its receipt stays.
+	receipt := job(printjob.Receipt, printjob.Failed)
+	if err := s.Update(ctx, 1, printer, Settings{Name: "Receipt printer", Transport: "tcp", Address: "192.168.1.51", PaperMM: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if st, why := state(test1); st != "cancelled" || why != printq.LetGoMoved {
+		t.Errorf("a moved printer's test page: %s %q", st, why)
+	}
+	if st, _ := state(receipt); st != "failed" {
+		t.Errorf("a moved printer's receipt: %s", st)
+	}
+	if len(q.notified) != 1 || q.notified[0] != 1 {
+		t.Errorf("told %v", q.notified)
+	}
+	// Retired: its test pages are let go, its receipt stops, dead.
+	test2 := job(printjob.Test, printjob.Dead)
+	if err := s.SetActive(ctx, 1, printer, false); err != nil {
+		t.Fatal(err)
+	}
+	if st, why := state(test2); st != "cancelled" || why != printq.LetGoRetired {
+		t.Errorf("a retired printer's test page: %s %q", st, why)
+	}
+	if st, why := state(receipt); st != "dead" || why != `printer "Receipt printer" has been retired` {
+		t.Errorf("a retired printer's receipt: %s %q", st, why)
+	}
+	if len(q.notified) != 2 {
+		t.Errorf("told %v", q.notified)
+	}
+	// Brought back: its jobs stay as they are.
+	if err := s.SetActive(ctx, 1, printer, true); err != nil {
+		t.Fatal(err)
+	}
+	if st, _ := state(receipt); st != "dead" || len(q.notified) != 2 {
+		t.Errorf("brought back: %s, told %v", st, q.notified)
+	}
+	// Another venue's printer, or none: not found, as before.
+	if err := s.SetActive(ctx, 2, printer, false); !errors.Is(err, ErrNotFound) {
+		t.Errorf("another venue's retire: %v", err)
+	}
+	if err := s.Update(ctx, 2, printer, Settings{Name: "X", Transport: "tcp", Address: "192.168.1.52", PaperMM: 80}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("another venue's update: %v", err)
+	}
+	// A name taken is still said as one through the wrapped error.
+	if _, err := s.Create(ctx, 1, Settings{Name: "Bar", Transport: "tcp", Address: "192.168.1.53", PaperMM: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Update(ctx, 1, printer, Settings{Name: "Bar", Transport: "tcp", Address: "192.168.1.51", PaperMM: 80}); !errors.Is(err, ErrDuplicate) {
+		t.Errorf("renamed to a name taken: %v", err)
 	}
 }

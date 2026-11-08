@@ -20,6 +20,8 @@ import { Button, Money, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
 import { useVenueClock } from "../../../shared/use-venue";
+import { printingWords } from "../print/print-queue";
+import { usePrintJobs } from "../print/use-print-jobs";
 import { HistorySheet } from "../register/HistorySheet";
 import { failureOf } from "../register/order-messages";
 import { taxRows } from "../register/rail-logic";
@@ -66,6 +68,8 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
   const [open, setOpen] = useState<Open>(null);
   const [handing, setHanding] = useState(false);
   const toast = useToast();
+  // A credit note prints on the receipt printer: said only where there is one (TBS-28).
+  const { receiptPrinter } = usePrintJobs();
   const { timezone } = useVenueClock();
 
   if (!order) {
@@ -298,7 +302,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
         <RefundSheet
           order={order}
           credit={commands.credit}
-          onDone={(no) => toast(`Credit note ${no} issued. It is printing.`, { tone: "success" })}
+          onDone={(no) => toast(`Credit note ${no} issued. ${printingWords(receiptPrinter)}`, { tone: "success" })}
           onClose={() => setOpen(null)}
         />
       )}

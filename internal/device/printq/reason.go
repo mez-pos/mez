@@ -1,6 +1,11 @@
 package printq
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+
+	"github.com/mez-pos/mez/internal/domain/printjob"
+)
 
 // Unreachable is the reason a job is kept with when its printer did not
 // take the bytes. It is all the queue screen and the printers list say about
@@ -28,3 +33,17 @@ func Reason(err error) string {
 	}
 	return Unreachable
 }
+
+// RetiredReason is what a job is kept with, dead, when its printer has been
+// retired. A retry of it takes the printer set up for it now (ADR-508), so it
+// does not say a retry will fail, as printjob.ErrPermanent's own words do.
+func RetiredReason(printer string) string {
+	return fmt.Sprintf("printer %q has been retired", printer)
+}
+
+// permanent is a failure no further try of the same send mends, in words of
+// its own: printjob.After reads it as ErrPermanent.
+type permanent struct{ msg string }
+
+func (e permanent) Error() string { return e.msg }
+func (e permanent) Unwrap() error { return printjob.ErrPermanent }

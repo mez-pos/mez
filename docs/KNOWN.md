@@ -10,13 +10,30 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A print job let go: cancelled** (ADR-508, Phase 19 Task 23b1;
+  2026-11-08). Seen offline on an empty server: the wizard's two test
+  pages at addresses that did not answer, one "Receipt printer" moved
+  between them, both Cancelled once Continue without it retired it, the
+  till quiet; a Z-report with no printer lit "Not printed 1" and Cancel
+  cleared it; the queue's test pages offer no Retry. **Left as it is:** a
+  cancelled job leaves the list two hours after it was let go, so a cancel
+  by mistake must be seen within them; a test page being sent at the very
+  moment its printer is moved is not let go (it is at the printer): it
+  finishes, and if it failed it is tried at the new address ahead of the
+  next test page; one being sent as its printer is retired ends dead, not
+  cancelled (the till counts no test page, so it lights nothing). TILL-47 (every sale with no receipt
+  printer adds a red receipt) stands: each can be cancelled now. **Not
+  seen:** a real printer moved or retired mid-service with receipts
+  waiting, the back office's Printers row after a retire, the credit
+  note's and the close's "no receipt printer" words in a browser
+  (tested), the migration on a venue's own database.
 - **The audit again: the back office, the guest, setup and the code**
   (ADR-507, Phase 19 Task 23b; 2026-11-08). The record is
   `docs/design/ui-audit-2026-10-31.md`, "The rest, Task 23b". All four
   score below their 2026-11-01 scores; their fixes are 23b1 to 23b8.
-  **Broken:** SET-14 (P1), a test page the setup wizard could not print
-  leaves a dead job the till counts as "Not printed" for good, with no
-  Cancel and a Retry to a retired printer (23b1). GST-25 (P1), a second
+  **Mended:** SET-14 (P1), a test page the setup wizard could not print
+  left a dead job the till counted as "Not printed" for good (23b1,
+  ADR-508, the entry above). **Broken:** GST-25 (P1), a second
   order from one phone hides the first, so a dish the till declines is
   never told to the guest (23b2). GST-28, the server sends every app's
   files uncompressed: a phone gets 182 KB where the guest's budget counts

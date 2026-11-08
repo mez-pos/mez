@@ -11,10 +11,11 @@ import (
 
 func TestTransitions(t *testing.T) {
 	allowed := map[[2]State]bool{
-		{Queued, Printing}: true, {Queued, Dead}: true,
+		{Queued, Printing}: true, {Queued, Dead}: true, {Queued, Cancelled}: true,
 		{Printing, Done}: true, {Printing, Failed}: true, {Printing, Dead}: true,
-		{Failed, Printing}: true, {Failed, Queued}: true, {Failed, Dead}: true,
-		{Dead, Queued}: true,
+		{Failed, Printing}: true, {Failed, Queued}: true, {Failed, Dead}: true, {Failed, Cancelled}: true,
+		{Dead, Queued}: true, {Dead, Cancelled}: true,
+		{Cancelled, Queued}: true,
 	}
 	for _, from := range Machine().States() {
 		for _, to := range Machine().States() {

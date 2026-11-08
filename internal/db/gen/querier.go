@@ -69,8 +69,9 @@ type Querier interface {
 	BumpMenuVersion(ctx context.Context, venueID int64) (int64, error)
 	// Moves the venue's print version on, in the transaction that changed a job.
 	BumpPrintVersion(ctx context.Context, venueID int64) error
-	// A person's cancel: a job that has not printed stops being tried. It is
-	// kept, dead, with who cancelled it, and can still be retried.
+	// A person's cancel: a job that has not printed, waiting, failing or given
+	// up on, is let go, with who let it go (ADR-508). It can still be retried
+	// while it is listed.
 	CancelPrintJob(ctx context.Context, arg CancelPrintJobParams) (int64, error)
 	// The editor's writes. Each goes through db.DB.EditMenu, which bumps the
 	// menu version in the same transaction. Every one is scoped by venue_id:
@@ -358,6 +359,9 @@ type Querier interface {
 	// on the bill (ADR-234). It stays open, since its page can still be paid. A
 	// round's charge is not a claim and cannot be let go.
 	LetGoGatewayCharge(ctx context.Context, arg LetGoGatewayChargeParams) (int64, error)
+	// A printer retired or moved: its test pages not printed are let go. A test
+	// page is for that printer, where it was; on another it tests nothing.
+	LetGoPrinterTests(ctx context.Context, arg LetGoPrinterTestsParams) (int64, error)
 	ListVenues(ctx context.Context) ([]Venue, error)
 	// The tables in service, with when each was last cleared and when the last
 	// order at it closed, joined tables included (ADR-088): what a table's turn
@@ -474,8 +478,9 @@ type Querier interface {
 	// orders on the counter at once are never called by the same one.
 	PickupCodesOut(ctx context.Context, venueID int64) ([]string, error)
 	PrintJobByID(ctx context.Context, id int64) (PrintJobByIDRow, error)
-	// The queue as staff see it: every job not yet printed, and what printed
-	// since the given time, newest first. Payloads stay behind.
+	// The queue as staff see it: every job not yet printed or let go, and what
+	// printed or was let go since the given time, newest first. Payloads stay
+	// behind.
 	PrintJobsForVenue(ctx context.Context, arg PrintJobsForVenueParams) ([]PrintJobsForVenueRow, error)
 	// Each printer's newest job printed whole, and its newest that failed or
 	// died, for the venue's health summary (ADR-361): at most two rows a
@@ -538,8 +543,9 @@ type Querier interface {
 	// for the account, in the role given, active.
 	RestoreCloudStaff(ctx context.Context, arg RestoreCloudStaffParams) error
 	RetireModifier(ctx context.Context, arg RetireModifierParams) (int64, error)
-	// A person's retry: a failed or dead job back to the queue with its tries
-	// restored, on the printer given (the one it had, or one set up since).
+	// A person's retry: a failed, dead or cancelled job back to the queue with
+	// its tries restored, on the printer given (the one it had, or the one set
+	// up for it now).
 	RetryPrintJob(ctx context.Context, arg RetryPrintJobParams) (int64, error)
 	// Revoked rather than deleted, and the token hash kept, so a revoked token is
 	// recognised and refused as revoked rather than as unknown.
@@ -697,6 +703,10 @@ type Querier interface {
 	// before, or 0 for the first page.
 	StockMovementsForItem(ctx context.Context, arg StockMovementsForItemParams) ([]StockMovementsForItemRow, error)
 	StockOnHand(ctx context.Context, arg StockOnHandParams) (int64, error)
+	// A printer retired: what still waits for it goes dead at once, in plain
+	// view, where the worker would have put it at its next try. A person's
+	// retry prints it on the printer set up for it now.
+	StopRetiredPrinterJobs(ctx context.Context, arg StopRetiredPrinterJobsParams) (int64, error)
 	// Jobs marked printing for longer than any send takes (ADR-376). One this
 	// process is still sending is not stuck; the queue knows which those are
 	// and leaves them.
