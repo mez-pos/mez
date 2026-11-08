@@ -1089,6 +1089,38 @@ touches it builds that repository too.
       order offers its dishes back (GST-30); the paid bill's receipt stays
       after a new order (GST-35). Logic tests; the bundle under 60 KB.
       Walked as 23b did: two orders from one phone, the first declined.
+      Split in two (2026-11-08): the first is the guest's order hook, its
+      storage, the order screen and the strip, and a walk with the till;
+      the second needs the server's "told" (`PaidTold`, any open notice
+      today) to know the amount and the bill it was told of, with its own
+      tests. Both are walked; together they are more than a session.
+      - [ ] **23b2a - Every order of a visit (GST-25, P1).** The phone
+        keeps the orders it placed at this table this visit, a list where
+        it kept one (storage holds the list and reads the one an older
+        page kept), each asked after at its own address until nothing more
+        is coming, an answer that lands late dropped only for an order no
+        longer kept. The order screen lists them, newest first, each with
+        its own answer: a declined one with Put these back, a lost one
+        (404) with Put these back and without "Waiting to be accepted"
+        (GST-30). The strip says the newest and anything another needs
+        the guest to see ("1 order declined"). The cart's steppers, "Add
+        more dishes" and Back are shut while an order is being placed, so
+        nothing is added that the order does not take (GST-26). Logic
+        tests; the bundle under 60 KB. Walked as 23b did: two orders from
+        one phone, the first declined at the till, the phone saying so on
+        the strip and the order screen.
+      - [ ] **23b2b - The bill after "I have paid" (GST-17, GST-18,
+        GST-35).** "Staff have been told you paid" holds only for the bill
+        and the amount told: a later order that raises it, or a payment
+        that lands, lets it go (`PaidTold` against the notice's amount and
+        due, tested in the service and the API); once told, Pay by UPI is
+        no longer the primary. A table whose bill is paid reads paid, not
+        "You pay when you are ready to leave", on the order screen and the
+        strip (GST-18). The paid bill's receipt stays reachable after a
+        new order opens another bill: the phone keeps the bills of the
+        visit, not the last (GST-35). Walked: I have paid, a later order,
+        a part paid at the till, the rest by UPI, the receipt after a new
+        order.
     - [ ] **23b3 - What reaches the guest's phone (GST-28, GST-27).** The
       server sends a gzipped copy of each app's `.js`, `.css` and
       `.html` to a browser that asks for one (`compress/gzip`, made once,

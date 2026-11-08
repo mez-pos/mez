@@ -76,10 +76,11 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b2: The guest follows every order it
-placed (GST-25, P1).** The phone keeps each order of a visit, not the
-last, so a dish the till declined is told; with GST-26, GST-17, GST-18,
-GST-30 and GST-35 (the phase file). 23a (with 23a1 and 23a2) and 23b
+alongside: **Phase 19, Task 23b2a: Every order of a visit (GST-25,
+P1).** 23b2 is split in two (2026-11-08): 23b2a the guest's orders (the
+phone keeps each order of a visit, not the last, so a dish the till
+declined is told; with GST-26 and GST-30), then 23b2b the bill after "I
+have paid" (GST-17, which needs the server's `PaidTold`; GST-18; GST-35). 23a (with 23a1 and 23a2) and 23b
 (with 23b1) are done. Then **23b3 to 23b8**, the rest 23b found
 (ADR-507): what reaches the
 guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
@@ -369,4 +370,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 next, then 23b3 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two, 23b2a next, then 23b2b and 23b3 to 23b8)
