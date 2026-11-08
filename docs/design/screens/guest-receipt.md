@@ -58,12 +58,21 @@ not a second working-out of the bill.
 - `GET /order/api/r/{link}`, key `["guest", "receipt-link", link]`: by
   the invoice's e-bill link alone, twenty hex digits drawn when it was
   issued, a counter sale's as a table's; read as the table's is.
-- **Which bill** is what the phone remembers under `mez.bill.<code>`: the
-  id the open bill named (`bill` on `GET .../bill`), or the one an order it
-  placed was on (`bill` on `GET .../orders/{round}`), whichever it saw
-  last, and when. Forgotten after 45 days, which is as long as the venue
-  gives a receipt. What is read back is not trusted: an id that is not a
-  bill's is nothing.
+- **Which bills** the phone remembers under `mez.bill.<code>`, a list,
+  newest first, twelve at most (GST-35, ADR-511): each id the open bill
+  named (`bill` on `GET .../bill`), and each one an order it placed was on
+  (`bill` on `GET .../orders/{round}`), with when it first saw it. So a
+  bill paid before the table opened another is still there. Each is
+  forgotten 45 days after it was first seen, which is as long as the venue
+  gives a receipt. What is read back is not trusted: an entry that is not a
+  bill's is left out, without the rest, and the one bill an older page
+  kept is read as a list of one. Where storage refused a write, the bills
+  the page itself kept are listed with what storage holds.
+- **Which bill this screen shows** is the one the bill's screen opened,
+  kept for the tab under `mez.receipt-shown.<code>` in session storage, so a
+  reload stays on it; with none, the newest the phone kept. It is never in
+  the address: with the table's code there, a link would give the receipt
+  to whoever it was sent to.
 - The time is the invoice's, said in the venue's own zone (`time_zone`) and
   not the phone's.
 - Every figure is the invoice's own, from its snapshot. The phone chooses
@@ -73,7 +82,7 @@ not a second working-out of the bill.
 
 | Action | Does | Then |
 |---|---|---|
-| See your receipt, on the bill | Opens this screen | |
+| See your receipt, or a receipt by its time, on the bill | Opens this screen | On that bill's receipt |
 | Back, the phone's Back | The bill | |
 | Try again | Reads the receipt again | |
 
@@ -91,7 +100,8 @@ not a second working-out of the bill.
   your connection and try again." with **Try again**.
 - **Failed:** "Your receipt could not be read. Try again, or ask a member
   of staff for a copy." with **Try again**.
-- **Storage refused:** the bill is remembered as long as the page.
+- **Storage refused:** the bills, and which one was opened, are
+  remembered as long as the page.
 
 ## Constraints
 

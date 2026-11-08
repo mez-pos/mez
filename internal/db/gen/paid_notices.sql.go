@@ -13,8 +13,8 @@ import (
 
 const createPaidNotice = `-- name: CreatePaidNotice :one
 
-INSERT INTO paid_notices (public_id, venue_id, table_id, order_id, amount_minor, currency, status, created_at)
-VALUES (?, ?, ?, ?, ?, ?, 'open', ?)
+INSERT INTO paid_notices (public_id, venue_id, table_id, order_id, amount_minor, currency, total_minor, status, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?)
 RETURNING id
 `
 
@@ -25,6 +25,7 @@ type CreatePaidNoticeParams struct {
 	OrderID     int64
 	AmountMinor int64
 	Currency    string
+	TotalMinor  sql.NullInt64
 	CreatedAt   time.Time
 }
 
@@ -38,6 +39,7 @@ func (q *Queries) CreatePaidNotice(ctx context.Context, arg CreatePaidNoticePara
 		arg.OrderID,
 		arg.AmountMinor,
 		arg.Currency,
+		arg.TotalMinor,
 		arg.CreatedAt,
 	)
 	var id int64
@@ -74,7 +76,7 @@ func (q *Queries) MarkPaidNoticeSeen(ctx context.Context, arg MarkPaidNoticeSeen
 }
 
 const openPaidNoticeForOrder = `-- name: OpenPaidNoticeForOrder :one
-SELECT id, public_id, table_id, order_id, amount_minor, currency, created_at
+SELECT id, public_id, table_id, order_id, amount_minor, currency, total_minor, created_at
 FROM paid_notices
 WHERE order_id = ? AND status = 'open'
 `
@@ -86,6 +88,7 @@ type OpenPaidNoticeForOrderRow struct {
 	OrderID     int64
 	AmountMinor int64
 	Currency    string
+	TotalMinor  sql.NullInt64
 	CreatedAt   time.Time
 }
 
@@ -100,6 +103,7 @@ func (q *Queries) OpenPaidNoticeForOrder(ctx context.Context, orderID int64) (Op
 		&i.OrderID,
 		&i.AmountMinor,
 		&i.Currency,
+		&i.TotalMinor,
 		&i.CreatedAt,
 	)
 	return i, err
@@ -195,4 +199,34 @@ func (q *Queries) PaidNoticeByPublicID(ctx context.Context, publicID string) (Pa
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const retellPaidNotice = `-- name: RetellPaidNotice :execrows
+UPDATE paid_notices
+SET amount_minor = ?1, currency = ?2, total_minor = ?3
+WHERE id = ?4 AND status = 'open'
+`
+
+type RetellPaidNoticeParams struct {
+	AmountMinor int64
+	Currency    string
+	TotalMinor  sql.NullInt64
+	ID          int64
+}
+
+// The guest says it again of a bill that has changed since (ADR-511): the
+// open notice is of the bill as it is now. It keeps its time, and so its
+// place on the staff's list: the table has waited since it first said so.
+// Only an open one is told again.
+func (q *Queries) RetellPaidNotice(ctx context.Context, arg RetellPaidNoticeParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, retellPaidNotice,
+		arg.AmountMinor,
+		arg.Currency,
+		arg.TotalMinor,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }

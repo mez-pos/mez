@@ -74,6 +74,34 @@ func TestGuestTracksAnOrder(t *testing.T) {
 	}
 }
 
+// TestAnOrderSaysItsBillIsPaid: only once nothing is left on its bill
+// (GST-18, ADR-511), and never before.
+func TestAnOrderSaysItsBillIsPaid(t *testing.T) {
+	o := newOrderingWorld(t)
+	ctx := context.Background()
+	placed := decodeRound(t, o.place("k1", 2))
+	staff := svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}
+	accepted, err := o.orders.AcceptRound(ctx, staff, placed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(o.track(o.code, placed.ID).Body.String(), "bill_paid") {
+		t.Error("an order on a bill still owed says something of it being paid")
+	}
+	res, err := o.orders.Order(ctx, 1, accepted.Round.OrderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := o.orders.TenderPayment(ctx, staff, accepted.Round.OrderID, svcorder.TenderPayment{
+		Method: order.PaymentCash, Amount: res.State.Totals.BalanceDue,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := o.tracked(t, placed.ID); !got.BillPaid || got.Bill != res.PublicID {
+		t.Errorf("paid = %+v, want its bill %s paid", got, res.PublicID)
+	}
+}
+
 // TestADeclinedOrderIsTrackedAsDeclined: and has no progress.
 func TestADeclinedOrderIsTrackedAsDeclined(t *testing.T) {
 	o := newOrderingWorld(t)

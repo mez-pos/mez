@@ -68,9 +68,10 @@ anyone brings it: so the figure at the counter is no surprise.
 - **Pay by UPI,** a card, only when the venue has given its UPI address,
   the bill is in rupees and something is owed (ADR-215):
   - **Pay ₹540.00 by UPI**, a link drawn as the primary button, 58px, or as
-    the secondary where Pay online is offered above it, for exactly what is
-    left. It opens the phone's UPI app with the venue's
-    address and the amount filled in.
+    the secondary where Pay online is offered above it, or once staff have
+    been told the guest paid (GST-17, ADR-511), for exactly what is left. It
+    opens the phone's UPI app with the venue's address and the amount
+    filled in.
   - "To Demo Cafe, democafe@okbank", small, so the guest can check who is
     being paid, or type it in.
   - "After paying, show the payment to a member of staff. This bill is
@@ -80,7 +81,9 @@ anyone brings it: so the figure at the counter is no surprise.
     it reads "Telling staff". Once staff are told, the button and the
     sentence above it give way to one line in the success chip's colours: "Staff have
     been told you paid. This bill is marked paid once they have seen the
-    payment."
+    payment." It holds for the bill and the amount told, and no longer
+    (ADR-511): a later order that raises the bill, or a payment staff
+    record, lets it go, and the button is back for what is left.
   - **Pay from another phone**, closed until tapped (ADR-217): the same
     payment as a QR code, 232px, black on white with its quiet band, and
     "Scan with any UPI app. It pays ₹540.00, what is left on this bill
@@ -91,9 +94,18 @@ anyone brings it: so the figure at the counter is no surprise.
   - settled: "This bill is paid. Thank you."
   - nothing open: "Nothing is on this table's bill yet. What you order
     appears here once it is accepted."
-- **See your receipt,** a button, 58px, once the bill is paid or there is
-  none open, and the phone remembers a bill (ADR-241). The primary where
-  nothing else on the screen is; the secondary under Pay.
+- **The receipts** (ADR-241, ADR-511): a button for each bill this phone
+  kept at the table, newest first, but the open bill while something is
+  owed on it, which has no receipt yet. A bill paid before the table opened
+  another keeps its receipt here (GST-35). One alone reads **See your
+  receipt**, or **See the receipt of your earlier bill** while the table
+  owes on a new one; among several, each reads "Receipt from 7:12 PM", by
+  when the phone first saw that bill, with the day where it was not today.
+  The first is 58px: the primary once nothing is owed and nothing else is
+  offered, the secondary while the table owes (paying is the screen's
+  business then, not an earlier bill) or under Pay. The rest are 48px
+  secondaries, and several are one group to a screen reader, "Your
+  receipts".
 - "This is the whole table's bill, whoever ordered."
 
 ## Data
@@ -116,7 +128,8 @@ anyone brings it: so the figure at the counter is no surprise.
   memory, since an image cannot send a header. The receipt asks for none: it
   is read weeks later, and the bill's id names it.
 - `bill` in the answer, while a bill is open: its own id. The phone keeps
-  the latest under `mez.bill.<code>`, for the receipt (`guest-receipt.md`).
+  each bill it is told of under `mez.bill.<code>`, a list, newest first,
+  twelve at most, for their receipts (`guest-receipt.md`, ADR-511).
 - `upi` in the answer: the link, the address, the payee and the amount.
   The link is the server's, built from the balance. The phone follows it
   only if it begins `upi://pay?`.
@@ -149,7 +162,12 @@ anyone brings it: so the figure at the counter is no surprise.
 - `POST /order/api/t/{code}/bill/paid`, with no body, for I have paid.
   Whether staff have been told is `paid_told` on the bill, the server's to
   say: it reads the same after a reload and on every phone at the table.
-  The bill is read again after telling, told or refused.
+  It is true only while the open notice was said of the bill as it is now:
+  what it owes, and what it comes to (ADR-511), so the same figure owed on a
+  bigger bill is not told. Said again once the bill has changed, the notice
+  is told again of the bill as it is now: one notice, the latest figure,
+  keeping its first time and its place on the staff's list. The bill is
+  read again after telling, told or refused.
 - `GET /order/api/t/{code}/bill/upi.svg`: that link as a QR code, drawn on
   the server. Asked for only when Pay from another phone is opened. The
   amount is in its address so the picture is asked for again when the
@@ -163,14 +181,14 @@ anyone brings it: so the figure at the counter is no surprise.
 | See the table's bill, on an empty cart | Opens this screen | A table staff seated, whose guest ordered nothing by phone, can still read it |
 | Back, the phone's Back | The menu | |
 | Try again | Reads the bill again | |
-| See your receipt | The receipt | Of the bill this phone last saw open at this table |
+| See your receipt, or a receipt by its time | The receipt | Of that bill, which may not be the table's bill now (GST-35). A reload stays on it |
 | Pay online | Starts a charge and leaves for the provider's page | Back at the table's address, the app opens on the bill and says how the payment stands |
 | Open the payment page again | The same page | |
 | OK, on an answered payment | Puts it away | Pay online is offered again if anything is owed |
 | All of it, Split evenly, An amount | Chooses what Pay asks for | The figure on Pay changes. Nothing is sent |
 | Minus, plus | One person fewer or more | Stops at 2 and at 20 |
 | I am not paying this | Gives the page up | The choices and Pay are back. That part of the bill is free for the table |
-| I have paid | Tells the terminals | "Staff have been told you paid." Tapped on two phones, staff are told once |
+| I have paid | Tells the terminals | "Staff have been told you paid." Tapped on two phones, staff are told once. Tapped again after the bill changed, staff are told of what is left now |
 | Pay from another phone | Opens, and the code is fetched | Tapped again, it closes |
 | Pay by UPI | Hands the link to the phone's UPI app | This page learns nothing of it. The bill changes when staff record the payment, at the next read |
 
@@ -208,6 +226,11 @@ anyone brings it: so the figure at the counter is no surprise.
   settled meanwhile, "This bill has nothing left to pay by UPI."
 - **Staff looked and found no payment:** the green line goes and the button
   is back. Nothing tells the guest why: staff do, at the table.
+- **The bill changed after "I have paid"** (GST-17): a later order raised
+  it, or staff recorded part of it. The green line goes, Pay by UPI is the
+  primary again for what is left, and I have paid is back. The terminal
+  still has the notice, with what the guest said beside what the table
+  owes now.
 - **The bill closed while it was shown:** at the next read it is "nothing
   open", and See your receipt is under it.
 
@@ -219,7 +242,7 @@ anyone brings it: so the figure at the counter is no surprise.
 - **Whether an online payment was made is never the phone's to say.** What
   a gateway adds to the address it sends a guest back to is not read.
 - **One primary on the screen:** Pay online where it is offered, else Pay
-  by UPI.
+  by UPI until staff have been told, else the first receipt.
 - **A share is never worked out on the phone.** The phone reads what a
   guest typed and compares it with `unclaimed`; every other figure is the
   server's.

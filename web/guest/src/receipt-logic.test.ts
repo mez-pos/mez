@@ -3,17 +3,22 @@ import { ApiError } from "../../shared/api";
 import type { GuestReceiptResponse } from "../../shared/api-types";
 import {
   BILL_REMEMBER_MS,
+  KEEP_BILLS,
   billIdOf,
   billStorageKey,
   issuedText,
-  offersReceipt,
+  mergeKept,
   paidRows,
-  parseKeptBill,
+  parseKeptBills,
   problemWords,
+  receiptLabel,
+  receiptsOffered,
   receiptProblem,
   receiptRows,
   registrationName,
   documentName,
+  shownReceiptKey,
+  withKept,
 } from "./receipt-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -46,47 +51,123 @@ const receipt: GuestReceiptResponse = {
   refunded: inr(0),
 };
 
-describe("the bill the phone remembers", () => {
-  const stored = (change: object = {}) => JSON.stringify({ id: "ord_7K3M9QX2", at: now - 1000, ...change });
-  it("is kept apart for each table", () => {
+describe("the bills the phone remembers", () => {
+  const bill = (change: object = {}) => ({ id: "ord_7K3M9QX2", at: now - 1000, ...change });
+  const stored = (...bills: object[]) => JSON.stringify(bills);
+  it("are kept apart for each table, as is the receipt asked for", () => {
     expect(billStorageKey("abc")).not.toBe(billStorageKey("abd"));
+    expect(shownReceiptKey("abc")).not.toBe(shownReceiptKey("abd"));
+    expect(shownReceiptKey("abc")).not.toBe(billStorageKey("abc"));
   });
-  it("is read back", () => {
-    expect(parseKeptBill(stored(), now)).toEqual({ id: "ord_7K3M9QX2", at: now - 1000 });
+  it("are read back, newest first", () => {
+    const text = stored(bill({ id: "ord_SECOND01" }), bill());
+    expect(parseKeptBills(text, now)).toEqual([
+      { id: "ord_SECOND01", at: now - 1000 },
+      { id: "ord_7K3M9QX2", at: now - 1000 },
+    ]);
   });
-  it("is forgotten when the venue would no longer give its receipt", () => {
-    expect(parseKeptBill(stored({ at: now - BILL_REMEMBER_MS - 1 }), now)).toBeNull();
-    expect(parseKeptBill(stored({ at: now + BILL_REMEMBER_MS + 1 }), now)).toBeNull();
-    expect(parseKeptBill(stored({ at: now - BILL_REMEMBER_MS }), now)).not.toBeNull();
+  it("read the one bill an older page kept as a list of one (GST-35)", () => {
+    expect(parseKeptBills(JSON.stringify(bill()), now)).toEqual([{ id: "ord_7K3M9QX2", at: now - 1000 }]);
+  });
+  it("forget a bill when the venue would no longer give its receipt", () => {
+    expect(parseKeptBills(stored(bill({ at: now - BILL_REMEMBER_MS - 1 })), now)).toEqual([]);
+    expect(parseKeptBills(stored(bill({ at: now + BILL_REMEMBER_MS + 1 })), now)).toEqual([]);
+    expect(parseKeptBills(stored(bill({ at: now - BILL_REMEMBER_MS })), now)).toHaveLength(1);
   });
   it.each([
     ["nothing", null],
     ["not JSON", "bill"],
     ["not an object", "7"],
-    ["an id that is not a bill's", stored({ id: "../../api/v1/orders" })],
-    ["a charge's id", stored({ id: "chg_7K3M9QX2" })],
-    ["no time", stored({ at: "now" })],
-  ])("is nothing for %s", (_name, text) => {
-    expect(parseKeptBill(text, now)).toBeNull();
+    ["an id that is not a bill's", stored(bill({ id: "../../api/v1/orders" }))],
+    ["a charge's id", stored(bill({ id: "chg_7K3M9QX2" }))],
+    ["no time", stored(bill({ at: "now" }))],
+  ])("are none for %s", (_name, text) => {
+    expect(parseKeptBills(text, now)).toEqual([]);
   });
-  it("takes an id only if it is a bill's", () => {
+  it("leave out what is not a bill, and keep the rest", () => {
+    const text = JSON.stringify([bill({ id: "chg_7K3M9QX2" }), 7, bill(), bill({ id: "ord_7K3M9QX2", at: now })]);
+    expect(parseKeptBills(text, now)).toEqual([{ id: "ord_7K3M9QX2", at: now - 1000 }]);
+  });
+  it(`keep at most ${KEEP_BILLS}`, () => {
+    const many = Array.from({ length: KEEP_BILLS + 3 }, (_, i) => bill({ id: `ord_BILL${String(i).padStart(4, "0")}` }));
+    expect(parseKeptBills(stored(...many), now)).toHaveLength(KEEP_BILLS);
+  });
+  it("take an id only if it is a bill's", () => {
     expect(billIdOf("ord_7K3M9QX2")).toBe("ord_7K3M9QX2");
     expect(billIdOf(undefined)).toBeNull();
+    expect(billIdOf(null)).toBeNull();
     expect(billIdOf("")).toBeNull();
     expect(billIdOf("ord_7k3m")).toBeNull();
   });
 });
 
-describe("offersReceipt", () => {
-  const kept = { id: "ord_7K3M9QX2", at: now };
-  it("offers it once the bill is paid, or gone", () => {
-    expect(offersReceipt("paid", kept)).toBe(true);
-    expect(offersReceipt("none", kept)).toBe(true);
+describe("withKept", () => {
+  const first = { id: "ord_FIRST001", at: now - 60_000 };
+  it("puts a new bill first, seen now", () => {
+    expect(withKept([first], "ord_NEXT0001", now)).toEqual([{ id: "ord_NEXT0001", at: now }, first]);
   });
-  it("offers none while something is owed, or with no bill remembered", () => {
-    expect(offersReceipt("due", kept)).toBe(false);
-    expect(offersReceipt("part_paid", kept)).toBe(false);
-    expect(offersReceipt("paid", null)).toBe(false);
+  it("leaves a bill already kept where it is, with its time: the same list, so nothing is written", () => {
+    const kept = [{ id: "ord_NEXT0001", at: now - 1000 }, first];
+    expect(withKept(kept, "ord_FIRST001", now)).toBe(kept);
+  });
+  it(`lets the oldest go past ${KEEP_BILLS}`, () => {
+    const full = Array.from({ length: KEEP_BILLS }, (_, i) => ({ id: `ord_BILL${String(i).padStart(4, "0")}`, at: now - i }));
+    const next = withKept(full, "ord_NEWEST01", now);
+    expect(next).toHaveLength(KEEP_BILLS);
+    expect(next[0]?.id).toBe("ord_NEWEST01");
+    expect(next.some((b) => b.id === full[KEEP_BILLS - 1]?.id)).toBe(false);
+  });
+});
+
+describe("mergeKept", () => {
+  const a = { id: "ord_AAAA0001", at: now - 3000 };
+  const b = { id: "ord_BBBB0001", at: now - 2000 };
+  const c = { id: "ord_CCCC0001", at: now - 1000 };
+  it("keeps a bill the page learned where storage refused to write it", () => {
+    expect(mergeKept([b, a], [c, b, a])).toEqual([c, b, a]);
+  });
+  it("lists each once, newest first by when it was first seen", () => {
+    expect(mergeKept([a, c], [b])).toEqual([c, b, a]);
+    expect(mergeKept([], [])).toEqual([]);
+  });
+  it(`keeps at most ${KEEP_BILLS}`, () => {
+    const many = Array.from({ length: KEEP_BILLS + 2 }, (_, i) => ({ id: `ord_BILL${String(i).padStart(4, "0")}`, at: now - i }));
+    expect(mergeKept(many.slice(0, 7), many.slice(7))).toHaveLength(KEEP_BILLS);
+  });
+});
+
+describe("receiptsOffered", () => {
+  const paid = { id: "ord_PAID0001", at: now - 3_600_000 };
+  const open = { id: "ord_OPEN0001", at: now - 600_000 };
+  it("offers a paid bill's receipt after the table opened another, which is owed (GST-35)", () => {
+    expect(receiptsOffered([open, paid], open.id, "due", now)).toEqual([paid]);
+    expect(receiptsOffered([open, paid], open.id, "part_paid", now)).toEqual([paid]);
+  });
+  it("offers the open bill's first once it is paid, and the earlier ones after it", () => {
+    expect(receiptsOffered([open, paid], open.id, "paid", now)).toEqual([open, paid]);
+  });
+  it("offers a paid open bill the phone had not kept yet", () => {
+    expect(receiptsOffered([paid], open.id, "paid", now)).toEqual([{ id: open.id, at: now }, paid]);
+  });
+  it("offers every kept bill once the table has none open", () => {
+    expect(receiptsOffered([open, paid], null, "none", now)).toEqual([open, paid]);
+  });
+  it("offers none with nothing kept, or only the bill still owed", () => {
+    expect(receiptsOffered([], null, "none", now)).toEqual([]);
+    expect(receiptsOffered([open], open.id, "due", now)).toEqual([]);
+  });
+});
+
+describe("receiptLabel", () => {
+  const today = new Date(2026, 9, 6, 20, 15).getTime();
+  const at = (date: Date) => ({ id: "ord_7K3M9QX2", at: date.getTime() });
+  it("calls one alone the guest's receipt, or the earlier bill's while a new one is owed", () => {
+    expect(receiptLabel(at(new Date(2026, 9, 6, 19, 12)), 1, false, today)).toBe("See your receipt");
+    expect(receiptLabel(at(new Date(2026, 9, 6, 19, 12)), 1, true, today)).toBe("See the receipt of your earlier bill");
+  });
+  it("tells several apart by when each bill was first seen, with the day where it was not today", () => {
+    expect(receiptLabel(at(new Date(2026, 9, 6, 19, 12)), 2, false, today)).toBe("Receipt from 7:12 PM");
+    expect(receiptLabel(at(new Date(2026, 9, 2, 13, 5)), 2, false, today)).toBe("Receipt from 2 Oct 2026, 1:05 PM");
   });
 });
 

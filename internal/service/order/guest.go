@@ -117,6 +117,9 @@ type Round struct {
 	// Bill is the public id of the ticket a sent round is on. Only
 	// TrackRound fills it.
 	Bill string
+	// BillPaid is true once that ticket has something on it and nothing
+	// left to pay (GST-18, ADR-511). Only TrackRound fills it.
+	BillPaid bool
 	// PickupCode is what an order to collect is called out by, once it is
 	// paid and sent (ADR-249). Empty for a round at a table.
 	PickupCode string

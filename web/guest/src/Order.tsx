@@ -19,7 +19,19 @@ import { chargeTones } from "./Bill";
 import { itemsText, toPayLabel, totalNote } from "./cart-logic";
 import { canPayRound, chargeOpen, checkoutUrlOf, paymentStuck, roundChargeWords, stuckWords } from "./charge-logic";
 import { tableLabel } from "./Landing";
-import { checkNote, dueOf, kitchenSteps, pickupCodeOf, placedText, sentNote, stepIndex, waitingNudge, type OrderTone, type Placed } from "./order-logic";
+import {
+  billSettled,
+  checkNote,
+  dueOf,
+  kitchenSteps,
+  pickupCodeOf,
+  placedText,
+  sentNote,
+  stepIndex,
+  waitingNudge,
+  type OrderTone,
+  type Placed,
+} from "./order-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
 import { isLost, putsBack, stripWords, toneOf, wordsOf, type Visit } from "./visit-logic";
 
@@ -66,6 +78,8 @@ export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, 
   const sent = orders.find((o) => o.round.status === "sent" && o.round.progress !== "cancelled" && !isLost(visit, o));
   // An order whose dishes are offered back has the screen's one primary.
   const backs = orders.some((o) => putsBack(o, isLost(visit, o)));
+  // How ordering more and paying go, for the newest of them; nothing once its table has paid (GST-18).
+  const foot = sent ? sentNote(sent.paidFirst, collect, billSettled(sent)) : null;
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
       <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-4">
@@ -95,7 +109,7 @@ export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, 
         ))}
 
         <div className="mt-auto flex flex-col gap-3 pt-8">
-          {sent && <p className="text-center text-sm text-fg-3">{sentNote(sent.paidFirst, collect)}</p>}
+          {foot && <p className="text-center text-sm text-fg-3">{foot}</p>}
           <Button variant={sent && !backs ? "primary" : "secondary"} size="charge" className="w-full" onClick={onMenu}>
             {!sent ? "Back to the menu" : collect ? "Order something else" : "Order more"}
           </Button>
@@ -211,7 +225,7 @@ function OrderCard({ code, table, placed, lost, now, onRefresh, onAgain, collect
           <p className="text-xl font-title">{formatMoney(round.subtotal)}</p>
         </div>
         {due === null ? (
-          <p className="mt-1 text-sm text-fg-3">{totalNote(table.venue.tax_added, collect ? "paid" : "bill")}</p>
+          <p className="mt-1 text-sm text-fg-3">{totalNote(table.venue.tax_added, collect || billSettled(placed) ? "paid" : "bill")}</p>
         ) : (
           <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-line-soft pt-2">
             <p className="text-base">{toPayLabel(table.venue.tax_added)}</p>

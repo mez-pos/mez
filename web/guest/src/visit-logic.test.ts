@@ -268,6 +268,18 @@ describe("stripWords", () => {
     const visit = visitOf([order("rnd_A", "waiting")], { lost: ["rnd_A"] });
     expect(stripWords(visit, "Corner Cafe")).toEqual({ latest: "Your order: Not found", earlier: null, tone: "danger" });
   });
+  it("says a table that has paid is paid, after what the kitchen has done (GST-18)", () => {
+    const paid = (o: Placed): Placed => ({ ...o, round: { ...o.round, bill_paid: true } });
+    expect(stripWords(visitOf([paid(order("rnd_A", "sent", "sent"))]), "Corner Cafe")).toEqual({
+      latest: "Your order: Sent to the kitchen · Paid",
+      earlier: null,
+      tone: "info",
+    });
+    expect(stripWords(visitOf([paid(order("rnd_A", "sent", "ready"))]), "Corner Cafe")?.latest).toBe("Your order: Ready · Paid");
+    // A new order on the next bill is the newest: it says its own state, and the paid one needs nothing seen.
+    const next = visitOf([order("rnd_B", "sent", "sent"), paid(order("rnd_A", "sent", "ready", 60))]);
+    expect(stripWords(next, "Corner Cafe")).toEqual({ latest: "Latest order: Sent to the kitchen", earlier: null, tone: "info" });
+  });
   it("gives the newest order's code to be called by", () => {
     const collect = order("rnd_A", "sent", "preparing");
     const visit = visitOf([{ ...collect, round: { ...collect.round, pickup_code: "482" } }]);

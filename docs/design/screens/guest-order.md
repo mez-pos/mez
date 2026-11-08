@@ -49,6 +49,16 @@ next order went through is told (GST-25).
       made. Please ask a member of staff.", when every dish in it was voided.
     - "Your order is with the kitchen" alone, for an order the venue says
       nothing more of.
+    - once its table's bill is paid (GST-18, ADR-511), the same, with "Your
+      table's bill is paid." after the line ("Your order is ready. A member
+      of staff will bring it to your table. Your table's bill is paid."), in
+      place of "It is on your table's bill" for accepted, and "Paid, and with
+      the kitchen" until a cook starts it. The kitchen's words and steps
+      stay: a table that paid early is still waiting for its food. A
+      cancelled order is not on the bill and says so as before. Not for an
+      order paid first, nor one to collect: each of those was paid before it
+      went, and where guests pay first each order's bill is paid while it
+      cooks.
   - **The steps,** in the card under the words, while it is on one of
     them: With the kitchen, Being made, Ready, three across, each a word
     under a bar. The bars up to where the order is are in the state's
@@ -56,7 +66,9 @@ next order went through is told (GST-25).
     reader.
   - Over the foot's buttons, small and muted, once any order is sent: "You
     can order more from the menu at any time. You pay when you are ready to
-    leave."
+    leave." Nothing once the newest order's bill is paid (GST-18): a paid
+    bill takes no more orders until staff close it, so "at any time" would
+    not be so.
   - declined, in red: "This order was not accepted. Nothing was
     sent to the kitchen. Please ask a member of staff."
   - under each, small: "Placed at 6:42 PM · 3 minutes ago", by the phone's
@@ -82,8 +94,9 @@ next order went through is told (GST-25).
 - **What was ordered,** in the card under a hairline: each line's count
   and dish, its choices in small print, and what it comes to.
 - **The total,** under the next: "Total (3 items)", the figure, and
-  "Before tax, which is added on the bill." where the venue adds tax, or
-  "Prices include any taxes." (GST-2, ADR-386).
+  "Before tax, which is added on the bill." where the venue adds tax ("Before
+  tax, which was in what you paid." once its bill is paid), or "Prices
+  include any taxes." (GST-2, ADR-386).
 - **To pay,** on an unpaid order: under the total, "To pay, with tax" ("To
   pay" where no tax is added) and the server's figure. Then, in the card, **Pay ₹360.00**, the
   primary, and "Card, UPI and more, on the payment provider's own page. Your
@@ -107,7 +120,8 @@ next order went through is told (GST-25).
 - **The strip,** over the menu and the cart while the phone remembers an
   order: "Your order: Waiting to be accepted", "Sent to the kitchen",
   "Being made", "Ready", "Accepted", "Cancelled", "Not accepted" or "Not
-  found", a band in the state's tint with its ink on it, and **View**. With
+  found", with " · Paid" after it once its table's bill is paid ("Sent to
+  the kitchen · Paid", GST-18), a band in the state's tint with its ink on it, and **View**. With
   more than one order it names the newest ("Latest order: Being made") and,
   on a second line, what an earlier one needs the guest to see: "1 earlier
   order not accepted", "2 earlier orders cancelled", "1 earlier order not
@@ -160,9 +174,12 @@ next order went through is told (GST-25).
   - waiting or unpaid: every 8 seconds
   - just sent, and not asked about yet: at once
   - with the kitchen or being made: every 10 seconds
-  - ready: every 30 seconds, since only a recall moves it
+  - ready: every 30 seconds, since only a recall moves it. A paid bill
+    changes none of these: the food is still followed
   - cancelled, declined, or sent with nothing said of the kitchen: no more
   - answered "not found" (404): no more, and the order is lost (above)
+- `bill_paid` on that answer: the order's bill has something on it and
+  nothing left to pay (GST-18, ADR-511). It stays once the bill is closed.
 - Whether an order has been asked about since it was sent is kept with it
   (`tracked`), so "nothing said of the kitchen" is the venue's answer and
   not a question still to ask.

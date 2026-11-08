@@ -50,17 +50,19 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b2a: Every order of a visit**, 2026-11-08 (ADR-510,
-amending ADR-213): **GST-25, the guest's P1, is fixed**, with GST-26 and
-GST-30. The phone keeps every order it placed at the table this visit
-(`visit-logic.ts`), each asked after at its own pace; the order screen is a
-card an order, newest first; the strip names the newest and, on a second
-line in red, "1 earlier order not accepted". A lost order (404) says so and
-offers its dishes back. The cart is shut while placing, and the order takes
-out of it only what it took. Each order's charge has its own key. Walked
-offline: two orders from one phone, the first declined at the till.
-Before it, **Task 23a1** (ADR-509): a counter sale's payment sends its
-dessert too (TILL-35, the P0).
+**Phase 19, Task 23b2b: The bill after "I have paid"**, 2026-11-08
+(ADR-511, amending ADR-218 and ADR-241): GST-17, GST-18 and GST-35 fixed,
+which finishes 23b2. "Staff have been told you paid" holds only while the
+bill owes what was told (`PaidTold` with the due); said again of a changed
+bill, the same notice is told again of what is left. Once told, Pay by UPI
+is the secondary. An order's own address says `bill_paid`: a table's order
+whose bill was paid says so under the kitchen's words, and the strip
+"Sent to the kitchen · Paid". Migration 00071 (the notice keeps the total).
+The phone keeps the visit's bills, and the bill offers "See the receipt of
+your earlier bill". Walked offline: I have paid, a later order, part at
+the till, the rest by UPI, the receipt after a new order.
+Before it, **Task 23b2a** (ADR-510): the guest follows every order of the
+visit (GST-25, the guest's P1).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,19 +77,18 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b2b: The bill after "I have paid" (GST-17,
-GST-18, GST-35).** "Staff have been told you paid" holds only for the bill
-and amount told (the server's `PaidTold` answers any open notice today:
-it needs the notice's amount and due, tested in the service and the API);
-Pay by UPI stops being the primary once told; a paid table reads paid; the
-paid bill's receipt stays reachable after a new order. 23b2a (every order
-of a visit, GST-25) is done, and 23a (with 23a1 and 23a2) and 23b (with
-23b1). Then **23b3 to 23b8**, the rest 23b found
-(ADR-507): what reaches the
-guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
-23b5), the back office (23b6, 23b7) and the kit (23b8), each surface's
-last part walking it again to its 2026-11-01 score. Then 23c
-`DESIGN.md`, 23d the README and the "Done when".
+alongside: **Phase 19, Task 23b3: What reaches the guest's phone (GST-28,
+GST-27).** The server sends a gzipped copy of each app's `.js`, `.css` and
+`.html` to a browser that asks for one (made once, never per request), so
+what reaches a phone is what ADR-063's 60 KB counts, tested in
+`internal/api`; at a GST venue the guest's receipt is a tax invoice with
+its taxable value; GST-16, GST-19, GST-21, GST-23, GST-29, GST-31 and
+GST-36; the guest walked again at 390x844 and 360x740 and scored, 31 or
+more. 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b (with
+23b1) are done. Then **23b4 to 23b8**, the rest 23b found (ADR-507): the
+wizard (23b4, 23b5), the back office (23b6, 23b7) and the kit (23b8),
+each surface's last part walking it again to its 2026-11-01 score. Then
+23c `DESIGN.md`, 23d the README and the "Done when".
 
 **Before the venue installs v0.2.0-beta.2, the human should know:**
 TILL-35 is in it (fixed on main by 23a1, ADR-509, not released). A
@@ -373,4 +374,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two, 23b2a done, ADR-510; 23b2b next, then 23b3 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 next, then 23b4 to 23b8)

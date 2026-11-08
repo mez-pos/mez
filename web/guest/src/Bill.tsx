@@ -16,18 +16,20 @@ import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
 import { chargeOpen, chargeWords, checkoutUrlOf } from "./charge-logic";
 import { askingOf, canSplit, peopleRange, restLabel, startingChoice, stepPeople, type SplitChoice, type SplitWay } from "./split-logic";
-import { offersReceipt } from "./receipt-logic";
+import { billIdOf, receiptLabel, receiptsOffered } from "./receipt-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
-import { keepBill, keptBill } from "./use-receipt";
+import { keepBill, keptBills } from "./use-receipt";
 import { needsSession } from "./session-logic";
 import { billKey, phoneName, readUpiQr, tellPaid, useBill } from "./use-guest";
 import { fieldClass } from "../../shared/ui/field";
+import { useClock } from "../../shared/use-clock";
 
 interface BillProps {
   code: string;
   table: GuestTableResponse;
   onBack: () => void;
-  onReceipt: () => void;
+  /** Opens the receipt of one bill this phone kept. */
+  onReceipt: (bill: string) => void;
 }
 
 export function Bill({ code, table, onBack, onReceipt }: BillProps) {
@@ -137,20 +139,52 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
             )}
 
             <PayOnline bill={bill} online={online} />
-            <PayByUPI bill={bill} code={code} quiet={bill.online === true} />
+            {/* Once staff are told, paying is done and waits on them: the link stays, as the secondary (GST-17). */}
+            <PayByUPI bill={bill} code={code} quiet={bill.online === true || bill.paid_told === true} />
             <p className="mt-4 rounded-card border border-line bg-sunken p-4 text-center text-base text-fg-2">
               {payLine(billState(bill), upiLinkOf(bill) !== null)}
             </p>
-            {offersReceipt(billState(bill), keptBill(code)) && (
-              <Button variant={bill.online || upiLinkOf(bill) !== null ? "secondary" : "primary"} size="charge" className="mt-4 w-full" onClick={onReceipt}>
-                See your receipt
-              </Button>
-            )}
+            <Receipts bill={bill} code={code} onReceipt={onReceipt} />
             <p className="mt-3 text-center text-sm text-fg-3">This is the whole table's bill, whoever ordered.</p>
           </>
         )}
       </main>
     </div>
+  );
+}
+
+/**
+ * The receipts this phone can open from here (GST-35): each bill it kept at
+ * the table, newest first, but the open one while something is owed on it.
+ * A bill paid before the table opened another keeps its receipt.
+ */
+function Receipts({ bill, code, onReceipt }: { bill: GuestBillResponse; code: string; onReceipt: (bill: string) => void }) {
+  // "Receipt from 7:12 PM" names the day once it is not today.
+  const now = useClock(60_000);
+  const state = billState(bill);
+  const receipts = receiptsOffered(keptBills(code), bill.open ? billIdOf(bill.bill) : null, state, now);
+  const owed = state === "due" || state === "part_paid";
+  // While something is owed, paying is the screen's business and an earlier bill's receipt is not its
+  // primary; once nothing is, the newest receipt is. Told and waiting on staff, the screen has none.
+  const quiet = owed || bill.online === true || upiLinkOf(bill) !== null;
+  const buttons = receipts.map((kept, i) => (
+    <Button
+      key={kept.id}
+      variant={i === 0 && !quiet ? "primary" : "secondary"}
+      size={i === 0 ? "charge" : "tap"}
+      className={cx("w-full", i === 0 ? "mt-4" : "mt-3")}
+      onClick={() => onReceipt(kept.id)}
+    >
+      {receiptLabel(kept, receipts.length, owed, now)}
+    </Button>
+  ));
+  // Several, told apart by their times alone, are one group to a screen reader.
+  return receipts.length > 1 ? (
+    <div role="group" aria-label="Your receipts">
+      {buttons}
+    </div>
+  ) : (
+    buttons
   );
 }
 

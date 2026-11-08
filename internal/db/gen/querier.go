@@ -542,6 +542,11 @@ type Querier interface {
 	// Pairing again brings the cloud's owner back as pairing made them: named
 	// for the account, in the role given, active.
 	RestoreCloudStaff(ctx context.Context, arg RestoreCloudStaffParams) error
+	// The guest says it again of a bill that has changed since (ADR-511): the
+	// open notice is of the bill as it is now. It keeps its time, and so its
+	// place on the staff's list: the table has waited since it first said so.
+	// Only an open one is told again.
+	RetellPaidNotice(ctx context.Context, arg RetellPaidNoticeParams) (int64, error)
 	RetireModifier(ctx context.Context, arg RetireModifierParams) (int64, error)
 	// A person's retry: a failed, dead or cancelled job back to the queue with
 	// its tries restored, on the printer given (the one it had, or the one set

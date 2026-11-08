@@ -1078,7 +1078,7 @@ touches it builds that repository too.
       addresses, one "Receipt printer", both pages Cancelled, the till
       quiet; a Z-report with no printer still lit "Not printed 1", and
       Cancel cleared it.
-    - [ ] **23b2 - The guest follows every order it placed (GST-25, P1).**
+    - [x] **23b2 - The guest follows every order it placed (GST-25, P1).**
       The phone keeps each order of this visit, not the last: the strip
       and the order screen say each one's answer (a dish declined among
       dishes accepted, with Put these back), and each is asked after until
@@ -1123,7 +1123,7 @@ touches it builds that repository too.
         not accepted" with Put these back, the strip in red "1 earlier order
         not accepted"; a reload, an older page's one order, and a 404 at T3
         reading "The venue no longer has this order". 53.0 KB of 60.
-      - [ ] **23b2b - The bill after "I have paid" (GST-17, GST-18,
+      - [x] **23b2b - The bill after "I have paid" (GST-17, GST-18,
         GST-35).** "Staff have been told you paid" holds only for the bill
         and the amount told: a later order that raises it, or a payment
         that lands, lets it go (`PaidTold` against the notice's amount and
@@ -1135,6 +1135,24 @@ touches it builds that repository too.
         visit, not the last (GST-35). Walked: I have paid, a later order,
         a part paid at the till, the rest by UPI, the receipt after a new
         order.
+        **Done 2026-11-08 (ADR-511).** `PaidTold` holds only while the open
+        notice was said of the bill as it is now, what it owes and what it
+        comes to (migration 00071 keeps the total); said again of a changed
+        bill, the same notice is told again, keeping its place, read inside
+        the write. Once told, Pay by UPI is the secondary. An order's own
+        address says `bill_paid`; a table's order whose bill was paid after
+        it went keeps the kitchen's words and steps with "Your table's bill
+        is paid." after them, the strip "· Paid", and no note under the
+        orders (an order paid first is as it was). The phone keeps each bill
+        it is told of, a list, and the bill offers each receipt: "See the
+        receipt of your earlier bill". Walked offline on a fresh demo venue
+        at 390x844 and 360x740: a coffee, I have paid, an Upma (told let
+        go, the till "said 60, owes 150"), ₹60 at the till, I have paid
+        again (the same notice, "said 90, owes 90"), the rest recorded, two
+        cards "Paid, and with the kitchen" with the bill said paid, the
+        strip "Sent to the kitchen · Paid"; the bill closed, a tart on a
+        new bill, and the paid bill's receipt INV/26-27/000001 opened from
+        it, a reload staying on it. 53.7 KB of 60.
     - [ ] **23b3 - What reaches the guest's phone (GST-28, GST-27).** The
       server sends a gzipped copy of each app's `.js`, `.css` and
       `.html` to a browser that asks for one (`compress/gzip`, made once,

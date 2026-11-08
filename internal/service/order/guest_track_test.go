@@ -191,7 +191,71 @@ func TestARoundSentBeforeItKnewItsLines(t *testing.T) {
 	if _, err := w.d.Writer().ExecContext(ctx, `UPDATE guest_rounds SET first_seq = NULL WHERE public_id = ?`, id); err != nil {
 		t.Fatal(err)
 	}
-	if got := track(t, w.s, 4, id); got.Status != RoundSent || got.Progress != "" {
-		t.Errorf("round = %+v, want sent with no progress", got)
+	if got := track(t, w.s, 4, id); got.Status != RoundSent || got.Progress != "" || got.BillPaid {
+		t.Errorf("round = %+v, want sent with no progress and its bill owed", got)
+	}
+	// Its bill paid, it says so, though it says nothing of the kitchen.
+	got := track(t, w.s, 4, id)
+	res := must(t)(w.s.Order(ctx, 1, got.OrderID))
+	must(t)(w.s.TenderPayment(ctx, cashier(""), got.OrderID, TenderPayment{Method: order.PaymentUPI, Amount: res.State.Totals.BalanceDue, Reference: "UTR 1"}))
+	if got := track(t, w.s, 4, id); !got.BillPaid || got.Progress != "" {
+		t.Errorf("paid = %+v, want its bill paid and no progress", got)
+	}
+}
+
+// TestATablesPaidBillIsTold: a sent round says its bill is paid once nothing
+// is left on it, and not while any of it is owed (GST-18, ADR-511). Closed,
+// it stays paid.
+func TestATablesPaidBillIsTold(t *testing.T) {
+	w := newRequestWorld(t)
+	ctx := context.Background()
+	id := w.ask(t, "k1", 4)
+	if got := track(t, w.s, 4, id); got.BillPaid {
+		t.Fatal("a waiting request says its bill is paid")
+	}
+	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	orderID := accepted.Round.OrderID
+	if got := track(t, w.s, 4, id); got.BillPaid {
+		t.Fatal("an accepted round with all of its bill owed says it is paid")
+	}
+	res := must(t)(w.s.Order(ctx, 1, orderID))
+	total := res.State.Totals.BalanceDue
+	part := inr(1000)
+	must(t)(w.s.TenderPayment(ctx, cashier(""), orderID, TenderPayment{Method: order.PaymentUPI, Amount: part, Reference: "UTR 1"}))
+	if got := track(t, w.s, 4, id); got.BillPaid {
+		t.Fatal("part paid, the bill says it is paid")
+	}
+	rest := inr(total.Minor - part.Minor)
+	must(t)(w.s.TenderPayment(ctx, cashier(""), orderID, TenderPayment{Method: order.PaymentUPI, Amount: rest, Reference: "UTR 2"}))
+	if got := track(t, w.s, 4, id); !got.BillPaid || got.Status != RoundSent || got.Progress != order.ProgressSent {
+		t.Fatalf("paid in full = %+v, want paid and still with the kitchen", got)
+	}
+	must(t)(w.s.Close(ctx, cashier(""), orderID))
+	if got := track(t, w.s, 4, id); !got.BillPaid {
+		t.Error("closed, the paid bill no longer says so")
+	}
+}
+
+func TestBillPaid(t *testing.T) {
+	tests := []struct {
+		name       string
+		total, due int64
+		want       bool
+	}{
+		{"all of it owed", 58800, 58800, false},
+		{"part of it owed", 58800, 100, false},
+		{"nothing left", 58800, 0, true},
+		{"more than enough paid", 58800, -200, true},
+		{"nothing on it", 0, 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := billPaid(order.Totals{Total: inr(tt.total), BalanceDue: inr(tt.due)}); got != tt.want {
+				t.Errorf("billPaid(total %d, due %d) = %v, want %v", tt.total, tt.due, got, tt.want)
+			}
+		})
 	}
 }

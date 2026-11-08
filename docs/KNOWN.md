@@ -10,6 +10,25 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **"I have paid" for the amount told, a paid table, the visit's bills**
+  (ADR-511, Phase 19 Task 23b2b; 2026-11-08). Seen offline on a fresh demo
+  venue at 390x844 and 360x740, the till driven through its API as the
+  owner: I have paid; a later order letting told go; part paid at the
+  till; told again, the till's notice the same one at the new figure; the
+  bill paid, two cards saying the bill paid under the kitchen's words and
+  the strip "Sent to the kitchen · Paid"; the
+  bill closed, a new order on a new bill, and the paid bill's receipt
+  opened from it, a reload keeping it. **Left as it is:** the till's
+  notice shows the guest's latest figure, not the first; the till
+  compares what was said with what is owed alone, so the same figure on a
+  bigger bill shows no "The table owes now" there; a paid order the kitchen
+  never bumped reads "with the kitchen · Paid" after the meal; a phone may
+  offer a receipt from an earlier visit, for 45 days, by its date; two tabs
+  at one table each keep the bills, the last writing winning. **Not
+  seen:** a pay-first venue with several paid bills in one visit (each
+  its own receipt, and its orders keeping the kitchen's words); "Receipt
+  from" with three receipts on screen; the till's notices sheet by eye
+  (read through its API); a screen reader; a real phone.
 - **The guest follows every order of the visit** (ADR-510, Phase 19
   Task 23b2a; 2026-11-08). Seen offline on a fresh demo venue at 390x844
   and 360x740: two orders from one phone at T2, the cart shut while the
@@ -21,8 +40,8 @@
   is:** the hook that asks is walked, not tested (the guest has no
   component tests); two tabs at one table each write the whole list, the
   last winning; a phone with three orders asks about up to three times as
-  often as it did with one; the paid bill's receipt and "I have paid" are
-  23b2b's (GST-17, GST-18, GST-35). **Not seen:** two orders held for
+  often as it did with one; the paid bill's receipt and "I have paid"
+  were 23b2b's (ADR-511). **Not seen:** two orders held for
   payment at a pay-first venue, each paid (each order's charge now has its
   own key); orders to collect, several from one phone; past twelve orders;
   a screen reader on the cards and the two-line strip; a real phone on 3G.
@@ -61,13 +80,14 @@
   left a dead job the till counted as "Not printed" for good (23b1,
   ADR-508), and GST-25 (P1), a second order from one phone hid the
   first, so a dish the till declined was never told (23b2a, ADR-510),
-  with GST-26 and GST-30. **Broken:** GST-28, the server sends every app's
+  with GST-26 and GST-30; GST-17, GST-18 and GST-35 (23b2b, ADR-511).
+  **Broken:** GST-28, the server sends every app's
   files uncompressed: a phone gets 182 KB where the guest's budget counts
   52 (23b3). SET-17, the wizard cannot be used under 640px wide, behind
   the till's one line (23b4). BO-29, the items report calls tax-inclusive
   figures "before tax" (23b6). TECH-32, focus falls to the page when about
   45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-17, BO-20,
-  BO-22, BO-24 to BO-26, GST-16 to GST-24, SET-10 to SET-13, TECH-11,
+  BO-22, BO-24 to BO-26, GST-16, GST-19 to GST-24, SET-10 to SET-13, TECH-11,
   TECH-27, TECH-31. **Not seen:** paying online at the guest, an e-bill's
   receipt, a found printer, mez Cloud connected, Tips with money in them,
   the back office at night, a real phone, 3G, screen readers.

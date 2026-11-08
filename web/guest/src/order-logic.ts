@@ -121,6 +121,32 @@ export function askAfterMs(placed: Placed | null): number | null {
   }
 }
 
+/**
+ * A table's order whose bill was paid after it went (GST-18, ADR-511): the
+ * table has paid, so nothing more is said of paying on leaving. An order
+ * paid first was paid before it went, as every order to collect is
+ * (ADR-248), so its bill being paid is no news: where guests pay first,
+ * each order's bill is paid while it cooks.
+ */
+export function billSettled(placed: Pick<Placed, "round" | "paidFirst">): boolean {
+  return placed.round.status === "sent" && placed.round.bill_paid === true && !placed.paidFirst;
+}
+
+/** What a settled order says of its bill, after what the kitchen has done. */
+export const paidLine = "Your table's bill is paid.";
+
+/**
+ * A settled order's words (GST-18): the kitchen's still, since a table that
+ * paid early is still waiting for its food, with the bill said paid under
+ * them and on the strip. A cancelled order is not on the bill.
+ */
+function settledWords(words: StatusWords, progress: GuestRoundProgress | undefined): StatusWords {
+  if (progress === "cancelled") return words;
+  // "It is on your table's bill" is what paid says now.
+  const kitchen = progress === "accepted" ? "" : words.line;
+  return { title: words.title, line: kitchen === "" ? paidLine : `${kitchen} ${paidLine}`, brief: `${words.brief} · Paid` };
+}
+
 /** What an unpaid order asks the guest to pay, as the server worked it out, or null. */
 export function dueOf(round: GuestRoundResponse): Money | null {
   return round.status === "unpaid" && round.due !== undefined && round.due.minor > 0 ? round.due : null;
@@ -281,21 +307,29 @@ export function stepIndex(progress: GuestRoundProgress | undefined): number {
   return kitchenSteps.findIndex((s) => s.step === progress);
 }
 
-/** What a sent order is told under how it stands: ordering more, and when it pays. To collect, what its code is for. */
-export function sentNote(paidFirst: boolean, collect = false): string {
+/**
+ * What a sent order is told under how it stands: ordering more, and when it
+ * pays. To collect, what its code is for. Nothing once its table's bill is
+ * paid (GST-18): a paid bill takes no more orders until staff close it, so
+ * "order more at any time" would not be so.
+ */
+export function sentNote(paidFirst: boolean, collect = false, billPaid = false): string | null {
   if (collect) return "Your code is called at the counter when your order is ready.";
+  if (billPaid) return null;
   return paidFirst ? "You can order more from the menu at any time." : "You can order more from the menu at any time. You pay when you are ready to leave.";
 }
 
-/** The words for an order as it stands: its status, and once sent and tracked, the kitchen's step. */
+/** The words for an order as it stands: its status, once sent and tracked the kitchen's step, and once its table has paid, that (GST-18). */
 export function orderWords(placed: Pick<Placed, "round" | "paidFirst">, venue: string, collect = false): StatusWords {
   const { status, progress } = placed.round;
   if (status !== "sent") return statusWords(status, venue, placed.paidFirst);
+  const settled = !collect && billSettled(placed);
+  const paid = placed.paidFirst || settled;
   // Sent, and nothing known of the kitchen: the note under the card says
   // the rest, so the card has no second line to repeat it.
-  if (progress === undefined) return { ...statusWords(status, venue, placed.paidFirst), line: "" };
-  const words = progressWords(progress, collect);
-  return placed.paidFirst && progress === "sent" ? { ...words, title: "Paid, and with the kitchen" } : words;
+  const kitchen = progress === undefined ? { ...statusWords(status, venue, paid), line: "" } : progressWords(progress, collect);
+  const words = paid && progress === "sent" ? { ...kitchen, title: "Paid, and with the kitchen" } : kitchen;
+  return settled ? settledWords(words, progress) : words;
 }
 
 export function statusWords(status: GuestRoundStatus, venue: string, paidFirst = false): StatusWords {

@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b2a: Every order of a visit**, 2026-11-08 (ADR-510,
+amending ADR-213): GST-25, the guest's P1, fixed, with GST-26 and GST-30.
+The phone keeps every order it placed at the table this visit
+(`visit-logic.ts`), each asked after at its own pace; the order screen is
+a card an order, newest first; the strip names the newest and, on a
+second line in red, "1 earlier order not accepted". A lost order (404)
+says so and offers its dishes back. The cart is shut while placing, and
+the order takes out of it only what it took. Each order's charge has its
+own key. Walked offline: two orders from one phone, the first declined at
+the till.
+
 **Phase 19, Task 23a1: Nothing paid goes unsent, a held course either**,
 2026-11-08 (ADR-509, amending ADR-383): TILL-35, the P0, fixed. The
 payment that settles a counter sale sends every line still unsent, every

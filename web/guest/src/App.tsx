@@ -19,7 +19,7 @@ import { useCart } from "./use-cart";
 import { hasStartedCharge, hasStartedRoundCharge } from "./use-charge";
 import { enterCollect, useGuestMenu, useTable } from "./use-guest";
 import { useOrder } from "./use-order";
-import { keptBill } from "./use-receipt";
+import { showReceipt, shownReceipt } from "./use-receipt";
 
 export function App() {
   // An e-bill's address (ADR-460): the receipt alone, no table, no menu.
@@ -85,8 +85,15 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
     );
   }
   // To collect there is no bill and no receipt: their hashes show the menu.
-  if (view === "bill" && !collect) return <Bill code={code} table={table.data} onBack={() => go("menu")} onReceipt={() => go("receipt")} />;
-  if (view === "receipt" && !collect) return <Receipt code={code} table={table.data} bill={keptBill(code)?.id ?? null} onBack={() => go("bill")} />;
+  if (view === "bill" && !collect) {
+    const onReceipt = (bill: string) => {
+      showReceipt(code, bill);
+      go("receipt");
+    };
+    return <Bill code={code} table={table.data} onBack={() => go("menu")} onReceipt={onReceipt} />;
+  }
+  // The receipt of the bill asked for, which may not be the table's bill now (GST-35).
+  if (view === "receipt" && !collect) return <Receipt code={code} table={table.data} bill={shownReceipt(code)} onBack={() => go("bill")} />;
 
   if (menu.data === undefined) {
     if (menu.isPending) return <Waiting line="Loading the menu" />;

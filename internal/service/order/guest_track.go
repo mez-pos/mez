@@ -3,6 +3,8 @@ package order
 import (
 	"context"
 	"fmt"
+
+	"github.com/mez-pos/mez/internal/domain/order"
 )
 
 // TrackRound reads a guest's round as it stands, and for one that was sent,
@@ -39,14 +41,18 @@ func (s *Service) TrackRound(ctx context.Context, venueID, tableID int64, public
 			return Round{}, err
 		}
 	}
-	if round.Status != RoundSent || !row.FirstSeq.Valid {
+	if round.Status != RoundSent {
 		return round, nil
 	}
 	// The ticket may be closed by now: its events are still there to read,
-	// and a round that was ready stays ready.
+	// a round that was ready stays ready, and a bill that was paid stays paid.
 	res, err := s.Order(ctx, venueID, round.OrderID)
 	if err != nil {
 		return Round{}, fmt.Errorf("reading the ticket of round %q: %w", publicID, err)
+	}
+	round.BillPaid = billPaid(res.State.Totals)
+	if !row.FirstSeq.Valid {
+		return round, nil
 	}
 	ids := make([]int64, len(round.Lines))
 	for i := range ids {
@@ -54,4 +60,10 @@ func (s *Service) TrackRound(ctx context.Context, venueID, tableID int64, public
 	}
 	round.Progress = res.State.Progress(ids)
 	return round, nil
+}
+
+// billPaid says a bill is paid: something is on it, and nothing is left. A
+// ticket with nothing on it, every line voided, is not a bill paid.
+func billPaid(t order.Totals) bool {
+	return t.Total.Minor > 0 && t.BalanceDue.Minor <= 0
 }

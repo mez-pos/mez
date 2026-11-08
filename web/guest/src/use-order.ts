@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
 import type { CartApi } from "./use-cart";
 import { menuKey, sendOrder, trackOrder } from "./use-guest";
-import { keepBill } from "./use-receipt";
+import { keepBills } from "./use-receipt";
 import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withFailure, withPlaced, type Visit } from "./visit-logic";
 
 export interface OrderApi {
@@ -70,9 +70,12 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     setVisit(next);
     if (next.orders === before.orders) return;
     save(placedStorageKey(code), next.orders.length === 0 ? null : JSON.stringify(next.orders));
-    // The newest order says which bill the table is on once it is sent:
-    // remembered for the receipt.
-    keepBill(code, next.orders[0]?.round.bill);
+    // A sent order says which bill it is on: each is remembered for its
+    // receipt, so a bill paid before the next was opened keeps it (GST-35).
+    keepBills(
+      code,
+      next.orders.map((o) => o.round.bill),
+    );
   };
 
   // One order, at its own address. A failure to ask is not news; the next

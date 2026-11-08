@@ -1147,6 +1147,7 @@ export interface GuestRoundResponse {
   due?: Money;
   progress?: GuestRoundProgress;
   bill?: string;
+  bill_paid?: boolean;
   pickup_code?: string;
   session?: string;
 }

@@ -7,6 +7,7 @@ import {
   TRACK_MS,
   TRACK_READY_MS,
   askAfterMs,
+  billSettled,
   checkNote,
   drawKey,
   dueOf,
@@ -17,6 +18,7 @@ import {
   orderGone,
   orderTone,
   orderWords,
+  paidLine,
   parsePlaced,
   pickupCodeOf,
   placedText,
@@ -183,6 +185,66 @@ describe("askAfterMs", () => {
     expect(askAfterMs(of("sent", "cancelled", true))).toBeNull();
     // Asked, and the venue says nothing of the kitchen: sent before orders were tracked.
     expect(askAfterMs(of("sent", undefined, true))).toBeNull();
+  });
+});
+
+describe("an order whose table has paid (GST-18)", () => {
+  const of = (progress: GuestRoundProgress | undefined, billPaid: boolean, paidFirst = false): Placed => ({
+    key: "k",
+    request,
+    round: { ...round, status: "sent", ...(progress === undefined ? {} : { progress }), ...(billPaid ? { bill_paid: true } : {}) },
+    at: 0,
+    paidFirst,
+    tracked: true,
+  });
+  it("is settled once its bill is paid, if it was not paid first", () => {
+    expect(billSettled(of("ready", true))).toBe(true);
+    expect(billSettled(of("ready", false))).toBe(false);
+    // Paid first: its bill is paid while it cooks, and that is no news.
+    expect(billSettled(of("sent", true, true))).toBe(false);
+    expect(billSettled({ ...of("ready", true), round: { ...round, status: "declined", bill_paid: true } })).toBe(false);
+  });
+  it("keeps the kitchen's words, for a table that paid early and waits for its food, and says the bill is paid", () => {
+    expect(orderWords(of("ready", true), "Demo Cafe")).toEqual({
+      title: "Your order is ready",
+      line: `A member of staff will bring it to your table. ${paidLine}`,
+      brief: "Ready · Paid",
+    });
+    expect(orderWords(of("preparing", true), "Demo Cafe").brief).toBe("Being made · Paid");
+    expect(orderWords(of("sent", true), "Demo Cafe")).toEqual({
+      title: "Paid, and with the kitchen",
+      line: `Nobody has started on it yet. ${paidLine}`,
+      brief: "Sent to the kitchen · Paid",
+    });
+    // "It is on your table's bill" is what paid says now.
+    expect(orderWords(of("accepted", true), "Demo Cafe")).toEqual({ title: "Your order is accepted", line: paidLine, brief: "Accepted · Paid" });
+    expect(orderWords(of(undefined, true), "Demo Cafe")).toEqual({ title: "Paid, and with the kitchen", line: paidLine, brief: "Sent to the kitchen · Paid" });
+    for (const progress of [undefined, "accepted", "sent", "preparing", "ready"] as const) {
+      expect(orderWords(of(progress, true), "Demo Cafe").line).not.toMatch(/ready to leave|on your table's bill/);
+    }
+  });
+  it("says a cancelled order as before: it is not on the bill", () => {
+    expect(orderWords(of("cancelled", true), "Demo Cafe")).toEqual(orderWords(of("cancelled", false), "Demo Cafe"));
+  });
+  it("keeps the words as they were where it was paid first, or is to collect", () => {
+    expect(orderWords(of("sent", true, true), "Demo Cafe")).toEqual(orderWords(of("sent", false, true), "Demo Cafe"));
+    expect(orderWords(of("ready", true), "Demo Cafe", true)).toEqual(progressWords("ready", true));
+  });
+  it("never settles an order to collect, which is held until it is paid (ADR-248)", () => {
+    const held = withRound({ key: "k", request, at: 0 }, { ...round, status: "unpaid" });
+    const sent = withRound(held, { ...round, status: "sent", progress: "ready", bill_paid: true }, true);
+    expect(sent.paidFirst).toBe(true);
+    expect(billSettled(sent)).toBe(false);
+  });
+  it("adds no note under the orders, where one would say to pay or to order more at any time", () => {
+    expect(sentNote(false, false, true)).toBeNull();
+    expect(sentNote(true, true, true)).toContain("code");
+  });
+  it("is asked about as before, so food not yet ready is still followed", () => {
+    expect(askAfterMs(of("sent", true))).toBe(TRACK_MS);
+    expect(askAfterMs(of("preparing", true))).toBe(TRACK_MS);
+    expect(askAfterMs(of("ready", true))).toBe(TRACK_READY_MS);
+    expect(askAfterMs(of("cancelled", true))).toBeNull();
   });
 });
 

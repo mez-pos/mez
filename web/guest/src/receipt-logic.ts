@@ -1,12 +1,13 @@
 // The receipt, without React (docs/design/screens/guest-receipt.md,
-// ADR-240, ADR-241). A settled bill as the counter's invoice has it. The
-// phone remembers one thing, which bill was this table's while it sat here,
-// so it can ask for that bill's receipt once the table's code has moved on
-// to the next. Every figure is the server's.
+// ADR-240, ADR-241, ADR-511). A settled bill as the counter's invoice has
+// it. The phone remembers one thing, which bills were this table's while it
+// sat here, so it can ask for each one's receipt once the table's code has
+// moved on to the next. Every figure is the server's.
 
 import { ApiError, isUnreachable } from "../../shared/api";
 import type { GuestReceiptResponse, PaymentMethod } from "../../shared/api-types";
 import { compositionProfile, registrationLabel } from "../../shared/tax-words";
+import { venueDate, venueDateTime, venueTime } from "../../shared/venue-clock";
 import { clockText } from "../../shared/venue-text";
 import { rateText } from "../../shared/zreport/zreport-logic";
 import type { BillRow, BillState } from "./bill-logic";
@@ -14,9 +15,16 @@ import type { BillRow, BillState } from "./bill-logic";
 /** How long the phone remembers a bill: as long as the venue gives its receipt (ADR-240). */
 export const BILL_REMEMBER_MS = 45 * 24 * 60 * 60 * 1000;
 
+/**
+ * The most bills a phone keeps for one table (GST-35, ADR-511). Where guests
+ * pay first each paid order is a bill of its own (ADR-372), so a visit can
+ * have several; past it the oldest is let go.
+ */
+export const KEEP_BILLS = 12;
+
 export interface KeptBill {
   readonly id: string;
-  /** When the phone last saw it open, by its own clock. */
+  /** When the phone first saw it, by its own clock. */
   readonly at: number;
 }
 
@@ -24,21 +32,20 @@ export function billStorageKey(code: string): string {
   return `mez.bill.${code}`;
 }
 
+/** Where the tab keeps which receipt it last asked for (GST-35). */
+export function shownReceiptKey(code: string): string {
+  return `mez.receipt-shown.${code}`;
+}
+
 /** A bill's id as the server draws one. What is in storage is not trusted. */
 const BILL_ID = /^ord_[0-9A-Z]{4,32}$/;
 
-export function billIdOf(id: string | undefined): string | null {
-  return id !== undefined && BILL_ID.test(id) ? id : null;
+export function billIdOf(id: string | undefined | null): string | null {
+  return typeof id === "string" && BILL_ID.test(id) ? id : null;
 }
 
-export function parseKeptBill(text: string | null, now: number): KeptBill | null {
-  if (!text) return null;
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return null;
-  }
+/** One kept bill, from a value read from JSON, or null for anything that is not one, or whose receipt the venue would no longer give. */
+function keptBillOf(raw: unknown, now: number): KeptBill | null {
   if (typeof raw !== "object" || raw === null) return null;
   const { id, at } = raw as { id?: unknown; at?: unknown };
   if (typeof id !== "string" || !BILL_ID.test(id) || typeof at !== "number" || !Number.isFinite(at)) return null;
@@ -47,12 +54,67 @@ export function parseKeptBill(text: string | null, now: number): KeptBill | null
 }
 
 /**
- * Whether the bill's screen offers the receipt: the phone knows a bill, and
- * the table's bill is paid or gone. While something is owed there is no
- * receipt to offer, whichever bill the phone remembers.
+ * Reads the bills kept for a table, newest first (GST-35, ADR-511). What
+ * storage holds is not trusted: each entry is read on its own, and one that
+ * is not a bill is left out without the rest. An older page kept one bill,
+ * not a list: it is read as a list of one.
  */
-export function offersReceipt(state: BillState, kept: KeptBill | null): boolean {
-  return kept !== null && (state === "paid" || state === "none");
+export function parseKeptBills(text: string | null, now: number): KeptBill[] {
+  if (!text) return [];
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const entries: readonly unknown[] = Array.isArray(raw) ? raw : [raw];
+  const bills = entries.map((entry) => keptBillOf(entry, now)).filter((b): b is KeptBill => b !== null);
+  return bills.filter((b, i) => bills.findIndex((c) => c.id === b.id) === i).slice(0, KEEP_BILLS);
+}
+
+/**
+ * The bills storage kept and the ones the page itself kept, as one list,
+ * newest first by when each was first seen: where storage refused a write,
+ * a bill the page learned since is still there.
+ */
+export function mergeKept(stored: readonly KeptBill[], page: readonly KeptBill[]): KeptBill[] {
+  const all = [...page, ...stored];
+  const once = all.filter((b, i) => all.findIndex((c) => c.id === b.id) === i);
+  return [...once].sort((a, b) => b.at - a.at).slice(0, KEEP_BILLS);
+}
+
+/**
+ * The bills with one the venue just named, newest first. One already kept
+ * keeps its place and its time, so each is listed once, by when it was first
+ * seen; and nothing new is the same list, so nothing is written.
+ */
+export function withKept(kept: readonly KeptBill[], id: string, now: number): readonly KeptBill[] {
+  if (kept.some((b) => b.id === id)) return kept;
+  return [{ id, at: now }, ...kept].slice(0, KEEP_BILLS);
+}
+
+/**
+ * The receipts the bill's screen offers, newest first (GST-35): every bill
+ * this phone kept but the table's open bill while something is owed on it,
+ * which has no receipt yet. Paid, the open bill is first. A bill closed with
+ * nothing paid has none either: its receipt says so when it is asked for.
+ */
+export function receiptsOffered(kept: readonly KeptBill[], open: string | null, state: BillState, now: number): KeptBill[] {
+  const others = kept.filter((b) => b.id !== open);
+  if (open === null || state !== "paid") return others;
+  return [kept.find((b) => b.id === open) ?? { id: open, at: now }, ...others];
+}
+
+/**
+ * What a receipt's button says. Alone it is "your receipt", or the earlier
+ * bill's while the table owes on a new one; among several, each is told by
+ * when the phone first saw its bill, with the day where it was not today.
+ */
+export function receiptLabel(bill: KeptBill, count: number, owed: boolean, now: number): string {
+  if (count === 1) return owed ? "See the receipt of your earlier bill" : "See your receipt";
+  const at = new Date(bill.at);
+  const today = venueDate(at, null) === venueDate(new Date(now), null);
+  return `Receipt from ${today ? venueTime(at, null) : venueDateTime(at, null)}`;
 }
 
 /** What the seller's tax number is called on the invoice: "GSTIN", "VAT number", or "Tax registration" for a profile with no name for it (GST-15). */

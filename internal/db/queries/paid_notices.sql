@@ -2,13 +2,13 @@
 -- never a payment; see internal/service/order.
 
 -- name: CreatePaidNotice :one
-INSERT INTO paid_notices (public_id, venue_id, table_id, order_id, amount_minor, currency, status, created_at)
-VALUES (?, ?, ?, ?, ?, ?, 'open', ?)
+INSERT INTO paid_notices (public_id, venue_id, table_id, order_id, amount_minor, currency, total_minor, status, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?)
 RETURNING id;
 
 -- name: OpenPaidNoticeForOrder :one
 -- The notice staff have still to deal with on a ticket, if there is one.
-SELECT id, public_id, table_id, order_id, amount_minor, currency, created_at
+SELECT id, public_id, table_id, order_id, amount_minor, currency, total_minor, created_at
 FROM paid_notices
 WHERE order_id = ? AND status = 'open';
 
@@ -27,6 +27,15 @@ ORDER BY n.created_at, n.id;
 SELECT id, public_id, venue_id, table_id, order_id, amount_minor, currency, status, created_at
 FROM paid_notices
 WHERE public_id = ?;
+
+-- name: RetellPaidNotice :execrows
+-- The guest says it again of a bill that has changed since (ADR-511): the
+-- open notice is of the bill as it is now. It keeps its time, and so its
+-- place on the staff's list: the table has waited since it first said so.
+-- Only an open one is told again.
+UPDATE paid_notices
+SET amount_minor = sqlc.arg(amount_minor), currency = sqlc.arg(currency), total_minor = sqlc.arg(total_minor)
+WHERE id = sqlc.arg(id) AND status = 'open';
 
 -- name: MarkPaidNoticeSeen :execrows
 -- Only an open notice can be dealt with, so of two tills doing it at once

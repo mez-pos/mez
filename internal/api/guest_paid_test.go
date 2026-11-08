@@ -105,6 +105,56 @@ func TestGuestSaysTheyPaid(t *testing.T) {
 	}
 }
 
+// TestToldHoldsOnlyForTheBillTold: once a later order raises the bill, the
+// phone no longer reads "staff have been told" (GST-17, ADR-511), and the
+// terminal still sees what was said beside what is owed. Said again, it is
+// told of the new figure.
+func TestToldHoldsOnlyForTheBillTold(t *testing.T) {
+	p := newPaidWorld(t)
+	if rec := p.tell(); rec.Code != http.StatusCreated {
+		t.Fatal(rec.Body)
+	}
+	if rec := p.place("k2", 2); rec.Code != http.StatusCreated {
+		t.Fatalf("a later order: %d %s", rec.Code, rec.Body)
+	}
+	bill, body := p.bill(t)
+	if bill.PaidTold || bill.BalanceDue.Minor != 88000 {
+		t.Errorf("after a later order: told %v, due %v: %s", bill.PaidTold, bill.BalanceDue, body)
+	}
+	got := p.notices(t)
+	if len(got) != 1 || got[0].Amount.Minor != 44000 || got[0].Due.Minor != 88000 {
+		t.Fatalf("the terminal sees %+v, want 440.00 said and 880.00 owed", got)
+	}
+
+	rec := p.tell()
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("telling again: %d %s", rec.Code, rec.Body)
+	}
+	var told guestPaidResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &told); err != nil {
+		t.Fatal(err)
+	}
+	if !told.Told || told.Amount.Minor != 88000 {
+		t.Errorf("told again = %+v, want 880.00", told)
+	}
+	if again := p.notices(t); len(again) != 1 || again[0].ID != got[0].ID || again[0].Amount.Minor != 88000 || again[0].Due.Minor != 88000 {
+		t.Errorf("after telling again the terminal sees %+v", again)
+	}
+	if bill, body := p.bill(t); !bill.PaidTold {
+		t.Errorf("told of what is owed, the bill does not say so: %s", body)
+	}
+
+	// Part of it recorded at the till: what was said is no longer owed.
+	if _, err := p.orders.TenderPayment(context.Background(), cashier, p.ticket.OrderID, svcorder.TenderPayment{
+		Method: order.PaymentCash, Amount: money.Amount{Minor: 30000, Currency: "INR"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if bill, _ := p.bill(t); bill.PaidTold || bill.BalanceDue.Minor != 58000 {
+		t.Errorf("after a part payment: told %v, due %v", bill.PaidTold, bill.BalanceDue)
+	}
+}
+
 // TestStaffRecordThePayment: the payment staff record on the terminal is
 // what settles the bill, and with it the notice has nothing left to say.
 func TestStaffRecordThePayment(t *testing.T) {

@@ -321,6 +321,7 @@ type PaidNotice struct {
 	CreatedAt   time.Time
 	SeenAt      sql.NullTime
 	SeenBy      sql.NullInt64
+	TotalMinor  sql.NullInt64
 }
 
 type PairingCode struct {

@@ -42,7 +42,10 @@ type GuestOrders interface {
 	TableTicket(ctx context.Context, venueID, tableID int64) (svcorder.Result, bool, error)
 	UPIAccount(ctx context.Context, venueID int64) (payment.UPIAccount, error)
 	TellPaid(ctx context.Context, venueID, tableID int64) (svcorder.PaidNotice, error)
-	PaidTold(ctx context.Context, orderID int64) (bool, error)
+	// PaidTold is whether the bill reads "staff have been told": an open
+	// notice said of the bill as it is now, which comes to total and owes
+	// due (ADR-511).
+	PaidTold(ctx context.Context, orderID int64, total, due money.Amount) (bool, error)
 	OpenGuestSession(ctx context.Context, venueID, tableID int64) (string, bool, error)
 	GuestSession(ctx context.Context, venueID, tableID int64, token string) (svcorder.GuestSession, error)
 }
@@ -96,6 +99,10 @@ type guestRoundResponse struct {
 	// asked for by once it is settled (ADR-240). Only the order's own
 	// route answers it.
 	Bill string `json:"bill,omitempty"`
+	// BillPaid is true once that bill has nothing left to pay (GST-18,
+	// ADR-511), so the phone stops telling a table that has paid that it
+	// pays on leaving. Only the order's own route answers it.
+	BillPaid bool `json:"bill_paid,omitempty"`
 	// PickupCode is what an order to collect is called out by, once it is
 	// paid for and sent (ADR-249). Only that order's own route answers it:
 	// a round at a table has none.
@@ -149,7 +156,7 @@ func (s *Server) guestPlaceOrder(w http.ResponseWriter, r *http.Request) {
 
 func toGuestRoundResponse(round svcorder.Round) (guestRoundResponse, error) {
 	out := guestRoundResponse{
-		ID: round.PublicID, Status: round.Status, Subtotal: round.Subtotal, Progress: round.Progress, Bill: round.Bill,
+		ID: round.PublicID, Status: round.Status, Subtotal: round.Subtotal, Progress: round.Progress, Bill: round.Bill, BillPaid: round.BillPaid,
 		PickupCode: round.PickupCode, Session: round.Session,
 		Lines: make([]guestRoundLineResponse, len(round.Lines)),
 	}

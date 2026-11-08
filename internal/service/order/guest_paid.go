@@ -37,8 +37,8 @@ const noticePrefix = "pdn"
 
 // PaidNotice is a guest's "I have paid", as staff see it. Amount is what
 // was left on the ticket when they said it; Due is what is left now.
-// Replayed is true when the guest had already said so and nothing was
-// written this time.
+// Replayed is true when the guest had already said so of this amount and
+// nothing was written this time.
 type PaidNotice struct {
 	PublicID      string
 	TableID       int64
@@ -52,8 +52,13 @@ type PaidNotice struct {
 }
 
 // TellPaid records that a guest at the table says they have paid, and tells
-// the terminals. Said again while staff have still to deal with the first,
-// it is the first: a ticket has one open notice.
+// the terminals. A ticket has one open notice. Said again of the same bill
+// while staff have still to deal with it, it is that notice. Said again once
+// the bill has changed under it (a round added, part of it paid), the notice
+// is told again of the bill as it is now (ADR-511), keeping its place on the
+// staff's list: the guest's word was of the old bill. Each retelling needs
+// the bill changed by an order or a payment, so this is no way round the
+// one notice.
 func (s *Service) TellPaid(ctx context.Context, venueID, tableID int64) (PaidNotice, error) {
 	ticket, open, err := s.TableTicket(ctx, venueID, tableID)
 	if err != nil {
@@ -62,15 +67,11 @@ func (s *Service) TellPaid(ctx context.Context, venueID, tableID int64) (PaidNot
 	if !open {
 		return PaidNotice{}, fmt.Errorf("%w: table %d has no ticket", ErrNothingToPay, tableID)
 	}
-	due := ticket.State.Totals.BalanceDue
-	// The venue must take UPI, and this bill must be one UPI can pay: the
-	// same test the bill's own link passes.
+	// The venue must take UPI: the same test the bill's own link passes,
+	// made of the bill as it stands once the notice is written, below.
 	account, err := s.UPIAccount(ctx, venueID)
 	if err != nil {
 		return PaidNotice{}, err
-	}
-	if _, err := account.Link(due, ""); err != nil {
-		return PaidNotice{}, fmt.Errorf("%w: %v", ErrNothingToPay, err)
 	}
 
 	at := s.clock.Now().UTC()
@@ -79,23 +80,46 @@ func (s *Service) TellPaid(ctx context.Context, venueID, tableID int64) (PaidNot
 		if err != nil {
 			return PaidNotice{}, fmt.Errorf("drawing a notice id: %w", err)
 		}
-		notice := PaidNotice{
-			PublicID: publicID, TableID: tableID, OrderID: ticket.OrderID, OrderPublicID: ticket.PublicID,
-			Amount: due, Due: due, ToldAt: at,
-		}
+		notice := PaidNotice{PublicID: publicID, TableID: tableID, OrderID: ticket.OrderID, OrderPublicID: ticket.PublicID, ToldAt: at}
+		retold := false
 		err = s.db.WriteTx(ctx, func(q *gen.Queries) error {
+			// The bill as it is now, read while this holds the one writer:
+			// nothing can change it before the notice is written, so a
+			// guest's word is never of a bill another phone has moved past.
+			now, err := s.Order(ctx, venueID, ticket.OrderID)
+			if err != nil {
+				return err
+			}
+			total, due := now.State.Totals.Total, now.State.Totals.BalanceDue
+			if _, err := account.Link(due, ""); err != nil {
+				return fmt.Errorf("%w: %v", ErrNothingToPay, err)
+			}
+			notice.Amount, notice.Due = due, due
 			prior, err := q.OpenPaidNoticeForOrder(ctx, ticket.OrderID)
 			if err == nil {
-				notice.PublicID, notice.ToldAt, notice.Replayed = prior.PublicID, prior.CreatedAt.UTC(), true
-				notice.Amount = money.Amount{Minor: prior.AmountMinor, Currency: prior.Currency}
-				return nil
+				notice.PublicID, notice.ToldAt = prior.PublicID, prior.CreatedAt.UTC()
+				if noticeStands(prior, total, due) {
+					notice.Amount, notice.Replayed = money.Amount{Minor: prior.AmountMinor, Currency: prior.Currency}, true
+					return nil
+				}
+				n, err := q.RetellPaidNotice(ctx, gen.RetellPaidNoticeParams{
+					AmountMinor: due.Minor, Currency: due.Currency, TotalMinor: sql.NullInt64{Int64: total.Minor, Valid: true}, ID: prior.ID,
+				})
+				if err != nil {
+					return fmt.Errorf("telling paid notice %s again: %w", prior.PublicID, err)
+				}
+				if n != 1 {
+					return fmt.Errorf("telling paid notice %s again: it was put away meanwhile", prior.PublicID)
+				}
+				retold = true
+				return q.BumpFloorVersion(ctx, venueID)
 			}
 			if !isNoRows(err) {
 				return fmt.Errorf("reading the paid notice of order %d: %w", ticket.OrderID, err)
 			}
 			if _, err := q.CreatePaidNotice(ctx, gen.CreatePaidNoticeParams{
 				PublicID: publicID, VenueID: venueID, TableID: tableID, OrderID: ticket.OrderID,
-				AmountMinor: due.Minor, Currency: due.Currency, CreatedAt: at,
+				AmountMinor: due.Minor, Currency: due.Currency, TotalMinor: sql.NullInt64{Int64: total.Minor, Valid: true}, CreatedAt: at,
 			}); err != nil {
 				return fmt.Errorf("saving a paid notice: %w", err)
 			}
@@ -113,24 +137,44 @@ func (s *Service) TellPaid(ctx context.Context, venueID, tableID int64) (PaidNot
 		}
 		if !notice.Replayed {
 			s.onChange(venueID)
-			s.log.Info("a guest says they have paid", "venue_id", venueID, "table_id", tableID, "order_id", ticket.OrderID, "notice", notice.PublicID)
+			said := "a guest says they have paid"
+			if retold {
+				said = "a guest says again they have paid, of a bill that changed"
+			}
+			s.log.Info(said, "venue_id", venueID, "table_id", tableID, "order_id", ticket.OrderID, "notice", notice.PublicID)
 		}
 		return notice, nil
 	}
 	return PaidNotice{}, fmt.Errorf("saving a paid notice for table %d: it kept colliding", tableID)
 }
 
-// PaidTold reports whether a ticket has a notice staff have still to deal
-// with: what the guest's bill reads to say "staff have been told".
-func (s *Service) PaidTold(ctx context.Context, orderID int64) (bool, error) {
-	_, err := s.db.Queries().OpenPaidNoticeForOrder(ctx, orderID)
+// noticeStands says whether an open notice still speaks for a bill that
+// comes to total and owes due: only while it is the bill the guest said they
+// paid, owing what they said. A round added since, or a payment recorded,
+// and it no longer does, though the figure left may come round to the same
+// (ADR-511). A notice from before the total was kept is held to its figure
+// alone.
+func noticeStands(n gen.OpenPaidNoticeForOrderRow, total, due money.Amount) bool {
+	if n.AmountMinor != due.Minor || n.Currency != due.Currency {
+		return false
+	}
+	return !n.TotalMinor.Valid || n.TotalMinor.Int64 == total.Minor
+}
+
+// PaidTold reports whether the guest's bill reads "staff have been told":
+// the ticket has a notice staff have still to deal with, said of the bill
+// as it is now, which comes to total and owes due (ADR-511). One said of
+// another bill is still on the staff's list, with what the table owes beside
+// it, and tells the guest nothing.
+func (s *Service) PaidTold(ctx context.Context, orderID int64, total, due money.Amount) (bool, error) {
+	open, err := s.db.Queries().OpenPaidNoticeForOrder(ctx, orderID)
 	if isNoRows(err) {
 		return false, nil
 	}
 	if err != nil {
 		return false, fmt.Errorf("reading the paid notice of order %d: %w", orderID, err)
 	}
-	return true, nil
+	return noticeStands(open, total, due), nil
 }
 
 // PaidNotices is the notices staff have still to deal with, oldest first.

@@ -62,8 +62,10 @@ type guestBillResponse struct {
 	// something is owed. Absent otherwise.
 	UPI *guestUPIResponse `json:"upi,omitempty"`
 	// PaidTold is true while a guest at the table has said they have paid
-	// and staff have still to look (ADR-218). The bill is no more paid for
-	// it: Paid and BalanceDue say what staff have recorded.
+	// what the bill owes now and staff have still to look (ADR-218,
+	// ADR-511): a round added or a payment recorded since lets it go. The
+	// bill is no more paid for it: Paid and BalanceDue say what staff have
+	// recorded.
 	PaidTold bool `json:"paid_told,omitempty"`
 	// Online is true when what is left can be paid online, through the
 	// venue's gateway (ADR-222): the venue has one, and something is owed.
@@ -129,7 +131,7 @@ func (s *Server) guestBill(w http.ResponseWriter, r *http.Request) {
 	}
 	if bill.BalanceDue.Minor > 0 {
 		// Not worth failing the bill for: unsaid, the guest can say it again.
-		if bill.PaidTold, err = s.guestOrders.PaidTold(r.Context(), res.OrderID); err != nil {
+		if bill.PaidTold, err = s.guestOrders.PaidTold(r.Context(), res.OrderID, bill.Total, bill.BalanceDue); err != nil {
 			s.log.Error("reading a bill's paid notice failed", "request_id", RequestID(r.Context()), "order", res.PublicID, "error", err)
 		}
 	}
