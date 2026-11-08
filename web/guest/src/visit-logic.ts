@@ -126,9 +126,17 @@ export function dueAsks(visit: Visit, lastAsked: ReadonlyMap<string, number>, no
 
 // Words.
 
-/** The words an order is shown with: its own, or that the venue no longer has it (GST-30). */
+/** What an order dealt with says under its title: its dishes went back, whatever was done with them since (GST-37). */
+export const backLine = "Its dishes went back to your cart.";
+
+/**
+ * The words an order is shown with: its own, or that the venue no longer
+ * has it (GST-30). One whose dishes were put back says so where it said
+ * what to do about it.
+ */
 export function wordsOf(placed: Placed, lost: boolean, venue: string, collect = false): StatusWords {
-  return lost ? lostWords : orderWords(placed, venue, collect);
+  const words = lost ? lostWords : orderWords(placed, venue, collect);
+  return placed.back && putsBack(placed, lost) ? { ...words, line: backLine } : words;
 }
 
 /** The colour an order is drawn in: its own (orderTone), or the danger tone once the venue no longer has it. */
@@ -146,39 +154,113 @@ export function putsBack(placed: Placed, lost: boolean): boolean {
   return lost || status === "declined" || (status === "sent" && progress === "cancelled");
 }
 
+/** Whether its card offers its dishes back now: they have not gone back once already (GST-37). */
+export function offersBack(placed: Placed, lost: boolean): boolean {
+  return putsBack(placed, lost) && !placed.back;
+}
+
 /** What an order needs the guest to see, though it is not the newest: nothing of it is coming, or it waits on their payment. */
 type Needs = "declined" | "cancelled" | "lost" | "unpaid";
 
 const needsInOrder: readonly Needs[] = ["declined", "cancelled", "lost", "unpaid"];
 const needsWords: Readonly<Record<Needs, string>> = { declined: "not accepted", cancelled: "cancelled", lost: "not found", unpaid: "to pay for" };
 
+/**
+ * What an order needs the guest to see, or null. Nothing of it coming is
+ * news until the guest has seen its card or put its dishes back (GST-37);
+ * one waiting on their payment needs them to act, so it is said until it is
+ * paid, seen or not.
+ */
 function needsOf(placed: Placed, lost: boolean): Needs | null {
   const { status, progress } = placed.round;
+  if (status === "unpaid" && !lost) return "unpaid";
+  if (placed.back || placed.seen) return null;
   if (lost) return "lost";
   if (status === "declined") return "declined";
   if (status === "sent" && progress === "cancelled") return "cancelled";
-  if (status === "unpaid") return "unpaid";
   return null;
 }
 
-/** How loud a tone is, for the strip, which takes the loudest of what it says. */
-const loudness: Readonly<Record<OrderTone, number>> = { success: 0, info: 1, warning: 2, danger: 3 };
+/** Whether an order's card is still to be seen: nothing of it is coming, and the guest has not seen it or put its dishes back. */
+export function needsSeeing(placed: Placed, lost: boolean): boolean {
+  const needs = needsOf(placed, lost);
+  return needs !== null && needs !== "unpaid";
+}
+
+/** Whether nothing of an order is coming and the guest has dealt with it: seen, or its dishes put back. */
+function dealtWith(placed: Placed, lost: boolean): boolean {
+  return putsBack(placed, lost) && (placed.back || placed.seen);
+}
+
+/** How much of a card's words, or of the screen, must show them for them to count as seen. */
+export const SEEN_SHARE = 0.6;
+
+/**
+ * Whether a card's words are on screen enough to count as read (GST-37): most
+ * of them, or, where they are taller than most of the screen, most of the
+ * screen. A sliver at the foot is not seen.
+ */
+export function seenEnough(ratio: number, shownHeight: number, screenHeight: number): boolean {
+  return ratio >= SEEN_SHARE || (screenHeight > 0 && shownHeight >= SEEN_SHARE * screenHeight);
+}
+
+/**
+ * The visit with one order's dishes put back (GST-37), or the same visit
+ * where they cannot go back or already went: the card offers them once.
+ */
+export function withBack(visit: Visit, id: string): Visit {
+  const held = visit.orders.find((o) => o.round.id === id);
+  if (held === undefined || !offersBack(held, isLost(visit, held))) return visit;
+  return { ...visit, orders: visit.orders.map((o) => (o === held ? { ...o, back: true } : o)) };
+}
+
+/** The visit with one order's card seen while it needed seeing, or the same visit where it did not (GST-37). */
+export function withSeen(visit: Visit, id: string): Visit {
+  const held = visit.orders.find((o) => o.round.id === id);
+  if (held === undefined || !needsSeeing(held, isLost(visit, held))) return visit;
+  return { ...visit, orders: visit.orders.map((o) => (o === held ? { ...o, seen: true } : o)) };
+}
+
+/**
+ * Where the order screen says an earlier bill begins (GST-38): for each
+ * order, newest first, the words over it where its bill is not the one the
+ * orders above it went onto, or null. An order on no bill (waiting,
+ * declined, lost) starts none.
+ */
+export function billBreaks(visit: Visit): (string | null)[] {
+  let above: string | null = null;
+  return visit.orders.map((o) => {
+    const bill = o.round.status === "sent" && !isLost(visit, o) ? (o.round.bill ?? null) : null;
+    if (bill === null) return null;
+    const breaks = above !== null && bill !== above;
+    above = bill;
+    return breaks ? (o.round.bill_paid === true ? "Earlier bill · Paid" : "Earlier bill") : null;
+  });
+}
+
+/** A strip line's tone: a state's, or quiet for an order dealt with, which asks nothing more. */
+export type StripTone = OrderTone | "quiet";
 
 export interface StripWords {
   /** The newest order: "Your order: Being made", or "Latest order: Ready · 4821" once there are more. */
   readonly latest: string;
-  /** What another order needs the guest to see, or null: "1 earlier order not accepted". */
-  readonly earlier: string | null;
-  /** The loudest of the two: a dish declined among dishes accepted is not drawn as all well. */
-  readonly tone: OrderTone;
+  /**
+   * The newest order's own tone: "Ready" is drawn as ready, whatever an
+   * earlier order needs, and one not made that the guest has dealt with is
+   * quiet (GST-37).
+   */
+  readonly tone: StripTone;
+  /** What earlier orders need the guest to see, in their own tone, or null: "1 earlier order not accepted". */
+  readonly earlier: { readonly text: string; readonly tone: OrderTone } | null;
 }
 
 /**
  * The strip over the menu and the cart (GST-4, GST-25): the newest order's
  * state, and under it anything an earlier one needs the guest to see, so a
- * dish the till declined while the next order went through is told. An
- * earlier order that is waiting, with the kitchen or ready is not repeated:
- * the order screen has each one.
+ * dish the till declined while the next order went through is told. Each
+ * line has its own tone, so good news is never drawn as bad (GST-37). An
+ * earlier order that is waiting, with the kitchen or ready is not repeated,
+ * nor one dealt with: the order screen has each one.
  */
 export function stripWords(visit: Visit, venue: string, collect = false): StripWords | null {
   const [newest, ...rest] = visit.orders;
@@ -188,9 +270,11 @@ export function stripWords(visit: Visit, venue: string, collect = false): StripW
   const latest = `${rest.length === 0 ? "Your order" : "Latest order"}: ${wordsOf(newest, lost, venue, collect).brief}${pickup !== null ? ` · ${pickup}` : ""}`;
   const needs = rest.map((o) => needsOf(o, isLost(visit, o)));
   const counts = needsInOrder.map((n) => ({ n, count: needs.filter((m) => m === n).length })).filter((c) => c.count > 0);
-  const tones = [toneOf(newest, lost), ...counts.map(({ n }): OrderTone => (n === "unpaid" ? "warning" : "danger"))];
-  const tone = tones.reduce((a, b) => (loudness[b] > loudness[a] ? b : a));
-  return { latest, earlier: earlierText(counts), tone };
+  const text = earlierText(counts);
+  // Nothing of it coming is the danger tone; waiting on a payment, the warning tone.
+  const earlierTone: OrderTone = counts.some(({ n }) => n !== "unpaid") ? "danger" : "warning";
+  const tone: StripTone = dealtWith(newest, lost) ? "quiet" : toneOf(newest, lost);
+  return { latest, tone, earlier: text === null ? null : { text, tone: earlierTone } };
 }
 
 function earlierText(counts: readonly { n: Needs; count: number }[]): string | null {

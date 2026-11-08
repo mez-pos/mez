@@ -50,9 +50,9 @@ next order went through is told (GST-25).
       made. Please ask a member of staff.", when every dish in it was voided.
     - "Your order is with the kitchen" alone, for an order the venue says
       nothing more of.
-    - once its table's bill is paid (GST-18, ADR-511), the same, with "Your
-      table's bill is paid." after the line ("Your order is ready. A member
-      of staff will bring it to your table. Your table's bill is paid."), in
+    - once its table's bill is paid (GST-18, ADR-511), the same, with "This
+      order's bill is paid." after the line ("Your order is ready. A member
+      of staff will bring it to your table. This order's bill is paid."), in
       place of "It is on your table's bill" for accepted, and "Paid, and with
       the kitchen" until a cook starts it. The kitchen's words and steps
       stay: a table that paid early is still waiting for its food. A
@@ -73,10 +73,13 @@ next order went through is told (GST-25).
   - declined, in red: "This order was not accepted. Nothing was
     sent to the kitchen. Please ask a member of staff."
   - under each, small: "Placed at 6:42 PM · 3 minutes ago", by the phone's
-    clock; and after five minutes still waiting, "No answer yet? Please ask
+    clock, and with more than one order its number in the visit first,
+    "Order 2 · Placed at 6:42 PM · just now", the first placed being 1, so
+    two placed in one minute are told apart, by eye and by name (GST-43,
+    ADR-515); and after five minutes still waiting, "No answer yet? Please ask
     a member of staff: they may not have seen it." (GST-3, ADR-395)
 - **What the screen cannot know:** after twenty seconds of failed checks,
-  over the cards, once, in the warning tone, "We can't reach the venue
+  over the cards, once, in the warning tone, "Can't reach the venue
   right now, so this may be out of date. Trying again." (GST-3). An order
   the venue answers "not found" for is lost: its card says, in red, "The
   venue no longer has this order. Please ask a member of staff whether it
@@ -113,7 +116,15 @@ next order went through is told (GST-25).
 - **At the foot of each card:** **Order this again** (ADR-242), secondary,
   on a sent order unless it was cancelled; a declined, cancelled or lost
   order has **Put these back in my cart**, the primary: its dishes go back
-  in the cart it emptied, to change and place again (GST-5, ADR-395).
+  in the cart it emptied, to change and place again (GST-5, ADR-395). They
+  go back once (GST-37, ADR-515): the card then says "Its dishes went back
+  to your cart." under its title, in place of what to do, and offers
+  nothing, so a second tap adds nothing, and Order more is the primary
+  again. The phone keeps that it was done, with the order.
+- **Bills:** once the visit's orders are on more than one bill (a paid bill
+  rolled into a new one, ADR-372), a line over the first order of each
+  earlier bill says so: "Earlier bill · Paid", or "Earlier bill" (GST-38,
+  ADR-515). An order on no bill (waiting, declined, lost) starts none.
 - **At the foot of the screen:** **Order more** once any order is sent,
   the primary unless a card offers its dishes back (one primary on a
   screen), and **See the table's bill** (`guest-bill.md`). **Back to the
@@ -128,9 +139,18 @@ next order went through is told (GST-25).
   order not accepted", "2 earlier orders cancelled", "1 earlier order not
   found", "1 earlier order to pay for", or with more than one kind
   "Earlier orders: 1 not accepted, 1 to pay for". An earlier order waiting,
-  with the kitchen or ready is not repeated. Its tone is the loudest of
-  what it says: red once an earlier order was not made, mustard for one to
-  pay for (GST-25, ADR-510). The whole strip is the button, named in full
+  with the kitchen or ready is not repeated, nor one dealt with: a
+  declined, cancelled or lost order is said until its dishes are put back
+  or its card has been on screen while the page was showing (at least 60%
+  of its words, or of the screen where they are taller, so a card below
+  the fold, or a sliver of one, is not taken as seen); one to pay for until
+  it is paid (GST-37, ADR-515). Each line is a band in its own tone: the
+  newest in its state's ("Latest order: Ready" green), the earlier line red
+  once an earlier order was not made, mustard for one to pay for, so good
+  news is never drawn red (GST-37; it was the loudest of the two, ADR-510).
+  A newest order not made that the guest has dealt with keeps its words
+  and View in the sunken band, quiet. The
+  first line is at least 44px tall. The whole strip is the button, named in full
   for a screen reader, the words in the order they are seen ("Latest
   order: Sent to the kitchen. 1 earlier order not accepted. View"): its
   words are a live region, which a button's name leaves out, so it was

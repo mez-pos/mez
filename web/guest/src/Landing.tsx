@@ -68,21 +68,25 @@ export function Landing({ table, collect = false, onStart, notOrdering = null, o
       </p>
 
       {/* What happens, said once before the menu (G1). role="list": with no list style, Safari's
-          VoiceOver stops calling it a list, and the numbers are hidden from it. */}
-      <ol role="list" aria-label="How ordering works" className="mt-8 flex flex-col gap-4">
-        {landingSteps(collect).map((step, i) => (
-          <li key={step} className="flex items-start gap-3 text-base text-fg-2">
-            <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg">
-              {i + 1}
-            </span>
-            <span className="pt-0.5">{step}</span>
-          </li>
-        ))}
-      </ol>
+          VoiceOver stops calling it a list, and the numbers are hidden from it. While the table
+          takes no orders, why, in their place: the steps promise an order checked by staff that
+          this phone cannot place (GST-40), and the note is said before the menu (GST-16). */}
+      {notOrdering !== null ? (
+        <NotOrderingNote text={notOrdering} className="mt-8" />
+      ) : (
+        <ol role="list" aria-label="How ordering works" className="mt-8 flex flex-col gap-4">
+          {landingSteps(collect).map((step, i) => (
+            <li key={step} className="flex items-start gap-3 text-base text-fg-2">
+              <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-round bg-sunken text-sm font-semibold text-fg">
+                {i + 1}
+              </span>
+              <span className="pt-0.5">{step}</span>
+            </li>
+          ))}
+        </ol>
+      )}
 
       <div className="mt-auto pt-10 md:mt-0">
-        {/* Said before the menu, so nobody builds a cart the venue cannot take (GST-16). */}
-        {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mb-4" />}
         {bill && (
           <Button variant="primary" size="charge" className="mb-3 w-full" onClick={onBill}>
             See the table&apos;s bill

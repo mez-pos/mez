@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GuestBillResponse } from "../../shared/api-types";
 import { ApiError } from "../../shared/api";
-import { billState, itemsLabel, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { billOutOfDate, billState, itemsLabel, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { UNREACHED_AFTER_MS, checkNote } from "./order-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -104,5 +105,31 @@ describe("telling staff", () => {
   });
   it("says so when there is nothing left to pay", () => {
     expect(tellFailure(new ApiError("nothing_to_pay", "x", 409))).toContain("nothing left to pay");
+  });
+});
+
+describe("billOutOfDate (GST-39)", () => {
+  const readAt = 1_800_000_000_000;
+  it("says nothing while the bill is read, or is only slow", () => {
+    expect(billOutOfDate(false, readAt, readAt + 60_000)).toBeNull();
+  });
+  it("says the bill may be out of date once a failing read leaves it twenty seconds old, in the order screen's words", () => {
+    expect(billOutOfDate(true, readAt, readAt + UNREACHED_AFTER_MS - 1)).toBeNull();
+    expect(billOutOfDate(true, readAt, readAt + UNREACHED_AFTER_MS)).toBe(checkNote(readAt, readAt + UNREACHED_AFTER_MS));
+    expect(billOutOfDate(true, readAt, readAt + UNREACHED_AFTER_MS)).toMatch(/may be out of date/);
+  });
+});
+
+describe("joinWords (GST-40)", () => {
+  it("tells a phone at a table that orders that its first order lets it join", () => {
+    expect(joinWords({ ordering: true }).line).toMatch(/Order from the menu and they will be asked/);
+  });
+  it("promises no order to a phone at a table being settled, or closed", () => {
+    const settling = joinWords({ ordering: false, not_ordering: "settling" });
+    expect(settling.title).toBe("Ask a member of staff for the bill");
+    expect(settling.line).toMatch(/being settled/);
+    const closed = joinWords({ ordering: false, not_ordering: "closed" });
+    expect(closed.line).toMatch(/Ordering is closed/);
+    for (const w of [settling, closed]) expect(`${w.title} ${w.line}`).not.toMatch(/Order from the menu|first order/);
   });
 });

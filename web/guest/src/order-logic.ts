@@ -78,9 +78,20 @@ export interface Placed {
    * the venue's answer and not a question still to ask.
    */
   readonly tracked: boolean;
+  /**
+   * Its dishes were put back in the cart (GST-37): an order turned down,
+   * cancelled or lost is dealt with, and is not offered back a second time.
+   */
+  readonly back: boolean;
+  /**
+   * Its card was on screen while it needed seeing (GST-37): the strip over
+   * the menu has said what it came to tell, and says it no more.
+   */
+  readonly seen: boolean;
 }
 
-type Before = Omit<Placed, "round" | "paidFirst" | "tracked"> & { paidFirst?: boolean; tracked?: boolean };
+type Marks = "paidFirst" | "tracked" | "back" | "seen";
+type Before = Omit<Placed, "round" | Marks> & Partial<Pick<Placed, Marks>>;
 
 /**
  * The order with the venue's newer answer in it. asked is true when the
@@ -95,6 +106,9 @@ export function withRound(placed: Before, round: GuestRoundResponse, asked = fal
     round,
     paidFirst: placed.paidFirst === true || round.status === "unpaid",
     tracked: round.status === "sent" && (asked || placed.tracked === true),
+    // The guest's own doing, which no answer from the venue undoes.
+    back: placed.back === true,
+    seen: placed.seen === true,
   };
 }
 
@@ -132,8 +146,12 @@ export function billSettled(placed: Pick<Placed, "round" | "paidFirst">): boolea
   return placed.round.status === "sent" && placed.round.bill_paid === true && !placed.paidFirst;
 }
 
-/** What a settled order says of its bill, after what the kitchen has done. */
-export const paidLine = "Your table's bill is paid.";
+/**
+ * What a settled order says of its bill, after what the kitchen has done:
+ * the bill it went onto, which once the table orders again is not the
+ * table's bill now (GST-38).
+ */
+export const paidLine = "This order's bill is paid.";
 
 /**
  * A settled order's words (GST-18): the kitchen's still, since a table that
@@ -200,7 +218,15 @@ export function placedOf(raw: unknown, now: number): Placed | null {
   if (round.progress !== undefined && !steps.includes(round.progress as GuestRoundProgress)) return null;
   if (round.pickup_code !== undefined && (typeof round.pickup_code !== "string" || !PICKUP_CODE.test(round.pickup_code))) return null;
   return withRound(
-    { key: raw.key, request: request as unknown as GuestOrderRequest, at: raw.at, paidFirst: raw.paidFirst === true, tracked: raw.tracked === true },
+    {
+      key: raw.key,
+      request: request as unknown as GuestOrderRequest,
+      at: raw.at,
+      paidFirst: raw.paidFirst === true,
+      tracked: raw.tracked === true,
+      back: raw.back === true,
+      seen: raw.seen === true,
+    },
     round as unknown as GuestRoundResponse,
   );
 }

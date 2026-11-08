@@ -9,6 +9,7 @@
 // page. Whether it was paid is the venue's server's to say, never this
 // page's.
 
+import { Fragment, useEffect, useRef, type RefObject } from "react";
 import type { GuestTableResponse } from "../../shared/api-types";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
@@ -34,14 +35,28 @@ import {
   type Placed,
 } from "./order-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
-import { isLost, putsBack, stripWords, toneOf, wordsOf, type Visit } from "./visit-logic";
+import {
+  billBreaks,
+  isLost,
+  needsSeeing,
+  offersBack,
+  putsBack,
+  seenEnough,
+  stripWords,
+  SEEN_SHARE,
+  toneOf,
+  wordsOf,
+  type StripTone,
+  type Visit,
+} from "./visit-logic";
 
-/** The strip over the menu and the cart: a band in the state's tint, its ink on it. */
-const bands: Readonly<Record<OrderTone, string>> = {
+/** The strip over the menu and the cart: a band in the state's tint, its ink on it; sunken for an order dealt with. */
+const bands: Readonly<Record<StripTone, string>> = {
   warning: "border-chip-warning-border bg-chip-warning-bg text-chip-warning-fg",
   info: "border-chip-info-border bg-chip-info-bg text-chip-info-fg",
   success: "border-chip-success-border bg-chip-success-bg text-chip-success-fg",
   danger: "border-chip-danger-border bg-chip-danger-bg text-chip-danger-fg",
+  quiet: "border-line bg-sunken text-fg",
 };
 
 /** On the order's card: the line over its title in the state's ink, with a dot. */
@@ -66,19 +81,23 @@ interface OrderProps {
   onBill: () => void;
   /** Puts an order's dishes in the cart again (ADR-242). It places nothing. */
   onAgain: (placed: Placed) => void;
+  /** An order's card was on screen while it needed seeing: the strip says it no more (GST-37). */
+  onSeen: (id: string) => void;
   /** Orders to collect (guest-collect.md): no table and no bill, and a code to be called by. */
   collect?: boolean;
 }
 
-export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, collect = false }: OrderProps) {
+export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, onSeen, collect = false }: OrderProps) {
   const { orders } = visit;
   // "3 minutes ago" moves on, and a failing connection is said once it has lasted.
   const now = useClock(15_000);
   const note = checkNote(visit.failingSince, now);
   // Sent, and coming: the guest can order more, and the bill has it.
   const sent = orders.find((o) => o.round.status === "sent" && o.round.progress !== "cancelled" && !isLost(visit, o));
-  // An order whose dishes are offered back has the screen's one primary.
-  const backs = orders.some((o) => putsBack(o, isLost(visit, o)));
+  // An order whose dishes are offered back has the screen's one primary; once they went back, Order more has it (GST-37).
+  const backs = orders.some((o) => offersBack(o, isLost(visit, o)));
+  // Where an earlier bill's orders begin (GST-38).
+  const breaks = billBreaks(visit);
   // How ordering more and paying go, for the newest of them; once its table has paid, a new bill (GST-18, ADR-513).
   const foot = sent ? sentNote(sent.paidFirst, collect, billSettled(sent)) : null;
   return (
@@ -97,19 +116,30 @@ export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, 
             {note}
           </p>
         )}
-        {orders.map((placed) => (
-          <OrderCard
-            key={placed.round.id}
-            code={code}
-            table={table}
-            placed={placed}
-            lost={isLost(visit, placed)}
-            now={now}
-            onRefresh={() => onRefresh(placed.round.id)}
-            onAgain={() => onAgain(placed)}
-            collect={collect}
-          />
-        ))}
+        {orders.map((placed, i) => {
+          const lost = isLost(visit, placed);
+          const id = placed.round.id;
+          return (
+            <Fragment key={id}>
+              {/* A heading, so a screen reader moving by headings meets the bill's edge as well as the cards. */}
+              {breaks[i] && <h2 className="mt-8 border-t border-line pt-3 text-base font-semibold text-fg-2">{breaks[i]}</h2>}
+              <OrderCard
+                code={code}
+                table={table}
+                placed={placed}
+                // Numbered from the oldest kept, so two placed in one minute are told apart (GST-43); an order
+                // let go after REMEMBER_MS takes the rest down one, hours on.
+                number={orders.length > 1 ? orders.length - i : null}
+                lost={lost}
+                now={now}
+                onRefresh={() => onRefresh(id)}
+                onAgain={() => onAgain(placed)}
+                onSeen={needsSeeing(placed, lost) ? () => onSeen(id) : undefined}
+                collect={collect}
+              />
+            </Fragment>
+          );
+        })}
 
         <div className="mt-auto flex flex-col gap-3 pt-8">
           {foot && <p className="text-center text-sm text-fg-3">{foot}</p>}
@@ -132,12 +162,62 @@ interface CardProps {
   code: string;
   table: GuestTableResponse;
   placed: Placed;
+  /** Its place in the visit, the first being 1, or null for a visit of one order. */
+  number: number | null;
   /** The venue no longer has this order (GST-3, GST-30). */
   lost: boolean;
   now: number;
   onRefresh: () => void;
   onAgain: () => void;
+  /** Called once its words have been on screen, where it still needs seeing; none otherwise. */
+  onSeen: (() => void) | undefined;
   collect: boolean;
+}
+
+/** Where the observer looks again: often enough to catch most of a card, or most of the screen, coming into view. */
+const SEEN_STEPS = [0, 0.2, 0.4, SEEN_SHARE, 0.8, 1];
+
+/**
+ * Calls onSeen once the element's words are on screen enough (seenEnough)
+ * while the page is showing (GST-37). An earlier order's card may be below
+ * the fold, so the screen being open is not its being seen, nor is a card
+ * on a locked phone. Watched while onSeen is given, with the latest one
+ * called; a browser with no observer counts it on screen.
+ */
+function useSeen(onSeen: (() => void) | undefined): RefObject<HTMLDivElement> {
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef(onSeen);
+  useEffect(() => {
+    latest.current = onSeen;
+  });
+  const armed = onSeen !== undefined;
+  useEffect(() => {
+    const el = ref.current;
+    if (!armed || el === null) return;
+    let shown = typeof IntersectionObserver === "undefined";
+    const tell = () => {
+      if (shown && document.visibilityState === "visible") latest.current?.();
+    };
+    const watch =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              const e = entries[entries.length - 1];
+              shown = e !== undefined && seenEnough(e.intersectionRatio, e.intersectionRect.height, e.rootBounds?.height ?? window.innerHeight);
+              tell();
+            },
+            { threshold: SEEN_STEPS },
+          );
+    watch?.observe(el);
+    tell();
+    document.addEventListener("visibilitychange", tell);
+    return () => {
+      watch?.disconnect();
+      document.removeEventListener("visibilitychange", tell);
+    };
+  }, [armed]);
+  return ref;
 }
 
 /**
@@ -146,7 +226,7 @@ interface CardProps {
  * and what it came to, on hairlines; paying for it, where it is held for its
  * payment; and its dishes again.
  */
-function OrderCard({ code, table, placed, lost, now, onRefresh, onAgain, collect }: CardProps) {
+function OrderCard({ code, table, placed, number, lost, now, onRefresh, onAgain, onSeen, collect }: CardProps) {
   const { round } = placed;
   // The charge this phone started for this order, if it started one. An
   // order the venue did not hold has none, and this asks nothing.
@@ -160,17 +240,20 @@ function OrderCard({ code, table, placed, lost, now, onRefresh, onAgain, collect
   const at = !lost && round.status === "sent" ? stepIndex(round.progress) : -1;
   const count = round.lines.reduce((sum, l) => sum + l.qty, 0);
   const due = dueOf(round);
-  const back = putsBack(placed, lost);
-  const again = !back && round.status === "sent";
+  // Offered back once: gone back, the card says so and offers nothing (GST-37).
+  const back = offersBack(placed, lost);
+  const again = !putsBack(placed, lost) && round.status === "sent";
+  const seenRef = useSeen(onSeen);
   const titleId = `order-${round.id}`;
   return (
-    // Named by its words and its time: two orders waiting say the same words, and the time tells them apart.
+    // Named by its words, its number and its time: two orders waiting say the same words, and two placed in one minute the same time.
     <article aria-labelledby={`${titleId} ${titleId}-at`} className="mt-4 rounded-card border border-line bg-raised shadow-card">
-      <div role="status" aria-live="polite" className="p-5">
+      <div ref={seenRef} role="status" aria-live="polite" className="p-5">
         {/* When it went: a guest can judge a slow venue only by the time (GST-3), and tell two orders apart by it.
             Not announced: "3 minutes ago" moves every minute, and the card is announced for what it says. */}
         <p id={`${titleId}-at`} aria-live="off" className={cx("flex items-center gap-2 text-sm font-semibold", inks[tone])}>
           <span aria-hidden="true" className={cx("size-2 shrink-0 rounded-pill", dots[tone])} />
+          {number !== null && `Order ${number} · `}
           {placedText(placed.at, now)}
         </p>
         <h2 id={titleId} className="mt-2 text-title leading-tight font-title">
@@ -310,26 +393,29 @@ function PayForOrder({ placed, online }: { placed: Placed; online: ChargeApi }) 
 export function OrderStrip({ visit, venue, onOpen, collect = false }: { visit: Visit; venue: string; onOpen: () => void; collect?: boolean }) {
   const words = stripWords(visit, venue, collect);
   if (words === null) return null;
-  const said = words.earlier === null ? words.latest : `${words.latest}. ${words.earlier}`;
+  const { earlier } = words;
+  const said = earlier === null ? words.latest : `${words.latest}. ${earlier.text}`;
   return (
     // A band across the page, so its focus ring is drawn inside it, as TableList's rows.
     // Named in full, the words in the order they are seen: a live region's words are left out
-    // of its button's name, which was "View" alone. Its tone is the loudest of what it says:
-    // whether a payment is stuck is the charge's, which only the order's screen asks about.
+    // of its button's name, which was "View" alone. Each line is a band in its own tone, so
+    // "Ready" is never drawn red for a dish declined before it (GST-37): whether a payment is
+    // stuck is the charge's, which only the order's screen asks about. One live region, always
+    // there, says both lines: a region that comes with its words is not announced.
     <button
       type="button"
       aria-label={`${said}. View`}
       onClick={onOpen}
-      className={cx(
-        "mx-auto flex min-h-tap w-full max-w-md items-center justify-between gap-3 border-b px-4 py-2 text-left text-base font-semibold outline-offset-[-3px] outline-focus focus-visible:outline-2",
-        bands[words.tone],
-      )}
+      className="mx-auto flex w-full max-w-md flex-col text-left text-base font-semibold outline-offset-[-3px] outline-focus focus-visible:outline-2"
     >
-      <span role="status" className="min-w-0">
-        <span className="block">{words.latest}</span>
-        {words.earlier !== null && <span className="block">{words.earlier}</span>}
+      <span role="status" className="sr-only">
+        {said}
       </span>
-      <span className="shrink-0 underline">View</span>
+      <span className={cx("flex min-h-tap w-full items-center justify-between gap-3 border-b px-4 py-2", bands[words.tone])}>
+        <span className="min-w-0">{words.latest}</span>
+        <span className="shrink-0 underline">View</span>
+      </span>
+      {earlier !== null && <span className={cx("block w-full border-b px-4 py-2", bands[earlier.tone])}>{earlier.text}</span>}
     </button>
   );
 }

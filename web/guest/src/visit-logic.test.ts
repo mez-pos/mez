@@ -3,17 +3,25 @@ import type { GuestRoundProgress, GuestRoundResponse, GuestRoundStatus } from ".
 import { ASK_AGAIN_MS, REMEMBER_MS, TRACK_READY_MS, lostWords, type Placed } from "./order-logic";
 import {
   KEEP_ORDERS,
+  SEEN_SHARE,
+  backLine,
+  billBreaks,
   dueAsks,
   keptOrders,
   liveOrders,
+  needsSeeing,
   noVisit,
+  offersBack,
   parseOrders,
   putsBack,
+  seenEnough,
   stripWords,
   toneOf,
   withAnswer,
+  withBack,
   withFailure,
   withPlaced,
+  withSeen,
   wordsOf,
   type Visit,
 } from "./visit-logic";
@@ -37,6 +45,8 @@ function order(id: string, status: GuestRoundStatus, progress?: GuestRoundProgre
     at: now - minutesAgo * 60_000,
     paidFirst: false,
     tracked: status === "sent" && progress !== undefined,
+    back: false,
+    seen: false,
   };
 }
 
@@ -234,55 +244,169 @@ describe("stripWords", () => {
   it("says one order as before", () => {
     expect(stripWords(visitOf([order("rnd_A", "waiting")]), "Corner Cafe")).toEqual({
       latest: "Your order: Waiting to be accepted",
-      earlier: null,
       tone: "warning",
+      earlier: null,
     });
   });
-  it("tells a dish declined while the next order went through, in the danger tone (GST-25)", () => {
+  it("tells a dish declined while the next order went through, on a line in the danger tone (GST-25)", () => {
     const visit = visitOf([order("rnd_B", "sent", "sent"), order("rnd_A", "declined", undefined, 3)]);
     expect(stripWords(visit, "Corner Cafe")).toEqual({
       latest: "Latest order: Sent to the kitchen",
-      earlier: "1 earlier order not accepted",
-      tone: "danger",
+      tone: "info",
+      earlier: { text: "1 earlier order not accepted", tone: "danger" },
     });
+  });
+  it("draws a newest that is ready as ready, whatever was declined before it (GST-37)", () => {
+    const visit = visitOf([order("rnd_B", "sent", "ready"), order("rnd_A", "declined", undefined, 3)]);
+    expect(stripWords(visit, "Corner Cafe")).toMatchObject({ latest: "Latest order: Ready", tone: "success", earlier: { tone: "danger" } });
   });
   it("counts the earlier orders that need seeing, and says each kind", () => {
     const two = visitOf([order("rnd_C", "sent", "ready"), order("rnd_B", "declined"), order("rnd_A", "declined")]);
-    expect(stripWords(two, "Corner Cafe")?.earlier).toBe("2 earlier orders not accepted");
+    expect(stripWords(two, "Corner Cafe")?.earlier?.text).toBe("2 earlier orders not accepted");
     const mixed = visitOf([order("rnd_C", "sent", "ready"), order("rnd_B", "unpaid"), order("rnd_A", "declined")]);
-    expect(stripWords(mixed, "Corner Cafe")?.earlier).toBe("Earlier orders: 1 not accepted, 1 to pay for");
+    expect(stripWords(mixed, "Corner Cafe")?.earlier).toEqual({ text: "Earlier orders: 1 not accepted, 1 to pay for", tone: "danger" });
     const lost = visitOf([order("rnd_B", "waiting"), order("rnd_A", "waiting")], { lost: ["rnd_A"] });
-    expect(stripWords(lost, "Corner Cafe")?.earlier).toBe("1 earlier order not found");
+    expect(stripWords(lost, "Corner Cafe")?.earlier?.text).toBe("1 earlier order not found");
     const cancelled = visitOf([order("rnd_B", "waiting"), order("rnd_A", "sent", "cancelled")]);
-    expect(stripWords(cancelled, "Corner Cafe")?.earlier).toBe("1 earlier order cancelled");
+    expect(stripWords(cancelled, "Corner Cafe")?.earlier?.text).toBe("1 earlier order cancelled");
   });
   it("repeats no earlier order that is waiting, with the kitchen or ready, and takes the newest's tone", () => {
     const visit = visitOf([order("rnd_B", "sent", "preparing"), order("rnd_A", "sent", "ready"), order("rnd_0", "waiting")]);
-    expect(stripWords(visit, "Corner Cafe")).toEqual({ latest: "Latest order: Being made", earlier: null, tone: "info" });
+    expect(stripWords(visit, "Corner Cafe")).toEqual({ latest: "Latest order: Being made", tone: "info", earlier: null });
   });
   it("draws an earlier order to pay for in the warning tone, under a newest that is well", () => {
     const visit = visitOf([order("rnd_B", "sent", "ready"), order("rnd_A", "unpaid")]);
-    expect(stripWords(visit, "Corner Cafe")?.tone).toBe("warning");
+    expect(stripWords(visit, "Corner Cafe")).toMatchObject({ tone: "success", earlier: { text: "1 earlier order to pay for", tone: "warning" } });
+  });
+  it("says an earlier order no more once its dishes went back or its card was seen (GST-37)", () => {
+    const declined = order("rnd_A", "declined", undefined, 3);
+    const newest = order("rnd_B", "sent", "ready");
+    expect(stripWords(visitOf([newest, { ...declined, back: true }]), "Corner Cafe")?.earlier).toBeNull();
+    expect(stripWords(visitOf([newest, { ...declined, seen: true }]), "Corner Cafe")?.earlier).toBeNull();
+    const lost = { ...order("rnd_L", "waiting", undefined, 6), seen: true };
+    expect(stripWords(visitOf([newest, lost], { lost: ["rnd_L"] }), "Corner Cafe")?.earlier).toBeNull();
+    // One dealt with, another not: only the other is counted.
+    const cancelled = order("rnd_C", "sent", "cancelled", 2);
+    expect(stripWords(visitOf([newest, cancelled, { ...declined, seen: true }]), "Corner Cafe")?.earlier?.text).toBe("1 earlier order cancelled");
+  });
+  it("draws a newest order not made quiet once the guest has dealt with it, keeping its words and View (GST-37)", () => {
+    const declined = order("rnd_A", "declined");
+    expect(stripWords(visitOf([declined]), "Corner Cafe")?.tone).toBe("danger");
+    expect(stripWords(visitOf([{ ...declined, back: true }]), "Corner Cafe")).toEqual({ latest: "Your order: Not accepted", tone: "quiet", earlier: null });
+    expect(stripWords(visitOf([{ ...declined, seen: true }]), "Corner Cafe")?.tone).toBe("quiet");
+    // A mark on an order that is coming changes nothing.
+    expect(stripWords(visitOf([{ ...order("rnd_B", "sent", "ready"), seen: true }]), "Corner Cafe")?.tone).toBe("success");
+  });
+  it("keeps saying an earlier order to pay for once its card was seen: it waits on the guest", () => {
+    const visit = visitOf([order("rnd_B", "sent", "ready"), { ...order("rnd_A", "unpaid"), seen: true }]);
+    expect(stripWords(visit, "Corner Cafe")?.earlier?.text).toBe("1 earlier order to pay for");
   });
   it("says a newest order the venue no longer has as not found", () => {
     const visit = visitOf([order("rnd_A", "waiting")], { lost: ["rnd_A"] });
-    expect(stripWords(visit, "Corner Cafe")).toEqual({ latest: "Your order: Not found", earlier: null, tone: "danger" });
+    expect(stripWords(visit, "Corner Cafe")).toEqual({ latest: "Your order: Not found", tone: "danger", earlier: null });
   });
   it("says a table that has paid is paid, after what the kitchen has done (GST-18)", () => {
     const paid = (o: Placed): Placed => ({ ...o, round: { ...o.round, bill_paid: true } });
     expect(stripWords(visitOf([paid(order("rnd_A", "sent", "sent"))]), "Corner Cafe")).toEqual({
       latest: "Your order: Sent to the kitchen · Paid",
-      earlier: null,
       tone: "info",
+      earlier: null,
     });
     expect(stripWords(visitOf([paid(order("rnd_A", "sent", "ready"))]), "Corner Cafe")?.latest).toBe("Your order: Ready · Paid");
     // A new order on the next bill is the newest: it says its own state, and the paid one needs nothing seen.
     const next = visitOf([order("rnd_B", "sent", "sent"), paid(order("rnd_A", "sent", "ready", 60))]);
-    expect(stripWords(next, "Corner Cafe")).toEqual({ latest: "Latest order: Sent to the kitchen", earlier: null, tone: "info" });
+    expect(stripWords(next, "Corner Cafe")).toEqual({ latest: "Latest order: Sent to the kitchen", tone: "info", earlier: null });
   });
   it("gives the newest order's code to be called by", () => {
     const collect = order("rnd_A", "sent", "preparing");
     const visit = visitOf([{ ...collect, round: { ...collect.round, pickup_code: "482" } }]);
     expect(stripWords(visit, "Corner Cafe", true)?.latest).toBe("Your order: Being made · 482");
+  });
+});
+
+describe("an order dealt with (GST-37)", () => {
+  const declined = order("rnd_A", "declined", undefined, 3);
+  const sent = order("rnd_B", "sent", "ready");
+
+  it("offers its dishes back once", () => {
+    const visit = visitOf([sent, declined]);
+    const back = withBack(visit, "rnd_A");
+    expect(back.orders[1]).toMatchObject({ round: { id: "rnd_A" }, back: true });
+    expect(offersBack(back.orders[1]!, false)).toBe(false);
+    // A second tap finds them gone back, and the visit is the same one: nothing to put in the cart.
+    expect(withBack(back, "rnd_A")).toBe(back);
+  });
+  it("puts back nothing of an order that is coming, or one it does not know", () => {
+    const visit = visitOf([sent, declined]);
+    expect(withBack(visit, "rnd_B")).toBe(visit);
+    expect(withBack(visit, "rnd_X")).toBe(visit);
+    expect(withBack(visitOf([{ ...order("rnd_U", "unpaid") }]), "rnd_U").orders[0]?.back).toBe(false);
+  });
+  it("puts back a lost order's dishes, as it offers them", () => {
+    const visit = visitOf([order("rnd_L", "waiting", undefined, 6)], { lost: ["rnd_L"] });
+    expect(withBack(visit, "rnd_L").orders[0]?.back).toBe(true);
+  });
+  it("says its dishes went back where it said what to do, keeping what happened to it", () => {
+    const words = wordsOf({ ...declined, back: true }, false, "Corner Cafe");
+    expect(words.title).toBe(wordsOf(declined, false, "Corner Cafe").title);
+    expect(words.line).toBe(backLine);
+    expect(wordsOf({ ...order("rnd_L", "waiting"), back: true }, true, "Corner Cafe")).toEqual({ ...lostWords, line: backLine });
+    // A mark on an order that is coming changes nothing it says.
+    expect(wordsOf({ ...sent, back: true }, false, "Corner Cafe")).toEqual(wordsOf(sent, false, "Corner Cafe"));
+  });
+  it("needs seeing until its card was seen or its dishes went back, and only if nothing of it is coming", () => {
+    expect(needsSeeing(declined, false)).toBe(true);
+    expect(needsSeeing({ ...declined, seen: true }, false)).toBe(false);
+    expect(needsSeeing({ ...declined, back: true }, false)).toBe(false);
+    expect(needsSeeing(order("rnd_W", "waiting"), true)).toBe(true);
+    expect(needsSeeing(sent, false)).toBe(false);
+    expect(needsSeeing(order("rnd_U", "unpaid"), false)).toBe(false);
+  });
+  it("is marked seen once, and only where it needed seeing", () => {
+    const visit = visitOf([sent, declined]);
+    const seen = withSeen(visit, "rnd_A");
+    expect(seen.orders[1]?.seen).toBe(true);
+    expect(withSeen(seen, "rnd_A")).toBe(seen);
+    expect(withSeen(visit, "rnd_B")).toBe(visit);
+    expect(withSeen(visit, "rnd_X")).toBe(visit);
+  });
+  it("counts a card seen once most of its words, or most of the screen, show them", () => {
+    expect(seenEnough(SEEN_SHARE, 90, 844)).toBe(true);
+    expect(seenEnough(1, 150, 844)).toBe(true);
+    // A sliver at the foot of the screen is not seen.
+    expect(seenEnough(0.05, 8, 844)).toBe(false);
+    expect(seenEnough(0.5, 75, 844)).toBe(false);
+    // Words taller than most of the screen: most of the screen showing them is enough.
+    expect(seenEnough(0.5, 0.6 * 740, 740)).toBe(true);
+    expect(seenEnough(0.5, 100, 0)).toBe(false);
+  });
+  it("keeps its marks through the venue's next answer", () => {
+    const visit = visitOf([{ ...declined, back: true, seen: true }]);
+    const answered = withAnswer(visit, "rnd_A", { ...declined.round });
+    expect(answered.orders[0]).toMatchObject({ back: true, seen: true });
+  });
+});
+
+describe("billBreaks (GST-38)", () => {
+  const onBill = (o: Placed, bill: string, paid = false): Placed => ({ ...o, round: { ...o.round, bill, ...(paid ? { bill_paid: true } : {}) } });
+
+  it("says where an earlier bill's orders begin, and whether it was paid", () => {
+    const visit = visitOf([
+      onBill(order("rnd_D", "sent", "sent"), "ord_2"),
+      onBill(order("rnd_C", "sent", "ready", 40), "ord_1", true),
+      order("rnd_B", "declined", undefined, 50),
+      onBill(order("rnd_A", "sent", "ready", 60), "ord_1", true),
+    ]);
+    expect(billBreaks(visit)).toEqual([null, "Earlier bill · Paid", null, null]);
+    const unpaid = visitOf([onBill(order("rnd_B", "sent", "sent"), "ord_2"), onBill(order("rnd_A", "sent", "ready", 60), "ord_1")]);
+    expect(billBreaks(unpaid)).toEqual([null, "Earlier bill"]);
+  });
+  it("draws none for a visit on one bill, or for orders on no bill", () => {
+    expect(billBreaks(visitOf([onBill(order("rnd_B", "sent", "sent"), "ord_1"), onBill(order("rnd_A", "sent", "ready"), "ord_1")]))).toEqual([null, null]);
+    expect(billBreaks(visitOf([order("rnd_B", "waiting"), order("rnd_A", "declined")]))).toEqual([null, null]);
+  });
+  it("starts none from an order the venue no longer has", () => {
+    const visit = visitOf([onBill(order("rnd_B", "sent", "sent"), "ord_2"), onBill(order("rnd_A", "sent", "ready", 60), "ord_1")], { lost: ["rnd_A"] });
+    expect(billBreaks(visit)).toEqual([null, null]);
   });
 });

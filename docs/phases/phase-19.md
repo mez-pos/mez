@@ -1238,7 +1238,7 @@ touches it builds that repository too.
         walk scored by a reviewer that did not make it (ADR-507), so they
         are split out: 23b3d and 23b3e. The record is the audit file's
         "The guest again, Task 23b3c".
-      - [ ] **23b3d - An order dealt with goes quiet, and a bill out of date
+      - [x] **23b3d - An order dealt with goes quiet, and a bill out of date
         says so (GST-37, P2; GST-38 to GST-43).** An order whose dishes
         were put back is answered: the phone keeps that it was (with the
         order, read back as `placedOf` reads the rest), its card says the
@@ -1261,6 +1261,20 @@ touches it builds that repository too.
         60 KB. Walked at 390x844 and 360x740: an order declined, put back,
         placed again and paid, the strip and the card at each step, and the
         bill offline.
+        **Done 2026-11-08 (ADR-515).** Each kept order carries `back` and
+        `seen`; `putBack` reads the visit as it stands, so a double tap puts
+        the dishes back once, and the card then says "Its dishes went back to
+        your cart." and offers nothing. A card counts as seen once 60% of its
+        words (or of the screen) have been on screen while the page showed
+        (`seenEnough`, an IntersectionObserver). The strip is two bands, each
+        in its own tone, a newest order dealt with quiet; an earlier order to
+        pay for is said until paid. "This order's bill is paid." and
+        "Earlier bill · Paid"; the bill's out-of-date note; the landing's
+        note in the steps' place and the bill's words promising no order;
+        the cart's bill link, and its refusal let go once the table closes;
+        "Order 2 · Placed at ...". A reviewer's findings are in. Walked
+        offline on a fresh demo venue at 390x844 and 360x740, a card below
+        the fold not seen until scrolled to. 55.1 KB of 60.
       - [ ] **23b3e - The guest walked and scored again.** As 23b3c, by a
         reviewer of its own, on the build with 23b3d: 31 or more. A finding
         that holds it below is fixed here or, if larger, split out; the

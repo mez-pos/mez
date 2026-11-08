@@ -5,12 +5,12 @@
 // sent how far the kitchen has come.
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { closesOrdering, drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
 import type { CartApi } from "./use-cart";
 import { menuKey, sendOrder, tableKey, trackOrder } from "./use-guest";
 import { keepBills } from "./use-receipt";
-import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withFailure, withPlaced, type Visit } from "./visit-logic";
+import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withBack, withFailure, withPlaced, withSeen, type Visit } from "./visit-logic";
 
 export interface OrderApi {
   /** The orders this phone placed at this table this visit, newest first, and what asking about them has met. */
@@ -22,6 +22,16 @@ export interface OrderApi {
   place: () => Promise<boolean>;
   /** Asks now how one order stands: its payment has just been answered. */
   refresh: (id: string) => void;
+  /**
+   * Marks an order's dishes put back (GST-37). True the first time, so the
+   * caller puts them in the cart; false where they went back already, a
+   * second tap before the card has changed adding nothing.
+   */
+  putBack: (id: string) => boolean;
+  /** Marks an order's card seen while it needed seeing, so the strip says it no more (GST-37). */
+  markSeen: (id: string) => void;
+  /** Lets go of the last refusal: the table's own note says why now, and it is not to come back when the table opens (GST-42). */
+  clearError: () => void;
 }
 
 // Storage can be refused. The orders are then remembered for as long as the
@@ -162,5 +172,16 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     }
   };
 
-  return { visit, placing, error, place, refresh: ask };
+  // Read against the visit as it stands, never a render's: two taps in one frame are one.
+  const putBack = (id: string): boolean => {
+    const before = current.current;
+    const next = withBack(before, id);
+    if (next === before) return false;
+    commit(next);
+    return true;
+  };
+  const markSeen = (id: string) => commit(withSeen(current.current, id));
+  const clearError = useCallback(() => setError(""), []);
+
+  return { visit, placing, error, place, refresh: ask, putBack, markSeen, clearError };
 }

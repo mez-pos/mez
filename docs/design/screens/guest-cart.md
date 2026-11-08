@@ -37,7 +37,9 @@ each, how many, and the total.
   counts still shown: what is shown is what goes (GST-26, ADR-510). The
   page's end keeps at least a phone's home-bar inset clear (GST-6). Where
   the table takes no orders now (GST-16, ADR-513), over it the note the
-  landing has, and it is off; the cart keeps what is in it. The table's
+  landing has, and it is off; the cart keeps what is in it, and an
+  earlier refusal gives way to the note and is let go, so it does not come
+  back when the table opens (GST-42, ADR-515). The table's
   answer is read again when the phone comes back to the page and when an
   order is refused for it (`no_open_shift`, `table_not_ordering`), so a
   venue that closed while a cart was built is told here.
@@ -74,7 +76,8 @@ added; with other choices it is another.
 
 - **Empty** (M11a): "Your cart is empty. Add something delicious and it'll
   show up right here.", **Browse the menu**, and **See the table's bill**
-  (`guest-bill.md`).
+  (`guest-bill.md`) where the menu and the landing offer it, once this
+  phone has a bill to read (GST-41, ADR-515).
 - **A dish can no longer be ordered:** each time the menu is read the cart
   is held against it. A line is taken out when its dish is gone or sold
   out, a choice it was made with is gone, or its choices no longer satisfy

@@ -10,7 +10,7 @@ import { cx } from "../../shared/ui/cx";
 import { focusButton } from "../../shared/ui/focus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { billState, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { billOutOfDate, billState, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
 import { BackButton } from "./BackButton";
 import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
@@ -40,6 +40,10 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
   // asked for by once the table's code means the next bill (ADR-240).
   const named = bill?.bill;
   useEffect(() => keepBill(code, named), [code, named]);
+  // Read again and failing, the bill shown is the last one read: said once it has lasted (GST-39).
+  const now = useClock(5_000);
+  const outOfDate = billOutOfDate(query.isRefetchError, query.dataUpdatedAt, now);
+  const join = joinWords(table);
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
       <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-2">
@@ -59,11 +63,8 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
               // The table has a bill this phone is not yet part of (ADR-262).
               <>
                 <div role="status" className="w-full max-w-sm rounded-card border border-line bg-raised p-5 text-left">
-                  <h2 className="text-lg font-semibold">Ask a member of staff to accept your first order</h2>
-                  <p className="mt-2 text-base text-fg-2">
-                    The table&apos;s bill shows on this phone once staff have let it join the table. Order from the menu and they will be asked, or ask them in
-                    person.
-                  </p>
+                  <h2 className="text-lg font-semibold">{join.title}</h2>
+                  <p className="mt-2 text-base text-fg-2">{join.line}</p>
                 </div>
                 <Button variant="secondary" onClick={() => void query.refetch()}>
                   Try again
@@ -84,6 +85,11 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
           </div>
         ) : (
           <>
+            {outOfDate && (
+              <p role="alert" className="mt-4 rounded-card border border-chip-warning-border bg-chip-warning-bg p-4 text-base text-chip-warning-fg">
+                {outOfDate}
+              </p>
+            )}
             {bill.lines.length > 0 && (
               // Every root sets tabular figures (tokens.md), so the rupees align with no face of their own.
               <ul className="mt-4 rounded-card border border-line bg-raised px-4">

@@ -20,6 +20,7 @@ import { hasStartedCharge, hasStartedRoundCharge } from "./use-charge";
 import { enterCollect, useGuestMenu, useTable } from "./use-guest";
 import { useOrder } from "./use-order";
 import { showReceipt, shownReceipt } from "./use-receipt";
+import { isLost, putsBack } from "./visit-logic";
 
 export function App() {
   // An e-bill's address (ADR-460): the receipt alone, no table, no menu.
@@ -55,6 +56,13 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
   useEffect(() => {
     if (venueName) document.title = venueName;
   }, [venueName]);
+  // Once the table takes no orders its note says why, and a refusal from before is let go,
+  // so it does not come back over the cart when the table opens again (GST-42).
+  const closed = !collect && table.data?.ordering === false;
+  const { clearError } = order;
+  useEffect(() => {
+    if (closed) clearError();
+  }, [closed, clearError]);
 
   if (table.data === undefined) {
     if (table.isPending) return <Waiting line={collect ? "Finding the menu" : "Finding your table"} />;
@@ -87,9 +95,12 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
         onMenu={() => go("menu")}
         onBill={() => go("bill")}
         onAgain={(again) => {
-          cart.addMany(linesOfRequest(again.request));
+          // Dishes offered back go back once (GST-37); the same again of a sent order, each time it is asked.
+          const offered = putsBack(again, isLost(order.visit, again));
+          if (!offered || order.putBack(again.round.id)) cart.addMany(linesOfRequest(again.request));
           go("cart");
         }}
+        onSeen={order.markSeen}
         collect={collect}
       />
     );
@@ -120,7 +131,8 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
           order={order}
           onBack={() => go("menu")}
           onPlaced={() => go("order")}
-          onBill={collect ? undefined : () => go("bill")}
+          // Offered where the menu and the landing offer it, once there is a bill to read (GST-41).
+          onBill={onBill}
           collect={collect}
           taxAdded={table.data.venue.tax_added}
           notOrdering={notOrdering}

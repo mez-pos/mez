@@ -3,11 +3,46 @@
 // call them, and adds nothing up.
 
 import { ApiError, isUnreachable } from "../../shared/api";
-import type { GuestBillResponse, Money } from "../../shared/api-types";
+import type { GuestBillResponse, GuestTableResponse, Money } from "../../shared/api-types";
 import { rateText } from "../../shared/zreport/zreport-logic";
+import { checkNote } from "./order-logic";
 
 /** How often an open bill is read again while it is on screen. */
 export const BILL_REFRESH_MS = 15_000;
+
+/**
+ * What the bill says of its own figures, or null (GST-39): read again and
+ * failing, what is shown is the bill as last read, so once that read is
+ * twenty seconds old it says it may be out of date, in the order screen's
+ * words (GST-3). A read that is only slow says nothing.
+ */
+export function billOutOfDate(failing: boolean, readAt: number, now: number): string | null {
+  return failing ? checkNote(readAt, now) : null;
+}
+
+/**
+ * What a phone that is not yet part of the table's bill is told (ADR-262).
+ * While the table takes orders, its first order lets it join. While it takes
+ * none, that is no way in (GST-40): the bill is asked of staff.
+ */
+export function joinWords(table: Pick<GuestTableResponse, "ordering" | "not_ordering">): { readonly title: string; readonly line: string } {
+  if (table.ordering) {
+    return {
+      title: "Ask a member of staff to accept your first order",
+      line: "The table's bill shows on this phone once staff have let it join the table. Order from the menu and they will be asked, or ask them in person.",
+    };
+  }
+  if (table.not_ordering === "settling") {
+    return {
+      title: "Ask a member of staff for the bill",
+      line: "This table's bill is being settled. It shows on the phones that ordered on it, and a member of staff can bring it to you.",
+    };
+  }
+  return {
+    title: "Ask a member of staff for the bill",
+    line: "The table's bill shows on a phone once staff have accepted an order from it. Ordering is closed right now, so a member of staff can tell you what is on it.",
+  };
+}
 
 export interface BillRow {
   readonly label: string;

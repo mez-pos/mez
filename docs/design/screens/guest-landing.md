@@ -31,12 +31,15 @@ left (G1; Phase 19 Task 20a, ADR-491).
   payment online, so it promises the bill, not a way to pay). To collect:
   the same first step, "Pay for it here, on this phone.", and "We call
   your code at the counter when it's ready.". The numbers sit in sunken
-  rounds: ink fills only what is chosen.
+  rounds: ink fills only what is chosen. Not while the table takes no
+  orders: the note below takes their place, since they promise an order
+  checked by staff that this phone cannot place (GST-40, ADR-515).
 - **Start ordering**, the primary button, full width, at the foot of the
   screen where a thumb is, at least a home bar's inset clear of the edge
   (GST-6). Where the table takes no orders now (the table's answer says
-  `ordering` false, GST-16, ADR-513), a note over it in the warning tone
-  says why, and it reads **See the menu**: "Ordering is closed right now.
+  `ordering` false, GST-16, ADR-513), a note in the warning tone says
+  why, where the steps were (ADR-515), and it reads **See the menu**:
+  "Ordering is closed right now.
   You can look at the menu, and order from a member of staff." with no
   shift open, or "This table's bill is being settled, so it cannot take
   another order. Ask a member of staff." The answer is read again every

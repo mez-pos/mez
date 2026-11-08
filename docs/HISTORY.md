@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b3c: The guest walked again and scored**, 2026-11-08
+(ADR-514): **30/40 Good**, one below its 2026-11-01 score of 31, so the
+guest still held the phase open. A reviewer of its own walked build
+cfc5725e at 390x844, 360x740, 800x1280 and 1366x768, offline, a real
+order declined and another accepted, moved through the kitchen and paid
+(206 screenshots). Of GST-16 to GST-36, 15 fixed and 6 open; new, GST-37
+(P2) and GST-38 to GST-43 (P3), split out as 23b3d and 23b3e.
+
 **Phase 19, Task 23b3b: The guest's smaller findings**, 2026-11-08
 (ADR-513, correcting ADR-511's note): GST-16, GST-19, GST-21, GST-23,
 GST-31 and GST-36 fixed. The table's answer says whether this phone can

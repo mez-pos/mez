@@ -140,7 +140,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
 
             <p className="mt-4 text-center text-sm text-fg-3">Allergies or a special request? Please tell a member of staff.</p>
 
-            {order.error && (
+            {/* Once the table takes no orders, its note says why, and an older refusal is not left over it (GST-42). */}
+            {order.error && notOrdering === null && (
               <p role="alert" className="mt-4 rounded-card border border-line bg-danger-tint p-4 text-base text-danger">
                 {order.error}
               </p>

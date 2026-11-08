@@ -50,16 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b3c: The guest walked again and scored**, 2026-11-08
-(ADR-514): **30/40 Good**, one below its 2026-11-01 score of 31, so the
-guest still holds the phase open. A reviewer of its own walked build
-cfc5725e at 390x844, 360x740, 800x1280 and 1366x768, offline, a real
-order declined and another accepted, moved through the kitchen and paid
-(206 screenshots). Of GST-16 to GST-36, 15 fixed and 6 open; new, GST-37
-(P2: a declined order stays loud after its dishes are put back, and a
-second Put these back adds them again) and GST-38 to GST-43 (P3). The
-record is the audit file's "The guest again, Task 23b3c". Before it,
-**Task 23b3b** (ADR-513): the table says if this phone can order.
+**Phase 19, Task 23b3d: An order dealt with goes quiet**, 2026-11-08
+(ADR-515, amending ADR-510's strip and ADR-511's paid line): GST-37 to
+GST-43 fixed. The phone keeps that an order's dishes went back and that
+its card was on screen: a declined card offers its dishes back once, and
+the strip says an earlier order until it is dealt with, each of its two
+lines a band in its own tone. An earlier bill's orders are under "Earlier
+bill · Paid"; the bill says when it may be out of date; a table that takes
+no orders promises none; cards are numbered. Before it, **Task 23b3c**
+(ADR-514): the guest walked again, 30 of 40.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -74,16 +73,13 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b3d: An order dealt with goes quiet, and a
-bill out of date says so (GST-37, P2; GST-38 to GST-43).** An order whose
-dishes were put back is kept as answered: no second Put these back, the
-strip no longer counting it, nor one the order screen has shown; the
-strip's band in the newest order's tone, never good news in the danger
-band; the bill read and failing says it may be out of date; and the five
-smaller ones, as the phase file has them. Walked at 390x844 and 360x740.
-Then 23b3e, the guest walked and scored again by a reviewer of its own:
-31 or more. 23b3c scored 30 (ADR-514); its walk's notes are the audit
-file's "The guest again, Task 23b3c". 23b3a to 23b3c, 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and
+alongside: **Phase 19, Task 23b3e: The guest walked and scored again.**
+As 23b3c (its brief is in the audit file's "The guest again, Task
+23b3c"), by a reviewer of its own on a build with 23b3d: the guest at
+390x844, 360x740, 800x1280 and 1366x768, offline, a real order accepted,
+declined and paid, scored by the audit's rubric: 31 or more. 23b3c scored
+30 (ADR-514); 23b3d fixed what held it (GST-37 to GST-43, ADR-515). A
+finding that holds it below is fixed or split out. 23b3a to 23b3d, 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and
 23a2) and 23b (with 23b1) are done. Then **23b4 to 23b8**, the rest 23b found (ADR-507): the
 wizard (23b4, 23b5), the back office (23b6, 23b7) and the kit (23b8),
 each surface's last part walking it again to its 2026-11-01 score. Then
@@ -373,4 +369,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d next, then 23b3e and 23b4 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e next, then 23b4 to 23b8)

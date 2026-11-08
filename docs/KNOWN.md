@@ -10,18 +10,36 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **An order dealt with goes quiet** (ADR-515, Phase 19 Task 23b3d;
+  2026-11-08). Seen offline on a fresh demo venue at 390x844 and 360x740:
+  a coffee declined and an Upma accepted while the phone was on the menu,
+  the strip in two bands, "Ready" green over the red line; the order
+  screen, the red line gone; Put these back tapped twice, one coffee; the
+  card then quiet and Order more the primary; the bill paid, a second
+  phone's landing and bill at the paid table; a new bill under "Earlier
+  bill · Paid"; the bill offline, its note after 20 s; the empty cart with
+  no bill; a refusal let go once the table closed and not back when it
+  opened; a card below the fold not seen until scrolled to; a lone
+  declined order seen, the strip quiet. **Left as it is:** a card counts
+  as seen once on screen, read or not (the card stays, with its offer); a
+  newest order not made stays on the strip, quiet, for its three hours;
+  numbers shift down when the oldest order is let go, hours on. **Not
+  seen:** a screen reader on the strip's one live region and the bill's
+  heading; a lost or cancelled order put back (tested); a phone whose
+  browser has no IntersectionObserver (counted seen when shown); a real
+  phone.
 - **The guest walked again: 30 of 40** (ADR-514, Phase 19 Task 23b3c;
   2026-11-08). The record is `docs/design/ui-audit-2026-10-31.md`, "The
   guest again, Task 23b3c": one below its 2026-11-01 score, so the guest
-  holds the phase open until 23b3e scores it 31. **Broken:** GST-37 (P2),
-  a declined order's card and the strip stay loud for three hours after
-  its dishes were put back, and a second Put these back adds them again,
-  which the sitting's phone would send straight to the kitchen (23b3d).
-  GST-38 to GST-43 (P3): an earlier bill's orders say the table's bill is
-  paid while the new one owes; the bill read offline keeps its figures
-  without a word; a settling table's landing promises a first order
-  checked; the empty cart offers a bill there is not; a stale refusal over
-  the closed note; two cards of one minute named alike (23b3d). **Open
+  holds the phase open until 23b3e scores it 31. **Mended in 23b3d**
+  (ADR-515): GST-37 (P2), a declined order's card and the strip stayed
+  loud for three hours after its dishes were put back, and a second Put
+  these back added them again; GST-38 to GST-43 (P3), an earlier bill's
+  orders said the table's bill was paid while the new one owed, the bill
+  read offline kept its figures without a word, a settling table's
+  landing promised a first order checked, the empty cart offered a bill
+  there was not, a stale refusal over the closed note, two cards of one
+  minute named alike. **Open
   from earlier runs:** GST-20, GST-22, GST-24, GST-32 to GST-34. **Not
   seen:** paying online, a pay-first venue, an e-bill's receipt, a real
   shift closed while a cart is built, a bill with a discount or a credit

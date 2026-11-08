@@ -106,15 +106,24 @@ describe("drawKey", () => {
 
 describe("parsePlaced", () => {
   const now = 1_800_000_000_000;
-  const placed: Placed = { key: "k", request, round, at: now - 60_000, paidFirst: false, tracked: false };
+  const placed: Placed = { key: "k", request, round, at: now - 60_000, paidFirst: false, tracked: false, back: false, seen: false };
   const stored = (change: object = {}) => JSON.stringify({ ...placed, ...change });
 
   it("reads back an order placed this sitting", () => {
     expect(parsePlaced(stored(), now)).toEqual(placed);
   });
-  it("reads an order written before paying first, or tracking, was known as one with neither", () => {
-    const { paidFirst: _dropped, tracked: _also, ...older } = placed;
+  it("reads an order written before paying first, tracking, or its marks were known as one with none", () => {
+    const { paidFirst: _dropped, tracked: _also, back: _back, seen: _seen, ...older } = placed;
     expect(parsePlaced(JSON.stringify(older), now)).toEqual(placed);
+  });
+  it("keeps that its dishes were put back and its card seen, through a reload and the venue's next answer (GST-37)", () => {
+    const declined = { ...round, status: "declined" as const };
+    const read = parsePlaced(stored({ round: declined, back: true, seen: true }), now);
+    expect(read?.back).toBe(true);
+    expect(read?.seen).toBe(true);
+    expect(read && withRound(read, declined, true)).toMatchObject({ back: true, seen: true });
+    // Only true is a mark: anything else storage holds is none.
+    expect(parsePlaced(stored({ back: "yes", seen: 1 }), now)).toMatchObject({ back: false, seen: false });
   });
   it("keeps how far the kitchen had come, and that it was asked", () => {
     const sent = { ...round, status: "sent" as const, progress: "preparing" as const };
@@ -162,6 +171,8 @@ describe("askAfterMs", () => {
     at: 0,
     paidFirst: false,
     tracked,
+    back: false,
+    seen: false,
   });
   it("asks while an order waits for staff or for its payment", () => {
     expect(askAfterMs(of("waiting"))).toBe(ASK_AGAIN_MS);
@@ -197,6 +208,8 @@ describe("an order whose table has paid (GST-18)", () => {
     at: 0,
     paidFirst,
     tracked: true,
+    back: false,
+    seen: false,
   });
   it("is settled once its bill is paid, if it was not paid first", () => {
     expect(billSettled(of("ready", true))).toBe(true);

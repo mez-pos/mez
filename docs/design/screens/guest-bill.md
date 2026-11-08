@@ -203,7 +203,18 @@ anyone brings it: so the figure at the counter is no surprise.
   phone has no session for it): a card, "Ask a member of staff to accept
   your first order", and "The table's bill shows on this phone once staff
   have let it join the table. Order from the menu and they will be asked,
-  or ask them in person." with **Try again**.
+  or ask them in person." with **Try again**. Where the table takes no
+  orders now (`joinWords`, GST-40, ADR-515), no order is promised: "Ask a
+  member of staff for the bill", and "This table's bill is being settled.
+  It shows on the phones that ordered on it, and a member of staff can
+  bring it to you.", or with no shift open "The table's bill shows on a
+  phone once staff have accepted an order from it. Ordering is closed
+  right now, so a member of staff can tell you what is on it."
+- **Out of date** (GST-39, ADR-515): read again and failing, the bill
+  shown is the last one read; once that read is twenty seconds old, over
+  it, once, in the warning tone, the order screen's words: "Can't reach
+  the venue right now, so this may be out of date. Trying again."
+  (`billOutOfDate`). A read that is only slow says nothing.
 - **Nothing open:** no lines and no summary, and the sentence above. A
   request nobody has accepted is not on any bill.
 - **Paying online could not be started:** the server's sentence when the
