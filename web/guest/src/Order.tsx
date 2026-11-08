@@ -15,6 +15,7 @@ import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
 import { focusButton } from "../../shared/ui/focus";
 import { useClock } from "../../shared/use-clock";
+import { BackButton } from "./BackButton";
 import { chargeTones } from "./Bill";
 import { itemsText, toPayLabel, totalNote } from "./cart-logic";
 import { canPayRound, chargeOpen, checkoutUrlOf, paymentStuck, roundChargeWords, stuckWords } from "./charge-logic";
@@ -78,13 +79,15 @@ export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, 
   const sent = orders.find((o) => o.round.status === "sent" && o.round.progress !== "cancelled" && !isLost(visit, o));
   // An order whose dishes are offered back has the screen's one primary.
   const backs = orders.some((o) => putsBack(o, isLost(visit, o)));
-  // How ordering more and paying go, for the newest of them; nothing once its table has paid (GST-18).
+  // How ordering more and paying go, for the newest of them; once its table has paid, a new bill (GST-18, ADR-513).
   const foot = sent ? sentNote(sent.paidFirst, collect, billSettled(sent)) : null;
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-4">
+      {/* A way back, as the bill and the cart have (GST-23): the phone's own Back is not every guest's. */}
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-chrome px-2">
+        <BackButton label="Back to the menu" onBack={onMenu} />
         <h1 className="text-xl font-title">{orders.length > 1 ? "Your orders" : "Your order"}</h1>
-        <p className="ml-auto min-w-0 truncate rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{tableLabel(table.table.name)}</p>
+        <p className="mr-2 ml-auto min-w-0 truncate rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold">{tableLabel(table.table.name)}</p>
       </header>
 
       <main className="flex flex-1 flex-col px-4 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">

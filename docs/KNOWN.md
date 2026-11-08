@@ -10,6 +10,25 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The guest told whether it can order, and its bill from the menu**
+  (ADR-513, Phase 19 Task 23b3b; 2026-11-08). Seen offline on a fresh demo
+  venue at 390x844 and 360x740: with no shift open the landing ("See the
+  menu"), the menu (no Add) and a dish's sheet said "Ordering is closed
+  right now"; the till opened the shift and the menu opened by itself
+  within 30 seconds; "Veg dishes" and "Coffee · Veg"; a dish looked at
+  closed on a tap above it, one with a choice made did not; an order
+  accepted, "Bill" in the menu's bar and "See the table's bill" on the
+  landing, Back on the order screen; "Can't reach the venue" on the bill
+  and the landing; at the paid bill the sitting's phone ordering and a
+  second phone told "This table's bill is being settled"; a cart whose
+  venue closed meanwhile (the table's answer stood in for by the walk)
+  saying so with Place off. **Left as it is:** the Bill link also shows
+  from an order of the visit sent, so a phone back after its bill closed
+  is offered it, and reaches the receipts; the table's answer is read on
+  each return to the page and every 30 seconds while closed. **Not seen:**
+  a real shift closed while a cart is built (the walk stood in for the
+  answer); "settling" for a bill owing after a refund; a refusal from
+  Place order reading the table again (tested as logic); a screen reader.
 - **The apps gzipped, and the guest's tax invoice** (ADR-512, Phase 19
   Task 23b3a; 2026-11-08). Seen on a fresh build at a GST venue: with
   `curl`, the guest's page, script and CSS 55,221 bytes on the wire with
@@ -95,12 +114,13 @@
   ADR-508), and GST-25 (P1), a second order from one phone hid the
   first, so a dish the till declined was never told (23b2a, ADR-510),
   with GST-26 and GST-30; GST-17, GST-18 and GST-35 (23b2b, ADR-511);
-  GST-28, the files sent uncompressed, and GST-27 (23b3a, ADR-512).
+  GST-28, the files sent uncompressed, and GST-27 (23b3a, ADR-512);
+  GST-16, GST-19, GST-21, GST-23, GST-31 and GST-36 (23b3b, ADR-513).
   **Broken:** SET-17, the wizard cannot be used under 640px wide, behind
   the till's one line (23b4). BO-29, the items report calls tax-inclusive
   figures "before tax" (23b6). TECH-32, focus falls to the page when about
   45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-17, BO-20,
-  BO-22, BO-24 to BO-26, GST-16, GST-19 to GST-24, SET-10 to SET-13, TECH-11,
+  BO-22, BO-24 to BO-26, GST-20, GST-22, GST-24, SET-10 to SET-13, TECH-11,
   TECH-27, TECH-31. **Not seen:** paying online at the guest, an e-bill's
   receipt, a found printer, mez Cloud connected, Tips with money in them,
   the back office at night, a real phone, 3G, screen readers.

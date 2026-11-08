@@ -6,9 +6,9 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
+import { closesOrdering, drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
 import type { CartApi } from "./use-cart";
-import { menuKey, sendOrder, trackOrder } from "./use-guest";
+import { menuKey, sendOrder, tableKey, trackOrder } from "./use-guest";
 import { keepBills } from "./use-receipt";
 import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withFailure, withPlaced, type Visit } from "./visit-logic";
 
@@ -153,6 +153,8 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
       // The cart is held against the menu when it is read, and says what
       // it took out.
       if (refusal.readMenu) void queryClient.invalidateQueries({ queryKey: menuKey(code) });
+      // Closed meanwhile: the table's answer says so, and the menu and the cart with it (GST-16).
+      if (closesOrdering(err)) void queryClient.invalidateQueries({ queryKey: tableKey(code) });
       return false;
     } finally {
       busy.current = false;

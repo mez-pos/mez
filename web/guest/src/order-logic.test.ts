@@ -9,6 +9,7 @@ import {
   askAfterMs,
   billSettled,
   checkNote,
+  closesOrdering,
   drawKey,
   dueOf,
   keyFor,
@@ -236,8 +237,9 @@ describe("an order whose table has paid (GST-18)", () => {
     expect(sent.paidFirst).toBe(true);
     expect(billSettled(sent)).toBe(false);
   });
-  it("adds no note under the orders, where one would say to pay or to order more at any time", () => {
-    expect(sentNote(false, false, true)).toBeNull();
+  it("says what is ordered next goes on a new bill, not that it pays on leaving (ADR-513)", () => {
+    expect(sentNote(false, false, true)).toBe("You can order more from the menu at any time. It goes on a new bill.");
+    expect(sentNote(false, false, true)).not.toMatch(/ready to leave/);
     expect(sentNote(true, true, true)).toContain("code");
   });
   it("is asked about as before, so food not yet ready is still followed", () => {
@@ -355,9 +357,16 @@ describe("refusalOf", () => {
       readMenu: false,
     });
   });
-  it("says so when the kitchen cannot be reached, by the phone or by the relay", () => {
-    expect(refusalOf(new ApiError("network", "offline")).text).toContain("Can't reach the kitchen");
-    expect(refusalOf(new ApiError("bad_response", "bad gateway", 502)).text).toContain("Can't reach the kitchen");
+  it("knows a refusal that means the table takes no orders now (GST-16)", () => {
+    expect(closesOrdering(new ApiError("no_open_shift", "Ordering is closed right now.", 409))).toBe(true);
+    expect(closesOrdering(new ApiError("table_not_ordering", "This table's bill is being settled.", 409))).toBe(true);
+    expect(closesOrdering(new ApiError("dish_unavailable", "Brownie is no longer available.", 409))).toBe(false);
+    expect(closesOrdering(new ApiError("network", "offline"))).toBe(false);
+    expect(closesOrdering(new Error("no_open_shift"))).toBe(false);
+  });
+  it("says so when the venue cannot be reached, by the phone or by the relay (GST-36)", () => {
+    expect(refusalOf(new ApiError("network", "offline")).text).toContain("Can't reach the venue");
+    expect(refusalOf(new ApiError("bad_response", "bad gateway", 502)).text).toContain("Can't reach the venue");
     expect(refusalOf(new ApiError("rate_limited", "slow down", 429)).text).toContain("Wait a moment");
   });
   it("never shows a guest the server's insides", () => {
@@ -456,7 +465,7 @@ describe("an order screen that tells the truth (GST-3)", () => {
   it("says nothing of a check that failed for a moment, and that the venue cannot be reached after twenty seconds", () => {
     expect(checkNote(null, 50_000)).toBeNull();
     expect(checkNote(40_000, 59_999)).toBeNull();
-    expect(checkNote(40_000, 60_000)).toMatch(/^We can't reach the venue right now/);
+    expect(checkNote(40_000, 60_000)).toMatch(/^Can't reach the venue right now/);
   });
   it("says of an order the venue no longer has only that, and never that it is waiting (GST-30)", () => {
     expect(lostWords.title).toBe("The venue no longer has this order");

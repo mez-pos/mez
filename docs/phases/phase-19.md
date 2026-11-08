@@ -1196,7 +1196,7 @@ touches it builds that repository too.
         office's 83 of 261. Walked at a GST venue at 390x844 and 360x740:
         "Tax invoice", "Taxable value ₹142.86" and CGST and SGST of ₹3.57
         coming to ₹150.00. 53.8 KB of 60.
-      - [ ] **23b3b - The guest's smaller findings (GST-16, GST-19, GST-21,
+      - [x] **23b3b - The guest's smaller findings (GST-16, GST-19, GST-21,
         GST-23, GST-31, GST-36).** The table's answer says whether it takes
         orders now (no shift open, the bill being settled), and the landing
         and the menu say so before a cart is built, with the bill still
@@ -1207,6 +1207,20 @@ touches it builds that repository too.
         by a tap above it (GST-31, ADR-387's held form); one wording for
         a venue not reached (GST-36). Logic tests; the bundle under 60 KB.
         Walked at 390x844 and 360x740.
+        **Done 2026-11-08 (ADR-513).** The table's answer says `ordering`,
+        `not_ordering` ("closed", "settling") and `has_bill`, for the phone
+        that asks: `TableOrdering` takes whether its session is the
+        sitting's, since a bill paid in full rolls into a new one for that
+        phone only (one rule, `rollsForNextRound`, for the landing and the
+        round; parity tested against PlaceRound and AcceptRound). The
+        landing, the menu (no Add), a dish's sheet and the cart (Place off)
+        say so; the answer is read again on return and every 30 seconds
+        while closed. Bill in the menu's bar and on the landing; the heading
+        names the diets on; Back on the order screen; a dish's sheet holds
+        a choice made; "Can't reach the venue" everywhere. And ADR-511's
+        note corrected: a paid table's next order goes on a new bill.
+        Walked offline on a fresh demo venue at 390x844 and 360x740. 54.4 KB
+        of 60.
       - [ ] **23b3c - The guest walked again and scored.** A reviewer of its
         own walks the guest as 23b did, at 390x844 and 360x740 and on a
         tablet and a laptop, offline, a real order accepted, declined and

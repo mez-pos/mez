@@ -73,7 +73,7 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
               <>
                 <p role="alert" className="max-w-64 text-base text-fg-2">
                   {problemOf(query.error) === "unreachable"
-                    ? "Can't reach the kitchen to read the bill. Check your connection and try again."
+                    ? "Can't reach the venue to read the bill. Check your connection and try again."
                     : "The bill could not be read. Try again, or ask a member of staff."}
                 </p>
                 <Button variant="secondary" onClick={() => void query.refetch()}>

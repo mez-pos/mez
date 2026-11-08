@@ -98,7 +98,7 @@ describe("telling staff", () => {
   });
   it("sends a guest to staff when staff cannot be told", () => {
     expect(tellFailure(new ApiError("network", "offline"))).toContain("Show them the payment yourself");
-    expect(tellFailure(new ApiError("bad_response", "bad gateway", 503))).toContain("Can't reach the kitchen");
+    expect(tellFailure(new ApiError("bad_response", "bad gateway", 503))).toContain("Can't reach the venue");
     expect(tellFailure(new ApiError("internal", "pq: seq 4", 500))).toBe("Staff could not be told from here. Show them the payment yourself.");
     expect(tellFailure("boom")).not.toContain("boom");
   });

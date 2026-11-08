@@ -323,7 +323,7 @@ func (s *Service) rollSettledTicket(ctx context.Context, venueID, orderID int64)
 	if st.Status == order.StatusClosed {
 		return true, nil
 	}
-	if !st.Invoiced || !st.Totals.BalanceDue.IsZero() || st.Status == order.StatusHeld {
+	if !rollsForNextRound(st) {
 		return false, nil
 	}
 	meta := Meta{VenueID: venueID, IdempotencyKey: RollKeyPrefix + res.PublicID}

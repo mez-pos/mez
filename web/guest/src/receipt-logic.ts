@@ -194,7 +194,7 @@ export function problemWords(problem: ReceiptProblem): string {
     case "gone":
       return "This receipt is not here. A receipt stays for 45 days after the bill is paid; ask the venue for a copy.";
     case "unreachable":
-      return "Can't reach the kitchen to read your receipt. Check your connection and try again.";
+      return "Can't reach the venue to read your receipt. Check your connection and try again.";
     case "failed":
       return "Your receipt could not be read. Try again, or ask a member of staff for a copy.";
   }

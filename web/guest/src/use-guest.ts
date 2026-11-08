@@ -163,23 +163,42 @@ export function readReceiptByLink(link: string, signal: AbortSignal): Promise<Gu
  */
 export interface Where extends GuestTableResponse {
   readonly collect: boolean;
-  /** False where the venue takes no orders to collect: guests cannot pay online there. */
+  /**
+   * False where the venue takes no orders to collect (guests cannot pay
+   * online there), or where the table takes none now: no shift open, or its
+   * bill being settled (GST-16, ADR-513).
+   */
   readonly ordering: boolean;
+}
+
+/** How often a table that takes no orders asks again, so the menu opens when the venue does. */
+export const NOT_ORDERING_REFRESH_MS = 30_000;
+
+/** The table's answer: read again when an order is refused because the table takes none now. */
+export function tableKey(code: string): readonly string[] {
+  return ["guest", "table", code];
 }
 
 export function useTable(code: string): UseQueryResult<Where> {
   return useQuery({
-    queryKey: ["guest", "table", code],
+    queryKey: tableKey(code),
     queryFn: async ({ signal }): Promise<Where> => {
       if (code !== collecting) {
         const landing = await api.get<GuestTableResponse>(base(code), { signal });
         // A session handed out here is the phone's for the sitting (ADR-262).
         if (landing.session !== undefined) keepSession(code, landing.session);
-        return { ...landing, collect: false, ordering: true };
+        // An older server said nothing of it, and every table took orders.
+        return { ...landing, collect: false, ordering: landing.ordering !== false };
       }
       const venue = await api.get<GuestPickupResponse>(base(code), { signal });
       return { venue: venue.venue, table: { name: "" }, collect: true, ordering: venue.ordering };
     },
+    // Closed, asked again now and then: the landing and the menu open by themselves when the venue does.
+    // And asked again when the phone comes back, so a venue that closed meanwhile is told (GST-16).
+    refetchInterval: (query) => (query.state.data?.ordering === false ? NOT_ORDERING_REFRESH_MS : false),
+    refetchOnWindowFocus: true,
+    // Read again each time, not held as fresh for the app's 30 seconds: it is small, and it is what says the venue closed.
+    staleTime: 0,
   });
 }
 

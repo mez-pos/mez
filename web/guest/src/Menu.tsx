@@ -14,7 +14,7 @@ import { pillClass } from "../../shared/ui/pill";
 import { SearchField } from "../../shared/ui/SearchField";
 import { countsByDish, inCartText, itemsText } from "./cart-logic";
 import { ItemSheet } from "./ItemSheet";
-import { OrderingBy, tableLabel } from "./Landing";
+import { NotOrderingNote, OrderingBy, tableLabel } from "./Landing";
 import { Notice } from "./Notice";
 import type { CartApi } from "./use-cart";
 import {
@@ -38,12 +38,16 @@ interface MenuProps {
   onViewCart: () => void;
   /** The order placed, over the head, sticking with it (GST-4). */
   strip?: ReactNode;
+  /** Why the table takes no orders now, or null while it does (GST-16): the menu is there to look at, with no Add. */
+  notOrdering?: string | null;
+  /** To the table's bill, where this phone has one to read (GST-19); none otherwise. */
+  onBill?: (() => void) | undefined;
 }
 
 /** A category or a diet: the kit's toggle at the touch floor, the chosen one in ink (TECH-23). */
 const chip = (on: boolean) => cx(pillClass(on, { size: "tap" }), "shrink-0");
 
-export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
+export function Menu({ table, menu, cart, onViewCart, strip, notOrdering = null, onBill }: MenuProps) {
   // The dish that is open, by id: read from the menu each time, so a sheet
   // left open shows it sold out when it does.
   const [openId, setOpenId] = useState<number | null>(null);
@@ -71,11 +75,20 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         {/* The venue's name in the bar, where mez's logo was (GST-10). */}
         <header className="flex h-14 items-center justify-between gap-3 border-b border-line bg-chrome px-4">
           <p className="min-w-0 truncate text-xl font-title">{table.venue.name}</p>
-          <p className="shrink-0 rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold text-fg">{tableLabel(table.table.name)}</p>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* The bill from the menu, once this phone has one (GST-19): a word in the bar, as Back is. */}
+            {onBill && (
+              <button type="button" onClick={onBill} className={cx("min-h-tap min-w-tap rounded-button px-3 text-base font-semibold underline", focusButton)}>
+                Bill
+              </button>
+            )}
+            <p className="rounded-tight bg-sunken px-2.5 py-1 text-sm font-semibold text-fg">{tableLabel(table.table.name)}</p>
+          </div>
         </header>
       </div>
 
       <main className="px-4">
+        {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mt-3" />}
         <Notice text={cart.notice} onDismiss={cart.dismissNotice} />
 
         <SearchField key={searchKey} className="mt-3" label="Search for dishes" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />
@@ -143,8 +156,12 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
                 framed={framed}
                 inCart={inCart.get(item.id) ?? 0}
                 onOpen={() => setOpenId(item.id)}
-                // Nothing to choose: one tap adds one. Anything to choose opens it.
-                onAdd={() => (item.modifier_groups.length === 0 ? cart.add({ item_id: item.id, modifier_ids: [], qty: 1 }) : setOpenId(item.id))}
+                // Nothing to choose: one tap adds one. Anything to choose opens it. Not taking orders, no Add.
+                onAdd={
+                  notOrdering !== null
+                    ? null
+                    : () => (item.modifier_groups.length === 0 ? cart.add({ item_id: item.id, modifier_ids: [], qty: 1 }) : setOpenId(item.id))
+                }
               />
             ))}
           </ul>
@@ -176,7 +193,7 @@ export function Menu({ table, menu, cart, onViewCart, strip }: MenuProps) {
         </div>
       )}
 
-      {open && <ItemSheet key={open.id} menu={menu} item={open} onAdd={cart.add} onClose={() => setOpenId(null)} />}
+      {open && <ItemSheet key={open.id} menu={menu} item={open} onAdd={cart.add} onClose={() => setOpenId(null)} notOrdering={notOrdering} />}
     </div>
   );
 }
@@ -188,7 +205,8 @@ interface DishCardProps {
   /** How many of it the cart holds already, whatever was chosen (GST-8). */
   inCart: number;
   onOpen: () => void;
-  onAdd: () => void;
+  /** Adds it, or opens it to choose; null where the table takes no orders now (GST-16). */
+  onAdd: (() => void) | null;
 }
 
 function DishCard({ item, framed, inCart, onOpen, onAdd }: DishCardProps) {
@@ -234,18 +252,23 @@ function DishCard({ item, framed, inCart, onOpen, onAdd }: DishCardProps) {
           </span>
         </span>
       </button>
-      <div className="px-3 pb-3">
-        {item.sold_out ? (
+      {item.sold_out ? (
+        <div className="px-3 pb-3">
           <p className="flex min-h-tap items-center justify-center rounded-tight border border-chip-warning-border bg-chip-warning-bg text-base font-semibold text-chip-warning-fg">
             Sold out
           </p>
-        ) : (
-          // The tint, not the fill: one on every dish, and View cart is the primary (GST-9).
-          <Button variant="tint" className="w-full" aria-label={`Add ${item.name}`} onClick={onAdd}>
-            + Add
-          </Button>
-        )}
-      </div>
+        </div>
+      ) : (
+        // The tint, not the fill: one on every dish, and View cart is the primary (GST-9). None while the
+        // table takes no orders: the card still opens the dish, to read (GST-16).
+        onAdd !== null && (
+          <div className="px-3 pb-3">
+            <Button variant="tint" className="w-full" aria-label={`Add ${item.name}`} onClick={onAdd}>
+              + Add
+            </Button>
+          </div>
+        )
+      )}
     </li>
   );
 }

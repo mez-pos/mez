@@ -77,12 +77,36 @@ export function toggleDiet(filter: MenuFilter, diet: DietFilter): MenuFilter {
   return { ...filter, diets };
 }
 
-/** The title over the dishes: the search when there is one, else the category, else "All dishes". */
+/**
+ * The title over the dishes: the search when there is one, else the category
+ * and the diets on ("Plates · Vegan", "Vegan dishes"), else "All dishes". A
+ * diet on is named, so the heading never says all while some are hidden
+ * (GST-21).
+ */
 export function headingFor(menu: Pick<GuestMenuResponse, "categories">, filter: MenuFilter): string {
   const search = filter.search.trim();
   if (search !== "") return `Results for "${search}"`;
-  if (filter.category === null) return "All dishes";
-  return menu.categories.find((c) => c.id === filter.category)?.name ?? "All dishes";
+  const category = filter.category === null ? undefined : menu.categories.find((c) => c.id === filter.category)?.name;
+  if (filter.diets.length === 0) return category ?? "All dishes";
+  return category === undefined ? `${dietsText(filter.diets)} dishes` : `${category} · ${dietsText(filter.diets)}`;
+}
+
+/** The diets on, as words: "Vegan", "Veg and gluten free", "Veg, vegan and gluten free". */
+function dietsText(diets: readonly DietFilter[]): string {
+  const words = diets.map((d, i) => (i === 0 ? dietFilterWords[d] : dietFilterWords[d].toLowerCase()));
+  const last = words.at(-1) ?? "";
+  return words.length <= 1 ? last : `${words.slice(0, -1).join(", ")} and ${last}`;
+}
+
+/**
+ * What the landing and the menu say where the table takes no orders now
+ * (GST-16, ADR-513), before a cart is built: the venue closed, or the
+ * table's bill being settled. The menu is still there to look at.
+ */
+export function notOrderingWords(why: string | undefined): string {
+  return why === "settling"
+    ? "This table's bill is being settled, so it cannot take another order. Ask a member of staff."
+    : "Ordering is closed right now. You can look at the menu, and order from a member of staff.";
 }
 
 /** "18 dishes", "1 dish". */

@@ -13,6 +13,12 @@ interface LandingProps {
   /** Ordering to collect: the guest is at no table. */
   collect?: boolean;
   onStart: () => void;
+  /** Why the table takes no orders now, or null while it does (GST-16). */
+  notOrdering?: string | null;
+  /** To the table's bill, where this phone has one to read (GST-19); none otherwise. */
+  onBill?: (() => void) | undefined;
+  /** The bill is the primary, the menu after it: the table's bill is being settled. */
+  billFirst?: boolean;
 }
 
 /** "Table T4" for a table named "T4", "Window table" left as it is, and "To collect" for no table. */
@@ -47,7 +53,8 @@ export function OrderingBy({ className }: { className?: string }) {
   );
 }
 
-export function Landing({ table, collect = false, onStart }: LandingProps) {
+export function Landing({ table, collect = false, onStart, notOrdering = null, onBill, billFirst = false }: LandingProps) {
+  const bill = billFirst && onBill !== undefined;
   return (
     // On a phone the button is at the foot, where a thumb is. On a screen wider
     // than the column the whole stands in the middle, the button under the
@@ -74,8 +81,15 @@ export function Landing({ table, collect = false, onStart }: LandingProps) {
       </ol>
 
       <div className="mt-auto pt-10 md:mt-0">
-        <Button variant="primary" size="charge" className="w-full" onClick={onStart}>
-          Start ordering
+        {/* Said before the menu, so nobody builds a cart the venue cannot take (GST-16). */}
+        {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mb-4" />}
+        {bill && (
+          <Button variant="primary" size="charge" className="mb-3 w-full" onClick={onBill}>
+            See the table&apos;s bill
+          </Button>
+        )}
+        <Button variant={bill ? "secondary" : "primary"} size={bill ? "tap" : "charge"} className="w-full" onClick={onStart}>
+          {notOrdering === null ? "Start ordering" : "See the menu"}
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -89,8 +103,22 @@ export function Landing({ table, collect = false, onStart }: LandingProps) {
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </Button>
+        {onBill && !bill && (
+          <Button variant="secondary" className="mt-3 w-full" onClick={onBill}>
+            See the table&apos;s bill
+          </Button>
+        )}
         <OrderingBy className="mt-5" />
       </div>
     </main>
   );
+}
+
+/**
+ * Why the table takes no orders now (GST-16), in the warning tone: said
+ * before a cart is built, and not dismissed, since it holds. In the page's
+ * own order, not a live region: it is there when the page is.
+ */
+export function NotOrderingNote({ text, className }: { text: string; className?: string }) {
+  return <p className={cx("rounded-card border border-chip-warning-border bg-chip-warning-bg p-4 text-base text-chip-warning-fg", className)}>{text}</p>;
 }

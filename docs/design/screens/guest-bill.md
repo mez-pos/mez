@@ -195,7 +195,7 @@ anyone brings it: so the figure at the counter is no surprise.
 ## States
 
 - **Reading:** "Reading the bill".
-- **Not reached:** "Can't reach the kitchen to read the bill. Check your
+- **Not reached:** "Can't reach the venue to read the bill. Check your
   connection and try again." with **Try again**.
 - **Failed:** "The bill could not be read. Try again, or ask a member of
   staff." with **Try again**.
@@ -220,7 +220,7 @@ anyone brings it: so the figure at the counter is no surprise.
 - **The phone forgot its charge** (storage refused, or another phone paid):
   the bill still turns paid at its next read. The venue's own sweep puts
   the payment on the bill whether or not any phone asks.
-- **Staff could not be told:** under the button, "Can't reach the kitchen
+- **Staff could not be told:** under the button, "Can't reach the venue
   to tell staff. Show them the payment yourself.", or "Staff could not be
   told from here. Show them the payment yourself.", or, when the bill was
   settled meanwhile, "This bill has nothing left to pay by UPI."

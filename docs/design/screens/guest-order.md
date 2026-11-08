@@ -20,8 +20,9 @@ next order went through is told (GST-25).
 
 ## Layout
 
-- **The bar,** stuck to the top: "Your order", or "Your orders" with more
-  than one, at 20px in the title's weight, and the table at the right in a
+- **The bar,** stuck to the top: back to the menu (GST-23, ADR-513, as the
+  bill and the cart have it), "Your order", or "Your orders" with more than
+  one, at 20px in the title's weight, and the table at the right in a
   sunken tag.
 - **Can't reach the venue,** once, over every order (below).
 - **Each order, a card,** newest first (ADR-510): how it stands, its code
@@ -66,9 +67,9 @@ next order went through is told (GST-25).
     reader.
   - Over the foot's buttons, small and muted, once any order is sent: "You
     can order more from the menu at any time. You pay when you are ready to
-    leave." Nothing once the newest order's bill is paid (GST-18): a paid
-    bill takes no more orders until staff close it, so "at any time" would
-    not be so.
+    leave." Once the newest order's bill is paid (GST-18): "You can order
+    more from the menu at any time. It goes on a new bill.", since this
+    phone's next order rolls the paid bill (ADR-372, ADR-513).
   - declined, in red: "This order was not accepted. Nothing was
     sent to the kitchen. Please ask a member of staff."
   - under each, small: "Placed at 6:42 PM · 3 minutes ago", by the phone's
@@ -225,7 +226,7 @@ next order went through is told (GST-25).
     staff."
   - the table's bill is being settled, or it has too many orders waiting:
     the server's sentence, which names a member of staff
-  - not reached: "Can't reach the kitchen, so your order was not placed.
+  - not reached: "Can't reach the venue, so your order was not placed.
     Check your connection and try again."
   - anything else: "Something went wrong and your order was not placed. Try
     again, or order at the counter."

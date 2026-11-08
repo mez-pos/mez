@@ -13,6 +13,8 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 	"github.com/mez-pos/mez/internal/service/tablecodes"
 )
 
@@ -268,5 +270,79 @@ func TestGuestMenuSaysSoldOutByTheClock(t *testing.T) {
 	}
 	if got.Version != 7 || got.Currency != "INR" || got.Categories == nil || got.ModifierGroups == nil {
 		t.Errorf("menu = %+v, want lists and not nulls", got)
+	}
+}
+
+func (g *guestWorld) landing(t *testing.T, header map[string]string) (guestTableResponse, string) {
+	t.Helper()
+	rec := send(g.handler, http.MethodGet, "/order/api/t/"+g.code, "", header)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("the landing: %d %s", rec.Code, rec.Body)
+	}
+	var got guestTableResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatalf("decoding %s: %v", rec.Body, err)
+	}
+	return got, rec.Body.String()
+}
+
+// TestTheTableSaysWhetherItTakesOrders (GST-16, ADR-513): with no shift
+// open the landing says so, before a guest builds a cart; once one opens it
+// takes orders.
+func TestTheTableSaysWhetherItTakesOrders(t *testing.T) {
+	g := newGuestWorld(t)
+	orders, err := svcorder.New(svcorder.Options{DB: g.db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g.rebuild(t, WithMenus(g.db), WithGuests(g.codes, "/order/"), WithGuestOrders(orders))
+	if got, _ := g.landing(t, nil); got.Ordering || got.NotOrdering != svcorder.OrderingClosed || got.HasBill {
+		t.Errorf("no shift open: %+v", got)
+	}
+	g.openTestShift(t)
+	got, body := g.landing(t, nil)
+	if !got.Ordering || got.NotOrdering != "" || strings.Contains(body, "not_ordering") {
+		t.Errorf("a shift open: %s", body)
+	}
+}
+
+// TestTheTableSaysThisPhoneHasABill (GST-19, GST-16, ADR-513): a phone of
+// the sitting is told the table has a bill it reads; a phone with no
+// session, and the same phone once the bill is closed, are not. At a bill
+// paid in full the sitting's phone orders, and a phone of no sitting is told
+// the bill is being settled.
+func TestTheTableSaysThisPhoneHasABill(t *testing.T) {
+	o := newOrderingWorld(t)
+	if got, _ := o.landing(t, nil); got.HasBill {
+		t.Fatal("an empty table has a bill")
+	}
+	seated := o.seat(t)
+	if rec := o.place("k1", 2); rec.Code != http.StatusCreated {
+		t.Fatalf("placing: %d %s", rec.Code, rec.Body)
+	}
+	session := map[string]string{HeaderGuestSession: o.sessionFor(o.code)}
+	if got, _ := o.landing(t, session); !got.HasBill || !got.Ordering {
+		t.Errorf("a phone of the sitting: %+v", got)
+	}
+	if got, _ := o.landing(t, nil); got.HasBill {
+		t.Error("a phone with no session is told of a bill it cannot read")
+	}
+	bill, _ := o.bill(t)
+	if _, err := o.orders.TenderPayment(context.Background(), counterStaff, seated.OrderID, svcorder.TenderPayment{Method: order.PaymentCash, Amount: bill.BalanceDue}); err != nil {
+		t.Fatal(err)
+	}
+	// Paid in full: the sitting's phone orders onto a new bill (ADR-372);
+	// a phone of no sitting would be refused, and is told so first (GST-16).
+	if got, _ := o.landing(t, session); !got.Ordering || !got.HasBill {
+		t.Errorf("paid, the sitting's phone: %+v", got)
+	}
+	if got, _ := o.landing(t, nil); got.Ordering || got.NotOrdering != svcorder.OrderingSettling {
+		t.Errorf("paid, a phone of no sitting: %+v", got)
+	}
+	if _, err := o.orders.Close(context.Background(), counterStaff, seated.OrderID); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := o.landing(t, session); got.HasBill || got.Session == "" {
+		t.Errorf("the bill closed: %+v, want no bill and a new session", got)
 	}
 }

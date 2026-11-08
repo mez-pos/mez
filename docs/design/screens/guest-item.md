@@ -52,7 +52,7 @@ its defaults. Nothing is sent.
 | A choice in a choose-several group | Adds or removes it | When the group is full the others are dimmed until one is let go |
 | − and + | Changes how many | The button's figure follows |
 | Add | Adds the line to the cart and closes | Onto the line with the same dish and choices, if the cart has one |
-| Close, the scrim, Escape | Closes | Nothing is added |
+| Close, the scrim, Escape | Closes | Nothing is added. Once a choice or the count is changed from where the sheet opened, the scrim no longer closes it (GST-31, ADR-387's held form, ADR-513): a stray tap above it loses nothing. Close and Escape still do |
 
 ## States
 

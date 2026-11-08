@@ -35,7 +35,12 @@ each, how many, and the total.
   is being sent it reads "Placing your order" and is off, Clear is hidden,
   and the steppers, **Add more dishes** and Back are shut, dimmed with the
   counts still shown: what is shown is what goes (GST-26, ADR-510). The
-  page's end keeps at least a phone's home-bar inset clear (GST-6).
+  page's end keeps at least a phone's home-bar inset clear (GST-6). Where
+  the table takes no orders now (GST-16, ADR-513), over it the note the
+  landing has, and it is off; the cart keeps what is in it. The table's
+  answer is read again when the phone comes back to the page and when an
+  order is refused for it (`no_open_shift`, `table_not_ordering`), so a
+  venue that closed while a cart was built is told here.
 - **The strip** over the screen while the phone remembers an order placed
   (`guest-order.md`), sticking with the head (GST-4): the newest, and what
   an earlier one needs the guest to see (GST-25).

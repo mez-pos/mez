@@ -11,7 +11,7 @@ import { linesOfRequest } from "./cart-logic";
 import { Landing } from "./Landing";
 import { Menu } from "./Menu";
 import { Order, OrderStrip } from "./Order";
-import { problemOf } from "./menu-logic";
+import { notOrderingWords, problemOf } from "./menu-logic";
 import { Problem } from "./Problem";
 import { LinkedReceipt, Receipt } from "./Receipt";
 import { hashFor, receiptLinkFrom, viewFrom, wayFrom, type View } from "./route";
@@ -63,8 +63,18 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
   }
   // The orders already placed still show, with their codes: only a new one is refused.
   const placed = order.visit.orders.length > 0;
-  if (!table.data.ordering && !(view === "order" && placed)) return <Problem kind="collect_off" onRetry={() => void table.refetch()} />;
-  if (view === "landing") return <Landing table={table.data} collect={collect} onStart={() => go("menu")} />;
+  if (collect && !table.data.ordering && !(view === "order" && placed)) return <Problem kind="collect_off" onRetry={() => void table.refetch()} />;
+  // A table that takes no orders now says why on the landing and the menu, and the menu is there to look at (GST-16).
+  const notOrdering = collect || table.data.ordering ? null : notOrderingWords(table.data.not_ordering);
+  // The bill from the landing and the menu, once this phone has one to read (GST-19): the table says so,
+  // and an order of this visit sent onto a bill says so before the table is read again.
+  const hasBill = !collect && (table.data.has_bill === true || order.visit.orders.some((o) => o.round.status === "sent"));
+  const onBill = hasBill ? () => go("bill") : undefined;
+  if (view === "landing") {
+    // A bill being settled is what the guest came back for: the bill first, the menu after.
+    const billFirst = table.data.not_ordering === "settling";
+    return <Landing table={table.data} collect={collect} onStart={() => go("menu")} notOrdering={notOrdering} onBill={onBill} billFirst={billFirst} />;
+  }
   // The orders placed are the server's answers, kept on the phone: they
   // show with or without the menu.
   if (view === "order" && placed) {
@@ -113,13 +123,14 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
           onBill={collect ? undefined : () => go("bill")}
           collect={collect}
           taxAdded={table.data.venue.tax_added}
+          notOrdering={notOrdering}
         />
       </>
     );
   }
   return (
     <>
-      <Menu table={table.data} menu={menu.data} cart={cart} onViewCart={() => go("cart")} strip={strip} />
+      <Menu table={table.data} menu={menu.data} cart={cart} onViewCart={() => go("cart")} strip={strip} notOrdering={notOrdering} onBill={onBill} />
     </>
   );
 }

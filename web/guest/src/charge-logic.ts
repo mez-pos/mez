@@ -165,7 +165,7 @@ export function roundStartFailure(error: unknown): string {
         return error.message;
     }
     if (isUnreachable(error)) {
-      return "Can't reach the kitchen to start the payment. Check your connection and try again.";
+      return "Can't reach the venue to start the payment. Check your connection and try again.";
     }
   }
   return "Paying could not be started. Ask a member of staff.";
@@ -196,7 +196,7 @@ export function startFailure(error: unknown): string {
     if (error.code === "bill_moved") return "The bill changed just now. Look at it again, then pay.";
     if (error.code === "gateway_unavailable") return error.message;
     if (isUnreachable(error)) {
-      return "Can't reach the kitchen to start the payment. Check your connection, or pay a member of staff.";
+      return "Can't reach the venue to start the payment. Check your connection, or pay a member of staff.";
     }
   }
   return "Paying online could not be started. Pay a member of staff, or at the counter.";

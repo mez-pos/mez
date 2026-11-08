@@ -6,6 +6,7 @@ import {
   countText,
   headingFor,
   noFilter,
+  notOrderingWords,
   offeredDietFilters,
   photoUrl,
   problemOf,
@@ -113,6 +114,19 @@ describe("the words over the dishes", () => {
     expect(headingFor(menu, { ...noFilter, category: 2 })).toBe("Plates");
     expect(headingFor(menu, { ...noFilter, category: 2, search: " dosa " })).toBe('Results for "dosa"');
     expect(headingFor(menu, { ...noFilter, category: 99 })).toBe("All dishes");
+  });
+  it("names the diets on, never saying all while some dishes are hidden (GST-21)", () => {
+    expect(headingFor(menu, { ...noFilter, diets: ["vegan"] })).toBe("Vegan dishes");
+    expect(headingFor(menu, { ...noFilter, diets: ["veg", "gluten_free"] })).toBe("Veg and gluten free dishes");
+    expect(headingFor(menu, { ...noFilter, diets: ["veg", "vegan", "gluten_free"] })).toBe("Veg, vegan and gluten free dishes");
+    expect(headingFor(menu, { ...noFilter, category: 2, diets: ["vegan"] })).toBe("Plates · Vegan");
+    expect(headingFor(menu, { ...noFilter, diets: ["vegan"], search: "dosa" })).toBe('Results for "dosa"');
+  });
+  it("says why a table takes no orders, and that the menu is there to look at (GST-16)", () => {
+    expect(notOrderingWords("closed")).toContain("Ordering is closed right now");
+    expect(notOrderingWords("closed")).toContain("look at the menu");
+    expect(notOrderingWords("settling")).toContain("bill is being settled");
+    expect(notOrderingWords(undefined)).toBe(notOrderingWords("closed"));
   });
 
   it("counts dishes in words", () => {

@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import type { GuestItemResponse, GuestMenuResponse, ModifierGroupResponse, Money } from "../../shared/api-types";
-import { firstUnmet, groupHint, groupState, initialSelection, lineTotal, toggle, toModifiers } from "../../shared/modifier-selection";
+import { firstUnmet, groupHint, groupState, initialSelection, lineTotal, toggle, toModifiers, type Selection } from "../../shared/modifier-selection";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
@@ -28,6 +28,8 @@ interface ItemSheetProps {
   item: GuestItemResponse;
   onAdd: (line: CartLine) => void;
   onClose: () => void;
+  /** Why the table takes no orders now, said in place of Add (GST-16), or null while it does. */
+  notOrdering?: string | null;
 }
 
 /** "+₹40.00" for a choice that costs more, "−₹10.00" for one that costs less, nothing for one that costs the same. */
@@ -36,9 +38,25 @@ export function deltaText(price: Money): string {
   return price.minor > 0 ? `+${formatMoney(price)}` : formatMoney(price);
 }
 
-export function ItemSheet({ menu, item, onAdd, onClose }: ItemSheetProps) {
+/**
+ * Whether the sheet holds what the guest chose (GST-31, ADR-387): a choice
+ * changed from where it started, or the count. A tap above it then leaves it
+ * open; Close and the phone's Back still close it. A dish only looked at
+ * closes on a tap, as it did.
+ */
+export function holdsChoices(start: Selection, now: Selection, qty: number): boolean {
+  if (qty !== 1) return true;
+  for (const [group, ids] of now) {
+    const was = start.get(group) ?? [];
+    if (ids.length !== was.length || ids.some((id) => !was.includes(id))) return true;
+  }
+  return false;
+}
+
+export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: ItemSheetProps) {
   const groups = groupsFor(menu, item);
-  const [selection, setSelection] = useState(() => initialSelection(groups));
+  const [start] = useState(() => initialSelection(groups));
+  const [selection, setSelection] = useState(start);
   const [qty, setQty] = useState(1);
 
   const modifiers = toModifiers(groups, selection);
@@ -50,6 +68,8 @@ export function ItemSheet({ menu, item, onAdd, onClose }: ItemSheetProps) {
 
   const footer = item.sold_out ? (
     <p className="py-2 text-center text-base font-semibold text-fg-2">Sold out for now</p>
+  ) : notOrdering !== null ? (
+    <p className="py-2 text-center text-base font-semibold text-fg-2">{notOrdering}</p>
   ) : (
     <div className="flex min-w-0 items-center gap-3">
       <Qty value={qty} onChange={setQty} bounds={{ min: 1, max: MAX_QTY }} label={item.name} />
@@ -63,7 +83,8 @@ export function ItemSheet({ menu, item, onAdd, onClose }: ItemSheetProps) {
   );
 
   return (
-    <Sheet open onClose={onClose} title={item.name} footer={footer}>
+    // Held only where it can be added: with no Add, nothing chosen is lost by a tap.
+    <Sheet open onClose={onClose} title={item.name} footer={footer} holdsForm={notOrdering === null && holdsChoices(start, selection, qty)}>
       {item.photo && <img src={photoUrl(item.photo)} alt="" className="mb-4 aspect-4/3 w-full rounded bg-sunken object-cover" />}
       <p className="text-xl font-title">{formatMoney(item.price)}</p>
       {item.description && <p className="mt-1.5 text-base text-fg-2">{item.description}</p>}

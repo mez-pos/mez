@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b3a: What reaches the phone, and its receipt**,
+2026-11-08 (ADR-512, amending ADR-493's "Taxable value" not taken): GST-28
+and GST-27 fixed. The server sends each app's text files gzipped to a
+browser that asks (`internal/api/static_gzip.go`), each copy made once and
+kept, with its length and `Vary: Accept-Encoding`: the guest's page,
+script and CSS 55,221 bytes on the wire, from 188,928. The guest's receipt
+at a GST venue is a "Tax invoice" with "Taxable value" before the taxes,
+named by `invoiceTitle`, now in `shared/tax-words.ts`.
+
 **Phase 19, Task 23b2b: The bill after "I have paid"**, 2026-11-08
 (ADR-511, amending ADR-218 and ADR-241): GST-17, GST-18 and GST-35 fixed,
 which finishes 23b2. "Staff have been told you paid" holds only for the

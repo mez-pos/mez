@@ -309,13 +309,13 @@ export function stepIndex(progress: GuestRoundProgress | undefined): number {
 
 /**
  * What a sent order is told under how it stands: ordering more, and when it
- * pays. To collect, what its code is for. Nothing once its table's bill is
- * paid (GST-18): a paid bill takes no more orders until staff close it, so
- * "order more at any time" would not be so.
+ * pays. To collect, what its code is for. Once its table's bill is paid
+ * (GST-18), not that it pays on leaving: what this phone orders next starts
+ * a new bill (ADR-372, ADR-513; ADR-511 had it that a paid bill takes none).
  */
-export function sentNote(paidFirst: boolean, collect = false, billPaid = false): string | null {
+export function sentNote(paidFirst: boolean, collect = false, billPaid = false): string {
   if (collect) return "Your code is called at the counter when your order is ready.";
-  if (billPaid) return null;
+  if (billPaid) return "You can order more from the menu at any time. It goes on a new bill.";
   return paidFirst ? "You can order more from the menu at any time." : "You can order more from the menu at any time. You pay when you are ready to leave.";
 }
 
@@ -378,7 +378,7 @@ export interface Refusal {
 export function refusalOf(error: unknown): Refusal {
   if (!(error instanceof ApiError)) return { text: "Something went wrong and your order was not placed. Try again, or order at the counter.", readMenu: false };
   if (isUnreachable(error)) {
-    return { text: "Can't reach the kitchen, so your order was not placed. Check your connection and try again.", readMenu: false };
+    return { text: "Can't reach the venue, so your order was not placed. Check your connection and try again.", readMenu: false };
   }
   if (error.status === 429) return { text: "Too many orders at once. Wait a moment and try again.", readMenu: false };
   switch (error.code) {
@@ -400,6 +400,15 @@ export function refusalOf(error: unknown): Refusal {
   }
 }
 
+/**
+ * Whether an order was refused because the table takes none now: the venue
+ * closed, or the table's bill being settled (GST-16, ADR-513). The table's
+ * answer is read again, so the landing and the menu say so.
+ */
+export function closesOrdering(error: unknown): boolean {
+  return error instanceof ApiError && (error.code === "no_open_shift" || error.code === "table_not_ordering");
+}
+
 /** How long asking may fail before the screen says it cannot reach the venue (GST-3, ADR-395). */
 export const UNREACHED_AFTER_MS = 20_000;
 
@@ -415,7 +424,7 @@ export const ASK_STAFF_AFTER_MS = 5 * 60_000;
  */
 export function checkNote(failingSince: number | null, now: number): string | null {
   if (failingSince !== null && now - failingSince >= UNREACHED_AFTER_MS) {
-    return "We can't reach the venue right now, so this may be out of date. Trying again.";
+    return "Can't reach the venue right now, so this may be out of date. Trying again.";
   }
   return null;
 }

@@ -13,6 +13,7 @@ import { MAX_QTY, itemsText, totalNote } from "./cart-logic";
 import { Notice } from "./Notice";
 import type { CartApi } from "./use-cart";
 import type { OrderApi } from "./use-order";
+import { NotOrderingNote } from "./Landing";
 
 interface CartProps {
   cart: CartApi;
@@ -28,9 +29,11 @@ interface CartProps {
   taxAdded: boolean;
   /** The order placed, over the head, sticking with it (GST-4). */
   strip?: ReactNode;
+  /** Why the table takes no orders now, or null while it does (GST-16): the cart is kept, and not placed. */
+  notOrdering?: string | null;
 }
 
-export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, taxAdded, strip }: CartProps) {
+export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, taxAdded, strip, notOrdering = null }: CartProps) {
   const [armed, arm] = useArmed();
   const place = () => {
     void order.place().then((ok) => {
@@ -142,7 +145,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
                 {order.error}
               </p>
             )}
-            <Button variant="primary" size="charge" className="mt-4 w-full" disabled={order.placing} onClick={place}>
+            {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mt-4" />}
+            <Button variant="primary" size="charge" className="mt-4 w-full" disabled={order.placing || notOrdering !== null} onClick={place}>
               {order.placing ? "Placing your order" : `Place order · ${formatMoney(cart.total)}`}
             </Button>
           </>

@@ -105,7 +105,7 @@ not a second working-out of the bill.
 - **Gone**, opened by its link (no such receipt, or past its 45 days):
   "This receipt is not here. A receipt stays for 45 days after the bill is
   paid; ask the venue for a copy." No Try again.
-- **Not reached:** "Can't reach the kitchen to read your receipt. Check
+- **Not reached:** "Can't reach the venue to read your receipt. Check
   your connection and try again." with **Try again**.
 - **Failed:** "Your receipt could not be read. Try again, or ask a member
   of staff for a copy." with **Try again**.

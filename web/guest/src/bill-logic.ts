@@ -88,7 +88,7 @@ export function tellFailure(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === "nothing_to_pay") return "This bill has nothing left to pay by UPI. Pull down to read it again.";
     if (isUnreachable(error)) {
-      return "Can't reach the kitchen to tell staff. Show them the payment yourself.";
+      return "Can't reach the venue to tell staff. Show them the payment yourself.";
     }
   }
   return "Staff could not be told from here. Show them the payment yourself.";

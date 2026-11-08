@@ -1069,6 +1069,9 @@ export interface GuestTableResponse {
   venue: GuestVenueResponse;
   table: GuestTableNameResponse;
   session?: string;
+  ordering: boolean;
+  not_ordering?: string;
+  has_bill?: boolean;
 }
 
 export interface GuestVenueResponse {

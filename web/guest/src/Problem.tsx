@@ -17,7 +17,7 @@ const words: Record<Kind, { title: string; line: string }> = {
     line: "Please order at the counter.",
   },
   unreachable: {
-    title: "Can't reach the kitchen",
+    title: "Can't reach the venue",
     line: "Check your connection and try again. You can always order at the counter.",
   },
   failed: {

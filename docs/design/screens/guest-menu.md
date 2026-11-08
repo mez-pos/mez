@@ -16,7 +16,14 @@ One column, at most a phone and a half wide.
 
 - **The bar,** stuck to the top: the venue's name at 20px in the title's
   weight, cut short with an ellipsis when it is long, and the table in a
-  sunken tag ("Table T4") that keeps its place (GST-10).
+  sunken tag ("Table T4") that keeps its place (GST-10). Before the tag,
+  **Bill**, a word underlined at the touch floor, once this phone has a
+  bill to read (GST-19, ADR-513).
+- **Not taking orders** (GST-16, ADR-513): where the table takes none now,
+  a note in the warning tone under the bar says why, as the landing does,
+  and no dish has **+ Add**; a dish still opens, to read, its Add replaced
+  by the same words. The menu opens by itself when the table's answer,
+  read again every 30 seconds, says it orders.
 - **Search,** "Search for dishes".
 - **Categories,** a row of the kit's toggles (`pillClass`, 48px, the
   button's 10px corners) that scrolls sideways: **All**, then each
@@ -26,8 +33,10 @@ One column, at most a phone and a half wide.
   free**, each only if some dish is it. They are switches; a chosen one is
   filled in ink, as a chosen category is.
 - **The title** at 20px in the title's weight: the search ('Results for
-  "dosa"') when there is one, else the category, else "All dishes"; and
-  the count at the right ("18 dishes").
+  "dosa"') when there is one, else the category, else "All dishes"; with a
+  diet on, it is named, so the title never says all while some dishes are
+  hidden (GST-21, ADR-513): "Vegan dishes", "Veg and gluten free dishes",
+  "Coffee · Veg". And the count at the right ("18 dishes").
 - **The dishes,** two to a row, each a card:
   - a frame for its photo, 4 by 3, on every card once any dish on the menu
     has a photo, so the grid is even; a dish without one has the frame

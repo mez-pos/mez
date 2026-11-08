@@ -34,7 +34,21 @@ left (G1; Phase 19 Task 20a, ADR-491).
   rounds: ink fills only what is chosen.
 - **Start ordering**, the primary button, full width, at the foot of the
   screen where a thumb is, at least a home bar's inset clear of the edge
-  (GST-6). On a screen wider than the column (768 and up: a tablet, a
+  (GST-6). Where the table takes no orders now (the table's answer says
+  `ordering` false, GST-16, ADR-513), a note over it in the warning tone
+  says why, and it reads **See the menu**: "Ordering is closed right now.
+  You can look at the menu, and order from a member of staff." with no
+  shift open, or "This table's bill is being settled, so it cannot take
+  another order. Ask a member of staff." The answer is read again every
+  30 seconds while it is so, and the screen opens by itself.
+- **See the table's bill**, a secondary button under it, once this phone
+  has a bill to read (`has_bill`, or an order of the visit sent onto one;
+  GST-19, ADR-513); the primary over See the menu where the table's bill
+  is being settled, which is what a guest then came for.
+- Whether the table takes orders is the phone's own answer (ADR-513): a
+  bill paid in full takes the sitting's next order onto a new bill, so a
+  phone of the sitting orders, and another phone at the same table is
+  told the bill is being settled. On a screen wider than the column (768 and up: a tablet, a
   laptop) the whole stands in the middle and the button sits under the
   steps, not far below them (GST-14).
 - **"Ordering by mez"** under the button, small and muted, with the logo at
@@ -62,7 +76,8 @@ left (G1; Phase 19 Task 20a, ADR-491).
 
 | Action | Does | Then |
 |---|---|---|
-| Start ordering | Sets the hash to `#menu` | The menu, from the top |
+| Start ordering, or See the menu | Sets the hash to `#menu` | The menu, from the top |
+| See the table's bill | Sets the hash to `#bill` | The bill (`guest-bill.md`) |
 | The phone's Back, on the menu | Clears the hash | This screen |
 
 ## States
@@ -73,7 +88,7 @@ left (G1; Phase 19 Task 20a, ADR-491).
   table again, or ask a member of staff." No button: a code is wrong until
   it is scanned again.
 - **The venue cannot be reached** (no network, a timeout, the relay's 502,
-  503 or 504, or a 429): "Can't reach the kitchen. Check your connection and
+  503 or 504, or a 429): "Can't reach the venue. Check your connection and
   try again. You can always order at the counter." and **Try again**.
 - **Anything else:** "Something went wrong. Try again in a moment, or order
   at the counter." and **Try again**.

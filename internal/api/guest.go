@@ -168,6 +168,15 @@ type guestTableResponse struct {
 	// while the table has no ticket open and the phone presented none that
 	// is still good. The phone sends it as X-Guest-Session from then on.
 	Session string `json:"session,omitempty"`
+	// Ordering is whether a guest here can order now (GST-16, ADR-513), so
+	// the landing and the menu say so before a cart is built. NotOrdering
+	// says why not: "closed", no shift open, or "settling", the table's bill
+	// invoiced with something still owed. Absent while it orders.
+	Ordering    bool                 `json:"ordering"`
+	NotOrdering svcorder.NotOrdering `json:"not_ordering,omitempty"`
+	// HasBill is true when the table has a bill open that this phone reads:
+	// the session it presented is the sitting's (GST-19, ADR-262).
+	HasBill bool `json:"has_bill,omitempty"`
 }
 
 // guestMenuResponse is the venue's menu as a guest reads it: what there is,
@@ -274,11 +283,24 @@ func (s *Server) guestTable(w http.ResponseWriter, r *http.Request) {
 		Venue: guestVenueResponse{Name: table.VenueName, Currency: table.Currency, TaxAdded: s.guestTaxAdded(r, table.VenueID)},
 		Table: guestTableNameResponse{Name: table.TableName},
 	}
-	session, ok := s.guestOpenSession(w, r, table)
+	session, held, ok := s.guestOpenSession(w, r, table)
 	if !ok {
 		return
 	}
 	resp.Session = session
+	// A session bound to a ticket is good only for the one open now.
+	bound := held.OrderID != 0
+	resp.HasBill = bound
+	if s.guestOrders != nil {
+		why, err := s.guestOrders.TableOrdering(r.Context(), table.VenueID, table.TableID, bound)
+		if err != nil {
+			// Not worth the landing: the menu is still there to read, and
+			// placing an order asks the same again and refuses it in words.
+			s.log.Error("reading whether a table takes orders failed", "request_id", RequestID(r.Context()), "venue_id", table.VenueID, "error", err)
+		}
+		resp.NotOrdering = why
+	}
+	resp.Ordering = resp.NotOrdering == ""
 	writeJSON(w, s.log, http.StatusOK, resp)
 }
 
@@ -301,35 +323,36 @@ func (s *Server) guestTaxAdded(r *http.Request, venueID int64) bool {
 // guestOpenSession hands the phone a session for the sitting when it has
 // none that is good and the table has no ticket open (ADR-262), and has
 // answered when it could not.
-func (s *Server) guestOpenSession(w http.ResponseWriter, r *http.Request, table tablecodes.Table) (string, bool) {
+func (s *Server) guestOpenSession(w http.ResponseWriter, r *http.Request, table tablecodes.Table) (string, svcorder.GuestSession, bool) {
+	none := svcorder.GuestSession{}
 	if s.guestOrders == nil {
-		return "", true
+		return "", none, true
 	}
 	if token := r.Header.Get(HeaderGuestSession); token != "" {
-		_, err := s.guestOrders.GuestSession(r.Context(), table.VenueID, table.TableID, token)
+		held, err := s.guestOrders.GuestSession(r.Context(), table.VenueID, table.TableID, token)
 		if err == nil {
-			return "", true
+			return "", held, true
 		}
 		if !errors.Is(err, svcorder.ErrGuestSession) {
 			s.internalError(w, r, "checking a guest session failed", err, "venue_id", table.VenueID)
-			return "", false
+			return "", none, false
 		}
 	}
 	key := "guest-s:" + strconv.FormatInt(table.VenueID, 10) + ":" + strconv.FormatInt(table.TableID, 10)
 	if !s.limiter.within(key, guestSessionLimit) {
 		s.log.Warn("a table is over its limit of guest sessions", "venue_id", table.VenueID, "table_id", table.TableID)
 		s.tooMany(w, key, guestSessionLimit, "This table is asking too often. Wait a moment.")
-		return "", false
+		return "", none, false
 	}
 	token, issued, err := s.guestOrders.OpenGuestSession(r.Context(), table.VenueID, table.TableID)
 	if err != nil {
 		s.internalError(w, r, "opening a guest session failed", err, "venue_id", table.VenueID)
-		return "", false
+		return "", none, false
 	}
 	if issued {
 		s.limiter.allow(key, guestSessionLimit)
 	}
-	return token, true
+	return token, none, true
 }
 
 // guestSessionFor checks the phone's session for the table's sitting, and

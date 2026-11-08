@@ -47,6 +47,9 @@ type GuestOrders interface {
 	// due (ADR-511).
 	PaidTold(ctx context.Context, orderID int64, total, due money.Amount) (bool, error)
 	OpenGuestSession(ctx context.Context, venueID, tableID int64) (string, bool, error)
+	// TableOrdering is whether a phone at the table can order now, and if
+	// not, why (GST-16, ADR-513); bound, whether its session is the sitting's.
+	TableOrdering(ctx context.Context, venueID, tableID int64, bound bool) (svcorder.NotOrdering, error)
 	GuestSession(ctx context.Context, venueID, tableID int64, token string) (svcorder.GuestSession, error)
 }
 
