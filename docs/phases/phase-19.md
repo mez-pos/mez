@@ -1171,6 +1171,8 @@ touches it builds that repository too.
       23b2a a card that offers its dishes back takes the screen's one
       primary (ADR-510). The walk scored 30 (23b3c, ADR-514), so two more
       parts: the findings that hold it (23b3d) and the walk again (23b3e).
+      The walk again scored 31 (ADR-516); its P1, GST-44, is one more part
+      before the wizard (23b3f).
       - [x] **23b3a - What reaches the phone, and its receipt (GST-28,
         GST-27).** The server keeps a gzipped copy of each app's `.js`,
         `.css`, `.html` and `.svg`, made once (`compress/gzip`, never per
@@ -1275,10 +1277,39 @@ touches it builds that repository too.
         "Order 2 · Placed at ...". A reviewer's findings are in. Walked
         offline on a fresh demo venue at 390x844 and 360x740, a card below
         the fold not seen until scrolled to. 55.1 KB of 60.
-      - [ ] **23b3e - The guest walked and scored again.** As 23b3c, by a
+      - [x] **23b3e - The guest walked and scored again.** As 23b3c, by a
         reviewer of its own, on the build with 23b3d: 31 or more. A finding
         that holds it below is fixed here or, if larger, split out; the
         record goes in the audit file.
+        **Done 2026-11-09 (ADR-516): 31/40 Good**, the guest's 2026-11-01
+        score. Walked on build 22f4ed01 at the four sizes, offline, a real
+        order declined and others accepted, moved through the kitchen and
+        paid in part at the till and the rest; 252 screenshots, 225 states
+        measured. Visibility 4, the rest 3. Of GST-16 to GST-43, 22 fixed
+        and 6 open (GST-20, GST-22, GST-24, GST-32 to GST-34); all seven of
+        23b3d's seen working. New: GST-44 (P1), a double tap that brings up
+        the cart lands its second tap on Place order and places an order
+        unread; GST-45 to GST-47 (P3). Nothing holds the score below, so
+        nothing is fixed here; GST-44 is 23b3f, the P1 first (ADR-507). The
+        record is the audit file's "The guest again, Task 23b3e".
+      - [ ] **23b3f - A tap carried onto Place order (GST-44, P1; GST-45 to
+        GST-47).** A tap that brings up the cart (Put these back in my
+        cart, View cart, Order this again) is not followed by an order the
+        guest did not mean: the same finger's next tap, inside a double
+        tap's reach of the cart appearing, does not place it, and a tap
+        once the cart has been read places it as now (GST-44; the rule in
+        `cart-logic`, tested). The strip's View opens the order screen at
+        the earliest card it names, not at the top (GST-45). The empty
+        cart at a table that takes no orders says the table's note, not
+        "Add something delicious" (GST-46). I have paid lets go of
+        "Telling staff" once told or refused, the bill read after (GST-47).
+        Logic tests; the bundle under 60 KB. Walked at 390x844 and 360x740:
+        the double taps 23b3e made (120 ms and 300 ms on Put these back
+        with one dish, View cart with six, Order this again), each placing
+        nothing, then Place order tapped once placing; the strip's View at
+        three orders, the oldest declined; the empty cart at a closed
+        table; I have paid offline. Not scored again: 23b3e made the
+        guest's 31.
     - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
       `/setup` is let through the one line and walked at 390x844 and
       844x390; the sticky foot has an edge, and a step's last fields are

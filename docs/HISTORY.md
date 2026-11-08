@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b3d: An order dealt with goes quiet**, 2026-11-08
+(ADR-515, amending ADR-510's strip and ADR-511's paid line): GST-37 to
+GST-43 fixed. The phone keeps that an order's dishes went back and that
+its card was on screen: a declined card offers its dishes back once, and
+the strip says an earlier order until it is dealt with, each of its two
+lines a band in its own tone. An earlier bill's orders are under "Earlier
+bill · Paid"; the bill says when it may be out of date; a table that takes
+no orders promises none; cards are numbered.
+
 **Phase 19, Task 23b3c: The guest walked again and scored**, 2026-11-08
 (ADR-514): **30/40 Good**, one below its 2026-11-01 score of 31, so the
 guest still held the phase open. A reviewer of its own walked build

@@ -10,6 +10,23 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The guest walked again: 31 of 40** (ADR-516, Phase 19 Task 23b3e;
+  2026-11-09). The record is `docs/design/ui-audit-2026-10-31.md`, "The
+  guest again, Task 23b3e": the guest's 2026-11-01 score, so it holds the
+  phase open no more. Seen working by a reviewer of its own: all seven of
+  23b3d's fixes (GST-37 to GST-43). **Broken:** GST-44 (P1), a tap that
+  brings up the cart (Put these back, View cart, Order this again) leaves
+  the same finger's next tap on Place order, which places at once; on the
+  sitting's phone the order goes to the kitchen and the bill unread
+  (23b3f). GST-45 to GST-47 (P3): the strip's View opens the order screen
+  at its top, not at the card it names; the empty cart at a table that
+  takes no orders invites dishes; I have paid offline stays "Telling
+  staff" about 2.6 s after its failure (23b3f). **Open from earlier
+  runs:** GST-20, GST-22, GST-24, GST-32 to GST-34. **Not seen:** paying
+  online, a pay-first venue, an e-bill's receipt, a real shift closed
+  while a cart is built, a bill with a discount or a credit note, a real
+  phone, 3G, Safari (whose double-tap zoom may take GST-44's second tap),
+  a screen reader, a keyboard alone.
 - **An order dealt with goes quiet** (ADR-515, Phase 19 Task 23b3d;
   2026-11-08). Seen offline on a fresh demo venue at 390x844 and 360x740:
   a coffee declined and an Upma accepted while the phone was on the menu,
