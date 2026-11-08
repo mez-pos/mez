@@ -5,7 +5,8 @@
 import type { IssuedInvoiceResponse, Money as Amount, PaymentMethod } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { declarationOf } from "../../../shared/tax-words";
-import { invoiceTitle, issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
+import { invoiceTitle } from "../../../shared/tax-words";
+import { issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 const methodWords: Record<PaymentMethod, string> = { cash: "Cash", card: "Card", upi: "UPI", other: "Other" };
 

@@ -27,14 +27,21 @@ not a second working-out of the bill.
   Task 15a, ADR-456). Under the
   GST composition scheme, under the number, "Composition taxable person,
   not eligible to collect tax on supplies", and the card, its first row
-  and the line at the foot call it a "Bill of supply" (ADR-401). Then, under a hairline, two rows: "Invoice" and its
-  number, whole; "Issued" and when, as "Tue, 6 Oct 2026 · 1:17 PM".
+  and the line at the foot call it a "Bill of supply" (ADR-401). Then, under a hairline, two rows: the
+  document's name and its number, whole; "Issued" and when, as "Tue, 6 Oct
+  2026 · 1:17 PM". The document is named as the paper and the till's
+  preview name it (`invoiceTitle`, GST-27, ADR-512): "Tax invoice" at a
+  GST venue, "Bill of supply" under the composition scheme, "VAT receipt"
+  under VAT, "Invoice" under no tax profile.
 - **The lines,** a card: each line's count and dish, its choices in small
   print, and what it comes to. Only what was charged: a dish given away or
   voided is on no invoice.
 - **The summary,** a card:
   - "Items (8)" and what the dishes come to
   - "Discount" with a minus, only when something was taken off
+  - "Taxable value" and what the tax was worked out on, only where there is
+    tax, as a tax invoice says it (GST-27, ADR-512); smaller and muted, as
+    the taxes are, when the prices already hold them
   - each tax by name and rate, or "Includes CGST (2.5%)", smaller and
     muted, when the prices already hold it
   - "Round off" and the cash rounding the bill was settled with, with a
@@ -45,8 +52,8 @@ not a second working-out of the bill.
     card", "Paid by UPI", "Paid another way", and the amount
   - "Taken off since, by credit note" and "Refunded", each with a minus,
     only when the venue has since done either
-- **At the foot,** small and muted: "This is the invoice Dev Cafe issued for
-  your table. To keep it, take a screenshot: this page is here for a few
+- **At the foot,** small and muted, the document by its own name: "This is
+  the tax invoice Dev Cafe issued for your table. To keep it, take a screenshot: this page is here for a few
   weeks." Opened by its e-bill link, "...issued for your bill." (ADR-460).
 
 ## Data
@@ -76,7 +83,9 @@ not a second working-out of the bill.
 - The time is the invoice's, said in the venue's own zone (`time_zone`) and
   not the phone's.
 - Every figure is the invoice's own, from its snapshot. The phone chooses
-  rows and words.
+  rows and words. `taxable` is the snapshot's taxable value (GST-27,
+  ADR-512); a receipt from a server before it has none, and the row is
+  not drawn.
 
 ## Interactions
 
@@ -110,7 +119,8 @@ not a second working-out of the bill.
   reference, no member of staff, no line or table id.
 - Money is integer minor units, and a rate is words from an integer.
 - The invoice number is shown whole and may wrap; it is never shortened.
-- The guest's bundle is 51.7 KB gzipped of 60 (Phase 19 Task 20c).
+- The guest's bundle is 53.8 KB gzipped of 60 (Phase 19 Task 23b3a), and
+  that is what reaches a phone: the server sends it gzipped (GST-28, ADR-512).
 
 ## Reference
 
@@ -135,12 +145,12 @@ and every state with no receipt.
 **The second language** (`new-claude-design/mez Guest Ordering.dc.html`,
 G8; Phase 19 Task 20c, ADR-493). Taken: the invoice's number, seller and
 registration, the lines, the tax and how it was paid, in Geist with its
-own figures. Not taken: G8's "Paid. Thank you!" over a green tick, with
+own figures, and since Task 23b3a "Taxable value" (GST-27, ADR-512). Not
+taken: G8's "Paid. Thank you!" over a green tick, with
 the amount, the time and "Table 4 is settled" (a page opened weeks later
 by its e-bill link is no moment of paying, and the bill says the payment
 was received); its receipt in a monospace face (the guest loads Geist
-alone, ADR-397); "Taxable value" (the invoice says what the prices
-include, as the printed one does); a tip on the receipt (no tip is taken
+alone, ADR-397); a tip on the receipt (no tip is taken
 on the phone); and "Share the receipt" (a table's receipt is opened by
 the table's code, which is not the guest's to send; the e-bill link is
 the one to share, and is on the printed bill as a QR where the venue can

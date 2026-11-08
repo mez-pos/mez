@@ -1243,6 +1243,7 @@ export interface GuestReceiptResponse {
   lines: GuestReceiptLineResponse[];
   items: Money;
   discounts: Money;
+  taxable: Money;
   taxes: GuestBillTaxResponse[];
   tax_included: boolean;
   rounding: Money;

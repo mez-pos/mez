@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 )
 
@@ -29,8 +30,12 @@ const assetDir = "assets/"
 // Serving index.html for a missing .js would hand the browser HTML with a 200
 // and a MIME error in the console, which reads like a bundler problem and is
 // one of the more expensive ways to lose an afternoon.
+//
+// Its text files go gzipped to a browser that asks (GST-28, ADR-512), the
+// page with them, each copy made once.
 func (s *Server) spa(fsys fs.FS) http.Handler {
 	files := http.FileServerFS(fsys)
+	zipped := newGzipStore(fsys, s.log)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := requestedFile(r.URL.Path)
@@ -38,7 +43,7 @@ func (s *Server) spa(fsys fs.FS) http.Handler {
 			// The page itself, asked for by its mount or by name: served
 			// by serveIndex so that it carries the page headers, which a
 			// file server would not put on it.
-			s.serveIndex(w, r, fsys)
+			s.serveIndex(w, r, fsys, zipped)
 			return
 		}
 
@@ -49,6 +54,10 @@ func (s *Server) spa(fsys fs.FS) http.Handler {
 			if path.Ext(name) == ".webmanifest" {
 				w.Header().Set("Content-Type", manifestType)
 			}
+			if data := zipped.gzipFor(w, r, name); data != nil {
+				serveGzipped(w, r, name, data)
+				return
+			}
 			files.ServeHTTP(w, r)
 
 		case path.Ext(name) != "":
@@ -57,7 +66,7 @@ func (s *Server) spa(fsys fs.FS) http.Handler {
 
 		default:
 			// A route. Let the app deal with it.
-			s.serveIndex(w, r, fsys)
+			s.serveIndex(w, r, fsys, zipped)
 		}
 	})
 }
@@ -72,7 +81,7 @@ func requestedFile(urlPath string) string {
 	return name
 }
 
-func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request, fsys fs.FS) {
+func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request, fsys fs.FS, zipped *gzipStore) {
 	index, err := fs.ReadFile(fsys, indexFile)
 	if err != nil {
 		// Bundles are checked for index.html at startup, so this is a bundle
@@ -84,6 +93,12 @@ func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request, fsys fs.FS) 
 	setCacheControl(w, indexFile)
 	setPageSecurityHeaders(w)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	// The page goes gzipped as its files do, to a browser that asks.
+	if data := zipped.gzipFor(w, r, indexFile); data != nil {
+		w.Header().Set("Content-Encoding", "gzip")
+		index = data
+	}
+	w.Header().Set("Content-Length", strconv.Itoa(len(index)))
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(index); err != nil {
 		s.log.Debug("writing index failed", "error", err)

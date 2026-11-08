@@ -70,8 +70,11 @@ type guestReceiptResponse struct {
 	// Items, Discounts, Taxes, TaxIncluded and Total read as on the bill:
 	// Rounding is its cash rounding (zero for none), and Total the total
 	// as paid, with it, as the printed receipt's TOTAL (Phase 19 Task 15c).
-	Items       money.Amount                  `json:"items"`
-	Discounts   money.Amount                  `json:"discounts"`
+	Items     money.Amount `json:"items"`
+	Discounts money.Amount `json:"discounts"`
+	// Taxable is the invoice's taxable value, what its tax was worked out
+	// on: a tax invoice says it before the taxes (GST-27, ADR-512).
+	Taxable     money.Amount                  `json:"taxable"`
 	Taxes       []guestBillTaxResponse        `json:"taxes"`
 	TaxIncluded bool                          `json:"tax_included"`
 	Rounding    money.Amount                  `json:"rounding"`
@@ -135,7 +138,7 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 			FSSAI: rc.Seller.FSSAI,
 		},
 		Lines: make([]guestReceiptLineResponse, len(rc.Lines)), Taxes: make([]guestBillTaxResponse, len(rc.Taxes)),
-		Items: rc.Items, Discounts: rc.Discounts, TaxIncluded: rc.TaxIncluded, Rounding: rc.Rounding, Total: rc.Total,
+		Items: rc.Items, Discounts: rc.Discounts, Taxable: rc.Taxable, TaxIncluded: rc.TaxIncluded, Rounding: rc.Rounding, Total: rc.Total,
 		Payments: make([]guestReceiptPaymentResponse, len(rc.Payments)),
 		Credited: rc.Credited, Refunded: rc.Refunded,
 	}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { invoiceTitle, issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
+import { issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 describe("roundedTotal", () => {
   const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -24,16 +24,6 @@ describe("rateText", () => {
   ];
   it.each(cases)("%i is %s", (rate, want) => {
     expect(rateText(rate)).toBe(want);
-  });
-});
-
-describe("invoiceTitle", () => {
-  it("names the document the way its tax regime does", () => {
-    expect(invoiceTitle("gst_in")).toBe("Tax invoice");
-    expect(invoiceTitle("vat_uk")).toBe("VAT receipt");
-    expect(invoiceTitle("none")).toBe("Invoice");
-    // The composition scheme issues a bill of supply, not a tax invoice (ADR-401).
-    expect(invoiceTitle("gst_in_composition")).toBe("Bill of supply");
   });
 });
 

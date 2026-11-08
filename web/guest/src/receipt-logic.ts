@@ -6,7 +6,7 @@
 
 import { ApiError, isUnreachable } from "../../shared/api";
 import type { GuestReceiptResponse, PaymentMethod } from "../../shared/api-types";
-import { compositionProfile, registrationLabel } from "../../shared/tax-words";
+import { registrationLabel } from "../../shared/tax-words";
 import { venueDate, venueDateTime, venueTime } from "../../shared/venue-clock";
 import { clockText } from "../../shared/venue-text";
 import { rateText } from "../../shared/zreport/zreport-logic";
@@ -122,9 +122,9 @@ export function registrationName(seller: Pick<GuestReceiptResponse["seller"], "t
   return registrationLabel(seller.tax_profile ?? "") ?? "Tax registration";
 }
 
-/** What the venue issued: a bill of supply under the GST composition scheme (ADR-401), an invoice under any other. */
-export function documentName(seller: Pick<GuestReceiptResponse["seller"], "tax_profile">): string {
-  return seller.tax_profile === compositionProfile ? "Bill of supply" : "Invoice";
+/** A document's name inside a sentence: "tax invoice", "bill of supply", but "VAT receipt", whose capitals are a name's. */
+export function inSentence(title: string): string {
+  return /^[A-Z]{2}/.test(title) ? title : title.charAt(0).toLowerCase() + title.slice(1);
 }
 
 /** "Sat, 19 Sep 2026 · 10:24 AM", in the venue's own time and not the phone's. */
@@ -138,6 +138,12 @@ export function receiptRows(receipt: GuestReceiptResponse): BillRow[] {
   const count = receipt.lines.reduce((sum, l) => sum + l.qty, 0);
   const rows: BillRow[] = [{ label: `Items (${count})`, amount: receipt.items }];
   if (receipt.discounts.minor !== 0) rows.push({ label: "Discount", amount: receipt.discounts, minus: true });
+  // What the tax was worked out on, before the taxes, as a tax invoice says it (GST-27): explaining
+  // the total, as the taxes do, where the prices hold them. An older server sends none.
+  const taxable = receipt.taxable as GuestReceiptResponse["taxable"] | undefined;
+  if (receipt.taxes.length > 0 && taxable !== undefined) {
+    rows.push(receipt.tax_included ? { label: "Taxable value", amount: taxable, within: true } : { label: "Taxable value", amount: taxable });
+  }
   for (const t of receipt.taxes) {
     const name = `${t.name} (${rateText(t.rate)})`;
     rows.push(receipt.tax_included ? { label: `Includes ${name}`, amount: t.amount, within: true } : { label: name, amount: t.amount });

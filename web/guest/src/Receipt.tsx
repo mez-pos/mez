@@ -12,8 +12,8 @@ import { cx } from "../../shared/ui/cx";
 import { BackButton } from "./BackButton";
 import type { BillRow } from "./bill-logic";
 import { tableLabel } from "./Landing";
-import { declarationOf } from "../../shared/tax-words";
-import { documentName, issuedText, paidRows, problemWords, receiptProblem, receiptRows, registrationName, type ReceiptProblem } from "./receipt-logic";
+import { declarationOf, invoiceTitle } from "../../shared/tax-words";
+import { inSentence, issuedText, paidRows, problemWords, receiptProblem, receiptRows, registrationName, type ReceiptProblem } from "./receipt-logic";
 import { useReceipt, useReceiptByLink } from "./use-receipt";
 
 interface ReceiptProps {
@@ -96,7 +96,8 @@ function ReceiptScreen({ query, problem, onBack, place }: ReceiptScreenProps) {
 function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFor: "your table" | "your bill" }) {
   const issued = issuedText(receipt);
   const { seller } = receipt;
-  const document = documentName(seller);
+  // Named as the paper names it: a tax invoice at a GST venue (GST-27), a bill of supply under the composition scheme.
+  const document = invoiceTitle(seller.tax_profile ?? "");
   const declaration = declarationOf(seller.tax_profile ?? "");
   return (
     <>
@@ -153,7 +154,7 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
       </section>
 
       <p className="mt-4 text-center text-sm text-fg-3">
-        This is the {document.toLowerCase()} {seller.name} issued for {issuedFor}. To keep it, take a screenshot: this page is here for a few weeks.
+        This is the {inSentence(document)} {seller.name} issued for {issuedFor}. To keep it, take a screenshot: this page is here for a few weeks.
       </p>
     </>
   );

@@ -1170,7 +1170,7 @@ touches it builds that repository too.
       (two ink primaries on a cancelled order) is already fixed: since
       23b2a a card that offers its dishes back takes the screen's one
       primary (ADR-510).
-      - [ ] **23b3a - What reaches the phone, and its receipt (GST-28,
+      - [x] **23b3a - What reaches the phone, and its receipt (GST-28,
         GST-27).** The server keeps a gzipped copy of each app's `.js`,
         `.css`, `.html` and `.svg`, made once (`compress/gzip`, never per
         request), and sends it with `Content-Encoding: gzip` and `Vary:
@@ -1184,6 +1184,18 @@ touches it builds that repository too.
         `curl --compressed`: the guest's script and CSS on the wire against
         ADR-063's 60 KB. Walked: a GST venue's paid bill's receipt at
         390x844.
+        **Done 2026-11-08 (ADR-512).** `static_gzip.go`: each bundle's text
+        files listed once, each gzipped the first time a browser that takes
+        gzip asks, under its own once, and kept; `Vary: Accept-Encoding` on
+        both forms; fonts, pictures and what gzip cannot shrink as they are.
+        The guest's receipt carries `taxable`, the invoice's own figure, and
+        is named by `invoiceTitle`, moved to `shared/tax-words.ts`, as the
+        till's preview is: "Tax invoice", then "Taxable value" before the
+        taxes. Measured: the guest's page, script and CSS 55,221 bytes on the
+        wire, from 188,928; the till's script 77 KB of 238, the back
+        office's 83 of 261. Walked at a GST venue at 390x844 and 360x740:
+        "Tax invoice", "Taxable value ₹142.86" and CGST and SGST of ₹3.57
+        coming to ₹150.00. 53.8 KB of 60.
       - [ ] **23b3b - The guest's smaller findings (GST-16, GST-19, GST-21,
         GST-23, GST-31, GST-36).** The table's answer says whether it takes
         orders now (no shift open, the bill being settled), and the landing

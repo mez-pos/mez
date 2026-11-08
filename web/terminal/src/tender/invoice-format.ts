@@ -3,7 +3,7 @@
 // paid. Money goes through <Money>.
 
 import type { InvoicePrices, Money } from "../../../shared/api-types";
-import { compositionProfile, registrationLabel } from "../../../shared/tax-words";
+import { registrationLabel } from "../../../shared/tax-words";
 
 /**
  * The total as the bill was settled: the invoice's total with its cash
@@ -22,14 +22,6 @@ export function rateText(rate: number): string {
     .padStart(3, "0")
     .replace(/0+$/, "");
   return rest ? `${whole}.${rest}%` : `${whole}%`;
-}
-
-/** What the document is called under the venue's tax profile. */
-export function invoiceTitle(taxProfile: string): string {
-  if (taxProfile === "gst_in") return "Tax invoice";
-  if (taxProfile === compositionProfile) return "Bill of supply";
-  if (taxProfile === "vat_uk") return "VAT receipt";
-  return "Invoice";
 }
 
 /** What the seller's number is called on the slip, as the printed receipt calls it: "GSTIN" under GST and its composition scheme. */

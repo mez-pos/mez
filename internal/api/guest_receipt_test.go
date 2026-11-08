@@ -66,6 +66,10 @@ func TestGuestKeepsAReceipt(t *testing.T) {
 	if got.Total != bill.Total || got.Items != bill.Items || got.TaxIncluded != bill.TaxIncluded || len(got.Taxes) != len(bill.Taxes) {
 		t.Errorf("the receipt's money is not the bill's: %+v against %+v", got, bill)
 	}
+	// With no tax, what the tax would be worked out on is the whole bill.
+	if got.Taxable != bill.Total {
+		t.Errorf("taxable %v, want the untaxed bill's %v", got.Taxable, bill.Total)
+	}
 	if len(got.Payments) != 1 || got.Payments[0].Method != order.PaymentUPI || got.Payments[0].Amount != bill.Total {
 		t.Errorf("payments = %+v", got.Payments)
 	}
@@ -152,6 +156,60 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	}
 	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1Z5" || got.Seller.FSSAI != "11223344556677" {
 		t.Errorf("seller = %+v, want gst_in, its GSTIN and its FSSAI number", got.Seller)
+	}
+}
+
+// TestGuestReceiptSaysItsTaxableValue (GST-27): a tax invoice says what its
+// tax was worked out on, the invoice's own figure, and with each tax it
+// comes to the total, whether the prices hold the tax or it is added, with
+// a discount taken off the order. Where the tax is added, it is what the
+// dishes came to less the discount.
+func TestGuestReceiptSaysItsTaxableValue(t *testing.T) {
+	for _, pricing := range []string{"inclusive", "exclusive"} {
+		t.Run(pricing, func(t *testing.T) {
+			o := newOrderingWorld(t)
+			o.giveGST(t, pricing)
+			seated := o.seat(t)
+			decodeRound(t, o.place("k1", 2))
+			off := money.Amount{Minor: 5000, Currency: "INR"}
+			if _, err := o.orders.ApplyDiscount(context.Background(), counterStaff, seated.OrderID, svcorder.ApplyDiscount{
+				Scope: order.ScopeOrder, Kind: order.DiscountAmount, Amount: &off, Reason: "regular",
+			}); err != nil {
+				t.Fatal(err)
+			}
+			bill, _ := o.bill(t)
+			paid, err := o.orders.TenderPayment(context.Background(), counterStaff, seated.OrderID, svcorder.TenderPayment{
+				Method: order.PaymentUPI, Amount: bill.BalanceDue, Reference: "upi-ref-27",
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			rec := o.receipt(o.code, bill.Bill)
+			var got guestReceiptResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+				t.Fatalf("the receipt: %d %s", rec.Code, rec.Body)
+			}
+			inv, err := o.orders.Invoice(context.Background(), 1, seated.OrderID, paid.State.Invoices[0].Seq)
+			if err != nil || inv.Prices == nil {
+				t.Fatalf("the invoice: %+v, %v", inv, err)
+			}
+			if got.Taxable != inv.Prices.Taxable || got.Taxable.Minor <= 0 || len(got.Taxes) == 0 {
+				t.Fatalf("taxable %v with %d taxes, want the invoice's %v", got.Taxable, len(got.Taxes), inv.Prices.Taxable)
+			}
+			sum := got.Taxable.Minor
+			for _, c := range got.Taxes {
+				sum += c.Amount.Minor
+			}
+			if sum != got.Total.Minor || !strings.Contains(rec.Body.String(), `"taxable":`) {
+				t.Errorf("taxable %v and its taxes come to %d, the total is %v", got.Taxable, sum, got.Total)
+			}
+			if got.Discounts != off {
+				t.Errorf("discounts %v, want %v", got.Discounts, off)
+			}
+			if pricing == "exclusive" && got.Taxable.Minor != got.Items.Minor-got.Discounts.Minor {
+				t.Errorf("tax added: taxable %v, want items %v less %v", got.Taxable, got.Items, got.Discounts)
+			}
+		})
 	}
 }
 

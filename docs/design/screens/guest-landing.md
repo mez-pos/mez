@@ -86,7 +86,8 @@ left (G1; Phase 19 Task 20a, ADR-491).
   place for big moments" is the venue's to say, and it has nowhere to say it
   yet (GST-10).
 - The whole guest app is under 60 KB gzipped (`make build-web` fails over
-  it): no router, no icon pack, nothing from `shared/ui`'s index, only the
+  it), and the server sends it gzipped to a phone that asks, so that is
+  what crosses the network (GST-28, ADR-512): no router, no icon pack, nothing from `shared/ui`'s index, only the
   files it uses.
 - Fonts are `font-display: swap`: the text is there before the faces are.
   The guest loads Geist alone (`shared/fonts/guest.css`), 18 KB, preloaded

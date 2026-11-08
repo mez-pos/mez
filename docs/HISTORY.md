@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b2b: The bill after "I have paid"**, 2026-11-08
+(ADR-511, amending ADR-218 and ADR-241): GST-17, GST-18 and GST-35 fixed,
+which finishes 23b2. "Staff have been told you paid" holds only for the
+bill as it was told of (`PaidTold` against what is owed and the total;
+migration 00071 keeps the total); said again of a changed bill, the same
+notice is told again, keeping its place. Once told, Pay by UPI is the
+secondary. An order's own address says `bill_paid`: a table's order whose
+bill was paid says so under the kitchen's words, and the strip "Sent to
+the kitchen · Paid". The phone keeps the visit's bills, and the bill
+offers "See the receipt of your earlier bill". Walked offline.
+
 **Phase 19, Task 23b2a: Every order of a visit**, 2026-11-08 (ADR-510,
 amending ADR-213): GST-25, the guest's P1, fixed, with GST-26 and GST-30.
 The phone keeps every order it placed at the table this visit

@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The apps gzipped, and the guest's tax invoice** (ADR-512, Phase 19
+  Task 23b3a; 2026-11-08). Seen on a fresh build at a GST venue: with
+  `curl`, the guest's page, script and CSS 55,221 bytes on the wire with
+  gzip asked for, 188,928 without, each saying `Content-Encoding: gzip`
+  and `Vary: Accept-Encoding`, `--compressed` unpacking to the file; the
+  till's script 77 KB of 238, the back office's 83 of 261; the phone's
+  own fetches gzipped, its font as it is; a paid bill's receipt at
+  390x844 and 360x740, "Tax invoice", "Taxable value ₹142.86" and the two
+  taxes coming to ₹150.00. **Left as it is:** each gzipped copy is kept for
+  the life of the process (about 540 KB were every file of the three
+  asked for); no Brotli. **Not seen:** a phone through mez Cloud's relay (the
+  tunnel passes the phone's `Accept-Encoding` and the answer's headers as
+  they are; whether the relay does is `mez-cloud`'s); a receipt at an
+  exclusive-priced venue by eye (tested); a VAT venue's "VAT receipt".
 - **"I have paid" for the amount told, a paid table, the visit's bills**
   (ADR-511, Phase 19 Task 23b2b; 2026-11-08). Seen offline on a fresh demo
   venue at 390x844 and 360x740, the till driven through its API as the
@@ -80,10 +94,9 @@
   left a dead job the till counted as "Not printed" for good (23b1,
   ADR-508), and GST-25 (P1), a second order from one phone hid the
   first, so a dish the till declined was never told (23b2a, ADR-510),
-  with GST-26 and GST-30; GST-17, GST-18 and GST-35 (23b2b, ADR-511).
-  **Broken:** GST-28, the server sends every app's
-  files uncompressed: a phone gets 182 KB where the guest's budget counts
-  52 (23b3). SET-17, the wizard cannot be used under 640px wide, behind
+  with GST-26 and GST-30; GST-17, GST-18 and GST-35 (23b2b, ADR-511);
+  GST-28, the files sent uncompressed, and GST-27 (23b3a, ADR-512).
+  **Broken:** SET-17, the wizard cannot be used under 640px wide, behind
   the till's one line (23b4). BO-29, the items report calls tax-inclusive
   figures "before tax" (23b6). TECH-32, focus falls to the page when about
   45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-17, BO-20,

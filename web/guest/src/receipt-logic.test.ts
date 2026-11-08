@@ -6,6 +6,7 @@ import {
   KEEP_BILLS,
   billIdOf,
   billStorageKey,
+  inSentence,
   issuedText,
   mergeKept,
   paidRows,
@@ -16,7 +17,6 @@ import {
   receiptProblem,
   receiptRows,
   registrationName,
-  documentName,
   shownReceiptKey,
   withKept,
 } from "./receipt-logic";
@@ -36,6 +36,7 @@ const receipt: GuestReceiptResponse = {
   ],
   items: inr(56000),
   discounts: inr(0),
+  taxable: inr(56000),
   taxes: [
     { name: "CGST", rate: 2500, amount: inr(1400) },
     { name: "SGST", rate: 2500, amount: inr(1400) },
@@ -180,12 +181,6 @@ describe("the receipt in words", () => {
     expect(registrationName({ tax_profile: "sales_tax_us" })).toBe("Tax registration");
   });
 
-  it("calls a composition venue's bill a bill of supply, and every other an invoice (ADR-401)", () => {
-    expect(documentName({ tax_profile: "gst_in_composition" })).toBe("Bill of supply");
-    expect(documentName({ tax_profile: "gst_in" })).toBe("Invoice");
-    expect(documentName({})).toBe("Invoice");
-  });
-
   it("says when it was issued in the venue's time, whatever the phone's", () => {
     expect(issuedText(receipt)).toBe("Tue, 6 Oct 2026 · 1:00 PM");
     expect(issuedText({ issued_at: "not a time", time_zone: "Asia/Kolkata" })).toBe("");
@@ -193,14 +188,35 @@ describe("the receipt in words", () => {
   it("lists what the dishes come to and each tax, as the bill does", () => {
     expect(receiptRows(receipt)).toEqual([
       { label: "Items (3)", amount: inr(56000) },
+      { label: "Taxable value", amount: inr(56000) },
       { label: "CGST (2.5%)", amount: inr(1400) },
       { label: "SGST (2.5%)", amount: inr(1400) },
     ]);
   });
   it("says tax already in the prices as included, and shows a discount", () => {
-    const rows = receiptRows({ ...receipt, tax_included: true, discounts: inr(5000) });
+    // 560.00 of dishes holding 5% GST, 50.00 off: 510.00, of which 485.72 is what the tax is on.
+    const taxes = [
+      { name: "CGST", rate: 2500, amount: inr(1214) },
+      { name: "SGST", rate: 2500, amount: inr(1214) },
+    ];
+    const rows = receiptRows({ ...receipt, tax_included: true, discounts: inr(5000), taxable: inr(48572), taxes, total: inr(51000) });
     expect(rows[1]).toEqual({ label: "Discount", amount: inr(5000), minus: true });
-    expect(rows[2]).toEqual({ label: "Includes CGST (2.5%)", amount: inr(1400), within: true });
+    // Inside the prices, the taxable value explains the total as the taxes do.
+    expect(rows[2]).toEqual({ label: "Taxable value", amount: inr(48572), within: true });
+    expect(rows[3]).toEqual({ label: "Includes CGST (2.5%)", amount: inr(1214), within: true });
+  });
+  it("names the document in a sentence as words, keeping a name's capitals", () => {
+    expect(inSentence("Tax invoice")).toBe("tax invoice");
+    expect(inSentence("Bill of supply")).toBe("bill of supply");
+    expect(inSentence("Invoice")).toBe("invoice");
+    expect(inSentence("VAT receipt")).toBe("VAT receipt");
+  });
+  it("says the taxable value only where there is tax, as the paper does (GST-27)", () => {
+    expect(receiptRows({ ...receipt, taxes: [] }).map((r) => r.label)).toEqual(["Items (3)"]);
+  });
+  it("reads a receipt from a server that sends no taxable value", () => {
+    const { taxable: _t, ...older } = receipt;
+    expect(receiptRows(older as GuestReceiptResponse).map((r) => r.label)).toEqual(["Items (3)", "CGST (2.5%)", "SGST (2.5%)"]);
   });
   it("shows the cash rounding the bill was settled with, as the receipt does (ADR-459)", () => {
     expect(receiptRows({ ...receipt, rounding: inr(-25) }).at(-1)).toEqual({ label: "Round off", amount: inr(25), minus: true });
@@ -209,7 +225,7 @@ describe("the receipt in words", () => {
   });
   it("reads a receipt from a server that sends no rounding", () => {
     const { rounding: _r, ...older } = receipt;
-    expect(receiptRows(older as GuestReceiptResponse)).toHaveLength(3);
+    expect(receiptRows(older as GuestReceiptResponse)).toHaveLength(4);
   });
   it("says how it was paid, by method", () => {
     expect(paidRows(receipt)).toEqual([
