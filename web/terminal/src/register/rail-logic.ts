@@ -163,13 +163,20 @@ export function itemsText(lines: readonly Pick<LineResponse, "status">[] | undef
 
 /**
  * The one sentence under Pay (T04): why it is shut, or that a counter sale's
- * payment sends what is waiting (ADR-383), in the payment screen's own words.
- * Null when there is nothing to say: a table's order is sent from Send.
+ * payment sends what is waiting (ADR-383), every course of it, a later one
+ * named (ADR-509), in the payment screen's own words. `waiting` is what the
+ * payment sends (settlePlan), not what Send would. Null when there is
+ * nothing to say: a table's order is sent from Send.
  */
-export function payNote(order: Pick<OrderResponse, "channel" | "table_id"> | undefined, waiting: number, block: string | null): string | null {
+export function payNote(
+  order: Pick<OrderResponse, "channel" | "table_id"> | undefined,
+  waiting: number,
+  block: string | null,
+  held: readonly string[] = [],
+): string | null {
   if (block) return block;
   if (!order || !closesWhenPaid(order)) return null;
-  return unsentWords(waiting, true);
+  return unsentWords(waiting, true, held);
 }
 
 /** What a collapsed line says under its price (T04): "Sent 1:34 PM" quietly, "Not sent" in mustard, or "Ready" on the pass. */

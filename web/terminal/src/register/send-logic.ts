@@ -52,6 +52,27 @@ export function heldBack(order: OrderResponse | undefined): ReadonlySet<number> 
   return new Set(held.filter((l) => fired || course(l) !== lowest).map((l) => l.id));
 }
 
+/** What the payment that settles a counter sale sends (ADR-509). */
+export interface SettlePlan {
+  /** Every line still to go, every course: order.ToSettle. */
+  readonly lines: number;
+  /** The later courses among them, which a Send would leave for a fire, ascending. */
+  readonly held: readonly number[];
+}
+
+/**
+ * What the payment that settles a counter sale sends with it: every line
+ * still to go, whatever its course. The order closes with that payment, so a
+ * course left for a fire would never go (TILL-35); the till says so with
+ * the course's name, "Dessert included", from this.
+ */
+export function settlePlan(order: OrderResponse | undefined): SettlePlan {
+  const lines = (order?.lines ?? []).filter(pending);
+  const left = heldBack(order);
+  const held = [...new Set(lines.filter((l) => left.has(l.id)).map(course))].sort((a, b) => a - b);
+  return { lines: lines.length, held };
+}
+
 /**
  * The lines ready to take: their ticket bumped, on the pass (ADR-090), or
  * the dish itself done while its ticket is still being made (ADR-449). A

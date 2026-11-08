@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b1: Nothing the wizard tried stays an alarm**,
+2026-11-08 (ADR-508), SET-14: a print job can be let go, cancelled, a
+sixth state no screen counts as not printed (migration 00070). Cancel
+reaches a job given up on; retiring or moving a printer lets its test
+pages go; Retry takes the printer set up now; the till's pill counts
+receipts, tickets and Z-reports only. The wizard moves its one printer
+from address to address (SET-23); a Z-report copy with no printer is
+refused in words, and the till says there is no printer to print on
+(BO-30, TBS-28).
+
 **Phase 19, Task 23b: The audit again, the rest and the technical
 audit**, 2026-11-08 (ADR-507): the back office 29/40 (30 on 2026-11-01),
 the guest 29/40 (31), setup 29/40 (34), the technical audit 16/20 (17);

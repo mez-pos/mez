@@ -76,6 +76,41 @@ func ToSend(s State) []Payload {
 	return out
 }
 
+// ToSettle is what the payment that settles a counter sale appends before
+// the money (ADR-383, ADR-509): what Send would, and then every line still
+// unsent in a later course, a ticket a station and a course, ascending, with
+// no course fired for it. The order closes with that payment, so a course
+// left for a fire would never be sent: the guest has paid for a dessert no
+// station was told of (TILL-35). The ticket carries its course, which the
+// kitchen's chip names ("Dessert"), so a cook holds it until it is asked for.
+//
+// Nothing to send is an empty list; a settle sends what there is.
+func ToSettle(s State) []Payload {
+	out := ToSend(s)
+	going := map[int64]bool{0: true}
+	for _, c := range s.FiredCourses {
+		going[c] = true
+	}
+	if len(s.FiredCourses) == 0 {
+		if first, ok := firstWaiting(s); ok {
+			going[first] = true
+		}
+	}
+	var later []int64
+	for _, l := range s.Lines {
+		if !going[l.Course] && !slices.Contains(later, l.Course) {
+			later = append(later, l.Course)
+		}
+	}
+	slices.Sort(later)
+	for _, c := range later {
+		for _, t := range Tickets(s, c) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
 // firstWaiting is the lowest course with a line still to send.
 func firstWaiting(s State) (int64, bool) {
 	var first int64

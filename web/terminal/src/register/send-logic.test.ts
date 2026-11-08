@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
-import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines } from "./send-logic";
+import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines, settlePlan } from "./send-logic";
 
 const line = (id: number, course: number, extra: Partial<LineResponse> = {}): LineResponse =>
   ({ id, course, station: "kitchen", status: "active", sent: false, course_fired: false, ...extra }) as LineResponse;
@@ -200,5 +200,31 @@ describe("heldBack", () => {
   it("holds nothing in no course, nor without an order", () => {
     expect(heldBack(order([line(2, 0)])).size).toBe(0);
     expect(heldBack(undefined).size).toBe(0);
+  });
+});
+
+describe("settlePlan (TILL-35, ADR-509)", () => {
+  it("counts every line still to go, the later course among them", () => {
+    // Coffee in course 1 and a tart in course 2, nothing sent: Send takes the coffee alone.
+    const coffeeAndTart = order([line(2, 1, { station: "bar" }), line(3, 2)]);
+    expect(sendPlan(coffeeAndTart).waiting).toBe(1);
+    expect(settlePlan(coffeeAndTart)).toEqual({ lines: 2, held: [2] });
+  });
+
+  it("counts the later courses once each, ascending, after the first has gone", () => {
+    const o = order([line(2, 1, { sent: true, course_fired: true }), line(3, 3), line(4, 2), line(5, 3), line(6, 1, { course_fired: true })]);
+    expect(settlePlan(o)).toEqual({ lines: 4, held: [2, 3] });
+  });
+
+  it("names no course when Send would take everything", () => {
+    expect(settlePlan(order([line(2, 0), line(3, 2)]))).toEqual({ lines: 2, held: [] });
+  });
+
+  it("leaves out voided, sent and stationless lines, and an empty order", () => {
+    expect(settlePlan(order([line(2, 1, { sent: true, course_fired: true }), line(3, 2, { status: "voided" }), line(4, 2, { station: "" })]))).toEqual({
+      lines: 0,
+      held: [],
+    });
+    expect(settlePlan(undefined)).toEqual({ lines: 0, held: [] });
   });
 });

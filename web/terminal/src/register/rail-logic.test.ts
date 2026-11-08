@@ -217,6 +217,10 @@ describe("payNote", () => {
     expect(payNote(counter, 1, null)).toBe("1 item goes to the kitchen with the payment.");
     expect(payNote(counter, 3, null)).toBe("3 items go to the kitchen with the payment.");
   });
+  it("names a later course the payment sends with them (TILL-35, ADR-509)", () => {
+    expect(payNote(counter, 2, null, ["Dessert"])).toBe("2 items go to the kitchen with the payment, Dessert included.");
+    expect(payNote(table, 2, null, ["Dessert"])).toBeNull();
+  });
   it("says nothing when Pay sends nothing: a table's order, or nothing waiting", () => {
     expect(payNote(table, 2, null)).toBeNull();
     expect(payNote(counter, 0, null)).toBeNull();

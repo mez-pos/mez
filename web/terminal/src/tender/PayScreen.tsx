@@ -41,7 +41,8 @@ import { cx } from "../../../shared/ui/cx";
 import { PaySummary } from "./PaySummary";
 import { useUpright } from "../shell/widths";
 import { UnsentNote } from "./UnsentNote";
-import { sendPlan } from "../register/send-logic";
+import { courseNamer } from "../register/rail-logic";
+import { sendPlan, settlePlan } from "../register/send-logic";
 import { draftFor, nextShare, payerLabel, splitStale, type PaidShares, type SplitDraft } from "./split-logic";
 import { SplitPanel } from "./SplitPanel";
 import { ShareStrip, SplitShares } from "./SplitShares";
@@ -175,10 +176,19 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
 
   const paid = due <= 0;
   const step = payStep(paid, splitting);
-  // What the kitchen has not seen (TILL-1): a counter sale's waiting lines go
-  // with the payment that settles it (ADR-383); a table's need Send now.
+  // What the kitchen has not seen (TILL-1): a counter sale's lines go with
+  // the payment that settles it (ADR-383), every course, a later one named
+  // (TILL-35, ADR-509); a table's need Send now.
   const sentWithPayment = closesWhenPaid(order) && !paid;
-  const unsent = unsentWords(sendPlan(order).waiting, sentWithPayment);
+  const settle = settlePlan(order);
+  const courseName = courseNamer(tillMenu?.courses ?? []);
+  const unsent = sentWithPayment
+    ? unsentWords(
+        settle.lines,
+        true,
+        settle.held.map((c) => courseName(c) ?? `Course ${c}`),
+      )
+    : unsentWords(sendPlan(order).waiting, false);
   const sendNow = () => {
     setSending(true);
     setError(null);

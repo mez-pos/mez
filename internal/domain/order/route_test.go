@@ -112,6 +112,97 @@ func TestToSend(t *testing.T) {
 	})
 }
 
+// TestToSettle (TILL-35, ADR-509): the payment that settles a counter sale
+// sends every line still unsent, every course, since the order closes with
+// it and a course left for a fire would never go. What Send would comes
+// first, then each later course's tickets, ascending, with no course fired
+// for them: the ticket's course is the kitchen's word to hold it.
+func TestToSettle(t *testing.T) {
+	tart := routed("Lemon tart", "kitchen", 2)
+	tests := []struct {
+		name   string
+		events []Payload
+		want   []Payload
+	}{
+		{
+			name:   "coffee and a tart, nothing sent: course 1 fired, the tart sent after it",
+			events: []Payload{opened(), routed("Filter coffee", "bar", 1), tart},
+			want: []Payload{
+				CourseFired{Course: 1},
+				TicketSent{Station: "bar", LineIDs: []int64{2}},
+				TicketSent{Station: "kitchen", LineIDs: []int64{3}},
+			},
+		},
+		{
+			name:   "the coffee sent already: the tart alone",
+			events: []Payload{opened(), routed("Filter coffee", "bar", 1), tart, CourseFired{Course: 1}, TicketSent{Station: "bar", LineIDs: []int64{2}}},
+			want:   []Payload{TicketSent{Station: "kitchen", LineIDs: []int64{3}}},
+		},
+		{
+			name: "two later courses: a ticket a station and a course, ascending",
+			events: []Payload{
+				opened(),
+				routed("Kulfi", "kitchen", 3),  // 2
+				routed("Samosa", "kitchen", 1), // 3
+				routed("Dal", "kitchen", 2),    // 4
+				routed("Lassi", "bar", 3),      // 5
+				routed("Paneer", "kitchen", 2), // 6
+				CourseFired{Course: 1},
+				TicketSent{Station: "kitchen", LineIDs: []int64{3}},
+			},
+			want: []Payload{
+				TicketSent{Station: "kitchen", LineIDs: []int64{4, 6}},
+				TicketSent{Station: "kitchen", LineIDs: []int64{2}},
+				TicketSent{Station: "bar", LineIDs: []int64{5}},
+			},
+		},
+		{
+			name:   "a line in no course and a later course: the first waiting course is fired, as Send does",
+			events: []Payload{opened(), routed("Water", "bar", 0), routed("Soup", "kitchen", 2), routed("Kulfi", "kitchen", 3)},
+			want: []Payload{
+				TicketSent{Station: "bar", LineIDs: []int64{2}},
+				CourseFired{Course: 2},
+				TicketSent{Station: "kitchen", LineIDs: []int64{3}},
+				TicketSent{Station: "kitchen", LineIDs: []int64{4}},
+			},
+		},
+		{
+			name: "a later dish voided, or with no station, is not sent",
+			events: []Payload{
+				opened(), routed("Filter coffee", "bar", 1), tart, routed("Gift card", "", 2),
+				LineVoided{LineID: 3, ReasonCode: "wrong_item", AuthorisedBy: 1},
+			},
+			want: []Payload{CourseFired{Course: 1}, TicketSent{Station: "bar", LineIDs: []int64{2}}},
+		},
+		{
+			name:   "everything sent: nothing",
+			events: []Payload{opened(), routed("Filter coffee", "bar", 1), CourseFired{Course: 1}, TicketSent{Station: "bar", LineIDs: []int64{2}}},
+		},
+		{
+			name:   "a later course alone, nothing fired: Send's first waiting course",
+			events: []Payload{opened(), tart},
+			want:   []Payload{CourseFired{Course: 2}, TicketSent{Station: "kitchen", LineIDs: []int64{2}}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := mustProject(t, tt.events...)
+			got := ToSettle(s)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("= %+v, want %+v", got, tt.want)
+			}
+			// Applied, it leaves nothing paid for unsent: every live line
+			// with a station has gone.
+			after := mustProject(t, append(append([]Payload{}, tt.events...), got...)...)
+			for _, l := range after.Lines {
+				if l.Status != LineStatusVoided && l.Station != "" && !l.Sent {
+					t.Errorf("line %d (%s, course %d) is still unsent", l.ID, l.Name, l.Course)
+				}
+			}
+		})
+	}
+}
+
 func TestHeld(t *testing.T) {
 	mains := []HeldCourse{{Course: 2, LineIDs: []int64{4, 8}}}
 	tests := []struct {

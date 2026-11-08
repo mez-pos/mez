@@ -982,7 +982,7 @@ touches it builds that repository too.
     8). 40 new entries: **TILL-35, a P0**, KDS-27 a P1, 14 P2, 24 P3; of
     the earlier 41, 16 fixed, 13 partly, 12 open. Two results hold the
     phase open, so their fixes come before 23b:
-    - [ ] **23a1 - Nothing paid goes unsent, a held course either
+    - [x] **23a1 - Nothing paid goes unsent, a held course either
       (TILL-35, P0).** A counter sale with a later course (every demo
       cake is Dessert) closes on its payment with that dish unsent and no
       way to fire it: the settle sends what Send would and closes
@@ -995,6 +995,15 @@ touches it builds that repository too.
       Domain tests for the send, the till's count tested; an ADR that
       amends ADR-383. Walked: coffee and a tart paid in cash, the tart on
       the kitchen as DESSERT, the order closed.
+      **Done 2026-11-08 (ADR-509).** `order.ToSettle`: what Send would,
+      then each later course's lines, a ticket a station and a course,
+      ascending, with no course fired (nobody asked for it yet; the
+      ticket's course is the kitchen's chip). The till counts and names
+      it from `settlePlan`, under Pay and on the payment screen: "2 items
+      go to the kitchen with the payment, Dessert included." Send is as
+      it was. Walked on the demo venue: coffee and a Lemon tart paid in
+      cash, the order closed, both sent, the tart alone on the Kitchen
+      station's card as NEW and DESSERT.
     - [x] **23a2 - The kitchen holds two tickets a column at 768 (KDS-27,
       P1).** The kitchen scores below its 2026-11-01 28. The card's own
       bottom margin goes into the flow's gap (TicketFlow.tsx:201), and the

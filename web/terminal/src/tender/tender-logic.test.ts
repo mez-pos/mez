@@ -412,4 +412,13 @@ describe("unsentWords", () => {
   it.each(cases)("$waiting waiting, sent with the payment $sentWithPayment", ({ waiting, sentWithPayment, words }) => {
     expect(unsentWords(waiting, sentWithPayment)).toBe(words);
   });
+
+  it("names the later courses a counter sale's payment sends (TILL-35, ADR-509)", () => {
+    expect(unsentWords(2, true, ["Dessert"])).toBe("2 items go to the kitchen with the payment, Dessert included.");
+    expect(unsentWords(1, true, ["Dessert"])).toBe("1 item goes to the kitchen with the payment, Dessert included.");
+    expect(unsentWords(4, true, ["Mains", "Dessert"])).toBe("4 items go to the kitchen with the payment, Mains and Dessert included.");
+    expect(unsentWords(5, true, ["Starters", "Mains", "Dessert"])).toBe("5 items go to the kitchen with the payment, Starters, Mains and Dessert included.");
+    // A table's are not sent by the payment: no course is named there.
+    expect(unsentWords(2, false, ["Dessert"])).toBe("2 items have not gone to the kitchen.");
+  });
 });

@@ -389,9 +389,10 @@ func waiting(s order.State, station string) []int64 {
 // number is allocated with the payment that earned it, or not at all.
 //
 // On a sale rung up at the counter with no table, that tender also sends
-// whatever is still waiting to its stations, before the money, and closes
-// the order after the invoice (ADR-383): a paid counter sale always reaches
-// the kitchen, and never reads "open" because nobody tapped New Order.
+// every line still unsent to its stations, every course, before the money,
+// and closes the order after the invoice (ADR-383, ADR-509): a paid counter
+// sale always reaches the kitchen, a dessert in a later course too, and
+// never reads "open" because nobody tapped New Order.
 func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, cmd TenderPayment) (Result, error) {
 	return s.run(ctx, meta, orderID, "tender_payment", cmd, func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
 		tip := cmd.Tip
@@ -418,9 +419,11 @@ func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, c
 		if !closesWhenPaid(tx.State) {
 			return []order.Payload{tendered, inv}, nil
 		}
-		// What Send would append, then the money, the number and the close:
-		// the kitchen's tickets print and the stock is taken with them.
-		out := order.ToSend(tx.State)
+		// Every line still unsent, then the money, the number and the close:
+		// the kitchen's tickets print and the stock is taken with them. Not
+		// only what Send would: a later course left for a fire would never
+		// go, since a closed order takes none (TILL-35, ADR-509).
+		out := order.ToSettle(tx.State)
 		return append(out, tendered, inv, order.OrderClosed{ClosedBy: meta.ActorID}), nil
 	})
 }

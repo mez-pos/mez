@@ -25,7 +25,7 @@ import { cx } from "../../../shared/ui/cx";
 import { OrderTotals } from "./OrderTotals";
 import { amountOwed, itemsText, payNote } from "./rail-logic";
 import type { SendPlan } from "./send-logic";
-import { sendLabel } from "./send-logic";
+import { sendLabel, settlePlan } from "./send-logic";
 
 interface RailFooterProps {
   order: OrderResponse | undefined;
@@ -48,6 +48,8 @@ interface RailFooterProps {
   onRemoveDiscount?: (discount: DiscountResponse) => void;
   /** Below 900px: the foot is the screen's bar, and this is the order it opens. */
   summary?: RailSummary;
+  /** A course's name ("Dessert"), for what a counter sale's payment sends with it (ADR-509). */
+  courseName?: ((course: number | undefined) => string | null) | undefined;
 }
 
 /** The order the bar stands for, and how to open it (Task 22b2). */
@@ -70,7 +72,22 @@ const barRow = "flex gap-tap-gap";
 const save = "shrink-0 px-4 2xl:px-5";
 
 export function RailFooter(props: RailFooterProps) {
-  const { order, currency, sendPlan, chargeBlock, chargeLabel, onSend, onPrint, printBlock, onSave, onPay, waiter = false, onRemoveDiscount, summary } = props;
+  const {
+    order,
+    currency,
+    sendPlan,
+    chargeBlock,
+    chargeLabel,
+    onSend,
+    onPrint,
+    printBlock,
+    onSave,
+    onPay,
+    waiter = false,
+    onRemoveDiscount,
+    summary,
+    courseName,
+  } = props;
   const totalsProps = { order, currency, fold: true, ...(onRemoveDiscount ? { onRemoveDiscount } : {}) };
   // The bar and the sheet's own foot can both be in the page: each its own id.
   const noteId = useId();
@@ -81,7 +98,10 @@ export function RailFooter(props: RailFooterProps) {
   const owed = amountOwed(order?.totals, currency);
   const waiting = live && !held ? sendPlan.waiting : 0;
   const charging = chargeLabel === "Pay";
-  const note = payNote(order, waiting, order ? chargeBlock : null);
+  // A counter sale's payment sends every line still to go, a later course too (TILL-35, ADR-509).
+  const settle = settlePlan(order);
+  const laterCourses = settle.held.map((c) => courseName?.(c) ?? `Course ${c}`);
+  const note = payNote(order, live && !held ? settle.lines : 0, order ? chargeBlock : null, laterCourses);
 
   if (waiter) {
     return (

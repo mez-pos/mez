@@ -123,7 +123,9 @@ menu is T04's: name-and-price tiles, one target each.
     waiting, shut, so Pay never moves under a thumb. Under them one sentence
     in quiet 13px: why Pay is shut ("Nothing to pay yet.", "Resume this
     order to pay it."), or, on a counter sale with lines waiting, "3 items
-    go to the kitchen with the payment." (ADR-383). Save is under the "..."
+    go to the kitchen with the payment." (ADR-383): every line still to go,
+    every course, a later one named, "2 items go to the kitchen with the
+    payment, Dessert included." (ADR-509). Save is under the "..."
     as **Save for later**. A waiter's foot is **Save** and **Send to
     kitchen**; the waiter prints the bill from Bill and pay.
 

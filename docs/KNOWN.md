@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A counter sale's dessert goes with its payment** (ADR-509, Phase 19
+  Task 23a1; 2026-11-08). Seen on the demo venue at 1366x768: Filter
+  coffee and a Lemon tart, the words under Pay and on the payment screen,
+  paid in cash, the order closed, the tart on the Kitchen station as
+  DESSERT. **Left as it is:** the dessert reaches the kitchen at the
+  payment, before the guest has had the coffee; the cook holds it by its
+  chip. "2 items" counts lines, not dishes (TILL-39). **Not seen:** a
+  printed KOT for the later course (it says COURSE 2), a split or part
+  payment that settles last, a counter sale with three courses, the till
+  upright.
 - **A print job let go: cancelled** (ADR-508, Phase 19 Task 23b1;
   2026-11-08). Seen offline on an empty server: the wizard's two test
   pages at addresses that did not answer, one "Receipt printer" moved
@@ -59,10 +69,11 @@
   voided whole while picked, the expo on the till.
 - **The audit again: the till, the tables and the kitchen** (ADR-505,
   Phase 19 Task 23a; 2026-11-08). The record is
-  `docs/design/ui-audit-2026-10-31.md`, "Re-run, 2026-11-07". **Broken:**
+  `docs/design/ui-audit-2026-10-31.md`, "Re-run, 2026-11-07". **Mended:**
   TILL-35 (P0), a counter sale with a dish of a later course (every demo
-  cake) is paid and closed with that dish never sent, in v0.2.0-beta.2
-  too (23a1). **Mended:** KDS-27 (P1), at 768 tall the kitchen held one
+  cake) was paid and closed with that dish never sent: fixed in 23a1
+  (ADR-509), **still in v0.2.0-beta.2** until a release carries it.
+  KDS-27 (P1), at 768 tall the kitchen held one
   ticket a column, 4 at 1366; 8 since 23a2 (ADR-506, the entry above). **Open from earlier
   runs:** TILL-25 and TILL-26 with TBS-21 (the discount keyed from the
   right, the approval sheet), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,

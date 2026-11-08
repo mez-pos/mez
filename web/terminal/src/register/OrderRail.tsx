@@ -162,6 +162,7 @@ export function OrderRail(props: OrderRailProps) {
     printBlock: billBlock(order, ticket.pending.length, bill.printing),
     onPay,
     waiter,
+    courseName,
   };
 
   const rail = (

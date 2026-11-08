@@ -50,20 +50,18 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b1: Nothing the wizard tried stays an alarm**,
-2026-11-08 (ADR-508), SET-14, the first of 23b's P1s. A print job can be
-let go: **cancelled**, a sixth state no screen counts as not printed,
-gone from the list after two hours (migration 00070 rebuilds
-`print_jobs` and lets go what venues already carry). Cancel reaches a
-job given up on; retiring a printer lets its test pages go, moving it
-too; Retry takes the printer set up now; the till's "Not printed" counts
-receipts, tickets and Z-reports only. The wizard moves its one printer
-from address to address (SET-23). A Z-report copy with no printer is
-refused in words, and the till says there is no printer to print a
-credit note or a close on (`receipt_printer`, BO-30, TBS-28). Walked
-offline on an empty server. Before it, **Task 23b** (ADR-507): the back
-office, the guest, setup and the technical audit all below their
-2026-11-01 scores; **TILL-35, Task 23a's P0, is still open** (23a1).
+**Phase 19, Task 23a1: Nothing paid goes unsent, a held course either**,
+2026-11-08 (ADR-509, amending ADR-383): **TILL-35, the P0, is fixed.**
+The payment that settles a counter sale sends every line still unsent,
+every course (`order.ToSettle`): what Send would, then each later
+course's lines on tickets of their own, with no course fired, so the
+kitchen's chip reads DESSERT and the cook holds it. The till counts and
+names it from the same rule: "2 items go to the kitchen with the
+payment, Dessert included." Walked: coffee and a Lemon tart paid in
+cash, the order closed, the tart on the Kitchen station as DESSERT.
+Before it, **Task 23b1** (ADR-508): a print job can be let go,
+cancelled, and the wizard's failed test pages no longer light the till's
+"Not printed" (SET-14).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -78,25 +76,22 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23a1: Nothing paid goes unsent, a held
-course either (TILL-35, P0).** `order.ToSend` leaves a later course for
-a fire; ADR-383's settle of a counter sale sends that and closes, so the
-course is never sent. The settle of a counter sale sends every unsent
-line, every course; the till counts and names what goes from the same
-rule; domain tests; an ADR amending ADR-383; walked with coffee and a
-tart paid in cash. 23a2 (the kitchen at 768) and 23b (the audit of the
-rest) are done, and 23b1 (SET-14). Then **23b2 to 23b8**, the fixes 23b
-found (ADR-507), the other P1 first: 23b2 the guest's every order
-(GST-25); then what reaches the
+alongside: **Phase 19, Task 23b2: The guest follows every order it
+placed (GST-25, P1).** The phone keeps each order of a visit, not the
+last, so a dish the till declined is told; with GST-26, GST-17, GST-18,
+GST-30 and GST-35 (the phase file). 23a (with 23a1 and 23a2) and 23b
+(with 23b1) are done. Then **23b3 to 23b8**, the rest 23b found
+(ADR-507): what reaches the
 guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
 23b5), the back office (23b6, 23b7) and the kit (23b8), each surface's
 last part walking it again to its 2026-11-01 score. Then 23c
 `DESIGN.md`, 23d the README and the "Done when".
 
 **Before the venue installs v0.2.0-beta.2, the human should know:**
-TILL-35 is in it. A counter sale with a cake (any dish in a later course)
-loses the cake unless the course is fired from "..." before Pay (read in
-the code, not walked).
+TILL-35 is in it (fixed on main by 23a1, ADR-509, not released). A
+counter sale with a cake (any dish in a later course) loses the cake
+unless the course is fired from "..." before Pay. A release from main
+carries the fix; cutting one is the human's.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -374,4 +369,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1, a P0, next, then 23b2 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 next, then 23b3 to 23b8)

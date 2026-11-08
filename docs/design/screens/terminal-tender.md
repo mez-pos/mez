@@ -188,8 +188,10 @@ columns scroll above the foot.
   has nothing to scroll and Next order is in view.
 - **Lines the kitchen has not seen** (TILL-1, ADR-383), over Select payment
   method: on a counter sale with no table a quiet line, "2 items go to the
-  kitchen with the payment"; on a table's ticket a warning in the warning
-  tint, "2 items have not gone to the kitchen", with **Send now** (48px).
+  kitchen with the payment", counting every line still to go, every course,
+  and naming a later one, "Dessert included" (TILL-35, ADR-509); on a
+  table's ticket a warning in the warning tint, "2 items have not gone to
+  the kitchen", with **Send now** (48px).
 
 ### Upright, below 900px
 
@@ -285,7 +287,7 @@ At 900px and wider nothing changes.
 | Complete split | Fixes the shares | | Collect on each column; Guest 1's is next |
 | Collect on a column | The payment tab for that share | | Paid: the column says how, Collected, and the next is in ink; the bar moves |
 | Change the split | Drops the split | | The whole balance again, on Equally once anything is paid |
-| The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends what waits and closes it (ADR-383) | `invoice.issued`; on a counter sale `ticket.sent`, `order.closed` too | The paid screen |
+| The balance reaches zero | The settling payment issues the invoice; on a counter sale it also sends every line still unsent, every course, and closes it (ADR-383, ADR-509) | `invoice.issued`; on a counter sale `ticket.sent` (a later course's with no `course.fired`), `order.closed` too | The paid screen |
 | Print (the receipt, venue prints on asking) | Prints the original receipt, once | `receipt.printed` | Print a copy takes its place. No receipt printer: "There is no printer set up for this..." and nothing recorded |
 | Print a copy | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
 | Send the e-bill | Shows the e-bill's QR and address in a sheet, drawn by the server; stops the countdown | | The guest's phone opens the receipt (ADR-460). Done, or a minute, closes it. None to show: "There is no e-bill to show for this bill. Print the receipt instead." and no Try again |

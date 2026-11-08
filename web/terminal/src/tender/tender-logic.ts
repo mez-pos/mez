@@ -264,15 +264,26 @@ export function closesWhenPaid(order: Pick<OrderResponse, "channel" | "table_id"
 
 /**
  * What the payment screen says of lines the kitchen has not seen (TILL-1):
- * on a counter sale they go with the payment; on a table's ticket they have
- * not gone, and Send now is beside the words.
+ * on a counter sale they go with the payment, a later course named among
+ * them ("Dessert included"), since it goes too and the kitchen holds it by
+ * its course (ADR-509); on a table's ticket they have not gone, and Send now
+ * is beside the words.
  */
-export function unsentWords(waiting: number, sentWithPayment: boolean): string | null {
+export function unsentWords(waiting: number, sentWithPayment: boolean, held: readonly string[] = []): string | null {
   if (waiting <= 0) return null;
   const one = waiting === 1;
   const items = one ? "1 item" : `${waiting} items`;
-  if (sentWithPayment) return `${items} ${one ? "goes" : "go"} to the kitchen with the payment.`;
+  if (sentWithPayment) {
+    const named = held.length === 0 ? "" : `, ${andList(held)} included`;
+    return `${items} ${one ? "goes" : "go"} to the kitchen with the payment${named}.`;
+  }
   return `${items} ${one ? "has" : "have"} not gone to the kitchen.`;
+}
+
+/** "Dessert", "Mains and Dessert", "Starters, Mains and Dessert". */
+function andList(words: readonly string[]): string {
+  if (words.length < 2) return words.join("");
+  return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
 /**

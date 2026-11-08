@@ -98,6 +98,68 @@ func TestTheSettlingPaymentOfACounterSale(t *testing.T) {
 	}
 }
 
+// TestACounterSaleSendsItsDessertWithThePayment (TILL-35, ADR-509): coffee
+// in course 1 and a tart in course 2, as the demo menu has them. Send takes
+// the coffee and leaves the tart for a fire, which a closed order cannot
+// take, so the payment that settles the sale sends the tart too: before the
+// money, on a ticket of its own that names its course, with no course fired.
+func TestACounterSaleSendsItsDessertWithThePayment(t *testing.T) {
+	ctx := context.Background()
+	coffee1 := AddLine{ItemID: 2, Name: "Filter coffee", Qty: 1, UnitPrice: inr(4000), Station: "bar", Course: 1, TaxRate: 5000, HSN: "996331"}
+	tart := AddLine{ItemID: 3, Name: "Lemon tart", Qty: 1, UnitPrice: inr(19000), Station: "kitchen", Course: 2, TaxRate: 5000, HSN: "996331"}
+	tests := []struct {
+		name string
+		send bool
+		sent []string
+	}{
+		{name: "never sent: the coffee and the tart go with the payment", sent: []string{"bar", "kitchen"}},
+		{name: "the coffee sent first: the tart goes with the payment", send: true, sent: []string{"kitchen"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _, _ := newService(t)
+			id := takeaway(t, s).OrderID
+			must(t)(s.AddLine(ctx, cashier(""), id, coffee1))
+			res := must(t)(s.AddLine(ctx, cashier(""), id, tart))
+			if tt.send {
+				res = must(t)(s.Send(ctx, cashier(""), id))
+				if got := sentTo(res); !slices.Equal(got, []string{"bar"}) {
+					t.Fatalf("Send sent to %v: the tart should wait for its course", got)
+				}
+			}
+
+			paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: res.State.Totals.BalanceDue}))
+
+			if paid.State.Status != order.StatusClosed {
+				t.Fatalf("status %s, events %v: want it closed", paid.State.Status, kinds(paid))
+			}
+			if got := sentTo(paid); !slices.Equal(got, tt.sent) {
+				t.Errorf("sent to %v, want %v", got, tt.sent)
+			}
+			for _, l := range paid.State.Lines {
+				if !l.Sent {
+					t.Errorf("line %d (%s, course %d) was paid for and never sent", l.ID, l.Name, l.Course)
+				}
+			}
+			// The tart's ticket names its course and is the kitchen's alone;
+			// course 2 is sent, never fired: nobody asked for it yet.
+			for _, e := range paid.Events {
+				if pl, ok := e.Payload.(order.CourseFired); ok && pl.Course == 2 {
+					t.Errorf("course 2 fired by the payment: %v", kinds(paid))
+				}
+			}
+			last := paid.State.Tickets[len(paid.State.Tickets)-1]
+			if last.Station != "kitchen" || len(last.LineIDs) != 1 || paid.State.Lines[len(paid.State.Lines)-1].ID != last.LineIDs[0] {
+				t.Errorf("the tart's ticket = %+v", last)
+			}
+			got := kinds(paid)
+			if i := slices.Index(got, order.TypePaymentTendered); i < 0 || slices.Contains(got[i:], order.TypeTicketSent) {
+				t.Errorf("events %v: the tickets must come before the payment", got)
+			}
+		})
+	}
+}
+
 // TestClosingACounterSaleItsPaymentClosedIsDone: New Order on a till still
 // running the code from before ADR-383 closes after paying. The order is
 // closed already, so the close is answered as done, and appends nothing.
