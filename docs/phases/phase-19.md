@@ -1021,7 +1021,7 @@ touches it builds that repository too.
       found KDS-38, a P1 of this part's own (Enter after a pick left the
       board readied another ticket), fixed and walked here; KDS-39, the
       fit's lack of slack under any band, is a P2 for later.
-  - [ ] **23b - The rest and the technical audit.** The back office (every
+  - [x] **23b - The rest and the technical audit.** The back office (every
     screen and dialog, and the phone drawer at 390x844), the guest
     (390x844 and 360x740, its order and bill calls answered by
     `page.route` as 20b did) and the setup wizard (an empty data
@@ -1034,6 +1034,90 @@ touches it builds that repository too.
     A surface below its 2026-11-01 score, or either P0 open again, holds
     the phase open: its fix is split in here as parts of their own,
     before 23c.
+    **Walked 2026-11-08 (ADR-507).** The back office 29/40 (30 before),
+    the guest 29/40 (31), setup 29/40 (34), the technical audit 16/20
+    (17): **all four below**, so all four hold the phase open. Four
+    reviewers at once, 672 screenshots, 15 rendered scans. 48 new
+    entries: 2 P1 (SET-14, GST-25), 19 P2, 27 P3; of the earlier 33, 9
+    fixed, 2 partly, 22 open. With 23a's, of the 2026-11-01 run's 74: 25
+    fixed, 16 partly, 33 open; 93 new, 1 P0, 4 P1 (two fixed in 23a2),
+    34 P2, 54 P3. The fixes, the P1s first; each surface's last part
+    walks it again and scores it by the same rubric, under the audit's
+    23b heading:
+    - [ ] **23b1 - Nothing the wizard tried stays an alarm (SET-14, P1).**
+      A printer retired takes its unprinted jobs with it, and a job given
+      up on can be cleared by a person, on the till's queue and the back
+      office's, so a red "Not printed" means a receipt or a ticket a
+      person must see to; the wizard's tries at a test page reuse the one
+      printer they made, not "Receipt printer 2" and "3" (SET-23); a
+      retired printer's last print does not read RETRYING (BO-42); Print a
+      copy, a credit note and a Z-report with no printer say there is
+      none to print on (BO-30, TBS-28). Tests for the queue's rules and
+      the till's count. Walked: two test pages that do not answer, then
+      Continue without it, and the till opens with no "Not printed".
+    - [ ] **23b2 - The guest follows every order it placed (GST-25, P1).**
+      The phone keeps each order of this visit, not the last: the strip
+      and the order screen say each one's answer (a dish declined among
+      dishes accepted, with Put these back), and each is asked after until
+      it is done; the cart is shut while it is being placed (GST-26); "I
+      have paid" is let go once the bill grows or a payment lands, and Pay
+      by UPI stops being the primary after it (GST-17); a paid table reads
+      paid, not "You pay when you are ready to leave" (GST-18); a lost
+      order offers its dishes back (GST-30); the paid bill's receipt stays
+      after a new order (GST-35). Logic tests; the bundle under 60 KB.
+      Walked as 23b did: two orders from one phone, the first declined.
+    - [ ] **23b3 - What reaches the guest's phone (GST-28, GST-27).** The
+      server sends a gzipped copy of each app's `.js`, `.css` and
+      `.html` to a browser that asks for one (`compress/gzip`, made once,
+      never per request), so what reaches a phone is what ADR-063's 60 KB
+      counts; tested in `internal/api`. At a GST venue the guest's
+      receipt is a tax invoice with its taxable value, as the paper is,
+      the response carrying the figure. With GST-16 (a table that cannot
+      order says so on the landing), GST-19, GST-21, GST-23, GST-29,
+      GST-31 and GST-36. The guest walked again at 390x844 and 360x740 and
+      scored: 31 or more.
+    - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
+      `/setup` is let through the one line and walked at 390x844 and
+      844x390; the sticky foot has an edge, and a step's last fields are
+      not left under it (the taxes step's Menu prices, the venue step's
+      Currency and Time zone); the test page's outcome lands above the
+      foot with the focus on it (SET-10, SET-20); a notice is a card of
+      its own height (SET-13); the step rounds, "I had mez before" and
+      "Search again" 44px (SET-22).
+    - [ ] **23b5 - The wizard's words and its second tab (SET-15, SET-16).**
+      The invoice prefix saved as it is shown, in capitals, by the
+      server's rule and tested; a second tab once the venue is made is
+      told it is set up and offered Pair this device (whether a venue
+      exists asked before the spent token, tested in `internal/api`);
+      SET-11, SET-12 (the GSTIN's message says what is wrong; an address
+      not on this network says so), SET-19, SET-21, SET-24, SET-25. The
+      wizard walked again at the five sizes, 390x844 and offline, and
+      scored: 34 or more.
+    - [ ] **23b6 - The back office's words and guards (BO-29, BO-31).**
+      "Net sales" said as it is where the tax is in the price (BO-29);
+      Retire on a printer confirms, and says what it was printing (BO-31);
+      a role's switches held on leaving (BO-20); Add item's refusal in
+      view and focused, the HSN rule in its hint, an empty Add a person
+      flagged in full (BO-28, BO-25); the names one (BO-17, BO-24), the
+      daily number or the date where `shf_` shows (BO-22); the pairing's
+      port the server's (BO-37); BO-38, BO-39, BO-41.
+    - [ ] **23b7 - The owner's phone (BO-32 to BO-36).** At 390x844 the
+      range picker inside the screen (BO-32), the floor plan with the
+      shared edge shade (BO-33), Settings' receipt fields inside their
+      card (BO-34), the sign-in's pad in reach of a pick (BO-35), the row
+      menus and table actions 44px under a coarse pointer (BO-36), the
+      table heads tapped at 15px (BO-43); BO-40, BO-44. The back office
+      walked again at the five sizes and 390x844 and scored: 30 or more.
+    - [ ] **23b8 - The kit again (TECH).** A dialog taken away open gives
+      the focus back (`useDialog`, TECH-32), and the kitchen's Start keeps
+      it on the card (TECH-38); a field's edge at 3:1 against white and
+      the canvas, its own value in `tokens.md` and `tokens.css` with its
+      ADR (TECH-33); the five native checkboxes into the kit (TECH-34);
+      the hand-written focus rings to `focusButton` and `focusField`
+      (TECH-35); the retired roles out of the code (TECH-36); TECH-11,
+      TECH-27, TECH-31; the Expo card's stage rule in the detector's
+      config and its stale reason corrected (TECH-37, the machine's own
+      config). The technical audit run again: 17 or more.
   - [ ] **23c - DESIGN.md.** impeccable's documenter
     (`impeccable-documenter`, to its `reference/document.md`) writes
     `DESIGN.md` and `.impeccable/design.json` at the root from the shipped

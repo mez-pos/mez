@@ -10,6 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The audit again: the back office, the guest, setup and the code**
+  (ADR-507, Phase 19 Task 23b; 2026-11-08). The record is
+  `docs/design/ui-audit-2026-10-31.md`, "The rest, Task 23b". All four
+  score below their 2026-11-01 scores; their fixes are 23b1 to 23b8.
+  **Broken:** SET-14 (P1), a test page the setup wizard could not print
+  leaves a dead job the till counts as "Not printed" for good, with no
+  Cancel and a Retry to a retired printer (23b1). GST-25 (P1), a second
+  order from one phone hides the first, so a dish the till declines is
+  never told to the guest (23b2). GST-28, the server sends every app's
+  files uncompressed: a phone gets 182 KB where the guest's budget counts
+  52 (23b3). SET-17, the wizard cannot be used under 640px wide, behind
+  the till's one line (23b4). BO-29, the items report calls tax-inclusive
+  figures "before tax" (23b6). TECH-32, focus falls to the page when about
+  45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-17, BO-20,
+  BO-22, BO-24 to BO-26, GST-16 to GST-24, SET-10 to SET-13, TECH-11,
+  TECH-27, TECH-31. **Not seen:** paying online at the guest, an e-bill's
+  receipt, a found printer, mez Cloud connected, Tips with money in them,
+  the back office at night, a real phone, 3G, screen readers.
 - **The kitchen at 768, and its keys** (ADR-506, Phase 19 Task 23a2;
   2026-11-08). Seen: 8 tickets at 1366x768 calm, Waiting and Late, a
   counter ticket past ten minutes too; Enter with nothing picked, and a

@@ -50,16 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23a2: The kitchen holds two tickets a column at 768**,
-2026-11-08 (ADR-506): 8 at 1366x768 in any state (was 4), 6 at 1280x800,
-and the kitchen back to 28/40 by a reviewer of its own. The card's chrome,
-the gaps, the bar (now the band's foot), a pass rail of 264 at 1366 and a
-narrow band's words gave the room; never the type. Enter with nothing
-picked moves the first ticket; the keys are said on the station choice
-and in `docs/hardware.md`. KDS-38, a P1 the re-score found in this
-part's own Enter, fixed. Before it, **Phase 19, Task 23a: The audit
-again, the working screens**, 2026-11-08 (ADR-505): the till 29/40, the
-tables 28, the kitchen 26, and **TILL-35, a P0** (23a1, next).
+**Phase 19, Task 23b: The audit again, the rest and the technical
+audit**, 2026-11-08 (ADR-507): the back office 29/40 (30 on 2026-11-01),
+the guest 29/40 (31), setup 29/40 (34), the technical audit 16/20 (17).
+**All four below, so all four hold the phase open**: their fixes are
+23b1 to 23b8 in the phase file. Two P1s: SET-14 (the wizard's failed
+test pages leave the till's "Not printed" red for good) and GST-25 (a
+second order from one phone hides the first, and a declined dish is
+never told). Of the 2026-11-01 run's 74 entries, 25 fixed, 16 partly, 33
+open; 93 new in the run (1 P0, 4 P1, 34 P2, 54 P3). Nothing fixed in it.
+Before it, **Task 23a2** (ADR-506): the kitchen 8 at 1366x768 again and
+28/40; **TILL-35, Task 23a's P0, is still open** (23a1, next).
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -80,9 +81,14 @@ a fire; ADR-383's settle of a counter sale sends that and closes, so the
 course is never sent. The settle of a counter sale sends every unsent
 line, every course; the till counts and names what goes from the same
 rule; domain tests; an ADR amending ADR-383; walked with coffee and a
-tart paid in cash. 23a2 (the kitchen at 768) is done. Then 23b (the back
-office, the guest, setup, the technical audit), 23c `DESIGN.md`, 23d the
-README and the "Done when".
+tart paid in cash. 23a2 (the kitchen at 768) and 23b (the audit of the
+rest) are done. Then **23b1 to 23b8**, the fixes 23b found (ADR-507),
+the two P1s first: 23b1 the print queue and the wizard's printers
+(SET-14), 23b2 the guest's every order (GST-25); then what reaches the
+guest's phone (23b3, the files gzipped, GST-28), the wizard (23b4,
+23b5), the back office (23b6, 23b7) and the kit (23b8), each surface's
+last part walking it again to its 2026-11-01 score. Then 23c
+`DESIGN.md`, 23d the README and the "Done when".
 
 **Before the venue installs v0.2.0-beta.2, the human should know:**
 TILL-35 is in it. A counter sale with a cake (any dish in a later course)
@@ -322,6 +328,13 @@ accepts, and whether Android 17's local network prompt is met at the venue.
 "Re-run, 2026-11-01". The P1s are put next above. For the rest: tasks
 added to Phase 17, a new phase before Phase 16, or after it.
 
+**Do all eight of 23b's fix parts stay in Phase 19?** (Task 23b,
+2026-11-08, ADR-507.) By Task 23's rule each surface below its
+2026-11-01 score is fixed before `DESIGN.md`, and all four of 23b's are;
+the back office and the technical audit by one point. They are done in
+order unless the human moves some after the phase (23b6 to 23b8, say),
+which changes the phase's "Done when".
+
 **Is `DESIGN.md` committed?** (Phase 19 Task 23c, 2026-11-07.) The
 phase asks for it; `.gitignore` keeps it, `PRODUCT.md` and `.impeccable/`
 on this machine (ADR-381), and `tokens.md` is the repository's record.
@@ -358,4 +371,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23a1, a P0, next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23a1, a P0, next, then 23b1 to 23b8)

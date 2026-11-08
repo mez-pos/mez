@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23a2: The kitchen holds two tickets a column at 768**,
+2026-11-08 (ADR-506): 8 at 1366x768 in any state (was 4), 6 at 1280x800,
+and the kitchen back to 28/40 by a reviewer of its own. The card's
+chrome, the gaps, the bar (now the band's foot), a pass rail of 264 at
+1366 and a narrow band's words gave the room; never the type. Enter with
+nothing picked moves the first ticket; the keys are said on the station
+choice and in `docs/hardware.md`. KDS-38, a P1 the re-score found in this
+part's own Enter, fixed.
+
 **Phase 19, Task 23a: The audit again, the working screens**, 2026-11-08
 (ADR-505). Walked at five sizes, three reviewers, 626 screenshots: the
 till 29/40 (28 on 2026-11-01), the tables and waiter 28/40 (28), the
