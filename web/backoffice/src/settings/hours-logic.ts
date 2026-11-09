@@ -1,5 +1,5 @@
 // The venue's opening hours as a form (ADR-360; backoffice-settings.md,
-// "Shift, tips and receipt"): a row per weekday, ticked when the venue opens
+// "Shifts, tips and receipt"): a row per weekday, ticked when the venue opens
 // that day, with an opening and a closing time. The till does nothing with
 // them; mez Cloud's alerts read them from the venue's health summary. The
 // server checks everything again. No React in this file.

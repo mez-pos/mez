@@ -15,6 +15,7 @@ import {
   nameProblem,
   pairProblemOf,
   pairingPlaces,
+  portToType,
   revokeWords,
   timeText,
   typedAddress,
@@ -117,6 +118,8 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
 
   if (code) {
     const { main, others } = pairingPlaces(code.open);
+    // The server's own port, never a written-in 7777 (BO-37).
+    const port = portToType(code.port, window.location.port);
     const offer = appOffer(kind, code.app_version, main);
     return (
       <Modal
@@ -173,8 +176,13 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
             </div>
           ) : (
             <p className="text-base">
-              On the new device, open this computer&apos;s address in a browser, with <span className="font-semibold tabular-nums">:7777</span> on the end. mez
-              could not tell this computer&apos;s address on the network; Settings, Network on this computer shows it.
+              On the new device, open this computer&apos;s address in a browser
+              {port ? (
+                <>
+                  , with <span className="font-semibold tabular-nums">{port}</span> on the end
+                </>
+              ) : null}
+              . mez could not tell this computer&apos;s address on the network; Settings, Network on this computer shows it.
             </p>
           )}
           {main.length === 0 && <AppWords offer={offer} />}

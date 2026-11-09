@@ -20,7 +20,7 @@ table the rest; under 1280px the roles sit under the table.
 
 - **The head:** "Staff", the nav's name for it, at 24px in Geist (BO-17,
   ADR-404, ADR-470; D20 said "Staff & roles"), and "9 people · 2
-  deactivated". At the right, **Add a role** and **Add staff**, both
+  deactivated". At the right, **Add a role** and **Add a person** (BO-17), both
   secondary: the role panel's Save role is the screen's one primary
   (ADR-477).
 - **The staff table:** under the card's top, "Pick a person to show their
@@ -45,7 +45,8 @@ table the rest; under 1280px the roles sit under the table.
   - Each role as a pill with how many people hold it; the chosen one
     pressed.
   - **Permissions · Waiter**, and "Applies to Rohan and Arjun."
-  - **Role name**, a field.
+  - **Role name**, a field, the name as its pill says it, "Cashier" for
+    the kept "cashier", and sent as it is kept unless it is changed (BO-24).
   - **Every permission as a switch that says On or Off**, in five groups:
     - **Selling:** Take orders; Change what is on an order; Take payment;
       See the kitchen board.
@@ -60,16 +61,22 @@ table the rest; under 1280px the roles sit under the table.
       roles; See reports; Change venue settings; Pair and remove devices.
   - **Reset** and **Save role** (the primary); and **Delete this role**, in danger, for a
     role nobody holds.
+  - Switches or a name not saved are held (BO-20, ADR-387): another role's
+    pill, a person's row, a role just added, the nav, a chord and Sign out
+    ask "Leave without saving?" first, as the item editor and Settings do.
 
 **The forms** (modals):
 
-- **Add staff, Edit:** Name; Role (a select, each role by its name as
+- **Add a person, Edit:** Name; Role (a select, each role by its name as
   people read it, "Manager"; on Add it starts on "Choose a role" and is
   refused without one, "Choose their role.": BO-13, ADR-404); on Add, a **PIN**, 4 to 8
   digits, or 6 to 8 for a role that manages staff, devices or settings, and
   **The PIN again**. On Edit, moving someone to a role that needs the longer
   PIN says "This role needs a PIN of 6 digits or more. Ask them to set a
-  6-digit PIN."
+  6-digit PIN." Save on a form left empty flags every field it needs at
+  once, each under its field ("Give a name.", "Choose their role.", "A PIN
+  is 4 to 8 digits."), not the role alone, and the focus goes to the first
+  (BO-25).
 - **New PIN:** the PIN twice, with the length the person's role needs, and
   "They will be signed out of every terminal and back office now."
 - **Add a role:** Name, and the permissions as on the panel.
@@ -142,7 +149,7 @@ when they come in from mez Cloud. `cloud: true` on the person.
 | Reset | Puts the draft back as saved | |
 | Save role | Saves the name and what it grants | A toast: "Saved. It applies to everyone with this role from their next step." |
 | Delete this role | Removes a role nobody holds | "Deleted the Host role." |
-| Add staff | Adds the person | "Added Kabir." They are on the sign-in screen at once |
+| Add a person | Adds the person | "Added Kabir." They are on the sign-in screen at once |
 | New PIN | Replaces it | "Kabir has a new PIN and is signed out." |
 | Deactivate, Bring back | | "Kabir is deactivated." |
 | Unlock | Clears a hard lock | "Kabir is unlocked." They are on the sign-in screen again |
@@ -165,7 +172,7 @@ when they come in from mez Cloud. `cloud: true` on the person.
 
 ## Constraints
 
-- One primary: Save role. Add staff is a secondary.
+- One primary: Save role. Add a person is a secondary.
 - A switch says On or Off in words, not by its colour alone.
 - A person is never deleted: their name stays on every order, payment and
   count they made.
@@ -176,7 +183,7 @@ when they come in from mez Cloud. `cloud: true` on the person.
 ## On a mirror
 
 Read and not changed (ADR-330). "This is a copy to read. Changes are made
-at the venue." is where Add a role and Add staff were, and again where the
+at the venue." is where Add a role and Add a person were, and again where the
 role panel's Reset and Save role were. No row has a menu. A person still
 picks their role, and a role's pill still shows it: its name and every
 switch are disabled, and the notes about what is not yours to give are not

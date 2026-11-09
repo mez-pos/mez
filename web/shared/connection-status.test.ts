@@ -10,7 +10,7 @@ describe("describeConnection", () => {
     { name: "first connect", status: { state: "connecting", attempt: 1 }, tone: "warning", word: "Connecting", detail: null, retryable: false },
     { name: "a later connect", status: { state: "connecting", attempt: 4 }, tone: "warning", word: "Connecting", detail: "attempt 4", retryable: false },
     { name: "replaying", status: { state: "syncing", target: 9 }, tone: "warning", word: "Syncing", detail: "catching up", retryable: false },
-    { name: "live", status: { state: "live", since: now }, tone: "success", word: "Live", detail: null, retryable: false },
+    { name: "live", status: { state: "live", since: now }, tone: "success", word: "Online", detail: null, retryable: false },
     {
       name: "lost, reason not known yet",
       status: { state: "reconnecting", attempt: 1, retryAt: now + 1200, reason: "checking" },

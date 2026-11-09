@@ -83,6 +83,15 @@ export function venueDate(at: string | Date, timezone: string | null): string {
   return wall ? dayText(wall.day) : "";
 }
 
+/**
+ * The venue's calendar date at an instant, "2026-11-08", whatever trading
+ * day it falls in: a close at 00:15 is on the 8th, in the 7th's day. Empty
+ * for what is not a time.
+ */
+export function venueDay(at: string | Date, timezone: string | null): string {
+  return wallClock(toDate(at), timezone)?.day ?? "";
+}
+
 /** The venue's time at an instant, on the twelve-hour clock: "10:58 AM". Empty for what is not a time. */
 export function venueTime(at: string | Date, timezone: string | null): string {
   const wall = wallClock(toDate(at), timezone);

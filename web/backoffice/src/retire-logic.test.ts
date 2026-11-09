@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { retireAreaWords, retireCategoryWords, retireGroupWords, retireTableWords } from "./retire-logic";
+import { retireAreaWords, retireCategoryWords, retireGroupWords, retirePrinterWords, retireTableWords } from "./retire-logic";
 
 describe("retiring is asked with what goes with it (BO-6)", () => {
   it("says an area with tables in service cannot go yet, and asks about one without", () => {
@@ -34,5 +34,22 @@ describe("retiring is asked with what goes with it (BO-6)", () => {
     expect(retireCategoryWords("Cakes", 3).body).toBe("Its 3 items come off every order screen. You can bring it back.");
     expect(retireCategoryWords("Cakes", 1).body).toBe("Its one item comes off every order screen. You can bring it back.");
     expect(retireCategoryWords("Cakes", 0).body).toBe("It has no items. You can bring it back.");
+  });
+
+  it("says what a printer was printing, and that it prints nowhere once retired (BO-31)", () => {
+    expect(retirePrinterWords("Counter", { receipts: true, stations: ["Kitchen"] })).toEqual({
+      title: "Retire Counter?",
+      body: "It prints receipts and Kitchen tickets. Once it is retired, they print nowhere until you choose another printer under Where things print. Bringing it back does not give them back to it.",
+      confirm: "Retire Counter",
+    });
+    expect(retirePrinterWords("Bar", { receipts: false, stations: ["Bar", "Kitchen", "Dessert"] }).body).toMatch(
+      /^It prints Bar tickets, Kitchen tickets and Dessert tickets\. /,
+    );
+    expect(retirePrinterWords("Counter", { receipts: true, stations: [] }).body).toMatch(/^It prints receipts\. Once it is retired, they print nowhere/);
+    expect(retirePrinterWords("Spare", { receipts: false, stations: [] })).toEqual({
+      title: "Retire Spare?",
+      body: "It prints nothing yet. You can bring it back.",
+      confirm: "Retire Spare",
+    });
   });
 });

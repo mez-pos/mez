@@ -25,8 +25,9 @@ Inside the frame (`backoffice-shell.md`).
   the server suggests (everyone who took a tip or rang up an order), then the
   rest of the staff:
   - **Name**
-  - **In the pool:** a toggle per row, "In" or "Out", a word, In filled in
-    ink as a chosen toggle is (32px, inside the back office's 44px row).
+  - **In the pool:** a box per row, ticked for In, with the word, "In" or
+    "Out", in a 44px label; not an ink fill a row beside the screen's one
+    ink primary (BO-41).
   - **Hours worked**, only when the rule is by hours: hours and minutes.
   - **Took:** tips on their own payments.
   - **Share:** the server's preview for the people in, redrawn after each
@@ -70,8 +71,10 @@ Inside the frame (`backoffice-shell.md`).
 ## States
 
 - **Loading:** "Loading the tips".
-- **No tips:** "No tips were taken in this shift." Pooling a pool of nothing
-  is allowed.
+- **No tips:** "No tips were taken in this shift." and nothing more: no
+  table and no Pool the tips, since there is nothing to share or record
+  (BO-41); the Z-reports list, as before, offers no way in. A pool of
+  nothing made before stays shown as it was made.
 - **Refused:** the server's reason in words: "You don't have permission to
   do that. Ask a manager.", "Enter hours for everyone in the pool.", "This
   shift's tips are already pooled."

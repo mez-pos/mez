@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { DeviceRecordResponse, PairingPlaceResponse } from "../../../shared/api-types";
 import {
+  portToType,
   MAX_DEVICE_NAME,
   PAIRABLE,
   actionProblemOf,
@@ -278,5 +279,22 @@ describe("the tablet app beside a pairing code (ADR-421)", () => {
     expect(appOffer("back_office", "v0.2.0", [withApp])).toBe("none");
     expect(appOffer("back_office", "", [])).toBe("none");
     expect(appOffer("back_office", undefined, [])).toBe("none");
+  });
+});
+
+describe("portToType", () => {
+  it("gives the port the server listens on, not 7777 (BO-37)", () => {
+    expect(portToType("8085", "8085")).toBe(":8085");
+    expect(portToType("7777", "8085")).toBe(":7777");
+  });
+  it("falls back to the page's port only where the server did not say", () => {
+    expect(portToType(undefined, "7900")).toBe(":7900");
+    expect(portToType("", "7900")).toBe(":7900");
+  });
+  it("types no port only for 80, since a typed address opens over http", () => {
+    expect(portToType("80", "")).toBe("");
+    expect(portToType(undefined, "")).toBe("");
+    // A page on https at 443 is no reason to leave 443 off: the device opens http.
+    expect(portToType("443", "")).toBe(":443");
   });
 });

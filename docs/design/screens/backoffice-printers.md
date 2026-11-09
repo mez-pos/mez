@@ -77,7 +77,7 @@ Inside the frame (`backoffice-shell.md`).
 | Add a printer, Save | Creates it, then sets it to what it prints | Its row appears, and Where things print shows it. If setting it fails, the printer is kept and the screen says so: pick it under Where things print |
 | Edit, Save | Changes its name, connection or paper | Jobs already queued keep their bytes (ADR-080); given another address, its test pages not printed are let go, cancelled, since they were for where it was (ADR-508) |
 | Test page | Queues one | A toast, "Test page queued. Check the printer."; Last print follows it |
-| Retire | Stops sending to it | "Counter retired." Its test pages not printed are let go, cancelled; its other queued jobs are given up on, and a retry of one prints it on the printer set up for it now (ADR-508); it stops printing receipts; its stations print nowhere until given another. A cancelled last print says why in the muted colour, not as a fault (BO-42) |
+| Retire | Asks first, saying what it prints (BO-31): "Retire Counter?", "It prints receipts and Kitchen tickets. Once it is retired, they print nowhere until you choose another printer under Where things print. Bringing it back does not give them back to it.", or "It prints nothing yet. You can bring it back."; **Retire Counter** in danger. Then it stops sending to it | "Counter retired." Its test pages not printed are let go, cancelled; its other queued jobs are given up on, and a retry of one prints it on the printer set up for it now (ADR-508); it stops printing receipts; its stations print nowhere until given another. A cancelled last print says why in the muted colour, not as a fault (BO-42) |
 | Bring back | Puts it in service | "Counter is back in service." It does not take back the receipts or stations |
 | A select under Where things print | Sets that printer | "Saved" |
 
@@ -99,7 +99,9 @@ Inside the frame (`backoffice-shell.md`).
   chip.
 - What an action answered is a toast; what it was refused for is a line over
   the table.
-- Retire has no confirm: it is one click back.
+- Retire asks first, as Retire does on the floor and the menu (BO-31):
+  Bring back is one click, but what the printer printed does not come back
+  with it.
 - Printing is ASCII only (ADR-079); a non-Latin name prints as "?".
 
 ## Reference

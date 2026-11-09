@@ -1,7 +1,7 @@
 // What retiring takes with it, said before it is done (ADR-381 item 6, BO-6,
-// ADR-387): an area, a table, a group of choices or a category is asked
-// first, with a count of what goes with it, and the button that does it is
-// the danger one on every screen. An item is not asked: it is undone
+// ADR-387): an area, a table, a group of choices, a category or a printer
+// (BO-31) is asked first, with what goes with it, and the button that does
+// it is the danger one on every screen. An item is not asked: it is undone
 // (menu/use-retire-item.ts).
 
 export interface RetireWords {
@@ -54,4 +54,25 @@ export function retireCategoryWords(name: string, items: number): RetireWords {
       ? "It has no items. You can bring it back."
       : `${items === 1 ? "Its one item comes" : `Its ${items} items come`} off every order screen. You can bring it back.`;
   return { title: `Retire ${name}?`, body, confirm: `Retire ${name}` };
+}
+
+/**
+ * A printer retired prints nothing (backoffice-printers.md): the receipts
+ * and the stations' tickets it printed print nowhere until another printer
+ * is chosen for each, and bringing it back does not give them back (BO-31).
+ * stations are the names of the stations whose tickets it prints.
+ */
+export function retirePrinterWords(name: string, prints: { receipts: boolean; stations: readonly string[] }): RetireWords {
+  const what = [...(prints.receipts ? ["receipts"] : []), ...prints.stations.map((s) => `${s} tickets`)];
+  const body =
+    what.length === 0
+      ? "It prints nothing yet. You can bring it back."
+      : `It prints ${listText(what)}. Once it is retired, they print nowhere until you choose another printer under Where things print. Bringing it back does not give them back to it.`;
+  return { title: `Retire ${name}?`, body, confirm: `Retire ${name}` };
+}
+
+/** "a", "a and b", "a, b and c". */
+function listText(parts: readonly string[]): string {
+  if (parts.length <= 1) return parts[0] ?? "";
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }

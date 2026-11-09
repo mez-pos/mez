@@ -3,7 +3,7 @@
 
 import type { Money, PaymentMethod, Tally, ZNameResponse } from "../api-types";
 import { formatMoney } from "../money";
-import { dayText, venueTime } from "../venue-clock";
+import { dayShort, dayText, venueDay, venueTime } from "../venue-clock";
 
 /**
  * The tips a manager let through over the venue's ceiling (ADR-261), or null
@@ -61,10 +61,20 @@ export function clockText(iso: string, timezone: string | null): string {
   return venueTime(iso, timezone);
 }
 
-/** A slip's date line: the trading day and when the shift closed, on the venue's clock, "5 Oct 2026 · 11:38 PM". */
+/**
+ * A slip's date line: the trading day, and when the shift closed on the
+ * venue's clock, said as the close, "5 Oct 2026 · closed 11:38 PM". A close
+ * after midnight is on a later date than its trading day, and says it, so
+ * 12:15 AM does not read as the trading day's own (BO-38): "7 Nov 2026 ·
+ * closed 8 Nov, 12:15 AM", with the year where it is another.
+ */
 export function stampText(tradingDay: string, closedAt: string, timezone: string | null): string {
   const at = clockText(closedAt, timezone);
-  return at ? `${dayText(tradingDay)} · ${at}` : dayText(tradingDay);
+  if (!at) return dayText(tradingDay);
+  const on = venueDay(closedAt, timezone);
+  if (on === tradingDay || on === "") return `${dayText(tradingDay)} · closed ${at}`;
+  const date = on.slice(0, 4) === tradingDay.slice(0, 4) ? dayShort(on) : dayText(on);
+  return `${dayText(tradingDay)} · closed ${date}, ${at}`;
 }
 
 const services: Readonly<Record<string, string>> = { dine_in: "Dine-in", takeaway: "Takeaway", delivery: "Delivery" };

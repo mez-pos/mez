@@ -29,6 +29,7 @@ import {
   type RoleForm,
 } from "./people-logic";
 import { Switch } from "../../../shared/ui/Switch";
+import { useDraftHeld } from "../shell/leave-guard";
 
 interface RolePanelProps {
   roles: readonly Role[];
@@ -61,6 +62,8 @@ export function RolePanel({ roles, role, staff, held, readOnly = false, onRole, 
   const mine = mayGive(held, role.permissions) && !readOnly;
 
   const changed = roleChanged(role, form);
+  // Another role, a person's row, another screen or Sign out asks before the switches are lost (BO-20, ADR-387).
+  useDraftHeld(changed && mine, roleText(role.name));
   const run = (fn: () => Promise<void>) => {
     setBusy(true);
     setProblem(null);
@@ -83,11 +86,11 @@ export function RolePanel({ roles, role, staff, held, readOnly = false, onRole, 
       </div>
 
       <form
-        aria-label={`Permissions of ${role.name}`}
+        aria-label={`Permissions of ${roleText(role.name)}`}
         className="mt-5 flex flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          if (mine) run(() => onSave(role.id, toRoleInput(form)));
+          if (mine) run(() => onSave(role.id, toRoleInput(form, role)));
         }}
       >
         <h2 className="font-title text-xl">Permissions · {roleText(role.name)}</h2>

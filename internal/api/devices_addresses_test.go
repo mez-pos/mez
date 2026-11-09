@@ -230,6 +230,21 @@ func TestAPairingCodeSaysWhereToOpenMez(t *testing.T) {
 	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &out) != nil || out.Code == "" || len(out.Open) != 0 {
 		t.Fatalf("without addresses: %d %s", rec.Code, rec.Body)
 	}
+	if out.Port != "" {
+		t.Errorf("a server not told where it listens gave the port %q", out.Port)
+	}
+
+	// The words that say to open this computer's address give the port the
+	// server listens on, whatever it is, not 7777 (BO-37).
+	w.rebuild(t,
+		WithAddresses(func() ([]discover.Address, error) { return nil, errors.New("no adapters") }),
+		WithListenAddr(func() string { return "0.0.0.0:8085" }),
+	)
+	rec = send(w.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Fourth","kind":"terminal"}`, owner)
+	out = pairingCodeResponse{}
+	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &out) != nil || out.Port != "8085" {
+		t.Fatalf("listening on 0.0.0.0:8085: %d %s", rec.Code, rec.Body)
+	}
 }
 
 // TestServerAddressesOnThisComputerAlone: a server listening on loopback

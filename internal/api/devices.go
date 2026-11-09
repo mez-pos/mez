@@ -81,6 +81,10 @@ type pairingCodeResponse struct {
 	// AppVersion is the version of the tablet app this build carries, for
 	// the Devices page to offer it (ADR-421); "" for a build without one.
 	AppVersion string `json:"app_version"`
+	// Port is the port the server listens on, for the words that tell a
+	// device to open this computer's address when Open is empty (BO-37);
+	// absent where the server was not told where it listens.
+	Port string `json:"port,omitempty"`
 }
 
 // pairingPlaceResponse is one place a device being paired can open mez.
@@ -132,6 +136,7 @@ func (s *Server) createPairingCode(w http.ResponseWriter, r *http.Request) {
 		Open:       s.pairingPlaces(r, req.Kind, code.Code),
 		NamedURL:   s.namedURLFor(req.Kind),
 		AppVersion: s.tabletAppVersionName(),
+		Port:       s.listenPort(),
 	})
 }
 

@@ -133,6 +133,18 @@ export function appOffer(kind: DeviceKind, appVersion: string | undefined, main:
   return main.some((p) => p.app_url && p.app_svg) ? "offered" : "typed";
 }
 
+/**
+ * What goes on the end of this computer's address for a new device to open
+ * mez, when mez could not tell the address (BO-37): the port the server
+ * listens on, or, as a last resort where it did not say, the one this page
+ * was opened on. A device types the address with no scheme, so a browser
+ * opens it over http: only 80 goes unwritten, "" then.
+ */
+export function portToType(serverPort: string | undefined, pagePort: string): string {
+  const port = serverPort || pagePort || "80";
+  return port === "80" ? "" : `:${port}`;
+}
+
 /** The address without its scheme, as a person types it into a browser's bar. */
 export function typedAddress(url: string): string {
   return url.replace(/^https?:\/\//, "");

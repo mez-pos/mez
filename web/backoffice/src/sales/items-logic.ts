@@ -26,7 +26,7 @@ export interface ItemRow {
   /** "" for an item the menu no longer has, or one with no mark. */
   diet: Diet;
   qty: number;
-  /** Its sales after discounts and before tax: what its margin is against. */
+  /** Its sales after discounts, as Sales counts them: with the tax in them where the menu's prices include it (BO-29). */
   net: Money;
   /**
    * How many sold beside the days before; null when it did not sell then,
@@ -71,6 +71,19 @@ export function itemRows(
 export function marginText(bp: number): string {
   const tenths = Math.round(Math.abs(bp) / 10);
   return `${bp < 0 && tenths > 0 ? "−" : ""}${Math.floor(tenths / 10)}.${tenths % 10}%`;
+}
+
+/**
+ * What Net sales are, said under the table as they are (BO-29). Where any
+ * dish's tax was in its price, the Net it shows carries that tax, as Sales
+ * and the Z-report count it; its margin is the server's, against the sales
+ * before tax.
+ */
+export function netNote(items: readonly Pick<Group, "net" | "tax" | "total">[]): string {
+  const taxInPrice = items.some((g) => g.net.minor + g.tax.minor > g.total.minor);
+  return taxInPrice
+    ? "Net sales are after discounts, with the tax in the menu's prices still in them. A margin is against the sales before tax: the tax is not the venue's."
+    : "Net sales are after discounts and before tax.";
 }
 
 /**

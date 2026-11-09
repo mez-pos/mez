@@ -71,8 +71,11 @@ describe("a slip's words", () => {
   it("stamps the trading day and the close", () => {
     expect(stampText("2026-10-05", "not a time", "Asia/Kolkata")).toBe("5 Oct 2026");
     // On the venue's clock, the twelve-hour way the status bar says it (ADR-385).
-    expect(stampText("2026-10-05", "2026-10-05T18:02:00Z", "Asia/Kolkata")).toBe("5 Oct 2026 · 11:32 PM");
-    expect(stampText("2026-10-05", "2026-10-05T18:02:00Z", "UTC")).toBe("5 Oct 2026 · 6:02 PM");
+    expect(stampText("2026-10-05", "2026-10-05T18:02:00Z", "Asia/Kolkata")).toBe("5 Oct 2026 · closed 11:32 PM");
+    expect(stampText("2026-10-05", "2026-10-05T18:02:00Z", "UTC")).toBe("5 Oct 2026 · closed 6:02 PM");
+    // A close at 00:15 on 8 Nov in the 7th's trading day says its own date (BO-38).
+    expect(stampText("2026-11-07", "2026-11-07T18:45:00Z", "Asia/Kolkata")).toBe("7 Nov 2026 · closed 8 Nov, 12:15 AM");
+    expect(stampText("2026-12-31", "2026-12-31T18:45:00Z", "Asia/Kolkata")).toBe("31 Dec 2026 · closed 1 Jan 2027, 12:15 AM");
   });
   it("names how an order was served, and leaves another as it came", () => {
     expect(serviceName("dine_in")).toBe("Dine-in");

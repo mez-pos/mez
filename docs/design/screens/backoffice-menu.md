@@ -75,8 +75,9 @@ below.
   **Undo** for 8 seconds (BO-6, ADR-387).
   - **Item name**; **Category**; **Price, INR** ("As the order screen
     charges it, like 180 or 180.50."); **Tax class** ("Food, 5%"); **HSN or
-    SAC code** ("4, 6 or 8 digits. Every GST invoice line shows it." on a
-    venue that needs one); **Description**, with its length counted.
+    SAC code** ("Needed at this venue: every GST invoice line shows it. 4,
+    6 or 8 digits." on a venue that needs one, BO-28); **Description**, with
+    its length counted.
   - Two toggles, a segmented control with the chosen one in ink, 40px:
     **Choices** (the groups the item offers, in order, with
     arrows and Remove, and **Offer another**) and **Kitchen and tax**
@@ -369,9 +370,13 @@ the tax settings link items still without an HSN code this way.
   with nothing open, "Pick an item to edit it, or add a new one."
 - **A retired category:** "This category is retired: none of its items are
   on the order screen."
-- **A price the form cannot read** ("12.345", "abc", below zero) is refused
-  under the field before anything is sent. Every other refusal is the
-  server's words under its field.
+- **A price the form cannot read** ("12.345", "abc", below zero), or no
+  name ("Give it a name.", the server's words, not the browser's bubble,
+  BO-25), is refused under the field before anything is sent. Every other
+  refusal is the server's words under its field. Either way the field it
+  names, with its words, is brought to the middle of the screen, clear of
+  the sticky Save bar, and takes the focus; a refusal of no one field, the
+  problem line, the same (BO-28).
 - **Part saved:** "Latte is saved, but its photo did not. Set them again and
   save.", so Save is never pressed twice for one item.
 - **The menu changed elsewhere** while moving a row: "The menu changed on

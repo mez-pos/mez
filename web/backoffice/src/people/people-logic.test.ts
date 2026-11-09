@@ -70,14 +70,25 @@ describe("the staff form", () => {
   it("starts a new person with no role: it is chosen, never assumed (BO-13)", () => {
     expect(newStaffForm()).toEqual({ name: "", roleId: 0, pin: "", again: "" });
     expect(toPersonInput({ ...newStaffForm(), name: "Kiran", pin: "1357", again: "1357" }, true)).toEqual({
-      problem: { field: "role_id", message: "Choose their role." },
+      problems: [{ field: "role_id", message: "Choose their role." }],
     });
   });
   it("sends a PIN only when adding", () => {
     const form = { ...newStaffForm(), roleId: 3, name: " Kiran ", pin: "1357", again: "1357" };
     expect(toPersonInput(form, true)).toEqual({ input: { name: "Kiran", role_id: 3, pin: "1357" } });
     expect(toPersonInput(form, false)).toEqual({ input: { name: "Kiran", role_id: 3 } });
-    expect(toPersonInput({ ...form, again: "" }, true)).toMatchObject({ problem: { field: "again" } });
+    expect(toPersonInput({ ...form, again: "" }, true)).toMatchObject({ problems: [{ field: "again" }] });
+  });
+  it("flags every field an empty Add a person leaves out, not the role alone (BO-25)", () => {
+    expect(toPersonInput(newStaffForm(), true)).toEqual({
+      problems: [
+        { field: "name", message: "Give a name." },
+        { field: "role_id", message: "Choose their role." },
+        { field: "pin", message: "A PIN is 4 to 8 digits." },
+      ],
+    });
+    // Editing asks for no PIN; a name of spaces is no name.
+    expect(toPersonInput({ ...newStaffForm(), name: "   ", roleId: 3 }, false)).toEqual({ problems: [{ field: "name", message: "Give a name." }] });
   });
   it("reads a person in", () => {
     expect(staffFormFrom({ id: "stf_1", name: "Asha", role_id: 3, role_name: "cashier", active: true, since: "x", locked_at: null, cloud: false })).toEqual({
@@ -98,6 +109,17 @@ describe("the role form", () => {
     expect(form.permissions).toEqual(["order.open", "reports.view"]);
     form = toggled(form, "order.open", false);
     expect(toRoleInput({ ...form, name: " Barista " })).toEqual({ name: "Barista", permissions: ["reports.view"] });
+  });
+  it("shows a role's name as its pill says it, and sends it as it is kept (BO-24)", () => {
+    const cashier: Role = { id: 4, name: "cashier", permissions: ["order.open"], people: 2 };
+    const form = roleFormFrom(cashier);
+    expect(form.name).toBe("Cashier");
+    expect(roleChanged(cashier, form)).toBe(false);
+    expect(roleChanged(cashier, { ...form, name: "cashier" })).toBe(false);
+    expect(roleChanged(cashier, { ...form, name: "Head cashier" })).toBe(true);
+    expect(toRoleInput(toggled(form, "payment.take", true), cashier)).toEqual({ name: "cashier", permissions: ["order.open", "payment.take"] });
+    expect(toRoleInput({ ...form, name: " Head cashier " }, cashier)).toEqual({ name: "Head cashier", permissions: ["order.open"] });
+    expect(toRoleInput({ ...form, name: "Cashier" })).toEqual({ name: "Cashier", permissions: ["order.open"] });
   });
   it("reads a role in without sharing its list", () => {
     const form = roleFormFrom(roles[2]!);
@@ -184,7 +206,7 @@ describe("a PIN long enough for the role (ADR-260)", () => {
   });
   it("checks a new person's PIN against the role chosen", () => {
     const form = { name: "Rohan", roleId: 2, pin: "1357", again: "1357" };
-    expect(toPersonInput(form, true, roles)).toEqual({ problem: { field: "pin", message: short } });
+    expect(toPersonInput(form, true, roles)).toEqual({ problems: [{ field: "pin", message: short }] });
     expect(toPersonInput({ ...form, roleId: 3 }, true, roles)).toEqual({ input: { name: "Rohan", role_id: 3, pin: "1357" } });
     expect(toPersonInput({ ...form, pin: "135791", again: "135791" }, true, roles)).toMatchObject({ input: { pin: "135791" } });
   });

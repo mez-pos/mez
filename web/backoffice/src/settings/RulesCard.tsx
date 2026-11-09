@@ -1,5 +1,5 @@
 // How the venue runs its shifts, shares its tips and times its tickets
-// (backoffice-settings.md, "Shift, tips and receipt").
+// (backoffice-settings.md, "Shifts, tips and receipt").
 
 import type { RulesRequest, RulesResponse } from "../../../shared/api-types";
 import { Choice, Field, inputClass } from "../FormFields";

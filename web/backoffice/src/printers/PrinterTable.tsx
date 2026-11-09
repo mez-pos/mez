@@ -3,6 +3,8 @@
 // edit, retire or bring back) is under the row's "...".
 
 import { useState } from "react";
+import { RetireConfirm } from "../RetireConfirm";
+import { retirePrinterWords, type RetireWords } from "../retire-logic";
 import type { LastJobResponse, PrinterResponse, StationPrinterResponse } from "../../../shared/api-types";
 import { Card, StatusChip, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
@@ -47,6 +49,14 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
   const { timezone } = useVenueClock();
   // The printer an action is running on: its menu waits for the answer.
   const [busy, setBusy] = useState<number | null>(null);
+  // What a Retire is asking about, and what it does once agreed (BO-31).
+  const [retiring, setRetiring] = useState<{ words: RetireWords; retire: () => void } | null>(null);
+  const stationNames = new Map(stations.map((s) => [s.code, s.name]));
+  const askRetire = (p: PrinterResponse) =>
+    setRetiring({
+      words: retirePrinterWords(p.name, { receipts: p.is_receipt, stations: p.stations.map((code) => stationNames.get(code) ?? code) }),
+      retire: () => run(p, () => api.retire(p.id), `${p.name} retired.`),
+    });
   const run = (p: PrinterResponse, what: () => Promise<void>, done: string) => {
     setBusy(p.id);
     onProblem(null);
@@ -117,7 +127,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
                         ...(p.active ? [{ label: "Test page", run: () => run(p, () => api.testPage(p.id), "Test page queued. Check the printer.") }] : []),
                         { label: "Edit", run: () => onEdit(p) },
                         p.active
-                          ? { label: "Retire", run: () => run(p, () => api.retire(p.id), `${p.name} retired.`) }
+                          ? { label: "Retire", run: () => askRetire(p) }
                           : { label: "Bring back", run: () => run(p, () => api.restore(p.id), `${p.name} is back in service.`) },
                       ]}
                     />
@@ -128,6 +138,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
           </tbody>
         </table>
       </ScrollBox>
+      <RetireConfirm words={retiring?.words ?? null} onClose={() => setRetiring(null)} onRetire={() => retiring?.retire()} />
     </Card>
   );
 }

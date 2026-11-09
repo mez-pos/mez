@@ -23,6 +23,7 @@ import { useOnMirror } from "../../../shared/use-mirror";
 import { CheckField } from "../FormFields";
 import { RowMenu } from "../RowMenu";
 import { usePermissions } from "../shell/BackOfficeShell";
+import { useLeave } from "../shell/leave-guard";
 import { PinModal, RoleModal, StaffModal } from "./PeopleForms";
 import {
   chosenRole,
@@ -61,6 +62,12 @@ export function PeopleScreen() {
   const [showOff, setShowOff] = useState(false);
   const data = api.list.data;
   const role = data ? chosenRole(data.roles, wanted) : null;
+  // Another role, by its pill, a person's row or a role just added, asks first
+  // while the one shown holds switches not saved (BO-20).
+  const leave = useLeave();
+  const chooseRole = (id: number) => {
+    if (id !== role?.id) leave(() => setWanted(id));
+  };
   const off = data ? data.staff.filter((p) => !p.active).length : 0;
   const now = new Date(useClock(30_000));
 
@@ -81,7 +88,7 @@ export function PeopleScreen() {
             {/* A secondary: the role panel's Save role is the screen's one primary (tokens.md). */}
             <Button disabled={!data} onClick={() => setOpen({ kind: "add-staff" })}>
               <UserPlusIcon aria-hidden="true" size={18} />
-              Add staff
+              Add a person
             </Button>
           </div>
         )}
@@ -105,7 +112,7 @@ export function PeopleScreen() {
               now={now}
               api={api}
               readOnly={mirror}
-              onRole={setWanted}
+              onRole={chooseRole}
               onOpen={setOpen}
               onProblem={setProblem}
             />
@@ -122,7 +129,7 @@ export function PeopleScreen() {
               staff={data.staff}
               held={held}
               readOnly={mirror}
-              onRole={setWanted}
+              onRole={chooseRole}
               onSave={async (id, input) => {
                 await api.updateRole(id, input);
                 toast("Saved. It applies to everyone with this role from their next step.", { tone: "success" });
@@ -130,13 +137,13 @@ export function PeopleScreen() {
               onDelete={async (r) => {
                 await api.deleteRole(r.id);
                 setWanted(null);
-                toast(`Deleted the ${r.name} role.`, { tone: "success" });
+                toast(`Deleted the ${roleText(r.name)} role.`, { tone: "success" });
               }}
             />
           )}
         </div>
       )}
-      {data && open && <Opened open={open} roles={data.roles} api={api} onRole={setWanted} onClose={() => setOpen(null)} />}
+      {data && open && <Opened open={open} roles={data.roles} api={api} onRole={chooseRole} onClose={() => setOpen(null)} />}
     </div>
   );
 }

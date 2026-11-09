@@ -175,8 +175,10 @@ export function cleanShortcode(raw: string): string | null {
   return code.length <= MAX_SHORTCODE && /^[a-z0-9]+$/.test(code) && /[a-z]/.test(code) ? code : null;
 }
 
-/** The request for a form, or the problem that stops it being sent. */
+/** The request for a form, or the problem that stops it being sent, the first field's first. */
 export function toItemInput(form: ItemForm, currency: string): { input: MenuItemInput } | { problem: Problem } {
+  // In the server's words (menus.go): the browser's own bubble said it in its own (BO-25).
+  if (form.name.trim() === "") return { problem: { field: "name", message: "Give it a name." } };
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
   const shortcode = cleanShortcode(form.shortcode);

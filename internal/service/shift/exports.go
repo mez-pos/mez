@@ -12,7 +12,6 @@ import (
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/export"
-	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // ErrExportNotFound means no such export file at this venue.
@@ -47,24 +46,12 @@ type ExportBody struct {
 	Text    string `json:"text"`
 }
 
-// writeExports builds a closing shift's files and stores them, in the
+// writeExportsFrom builds a closing shift's files and stores them, in the
 // closing transaction (ADR-104): a closed shift always has them, and a
-// shift whose files cannot be written does not close.
-func writeExports(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, v venue, now time.Time) error {
-	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
-	if err != nil {
-		return err
-	}
-	orders, err := stampedOrders(ctx, q, sh.ID)
-	if err != nil {
-		return err
-	}
-	return writeExportsFrom(ctx, q, venueID, sh, v, now, taxes, orders)
-}
-
-// writeExportsFrom is writeExports over the venue's taxes and the shift's
-// orders already read (ADR-372).
-func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, v venue, now time.Time, taxes order.Taxes, orders [][]shift.StampedEvent) error {
+// shift whose files cannot be written does not close. It takes the venue's
+// taxes and the shift's orders already read (ADR-372), and number, the
+// Z-report the close issued.
+func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, number int64, v venue, now time.Time, taxes order.Taxes, orders [][]shift.StampedEvent) error {
 	files, err := export.Build(export.Input{ShiftID: sh.ID, Currency: v.currency, Taxes: taxes, Location: v.location, Orders: orders})
 	if err != nil {
 		return fmt.Errorf("the exports for %s: %w", sh.PublicID, err)
@@ -78,7 +65,7 @@ func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shi
 			return fmt.Errorf("writing the %s file: %w", f.kind, err)
 		}
 		err = q.CreateExport(ctx, gen.CreateExportParams{
-			ShiftID: sh.ID, Kind: string(f.kind), Filename: filename(sh, f.kind), Body: string(body), CreatedAt: now,
+			ShiftID: sh.ID, Kind: string(f.kind), Filename: filename(sh.TradingDay, number, f.kind), Body: string(body), CreatedAt: now,
 		})
 		if err != nil {
 			return fmt.Errorf("storing the %s file: %w", f.kind, err)
@@ -88,9 +75,12 @@ func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shi
 }
 
 // filename is what the file is saved as: the trading day first, so a
-// folder of them sorts by day. "2026-09-28-shf_7K3M9QX2-tax-register.csv".
-func filename(sh Shift, kind ExportKind) string {
-	return fmt.Sprintf("%s-%s-%s.csv", sh.TradingDay, sh.PublicID, strings.ReplaceAll(string(kind), "_", "-"))
+// folder of them sorts by day, then the Z-report its shift closed with, as
+// every screen names the shift, never its shf_ id (BO-22):
+// "2026-09-28-z-report-12-tax-register.csv". A file stored before keeps
+// the name it was stored with.
+func filename(tradingDay string, number int64, kind ExportKind) string {
+	return fmt.Sprintf("%s-z-report-%d-%s.csv", tradingDay, number, strings.ReplaceAll(string(kind), "_", "-"))
 }
 
 // Exports lists a shift's export files.

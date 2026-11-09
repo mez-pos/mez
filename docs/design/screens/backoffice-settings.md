@@ -34,12 +34,12 @@ above it.
     |---|---|
     | Venue | `/settings/venue` |
     | Tax and numbering | `/settings/tax` |
-    | Shift, tips and receipt | `/settings/shifts` |
+    | Shifts, tips and receipt | `/settings/shifts` |
     | Backup | `/settings/backup` |
 
     `/settings`, and a path that is none of these, go to Venue.
   - **On their own screens**, links out, each shown to whoever may open it:
-    **Printers**, **Devices**, **Tables and floor plan**.
+    **Printers**, **Devices**, **Floor plan**, as the nav names them (BO-17).
   - **The version box:** "mez v1.0.0" and "Open source · AGPL-3.0 ·
     self-hosted on your own hardware."
 - **The section**, across the rest: one or more cards, each with its title
@@ -203,7 +203,7 @@ classes save at once.
     after typing pauses. A draft it would refuse shows "No preview yet:" and
     why.
 
-### Shift, tips and receipt
+### Shifts, tips and receipt
 
 Three cards, each saving on its own: the rules and the receipt with Save,
 the logo as it is chosen.

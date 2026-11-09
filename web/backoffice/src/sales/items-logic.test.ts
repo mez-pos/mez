@@ -14,6 +14,7 @@ import {
   costingNote,
   itemsPath,
   marginText,
+  netNote,
 } from "./items-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -47,8 +48,18 @@ describe("itemRows", () => {
   });
   it("gives each item the cost and margin the server worked out", () => {
     const margins: ItemMargin[] = [
-      { key: "2", name: "Butter chicken", qty: 5, net: inr(210_000), costing: "full", cost: inr(90_000), costed_qty: 5, margin: inr(120_000), margin_bp: 5714 },
-      { key: "3", name: "Naan", qty: 10, net: inr(50_000), costing: "none", costed_qty: 0 },
+      {
+        key: "2",
+        name: "Butter chicken",
+        qty: 5,
+        taxable: inr(210_000),
+        costing: "full",
+        cost: inr(90_000),
+        costed_qty: 5,
+        margin: inr(120_000),
+        margin_bp: 5714,
+      },
+      { key: "3", name: "Naan", qty: 10, taxable: inr(50_000), costing: "none", costed_qty: 0 },
     ];
     const rows = itemRows(items, null, menu, margins, 8);
     expect(rows.map((r) => r.margin?.costing)).toEqual(["full", undefined, "none"]);
@@ -74,6 +85,17 @@ describe("cost and margin in words", () => {
   for (const [bp, want] of tests) {
     it(`${bp} is ${want}`, () => expect(marginText(bp)).toBe(want));
   }
+  it("says what Net sales are where the tax is in the price, and where it is not (BO-29)", () => {
+    // Three 190.00 Cappuccinos with 5% GST in the price: 570.00, 27.14 of it tax.
+    const inPrice = { net: inr(57_000), tax: inr(2_714), total: inr(57_000) };
+    const onTop = { net: inr(57_000), tax: inr(2_850), total: inr(59_850) };
+    const untaxed = { net: inr(10_000), tax: inr(0), total: inr(10_000) };
+    expect(netNote([onTop, untaxed])).toBe("Net sales are after discounts and before tax.");
+    expect(netNote([])).toBe("Net sales are after discounts and before tax.");
+    expect(netNote([untaxed, inPrice])).toMatch(
+      /^Net sales are after discounts, with the tax in the menu's prices still in them\. A margin is against the sales before tax/,
+    );
+  });
   it("says how far the costs can be trusted", () => {
     expect(costingNote({ kept_from: "2026-10-05", short: false })).toBe("");
     expect(costingNote({ short: false })).toMatch(/^No dish has a cost yet\./);

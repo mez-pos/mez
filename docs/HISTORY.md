@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b5e: The wizard walked and scored again**,
+2026-11-09 (ADR-523): **35/40 Good**, from 33, above the wizard's
+2026-11-01 34, so it no longer holds the phase open; 23b5 is done. A
+reviewer that did not make 23b5d walked build da22e303 on 23 empty venues
+at the five sizes, 390x844 and 844x390, offline (457 screenshots): of
+SET-36 to SET-40, four fixed and SET-40 partly; SET-10 to SET-35 hold.
+New: SET-41 (P2) and SET-42 to SET-46 (P3), none a P1, so they wait
+(`KNOWN.md`).
+
 **Phase 19, Task 23b5d: What held the wizard at 33**, 2026-11-09
 (ADR-522): SET-36 to SET-40 fixed. Once Create may have made the venue
 (sent, not answered), its answers are not offered back to change: Try

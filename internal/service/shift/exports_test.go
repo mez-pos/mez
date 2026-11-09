@@ -16,10 +16,11 @@ func TestClosingWritesTheExports(t *testing.T) {
 	closeExact(t, f, cashier, open.ID)
 
 	files := must(f.svc.Exports(ctx, 1, open.ID))
+	// Named by the day and the Z-report, as every screen names the shift, not its shf_ id (BO-22).
 	wantNames := []string{
-		"2026-09-27-" + open.PublicID + "-tax-register.csv",
-		"2026-09-27-" + open.PublicID + "-tally.csv",
-		"2026-09-27-" + open.PublicID + "-sales.csv",
+		"2026-09-27-z-report-1-tax-register.csv",
+		"2026-09-27-z-report-1-tally.csv",
+		"2026-09-27-z-report-1-sales.csv",
 	}
 	if len(files) != 3 {
 		t.Fatalf("files = %+v, want three", files)

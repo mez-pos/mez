@@ -205,9 +205,8 @@ function DayPanel({ z }: { z: ZSummary }) {
         <h2 id={titleId} className="font-title text-xl">
           Z-report {z.number}
         </h2>
-        <p className="mt-1 text-sm text-fg-muted">
-          {dayText(z.trading_day)} · Shift {z.shift_public_id}
-        </p>
+        {/* The day the heading's report is of; the shift's shf_ id is no name an owner knows (BO-22). */}
+        <p className="mt-1 text-sm text-fg-muted">{dayText(z.trading_day)}</p>
         {z.correction && (
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg-2">
             <Correction />

@@ -2,7 +2,7 @@
 // refusal that belongs to no one field above the fields. The back office's
 // form modals are built on it, so they all save and refuse alike.
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Button, Modal } from "../../shared/ui";
 
 export interface FormModalProps {
@@ -16,10 +16,22 @@ export interface FormModalProps {
   refusal?: string | null;
   /** The save button's words, when "Save" is not what it does. */
   saveLabel?: string;
+  /**
+   * How many times Save has been refused, for a form that counts them: each
+   * refusal takes the focus to the first field it names, or to the words
+   * over the fields, so it is read and not only drawn (BO-25).
+   */
+  refusals?: number;
   children: ReactNode;
 }
 
-export function FormModal({ title, size = "sm", busy, onSave, onClose, refusal, saveLabel = "Save", children }: FormModalProps) {
+export function FormModal({ title, size = "sm", busy, onSave, onClose, refusal, saveLabel = "Save", refusals = 0, children }: FormModalProps) {
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (refusals === 0) return;
+    const at = form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? form.current?.querySelector<HTMLElement>("[data-refusal]");
+    at?.focus();
+  }, [refusals]);
   return (
     <Modal
       open
@@ -40,6 +52,7 @@ export function FormModal({ title, size = "sm", busy, onSave, onClose, refusal, 
       {/* The server checks every field and says which; the browser's own
           bubbles would say it differently, in the browser's language. */}
       <form
+        ref={form}
         className="flex flex-col gap-5"
         noValidate
         onSubmit={(e) => {
@@ -48,7 +61,7 @@ export function FormModal({ title, size = "sm", busy, onSave, onClose, refusal, 
         }}
       >
         {refusal && (
-          <p role="alert" className="text-base text-danger">
+          <p role="alert" data-refusal tabIndex={-1} className="text-base text-danger outline-none">
             {refusal}
           </p>
         )}

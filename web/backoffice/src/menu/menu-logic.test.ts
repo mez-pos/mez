@@ -214,9 +214,14 @@ describe("the item form", () => {
     const form = { ...newItemForm(menu, 10), name: "  Chai ", price: "60", hsn: " 996331 " };
     expect(toItemInput(form, "INR")).toMatchObject({ input: { name: "Chai", hsn: "996331", price: inr(6000) } });
   });
+  it("refuses an item with no name in the server's words, not the browser's (BO-25)", () => {
+    for (const name of ["", "   "]) {
+      expect(toItemInput({ ...newItemForm(menu, 10), name, price: "abc" }, "INR")).toEqual({ problem: { field: "name", message: "Give it a name." } });
+    }
+  });
   it("refuses a price it cannot read before sending anything", () => {
     for (const price of ["", "abc", "12.345", "-5"]) {
-      expect(toItemInput({ ...newItemForm(menu, 10), price }, "INR")).toEqual({ problem: { field: "price", message: unreadablePrice } });
+      expect(toItemInput({ ...newItemForm(menu, 10), name: "Chai", price }, "INR")).toEqual({ problem: { field: "price", message: unreadablePrice } });
     }
   });
   it("carries the shortcode in and out, lowercase and trimmed", () => {

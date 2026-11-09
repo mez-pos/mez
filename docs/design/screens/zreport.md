@@ -62,7 +62,9 @@ the report.
   quoted under it.
 
 **The slip** (`ZPaper`, D23), "Z-report 12, in brief": the venue and the
-time, then four blocks between dashed rules, in Geist with tabular figures:
+trading day with the close, "5 Oct 2026 · closed 11:38 PM"; a close after
+midnight says its own date, "7 Nov 2026 · closed 8 Nov, 12:15 AM" (BO-38),
+then four blocks between dashed rules, in Geist with tabular figures:
 
 - Gross sales, Discounts, Net, each tax, **Total**, Tips collected.
 - Each payment method and what it took.
@@ -86,7 +88,8 @@ closed shows the card; the back office has every report.
   chosen to start.
 - **The day chosen**, beside the list from 1024px at the back office's side
   width, above it on a narrower screen (and brought back into view when
-  another is chosen): "Z-report 12", its day and its shift, the correction
+  another is chosen): "Z-report 12" and its day, never the shift's `shf_`
+  id (BO-22), the correction
   and its reason where it is one, **Total**, **Open the report** (to the
   report, with **All reports** back to the list), **Tips** in a line ("No
   tips were taken in this shift.", "₹70.00 in tips, not pooled yet.",
@@ -98,7 +101,9 @@ closed shows the card; the back office has every report.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice and credit note by the columns your tax
   regime reports."), **Tally vouchers**, **Day's sales**, each with what it
-  holds, its file name and size, and **Download**. An invoice settled in
+  holds, its file name and size, and **Download**. A file is named by the
+  trading day and the report, `2026-10-05-z-report-12-tax-register.csv`
+  (BO-22); a file stored before keeps its name. An invoice settled in
   rounded cash is booked as paid: its Tally voucher puts the rounding on
   a "Round off" ledger, the day's sales say it in a last column, and the
   register's invoice value is the invoice as printed (ADR-482).

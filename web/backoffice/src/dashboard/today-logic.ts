@@ -82,7 +82,7 @@ export function busiestHour(hours: readonly SalesHour[], startHour: number): num
 
 /** The four figures along the top. */
 export interface Figures {
-  /** Net sales so far: after discounts and before tax, as Sales reports count them. */
+  /** Net sales so far: after discounts, as Sales reports count them, with the tax in them where the menu's prices include it. */
   net: Money;
   netNote: Note | null;
   bills: number;
@@ -192,7 +192,7 @@ export interface DishRow {
   key: string;
   name: string;
   qty: number;
-  /** After discounts and before tax, as the headline figure. */
+  /** After discounts, as the headline figure. */
   net: Money;
   /** The bar under its name against the best dish's, 0 to 100. */
   percent: number;

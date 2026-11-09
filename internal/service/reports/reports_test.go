@@ -330,9 +330,9 @@ func TestItemsWithTheirCostAndMargin(t *testing.T) {
 		t.Fatalf("items %+v", got)
 	}
 	it := got.Items[0]
-	if it.Costing != report.CostFull || it.Qty != 2 || it.Net != inr(24000) || it.Cost == nil || *it.Cost != inr(2400) ||
+	if it.Costing != report.CostFull || it.Qty != 2 || it.Taxable != inr(24000) || it.Cost == nil || *it.Cost != inr(2400) ||
 		it.Margin == nil || *it.Margin != inr(21600) || it.MarginBP == nil || *it.MarginBP != 9000 {
-		t.Errorf("dosa = %+v (cost %v, margin %v); want 240.00 net, 24.00 cost, 216.00 margin at 90%%", it, it.Cost, it.Margin)
+		t.Errorf("dosa = %+v (cost %v, margin %v); want 240.00 before tax, 24.00 cost, 216.00 margin at 90%%", it, it.Cost, it.Margin)
 	}
 
 	// A day with no sales has no items, and still says from when dishes are kept.

@@ -28,30 +28,43 @@ import {
   type StaffForm,
 } from "./people-logic";
 
-/** A modal form that saves, shows a refusal and closes on success. */
+/**
+ * A modal form that saves, shows what it refused and closes on success. A
+ * refusal may name several fields at once (BO-25); each is counted, so the
+ * modal takes the focus to the first.
+ */
 function useSave(onClose: () => void) {
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problems, setProblems] = useState<readonly Problem[]>([]);
+  const [refusals, setRefusals] = useState(0);
   const [busy, setBusy] = useState(false);
+  const refuse = (...found: Problem[]) => {
+    setProblems(found);
+    setRefusals((n) => n + 1);
+  };
+  const clear = () => setProblems([]);
   const save = async (fn: () => Promise<void>) => {
     setBusy(true);
     try {
       await fn();
       onClose();
     } catch (err) {
-      setProblem(problemOf(err));
+      refuse(problemOf(err));
       setBusy(false);
     }
   };
-  const on = (field: string) => (problem?.field === field ? problem.message : null);
-  return { problem, setProblem, busy, save, on };
+  const on = (field: string) => problems.find((p) => p.field === field)?.message ?? null;
+  return { problems, refusals, refuse, clear, busy, save, on };
 }
+
+/** The fields these forms show a refusal under; any other is said over them. */
+const ownFields: readonly string[] = ["name", "pin", "again", "role_id"];
 
 function Frame({
   title,
   busy,
   onSave,
   onClose,
-  problem,
+  saving,
   size = "sm",
   children,
 }: {
@@ -59,13 +72,13 @@ function Frame({
   busy: boolean;
   onSave: () => void;
   onClose: () => void;
-  problem: Problem | null;
+  saving: Pick<ReturnType<typeof useSave>, "problems" | "refusals">;
   size?: "sm" | "md";
   children: ReactNode;
 }) {
-  const own = problem !== null && problem.field !== null && ["name", "pin", "again", "role_id"].includes(problem.field);
+  const over = saving.problems.find((p) => p.field === null || !ownFields.includes(p.field));
   return (
-    <FormModal title={title} size={size} busy={busy} onSave={onSave} onClose={onClose} refusal={problem && !own ? problem.message : null}>
+    <FormModal title={title} size={size} busy={busy} onSave={onSave} onClose={onClose} refusal={over?.message ?? null} refusals={saving.refusals}>
       {children}
     </FormModal>
   );
@@ -112,19 +125,19 @@ export function StaffModal({ person, roles, held, onSave, onClose }: StaffModalP
   const cloudNote = cloudEditNote(person);
   const set = (patch: Partial<StaffForm>) => {
     setForm((f) => ({ ...f, ...patch }));
-    s.setProblem(null);
+    s.clear();
   };
   const submit = () => {
     const built = toPersonInput(form, person === null, roles);
-    if ("problem" in built) {
-      s.setProblem(built.problem);
+    if ("problems" in built) {
+      s.refuse(...built.problems);
       return;
     }
     void s.save(() => onSave(built.input));
   };
 
   return (
-    <Frame title={person ? `Edit ${person.name}` : "Add a person"} busy={s.busy} onSave={submit} onClose={onClose} problem={s.problem}>
+    <Frame title={person ? `Edit ${person.name}` : "Add a person"} busy={s.busy} onSave={submit} onClose={onClose} saving={s}>
       {cloudNote && <p className="text-base text-fg-2">{cloudNote}</p>}
       <Field label="Name" error={s.on("name")}>
         {(id, aria) => (
@@ -176,13 +189,13 @@ export function PinModal({ person, roles, onSave, onClose }: PinModalProps) {
   const submit = () => {
     const problem = pinProblem(pins.pin, pins.again, min);
     if (problem) {
-      s.setProblem(problem);
+      s.refuse(problem);
       return;
     }
     void s.save(() => onSave(pins.pin));
   };
   return (
-    <Frame title={`New PIN for ${person.name}`} busy={s.busy} onSave={submit} onClose={onClose} problem={s.problem}>
+    <Frame title={`New PIN for ${person.name}`} busy={s.busy} onSave={submit} onClose={onClose} saving={s}>
       <p className="text-base text-fg-2">They will be signed out of every terminal and back office now.</p>
       <PinFields
         pin={pins.pin}
@@ -190,7 +203,7 @@ export function PinModal({ person, roles, onSave, onClose }: PinModalProps) {
         min={min}
         onChange={(p) => {
           setPins((x) => ({ ...x, ...p }));
-          s.setProblem(null);
+          s.clear();
         }}
         on={s.on}
       />
@@ -211,11 +224,11 @@ export function RoleModal({ role, held, onSave, onClose }: RoleModalProps) {
 
   return (
     <Frame
-      title={role ? `Edit ${role.name}` : "Add a role"}
+      title={role ? `Edit ${roleText(role.name)}` : "Add a role"}
       busy={s.busy}
-      onSave={() => void s.save(() => onSave(toRoleInput(form)))}
+      onSave={() => void s.save(() => onSave(toRoleInput(form, role)))}
       onClose={onClose}
-      problem={s.problem}
+      saving={s}
       size="md"
     >
       <Field label="Name" error={s.on("name")}>
@@ -229,7 +242,7 @@ export function RoleModal({ role, held, onSave, onClose }: RoleModalProps) {
             autoFocus
             onChange={(e) => {
               setForm((f) => ({ ...f, name: e.target.value }));
-              s.setProblem(null);
+              s.clear();
             }}
           />
         )}
@@ -251,7 +264,7 @@ export function RoleModal({ role, held, onSave, onClose }: RoleModalProps) {
                     disabled={!mine}
                     onChange={(e) => {
                       setForm((f) => toggled(f, p, e.target.checked));
-                      s.setProblem(null);
+                      s.clear();
                     }}
                   />
                   {permissionWords[p]}

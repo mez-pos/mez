@@ -10,6 +10,20 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The back office's words and guards** (ADR-524, Phase 19 Task 23b6;
+  2026-11-09): BO-17, BO-20, BO-22, BO-24, BO-25, BO-28, BO-29, BO-31,
+  BO-37, BO-38, BO-39 and BO-41 mended. A dish's margin was against its
+  price with the tax in it at a venue whose prices include tax, so too
+  high by the tax (BO-29): now against its sales before tax. Seen by this
+  session at 1366x768 and 390x844 on a fresh GST venue. **Left as it is:**
+  the items report's API field is `taxable`, not `net`; export files
+  stored before keep their `shf_` names; a shift of no tips offers no
+  pool, where the spec allowed pooling nothing; at 390 Add new item opens
+  the editor below the list, so a refusal is seen once the owner has
+  scrolled to it (BO-19, 23b7). **Not seen:** the items table's words and
+  margins with real sales (tested), the Z panel and its files, the slip
+  of a close after midnight (tested), Tips with tips and with none, the
+  pairing's words where mez knows no address (tested), a screen reader.
 - **The wizard walked again, 35** (ADR-523, Phase 19 Task 23b5e;
   2026-11-09): **35/40**, above its 2026-11-01 34, so it no longer holds
   the phase open; SET-36 to SET-39 fixed, SET-40 but SET-43. **Broken,
@@ -299,10 +313,10 @@
   GST-28, the files sent uncompressed, and GST-27 (23b3a, ADR-512);
   GST-16, GST-19, GST-21, GST-23, GST-31 and GST-36 (23b3b, ADR-513).
   **Broken:** SET-17, the wizard cannot be used under 640px wide, behind
-  the till's one line (23b4). BO-29, the items report calls tax-inclusive
-  figures "before tax" (23b6). TECH-32, focus falls to the page when about
-  45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-17, BO-20,
-  BO-22, BO-24 to BO-26, GST-20, GST-22, GST-24, SET-10 to SET-13, TECH-11,
+  the till's one line (23b4). BO-29, the items report called tax-inclusive
+  figures "before tax", mended in 23b6 (ADR-524). TECH-32, focus falls to the page when about
+  45 dialogs close (23b8). **Open from earlier runs:** BO-4, BO-26 (BO-17,
+  BO-20, BO-22, BO-24 and BO-25 mended in 23b6), GST-20, GST-22, GST-24, SET-10 to SET-13, TECH-11,
   TECH-27, TECH-31. **Not seen:** paying online at the guest, an e-bill's
   receipt, a found printer, mez Cloud connected, Tips with money in them,
   the back office at night, a real phone, 3G, screen readers.

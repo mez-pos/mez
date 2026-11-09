@@ -54,7 +54,7 @@ type gets smaller.
   in mustard, tabular, on the one line that is left, a dish that does not
   fit hidden whole and the line ending "+3 more"; **Sound on** or **Sound
   off**, a state, not a button (the foot switches it); the connection
-  indicator (**Live**, or what is wrong with Retry now); and the time,
+  indicator (**Online**, as every bar says it, or what is wrong with Retry now); and the time,
   "9:24 PM". The station is what a cook checks from across the pass, so it
   is the title. No stats on the board: prep times are the owner's.
 - **Coming next**, a strip under the head, under 1280px wide (from 1280 it

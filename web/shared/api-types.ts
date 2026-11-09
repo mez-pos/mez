@@ -986,6 +986,7 @@ export interface PairingCodeResponse {
   open: PairingPlaceResponse[];
   named_url?: string;
   app_version: string;
+  port?: string;
 }
 
 export interface PairingPlaceResponse {
@@ -2849,7 +2850,7 @@ export interface ItemMargin {
   key: string;
   name: string;
   qty: number;
-  net: Money;
+  taxable: Money;
   costing: Costing;
   cost?: Money;
   costed_qty: number;

@@ -15,7 +15,6 @@ import { clockText } from "../../../shared/zreport/zreport-logic";
 import { membersOf, poolWords, ruleWords, startingRows, tipProblem, type Row } from "./tips-logic";
 import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
-import { pillClass } from "../../../shared/ui/pill";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { ScrollBox } from "../../../shared/ui/ScrollBox";
 
@@ -62,7 +61,8 @@ export function TipsScreen({ shiftId, onBack }: TipsScreenProps) {
         <Money amount={pool.data.total} variant="total" />
       </p>
       {pool.data.total.minor === 0 && <p className="text-base text-fg-muted">No tips were taken in this shift.</p>}
-      {pool.data.pooled ? (
+      {/* Nothing to share or record: no pool is offered of a shift that took no tips (BO-41). */}
+      {pool.data.total.minor === 0 && !pool.data.pooled ? null : pool.data.pooled ? (
         <Pooled pool={pool.data} />
       ) : away ? (
         <AtTheVenue>Tips are pooled at the venue.</AtTheVenue>
@@ -157,15 +157,19 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
                   <td className={cx(cellClass, edge, "font-semibold")}>{r.name}</td>
                   {!kept && (
                     <td className={cx(cellClass, edge)}>
-                      {/* In is the chosen state of a toggle, so in ink (tokens.md); the word says it too. */}
-                      <button
-                        type="button"
-                        aria-pressed={r.inPool}
-                        onClick={() => set(i, { inPool: !r.inPool })}
-                        className={cx(pillClass(r.inPool, { size: "sm" }), "min-w-16 justify-center")}
-                      >
-                        {r.inPool ? "In" : "Out"}
-                      </button>
+                      {/* A box ticked and the word, not an ink fill a row: Pool the tips is the screen's one ink (tokens.md, BO-41). */}
+                      <label className="flex min-h-tap w-fit cursor-pointer items-center gap-2.5 text-base">
+                        <input
+                          type="checkbox"
+                          aria-label={`${r.name} in the pool`}
+                          className="size-5 shrink-0 accent-accent"
+                          checked={r.inPool}
+                          onChange={(e) => set(i, { inPool: e.target.checked })}
+                        />
+                        <span aria-hidden="true" className={r.inPool ? "font-semibold" : "text-fg-muted"}>
+                          {r.inPool ? "In" : "Out"}
+                        </span>
+                      </label>
                     </td>
                   )}
                   {hours && (

@@ -27,7 +27,7 @@ export function describeConnection(status: RealtimeStatus, now: number): Connect
     case "syncing":
       return { tone: "warning", word: "Syncing", detail: "catching up", retryable: false };
     case "live":
-      return { tone: "success", word: "Live", detail: null, retryable: false };
+      return { tone: "success", word: "Online", detail: null, retryable: false };
     case "unpaired":
       return {
         tone: "danger",

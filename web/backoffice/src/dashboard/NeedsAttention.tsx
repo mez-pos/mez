@@ -107,6 +107,8 @@ function Foot({ found, fine, unread, onRetry }: { found: number; fine: string | 
     );
   }
   if (!fine) return null;
-  const words = found > 0 ? `Everything else is fine: ${fine}.` : `${fine.charAt(0).toUpperCase()}${fine.slice(1)}.`;
+  // What was checked and found well, never "everything else": what is not
+  // checked, as orders still open from a closed shift, is not called fine (BO-39).
+  const words = found > 0 ? `Checked and fine: ${fine}.` : `${fine.charAt(0).toUpperCase()}${fine.slice(1)}.`;
   return <p className="mt-auto pt-4 text-sm text-fg-2">{words}</p>;
 }

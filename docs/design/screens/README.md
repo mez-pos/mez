@@ -83,7 +83,7 @@ draws nothing for it.
 | `backoffice-reports.md` | Sales reports: Sales, Items and inventory, Staff | `/sales`, `/sales/items`, `/sales/staff` | D15, D16, D17 |
 | `backoffice-floor.md` | Floor plan | `/floor` | Ours |
 | `backoffice-printers.md` | Printers | `/printers` | Ours |
-| `backoffice-settings.md` | Settings: Venue, Tax and numbering, Shift, tips and receipt | `/settings/:section` | D22 |
+| `backoffice-settings.md` | Settings: Venue, Tax and numbering, Shifts, tips and receipt | `/settings/:section` | D22 |
 | `backoffice-devices.md` | Devices | `/devices` | Ours |
 
 ### Guest

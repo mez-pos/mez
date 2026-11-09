@@ -113,6 +113,13 @@ draw. Each card has its own **Download CSV**:
     for each dish, at the cost it had then. A margin is given only when the
     ledger costed every unit sold; otherwise "3 of 5 costed", "Part costed"
     or "Not costed".
+  - Net sales are Sales' own, after discounts; a margin is against the
+    dish's sales before tax, its total less its tax, whether the tax was
+    on top of the price or in it (BO-29, ADR-524). Under the table the
+    words say which: "Net sales are after discounts and before tax.", or
+    where any dish's tax was in its price "Net sales are after discounts,
+    with the tax in the menu's prices still in them. A margin is against
+    the sales before tax: the tax is not the venue's."
   - Trend is the item's sales against the days before: an arrow and a
     percentage, "Level", or "New in these days".
 - **Wastage:** up to five stock items as bars, each with what was written

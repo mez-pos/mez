@@ -308,10 +308,11 @@ func (s *Service) Close(ctx context.Context, meta Meta, shiftID int64) (Shift, e
 			return err
 		}
 		doc.Carried = &carried
-		if _, err := issue(ctx, q, meta.VenueID, row.ID, nil, "", &doc); err != nil {
+		number, err := issue(ctx, q, meta.VenueID, row.ID, nil, "", &doc)
+		if err != nil {
 			return err
 		}
-		if err := writeExportsFrom(ctx, q, meta.VenueID, sh, v, now, taxes, orders); err != nil {
+		if err := writeExportsFrom(ctx, q, meta.VenueID, sh, number, v, now, taxes, orders); err != nil {
 			return err
 		}
 		return queueZ(ctx, q, meta.VenueID, meta.DeviceID, v, doc, false, now)

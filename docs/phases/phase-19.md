@@ -1472,7 +1472,7 @@ touches it builds that repository too.
         and SET-42 to SET-46 (P3), none a P1: they wait with the other open
         entries (`KNOWN.md`). The record is the audit file's "The wizard
         again, Task 23b5e".
-    - [ ] **23b6 - The back office's words and guards (BO-29, BO-31).**
+    - [x] **23b6 - The back office's words and guards (BO-29, BO-31).**
       "Net sales" said as it is where the tax is in the price (BO-29);
       Retire on a printer confirms, and says what it was printing (BO-31);
       a role's switches held on leaving (BO-20); Add item's refusal in
@@ -1480,6 +1480,18 @@ touches it builds that repository too.
       flagged in full (BO-28, BO-25); the names one (BO-17, BO-24), the
       daily number or the date where `shf_` shows (BO-22); the pairing's
       port the server's (BO-37); BO-38, BO-39, BO-41.
+      **Done 2026-11-09 (ADR-524).** A dish's margin is against its sales
+      before tax, its total less its tax, and the items table says where
+      Net sales carry the tax in the price (tested). Retire on a printer
+      asks, saying what it prints. A role's switches are held, and another
+      role asks first; its name as its pill says it. A refused item field
+      is brought clear of the Save bar and focused, "Needed at this
+      venue"; an empty Add a person is told of every field. "Floor plan",
+      "Shifts, tips and receipt", "Add a person", "Online"; the Z panel's
+      day, and files named by the day and the report; the pairing's port
+      the server's; the slip's close with its own date; "Checked and
+      fine:"; Tips' In a box, and no pool of no tips. Walked by this
+      session at 1366x768 and 390x844; not scored: 23b7.
     - [ ] **23b7 - The owner's phone (BO-32 to BO-36).** At 390x844 the
       range picker inside the screen (BO-32), the floor plan with the
       shared edge shade (BO-33), Settings' receipt fields inside their

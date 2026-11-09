@@ -1,5 +1,5 @@
 // The shift and tip rules as a form (docs/design/screens/backoffice-settings.md,
-// "Shift, tips and receipt"): when the trading day starts, how far a drawer may
+// "Shifts, tips and receipt"): when the trading day starts, how far a drawer may
 // be out before closing needs a reason, how tips are shared, how large a tip
 // may be before a manager lets it through, and what a ticket's clock means. The server checks everything again, and a weight must name a
 // role it knows; what is checked here costs nothing. No React in this file.

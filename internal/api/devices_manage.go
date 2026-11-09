@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -87,6 +88,19 @@ func WithNamedAddress(named func() string) Option {
 // others can reach it.
 func WithListenAddr(addr func() string) Option {
 	return func(s *Server) { s.listenAddr = addr }
+}
+
+// listenPort is the port the server listens on, "7777", or "" where it was
+// not told or its address has none.
+func (s *Server) listenPort() string {
+	if s.listenAddr == nil {
+		return ""
+	}
+	_, port, err := net.SplitHostPort(s.listenAddr())
+	if err != nil {
+		return ""
+	}
+	return port
 }
 
 // thisComputerOnly reports whether the server listens on this computer alone.

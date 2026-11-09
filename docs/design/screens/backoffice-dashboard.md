@@ -76,9 +76,11 @@ what is in it, and a card nobody could fill is not drawn.
       batter are low or out" over what is left; to Inventory;
     - dishes sold out (`menu.edit`), one row, "Latte is sold out" over "Back
       on sale at 4:00 AM, or sooner from Menu."; one dish opens in Menu.
-    At its foot, "Everything else is fine:" and what was read and found
-    well ("no printer is failing, nothing is low or sold out and the last
-    backup was at 10:30 PM"); "Nothing needs attention." where nothing is
+    At its foot, "Checked and fine:" and what was read and found well
+    ("no printer is failing, nothing is low or sold out and the last
+    backup was at 10:30 PM"), never "Everything else is fine", which called
+    fine what is not checked, as orders still open from a closed shift
+    (BO-39); "Nothing needs attention." where nothing is
     wrong; "Could not read the printers." with **Try again** where a part's
     last read failed, and then nothing is called fine. A time on another day
     than today carries its date.

@@ -45,17 +45,20 @@ type ItemMargin struct {
 	Key  string `json:"key"`
 	Name string `json:"name"`
 	Qty  int64  `json:"qty"`
-	// Net is its sales after discounts and before tax: tax is not the
-	// venue's money, so the margin is against this.
-	Net     money.Amount `json:"net"`
+	// Taxable is its sales after discounts and before tax, what it came to
+	// less the tax on it: tax is not the venue's money, so the margin is
+	// against this. Not the report's Net, which carries any tax priced into
+	// the menu (BO-29).
+	Taxable money.Amount `json:"taxable"`
 	Costing Costing      `json:"costing"`
 	// Cost is what the ledger knows of its cost; absent when it knows none.
 	// With CostPart it is short of the whole. CostedQty is how many units it
 	// covers: fewer than Qty when the dish also sold before it had a recipe.
 	Cost      *money.Amount `json:"cost,omitempty"`
 	CostedQty int64         `json:"costed_qty"`
-	// Margin is Net less Cost, and MarginBP that as hundredths of a percent
-	// of Net. Both only with CostFull; MarginBP only when Net is above zero.
+	// Margin is Taxable less Cost, and MarginBP that as hundredths of a
+	// percent of Taxable. Both only with CostFull; MarginBP only when
+	// Taxable is above zero.
 	Margin   *money.Amount `json:"margin,omitempty"`
 	MarginBP *int64        `json:"margin_bp,omitempty"`
 }
@@ -67,7 +70,10 @@ type ItemMargin struct {
 func Margins(items []zreport.Group, costs map[string]DishCost, short bool) []ItemMargin {
 	out := make([]ItemMargin, 0, len(items))
 	for _, g := range items {
-		m := ItemMargin{Key: g.Key, Name: g.Name, Qty: g.Qty, Net: g.Net, Costing: CostNone}
+		// What the guests owed for it less its tax, whether the tax was on
+		// top of the price or in it.
+		taxable := money.Amount{Minor: g.Total.Minor - g.Tax.Minor, Currency: g.Total.Currency}
+		m := ItemMargin{Key: g.Key, Name: g.Name, Qty: g.Qty, Taxable: taxable, Costing: CostNone}
 		c, ok := costs[g.Key]
 		if !ok || c.Movements == 0 {
 			out = append(out, m)
@@ -86,10 +92,10 @@ func Margins(items []zreport.Group, costs map[string]DishCost, short bool) []Ite
 			continue
 		}
 		m.Costing = CostFull
-		margin := money.Amount{Minor: g.Net.Minor - cost.Minor, Currency: g.Net.Currency}
+		margin := money.Amount{Minor: taxable.Minor - cost.Minor, Currency: taxable.Currency}
 		m.Margin = &margin
-		if g.Net.Minor > 0 {
-			bp := basisPoints(margin.Minor, g.Net.Minor)
+		if taxable.Minor > 0 {
+			bp := basisPoints(margin.Minor, taxable.Minor)
 			m.MarginBP = &bp
 		}
 		out = append(out, m)

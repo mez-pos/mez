@@ -10,7 +10,7 @@
 // Nutrition tab, and stock kept per menu item (stock is by ingredient, on the
 // Stock screen). "Delete item" is Retire: an item with sales is never deleted.
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EditorItem, MenuEditor, MenuItemInput } from "../../../shared/api-types";
 import type { MenuItemState } from "../../../shared/ui/status";
 import { Button, Card, Money, StatusChip } from "../../../shared/ui";
@@ -80,6 +80,13 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
   const [problem, setProblem] = useState<Problem | null>(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<Tab>("choices");
+  // Each refusal, counted, so the next render shows it: brought clear of the
+  // sticky Save bar and focused, never left under it with only a red edge (BO-28).
+  const [refusals, setRefusals] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (refusals > 0) showRefusal(formRef.current);
+  }, [refusals]);
   // On a mirror the item is read: its fields are disabled and nothing saves
   // (ADR-330). The two tabs stay live, or half the item could not be read.
   const readOnly = useOnMirror();
@@ -91,6 +98,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
     setProblem(p);
     const where = p.field ? tabOf[p.field] : undefined;
     if (where) setTab(where);
+    setRefusals((n) => n + 1);
   };
   const save = async () => {
     const built = toItemInput(form, menu.currency);
@@ -120,7 +128,10 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
 
   return (
     <form
+      ref={formRef}
       aria-label={item ? `Edit ${item.name}` : "Add a menu item"}
+      // Every field is checked here and by the server, in their words, not the browser's (BO-25).
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         if (!readOnly) void save();
@@ -157,7 +168,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
           </div>
 
           {problem && problem.field === null && (
-            <p role="alert" className="mt-4 text-base text-danger">
+            <p role="alert" data-refusal tabIndex={-1} className="mt-4 scroll-mt-4 text-base text-danger outline-none">
               {problem.message}
             </p>
           )}
@@ -165,7 +176,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
           <fieldset disabled={readOnly} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
             <Field label="Item name" error={on("name")}>
               {(id, aria) => (
-                <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} required onChange={(e) => set({ name: e.target.value })} />
+                <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} />
               )}
             </Field>
             <Field label="Category" error={on("category_id")}>
@@ -223,7 +234,11 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
             {(menu.needs_hsn || form.hsn !== "" || problem?.field === "hsn") && (
               <Field
                 label="HSN or SAC code"
-                hint={menu.needs_hsn ? "4, 6 or 8 digits. Every GST invoice line shows it." : "Not needed at this venue. You can leave it empty."}
+                hint={
+                  menu.needs_hsn
+                    ? "Needed at this venue: every GST invoice line shows it. 4, 6 or 8 digits."
+                    : "Not needed at this venue. You can leave it empty."
+                }
                 error={on("hsn")}
               >
                 {(id, aria) => (
@@ -375,4 +390,18 @@ function Select({ id, value, onChange, children, ...aria }: { id: string; value:
       {children.length === 0 ? <option value={0}>None set up yet</option> : children}
     </select>
   );
+}
+
+/**
+ * What the editor refused, shown where it is read: the field it names, whole
+ * with its words, or the words over the fields, brought to the middle of the
+ * screen, clear of the Save bar stuck to its foot, and given the focus (BO-28).
+ */
+function showRefusal(form: HTMLFormElement | null): void {
+  const control = form?.querySelector<HTMLElement>("[aria-invalid='true']") ?? null;
+  const at = control ?? form?.querySelector<HTMLElement>("[data-refusal]") ?? null;
+  if (at === null) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (at.closest<HTMLElement>("[data-field]") ?? at).scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  at.focus({ preventScroll: true });
 }

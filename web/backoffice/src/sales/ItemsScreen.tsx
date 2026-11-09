@@ -38,6 +38,7 @@ import {
   costingNote,
   itemsPath,
   marginText,
+  netNote,
 } from "./items-logic";
 import { beforeText } from "./overview-logic";
 import { useReportRange } from "./report-range";
@@ -217,7 +218,7 @@ function ItemPerformance({ report, prior, against, failed }: ItemPerformanceProp
         </table>
       </ScrollBox>
       <p className="pt-3 text-sm text-fg-muted">
-        Net sales are after discounts and before tax. Cost is what the stock ledger moved for the dish, at what the stock cost then.
+        {netNote(report.totals.by_item)} Cost is what the stock ledger moved for the dish, at what the stock cost then.
         {note && <> {note}</>}
       </p>
     </div>

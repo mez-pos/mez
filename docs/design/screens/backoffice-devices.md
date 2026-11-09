@@ -159,7 +159,9 @@ Inside the frame (`backoffice-shell.md`).
   `192.168.1.10:7777/kitchen`; "On Wi-Fi" over it when there is more than
   one), and "Also at ..." small for virtual adapters' addresses. When the
   server knows no address: "On the new device, open this computer's
-  address in a browser, with :7777 on the end..." Under that, **Pairing
+  address in a browser, with :7777 on the end...", the port the server
+  listens on (`port` in the code's answer, the page's own only where it
+  gave none), none for 80, since a typed address opens over http (BO-37) Under that, **Pairing
   code** and the code, large, in Geist at 700 with tabular figures
   (Crockford base-32 has no I, L, O or U to confuse; ADR-478), in the groups it is read
   in (`7K3M-9QX2`), with "Scanned, it is typed in by itself; opened by

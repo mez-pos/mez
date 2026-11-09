@@ -1,4 +1,4 @@
-// "Shift, tips and receipt": the shift and tip rules, the logo and the receipt
+// "Shifts, tips and receipt": the shift and tip rules, the logo and the receipt
 // template, one below the other, each saving on its own (backoffice-settings.md).
 
 import { useCallback } from "react";
