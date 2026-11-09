@@ -287,7 +287,15 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
 
   if (busy || created || failure) {
     return (
-      <SetupFrame lead={lead} leadWhenShort={false} steps={allSteps} current={steps.length - 1} fill={false}>
+      // An arrival of its own as it begins and where it stops, so the focus is on its words (SET-40).
+      <SetupFrame
+        lead={lead}
+        leadWhenShort={false}
+        steps={allSteps}
+        current={steps.length - 1}
+        arrival={failure ? `create:${failure.kind}` : "create"}
+        fill={false}
+      >
         <Creating progress={progress} failure={failure} busy={busy} onRetry={() => void create()} onLeave={leave} onEdit={() => setFailure(null)} />
       </SetupFrame>
     );
@@ -407,7 +415,10 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
           Try again
         </Button>
       )}
-      {(failure.kind === "retry" || failure.kind === "locked") && !created && <Button onClick={onEdit}>Back to the questions</Button>}
+      {/* Not where Create went unanswered: the venue may be made with these answers (SET-36). */}
+      {(failure.kind === "retry" || failure.kind === "locked") && !created && failure.unanswered !== true && (
+        <Button onClick={onEdit}>Back to the questions</Button>
+      )}
       {failure.kind === "retry" && progress.stage === "prefix" && <Button onClick={onLeave}>Continue without it</Button>}
       {failure.kind === "prefix" && (
         <Button variant="primary" onClick={onLeave}>

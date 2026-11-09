@@ -309,6 +309,34 @@ func (q *Queries) LetGoPrinterTests(ctx context.Context, arg LetGoPrinterTestsPa
 	return result.RowsAffected()
 }
 
+const letGoSupersededTest = `-- name: LetGoSupersededTest :execrows
+UPDATE print_jobs
+SET state = 'cancelled', last_error = ?1, updated_at = ?2
+WHERE print_jobs.id = ?3 AND print_jobs.kind = 'test' AND print_jobs.state = 'failed'
+  AND EXISTS (
+      SELECT 1 FROM print_jobs k
+      WHERE k.printer_id = print_jobs.printer_id AND k.kind = 'test' AND k.id > print_jobs.id
+        AND k.state IN ('queued', 'printing', 'failed')
+  )
+`
+
+type LetGoSupersededTestParams struct {
+	Reason string
+	Now    time.Time
+	ID     int64
+}
+
+// A test page whose send has just failed, with a newer test page for its
+// printer waiting: let go, so its retries do not hold the newer one back
+// (SET-38). A receipt or a ticket is no test page, and is never let go so.
+func (q *Queries) LetGoSupersededTest(ctx context.Context, arg LetGoSupersededTestParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, letGoSupersededTest, arg.Reason, arg.Now, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const markReceiptPrinter = `-- name: MarkReceiptPrinter :execrows
 UPDATE printers SET is_receipt = 1, updated_at = ?1
 WHERE id = ?2 AND venue_id = ?3 AND active = 1

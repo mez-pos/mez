@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b5c: The wizard walked and scored again**,
+2026-11-09 (ADR-521): **33/40 Good**, from 31, one below the wizard's
+2026-11-01 34, so it still held the phase open. A reviewer that did not
+make 23b5b walked build c8e443f8 on 20 empty venues at the five sizes,
+390x844 and 844x390, offline (430 screenshots): of SET-10 to SET-35, 25
+fixed and SET-32 partly. New: SET-36 (P2), answers changed after a lost
+answer to Create dropped without a word; SET-37 to SET-40 (P3). Split out
+again: 23b5d and 23b5e.
+
 **Phase 19, Task 23b5b: What held the wizard at 31**, 2026-11-09
 (ADR-520): SET-26 to SET-35 fixed. A refused field is brought clear of the
 sticky row with its words; a lost answer to Create is given again to the

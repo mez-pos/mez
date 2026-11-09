@@ -224,6 +224,13 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
             error={problem?.address ? problem.message : undefined}
             hint="Its IP address on this network. Most receipt printers print it on a self-test page: hold the feed button while switching the printer on."
             placeholder="192.168.1.50"
+            // Enter prints the test page, as Enter in a field goes on in the other steps (SET-39).
+            onKeyDown={(event) => {
+              // Not an Enter that confirms what an input method was composing.
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (!event.repeat) void print();
+            }}
             inputMode="decimal"
             autoFocus
           />

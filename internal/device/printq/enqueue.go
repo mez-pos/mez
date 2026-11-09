@@ -86,6 +86,32 @@ func (q *Queue) Enqueue(ctx context.Context, j Job) (int64, error) {
 	return id, nil
 }
 
+// EnqueueTestPage writes a test page as Enqueue does, and in the same
+// transaction lets go of its printer's earlier test pages not printed
+// (Superseded): the new one stands for them, and is never left without
+// them and without itself (SET-38).
+func (q *Queue) EnqueueTestPage(ctx context.Context, j Job) (int64, error) {
+	if j.Kind != printjob.Test {
+		return 0, fmt.Errorf("%w: a test page of kind %q", ErrInvalidJob, j.Kind)
+	}
+	var id int64
+	err := q.db.WriteTx(ctx, func(tx *gen.Queries) error {
+		now := q.clock.Now()
+		if err := Superseded(ctx, tx, j.VenueID, j.PrinterID, now.UTC()); err != nil {
+			return err
+		}
+		var err error
+		id, err = EnqueueTx(ctx, tx, j, now)
+		return err
+	})
+	if err != nil {
+		return 0, err
+	}
+	q.Wake()
+	q.changed(j.VenueID)
+	return id, nil
+}
+
 func (j Job) check() error {
 	switch {
 	case len(j.Payload) == 0:

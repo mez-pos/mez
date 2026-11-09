@@ -492,6 +492,12 @@ export interface Failure {
   readonly kind: FailureKind;
   readonly message: string;
   readonly field: Field | null;
+  /**
+   * Create was sent and no answer came: the venue may have been made with
+   * these answers, so they are not offered back to change. Try again goes on
+   * with them, answered as the first was where it was made (SET-27, SET-36).
+   */
+  readonly unanswered?: true;
 }
 
 export interface Outcome {
@@ -583,6 +589,14 @@ export function notAnswering(host: string): string {
   return `mez did not answer at ${host}. Check that it is still running on this computer, then try again.`;
 }
 
+/**
+ * Create sent and not answered: whether the venue was made is not known
+ * here, and trying again goes on with these answers either way (SET-36).
+ */
+export function createNotAnswered(host: string): string {
+  return `mez did not answer at ${host}, so this page does not know whether the venue was made. Check that mez is still running on this computer, then try again: it goes on with these answers either way.`;
+}
+
 /** A failed stage, in words for the owner, and what the wizard should offer. */
 export function failureOf(stage: Stage, err: unknown, host: string): Failure {
   const retry = (message: string): Failure => ({ kind: "retry", message, field: null });
@@ -590,7 +604,10 @@ export function failureOf(stage: Stage, err: unknown, host: string): Failure {
     // WrongDeviceKind, or anything unforeseen. After the venue exists, the way on is a fresh code.
     return stage === "pair" ? { kind: "no_code", message: noCode, field: null } : retry("Something went wrong. Try again.");
   }
-  if (err.unreachable) return retry(notAnswering(host));
+  if (err.unreachable) {
+    // Create's answer not heard: its answers are not offered back to change (SET-36).
+    return stage === "create" ? { kind: "retry", message: createNotAnswered(host), field: null, unanswered: true } : retry(notAnswering(host));
+  }
   if (err.code === "rate_limited") {
     return retry(
       err.retryAfterMs !== null ? `Too many tries. Wait ${formatWait(err.retryAfterMs)} and try again.` : "Too many tries. Wait a minute and try again.",

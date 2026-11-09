@@ -48,6 +48,9 @@ func (e *Invalid) Error() string { return e.Field + ": " + e.Message }
 // printer retired or moved changes its jobs, which the tills must hear of.
 type Queue interface {
 	Enqueue(ctx context.Context, j printq.Job) (int64, error)
+	// EnqueueTestPage writes a test page and lets its printer's earlier ones
+	// go, in one transaction (printq.Superseded, SET-38).
+	EnqueueTestPage(ctx context.Context, j printq.Job) (int64, error)
 	Notify(venueID int64)
 }
 
@@ -473,7 +476,8 @@ func (s *Service) SetStation(ctx context.Context, venueID int64, code string, id
 }
 
 // TestPage queues escpos.TestPage for a printer, at its line's width, and
-// returns the job's id.
+// returns the job's id. Its earlier test pages not printed are let go as it
+// is written (printq.Superseded): this one stands for them (SET-38).
 func (s *Service) TestPage(ctx context.Context, venueID, id int64) (int64, error) {
 	p, err := s.printer(ctx, s.db.Queries(), venueID, id)
 	if err != nil {
@@ -487,7 +491,7 @@ func (s *Service) TestPage(ctx context.Context, venueID, id int64) (int64, error
 	if err != nil {
 		return 0, err
 	}
-	return s.queue.Enqueue(ctx, printq.Job{
+	return s.queue.EnqueueTestPage(ctx, printq.Job{
 		VenueID: venueID, PrinterID: id, Kind: printjob.Test, Label: "Test page, " + p.Name, Payload: page,
 	})
 }

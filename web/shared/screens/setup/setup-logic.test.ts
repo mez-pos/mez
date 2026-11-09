@@ -447,6 +447,21 @@ describe("failureOf", () => {
     expect(f.message).not.toBe("");
   });
 
+  // Create sent and not answered: the venue may be made, so its answers are not offered back to
+  // change, and Try again goes on with them (SET-36). A refusal the server did answer leaves them open.
+  it("keeps Create's answers when Create was not answered, and only then", () => {
+    for (const err of [new ApiError("network", "unreachable"), new ApiError("timeout", "no answer")]) {
+      const f = failureOf("create", err, host);
+      expect(f.kind).toBe("retry");
+      expect(f.unanswered).toBe(true);
+      expect(f.message).toMatch(/does not know whether the venue was made/);
+      expect(f.message).toContain(host);
+    }
+    expect(failureOf("pair", new ApiError("network", "unreachable"), host).unanswered).toBeUndefined();
+    expect(failureOf("create", refusal("rate_limited", "slow down", 429, null, 42_000), host).unanswered).toBeUndefined();
+    expect(failureOf("create", refusal("internal", "internal error", 500), host).unanswered).toBeUndefined();
+  });
+
   it("says how long to wait, and where the server is", () => {
     expect(failureOf("create", refusal("rate_limited", "slow down", 429, null, 42_000), host).message).toContain("0:42");
     expect(failureOf("create", new ApiError("network", "unreachable"), host).message).toContain(host);
@@ -455,7 +470,7 @@ describe("failureOf", () => {
   // The wizard is on the server's own computer: a lost answer is mez to look at there, not this
   // device's network (SET-21); and a venue made without this tab says where a code comes from (SET-16).
   it("says to look at mez on this computer when it did not answer, and how to pair when the venue is made", () => {
-    const lost = failureOf("create", new ApiError("network", "unreachable"), host).message;
+    const lost = failureOf("pair", new ApiError("network", "unreachable"), host).message;
     expect(lost).toBe("mez did not answer at localhost:7777. Check that it is still running on this computer, then try again.");
     expect(lost).not.toMatch(/network/);
     const taken = failureOf("create", refusal("already_set_up", "This venue is already set up.", 409), host);

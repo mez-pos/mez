@@ -49,6 +49,12 @@ interface SetupFrameProps {
   onStep?: ((index: number) => void) | undefined;
   /** The card fills the page, as a step's does; a notice's is its own height (SET-13). */
   fill?: boolean;
+  /**
+   * What makes this an arrival, where it is not the steps and the one in hand:
+   * Create's notices, beginning and where it stops, are arrivals of their own
+   * on You's step, and take the focus as a step does (SET-40).
+   */
+  arrival?: string;
   children: ReactNode;
 }
 
@@ -67,10 +73,10 @@ const stickyFoot = cx(
   "[&>*>:last-child[data-stuck]]:shadow-[0_-16px_16px_-16px_var(--shadow-edge)]",
 );
 
-export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, skipped = noneSkipped, onStep, fill = true, children }: SetupFrameProps) {
+export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, skipped = noneSkipped, onStep, fill = true, arrival, children }: SetupFrameProps) {
   const page = useRef<HTMLElement>(null);
   const card = useRef<HTMLElement>(null);
-  useStepArrival(steps ? `${steps.map((s) => s.key).join(" ")}#${current}` : null, page, card);
+  useStepArrival(arrival ?? (steps ? `${steps.map((s) => s.key).join(" ")}#${current}` : null), page, card);
   useFoot(page, card);
 
   return (

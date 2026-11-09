@@ -133,7 +133,7 @@ The steps:
    first (by Windows' name), then each address on the network that answers
    on the printer port, each a row to pick, marked "already added" where
    the venue has it; under them always **Enter its address**, which opens
-   an address field. What was searched is said under the list, in words
+   an address field, where Enter prints the test page (SET-39). What was searched is said under the list, in words
    ("Searched this network and this computer's own printers"), never a
    network's number (SET-8). Once one is picked: **Paper**, 80mm or 58mm.
    Then what became of the test page. The step's words say kitchen
@@ -182,7 +182,8 @@ The steps:
    by number, until `listen_addr` in config.toml is set to the port alone.
    No name and no "find its IP address", which would open nothing (SET-19,
    SET-31). An address breaks after a colon or a slash, never inside a
-   word (SET-32).
+   word (SET-32), and goes under its code where 12rem does not fit beside
+   it (SET-37).
    **3. Enter this code there**: **Show a pairing code**, a secondary button,
    then the code at the same size on the same band, what it is for ("For
    one till", "For one kitchen display") and until when, brought into view
@@ -289,7 +290,12 @@ PIN is in memory until the wizard is left.
   answer was lost, tried again, is answered as the first was, the venue and
   a fresh code for this till, for as long as the venue's first code lives:
   the server knows the tab by the attempt the wizard names and the token it
-  spent (SET-27, ADR-520).
+  spent (SET-27, ADR-520). Create sent and not answered says this page does
+  not know whether the venue was made, and Try again, which goes on with
+  these answers either way, is its one button: the questions are not
+  offered back once the venue may be made (SET-36, ADR-522). As Create
+  begins, and where it stops, the focus is on the notice's heading
+  (SET-40).
 - **Changing the tax profile** keeps each profile's registration number
   apart: a GSTIN is put away when VAT is chosen, and is there again with
   GST (SET-29).
@@ -305,7 +311,9 @@ PIN is in memory until the wizard is left.
   try added to the new address, so however many addresses are tried the
   venue has one printer, "Receipt printer", never "Receipt printer 2"
   (SET-23); the server lets the old address's test page go as it moves
-  (ADR-508). Where the venue has a printer at the new address already, the
+  (ADR-508). A test page gives way to a newer one for its printer, so a
+  second try at an address that did not answer is told "Not printed", as
+  the first (SET-38, ADR-522). Where the venue has a printer at the new address already, the
   first try's is retired instead. **Skip for now** and **Continue without
   it** leave no printer behind: one that was added and never confirmed is
   retired, and its test pages go with it, so a page that never came out

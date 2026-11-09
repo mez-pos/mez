@@ -24,13 +24,19 @@ func (clock) Now() time.Time { return now }
 
 // queue records what was queued, and which venues' tills were told.
 type queue struct {
-	jobs     []printq.Job
-	notified []int64
+	jobs      []printq.Job
+	notified  []int64
+	testPages int // of jobs, how many came as test pages, which let the earlier ones go (printq)
 }
 
 func (q *queue) Enqueue(_ context.Context, j printq.Job) (int64, error) {
 	q.jobs = append(q.jobs, j)
 	return int64(len(q.jobs)), nil
+}
+
+func (q *queue) EnqueueTestPage(ctx context.Context, j printq.Job) (int64, error) {
+	q.testPages++
+	return q.Enqueue(ctx, j)
 }
 
 func (q *queue) Notify(venueID int64) { q.notified = append(q.notified, venueID) }
@@ -512,5 +518,23 @@ func TestRetiredOrMovedLetsTestPagesGo(t *testing.T) {
 	}
 	if err := s.Update(ctx, 1, printer, Settings{Name: "Bar", Transport: "tcp", Address: "192.168.1.51", PaperMM: 80}); !errors.Is(err, ErrDuplicate) {
 		t.Errorf("renamed to a name taken: %v", err)
+	}
+}
+
+// TestATestPageIsSentAsOne (SET-38): a test page goes to the queue as a test
+// page, which lets its printer's earlier ones go in the same transaction
+// (printq.EnqueueTestPage, tested there).
+func TestATestPageIsSentAsOne(t *testing.T) {
+	s, _, q := newService(t)
+	ctx := context.Background()
+	printer, err := s.Create(ctx, 1, Settings{Name: "Receipt printer", Transport: "tcp", Address: "192.168.1.50", PaperMM: 80})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.TestPage(ctx, 1, printer); err != nil {
+		t.Fatal(err)
+	}
+	if q.testPages != 1 || len(q.jobs) != 1 || q.jobs[0].Kind != printjob.Test {
+		t.Errorf("sent %d jobs, %d as test pages: want one test page", len(q.jobs), q.testPages)
 	}
 }

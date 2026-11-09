@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **What held the wizard at 33** (ADR-522, Phase 19 Task 23b5d;
+  2026-11-09): SET-36 to SET-40 fixed, the "Broken, for 23b5d" below. Seen
+  by this session on fresh venues offline at 1366x768 by keyboard and
+  390x844 by touch. **Left as it is:** a test page let go for a newer one
+  is not printed, listed cancelled on the queue screen, "a newer test page
+  was sent"; a refusal of a field the server answered still leaves the
+  questions open (the venue was not made). **Not seen:** the wizard scored
+  again (23b5e); the back office's Printers screen sending a second test
+  page (the same server path, tested); 844x390, 800x1280 and the desk
+  sizes but 1366 for these five.
 - **The wizard walked again** (ADR-521, Phase 19 Task 23b5c;
   2026-11-09): **33/40**, one below its 2026-11-01 34; SET-10 to SET-35
   fixed but SET-32 at 390. **Broken, for 23b5d:** SET-36 (P2) after a lost

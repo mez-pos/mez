@@ -362,6 +362,10 @@ type Querier interface {
 	// A printer retired or moved: its test pages not printed are let go. A test
 	// page is for that printer, where it was; on another it tests nothing.
 	LetGoPrinterTests(ctx context.Context, arg LetGoPrinterTestsParams) (int64, error)
+	// A test page whose send has just failed, with a newer test page for its
+	// printer waiting: let go, so its retries do not hold the newer one back
+	// (SET-38). A receipt or a ticket is no test page, and is never let go so.
+	LetGoSupersededTest(ctx context.Context, arg LetGoSupersededTestParams) (int64, error)
 	ListVenues(ctx context.Context) ([]Venue, error)
 	// The tables in service, with when each was last cleared and when the last
 	// order at it closed, joined tables included (ADR-088): what a table's turn

@@ -233,7 +233,8 @@ function PlaceBand({ place, named }: { place: Place; named: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-5 rounded-card bg-sunken px-5 py-4">
       {place.svg && <img src={svgSrc(place.svg)} alt={`QR code for ${address}`} width={132} height={132} className="size-33 shrink-0 rounded" />}
-      <div className="min-w-0 flex-1">
+      {/* At least 12rem beside the code, or under it: at 390 a 100px column broke the address in words (SET-37). */}
+      <div className="min-w-48 flex-1">
         {named && place.adapter && <p className="text-meta font-semibold uppercase text-fg-3">On {place.adapter}</p>}
         {/* Broken after a colon or a slash, never inside a word (SET-32); anywhere only if a piece is wider than the line. */}
         <p className="text-total font-semibold [overflow-wrap:anywhere] xl:text-display">

@@ -126,6 +126,19 @@ SET state = 'cancelled', last_error = sqlc.arg(reason), updated_at = sqlc.arg(no
 WHERE printer_id = sqlc.arg(printer_id) AND venue_id = sqlc.arg(venue_id) AND kind = 'test'
   AND state IN ('queued', 'failed', 'dead');
 
+-- name: LetGoSupersededTest :execrows
+-- A test page whose send has just failed, with a newer test page for its
+-- printer waiting: let go, so its retries do not hold the newer one back
+-- (SET-38). A receipt or a ticket is no test page, and is never let go so.
+UPDATE print_jobs
+SET state = 'cancelled', last_error = sqlc.arg(reason), updated_at = sqlc.arg(now)
+WHERE print_jobs.id = sqlc.arg(id) AND print_jobs.kind = 'test' AND print_jobs.state = 'failed'
+  AND EXISTS (
+      SELECT 1 FROM print_jobs k
+      WHERE k.printer_id = print_jobs.printer_id AND k.kind = 'test' AND k.id > print_jobs.id
+        AND k.state IN ('queued', 'printing', 'failed')
+  );
+
 -- name: StopRetiredPrinterJobs :execrows
 -- A printer retired: what still waits for it goes dead at once, in plain
 -- view, where the worker would have put it at its next try. A person's

@@ -24,10 +24,11 @@ var (
 )
 
 // The reasons a job is let go with when its printer is retired or moved,
-// which the queue screen shows as they are.
+// or a newer test page is sent, which the queue screen shows as they are.
 const (
-	LetGoRetired = "the printer was retired"
-	LetGoMoved   = "the printer's address changed"
+	LetGoRetired    = "the printer was retired"
+	LetGoMoved      = "the printer's address changed"
+	LetGoSuperseded = "a newer test page was sent"
 )
 
 // ShownFor is how long a printed job stays on the queue screen: long enough
@@ -192,6 +193,25 @@ func Moved(ctx context.Context, tx *gen.Queries, venueID, printerID int64, now t
 		Reason: LetGoMoved, Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
 	}); err != nil {
 		return fmt.Errorf("printq: letting go of printer %d's test pages: %w", printerID, err)
+	}
+	return tx.BumpPrintVersion(ctx, venueID)
+}
+
+// Superseded is what sending a printer another test page does to the ones
+// before it, in the caller's transaction: those not printed are let go. The
+// new one stands for them, and one still failing would otherwise hold it
+// back behind its wait, so a second try at an address that did not answer
+// was told "No answer yet" where the first was told "Not printed" (SET-38).
+// A test page being sent goes on. Receipts and tickets are not test pages.
+func Superseded(ctx context.Context, tx *gen.Queries, venueID, printerID int64, now time.Time) error {
+	n, err := tx.LetGoPrinterTests(ctx, gen.LetGoPrinterTestsParams{
+		Reason: LetGoSuperseded, Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
+	})
+	if err != nil {
+		return fmt.Errorf("printq: letting go of printer %d's earlier test pages: %w", printerID, err)
+	}
+	if n == 0 {
+		return nil
 	}
 	return tx.BumpPrintVersion(ctx, venueID)
 }

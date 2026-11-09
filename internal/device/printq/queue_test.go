@@ -605,3 +605,75 @@ func TestAStuckJobGoesBackToTheQueue(t *testing.T) {
 		t.Errorf("a job this process is sending is %s, want printing", got.State)
 	}
 }
+
+// TestAFailedTestPageGivesWayToANewerOne (SET-38): a test page that failed,
+// tried again by the queue while a newer test page for its printer waits, is
+// let go when that try fails too, so its backoff does not hold the newer one
+// back: the newer one is tried on the next pass. A receipt is never let go
+// so: it waits, failing, ahead of what comes after it.
+func TestAFailedTestPageGivesWayToANewerOne(t *testing.T) {
+	f := newFixture(t)
+	f.fake.fail("bar", errors.New("connection refused"))
+	older := f.addKind(t, 1, printjob.Test, "Test page 1")
+	f.pass(t)
+	if j := f.job(t, older); j.State != "failed" {
+		t.Fatalf("the first test page after one try: %+v", j)
+	}
+	newer := f.addKind(t, 1, printjob.Test, "Test page 2")
+	f.clock.add(2 * time.Second)
+	f.pass(t)
+	if j := f.job(t, older); j.State != "cancelled" || j.LastError != LetGoSuperseded {
+		t.Errorf("the first test page, failing again with a newer one waiting: %+v", j)
+	}
+	f.fake.fail("bar", nil)
+	f.pass(t)
+	if j := f.job(t, newer); j.State != "done" {
+		t.Errorf("the newer test page: %+v", j)
+	}
+
+	// A receipt failing with a test page behind it stays, and holds it back.
+	f.fake.fail("kitchen", errors.New("connection refused"))
+	receipt := f.add(t, 2, "Receipt 1")
+	f.pass(t)
+	test := f.addKind(t, 2, printjob.Test, "Test page 3")
+	f.clock.add(2 * time.Second)
+	f.pass(t)
+	if j := f.job(t, receipt); j.State != "failed" {
+		t.Errorf("a failing receipt with a test page behind it: %+v", j)
+	}
+	if j := f.job(t, test); j.State != "queued" {
+		t.Errorf("the test page behind a failing receipt: %+v", j)
+	}
+}
+
+// TestATestPageLetsTheEarlierOnesGo (SET-38): a test page sent stands for its
+// printer's earlier ones not printed, queued, failed or dead, which are let
+// go in the same transaction it is written in; one being sent goes on, and a
+// receipt, or another printer's test page, is no business of it.
+func TestATestPageLetsTheEarlierOnesGo(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	f.fake.fail("bar", errors.New("connection refused"))
+	failed := f.addKind(t, 1, printjob.Test, "Test page 1")
+	f.pass(t)
+	queued := f.addKind(t, 1, printjob.Test, "Test page 2")
+	receipt := f.add(t, 1, "Receipt 1")
+	other := f.addKind(t, 2, printjob.Test, "Test page 3")
+	newer, err := f.q.EnqueueTestPage(ctx, Job{VenueID: 1, PrinterID: 1, Kind: printjob.Test, Label: "Test page 4", Payload: []byte("Test page 4")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []int64{failed, queued} {
+		if j := f.job(t, id); j.State != "cancelled" || j.LastError != LetGoSuperseded {
+			t.Errorf("an earlier test page %d: %+v", id, j)
+		}
+	}
+	for id, want := range map[int64]string{receipt: "queued", other: "queued", newer: "queued"} {
+		if j := f.job(t, id); j.State != want {
+			t.Errorf("job %d: %s, want %s", id, j.State, want)
+		}
+	}
+	if _, err := f.q.EnqueueTestPage(ctx, Job{VenueID: 1, PrinterID: 1, Kind: printjob.Receipt, Label: "Receipt 2", Payload: []byte("x")}); !errors.Is(err, ErrInvalidJob) {
+		t.Errorf("a receipt as a test page: %v", err)
+	}
+}

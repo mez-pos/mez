@@ -1434,7 +1434,7 @@ touches it builds that repository too.
         and SET-32 partly; new, SET-36 (P2) and SET-37 to SET-40 (P3).
         Split out again: 23b5d and 23b5e. The record is the audit file's
         "The wizard again, Task 23b5c".
-      - [ ] **23b5d - What holds the wizard at 33 (SET-36, P2; SET-37 to
+      - [x] **23b5d - What holds the wizard at 33 (SET-36, P2; SET-37 to
         SET-40).** After a lost answer to Create, answers changed after it
         are never dropped without a word: either the questions are not
         offered back once the venue may have been made (Try again is the
@@ -1449,6 +1449,17 @@ touches it builds that repository too.
         (SET-39). Create's stages and its failures take the focus as a
         step's arrival does (SET-40). Logic tests; walked by the session
         that makes it at 390x844 and 1366x768; not scored.
+        **Done 2026-11-09 (ADR-522).** Create sent and not answered is
+        `unanswered`: it says the venue may be made, and Try again, which
+        goes on either way, is the one way on; Back to the questions only
+        where the server answered (tested). A test page gives way to a
+        newer one for its printer: sending one lets the earlier ones go,
+        and one whose send fails while a newer one waits is let go as its
+        failure is recorded (`printq.EnqueueTestPage`,
+        `LetGoSupersededTest`; tested), never a receipt, never mid-send. At 390 an address goes
+        under its code; Enter in the printer's address prints; Create's
+        notices take the focus (`arrival`). Walked by this session at
+        1366x768 and 390x844: each finding seen fixed.
       - [ ] **23b5e - The wizard walked and scored again.** As 23b5c, by
         a reviewer that did not make 23b5d, at the five sizes, 390x844 and
         844x390, offline: 34 or more. A finding that holds it below is

@@ -248,21 +248,22 @@ func (q *Queue) changed(venueID int64) {
 // is busy: a job left printing because its outcome was not written blocks
 // every later job for its printer until the next start, so a moment's wait
 // is worth more than the moment.
-func (q *Queue) finishWithRetries(ctx context.Context, venueID, jobID int64, out printjob.Outcome) error {
+func (q *Queue) finishWithRetries(ctx context.Context, venueID, jobID int64, out printjob.Outcome) (printjob.State, error) {
 	var err error
 	for attempt := 0; attempt < finishAttempts; attempt++ {
 		if attempt > 0 {
 			select {
 			case <-ctx.Done():
-				return err
+				return "", err
 			case <-time.After(finishPause):
 			}
 		}
-		if err = q.finish(ctx, venueID, jobID, out); err == nil {
-			return nil
+		var recorded printjob.State
+		if recorded, err = q.finish(ctx, venueID, jobID, out); err == nil {
+			return recorded, nil
 		}
 	}
-	return err
+	return "", err
 }
 
 // finishAttempts and finishPause are how often, and how far apart, a send's
@@ -286,16 +287,21 @@ func (q *Queue) send(ctx context.Context, job gen.DuePrintJobsRow) {
 	if err != nil {
 		out.Error = Reason(err) // the detail goes to the log below, not to the screens
 	}
-	if err := q.finishWithRetries(record, job.VenueID, job.ID, out); err != nil {
+	recorded, ferr := q.finishWithRetries(record, job.VenueID, job.ID, out)
+	if ferr != nil {
 		// Left printing, which nothing puts back until the next start: the
 		// printer stops until then. Said at Error, which reaches the event
 		// log, since someone must restart mez to mend it.
-		q.log.Error("print queue: recording a send failed; this printer's jobs wait for a restart", "job_id", job.ID, "printer", job.PrinterName, "error", err)
+		q.log.Error("print queue: recording a send failed; this printer's jobs wait for a restart", "job_id", job.ID, "printer", job.PrinterName, "error", ferr)
 		return
 	}
 	q.changed(job.VenueID)
 	attrs := []any{"job_id", job.ID, "venue_id", job.VenueID, "printer", job.PrinterName, "kind", job.Kind, "attempt", attempt}
-	switch out.State {
+	switch recorded {
+	case printjob.Cancelled:
+		q.log.Info("test page not printed, let go for the newer one", append(attrs, "error", err)...)
+		// The newer test page waits behind this one no more.
+		q.Wake()
 	case printjob.Failed:
 		q.log.Warn("print job failed, will retry", append(attrs, "error", err, "retry_at", out.Next)...)
 	case printjob.Dead:
@@ -320,9 +326,13 @@ func (q *Queue) transmit(ctx context.Context, job gen.DuePrintJobsRow) error {
 	return t.Send(sendCtx, job.Address, job.Payload)
 }
 
-func (q *Queue) finish(ctx context.Context, venueID, id int64, out printjob.Outcome) error {
+// finish records a send's outcome, and returns the state the job is left
+// in: the outcome's, or Cancelled for a test page that failed with a newer
+// one for its printer waiting, let go in the same transaction so that its
+// retries do not hold the newer one back (SET-38, LetGoSupersededTest).
+func (q *Queue) finish(ctx context.Context, venueID, id int64, out printjob.Outcome) (printjob.State, error) {
 	if _, err := printjob.Transition(printjob.Printing, out.State); err != nil {
-		return err
+		return "", err
 	}
 	now := q.clock.Now().UTC()
 	params := gen.FinishPrintJobParams{State: string(out.State), NextAttemptAt: now, LastError: out.Error, Now: now, ID: id}
@@ -332,7 +342,9 @@ func (q *Queue) finish(ctx context.Context, venueID, id int64, out printjob.Outc
 	if out.State == printjob.Done {
 		params.DoneAt = sql.NullTime{Time: now, Valid: true}
 	}
-	return q.db.WriteTx(ctx, func(tx *gen.Queries) error {
+	recorded := out.State
+	err := q.db.WriteTx(ctx, func(tx *gen.Queries) error {
+		recorded = out.State
 		n, err := tx.FinishPrintJob(ctx, params)
 		if err == nil && n != 1 {
 			err = fmt.Errorf("print job %d was no longer printing", id)
@@ -340,8 +352,21 @@ func (q *Queue) finish(ctx context.Context, venueID, id int64, out printjob.Outc
 		if err != nil {
 			return err
 		}
+		if out.State == printjob.Failed {
+			let, err := tx.LetGoSupersededTest(ctx, gen.LetGoSupersededTestParams{Reason: LetGoSuperseded, Now: now, ID: id})
+			if err != nil {
+				return fmt.Errorf("letting go of test page %d: %w", id, err)
+			}
+			if let == 1 {
+				recorded = printjob.Cancelled
+			}
+		}
 		return tx.BumpPrintVersion(ctx, venueID)
 	})
+	if err != nil {
+		return "", err
+	}
+	return recorded, nil
 }
 
 // flying marks a job as being sent by this process, or not any more.
