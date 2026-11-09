@@ -1172,7 +1172,7 @@ touches it builds that repository too.
       primary (ADR-510). The walk scored 30 (23b3c, ADR-514), so two more
       parts: the findings that hold it (23b3d) and the walk again (23b3e).
       The walk again scored 31 (ADR-516); its P1, GST-44, is one more part
-      before the wizard (23b3f).
+      before the wizard (23b3f), done (ADR-517).
       - [x] **23b3a - What reaches the phone, and its receipt (GST-28,
         GST-27).** The server keeps a gzipped copy of each app's `.js`,
         `.css`, `.html` and `.svg`, made once (`compress/gzip`, never per
@@ -1292,7 +1292,7 @@ touches it builds that repository too.
         unread; GST-45 to GST-47 (P3). Nothing holds the score below, so
         nothing is fixed here; GST-44 is 23b3f, the P1 first (ADR-507). The
         record is the audit file's "The guest again, Task 23b3e".
-      - [ ] **23b3f - A tap carried onto Place order (GST-44, P1; GST-45 to
+      - [x] **23b3f - A tap carried onto Place order (GST-44, P1; GST-45 to
         GST-47).** A tap that brings up the cart (Put these back in my
         cart, View cart, Order this again) is not followed by an order the
         guest did not mean: the same finger's next tap, inside a double
@@ -1310,6 +1310,23 @@ touches it builds that repository too.
         three orders, the oldest declined; the empty cart at a closed
         table; I have paid offline. Not scored again: 23b3e made the
         guest's 31.
+        **Done 2026-11-09 (ADR-517).** `tapPlaces`: Place order places
+        nothing within 500 ms of coming on screen, timed by the tap's own
+        `timeStamp`, and the next tap places.
+        And the next screen is scrolled to its top as it is drawn, not in
+        the tap's own handler: a fast double click's second had met the
+        old screen scrolled under it, another card's Order this again
+        (23b3e's "faster double click"); Order this again adds once a try.
+        `stripOpensAt`: View opens at the first card the strip's second
+        line counts, scrolled under the head and focused. The empty cart
+        says the table's note and "See the menu"; I have paid lets go once
+        answered, the venue's answer put on the bill (`withTold`). Walked
+        on a fresh demo venue at 390x844 and 360x740: 24 double taps and
+        clicks on the three ways to the cart, run twice, sent no order, the
+        second over Place order in 6, 115 to 311 ms after the cart came up;
+        Place order tapped once then sent one. The
+        strip's View at T6 opened at the declined card; I have paid offline
+        "Telling staff" about 35 ms. 55.4 KB of 60.
     - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
       `/setup` is let through the one line and walked at 390x844 and
       844x390; the sticky foot has an edge, and a step's last fields are

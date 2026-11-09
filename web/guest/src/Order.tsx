@@ -9,7 +9,7 @@
 // page. Whether it was paid is the venue's server's to say, never this
 // page's.
 
-import { Fragment, useEffect, useRef, type RefObject } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { GuestTableResponse } from "../../shared/api-types";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
@@ -75,6 +75,8 @@ interface OrderProps {
   table: GuestTableResponse;
   /** At least one order: App shows the menu where the phone remembers none. */
   visit: Visit;
+  /** The order whose card the screen opens at, the strip's View having named it (GST-45), or null for the top. */
+  openAt?: string | null;
   /** Asks the venue how one order stands now. */
   onRefresh: (id: string) => void;
   onMenu: () => void;
@@ -87,7 +89,7 @@ interface OrderProps {
   collect?: boolean;
 }
 
-export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, onSeen, collect = false }: OrderProps) {
+export function Order({ code, table, visit, openAt = null, onRefresh, onMenu, onBill, onAgain, onSeen, collect = false }: OrderProps) {
   const { orders } = visit;
   // "3 minutes ago" moves on, and a failing connection is said once it has lasted.
   const now = useClock(15_000);
@@ -132,6 +134,7 @@ export function Order({ code, table, visit, onRefresh, onMenu, onBill, onAgain, 
                 number={orders.length > 1 ? orders.length - i : null}
                 lost={lost}
                 now={now}
+                opens={id === openAt}
                 onRefresh={() => onRefresh(id)}
                 onAgain={() => onAgain(placed)}
                 onSeen={needsSeeing(placed, lost) ? () => onSeen(id) : undefined}
@@ -167,6 +170,8 @@ interface CardProps {
   /** The venue no longer has this order (GST-3, GST-30). */
   lost: boolean;
   now: number;
+  /** The screen opens at this card (GST-45). */
+  opens: boolean;
   onRefresh: () => void;
   onAgain: () => void;
   /** Called once its words have been on screen, where it still needs seeing; none otherwise. */
@@ -221,12 +226,29 @@ function useSeen(onSeen: (() => void) | undefined): RefObject<HTMLDivElement> {
 }
 
 /**
+ * Opens the screen at the card (GST-45): scrolled to under the head before
+ * the screen is drawn, as the strip's View asked, and given the focus, so a
+ * screen reader starts at it too. An earlier order's card can be below the
+ * fold of a screen that opens newest first.
+ */
+function useOpens(opens: boolean): RefObject<HTMLElement> {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!opens || el === null) return;
+    el.scrollIntoView({ block: "start" });
+    el.focus({ preventScroll: true });
+  }, [opens]);
+  return ref;
+}
+
+/**
  * One order, in one card: how it stands (G5, G6), when it went, in the
  * state's colour beside the words; its code to be called by; what was in it
  * and what it came to, on hairlines; paying for it, where it is held for its
  * payment; and its dishes again.
  */
-function OrderCard({ code, table, placed, number, lost, now, onRefresh, onAgain, onSeen, collect }: CardProps) {
+function OrderCard({ code, table, placed, number, lost, now, opens, onRefresh, onAgain, onSeen, collect }: CardProps) {
   const { round } = placed;
   // The charge this phone started for this order, if it started one. An
   // order the venue did not hold has none, and this asks nothing.
@@ -244,10 +266,17 @@ function OrderCard({ code, table, placed, number, lost, now, onRefresh, onAgain,
   const back = offersBack(placed, lost);
   const again = !putsBack(placed, lost) && round.status === "sent";
   const seenRef = useSeen(onSeen);
+  const opensRef = useOpens(opens);
   const titleId = `order-${round.id}`;
   return (
     // Named by its words, its number and its time: two orders waiting say the same words, and two placed in one minute the same time.
-    <article aria-labelledby={`${titleId} ${titleId}-at`} className="mt-4 rounded-card border border-line bg-raised shadow-card">
+    // Its top clears the sticking head when the screen opens at it (GST-45); only then can it take the focus.
+    <article
+      ref={opensRef}
+      tabIndex={opens ? -1 : undefined}
+      aria-labelledby={`${titleId} ${titleId}-at`}
+      className={cx("mt-4 scroll-mt-18 rounded-card border border-line bg-raised shadow-card", focusButton)}
+    >
       <div ref={seenRef} role="status" aria-live="polite" className="p-5">
         {/* When it went: a guest can judge a slow venue only by the time (GST-3), and tell two orders apart by it.
             Not announced: "3 minutes ago" moves every minute, and the card is announced for what it says. */}

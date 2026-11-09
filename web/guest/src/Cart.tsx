@@ -3,13 +3,13 @@
 // the phone's own until then; what is sent is ids and counts, and the venue
 // prices it (ADR-210, ADR-213).
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { DietMark } from "../../shared/ui/DietMark";
 import { Qty } from "../../shared/ui/Qty";
 import { BackButton } from "./BackButton";
-import { MAX_QTY, itemsText, totalNote } from "./cart-logic";
+import { MAX_QTY, itemsText, tapPlaces, totalNote } from "./cart-logic";
 import { Notice } from "./Notice";
 import type { CartApi } from "./use-cart";
 import type { OrderApi } from "./use-order";
@@ -35,7 +35,12 @@ interface CartProps {
 
 export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, taxAdded, strip, notOrdering = null }: CartProps) {
   const [armed, arm] = useArmed();
-  const place = () => {
+  const shownAt = useShownAt(cart.count > 0);
+  const place = (e: MouseEvent<HTMLButtonElement>) => {
+    // The tap that brought the cart up can be the first of a double tap, and its second lands here
+    // before anyone has read the cart: it places nothing, and a tap after it places (GST-44). Timed by
+    // the tap's own time, not the handler's, so a busy phone that hands it over late does not let it by.
+    if (!tapPlaces(e.timeStamp - shownAt.current)) return;
     void order.place().then((ok) => {
       if (ok) onPlaced();
     });
@@ -66,9 +71,14 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
         {cart.count === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
             <h2 className="text-xl font-title">Your cart is empty</h2>
-            <p className="mt-2 max-w-64 text-base text-fg-2">Add something delicious and it'll show up right here.</p>
+            {/* At a table that takes no orders, why, as the landing and the menu say: not an ask for dishes the menu has no Add for (GST-46). */}
+            {notOrdering === null ? (
+              <p className="mt-2 max-w-64 text-base text-fg-2">Add something delicious and it'll show up right here.</p>
+            ) : (
+              <NotOrderingNote text={notOrdering} className="mt-3" />
+            )}
             <Button variant="primary" className="mt-5" onClick={onBack}>
-              Browse the menu
+              {notOrdering === null ? "Browse the menu" : "See the menu"}
             </Button>
             {onBill && (
               <Button variant="ghost" className="mt-2" onClick={onBill}>
@@ -155,6 +165,21 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
       </main>
     </div>
   );
+}
+
+/**
+ * When Place order came on screen, by the page's clock (an event's
+ * timeStamp counts from the same origin): the cart shown with dishes in it,
+ * or dishes come into a cart shown empty. Read at the tap, so a double
+ * tap's second is told from a guest's own (GST-44).
+ */
+function useShownAt(filled: boolean): { readonly current: number } {
+  // Set as the cart is first drawn with dishes, before any tap can reach it.
+  const at = useRef(0);
+  useLayoutEffect(() => {
+    if (filled) at.current = performance.now();
+  }, [filled]);
+  return at;
 }
 
 /**

@@ -213,6 +213,24 @@ export function totalOf(lines: readonly PricedLine[], currency: string): Money {
   return { currency, minor: lines.reduce((sum, l) => sum + l.total.minor, 0) };
 }
 
+/**
+ * How soon after a tap the same finger's next tap can come and be one double
+ * tap (GST-44): Android's 300 ms, with room, to Windows' double click of 500.
+ */
+export const DOUBLE_TAP_MS = 500;
+
+/**
+ * Whether a tap on Place order places, this many milliseconds after Place
+ * order came on screen (GST-44). A tap that brings up the cart (View cart,
+ * Put these back in my cart, Order this again) can be the first of a double
+ * tap whose second lands where Place order now is, and nobody has read the
+ * cart in that time: inside a double tap's reach it places nothing, and a tap
+ * after it places as ever. A time that is not one places nothing either.
+ */
+export function tapPlaces(sinceShown: number): boolean {
+  return sinceShown >= DOUBLE_TAP_MS;
+}
+
 /** "3 items", "1 item". */
 export function itemsText(count: number): string {
   return count === 1 ? "1 item" : `${count} items`;

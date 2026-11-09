@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GuestBillResponse } from "../../shared/api-types";
 import { ApiError } from "../../shared/api";
-import { billOutOfDate, billState, itemsLabel, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { billOutOfDate, billState, itemsLabel, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf, withTold } from "./bill-logic";
 import { UNREACHED_AFTER_MS, checkNote } from "./order-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -131,5 +131,24 @@ describe("joinWords (GST-40)", () => {
     const closed = joinWords({ ordering: false, not_ordering: "closed" });
     expect(closed.line).toMatch(/Ordering is closed/);
     for (const w of [settling, closed]) expect(`${w.title} ${w.line}`).not.toMatch(/Order from the menu|first order/);
+  });
+});
+
+describe("withTold (GST-47)", () => {
+  it("puts the venue's answer on the bill, the rest as it was", () => {
+    const before = bill();
+    const told = withTold(before, true);
+    expect(told).toEqual({ ...before, paid_told: true });
+    expect(before.paid_told).toBeUndefined();
+  });
+  it("takes a told bill back to untold where the venue says so", () => {
+    expect(withTold(bill({ paid_told: true }), false)?.paid_told).toBe(false);
+  });
+  it("is the same bill where the answer changes nothing", () => {
+    const told = bill({ paid_told: true });
+    expect(withTold(told, true)).toBe(told);
+  });
+  it("marks no bill before one is read", () => {
+    expect(withTold(undefined, true)).toBeUndefined();
   });
 });

@@ -50,16 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b3e: The guest walked and scored again**, 2026-11-09
-(ADR-516): **31/40 Good**, the guest's 2026-11-01 score, so it no longer
-holds the phase open. A reviewer of its own walked build 22f4ed01 at
-390x844, 360x740, 800x1280 and 1366x768, offline, a real order declined
-and others accepted, moved through the kitchen and paid (252 screenshots).
-Visibility 4, the rest 3. Of GST-16 to GST-43, 22 fixed and 6 open; new,
-GST-44 (P1: a double tap that brings up the cart lands its second tap on
-Place order) and GST-45 to GST-47 (P3), split out as 23b3f. The record is
-the audit file's "The guest again, Task 23b3e". Before it, **Task 23b3d**
-(ADR-515): an order dealt with goes quiet.
+**Phase 19, Task 23b3f: A tap carried onto Place order**, 2026-11-09
+(ADR-517): GST-44 (P1) to GST-47 fixed. Place order places nothing within
+500 ms of coming on screen, by the tap's own time (`tapPlaces`, tested),
+and a screen the guest asks for is scrolled to its top as it is drawn, not
+before, so a fast double click no longer meets the old screen moved under
+it. The strip's View opens at the card it names (`stripOpensAt`); the
+empty cart at a closed table says the table's note; I have paid lets go
+once answered. Walked at 390x844 and 360x740: 24 double taps and clicks on
+the three ways to the cart, run twice, sent no order; one tap after sent
+one. Not scored again. Before it, **Task 23b3e** (ADR-516): the guest
+walked again, 31 of 40.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -74,19 +75,15 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b3f: A tap carried onto Place order
-(GST-44, P1; GST-45 to GST-47).** A tap that brings up the cart (Put these
-back, View cart, Order this again) is not followed by an order placed by
-the same finger's next tap, inside a double tap's reach of the cart
-appearing (the rule in `cart-logic`, tested); the strip's View opens the
-order screen at the card it names; the empty cart at a table that takes
-no orders says its note; I have paid lets go of "Telling staff" once told
-or refused. Walked at 390x844 and 360x740, the double taps 23b3e made
-each placing nothing; not scored again. 23b3e scored the guest 31
-(ADR-516); its notes are the audit file's "The guest again, Task 23b3e".
-23b3a to 23b3e, 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and
-23a2) and 23b (with 23b1) are done. Then **23b4 to 23b8**, the rest 23b found (ADR-507): the
-wizard (23b4, 23b5), the back office (23b6, 23b7) and the kit (23b8),
+alongside: **Phase 19, Task 23b4: The wizard at every size (SET-17,
+SET-18, SET-10).** `/setup` let through the one line and walked at
+390x844 and 844x390; the sticky foot has an edge and leaves no step's last
+fields under it; the test page's outcome above the foot, focused; a
+notice its own height; the step rounds and the small links 44px. The
+guest is done for now: 23b3a to 23b3f (31 of 40, ADR-516; its P1 fixed,
+ADR-517), 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b
+(with 23b1) are done. Then **23b5 to 23b8**, the rest 23b found (ADR-507):
+the wizard's words (23b5), the back office (23b6, 23b7) and the kit (23b8),
 each surface's last part walking it again to its 2026-11-01 score. Then
 23c `DESIGN.md`, 23d the README and the "Done when".
 
@@ -95,10 +92,10 @@ TILL-35 is in it (fixed on main by 23a1, ADR-509, not released). A
 counter sale with a cake (any dish in a later course) loses the cake
 unless the course is fired from "..." before Pay. GST-25 is in it too
 (a guest who orders twice is never told a dish was declined), fixed on
-main by 23b2a (ADR-510). A release from main carries both fixes;
-cutting one is the human's. GST-44 is in it and on main alike (a guest's
-double tap on View cart can land on Place order and place the cart
-unread), to be fixed by 23b3f.
+main by 23b2a (ADR-510), and GST-44 (a guest's double tap on View cart
+can land on Place order and place the cart unread), fixed on main by
+23b3f (ADR-517). A release from main carries all three fixes; cutting one
+is the human's.
 
 **Phase 18 is built and owes its human check.** What it owes is
 the human's, at the venue: the phase file's "Done when" (the app installed
@@ -376,4 +373,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f next, then 23b4 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 next, then 23b5 to 23b8)

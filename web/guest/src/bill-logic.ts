@@ -118,6 +118,16 @@ export function payLine(state: BillState, upi = false): string {
 /** What the bill says once staff have been told, until they have looked. */
 export const paidTold = "Staff have been told you paid. This bill is marked paid once they have seen the payment.";
 
+/**
+ * The bill with the venue's answer to "I have paid" on it (GST-47): what the
+ * server said of being told, on the bill it was told of, until the bill is
+ * read again and says where things stand. No bill read yet, none to mark.
+ */
+export function withTold(bill: GuestBillResponse | undefined, told: boolean): GuestBillResponse | undefined {
+  if (bill === undefined || bill.paid_told === told) return bill;
+  return { ...bill, paid_told: told };
+}
+
 /** Why staff could not be told, in words a guest can act on. */
 export function tellFailure(error: unknown): string {
   if (error instanceof ApiError) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GuestItemResponse, GuestMenuResponse } from "../../shared/api-types";
 import {
+  DOUBLE_TAP_MS,
   MAX_LINES,
   MAX_QTY,
   addAll,
@@ -20,6 +21,7 @@ import {
   setQty,
   storageKey,
   takeOut,
+  tapPlaces,
   toPayLabel,
   totalNote,
   totalOf,
@@ -389,5 +391,23 @@ describe("ordering the same again", () => {
     const held = reconcile(addAll(emptyCart, lines).cart, menu);
     expect(held.dropped).toEqual(["Brownie", "A dish"]);
     expect(held.cart).toEqual([{ item_id: 2, modifier_ids: [], qty: 1 }]);
+  });
+});
+
+describe("tapPlaces (GST-44)", () => {
+  it.each([
+    ["the second tap of a quick double tap", 120, false],
+    ["the second tap of a slow one", 300, false],
+    ["a tap just inside a double tap's reach", DOUBLE_TAP_MS - 1, false],
+    ["a tap at its end", DOUBLE_TAP_MS, true],
+    ["a tap once the cart has been read", 2_000, true],
+    ["a tap the same moment the cart came up", 0, false],
+    ["a time before the cart came up", -40, false],
+    ["no time at all", Number.NaN, false],
+  ])("%s: places is %s", (_name, sinceShown, places) => {
+    expect(tapPlaces(sinceShown)).toBe(places);
+  });
+  it("reaches past a double tap on every phone: Android's 300 ms and Windows' 500", () => {
+    expect(DOUBLE_TAP_MS).toBeGreaterThanOrEqual(500);
   });
 });

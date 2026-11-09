@@ -10,7 +10,7 @@ import { cx } from "../../shared/ui/cx";
 import { focusButton } from "../../shared/ui/focus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { billOutOfDate, billState, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf } from "./bill-logic";
+import { billOutOfDate, billState, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf, withTold } from "./bill-logic";
 import { BackButton } from "./BackButton";
 import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
@@ -288,10 +288,15 @@ function IHavePaid({ code, told }: { code: string; told: boolean }) {
     setBusy(true);
     setError("");
     tellPaid(code)
+      // Told, the venue's answer is on the bill at once, as the bill read after will say.
+      .then((paid) => queryClient.setQueryData<GuestBillResponse>(billKey(code), (bill) => withTold(bill, paid.told)))
       .catch((err: unknown) => setError(tellFailure(err)))
-      // Told or refused, the bill is what says where things stand.
-      .then(() => queryClient.invalidateQueries({ queryKey: billKey(code) }))
-      .finally(() => setBusy(false));
+      .finally(() => {
+        // Told or refused, "Telling staff" is let go now, and the bill is read after, to say where things
+        // stand: waited on, a phone with no connection held the button through the bill's retries (GST-47).
+        setBusy(false);
+        void queryClient.invalidateQueries({ queryKey: billKey(code) });
+      });
   };
   return (
     <>

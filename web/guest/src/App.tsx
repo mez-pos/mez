@@ -4,7 +4,7 @@
 // With the venue's pickup code in the path it is the same screens with no
 // table: ordering to collect (guest-collect.md), which has no bill.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bill } from "./Bill";
 import { Cart } from "./Cart";
 import { linesOfRequest } from "./cart-logic";
@@ -20,7 +20,7 @@ import { hasStartedCharge, hasStartedRoundCharge } from "./use-charge";
 import { enterCollect, useGuestMenu, useTable } from "./use-guest";
 import { useOrder } from "./use-order";
 import { showReceipt, shownReceipt } from "./use-receipt";
-import { isLost, putsBack } from "./visit-logic";
+import { isLost, putsBack, stripOpensAt } from "./visit-logic";
 
 export function App() {
   // An e-bill's address (ADR-460): the receipt alone, no table, no menu.
@@ -35,7 +35,8 @@ export function App() {
 }
 
 function Table({ code, collect }: { code: string; collect: boolean }) {
-  const [view, go] = useView();
+  // The order screen may be asked to open at a card (GST-45): the strip's View says which.
+  const [view, openAt, go] = useView();
   const table = useTable(code);
   // Asked for as soon as the table is known, so the menu is there by the
   // time the guest has read the landing and tapped.
@@ -91,10 +92,13 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
         code={code}
         table={table.data}
         visit={order.visit}
+        openAt={openAt}
         onRefresh={order.refresh}
         onMenu={() => go("menu")}
         onBill={() => go("bill")}
         onAgain={(again) => {
+          // A second tap before the cart is drawn is the same finger's: the screen is on its way to the cart (GST-44).
+          if (viewFrom(window.location.hash) !== "order") return;
           // Dishes offered back go back once (GST-37); the same again of a sent order, each time it is asked.
           const offered = putsBack(again, isLost(order.visit, again));
           if (!offered || order.putBack(again.round.id)) cart.addMany(linesOfRequest(again.request));
@@ -121,7 +125,9 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
     const kind = problemOf(menu.error);
     return <Problem kind={kind} collect={collect} onRetry={kind === "unknown_code" ? undefined : () => void menu.refetch()} />;
   }
-  const strip = placed && <OrderStrip visit={order.visit} venue={table.data.venue.name} onOpen={() => go("order")} collect={collect} />;
+  const strip = placed && (
+    <OrderStrip visit={order.visit} venue={table.data.venue.name} onOpen={() => go("order", stripOpensAt(order.visit))} collect={collect} />
+  );
   if (view === "cart") {
     return (
       <>
@@ -157,22 +163,40 @@ function Waiting({ line }: { line: string }) {
   );
 }
 
+/** A screen, and the order whose card it opens at, or null for its top (GST-45). */
+interface Shown {
+  readonly view: View;
+  readonly at: string | null;
+}
+
 /**
  * The screen, kept in the address's hash, so the phone's Back button goes
- * from the menu to the landing and a reload stays where it was.
+ * from the menu to the landing and a reload stays where it was. Asked for
+ * with a card to open at, it opens there that once: reached by Back,
+ * Forward or any other way, at its top.
  */
-function useView(): [View, (view: View) => void] {
-  const [view, setView] = useState<View>(() => viewFrom(window.location.hash));
+function useView(): [View, string | null, (view: View, at?: string | null) => void] {
+  const [shown, setShown] = useState<Shown>(() => ({ view: viewFrom(window.location.hash), at: null }));
+  const asked = useRef<string | null>(null);
   useEffect(() => {
-    const read = () => setView(viewFrom(window.location.hash));
+    // The next screen opens at its top, scrolled as it is drawn, in the one task: a screen scrolled when
+    // the next is only asked for moves under a finger that taps again, onto another button (GST-44).
+    const read = () => {
+      window.scrollTo(0, 0);
+      setShown({ view: viewFrom(window.location.hash), at: asked.current });
+      asked.current = null;
+    };
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
   return [
-    view,
-    (next) => {
-      window.location.hash = hashFor(next);
-      window.scrollTo(0, 0);
+    shown.view,
+    shown.at,
+    (next, at = null) => {
+      const hash = hashFor(next);
+      if (hash === window.location.hash) return;
+      asked.current = at;
+      window.location.hash = hash;
     },
   ];
 }

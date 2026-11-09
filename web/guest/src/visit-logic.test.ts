@@ -15,6 +15,7 @@ import {
   parseOrders,
   putsBack,
   seenEnough,
+  stripOpensAt,
   stripWords,
   toneOf,
   withAnswer,
@@ -321,6 +322,38 @@ describe("stripWords", () => {
     const collect = order("rnd_A", "sent", "preparing");
     const visit = visitOf([{ ...collect, round: { ...collect.round, pickup_code: "482" } }]);
     expect(stripWords(visit, "Corner Cafe", true)?.latest).toBe("Your order: Being made · 482");
+  });
+});
+
+describe("stripOpensAt (GST-45)", () => {
+  it("opens at the top with nothing earlier to see", () => {
+    expect(stripOpensAt(noVisit)).toBeNull();
+    expect(stripOpensAt(visitOf([order("rnd_A", "declined")]))).toBeNull();
+    const fine = visitOf([order("rnd_C", "sent", "ready"), order("rnd_B", "sent", "preparing"), order("rnd_A", "waiting")]);
+    expect(stripOpensAt(fine)).toBeNull();
+  });
+  it("opens at the earlier order the strip names, below the ones that need nothing", () => {
+    // 23b3e's T6: three orders, the oldest declined, its card below the fold.
+    const t6 = visitOf([order("rnd_C", "sent", "ready"), order("rnd_B", "sent", "sent", 2), order("rnd_A", "declined", undefined, 3)]);
+    expect(stripWords(t6, "Corner Cafe")?.earlier?.text).toBe("1 earlier order not accepted");
+    expect(stripOpensAt(t6)).toBe("rnd_A");
+  });
+  it("opens at the first of several down the screen, the rest below it", () => {
+    const two = visitOf([order("rnd_D", "sent", "ready"), order("rnd_C", "sent", "sent"), order("rnd_B", "unpaid"), order("rnd_A", "declined")]);
+    expect(stripOpensAt(two)).toBe("rnd_B");
+    const lost = visitOf([order("rnd_C", "waiting"), order("rnd_B", "waiting"), order("rnd_A", "sent", "cancelled")], { lost: ["rnd_B"] });
+    expect(stripOpensAt(lost)).toBe("rnd_B");
+  });
+  it("passes over an order dealt with, as the strip does, and keeps one to pay for", () => {
+    const newest = order("rnd_C", "sent", "ready");
+    const declined = order("rnd_B", "declined", undefined, 2);
+    const cancelled = order("rnd_A", "sent", "cancelled", 3);
+    expect(stripOpensAt(visitOf([newest, { ...declined, seen: true }, cancelled]))).toBe("rnd_A");
+    expect(stripOpensAt(visitOf([newest, { ...declined, back: true }, { ...cancelled, seen: true }]))).toBeNull();
+    expect(stripOpensAt(visitOf([newest, { ...order("rnd_B", "unpaid"), seen: true }]))).toBe("rnd_B");
+  });
+  it("never opens at the newest, which is at the top", () => {
+    expect(stripOpensAt(visitOf([order("rnd_B", "declined"), order("rnd_A", "sent", "ready")]))).toBeNull();
   });
 });
 

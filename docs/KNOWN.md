@@ -10,6 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A tap carried onto Place order** (ADR-517, Phase 19 Task 23b3f;
+  2026-11-09): GST-44 to GST-47 fixed. Seen offline on a fresh demo venue
+  at 390x844 and 360x740 with touch: double taps 120 ms and 300 ms apart
+  and a mouse double click on Put these back, View cart (one dish and six)
+  and Order this again sent no order, two runs of 24, the second over
+  Place order in 6, 115 to 311 ms after the cart came up; one tap after
+  placed. One untimed try, before the tap's own time was used, did send
+  one; not again in 76 timed tries, with the processor slowed six times in
+  12 (ADR-517). The strip's View at three orders opened at the
+  declined card, focused, then quiet; the empty cart at a closed table;
+  I have paid offline and online. **Left as it is:** a tap on Place order
+  within half a second of the cart is held without a word; the next
+  places. The phone's Back and Forward open a screen at its top, as they
+  did on 23b3e's build (measured on both: a menu scrolled to 900, the
+  cart, Back, the menu at 0); where the guest was on the menu is not kept.
+  **Not seen:** Safari and its double-tap zoom, a real phone, a slow phone
+  whose cart draws late (the half second counts from the drawing), a
+  screen reader landing on the card the strip's View opened at.
 - **The guest walked again: 31 of 40** (ADR-516, Phase 19 Task 23b3e;
   2026-11-09). The record is `docs/design/ui-audit-2026-10-31.md`, "The
   guest again, Task 23b3e": the guest's 2026-11-01 score, so it holds the
@@ -26,7 +44,8 @@
   online, a pay-first venue, an e-bill's receipt, a real shift closed
   while a cart is built, a bill with a discount or a credit note, a real
   phone, 3G, Safari (whose double-tap zoom may take GST-44's second tap),
-  a screen reader, a keyboard alone.
+  a screen reader, a keyboard alone. GST-44 to GST-47 fixed by 23b3f
+  (ADR-517).
 - **An order dealt with goes quiet** (ADR-515, Phase 19 Task 23b3d;
   2026-11-08). Seen offline on a fresh demo venue at 390x844 and 360x740:
   a coffee declined and an Upma accepted while the phone was on the menu,

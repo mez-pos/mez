@@ -277,6 +277,18 @@ export function stripWords(visit: Visit, venue: string, collect = false): StripW
   return { latest, tone, earlier: text === null ? null : { text, tone: earlierTone } };
 }
 
+/**
+ * The order the strip's View opens the order screen at (GST-45): the first,
+ * down the screen, of the earlier orders its second line counts, so the rest
+ * of them are below it, where a guest reading on goes. It can be below the
+ * fold of a screen that opens newest first. Null where the strip counts none,
+ * and the screen opens at its top.
+ */
+export function stripOpensAt(visit: Visit): string | null {
+  const named = visit.orders.slice(1).find((o) => needsOf(o, isLost(visit, o)) !== null);
+  return named === undefined ? null : named.round.id;
+}
+
 function earlierText(counts: readonly { n: Needs; count: number }[]): string | null {
   const [first] = counts;
   if (first === undefined) return null;
