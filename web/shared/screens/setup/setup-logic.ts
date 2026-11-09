@@ -6,7 +6,6 @@
 import { ApiError, type ApiClient } from "../../api";
 import type { NumberingRequest, NumberingResponse, SetupRequest, SetupResponse } from "../../api-types";
 import { formatWait } from "../../auth/format";
-import { unreachableMessage } from "../../auth/messages";
 import { formatMoney } from "../../money";
 import { setupHeaders } from "./setup-token";
 
@@ -69,7 +68,8 @@ export const allSteps = [
   ...steps,
   { key: "printer", name: "Printer", optional: true },
   { key: "cloud", name: "mez Cloud", optional: true },
-  { key: "ready", name: "More devices" },
+  // Named as the step's own heading says, "Add another device" (SET-11).
+  { key: "ready", name: "Another device" },
 ] as const;
 
 /** The steps after the venue is made, in the order they are shown. */
@@ -223,6 +223,42 @@ export const months = ["January", "February", "March", "April", "May", "June", "
 /** The invoice prefix a venue starts with: the default series' code. */
 export const defaultPrefix = "INV";
 
+/** The credit notes' prefix a venue starts with, which the invoices' may not share. */
+const creditPrefix = "CN";
+
+/** The longest prefix the server keeps (settings' prefix rule). */
+const maxPrefix = 8;
+
+/**
+ * The longest invoice number GST allows (GSTMaxInvoiceNo). The default
+ * pattern, {prefix}/{fy:short}/{seq:06d}, writes 13 characters after the
+ * prefix where the year starts in any month but January ("/26-27/000001")
+ * and 10 where it starts in January ("/26/000001"): under GST that leaves a
+ * prefix of 3, or 6. The pattern is changed in Settings, where its own
+ * preview says what fits.
+ */
+const gstNumberLimit = 16;
+
+/** What the default pattern writes after the prefix, for a financial year starting in this month. */
+export function afterPrefix(fyStartMonth: number): string {
+  return fyStartMonth === 1 ? "/26/000001" : "/26-27/000001";
+}
+
+/** Whether a profile's invoices are GST's, and so carry a GSTIN and a 16 character number. */
+export function underGST(profile: TaxProfile): boolean {
+  return profile === "gst_in" || profile === "gst_in_composition";
+}
+
+/** The longest invoice prefix the profile's numbers can carry, with the default pattern and this year. */
+export function prefixLimit(profile: TaxProfile, fyStartMonth: number): number {
+  return underGST(profile) ? gstNumberLimit - afterPrefix(fyStartMonth).length : maxPrefix;
+}
+
+/** A prefix as the server keeps it, and as the field shows it: trimmed, in capitals (SET-15). */
+export function cleanPrefix(typed: string): string {
+  return typed.trim().toUpperCase();
+}
+
 export const minOwnerPin = 6;
 export const maxOwnerPin = 8;
 
@@ -273,7 +309,38 @@ export function withProfile(answers: Answers, profile: TaxProfile, touched: Read
   };
 }
 
-const gstin = /^[0-9]{2}[0-9A-Za-z]{13}$/;
+const gstinLength = 15;
+
+/**
+ * What is wrong with a GSTIN as typed, in words that say what (SET-12), or
+ * null for one of the right shape: fifteen letters and digits, the first two
+ * the state's. The server judges it again (firstrun's validGSTIN).
+ */
+export function gstinProblem(typed: string): string | null {
+  const at = typed.trim();
+  // Short: the hint under it says where a venue not registered for GST goes (No tax).
+  if (at === "") return "Enter the venue's GSTIN.";
+  if (/[^0-9A-Za-z]/.test(at)) return "A GSTIN is letters and digits only, with no spaces or dashes.";
+  if (at.length !== gstinLength) return `A GSTIN is ${gstinLength} characters, and this has ${at.length}.`;
+  if (!/^[0-9]{2}/.test(at)) return "A GSTIN begins with its state's two digits, such as 29 for Karnataka.";
+  return null;
+}
+
+/** What is wrong with an invoice prefix under a profile and year, or null (SET-15). The server's checks, said before the venue is made. */
+export function prefixProblem(typed: string, profile: TaxProfile, fyStartMonth: number): string | null {
+  const prefix = cleanPrefix(typed);
+  const limit = prefixLimit(profile, fyStartMonth);
+  const tail = afterPrefix(fyStartMonth);
+  if (/[{}]/.test(prefix)) return "A prefix cannot have { or } in it.";
+  // Bytes, as the server counts a number's length.
+  if (new TextEncoder().encode(prefix).length > limit) {
+    return underGST(profile)
+      ? `Keep it to ${limit} characters: under GST an invoice number is ${gstNumberLimit} at most, and what follows the prefix, ${tail}, is ${tail.length}.`
+      : `Keep the prefix to ${limit} characters.`;
+  }
+  if (prefix === creditPrefix) return `${creditPrefix} begins every credit note's number. Choose another prefix.`;
+  return null;
+}
 
 /**
  * What a step will not go on without. The server judges everything again:
@@ -294,15 +361,15 @@ export function checkStep(step: StepKey, a: Answers, timezones: readonly string[
   if (step === "taxes") {
     const facts = profiles[a.taxProfile];
     const registration = a.taxRegistration.trim();
-    if ((a.taxProfile === "gst_in" || a.taxProfile === "gst_in_composition") && registration === "") {
-      // Short: the hint under it says where a venue not registered for GST goes (No tax).
-      problems.tax_registration = "Enter the venue's GSTIN.";
-    } else if ((a.taxProfile === "gst_in" || a.taxProfile === "gst_in_composition") && !gstin.test(registration)) {
-      problems.tax_registration = "Enter the venue's 15 character GSTIN. It begins with two digits.";
+    const gstin = underGST(a.taxProfile) ? gstinProblem(registration) : null;
+    if (gstin !== null) {
+      problems.tax_registration = gstin;
     } else if (facts.registration?.required && registration === "") {
       problems.tax_registration = `Enter the venue's ${facts.registration.label}.`;
     }
     if (!Number.isInteger(a.fyStartMonth) || a.fyStartMonth < 1 || a.fyStartMonth > 12) problems.fy_start_month = "Choose a month.";
+    const prefix = prefixProblem(a.invoicePrefix, a.taxProfile, a.fyStartMonth);
+    if (prefix !== null) problems.invoice_prefix = prefix;
   }
   if (step === "you") {
     if (a.ownerName.trim() === "") problems.owner_name = "Enter your name.";
@@ -446,7 +513,8 @@ export async function finishSetup(
 
 /** Sets the invoice prefix, when it is not the one the venue has. Everything else about numbering is left as it stands. */
 async function setPrefix(api: ApiClient, wanted: string): Promise<void> {
-  const prefix = wanted.trim();
+  // In capitals, as the field shows it and the server keeps it (SET-15).
+  const prefix = cleanPrefix(wanted);
   if (prefix === "") return;
   const now = await api.get<NumberingResponse>("/api/v1/settings/numbering");
   if (now.invoice_prefix === prefix) return;
@@ -464,6 +532,22 @@ async function setPrefix(api: ApiClient, wanted: string): Promise<void> {
 
 const noCode = "The venue is set up, but this till has no code to pair with. On this computer, run mez pair and enter the code it prints.";
 
+/**
+ * What a tab is told when the venue was made without it: from another tab,
+ * by mez setup, or by a try whose answer never came back (SET-16). Where
+ * the code comes from is said, since nobody may be signed in to make one.
+ */
+export const takenWords =
+  "This venue has been set up already. Pair this device to use it, with a code from Devices in the back office, or from mez pair on this computer.";
+
+/**
+ * The server did not answer. The wizard is on the server's own computer, so
+ * what to look at is mez there, not this device's network (SET-21).
+ */
+export function notAnswering(host: string): string {
+  return `mez did not answer at ${host}. Check that it is still running on this computer, then try again.`;
+}
+
 /** A failed stage, in words for the owner, and what the wizard should offer. */
 export function failureOf(stage: Stage, err: unknown, host: string): Failure {
   const retry = (message: string): Failure => ({ kind: "retry", message, field: null });
@@ -471,7 +555,7 @@ export function failureOf(stage: Stage, err: unknown, host: string): Failure {
     // WrongDeviceKind, or anything unforeseen. After the venue exists, the way on is a fresh code.
     return stage === "pair" ? { kind: "no_code", message: noCode, field: null } : retry("Something went wrong. Try again.");
   }
-  if (err.unreachable) return retry(unreachableMessage(host));
+  if (err.unreachable) return retry(notAnswering(host));
   if (err.code === "rate_limited") {
     return retry(
       err.retryAfterMs !== null ? `Too many tries. Wait ${formatWait(err.retryAfterMs)} and try again.` : "Too many tries. Wait a minute and try again.",
@@ -485,7 +569,7 @@ export function failureOf(stage: Stage, err: unknown, host: string): Failure {
           return { kind: field ? "field" : "retry", message: sentence(err.message), field };
         }
         case "already_set_up":
-          return { kind: "taken", message: "This venue has already been set up. Pair this device to use it.", field: null };
+          return { kind: "taken", message: takenWords, field: null };
         case "setup_no_code":
           return { kind: "no_code", message: noCode, field: null };
         case "setup_locked":

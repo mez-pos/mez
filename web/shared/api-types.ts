@@ -929,6 +929,7 @@ export interface PrinterCandidate {
 }
 
 export interface AddressesResponse {
+  this_computer_only: boolean;
   named: AddressAppResponse[];
   addresses: AddressResponse[];
 }

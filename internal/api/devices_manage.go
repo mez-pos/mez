@@ -80,12 +80,32 @@ func WithNamedAddress(named func() string) Option {
 	return func(s *Server) { s.namedAddress = named }
 }
 
-// namedURLFor is the named address with the kind's path, or "".
-func (s *Server) namedURLFor(kind auth.DeviceKind) string {
-	if s.namedAddress == nil {
+// WithListenAddr tells the API where the server listens, as its listener
+// has it. "127.0.0.1:7777" is this computer alone: no other device can open
+// it there, so neither an address nor the name is offered for one, and the
+// answer says why (SET-19). Without it the server is taken to listen where
+// others can reach it.
+func WithListenAddr(addr func() string) Option {
+	return func(s *Server) { s.listenAddr = addr }
+}
+
+// thisComputerOnly reports whether the server listens on this computer alone.
+func (s *Server) thisComputerOnly() bool {
+	return s.listenAddr != nil && loopbackHost(s.listenAddr())
+}
+
+// namedBase is the address by name with no trailing slash, or "" where
+// there is none, or none another device could open.
+func (s *Server) namedBase() string {
+	if s.namedAddress == nil || s.thisComputerOnly() {
 		return ""
 	}
-	base := strings.TrimSuffix(s.namedAddress(), "/")
+	return strings.TrimSuffix(s.namedAddress(), "/")
+}
+
+// namedURLFor is the named address with the kind's path, or "".
+func (s *Server) namedURLFor(kind auth.DeviceKind) string {
+	base := s.namedBase()
 	if base == "" {
 		return ""
 	}
@@ -117,8 +137,13 @@ var appPaths = []struct {
 
 // addressesResponse is where to point a device that is being paired: each
 // address this server can be opened at from the venue's network, real
-// adapters first. Empty when it listens on this computer alone.
+// adapters first. Empty when it listens on this computer alone, which
+// ThisComputerOnly says.
 type addressesResponse struct {
+	// ThisComputerOnly is true when the server listens on this computer
+	// alone (listen_addr on 127.0.0.1): no other device can open it, by
+	// name or by number, until it listens on the network (SET-19).
+	ThisComputerOnly bool `json:"this_computer_only"`
 	// Named is what each kind of device opens by the name the server answers
 	// for (ADR-379), "http://mez.local:7777", with its QR code: offered first,
 	// since it outlives an address change (SET-1). Empty when no name is
@@ -209,13 +234,16 @@ func (s *Server) serverAddresses(w http.ResponseWriter, r *http.Request) {
 		s.log.Warn("reading this server's addresses failed", "request_id", RequestID(r.Context()), "error", err)
 		found = nil
 	}
-	out := addressesResponse{Named: []addressAppResponse{}, Addresses: make([]addressResponse, 0, len(found))}
+	out := addressesResponse{ThisComputerOnly: s.thisComputerOnly(), Named: []addressAppResponse{}, Addresses: make([]addressResponse, 0, len(found))}
+	if out.ThisComputerOnly {
+		// Listening on loopback, the adapters' addresses and the name are
+		// all ones nothing answers at.
+		found = nil
+	}
 	// The name does not depend on the adapters: it is offered even when they
 	// could not be read.
-	if s.namedAddress != nil {
-		if base := strings.TrimSuffix(s.namedAddress(), "/"); base != "" {
-			out.Named = s.appsAt(r, base)
-		}
+	if base := s.namedBase(); base != "" {
+		out.Named = s.appsAt(r, base)
 	}
 	for _, a := range found {
 		out.Addresses = append(out.Addresses, addressResponse{Adapter: a.Adapter, Virtual: a.Virtual, Apps: s.appsAt(r, strings.TrimSuffix(a.URL, "/"))})

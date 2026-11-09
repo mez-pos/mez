@@ -213,8 +213,41 @@ func TestNetworkAddressIsOnTheLAN(t *testing.T) {
 				t.Errorf("refused: %v", err)
 			case !tt.ok && (!errors.As(err, &inv) || inv.Field != "address"):
 				t.Errorf("err = %v, want Invalid on address", err)
-			case !tt.ok && inv.Message != lanAddress:
-				t.Errorf("message = %q, want %q", inv.Message, lanAddress)
+			case !tt.ok && (inv.Message == "" || strings.Contains(inv.Message, "link-local")):
+				t.Errorf("message = %q, want what is wrong in an owner's words", inv.Message)
+			}
+		})
+	}
+}
+
+// TestNetworkAddressSaysWhatIsWrong: a refused address is told what is wrong
+// with it, and an address that is an IP but not one on the venue's network is
+// told that by name, not given the rule for every range (SET-12).
+func TestNetworkAddressSaysWhatIsWrong(t *testing.T) {
+	tests := []struct {
+		addr, want string
+	}{
+		{"8.8.8.8", "8.8.8.8 is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."},
+		{"8.8.8.8:9100", "8.8.8.8 is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."},
+		{"::ffff:8.8.8.8", "8.8.8.8 is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."},
+		{"100.64.0.1", "100.64.0.1 is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."},
+		{"[2001:4860:4860::8888]:9100", "2001:4860:4860::8888 is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."},
+		{"printer.local", notAnAddress},
+		{"192.168.1", notAnAddress},
+		{"http://192.168.1.50", notAnAddress},
+		{"", notAnAddress},
+		{"192.168.1.50:print", notAPort},
+		{"192.168.1.50:65536", notAPort},
+		{"127.0.0.1:6379", onlyPort9100},
+		{"169.254.169.254:80", onlyPort9100},
+		{"[fe80::1%eth0]:631", onlyPort9100},
+		{"192.168.1.50:9101", ""},
+		{"169.254.10.20", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.addr, func(t *testing.T) {
+			if got := networkAddressProblem(tt.addr); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
 			}
 		})
 	}

@@ -153,6 +153,98 @@ func TestDefaultsAreNotStoredSoPrefixesKeepFollowingTheirCode(t *testing.T) {
 	}
 }
 
+// TestPrefixesAreKeptInCapitals: a prefix is saved as the screens show it,
+// in capitals, so "cc" typed is CC/26-27/000001 on paper (SET-15). One kept
+// in small letters before the rule is kept while it is sent back as it
+// stands, and goes to capitals once it is changed.
+func TestPrefixesAreKeptInCapitals(t *testing.T) {
+	tests := []struct {
+		name               string
+		kept               string // an invoice prefix stored before the save, or ""
+		invoice, credit    string // as typed
+		wantInv, wantCred  string
+		wantNextInvoice    string
+		wantNextCreditNote string
+	}{
+		{"small letters are made capitals", "", "cc", "cr", "CC", "CR", "CC/26-27/000001", "CR/26-27/000001"},
+		{"mixed, with spaces round it", "", " Ab1 ", "", "AB1", "CN", "AB1/26-27/000001", "CN/26-27/000001"},
+		{"capitals stay as they are", "", "NF", "NFC", "NF", "NFC", "NF/26-27/000001", "NFC/26-27/000001"},
+		{"one kept before the rule, sent back", "cc", "cc", "", "cc", "CN", "cc/26-27/000001", "CN/26-27/000001"},
+		{"one kept before the rule, changed", "cc", "dd", "", "DD", "CN", "DD/26-27/000001", "CN/26-27/000001"},
+		{"one kept before the rule, typed in capitals", "cc", "CC", "", "CC", "CN", "CC/26-27/000001", "CN/26-27/000001"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, d := newService(t)
+			ctx := context.Background()
+			if tt.kept != "" {
+				err := d.WriteTx(ctx, func(q *gen.Queries) error {
+					return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: "invoice.prefix", Value: tt.kept, UpdatedAt: now})
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			in := with(func(in *NumberingInput) {
+				in.InvoicePrefix, in.CreditPrefix, in.CashRoundingStep = tt.invoice, tt.credit, 100
+			})
+
+			preview, err := s.PreviewNumbering(ctx, 1, in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if preview.InvoicePrefix != tt.wantInv || preview.NextInvoiceNo != tt.wantNextInvoice {
+				t.Errorf("preview: %q, next %q; want %q, %q", preview.InvoicePrefix, preview.NextInvoiceNo, tt.wantInv, tt.wantNextInvoice)
+			}
+
+			if err := s.UpdateNumbering(ctx, 1, in); err != nil {
+				t.Fatal(err)
+			}
+			got, err := s.Numbering(ctx, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.InvoicePrefix != tt.wantInv || got.CreditPrefix != tt.wantCred ||
+				got.NextInvoiceNo != tt.wantNextInvoice || got.NextCreditNo != tt.wantNextCreditNote || got.CashRoundingStep != 100 {
+				t.Errorf("saved %+v\nwant prefixes %q and %q, next %q and %q", got, tt.wantInv, tt.wantCred, tt.wantNextInvoice, tt.wantNextCreditNote)
+			}
+		})
+	}
+}
+
+// TestASettingPrefixIsKeptInCapitals: the settings' own path keeps a prefix
+// as the numbering screen does: in capitals, and one kept in small letters
+// before the rule as it is while it is sent back unchanged.
+func TestASettingPrefixIsKeptInCapitals(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	if err := s.Set(ctx, 1, map[string]string{"invoice.prefix": " nf ", "credit_note.prefix": "nfc"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Numbering(ctx, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.InvoicePrefix != "NF" || got.CreditPrefix != "NFC" || got.NextInvoiceNo != "NF/26-27/000001" {
+		t.Errorf("%+v", got)
+	}
+
+	err = d.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: "invoice.prefix", Value: "cc", UpdatedAt: now})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct{ typed, want string }{{"cc", "cc"}, {" cc ", "cc"}, {"dd", "DD"}} {
+		if err := s.Set(ctx, 1, map[string]string{"invoice.prefix": step.typed}); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := s.Numbering(ctx, 1); err != nil || got.InvoicePrefix != step.want {
+			t.Errorf("after setting %q: %q, %v; want %q", step.typed, got.InvoicePrefix, err, step.want)
+		}
+	}
+}
+
 func TestNumberingAfterNumbersAreIssued(t *testing.T) {
 	s, d := newService(t)
 	ctx := context.Background()

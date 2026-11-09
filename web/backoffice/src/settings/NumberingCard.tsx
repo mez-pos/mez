@@ -184,8 +184,10 @@ function Series(props: {
             />
           )}
         </Field>
-        <Field label="Prefix" hint="What {prefix} writes. Follows the code unless you change it." error={props.prefixError}>
+        <Field label="Prefix" hint="What {prefix} writes, in capitals. Follows the code unless you change it." error={props.prefixError}>
           {(id, aria) => (
+            // In capitals as it is typed, as the server keeps it (SET-15); one kept in small letters
+            // before shows as it prints until it is changed.
             <input
               id={id}
               {...aria}
@@ -194,8 +196,9 @@ function Series(props: {
               disabled={props.disabled}
               maxLength={8}
               autoComplete="off"
+              autoCapitalize="characters"
               spellCheck={false}
-              onChange={(e) => props.onPrefix(e.target.value)}
+              onChange={(e) => props.onPrefix(e.target.value.toUpperCase())}
             />
           )}
         </Field>

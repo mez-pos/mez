@@ -4,7 +4,7 @@
 
 import { ApiError, type ApiClient } from "../../api";
 import type { AddressAppResponse, AddressResponse, AddressesResponse, DeviceKind, NewCodeRequest, PairingCodeResponse } from "../../api-types";
-import { unreachableMessage } from "../../auth/messages";
+import { notAnswering } from "./setup-logic";
 
 /** A kind of device that can be paired, in the owner's words. */
 export interface SecondDevice {
@@ -51,9 +51,9 @@ export function typed(url: string): string {
 export async function serverAddresses(api: ApiClient): Promise<AddressesResponse> {
   try {
     const found = await api.get<AddressesResponse>("/api/v1/devices/addresses");
-    return { named: found.named ?? [], addresses: found.addresses ?? [] };
+    return { this_computer_only: found.this_computer_only === true, named: found.named ?? [], addresses: found.addresses ?? [] };
   } catch {
-    return { named: [], addresses: [] };
+    return { this_computer_only: false, named: [], addresses: [] };
   }
 }
 
@@ -115,7 +115,7 @@ export function untilWords(expiresAt: string, locale?: string): string {
 /** Why a code could not be made, in words for the owner. */
 export function codeError(err: unknown, host: string): string {
   if (!(err instanceof ApiError)) return "Something went wrong. Try again.";
-  if (err.unreachable) return unreachableMessage(host);
+  if (err.unreachable) return notAnswering(host);
   if (err.code === "forbidden") return "You are not allowed to pair devices. A manager can make a code in the back office, under Devices.";
   return `The server refused: ${err.message}`;
 }

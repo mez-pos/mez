@@ -330,7 +330,11 @@ describe("printerError", () => {
     });
   });
   it.each<[string, unknown, string]>([
-    ["a server that cannot be reached", new ApiError("network", "unreachable"), host],
+    [
+      "a server that cannot be reached",
+      new ApiError("network", "unreachable"),
+      `mez did not answer at ${host}. Check that it is still running on this computer`,
+    ],
     ["someone who may not add printers", new ApiError("forbidden", "no", 403, "settings.edit"), "not allowed"],
     ["too many searches", new ApiError("rate_limited", "slow down", 429), "Wait a minute"],
     [

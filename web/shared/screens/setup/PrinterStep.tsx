@@ -9,7 +9,7 @@ import type { ApiClient } from "../../api";
 import type { DiscoverResponse } from "../../api-types";
 import { Button } from "../../ui";
 import { cx } from "../../ui/cx";
-import { focusButton } from "../../ui/focus";
+import { focusButton, selectedRing } from "../../ui/focus";
 import { CardChoice, TextField } from "./fields";
 import {
   addAndTest,
@@ -26,7 +26,7 @@ import {
   type TestOutcome,
 } from "./printer-logic";
 import { radioGroup } from "../../ui/radio-group";
-import { reveal } from "./reveal";
+import { askFoot, reveal } from "./reveal";
 import { stroke } from "../../ui/stroke";
 
 /** The key of the choice that is "enter an address", which no found printer can have. */
@@ -54,6 +54,8 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
   const box = useRef<HTMLDivElement>(null);
   // Whether Search again held the focus as it was pressed: it goes busy and lets the focus fall.
   const searchHad = useRef(false);
+  // How many times Print a test page was pressed with nothing picked: each says so by the list (SET-24).
+  const [askedToPick, setAskedToPick] = useState(0);
 
   const look = useCallback(async () => {
     searchHad.current = document.activeElement instanceof HTMLElement && document.activeElement.hasAttribute("data-search");
@@ -81,6 +83,16 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
     if (busy || here === null || (outcome === null && problem === null)) return;
     reveal(here.querySelector<HTMLElement>("[data-answer]") ?? here.querySelector<HTMLElement>("[aria-invalid='true']"));
   }, [outcome, problem, busy]);
+  // Print a test page with nothing picked does not go grey and say nothing: it says to pick one, by the
+  // list, and the list takes the focus, its chosen or first choice, as the arrows would (SET-24).
+  useEffect(() => {
+    if (askedToPick === 0) return;
+    const choice = box.current?.querySelector<HTMLElement>("[role='radio'][tabindex='0']") ?? box.current?.querySelector<HTMLElement>("[role='radio']");
+    if (!choice) return;
+    askFoot(choice);
+    choice.scrollIntoView({ block: "nearest" });
+    choice.focus({ preventScroll: true });
+  }, [askedToPick]);
   // A search asked for again by a Search again that held the focus gives it back once it answers. The
   // search the step starts by itself, and a tap that focuses no button (Safari), move nothing.
   useEffect(() => {
@@ -96,10 +108,15 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
     setPicked(key);
     setProblem(null);
     setOutcome(null);
+    setAskedToPick(0);
   };
 
   const print = async () => {
-    if (!chosen || busy) return;
+    if (busy) return;
+    if (!chosen) {
+      setAskedToPick((n) => n + 1);
+      return;
+    }
     if (picked === typedKey) {
       const wrong = addressProblem(address);
       if (wrong) {
@@ -182,6 +199,11 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
               detail="For a network printer the search did not find."
             />
           </div>
+          {askedToPick > 0 && !chosen && (
+            <p role="alert" className="text-base text-danger">
+              Pick the printer to test, or Enter its address.
+            </p>
+          )}
           {search.state === "found" && <p className="text-sm text-fg-3">{searchedWords(search.found)}</p>}
         </div>
 
@@ -238,7 +260,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
               <Button disabled={busy} onClick={() => void leaveWithout()}>
                 {outcome ? "Continue without it" : "Skip for now"}
               </Button>
-              <Button variant="primary" className="min-w-44" disabled={!chosen || busy} onClick={() => void print()}>
+              <Button variant="primary" className="min-w-44" disabled={busy} onClick={() => void print()}>
                 <PrinterIcon aria-hidden="true" size={18} />
                 {outcome ? "Try again" : "Print a test page"}
               </Button>
@@ -260,8 +282,9 @@ function Option({ chosen, onPick, label, detail }: { chosen: boolean; onPick: ()
       className={cx(
         "flex min-h-tap items-center gap-3 rounded border px-4 py-2.5 text-left",
         focusButton,
-        // Chosen as the till's choices are: an ink edge on the selected ground.
-        chosen ? "border-accent bg-selected" : "border-line-strong bg-raised hover:bg-raised-high",
+        // Chosen as any option is: the ink ring inside its edge, on the selected ground (SET-24).
+        "border-line-strong",
+        chosen ? cx("bg-selected", selectedRing) : "bg-raised hover:bg-raised-high",
       )}
     >
       <span

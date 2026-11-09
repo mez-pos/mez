@@ -158,6 +158,21 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 			"The venue is set up at the computer mez runs on. Open mez there.")
 		return
 	}
+	// Whether there is a venue is asked before the token: Create spends the
+	// token, so a second tab on this machine, or a lost reply tried again,
+	// holds a spent one, and is told the venue is made and to pair this
+	// device, not to run the installer again (SET-16). It says no more than
+	// GET /api/v1/setup says to anyone; Run asks again as it writes.
+	needed, err := s.firstRun.Needed(r.Context())
+	if err != nil {
+		s.internalError(w, r, "reading whether the venue is set up failed", err)
+		return
+	}
+	if !needed {
+		s.spendSetupToken(r)
+		writeError(w, s.log, http.StatusConflict, CodeAlreadySetUp, "This venue is already set up.")
+		return
+	}
 	// On the machine is not enough: so is every other user of it, and every
 	// program (ADR-270).
 	if !s.holdsSetupToken(r) {

@@ -35,6 +35,11 @@ type key struct {
 	// Clean, when set, is the value as it is kept, applied to a trimmed
 	// value before the check: the FSSAI number without the licence's spaces.
 	Clean func(value string) string
+	// KeepStored, with Clean, keeps a value that is the one stored, sent
+	// back as it stands, as it is: a prefix saved in small letters before
+	// it was kept in capitals is not changed by a save that did not change
+	// it (prefixAsKept, SET-15).
+	KeepStored bool
 }
 
 // keys is every key anything reads from the settings table. Order is the
@@ -44,10 +49,10 @@ var keys = []key{
 	{Name: svcorder.SettingTaxStateCode, Check: stateCode},
 	{Name: svcorder.SettingTaxJurisdiction, Check: jurisdiction},
 	{Name: svcorder.SettingInvoiceSeries, Default: svcorder.DefaultSeries, Check: seriesCode},
-	{Name: svcorder.SettingInvoicePrefix, Check: prefix},
+	{Name: svcorder.SettingInvoicePrefix, Check: prefix, Clean: strings.ToUpper, KeepStored: true},
 	{Name: svcorder.SettingInvoiceTemplate, Default: svcorder.DefaultTemplate, Check: template},
 	{Name: svcorder.SettingCreditSeries, Default: svcorder.DefaultCreditSeries, Check: seriesCode},
-	{Name: svcorder.SettingCreditPrefix, Check: prefix},
+	{Name: svcorder.SettingCreditPrefix, Check: prefix, Clean: strings.ToUpper, KeepStored: true},
 	{Name: svcorder.SettingTicketLateMinutes, Default: strconv.Itoa(svcorder.DefaultLateMinutes), Check: wholeNumber(1, 600, "minutes")},
 	{Name: svcshift.SettingDayStart, Default: shift.FormatDayStart(shift.DefaultDayStart), Check: timeOfDay},
 	{Name: svcshift.SettingOpeningHours, Check: openingHours},
@@ -199,6 +204,8 @@ func seriesCode(v string) string {
 	return ""
 }
 
+// prefix is what {prefix} writes. It is kept in capitals (its key's Clean
+// here, prefixAsKept on the numbering screen: SET-15).
 func prefix(v string) string {
 	if len(v) > 8 || strings.ContainsAny(v, "{}") {
 		return "Keep the prefix to 8 characters, without braces."

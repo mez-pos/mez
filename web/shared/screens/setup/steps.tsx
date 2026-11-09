@@ -7,9 +7,11 @@ import {
   maxOwnerPin,
   minOwnerPin,
   months,
+  prefixLimit,
   pricingWords,
   profileOrder,
   profiles,
+  underGST,
   type Answers,
   type Pricing,
   type Problems,
@@ -50,35 +52,40 @@ export function VenueStep({ answers, problems, onChange, zones }: StepProps & { 
           maxLength={120}
         />
       </div>
+      {/* Said here, as nothing else on the page is: the one answer Settings cannot change (SET-11). */}
       <SelectField
         label="Currency"
         value={answers.currency}
         onChange={(v) => onChange("currency", v)}
         error={problems.currency}
+        hint="Every price and bill is in it. It cannot be changed afterwards."
         options={offered.map((c) => ({ value: c.code, label: c.code === c.name ? c.code : `${c.code} · ${c.name}` }))}
       />
-      {zones.length > 0 ? (
-        // Chosen from a list in words, this computer's own first chosen; never
-        // an IANA name to type (SET-8).
-        <SelectField
-          label="Time zone"
-          value={answers.timezone}
-          onChange={(v) => onChange("timezone", v)}
-          error={problems.timezone}
-          hint="The venue's own. The day's sales and every invoice's time follow it."
-          options={zones}
-        />
-      ) : (
-        // A browser that cannot list the zones: the name is typed.
-        <TextField
-          label="Time zone"
-          value={answers.timezone}
-          onChange={(v) => onChange("timezone", v)}
-          error={problems.timezone}
-          hint="The venue's own, such as Asia/Kolkata. The day's sales and every invoice's time follow it."
-          placeholder="Asia/Kolkata"
-        />
-      )}
+      {/* The whole width: a zone in words, "Kolkata · India Standard Time (GMT+5:30)", was cut in half of it at 800 (SET-24). */}
+      <div className="md:col-span-2">
+        {zones.length > 0 ? (
+          // Chosen from a list in words, this computer's own first chosen; never
+          // an IANA name to type (SET-8).
+          <SelectField
+            label="Time zone"
+            value={answers.timezone}
+            onChange={(v) => onChange("timezone", v)}
+            error={problems.timezone}
+            hint="The venue's own. The day's sales and every invoice's time follow it."
+            options={zones}
+          />
+        ) : (
+          // A browser that cannot list the zones: the name is typed.
+          <TextField
+            label="Time zone"
+            value={answers.timezone}
+            onChange={(v) => onChange("timezone", v)}
+            error={problems.timezone}
+            hint="The venue's own, such as Asia/Kolkata. The day's sales and every invoice's time follow it."
+            placeholder="Asia/Kolkata"
+          />
+        )}
+      </div>
       <div className="md:col-span-2">
         <TextField
           label="What this till is called"
@@ -95,6 +102,7 @@ export function VenueStep({ answers, problems, onChange, zones }: StepProps & { 
 
 export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps & { onProfile: (profile: TaxProfile) => void }) {
   const facts = profiles[answers.taxProfile];
+  const limit = prefixLimit(answers.taxProfile, answers.fyStartMonth);
   // A coffee says what each means, where the tax and the currency go together (S2).
   const words = pricingWords(answers.taxProfile, answers.currency);
   const pricingOptions: readonly { value: Pricing; label: string; blurb: string }[] = [
@@ -134,17 +142,19 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
         value={String(answers.fyStartMonth)}
         onChange={(v) => onChange("fyStartMonth", Number(v))}
         error={problems.fy_start_month}
-        hint="Invoice numbers start again at 1 on the first of this month."
+        hint="Invoice numbers start again at 1 on the first of this month. It is fixed once the first invoice is out."
         options={months.map((name, i) => ({ value: String(i + 1), label: name }))}
       />
+      {/* Shown in capitals and kept in them (SET-15), and as long as the profile's numbers allow: under GST, 3, or 6 for a January year. */}
       <TextField
         label="Invoice prefix"
         value={answers.invoicePrefix}
-        onChange={(v) => onChange("invoicePrefix", v)}
+        onChange={(v) => onChange("invoicePrefix", v.toUpperCase())}
         error={problems.invoice_prefix}
-        hint="What every invoice number begins with. The rest of the pattern is in Settings."
+        hint={`What every invoice number begins with, up to ${limit} characters${underGST(answers.taxProfile) ? " under GST" : ""}. The rest of the pattern is in Settings.`}
         className="uppercase"
-        maxLength={12}
+        autoCapitalize="characters"
+        maxLength={8}
       />
     </div>
   );

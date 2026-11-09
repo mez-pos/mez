@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b4: The wizard at every size**, 2026-11-09 (ADR-518):
+SET-10, SET-13, SET-17, SET-18, SET-20 and SET-22 fixed. `/setup` is out
+from under the till's one line below 640px (`linedAt`, tested). The
+sticky row of buttons has an edge while it covers the card, the page keeps
+room for it as tall as it is, and Continue (or Enter) reads on to any
+field not yet on screen before it goes on (`firstUnseen`, tested): from
+the GSTIN, Menu prices is shown first. Answers from the server land above
+the row and take the focus; notices are cards of their own height; the
+rounds 44px. The guest's CSS no longer scans the staff's screens: 54.7 KB.
+Walked on empty venues at 390x844, 844x390 and 1366x768.
+
 **Phase 19, Task 23b3f: A tap carried onto Place order**, 2026-11-09
 (ADR-517): GST-44 (P1) to GST-47 fixed. Place order places nothing within
 500 ms of coming on screen, by the tap's own time (`tapPlaces`, tested),

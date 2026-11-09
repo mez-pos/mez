@@ -51,16 +51,22 @@ a field it took the owner to counts from then on: no step holds its
 Continue. **An answer from the server** (the test page's, mez Cloud's)
 lands above the row and takes the focus its busy button let fall (SET-10,
 SET-20). **A notice** (not here, locked, Creating and where it stops) is a
-card of its own height, not one the page's (SET-13). The done steps'
+card of its own height, not one the page's (SET-13). One that is not
+setting the venue up (Can't reach mez, not here, locked, Already set up)
+has no welcome over it: the logo, and its own title as the page's heading
+(SET-25, ADR-519). The done steps'
 rounds are 44px, "I had mez before" and "Search again" the wizard's 48
 (SET-22).
 
 - **Head:** the logo; "Welcome. Let's set up your venue." at the title's
-  size and weight; one line saying how many steps there are and that
-  everything can be changed later in Settings.
+  size and weight; one line saying how many steps there are and what
+  Settings can change later: all of it but the currency, and the financial
+  year once an invoice is out, each of which says so at its own field
+  (SET-11).
 - **The steps:** a numbered round for each, joined by a rule, with its name
   under it. Done is solid green with a tick (tokens.md: green is done and
-  good to go), and can be gone back to; the one in hand is ink with its
+  good to go), with "Done" under its name as a skipped one has "Skipped"
+  (SET-24), and can be gone back to; the one in hand is ink with its
   number, its name in ink; the rest are outlined. The rule after a done
   step is green, after any other grey. A step passed over (the printer or mez Cloud,
   skipped) is a dashed round with a dash and "Skipped" under its name,
@@ -69,21 +75,27 @@ rounds are 44px, "I had mez before" and "Search again" the wizard's 48
 - **The card:** what the step asks, as a sentence at the title's size
   ("Tell mez about the venue", "Tax and invoice numbers", "You, and your
   PIN"; the step's short name is in the row above), a line under it saying
-  why, its fields, and along the foot "Step 2 of 6", **Back** and the ink
-  **Continue** with its arrow (**Create the venue** on the last of the
-  questions).
+  why, its fields, and along the foot **Back** and the ink **Continue**
+  with its arrow (**Create the venue** on the last of the questions).
+  Where in the six it is, the rounds say, for every step alike: the
+  questions' "Step 2 of 6", which the steps after Create never had, went
+  (SET-11).
 - **Foot:** where the wizard is being served from.
 
 The steps:
 
 1. **Your venue.** Venue name; name on invoices (optional, "if it differs");
-   currency; time zone, chosen from a list in words ("Kolkata · India
-   Standard Time (GMT+5:30)"), listed by city, this computer's own chosen
-   already, and typed only where the browser cannot list the zones (SET-8);
-   what this till is called.
+   currency, which says it cannot be changed afterwards (nothing in
+   Settings changes it); time zone, the card's whole width so its words are
+   not cut at 800 wide (SET-24), chosen from a list in words ("Kolkata ·
+   India Standard Time (GMT+5:30)"), listed by city, this computer's own
+   chosen already, and typed only where the browser cannot list the zones
+   (SET-8); what this till is called.
 2. **Taxes and invoices.** The tax profile, as five cards (No tax, GST
    India, GST composition India, VAT UK, Sales tax US), each with a
-   radio's dot, filled on the one chosen (SET-9); the composition card says
+   radio's dot, filled on the one chosen (SET-9), and the chosen one the
+   2px ink ring inside its edge that a chosen option has everywhere
+   (`selectedRing`, SET-24); the composition card says
    "No GST is added. Bills show your GSTIN and say you are on the scheme."
    (SET-7, ADR-401) and asks the GSTIN, not how prices are quoted; the
    registration number, where the profile
@@ -91,12 +103,20 @@ The steps:
    above.", the VAT number's "Not registered for VAT? Choose No tax
    above.": GST is the guess in India and VAT in the UK, and a venue not
    registered was stuck on it otherwise, ADR-494; an empty one is refused
-   shortly, "Enter the venue's GSTIN.", the way out being under it);
+   shortly, "Enter the venue's GSTIN.", the way out being under it, and
+   one of the wrong shape is told what is wrong with it: its length, a
+   space or dash in it, or that it begins with its state's two digits,
+   such as 29 for Karnataka (`gstinProblem`, tested; SET-12);
    prices include tax or tax is added, where the profile lets that be
    chosen, each said as a coffee where the tax and the currency go together
    (`pricingWords`, tested: "A ₹190.00 coffee at 5% GST is ₹199.50 on the
    bill.", or £3.50 and £4.20 at 20% VAT), and in plain words anywhere else;
-   the month the financial year starts; the invoice prefix.
+   the month the financial year starts, which says it is fixed once the
+   first invoice is out; the invoice prefix, in capitals as it is typed and
+   kept in them by the server (SET-15), 8 characters at most, 3 under GST
+   (an invoice number is 16 at most there, and INV/26-27/000001 is 16), and
+   not CN, the credit notes' (`prefixProblem`, tested), so the server never
+   refuses it after the venue is made.
 3. **You.** Your name; a PIN of 6 to 8 digits; the PIN again. What the PIN
    is for, and that more people are added later in the back office.
 4. **Printer**, after Create, when the venue exists and the owner is signed
@@ -108,8 +128,10 @@ The steps:
    ("Searched this network and this computer's own printers"), never a
    network's number (SET-8). Once one is picked: **Paper**, 80mm or 58mm.
    Then what became of the test page. The foot has **Skip for now** and the
-   ink **Print a test page**; after a page is sent, **Nothing came out,
-   skip**, **Print again** and the ink **It printed** (SET-5).
+   ink **Print a test page**, never grey: pressed with nothing picked it
+   says to pick one, by the list, which takes the focus (SET-24). After a
+   page is sent, **Nothing came out, skip**, **Print again** and the ink
+   **It printed** (SET-5).
 5. **mez Cloud** (phase 14, Task 4c2, ADR-322; `CloudStep.tsx`, with its
    words in `web/shared/cloud-pair.ts`). "Connect to mez Cloud": a line
    saying what a code from a mez Cloud account does, that the till works
@@ -125,7 +147,7 @@ The steps:
    whose account, a line for the backup, "Restart mez to finish" if part
    of it waits for a start, the address the back office opens at from
    away, and the ink **Continue**.
-6. **More devices.** "Add another device", as three numbered things to do
+6. **Another device.** "Add another device", as three numbered things to do
    on it. **1. What is it?** Another till, Kitchen display or Back office,
    as cards. **2. On that device, scan this or open the address**: first, where the
    server answers for its name (ADR-379), a sunken band holding a QR code
@@ -140,6 +162,12 @@ The steps:
    device is on: none is put first as the likely one. Virtual adapters'
    addresses are named under the bands, small. Then what to check if it
    does not open.
+   Where mez listens on this computer alone (its `listen_addr` on
+   127.0.0.1, `this_computer_only`), 2 is "On this computer, open this
+   address": the address here, with no code to scan, and that a tablet or
+   another computer cannot open it, by name or by number, until
+   `listen_addr` in config.toml is set to the port alone. No name and no
+   "find its IP address", which would open nothing (SET-19).
    **3. Enter this code there**: **Show a pairing code**, a secondary button,
    then the code at the same size on the same band, what it is for and
    until when. The foot says "Next, your menu: the till sells what is on
@@ -304,9 +332,17 @@ PIN is in memory until the wizard is left.
   same in place of its code field (`terminal-lock.md`), in every app; on
   the server's own machine the terminal's Pair goes straight to the wizard
   and the back office's links to it.
-- **The server cannot be reached:** says so, with Try again.
-- **Someone else got there first** (`already_set_up`): says the venue is
-  already set up and offers Pair this device.
+- **The server cannot be reached:** says mez did not answer at its
+  address and to check it is still running on this computer, where the
+  wizard is, not this device's network (SET-21), with Try again.
+- **Already set up** (`already_set_up`: another tab made the venue, or
+  `mez setup` did, or a try whose answer was lost): with no welcome and no
+  steps, says so and where a pairing code comes from, and offers Pair this
+  device, which loads mez afresh: at signing in where another tab paired
+  this browser, at Pair where it did not. The server answers it before it
+  looks at the setup token, which Create spent (SET-16, tested in
+  `internal/api`). A tab told the venue was still to be made, and then told
+  it is made (Check again), is told the same.
 - **The venue was made and the code was not** (`setup_no_code`), or the code
   will no longer pair: says the venue exists and that this device needs a
   code, from `mez pair` on this computer.
@@ -316,11 +352,15 @@ PIN is in memory until the wizard is left.
   seconds it takes. **Nothing found:** says what to check. **The search
   failed:** says why; Enter its address still works. One find is picked
   for the owner, who still has to press the button.
-- **A typed address** that is not an IP, or that the server refuses as not
-  on this network, is said under the field.
-- **No address to show** (the server listens on this computer alone, or
-  could not read its own): says to find the computer's IP address in
-  Windows and gives the port and path to put after it. With the name to
+- **A typed address** that is not an IP, or that the server refuses, is
+  said under the field as what is wrong with it: not an IP address, a port
+  that is not one, an address not on this network named by its number
+  ("8.8.8.8 is not an address on this network"), or a port other than 9100
+  on this computer's own or a 169.254 one; never a range's name (SET-12).
+- **On this computer alone:** as step 6 says, above.
+- **No address to show** (the server could not read its own): says to
+  find the computer's IP address in Windows and gives the port and path to
+  put after it. With the name to
   show, the name comes first and the line says that is for an older
   Android tablet.
 - **A code that could not be made** says why under the button.
@@ -410,7 +450,8 @@ where S1 to S3 draw them down the left (a redraw, and a left column takes
 S2 draws GST, VAT and Sales tax (a venue not registered for GST, and the
 composition scheme, need their own); a PIN of 6 to 8 digits in two masked
 fields, where S3 draws a four-digit PIN on a pad (ADR-267: the owner's PIN
-opens everything, and a keyboard is at hand); "Step 2 of 6" in the foot.
+opens everything, and a keyboard is at hand). The foot's "Step 2 of 6",
+kept against S1 to S3 until Task 23b5, went: the rounds say it (SET-11).
 Not taken: S1's address and "the trading day turns at" (the address is
 Settings', the trading day's turn is ADR-385's and set there); S2's first
 invoice number shown and its GSTIN's state named (above: the server cannot

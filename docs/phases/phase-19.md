@@ -1359,6 +1359,57 @@ touches it builds that repository too.
       not on this network says so), SET-19, SET-21, SET-24, SET-25. The
       wizard walked again at the five sizes, 390x844 and offline, and
       scored: 34 or more.
+      Split in three (2026-11-09): the words and the second tab, and a
+      walk scored by a reviewer of its own, were one session (23b5a),
+      which scored 31, three below. So two more parts, as the guest had:
+      the findings that hold it (23b5b) and the walk again (23b5c).
+      - [x] **23b5a - The words and the second tab, walked and scored.**
+        As 23b5 above, and its walk.
+        **Done 2026-11-09 (ADR-519): 31/40 Good**, from 29. The server
+        keeps an invoice prefix in capitals (`prefixAsKept`, tested), one
+        stored in small letters before kept until changed, and the wizard
+        refuses before Create a prefix the server would refuse after it, 3
+        at most under GST (6 for a January year). Create asks whether a
+        venue exists before the spent token (tested in `internal/api`): a
+        second tab is told Already set up, and Pair this device loads mez
+        afresh. A GSTIN's refusal and a printer's address say what is wrong
+        (`gstinProblem`, `networkAddressProblem`, tested); a server on this
+        computer alone says so (`this_computer_only`, tested); a lost answer
+        says to check mez on this computer; the lead, the currency and the
+        year say what Settings cannot change; "Step N of 6" went; Done in
+        words, `selectedRing`, Print a test page never grey, the time zone
+        whole; no welcome over a notice that is not setting up. Walked by a
+        reviewer of its own on 13 empty venues at the five sizes, 390x844
+        and 844x390, offline (378 screenshots): of SET-10 to SET-25, 11
+        fixed and 5 partly; new SET-26, SET-27 (P2) and SET-28 to SET-35
+        (P3). The record is the audit file's "The wizard again, Task
+        23b5a".
+      - [ ] **23b5b - What holds the wizard at 31 (SET-26, SET-27, P2;
+        SET-28 to SET-35).** A refused field's words, and the printer
+        step's "Pick the printer to test", land above the row: what is
+        scrolled to and kept clear of the row is the field with its words,
+        not the control alone, at 390x844 too, where the printer step's
+        row is 208px (SET-26). A lost reply to Create is no dead end: the
+        tab that sent it is given what it lost (its venue's pairing code,
+        or a way to the till it can satisfy), or is told plainly that the
+        venue is made and what to run, and offered no Pair it cannot use;
+        the choice in its ADR, tested in `internal/api` (SET-27). Read-on
+        reads what a step shows at once rather than a field a press, is
+        not paid again on a revisit, and a list it stops at says how to go
+        on (SET-28); a registration number is the profile's own, not a
+        GSTIN carried into VAT (SET-29); the pairing code takes the focus,
+        its expiry in view, "For one till" (SET-30); the computer-alone
+        step speaks to this computer throughout (SET-31); the address
+        breaks at its slashes (SET-32); I had mez before's words and focus
+        as the rest's (SET-33); at 844x390 the head gives the card more
+        and the field the focus is in is in view (SET-34); a bad port is
+        told it is a bad port (SET-35). Logic tests; walked by the session
+        that makes it at 390x844, 844x390 and 1366x768; not scored.
+      - [ ] **23b5c - The wizard walked and scored again.** As 23b5a's
+        walk, by a reviewer that did not make 23b5b, at the five sizes,
+        390x844 and 844x390, offline: 34 or more, the wizard's 2026-11-01
+        score. A finding that holds it below is split out again; the
+        record goes in the audit file.
     - [ ] **23b6 - The back office's words and guards (BO-29, BO-31).**
       "Net sales" said as it is where the tax is in the price (BO-29);
       Retire on a printer confirms, and says what it was printing (BO-31);

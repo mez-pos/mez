@@ -24,11 +24,13 @@ import {
   indexOfAfter,
   lockedWords,
   nextAfter,
+  notAnswering,
   notStarted,
   stageWords,
   startingAnswers,
   stepOf,
   steps,
+  takenWords,
   timezoneList,
   withProfile,
   zoneOptions,
@@ -46,7 +48,9 @@ import { useReadOn } from "./use-read-on";
 import { useSetupStatus } from "./use-setup-status";
 import { stroke } from "../../ui/stroke";
 
-const lead = `${allSteps.length} steps. You can change everything later in Settings.`;
+// What Settings can change later, said as it is: all of it but the currency, and the financial year
+// until an invoice is out. Each of those says so at its own field (SET-11).
+const lead = `${allSteps.length} steps. You can change all of it later in Settings, but for the currency, and the financial year once an invoice is out.`;
 
 export function SetupWizard() {
   // Taken from the address once, before anything else reads it (setup-token.ts).
@@ -65,13 +69,20 @@ export function SetupWizard() {
   // Once Create has begun the venue exists or is about to, and the server's
   // "no setup needed" is then this wizard's own doing, not a reason to leave.
   const [begun, setBegun] = useState(false);
+  // Whether this tab was ever told the venue was still to be made. One that
+  // was, and is then told it is made (Check again, after another tab or mez
+  // setup made it), is told so, not sent away without a word (SET-16).
+  // State, set as it is drawn, as React has state follow what it is given.
+  const [wasNeeded, setWasNeeded] = useState(false);
+  if (status.data?.needed === true && !wasNeeded) setWasNeeded(true);
 
   if (!begun) {
     if (status.isPending) return <Splash />;
+    // The notices that are not setting the venue up have no welcome over them (SET-25).
     if (status.isError) {
       return (
-        <SetupFrame lead="mez could not be reached." fill={false}>
-          <Notice title="Can't reach mez" body={`The server at ${window.location.host} did not answer. Check that mez is running on this computer.`}>
+        <SetupFrame fill={false}>
+          <Notice top title="Can't reach mez" body={notAnswering(window.location.host)}>
             <Button variant="primary" onClick={() => void status.refetch()}>
               Try again
             </Button>
@@ -79,11 +90,12 @@ export function SetupWizard() {
         </SetupFrame>
       );
     }
-    if (!status.data.needed) return <Redirect to={paths.home} replace />;
+    if (!status.data.needed) return wasNeeded ? <AlreadySetUp /> : <Redirect to={paths.home} replace />;
     if (!status.data.here) {
       return (
-        <SetupFrame lead="It takes a few minutes, on the computer mez runs on." fill={false}>
+        <SetupFrame fill={false}>
           <Notice
+            top
             title="This venue is not set up yet"
             body="Setting up is done on the computer mez is installed on, not from another device. Open mez there, from its shortcut on the desktop or at localhost in a browser, and come back here to pair this device afterwards."
           >
@@ -97,8 +109,8 @@ export function SetupWizard() {
     // On the machine, and without the token: any program on it could be (ADR-270).
     if (!status.data.unlocked) {
       return (
-        <SetupFrame lead="It takes a few minutes, and it starts from the installer." fill={false}>
-          <Notice title="Open mez from the installer to set up" body={lockedWords}>
+        <SetupFrame fill={false}>
+          <Notice top title="Open mez from the installer to set up" body={lockedWords}>
             <Button variant="secondary" onClick={() => void status.refetch()}>
               Check again
             </Button>
@@ -265,6 +277,9 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     );
   }
 
+  // Made without this tab: another tab, mez setup, or a try whose answer was lost (SET-16).
+  if (failure?.kind === "taken" && !created) return <AlreadySetUp />;
+
   if (busy || created || failure) {
     return (
       <SetupFrame lead={lead} leadWhenShort={false} steps={allSteps} current={steps.length - 1} fill={false}>
@@ -306,10 +321,8 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
           {current.key === "taxes" && <TaxesStep {...stepProps} onProfile={chooseProfile} />}
           {current.key === "you" && <YouStep {...stepProps} />}
         </div>
+        {/* Where in the six this is, the rounds above say, for every step alike (SET-11). */}
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-          <p className="text-sm text-fg-3">
-            Step {step + 1} of {allSteps.length}
-          </p>
           <div className="ml-auto flex gap-3">
             {step > 0 && (
               <Button
@@ -342,8 +355,7 @@ const titles: Readonly<Record<(typeof steps)[number]["key"], string>> = {
 
 const blurbs: Readonly<Record<(typeof steps)[number]["key"], string>> = {
   venue: "This is what bills, the guest menu and the Z-report will say, and the day and the money they count in.",
-  taxes:
-    "How tax is charged, and how invoices are numbered: without gaps, starting again each financial year. Ask your accountant if you are unsure: both can be changed until the first invoice.",
+  taxes: "How tax is charged, and how invoices are numbered: without gaps, starting again each financial year. Ask your accountant if you are unsure.",
   // The name's hint says it is the owner's, and the PIN's that it signs in at every till.
   you: "The first person on the till. Everyone else is added afterwards, each with a PIN of their own.",
 };
@@ -370,16 +382,15 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
     );
   }
   const created = progress.made !== null;
+  // A venue made without this tab is told by AlreadySetUp, without the steps.
   const title =
     failure.kind === "locked"
       ? "Open mez from the installer to set up"
-      : failure.kind === "taken"
-        ? "Already set up"
-        : failure.kind === "prefix"
-          ? "Almost there"
-          : created
-            ? "The venue is created"
-            : "That did not work";
+      : failure.kind === "prefix"
+        ? "Almost there"
+        : created
+          ? "The venue is created"
+          : "That did not work";
   return (
     <Notice title={title} body={failure.message} alert>
       {failure.kind === "retry" && (
@@ -394,7 +405,7 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
           Continue
         </Button>
       )}
-      {(failure.kind === "taken" || failure.kind === "no_code") && (
+      {failure.kind === "no_code" && (
         <Button variant="primary" onClick={onLeave}>
           Pair this device
         </Button>
@@ -403,11 +414,39 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
   );
 }
 
+/**
+ * The venue was made, and not by this tab: another tab, mez setup, or a try
+ * whose answer never came back (SET-16). Pair this device loads mez afresh:
+ * where the other tab paired this browser, mez opens at signing in, and
+ * where it did not, at pairing.
+ */
+function AlreadySetUp() {
+  return (
+    <SetupFrame fill={false}>
+      <Notice top title="Already set up" body={takenWords}>
+        <Button variant="primary" onClick={() => window.location.assign(paths.home)}>
+          Pair this device
+        </Button>
+      </Notice>
+    </SetupFrame>
+  );
+}
+
+interface NoticeProps {
+  title: string;
+  body: string;
+  alert?: boolean;
+  /** The page's own heading, where no welcome is over it (SET-25). */
+  top?: boolean;
+  children?: React.ReactNode;
+}
+
 /** A few lines and their buttons, in a card of their own height (SET-13). */
-function Notice({ title, body, alert, children }: { title: string; body: string; alert?: boolean; children?: React.ReactNode }) {
+function Notice({ title, body, alert, top, children }: NoticeProps) {
+  const Heading = top ? "h1" : "h2";
   return (
     <div className="flex flex-col items-start gap-3">
-      <h2 className="text-title leading-tight font-title">{title}</h2>
+      <Heading className="text-title leading-tight font-title">{title}</Heading>
       <p role={alert ? "alert" : undefined} className="max-w-xl text-base text-fg">
         {body}
       </p>

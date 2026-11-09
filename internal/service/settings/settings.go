@@ -265,32 +265,52 @@ func (s *Service) UpdateDetails(ctx context.Context, venueID int64, in Details) 
 // each value alone, and the section that edits related keys checks them
 // together before calling it.
 func (s *Service) Set(ctx context.Context, venueID int64, values map[string]string) error {
-	trimmed := make(map[string]string, len(values))
+	// A name that is no setting is refused before anything is read.
+	for name := range values {
+		if _, ok := find(name); !ok {
+			return &Invalid{name, "That is not a setting."}
+		}
+	}
+	now := s.clock.Now().UTC()
+	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
+		// Read in the transaction that writes: a key that keeps what is
+		// stored (KeepStored) is judged against what is stored now.
+		_, stored, err := rawVenue(ctx, q, venueID)
+		if err != nil {
+			return err
+		}
+		kept, err := cleanValues(values, stored)
+		if err != nil {
+			return err
+		}
+		return saveKeys(ctx, q, venueID, kept, now)
+	})
+}
+
+// cleanValues is each value as it is kept, or the first refused: trimmed,
+// then its key's Clean, unless the key keeps what is stored and the value is
+// that, sent back as it stands; then its key's Check. "" deletes its key.
+func cleanValues(values, stored map[string]string) (map[string]string, error) {
+	kept := make(map[string]string, len(values))
 	for name, raw := range values {
 		k, ok := find(name)
 		if !ok {
-			return &Invalid{name, "That is not a setting."}
+			return nil, &Invalid{name, "That is not a setting."}
 		}
 		v := strings.TrimSpace(raw)
-		if k.Clean != nil {
+		switch {
+		case k.KeepStored && v != "" && v == stored[name]:
+		case k.Clean != nil:
 			v = k.Clean(v)
 		}
 		if v != "" {
 			if msg := k.Check(v); msg != "" {
-				return &Invalid{name, msg}
+				return nil, &Invalid{name, msg}
 			}
 		}
-		trimmed[name] = v
+		kept[name] = v
 	}
-	now := s.clock.Now().UTC()
-	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
-		if _, err := q.VenueByID(ctx, venueID); errors.Is(err, sql.ErrNoRows) {
-			return ErrNoVenue
-		} else if err != nil {
-			return fmt.Errorf("reading venue %d: %w", venueID, err)
-		}
-		return saveKeys(ctx, q, venueID, trimmed, now)
-	})
+	return kept, nil
 }
 
 // saveKeys writes checked values inside a transaction the caller owns: a

@@ -31,8 +31,13 @@ export interface FrameStep {
 }
 
 interface SetupFrameProps {
-  /** Under the welcome: how long this is, or what is going on instead. */
-  lead: string;
+  /**
+   * Under the welcome: how long this is, or what is going on instead. With
+   * none there is no welcome: a notice that the venue cannot be set up here,
+   * or is set up already, is not welcomed to setting it up (SET-25), and
+   * its own title is the page's heading.
+   */
+  lead?: string;
   /** Whether the lead still shows on a short screen. It says what a run of steps is; once into it, the room is the card's. */
   leadWhenShort?: boolean;
   /** The steps and which is in hand; omitted where there are no questions to show. */
@@ -74,8 +79,12 @@ export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, ski
       <div className="relative mx-auto flex min-h-screen w-full max-w-232 flex-col gap-6 p-6 short:gap-4 short:p-4 md:p-8">
         <header>
           <Logo className="h-9 short:h-7" />
-          <h1 className="mt-5 text-title leading-tight font-title short:mt-3">Welcome. Let&rsquo;s set up your venue.</h1>
-          <p className={cx("mt-1 max-w-xl text-base text-fg-2", !leadWhenShort && "short:hidden")}>{lead}</p>
+          {lead !== undefined && (
+            <>
+              <h1 className="mt-5 text-title leading-tight font-title short:mt-3">Welcome. Let&rsquo;s set up your venue.</h1>
+              <p className={cx("mt-1 max-w-xl text-base text-fg-2", !leadWhenShort && "short:hidden")}>{lead}</p>
+            </>
+          )}
         </header>
 
         {steps && <Steps steps={steps} current={current} skipped={skipped} onStep={onStep} />}
@@ -190,9 +199,10 @@ function Steps({ steps, current, skipped, onStep }: StepsProps) {
             <span className={cx("pr-3 text-sm font-semibold", here ? "text-fg" : "text-fg-2")}>
               <span className="sr-only">{skip ? "Skipped: " : done ? "Done: " : here ? "Now: " : ""}</span>
               {step.name}
-              {skip && (
+              {/* Said in a word where everyone reads it, as a skipped step is, not to a screen reader alone (SET-24). */}
+              {(skip || done) && (
                 <span aria-hidden="true" className="block font-normal text-fg-3">
-                  Skipped
+                  {skip ? "Skipped" : "Done"}
                 </span>
               )}
               {/* Said before it is reached, so passing it over is no surprise (S1). */}

@@ -119,11 +119,43 @@ func TestSetupSpendsTheToken(t *testing.T) {
 	if st := statusOf(t, from(h, holder, http.MethodGet, "/api/v1/setup", "")); st.Needed || st.Unlocked {
 		t.Errorf("status after setup = %+v, want neither needed nor unlocked", st)
 	}
-	// With the token as it was, a second venue is refused for being locked:
-	// the caller holds nothing now.
+	// With the token as it was, a second venue is refused for there being
+	// one, not for the token: what the caller is told is to pair (SET-16).
 	rec := from(h, holder, http.MethodPost, "/api/v1/setup", setupBody)
-	if rec.Code != http.StatusForbidden || errorOf(t, rec).Code != CodeSetupLocked {
+	if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
 		t.Errorf("a second setup with the spent token: %d %s", rec.Code, rec.Body)
+	}
+}
+
+// TestASecondTabIsToldTheVenueIsSetUp: two tabs of the wizard, both opened
+// by the setup link. Once one has made the venue, the other's Create is told
+// the venue is set up, and pairs this device from there, where it was sent
+// to run the installer again for a token the first had spent (SET-16). So is
+// any caller on this machine, token or none. Off it, the refusal is still
+// for being off it.
+func TestASecondTabIsToldTheVenueIsSetUp(t *testing.T) {
+	h, d, _, token, _ := lockedServer(t)
+	if rec := from(h, atTheTill().with(HeaderSetupToken, token), http.MethodPost, "/api/v1/setup", setupBody); rec.Code != http.StatusCreated {
+		t.Fatalf("the first tab: %d %s", rec.Code, rec.Body)
+	}
+	for name, who := range map[string]caller{
+		"the second tab, with the token it was opened with": atTheTill().with(HeaderSetupToken, token),
+		"a tab with no token":                               atTheTill(),
+		"one with a token that never was":                   atTheTill().with(HeaderSetupToken, strings.Repeat("0", 32)),
+	} {
+		t.Run(name, func(t *testing.T) {
+			rec := from(h, who, http.MethodPost, "/api/v1/setup", setupBody)
+			if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
+				t.Errorf("status %d, body %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
+			}
+			if strings.Contains(rec.Body.String(), "pairing_code") || venuesIn(t, d) != 1 {
+				t.Errorf("a refused setup made something: %s, %d venues", rec.Body, venuesIn(t, d))
+			}
+		})
+	}
+	tablet := caller{remote: "192.168.1.23:40112", host: "192.168.1.10:7777"}.with(HeaderSetupToken, token)
+	if rec := from(h, tablet, http.MethodPost, "/api/v1/setup", setupBody); rec.Code != http.StatusForbidden || errorOf(t, rec).Code != CodeSetupNotHere {
+		t.Errorf("a tablet: %d %s, want 403 %s", rec.Code, rec.Body, CodeSetupNotHere)
 	}
 }
 

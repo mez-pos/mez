@@ -131,7 +131,7 @@ func (s *Service) PreviewNumbering(ctx context.Context, venueID int64, in Number
 	if err != nil {
 		return Numbering{}, err
 	}
-	in, keys, err := cleanNumbering(in, v.Currency)
+	in, keys, err := cleanNumbering(in, v.Currency, stored)
 	if err != nil {
 		return Numbering{}, err
 	}
@@ -193,12 +193,13 @@ func (s *Service) nextNumber(ctx context.Context, q *gen.Queries, v gen.Venue, s
 
 // cleanNumbering trims and checks what can be checked alone, and says what
 // to store: a value that is the default, or a prefix that is the code, is
-// not stored, so it keeps following the thing it was derived from.
-func cleanNumbering(in NumberingInput, currency string) (NumberingInput, map[string]string, error) {
+// not stored, so it keeps following the thing it was derived from. stored is
+// the venue's settings as they are, for the prefixes already kept.
+func cleanNumbering(in NumberingInput, currency string, stored map[string]string) (NumberingInput, map[string]string, error) {
 	in.InvoiceSeries = strings.ToUpper(strings.TrimSpace(in.InvoiceSeries))
 	in.CreditSeries = strings.ToUpper(strings.TrimSpace(in.CreditSeries))
-	in.InvoicePrefix = strings.TrimSpace(in.InvoicePrefix)
-	in.CreditPrefix = strings.TrimSpace(in.CreditPrefix)
+	in.InvoicePrefix = prefixAsKept(in.InvoicePrefix, stored[svcorder.SettingInvoicePrefix])
+	in.CreditPrefix = prefixAsKept(in.CreditPrefix, stored[svcorder.SettingCreditPrefix])
 	in.Template = strings.TrimSpace(in.Template)
 	if in.InvoiceSeries == "" {
 		in.InvoiceSeries = svcorder.DefaultSeries
@@ -255,6 +256,20 @@ func cleanNumbering(in NumberingInput, currency string) (NumberingInput, map[str
 	}, nil
 }
 
+// prefixAsKept is a prefix as it is kept: in capitals, as the series code
+// beside it is and as the wizard and the back office show it, so what an
+// owner reads in the field is what every number prints (SET-15). The one
+// kept already, sent back as it stands, is the exception: a prefix saved in
+// small letters before this rule goes on writing what its invoices have
+// written, and a save of the cash rounding does not change it unasked.
+func prefixAsKept(typed, kept string) string {
+	typed = strings.TrimSpace(typed)
+	if kept != "" && typed == kept {
+		return typed
+	}
+	return strings.ToUpper(typed)
+}
+
 // UpdateNumbering saves how invoices and credit notes are numbered, the
 // financial year start and the cash rounding step, or nothing.
 //
@@ -263,25 +278,21 @@ func cleanNumbering(in NumberingInput, currency string) (NumberingInput, map[str
 // next number is not one already issued: a series renamed but left with its
 // old prefix would otherwise write INV/26-27/000001 a second time, and the
 // invoices table would refuse it at the till.
-func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, in NumberingInput) error {
-	venue, err := s.db.Queries().VenueByID(ctx, venueID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return ErrNoVenue
-	}
-	if err != nil {
-		return fmt.Errorf("reading venue %d: %w", venueID, err)
-	}
-	in, keys, err := cleanNumbering(in, venue.Currency)
-	if err != nil {
-		return err
-	}
+func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, typed NumberingInput) error {
 	now := s.clock.Now().UTC()
 	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
-		v, _, err := rawVenue(ctx, q, venueID)
+		was, stored, err := rawVenue(ctx, q, venueID)
 		if err != nil {
 			return err
 		}
-		if int64(in.FinancialYearStartMonth) != v.FinancialYearStartMonth {
+		// Cleaned against the settings as this transaction reads them, so
+		// whether a prefix is the one kept already is decided where it is
+		// written.
+		in, keys, err := cleanNumbering(typed, was.Currency, stored)
+		if err != nil {
+			return err
+		}
+		if int64(in.FinancialYearStartMonth) != was.FinancialYearStartMonth {
 			issued, err := q.InvoiceSeriesCount(ctx, venueID)
 			if err != nil {
 				return fmt.Errorf("counting the series of venue %d: %w", venueID, err)
@@ -292,9 +303,9 @@ func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, in Numberi
 			}
 		}
 		if _, err := q.UpdateVenue(ctx, gen.UpdateVenueParams{
-			ID: venueID, Name: v.Name, LegalName: v.LegalName, Timezone: v.Timezone,
-			FinancialYearStartMonth: int64(in.FinancialYearStartMonth), TaxProfile: v.TaxProfile,
-			TaxRegistrationID: v.TaxRegistrationID, CashRoundingStepMinor: in.CashRoundingStep, UpdatedAt: now,
+			ID: venueID, Name: was.Name, LegalName: was.LegalName, Timezone: was.Timezone,
+			FinancialYearStartMonth: int64(in.FinancialYearStartMonth), TaxProfile: was.TaxProfile,
+			TaxRegistrationID: was.TaxRegistrationID, CashRoundingStepMinor: in.CashRoundingStep, UpdatedAt: now,
 		}); err != nil {
 			return fmt.Errorf("updating venue %d: %w", venueID, err)
 		}

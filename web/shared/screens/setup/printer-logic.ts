@@ -7,7 +7,7 @@
 
 import { ApiError, type ApiClient } from "../../api";
 import type { AssignRequest, DiscoverResponse, PrinterResponse, PrinterSettings, PrintersResponse, PrinterTransport, TestPageResponse } from "../../api-types";
-import { unreachableMessage } from "../../auth/messages";
+import { notAnswering } from "./setup-logic";
 
 export type PaperMM = 80 | 58;
 
@@ -231,7 +231,7 @@ export async function watchTest(
 /** A failure to add or test, in words for the owner, and the field it is about if it is the address. */
 export function printerError(err: unknown, host: string): { message: string; address: boolean } {
   if (!(err instanceof ApiError)) return { message: "Something went wrong. Try again.", address: false };
-  if (err.unreachable) return { message: unreachableMessage(host), address: false };
+  if (err.unreachable) return { message: notAnswering(host), address: false };
   switch (err.code) {
     case "invalid_printer":
       return { message: err.message, address: err.field === "address" };

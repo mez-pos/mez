@@ -10,6 +10,34 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The wizard's words and its second tab** (ADR-519, Phase 19 Task
+  23b5a; 2026-11-09): SET-11, SET-15, SET-16, SET-24 and SET-25 fixed;
+  SET-12, SET-19 and SET-21 partly. Scored **31/40** by a reviewer of its
+  own at the five sizes, 390x844 and 844x390, offline. **Broken, for
+  23b5b:** SET-26 (P2) a refused field's words land under the sticky row
+  (at 390x844 "Give the venue a name." at 737-756, the row from 747; the
+  printer's refusals and "Pick the printer to test" too); SET-27 (P2) a
+  lost reply to Create, tried again, is told Already set up and sent to a
+  Pair nothing can satisfy, `mez pair` the only way on, the printer, mez
+  Cloud and device steps lost; SET-28 read-on a field a press, Enter
+  doing nothing on a list it stops at, and paid again on a revisit (9
+  presses at 1366, 12 at 390); SET-29 a GSTIN kept as the VAT number
+  when GST is changed to VAT; SET-30 Show a pairing code drops the focus,
+  its expiry line under the row at 1024 and up, "For one another till.";
+  SET-31 the computer-alone last step still speaks to a tablet ("do these
+  three things on it", "Enter this code there"); SET-32 the address
+  breaks mid-word from 1280 wide (`break-all`); SET-33 I had mez before
+  keeps "Check this device is on the venue's network" and drops the focus
+  on a refusal; SET-34 at 844x390 the head takes 210 of 390px and a
+  focused field can be out of view on arrival; SET-35 a bad port is told
+  to enter an IP address. **Left as it is:** a prefix stored in small
+  letters before the rule stays so until changed; the GST limit is the
+  default pattern's; a server listening alone still announces its name.
+  **Not seen:** a printer found by the search (the stand-in was not on
+  9100), Connected to mez Cloud, I had mez before past its first step, the
+  refusals the wizard now forestalls (Almost there, `setup_no_code`, a
+  field the server refuses), a real phone and its keyboard, a screen
+  reader, night.
 - **The wizard at every size** (ADR-518, Phase 19 Task 23b4; 2026-11-09):
   SET-10, SET-13, SET-17, SET-18, SET-20 and SET-22 fixed. Seen on empty
   venues at 390x844, 844x390 and 1366x768: no line over the wizard at 390,

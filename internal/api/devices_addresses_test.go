@@ -231,3 +231,57 @@ func TestAPairingCodeSaysWhereToOpenMez(t *testing.T) {
 		t.Fatalf("without addresses: %d %s", rec.Code, rec.Body)
 	}
 }
+
+// TestServerAddressesOnThisComputerAlone: a server listening on loopback
+// offers another device nothing, since nothing there answers: not its
+// adapters' addresses and not the name, which points at them; a code made
+// there carries no name either. The answer says why, so the wizard says it
+// and not "find this computer's IP address" (SET-19).
+func TestServerAddressesOnThisComputerAlone(t *testing.T) {
+	tests := []struct {
+		listen string
+		alone  bool
+	}{
+		{"127.0.0.1:7777", true},
+		{"[::1]:7777", true},
+		{"localhost:7777", true},
+		{"0.0.0.0:7777", false},
+		{"[::]:7777", false},
+		{"192.168.1.10:7777", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.listen, func(t *testing.T) {
+			w := newTill(t)
+			w.rebuild(t,
+				WithAddresses(func() ([]discover.Address, error) { return []discover.Address{{URL: "http://192.168.1.10:7777"}}, nil }),
+				WithNamedAddress(func() string { return "http://mez.local:7777/" }),
+				WithListenAddr(func() string { return tt.listen }),
+			)
+			owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+			status, out, body := addressesOf(t, w, owner)
+			if status != http.StatusOK {
+				t.Fatalf("status %d: %s", status, body)
+			}
+			wantNamed, wantAddresses := 3, 1
+			if tt.alone {
+				wantNamed, wantAddresses = 0, 0
+			}
+			if out.ThisComputerOnly != tt.alone || len(out.Named) != wantNamed || len(out.Addresses) != wantAddresses ||
+				!strings.Contains(body, `"named":[`) || !strings.Contains(body, `"addresses":[`) {
+				t.Errorf("this computer only %v, %d named, %d addresses; want %v, %d, %d: %s",
+					out.ThisComputerOnly, len(out.Named), len(out.Addresses), tt.alone, wantNamed, wantAddresses, body)
+			}
+			rec := send(w.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Kitchen","kind":"kitchen"}`, owner)
+			if rec.Code != http.StatusCreated {
+				t.Fatalf("a code: %d %s", rec.Code, rec.Body)
+			}
+			var code pairingCodeResponse
+			if err := json.Unmarshal(rec.Body.Bytes(), &code); err != nil {
+				t.Fatal(err)
+			}
+			if wantName := !tt.alone; (code.NamedURL != "") != wantName {
+				t.Errorf("the code's address by name = %q, want one: %v", code.NamedURL, wantName)
+			}
+		})
+	}
+}

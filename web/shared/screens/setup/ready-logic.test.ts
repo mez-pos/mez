@@ -88,11 +88,20 @@ describe("svgSrc", () => {
 
 describe("serverAddresses", () => {
   it("is the server's answer, by name and by number, or none of either when it cannot be asked", async () => {
-    const answer = { named: address("mez.local", "").apps, addresses: [address("192.168.1.10", "Wi-Fi")] };
+    const answer = { this_computer_only: false, named: address("mez.local", "").apps, addresses: [address("192.168.1.10", "Wi-Fi")] };
     const ok = { get: async () => answer } as unknown as ApiClient;
     expect(await serverAddresses(ok)).toEqual(answer);
     const down = { get: async () => Promise.reject(new ApiError("network", "unreachable")) } as unknown as ApiClient;
-    expect(await serverAddresses(down)).toEqual({ named: [], addresses: [] });
+    expect(await serverAddresses(down)).toEqual({ this_computer_only: false, named: [], addresses: [] });
+  });
+
+  // A server listening on this computer alone says so, and the step says it in place of an address
+  // nothing answers at (SET-19). An older server, which does not say, is taken not to be.
+  it("says when the server listens on this computer alone", async () => {
+    const alone = { get: async () => ({ this_computer_only: true, named: [], addresses: [] }) } as unknown as ApiClient;
+    expect((await serverAddresses(alone)).this_computer_only).toBe(true);
+    const older = { get: async () => ({ named: [], addresses: [] }) } as unknown as ApiClient;
+    expect((await serverAddresses(older)).this_computer_only).toBe(false);
   });
 });
 
@@ -119,7 +128,7 @@ describe("untilWords", () => {
 
 describe("codeError", () => {
   it.each<[unknown, string]>([
-    [new ApiError("network", "unreachable"), "localhost:7777"],
+    [new ApiError("network", "unreachable"), "running on this computer"],
     [new ApiError("forbidden", "no", 403, "device.manage"), "under Devices"],
     [new ApiError("invalid_request", "a name of 1 to 40 characters is needed", 400, "name"), "a name of 1 to 40"],
     [new TypeError("x"), "Try again"],

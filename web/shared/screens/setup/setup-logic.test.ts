@@ -5,10 +5,12 @@ import { WrongDeviceKind } from "../../auth/auth-store";
 import {
   allSteps,
   checkStep,
+  cleanPrefix,
   currentZoneName,
   failureOf,
   finishSetup,
   firstProblem,
+  gstinProblem,
   guessProfile,
   indexOfAfter,
   nextAfter,
@@ -16,8 +18,11 @@ import {
   pricingWords,
   profiles,
   notStarted,
+  prefixLimit,
+  prefixProblem,
   startingAnswers,
   stepOf,
+  takenWords,
   timezoneList,
   zoneOptions,
   toRequest,
@@ -26,6 +31,7 @@ import {
   type Progress,
   type SetupDeps,
   type Stage,
+  type TaxProfile,
 } from "./setup-logic";
 
 const filled: Answers = {
@@ -189,9 +195,58 @@ describe("checkStep", () => {
     expect(checkStep("taxes", { ...filled, taxProfile: "vat_uk", currency: "GBP", taxRegistration: "" }, zones).tax_registration).toBe(
       "Enter the venue's VAT number.",
     );
-    expect(checkStep("taxes", { ...filled, taxRegistration: "29ABC" }, zones).tax_registration).toBe(
-      "Enter the venue's 15 character GSTIN. It begins with two digits.",
-    );
+  });
+
+  // What is wrong, said as what is wrong (SET-12): "29ABC" begins with two digits, and was told to.
+  it.each<[string, string, string | null]>([
+    ["nothing", "", "Enter the venue's GSTIN."],
+    ["too short", "29ABC", "A GSTIN is 15 characters, and this has 5."],
+    ["too long", "29ABCDE1234F1Z55", "A GSTIN is 15 characters, and this has 16."],
+    ["a space inside", "29ABCDE 1234F1Z", "A GSTIN is letters and digits only, with no spaces or dashes."],
+    ["dashes", "29-ABCDE-1234F1Z5", "A GSTIN is letters and digits only, with no spaces or dashes."],
+    ["no state first", "ABCDE1234F1Z529", "A GSTIN begins with its state's two digits, such as 29 for Karnataka."],
+    ["one digit first", "2ABCDE1234F1Z5X", "A GSTIN begins with its state's two digits, such as 29 for Karnataka."],
+    ["the right shape", "29ABCDE1234F1Z5", null],
+    ["in small letters, with spaces round it", " 29abcde1234f1z5 ", null],
+  ])("a GSTIN with %s", (_name, typed, says) => {
+    expect(gstinProblem(typed)).toBe(says);
+    for (const taxProfile of ["gst_in", "gst_in_composition"] as const) {
+      expect(checkStep("taxes", { ...filled, taxProfile, taxRegistration: typed }, zones).tax_registration).toBe(says ?? undefined);
+    }
+  });
+
+  // Shown in capitals, kept in them, and only as long as the venue's numbers can carry: GST's
+  // invoice number is 16 at most, and INV/26-27/000001 is 16; a January year's is INV/26/000001 (SET-15).
+  const gstTooLong = "Keep it to 3 characters: under GST an invoice number is 16 at most, and what follows the prefix, /26-27/000001, is 13.";
+  it.each<[string, string, TaxProfile, number, string | null]>([
+    ["the default", "INV", "gst_in", 4, null],
+    ["three letters under GST", "fch", "gst_in", 4, null],
+    ["four under GST", "CAFE", "gst_in", 4, gstTooLong],
+    ["four under the composition scheme", "CAFE", "gst_in_composition", 4, gstTooLong],
+    ["six under GST with a January year", "CAFE01", "gst_in", 1, null],
+    [
+      "seven under GST with a January year",
+      "CAFE012",
+      "gst_in",
+      1,
+      "Keep it to 6 characters: under GST an invoice number is 16 at most, and what follows the prefix, /26/000001, is 10.",
+    ],
+    ["four with no tax", "CAFE", "none", 4, null],
+    ["eight with no tax", "CAFE2026", "none", 4, null],
+    ["nine with no tax", "CAFE20261", "none", 4, "Keep the prefix to 8 characters."],
+    ["braces", "{x}", "none", 4, "A prefix cannot have { or } in it."],
+    ["the credit notes' own", "cn", "gst_in", 4, "CN begins every credit note's number. Choose another prefix."],
+    ["empty, which follows the series", "  ", "gst_in", 4, null],
+  ])("an invoice prefix: %s", (_name, typed, taxProfile, fyStartMonth, says) => {
+    expect(prefixProblem(typed, taxProfile, fyStartMonth)).toBe(says);
+    const answers = { ...filled, taxProfile, fyStartMonth, taxRegistration: "29ABCDE1234F1Z5", invoicePrefix: typed };
+    expect(checkStep("taxes", answers, zones).invoice_prefix).toBe(says ?? undefined);
+  });
+
+  it("knows how long a prefix may be, and keeps it as the server does", () => {
+    const limits = [prefixLimit("gst_in", 4), prefixLimit("gst_in_composition", 4), prefixLimit("gst_in", 1), prefixLimit("none", 4), prefixLimit("vat_uk", 1)];
+    expect(limits).toEqual([3, 3, 6, 8, 8]);
+    expect(cleanPrefix(" fch ")).toBe("FCH");
   });
 
   it("takes any time zone where the browser has no list to check against", () => {
@@ -265,9 +320,9 @@ describe("finishSetup", () => {
     expect(stages).toEqual(["create", "pair", "pair", "sign_in", "sign_in", "prefix", "prefix", "done"]);
   });
 
-  it("sets a prefix that was changed, and nothing else about numbering", async () => {
+  it("sets a prefix that was changed, in capitals, and nothing else about numbering", async () => {
     const { d, calls, bodies } = deps();
-    await finishSetup(d, { ...filled, invoicePrefix: " FCH " }, notStarted, host);
+    await finishSetup(d, { ...filled, invoicePrefix: " fch " }, notStarted, host);
 
     expect(calls.at(-1)).toBe("PUT /api/v1/settings/numbering");
     expect(bodies["PUT /api/v1/settings/numbering"]).toEqual({
@@ -285,6 +340,12 @@ describe("finishSetup", () => {
     const { d, calls } = deps();
     await finishSetup(d, { ...filled, invoicePrefix: "  " }, notStarted, host);
     expect(calls).toHaveLength(3);
+  });
+
+  it("leaves the default alone when it is typed in small letters", async () => {
+    const { d, calls } = deps();
+    await finishSetup(d, { ...filled, invoicePrefix: "inv" }, notStarted, host);
+    expect(calls.at(-1)).toBe("GET /api/v1/settings/numbering");
   });
 
   it.each<[string, string, Stage]>([
@@ -359,6 +420,17 @@ describe("failureOf", () => {
     expect(failureOf("create", new ApiError("network", "unreachable"), host).message).toContain(host);
   });
 
+  // The wizard is on the server's own computer: a lost answer is mez to look at there, not this
+  // device's network (SET-21); and a venue made without this tab says where a code comes from (SET-16).
+  it("says to look at mez on this computer when it did not answer, and how to pair when the venue is made", () => {
+    const lost = failureOf("create", new ApiError("network", "unreachable"), host).message;
+    expect(lost).toBe("mez did not answer at localhost:7777. Check that it is still running on this computer, then try again.");
+    expect(lost).not.toMatch(/network/);
+    const taken = failureOf("create", refusal("already_set_up", "This venue is already set up.", 409), host);
+    expect(taken).toEqual({ kind: "taken", message: takenWords, field: null });
+    expect(takenWords).toMatch(/mez pair/);
+  });
+
   it("says the venue is ready when only the prefix failed", () => {
     expect(failureOf("prefix", refusal("invalid_setting", "Use capitals and digits.", 422), host).message).toMatch(/venue is ready.*Use capitals and digits\./);
   });
@@ -403,7 +475,7 @@ describe("timezoneList", () => {
 
 describe("the steps after the venue is made", () => {
   it("are the printer, mez Cloud and more devices, in that order, and the last leaves", () => {
-    expect(allSteps.map((s) => s.name)).toEqual(["Your venue", "Taxes and invoices", "You", "Printer", "mez Cloud", "More devices"]);
+    expect(allSteps.map((s) => s.name)).toEqual(["Your venue", "Taxes and invoices", "You", "Printer", "mez Cloud", "Another device"]);
     expect(nextAfter("printer")).toBe("cloud");
     expect(nextAfter("cloud")).toBe("ready");
     expect(nextAfter("ready")).toBeNull();

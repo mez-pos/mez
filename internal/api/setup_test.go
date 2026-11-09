@@ -380,6 +380,7 @@ func TestSetupFailures(t *testing.T) {
 		venue  any // what health names afterwards (ADR-416)
 	}{
 		{"the status cannot be read", brokenFirstRun{needed: disk}, http.MethodGet, http.StatusInternalServerError, CodeInternal, nil},
+		{"the status cannot be read for Create", brokenFirstRun{needed: disk}, http.MethodPost, http.StatusInternalServerError, CodeInternal, nil},
 		{"the venue cannot be written", brokenFirstRun{run: disk}, http.MethodPost, http.StatusInternalServerError, CodeInternal, nil},
 		{"the venue was made and the code was not", brokenFirstRun{run: errors.Join(firstrun.ErrNoCode, disk)}, http.MethodPost, http.StatusInternalServerError, CodeSetupNoCode, "ven_AAAAAAAA"},
 	}

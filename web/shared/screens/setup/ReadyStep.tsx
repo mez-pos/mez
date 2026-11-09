@@ -76,6 +76,9 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
   const named = namedPlaceFor(found?.named ?? [], kind);
   const { main, others } = placesFor(found?.addresses ?? [], kind);
   const port = window.location.port || "80";
+  // Listening on this computer alone, mez is opened by a browser here and by nothing else: no
+  // name, no number, and no "find its IP address", which would open nothing (SET-19).
+  const alone = found?.this_computer_only === true;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -94,8 +97,19 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
         />
 
         <div className="flex flex-col gap-2">
-          <p className="text-base font-semibold">2. On that device, connect to this network, then scan this or open the address</p>
+          <p className="text-base font-semibold">
+            {alone ? "2. On this computer, open this address" : "2. On that device, connect to this network, then scan this or open the address"}
+          </p>
           {found === null && <p className="text-base text-fg-2">Finding this computer&rsquo;s address</p>}
+          {alone && (
+            <>
+              <PlaceBand place={{ url: `${window.location.origin}${device.path}`, svg: "", adapter: "" }} named={false} />
+              <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
+                mez listens on this computer alone, so a tablet or another computer cannot open it, by name or by number. To add one, set listen_addr to :{port}{" "}
+                in mez&rsquo;s config.toml, start mez again, and pair it in the back office under Devices.
+              </p>
+            </>
+          )}
           {named && (
             <>
               <PlaceBand place={named} named={false} />
@@ -105,7 +119,7 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
             </>
           )}
           {found !== null && named && main.length > 0 && <p className="mt-2 text-base font-semibold">Or by number, on an older Android tablet</p>}
-          {found !== null && main.length === 0 && (
+          {found !== null && !alone && main.length === 0 && (
             <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
               {named ? "An older Android tablet cannot open the name. " : "mez could not tell its own address on this network. "}
               On this computer, open Windows&rsquo; network settings to find its IP address, and open that address on the other device, followed by :{port}

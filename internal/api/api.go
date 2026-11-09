@@ -61,6 +61,8 @@ type Server struct {
 	addresses     func() ([]discover.Address, error)
 	// namedAddress is the server's address by its network name, or "" (ADR-379).
 	namedAddress func() string
+	// listenAddr is where the server listens, as its listener has it, or nil.
+	listenAddr func() string
 	// tabletApp is the tablet app this binary carries, or nil (ADR-421).
 	tabletApp *tabletapp.App
 	limiter   *limiter

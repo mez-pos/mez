@@ -146,8 +146,8 @@ func (s Settings) clean() (Settings, error) {
 	s.Columns = int64(paper.Columns)
 	switch s.Transport {
 	case Network:
-		if !validNetworkAddress(s.Address) {
-			return s, &Invalid{"address", lanAddress}
+		if problem := networkAddressProblem(s.Address); problem != "" {
+			return s, &Invalid{"address", problem}
 		}
 	case USB:
 		if problem := windowsNameProblem(s.Address); problem != "" {
@@ -159,36 +159,49 @@ func (s Settings) clean() (Settings, error) {
 	return s, nil
 }
 
-// lanAddress is what a network printer's address must be, said the way the
-// printers screen says it.
-const lanAddress = "A printer's address is its IP on this network, such as 192.168.1.50, with :port after it if the port is not 9100. An address on this computer itself, or a link-local one, may only use port 9100."
+// What is wrong with a network printer's address, said as the printers
+// screen and the wizard say it: what was typed, and what to type instead,
+// never a range's name (SET-12).
+const (
+	notAnAddress = "Enter the printer's IP address, such as 192.168.1.50, with :port after it if the port is not 9100."
+	notAPort     = "A port is a number from 1 to 65535 after a colon, such as 192.168.1.50:9100."
+	notHere      = "%s is not an address on this network. A printer here has one that begins 192.168, 10, or 172.16 to 172.31, such as 192.168.1.50."
+	onlyPort9100 = "An address on this computer, or one that begins 169.254 or fe80, takes port 9100 only. Leave the port off."
+)
 
 // printerPort is the port a printer listens on when none is given, and the
 // only one allowed on an address that is not a LAN address. The same value
 // as escpos.DefaultPort, as a string, for comparing with what was typed.
 const printerPort = "9100"
 
-// validNetworkAddress accepts an IP on this network, alone or with a port 1
-// to 65535; alone, the send adds 9100 (escpos.DefaultPort). A hostname is
-// refused, because what it resolves to can change after it is saved, and so
-// is any address outside the private, link-local and loopback ranges: a
-// printer is on the venue's LAN, and an address anywhere else would let
-// the printers screen aim the server's sends at the internet (ADR-259).
+// validNetworkAddress reports whether addr is one networkAddressProblem
+// lets through: what discovery keeps of what it finds.
+func validNetworkAddress(addr string) bool {
+	return networkAddressProblem(addr) == ""
+}
+
+// networkAddressProblem accepts an IP on this network, alone or with a port
+// 1 to 65535, and says what is wrong with anything else; alone, the send
+// adds 9100 (escpos.DefaultPort). A hostname is refused, because what it
+// resolves to can change after it is saved, and so is any address outside
+// the private, link-local and loopback ranges: a printer is on the venue's
+// LAN, and an address anywhere else would let the printers screen aim the
+// server's sends at the internet (ADR-259).
 //
 // A private address may use any port, since some printers serve a second
 // one at 9101 or 9102. A loopback or link-local address may use only 9100:
 // on a server in a container or on a VPS, 127.0.0.1:6379 is the cache and
 // 169.254.169.254:80 is the cloud's metadata service, and the printers
 // screen must not be a way to send bytes to either.
-func validNetworkAddress(addr string) bool {
+func networkAddressProblem(addr string) string {
 	if addr == "" || strings.ContainsAny(addr, " /\\") {
-		return false
+		return notAnAddress
 	}
 	host, port, err := net.SplitHostPort(addr)
 	switch {
 	case err == nil:
 		if !validPort(port) {
-			return false
+			return notAPort
 		}
 	case strings.HasPrefix(addr, "[") && strings.HasSuffix(addr, "]"):
 		host = addr[1 : len(addr)-1] // an IPv6 address in brackets, no port
@@ -197,22 +210,25 @@ func validNetworkAddress(addr string) bool {
 	}
 	ip, err := netip.ParseAddr(host)
 	if err != nil {
-		return false // a hostname, or not an address at all
+		return notAnAddress // a hostname, or not an address at all
 	}
 	if strings.HasPrefix(addr, "[") && !ip.Is6() {
-		return false // brackets are for IPv6
+		return notAnAddress // brackets are for IPv6
 	}
 	if ip.Zone() != "" && !ip.IsLinkLocalUnicast() {
-		return false // a zone names the interface a link-local address is on
+		return notAnAddress // a zone names the interface a link-local address is on
 	}
 	ip = ip.Unmap()
 	switch {
 	case ip.IsPrivate():
-		return true
+		return ""
 	case ip.IsLinkLocalUnicast(), ip.IsLoopback():
-		return port == "" || port == printerPort
+		if port == "" || port == printerPort {
+			return ""
+		}
+		return onlyPort9100
 	default:
-		return false
+		return fmt.Sprintf(notHere, ip.WithZone("").String())
 	}
 }
 
