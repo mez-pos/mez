@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b5d: What held the wizard at 33**, 2026-11-09
+(ADR-522): SET-36 to SET-40 fixed. Once Create may have made the venue
+(sent, not answered), its answers are not offered back to change: Try
+again, which goes on either way, is the way on (tested). A test page gives
+way to a newer one for its printer, at sending and as a failed send is
+recorded, so a second try at a dead address says Not printed (the print
+queue, tested; never a receipt, never mid-send). At 390 an address goes
+under its code; Enter in the printer's address prints; Create's notices
+take the focus. Walked by this session at 1366x768 and 390x844. Not
+scored: 23b5e.
+
 **Phase 19, Task 23b5c: The wizard walked and scored again**,
 2026-11-09 (ADR-521): **33/40 Good**, from 31, one below the wizard's
 2026-11-01 34, so it still held the phase open. A reviewer that did not

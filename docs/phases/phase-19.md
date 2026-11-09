@@ -1350,7 +1350,7 @@ touches it builds that repository too.
       year and the prefix, then goes on; "Sent" above the row, focused;
       the locked notice 330, 233 and 233px tall; the till's line back once
       the wizard is left at 390.
-    - [ ] **23b5 - The wizard's words and its second tab (SET-15, SET-16).**
+    - [x] **23b5 - The wizard's words and its second tab (SET-15, SET-16).**
       The invoice prefix saved as it is shown, in capitals, by the
       server's rule and tested; a second tab once the venue is made is
       told it is set up and offered Pair this device (whether a venue
@@ -1364,7 +1364,8 @@ touches it builds that repository too.
       which scored 31, three below. So two more parts, as the guest had:
       the findings that hold it (23b5b) and the walk again (23b5c). The
       walk again scored 33 (ADR-521), one below, so two more: what holds
-      it (23b5d) and the walk again (23b5e).
+      it (23b5d) and the walk again (23b5e), which scored 35 (ADR-523),
+      above the 34: done.
       - [x] **23b5a - The words and the second tab, walked and scored.**
         As 23b5 above, and its walk.
         **Done 2026-11-09 (ADR-519): 31/40 Good**, from 29. The server
@@ -1460,10 +1461,17 @@ touches it builds that repository too.
         under its code; Enter in the printer's address prints; Create's
         notices take the focus (`arrival`). Walked by this session at
         1366x768 and 390x844: each finding seen fixed.
-      - [ ] **23b5e - The wizard walked and scored again.** As 23b5c, by
+      - [x] **23b5e - The wizard walked and scored again.** As 23b5c, by
         a reviewer that did not make 23b5d, at the five sizes, 390x844 and
         844x390, offline: 34 or more. A finding that holds it below is
         split out again; the record goes in the audit file.
+        **Done 2026-11-09 (ADR-523): 35/40 Good**, above the 34. Walked on
+        build da22e303 on 23 empty venues at the five sizes, 390x844 and
+        844x390, offline (457 screenshots). Of SET-36 to SET-40, four
+        fixed and SET-40 partly; SET-10 to SET-35 hold. New, SET-41 (P2)
+        and SET-42 to SET-46 (P3), none a P1: they wait with the other open
+        entries (`KNOWN.md`). The record is the audit file's "The wizard
+        again, Task 23b5e".
     - [ ] **23b6 - The back office's words and guards (BO-29, BO-31).**
       "Net sales" said as it is where the tax is in the price (BO-29);
       Retire on a printer confirms, and says what it was printing (BO-31);

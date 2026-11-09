@@ -10,16 +10,39 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The wizard walked again, 35** (ADR-523, Phase 19 Task 23b5e;
+  2026-11-09): **35/40**, above its 2026-11-01 34, so it no longer holds
+  the phase open; SET-36 to SET-39 fixed, SET-40 but SET-43. **Broken,
+  waiting** (none a P1; the owner's to bring forward, SET-41 first):
+  SET-41 (P2) a lost answer to Create and then a restart of mez ends at
+  Already set up, whose Pair this device needs a code nobody can get
+  without `mez pair` in a terminal, the printer, mez Cloud and Another
+  device steps lost and the owner never told the venue was made from
+  their answers (the answer again is kept in memory alone,
+  `setup_again.go`); SET-42 the lost answer's heading says "That did not
+  work" above "does not know whether the venue was made"; SET-43 Already
+  set up reached by Create leaves the focus on the page and is not
+  announced; SET-44 a server fault reads "The server refused: internal
+  error"; SET-45 Almost there's Continue leaves for the till, the last
+  three steps never shown; SET-46 at 390 on You only the first refused
+  field is brought clear of the row. **Seen and not counted:** offline,
+  mez Cloud says "the code is still good" of a made-up code; a dead
+  printer's words have a capital after a colon; Try again while mez is
+  still down shows the same notice with no sign it tried. **Not seen:** a
+  printer found by the search, Connected to mez Cloud, I had mez before
+  past its first step, a lost answer after ten minutes, `setup_no_code`,
+  Create's later stages failing for real, the last step on a real
+  network, the refusals at 844x390, open native lists, a real phone, a
+  screen reader, night, 200% zoom.
 - **What held the wizard at 33** (ADR-522, Phase 19 Task 23b5d;
   2026-11-09): SET-36 to SET-40 fixed, the "Broken, for 23b5d" below. Seen
   by this session on fresh venues offline at 1366x768 by keyboard and
   390x844 by touch. **Left as it is:** a test page let go for a newer one
   is not printed, listed cancelled on the queue screen, "a newer test page
   was sent"; a refusal of a field the server answered still leaves the
-  questions open (the venue was not made). **Not seen:** the wizard scored
-  again (23b5e); the back office's Printers screen sending a second test
-  page (the same server path, tested); 844x390, 800x1280 and the desk
-  sizes but 1366 for these five.
+  questions open (the venue was not made). **Not seen:** the back office's
+  Printers screen sending a second test page (the same server path,
+  tested). The five at the seven sizes, scored: 23b5e (ADR-523).
 - **The wizard walked again** (ADR-521, Phase 19 Task 23b5c;
   2026-11-09): **33/40**, one below its 2026-11-01 34; SET-10 to SET-35
   fixed but SET-32 at 390. **Broken, for 23b5d:** SET-36 (P2) after a lost
