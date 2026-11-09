@@ -50,18 +50,15 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b5b: What held the wizard at 31**, 2026-11-09
-(ADR-520): SET-26 to SET-35 fixed. A refused field is brought clear of the
-sticky row with its words; a lost answer to Create is given again to the
-attempt that made the venue, holding the token it spent, for the ten
-minutes its first code lives (tested in `internal/api`), so Try again goes
-on; read-on brings the rest of a step at once, is not paid again on a
-revisit, says why in the row, and Enter goes on from a list it stopped at;
-a registration is its profile's own; the code takes the focus; addresses
-break at their slashes; below 480px tall the head gives way. Walked by
-this session at 1366x768, 390x844, 844x390, 1920x1080 and 1280x800. Not
-scored: 23b5c. Before it, **Task 23b5a** (ADR-519): the words and the
-second tab, 31 of 40.
+**Phase 19, Task 23b5c: The wizard walked and scored again**,
+2026-11-09 (ADR-521): **33/40 Good**, from 31, one below the wizard's
+2026-11-01 34, so it still holds the phase open. A reviewer that did not
+make 23b5b walked build c8e443f8 on 20 empty venues at the five sizes,
+390x844 and 844x390, offline (430 screenshots): of SET-10 to SET-35, 25
+fixed and SET-32 partly. New: SET-36 (P2), answers changed after a lost
+answer to Create dropped without a word; SET-37 to SET-40 (P3). Split out
+again: 23b5d fixes them, 23b5e walks again. Before it, **Task 23b5b**
+(ADR-520): what held the wizard at 31.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,13 +73,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b5c: The wizard walked and scored again.**
-As 23b5a's walk (ADR-519; the brief it was given is in its record), by a
-reviewer that did not make 23b5b, at the five sizes, 390x844 and 844x390,
-offline: 34 or more, the wizard's 2026-11-01 score. A finding that holds it
-below is split out again; the record goes in the audit file. 23b5b
-(ADR-520) fixed SET-26 to SET-35; 23b5a did the words and the second tab
-(31); 23b4 the layout. The guest is done for now: 23b3a to 23b3f (31 of 40, ADR-516; its P1 fixed,
+alongside: **Phase 19, Task 23b5d: What holds the wizard at 33 (SET-36,
+P2; SET-37 to SET-40).** After a lost answer to Create, answers changed
+after it are never dropped without a word (SET-36, the choice in its ADR,
+tested); at 390 an address on the venue's network goes under its code
+(SET-37); a second test page at a dead address says Not printed (SET-38);
+Enter in the printer's address prints (SET-39); Create's notices take the
+focus (SET-40). Walked by the session, not scored; then **23b5e** walks
+and scores again: 34 or more. 23b5c (ADR-521) scored 33; 23b5b (ADR-520)
+fixed SET-26 to SET-35; 23b5a the words and the second tab; 23b4 the
+layout. The guest is done for now: 23b3a to 23b3f (31 of 40, ADR-516; its P1 fixed,
 ADR-517), 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b
 (with 23b1) are done. Then **23b6 to 23b8**, the rest 23b found (ADR-507):
 the back office (23b6, 23b7) and the kit (23b8),
@@ -375,4 +375,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in three, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c next, then 23b6 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d next, then 23b5e and 23b6 to 23b8)

@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b5b: What held the wizard at 31**, 2026-11-09
+(ADR-520): SET-26 to SET-35 fixed. A refused field is brought clear of the
+sticky row with its words; a lost answer to Create is given again to the
+attempt that made the venue, holding the token it spent, for the ten
+minutes its first code lives (tested in `internal/api`), so Try again goes
+on; read-on brings the rest of a step at once, is not paid again on a
+revisit, says why in the row, and Enter goes on from a list it stopped at;
+a registration is its profile's own; the code takes the focus; addresses
+break at their slashes; below 480px tall the head gives way. Walked by
+this session at 1366x768, 390x844, 844x390, 1920x1080 and 1280x800.
+
 **Phase 19, Task 23b5a: The wizard's words and its second tab, walked
 and scored**, 2026-11-09 (ADR-519): **31/40 Good**, from 29, three below
 the wizard's 2026-11-01 34, so 23b5 was split: 23b5b fixes what holds it,

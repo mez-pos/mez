@@ -1362,7 +1362,9 @@ touches it builds that repository too.
       Split in three (2026-11-09): the words and the second tab, and a
       walk scored by a reviewer of its own, were one session (23b5a),
       which scored 31, three below. So two more parts, as the guest had:
-      the findings that hold it (23b5b) and the walk again (23b5c).
+      the findings that hold it (23b5b) and the walk again (23b5c). The
+      walk again scored 33 (ADR-521), one below, so two more: what holds
+      it (23b5d) and the walk again (23b5e).
       - [x] **23b5a - The words and the second tab, walked and scored.**
         As 23b5 above, and its walk.
         **Done 2026-11-09 (ADR-519): 31/40 Good**, from 29. The server
@@ -1421,11 +1423,36 @@ touches it builds that repository too.
         not drawn; a bad port told so. Walked by this session at 1366x768,
         390x844 and 844x390, and 1920x1080 and 1280x800 for the addresses
         and the lists: each finding seen fixed.
-      - [ ] **23b5c - The wizard walked and scored again.** As 23b5a's
+      - [x] **23b5c - The wizard walked and scored again.** As 23b5a's
         walk, by a reviewer that did not make 23b5b, at the five sizes,
         390x844 and 844x390, offline: 34 or more, the wizard's 2026-11-01
         score. A finding that holds it below is split out again; the
         record goes in the audit file.
+        **Done 2026-11-09 (ADR-521): 33/40 Good**, one below. Walked on
+        build c8e443f8 on 20 empty venues at the five sizes, 390x844 and
+        844x390, offline (430 screenshots). Of SET-10 to SET-35, 25 fixed
+        and SET-32 partly; new, SET-36 (P2) and SET-37 to SET-40 (P3).
+        Split out again: 23b5d and 23b5e. The record is the audit file's
+        "The wizard again, Task 23b5c".
+      - [ ] **23b5d - What holds the wizard at 33 (SET-36, P2; SET-37 to
+        SET-40).** After a lost answer to Create, answers changed after it
+        are never dropped without a word: either the questions are not
+        offered back once the venue may have been made (Try again is the
+        way on, and says the venue is made with the answers sent), or a
+        Create whose answers differ from the venue's is refused in words
+        an owner reads; the choice in its ADR, tested (SET-36). On a
+        venue's network at 390 the address goes under its code and breaks
+        after its colons and slashes (SET-37). A second test page at an
+        address that did not answer says what the first did, Not printed,
+        not "No answer yet" (SET-38). Enter in the printer's address prints
+        the test page, as Enter in a field does on the other steps
+        (SET-39). Create's stages and its failures take the focus as a
+        step's arrival does (SET-40). Logic tests; walked by the session
+        that makes it at 390x844 and 1366x768; not scored.
+      - [ ] **23b5e - The wizard walked and scored again.** As 23b5c, by
+        a reviewer that did not make 23b5d, at the five sizes, 390x844 and
+        844x390, offline: 34 or more. A finding that holds it below is
+        split out again; the record goes in the audit file.
     - [ ] **23b6 - The back office's words and guards (BO-29, BO-31).**
       "Net sales" said as it is where the tax is in the price (BO-29);
       Retire on a printer confirms, and says what it was printing (BO-31);

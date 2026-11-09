@@ -10,6 +10,27 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The wizard walked again** (ADR-521, Phase 19 Task 23b5c;
+  2026-11-09): **33/40**, one below its 2026-11-01 34; SET-10 to SET-35
+  fixed but SET-32 at 390. **Broken, for 23b5d:** SET-36 (P2) after a lost
+  answer to Create, Back to the questions lets the owner change answers
+  that the answer again then drops without a word (the venue made with the
+  first; a changed PIN ends at "The server refused: that staff member or
+  PIN is not right" with only a Try again that repeats it); SET-37 at 390
+  on a venue network the addresses beside their codes break inside words
+  (a 100px column, `min-w-0 flex-1` never wrapping under the code); SET-38
+  a second test page at a dead address says "No answer yet" where the
+  first said "Not printed" (the first page's backoff holds the second);
+  SET-39 Enter in the printer's address does nothing (the step is no
+  form); SET-40 Create's stages and failures leave the focus on the page.
+  **Left as it is:** at 390, on You, only the first refused field is
+  brought clear of the row (the PIN again's words can sit under it); at
+  390 the last step's row is 189px, its sentence in it. **Not seen:** a
+  printer found by the search (discovery skips this computer's own
+  addresses), Connected to mez Cloud, I had mez before past its first step,
+  a lost answer after ten minutes or a restart, the last step on a real
+  network, Almost there and `setup_no_code`, open native lists, a real
+  phone, a screen reader, night, 200% zoom.
 - **What held the wizard at 31** (ADR-520, Phase 19 Task 23b5b;
   2026-11-09): SET-26 to SET-35 fixed, the "Broken, for 23b5b" below. Seen
   by this session on fresh venues offline at 1366x768 by keyboard, 390x844
