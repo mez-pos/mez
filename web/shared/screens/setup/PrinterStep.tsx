@@ -26,7 +26,7 @@ import {
   type TestOutcome,
 } from "./printer-logic";
 import { radioGroup } from "../../ui/radio-group";
-import { askFoot, reveal } from "./reveal";
+import { askFoot, reveal, revealField } from "./reveal";
 import { stroke } from "../../ui/stroke";
 
 /** The key of the choice that is "enter an address", which no found printer can have. */
@@ -81,15 +81,20 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
   useEffect(() => {
     const here = box.current;
     if (busy || here === null || (outcome === null && problem === null)) return;
-    reveal(here.querySelector<HTMLElement>("[data-answer]") ?? here.querySelector<HTMLElement>("[aria-invalid='true']"));
+    const answer = here.querySelector<HTMLElement>("[data-answer]");
+    // A refused address is shown with its words, not the field alone (SET-26).
+    if (answer) reveal(answer);
+    else revealField(here.querySelector<HTMLElement>("[aria-invalid='true']"));
   }, [outcome, problem, busy]);
   // Print a test page with nothing picked does not go grey and say nothing: it says to pick one, by the
   // list, and the list takes the focus, its chosen or first choice, as the arrows would (SET-24).
+  // The words are above the list, so both are brought clear of the row, the words first (SET-26).
   useEffect(() => {
     if (askedToPick === 0) return;
     const choice = box.current?.querySelector<HTMLElement>("[role='radio'][tabindex='0']") ?? box.current?.querySelector<HTMLElement>("[role='radio']");
     if (!choice) return;
     askFoot(choice);
+    box.current?.querySelector<HTMLElement>("[data-pick]")?.scrollIntoView({ block: "nearest" });
     choice.scrollIntoView({ block: "nearest" });
     choice.focus({ preventScroll: true });
   }, [askedToPick]);
@@ -153,7 +158,8 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
     <div ref={box} className="flex flex-1 flex-col">
       <h2 className="text-title leading-tight font-title">Your receipt printer</h2>
       <p className="mt-1 max-w-2xl text-base text-fg-2">
-        Pick the printer receipts come out of and print a test page. Kitchen printers, and any others, are added in the back office.
+        Pick the printer receipts come out of and print a test page. Kitchen printers, and any others, are added in the back office, where this one can be
+        changed too.
       </p>
 
       <div className="mt-5 flex flex-col gap-5">
@@ -166,6 +172,11 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
               {search.state === "searching" ? "Searching" : "Search again"}
             </Button>
           </div>
+          {askedToPick > 0 && !chosen && (
+            <p data-pick role="alert" className="text-base text-danger">
+              Pick the printer to test, or Enter its address.
+            </p>
+          )}
           <div role="radiogroup" {...radioGroup} aria-label="Printers found" aria-busy={search.state === "searching"} className="flex flex-col gap-2">
             {search.state === "searching" && (
               <p role="status" className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
@@ -199,11 +210,6 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
               detail="For a network printer the search did not find."
             />
           </div>
-          {askedToPick > 0 && !chosen && (
-            <p role="alert" className="text-base text-danger">
-              Pick the printer to test, or Enter its address.
-            </p>
-          )}
           {search.state === "found" && <p className="text-sm text-fg-3">{searchedWords(search.found)}</p>}
         </div>
 
@@ -238,8 +244,8 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
         {outcome && !busy && <Outcome outcome={outcome} />}
       </div>
 
+      {/* Buttons alone: the sentence that rode here is in the step's own words, so a phone's row is not 208px (SET-26). */}
       <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-        <p className="text-sm text-fg-3">You can add or change printers later in the back office.</p>
         <div className="ml-auto flex flex-wrap gap-3">
           {outcome?.kind === "sent" ? (
             <>

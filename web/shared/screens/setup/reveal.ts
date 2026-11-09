@@ -36,3 +36,17 @@ export function reveal(el: HTMLElement | null): void {
   el.scrollIntoView({ block: "nearest" });
   if (focusLost()) el.focus({ preventScroll: true });
 }
+
+/**
+ * A field refused, shown with what is wrong with it: what is brought clear of
+ * the row is the whole field, its label, its control and the words under it,
+ * not the control alone, which left the words under the row (SET-26). The
+ * control takes the focus.
+ */
+export function revealField(control: HTMLElement | null): void {
+  if (control === null) return;
+  const field = control.closest<HTMLElement>("[data-field]") ?? control;
+  askFoot(field);
+  field.scrollIntoView({ block: "nearest" });
+  control.focus({ preventScroll: true });
+}

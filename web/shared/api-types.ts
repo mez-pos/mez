@@ -965,6 +965,7 @@ export interface SetupRequest {
   owner_pin: string;
   device_name: string;
   device_kind: DeviceKind;
+  attempt?: string;
 }
 
 export interface SetupResponse {

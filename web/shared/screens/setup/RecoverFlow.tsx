@@ -14,6 +14,7 @@ import { Button } from "../../ui";
 import { cx } from "../../ui/cx";
 import { focusButton } from "../../ui/focus";
 import { TextField } from "./fields";
+import { reveal, revealField } from "./reveal";
 import {
   alreadySetUp,
   askOutcome,
@@ -84,6 +85,14 @@ export function RecoverFlow({ api, token, pair, onStep, onBegun, onNewVenue, onL
   const [busy, setBusy] = useState(false);
   // The claim is this page's alone and is kept in its memory alone (ADR-334).
   const claim = useRef<string | null>(null);
+  // A refusal takes the focus its busy button let fall, and comes into view with its words, as the
+  // rest of the wizard's do (SET-33, SET-20, SET-26): the field it names, or the card's alert.
+  useEffect(() => {
+    if (problem === null || busy) return;
+    const field = document.querySelector<HTMLElement>("main [aria-invalid='true']");
+    if (field) revealField(field);
+    else reveal(document.querySelector<HTMLElement>("main [data-refusal]"));
+  }, [problem, busy]);
 
   const go = (next: Stage) => {
     setProblem(null);
@@ -459,7 +468,12 @@ function Head({ title, children }: { title: string; children: ReactNode }) {
 
 function Alert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="mt-4 max-w-2xl rounded border border-danger-line bg-danger-tint px-4 py-3 text-sm text-danger">
+    <p
+      data-refusal
+      tabIndex={-1}
+      role="alert"
+      className={cx("mt-4 max-w-2xl rounded border border-danger-line bg-danger-tint px-4 py-3 text-sm text-danger", focusButton)}
+    >
       {children}
     </p>
   );

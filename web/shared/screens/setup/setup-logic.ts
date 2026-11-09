@@ -21,6 +21,12 @@ export interface Answers {
   readonly deviceName: string;
   readonly taxProfile: TaxProfile;
   readonly taxRegistration: string;
+  /**
+   * Each registration typed under another profile, by its name ("GSTIN",
+   * "VAT number"): a change of profile puts the one in hand away and brings
+   * back the new profile's own, so a GSTIN is never a VAT number (SET-29).
+   */
+  readonly keptRegistrations: Readonly<Record<string, string>>;
   readonly pricing: Pricing;
   readonly fyStartMonth: number;
   readonly invoicePrefix: string;
@@ -282,6 +288,7 @@ export function startingAnswers(timezone: string): Answers {
     deviceName: "Counter 1",
     taxProfile,
     taxRegistration: "",
+    keptRegistrations: {},
     pricing: facts.pricing,
     fyStartMonth: facts.fyStartMonth ?? 1,
     invoicePrefix: defaultPrefix,
@@ -301,12 +308,27 @@ export function withProfile(answers: Answers, profile: TaxProfile, touched: Read
   const facts = profiles[profile];
   return {
     ...answers,
+    ...registrationFor(answers, profile),
     taxProfile: profile,
     currency: facts.currency !== null && !touched.has("currency") ? facts.currency : answers.currency,
     fyStartMonth: facts.fyStartMonth !== null && !touched.has("fyStartMonth") ? facts.fyStartMonth : answers.fyStartMonth,
     // Where the profile leaves no choice, the choice is not the owner's to keep.
     pricing: facts.pricingChoice && touched.has("pricing") ? answers.pricing : facts.pricing,
   };
+}
+
+/**
+ * The registration in hand once the profile is `profile`: the same where
+ * both ask the same one (GST and its composition scheme, a GSTIN), else the
+ * one in hand put away under its name and the new profile's own brought
+ * back, or none (SET-29).
+ */
+function registrationFor(answers: Answers, profile: TaxProfile): Pick<Answers, "taxRegistration" | "keptRegistrations"> {
+  const was = profiles[answers.taxProfile].registration?.label;
+  const now = profiles[profile].registration?.label;
+  if (was === now) return { taxRegistration: answers.taxRegistration, keptRegistrations: answers.keptRegistrations };
+  const kept = was === undefined ? answers.keptRegistrations : { ...answers.keptRegistrations, [was]: answers.taxRegistration };
+  return { taxRegistration: now === undefined ? "" : (kept[now] ?? ""), keptRegistrations: kept };
 }
 
 const gstinLength = 15;
@@ -435,8 +457,20 @@ export interface SetupDeps {
   readonly api: ApiClient;
   /** The setup token this tab holds, or null (ADR-270). */
   readonly token: string | null;
+  /**
+   * This tab's Create, the same on every try of it (`newAttempt`): a try whose
+   * answer was lost is answered again, and another tab's is not (SET-27).
+   */
+  readonly attempt?: string;
   pair(code: string): Promise<void>;
   signIn(staffId: string, pin: string): Promise<void>;
+}
+
+/** A name for one tab's Create, random and its own: the same on each try of it. */
+export function newAttempt(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /**
@@ -485,7 +519,8 @@ export async function finishSetup(
   try {
     if (progress.stage === "create") {
       at(progress);
-      const made = await deps.api.post<SetupResponse>("/api/v1/setup", toRequest(answers), { headers: setupHeaders(deps.token) });
+      const body: SetupRequest = { ...toRequest(answers), ...(deps.attempt ? { attempt: deps.attempt } : {}) };
+      const made = await deps.api.post<SetupResponse>("/api/v1/setup", body, { headers: setupHeaders(deps.token) });
       at({ stage: "pair", made });
     }
     const made = progress.made;

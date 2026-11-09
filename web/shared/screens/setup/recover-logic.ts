@@ -21,8 +21,8 @@ import type {
   RecoverVerifyResponse,
 } from "../../api-types";
 import { formatWait } from "../../auth/format";
-import { unreachableMessage } from "../../auth/messages";
 import { backOfficeAddress } from "../../cloud-pair";
+import { notAnswering } from "./setup-logic";
 import { setupHeaders } from "./setup-token";
 
 /** The four things the owner does, as the frame numbers them. */
@@ -162,7 +162,8 @@ export function askOutcome(api: ApiClient, claim: string, device?: { name: strin
 export function recoverRefusal(err: unknown, host: string): string {
   if (!(err instanceof ApiError)) return "Something went wrong. Try again.";
   if (err.code === "timeout") return "mez did not answer in time. Nothing on this computer was changed. Try again.";
-  if (err.unreachable) return unreachableMessage(host);
+  // On this computer: mez is what to look at, not this device's network (SET-33, SET-21).
+  if (err.unreachable) return notAnswering(host);
   if (err.code === "rate_limited") {
     // This computer's own limit and mez Cloud's "busy" come under one code, and one sentence does for both.
     const wait = err.retryAfterMs !== null ? formatWait(err.retryAfterMs) : "a minute";

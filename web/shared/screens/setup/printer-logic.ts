@@ -60,8 +60,21 @@ export function typedChoice(address: string): PrinterChoice {
 export function addressProblem(address: string): string | null {
   const at = address.trim();
   if (at === "") return "Enter the printer's address.";
-  if (!/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(at)) return "Enter the printer's IP address, such as 192.168.1.50.";
+  const [host = "", ...ports] = at.split(":");
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || ports.length > 1) return "Enter the printer's IP address, such as 192.168.1.50.";
+  // A port that is not one is told so, in the server's words, not that the address is not an IP (SET-35).
+  const port = ports[0];
+  if (port !== undefined && !validPort(port)) return portWords;
   return null;
+}
+
+/** What a port that is not one is told: the server's words (printers.go, notAPort). */
+const portWords = "A port is a number from 1 to 65535 after a colon, such as 192.168.1.50:9100.";
+
+/** 1 to 65535, written plainly, as the server takes it. */
+function validPort(port: string): boolean {
+  const n = Number(port);
+  return /^\d{1,5}$/.test(port) && Number.isInteger(n) && n >= 1 && n <= 65535 && String(n) === port;
 }
 
 /** One line on what was searched, for under the list. */

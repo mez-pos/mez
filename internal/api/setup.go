@@ -96,6 +96,10 @@ type setupRequest struct {
 	OwnerPIN        string          `json:"owner_pin"`
 	DeviceName      string          `json:"device_name"`
 	DeviceKind      auth.DeviceKind `json:"device_kind"`
+	// Attempt names the tab's Create, the same on each try of it: a lost
+	// answer is given again to the attempt that made the venue, and not to
+	// another tab opened from the same setup link (SET-27). Optional.
+	Attempt string `json:"attempt,omitempty"`
 }
 
 // setupResponse is the venue that was made, the staff member to sign in
@@ -158,17 +162,41 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 			"The venue is set up at the computer mez runs on. Open mez there.")
 		return
 	}
+	// A form on another site can post text/plain here without the browser
+	// asking first. It cannot post JSON.
+	if media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || media != "application/json" {
+		writeError(w, s.log, http.StatusUnsupportedMediaType, CodeInvalidRequest, "the body must be application/json")
+		return
+	}
+	// Read before anything is decided by it: a body is bounded, and its
+	// attempt says which tab's Create this is.
+	var req setupRequest
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, err.Error())
+		return
+	}
+	// One Create at a time, from here to the venue kept: a try again that
+	// arrives while the first is writing waits for it, and is then answered
+	// as it was (SET-27). Create is once in a venue's life; nothing waits on
+	// it but itself.
+	s.creating.Lock()
+	defer s.creating.Unlock()
 	// Whether there is a venue is asked before the token: Create spends the
 	// token, so a second tab on this machine, or a lost reply tried again,
 	// holds a spent one, and is told the venue is made and to pair this
 	// device, not to run the installer again (SET-16). It says no more than
-	// GET /api/v1/setup says to anyone; Run asks again as it writes.
+	// GET /api/v1/setup says to anyone; Run asks again as it writes. The
+	// attempt that made it, holding the token it spent, is answered again
+	// while its first code lives, so a lost answer is not a dead end (SET-27).
 	needed, err := s.firstRun.Needed(r.Context())
 	if err != nil {
 		s.internalError(w, r, "reading whether the venue is set up failed", err)
 		return
 	}
 	if !needed {
+		if s.answerAgain(w, r, req.Attempt) {
+			return
+		}
 		s.spendSetupToken(r)
 		writeError(w, s.log, http.StatusConflict, CodeAlreadySetUp, "This venue is already set up.")
 		return
@@ -178,17 +206,6 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 	if !s.holdsSetupToken(r) {
 		writeError(w, s.log, http.StatusForbidden, CodeSetupLocked,
 			"Open mez from the installer, or from the setup link it prints when it starts, to set this venue up.")
-		return
-	}
-	// A form on another site can post text/plain here without the browser
-	// asking first. It cannot post JSON.
-	if media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || media != "application/json" {
-		writeError(w, s.log, http.StatusUnsupportedMediaType, CodeInvalidRequest, "the body must be application/json")
-		return
-	}
-	var req setupRequest
-	if err := decodeJSON(w, r, &req); err != nil {
-		writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, err.Error())
 		return
 	}
 
@@ -204,6 +221,10 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeInvalidSetup, invalid.Message, invalid.Field)
 		return
 	case errors.Is(err, firstrun.ErrAlreadySetUp):
+		// Made between the question and the write, by another way in.
+		if s.answerAgain(w, r, req.Attempt) {
+			return
+		}
 		s.spendSetupToken(r)
 		writeError(w, s.log, http.StatusConflict, CodeAlreadySetUp, "This venue is already set up.")
 		return
@@ -220,6 +241,10 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.spendSetupToken(r)
+	// Kept a while, for this tab alone, in case this answer does not reach it.
+	if s.setupToken != nil {
+		s.made.keep(r.Header.Get(HeaderSetupToken), req.Attempt, res, req.DeviceName, req.DeviceKind)
+	}
 	s.nameVenue(res.VenuePublicID) // Health names it from now on (ADR-416).
 	s.log.Info("the venue was set up", "request_id", RequestID(r.Context()), "venue_id", res.VenueID, "actor_id", res.OwnerID)
 

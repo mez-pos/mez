@@ -23,6 +23,7 @@ import {
   finishSetup,
   indexOfAfter,
   lockedWords,
+  newAttempt,
   nextAfter,
   notAnswering,
   notStarted,
@@ -44,6 +45,7 @@ import {
 import { TaxesStep, VenueStep, YouStep } from "./steps";
 import { browserPage, forgetSetupToken, takeSetupToken } from "./setup-token";
 import { menuAddress } from "./ready-logic";
+import { revealField } from "./reveal";
 import { useReadOn } from "./use-read-on";
 import { useSetupStatus } from "./use-setup-status";
 import { stroke } from "../../ui/stroke";
@@ -140,22 +142,24 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   // Which of those were passed over: marked skipped, never done (SET-2).
   const [skipped, setSkipped] = useState<ReadonlySet<AfterStep>>(() => new Set());
   const [busy, setBusy] = useState(false);
+  // This tab's Create, the same on every try: a try whose answer was lost is answered again (SET-27).
+  const [attempt] = useState(newAttempt);
   // The other way through: a venue this owner had before, brought back (RecoverFlow).
   const [recovering, setRecovering] = useState<RecoverStepKey | null>(null);
-  // Continue refused a field: it takes the focus, so what is wrong is in view
-  // and not under the foot that holds Continue (SetupFrame).
+  // Continue refused a field: it takes the focus, and it is brought clear of the
+  // foot that holds Continue with what is wrong under it (SetupFrame, SET-26).
   const form = useRef<HTMLFormElement>(null);
   const showProblem = useRef(false);
   useEffect(() => {
     if (!showProblem.current) return;
     showProblem.current = false;
-    form.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+    revealField(form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? null);
   }, [problems]);
 
   const current = steps[step] ?? steps[0];
   const last = step === steps.length - 1;
   // A step's fields are read before it goes on (SET-18).
-  const readOn = useReadOn(form, current.key);
+  const { readOn, note, goesOnFrom } = useReadOn(form, current.key);
   // After the venue is made its answers are spent: there is nothing to go back and change.
   const created = progress.made !== null;
 
@@ -174,7 +178,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     setFailure(null);
     onBegin();
     const out = await finishSetup(
-      { api: store.api, token, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
+      { api: store.api, token, attempt, pair: (code) => store.pair(code), signIn: (id, pin) => store.signIn(id, pin) },
       answers,
       progress,
       window.location.host,
@@ -215,12 +219,13 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   };
 
   // Enter goes on from a card choice, as from a text field and as from a radio: Continue reads on to
-  // one (SET-18), and Enter there only chose it again. Space still chooses. A list keeps the browser's
-  // own Enter, which may be choosing from it; and a held Enter goes on once.
+  // one (SET-18), and Enter there only chose it again. Space still chooses. A list read-on stopped at,
+  // not opened, touched or changed since, goes on too (SET-28); any other keeps the browser's own Enter,
+  // which may be choosing from it. A held Enter goes on once.
   const enterGoesOn = (event: KeyboardEvent<HTMLFormElement>) => {
     const at = event.target;
     if (event.key !== "Enter" || event.defaultPrevented || !(at instanceof HTMLElement)) return;
-    if (at.getAttribute("role") !== "radio") return;
+    if (at.getAttribute("role") !== "radio" && !goesOnFrom(at)) return;
     event.preventDefault();
     if (!event.repeat) event.currentTarget.requestSubmit();
   };
@@ -323,6 +328,10 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
         </div>
         {/* Where in the six this is, the rounds above say, for every step alike (SET-11). */}
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
+          {/* Why the page moved when Continue read on, and how to go on from a list (SET-28). */}
+          <p role="status" className="text-sm text-fg-2 empty:hidden">
+            {note}
+          </p>
           <div className="ml-auto flex gap-3">
             {step > 0 && (
               <Button

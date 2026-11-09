@@ -29,7 +29,9 @@ Phase 19 Task 20d (ADR-494): no decoration, ink the one action colour.
 At 768px high (`short:`, 820px or less) the head gives way, never its text
 size: the logo steps down from 36px to 28px, and the lead shows only on
 the first step of a run (step 1, the printer step after Create, and the
-number of I had mez before). The card's last row, its
+number of I had mez before). At 480px tall or less, a phone on its side,
+the logo and the welcome are read and not drawn, and the steps' rounds
+lead (SET-34, ADR-520). The card's last row, its
 buttons, stays at the foot of the window while the card runs past it, on
 the card's own ground and over its padding, and comes to rest at the card's
 foot as before; the page keeps room above it as tall as the row is, so a
@@ -43,12 +45,19 @@ known to be there; at rest it has none (SET-18, ADR-518).
 **Continue reads on before it goes on** (SET-18): a field of the step not
 yet on screen above the row since the step arrived (the taxes step's Menu
 prices, the venue step's Currency and Time zone, on a short screen) is
-scrolled to and given the focus, and Continue, or Enter, goes on only once
-each has been shown. Enter goes on from a card choice as from a text
-field; Space chooses; a list keeps the browser's own Enter, and from it
-Continue goes on. A field it cannot measure counts as shown, and
-a field it took the owner to counts from then on: no step holds its
-Continue. **An answer from the server** (the test page's, mez Cloud's)
+brought to the top with the rest of the step under it and given the
+focus, and Continue, or Enter, goes on only once each has been shown; the
+row says "Showing the rest of this step. Check it, then Continue." while
+it has (SET-28, ADR-520). A field shown at all, scrolled to, typed in or
+read on to, is known by its label on the step's next visit and not read
+again; one that comes later (the VAT number once VAT is chosen) is. Enter
+goes on from a card choice as from a text field; Space chooses; a list
+read-on stopped at, not opened, touched or changed since, goes on too, and
+any other list keeps the browser's own Enter. A field it cannot measure counts
+as shown, and a field it took the owner to counts from then on: no step
+holds its Continue. **A refused field** is brought clear of the row with
+its words, label, control, what is wrong and the hint, not the control
+alone, and the control takes the focus (SET-26). **An answer from the server** (the test page's, mez Cloud's)
 lands above the row and takes the focus its busy button let fall (SET-10,
 SET-20). **A notice** (not here, locked, Creating and where it stops) is a
 card of its own height, not one the page's (SET-13). One that is not
@@ -127,9 +136,12 @@ The steps:
    an address field. What was searched is said under the list, in words
    ("Searched this network and this computer's own printers"), never a
    network's number (SET-8). Once one is picked: **Paper**, 80mm or 58mm.
-   Then what became of the test page. The foot has **Skip for now** and the
-   ink **Print a test page**, never grey: pressed with nothing picked it
-   says to pick one, by the list, which takes the focus (SET-24). After a
+   Then what became of the test page. The step's words say kitchen
+   printers and any others are the back office's, where this one can be
+   changed too: its foot is buttons alone, so a phone's is not three lines
+   (SET-26). The foot has **Skip for now** and the ink **Print a test
+   page**, never grey: pressed with nothing picked it says to pick one,
+   above the list, which takes the focus (SET-24, SET-26). After a
    page is sent, **Nothing came out, skip**, **Print again** and the ink
    **It printed** (SET-5).
 5. **mez Cloud** (phase 14, Task 4c2, ADR-322; `CloudStep.tsx`, with its
@@ -163,14 +175,18 @@ The steps:
    addresses are named under the bands, small. Then what to check if it
    does not open.
    Where mez listens on this computer alone (its `listen_addr` on
-   127.0.0.1, `this_computer_only`), 2 is "On this computer, open this
-   address": the address here, with no code to scan, and that a tablet or
-   another computer cannot open it, by name or by number, until
-   `listen_addr` in config.toml is set to the port alone. No name and no
-   "find its IP address", which would open nothing (SET-19).
+   127.0.0.1, `this_computer_only`), the step speaks of another browser
+   window on this computer throughout ("Do these three things in it"), 2 is
+   "In that window, open this address": the address here, with no code to
+   scan, and that a tablet or another computer cannot open it, by name or
+   by number, until `listen_addr` in config.toml is set to the port alone.
+   No name and no "find its IP address", which would open nothing (SET-19,
+   SET-31). An address breaks after a colon or a slash, never inside a
+   word (SET-32).
    **3. Enter this code there**: **Show a pairing code**, a secondary button,
-   then the code at the same size on the same band, what it is for and
-   until when. The foot says "Next, your menu: the till sells what is on
+   then the code at the same size on the same band, what it is for ("For
+   one till", "For one kitchen display") and until when, brought into view
+   with the focus on it (SET-30). The foot says "Next, your menu: the till sells what is on
    it.", and has **Another code** once one is shown, **Go to the till**,
    and the ink **Add your menu** (SET-6).
 
@@ -269,7 +285,14 @@ PIN is in memory until the wizard is left.
 - **Create the venue** runs four stages in order: make the venue, pair this
   device, sign in, set the prefix. The card says which it is at. A stage
   that fails stops there, says why, and **Try again** carries on from that
-  stage, never from the start: the venue is made once.
+  stage, never from the start: the venue is made once. A Create whose
+  answer was lost, tried again, is answered as the first was, the venue and
+  a fresh code for this till, for as long as the venue's first code lives:
+  the server knows the tab by the attempt the wizard names and the token it
+  spent (SET-27, ADR-520).
+- **Changing the tax profile** keeps each profile's registration number
+  apart: a GSTIN is put away when VAT is chosen, and is there again with
+  GST (SET-29).
 - A refusal that names a field (`invalid_setup`) goes back to that field's
   step and says it under the field.
 - When the last stage is done the wizard shows the printer step.
@@ -304,7 +327,9 @@ PIN is in memory until the wizard is left.
 - **Send the code** and **Continue** (I had mez before) check what was
   typed first: a number needs its plus and country code, a code its six
   digits. What the server refuses is said in its words, under the field
-  it names or at the head of the card.
+  it names or at the head of the card, brought into view with the focus;
+  this computer's mez not answering is said as the rest of the wizard says
+  it (SET-33).
 - **Bring it back** needs a venue chosen and a name for the till. If the
   backup cannot be brought down the venue step is shown again with why,
   and nothing on the computer was changed. A sign-in that ran out goes
@@ -336,7 +361,8 @@ PIN is in memory until the wizard is left.
   address and to check it is still running on this computer, where the
   wizard is, not this device's network (SET-21), with Try again.
 - **Already set up** (`already_set_up`: another tab made the venue, or
-  `mez setup` did, or a try whose answer was lost): with no welcome and no
+  `mez setup` did, or a try whose answer was lost more than ten minutes
+  ago, or before a restart): with no welcome and no
   steps, says so and where a pairing code comes from, and offers Pair this
   device, which loads mez afresh: at signing in where another tab paired
   this browser, at Pair where it did not. The server answers it before it

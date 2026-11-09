@@ -3,12 +3,15 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/db"
@@ -17,7 +20,7 @@ import (
 
 // lockedServer is a new install as cmd/mez builds it: first run over HTTP,
 // and the setup token it asks for. token is the one on disk.
-func lockedServer(t *testing.T) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
+func lockedServer(t *testing.T, opts ...Option) (h http.Handler, d *db.DB, dir, token string, logs *bytes.Buffer) {
 	t.Helper()
 	ctx := context.Background()
 	dir = t.TempDir()
@@ -46,7 +49,7 @@ func lockedServer(t *testing.T) (h http.Handler, d *db.DB, dir, token string, lo
 	}
 	logs = &bytes.Buffer{}
 	log := slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	srv := New(testConfig(), log, BuildInfo{Version: "1.2.3"}, WithDevices(devices), WithFirstRun(first), WithSetupToken(tok))
+	srv := New(testConfig(), log, BuildInfo{Version: "1.2.3"}, append([]Option{WithDevices(devices), WithFirstRun(first), WithSetupToken(tok)}, opts...)...)
 	return srv.Handler(), d, dir, token, logs
 }
 
@@ -135,7 +138,7 @@ func TestSetupSpendsTheToken(t *testing.T) {
 // for being off it.
 func TestASecondTabIsToldTheVenueIsSetUp(t *testing.T) {
 	h, d, _, token, _ := lockedServer(t)
-	if rec := from(h, atTheTill().with(HeaderSetupToken, token), http.MethodPost, "/api/v1/setup", setupBody); rec.Code != http.StatusCreated {
+	if rec := from(h, atTheTill().with(HeaderSetupToken, token), http.MethodPost, "/api/v1/setup", withAttempt("tab-one")); rec.Code != http.StatusCreated {
 		t.Fatalf("the first tab: %d %s", rec.Code, rec.Body)
 	}
 	for name, who := range map[string]caller{
@@ -144,7 +147,7 @@ func TestASecondTabIsToldTheVenueIsSetUp(t *testing.T) {
 		"one with a token that never was":                   atTheTill().with(HeaderSetupToken, strings.Repeat("0", 32)),
 	} {
 		t.Run(name, func(t *testing.T) {
-			rec := from(h, who, http.MethodPost, "/api/v1/setup", setupBody)
+			rec := from(h, who, http.MethodPost, "/api/v1/setup", withAttempt("tab-two"))
 			if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
 				t.Errorf("status %d, body %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
 			}
@@ -187,5 +190,109 @@ func TestCORSAllowsTheSetupTokenHeader(t *testing.T) {
 	})
 	if allowed := rec.Header().Get("Access-Control-Allow-Headers"); !strings.Contains(allowed, HeaderSetupToken) {
 		t.Errorf("Access-Control-Allow-Headers = %q, want %s in it", allowed, HeaderSetupToken)
+	}
+}
+
+// withAttempt is setupBody as a tab of the wizard sends it, naming its
+// attempt: 32 characters, as the wizard's are, from name.
+func withAttempt(name string) string {
+	attempt := (name + strings.Repeat("0", minAttempt))[:minAttempt]
+	return strings.Replace(setupBody, `"device_kind":"terminal"}`, `"device_kind":"terminal","attempt":"`+attempt+`"}`, 1)
+}
+
+// TestALostAnswerIsGivenAgain: Create made the venue and its answer never
+// reached the tab. Tried again, holding the token it spent and naming the
+// same attempt, the tab is answered as it was: the same venue and owner, and
+// a fresh code that pairs its device, so the wizard goes on (SET-27). Not a
+// second tab's attempt, not without the token, not off this computer, and
+// not once the first code would have run out.
+func TestALostAnswerIsGivenAgain(t *testing.T) {
+	// The code's own life is on the devices' clock, which is the real one.
+	at := time.Now()
+	clock := &at
+	h, d, _, token, logs := lockedServer(t, WithClock(func() time.Time { return *clock }))
+	holder := atTheTill().with(HeaderSetupToken, token)
+
+	first := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
+	if first.Code != http.StatusCreated {
+		t.Fatalf("Create: %d %s", first.Code, first.Body)
+	}
+	var made setupResponse
+	if err := json.Unmarshal(first.Body.Bytes(), &made); err != nil {
+		t.Fatal(err)
+	}
+
+	again := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
+	if again.Code != http.StatusCreated || again.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("tried again: %d %s", again.Code, again.Body)
+	}
+	var answered setupResponse
+	if err := json.Unmarshal(again.Body.Bytes(), &answered); err != nil {
+		t.Fatal(err)
+	}
+	if answered.VenueID != made.VenueID || answered.OwnerID != made.OwnerID || answered.PairingCode == "" || answered.PairingCode == made.PairingCode {
+		t.Errorf("answered again %+v, first %+v: want the same venue and owner and a new code", answered, made)
+	}
+	if venuesIn(t, d) != 1 {
+		t.Errorf("%d venues, want 1", venuesIn(t, d))
+	}
+	if paired := pairOK(t, h, answered.PairingCode); paired.Device.Name != "Counter 1" || paired.Device.Kind != auth.KindTerminal {
+		t.Errorf("the second code paired %+v", paired.Device)
+	}
+	if strings.Contains(logs.String(), answered.PairingCode) || strings.Contains(logs.String(), token) {
+		t.Errorf("the log carries the code or the token")
+	}
+
+	refused := map[string]struct {
+		who  caller
+		body string
+	}{
+		"another tab's attempt":           {holder, withAttempt("lost-two")},
+		"no attempt":                      {holder, setupBody},
+		"a short attempt":                 {holder, strings.Replace(setupBody, `"device_kind":"terminal"}`, `"device_kind":"terminal","attempt":"lost-one"}`, 1)},
+		"the attempt without the token":   {atTheTill(), withAttempt("lost-one")},
+		"the attempt with a wrong token":  {atTheTill().with(HeaderSetupToken, strings.Repeat("0", 32)), withAttempt("lost-one")},
+		"the attempt and token elsewhere": {caller{remote: "192.168.1.23:40112", host: "192.168.1.10:7777"}.with(HeaderSetupToken, token), withAttempt("lost-one")},
+	}
+	for name, tt := range refused {
+		t.Run(name, func(t *testing.T) {
+			rec := from(h, tt.who, http.MethodPost, "/api/v1/setup", tt.body)
+			if rec.Code == http.StatusCreated || strings.Contains(rec.Body.String(), "pairing_code") {
+				t.Errorf("status %d, body %s: want no venue and no code", rec.Code, rec.Body)
+			}
+		})
+	}
+
+	// Once the first code would have run out, the attempt is told the venue is set up.
+	later := made.ExpiresAt.Add(time.Second)
+	clock = &later
+	rec := from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("lost-one"))
+	if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeAlreadySetUp {
+		t.Errorf("after the first code's life: %d %s, want 409 %s", rec.Code, rec.Body, CodeAlreadySetUp)
+	}
+}
+
+// TestATryAgainWhileTheFirstIsWritingIsAnswered: the wizard's first Create
+// is slow and its answer is given up on; its try again arrives while the
+// first is still writing the venue. It waits for it and is answered as it
+// was, not told the venue is set up (SET-27).
+func TestATryAgainWhileTheFirstIsWritingIsAnswered(t *testing.T) {
+	h, d, _, token, _ := lockedServer(t)
+	holder := atTheTill().with(HeaderSetupToken, token)
+	answers := make(chan *httptest.ResponseRecorder, 2)
+	for range 2 {
+		go func() { answers <- from(h, holder, http.MethodPost, "/api/v1/setup", withAttempt("slow-one")) }()
+	}
+	venues := map[string]bool{}
+	for range 2 {
+		rec := <-answers
+		var made setupResponse
+		if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &made) != nil {
+			t.Fatalf("a try: %d %s", rec.Code, rec.Body)
+		}
+		venues[made.VenueID] = true
+	}
+	if len(venues) != 1 || venuesIn(t, d) != 1 {
+		t.Errorf("answered with %d venues, %d made: want one", len(venues), venuesIn(t, d))
 	}
 }

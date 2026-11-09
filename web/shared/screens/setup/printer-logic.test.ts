@@ -99,16 +99,25 @@ describe("choicesOf", () => {
 });
 
 describe("addressProblem", () => {
-  it.each([
-    ["192.168.1.50", false],
-    [" 192.168.1.50:9100 ", false],
-    ["", true],
-    ["printer.local", true],
-    ["192.168.1", true],
-    ["192.168.1.50:", true],
-    ["http://192.168.1.50", true],
-  ])("%s", (address, wrong) => {
-    expect(addressProblem(address) !== null).toBe(wrong);
+  const notAnIP = "Enter the printer's IP address, such as 192.168.1.50.";
+  const notAPort = "A port is a number from 1 to 65535 after a colon, such as 192.168.1.50:9100.";
+  it.each<[string, string | null]>([
+    ["192.168.1.50", null],
+    [" 192.168.1.50:9100 ", null],
+    ["192.168.1.50:65535", null],
+    ["", "Enter the printer's address."],
+    ["printer.local", notAnIP],
+    ["192.168.1", notAnIP],
+    ["http://192.168.1.50", notAnIP],
+    ["192.168.1.50:9100:1", notAnIP],
+    // A bad port is told it is a bad port (SET-35).
+    ["192.168.29.211:abc", notAPort],
+    ["192.168.1.50:", notAPort],
+    ["192.168.1.50:0", notAPort],
+    ["192.168.1.50:65536", notAPort],
+    ["192.168.1.50:09100", notAPort],
+  ])("%s", (address, says) => {
+    expect(addressProblem(address)).toBe(says);
   });
 });
 

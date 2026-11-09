@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **What held the wizard at 31** (ADR-520, Phase 19 Task 23b5b;
+  2026-11-09): SET-26 to SET-35 fixed, the "Broken, for 23b5b" below. Seen
+  by this session on fresh venues offline at 1366x768 by keyboard, 390x844
+  and 844x390 by touch, and 1920x1080 and 1280x800 by keyboard. **Left as
+  it is:** the venue's first answer is held in the server's memory ten
+  minutes with the token that made it, and a restart forgets it (a lost
+  answer then ends at Pair and `mez pair`, as before); a field read on to
+  comes to the top and what is above it leaves the page; at 844x390 a
+  step's title scrolls away when its own field is brought into view on
+  arrival; the row's words are the one word of why a read-on moved the
+  page; a reload after a lost answer makes a new attempt, and the tab goes
+  to Pair as before. **Not seen:** the wizard scored again (23b5c); Enter
+  on a list in Firefox and Safari; a lost answer after its ten minutes
+  (tested, not walked); a real phone, a screen reader on the row's words,
+  night.
 - **The wizard's words and its second tab** (ADR-519, Phase 19 Task
   23b5a; 2026-11-09): SET-11, SET-15, SET-16, SET-24 and SET-25 fixed;
   SET-12, SET-19 and SET-21 partly. Scored **31/40** by a reviewer of its

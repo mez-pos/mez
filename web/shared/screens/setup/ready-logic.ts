@@ -11,6 +11,8 @@ export interface SecondDevice {
   readonly kind: Exclude<DeviceKind, "guest">;
   readonly label: string;
   readonly blurb: string;
+  /** What one of it is, after "For one": "till", where the label is "Another till" (SET-30). */
+  readonly one: string;
   /** What it is called until someone renames it. */
   readonly name: string;
   /**
@@ -22,9 +24,23 @@ export interface SecondDevice {
 }
 
 export const secondDevices: readonly SecondDevice[] = [
-  { kind: "terminal", label: "Another till", blurb: "A second counter, or a waiter's tablet.", name: "Counter 2", path: "" },
-  { kind: "kitchen", label: "Kitchen display", blurb: "A screen at the pass that shows the orders.", name: "Kitchen", path: "/kitchen" },
-  { kind: "back_office", label: "Back office", blurb: "A laptop for the menu, reports and settings.", name: "Office", path: "/backoffice/" },
+  { kind: "terminal", label: "Another till", blurb: "A second counter, or a waiter's tablet.", one: "till", name: "Counter 2", path: "" },
+  {
+    kind: "kitchen",
+    label: "Kitchen display",
+    blurb: "A screen at the pass that shows the orders.",
+    one: "kitchen display",
+    name: "Kitchen",
+    path: "/kitchen",
+  },
+  {
+    kind: "back_office",
+    label: "Back office",
+    blurb: "A laptop for the menu, reports and settings.",
+    one: "back office computer",
+    name: "Office",
+    path: "/backoffice/",
+  },
 ];
 
 /**
@@ -41,6 +57,15 @@ export function secondDevice(kind: string): SecondDevice {
 /** The address without its scheme, as a person types it into a browser's bar. */
 export function typed(url: string): string {
   return url.replace(/^https?:\/\//, "");
+}
+
+/**
+ * An address in the pieces it may break between on a narrow line: after each
+ * colon and slash, so "192.168.29.211:7864/" and "backoffice/" are never
+ * split inside a word (SET-32).
+ */
+export function addressPieces(address: string): string[] {
+  return address.split(/(?<=[:/])/).filter((piece) => piece !== "");
 }
 
 /**

@@ -1384,7 +1384,7 @@ touches it builds that repository too.
         fixed and 5 partly; new SET-26, SET-27 (P2) and SET-28 to SET-35
         (P3). The record is the audit file's "The wizard again, Task
         23b5a".
-      - [ ] **23b5b - What holds the wizard at 31 (SET-26, SET-27, P2;
+      - [x] **23b5b - What holds the wizard at 31 (SET-26, SET-27, P2;
         SET-28 to SET-35).** A refused field's words, and the printer
         step's "Pick the printer to test", land above the row: what is
         scrolled to and kept clear of the row is the field with its words,
@@ -1405,6 +1405,22 @@ touches it builds that repository too.
         and the field the focus is in is in view (SET-34); a bad port is
         told it is a bad port (SET-35). Logic tests; walked by the session
         that makes it at 390x844, 844x390 and 1366x768; not scored.
+        **Done 2026-11-09 (ADR-520).** A refused field is brought clear of
+        the row with its words (`revealField`). A lost answer to Create is
+        given again to the attempt that made the venue, holding the token
+        it spent, for as long as its first code lives, one Create at a
+        time (`setup_again.go`, tested in `internal/api`): Try again goes
+        on to the printer.
+        Read-on brings the first unseen field to the top, knows a field
+        shown by its label on a revisit, says why in the row, and Enter goes
+        on from a list it stopped at and nobody has opened since; a
+        registration is its profile's own; the code takes the focus, "For
+        one till"; the computer-alone step speaks of a window here; an
+        address breaks after its colons and slashes; I had mez before's
+        words and focus as the rest's; below 480px tall the head is read,
+        not drawn; a bad port told so. Walked by this session at 1366x768,
+        390x844 and 844x390, and 1920x1080 and 1280x800 for the addresses
+        and the lists: each finding seen fixed.
       - [ ] **23b5c - The wizard walked and scored again.** As 23b5a's
         walk, by a reviewer that did not make 23b5b, at the five sizes,
         390x844 and 844x390, offline: 34 or more, the wizard's 2026-11-01

@@ -13,6 +13,7 @@ import {
   gstinProblem,
   guessProfile,
   indexOfAfter,
+  newAttempt,
   nextAfter,
   profileOrder,
   pricingWords,
@@ -120,6 +121,25 @@ describe("startingAnswers and guessProfile", () => {
 });
 
 describe("withProfile", () => {
+  // A GSTIN is never a VAT number: each profile's registration is its own, kept across a change (SET-29).
+  it("puts a registration away on a change of profile, and brings it back", () => {
+    const gst = { ...startingAnswers("Asia/Kolkata"), taxRegistration: "29ABCDE1234F1Z5" };
+    const vat = withProfile(gst, "vat_uk", new Set());
+    expect(vat.taxRegistration).toBe("");
+    const typedVat = { ...vat, taxRegistration: "GB123456789" };
+    const back = withProfile(typedVat, "gst_in", new Set());
+    expect(back.taxRegistration).toBe("29ABCDE1234F1Z5");
+    expect(withProfile(back, "vat_uk", new Set()).taxRegistration).toBe("GB123456789");
+    // GST and its composition scheme ask the same GSTIN.
+    expect(withProfile(gst, "gst_in_composition", new Set()).taxRegistration).toBe("29ABCDE1234F1Z5");
+    // No tax asks none, and keeps the GSTIN for a way back.
+    const none = withProfile(gst, "none", new Set());
+    expect(none.taxRegistration).toBe("");
+    expect(withProfile(none, "gst_in", new Set()).taxRegistration).toBe("29ABCDE1234F1Z5");
+    // What is sent is the profile's own alone.
+    expect(toRequest({ ...typedVat, currency: "GBP" }).tax_registration).toBe("GB123456789");
+  });
+
   const none = new Set<keyof Answers>();
 
   it("takes the profile's currency, year and pricing", () => {
@@ -334,6 +354,18 @@ describe("finishSetup", () => {
       financial_year_start_month: 4,
       cash_rounding_step: 1,
     });
+  });
+
+  // A try whose answer was lost is answered again for the same attempt, and only for it (SET-27).
+  it("names its attempt, the same on every try, where it has one", async () => {
+    const named = deps();
+    await finishSetup({ ...named.d, attempt: "a1b2" }, filled, notStarted, host);
+    expect(named.bodies["POST /api/v1/setup"]).toEqual({ ...toRequest(filled), attempt: "a1b2" });
+    const unnamed = deps();
+    await finishSetup(unnamed.d, filled, notStarted, host);
+    expect(unnamed.bodies["POST /api/v1/setup"]).toEqual(toRequest(filled));
+    expect(newAttempt()).toMatch(/^[0-9a-f]{32}$/);
+    expect(newAttempt()).not.toBe(newAttempt());
   });
 
   it("asks nothing about numbering when the prefix is left empty", async () => {

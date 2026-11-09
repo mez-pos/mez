@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, type ApiClient } from "../../api";
 import type { AddressResponse } from "../../api-types";
-import { codeError, makeCode, namedPlaceFor, placesFor, secondDevice, secondDevices, serverAddresses, svgSrc, typed, untilWords } from "./ready-logic";
+import {
+  addressPieces,
+  codeError,
+  makeCode,
+  namedPlaceFor,
+  placesFor,
+  secondDevice,
+  secondDevices,
+  serverAddresses,
+  svgSrc,
+  typed,
+  untilWords,
+} from "./ready-logic";
 
 /** An address as the server answers it, with every app at it. */
 function address(host: string, adapter: string, virtual = false): AddressResponse {
@@ -83,6 +95,25 @@ describe("svgSrc", () => {
     const src = svgSrc('<svg viewBox="0 0 1 1"><path d="M0 0#"/></svg>');
     expect(src.startsWith("data:image/svg+xml;charset=utf-8,")).toBe(true);
     expect(src).not.toMatch(/[<>"#]/);
+  });
+});
+
+describe("addressPieces (SET-32)", () => {
+  it.each<[string, string[]]>([
+    ["192.168.29.211:7864/backoffice/", ["192.168.29.211:", "7864/", "backoffice/"]],
+    ["mez.local:7777/kitchen", ["mez.local:", "7777/", "kitchen"]],
+    ["mez.local:7777", ["mez.local:", "7777"]],
+    ["localhost", ["localhost"]],
+    ["", []],
+  ])("%s", (address, pieces) => {
+    expect(addressPieces(address)).toEqual(pieces);
+    expect(addressPieces(address).join("")).toBe(address);
+  });
+});
+
+describe("secondDevices", () => {
+  it("says what one of each is, for the code's line (SET-30)", () => {
+    expect(secondDevices.map((d) => `For one ${d.one}.`)).toEqual(["For one till.", "For one kitchen display.", "For one back office computer."]);
   });
 });
 

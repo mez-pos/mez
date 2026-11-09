@@ -204,6 +204,9 @@ describe("a refusal", () => {
 
   it("has words of its own where the server said nothing, or nothing an owner can use", () => {
     expect(recoverRefusal(new ApiError("network", "fetch failed"), host)).toContain(host);
+    // On this computer: mez to look at, not this device's network (SET-33).
+    expect(recoverRefusal(new ApiError("network", "fetch failed"), host)).toMatch(/still running on this computer/);
+    expect(recoverRefusal(new ApiError("network", "fetch failed"), host)).not.toMatch(/network/);
     expect(recoverRefusal(new ApiError("timeout", "the server did not answer in time"), host)).toMatch(/Nothing on this computer was changed/);
     expect(recoverRefusal(new ApiError("rate_limited", "too many requests; wait and try again", 429, null, 42_000), host)).toMatch(/Wait .*and try again/);
     expect(recoverRefusal(new ApiError("rate_limited", "mez Cloud is busy.", 429), host)).toMatch(/Wait a minute/);

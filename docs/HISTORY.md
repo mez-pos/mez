@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b5a: The wizard's words and its second tab, walked
+and scored**, 2026-11-09 (ADR-519): **31/40 Good**, from 29, three below
+the wizard's 2026-11-01 34, so 23b5 was split: 23b5b fixes what holds it,
+23b5c walks again. SET-11, SET-15, SET-16, SET-24 and SET-25 fixed, SET-12,
+SET-19 and SET-21 partly. The server keeps an invoice prefix in capitals
+(`prefixAsKept`, tested), and Create asks whether a venue exists before
+the spent token, so a second tab is told Already set up and pairs (tested
+in `internal/api`); refusals say what is wrong; a server on this computer
+alone offers no address nothing answers at. A reviewer of its own walked
+it at the five sizes, 390x844 and 844x390, offline (378 screenshots): new
+SET-26 and SET-27 (P2), SET-28 to SET-35 (P3).
+
 **Phase 19, Task 23b4: The wizard at every size**, 2026-11-09 (ADR-518):
 SET-10, SET-13, SET-17, SET-18, SET-20 and SET-22 fixed. `/setup` is out
 from under the till's one line below 640px (`linedAt`, tested). The

@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -58,7 +59,12 @@ type Server struct {
 	recovery      Recovery
 	arrived       Arrived
 	setupToken    SetupToken
-	addresses     func() ([]discover.Address, error)
+	// made is the venue Create made here and its token, kept a while (SET-27).
+	made lastMade
+	// creating lets one Create run at a time: a try of it again waits for
+	// the first to be written and kept (SET-27).
+	creating  sync.Mutex
+	addresses func() ([]discover.Address, error)
 	// namedAddress is the server's address by its network name, or "" (ADR-379).
 	namedAddress func() string
 	// listenAddr is where the server listens, as its listener has it, or nil.

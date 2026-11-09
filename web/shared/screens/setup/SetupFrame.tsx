@@ -74,10 +74,13 @@ export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, ski
   useFoot(page, card);
 
   return (
-    // The room kept at the foot is the row's own height, and a little over (--foot, useFoot).
-    <main ref={page} className="relative h-screen overflow-y-auto overflow-x-hidden scroll-pb-[calc(var(--foot,7rem)_+_1rem)] bg-canvas text-fg">
+    // The room kept at the foot is the row's own height, and a little over (--foot, useFoot); at the
+    // top a little, for the field read-on brings there (SET-28).
+    <main ref={page} className="relative h-screen overflow-y-auto overflow-x-hidden scroll-pt-4 scroll-pb-[calc(var(--foot,7rem)_+_1rem)] bg-canvas text-fg">
       <div className="relative mx-auto flex min-h-screen w-full max-w-232 flex-col gap-6 p-6 short:gap-4 short:p-4 md:p-8">
-        <header>
+        {/* On a phone on its side, 480px tall or less, the head is read, not drawn: the logo and the welcome
+            took 210 of 390px (SET-34). The steps' rounds lead. */}
+        <header className="[@media(max-height:30rem)]:sr-only">
           <Logo className="h-9 short:h-7" />
           {lead !== undefined && (
             <>

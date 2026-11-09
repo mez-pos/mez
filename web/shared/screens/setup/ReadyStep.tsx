@@ -8,12 +8,16 @@
 // way on is the menu, which a new venue does not have yet (SET-6).
 
 import { ArrowRightIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { ApiClient } from "../../api";
 import type { AddressesResponse, PairingCodeResponse } from "../../api-types";
 import { Button } from "../../ui";
+import { cx } from "../../ui/cx";
+import { focusButton } from "../../ui/focus";
 import { CardChoice } from "./fields";
+import { reveal } from "./reveal";
 import {
+  addressPieces,
   codeError,
   makeCode,
   namedPlaceFor,
@@ -43,6 +47,12 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const device = secondDevice(kind);
+  // The code, with how long it works, or why there is none, comes into view and takes the focus its
+  // button let fall, as the test page's answer does (SET-30, SET-20).
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!busy && (code !== null || problem !== null)) reveal(answer.current);
+  }, [code, problem, busy]);
 
   useEffect(() => {
     let live = true;
@@ -83,8 +93,11 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
   return (
     <div className="flex flex-1 flex-col">
       <h2 className="text-title leading-tight font-title">Add another device</h2>
+      {/* Listening on this computer alone, what can be added is another window here: said so throughout (SET-31). */}
       <p className="mt-1 max-w-2xl text-base text-fg-2">
-        To add a tablet, a kitchen screen or a laptop now, do these three things on it. You can also do it any time later, in the back office under Devices.
+        {alone
+          ? "mez listens on this computer alone, so a device is added in another browser window here: the kitchen display on a second screen, say. Do these three things in it. You can also do it any time later, in the back office under Devices."
+          : "To add a tablet, a kitchen screen or a laptop now, do these three things on it. You can also do it any time later, in the back office under Devices."}
       </p>
 
       <div className="mt-5 flex flex-col gap-6">
@@ -98,15 +111,15 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
 
         <div className="flex flex-col gap-2">
           <p className="text-base font-semibold">
-            {alone ? "2. On this computer, open this address" : "2. On that device, connect to this network, then scan this or open the address"}
+            {alone ? "2. In that window, open this address" : "2. On that device, connect to this network, then scan this or open the address"}
           </p>
           {found === null && <p className="text-base text-fg-2">Finding this computer&rsquo;s address</p>}
           {alone && (
             <>
               <PlaceBand place={{ url: `${window.location.origin}${device.path}`, svg: "", adapter: "" }} named={false} />
               <p className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
-                mez listens on this computer alone, so a tablet or another computer cannot open it, by name or by number. To add one, set listen_addr to :{port}{" "}
-                in mez&rsquo;s config.toml, start mez again, and pair it in the back office under Devices.
+                A tablet or another computer cannot open mez, by name or by number, while it listens on this computer alone. To add one, set listen_addr to :
+                {port} in mez&rsquo;s config.toml, start mez again, and pair it in the back office under Devices.
               </p>
             </>
           )}
@@ -155,29 +168,38 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
 
         <div className="flex flex-col gap-1.5">
           <p className="text-base font-semibold">3. Enter this code there</p>
-          {code ? (
-            <>
-              {/* Said a character at a time: a name on a plain paragraph is not reliably read out. */}
-              <p className="rounded-card bg-sunken px-5 py-4 text-total font-semibold tracking-[.12em] md:text-display">
-                <span aria-hidden="true">{code.code}</span>
-                <span className="sr-only">Pairing code {code.code.split("").join(" ")}</span>
-              </p>
-              <p role="status" className="text-sm text-fg-3">
-                For one {device.label.toLowerCase()}. It works once, {untilWords(code.expires_at)}. More codes are made in the back office, under Devices.
-              </p>
-            </>
-          ) : (
+          {!code && (
             <div className="flex flex-wrap items-center gap-3">
               <Button disabled={busy} onClick={() => void show()}>
                 {busy ? "Making a code" : "Show a pairing code"}
               </Button>
-              <p className="text-sm text-fg-3">A code lasts 10 minutes, so make it when the device is in your hand.</p>
+              <p className="text-sm text-fg-3">
+                {alone
+                  ? "A code lasts 10 minutes, so make it when that window is open."
+                  : "A code lasts 10 minutes, so make it when the device is in your hand."}
+              </p>
             </div>
           )}
-          {problem && (
-            <p role="alert" className="text-base text-danger">
-              {problem}
-            </p>
+          {(code || problem) && (
+            <div ref={answer} tabIndex={-1} className={cx("flex flex-col gap-1.5 rounded-card", focusButton)}>
+              {code && (
+                <>
+                  {/* Said a character at a time: a name on a plain paragraph is not reliably read out. */}
+                  <p className="rounded-card bg-sunken px-5 py-4 text-total font-semibold tracking-[.12em] md:text-display">
+                    <span aria-hidden="true">{code.code}</span>
+                    <span className="sr-only">Pairing code {code.code.split("").join(" ")}</span>
+                  </p>
+                  <p role="status" className="text-sm text-fg-3">
+                    For one {device.one}. It works once, {untilWords(code.expires_at)}. More codes are made in the back office, under Devices.
+                  </p>
+                </>
+              )}
+              {problem && (
+                <p role="alert" className="text-base text-danger">
+                  {problem}
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -213,7 +235,15 @@ function PlaceBand({ place, named }: { place: Place; named: boolean }) {
       {place.svg && <img src={svgSrc(place.svg)} alt={`QR code for ${address}`} width={132} height={132} className="size-33 shrink-0 rounded" />}
       <div className="min-w-0 flex-1">
         {named && place.adapter && <p className="text-meta font-semibold uppercase text-fg-3">On {place.adapter}</p>}
-        <p className="break-all text-total font-semibold xl:text-display">{address}</p>
+        {/* Broken after a colon or a slash, never inside a word (SET-32); anywhere only if a piece is wider than the line. */}
+        <p className="text-total font-semibold [overflow-wrap:anywhere] xl:text-display">
+          {addressPieces(address).map((piece, i) => (
+            <Fragment key={i}>
+              {i > 0 && <wbr />}
+              {piece}
+            </Fragment>
+          ))}
+        </p>
       </div>
     </div>
   );

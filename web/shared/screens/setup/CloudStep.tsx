@@ -11,7 +11,7 @@ import type { CloudPairResponse } from "../../api-types";
 import { backOfficeAddress, cleanCode, codeRefusal, pairRefusal, pairToCloud, pairedLines } from "../../cloud-pair";
 import { Button } from "../../ui";
 import { TextField } from "./fields";
-import { reveal } from "./reveal";
+import { reveal, revealField } from "./reveal";
 import { stroke } from "../../ui/stroke";
 
 export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: boolean) => void }) {
@@ -27,7 +27,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
     if (paired) reveal(done.current);
   }, [paired]);
   useEffect(() => {
-    if (problem !== null && !busy) reveal(form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? null);
+    if (problem !== null && !busy) revealField(form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? null);
   }, [problem, busy]);
 
   const connect = async (event: FormEvent) => {
