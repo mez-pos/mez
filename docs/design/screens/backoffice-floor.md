@@ -31,7 +31,9 @@ Inside the frame (`backoffice-shell.md`).
   area.", with Close (BO-6, ADR-387).
 - **The grid:** the chosen area as 12 columns by 8 rows, every cell at least
   48px (the touch floor), the whole grid scrolling sideways on a narrow
-  screen rather than shrinking under that. A free cell is a dashed outline;
+  screen rather than shrinking under that, in the shared `ScrollBox`
+  (`hold={0}`): a shade on each edge with more of the grid beyond it
+  (BO-33, ADR-484, ADR-525). A free cell is a dashed outline;
   a table fills its cell with its name and its seats ("4 seats"), drawn as
   its shape: square, round or long.
 - **The chosen table**, a card: "Table T4", its seats, shape, and where
@@ -139,7 +141,9 @@ Inside the frame (`backoffice-shell.md`).
 ## Moving a table: three ways, drag never the only one
 
 1. **Drag** a table onto a free cell (pointer events, so it works with a
-   finger, a pen and a mouse). Dropped on a taken cell or off the grid, it
+   finger, a pen and a mouse). Where the plan is wider than its box (a
+   phone), a finger on a table pans the plan instead, as it must for the
+   plan to be seen, and Move, then tap, moves it (BO-33, ADR-525). Dropped on a taken cell or off the grid, it
    goes back and says why.
 2. **Move, then tap:** choose the table, **Move**, then tap a free cell. The
    grid says "Tap a free cell for T4" with **Cancel**.

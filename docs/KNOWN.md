@@ -10,6 +10,17 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The owner's phone** (ADR-525, Phase 19 Task 23b7a; 2026-11-10):
+  BO-32 to BO-36, BO-40, BO-43 and BO-44 mended. Seen by this session at
+  390x844 with a coarse pointer, 1366x768, 1280x800 and 1024x768 on the
+  23b6 venue. **Left as it is:** on a phone a table is moved by Move, then
+  tap, since a finger on one pans the plan; `md` buttons
+  (40px, the heads' Download and range) are not grown under a coarse
+  pointer, as the audit did not ask; at 390 Add new item still opens the
+  editor below the list (BO-19). **Not seen:** a table that sorts with its
+  15px heads (Sales' What sold needs sales), the Corrections links, the
+  sign-in on the till at 1366 after a pick (nothing should move), an
+  upright tablet, a real phone, a screen reader.
 - **The back office's words and guards** (ADR-524, Phase 19 Task 23b6;
   2026-11-09): BO-17, BO-20, BO-22, BO-24, BO-25, BO-28, BO-29, BO-31,
   BO-37, BO-38, BO-39 and BO-41 mended. A dish's margin was against its

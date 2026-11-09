@@ -27,7 +27,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-4 text-base",
+  // 32px in a 44px row for a mouse; 44px where a finger taps it (BO-36).
+  sm: "h-8 px-4 text-base pointer-coarse:h-11",
   md: "h-10 px-5 text-base",
   tap: "min-h-tap min-w-tap px-5 text-base",
   charge: "min-h-charge px-7 text-lg",

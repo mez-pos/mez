@@ -34,8 +34,8 @@ The frame is the height of the screen and never scrolls; the sidebar and the
 screen each scroll on their own.
 
 - **The bar, 56px, chrome** (ADR-470): the logo; at the right the connection as a word
-  ("Online", or what is wrong); the venue's date and time in a pill, to the
-  second, in the venue's zone, from 1024px, and between midnight and the day
+  ("Online", or what is wrong); the venue's date and time as words, no
+  pill and no calendar, which read as a control (BO-40), to the second, in the venue's zone, from 1024px, and between midnight and the day
   start the trading day it still is where the date was, "Trading day 31 Oct
   · 1:05 AM" (BO-3, ADR-385); under 1024px the trading day alone, "31 Oct";
   the profile (initials, name,

@@ -6,6 +6,9 @@
 // move with the arrow keys. scroll-box.css draws the held column and the
 // near shade; this draws the far one.
 //
+// What is not a table, the floor plan's grid (BO-33), holds nothing
+// (`hold={0}`): the box draws the near shade as well as the far one.
+//
 // A box clips what hangs out of it, a row's "..." menu among them. A table
 // whose rows have one (`clip="when-wider"`, ADR-485) is laid out to fit its
 // card, so its box lets the menu hang out and clips, and scrolls, only once
@@ -23,8 +26,12 @@ export interface ScrollBoxProps {
   label: string;
   /** One table, the box's for as long as the box is drawn. */
   children: ReactNode;
-  /** Columns held in place: 2 where a rank comes before the row's name. No row's first cell may span columns then. */
-  hold?: 1 | 2;
+  /**
+   * Columns held in place: 2 where a rank comes before the row's name. No
+   * row's first cell may span columns then. 0 for what is not a table, a
+   * grid of cells: nothing is held, and the box draws the near shade itself.
+   */
+  hold?: 0 | 1 | 2;
   /** What is behind the table, which a held cell shows once the rest scrolls under it: a card's ground, or the page's. */
   ground?: "card" | "page";
   /** The look around the table: a card's border and ground. */
@@ -41,7 +48,9 @@ export function ScrollBox({ label, children, hold = 1, ground = "card", clip = "
   const view = useView(box, whenWider);
   const [focused, setFocused] = useState(false);
   // Kept while it has the focus, so a box that comes to fit as the screen turns does not drop it.
-  const reachable = view.start || view.end || view.down || focused;
+  // A grid (hold 0) has its own tab stops, each brought into view as it takes
+  // the focus: the box is no second stop and no second name round it.
+  const reachable = hold !== 0 && (view.start || view.end || view.down || focused);
   return (
     <div
       data-scroll-cue={hold}
@@ -64,6 +73,7 @@ export function ScrollBox({ label, children, hold = 1, ground = "card", clip = "
       >
         {children}
       </div>
+      {hold === 0 && view.start && <div aria-hidden="true" data-scroll-shade-start="" style={{ top: view.top, left: view.left, height: view.height }} />}
       {view.end && <div aria-hidden="true" data-scroll-shade="" style={{ top: view.top, right: view.right, height: view.height }} />}
     </div>
   );
@@ -110,6 +120,7 @@ function read(el: HTMLDivElement, whenWider: boolean): View {
     down: scrollsDown(el.scrollHeight, el.clientHeight),
     top: el.offsetTop + el.clientTop,
     right: Math.max(0, (frame?.clientWidth ?? 0) - (el.offsetLeft + el.clientLeft + el.clientWidth)),
+    left: el.offsetLeft + el.clientLeft,
     height: depthOf(foot, el.scrollTop, el.clientHeight),
     first: table instanceof HTMLTableElement ? (table.rows[0]?.cells[0]?.getBoundingClientRect().width ?? 0) : 0,
   };

@@ -34,8 +34,12 @@ profiles and the pad, and nothing else.
     keeps one card for More or Back over two pages, two over more. The
     chosen one has the ink ring inside its edge and its initials filled in
     ink. **More** goes to the next page, round to the first; on the second
-    of two pages only **Back** shows. A row of fewer than two cards (a
-    phone held upright) shows four to a page and wraps.
+    of two pages only **Back** shows. Under 640px the cards are two across,
+    each half the row, and a row of two pages over four rows, so a team of
+    five is on one page on a phone (BO-35); a row of fewer than two cards
+    shows four to a page and wraps. Picking a profile where the pad is under
+    them (a phone, an upright tablet) brings the pad into view; beside them
+    nothing moves.
 - **Right, a panel a rail wide** (`w-rail`: 320 at 1024, 355 at 1366, 400
   at 1920), on the raised ground with a hairline; under 1024 it is under
   the profiles:

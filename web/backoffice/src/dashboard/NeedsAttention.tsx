@@ -17,11 +17,13 @@ const icons: Record<NeedKind, LucideIcon> = {
   sold_out: CircleSlashIcon,
 };
 
+// The icon in its tone's ink, on nothing: a tinted tile behind it was
+// decoration on a working screen (BO-40). The words say what is wrong.
 // Written out whole, so Tailwind finds them.
-const tints: Record<NeedTone, string> = {
-  danger: "bg-chip-danger-bg text-chip-danger-fg",
-  warning: "bg-chip-warning-bg text-chip-warning-fg",
-  neutral: "bg-chip-neutral-bg text-chip-neutral-fg",
+const inks: Record<NeedTone, string> = {
+  danger: "text-chip-danger-fg",
+  warning: "text-chip-warning-fg",
+  neutral: "text-fg-muted",
 };
 
 interface NeedsAttentionProps {
@@ -71,9 +73,7 @@ function NeedRow({ need: n }: { need: Need }) {
   const Icon = icons[n.kind];
   const body = (
     <>
-      <span aria-hidden="true" className={cx("flex size-9 shrink-0 items-center justify-center rounded-tight", tints[n.tone])}>
-        <Icon size={18} />
-      </span>
+      <Icon aria-hidden="true" size={20} className={cx("shrink-0", inks[n.tone])} />
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold">{n.title}</span>
         <span className="block text-sm text-fg-2">{n.line}</span>

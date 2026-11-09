@@ -33,13 +33,22 @@ export function perPage(slots: number, count: number): number {
 export const profileRows = 2;
 
 /**
+ * Rows for a row `across` cards wide: two, or four where it holds two at
+ * most, a phone held upright, whose page scrolls on to the pad anyway: a
+ * team of five there was four cards and More, the fifth on page 2 (BO-35).
+ */
+export function profileRowsFor(across: number): number {
+  return across <= 2 ? 4 : profileRows;
+}
+
+/**
  * How many profiles a page shows when `across` cards fit in a row: the
  * page is counted over both rows, More and Back each taking a card's place.
  * A row of fewer than two cards (a phone held upright) shows four and wraps.
  */
 export function profilesPerPage(across: number, count: number): number {
   if (across < 2) return defaultPerPage;
-  return perPage(across * profileRows, count);
+  return perPage(across * profileRowsFor(across), count);
 }
 
 export interface TilePage<T> {

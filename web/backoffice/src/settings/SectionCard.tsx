@@ -63,8 +63,12 @@ export function SectionCard({
       <form onSubmit={submit} noValidate>
         <h2 className="font-title text-xl">{title}</h2>
         <p className="mt-1 text-base text-fg-2">{description}</p>
-        {/* A fieldset, so that disabling it disables every field a section brings, whatever they are. */}
-        <fieldset disabled={readOnly} className={columns === 2 ? "mt-6 grid max-w-4xl gap-4 sm:grid-cols-2" : "mt-6 flex max-w-xl flex-col gap-4"}>
+        {/* A fieldset, so that disabling it disables every field a section brings, whatever they are.
+            min-w-0: a fieldset is as wide as its content unless told, and ran the receipt's fields off a phone (BO-34). */}
+        <fieldset
+          disabled={readOnly}
+          className={columns === 2 ? "mt-6 grid min-w-0 max-w-4xl gap-4 sm:grid-cols-2" : "mt-6 flex min-w-0 max-w-xl flex-col gap-4"}
+        >
           {children}
         </fieldset>
         {mirror && <OnAMirror className="mt-8 border-t border-line pt-6" />}

@@ -36,7 +36,7 @@
   }
 
   /* A cell that spans the row (a note, a "more" button) is never held: it is as wide as the table. */
-  [data-scroll-cue] :where(th, td):first-child:not([colspan]),
+  [data-scroll-cue]:not([data-scroll-cue="0"]) :where(th, td):first-child:not([colspan]),
   [data-scroll-cue="2"] :where(th, td):nth-child(2):not([colspan]) {
     position: sticky;
     left: 0;
@@ -49,7 +49,7 @@
   }
 
   /* A held cell with the focus over the next row's, so its ring is whole. */
-  [data-scroll-cue] :where(th, td):first-child:not([colspan]):focus-within,
+  [data-scroll-cue]:not([data-scroll-cue="0"]) :where(th, td):first-child:not([colspan]):focus-within,
   [data-scroll-cue="2"] :where(th, td):nth-child(2):not([colspan]):focus-within {
     z-index: 2;
   }
@@ -64,6 +64,17 @@
     width: 1rem;
     pointer-events: none;
     background: linear-gradient(to right, var(--shadow-edge), transparent);
+  }
+
+  /* Where nothing is held (a grid, hold 0), ScrollBox places the near shade too, inside the box's border. */
+  [data-scroll-shade-start] {
+    position: absolute;
+    z-index: 3;
+    width: 1rem;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--shadow-edge), transparent);
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
   }
 
   /* ScrollBox places it, inside the box's border and clear of its scrollbar. Over a head that sticks (z-3). */

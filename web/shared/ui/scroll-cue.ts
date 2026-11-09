@@ -19,6 +19,8 @@ export interface View extends Edges {
   /** The far shade's place in the frame: below the box's top edge and in from its right one, past a border or a scrollbar. */
   top: number;
   right: number;
+  /** The near shade's, where nothing is held to hang it from: in from the box's left edge, past a border. */
+  left: number;
   /** How far down the far shade runs: to the table's foot, or the box's if the table is taller. */
   height: number;
   /** The first column's width: where the second starts when two are held. */
@@ -26,7 +28,7 @@ export interface View extends Edges {
 }
 
 /** A table that fits, or a box not yet read: nothing to shade. */
-export const still: View = { clips: false, start: false, end: false, down: false, top: 0, right: 0, height: 0, first: 0 };
+export const still: View = { clips: false, start: false, end: false, down: false, top: 0, right: 0, left: 0, height: 0, first: 0 };
 
 /**
  * A pixel's slack: on a zoomed or high-density screen the browser stops
@@ -70,6 +72,7 @@ export function sameView(a: View, b: View): boolean {
     a.down === b.down &&
     a.top === b.top &&
     a.right === b.right &&
+    a.left === b.left &&
     a.height === b.height &&
     a.first === b.first
   );

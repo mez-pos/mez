@@ -71,7 +71,7 @@ describe("sameView", () => {
   });
 
   it("differs on any one of them", () => {
-    const changes = [{ clips: true }, { start: true }, { end: true }, { down: true }, { top: 1 }, { right: 1 }, { height: 1 }, { first: 1 }];
+    const changes = [{ clips: true }, { start: true }, { end: true }, { down: true }, { top: 1 }, { right: 1 }, { left: 1 }, { height: 1 }, { first: 1 }];
     for (const change of changes) {
       expect(sameView(still, { ...still, ...change })).toBe(false);
     }

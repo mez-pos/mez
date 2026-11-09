@@ -11,10 +11,11 @@
 // cells, Home and End along a row (TECH-20, ADR-403): the grid pattern, not
 // ninety-six tab stops.
 
-import { useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import type { TableResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { selectedRing } from "../../../shared/ui/focus";
+import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { gridStep, seatsText, type Cell, type Place } from "./floor-logic";
 
 interface FloorGridProps {
@@ -89,6 +90,21 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
     return cells[y ?? -1]?.[x ?? -1] ?? null;
   };
 
+  // Whether the grid is wider than its box (a phone): a finger on a table then
+  // pans the plan, as it must for the plan to be seen, rather than dragging the
+  // table, which Move, then a tap, still does. Where it fits, a finger drags (BO-33).
+  const [pans, setPans] = useState(false);
+  useLayoutEffect(() => {
+    const box = grid.current?.parentElement;
+    if (!box) return undefined;
+    const look = () => setPans(box.scrollWidth > box.clientWidth + 1);
+    look();
+    const sizes = new ResizeObserver(look);
+    sizes.observe(box);
+    if (grid.current) sizes.observe(grid.current);
+    return () => sizes.disconnect();
+  }, []);
+
   const down = (table: TableResponse) => (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0 || readOnly) return;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -109,7 +125,9 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
   };
 
   return (
-    <div className="relative overflow-x-auto rounded border border-line bg-sunken p-2">
+    // Wider than its card on a phone or an upright tablet, it scrolls in the
+    // shared box, a shade on each edge it scrolls past (BO-33, ADR-484).
+    <ScrollBox label="Floor plan" hold={0} className="rounded border border-line bg-sunken" boxClassName="p-2">
       <div
         ref={grid}
         role="grid"
@@ -158,7 +176,8 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
                       }}
                       style={dragged ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
                       className={cx(
-                        "absolute inset-0 flex touch-none select-none items-center justify-center outline-offset-2 outline-focus focus-visible:outline-2",
+                        "absolute inset-0 flex select-none items-center justify-center outline-offset-2 outline-focus focus-visible:outline-2",
+                        pans ? "touch-pan-x touch-pan-y" : "touch-none",
                         dragged && "pointer-events-none z-10 opacity-80",
                       )}
                     >
@@ -172,7 +191,7 @@ export function FloorGrid({ cells, chosen, moving, readOnly = false, onCell, onT
           </div>
         ))}
       </div>
-    </div>
+    </ScrollBox>
   );
 }
 

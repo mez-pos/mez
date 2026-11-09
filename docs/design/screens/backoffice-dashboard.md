@@ -59,7 +59,7 @@ what is in it, and a card nobody could fill is not drawn.
   - **Needs attention** in the narrow column, the wide one's height from
     1280px, and under 1280px straight after the figures, before the chart;
     its count beside the title (ADR-472): problems before praise,
-    each a row with an icon on its tone's tint, what is wrong, what it means
+    each a row with an icon in its tone's ink, on no tile (BO-40), what is wrong, what it means
     and a chevron, opening where it is fixed, each for whoever may fix it:
     - a printer not answering (`settings.edit`): "Kitchen printer is not
       answering" over "Kitchen tickets have not printed since 1:20 PM. Last

@@ -13,7 +13,7 @@
 // a control that does nothing is not drawn (rebuild.md, rule 3).
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarIcon, HistoryIcon, LogOutIcon, MenuIcon, MonitorIcon } from "lucide-react";
+import { HistoryIcon, LogOutIcon, MenuIcon, MonitorIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { Permission } from "../../../shared/api-types";
@@ -214,7 +214,7 @@ function useEscape(active: boolean, close: () => void) {
 /**
  * The date and time in the venue's zone, so the bar is right on a laptop set
  * to another; between midnight and the day start, the trading day it still is
- * (BO-3). Under 1024px, where the pill has no room, the trading day alone.
+ * (BO-3). Under 1024px, where there is no room, the trading day alone.
  */
 function VenueClock() {
   const clock = useVenueClock();
@@ -222,11 +222,8 @@ function VenueClock() {
   const bar = barClock(new Date(now), clock);
   return (
     <>
-      <span
-        title={bar.label}
-        className="hidden h-11 items-center gap-2 rounded-pill bg-sunken px-4 font-mono text-sm font-semibold tabular-nums lg:inline-flex"
-      >
-        <CalendarIcon aria-hidden="true" size={17} />
+      {/* Words, not a pill with a calendar: drawn as the range button is, it read as a control (BO-40). */}
+      <span title={bar.label} className="hidden font-mono text-sm font-semibold tabular-nums text-fg-2 lg:inline">
         {bar.text}
       </span>
       <span title={bar.label} className="font-mono text-sm font-semibold tabular-nums lg:hidden">

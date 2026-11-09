@@ -35,7 +35,8 @@ export function RowMenu({ name, disabled, up, actions, hidden = false }: RowMenu
         aria-disabled={disabled || undefined}
         onClick={disabled ? undefined : toggle}
         className={cx(
-          "flex size-8 items-center justify-center rounded-button text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          // 44px where a finger taps it (BO-36): the row grows, as a phone's may.
+          "flex size-8 items-center justify-center rounded-button text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 pointer-coarse:size-11",
           disabled && "opacity-40",
         )}
       >

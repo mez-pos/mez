@@ -3,7 +3,7 @@
 // everyone; where they land after it depends on their role (ADR-148).
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StaffResponse } from "../api-types";
 import { formatWait } from "../auth/format";
 import { signInError, unreachableMessage } from "../auth/messages";
@@ -121,6 +121,7 @@ export function LockScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, [key, submit]);
 
+  const padRef = useRef<HTMLElement>(null);
   const choose = (member: StaffResponse) => {
     // The tile keeps the focus of the tap; Enter would then be its click,
     // choosing again and wiping the PIN just typed. Off the tile, Enter
@@ -129,6 +130,11 @@ export function LockScreen() {
     setSelectedId(member.id);
     setPin("");
     if (!locked) setError(null);
+    // Where the pad is under the profiles (a phone, an upright tablet) it is
+    // brought into view: it was 600px under a pick, the page unmoved (BO-35).
+    // Beside them it is in view already, and nothing moves.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => padRef.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }));
   };
 
   const notice = status.kind === "locked" && status.notice === "expired" ? "Your session ended. Sign in again to carry on." : null;
@@ -168,7 +174,11 @@ export function LockScreen() {
         </p>
       </section>
 
-      <section aria-label="Your PIN" className="flex shrink-0 flex-col border-t border-line bg-raised p-8 short:p-5 lg:w-rail lg:border-t-0 lg:border-l">
+      <section
+        ref={padRef}
+        aria-label="Your PIN"
+        className="flex shrink-0 flex-col border-t border-line bg-raised p-8 short:p-5 lg:w-rail lg:border-t-0 lg:border-l"
+      >
         <p className="self-end text-base font-semibold">{clock.time}</p>
         <div className="mx-auto flex w-full max-w-120 flex-1 flex-col justify-center py-6 short:py-3">
           <LoginPad

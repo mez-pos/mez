@@ -1499,6 +1499,38 @@ touches it builds that repository too.
       menus and table actions 44px under a coarse pointer (BO-36), the
       table heads tapped at 15px (BO-43); BO-40, BO-44. The back office
       walked again at the five sizes and 390x844 and scored: 30 or more.
+      Split in two (2026-11-09): the fixes and a walk scored by a reviewer
+      of its own are two sessions, as the wizard's were (23b5).
+      - [x] **23b7a - The owner's phone, and the last of 23b's words
+        (BO-32 to BO-36, BO-40, BO-43, BO-44).** As above: a panel that
+        opens from a head's button kept on the screen; the floor plan in
+        the shared box with a shade on each edge it scrolls past; a
+        section's fields inside their card; the sign-in two across with
+        a team of five on one page, and the pad brought into view as a
+        profile is picked; row menus and small buttons 44px under a
+        coarse pointer; a table that sorts headed in 15px labels; the
+        bar's date and time as words, not a pill; Needs attention's icons
+        without their tinted tiles; "Add a category" on one line at 1024
+        and 1280. Logic tests; walked by the session that makes it at
+        390x844 and 1366x768, and 1024x768 and 1280x800 for the rail;
+        not scored.
+        **Done 2026-11-10 (ADR-525).** A disclosure's panel is moved onto
+        the screen as it opens (`nudge`, tested); the floor plan in
+        `ScrollBox` with `hold={0}`, its near shade the box's own; the
+        section's fieldset `min-w-0`; the sign-in two across under 640px
+        over four rows (`profileRowsFor`, tested), the pad scrolled into
+        view on a pick; `sm` buttons and row menus 44px under a coarse
+        pointer; a sorting table's heads 15px labels; the bar's clock as
+        words; Needs attention's icons bare; Add a category on one line.
+        Walked by this session at 390x844 (touch, a coarse pointer),
+        1366x768, 1280x800 and 1024x768: each finding measured fixed but
+        BO-43's heads, which need sales the demo venue has none of.
+      - [ ] **23b7b - The back office walked and scored again.** As 23b's
+        walk, by a reviewer that did not make 23b6 or 23b7a, at the five
+        sizes and 390x844 (touch, a coarse pointer), on a demo venue with
+        sales, a closed shift and tips: 30 or more, its 2026-11-01 score.
+        A finding that holds it below is split out again; the record goes
+        in the audit file.
     - [ ] **23b8 - The kit again (TECH).** A dialog taken away open gives
       the focus back (`useDialog`, TECH-32), and the kitchen's Start keeps
       it on the card (TECH-38); a field's edge at 3:1 against white and

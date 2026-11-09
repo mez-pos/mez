@@ -22,9 +22,10 @@ interface ProfileTilesProps {
 }
 
 // One width for every card, Back and More included, so a row is counted in
-// whole cards (use-slots-across.ts).
+// whole cards (use-slots-across.ts). Under 640px two share the row, each half
+// of it: at 160px a 390 phone held one, half the row empty (BO-35).
 const card = cx(
-  "flex h-full w-40 flex-col items-start rounded-card border border-line bg-raised p-4 text-left hover:bg-raised-high short:p-3 2xl:w-48",
+  "flex h-full w-40 flex-col items-start rounded-card border border-line bg-raised p-4 text-left hover:bg-raised-high short:p-3 max-sm:w-full 2xl:w-48",
   focusButton,
 );
 const avatar = "flex size-12 shrink-0 items-center justify-center rounded-round text-lg font-semibold short:size-10";
@@ -48,7 +49,7 @@ export function ProfileTiles({ people, selectedId, page, onChoose, onPage }: Pro
   }, [across, size, people, selectedId, view.page, onPage]);
 
   return (
-    <ul ref={row} className="mt-6 flex flex-wrap gap-3 short:mt-4 2xl:gap-4">
+    <ul ref={row} className="mt-6 flex flex-wrap gap-3 short:mt-4 max-sm:grid max-sm:grid-cols-2 2xl:gap-4">
       {view.shown.map((member) => {
         const chosen = member.id === selectedId;
         return (

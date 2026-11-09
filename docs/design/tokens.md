@@ -470,7 +470,8 @@ labels.
 | `danger` | `danger` ink on its tint | Void, refund, remove. Always confirmed |
 | `tint` | `fg` text on `sunken` | An add repeated down a list (the guest's Add on every dish), where a fill on each would outweigh the screen's one primary |
 
-All `rounded-button`. Sizes: `charge` 56, `tap` 48, `md` 40, `sm` 32. A
+All `rounded-button`. Sizes: `charge` 56, `tap` 48, `md` 40, `sm` 32 (44
+under a coarse pointer, where a finger taps it: BO-36, ADR-525). A
 count on a button (Send's unsent items) is a `highlight` badge with
 `highlight-fg` text.
 

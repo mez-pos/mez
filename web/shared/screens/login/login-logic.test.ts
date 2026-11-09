@@ -135,6 +135,17 @@ describe("profilesPerPage", () => {
     expect(profilesPerPage(3, 12)).toBe(4);
   });
 
+  it("pages a phone's two across over four rows: a team of five on one page (BO-35)", () => {
+    for (const count of [5, 8]) {
+      const page = tilePage(people(count), 0, profilesPerPage(2, count));
+      expect([page.shown.length, page.hasMore]).toEqual([count, false]);
+    }
+    // Past eight, seven and More: the page is counted over the four rows.
+    expect(profilesPerPage(2, 12)).toBe(7);
+    // Three across is a tablet's row: two rows, as before.
+    expect(profilesPerPage(3, 9)).toBe(5);
+  });
+
   it("falls back to four where a row holds less than two cards", () => {
     expect(profilesPerPage(1, 9)).toBe(defaultPerPage);
     expect(profilesPerPage(0, 9)).toBe(defaultPerPage);

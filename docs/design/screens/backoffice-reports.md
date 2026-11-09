@@ -100,8 +100,9 @@ draw. Each card has its own **Download CSV**:
   reopen in the range, added up. "8 corrections worth 330.00", and "What
   each was worth to its bill, not money out of the drawer. A reopen counts
   and is worth nothing." Then **By kind**, **By reason**, **Who did them**
-  and **Who let them through**. A kind and a person on the staff are links
-  to Audit for the range and that kind or person. It reads on its own, so
+  and **Who let them through**. A kind and a person on the staff are links,
+  15px in the table's 13px (BO-43), to Audit for the range and that kind or
+  person. It reads on its own, so
   the sales above show while it adds up.
 
 ## Items and inventory (D16)
@@ -139,7 +140,8 @@ draw. Each card has its own **Download CSV**:
 
 - **What sold:** Item, Qty, Gross, Discounts, Net, Tax, Total, and its
   share. Sorted by Total, largest first; the Item, Qty and Total headers
-  sort it. **By category:** the same under Category. Items are named as the
+  sort it. A table that sorts is headed in 15px labels, not 12px meta,
+  since its heads are tapped (BO-43, tokens.md). **By category:** the same under Category. Items are named as the
   menu stands now.
 - **Closing stock** (ADR-125): the shifts in the range whose close counted
   stock. First the variance at cost in words and a tone: "Short by 23.60"

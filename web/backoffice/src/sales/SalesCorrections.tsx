@@ -18,8 +18,9 @@ import { Section, count } from "./SalesSections";
 import { analysisCsvPath, analysisPath, type SalesRange } from "./sales-logic";
 import { useCsvDownload } from "./use-csv-download";
 
+// Tapped, so 15px in a 13px table (tokens.md, BO-43).
 const linkClass =
-  "font-semibold text-fg underline decoration-line-strong underline-offset-2 outline-offset-2 outline-focus hover:decoration-fg focus-visible:outline-2";
+  "text-base font-semibold text-fg underline decoration-line-strong underline-offset-2 outline-offset-2 outline-focus hover:decoration-fg focus-visible:outline-2";
 
 export function Corrections({ range }: { range: SalesRange }) {
   const store = useAuthStore();

@@ -12,7 +12,7 @@ import { cx } from "./cx";
 import { focusButton } from "./focus";
 import { ScrollBox } from "./ScrollBox";
 import { SortIcon } from "./icons";
-import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "./table";
+import { cellClass, headCellClass, labelHeadCellClass, numericClass, rowClass, tableClass } from "./table";
 import { nextSort, type Sort } from "./table-state";
 
 export interface Column<T> {
@@ -47,6 +47,8 @@ export interface DataTableProps<T> {
 }
 
 export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSortChange, pagination, loading = false, empty }: DataTableProps<T>) {
+  // A head that sorts is tapped, so it is a 15px label, and so are its neighbours (BO-43).
+  const sorts = onSortChange !== undefined && columns.some((c) => c.sortable);
   return (
     <div className="flex flex-col gap-3">
       <ScrollBox label={label} className="rounded-card border border-line bg-raised shadow-rest">
@@ -54,7 +56,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSort
           <thead>
             <tr className="border-b border-line">
               {columns.map((column) => (
-                <HeaderCell key={column.id} column={column} sort={sort} onSortChange={onSortChange} />
+                <HeaderCell key={column.id} column={column} sort={sort} onSortChange={onSortChange} labels={sorts} />
               ))}
             </tr>
           </thead>
@@ -77,27 +79,39 @@ export function DataTable<T>({ columns, rows, rowKey, label, sort = null, onSort
   );
 }
 
-function HeaderCell<T>({ column, sort, onSortChange }: { column: Column<T>; sort: Sort | null; onSortChange: ((sort: Sort) => void) | undefined }) {
+function HeaderCell<T>({
+  column,
+  sort,
+  onSortChange,
+  labels,
+}: {
+  column: Column<T>;
+  sort: Sort | null;
+  onSortChange: ((sort: Sort) => void) | undefined;
+  /** The table sorts: its heads are labels, not meta. */
+  labels: boolean;
+}) {
   const right = column.align === "right";
   const direction = sort?.column === column.id ? sort.direction : null;
   const ariaSort = direction === "asc" ? "ascending" : direction === "desc" ? "descending" : undefined;
   if (!column.sortable || !onSortChange) {
     return (
-      <th scope="col" className={cx(headCellClass(right ? "right" : "left"), "first:pl-4 last:pr-4")}>
+      <th scope="col" className={cx((labels ? labelHeadCellClass : headCellClass)(right ? "right" : "left"), "first:pl-4 last:pr-4")}>
         {column.header}
       </th>
     );
   }
-  // Column headers are uppercase metadata at 12px (tokens.md); a sortable
-  // one is a button the header's full height, the padding its own. At the
-  // table's ends the cell adds 4px, so the button's 12 meets the body's 16.
+  // A sortable head is tapped, so it is a label at 15px, not 12px meta
+  // (tokens.md, BO-43): a button the header's full height, the padding its
+  // own. At the table's ends the cell adds 4px, so the button's 12 meets the
+  // body's 16.
   return (
     <th scope="col" aria-sort={ariaSort} className="p-0 first:pl-1 last:pr-1">
       <button
         type="button"
         onClick={() => onSortChange(nextSort(sort, column.id))}
         className={cx(
-          "inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap px-3 text-meta font-semibold uppercase hover:text-fg",
+          "inline-flex h-10 w-full items-center gap-1.5 whitespace-nowrap px-3 text-base font-semibold hover:text-fg",
           focusButton,
           right && "flex-row-reverse",
           direction ? "text-fg" : "text-fg-muted",

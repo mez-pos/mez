@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b6: The back office's words and guards**,
+2026-11-09 (ADR-524): BO-17, BO-20, BO-22, BO-24, BO-25, BO-28, BO-29,
+BO-31, BO-37, BO-38, BO-39 and BO-41 fixed. **A dish's margin is now
+against its sales before tax** (its total less its tax): at a venue whose
+prices include tax it was against the price with the tax in it, so too
+high (tested). Retire on a printer asks; a role's switches are held; a
+refused item field is brought clear of the Save bar and focused; an empty
+Add a person is told of every field; export files are named by the day
+and the Z-report (one stored before keeps its name). Walked at 1366x768
+and 390x844; not scored.
+
 **Phase 19, Task 23b5e: The wizard walked and scored again**,
 2026-11-09 (ADR-523): **35/40 Good**, from 33, above the wizard's
 2026-11-01 34, so it no longer holds the phase open; 23b5 is done. A
