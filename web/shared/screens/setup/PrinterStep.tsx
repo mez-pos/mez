@@ -26,6 +26,7 @@ import {
   type TestOutcome,
 } from "./printer-logic";
 import { radioGroup } from "../../ui/radio-group";
+import { reveal } from "./reveal";
 import { stroke } from "../../ui/stroke";
 
 /** The key of the choice that is "enter an address", which no found printer can have. */
@@ -50,8 +51,12 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
   // The printer an earlier try added, so a second choice replaces it and does not join it.
   const added = useRef<number | null>(null);
   const watching = useRef<AbortController | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Whether Search again held the focus as it was pressed: it goes busy and lets the focus fall.
+  const searchHad = useRef(false);
 
   const look = useCallback(async () => {
+    searchHad.current = document.activeElement instanceof HTMLElement && document.activeElement.hasAttribute("data-search");
     setSearch({ state: "searching" });
     try {
       const found = await api.post<DiscoverResponse>("/api/v1/printers/discover", undefined, { timeoutMs: 25_000 });
@@ -68,6 +73,21 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
     void look();
     return () => watching.current?.abort();
   }, [look]);
+
+  // The test page's answer, or why it was refused, lands above the row of buttons and takes the
+  // focus its busy button let fall (SET-10, SET-20).
+  useEffect(() => {
+    const here = box.current;
+    if (busy || here === null || (outcome === null && problem === null)) return;
+    reveal(here.querySelector<HTMLElement>("[data-answer]") ?? here.querySelector<HTMLElement>("[aria-invalid='true']"));
+  }, [outcome, problem, busy]);
+  // A search asked for again by a Search again that held the focus gives it back once it answers. The
+  // search the step starts by itself, and a tap that focuses no button (Safari), move nothing.
+  useEffect(() => {
+    if (search.state === "searching" || !searchHad.current) return;
+    searchHad.current = false;
+    box.current?.querySelector<HTMLElement>("[data-search]")?.focus();
+  }, [search.state]);
 
   const choices = search.state === "found" ? choicesOf(search.found) : [];
   const chosen: PrinterChoice | null = picked === typedKey ? typedChoice(address) : (choices.find((c) => choiceKey(c) === picked) ?? null);
@@ -113,7 +133,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
   };
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div ref={box} className="flex flex-1 flex-col">
       <h2 className="text-title leading-tight font-title">Your receipt printer</h2>
       <p className="mt-1 max-w-2xl text-base text-fg-2">
         Pick the printer receipts come out of and print a test page. Kitchen printers, and any others, are added in the back office.
@@ -123,7 +143,8 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-base font-semibold">Printers found</p>
-            <Button size="md" className="ml-auto" disabled={search.state === "searching" || busy} onClick={() => void look()}>
+            {/* A finger's height, as the wizard's other buttons (SET-22). */}
+            <Button data-search className="ml-auto" disabled={search.state === "searching" || busy} onClick={() => void look()}>
               <SearchIcon aria-hidden="true" size={16} />
               {search.state === "searching" ? "Searching" : "Search again"}
             </Button>
@@ -183,7 +204,7 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
         {chosen && <CardChoice label="Paper" value={`${paper}`} onChange={(v) => setPaper(v === "58" ? 58 : 80)} options={papers} min="14rem" />}
 
         {problem && !problem.address && (
-          <p role="alert" className="text-base text-danger">
+          <p data-answer tabIndex={-1} role="alert" className={cx("text-base text-danger", focusButton)}>
             {problem.message}
           </p>
         )}
@@ -261,7 +282,12 @@ function Option({ chosen, onPick, label, detail }: { chosen: boolean; onPick: ()
 function Outcome({ outcome }: { outcome: TestOutcome }) {
   if (outcome.kind === "sent") {
     return (
-      <div role="status" className="rounded border border-chip-success-border bg-chip-success-bg px-4 py-3 text-chip-success-fg">
+      <div
+        data-answer
+        tabIndex={-1}
+        role="status"
+        className={cx("rounded border border-chip-success-border bg-chip-success-bg px-4 py-3 text-chip-success-fg", focusButton)}
+      >
         <p className="text-base font-semibold">Sent. Did a page come out?</p>
         <p className="text-sm">
           {outcome.message} A printer cannot say that it printed, so look for the page. If nothing came out, this may not be the printer: pick another.
@@ -270,7 +296,12 @@ function Outcome({ outcome }: { outcome: TestOutcome }) {
     );
   }
   return (
-    <div role="alert" className="rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-chip-warning-fg">
+    <div
+      data-answer
+      tabIndex={-1}
+      role="alert"
+      className={cx("rounded border border-chip-warning-border bg-chip-warning-bg px-4 py-3 text-chip-warning-fg", focusButton)}
+    >
       <p className="text-base font-semibold">{outcome.kind === "failed" ? "Not printed" : "No answer yet"}</p>
       <p className="text-sm">{outcome.message}</p>
     </div>

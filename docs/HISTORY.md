@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b3f: A tap carried onto Place order**, 2026-11-09
+(ADR-517): GST-44 (P1) to GST-47 fixed. Place order places nothing within
+500 ms of coming on screen, by the tap's own time (`tapPlaces`, tested),
+and a screen the guest asks for is scrolled to its top as it is drawn, not
+before, so a fast double click no longer meets the old screen moved under
+it. The strip's View opens at the card it names (`stripOpensAt`); the
+empty cart at a closed table says the table's note; I have paid lets go
+once answered. Walked at 390x844 and 360x740: 24 double taps and clicks on
+the three ways to the cart, run twice, sent no order.
+
 **Phase 19, Task 23b3e: The guest walked and scored again**, 2026-11-09
 (ADR-516): **31/40 Good**, the guest's 2026-11-01 score, so it no longer
 held the phase open. A reviewer of its own walked build 22f4ed01 at

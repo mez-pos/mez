@@ -50,17 +50,18 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b3f: A tap carried onto Place order**, 2026-11-09
-(ADR-517): GST-44 (P1) to GST-47 fixed. Place order places nothing within
-500 ms of coming on screen, by the tap's own time (`tapPlaces`, tested),
-and a screen the guest asks for is scrolled to its top as it is drawn, not
-before, so a fast double click no longer meets the old screen moved under
-it. The strip's View opens at the card it names (`stripOpensAt`); the
-empty cart at a closed table says the table's note; I have paid lets go
-once answered. Walked at 390x844 and 360x740: 24 double taps and clicks on
-the three ways to the cart, run twice, sent no order; one tap after sent
-one. Not scored again. Before it, **Task 23b3e** (ADR-516): the guest
-walked again, 31 of 40.
+**Phase 19, Task 23b4: The wizard at every size**, 2026-11-09 (ADR-518):
+SET-10, SET-13, SET-17, SET-18, SET-20 and SET-22 fixed. `/setup` is out
+from under the till's one line below 640px (`linedAt`, tested). The
+sticky row of buttons has an edge while it covers the card, the page keeps
+room for it as tall as it is, and Continue (or Enter) reads on to any
+field not yet on screen before it goes on (`firstUnseen`, tested): from
+the GSTIN, Menu prices is shown first. Answers from the server land above
+the row and take the focus; notices are cards of their own height; the
+rounds 44px. The guest's CSS no longer scans the staff's screens: 54.7 KB.
+Walked on empty venues at 390x844, 844x390 and 1366x768. Not scored: 23b5
+scores the wizard. Before it, **Task 23b3f** (ADR-517): a tap carried onto
+Place order.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,15 +76,17 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b4: The wizard at every size (SET-17,
-SET-18, SET-10).** `/setup` let through the one line and walked at
-390x844 and 844x390; the sticky foot has an edge and leaves no step's last
-fields under it; the test page's outcome above the foot, focused; a
-notice its own height; the step rounds and the small links 44px. The
+alongside: **Phase 19, Task 23b5: The wizard's words and its second tab
+(SET-15, SET-16).** The invoice prefix saved as it is shown, in capitals,
+by the server's rule and tested; a second tab once the venue is made told
+it is set up and offered Pair this device (whether a venue exists asked
+before the spent token, tested in `internal/api`); SET-11, SET-12, SET-19,
+SET-21, SET-24, SET-25. The wizard walked again at the five sizes, 390x844
+and offline, and scored: 34 or more. 23b4 (ADR-518) did its layout. The
 guest is done for now: 23b3a to 23b3f (31 of 40, ADR-516; its P1 fixed,
 ADR-517), 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b
-(with 23b1) are done. Then **23b5 to 23b8**, the rest 23b found (ADR-507):
-the wizard's words (23b5), the back office (23b6, 23b7) and the kit (23b8),
+(with 23b1) are done. Then **23b6 to 23b8**, the rest 23b found (ADR-507):
+the back office (23b6, 23b7) and the kit (23b8),
 each surface's last part walking it again to its 2026-11-01 score. Then
 23c `DESIGN.md`, 23d the README and the "Done when".
 
@@ -373,4 +376,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 next, then 23b5 to 23b8)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 next, then 23b6 to 23b8)

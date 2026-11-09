@@ -13,16 +13,22 @@
 //
 // The line is a modal dialog of its own, opened last: a sheet left open when
 // the tablet turned is a modal too, and would make the line's link inert.
+//
+// The setup wizard is not under it (SET-17): one column with a phone's
+// layout, and opened from a phone by the back office's "Set up this venue".
 
 import { useEffect, useId, type ReactNode } from "react";
+import { useLocation } from "wouter";
 import { useDialog } from "../../../shared/ui/use-dialog";
 import { cx } from "../../../shared/ui/cx";
 import { useMedia } from "../../../shared/use-media";
 import { backOffice } from "./nav-logic";
-import { tooNarrow } from "./widths";
+import { linedAt, tooNarrow } from "./widths";
 
 export function TooNarrow({ children }: { children: ReactNode }) {
-  const narrow = useMedia(tooNarrow);
+  // Read where the page is now, so leaving the wizard for the till brings the line up.
+  const [path] = useLocation();
+  const narrow = useMedia(tooNarrow) && linedAt(path);
   // Escape asks it to close, and it stays: only a wider screen closes it.
   const line = useDialog(narrow, () => undefined);
   const said = useId();

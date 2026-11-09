@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The wizard at every size** (ADR-518, Phase 19 Task 23b4; 2026-11-09):
+  SET-10, SET-13, SET-17, SET-18, SET-20 and SET-22 fixed. Seen on empty
+  venues at 390x844, 844x390 and 1366x768: no line over the wizard at 390,
+  the line back over the till; the row's edge while it covers the card;
+  Enter reading on through each field not yet shown, then going on; the
+  test page's "Sent" above the row, focused; the cloud code refused,
+  focused; the locked notice its own height. **Left as it is:** at 844x390
+  the head leaves about 85px of a step's card above the row on arrival
+  (it scrolls away); read-on is the three questions' alone, not I had mez
+  before's steps nor the printer's; it moves the focus and says no more (a
+  screen reader hears the field, not why); an error's lines can push a
+  field seen below what was seen, one Continue more. **Not seen:** I had mez before's
+  steps under the new edge and room, a real printer or one found by the
+  search, a screen reader through read-on, a real phone and its keyboard
+  covering the row, 800x1280 and 1024x768 (23b5 walks the five sizes).
 - **A tap carried onto Place order** (ADR-517, Phase 19 Task 23b3f;
   2026-11-09): GST-44 to GST-47 fixed. Seen offline on a fresh demo venue
   at 390x844 and 360x740 with touch: double taps 120 ms and 300 ms apart

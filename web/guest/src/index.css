@@ -5,3 +5,5 @@
 @config "../../shared/tailwind.preset.ts";
 /* Tailwind scans the app's own tree; shared components live outside it. */
 @source "../../shared";
+/* Not the staff's screens (the setup wizard): the guest uses none, and its 60 KB would pay for their classes. */
+@source not "../../shared/screens";

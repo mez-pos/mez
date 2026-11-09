@@ -1327,7 +1327,7 @@ touches it builds that repository too.
         Place order tapped once then sent one. The
         strip's View at T6 opened at the declined card; I have paid offline
         "Telling staff" about 35 ms. 55.4 KB of 60.
-    - [ ] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
+    - [x] **23b4 - The wizard at every size (SET-17, SET-18, SET-10).**
       `/setup` is let through the one line and walked at 390x844 and
       844x390; the sticky foot has an edge, and a step's last fields are
       not left under it (the taxes step's Menu prices, the venue step's
@@ -1335,6 +1335,21 @@ touches it builds that repository too.
       foot with the focus on it (SET-10, SET-20); a notice is a card of
       its own height (SET-13); the step rounds, "I had mez before" and
       "Search again" 44px (SET-22).
+      **Done 2026-11-09 (ADR-518).** The one line covers the till's and the
+      kitchen's paths, not `/setup` (`linedAt`, tested). Stuck over the
+      card, the row of buttons has a `line` hairline and the scroll cue's
+      shade, and the page's room at its foot is the row's own height
+      (`useFoot`). Continue, and Enter, reads on to a field not yet on
+      screen before it goes on (`firstUnseen`, `read-on.ts`, tested; it
+      fails open), and Enter goes on from a card choice. Answers
+      from the server land above the row and take the focus their busy
+      button let fall (`reveal.ts`); notices are their own height; rounds
+      44px, the two buttons 48. The guest's CSS no longer scans
+      `shared/screens`: 54.7 KB of 60. Walked on empty venues at 390x844,
+      844x390 and 1366x768: from the GSTIN, Enter shows Menu prices, the
+      year and the prefix, then goes on; "Sent" above the row, focused;
+      the locked notice 330, 233 and 233px tall; the till's line back once
+      the wizard is left at 390.
     - [ ] **23b5 - The wizard's words and its second tab (SET-15, SET-16).**
       The invoice prefix saved as it is shown, in capitals, by the
       server's rule and tested; a second tab once the venue is made is

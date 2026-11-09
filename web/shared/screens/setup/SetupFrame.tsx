@@ -8,13 +8,18 @@
 // On a short screen the head gives way first: a smaller logo, and the lead
 // only where a run of steps begins. The step's own row of
 // buttons, the last thing in the card, stays at the foot of the window while
-// the card runs past it, so Continue is never a scroll away (SET-4).
+// the card runs past it, so Continue is never a scroll away (SET-4). While it
+// lies over the card it has an edge, a hairline and the scroll cue's shade,
+// so what is under it is known to be there (SET-18), and the page keeps room
+// at its foot for the row as tall as it is, so a field or an answer that is
+// scrolled to is never under it, on a phone's two rows of buttons too.
 
 import { CheckIcon, MinusIcon } from "lucide-react";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { Logo } from "../../ui";
 import { cx } from "../../ui/cx";
 import { focusButton } from "../../ui/focus";
+import { footAsked } from "./reveal";
 import { useStepArrival } from "./use-step-arrival";
 import { stroke } from "../../ui/stroke";
 
@@ -37,26 +42,35 @@ interface SetupFrameProps {
   skipped?: ReadonlySet<string>;
   /** Go back to a step already done. Omitted while nothing may be changed. */
   onStep?: ((index: number) => void) | undefined;
+  /** The card fills the page, as a step's does; a notice's is its own height (SET-13). */
+  fill?: boolean;
   children: ReactNode;
 }
 
 // Every step ends in its row of buttons (Continue, Skip for now, Start
 // selling), the last child of its form. That row sticks to the foot of the
 // page while the card runs past it, on the card's own ground and over its
-// padding, so at rest it looks as it always has. The page keeps room for it
-// at its foot (scroll-pb-28) when a field takes the focus.
+// padding, so at rest it looks as it always has. Stuck over the card it has
+// an edge (useFoot marks it): a hairline at its head, and above it the shade
+// the scroll cue hangs at an edge with more beyond (tokens.md, --shadow-edge).
+// Its hairline is there at rest too, the ground's colour, so nothing moves.
 const stickyFoot = cx(
   "[&>*>:last-child]:sticky [&>*>:last-child]:bottom-0 [&>*>:last-child]:bg-raised",
   "[&>*>:last-child]:-mx-6 [&>*>:last-child]:-mb-6 [&>*>:last-child]:px-6 [&>*>:last-child]:pb-6 [&>*>:last-child]:rounded-b-card",
+  "[&>*>:last-child]:border-t [&>*>:last-child]:border-raised",
+  "[&>*>:last-child[data-stuck]]:rounded-b-none [&>*>:last-child[data-stuck]]:border-line",
+  "[&>*>:last-child[data-stuck]]:shadow-[0_-16px_16px_-16px_var(--shadow-edge)]",
 );
 
-export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, skipped = noneSkipped, onStep, children }: SetupFrameProps) {
+export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, skipped = noneSkipped, onStep, fill = true, children }: SetupFrameProps) {
   const page = useRef<HTMLElement>(null);
   const card = useRef<HTMLElement>(null);
   useStepArrival(steps ? `${steps.map((s) => s.key).join(" ")}#${current}` : null, page, card);
+  useFoot(page, card);
 
   return (
-    <main ref={page} className="relative h-screen overflow-y-auto overflow-x-hidden scroll-pb-28 bg-canvas text-fg">
+    // The room kept at the foot is the row's own height, and a little over (--foot, useFoot).
+    <main ref={page} className="relative h-screen overflow-y-auto overflow-x-hidden scroll-pb-[calc(var(--foot,7rem)_+_1rem)] bg-canvas text-fg">
       <div className="relative mx-auto flex min-h-screen w-full max-w-232 flex-col gap-6 p-6 short:gap-4 short:p-4 md:p-8">
         <header>
           <Logo className="h-9 short:h-7" />
@@ -66,11 +80,14 @@ export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, ski
 
         {steps && <Steps steps={steps} current={current} skipped={skipped} onStep={onStep} />}
 
-        <section ref={card} className={cx("flex flex-1 flex-col rounded-card border border-line bg-raised p-6 shadow-card [&_h2]:outline-none", stickyFoot)}>
+        <section
+          ref={card}
+          className={cx("flex flex-col rounded-card border border-line bg-raised p-6 shadow-card [&_h2]:outline-none", fill && "flex-1", stickyFoot)}
+        >
           {children}
         </section>
 
-        <footer className="flex flex-wrap items-center gap-4">
+        <footer className="mt-auto flex flex-wrap items-center gap-4">
           <p className="ml-auto text-sm text-fg-3">{window.location.host}</p>
         </footer>
       </div>
@@ -79,6 +96,47 @@ export function SetupFrame({ lead, leadWhenShort = true, steps, current = 0, ski
 }
 
 const noneSkipped: ReadonlySet<string> = new Set();
+
+/**
+ * Keeps the page's room at its foot as tall as the step's row of buttons
+ * (--foot on the page), and marks the row while it lies over the card
+ * (data-stuck): it does while the card's end, where the row rests, is below
+ * the window's. Measured as the page scrolls or changes size, and as each
+ * draw is laid out, before any step's effect scrolls an answer into view: a
+ * step's row can grow with the answer (three buttons on a phone's two lines).
+ */
+function useFoot(page: RefObject<HTMLElement>, card: RefObject<HTMLElement>): void {
+  const measure = useRef(() => {});
+  useLayoutEffect(() => {
+    measure.current = () => {
+      const main = page.current;
+      const here = card.current;
+      const row = here?.firstElementChild?.lastElementChild;
+      if (!main || !here || !(row instanceof HTMLElement)) return;
+      main.style.setProperty("--foot", `${row.offsetHeight}px`);
+      // The row rests inside the card's padding, on its border: 2px for that border and rounding.
+      row.toggleAttribute("data-stuck", here.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom + 2);
+    };
+    measure.current();
+  });
+  useEffect(() => {
+    const main = page.current;
+    const here = card.current;
+    if (!main || !here) return;
+    const run = () => measure.current();
+    main.addEventListener("scroll", run, { passive: true });
+    // Asked before an answer or a field is scrolled into view (reveal.ts): measured then and there.
+    main.addEventListener(footAsked, run);
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(run);
+    sizes?.observe(main);
+    sizes?.observe(here);
+    return () => {
+      main.removeEventListener("scroll", run);
+      main.removeEventListener(footAsked, run);
+      sizes?.disconnect();
+    };
+  }, [page, card]);
+}
 
 interface StepsProps {
   steps: readonly FrameStep[];
@@ -99,7 +157,8 @@ function Steps({ steps, current, skipped, onStep }: StepsProps) {
         // Done is green with a tick (S1 to S3; tokens.md: green is done and good to go), the
         // step in hand is ink, the rest an outline: each also says so in words, below.
         const round = cx(
-          "flex size-10 shrink-0 items-center justify-center rounded-round text-base font-semibold",
+          // 44px, a finger's: a done one is a way back to its step (SET-22).
+          "flex size-11 shrink-0 items-center justify-center rounded-round text-base font-semibold",
           skip
             ? "border-2 border-dashed border-line-strong bg-raised text-fg-3"
             : done

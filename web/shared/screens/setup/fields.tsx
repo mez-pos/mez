@@ -26,7 +26,7 @@ function FieldFrame({ label, hint, error, optional, children }: FrameProps) {
   const errorId = `${id}-error`;
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") || undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-field className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-base font-semibold">
         {label}
         {optional && <span className="ml-2 font-normal text-fg-3">Optional</span>}
@@ -125,7 +125,7 @@ export interface CardChoiceProps<T extends string> {
  */
 export function CardChoice<T extends string>({ label, value, options, onChange, min = "11.5rem" }: CardChoiceProps<T>) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-field className="flex flex-col gap-1.5">
       <p className="text-base font-semibold">{label}</p>
       <div
         role="radiogroup"

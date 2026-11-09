@@ -5,12 +5,13 @@
 // till needs none of it.
 
 import { ArrowRightIcon } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ApiClient } from "../../api";
 import type { CloudPairResponse } from "../../api-types";
 import { backOfficeAddress, cleanCode, codeRefusal, pairRefusal, pairToCloud, pairedLines } from "../../cloud-pair";
 import { Button } from "../../ui";
 import { TextField } from "./fields";
+import { reveal } from "./reveal";
 import { stroke } from "../../ui/stroke";
 
 export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: boolean) => void }) {
@@ -18,6 +19,16 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [paired, setPaired] = useState<CloudPairResponse | null>(null);
+  const done = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  // Each answer takes the focus Connect let fall while it waited (SET-20): the paired venue's words, or
+  // the code with what is wrong with it.
+  useEffect(() => {
+    if (paired) reveal(done.current);
+  }, [paired]);
+  useEffect(() => {
+    if (problem !== null && !busy) reveal(form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? null);
+  }, [problem, busy]);
 
   const connect = async (event: FormEvent) => {
     event.preventDefault();
@@ -42,7 +53,9 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
   if (paired) {
     return (
       <div className="flex flex-1 flex-col">
-        <h2 className="text-title leading-tight font-title">Connected to mez Cloud</h2>
+        <h2 ref={done} tabIndex={-1} className="text-title leading-tight font-title">
+          Connected to mez Cloud
+        </h2>
         <div role="status" className="mt-5 flex flex-col gap-3" data-testid="cloud-paired">
           {pairedLines(paired).map((line) => (
             <p key={line} className="text-base">
@@ -63,7 +76,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
   }
 
   return (
-    <form onSubmit={(event) => void connect(event)} noValidate className="flex flex-1 flex-col">
+    <form ref={form} onSubmit={(event) => void connect(event)} noValidate className="flex flex-1 flex-col">
       <h2 className="text-title leading-tight font-title">Connect to mez Cloud</h2>
       <p className="mt-1 max-w-2xl text-base text-fg-2">
         If you have a mez Cloud account, a code from it joins this venue to it: the back office opens from anywhere, guests can order from their phones, and a

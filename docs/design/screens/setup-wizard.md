@@ -9,7 +9,10 @@ once, on the computer mez runs on. Built from D24 in phase 12, Task 3b
 `setup-logic.ts`, `printer-logic.ts`, `ready-logic.ts` and
 `use-setup-status.ts`; and, for a venue brought back (phase 14, Task 7c,
 ADR-336), `RecoverFlow.tsx` and `recover-logic.ts`.
-It is the terminal's, at `/setup`, outside the guard.
+It is the terminal's, at `/setup`, outside the guard, and below 640px
+wide outside the till's one line too: it is one column with a phone's
+layout, and the back office's "Set up this venue" opens it from a phone
+(SET-17, ADR-518).
 
 ## Purpose
 
@@ -29,9 +32,28 @@ the first step of a run (step 1, the printer step after Create, and the
 number of I had mez before). The card's last row, its
 buttons, stays at the foot of the window while the card runs past it, on
 the card's own ground and over its padding, and comes to rest at the card's
-foot as before; the page keeps room above it, so a field that takes the
-focus is never under it. So Continue, Skip for now and Add your menu are in
-view on every step at 1366x768 and 1024x768 (SET-4).
+foot as before; the page keeps room above it as tall as the row is, so a
+field that takes the focus, or an answer scrolled to, is never under it, on
+a phone's two rows of buttons too. So Continue, Skip for now and Add your
+menu are in view on every step at 1366x768 and 1024x768 (SET-4). While the
+row lies over the card it has an edge: a `line` hairline at its head and
+above it the scroll cue's shade (`--shadow-edge`), so what is under it is
+known to be there; at rest it has none (SET-18, ADR-518).
+
+**Continue reads on before it goes on** (SET-18): a field of the step not
+yet on screen above the row since the step arrived (the taxes step's Menu
+prices, the venue step's Currency and Time zone, on a short screen) is
+scrolled to and given the focus, and Continue, or Enter, goes on only once
+each has been shown. Enter goes on from a card choice as from a text
+field; Space chooses; a list keeps the browser's own Enter, and from it
+Continue goes on. A field it cannot measure counts as shown, and
+a field it took the owner to counts from then on: no step holds its
+Continue. **An answer from the server** (the test page's, mez Cloud's)
+lands above the row and takes the focus its busy button let fall (SET-10,
+SET-20). **A notice** (not here, locked, Creating and where it stops) is a
+card of its own height, not one the page's (SET-13). The done steps'
+rounds are 44px, "I had mez before" and "Search again" the wizard's 48
+(SET-22).
 
 - **Head:** the logo; "Welcome. Let's set up your venue." at the title's
   size and weight; one line saying how many steps there are and that

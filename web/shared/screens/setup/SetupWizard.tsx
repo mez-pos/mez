@@ -4,7 +4,7 @@
 // where one can be made (ADR-266).
 
 import { ArrowRightIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Redirect, useLocation } from "wouter";
 import { paths } from "../../auth/route";
 import { useAuthStore } from "../../auth/use-auth";
@@ -42,6 +42,7 @@ import {
 import { TaxesStep, VenueStep, YouStep } from "./steps";
 import { browserPage, forgetSetupToken, takeSetupToken } from "./setup-token";
 import { menuAddress } from "./ready-logic";
+import { useReadOn } from "./use-read-on";
 import { useSetupStatus } from "./use-setup-status";
 import { stroke } from "../../ui/stroke";
 
@@ -69,7 +70,7 @@ export function SetupWizard() {
     if (status.isPending) return <Splash />;
     if (status.isError) {
       return (
-        <SetupFrame lead="mez could not be reached.">
+        <SetupFrame lead="mez could not be reached." fill={false}>
           <Notice title="Can't reach mez" body={`The server at ${window.location.host} did not answer. Check that mez is running on this computer.`}>
             <Button variant="primary" onClick={() => void status.refetch()}>
               Try again
@@ -81,7 +82,7 @@ export function SetupWizard() {
     if (!status.data.needed) return <Redirect to={paths.home} replace />;
     if (!status.data.here) {
       return (
-        <SetupFrame lead="It takes a few minutes, on the computer mez runs on.">
+        <SetupFrame lead="It takes a few minutes, on the computer mez runs on." fill={false}>
           <Notice
             title="This venue is not set up yet"
             body="Setting up is done on the computer mez is installed on, not from another device. Open mez there, from its shortcut on the desktop or at localhost in a browser, and come back here to pair this device afterwards."
@@ -96,7 +97,7 @@ export function SetupWizard() {
     // On the machine, and without the token: any program on it could be (ADR-270).
     if (!status.data.unlocked) {
       return (
-        <SetupFrame lead="It takes a few minutes, and it starts from the installer.">
+        <SetupFrame lead="It takes a few minutes, and it starts from the installer." fill={false}>
           <Notice title="Open mez from the installer to set up" body={lockedWords}>
             <Button variant="secondary" onClick={() => void status.refetch()}>
               Check again
@@ -141,6 +142,8 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
 
   const current = steps[step] ?? steps[0];
   const last = step === steps.length - 1;
+  // A step's fields are read before it goes on (SET-18).
+  const readOn = useReadOn(form, current.key);
   // After the venue is made its answers are spent: there is nothing to go back and change.
   const created = progress.made !== null;
 
@@ -193,8 +196,21 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
       return;
     }
     setProblems({});
+    // A field still under the row of buttons, or below it, is shown first: Enter in the GSTIN does not pass Menu prices by.
+    if (readOn()) return;
     if (last) void create();
     else setStep(step + 1);
+  };
+
+  // Enter goes on from a card choice, as from a text field and as from a radio: Continue reads on to
+  // one (SET-18), and Enter there only chose it again. Space still chooses. A list keeps the browser's
+  // own Enter, which may be choosing from it; and a held Enter goes on once.
+  const enterGoesOn = (event: KeyboardEvent<HTMLFormElement>) => {
+    const at = event.target;
+    if (event.key !== "Enter" || event.defaultPrevented || !(at instanceof HTMLElement)) return;
+    if (at.getAttribute("role") !== "radio") return;
+    event.preventDefault();
+    if (!event.repeat) event.currentTarget.requestSubmit();
   };
 
   const leave = () => navigate(paths.home, { replace: true });
@@ -251,7 +267,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
 
   if (busy || created || failure) {
     return (
-      <SetupFrame lead={lead} leadWhenShort={false} steps={allSteps} current={steps.length - 1}>
+      <SetupFrame lead={lead} leadWhenShort={false} steps={allSteps} current={steps.length - 1} fill={false}>
         <Creating progress={progress} failure={failure} busy={busy} onRetry={() => void create()} onLeave={leave} onEdit={() => setFailure(null)} />
       </SetupFrame>
     );
@@ -260,7 +276,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
   const stepProps = { answers, problems, onChange: change };
   return (
     <SetupFrame lead={lead} leadWhenShort={step === 0} steps={allSteps} current={step} onStep={setStep}>
-      <form ref={form} onSubmit={submit} noValidate className="flex flex-1 flex-col">
+      <form ref={form} onSubmit={submit} onKeyDown={enterGoesOn} noValidate className="flex flex-1 flex-col">
         {/* Focused as the step arrives (use-step-arrival.ts). */}
         <h2 tabIndex={-1} className="text-title leading-tight font-title">
           {titles[current.key]}
@@ -271,9 +287,9 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
             <p className="min-w-56 flex-1 text-sm text-fg-2">
               Had this venue on another computer, paired to mez Cloud? Bring it back with its menu, staff and sales, and skip these questions.
             </p>
+            {/* A finger's height, as the wizard's other buttons (SET-22). */}
             <Button
               variant="ghost"
-              size="md"
               onClick={() => {
                 // Held open from here: a venue's backup takes minutes to come down, and the
                 // wizard must not be taken away over a status check that failed meanwhile.
@@ -387,9 +403,10 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
   );
 }
 
+/** A few lines and their buttons, in a card of their own height (SET-13). */
 function Notice({ title, body, alert, children }: { title: string; body: string; alert?: boolean; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-3 py-6">
+    <div className="flex flex-col items-start gap-3">
       <h2 className="text-title leading-tight font-title">{title}</h2>
       <p role={alert ? "alert" : undefined} className="max-w-xl text-base text-fg">
         {body}
