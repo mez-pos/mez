@@ -290,7 +290,7 @@ function AmountChooser({ guest, keyed, full, onKey, onAdd }: AmountChooserProps)
       className="flex min-w-0 flex-col gap-3 rounded-card border border-dashed border-line-strong p-4 short:gap-2 short:p-3"
     >
       <ColumnHeading>Guest {guest} pays</ColumnHeading>
-      <div className="flex min-h-charge items-center justify-end rounded border border-line-strong bg-raised px-4 outline-2 outline-offset-2 outline-focus">
+      <div className="flex min-h-charge items-center justify-end rounded border border-line-field bg-raised px-4 outline-2 outline-offset-2 outline-focus">
         <Money amount={keyed} className="text-xl font-bold" />
       </div>
       <NumPad layout="amount" label={`What guest ${guest} pays`} onKey={onKey} />

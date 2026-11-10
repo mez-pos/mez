@@ -41,11 +41,11 @@ export function WaitingCard({ method, charge, tip, reference, since, busy, onRef
   const Icon = byCard ? CreditCardIcon : SmartphoneIcon;
   return (
     <section aria-label="Waiting for payment" className={cx(card, "flex flex-col border-line bg-raised text-center")}>
-      <p className={cx(eyebrow, "text-attention-text")}>
+      <p className={cx(eyebrow, "text-fg")}>
         {methodNames[method]} · {byCard ? "Waiting on the card machine" : "Waiting"}
       </p>
       {/* The guest scans the venue's own UPI code, not this screen: the icon is a phone, not a code (TILL-23). */}
-      <h2 className="mt-2.5 font-serif text-xl">{byCard ? "Insert or tap card" : "Guest pays by UPI"}</h2>
+      <h2 className="mt-2.5 font-title tracking-title text-xl">{byCard ? "Insert or tap card" : "Guest pays by UPI"}</h2>
       <span
         aria-hidden="true"
         className="mx-auto my-5 flex size-32 items-center justify-center rounded-round border-8 border-chip-success-bg bg-accent-tint text-accent-text short:my-3 short:size-24"
@@ -79,7 +79,7 @@ export function WaitingCard({ method, charge, tip, reference, since, busy, onRef
           maxLength={40}
           autoComplete="off"
           spellCheck={false}
-          className={cx(fieldClass, "min-h-tap px-4 font-mono text-lg")}
+          className={cx(fieldClass, "min-h-tap px-4 text-lg")}
         />
         <span className="text-sm text-fg-muted">Optional. Kept with the payment for reconciling.</span>
       </label>
@@ -246,7 +246,7 @@ function Outcome({ mark, title, children }: { mark: ReactNode; title: ReactNode;
     <div className="mt-4 flex gap-3.5">
       {mark}
       <div className="min-w-0">
-        <h2 className="font-serif text-xl">{title}</h2>
+        <h2 className="font-title tracking-title text-xl">{title}</h2>
         <p className="mt-1 text-base text-fg">{children}</p>
       </div>
     </div>

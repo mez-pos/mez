@@ -82,7 +82,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
       <section aria-label="Today's orders" className="flex min-w-0 flex-1 flex-col px-4 pb-4 pt-4 xl:px-6 xl:pb-5 xl:pt-5 2xl:px-7 2xl:pt-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-serif text-total leading-tight">Today&apos;s orders</h1>
+            <h1 className="font-title tracking-title text-total leading-tight">Today&apos;s orders</h1>
             <p className="mt-1 text-base text-fg-muted" aria-live="polite">
               {day.data ? (
                 <>
@@ -100,7 +100,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
             <Button variant={unprinted > 0 ? "danger" : "secondary"} onClick={() => setPrintOpen(true)}>
               <PrinterIcon aria-hidden="true" size={18} />
               Print queue
-              {unprinted > 0 && <span className="font-mono">({unprinted} not printed)</span>}
+              {unprinted > 0 && <span>({unprinted} not printed)</span>}
             </Button>
             <Button variant="primary" onClick={onNewOrder}>
               <PlusIcon aria-hidden="true" size={18} />
@@ -122,7 +122,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                 onClick={() => setTab(t.id)}
                 className={pillClass(tab === t.id, { size: "tap" })}
               >
-                {t.label} <span className="font-mono">({counts[t.id]})</span>
+                {t.label} <span>({counts[t.id]})</span>
               </button>
             ))}
           </div>
@@ -266,10 +266,10 @@ function OrderRow({ selected, number, time, table, type, items, amount, status, 
         )}
       >
         <span className="flex min-w-0 flex-col">
-          <span className="truncate font-mono font-bold">{number}</span>
-          <span className="font-mono text-sm text-fg-2 xl:hidden">{time}</span>
+          <span className="truncate font-bold">{number}</span>
+          <span className="text-sm text-fg-2 xl:hidden">{time}</span>
         </span>
-        <span className="font-mono text-fg-2 max-xl:hidden">{time}</span>
+        <span className="text-fg-2 max-xl:hidden">{time}</span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold">{table}</span>
           {type && <span className="truncate text-sm text-fg-2 xl:hidden">{type}</span>}

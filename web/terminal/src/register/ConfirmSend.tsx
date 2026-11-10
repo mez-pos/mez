@@ -93,8 +93,8 @@ export function ConfirmSend({ order, title, service, courseName, onSend, onClose
         </div>
       </div>
 
-      <h3 className="mb-3 mt-5 font-serif text-xl">Kitchen ticket preview</h3>
-      <div className="rounded-card border border-line bg-raised p-5 font-mono text-fg shadow-rest">
+      <h3 className="mb-3 mt-5 font-title tracking-title text-xl">Kitchen ticket preview</h3>
+      <div className="rounded-card border border-line bg-raised p-5 text-fg shadow-rest">
         <div className="border-b border-dashed border-line-strong pb-3.5 text-center">
           <p className="text-meta font-bold uppercase">Kitchen order ticket</p>
           {venue && <p className="mt-1.5 text-sm text-fg-muted">{venue.name}</p>}
@@ -126,7 +126,7 @@ export function ConfirmSend({ order, title, service, courseName, onSend, onClose
                       {n.text}
                     </p>
                   ))}
-                  {course && <p className="mt-0.5 text-sm font-semibold uppercase text-attention-text">{course}</p>}
+                  {course && <p className="mt-0.5 text-sm font-semibold uppercase text-fg">{course}</p>}
                 </div>
               </li>
             );

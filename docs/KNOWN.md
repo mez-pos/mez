@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **What the kit is spelled in** (ADR-528, Phase 19 Task 23b8b;
+  2026-11-10): TECH-33 to TECH-37 mended. Seen at 1366x768 and 390x844:
+  every field's edge #8F877A, the boxes ticked in ink, the till's and the
+  kitchen's headings as they were (650, -0.01em, by `font-title
+  tracking-title`). **Left as it is:** ten focus rings
+  written by hand on purpose (an inset ring where a row sits flush in its
+  card, the till's Orders rows, Tables' list, the guest's dish rows; a
+  label ringed when the file input in it has the focus; the guest bill's
+  `has-focus-visible`; the active amount field drawn with the ring while
+  the keypad types into it); a secondary button and the stepper keep
+  `line-strong`, which is not a field; the boxes are 20px where two were
+  24, their labels the tap target. **Not seen:** a field at night (the
+  kitchen has none), the guest's fields, a screen reader.
 - **What the kit does** (ADR-527, Phase 19 Task 23b8a; 2026-11-10):
   TECH-32, TECH-38, TECH-11, TECH-27, TECH-31 and BO-46 mended. Seen by
   keyboard at 1366x768 on the back office, the till and the kitchen.

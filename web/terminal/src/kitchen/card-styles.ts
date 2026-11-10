@@ -1,3 +1,5 @@
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 // The classes a kitchen card is set in (tokens.md, "A kitchen card"), for a
 // station's ticket (TicketCard) and the expo's order (ExpoCard, ADR-453).
 
@@ -12,5 +14,7 @@ export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px te
 // The card's one button (tokens.md): the screen's primary, 56px, full width, 6px under
 // the dishes, not 8: two three-line tickets to a column at 768 (KDS-27).
 // On night it keeps a 2px edge in the muted ink (KDS-9, ADR-391).
-export const action =
-  "mt-1.5 flex min-h-charge w-full break-before-avoid break-inside-avoid items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg outline-offset-2 outline-focus hover:bg-accent-hover focus-visible:outline-2 disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted";
+export const action = cx(
+  "mt-1.5 flex min-h-charge w-full break-before-avoid break-inside-avoid items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted",
+  focusButton,
+);

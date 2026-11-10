@@ -82,7 +82,6 @@ const inks = [
 const pairs: ReadonlyArray<readonly [text: string, fill: string]> = [
   ["accent-fg", "accent"],
   ["accent-fg", "accent-hover"],
-  ["attention-fg", "attention"],
   ["highlight-fg", "highlight"],
   ["danger-fg", "danger-fill"],
   ["success-fg", "status-success"],
@@ -101,6 +100,12 @@ describe.each(["paper", "ink"] as const)("on %s", (surface) => {
     expect(contrast(hex(text, surface), hex(fill, surface))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("draws a field's edge at 3:1 against its own fill and every ground it stands on (TECH-33)", () => {
+    for (const ground of ["raised", "canvas", "sunken", "raised-high"]) {
+      expect(contrast(hex("line-field", surface), hex(ground, surface)), `a field's edge on --${ground}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("draws focus at 3:1 against the page and a card", () => {
     for (const ground of ["canvas", "raised"]) {
       expect(contrast(hex("focus-ring", surface), hex(ground, surface)), `focus on --${ground}`).toBeGreaterThanOrEqual(3);
@@ -112,8 +117,7 @@ describe.each(["paper", "ink"] as const)("on %s", (surface) => {
     expect(hex("fg-muted", surface)).toBe(hex("fg-3", surface));
   });
 
-  it("keeps the retired roles on the ink: no terracotta, no maroon heading", () => {
-    expect(hex("attention", surface)).toBe(hex("accent", surface));
+  it("keeps the retired roles on the ink: no maroon heading (attention, the terracotta, is gone: TECH-36)", () => {
     expect(hex("fg-heading", surface)).toBe(hex("fg", surface));
     expect(hex("chip-accent-fg", surface)).toBe(hex("chip-danger-fg", surface));
   });

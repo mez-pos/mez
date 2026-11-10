@@ -61,14 +61,11 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
     }
   });
 
-  // The kit, and each screen's folder once its Phase 19 task has drawn the last of it (the waiter's, 19d; the guest's, 20c; setup's, 20e, the rest of shared/screens/, 21a; the shift's, 21c).
-  it.each(["shared/ui/", "terminal/src/waiter/", "guest/src/", "shared/screens/", "terminal/src/shift/"])(
-    "asks for no retired role in %s (tokens.md, From the old roles)",
-    (folder) => {
-      const files = Object.entries(sources).filter(([file]) => named(file).startsWith(folder));
-      const retired = /\b(font-serif|font-mono|font-script|(bg|text|border|outline)-attention[\w-]*|shadow-action)\b/;
-      expect(files.length).toBeGreaterThan(0);
-      expect(files.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
-    },
-  );
+  // Every folder since Task 23b8b took the last of them out and their aliases with them (TECH-36, ADR-528).
+  it.each(["shared/", "terminal/src/", "backoffice/src/", "guest/src/"])("asks for no retired role in %s (tokens.md, From the old roles)", (folder) => {
+    const files = Object.entries(sources).filter(([file]) => named(file).startsWith(folder));
+    const retired = /\b(font-serif|font-mono|font-script|(bg|text|border|outline|ring)-attention[\w-]*|shadow-action)\b/;
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
+  });
 });

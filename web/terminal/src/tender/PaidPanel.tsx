@@ -19,6 +19,7 @@ import { cx } from "../../../shared/ui/cx";
 import { countdownRuns, receiptChoice, secondsLeft } from "./paid-logic";
 import { methodNames } from "./tender-logic";
 import { UnsentNote } from "./UnsentNote";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface PaidPanelProps {
   order: OrderResponse;
@@ -121,7 +122,10 @@ export function PaidPanel(props: PaidPanelProps) {
               type="button"
               disabled={busy}
               onClick={onPrintReceipt}
-              className="flex min-h-tap items-center justify-center gap-2 rounded-pill text-base text-fg-2 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 disabled:opacity-40"
+              className={cx(
+                "flex min-h-tap items-center justify-center gap-2 rounded-pill text-base text-fg-2 hover:bg-raised-high disabled:opacity-40",
+                focusButton,
+              )}
             >
               <PrinterIcon aria-hidden="true" size={18} />
               Print
@@ -152,11 +156,7 @@ export function PaidPanel(props: PaidPanelProps) {
               <span aria-hidden="true">Next order in {left} s</span>
               <span className="sr-only">The next order starts by itself in {nextOrderSeconds} seconds.</span>
             </span>
-            <button
-              type="button"
-              onClick={onStop}
-              className="min-h-tap rounded-button px-3 font-semibold text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-            >
+            <button type="button" onClick={onStop} className={cx("min-h-tap rounded-button px-3 font-semibold text-fg hover:bg-raised-high", focusButton)}>
               Stay
             </button>
           </p>

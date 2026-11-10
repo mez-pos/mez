@@ -15,6 +15,8 @@ import { CloudPairModal } from "./CloudPairModal";
 import { lastReportLine, pairedLine } from "./cloud-logic";
 import { remoteState, remoteWords } from "./remote-logic";
 import { useTunnel } from "./use-tunnel";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 export function RemoteCard() {
   const { timezone } = useVenueClock();
@@ -64,7 +66,10 @@ export function RemoteCard() {
                 href={data.cloud.messages_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-tap items-center rounded-tight text-base font-semibold text-accent-text underline-offset-2 outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
+                className={cx(
+                  "inline-flex min-h-tap items-center rounded-tight text-base font-semibold text-accent-text underline-offset-2 hover:underline",
+                  focusButton,
+                )}
               >
                 Change what is sent
               </a>
@@ -95,7 +100,7 @@ function Address({ value }: { value: string }) {
         href={value}
         target="_blank"
         rel="noreferrer"
-        className="max-w-full min-w-0 rounded-tight text-base font-semibold break-all tabular-nums text-accent-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2"
+        className={cx("max-w-full min-w-0 rounded-tight text-base font-semibold break-all tabular-nums text-accent-text hover:underline", focusButton)}
       >
         {value}
       </a>

@@ -39,6 +39,7 @@ import {
 } from "./people-logic";
 import { RolePanel } from "./RolePanel";
 import { usePeople, type PeopleApi } from "./use-people";
+import { focusButton } from "../../../shared/ui/focus";
 
 type Open =
   | { kind: "add-staff" }
@@ -246,7 +247,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
                       onClick={() => onRole(p.role_id)}
                       aria-current={shown ? "true" : undefined}
                       aria-describedby={pickHint}
-                      className="flex min-h-11 w-full items-center gap-2.5 rounded px-2 text-left leading-tight outline-offset-2 outline-focus focus-visible:outline-2"
+                      className={cx("flex min-h-11 w-full items-center gap-2.5 rounded px-2 text-left leading-tight", focusButton)}
                     >
                       {/* Initials in a round mark, 32px: an avatar is the one thing round besides a dot (tokens.md). It repeats the name, so a narrow card leaves it out for the words. */}
                       <span

@@ -44,6 +44,8 @@ const preset = {
         DEFAULT: v("line"),
         soft: v("line-soft"),
         strong: v("line-strong"),
+        // A field's edge, found by it alone on a white card: 3:1 (TECH-33, ADR-528).
+        field: v("line-field"),
       },
 
       // The focus outline of everything pressable (TECH-12, ADR-403): use
@@ -56,16 +58,6 @@ const preset = {
         fg: v("accent-fg"),
         text: v("accent-text"),
         tint: v("accent-tint"),
-      },
-
-      // Retired (terracotta, ADR-425): resolves to the ink roles until each
-      // screen task drops it. New code uses accent, or a secondary button.
-      attention: {
-        DEFAULT: v("attention"),
-        hover: v("attention-hover"),
-        fg: v("attention-fg"),
-        text: v("attention-text"),
-        tint: v("attention-tint"),
       },
 
       // Mustard asks: a guest request, Waiting, New, the unsent count. `fg` is
@@ -120,13 +112,11 @@ const preset = {
 
     fontFamily: {
       sans: v("font-sans"),
-      // Geist Mono: the receipt and KOT previews, nothing else.
+      // Geist Mono: the receipt and KOT previews, nothing else. Numbers need
+      // no face of their own: every root sets tabular figures. The retired
+      // faces, serif, mono and script, are gone with their last call sites
+      // (TECH-36, ADR-528).
       receipt: v("font-receipt"),
-      // Retired faces (ADR-425): each resolves to Geist so its call sites still
-      // render. Numbers need no class: every root sets tabular figures.
-      serif: v("font-serif"),
-      mono: v("font-mono"),
-      script: v("font-script"),
     },
 
     fontSize: {
@@ -165,12 +155,14 @@ const preset = {
       rest: v("shadow-rest"),
       card: v("shadow-card"),
       modal: v("shadow-modal"),
-      action: v("shadow-action"),
     },
 
     extend: {
       // A title's weight, 650 (tokens.md, Scale): titles are a weight, not a face.
       fontWeight: { title: "650" },
+      // And its tracking, -0.01em, which the retired serif class carried for
+      // the till's titles (ADR-528).
+      letterSpacing: { title: v("tracking-title") },
       spacing: {
         tap: v("tap-min"),
         charge: v("tap-charge"),

@@ -28,7 +28,7 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
             <p className="text-lg font-semibold">{seller.legal_name}</p>
             {seller.name !== seller.legal_name && <p className="text-sm text-fg-2">{seller.name}</p>}
             {seller.registration && (
-              <p className="mt-1 font-mono text-sm">
+              <p className="mt-1 text-sm">
                 {registrationText(seller.tax_profile)} {seller.registration}
               </p>
             )}
@@ -39,8 +39,8 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
         <p className="mt-3 text-meta font-semibold uppercase text-fg-muted">{invoiceTitle(seller?.tax_profile ?? "")}</p>
         {/* Under the title, in the rule's words (CGST Rule 5(1)(g), ADR-401). */}
         {declarationOf(seller?.tax_profile ?? "") && <p className="text-sm text-fg-2">{declarationOf(seller?.tax_profile ?? "")}</p>}
-        <p className="font-mono text-base">{invoice.invoice_no}</p>
-        <p className="font-mono text-sm text-fg-2">{issuedAtText(invoice.issued_at, invoice.time_zone)}</p>
+        <p className="text-base">{invoice.invoice_no}</p>
+        <p className="text-sm text-fg-2">{issuedAtText(invoice.issued_at, invoice.time_zone)}</p>
         {seller?.state_code && <p className="text-sm text-fg-2">Place of supply: {seller.state_code}</p>}
         {invoice.reprints > 0 && (
           <p className="mt-2 text-sm font-semibold text-fg-2">
@@ -56,12 +56,12 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
               <li key={l.line_id} className="py-1.5">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0">
-                    <span className="font-mono">{l.qty}×</span> {l.name}
+                    <span>{l.qty}×</span> {l.name}
                   </span>
                   <Money amount={l.gross} />
                 </div>
                 {l.modifiers && l.modifiers.length > 0 && <p className="text-sm text-fg-muted">{l.modifiers.map((m) => m.name).join(", ")}</p>}
-                {l.hsn && <p className="font-mono text-sm text-fg-muted">HSN/SAC {l.hsn}</p>}
+                {l.hsn && <p className="text-sm text-fg-muted">HSN/SAC {l.hsn}</p>}
                 {l.discount.minor > 0 && (
                   <p className="flex justify-between text-sm text-fg-muted">
                     Discount <Money amount={negate(l.discount)} />
@@ -90,7 +90,7 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
             {p.rounding && p.rounding.minor !== 0 && <Row label="Round off" amount={p.rounding} />}
           </div>
           <div className="mt-2 flex items-baseline justify-between border-t border-line-strong pt-2">
-            <span className="font-serif text-xl">Total</span>
+            <span className="font-title tracking-title text-xl">Total</span>
             <Money amount={roundedTotal(p)} variant="total" />
           </div>
         </>

@@ -24,6 +24,7 @@ import { tillPath } from "../shell/nav-logic";
 import { useTipPool } from "../tips/use-tips";
 import { ExportsPanel } from "./ExportsPanel";
 import { tipsAction, tipsLine } from "./zlist-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 const COLUMNS = 3;
 
@@ -170,7 +171,7 @@ function ReportRow({ z, on, onChoose }: { z: ZSummary; on: boolean; onChoose: (z
           type="button"
           aria-current={on ? "true" : undefined}
           onClick={() => onChoose(z)}
-          className="flex min-h-11 w-full items-center gap-3 rounded px-2 text-left leading-tight outline-offset-2 outline-focus focus-visible:outline-2"
+          className={cx("flex min-h-11 w-full items-center gap-3 rounded px-2 text-left leading-tight", focusButton)}
         >
           <span className="min-w-0">
             <span className="block text-base font-semibold">Z-report {z.number}</span>

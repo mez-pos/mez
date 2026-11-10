@@ -52,6 +52,7 @@ import { useWaiterFrame } from "./use-waiter-frame";
 import { WaiterOrderBar } from "../waiter/WaiterOrderBar";
 import { WaiterBack } from "./WaiterBack";
 import { WaiterNav } from "./WaiterNav";
+import { focusButton } from "../../../shared/ui/focus";
 
 export function TerminalShell({ children }: { children: ReactNode }) {
   const auth = useAuth();
@@ -138,7 +139,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
               aria-label={`${waiting} ${pillLabel(asking, paying, stray)}, waiting`}
               // A guest asking is mustard, the colour that asks; money on no bill is red (tokens.md).
               className={cx(
-                "inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2",
+                cx("inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base font-semibold", focusButton),
                 stray > 0 ? "bg-danger-tint text-danger" : "bg-highlight-tint text-highlight-text",
               )}
             >
@@ -152,7 +153,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setPrintOpen(true)}
               aria-label={`Print queue: ${failing} not printed`}
-              className="inline-flex min-h-tap items-center gap-2 rounded-button bg-danger-tint px-4 text-base font-semibold text-danger outline-offset-2 outline-focus focus-visible:outline-2"
+              className={cx("inline-flex min-h-tap items-center gap-2 rounded-button bg-danger-tint px-4 text-base font-semibold text-danger", focusButton)}
             >
               <PrinterIcon aria-hidden="true" size={18} />
               <span className={folded.pills}>Not printed</span>

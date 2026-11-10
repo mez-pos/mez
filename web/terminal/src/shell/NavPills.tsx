@@ -10,6 +10,7 @@ import { Link } from "wouter";
 import { folded } from "../../../shared/shell/bar-fit";
 import { cx } from "../../../shared/ui/cx";
 import type { NavId, NavItem } from "./nav-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 const icons: Record<NavId, LucideIcon> = {
   orders: LayoutGridIcon,
@@ -37,7 +38,7 @@ export function NavPills({ items, active, mayLeave }: NavPillsProps) {
         const Icon = icons[item.id];
         const pressed = item.id === active;
         const shape = cx(
-          "inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 xl:px-5",
+          cx("inline-flex min-h-tap items-center gap-2 rounded-button px-4 text-base xl:px-5", focusButton),
           folded.room,
           pressed ? "bg-accent font-semibold text-accent-fg" : "font-medium text-fg-2 hover:bg-sunken hover:text-fg",
         );

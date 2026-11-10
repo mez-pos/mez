@@ -40,6 +40,7 @@ import { BackupNote } from "./BackupNote";
 import { useGuardedLink } from "./leave-guard";
 import { visibleNav, type Section, type SectionId } from "./nav-logic";
 import { sectionCounts, type SectionCount } from "./section-counts";
+import { focusButton } from "../../../shared/ui/focus";
 
 // A Record over the ids, so a section added to NAV fails the build until it has an icon.
 const icons: Record<SectionId, LucideIcon> = {
@@ -103,7 +104,7 @@ export function SectionNav({ current, held, open, onClose, keysShown, onToggleKe
           type="button"
           aria-label="Close the menu"
           onClick={onClose}
-          className="mb-2 flex size-12 shrink-0 items-center justify-center self-end rounded outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 md:hidden"
+          className={cx("mb-2 flex size-12 shrink-0 items-center justify-center self-end rounded hover:bg-raised-high md:hidden", focusButton)}
         >
           <CloseIcon />
         </button>
@@ -134,7 +135,7 @@ export function SectionNav({ current, held, open, onClose, keysShown, onToggleKe
               title="Show the key beside each section (or press ?)"
               onClick={onToggleKeys}
               className={cx(
-                "hidden size-10 shrink-0 items-center justify-center rounded-button border text-base font-semibold outline-offset-2 outline-focus focus-visible:outline-2 md:flex",
+                cx("hidden size-10 shrink-0 items-center justify-center rounded-button border text-base font-semibold md:flex", focusButton),
                 keysShown ? "border-accent bg-accent text-accent-fg" : "border-line-strong bg-raised text-fg-2 hover:bg-raised-high",
               )}
             >
@@ -150,8 +151,7 @@ export function SectionNav({ current, held, open, onClose, keysShown, onToggleKe
 // 48px, and 44px on a screen 820px tall or less, where eleven entries and the
 // foot must fit under the bar: the back office's mouse-and-keyboard floor is
 // 40px (tokens.md, "Touch sizing").
-const entry =
-  "flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2 short:min-h-11";
+const entry = cx("flex min-h-tap items-center gap-3 whitespace-nowrap rounded px-4 text-base short:min-h-11", focusButton);
 
 const chips = {
   danger: "bg-chip-danger-bg text-chip-danger-fg",

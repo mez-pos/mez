@@ -27,6 +27,7 @@ import {
   type RoleForm,
   type StaffForm,
 } from "./people-logic";
+import { Checkbox } from "../../../shared/ui/Checkbox";
 
 /**
  * A modal form that saves, shows what it refused and closes on success. A
@@ -257,9 +258,7 @@ export function RoleModal({ role, held, onSave, onClose }: RoleModalProps) {
               const mine = held.includes(p);
               return (
                 <label key={p} className={`flex min-h-tap items-center gap-2.5 text-base ${mine ? "" : "text-fg-muted"}`}>
-                  <input
-                    type="checkbox"
-                    className="size-5"
+                  <Checkbox
                     checked={form.permissions.includes(p)}
                     disabled={!mine}
                     onChange={(e) => {

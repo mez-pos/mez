@@ -39,6 +39,7 @@ import {
   type ItemForm,
   type Problem,
 } from "./menu-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** The longest description the server takes, in characters (menus.MaxDescriptionLength). */
 const MAX_DESCRIPTION = 140;
@@ -291,7 +292,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 aria-pressed={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={cx(
-                  "min-h-10 rounded-tight px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2",
+                  cx("min-h-10 rounded-tight px-4 text-base", focusButton),
                   tab === t.id ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
                 )}
               >

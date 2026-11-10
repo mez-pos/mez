@@ -6,6 +6,7 @@ import { useId, type ReactNode } from "react";
 import { cx } from "../../shared/ui/cx";
 import { focusButton } from "../../shared/ui/focus";
 import { radioGroup } from "../../shared/ui/radio-group";
+import { Checkbox } from "../../shared/ui/Checkbox";
 
 /** The kit's one-line field (TECH-23, ADR-406). */
 export { inputClass } from "../../shared/ui/field";
@@ -115,14 +116,7 @@ export function CheckField({
   return (
     <div className="flex flex-col">
       <label htmlFor={id} className="flex min-h-tap cursor-pointer items-center gap-3 text-base">
-        <input
-          id={id}
-          type="checkbox"
-          className="size-6 shrink-0 accent-accent"
-          checked={checked}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.checked)}
-        />
+        <Checkbox id={id} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         {label}
       </label>
       {hint && <p className="ml-9 text-sm text-fg-muted">{hint}</p>}

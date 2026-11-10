@@ -10,6 +10,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { figures } from "./card-styles";
 import { choiceParts, timerText, voidWords, type ChoiceAlert } from "./kitchen-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
   line: KitchenTicketResponse["lines"][number];
@@ -73,7 +74,7 @@ export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps)
       onClick={() => {
         if (!disabled) onTap();
       }}
-      className={cx(row, "min-h-tap rounded-tight outline-offset-2 outline-focus focus-visible:outline-2", pending && "opacity-60")}
+      className={cx(row, cx("min-h-tap rounded-tight", focusButton), pending && "opacity-60")}
     >
       {body}
     </button>

@@ -17,6 +17,7 @@ import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { ScrollBox } from "../../../shared/ui/ScrollBox";
+import { Checkbox } from "../../../shared/ui/Checkbox";
 
 // The tables sit in the page's column and line up with its words: no inset at either end.
 const edge = "first:pl-0 last:pr-0";
@@ -159,13 +160,7 @@ function Choose({ shiftId, pool, staffList, commit }: ChooseProps) {
                     <td className={cx(cellClass, edge)}>
                       {/* A box ticked and the word, not an ink fill a row: Pool the tips is the screen's one ink (tokens.md, BO-41). */}
                       <label className="flex min-h-tap w-fit cursor-pointer items-center gap-2.5 text-base">
-                        <input
-                          type="checkbox"
-                          aria-label={`${r.name} in the pool`}
-                          className="size-5 shrink-0 accent-accent"
-                          checked={r.inPool}
-                          onChange={(e) => set(i, { inPool: e.target.checked })}
-                        />
+                        <Checkbox aria-label={`${r.name} in the pool`} checked={r.inPool} onChange={(e) => set(i, { inPool: e.target.checked })} />
                         <span aria-hidden="true" className={r.inPool ? "font-semibold" : "text-fg-muted"}>
                           {r.inPool ? "In" : "Out"}
                         </span>

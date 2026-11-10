@@ -17,6 +17,7 @@ import type { FloorAction } from "../floor/floor-logic";
 import { wordsOf } from "../register/order-messages";
 import { guestsText } from "../register/rail-logic";
 import { canPick, moveActions, moveLabel, moveTiles, pickTile, type MoveMode, type MoveTile } from "./move-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface MoveTableProps {
   floor: LiveFloorResponse;
@@ -125,7 +126,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
                 disabled={!pickable || busy}
                 onClick={() => setPicked(pickTile(mode, picked, tile))}
                 className={cx(
-                  "flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded border outline-offset-2 outline-focus focus-visible:outline-2",
+                  cx("flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded border", focusButton),
                   tileLook(tile, on),
                   !pickable && "opacity-60",
                 )}

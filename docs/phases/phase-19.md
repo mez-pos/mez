@@ -1574,7 +1574,7 @@ touches it builds that repository too.
         an h1 on Tables and the waiter's home; `focusButton` on the three.
         Walked by keyboard at 1366x768 on the back office, the till and
         the kitchen: each finding seen fixed.
-      - [ ] **23b8b - What the kit is spelled in (TECH-33 to TECH-37).** A
+      - [x] **23b8b - What the kit is spelled in (TECH-33 to TECH-37).** A
         field's edge at 3:1, its own value in `tokens.md` and `tokens.css`
         with its ADR (TECH-33); the five native checkboxes into the kit
         (TECH-34); the hand-written focus rings to `focusButton` and
@@ -1583,6 +1583,15 @@ touches it builds that repository too.
         (TECH-37, the machine's own). `make check` and `make build-web`
         pass with every class rendering; walked at 1366x768 and 390x844;
         not scored.
+        **Done 2026-11-10 (ADR-528).** `line-field` (#8F877A, #857D72 at
+        night, 3:1 on every ground, tested) on every field; the kit's
+        `Checkbox` for the six native boxes; 65 rings written by hand to
+        `focusButton` and `focusField`, ten deliberate variants left;
+        `attention`, `font-serif`, `font-mono`, `font-script` and
+        `shadow-action` out of the code with their aliases, the kit test
+        watching every folder, and the menu's search the kit's
+        `SearchField`; the detector's root config waives the Expo card,
+        its stale reasons put right. Walked at 1366x768 and 390x844.
       - [ ] **23b8c - The technical audit run again.** As 23b's, by a
         reviewer that did not make 23b8a or 23b8b, over all of `web/`:
         17 or more, its 2026-11-01 score. A finding that holds it below

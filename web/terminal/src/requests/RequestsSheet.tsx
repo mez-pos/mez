@@ -104,9 +104,9 @@ function RequestRow({ request, now, guests }: { request: GuestRequestResponse; n
   return (
     <li className="border-b border-line-soft py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-serif text-xl text-fg-heading">{heading.title}</p>
+        <p className="font-title tracking-title text-xl text-fg-heading">{heading.title}</p>
         <p className="text-sm text-fg-muted">
-          Waiting <span className="font-mono tabular-nums">{waited(request.placed_at, now)}</span>
+          Waiting <span className="tabular-nums">{waited(request.placed_at, now)}</span>
         </p>
       </div>
       {heading.note && <p className="mt-1 text-sm text-fg-2">{heading.note}</p>}
@@ -114,7 +114,7 @@ function RequestRow({ request, now, guests }: { request: GuestRequestResponse; n
         {request.lines.map((line, i) => (
           <li key={i} className="flex items-start justify-between gap-3 py-1 text-base">
             <span className="min-w-0">
-              <span className="font-mono tabular-nums">{line.qty}</span> × {line.name}
+              <span className="tabular-nums">{line.qty}</span> × {line.name}
               {choicesOf(line) && <span className="block text-sm text-fg-muted">{choicesOf(line)}</span>}
             </span>
             <Money amount={line.total} className="shrink-0" />
@@ -178,8 +178,8 @@ function PaidRow({ notice, now, guests, onTakePayment }: PaidRowProps) {
   return (
     <li className="border-b border-line-soft py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-serif text-xl text-fg-heading">Table {notice.table_name}</p>
-        <p className="font-mono text-sm tabular-nums text-fg-muted">{saidAgo(notice.told_at, now)}</p>
+        <p className="font-title tracking-title text-xl text-fg-heading">Table {notice.table_name}</p>
+        <p className="text-sm tabular-nums text-fg-muted">{saidAgo(notice.told_at, now)}</p>
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3 text-base font-semibold">
         <span>Says paid by UPI</span>
@@ -241,8 +241,8 @@ function UnappliedRow({ charge, now, guests }: { charge: UnappliedChargeResponse
   return (
     <li className="border-b border-danger/30 py-3 last:border-b-0">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-serif text-xl text-fg-heading">Table {charge.table_name}</p>
-        <p className="font-mono text-sm tabular-nums text-fg-2">{saidAgo(charge.at, now).replace(/^Said /, "")}</p>
+        <p className="font-title tracking-title text-xl text-fg-heading">Table {charge.table_name}</p>
+        <p className="text-sm tabular-nums text-fg-2">{saidAgo(charge.at, now).replace(/^Said /, "")}</p>
       </div>
       <div className="mt-1 flex items-baseline justify-between gap-3 text-base font-semibold">
         <span>Paid by {methodWord(charge.method)}</span>
@@ -250,7 +250,7 @@ function UnappliedRow({ charge, now, guests }: { charge: UnappliedChargeResponse
       </div>
       <p className="mt-1 text-base text-fg">{charge.problem}</p>
       <p className="mt-1 text-sm text-fg-2">
-        {gatewayName(charge.gateway)} payment <span className="font-mono break-all">{charge.reference || charge.gateway_id}</span>
+        {gatewayName(charge.gateway)} payment <span className="break-all">{charge.reference || charge.gateway_id}</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-tap-gap">
         <Button disabled={busy} onClick={() => say("refunded")}>

@@ -10,6 +10,7 @@ import { clockText } from "../../../shared/venue-text";
 import { useBackupStatus } from "../dashboard/use-dashboard";
 import { backupNote } from "./backup-note";
 import { useGuardedLink } from "./leave-guard";
+import { focusButton } from "../../../shared/ui/focus";
 
 const dots: Record<ChipTone, string> = {
   neutral: "text-chip-neutral-fg",
@@ -43,11 +44,7 @@ export function BackupNote({ onPick, className }: { onPick: () => void; classNam
         onPick();
         guarded(e, path);
       }}
-      className={cx(
-        "flex flex-col gap-0.5 rounded border px-3 py-2 text-sm outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
-        box,
-        className,
-      )}
+      className={cx(cx("flex flex-col gap-0.5 rounded border px-3 py-2 text-sm hover:bg-raised-high", focusButton), box, className)}
     >
       <span className="flex items-center gap-2 font-semibold">
         <span aria-hidden="true" className={cx("size-2 shrink-0 rounded-round bg-current", dots[note.tone])} />

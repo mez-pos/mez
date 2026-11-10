@@ -36,7 +36,7 @@
   .tap { display: inline-flex; align-items: center; justify-content: center; padding: 0 20px;
          border-radius: var(--radius-pill); font-size: var(--text-base); font-weight: 600; box-sizing: border-box; }
   .tap-min { height: var(--tap-min); min-width: var(--tap-min); background: var(--raised); border: 1px solid var(--line-strong); color: var(--fg); }
-  .tap-charge { height: var(--tap-charge); background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-action); }
+  .tap-charge { height: var(--tap-charge); background: var(--accent); color: var(--accent-fg); }
   .tap-charge:hover { background: var(--accent-hover); }
   .space { display: flex; align-items: center; gap: 12px; font-size: var(--text-sm); color: var(--fg-3); }
   .space i { display: block; height: 10px; background: var(--accent); }
@@ -80,7 +80,7 @@
   const typeScale = ["text-meta", "text-sm", "text-base", "text-lg", "text-xl", "text-title", "text-total", "text-number"];
   const spacing = [4, 8, 12, 16, 24, 32];
   const radii = ["radius-none", "radius-tight", "radius-button", "radius", "radius-sheet", "radius-pill"];
-  const shadows = ["shadow-rest", "shadow-card", "shadow-modal", "shadow-action"];
+  const shadows = ["shadow-rest", "shadow-card", "shadow-modal"];
   const chips = ["neutral", "success", "warning", "danger", "info"];
 
   const el = (tag, attrs = {}, ...kids) => {

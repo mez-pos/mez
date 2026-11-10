@@ -28,6 +28,7 @@ import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
 import { action, chipShape, figures } from "./card-styles";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** Where a ticket on the board stands: new, or being made. */
 type BoardStage = "fresh" | "preparing";
@@ -209,7 +210,10 @@ export const TicketCard = memo(function TicketCard({
               // The same box as the quiet chip it becomes, so seeing it moves nothing under a finger (KDS-3).
               className={cx(
                 chipShape,
-                "relative animate-pulse border border-highlight bg-highlight text-highlight-fg outline-offset-2 outline-focus after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 motion-reduce:animate-none",
+                cx(
+                  "relative animate-pulse border border-highlight bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-inset-y-3 motion-reduce:animate-none",
+                  focusButton,
+                ),
               )}
             >
               Changed

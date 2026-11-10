@@ -22,6 +22,7 @@ import { RangeButton, headPanel } from "./RangeButton";
 import { useReportRange } from "./report-range";
 import { everyWords } from "./sales-logic";
 import type { CsvFile } from "./use-csv-download";
+import { focusButton } from "../../../shared/ui/focus";
 
 const everys = Object.keys(everyWords) as ReportEvery[];
 
@@ -141,7 +142,7 @@ export function ExportMenu({ file, files, disabled }: ExportMenuProps) {
               key={f.path}
               type="button"
               onClick={pick(() => void file.download(f.path))}
-              className="flex min-h-10 w-full items-center rounded px-3 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+              className={cx("flex min-h-10 w-full items-center rounded px-3 text-left text-base hover:bg-raised-high", focusButton)}
             >
               {f.label}
             </button>

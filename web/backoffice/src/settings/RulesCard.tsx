@@ -19,6 +19,7 @@ import {
 } from "./rules-logic";
 import { SectionCard } from "./SectionCard";
 import { useSectionDraft } from "./use-section-draft";
+import { Checkbox } from "../../../shared/ui/Checkbox";
 
 export interface RulesCardProps {
   rules: RulesResponse;
@@ -82,12 +83,7 @@ export function RulesCard({ rules, onSave, onDirty }: RulesCardProps) {
             return (
               <li key={key} className="flex flex-wrap items-center gap-3">
                 <label className="flex min-h-tap w-36 cursor-pointer items-center gap-3 text-base">
-                  <input
-                    type="checkbox"
-                    className="size-6 shrink-0 accent-accent"
-                    checked={!day.closed}
-                    onChange={(e) => setDay(key, e.target.checked ? openDay(day) : { ...day, closed: true })}
-                  />
+                  <Checkbox checked={!day.closed} onChange={(e) => setDay(key, e.target.checked ? openDay(day) : { ...day, closed: true })} />
                   {label}
                 </label>
                 <input

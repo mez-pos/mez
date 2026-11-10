@@ -21,6 +21,7 @@ import { RetireConfirm } from "../RetireConfirm";
 import { scopeRows, type Scope } from "./browse-logic";
 import { moved, problemOf } from "./menu-logic";
 import type { MenuEditorApi } from "./use-menu-editor";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface CategoryRailProps {
   menu: MenuEditor;
@@ -35,11 +36,13 @@ interface CategoryRailProps {
 
 // A category's row, and Add a category under them: 44px, the back office's
 // list height (tokens.md), with a 15px label, the floor for anything pressed.
-const row = "flex min-h-11 w-full items-center gap-2 rounded px-3 py-1.5 text-left text-base outline-offset-2 outline-focus focus-visible:outline-2";
+const row = cx("flex min-h-11 w-full items-center gap-2 rounded px-3 py-1.5 text-left text-base", focusButton);
 // Add a category on one line where the rail is narrowest, 184px at 1024 and
 // 1280: a little less to each side and between, and no wrapping (BO-44).
-const addRow =
-  "mt-0.5 flex min-h-11 w-full items-center gap-1.5 whitespace-nowrap rounded px-2 py-1.5 text-left text-base font-semibold text-accent-text outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2";
+const addRow = cx(
+  "mt-0.5 flex min-h-11 w-full items-center gap-1.5 whitespace-nowrap rounded px-2 py-1.5 text-left text-base font-semibold text-accent-text hover:bg-raised-high",
+  focusButton,
+);
 
 export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onProblem }: CategoryRailProps) {
   const [confirmRetire, setConfirmRetire] = useState(false);

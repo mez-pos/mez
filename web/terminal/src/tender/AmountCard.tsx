@@ -11,6 +11,7 @@ import { cx } from "../../../shared/ui/cx";
 import type { NumKey } from "../../../shared/ui/numpad-keys";
 import { AmountField } from "./AmountField";
 import { quickShown } from "./tender-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface AmountCardProps {
   method: PaymentMethod;
@@ -35,8 +36,7 @@ interface AmountCardProps {
   onCustom: () => void;
 }
 
-const chip =
-  "flex min-h-tap flex-col items-center justify-center rounded-button border px-2 text-base leading-tight outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40";
+const chip = cx("flex min-h-tap flex-col items-center justify-center rounded-button border px-2 text-base leading-tight disabled:opacity-40", focusButton);
 const chipOn = "border-accent bg-accent-tint font-semibold text-accent-text";
 const chipOff = "border-line-strong bg-raised font-semibold hover:bg-raised-high";
 

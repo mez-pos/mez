@@ -40,7 +40,7 @@ export function CourseView({ order, courseName, ready, canFire, onFire }: Course
   if (groups.length === 0) {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-12 text-center">
-        <p className="font-serif text-xl text-fg-muted">No items yet</p>
+        <p className="font-title tracking-title text-xl text-fg-muted">No items yet</p>
         <p className="mt-1.5 text-sm text-fg-muted">Tap a dish to start the order</p>
       </div>
     );
@@ -50,7 +50,7 @@ export function CourseView({ order, courseName, ready, canFire, onFire }: Course
       {groups.map((group) => (
         <section key={group.course} aria-label={group.name} className="border-b border-line-soft py-3.5 last:border-b-0">
           <div className="flex items-center gap-3">
-            <h3 className="min-w-0 flex-1 truncate text-base font-bold text-attention-text">{group.name}</h3>
+            <h3 className="min-w-0 flex-1 truncate text-base font-bold text-fg">{group.name}</h3>
             <span className={cx("inline-flex min-h-7 items-center rounded-pill px-3 text-sm font-bold", states[group.state].chip)}>
               {states[group.state].word}
             </span>
@@ -58,7 +58,7 @@ export function CourseView({ order, courseName, ready, canFire, onFire }: Course
           <ul className="mt-2 grid gap-1.5">
             {group.lines.map((line) => (
               <li key={line.id} className="flex items-baseline gap-3 text-base">
-                <span className="w-7 shrink-0 font-mono font-bold tabular-nums text-fg-muted">{line.qty}×</span>
+                <span className="w-7 shrink-0 font-bold tabular-nums text-fg-muted">{line.qty}×</span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{line.name}</span>
                 <span className="shrink-0 text-sm text-fg-muted">{lineState(line, ready.has(line.id), served.has(line.id))}</span>
               </li>

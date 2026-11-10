@@ -12,6 +12,7 @@ import { Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import { choiceKinds, groupProblemOf, newChoice, toGroupInput, type ChoiceForm, type GroupForm, type GroupProblem } from "./group-logic";
 import { moved } from "./menu-logic";
+import { Checkbox } from "../../../shared/ui/Checkbox";
 
 // A field with a width of its own in a choice's row: the name takes what is left, so the name, the price
 // and the kind hold one row (inputClass fills its row, and the row's width would lose to it).
@@ -155,7 +156,7 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
               </div>
               <div className="flex flex-wrap items-center gap-tap-gap">
                 <label className="flex min-h-tap flex-1 items-center gap-2 text-sm">
-                  <input type="checkbox" className="size-5" checked={c.isDefault} onChange={(e) => setChoice(i, { isDefault: e.target.checked })} />
+                  <Checkbox checked={c.isDefault} onChange={(e) => setChoice(i, { isDefault: e.target.checked })} />
                   Picked to start
                 </label>
                 <Button aria-label={`Move choice ${i + 1} up`} disabled={i === 0} onClick={() => moveChoice(i, -1)}>

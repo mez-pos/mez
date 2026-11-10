@@ -17,10 +17,10 @@
  * Two surfaces: "paper" is ink on a warm neutral, every screen but one;
  * "ink" is night, the kitchen display.
  *
- * Roles from the first language keep their names so no call site breaks
- * (tokens.md, "From the old roles"): `accent` is ink now, `attention` points
- * at the ink roles until each screen drops it, `font-serif`, `font-mono` and
- * `font-script` are Geist.
+ * Roles from the first language keep their names where they still mean
+ * something (tokens.md, "From the old roles"): `accent` is ink now. The
+ * retired ones, `attention` and the faces `font-serif`, `font-mono` and
+ * `font-script`, are gone with their last call sites (TECH-36, ADR-528).
  */
 
 /* No faces here: each app imports its own before this file, fonts/fonts.css
@@ -70,6 +70,7 @@
   --rule: #e6e1d8;
   --rule-soft: #eeeae3;
   --rule-strong: #d3ccc0;
+  --rule-field: #8f877a; /* a field's edge: 3:1 on white, the page and the well (TECH-33) */
 
   /* Mustard asks. Text on the solid fill is ink: white is 2.1:1, #6b4800 3.9:1. */
   --mustard: #e7a83a;
@@ -103,6 +104,7 @@
   --night-rule: #3a3530;
   --night-rule-soft: #302c28;
   --night-rule-strong: #4d4740;
+  --night-rule-field: #857d72; /* a field's edge at night: 3:1 on the ticket and its hover */
   /* A state at night: its text, the band a card's head takes, the 4px rule above it */
   --night-mustard-text: #edb54f;
   --night-mustard-band: #3d3018;
@@ -121,10 +123,6 @@
   --font-sans: "Geist", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu",
     "Noto Sans Malayalam", "Segoe UI", system-ui, sans-serif;
   --font-receipt: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  /* Retired faces, kept as names so their call sites still render (tokens.md). */
-  --font-serif: var(--font-sans);
-  --font-mono: var(--font-sans);
-  --font-script: var(--font-sans);
 
   /* The device's text size (Task 22a): Compact 0.93, Regular 1, Large 1.12.
      Every size is max(floor, size x scale), so a label never falls below
@@ -152,7 +150,7 @@
   --text-display: calc(clamp(40px, 1rem + 3vmin, 48px) * var(--text-scale));
   --text-hero: var(--text-display); /* retired with the login poster (Task 21) */
   --tracking-meta: 0.06em;
-  --tracking-serif: -0.01em; /* a title's tracking, now Geist at 650 */
+  --tracking-title: -0.01em; /* a title's tracking, `tracking-title`, beside `font-title` at 650 */
 
   /* Touch */
   --tap-min: 48px;
@@ -223,6 +221,7 @@
   --line: var(--rule);
   --line-soft: var(--rule-soft);
   --line-strong: var(--rule-strong);
+  --line-field: var(--rule-field);
   /* One focus ring for buttons and fields alike (ADR-403): blue on paper. */
   --focus-ring: var(--blue);
 
@@ -232,13 +231,6 @@
   --accent-fg: var(--white);
   --accent-text: var(--ink);
   --accent-tint: var(--stone-selected);
-
-  /* Retired (terracotta): pointed at the ink roles until each screen drops it. */
-  --attention: var(--ink);
-  --attention-hover: var(--ink-hover);
-  --attention-fg: var(--white);
-  --attention-text: var(--ink);
-  --attention-tint: var(--stone-well);
 
   /* Mustard asks. */
   --highlight: var(--mustard);
@@ -300,7 +292,6 @@
   --shadow-rest: 0 0 #0000;
   --shadow-card: var(--e-card);
   --shadow-modal: var(--e-modal);
-  --shadow-action: 0 0 #0000;
   --shadow-edge: var(--e-edge);
 
   background: var(--canvas);
@@ -329,6 +320,7 @@
   --line: var(--night-rule);
   --line-soft: var(--night-rule-soft);
   --line-strong: var(--night-rule-strong);
+  --line-field: var(--night-rule-field);
   /* Focus at night is mustard. */
   --focus-ring: var(--mustard);
 
@@ -337,12 +329,6 @@
   --accent-fg: var(--ink);
   --accent-text: var(--night-text);
   --accent-tint: var(--night-selected);
-
-  --attention: var(--night-text);
-  --attention-hover: var(--white);
-  --attention-fg: var(--ink);
-  --attention-text: var(--night-text);
-  --attention-tint: var(--night-well);
 
   --highlight: var(--mustard);
   --highlight-fg: var(--ink);
@@ -400,7 +386,6 @@
   --shadow-rest: 0 0 #0000;
   --shadow-card: 0 0 #0000;
   --shadow-modal: var(--e-night-modal);
-  --shadow-action: 0 0 #0000;
   --shadow-edge: var(--e-night-edge);
 
   background: var(--canvas);
@@ -422,17 +407,6 @@
 [data-surface]:not(:root),
 :root[data-surface] > body {
   font-size: var(--text-base);
-}
-
-/* A title is a weight, not a face (ADR-425): the retired serif class sets
-   Geist at 650 in the text's own ink. In the base layer, so a colour or
-   weight utility on the same element still wins. */
-@layer base {
-  .font-serif {
-    color: var(--fg-heading);
-    font-weight: 650;
-    letter-spacing: var(--tracking-serif);
-  }
 }
 
 /* ::backdrop inherits nothing in browsers before 2024, so the fallback is

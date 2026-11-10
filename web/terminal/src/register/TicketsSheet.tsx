@@ -13,6 +13,7 @@ import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
 import { failureOf } from "./order-messages";
 import { elapsed, ticketLabel } from "./ticket-time";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface TicketsSheetProps {
   open: OpenTicketsResponse | undefined;
@@ -81,7 +82,7 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                     onClick={() => void pick(t)}
                     className={cx(
                       "grid min-h-tap w-full grid-cols-[1fr_auto] items-center gap-3 rounded border px-4 py-3 text-left",
-                      "outline-offset-2 outline-focus focus-visible:outline-2",
+                      focusButton,
                       here ? "border-accent bg-accent-tint text-accent-text" : "border-line bg-raised hover:bg-raised-high",
                     )}
                   >
@@ -106,7 +107,7 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                       <Money amount={t.total} />
                       <span className="flex items-center gap-2">
                         {time.late && <StatusChip status={{ kind: "kitchen", status: "late" }} />}
-                        <span className={cx("font-mono text-sm tabular-nums", time.late ? "text-attention-text" : "text-fg-muted")}>{time.text}</span>
+                        <span className={cx("text-sm tabular-nums", time.late ? "text-fg" : "text-fg-muted")}>{time.text}</span>
                       </span>
                     </span>
                   </button>

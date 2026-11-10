@@ -21,6 +21,8 @@ import { KitchenBoard } from "./KitchenBoard";
 import { ExpoBoard } from "./ExpoBoard";
 import { readStationKind, topicsFor, writeStationKind } from "./expo-logic";
 import { Button } from "../../../shared/ui/Button";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface KitchenAppProps {
   /** The station this device shows, or null until one is chosen. */
@@ -92,7 +94,7 @@ export function StationBoard({ station, onStation, signedIn, onListenAgain }: St
 
   return (
     <main className="flex min-h-screen flex-col gap-8 bg-canvas px-8 py-10 text-fg">
-      <h1 className="font-serif text-display">Which station is this?</h1>
+      <h1 className="font-title tracking-title text-display">Which station is this?</h1>
       {previous && (
         <Button className="w-fit" onClick={() => onStation(previous.code, previous.kind)}>
           <ArrowLeftIcon aria-hidden="true" size={18} />
@@ -112,7 +114,10 @@ export function StationBoard({ station, onStation, signedIn, onListenAgain }: St
             key={s.code}
             type="button"
             onClick={() => onStation(s.code, s.kind)}
-            className="min-h-24 rounded-card border-2 border-line-strong bg-raised px-6 text-left font-serif text-display shadow-card outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+            className={cx(
+              "min-h-24 rounded-card border-2 border-line-strong bg-raised px-6 text-left font-title tracking-title text-display shadow-card hover:bg-raised-high",
+              focusButton,
+            )}
           >
             {s.name}
           </button>

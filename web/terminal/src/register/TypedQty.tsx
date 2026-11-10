@@ -2,6 +2,8 @@
 // ADR-436): "3 ×  Tap a dish", in ink at the foot of the menu, over the
 // tiles, so the grid never moves. Escape or its × drops it.
 import { CloseIcon } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface TypedQtyProps {
   qty: number | null;
@@ -20,7 +22,7 @@ export function TypedQty({ qty, onClear }: TypedQtyProps) {
             type="button"
             aria-label="Drop the quantity"
             onClick={onClear}
-            className="flex size-tap items-center justify-center rounded-round outline-offset-2 outline-focus hover:bg-accent-hover focus-visible:outline-2"
+            className={cx("flex size-tap items-center justify-center rounded-round hover:bg-accent-hover", focusButton)}
           >
             <CloseIcon />
           </button>

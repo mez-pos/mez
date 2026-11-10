@@ -26,6 +26,7 @@ import { OrderTotals } from "./OrderTotals";
 import { amountOwed, itemsText, payNote } from "./rail-logic";
 import type { SendPlan } from "./send-logic";
 import { sendLabel, settlePlan } from "./send-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface RailFooterProps {
   order: OrderResponse | undefined;
@@ -204,7 +205,10 @@ function OrderButton({ summary, order, currency }: { summary: RailSummary; order
       onClick={summary.onOpen}
       aria-haspopup="dialog"
       aria-expanded={summary.open}
-      className="flex min-h-charge min-w-0 flex-1 items-center gap-3 rounded-button border border-line bg-raised px-4 text-left outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+      className={cx(
+        "flex min-h-charge min-w-0 flex-1 items-center gap-3 rounded-button border border-line bg-raised px-4 text-left hover:bg-raised-high",
+        focusButton,
+      )}
     >
       <span className="min-w-0 flex-1 leading-tight">
         <span className="sr-only">Open the order: </span>

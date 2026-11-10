@@ -18,7 +18,7 @@ export function SectionGate({ id, children }: { id: SectionId; children: ReactNo
     <Card padding="lg" className="max-w-prose">
       <h1 className="font-title text-title leading-tight">That is not yours to open</h1>
       <p className="mt-2 text-base text-fg-2">
-        {s.label} needs the permission <span className="font-mono">{s.needs}</span>. Ask the owner to add it to your role.
+        {s.label} needs the permission <span>{s.needs}</span>. Ask the owner to add it to your role.
       </p>
       <Button className="mt-4" onClick={() => navigate("/")}>
         Back to the dashboard

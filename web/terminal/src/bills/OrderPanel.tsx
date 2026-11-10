@@ -117,7 +117,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 xl:p-5 2xl:p-6">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="wrap-break-word font-serif text-xl 2xl:text-total">{invoice?.invoice_no ?? ticketName(order, timezone)}</h2>
+            <h2 className="wrap-break-word font-title tracking-title text-xl 2xl:text-total">{invoice?.invoice_no ?? ticketName(order, timezone)}</h2>
             <p className="mt-1 text-sm text-fg-muted">
               {whereText(order, names, pickupCode)} · {timeText(order.closed_at ?? order.opened_at, new Date())}
             </p>
@@ -137,7 +137,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
             className={cx("mt-5 rounded-card border p-4 text-center", kitchen.ready ? "border-line bg-accent-tint" : "border-line bg-raised")}
           >
             <p className="text-meta font-bold uppercase text-fg-muted">Call out</p>
-            <p className="mt-1 font-mono text-display font-bold tracking-[.16em] text-accent-text">{pickupCode}</p>
+            <p className="mt-1 text-display font-bold tracking-[.16em] text-accent-text">{pickupCode}</p>
             <p role="status" className="mt-1 text-base font-semibold">
               {kitchen.label}
             </p>
@@ -156,7 +156,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
         <ul>
           {order.lines.map((l) => (
             <li key={l.id} className="flex items-start gap-3 border-b border-line-soft py-2.5 text-base">
-              <span className="min-w-6 font-mono font-bold text-fg-muted">{l.qty}×</span>
+              <span className="min-w-6 font-bold text-fg-muted">{l.qty}×</span>
               <span className="min-w-0 flex-1">
                 <span className={cx("font-semibold", l.status === "voided" && "text-fg-muted line-through")}>{l.name}</span>
                 {l.modifiers && l.modifiers.length > 0 && <span className="block text-sm text-fg-muted">{l.modifiers.map((m) => m.name).join(", ")}</span>}
@@ -182,7 +182,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           {totals.tips.minor > 0 && <Row label="Tip" amount={totals.tips} />}
           <div aria-hidden="true" className="my-1 h-px bg-line" />
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-xl">{owed ? "Amount due" : "Paid"}</span>
+            <span className="font-title tracking-title text-xl">{owed ? "Amount due" : "Paid"}</span>
             <Money amount={owed ? totals.balance_due : totals.net_paid} variant="heading" className="2xl:text-total" />
           </div>
         </div>
@@ -196,7 +196,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex min-w-0 flex-wrap items-center gap-2">
                       {methodNames[t.method]}
-                      {t.reference && <span className="font-mono text-sm text-fg-muted">{t.reference}</span>}
+                      {t.reference && <span className="text-sm text-fg-muted">{t.reference}</span>}
                       {t.status !== "captured" && <StatusChip status={{ kind: "payment", status: t.status }} />}
                     </span>
                     <Money amount={t.amount} />
@@ -220,7 +220,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
               {order.credits.map((c) => (
                 <li key={c.seq} className="flex items-baseline justify-between gap-3 border-b border-line-soft py-2">
                   <span className="min-w-0">
-                    <span className="block font-mono text-base">{c.credit_no}</span>
+                    <span className="block text-base">{c.credit_no}</span>
                     <span className="text-sm text-fg-muted">{refundReasonText(c.reason)}</span>
                   </span>
                   <Money amount={negate(c.total)} tone="danger" />

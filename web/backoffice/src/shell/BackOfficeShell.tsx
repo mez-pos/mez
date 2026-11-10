@@ -31,6 +31,7 @@ import { barClock } from "../../../shared/venue-text";
 import { LeaveGuardProvider, useLeave } from "./leave-guard";
 import { chord, sectionForPath, tillPath, type ChordState } from "./nav-logic";
 import { SectionNav, sectionNavId } from "./SectionNav";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** The signed-in staff member's permissions; none while not signed in. */
 export function usePermissions(): readonly Permission[] {
@@ -82,7 +83,7 @@ function Frame({ children }: { children: ReactNode }) {
           aria-expanded={navOpen}
           aria-controls={sectionNavId}
           onClick={() => setNavOpen((o) => !o)}
-          className="flex size-12 shrink-0 items-center justify-center rounded outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 md:hidden"
+          className={cx("flex size-12 shrink-0 items-center justify-center rounded hover:bg-raised-high md:hidden", focusButton)}
         >
           <MenuIcon aria-hidden="true" size={24} />
         </button>
@@ -99,7 +100,10 @@ function Frame({ children }: { children: ReactNode }) {
           {till && (
             <a
               href={till}
-              className="inline-flex min-h-tap items-center gap-2 rounded-pill border border-line-strong bg-raised px-4 text-base font-semibold outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+              className={cx(
+                "inline-flex min-h-tap items-center gap-2 rounded-pill border border-line-strong bg-raised px-4 text-base font-semibold hover:bg-raised-high",
+                focusButton,
+              )}
             >
               <MonitorIcon aria-hidden="true" size={18} />
               <span className="hidden sm:inline">Till</span>
@@ -223,10 +227,10 @@ function VenueClock() {
   return (
     <>
       {/* Words, not a pill with a calendar: drawn as the range button is, it read as a control (BO-40). */}
-      <span title={bar.label} className="hidden font-mono text-sm font-semibold tabular-nums text-fg-2 lg:inline">
+      <span title={bar.label} className="hidden text-sm font-semibold tabular-nums text-fg-2 lg:inline">
         {bar.text}
       </span>
-      <span title={bar.label} className="font-mono text-sm font-semibold tabular-nums lg:hidden">
+      <span title={bar.label} className="text-sm font-semibold tabular-nums lg:hidden">
         <span className="sr-only">Trading day </span>
         {bar.short}
       </span>

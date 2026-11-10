@@ -9,6 +9,7 @@
 import { BookmarkIcon, ClockIcon, EllipsisIcon, ListOrderedIcon, PercentIcon, ReceiptTextIcon, FlameIcon, WalletIcon, type LucideIcon } from "lucide-react";
 import { cx } from "../../../shared/ui/cx";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
+import { focusButton } from "../../../shared/ui/focus";
 
 export interface MoreActionsProps {
   /** Open orders at the venue, this one included. */
@@ -52,7 +53,7 @@ export function MoreActions(props: MoreActionsProps) {
         aria-controls={panelId}
         onClick={toggle}
         className={cx(
-          "relative flex size-tap items-center justify-center rounded-button border border-line-strong outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          cx("relative flex size-tap items-center justify-center rounded-button border border-line-strong hover:bg-raised-high", focusButton),
           open && "bg-raised-high",
         )}
       >
@@ -129,14 +130,17 @@ export function ActionItem({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-tap w-full items-center gap-3 rounded px-4 py-2 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 disabled:hover:bg-transparent"
+      className={cx(
+        "flex min-h-tap w-full items-center gap-3 rounded px-4 py-2 text-left text-base hover:bg-raised-high disabled:hover:bg-transparent",
+        focusButton,
+      )}
     >
       <Icon aria-hidden="true" size={18} className={disabled ? "opacity-40" : undefined} />
       <span className="flex-1">
         <span className={disabled ? "block opacity-40" : "block"}>{label}</span>
         {disabled && hint && <span className="block text-sm text-fg-muted">{hint}</span>}
       </span>
-      {detail && <span className="font-mono text-sm tabular-nums text-fg-muted">{detail}</span>}
+      {detail && <span className="text-sm tabular-nums text-fg-muted">{detail}</span>}
     </button>
   );
 }

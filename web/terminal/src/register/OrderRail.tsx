@@ -50,6 +50,7 @@ import { heldBack, readyLines, sendPlan as planFor } from "./send-logic";
 import { chargeBlock as blockFor, chargeLabel as labelFor } from "../tender/tender-logic";
 import type { Ticket } from "./use-ticket";
 import type { DiscountResponse, ServiceType } from "../../../shared/api-types";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface OrderRailProps {
   ticket: Ticket;
@@ -249,8 +250,8 @@ export function OrderRail(props: OrderRailProps) {
               aria-controls={tabIds(tabsId, id).panel}
               onClick={() => setTab(id)}
               className={cx(
-                "min-h-tap border-b-3 text-base outline-offset-2 outline-focus focus-visible:outline-2",
-                tab === id ? "border-attention font-bold text-attention-text" : "border-transparent text-fg-muted hover:text-fg",
+                cx("min-h-tap border-b-3 text-base", focusButton),
+                tab === id ? "border-accent font-bold text-fg" : "border-transparent text-fg-muted hover:text-fg",
               )}
             >
               {label}

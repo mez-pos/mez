@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b8a: What the kit does**, 2026-11-10 (ADR-527): 23b8
+split in three; TECH-32, TECH-38, TECH-11, TECH-27, TECH-31 and BO-46
+fixed. A dialog taken away open gives the focus back, and a form dialog
+opens on its first field, not the close X (`useDialog`, every dialog in
+the three apps); the kitchen's Start keeps the focus on its card; the
+connection's live region says its word, not a countdown each second; the
+three tab lists are tabs (`tabList`), Tables and the waiter's home have
+an h1; three browser rings are the kit's. Walked by keyboard at 1366x768;
+not scored.
+
 **Phase 19, Task 23b7b: The back office walked and scored again**,
 2026-11-10 (ADR-526): **30/40 Good**, from 29, level with the back
 office's 2026-11-01 30, so it no longer holds the phase open; 23b7 is

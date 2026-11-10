@@ -13,6 +13,7 @@ import { keyFromKeyboard } from "../../../shared/ui/numpad-keys";
 import { cx } from "../../../shared/ui/cx";
 import { useStaffList } from "../../../shared/use-staff-list";
 import { approvalFailure } from "./order-messages";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface ApprovalSheetProps {
   title: string;
@@ -186,7 +187,7 @@ function Approver({ approver, onChoose, pin, onKey, disabled }: ApproverProps) {
               onClick={() => onChoose(s)}
               className={cx(
                 "min-h-tap w-full rounded border px-4 text-left text-base",
-                "outline-offset-2 outline-focus focus-visible:outline-2",
+                focusButton,
                 chosen?.id === s.id ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
               )}
             >

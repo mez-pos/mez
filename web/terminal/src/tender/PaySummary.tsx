@@ -19,6 +19,7 @@ import { ticketName } from "../bills/orders-logic";
 import { OrderTotals } from "../register/OrderTotals";
 import { guestsText, itemsText, serviceLabels } from "../register/rail-logic";
 import { methodNames } from "./tender-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface PaySummaryProps {
   order: OrderResponse;
@@ -49,7 +50,7 @@ function SummaryColumn({ order, title, busy, onDiscount, onNote, onBack }: PaySu
           Back to order
         </Button>
         <div className="mt-5 flex items-center gap-3 short:mt-3">
-          <h1 className="min-w-0 truncate font-serif text-total leading-tight">{title}</h1>
+          <h1 className="min-w-0 truncate font-title tracking-title text-total leading-tight">{title}</h1>
           {/* An order with no table is headed by how it is served: no need to say it twice. */}
           {title !== serviceLabels[order.service] && (
             <span className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill bg-sunken px-3 text-sm font-semibold">
@@ -106,7 +107,10 @@ function SummaryStrip({ order, title, busy, onDiscount, onNote, onBack }: PaySum
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-tap shrink-0 items-center gap-2 rounded-button border border-line bg-raised px-4 text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+          className={cx(
+            "flex min-h-tap shrink-0 items-center gap-2 rounded-button border border-line bg-raised px-4 text-base hover:bg-raised-high",
+            focusButton,
+          )}
         >
           {/* Heard as "Order: 2 items, ₹200.00": what it opens, then what it says. */}
           <span className="sr-only">Order: </span>
@@ -145,7 +149,7 @@ function Lines({ order }: { order: OrderResponse }) {
               )}
               {line.status === "comped" && <span className="block text-sm text-fg-muted">Comped</span>}
             </span>
-            <span className="font-mono text-base tabular-nums text-fg-2">×{line.qty}</span>
+            <span className="text-base tabular-nums text-fg-2">×{line.qty}</span>
             <Money amount={line.gross} className={cx("min-w-18 font-semibold", line.status === "active" ? "text-fg-heading" : "text-fg-muted")} />
           </li>
         ))}
@@ -169,7 +173,10 @@ function Changes({ busy, onDiscount, onNote }: Pick<PaySummaryProps, "busy" | "o
           type="button"
           disabled={busy}
           onClick={onNote}
-          className="flex min-h-tap w-full items-center gap-2.5 rounded-pill bg-raised-high px-5 text-left text-base text-fg-muted outline-offset-2 outline-focus hover:bg-sunken focus-visible:outline-2 disabled:opacity-40"
+          className={cx(
+            "flex min-h-tap w-full items-center gap-2.5 rounded-pill bg-raised-high px-5 text-left text-base text-fg-muted hover:bg-sunken disabled:opacity-40",
+            focusButton,
+          )}
         >
           <FileTextIcon aria-hidden="true" size={17} />
           Add order note
@@ -203,7 +210,7 @@ function PaymentRow({ tender }: { tender: TenderResponse }) {
       <div className="flex justify-between gap-3 text-sm text-fg-muted">
         <span className="min-w-0 truncate">
           Paid · {methodNames[tender.method]}
-          {tender.reference && <span className="font-mono"> · {tender.reference}</span>}
+          {tender.reference && <span> · {tender.reference}</span>}
         </span>
         <Money amount={tender.amount} />
       </div>

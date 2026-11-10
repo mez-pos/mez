@@ -14,6 +14,7 @@ import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { humanise } from "../../../shared/ui/timeline-entries";
 import { amountOwed, itemsText, summaryTax, taxRows } from "./rail-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface OrderTotalsProps {
   order: OrderResponse | undefined;
@@ -97,7 +98,7 @@ function Summary({ items, tax, open, onToggle, children }: SummaryProps) {
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex min-h-tap w-full items-center justify-between gap-2 rounded text-left text-fg-2 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+        className={cx("flex min-h-tap w-full items-center justify-between gap-2 rounded text-left text-fg-2 hover:bg-raised-high", focusButton)}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate">
@@ -130,7 +131,7 @@ function TotalRow({ label, amount, tone = "default", onRemove, className }: Tota
           type="button"
           aria-label={`Remove ${label}`}
           onClick={onRemove}
-          className="flex size-tap shrink-0 items-center justify-center rounded-round outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+          className={cx("flex size-tap shrink-0 items-center justify-center rounded-round hover:bg-raised-high", focusButton)}
         >
           <XIcon aria-hidden="true" size={16} />
         </button>

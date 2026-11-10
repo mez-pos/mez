@@ -7,6 +7,8 @@ import { useState } from "react";
 import { Sheet } from "../../../shared/ui";
 import { timeText } from "./orders-logic";
 import type { TicketChoice } from "./ticket-logic";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface ReprintTicketSheetProps {
   choices: readonly TicketChoice[];
@@ -45,7 +47,10 @@ export function ReprintTicketSheet({ choices, reprint, onPrinted, onClose }: Rep
                 type="button"
                 disabled={busy !== null}
                 onClick={() => pick(c)}
-                className="flex min-h-charge w-full items-center justify-between gap-3 rounded border border-line-strong bg-raised px-4 py-2 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 disabled:opacity-40"
+                className={cx(
+                  "flex min-h-charge w-full items-center justify-between gap-3 rounded border border-line-strong bg-raised px-4 py-2 text-left text-base hover:bg-raised-high disabled:opacity-40",
+                  focusButton,
+                )}
               >
                 <span className="min-w-0">
                   <span className="block font-semibold">

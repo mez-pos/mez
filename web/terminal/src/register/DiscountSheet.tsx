@@ -11,6 +11,7 @@ import { percent } from "../../../shared/ui/timeline-entries";
 import { discountProblem, discountReasons, discountRequest, type DiscountEntry } from "./cart-logic";
 import { ReasonPicker } from "./ReasonPicker";
 import { radioGroup } from "../../../shared/ui/radio-group";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface DiscountSheetProps {
   /** A line, by id and name, or the whole order. */
@@ -55,7 +56,7 @@ export function DiscountSheet({ target, worth, onSubmit, onClose }: DiscountShee
               }}
               className={cx(
                 "min-h-tap rounded border px-4 text-base",
-                "outline-offset-2 outline-focus focus-visible:outline-2",
+                focusButton,
                 kind === k ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
               )}
             >
@@ -67,7 +68,7 @@ export function DiscountSheet({ target, worth, onSubmit, onClose }: DiscountShee
           <span className="text-sm text-fg-muted">
             Off <Money amount={worth} />
           </span>
-          <span className="font-mono text-xl tabular-nums" aria-live="polite">
+          <span className="text-xl tabular-nums" aria-live="polite">
             {kind === "pct" ? percent(value) : <Money amount={{ minor: value, currency: worth.currency }} />}
           </span>
         </div>

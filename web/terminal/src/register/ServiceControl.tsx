@@ -10,6 +10,7 @@ import { useId } from "react";
 import type { ServiceType } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { serviceLabels } from "./rail-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 const options: readonly { value: ServiceType; icon: LucideIcon }[] = [
   { value: "dine_in", icon: UtensilsIcon },
@@ -43,7 +44,7 @@ export function ServiceControl({ value, locked, onChange }: ServiceControlProps)
             aria-describedby={shut ? reasonId : undefined}
             onClick={() => onChange(option)}
             className={cx(
-              "flex min-h-tap flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-1.5 text-base outline-offset-2 outline-focus focus-visible:outline-2 2xl:px-2",
+              cx("flex min-h-tap flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill px-1.5 text-base 2xl:px-2", focusButton),
               on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high disabled:opacity-40 disabled:hover:bg-transparent",
             )}
           >

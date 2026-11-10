@@ -10,6 +10,7 @@ import { initials, roleText } from "../auth/format";
 import { cx } from "../ui/cx";
 import { folded } from "./bar-fit";
 import { useDisclosure } from "./use-disclosure";
+import { focusButton } from "../ui/focus";
 
 export interface ProfileAction {
   icon: LucideIcon;
@@ -42,7 +43,7 @@ export function ProfileMenu({ name, role, actions, compact = false }: ProfileMen
         onClick={toggle}
         aria-label={compact ? `${name}, ${roleText(role)}` : undefined}
         className={cx(
-          "flex min-h-tap shrink-0 items-center gap-2.5 rounded-button border border-line pl-1 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2",
+          cx("flex min-h-tap shrink-0 items-center gap-2.5 rounded-button border border-line pl-1 hover:bg-raised-high", focusButton),
           compact ? "pr-1 sm:pr-3" : "pr-3 fit-profile:pr-1",
         )}
       >
@@ -87,7 +88,7 @@ function Item({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string;
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-tap w-full items-center gap-3 rounded px-4 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+      className={cx("flex min-h-tap w-full items-center gap-3 rounded px-4 text-left text-base hover:bg-raised-high", focusButton)}
     >
       <Icon aria-hidden="true" size={18} />
       {label}

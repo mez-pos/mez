@@ -8,6 +8,7 @@ import { cx } from "../../../shared/ui/cx";
 import { Choice, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import { costMeasures, emptyItemForm, itemFormFrom, problemOf, toItemInput, units, type ItemForm, type Problem } from "./stock-logic";
+import { Checkbox } from "../../../shared/ui/Checkbox";
 
 interface StockItemModalProps {
   /** Null to add one. */
@@ -93,7 +94,7 @@ export function StockItemModal({ item, currency, onSave, onCorrect, onSetActive,
         )}
       </Field>
       <label className="flex min-h-tap items-center gap-2.5 text-base">
-        <input type="checkbox" className="size-5" checked={form.countAtClose} onChange={(e) => set({ countAtClose: e.target.checked })} />
+        <Checkbox checked={form.countAtClose} onChange={(e) => set({ countAtClose: e.target.checked })} />
         <span>
           Count at close
           <span className="block text-sm text-fg-muted">Counted, blind, on the terminal as each shift closes.</span>

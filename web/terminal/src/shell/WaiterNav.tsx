@@ -12,6 +12,7 @@ import { cx } from "../../../shared/ui/cx";
 import { waiterNav, type WaiterNavId } from "./nav-logic";
 import { route } from "./routes";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
+import { focusButton } from "../../../shared/ui/focus";
 
 const icons: Record<Exclude<WaiterNavId, "more">, LucideIcon> = {
   home: HouseIcon,
@@ -21,7 +22,7 @@ const icons: Record<Exclude<WaiterNavId, "more">, LucideIcon> = {
 
 const tile = (pressed: boolean) =>
   cx(
-    "flex h-15 w-20 flex-col items-center justify-center gap-0.5 rounded text-base outline-offset-2 outline-focus focus-visible:outline-2 xl:w-24",
+    cx("flex h-15 w-20 flex-col items-center justify-center gap-0.5 rounded text-base xl:w-24", focusButton),
     pressed ? "bg-accent font-bold text-accent-fg" : "font-medium text-fg hover:bg-raised-high",
   );
 
@@ -32,8 +33,7 @@ interface WaiterNavProps {
 
 export function WaiterNav({ active, onPrintQueue }: WaiterNavProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
-  const row =
-    "flex min-h-tap w-full items-center gap-3 rounded px-4 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2";
+  const row = cx("flex min-h-tap w-full items-center gap-3 rounded px-4 text-left text-base hover:bg-raised-high", focusButton);
 
   return (
     <nav aria-label="Main" className="ml-4 flex gap-2">

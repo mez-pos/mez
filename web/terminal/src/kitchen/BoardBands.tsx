@@ -6,6 +6,8 @@ import { WifiOffIcon } from "lucide-react";
 import { useState } from "react";
 import { useRealtime } from "../../../shared/use-realtime";
 import { staleText } from "./kitchen-logic";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** Sound is on and the browser holds it back: a tap anywhere unblocks it; this says so, and is itself that tap. */
 export function SoundBlockedBand({ onTap, what }: { onTap: () => void; what: string }) {
@@ -30,7 +32,7 @@ export function StaleBand({ text, onRetry }: { text: string; onRetry: () => void
       <button
         type="button"
         onClick={onRetry}
-        className="min-h-tap shrink-0 rounded-button border border-line-strong bg-raised px-4 text-base font-semibold outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+        className={cx("min-h-tap shrink-0 rounded-button border border-line-strong bg-raised px-4 text-base font-semibold hover:bg-raised-high", focusButton)}
       >
         Retry now
       </button>

@@ -8,6 +8,7 @@ import { Button } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { namesText, type Need, type NeedKind, type NeedTone } from "./needs-logic";
 import { Panel } from "./Panel";
+import { focusButton } from "../../../shared/ui/focus";
 
 const icons: Record<NeedKind, LucideIcon> = {
   printer: PrinterIcon,
@@ -83,10 +84,7 @@ function NeedRow({ need: n }: { need: Need }) {
   // A table waiting is put right on the kitchen's board: nothing here to open.
   if (!n.href) return <div className="flex min-h-tap items-center gap-3 py-3">{body}</div>;
   return (
-    <Link
-      href={n.href}
-      className="-mx-2 flex min-h-tap items-center gap-3 rounded px-2 py-3 outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
-    >
+    <Link href={n.href} className={cx("-mx-2 flex min-h-tap items-center gap-3 rounded px-2 py-3 hover:bg-raised-high", focusButton)}>
       {body}
       <ChevronRightIcon aria-hidden="true" size={18} className="shrink-0 text-fg-muted" />
     </Link>

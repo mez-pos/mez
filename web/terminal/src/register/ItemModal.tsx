@@ -22,6 +22,7 @@ import { firstUnmet, groupState, initialSelection, lineTotal, toggle, toModifier
 import { stroke } from "../../../shared/ui/stroke";
 import { fieldClass } from "../../../shared/ui/field";
 import { fitTyped, groupChip, livePicks, noteText, togglePick, typingRoom, type ChipTone, type GroupChip } from "./item-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** What the dialog hands back: the line as the person wants it. */
 export interface ItemChoice {
@@ -63,7 +64,7 @@ const chipTones: Record<ChipTone, string> = {
 };
 
 // Every control in the dialog is a 48px target; a chosen one is the selected tint and an ink edge.
-const tile = "flex min-h-tap items-center border text-left text-base outline-offset-2 outline-focus focus-visible:outline-2";
+const tile = cx("flex min-h-tap items-center border text-left text-base", focusButton);
 const tileOn = "border-accent bg-accent-tint text-accent-text";
 const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
 
@@ -105,7 +106,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="flex size-tap shrink-0 items-center justify-center rounded-round text-fg outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+          className={cx("flex size-tap shrink-0 items-center justify-center rounded-round text-fg hover:bg-raised-high", focusButton)}
         >
           <CloseIcon />
         </button>
@@ -278,7 +279,7 @@ function CoursePicker({ courses, value, onChange }: CoursePickerProps) {
               aria-checked={on}
               onClick={() => onChange(c.number)}
               className={cx(
-                "flex min-h-tap flex-1 items-center justify-center whitespace-nowrap rounded-pill px-3 text-base outline-offset-2 outline-focus focus-visible:outline-2",
+                cx("flex min-h-tap flex-1 items-center justify-center whitespace-nowrap rounded-pill px-3 text-base", focusButton),
                 on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
               )}
             >

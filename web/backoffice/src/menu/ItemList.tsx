@@ -18,6 +18,7 @@ import { canReorder, emptyLine, itemState, listItems, listTitle, orderOptions, t
 import { itemsOf, moved, problemOf } from "./menu-logic";
 import type { MenuEditorApi } from "./use-menu-editor";
 import { useRetireItem } from "./use-retire-item";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface ItemListProps {
   menu: MenuEditor;
@@ -86,7 +87,7 @@ export function ItemList({ menu, filter, onOrder, openId, onOpen, api, onProblem
                   type="button"
                   aria-current={item.id === openId ? "true" : undefined}
                   onClick={() => onOpen(item)}
-                  className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded px-2 py-1 text-left outline-offset-2 outline-focus focus-visible:outline-2"
+                  className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded px-2 py-1 text-left", focusButton)}
                 >
                   {/* A photo where there is one; where others have one, its room, so the names line up;
                       never a placeholder on every row (BO-16). */}

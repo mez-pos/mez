@@ -77,7 +77,8 @@ at a weight.
 |---|---|---|---|
 | `line` | `#E6E1D8` | `#3A3530` | Card edges, dividers, the hairline under a header |
 | `line-soft` | `#EEEAE3` | `#302C28` | Row dividers inside a table |
-| `line-strong` | `#D3CCC0` | `#4D4740` | Inputs, secondary buttons |
+| `line-strong` | `#D3CCC0` | `#4D4740` | Secondary buttons, a stepper's frame |
+| `line-field` | `#8F877A` | `#857D72` | A field's edge: every input and select. 3:1 on its white fill, the page and the well (3.55, 3.23 and 3.04 on paper; 3.7 and 3.23 on the ticket and its hover at night), since a white field on a white card is found by its edge alone (WCAG 1.4.11; TECH-33, ADR-528) |
 
 ## Action
 
@@ -249,7 +250,8 @@ ticket is named by its table on the kitchen and the floor (ADR-425) and
 carries its number small beside the source.
 
 Line height 1.2 on labels and titles, 1.35 on sentences. Titles are a
-weight, not a face (`font-title`, 650): the same hierarchy holds two steps
+weight, not a face (`font-title`, 650, and on the till `tracking-title`,
+-0.01em, which the retired serif class carried until Task 23b8b): the same hierarchy holds two steps
 smaller than the serif's did. `text-hero` retires with the login poster. The plan's names
 `md`, `lg` and `xl` (17, 20, 24) are `text-lg`, `text-xl` and `text-title`
 here, so the existing `text-lg` call sites keep their size.
@@ -299,7 +301,6 @@ page padding 24 in the back office, 8 between adjacent tap targets.
 | `shadow-rest` | none (`0 0 #0000`) | none (`0 0 #0000`) |
 | `shadow-card` | `0 1px 2px rgba(27,25,22,.06)`, with the card's `line` edge | none (`0 0 #0000`): the `line` edge alone |
 | `shadow-modal` | `0 12px 32px rgba(27,25,22,.16)` | `0 12px 32px rgba(0,0,0,.45)` |
-| `shadow-action` | none (`0 0 #0000`) | none (`0 0 #0000`) |
 | `--shadow-edge` | `rgba(27,25,22,.12)` | `rgba(0,0,0,.5)` |
 
 No shadow is written `0 0 #0000`, never `none` (Task 13b2, ADR-446):
@@ -307,8 +308,8 @@ Tailwind puts a shadow and a ring in one `box-shadow` list, and `none` in
 a list voids it, ring and all. `--shadow-edge` is no class: it is the
 scroll cue's shade (`ui/scroll-box.css`, ADR-484), a 16px gradient from it
 to nothing at an edge of a table with more beyond it. One hairline and one shadow for a card, one shadow for a sheet. No glow
-under the primary and no warm maroon shadows: `shadow-action` stays defined
-as nothing so its call sites need no rename. `--scrim` is
+under the primary and no warm maroon shadows: `shadow-action`, defined as
+nothing while it had call sites, is gone with the last (TECH-36, ADR-528). `--scrim` is
 `rgba(27,25,22,.44)`, with no backdrop blur: a full-screen blur is the most
 expensive thing a cheap tablet can be asked to paint.
 
@@ -504,18 +505,18 @@ ones it touches.
 |---|---|
 | `accent` (green) | `accent` (ink): every primary turns ink in Task 2a |
 | `accent-tint` (green tint, selected rows) | `selected` |
-| `attention`, `-hover`, `-fg`, `-text`, `-tint` (terracotta) | retired; Task 2a points them at `accent`, `accent-hover`, `accent-fg`, `fg`, `sunken`, and the screen tasks remove them |
+| `attention`, `-hover`, `-fg`, `-text`, `-tint` (terracotta) | retired; Task 2a pointed them at `accent`, `accent-hover`, `accent-fg`, `fg`, `sunken`; gone from the code since Task 23b8b (TECH-36, ADR-528) |
 | `highlight` (mustard) | `highlight`, with `highlight-fg` now ink |
 | `fg-heading` (maroon) | `fg` |
 | chip tone `accent` (Late) | chip tone `danger` |
-| `font-serif` (Fraunces) | retired; titles are `font-sans` at 650 |
-| `font-mono` (Archivo, the numeral face) | `font-sans`, since every root sets tabular figures; Task 2a points the class at Geist so a hundred call sites keep working |
-| `font-script` (Caveat) | retired |
+| `font-serif` (Fraunces) | retired; titles are `font-sans` at 650; gone from the code since Task 23b8b |
+| `font-mono` (Archivo, the numeral face) | `font-sans`, since every root sets tabular figures; Task 2a pointed the class at Geist, and Task 23b8b took it out of the code |
+| `font-script` (Caveat) | retired, and gone from the code |
 | `text-meta` 11px, `text-xl` 22px, `text-total` 32px | 12px, 20px, 28 to 32px |
 | `text-hero` | retired |
 | `rounded` 14, `rounded-card` 20, `rounded-sheet` 24 | 12, 12, 16 |
 | buttons `rounded-pill` | `rounded-button` (10px) |
-| `shadow-action` | none |
+| `shadow-action` | none, and gone from the code (Task 23b8b) |
 
 ## Implementation
 

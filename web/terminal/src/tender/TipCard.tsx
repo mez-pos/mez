@@ -12,6 +12,7 @@ import { cx } from "../../../shared/ui/cx";
 import { selectedRing } from "../../../shared/ui/focus";
 import { keyFromKeyboard, type NumKey } from "../../../shared/ui/numpad-keys";
 import { tipFor, tipPercents } from "./tender-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface TipCardProps {
   /**
@@ -32,8 +33,7 @@ interface TipCardProps {
   onTip: (minor: number) => void;
 }
 
-const chip =
-  "flex min-h-tap flex-col items-center justify-center rounded-button border px-2 leading-tight outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40";
+const chip = cx("flex min-h-tap flex-col items-center justify-center rounded-button border px-2 leading-tight disabled:opacity-40", focusButton);
 
 export function TipCard({ base, tip, cash, note, active, busy, onActivate, onKey, onTip }: TipCardProps) {
   const money = (minor: number): Amount => ({ minor, currency: tip.currency });

@@ -23,6 +23,7 @@ import { methodNames } from "../tender/tender-logic";
 import { fullSelection, leftOn, refundReasons, refundable, selectionOf, unitsLeft, unitsText, type RefundDraft } from "./bills-logic";
 import type { BillCommands } from "./use-bills";
 import { radioGroup } from "../../../shared/ui/radio-group";
+import { focusButton } from "../../../shared/ui/focus";
 
 /** The most the pad types: far past any bill; the server refuses past what is left. */
 const amountCeiling = 100_000_000_000;
@@ -118,7 +119,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
                   <span className="min-w-0">
                     <span className="block text-base font-semibold text-fg">{l.name}</span>
                     <span className="text-sm text-fg-muted">
-                      <span className="font-mono">{unitsLeft(l)}</span> of <span className="font-mono">{l.qty}</span> left to credit
+                      <span>{unitsLeft(l)}</span> of <span>{l.qty}</span> left to credit
                     </span>
                   </span>
                   <Qty
@@ -134,7 +135,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
         {draft.kind === "amount" && (
           <div className="mx-auto flex w-full max-w-80 flex-col gap-3">
-            <div className="flex min-h-charge items-center justify-end rounded border border-line-strong bg-raised px-4 outline-2 outline-offset-2 outline-focus">
+            <div className="flex min-h-charge items-center justify-end rounded border border-line-field bg-raised px-4 outline-2 outline-offset-2 outline-focus">
               <Money amount={{ minor: draft.minor, currency: order.currency }} className="text-xl font-bold" />
             </div>
             <NumPad
@@ -168,13 +169,13 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
                 aria-checked={paymentId === t.id}
                 onClick={() => setPaymentId(t.id)}
                 className={cx(
-                  "flex min-h-tap items-center justify-between gap-3 rounded border px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2",
+                  cx("flex min-h-tap items-center justify-between gap-3 rounded border px-4 text-base", focusButton),
                   paymentId === t.id ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line-strong bg-raised text-fg",
                 )}
               >
                 <span>
                   {methodNames[t.method]}
-                  {t.reference && <span className="font-mono text-fg-muted"> {t.reference}</span>}
+                  {t.reference && <span className="text-fg-muted"> {t.reference}</span>}
                 </span>
                 <Money amount={{ minor: leftOn(t), currency: t.amount.currency }} />
               </button>
@@ -185,7 +186,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
           <p className="flex items-baseline justify-between gap-3 text-base text-fg-2">
             <span>
               Back to the {methodNames[payment.method].toLowerCase()} payment
-              {payment.reference && <span className="font-mono text-fg-muted"> {payment.reference}</span>}
+              {payment.reference && <span className="text-fg-muted"> {payment.reference}</span>}
             </span>
             <Money amount={{ minor: leftOn(payment), currency: payment.amount.currency }} />
           </p>
@@ -239,7 +240,7 @@ function Choice({ on, title, detail, amount, disabled = false, onChoose }: Choic
       disabled={disabled}
       onClick={() => !on && onChoose()}
       className={cx(
-        "flex min-h-charge items-center gap-3 rounded border px-4 py-3 text-left outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40",
+        cx("flex min-h-charge items-center gap-3 rounded border px-4 py-3 text-left disabled:opacity-40", focusButton),
         on ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
       )}
     >
@@ -276,7 +277,7 @@ function PlanFigures({ plan }: { plan: CreditPlanResponse }) {
         </div>
       ))}
       <div className="mt-2 flex items-baseline justify-between border-t border-line pt-2">
-        <span className="font-serif text-xl">Credit note total</span>
+        <span className="font-title tracking-title text-xl">Credit note total</span>
         <Money amount={plan.total} variant="heading" />
       </div>
     </div>

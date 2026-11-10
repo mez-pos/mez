@@ -38,6 +38,7 @@ import { usePayments } from "./use-payments";
 import { useSettings } from "./use-settings";
 import { useTill } from "./use-till";
 import { VenueSection } from "./VenueSection";
+import { focusButton } from "../../../shared/ui/focus";
 
 export function SettingsScreen({ path }: { path: string }) {
   const section = builtSectionFor(path);
@@ -98,7 +99,7 @@ const relatedIcons: Record<RelatedScreen["id"], LucideIcon> = { printers: Printe
 // The same entries as the shell's navigation: the current one in ink, a
 // section not built yet muted with Soon, and not a link. 44px, the back
 // office's list height (Phase 19 Task 18b1).
-const entry = "flex min-h-11 items-center gap-3 rounded px-4 text-base outline-offset-2 outline-focus focus-visible:outline-2";
+const entry = cx("flex min-h-11 items-center gap-3 rounded px-4 text-base", focusButton);
 
 function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEvent, path: string) => void }) {
   const related = relatedScreens(usePermissions());

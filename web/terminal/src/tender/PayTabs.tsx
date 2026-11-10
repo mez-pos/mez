@@ -9,6 +9,7 @@ import type { PaymentMethod } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { methodNames } from "./tender-logic";
+import { focusButton } from "../../../shared/ui/focus";
 
 export type PayTab = PaymentMethod | "split";
 
@@ -41,7 +42,7 @@ export function PayTabs({ tab, disabled, onChoose }: PayTabsProps) {
             disabled={disabled}
             onClick={() => onChoose(t)}
             className={cx(
-              "flex min-h-tap items-center justify-center gap-2 rounded-pill text-base outline-offset-2 outline-focus focus-visible:outline-2 disabled:opacity-40",
+              cx("flex min-h-tap items-center justify-center gap-2 rounded-pill text-base disabled:opacity-40", focusButton),
               on ? "bg-accent font-semibold text-accent-fg" : "text-fg-2 hover:bg-raised-high",
             )}
           >

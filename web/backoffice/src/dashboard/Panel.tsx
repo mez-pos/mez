@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { Button, Card } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface PanelProps {
   title: ReactNode;
@@ -17,8 +18,7 @@ interface PanelProps {
   children: ReactNode;
 }
 
-const moreClass =
-  "-my-3 inline-flex min-h-tap shrink-0 items-center rounded-tight text-base font-semibold text-accent-text outline-offset-2 outline-focus hover:underline focus-visible:outline-2";
+const moreClass = cx("-my-3 inline-flex min-h-tap shrink-0 items-center rounded-tight text-base font-semibold text-accent-text hover:underline", focusButton);
 
 export function Panel({ title, more, aside, className, children }: PanelProps) {
   return (

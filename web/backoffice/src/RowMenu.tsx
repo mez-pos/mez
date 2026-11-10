@@ -5,6 +5,7 @@
 import { EllipsisIcon } from "lucide-react";
 import { useDisclosure } from "../../shared/shell/use-disclosure";
 import { cx } from "../../shared/ui/cx";
+import { focusButton } from "../../shared/ui/focus";
 
 export interface RowMenuProps {
   name: string;
@@ -36,7 +37,7 @@ export function RowMenu({ name, disabled, up, actions, hidden = false }: RowMenu
         onClick={disabled ? undefined : toggle}
         className={cx(
           // 44px where a finger taps it (BO-36): the row grows, as a phone's may.
-          "flex size-8 items-center justify-center rounded-button text-fg-muted outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2 pointer-coarse:size-11",
+          cx("flex size-8 items-center justify-center rounded-button text-fg-muted hover:bg-raised-high pointer-coarse:size-11", focusButton),
           disabled && "opacity-40",
         )}
       >
@@ -55,7 +56,7 @@ export function RowMenu({ name, disabled, up, actions, hidden = false }: RowMenu
               key={a.label}
               type="button"
               onClick={pick(a.run)}
-              className="flex min-h-tap w-full items-center rounded px-4 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+              className={cx("flex min-h-tap w-full items-center rounded px-4 text-left text-base hover:bg-raised-high", focusButton)}
             >
               {a.label}
             </button>

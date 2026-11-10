@@ -24,6 +24,7 @@ import { cx } from "../../../shared/ui/cx";
 import { useMedia } from "../../../shared/use-media";
 import { backOffice } from "./nav-logic";
 import { linedAt, tooNarrow } from "./widths";
+import { focusButton } from "../../../shared/ui/focus";
 
 export function TooNarrow({ children }: { children: ReactNode }) {
   // Read where the page is now, so leaving the wizard for the till brings the line up.
@@ -53,7 +54,7 @@ export function TooNarrow({ children }: { children: ReactNode }) {
         {/* The link's padding makes its words a finger's target without moving the line. */}
         <p id={said} className="max-w-[20ch] text-center text-title font-semibold text-balance">
           Turn the tablet sideways, or{" "}
-          <a href={backOffice.home} className="py-2.5 underline underline-offset-4 outline-offset-2 outline-focus focus-visible:outline-2">
+          <a href={backOffice.home} className={cx("py-2.5 underline underline-offset-4", focusButton)}>
             open the back office
           </a>
         </p>

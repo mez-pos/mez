@@ -6,12 +6,13 @@
 // groups of choices and the stations and courses (rebuild.md, rule 4): they
 // are the two other views, as pills under the title.
 
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { EditorGroup, MenuEditor } from "../../../shared/api-types";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { Button, Card, EmptyState, InboxIcon, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { SearchField } from "../../../shared/ui/SearchField";
 import { pillClass } from "../../../shared/ui/pill";
 import { useClock } from "../../../shared/use-clock";
 import { useOnMirror } from "../../../shared/use-mirror";
@@ -95,6 +96,13 @@ export function MenuScreen() {
     setFilter((f) => ({ ...f, ...patch }));
     setProblem(null);
   };
+  // A choice that clears the search draws the search field afresh, so it shows
+  // the empty search it now holds, the same category picked again included.
+  const [searchDrawn, setSearchDrawn] = useState(0);
+  const pickAfresh = (patch: Partial<ListFilter>) => {
+    setSearchDrawn((n) => n + 1);
+    pick({ ...patch, search: "" });
+  };
   // A refusal is shown over the columns and as a toast: the list can be a
   // screen tall, and the line over it out of sight.
   const refused = (message: string) => {
@@ -134,17 +142,15 @@ export function MenuScreen() {
         </div>
         {view === "items" ? (
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="relative block">
-              <span className="sr-only">Search menu items</span>
-              <SearchIcon aria-hidden="true" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted" />
-              <input
-                type="search"
-                className={cx(inputClass, "w-72 max-w-full pl-11")}
-                placeholder="Search menu items"
-                value={filter.search}
-                onChange={(e) => pick({ search: e.target.value })}
-              />
-            </label>
+            {/* The kit's search, not a field of its own (TECH-36), drawn afresh whenever a choice clears it. */}
+            <SearchField
+              key={searchDrawn}
+              label="Search menu items"
+              initialQuery={filter.search}
+              debounceMs={100}
+              onSearch={(search) => pick({ search })}
+              className="w-72 max-w-full"
+            />
             <div className="w-40 shrink-0">
               <select
                 aria-label="Show"
@@ -230,7 +236,7 @@ export function MenuScreen() {
           <CategoryRail
             menu={menu}
             scope={scope}
-            onScope={(s: Scope) => pick({ scope: s, search: "" })}
+            onScope={(s: Scope) => pickAfresh({ scope: s })}
             api={api}
             onAdd={() => setEditing({ kind: "add-category" })}
             onRename={(id, name) => setEditing({ kind: "rename-category", id, name })}
@@ -297,7 +303,7 @@ export function MenuScreen() {
                   if (groups.length > 0) await api.setItemGroups(id, groups).catch(() => missing.push("its choices"));
                   await applyPhoto(api, id, photo).catch(() => missing.push("its photo"));
                   setOpen({ kind: "item", id });
-                  pick({ scope: input.category_id, search: "" });
+                  pickAfresh({ scope: input.category_id });
                   if (missing.length > 0) {
                     toast(`${input.name} is saved, but ${missing.join(" and ")} did not. Set them again and save.`, { tone: "warning" });
                     return;
@@ -326,7 +332,7 @@ export function MenuScreen() {
       {menu && filing === "choices" && <ChoicesImportModal api={api} onClose={() => setFiling(null)} />}
       {menu && filing === "prices" && <PricesModal api={api} exported={exported} onClose={() => setFiling(null)} />}
       {menu && editing && (
-        <EditingModal menu={menu} editing={editing} api={api} onCategory={(id) => pick({ scope: id, search: "" })} onClose={() => setEditing(null)} />
+        <EditingModal menu={menu} editing={editing} api={api} onCategory={(id) => pickAfresh({ scope: id })} onClose={() => setEditing(null)} />
       )}
     </div>
   );

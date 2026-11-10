@@ -14,6 +14,8 @@ import { orderQueryKey } from "../register/use-ticket";
 import { InvoicePreview } from "../tender/InvoicePreview";
 import { methodNames } from "../tender/tender-logic";
 import { paymentVoidReasons } from "./bills-logic";
+import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 
 interface InvoiceSheetProps {
   order: OrderResponse;
@@ -59,11 +61,14 @@ export function PickPaymentSheet({ tenders, onPick, onClose }: PickPaymentSheetP
             <button
               type="button"
               onClick={() => onPick(t)}
-              className="flex min-h-charge w-full items-center justify-between gap-3 rounded border border-line-strong bg-raised px-4 text-left text-base outline-offset-2 outline-focus hover:bg-raised-high focus-visible:outline-2"
+              className={cx(
+                "flex min-h-charge w-full items-center justify-between gap-3 rounded border border-line-strong bg-raised px-4 text-left text-base hover:bg-raised-high",
+                focusButton,
+              )}
             >
               <span className="font-semibold">
                 {methodNames[t.method]}
-                {t.reference && <span className="ml-2 font-mono text-sm font-normal text-fg-muted">{t.reference}</span>}
+                {t.reference && <span className="ml-2 text-sm font-normal text-fg-muted">{t.reference}</span>}
               </span>
               <Money amount={t.amount} className="font-bold" />
             </button>
