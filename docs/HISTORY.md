@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b7a: The owner's phone, and the last of 23b's
+words**, 2026-11-10 (ADR-525): 23b7 split in two; BO-32 to BO-36, BO-40,
+BO-43 and BO-44 fixed. A panel that opens from a button stays on the
+screen (every disclosure: `nudge`, tested); the floor plan scrolls in the
+shared box with a shade each side; the sign-in on a phone is two across,
+everyone on one page, the pad brought into view on a pick; small buttons
+and row menus are 44px under a coarse pointer (`Button` `sm`, a kit
+change in `tokens.md`); a table that sorts is headed in 15px labels. Walked
+at 390x844, 1366x768, 1280x800 and 1024x768; not scored.
+
 **Phase 19, Task 23b6: The back office's words and guards**,
 2026-11-09 (ADR-524): BO-17, BO-20, BO-22, BO-24, BO-25, BO-28, BO-29,
 BO-31, BO-37, BO-38, BO-39 and BO-41 fixed. **A dish's margin is now

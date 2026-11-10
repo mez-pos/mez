@@ -1492,7 +1492,7 @@ touches it builds that repository too.
       the server's; the slip's close with its own date; "Checked and
       fine:"; Tips' In a box, and no pool of no tips. Walked by this
       session at 1366x768 and 390x844; not scored: 23b7.
-    - [ ] **23b7 - The owner's phone (BO-32 to BO-36).** At 390x844 the
+    - [x] **23b7 - The owner's phone (BO-32 to BO-36).** At 390x844 the
       range picker inside the screen (BO-32), the floor plan with the
       shared edge shade (BO-33), Settings' receipt fields inside their
       card (BO-34), the sign-in's pad in reach of a pick (BO-35), the row
@@ -1500,7 +1500,8 @@ touches it builds that repository too.
       table heads tapped at 15px (BO-43); BO-40, BO-44. The back office
       walked again at the five sizes and 390x844 and scored: 30 or more.
       Split in two (2026-11-09): the fixes and a walk scored by a reviewer
-      of its own are two sessions, as the wizard's were (23b5).
+      of its own are two sessions, as the wizard's were (23b5). The walk
+      scored 30 (ADR-526), the back office's 30: done.
       - [x] **23b7a - The owner's phone, and the last of 23b's words
         (BO-32 to BO-36, BO-40, BO-43, BO-44).** As above: a panel that
         opens from a head's button kept on the screen; the floor plan in
@@ -1525,12 +1526,19 @@ touches it builds that repository too.
         Walked by this session at 390x844 (touch, a coarse pointer),
         1366x768, 1280x800 and 1024x768: each finding measured fixed but
         BO-43's heads, which need sales the demo venue has none of.
-      - [ ] **23b7b - The back office walked and scored again.** As 23b's
+      - [x] **23b7b - The back office walked and scored again.** As 23b's
         walk, by a reviewer that did not make 23b6 or 23b7a, at the five
         sizes and 390x844 (touch, a coarse pointer), on a demo venue with
         sales, a closed shift and tips: 30 or more, its 2026-11-01 score.
         A finding that holds it below is split out again; the record goes
         in the audit file.
+        **Done 2026-11-10 (ADR-526): 30/40 Good**, from 29, level with the
+        30. Walked on build 6c0cad63 at the five sizes and 390x844, on 23b's
+        venue with a second shift closed with tips (318 screenshots). Of the
+        earlier findings, 26 fixed and BO-42 partly; BO-4, BO-19 and BO-26
+        open. New, BO-45 (P2) and BO-46 to BO-55 (P3), none a P1: they
+        wait with the other open entries (`KNOWN.md`). The record is the
+        audit file's "The back office again, Task 23b7b".
     - [ ] **23b8 - The kit again (TECH).** A dialog taken away open gives
       the focus back (`useDialog`, TECH-32), and the kitchen's Start keeps
       it on the card (TECH-38); a field's edge at 3:1 against white and

@@ -10,6 +10,30 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The back office walked again, 30** (ADR-526, Phase 19 Task 23b7b;
+  2026-11-10): **30/40**, at its 2026-11-01 30, so it no longer holds the
+  phase open; of the earlier findings 26 mended, BO-42 partly. **Broken,
+  waiting** (none a P1; the owner's to bring forward, BO-45 first): BO-45
+  (P2) a role's switches look live and wait for Save role at the foot of
+  a 1,575px panel, with no "Unsaved changes" in view (`RolePanel.tsx`);
+  BO-46 a form dialog opens with the focus on its X, not its first field
+  (`useDialog`'s `showModal()` after `autoFocus`); BO-47 Add a category, a
+  stock item, a printer, Receive and Pair a device draw a refusal without
+  focusing it, and the item editor names one problem per Save; BO-48 a
+  missing name said four ways, "Add ingredient" opening "Add a stock
+  item", the tab and its page named apart; BO-49 Printers counts retired
+  printers as printers; BO-50 Tips does not say whose shift, and its pool
+  lists roles as stored; BO-51 a printer's last print PRINTING over "Could
+  not reach the printer", and a test page at the printer as it is retired
+  dying with the server's raw words; BO-52 Settings' receipt preview cut
+  with no cue; BO-53 `md` targets 40px and three 13px links under a
+  finger; BO-54 Add an area not choosing it; BO-55 words written for
+  another screen. **Still open:** BO-4 (not drawn), BO-19 (known), BO-26.
+  **Not seen:** a costed margin, a real printer, a backup, mez Cloud,
+  imports past their first step, a count, waste or receipt recorded, a
+  role or an item saved, the hours and role-weight tip rules, night,
+  loading and read failures, Arjun's Needs attention with no checked line,
+  a real phone, a screen reader.
 - **The owner's phone** (ADR-525, Phase 19 Task 23b7a; 2026-11-10):
   BO-32 to BO-36, BO-40, BO-43 and BO-44 mended. Seen by this session at
   390x844 with a coarse pointer, 1366x768, 1280x800 and 1024x768 on the
