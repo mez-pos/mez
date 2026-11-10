@@ -10,6 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The technical audit again, 18** (ADR-529, Phase 19 Task 23b8c;
+  2026-11-11): **18/20**, above its 2026-11-01 17, so it no longer holds
+  the phase open; ten earlier findings mended, TECH-32 partly. **Broken,
+  waiting** (none a P1; the owner's to bring forward, TECH-39 first):
+  TECH-39 (P2) the guest's dish sheet gives the focus to the page on every
+  close, Escape, Close or Add: preact/compat runs `useDialog`'s cleanup
+  before it takes the dialog away, while the focus is still inside it, so
+  the focus is not taken as fallen and nothing is given back (ADR-527's
+  fix works on React, the till's and the back office's); TECH-40 (P3)
+  Enter on the kitchen's Ready sends the focus to the page as the card
+  goes to the pass, the Undo toast reached from the top; TECH-41 (P3) the
+  kitchen's "Sound is blocked" band 38 to 42px tall where service asks
+  48. **Known, not filed:** the till's segmented controls and four buttons
+  still pills (ADR-428); the owner's phone's 40px `md` buttons under a
+  finger; a "terracotta" comment (ticket-time.ts:2). **Not seen:** a
+  screen reader, 200% zoom, forced colours, the floor's drag under touch,
+  a real tablet's parse time, the guest's bill, receipt and decline, the
+  till fully offline, Compact and Large text.
 - **What the kit is spelled in** (ADR-528, Phase 19 Task 23b8b;
   2026-11-10): TECH-33 to TECH-37 mended. Seen at 1366x768 and 390x844:
   every field's edge #8F877A, the boxes ticked in ink, the till's and the
@@ -31,8 +49,9 @@
   screen) keeps the new place; the waiter's order views are a panel only
   where they are views, so the counter's rail draws as before; a tab list
   drawn afresh with its panel loses the focus, so the floor's tabs stand
-  outside the area's view. **Not seen:** a screen reader on any of it, the
-  guest's dish sheet taken away open, a Sheet on a tablet's touch, the
+  outside the area's view. **Broken since seen:** the guest's dish sheet
+  taken away open gives nothing back (TECH-39, ADR-529: preact's cleanup
+  runs before the dialog goes). **Not seen:** a screen reader on any of it, a Sheet on a tablet's touch, the
   waiter's order views by keyboard, the connection's word while
   reconnecting.
 - **The back office walked again, 30** (ADR-526, Phase 19 Task 23b7b;

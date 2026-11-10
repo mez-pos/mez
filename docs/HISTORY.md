@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b8b: What the kit is spelled in**, 2026-11-10
+(ADR-528): TECH-33 to TECH-37 fixed. **A field's edge is a role of its
+own**, `line-field` (#8F877A, #857D72 at night), 3:1 on every ground where
+`line-strong` was 1.59:1 on white: every input, select and the till's
+amount fields are darker-edged (a `tokens.md` value, tested). The six
+native checkboxes are the kit's `Checkbox`; 65 focus rings written by
+hand are `focusButton` or `focusField`; the retired roles and faces are
+out of the code with their aliases; the detector's root config waives the
+Expo card. Walked at 1366x768 and 390x844; not scored.
+
 **Phase 19, Task 23b8a: What the kit does**, 2026-11-10 (ADR-527): 23b8
 split in three; TECH-32, TECH-38, TECH-11, TECH-27, TECH-31 and BO-46
 fixed. A dialog taken away open gives the focus back, and a form dialog

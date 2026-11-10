@@ -1539,7 +1539,7 @@ touches it builds that repository too.
         open. New, BO-45 (P2) and BO-46 to BO-55 (P3), none a P1: they
         wait with the other open entries (`KNOWN.md`). The record is the
         audit file's "The back office again, Task 23b7b".
-    - [ ] **23b8 - The kit again (TECH).** A dialog taken away open gives
+    - [x] **23b8 - The kit again (TECH).** A dialog taken away open gives
       the focus back (`useDialog`, TECH-32), and the kitchen's Start keeps
       it on the card (TECH-38); a field's edge at 3:1 against white and
       the canvas, its own value in `tokens.md` and `tokens.css` with its
@@ -1551,7 +1551,8 @@ touches it builds that repository too.
       config). The technical audit run again: 17 or more.
       Split in three (2026-11-10): what the kit does, what it is spelled
       in, and the audit run again by a reviewer of its own are three
-      sessions.
+      sessions. The audit again scored 18 (ADR-529), above the 17: done,
+      and with it the last of 23b's parts.
       - [x] **23b8a - What the kit does (TECH-32, TECH-38, TECH-11,
         TECH-27, TECH-31; BO-46).** A dialog taken away open gives the
         focus back to where it was; a dialog's field that asks for the
@@ -1592,10 +1593,18 @@ touches it builds that repository too.
         watching every folder, and the menu's search the kit's
         `SearchField`; the detector's root config waives the Expo card,
         its stale reasons put right. Walked at 1366x768 and 390x844.
-      - [ ] **23b8c - The technical audit run again.** As 23b's, by a
+      - [x] **23b8c - The technical audit run again.** As 23b's, by a
         reviewer that did not make 23b8a or 23b8b, over all of `web/`:
         17 or more, its 2026-11-01 score. A finding that holds it below
         is split out again; the record goes in the audit file.
+        **Done 2026-11-11 (ADR-529): 18/20 Excellent** (a11y 3, perf 4,
+        theming 4, responsive 3, integrity 4), from 16, above the 17. Run
+        on build c11a4fd2 over the till, the kitchen, the back office and
+        the guest at six sizes (75 screenshots, 33 keyboard walks, 19
+        contrast sweeps). Ten earlier findings fixed, four hold, TECH-32
+        partly; new, TECH-39 (P2) and TECH-40, TECH-41 (P3), none a P1:
+        they wait with the other open entries (`KNOWN.md`). The record is
+        the audit file's "The technical audit again, Task 23b8c".
   - [ ] **23c - DESIGN.md.** impeccable's documenter
     (`impeccable-documenter`, to its `reference/document.md`) writes
     `DESIGN.md` and `.impeccable/design.json` at the root from the shipped

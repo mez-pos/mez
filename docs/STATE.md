@@ -50,17 +50,17 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b8b: What the kit is spelled in**, 2026-11-10
-(ADR-528): TECH-33 to TECH-37 fixed. **A field's edge is a role of its
-own**, `line-field` (#8F877A, #857D72 at night), 3:1 on every ground where
-`line-strong` was 1.59:1 on white: every input, select and the till's
-amount fields are darker-edged (a `tokens.md` value, tested). The six
-native checkboxes are the kit's `Checkbox`; 65 focus rings written by
-hand are `focusButton` or `focusField`; the retired roles and faces are
-out of the code with their aliases (no screen looks different); the
-detector's root config waives the Expo card. Walked at 1366x768 and
-390x844; not scored. Before it, **Task 23b8a** (ADR-527): what the kit
-does.
+**Phase 19, Task 23b8c: The technical audit run again**, 2026-11-11
+(ADR-529): **18/20 Excellent** (a11y 3, perf 4, theming 4, responsive 3,
+integrity 4), from 16, above its 2026-11-01 17; 23b8 is done, and with
+it every part of 23b: each surface the audit of 2026-11-08 found below its
+2026-11-01 score is back at it or above. A reviewer that did not make
+23b8a or 23b8b ran it on build c11a4fd2 (75 screenshots, 33 keyboard
+walks). New: TECH-39 (P2, the guest's dish sheet gives the focus to the
+page on every close: preact runs `useDialog`'s cleanup before the dialog
+goes, so ADR-527's fix does nothing there), TECH-40 and TECH-41 (P3), none
+a P1, so they wait (`KNOWN.md`). Before it, **Task 23b8b** (ADR-528):
+what the kit is spelled in.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -75,14 +75,18 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b8c: The technical audit run again.** As
-23b's, by a reviewer that did not make 23b8a or 23b8b, over all of `web/`
-(`impeccable` audit: accessibility, performance, theming, responsive,
-implementation integrity, 0-4 each): 17 or more of 20, its 2026-11-01
-score (23b scored 16). The detector from the root with the project's
-config, and without it; rendered scans of live pages; the tokens' pairs
-computed; keyboard walks. A finding that holds it below is split out
-again; the record goes in the audit file. The back office is done for now: 23b6, 23b7a and 23b7b (30 of 40,
+alongside: **Phase 19, Task 23c: DESIGN.md.** impeccable's documenter
+(`impeccable-documenter`, to its `reference/document.md`) writes
+`DESIGN.md` and `.impeccable/design.json` at the root from the shipped
+build (`tokens.css`, the preset, the primitives, the screens), given the
+till's and the kitchen's direction contracts and `PRODUCT.md`. Both stay
+on this machine, ignored as ADR-381 has them; the repository's record
+stays `docs/design/tokens.md`. Where the two disagree the build decides,
+and each disagreement is listed. Then 23d, the README's screenshots and
+the phase's "Done when" read line by line. The kit is done for now: 23b8a
+to 23b8c (18 of 20, ADR-529); its TECH-39 (P2: the guest's dish sheet
+drops the focus on every close) and TECH-40, TECH-41 (P3) wait in
+`KNOWN.md`, the owner's to bring forward. The back office is done for now: 23b6, 23b7a and 23b7b (30 of 40,
 ADR-526); its BO-45 (P2: a role's switches wait for a Save far down the
 page, nothing in view saying so) and BO-46 to BO-55 (P3) wait in
 `KNOWN.md`, the owner's to bring forward. The wizard is done for now: 23b4 and 23b5a to 23b5e (35 of 40,
@@ -91,8 +95,7 @@ ends at Already set up with `mez pair` the way on) and SET-42 to SET-46
 (P3) wait in `KNOWN.md`, the owner's to bring forward. The guest is done
 for now: 23b3a to 23b3f (31 of 40, ADR-516; its P1 fixed,
 ADR-517), 23b2 (with 23b2a and 23b2b), 23a (with 23a1 and 23a2) and 23b
-(with 23b1) are done. Then
-23c `DESIGN.md`, 23d the README and the "Done when".
+(with 23b1) are done.
 
 **Before the venue installs v0.2.0-beta.2, the human should know:**
 TILL-35 is in it (fixed on main by 23a1, ADR-509, not released). A
@@ -380,4 +383,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c next, then 23d)
