@@ -1549,6 +1549,44 @@ touches it builds that repository too.
       TECH-27, TECH-31; the Expo card's stage rule in the detector's
       config and its stale reason corrected (TECH-37, the machine's own
       config). The technical audit run again: 17 or more.
+      Split in three (2026-11-10): what the kit does, what it is spelled
+      in, and the audit run again by a reviewer of its own are three
+      sessions.
+      - [x] **23b8a - What the kit does (TECH-32, TECH-38, TECH-11,
+        TECH-27, TECH-31; BO-46).** A dialog taken away open gives the
+        focus back to where it was; a dialog's field that asks for the
+        focus has it, not the close X, and a form dialog opens on its
+        first field (BO-46, `useDialog` too); the kitchen's Start keeps
+        the focus on its card; the connection's live region says its word
+        alone, not each second of a countdown; the three tab lists wired
+        as tabs (arrow keys, one stop, `aria-controls`, a panel), Tables'
+        and the waiter's home's h1; the browser's own ring gone from the
+        search's Clear, the connection's Retry now and the pairing's link.
+        Logic tests; walked by the session that makes it by keyboard at
+        1366x768; not scored.
+        **Done 2026-11-10 (ADR-527).** `useDialog` gives the focus back to
+        where it was when a dialog is taken away open, and to a
+        `data-autofocus` field as one opens; `FormModal` opens on its first
+        field. The kitchen's action is `aria-disabled` while one runs. The
+        connection's live region is its word. `tabList` (from
+        `radioGroup`'s mover, `tabIds`, tested) on the floor's areas, the
+        till's Orders and the waiter's order views, each with its panel;
+        an h1 on Tables and the waiter's home; `focusButton` on the three.
+        Walked by keyboard at 1366x768 on the back office, the till and
+        the kitchen: each finding seen fixed.
+      - [ ] **23b8b - What the kit is spelled in (TECH-33 to TECH-37).** A
+        field's edge at 3:1, its own value in `tokens.md` and `tokens.css`
+        with its ADR (TECH-33); the five native checkboxes into the kit
+        (TECH-34); the hand-written focus rings to `focusButton` and
+        `focusField` (TECH-35); the retired roles out of the code
+        (TECH-36); the Expo card's stage rule in the detector's config
+        (TECH-37, the machine's own). `make check` and `make build-web`
+        pass with every class rendering; walked at 1366x768 and 390x844;
+        not scored.
+      - [ ] **23b8c - The technical audit run again.** As 23b's, by a
+        reviewer that did not make 23b8a or 23b8b, over all of `web/`:
+        17 or more, its 2026-11-01 score. A finding that holds it below
+        is split out again; the record goes in the audit file.
   - [ ] **23c - DESIGN.md.** impeccable's documenter
     (`impeccable-documenter`, to its `reference/document.md`) writes
     `DESIGN.md` and `.impeccable/design.json` at the root from the shipped

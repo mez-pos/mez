@@ -63,7 +63,9 @@ export function PrinterFormModal({ title, initial, prints, onSave, onClose }: Pr
           </p>
         )}
         <Field label="Name" error={on("name")}>
-          {(id, aria) => <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} onChange={(e) => set({ name: e.target.value })} />}
+          {(id, aria) => (
+            <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} data-autofocus onChange={(e) => set({ name: e.target.value })} />
+          )}
         </Field>
         <Choice
           label="How it connects"

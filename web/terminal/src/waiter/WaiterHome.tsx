@@ -108,6 +108,8 @@ export function WaiterHome() {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden px-5 py-4 short:py-3">
+        {/* The waiter's home named for a screen reader, as the till's nav names it (TECH-27). */}
+        <h1 className="sr-only">Tables</h1>
         <div className="flex flex-wrap items-center gap-3">
           <div role="radiogroup" {...radioGroup} aria-label="Show tables" className={cx("flex flex-wrap", segmentTrack)}>
             {(["all", ...groupOrder] as const).map((f) => (

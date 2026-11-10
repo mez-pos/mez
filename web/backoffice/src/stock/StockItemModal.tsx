@@ -58,7 +58,7 @@ export function StockItemModal({ item, currency, onSave, onCorrect, onSetActive,
     >
       <Field label="Name" error={on("name")}>
         {(id, aria) => (
-          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} autoFocus onChange={(e) => set({ name: e.target.value })} />
+          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} data-autofocus onChange={(e) => set({ name: e.target.value })} />
         )}
       </Field>
       <Choice label="Counted in" value={form.unit} options={units} onChange={(unit) => set({ unit })} error={on("unit")} />

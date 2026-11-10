@@ -29,10 +29,11 @@
 // rail either way, so Send, Clear and the bill keep one set of rules.
 
 import { ArmchairIcon, ChevronDownIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { LineResponse } from "../../../shared/api-types";
 import { Button, Confirm, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { tabIds, tabList } from "../../../shared/ui/radio-group";
 import { orderNumberText } from "../../../shared/order-number";
 import { useVenue } from "../../../shared/use-venue";
 import { clearableLines } from "./cart-logic";
@@ -95,6 +96,7 @@ export function OrderRail(props: OrderRailProps) {
   const [clearing, setClearing] = useState(false);
   const [confirmingSend, setConfirmingSend] = useState(false);
   const [tab, setTab] = useState<"order" | "courses">("order");
+  const tabsId = useId();
   const { order, orderId, opening } = ticket;
   const plan = planFor(order);
   // The lines a Send leaves for a course to be fired, with the course's name.
@@ -231,7 +233,7 @@ export function OrderRail(props: OrderRailProps) {
       )}
 
       {waiter && (
-        <div role="tablist" aria-label="Order views" className="flex gap-6 border-b border-line px-5">
+        <div role="tablist" aria-label="Order views" {...tabList} className="flex gap-6 border-b border-line px-5">
           {(
             [
               ["order", `Current order (${order?.lines.filter((l) => l.status !== "voided").length ?? 0})`],
@@ -240,9 +242,11 @@ export function OrderRail(props: OrderRailProps) {
           ).map(([id, label]) => (
             <button
               key={id}
+              id={tabIds(tabsId, id).tab}
               type="button"
               role="tab"
               aria-selected={tab === id}
+              aria-controls={tabIds(tabsId, id).panel}
               onClick={() => setTab(id)}
               className={cx(
                 "min-h-tap border-b-3 text-base outline-offset-2 outline-focus focus-visible:outline-2",
@@ -255,35 +259,37 @@ export function OrderRail(props: OrderRailProps) {
         </div>
       )}
 
-      {waiter && tab === "courses" ? (
-        <CourseView
-          order={order}
-          courseName={courseName ?? (() => null)}
-          ready={readyLines(order)}
-          canFire={!held}
-          onFire={(course) => ticket.fire(course).catch(onFail("Couldn't fire the course"))}
-        />
-      ) : (
-        <RailLines
-          // Line ids are per order: a line open on one order must not open on the next.
-          key={orderId ?? "new"}
-          order={order}
-          pending={ticket.pending}
-          ready={readyLines(order)}
-          timezone={timezone}
-          waitsFor={waitsFor}
-          onOpenLine={onOpenLine}
-          onDiscountLine={onDiscountLine}
-          onVoidLine={onVoidLine}
-          onRemoveLine={(line) => ticket.removeLine(line.id).catch(onFail(`Couldn't remove ${line.name}`))}
-          onQty={(line, next) => ticket.changeQty(line.id, line.qty, next).catch(onFail(`Couldn't change ${line.name}`))}
-          onRetry={ticket.retry}
-          onDrop={ticket.remove}
-          onNote={onNote}
-          {...(waiter && courseName ? { courseName: (line: LineResponse) => courseName(line.course) } : {})}
-          {...(waiter && !held ? { clear: { count: clearable.length, onClear: () => setClearing(true) } } : {})}
-        />
-      )}
+      <RailPanel ids={waiter ? tabIds(tabsId, tab) : null}>
+        {waiter && tab === "courses" ? (
+          <CourseView
+            order={order}
+            courseName={courseName ?? (() => null)}
+            ready={readyLines(order)}
+            canFire={!held}
+            onFire={(course) => ticket.fire(course).catch(onFail("Couldn't fire the course"))}
+          />
+        ) : (
+          <RailLines
+            // Line ids are per order: a line open on one order must not open on the next.
+            key={orderId ?? "new"}
+            order={order}
+            pending={ticket.pending}
+            ready={readyLines(order)}
+            timezone={timezone}
+            waitsFor={waitsFor}
+            onOpenLine={onOpenLine}
+            onDiscountLine={onDiscountLine}
+            onVoidLine={onVoidLine}
+            onRemoveLine={(line) => ticket.removeLine(line.id).catch(onFail(`Couldn't remove ${line.name}`))}
+            onQty={(line, next) => ticket.changeQty(line.id, line.qty, next).catch(onFail(`Couldn't change ${line.name}`))}
+            onRetry={ticket.retry}
+            onDrop={ticket.remove}
+            onNote={onNote}
+            {...(waiter && courseName ? { courseName: (line: LineResponse) => courseName(line.course) } : {})}
+            {...(waiter && !held ? { clear: { count: clearable.length, onClear: () => setClearing(true) } } : {})}
+          />
+        )}
+      </RailPanel>
 
       <RailFooter {...footer} />
     </aside>
@@ -325,5 +331,18 @@ export function OrderRail(props: OrderRailProps) {
       </RailSheet>
       {asks}
     </>
+  );
+}
+
+/**
+ * The waiter's order views' panel, labelled by the view shown (TECH-27). The
+ * counter's rail has no views, so no panel: it draws exactly as before.
+ */
+function RailPanel({ ids, children }: { ids: { tab: string; panel: string } | null; children: ReactNode }) {
+  if (!ids) return <>{children}</>;
+  return (
+    <div role="tabpanel" id={ids.panel} aria-labelledby={ids.tab} className="flex min-h-0 flex-1 flex-col">
+      {children}
+    </div>
   );
 }

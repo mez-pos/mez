@@ -50,15 +50,16 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23b7b: The back office walked and scored again**,
-2026-11-10 (ADR-526): **30/40 Good**, from 29, level with the back
-office's 2026-11-01 30, so it no longer holds the phase open; 23b7 is
-done. A reviewer that did not make 23b6 or 23b7a walked build 6c0cad63 at
-the five sizes and 390x844 on 23b's venue with a second shift closed with
-tips (318 screenshots): of the earlier findings 26 fixed, BO-42 partly.
-New: BO-45 (P2, a role's switches wait for a Save far down the page with
-no word of it in view) and BO-46 to BO-55 (P3), none a P1, so they wait
-(`KNOWN.md`). Before it, **Task 23b7a** (ADR-525): the owner's phone.
+**Phase 19, Task 23b8a: What the kit does**, 2026-11-10 (ADR-527): 23b8
+split in three; TECH-32, TECH-38, TECH-11, TECH-27, TECH-31 and BO-46
+fixed. A dialog taken away open gives the focus back, and a form dialog
+opens on its first field, not the close X (`useDialog`, every dialog in
+the three apps); the kitchen's Start keeps the focus on its card; the
+connection's live region says its word, not a countdown each second; the
+three tab lists are tabs (`tabList`), Tables and the waiter's home have
+an h1; three browser rings are the kit's. Walked by keyboard at 1366x768;
+not scored. Before it, **Task 23b7b** (ADR-526): the back office walked
+again, 30 of 40.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -73,17 +74,16 @@ decision on how the credit note books the rounding back.
 (`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
 till and the kitchen in the new language before the rest. Cutting it is a
 release (a tag, `docs/releasing.md`): never pushed unasked. Then, or
-alongside: **Phase 19, Task 23b8: The kit again (TECH).** A dialog taken
-away open gives the focus back (`useDialog`, TECH-32), and the kitchen's
-Start keeps it on the card (TECH-38); a field's edge at 3:1 (TECH-33, a
-`tokens.md` value, its case first); the five native checkboxes into the
-kit (TECH-34); the hand-written focus rings to `focusButton` and
-`focusField` (TECH-35); the retired roles out of the code (TECH-36);
-TECH-11, TECH-27, TECH-31; the Expo card's stage rule in the detector's
-config (TECH-37); then the technical audit run again: 17 or more. Fixes
-and a scored audit are likely two sessions: split it first, as 23b5 and
-23b7 were. `useDialog` is where BO-46 sits too (a dialog's first focus on
-its X). The back office is done for now: 23b6, 23b7a and 23b7b (30 of 40,
+alongside: **Phase 19, Task 23b8b: What the kit is spelled in (TECH-33 to
+TECH-37).** A field's edge at 3:1, its own value in `tokens.md` and
+`tokens.css` with its ADR (TECH-33: `line-strong` is 1.59:1 on a white
+field; an edge near #948B7E holds 3:1 on white and the canvas; make the
+case first); the five native checkboxes into the kit (TECH-34); the
+hand-written focus rings, 74 sites in 58 files, to `focusButton` and
+`focusField` (TECH-35); the retired roles (`attention`, `font-serif`,
+`font-mono`) out of the code (TECH-36); the Expo card's stage rule in the
+detector's config (TECH-37, the machine's own). Then 23b8c, the technical
+audit run again by a reviewer of its own: 17 or more. The back office is done for now: 23b6, 23b7a and 23b7b (30 of 40,
 ADR-526); its BO-45 (P2: a role's switches wait for a Save far down the
 page, nothing in view saying so) and BO-46 to BO-55 (P3) wait in
 `KNOWN.md`, the owner's to bring forward. The wizard is done for now: 23b4 and 23b5a to 23b5e (35 of 40,
@@ -381,4 +381,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [ ] 15 - The owner's WhatsApp (Tasks 1, 3a and 4, this repo's, done: ADR-360 to ADR-362; 3c is this repo's next; 2, 3b, 5 and 6 are `mez-cloud`'s; 7 waits on them)
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
-- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 next)
+- [ ] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b next, then 23b8c)

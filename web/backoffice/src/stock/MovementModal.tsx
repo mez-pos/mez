@@ -71,7 +71,7 @@ export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementM
             value={form.qty}
             inputMode="decimal"
             autoComplete="off"
-            autoFocus
+            data-autofocus
             onChange={(e) => set({ qty: e.target.value })}
           />
         )}

@@ -12,6 +12,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { cx } from "./cx";
+import { focusButton } from "./focus";
 import { fieldClass } from "./field";
 import { debounce } from "./debounce";
 import { CloseIcon, SearchIcon } from "./icons";
@@ -114,7 +115,7 @@ export function SearchField({ onSearch, label, debounceMs = 200, initialQuery = 
           type="button"
           aria-label="Clear search"
           onClick={clear}
-          className="absolute right-0 flex size-tap items-center justify-center text-fg-muted hover:text-fg"
+          className={cx("absolute right-0 flex size-tap items-center justify-center rounded-button text-fg-muted hover:text-fg", focusButton)}
         >
           <CloseIcon />
         </button>

@@ -3,6 +3,7 @@
 // person who wants it has a tray in the other hand.
 
 import { describeConnection, type Tone } from "./connection-status";
+import { focusButton } from "./ui/focus";
 import { useClock } from "./use-clock";
 import { useRealtime } from "./use-realtime";
 
@@ -29,14 +30,21 @@ export function ConnectionIndicator() {
   const shape = "inline-flex min-h-tap items-center gap-2 rounded-pill border border-line bg-raised px-4 text-base";
 
   return (
-    <div role="status" aria-live="polite" className="inline-flex items-center gap-tap-gap">
+    <div className="inline-flex items-center gap-tap-gap">
+      {/* Heard: the word alone, as it changes. The countdown beside it is seen and
+          not read out, where a live region round it said it again each second (TECH-11). */}
+      <span role="status" className="sr-only">
+        {word}
+      </span>
       {retryable ? (
-        <button type="button" onClick={reconnectNow} className={`${shape} hover:bg-raised-high`}>
+        <button type="button" onClick={reconnectNow} className={`${shape} hover:bg-raised-high ${focusButton}`}>
           {body}
           <span className="font-semibold text-fg">Retry now</span>
         </button>
       ) : (
-        <span className={shape}>{body}</span>
+        <span aria-hidden="true" className={shape}>
+          {body}
+        </span>
       )}
     </div>
   );

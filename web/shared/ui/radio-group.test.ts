@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { radioStep } from "./radio-group";
+import { radioStep, tabIds } from "./radio-group";
 
 describe("radioStep (TECH-20)", () => {
   it("moves on with Right and Down, back with Left and Up, wrapping", () => {
@@ -34,5 +34,12 @@ describe("radioStep (TECH-20)", () => {
     expect(radioStep("ArrowRight", 0, 3, (i) => i !== 0)).toBeNull();
     expect(radioStep("Home", 0, 3)).toBeNull();
     expect(radioStep("ArrowRight", 0, 0)).toBeNull();
+  });
+});
+
+describe("tabIds", () => {
+  it("names a tab by its list and the one panel the list shows (TECH-27)", () => {
+    expect(tabIds(":r1:", "order")).toEqual({ tab: ":r1:-tab-order", panel: ":r1:-panel" });
+    expect(tabIds(":r1:", 3).tab).toBe(":r1:-tab-3");
   });
 });

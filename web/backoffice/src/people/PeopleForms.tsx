@@ -141,7 +141,7 @@ export function StaffModal({ person, roles, held, onSave, onClose }: StaffModalP
       {cloudNote && <p className="text-base text-fg-2">{cloudNote}</p>}
       <Field label="Name" error={s.on("name")}>
         {(id, aria) => (
-          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} autoFocus onChange={(e) => set({ name: e.target.value })} />
+          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} data-autofocus onChange={(e) => set({ name: e.target.value })} />
         )}
       </Field>
       <Field label="Role" error={s.on("role_id")}>
@@ -239,7 +239,7 @@ export function RoleModal({ role, held, onSave, onClose }: RoleModalProps) {
             className={inputClass}
             value={form.name}
             maxLength={40}
-            autoFocus
+            data-autofocus
             onChange={(e) => {
               setForm((f) => ({ ...f, name: e.target.value }));
               s.clear();

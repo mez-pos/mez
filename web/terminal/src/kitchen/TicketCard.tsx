@@ -252,7 +252,9 @@ export const TicketCard = memo(function TicketCard({
       </ul>
 
       {onAct && (
-        <button ref={actionRef} type="button" disabled={disabled} onClick={() => onAct(t, stage)} className={action}>
+        // Not disabled while an action runs: a disabled button drops the focus to the page, and a
+        // keyboard's Enter on Start lost its place on the board (TECH-38). It says so and does nothing.
+        <button ref={actionRef} type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : () => onAct(t, stage)} className={action}>
           {readies ? <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} /> : <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />}
           {busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
         </button>

@@ -10,14 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **What the kit does** (ADR-527, Phase 19 Task 23b8a; 2026-11-10):
+  TECH-32, TECH-38, TECH-11, TECH-27, TECH-31 and BO-46 mended. Seen by
+  keyboard at 1366x768 on the back office, the till and the kitchen.
+  **Left as it is:** a dialog's focus goes back only where it fell to the
+  page: one closed by a choice that moved it on (a toast's Undo, a new
+  screen) keeps the new place; the waiter's order views are a panel only
+  where they are views, so the counter's rail draws as before; a tab list
+  drawn afresh with its panel loses the focus, so the floor's tabs stand
+  outside the area's view. **Not seen:** a screen reader on any of it, the
+  guest's dish sheet taken away open, a Sheet on a tablet's touch, the
+  waiter's order views by keyboard, the connection's word while
+  reconnecting.
 - **The back office walked again, 30** (ADR-526, Phase 19 Task 23b7b;
   2026-11-10): **30/40**, at its 2026-11-01 30, so it no longer holds the
   phase open; of the earlier findings 26 mended, BO-42 partly. **Broken,
   waiting** (none a P1; the owner's to bring forward, BO-45 first): BO-45
   (P2) a role's switches look live and wait for Save role at the foot of
   a 1,575px panel, with no "Unsaved changes" in view (`RolePanel.tsx`);
-  BO-46 a form dialog opens with the focus on its X, not its first field
-  (`useDialog`'s `showModal()` after `autoFocus`); BO-47 Add a category, a
+  BO-46 (mended in 23b8a) a form dialog opened with the focus on its X;
+  BO-47 Add a category, a
   stock item, a printer, Receive and Pair a device draw a refusal without
   focusing it, and the item editor names one problem per Save; BO-48 a
   missing name said four ways, "Add ingredient" opening "Add a stock

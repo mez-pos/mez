@@ -37,7 +37,7 @@ export function CategoryFormModal({ title, initial, onSave, onClose }: CategoryF
             className={inputClass}
             value={name}
             maxLength={60}
-            autoFocus
+            data-autofocus
             onChange={(e) => {
               setName(e.target.value);
               setProblem(null);

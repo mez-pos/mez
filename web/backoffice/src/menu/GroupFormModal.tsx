@@ -79,7 +79,7 @@ export function GroupFormModal({ title, currency, initial, usedBy, onSave, onClo
       )}
       <Field label="Name" hint="As staff see it on the order screen: Milk, Extras, Doneness." error={on("name")}>
         {(id, aria) => (
-          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} autoFocus onChange={(e) => set({ name: e.target.value })} />
+          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} data-autofocus onChange={(e) => set({ name: e.target.value })} />
         )}
       </Field>
       <div className="grid grid-cols-2 gap-4">

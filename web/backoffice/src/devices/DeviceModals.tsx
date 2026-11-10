@@ -237,6 +237,7 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
         <Field label="Name" hint="What the device will be called: Counter 1, Pass, Office." error={on("name")}>
           {(id, aria) => (
             <input
+              data-autofocus
               id={id}
               {...aria}
               className={inputClass}
@@ -302,6 +303,7 @@ export function RenameModal({ device, onRename, onClose }: RenameModalProps) {
       <Field label="Name" hint="Its label on every screen and in the history. It keeps working." error={problem?.field === "name" ? problem.message : null}>
         {(id, aria) => (
           <input
+            data-autofocus
             id={id}
             {...aria}
             className={inputClass}

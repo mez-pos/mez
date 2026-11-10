@@ -13,4 +13,4 @@ export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px te
 // the dishes, not 8: two three-line tickets to a column at 768 (KDS-27).
 // On night it keeps a 2px edge in the muted ink (KDS-9, ADR-391).
 export const action =
-  "mt-1.5 flex min-h-charge w-full break-before-avoid break-inside-avoid items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg outline-offset-2 outline-focus hover:bg-accent-hover focus-visible:outline-2 disabled:opacity-50 ink:border-2 ink:border-fg-muted";
+  "mt-1.5 flex min-h-charge w-full break-before-avoid break-inside-avoid items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg outline-offset-2 outline-focus hover:bg-accent-hover focus-visible:outline-2 disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted";

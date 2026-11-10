@@ -19,6 +19,7 @@ import { useSetupStatus } from "./setup/use-setup-status";
 import { Splash } from "./Splash";
 import { fieldClass } from "../ui/field";
 import { cx } from "../ui/cx";
+import { focusButton } from "../ui/focus";
 
 const appNames: Record<AppKind, string> = { terminal: "terminal", backoffice: "back office", kitchen: "kitchen display" };
 
@@ -157,7 +158,7 @@ function PairForm({ app }: { app: AppKind }) {
               {back && (
                 <>
                   {" "}
-                  <a href={back} className="font-semibold underline underline-offset-2">
+                  <a href={back} className={cx("rounded-tight font-semibold underline underline-offset-2", focusButton)}>
                     Back to mez Cloud
                   </a>
                 </>

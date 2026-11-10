@@ -118,7 +118,7 @@ export function CloudPairModal({ onPair, onClose }: CloudPairModalProps) {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              autoFocus
+              data-autofocus
               onChange={(e) => {
                 setTyped(e.target.value);
                 setProblem(null);

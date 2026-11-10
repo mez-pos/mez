@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b7b: The back office walked and scored again**,
+2026-11-10 (ADR-526): **30/40 Good**, from 29, level with the back
+office's 2026-11-01 30, so it no longer holds the phase open; 23b7 is
+done. A reviewer that did not make 23b6 or 23b7a walked build 6c0cad63 at
+the five sizes and 390x844 on 23b's venue with a second shift closed with
+tips (318 screenshots): of the earlier findings 26 fixed, BO-42 partly.
+New: BO-45 (P2) and BO-46 to BO-55 (P3), none a P1, so they wait
+(`KNOWN.md`).
+
 **Phase 19, Task 23b7a: The owner's phone, and the last of 23b's
 words**, 2026-11-10 (ADR-525): 23b7 split in two; BO-32 to BO-36, BO-40,
 BO-43 and BO-44 fixed. A panel that opens from a button stays on the

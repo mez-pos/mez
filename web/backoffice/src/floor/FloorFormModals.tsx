@@ -84,7 +84,9 @@ export function TableFormModal({ title, initial, areas, columns, rows, onSave, o
       <div className="flex flex-col gap-5">
         <Overall problem={state.problem} />
         <Field label="Name" hint="What staff call it, like 4 or T4." error={state.on("name")}>
-          {(id, aria) => <input id={id} {...aria} className={inputClass} value={form.name} maxLength={20} onChange={(e) => set({ name: e.target.value })} />}
+          {(id, aria) => (
+            <input id={id} {...aria} className={inputClass} value={form.name} maxLength={20} data-autofocus onChange={(e) => set({ name: e.target.value })} />
+          )}
         </Field>
         <Field label="Seats" error={state.on("seats")}>
           {(id, aria) => (
@@ -150,6 +152,7 @@ export function AreaFormModal({ title, initial, onSave, onClose }: AreaFormModal
             <input
               id={id}
               {...aria}
+              data-autofocus
               className={inputClass}
               value={name}
               maxLength={30}

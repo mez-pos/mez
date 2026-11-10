@@ -27,6 +27,20 @@ export interface FormModalProps {
 
 export function FormModal({ title, size = "sm", busy, onSave, onClose, refusal, saveLabel = "Save", refusals = 0, children }: FormModalProps) {
   const form = useRef<HTMLFormElement>(null);
+  // At a desk it opens on its first field to type in, unless one asked for
+  // the focus: showModal() gave it to the close X (BO-46). Not under a
+  // finger, where a field focused raises the keyboard over the form before
+  // it is read. After the dialog's own effect, which runs first, being its
+  // child's.
+  useEffect(() => {
+    const here = form.current;
+    if (!here || here.contains(document.activeElement) || !window.matchMedia("(pointer: fine)").matches) return;
+    here
+      .querySelector<HTMLElement>(
+        "input:not([type=hidden],[type=checkbox],[type=radio],[type=file],[type=range],[readonly]):not(:disabled), select:not(:disabled), textarea:not([readonly]):not(:disabled)",
+      )
+      ?.focus();
+  }, []);
   useEffect(() => {
     if (refusals === 0) return;
     const at = form.current?.querySelector<HTMLElement>("[aria-invalid='true']") ?? form.current?.querySelector<HTMLElement>("[data-refusal]");

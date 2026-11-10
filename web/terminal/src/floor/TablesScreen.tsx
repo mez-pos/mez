@@ -144,6 +144,8 @@ export function TablesScreen() {
     // Relative: below xl the panel lies over the floor rather than beside it (TablePanel); upright, under it.
     <div className="relative flex min-w-0 flex-1 upright:flex-col">
       <section aria-label="Floor" className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 px-4 py-4 short:gap-3 short:py-3 xl:px-5 2xl:px-6 2xl:py-5">
+        {/* The screen's name for a screen reader, as the nav says it; the floor speaks for itself to the eye (TECH-27). */}
+        <h1 className="sr-only">Tables</h1>
         {data && tables.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {data.areas.length > 1 && (

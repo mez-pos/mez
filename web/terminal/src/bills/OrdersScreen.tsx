@@ -11,10 +11,11 @@
 // the way back to the order screen.
 
 import { PlusIcon, PrinterIcon } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { DayStatus, Money as Amount, OrderResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, Money, SearchField, SearchIcon, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { tabIds, tabList } from "../../../shared/ui/radio-group";
 import { pillClass } from "../../../shared/ui/pill";
 import { trouble } from "../print/print-queue";
 import { PrintQueueSheet } from "../print/PrintQueueSheet";
@@ -60,6 +61,7 @@ const columns =
 export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, onNewOrder, onOpenOrder, onPay }: OrdersScreenProps) {
   const day = useDayOrders();
   const [tab, setTab] = useState<OrdersTab>(initialTab);
+  const tabsId = useId();
   const [query, setQuery] = useState("");
   // Bills from before today are found by their number alone.
   const past = usePastBills(query, query !== "");
@@ -108,13 +110,15 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2.5 short:mt-3">
-          <div role="tablist" aria-label="Orders by status" className="flex flex-wrap gap-2.5">
+          <div role="tablist" aria-label="Orders by status" {...tabList} className="flex flex-wrap gap-2.5">
             {ordersTabs.map((t) => (
               <button
                 key={t.id}
+                id={tabIds(tabsId, t.id).tab}
                 type="button"
                 role="tab"
                 aria-selected={tab === t.id}
+                aria-controls={tabIds(tabsId, t.id).panel}
                 onClick={() => setTab(t.id)}
                 className={pillClass(tab === t.id, { size: "tap" })}
               >
@@ -125,7 +129,12 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
           <SearchField label="Search order #, table or pickup code" onSearch={setQuery} className="ml-auto w-60 xl:w-72 2xl:w-80" />
         </div>
 
-        <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-raised short:mt-3">
+        <div
+          role="tabpanel"
+          id={tabIds(tabsId, tab).panel}
+          aria-labelledby={tabIds(tabsId, tab).tab}
+          className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-raised short:mt-3"
+        >
           <div className="overflow-x-auto overflow-y-auto">
             <div className="min-w-160 px-2">
               <div className={cx(columns, "border-b border-line px-3 py-3.5 text-meta font-bold uppercase text-fg-muted short:py-3")}>
