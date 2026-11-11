@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23c: DESIGN.md**, 2026-11-11 (ADR-530): impeccable's
+documenter wrote `DESIGN.md` and `.impeccable/design.json` at the root
+from the build, both ignored (ADR-381). `tokens.md` was read against the
+build: 19 disagreements. Three settled in the build: `accent-tint` is
+`selected` (16 call sites, the same colour), `text-hero` and the `accent`
+chip tone are gone (no call sites), the kitchen's chip vocabulary says the
+board's words; the kit test keeps the three names out. Fifteen in
+`tokens.md` (weights, line heights, the kitchen card, mustard and ink
+where the build sets them, the green Change); the till's pills in neither
+(ADR-428, the build is to move). No walk: nothing rendered changed.
+
 **Phase 19, Task 23b8c: The technical audit run again**, 2026-11-11
 (ADR-529): **18/20 Excellent** (a11y 3, perf 4, theming 4, responsive 3,
 integrity 4), from 16, above its 2026-11-01 17; 23b8 is done, and with

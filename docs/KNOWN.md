@@ -10,6 +10,14 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The phase's "Done when" read** (ADR-531, Phase 19 Task 23d;
+  2026-11-11): every line met, measured or by the record. **Broken,
+  waiting:** TILL-50 (P3) the counter sale's note under Pay wraps to two
+  lines when it names a later course ("..., Dessert included."), and the
+  rail then holds 6 collapsed lines at 1366, not 7 (ADR-509's note; 7 with
+  the note on one line). **Not seen:** the kitchen's 8 tickets a screen
+  and the keys were not walked again here (ADR-506 measured them, and
+  nothing since moved the card); a tablet held upright.
 - **The technical audit again, 18** (ADR-529, Phase 19 Task 23b8c;
   2026-11-11): **18/20**, above its 2026-11-01 17, so it no longer holds
   the phase open; ten earlier findings mended, TECH-32 partly. **Broken,

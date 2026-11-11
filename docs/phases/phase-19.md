@@ -1625,7 +1625,7 @@ touches it builds that repository too.
     foot's 56, mustard and ink where the build sets them, the green
     Change), and the till's pills in neither: the rule stands, the build
     is to move (ADR-428), and the sheet names them.
-  - [ ] **23d - The README's screenshots.** `docs/img/till.png` (1366x900,
+  - [x] **23d - The README's screenshots.** `docs/img/till.png` (1366x900,
     the first language, Phase 12) replaced from a demo venue on a fresh
     build: the till at 1366x768 with a takeaway order of three lines, and
     the kitchen board at 1920x1080 added under it, each with alt text
@@ -1633,6 +1633,12 @@ touches it builds that repository too.
     (the redesign's move 1) is not taken. Then the phase's "Done when"
     read line by line against the record, `make build-web` and
     `mez-cloud`'s build, which finishes the phase.
+    **Done 2026-11-11 (ADR-531).** `till.png` (129 KB) and `kitchen.png`
+    (185 KB) from build 7e2f7164, with alt text. Every line of "Done
+    when" met: the till's fit measured here (18 and 7 at 1366, 15 and 7 at
+    1024, the tender on one screen), the rest by the record; `mez-cloud`
+    builds. New: TILL-50 (P3), 6 lines at 1366 when the note under Pay
+    names a later course. **Phase 19 is done.**
 
 ## Done when
 - At 1366x768 the demo till shows 18 dishes and 7 collapsed order lines;

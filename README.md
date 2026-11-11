@@ -4,7 +4,9 @@ A point of sale for cafes, bars and small restaurants that runs on the
 venue's own computer and keeps selling with no internet. Open source, one
 file to install, no subscription.
 
-![The mez till: the menu on the left, a takeaway order of three lines on the right, with GST and a total of 550 rupees](docs/img/till.png)
+![The mez till at 1366 by 768: the categories on the left, all 18 dishes as name-and-price tiles in the middle, and on the right takeaway order #0010 of three lines (two filter coffees, a masala dosa, an egg bhurji toast), not yet sent, totalling 440 rupees with GST included, above Send and a black Pay button](docs/img/till.png)
+
+![The mez kitchen display at 1920 by 1080, light on dark: five tickets oldest first, each named by its table or daily number with a large timer, two of them late in red, one waiting in mustard and two new; a no-onion and a nut allergy in red under their dishes; on the right, two tickets ready on the pass and a dessert coming next](docs/img/kitchen.png)
 
 ## In a minute
 
