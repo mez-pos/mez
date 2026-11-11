@@ -55,6 +55,15 @@ export function TableDetail({ tableId }: { tableId: number }) {
       floor={floor.data}
       act={floor.act}
       onMoving={setMovingTo}
+      // Seated, nothing on the order: the guests may get up and go, back to the tables after (ADR-532).
+      {...(table.status === "seated"
+        ? {
+            onGuestsLeft: async () => {
+              await floor.release(table.id);
+              navigate(route.waiter);
+            },
+          }
+        : {})}
     />
   );
 }

@@ -522,6 +522,13 @@ func (s *Service) Close(ctx context.Context, meta Meta, orderID int64) (Result, 
 func (s *Service) closeOnce(ctx context.Context, meta Meta, orderID int64) (Result, error) {
 	return s.run(ctx, meta, orderID, "close", struct{}{}, func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
 		var payloads []order.Payload
+		// A counter sale closed with nothing to pay (a staff meal, every line
+		// comped; a bill discounted to nothing) has no payment to send it, so
+		// its close sends what waits first, as that payment would (ADR-509,
+		// ADR-532). Only a close that will stand: one still owing is refused.
+		if closesWhenPaid(tx.State) && tx.State.Totals.BalanceDue.IsZero() {
+			payloads = append(payloads, order.ToSettle(tx.State)...)
+		}
 		if !tx.State.Invoiced && !tx.State.Totals.Total.IsZero() {
 			inv, err := issueInvoice(ctx, tx, v, at)
 			if err != nil {

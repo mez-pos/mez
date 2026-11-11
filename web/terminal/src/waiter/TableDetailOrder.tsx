@@ -7,8 +7,20 @@
 // Food at the pass is the kitchen's to clear (ADR-180): the card says it, and
 // the waiter takes it to the table. Splitting the bill is the pay screen's.
 // A note and the order's history are in the head, as their own small buttons.
+// A table seated with nothing on its order says so, with Guests left beside
+// it, the till's own (ADR-532): guests who sit and go are a daily thing.
 
-import { ArrowLeftRightIcon, ClockIcon, ConciergeBellIcon, GitMergeIcon, PlusIcon, PrinterIcon, ReceiptTextIcon, StickyNoteIcon } from "lucide-react";
+import {
+  ArrowLeftRightIcon,
+  ClockIcon,
+  ConciergeBellIcon,
+  GitMergeIcon,
+  LogOutIcon,
+  PlusIcon,
+  PrinterIcon,
+  ReceiptTextIcon,
+  StickyNoteIcon,
+} from "lucide-react";
 import { useState } from "react";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
 import { orderNumberText } from "../../../shared/order-number";
@@ -49,9 +61,11 @@ interface TableDetailOrderProps {
   floor: LiveFloorResponse;
   act: (action: FloorAction) => Promise<void>;
   onMoving: (to: number | null) => void;
+  /** Lets the guests go: given while the table is seated, nothing on its order (ADR-532). */
+  onGuestsLeft?: () => Promise<void>;
 }
 
-export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving }: TableDetailOrderProps) {
+export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving, onGuestsLeft }: TableDetailOrderProps) {
   const { order, loading, error, refetch, send, fire, addNote, printBill } = useTableOrder(orderId);
   const { ticket } = useTerminal();
   const menu = useMenu();
@@ -155,8 +169,19 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
           </div>
 
           <div className="flex shrink-0 flex-col gap-2.5">
-            {/* Why Print or Take payment is shut, when one is; the bill's reason first. */}
-            {order.lines.length > 0 && (billShut ?? block) && <p className="text-sm text-fg-3">{billShut ?? block}</p>}
+            {onGuestsLeft && !held ? (
+              // Nothing on the order: Print and Take payment are shut, and this is the way out.
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-fg-3">Nothing on the order.</p>
+                <Button disabled={busy} onClick={() => run(onGuestsLeft)}>
+                  <LogOutIcon aria-hidden="true" size={18} className="shrink-0" />
+                  Guests left
+                </Button>
+              </div>
+            ) : (
+              // Why Print or Take payment is shut, when one is; the bill's reason first.
+              order.lines.length > 0 && (billShut ?? block) && <p className="text-sm text-fg-3">{billShut ?? block}</p>
+            )}
             {failure && (
               <p role="alert" className="text-base text-danger">
                 {failure}

@@ -12,6 +12,8 @@ import {
   payNote,
   railDetails,
   railTitle,
+  endWithoutPay,
+  endWords,
   saveParks,
   serviceLocked,
   serviceOf,
@@ -303,5 +305,57 @@ describe("billBlock", () => {
   ];
   it.each(cases)("%s", (_name, args, want) => {
     expect(billBlock(...args)).toBe(want);
+  });
+});
+
+describe("endWithoutPay", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  // A counter sale every line of which was taken off: what a cashier is left with after the bin.
+  const emptied = (extra: Partial<OrderResponse> = {}, totals: Partial<OrderResponse["totals"]> = {}): OrderResponse =>
+    ({
+      status: "open",
+      channel: "counter",
+      invoiced: false,
+      lines: [{ status: "voided" }],
+      tenders: [],
+      totals: { total: inr(0), paid: inr(0), balance_due: inr(0), ...totals },
+      ...extra,
+    }) as unknown as OrderResponse;
+  const lines = (...statuses: string[]) => ({ lines: statuses.map((status) => ({ status })) }) as unknown as Partial<OrderResponse>;
+  const tenders = (...statuses: string[]) => ({ tenders: statuses.map((status, id) => ({ id, status })) }) as unknown as Partial<OrderResponse>;
+  const cases: [string, OrderResponse | undefined, number, "remove" | "close" | null][] = [
+    ["a counter sale emptied by its bins: removed", emptied(), 0, "remove"],
+    ["one with nothing on it ever: removed", emptied(lines()), 0, "remove"],
+    ["a staff meal, every line comped: closed", emptied(lines("comped", "comped")), 0, "close"],
+    ["one dish comped, one taken off: closed", emptied(lines("comped", "voided")), 0, "close"],
+    ["its only payment voided, then emptied: removed", emptied(tenders("voided")), 0, "remove"],
+    ["no order yet", undefined, 0, null],
+    ["a line still being added", emptied(), 1, null],
+    ["a line still on it: Pay", emptied(lines("active", "comped")), 0, null],
+    ["a payment on it that stands", emptied(tenders("captured")), 0, null],
+    ["money taken", emptied({}, { paid: inr(5000) }), 0, null],
+    ["saved: resumed first", emptied({ status: "held" }), 0, null],
+    ["being paid", emptied({ status: "settling" }), 0, null],
+    ["closed already", emptied({ status: "closed" }), 0, null],
+    ["reopened for a correction", emptied({ status: "reopened" }), 0, null],
+    ["invoiced", emptied({ invoiced: true }), 0, null],
+    ["at a table: Guests left lets it go", emptied({ table_id: 6 }), 0, null],
+    ["a guest's order from their phone", emptied({ channel: "web" }), 0, null],
+  ];
+  it.each(cases)("%s", (_name, order, pending, want) => {
+    expect(endWithoutPay(order, pending)).toBe(want);
+  });
+});
+
+describe("endWords", () => {
+  it("removes an emptied order", () => {
+    expect(endWords("remove", 0)).toEqual({ button: "Remove order", menu: "Remove this order", sentence: "Nothing is left on this order.", done: "removed" });
+  });
+  it.each([
+    [0, "Nothing to pay: it is all given away."],
+    [1, "Nothing to pay. Closing sends 1 item to the kitchen."],
+    [3, "Nothing to pay. Closing sends 3 items to the kitchen."],
+  ])("closes a staff meal with %i still to send", (toSend, sentence) => {
+    expect(endWords("close", toSend)).toEqual({ button: "Close order", menu: "Close this order", sentence, done: "closed" });
   });
 });

@@ -6,7 +6,9 @@
 // 2xl. Send stays in its place with nothing waiting, shut, so Pay never moves
 // under a thumb. Under them, one sentence: why Pay is shut, or that a counter
 // sale's payment sends what waits (ADR-383). Save for later is under the
-// rail's "..." (ADR-432).
+// rail's "..." (ADR-432). A counter sale with nothing to pay has Pay shut and
+// its way out in that sentence's place: Remove order, or Close order for a
+// staff meal (ADR-532).
 //
 // A waiter's foot (T02) is Save and Send to Kitchen: sending is the one primary
 // there, and the bill (T05) is reached from the rail's "...", as Bill and pay.
@@ -51,6 +53,8 @@ interface RailFooterProps {
   summary?: RailSummary;
   /** A course's name ("Dessert"), for what a counter sale's payment sends with it (ADR-509). */
   courseName?: ((course: number | undefined) => string | null) | undefined;
+  /** How a counter sale with nothing to pay ends (ADR-532): its way out, where Pay is shut. */
+  end?: { readonly button: string; readonly sentence: string; readonly onEnd: () => void };
 }
 
 /** The order the bar stands for, and how to open it (Task 22b2). */
@@ -88,6 +92,7 @@ export function RailFooter(props: RailFooterProps) {
     onRemoveDiscount,
     summary,
     courseName,
+    end,
   } = props;
   const totalsProps = { order, currency, fold: true, ...(onRemoveDiscount ? { onRemoveDiscount } : {}) };
   // The bar and the sheet's own foot can both be in the page: each its own id.
@@ -184,10 +189,22 @@ export function RailFooter(props: RailFooterProps) {
           <ArrowRightIcon aria-hidden="true" size={20} className="hidden shrink-0 2xl:block" />
         </Button>
       </div>
-      {note && (
-        <p id={noteId} className="mt-2 text-sm text-fg-3">
-          {note}
-        </p>
+      {end ? (
+        // Nothing to pay: the sentence says so and offers the way out.
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p id={noteId} className="text-sm text-fg-3">
+            {end.sentence}
+          </p>
+          <Button size="tap" className="shrink-0" onClick={end.onEnd}>
+            {end.button}
+          </Button>
+        </div>
+      ) : (
+        note && (
+          <p id={noteId} className="mt-2 text-sm text-fg-3">
+            {note}
+          </p>
+        )
       )}
     </footer>
   );

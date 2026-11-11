@@ -51,20 +51,27 @@ list below.
 
 ## Last completed task
 
-**Phase 19, Task 23d: The README's screenshots**, 2026-11-11 (ADR-531):
-`docs/img/till.png` (the till at 1366x768, takeaway #0010 of three
-lines, 129 KB) and `docs/img/kitchen.png` (the Kitchen station at
-1920x1080 with Late, Waiting, New and the pass, 185 KB), from build
-7e2f7164 with alt text. The phase's "Done when" read line by line: every
-line met, the till's fit measured (18 and 7 at 1366, 15 and 7 at 1024,
-the tender on one screen), the rest by the record; `mez-cloud`'s check
-passes against this checkout. New: TILL-50 (P3), 6 lines at 1366 when the
-note under Pay names a later course. **Phase 19 is done.** Before it,
-**Task 23c** (ADR-530): `DESIGN.md`, and `tokens.md` read against the build.
+**Out of phase: an order with nothing to pay**, 2026-11-11 (ADR-532): the
+owner's report, walked and fixed. A counter sale emptied by its bins was
+stuck at ₹0 with Pay shut, under Open orders for good and carried at
+every close; now **Remove order** (and **Close order** for a staff meal,
+whose close sends it to the kitchen) sits under the shut Pay and in the
+"...". Save for later is shut on an empty order; the waiter's table
+screen has Guests left; a table is not retired under an open order. The
+search found five more, left in `KNOWN.md` as the owner's (TILL-51 to
+TILL-53, BO-56, KDS-43). Before it, **Task 23d** (ADR-531): the README's
+screenshots, and Phase 19 done.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
 ## Next task
+
+**Waiting at the owner's word, from ADR-532's search:** TILL-51, a bill
+reopened by voiding its payment can only be closed by paying it again: a
+credit note that refunds nothing would cancel it (an accounting choice,
+beside the one below); TILL-52, a table paid in full before its held
+course is fired closes with that course never sent: fire it on the close,
+or refuse the close until it is fired or voided (a kitchen choice).
 
 **Waiting at the owner's word:** a full credit note on a bill rounded
 down in cash is refused (its refund is more than the cash paid;

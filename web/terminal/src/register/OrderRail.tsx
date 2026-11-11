@@ -31,7 +31,7 @@
 import { ArmchairIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import type { LineResponse } from "../../../shared/api-types";
-import { Button, Confirm, StatusChip } from "../../../shared/ui";
+import { Button, Confirm, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { tabIds, tabList } from "../../../shared/ui/radio-group";
 import { orderNumberText } from "../../../shared/order-number";
@@ -43,10 +43,10 @@ import { MoreActions } from "./MoreActions";
 import { RailFooter } from "./RailFooter";
 import { RailSheet } from "./RailSheet";
 import { RailLines } from "./RailLines";
-import { billBlock, needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
+import { billBlock, endWithoutPay, endWords, needsTable, railDetails, railTitle, saveParks, serviceLabels, serviceLocked, serviceOf } from "./rail-logic";
 import { usePrintBill } from "./use-print-bill";
 import { ServiceControl } from "./ServiceControl";
-import { heldBack, readyLines, sendPlan as planFor } from "./send-logic";
+import { heldBack, readyLines, sendPlan as planFor, settlePlan } from "./send-logic";
 import { chargeBlock as blockFor, chargeLabel as labelFor } from "../tender/tender-logic";
 import type { Ticket } from "./use-ticket";
 import type { DiscountResponse, ServiceType } from "../../../shared/api-types";
@@ -95,6 +95,8 @@ export function OrderRail(props: OrderRailProps) {
     props;
   const { waiter = false, courseName, onSaved, fold } = props;
   const [clearing, setClearing] = useState(false);
+  // An order on its way out: a second tap on Remove or Close does nothing.
+  const [leaving, setLeaving] = useState(false);
   const [confirmingSend, setConfirmingSend] = useState(false);
   const [tab, setTab] = useState<"order" | "courses">("order");
   const tabsId = useId();
@@ -131,6 +133,24 @@ export function OrderRail(props: OrderRailProps) {
 
   const number = orderNumberText(order?.number ?? 0);
 
+  // A counter sale with nothing to pay had, before this, no way out (ADR-532): emptied, it is
+  // removed; given away, closed, which sends what waits. The till moves on to a new sale by itself.
+  const toast = useToast();
+  const ending = waiter ? null : endWithoutPay(order, ticket.pending.length);
+  const words = ending ? endWords(ending, settlePlan(order).lines) : null;
+  const end = () => {
+    if (!words || leaving) return;
+    setLeaving(true);
+    ticket
+      .close()
+      .then(() => {
+        fold?.onClose();
+        toast(`${number ? `Order ${number}` : "The order"} ${words.done}.`, { tone: "success" });
+      })
+      .catch(onFail(`Couldn't ${words.button.toLowerCase()}`))
+      .finally(() => setLeaving(false));
+  };
+
   // Save parks the order (hold), or leaves a waiter's table as it stands (ADR-168).
   const save = () => {
     if (!saveParks(waiter, where)) {
@@ -166,6 +186,7 @@ export function OrderRail(props: OrderRailProps) {
     onPay,
     waiter,
     courseName,
+    ...(words ? { end: { button: words.button, sentence: words.sentence, onEnd: end } } : {}),
   };
 
   const rail = (
@@ -202,11 +223,19 @@ export function OrderRail(props: OrderRailProps) {
           {...(waiter
             ? { pay: { label: chargeLabel === "Pay" ? "Bill and pay" : chargeLabel, blocked: chargeBlock !== null, reason: chargeBlock, onPay } }
             : {
+                // An order with nothing on it is not saved: it would wait under Open orders for nothing (ADR-532).
                 save: {
-                  disabled: order?.status !== "open",
-                  hint: !order ? "Nothing on the order yet." : held ? "It is saved already." : "Only an open order can be saved.",
+                  disabled: order?.status !== "open" || !live,
+                  hint: !order
+                    ? "Nothing on the order yet."
+                    : held
+                      ? "It is saved already."
+                      : order.status !== "open"
+                        ? "Only an open order can be saved."
+                        : "Nothing on the order to save.",
                   onSave: save,
                 },
+                ...(words ? { end: { label: words.menu, onEnd: end } } : {}),
               })}
         />
         {fold && (

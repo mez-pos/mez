@@ -184,6 +184,74 @@ func TestClosingACounterSaleItsPaymentClosedIsDone(t *testing.T) {
 	}
 }
 
+// TestClosingACounterSaleWithNothingToPaySendsIt (ADR-532): a staff meal,
+// every line comped, has nothing to pay, so no payment sends it. Its close
+// sends what waits first, as the payment would, then closes with no invoice.
+// An emptied sale sends nothing; a sale still owing is refused and sends
+// nothing either; a table's order closes as before, for Guests left.
+func TestClosingACounterSaleWithNothingToPaySendsIt(t *testing.T) {
+	ctx := context.Background()
+	tests := []struct {
+		name    string
+		open    func(t *testing.T, s *Service) Result
+		comp    bool // every line given away: a staff meal
+		remove  bool // every line taken off
+		refused bool
+		sent    []string
+	}{
+		{name: "a staff meal: the close sends it to its stations", open: takeaway, comp: true, sent: []string{"kitchen", "bar"}},
+		{name: "a sale emptied by its bins: nothing to send", open: takeaway, remove: true},
+		{name: "a sale still owing: refused, and nothing sent", open: takeaway, refused: true},
+		{name: "a table's order comped: closed as before, nothing sent", open: open, comp: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _, _ := newService(t)
+			id := tt.open(t, s).OrderID
+			must(t)(s.AddLine(ctx, cashier(""), id, dosa(1)))
+			res := must(t)(s.AddLine(ctx, cashier(""), id, coffee(1)))
+			for _, l := range res.State.Lines {
+				switch {
+				case tt.comp:
+					must(t)(s.CompLine(ctx, cashier(""), id, CompLine{LineID: l.ID, ReasonCode: "staff_meal", AuthorisedBy: 7}))
+				case tt.remove:
+					must(t)(s.RemoveLine(ctx, cashier(""), id, l.ID))
+				}
+			}
+
+			closed, err := s.Close(ctx, cashier(""), id)
+
+			if tt.refused {
+				if err == nil {
+					t.Fatalf("closing a sale that owes: status %s, want it refused", closed.State.Status)
+				}
+				after := must(t)(s.Order(ctx, 1, id))
+				for _, l := range after.State.Lines {
+					if l.Sent {
+						t.Errorf("a refused close sent line %d (%s)", l.ID, l.Name)
+					}
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Close: %v", err)
+			}
+			if closed.State.Status != order.StatusClosed {
+				t.Fatalf("status %s, events %v: want it closed", closed.State.Status, kinds(closed))
+			}
+			if got := sentTo(closed); !slices.Equal(got, tt.sent) {
+				t.Errorf("sent to %v, want %v", got, tt.sent)
+			}
+			if len(closed.State.Invoices) != 0 {
+				t.Errorf("a bill of nothing was invoiced: %+v", closed.State.Invoices)
+			}
+			if got := kinds(closed); got[len(got)-1] != order.TypeOrderClosed {
+				t.Errorf("events %v: want the close last, after any ticket", got)
+			}
+		})
+	}
+}
+
 // TestACounterSaleClosesAtTheRoundedCash (ADR-377, ADR-383): cash rounded
 // to the venue's step settles the bill, so it closes it too.
 func TestACounterSaleClosesAtTheRoundedCash(t *testing.T) {

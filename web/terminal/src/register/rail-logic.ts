@@ -129,6 +129,47 @@ export function courseNamer(courses: readonly { readonly number: number; readonl
 }
 
 /**
+ * How a counter sale with nothing to pay ends, where Pay is shut on it
+ * (TILL-12): "remove" when every line was taken off, "close" when what is on
+ * it was given away (a staff meal, every line comped). Before ADR-532 neither
+ * had a way out: it sat under Open orders and was carried at every close. It
+ * is the counter's Guests left (the server's `table.Leavable`). Removed, it
+ * lists as Voided; closed, as Paid, and its close sends what waits, as a
+ * payment would. Null for anything else: a table's order has Guests left, a
+ * saved one is resumed first (picking it from Open orders does), a line still
+ * being added may yet land, and money taken and not voided is settled by Pay.
+ */
+export function endWithoutPay(order: OrderResponse | undefined, pending: number): "remove" | "close" | null {
+  if (!order || pending > 0) return null;
+  if (order.status !== "open" || !closesWhenPaid(order) || order.invoiced) return null;
+  if (order.tenders.some((t) => t.status !== "voided") || order.totals.paid.minor !== 0 || order.totals.total.minor !== 0) return null;
+  if (order.lines.some((l) => l.status === "active")) return null;
+  return order.lines.some((l) => l.status === "comped") ? "close" : "remove";
+}
+
+/** What the till says of an order that ends without Pay (ADR-532): its button, its menu item, the sentence in the foot. */
+export interface EndWords {
+  readonly button: string;
+  readonly menu: string;
+  readonly sentence: string;
+  readonly done: string;
+}
+
+/**
+ * The words for endWithoutPay's ending. A staff meal's close sends what waits
+ * to the kitchen (`toSend`, the lines still to go), and the sentence says so,
+ * as the pay note says what a payment sends (ADR-509).
+ */
+export function endWords(ending: "remove" | "close", toSend: number): EndWords {
+  if (ending === "remove") {
+    return { button: "Remove order", menu: "Remove this order", sentence: "Nothing is left on this order.", done: "removed" };
+  }
+  const sentence =
+    toSend > 0 ? `Nothing to pay. Closing sends ${toSend === 1 ? "1 item" : `${toSend} items`} to the kitchen.` : "Nothing to pay: it is all given away.";
+  return { button: "Close order", menu: "Close this order", sentence, done: "closed" };
+}
+
+/**
  * Whether Save parks the order (hold). A waiter's order at a table is kept at
  * that table as it stands, so Save only leaves it; holding it would shut it to
  * new items until someone resumed it. Any other order is parked, which is how

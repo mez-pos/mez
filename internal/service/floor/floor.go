@@ -14,6 +14,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/table"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -298,12 +299,23 @@ func (s *Service) UpdateTable(ctx context.Context, venueID, id int64, in TableSe
 }
 
 // SetTableActive retires a table or brings it back. Brought back, it needs
-// its cell free and its area in service.
+// its cell free and its area in service. Retired, it needs no order open at
+// it: Guests left and the floor's panel need the table on the floor, so an
+// order left there could never be let go (ADR-532).
 func (s *Service) SetTableActive(ctx context.Context, venueID, id int64, active bool) error {
 	return s.write(ctx, venueID, func(tx *gen.Queries) error {
 		t, err := tableByID(ctx, tx, venueID, id)
 		if err != nil {
 			return err
+		}
+		if !active && t.Active {
+			turn, err := tx.TableTurn(ctx, id)
+			if err != nil {
+				return fmt.Errorf("floor: reading table %d: %w", id, err)
+			}
+			if turn.Unclosed > 0 {
+				return fmt.Errorf("%w: %d", table.ErrOccupied, turn.Unclosed)
+			}
 		}
 		if active && !t.Active {
 			at := TableSettings{AreaID: t.AreaID, X: t.X, Y: t.Y}

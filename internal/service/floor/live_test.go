@@ -208,6 +208,31 @@ func TestEveryPlanChangeMovesTheVersion(t *testing.T) {
 	}
 }
 
+// TestARetireLeavesNoOrderBehind (ADR-532): a table with an order open at
+// it is not retired, since the order would be stranded: Guests left and the
+// floor's panel need the table on the floor. Once its order closes, it can go.
+func TestARetireLeavesNoOrderBehind(t *testing.T) {
+	w := newLive(t)
+	ctx := context.Background()
+	inside := must(w.floor.CreateArea(ctx, 1, AreaSettings{Name: "Inside"}))
+	t1 := must(w.floor.CreateTable(ctx, 1, TableSettings{AreaID: inside, Name: "T1", Seats: 2, Shape: Square}))
+	must(w.orders.Open(ctx, staff, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: t1, Covers: 2}))
+
+	if err := w.floor.SetTableActive(ctx, 1, t1, false); !errors.Is(err, table.ErrOccupied) {
+		t.Fatalf("retiring a table with an order open at it: %v, want it refused as occupied", err)
+	}
+	w.want(t, t1, table.StatusSeated)
+
+	meta := staff
+	meta.IdempotencyKey = "guests-left-then-retire"
+	if err := w.floor.Release(ctx, meta, t1); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.floor.SetTableActive(ctx, 1, t1, false); err != nil {
+		t.Fatalf("retiring the table once its guests left: %v", err)
+	}
+}
+
 // TestGuestsLeave: a party that sat and ordered nothing goes, and the table
 // is free again rather than dirty; one with something on the ticket cannot.
 func TestGuestsLeave(t *testing.T) {

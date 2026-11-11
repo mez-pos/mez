@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23d: The README's screenshots**, 2026-11-11 (ADR-531):
+`docs/img/till.png` (the till at 1366x768, takeaway #0010 of three
+lines, 129 KB) and `docs/img/kitchen.png` (the Kitchen station at
+1920x1080 with Late, Waiting, New and the pass, 185 KB), from build
+7e2f7164 with alt text. The phase's "Done when" read line by line: every
+line met, the till's fit measured (18 and 7 at 1366, 15 and 7 at 1024,
+the tender on one screen), the rest by the record; `mez-cloud`'s check
+passes against this checkout. New: TILL-50 (P3), 6 lines at 1366 when the
+note under Pay names a later course. **Phase 19 is done.**
+
 **Phase 19, Task 23c: DESIGN.md**, 2026-11-11 (ADR-530): impeccable's
 documenter wrote `DESIGN.md` and `.impeccable/design.json` at the root
 from the build, both ignored (ADR-381). `tokens.md` was read against the

@@ -4,9 +4,22 @@
 // history, a discount on the whole of it, firing the next course, and today's
 // orders (ADR-151). How many orders are open is on the button itself, not only
 // inside (TILL-9). Save moved here from the foot, whose row is Print, Send and
-// Pay (ADR-432).
+// Pay (ADR-432). Remove this order (or Close, for a staff meal) ends a counter
+// sale with nothing to pay, shown only then, as the table's Guests left is
+// (ADR-532).
 
-import { BookmarkIcon, ClockIcon, EllipsisIcon, ListOrderedIcon, PercentIcon, ReceiptTextIcon, FlameIcon, WalletIcon, type LucideIcon } from "lucide-react";
+import {
+  BookmarkIcon,
+  ClockIcon,
+  EllipsisIcon,
+  ListOrderedIcon,
+  PercentIcon,
+  ReceiptTextIcon,
+  FlameIcon,
+  Trash2Icon,
+  WalletIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { cx } from "../../../shared/ui/cx";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
 import { focusButton } from "../../../shared/ui/focus";
@@ -21,6 +34,8 @@ export interface MoreActionsProps {
     readonly hint?: string;
     readonly onSave: () => void;
   };
+  /** Ends a counter sale with nothing to pay (ADR-532); given only when it can. */
+  end?: { readonly label: string; readonly onEnd: () => void };
   hasOrder: boolean;
   canDiscount: boolean;
   /** The next course held back, if one is. */
@@ -41,7 +56,7 @@ export interface MoreActionsProps {
 }
 
 export function MoreActions(props: MoreActionsProps) {
-  const { orderCount, save, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onFire, onPastBills, pay } = props;
+  const { orderCount, save, end, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onFire, onPastBills, pay } = props;
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative">
@@ -86,6 +101,7 @@ export function MoreActions(props: MoreActionsProps) {
           )}
           <ActionItem icon={ListOrderedIcon} label="Open orders" detail={String(orderCount)} onClick={pick(onOrders)} />
           {save && <ActionItem icon={BookmarkIcon} label="Save for later" disabled={save.disabled} hint={save.hint} onClick={pick(save.onSave)} />}
+          {end && <ActionItem icon={Trash2Icon} label={end.label} onClick={pick(end.onEnd)} />}
           <ActionItem
             icon={ClockIcon}
             label="This order's history"

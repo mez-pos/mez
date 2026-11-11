@@ -10,6 +10,26 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **An order with nothing to pay** (ADR-532, out of phase; 2026-11-11):
+  the counter's emptied or comped sale now ends (Remove order, Close
+  order), the waiter has Guests left, and a table is not retired under an
+  order. **Broken, waiting** (the owner's to bring forward): TILL-51 (P2)
+  a bill reopened by voiding its payment ("UPI reversed") can only be
+  closed by paying it again: a reopen keeps it invoiced, so no line can be
+  voided, and a credit note must refund a live payment
+  (`credit.go` `checkRefunds`); it stays open and its balance is carried.
+  TILL-52 (P2) a table paid in full before its held course is fired closes
+  with that course never sent, and nothing says so (`closeOnce` sends
+  nothing for a table; `Held` reads open orders only). TILL-53 (P3) Pay
+  says "A manager settles that on the Orders screen" of a guest owed money
+  back on a bill not yet invoiced, where Orders offers Refund only on an
+  invoiced bill (`POST /orders/{id}/refunds` exists; no screen calls it).
+  BO-56 (P3) retiring a station strands its sent tickets: its display
+  falls back to the choice of station, which no longer lists it
+  (`KitchenApp.tsx`), so the record below that says it "still shows its
+  board" is out of date. KDS-43 (P3) a ticket whose every line was voided
+  stays on the board, Late in time, until a cook taps Ready. The open
+  orders list counts a comped line as no item ("0 items" on a staff meal).
 - **The phase's "Done when" read** (ADR-531, Phase 19 Task 23d;
   2026-11-11): every line met, measured or by the record. **Broken,
   waiting:** TILL-50 (P3) the counter sale's note under Pay wraps to two
