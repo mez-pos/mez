@@ -37,6 +37,7 @@ const (
 	CodeAlreadyInvoiced      ErrorCode = "already_invoiced"
 	CodeCourseAlreadyFired   ErrorCode = "course_already_fired"
 	CodeNothingToSend        ErrorCode = "nothing_to_send"
+	CodeLinesWaiting         ErrorCode = "lines_waiting"
 	CodeNothingToBill        ErrorCode = "nothing_to_bill"
 	CodeReceiptPrinted       ErrorCode = "receipt_printed"
 	CodeReceiptNotPrinted    ErrorCode = "receipt_not_printed"
@@ -83,6 +84,8 @@ var orderErrors = []struct {
 	{svcorder.ErrIdempotencyKeyReused, http.StatusConflict, CodeIdempotencyKeyReused},
 	{svcorder.ErrVenueConfig, http.StatusConflict, CodeVenueNotConfigured},
 	{svcorder.ErrNothingToSend, http.StatusConflict, CodeNothingToSend},
+	// A table's dessert never fired: the till asks, then closes sending it (TILL-52, ADR-533).
+	{svcorder.ErrLinesWaiting, http.StatusConflict, CodeLinesWaiting},
 	{svcorder.ErrNeedsApproval, http.StatusConflict, CodeNeedsApproval},
 	// A tip over the venue's ceiling with no manager (ADR-261): a 403, as a
 	// permission the cashier does not hold is, and the till asks for one.

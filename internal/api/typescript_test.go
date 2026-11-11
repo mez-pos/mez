@@ -127,7 +127,7 @@ var errorCodes = []ErrorCode{
 	CodeModifiersMismatch, CodeLineInKitchen, CodeNeedsApproval, CodeTipNeedsApproval, CodeOrderHeld, CodeOrderNotHeld,
 	CodePaymentNotCaptured, CodeOrderClosed, CodeOrderNotClosed, CodeQtyMismatch,
 	CodeBalanceDue, CodeOverTender, CodeOverRefund, CodeDiscountTooLarge,
-	CodeAlreadyInvoiced, CodeCourseAlreadyFired, CodeNothingToSend, CodeNothingToBill, CodeReceiptPrinted, CodeReceiptNotPrinted,
+	CodeAlreadyInvoiced, CodeCourseAlreadyFired, CodeNothingToSend, CodeLinesWaiting, CodeNothingToBill, CodeReceiptPrinted, CodeReceiptNotPrinted,
 	CodeInvalidTransition, CodeInvalidPayload, CodeCurrencyMismatch,
 	CodeIdempotencyKeyReused, CodeVenueNotConfigured,
 	CodeSplitInvalid, CodeSplitOverAllocated, CodeSplitUnassigned, CodeSplitMismatch, CodeSplitAfterPayment,

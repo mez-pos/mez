@@ -22,6 +22,11 @@ import (
 // waiting for that station.
 var ErrNothingToSend = errors.New("nothing to send to that station")
 
+// ErrLinesWaiting refuses closing a table's ticket while a dish on it waits
+// for a course nobody fired: paid for, and never made (TILL-52, ADR-533).
+// The till asks, then closes with CloseSending.
+var ErrLinesWaiting = errors.New("a dish on this order waits for its course and has not gone to the kitchen")
+
 // orderPrefix is the public ID prefix of an order: ord_7K3M9QX2.
 const orderPrefix = "ord"
 
@@ -511,22 +516,54 @@ func (s *Service) IssueInvoice(ctx context.Context, meta Meta, orderID int64) (R
 // An order already closed is answered as done, with nothing appended: the
 // payment that settled a counter sale closed it (ADR-383), and a till still
 // running the code from before that closes again on New Order.
+//
+// A table's ticket with a dish still to go to the kitchen is refused
+// (ErrLinesWaiting): the guests paid for it, and a closed ticket takes no
+// fire. CloseSending sends it first.
 func (s *Service) Close(ctx context.Context, meta Meta, orderID int64) (Result, error) {
-	res, err := s.closeOnce(ctx, meta, orderID)
+	return s.closeAs(ctx, meta, orderID, false)
+}
+
+// CloseSending closes an order and first sends what has not gone to the
+// kitchen: the till's "Send it and close", and the party's next round from a
+// phone, where nobody is there to ask (TILL-52, ADR-533).
+func (s *Service) CloseSending(ctx context.Context, meta Meta, orderID int64) (Result, error) {
+	return s.closeAs(ctx, meta, orderID, true)
+}
+
+func (s *Service) closeAs(ctx context.Context, meta Meta, orderID int64, send bool) (Result, error) {
+	res, err := s.closeOnce(ctx, meta, orderID, send)
 	if errors.Is(err, order.ErrOrderClosed) {
 		return s.Order(ctx, meta.VenueID, orderID)
 	}
 	return res, err
 }
 
-func (s *Service) closeOnce(ctx context.Context, meta Meta, orderID int64) (Result, error) {
-	return s.run(ctx, meta, orderID, "close", struct{}{}, func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
+// closeCommand is what a close asks, for its fingerprint: a close that sends
+// is not a retry of one that does not.
+type closeCommand struct {
+	Send bool `json:"send_waiting,omitempty"`
+}
+
+func (s *Service) closeOnce(ctx context.Context, meta Meta, orderID int64, send bool) (Result, error) {
+	return s.run(ctx, meta, orderID, "close", closeCommand{Send: send}, func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
 		var payloads []order.Payload
+		settled := tx.State.Totals.BalanceDue.IsZero()
+		switch {
 		// A counter sale closed with nothing to pay (a staff meal, every line
 		// comped; a bill discounted to nothing) has no payment to send it, so
 		// its close sends what waits first, as that payment would (ADR-509,
 		// ADR-532). Only a close that will stand: one still owing is refused.
-		if closesWhenPaid(tx.State) && tx.State.Totals.BalanceDue.IsZero() {
+		case closesWhenPaid(tx.State) && settled:
+			payloads = append(payloads, order.ToSettle(tx.State)...)
+		// A table's ticket with a dish never sent: asked about, or sent
+		// (TILL-52, ADR-533). Its tickets name their course, as a counter
+		// sale's dessert does (ADR-509).
+		// A ticket closed already is answered as done, as before, never refused.
+		case tx.State.TableID != 0 && settled && tx.State.Status != order.StatusClosed && waitingLines(tx.State) > 0:
+			if !send {
+				return nil, fmt.Errorf("%w: %d waiting", ErrLinesWaiting, waitingLines(tx.State))
+			}
 			payloads = append(payloads, order.ToSettle(tx.State)...)
 		}
 		if !tx.State.Invoiced && !tx.State.Totals.Total.IsZero() {
@@ -538,6 +575,29 @@ func (s *Service) closeOnce(ctx context.Context, meta Meta, orderID int64) (Resu
 		}
 		return append(payloads, order.OrderClosed{ClosedBy: meta.ActorID}), nil
 	})
+}
+
+// waitingLines is how many dishes on an order a Send would leave behind: on
+// the bill, never sent, held for a later course nobody has fired (the till's
+// heldBack). A dish Send would take is not counted: a station some venues
+// serve from without sending is not asked about at every close. A comped
+// dish is given away and a voided one is off the bill (TILL-52, ADR-533).
+func waitingLines(st order.State) int {
+	sending := map[int64]bool{}
+	for _, p := range order.ToSend(st) {
+		if t, ok := p.(order.TicketSent); ok {
+			for _, id := range t.LineIDs {
+				sending[id] = true
+			}
+		}
+	}
+	n := 0
+	for _, l := range st.Lines {
+		if l.Status == order.LineStatusActive && !l.Sent && l.Station != "" && !sending[l.ID] {
+			n++
+		}
+	}
+	return n
 }
 
 // Reopen reopens a closed order for a correction.

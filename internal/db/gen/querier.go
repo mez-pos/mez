@@ -215,6 +215,10 @@ type Querier interface {
 	DeleteOrderTables(ctx context.Context, orderID int64) error
 	DeleteRole(ctx context.Context, arg DeleteRoleParams) (int64, error)
 	DeleteSetting(ctx context.Context, arg DeleteSettingParams) error
+	// A ticket that left the kitchen with every dish voided was never made: it
+	// is not kept as made, for the pass, Done today or the day's figures
+	// (KDS-43, ADR-533).
+	DeleteStationTicket(ctx context.Context, arg DeleteStationTicketParams) error
 	DetachItemGroups(ctx context.Context, arg DetachItemGroupsParams) error
 	DeviceByID(ctx context.Context, id int64) (Device, error)
 	DeviceByPublicID(ctx context.Context, arg DeviceByPublicIDParams) (DeviceByPublicIDRow, error)
@@ -698,6 +702,12 @@ type Querier interface {
 	// A board's minutes and flow, by the code it is read by: a retired
 	// station's too, for the board left showing it.
 	StationSettingsByCode(ctx context.Context, arg StationSettingsByCodeParams) (StationSettingsByCodeRow, error)
+	// A station's tickets still to make on its board, not yet on the pass: what
+	// retiring it would strand, since its display no longer offers it (BO-56,
+	// ADR-533). Only a station worked from a board: one worked from paper alone
+	// never puts a ticket on the pass, so its tickets stay in the kitchen for good
+	// (ADR-473), and counting them would forbid ever retiring it.
+	StationTicketsToMake(ctx context.Context, arg StationTicketsToMakeParams) (int64, error)
 	// The stations a printer may print for: those in service that make items.
 	// Nothing is sent to an expo, so a printer of its would print nothing
 	// (ADR-453).

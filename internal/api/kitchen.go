@@ -23,6 +23,7 @@ import (
 // is the implementation; it is part of Orders.
 type Kitchen interface {
 	Bump(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
+	ClearTicket(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	Recall(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
 	MarkLine(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.LineDone) (svcorder.Result, error)
 	Start(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.BumpTicket) (svcorder.Result, error)
@@ -204,6 +205,8 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start", auth.PermKitchenWork, s.kitchenMove(s.orders.Start))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump", auth.PermKitchenWork, s.kitchenMove(s.orders.Bump))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall", auth.PermKitchenWork, s.kitchenMove(s.orders.Recall))
+	// A ticket whose every dish was voided: off the board, never onto the pass (KDS-43, ADR-533).
+	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/clear", auth.PermKitchenWork, s.kitchenMove(s.orders.ClearTicket))
 	// One dish on a ticket made ahead of it, or not after all (ADR-449).
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/done", auth.PermKitchenWork, s.kitchenLine(true))
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/undone", auth.PermKitchenWork, s.kitchenLine(false))

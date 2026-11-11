@@ -47,6 +47,7 @@ export type ErrorCode =
   | 'already_invoiced'
   | 'course_already_fired'
   | 'nothing_to_send'
+  | 'lines_waiting'
   | 'nothing_to_bill'
   | 'receipt_printed'
   | 'receipt_not_printed'

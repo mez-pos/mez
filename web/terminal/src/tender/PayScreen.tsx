@@ -20,6 +20,7 @@
 // approval the till did not know it needed, the sheet opens then.
 
 import { useEffect, useState } from "react";
+import { ApiError } from "../../../shared/api";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
 import { Button, Money, NumPad, applyAmountKey, type NumKey } from "../../../shared/ui";
 import { ArrowRightIcon } from "lucide-react";
@@ -42,7 +43,8 @@ import { PaySummary } from "./PaySummary";
 import { useUpright } from "../shell/widths";
 import { UnsentNote } from "./UnsentNote";
 import { courseNamer } from "../register/rail-logic";
-import { sendPlan, settlePlan } from "../register/send-logic";
+import { WaitsAtClose } from "./WaitsAtClose";
+import { sendPlan, settlePlan, waitsAtClose } from "../register/send-logic";
 import { draftFor, nextShare, payerLabel, splitStale, type PaidShares, type SplitDraft } from "./split-logic";
 import { SplitPanel } from "./SplitPanel";
 import { ShareStrip, SplitShares } from "./SplitShares";
@@ -370,13 +372,26 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
     }
   };
 
+  // A dish on a table's bill waiting for a course nobody fired: the close asks first (TILL-52, ADR-533).
+  const waits = waitsAtClose(order);
+  const [askingWaits, setAskingWaits] = useState(false);
+
   /** Next order: this order is closed (a counter sale is, by its payment), and the till starts the next one. */
-  const closeOrder = () => {
+  const closeOrder = (send = false) => {
+    if (!send && waits.length > 0) {
+      setAskingWaits(true);
+      return;
+    }
+    setAskingWaits(false);
     setBusy(true);
     setError(null);
     ticket
-      .close()
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
+      .close(send)
+      .catch((err: unknown) => {
+        // A dish waiting that this screen had not seen (another device): the same question, not the server's sentence.
+        if (err instanceof ApiError && err.code === "lines_waiting") setAskingWaits(true);
+        else setError(err instanceof Error ? err.message : String(err));
+      })
       .finally(() => setBusy(false));
   };
 
@@ -712,10 +727,11 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
             nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
             stopped={stopped}
             onStop={() => setStopped(true)}
-            onNewOrder={closeOrder}
+            onNewOrder={() => closeOrder()}
           />
         )}
       </div>
+      {askingWaits && <WaitsAtClose lines={waits} onSend={() => closeOrder(true)} onCancel={() => setAskingWaits(false)} />}
       {step === "complete" && showingEBill && invoice && <EBillSheet orderId={order.id} seq={invoice.seq} onClose={() => setShowingEBill(false)} />}
 
       {approving && (

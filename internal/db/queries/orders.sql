@@ -147,6 +147,12 @@ INSERT INTO station_tickets (order_id, ticket_seq, venue_id, station, status, se
 VALUES (?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (order_id, ticket_seq) DO UPDATE SET status = excluded.status, ready_at = excluded.ready_at;
 
+-- name: DeleteStationTicket :exec
+-- A ticket that left the kitchen with every dish voided was never made: it
+-- is not kept as made, for the pass, Done today or the day's figures
+-- (KDS-43, ADR-533).
+DELETE FROM station_tickets WHERE order_id = ? AND ticket_seq = ?;
+
 -- name: StationBoard :many
 -- A station's tickets still in the kitchen, oldest first, and those bumped
 -- since a time, for the display's recall.

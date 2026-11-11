@@ -25,6 +25,8 @@ export interface KitchenBoardApi {
   start: (t: KitchenTicketResponse) => Promise<void>;
   bump: (t: KitchenTicketResponse) => Promise<void>;
   recall: (t: KitchenTicketResponse) => Promise<void>;
+  /** Every dish voided: off the board, never onto the pass (KDS-43, ADR-533). */
+  clear: (t: KitchenTicketResponse) => Promise<void>;
   /**
    * One dish on a ticket done, or not after all (ADR-449). Answers with the board as it stands: at a station
    * that readies with the last dish, that dish's tap has put the ticket on the pass (ADR-451).
@@ -68,7 +70,7 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
       });
   };
   const ticketPath = (t: KitchenTicketResponse) => `/api/v1/kitchen/orders/${encodeURIComponent(t.order_id)}/tickets/${t.ticket_seq}`;
-  const move = (verb: "start" | "bump" | "recall") => (t: KitchenTicketResponse) =>
+  const move = (verb: "start" | "bump" | "recall" | "clear") => (t: KitchenTicketResponse) =>
     post(`${verb}|${t.order_id}|${t.ticket_seq}`, `${ticketPath(t)}/${verb}`).then(() => undefined);
   // One dish on a ticket done, or not after all (ADR-449): its own key, so a tap and its undo are two.
   const markLine = (t: KitchenTicketResponse, lineId: number, done: boolean) => {
@@ -84,6 +86,8 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
     start: move("start"),
     bump: move("bump"),
     recall: move("recall"),
+    // A ticket whose every dish was voided: off the board, never onto the pass (KDS-43, ADR-533).
+    clear: move("clear"),
     markLine,
   };
 }

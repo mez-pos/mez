@@ -369,6 +369,21 @@ SELECT id, active, printer_id, kind
 FROM stations
 WHERE venue_id = ? AND id = ?;
 
+-- name: StationTicketsToMake :one
+-- A station's tickets still to make on its board, not yet on the pass: what
+-- retiring it would strand, since its display no longer offers it (BO-56,
+-- ADR-533). Only a station worked from a board: one worked from paper alone
+-- never puts a ticket on the pass, so its tickets stay in the kitchen for good
+-- (ADR-473), and counting them would forbid ever retiring it.
+SELECT COUNT(*)
+FROM station_tickets st
+JOIN stations s ON s.venue_id = st.venue_id AND s.code = st.station
+WHERE st.venue_id = sqlc.arg(venue_id) AND s.id = sqlc.arg(station_id) AND st.status = 'fired'
+  AND EXISTS (
+    SELECT 1 FROM station_tickets w
+    WHERE w.venue_id = st.venue_id AND w.station = st.station AND w.status IN ('ready', 'collected')
+  );
+
 -- name: ActivePrepStationCount :one
 -- The stations in service that make items: a venue keeps one (ADR-453).
 SELECT COUNT(*)

@@ -50,6 +50,29 @@ func (s *Service) Bump(ctx context.Context, meta Meta, orderID int64, cmd BumpTi
 	})
 }
 
+// ClearTicket takes a ticket whose every dish was voided off its station's
+// board: to the pass and off it in the one command, so the pass never shows
+// a runner a ticket with nothing on it (KDS-43, ADR-533). The board keeps it,
+// calm, until a cook clears it, so the cancel is seen before it goes. One with
+// a dish still to make is refused: Ready is its move.
+func (s *Service) ClearTicket(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
+	return s.run(ctx, meta, orderID, "clear", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+		i := slices.IndexFunc(tx.State.Tickets, func(t order.Ticket) bool { return t.Seq == cmd.TicketSeq })
+		if i < 0 {
+			return nil, fmt.Errorf("%w: ticket %d", ErrInvalidCommand, cmd.TicketSeq)
+		}
+		t := tx.State.Tickets[i]
+		if !tx.State.NothingToMake(t) {
+			return nil, fmt.Errorf("%w: ticket %d still has a dish to make", ErrInvalidCommand, t.Seq)
+		}
+		var out []order.Payload
+		if t.Status != kitchen.TicketReady {
+			out = append(out, order.TicketBumped{TicketSeq: t.Seq, Station: t.Station})
+		}
+		return append(out, order.TicketServed{TicketSeq: t.Seq, Station: t.Station, Served: true}), nil
+	})
+}
+
 // Start marks a ticket as picked up by a cook: in progress (ADR-175).
 func (s *Service) Start(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
 	return s.run(ctx, meta, orderID, "start", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {

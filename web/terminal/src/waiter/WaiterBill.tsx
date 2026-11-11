@@ -27,6 +27,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, PrinterIcon } from "luc
 import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { useEffect, useState } from "react";
+import { ApiError } from "../../../shared/api";
 import { Link } from "wouter";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
@@ -60,6 +61,8 @@ import { BillLines } from "./BillLines";
 import { BillShares } from "./BillShares";
 import { backFromOrder } from "./table-logic";
 import { billBlock } from "../register/rail-logic";
+import { waitsAtClose } from "../register/send-logic";
+import { WaitsAtClose } from "../tender/WaitsAtClose";
 import { usePrintBill } from "../register/use-print-bill";
 
 interface WaiterBillProps {
@@ -275,17 +278,28 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
     }
   };
 
-  const close = () => {
+  // A dish on the bill waiting for a course nobody fired: Close table asks first (TILL-52, ADR-533).
+  const waits = waitsAtClose(order);
+  const [askingWaits, setAskingWaits] = useState(false);
+
+  const close = (send = false) => {
+    if (!send && waits.length > 0) {
+      setAskingWaits(true);
+      return;
+    }
+    setAskingWaits(false);
     setBusy(true);
     setError(null);
     ticket
-      .close()
+      .close(send)
       .then(() => {
         toast(`${title} closed`);
         onClosed();
       })
       .catch((err: unknown) => {
-        setError(wordsOf(err));
+        // A dish waiting that this screen had not seen (another device): the same question, not the server's sentence.
+        if (err instanceof ApiError && err.code === "lines_waiting") setAskingWaits(true);
+        else setError(wordsOf(err));
         setBusy(false);
       });
   };
@@ -509,7 +523,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                 variant="primary"
                 size="charge"
                 disabled={busy || block !== null}
-                onClick={close}
+                onClick={() => close()}
                 aria-describedby={closeNote ? "close-note" : undefined}
                 className="mt-2 w-full max-w-sm"
               >
@@ -544,6 +558,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
           onClose={() => setReprinting(false)}
         />
       )}
+      {askingWaits && <WaitsAtClose lines={waits} onSend={() => close(true)} onCancel={() => setAskingWaits(false)} />}
     </div>
   );
 }

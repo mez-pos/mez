@@ -319,6 +319,16 @@ export function whereParts(t: Where): WhereParts {
   return number ? { lead: "Counter", main: number } : { lead: null, main: "Counter" };
 }
 
+/**
+ * Whether every dish on a ticket was voided after it was sent (KDS-43,
+ * ADR-533): nothing to make. It stays on the board, calm, its button Clear,
+ * so the cancel is seen before it goes; it never turns Late, and the late
+ * reminder does not count it.
+ */
+export function allVoided(t: Pick<KitchenTicketResponse, "lines">): boolean {
+  return t.lines.length > 0 && t.lines.every((l) => l.status === "voided");
+}
+
 /** Where a ticket goes: "T4", "T4 + T7", or "Counter · #0142" for a counter order. */
 export function whereText(t: Where): string {
   const { lead, main } = whereParts(t);

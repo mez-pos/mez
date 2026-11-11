@@ -36,6 +36,7 @@ import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
 import {
   allDay,
+  allVoided,
   boardColumns,
   comingRows,
   holdsTickets,
@@ -165,7 +166,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
   // How many to make are late now, by the station's times: the late reminder's count (ADR-448).
-  const lateNow = working ? working.filter((t) => timerTone(now - Date.parse(t.sent_at), { warn: warnAfter, late: lateAfter }) === "late").length : null;
+  // A ticket whose every dish was voided has nothing to make: never late (KDS-43, ADR-533).
+  const lateNow = working
+    ? working.filter((t) => !allVoided(t) && timerTone(now - Date.parse(t.sent_at), { warn: warnAfter, late: lateAfter }) === "late").length
+    : null;
   useLateReminder(prefs.sound && prefs.lateReminder, lateNow, now);
   // A wall display moves its tickets; a person needs kitchen.work (ADR-180).
   const canWork = signedIn?.canWork ?? true;
@@ -236,8 +240,14 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     moves.current.set(id, move);
     setBusy(id);
     setError(null);
-    acts[stage](t)
+    // Every dish voided: Clear takes it off the board and never onto the pass; nothing to undo (KDS-43, ADR-533).
+    const clearing = stage !== "ready" && allVoided(t);
+    (clearing ? board.clear(t) : acts[stage](t))
       .then(() => {
+        if (clearing) {
+          toast(`${whereText(t)} cleared`);
+          return;
+        }
         const offer = { durationMs: UNDO_MS, button: { label: "Undo", run: () => undo(t, stage, move) } };
         if (readies(stage)) toast(`${whereText(t)} marked ready`, { tone: "success", ...offer });
         else if (stage === "ready") toast(`${whereText(t)} back on the board`, offer);

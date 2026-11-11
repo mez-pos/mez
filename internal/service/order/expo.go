@@ -95,7 +95,8 @@ func (s *Service) Expo(ctx context.Context, venueID int64, station string) (Expo
 		}
 		eo := ExpoOrder{OrderID: r.OrderID, PublicID: r.PublicID}
 		for _, t := range state.Tickets {
-			if onExpo(t, since) {
+			// A ticket with nothing to make is not the expo's to wait on (KDS-43, ADR-533).
+			if onExpo(t, since) && !state.NothingToMake(t) {
 				eo.Tickets = append(eo.Tickets, BoardTicket{OrderID: r.OrderID, PublicID: r.PublicID, Ticket: t, Order: state})
 			}
 		}

@@ -166,6 +166,23 @@ func (q *Queries) DeleteOrderTables(ctx context.Context, orderID int64) error {
 	return err
 }
 
+const deleteStationTicket = `-- name: DeleteStationTicket :exec
+DELETE FROM station_tickets WHERE order_id = ? AND ticket_seq = ?
+`
+
+type DeleteStationTicketParams struct {
+	OrderID   int64
+	TicketSeq int64
+}
+
+// A ticket that left the kitchen with every dish voided was never made: it
+// is not kept as made, for the pass, Done today or the day's figures
+// (KDS-43, ADR-533).
+func (q *Queries) DeleteStationTicket(ctx context.Context, arg DeleteStationTicketParams) error {
+	_, err := q.db.ExecContext(ctx, deleteStationTicket, arg.OrderID, arg.TicketSeq)
+	return err
+}
+
 const expoOrders = `-- name: ExpoOrders :many
 SELECT st.order_id, o.public_id
 FROM station_tickets st

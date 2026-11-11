@@ -13,7 +13,15 @@
 - **An order with nothing to pay** (ADR-532, out of phase; 2026-11-11):
   the counter's emptied or comped sale now ends (Remove order, Close
   order), the waiter has Guests left, and a table is not retired under an
-  order. **Broken, waiting** (the owner's to bring forward): TILL-51 (P2)
+  order. **Fixed since, by ADR-533:** TILL-52 (a table's close asks about a
+  course nobody fired), KDS-43 (a voided ticket is calm and cleared, never
+  on the pass), BO-56 (a station with a ticket to make is not retired; lines
+  rung up for it and not yet sent still go to it when sent after a retire).
+  Left by ADR-533: a ticket already on the pass when its dishes are voided
+  stays there, with Recall and no Clear (the pass and the expo's Served hand
+  a runner an empty ticket); a board station retired on its first day, before
+  it has put any ticket on the pass, is not held by its tickets.
+  **Broken, waiting** (the owner's to bring forward): TILL-51 (P2)
   a bill reopened by voiding its payment ("UPI reversed") can only be
   closed by paying it again: a reopen keeps it invoiced, so no line can be
   voided, and a credit note must refund a live payment

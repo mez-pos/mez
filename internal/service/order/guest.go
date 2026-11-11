@@ -327,7 +327,8 @@ func (s *Service) rollSettledTicket(ctx context.Context, venueID, orderID int64)
 		return false, nil
 	}
 	meta := Meta{VenueID: venueID, IdempotencyKey: RollKeyPrefix + res.PublicID}
-	if _, err := s.Close(ctx, meta, orderID); err != nil && !errors.Is(err, order.ErrOrderClosed) {
+	// Nobody is there to ask: a dish never sent goes now, never dropped (TILL-52, ADR-533).
+	if _, err := s.CloseSending(ctx, meta, orderID); err != nil && !errors.Is(err, order.ErrOrderClosed) {
 		return false, fmt.Errorf("closing the paid ticket %s for the next round: %w", res.PublicID, err)
 	}
 	s.log.Info("a paid ticket was closed to make way for the party's next round", "venue_id", venueID, "order_id", orderID)

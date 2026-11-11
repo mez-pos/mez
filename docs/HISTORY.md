@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Out of phase: an order with nothing to pay**, 2026-11-11 (ADR-532): the
+owner's report, walked and fixed. A counter sale emptied by its bins was
+stuck at ₹0 with Pay shut, under Open orders for good and carried at
+every close; now **Remove order** (and **Close order** for a staff meal,
+whose close sends it to the kitchen) sits under the shut Pay and in the
+"...". Save for later is shut on an empty order; the waiter's table
+screen has Guests left; a table is not retired under an open order. The
+search found five more, left in `KNOWN.md` as the owner's (TILL-51 to
+TILL-53, BO-56, KDS-43).
+
 **Phase 19, Task 23d: The README's screenshots**, 2026-11-11 (ADR-531):
 `docs/img/till.png` (the till at 1366x768, takeaway #0010 of three
 lines, 129 KB) and `docs/img/kitchen.png` (the Kitchen station at

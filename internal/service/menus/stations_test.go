@@ -282,6 +282,54 @@ func TestRetiringAStationMovesRetiredItemsToo(t *testing.T) {
 	}
 }
 
+// TestRetireAStationWithTicketsToMake (BO-56, ADR-533): a station worked
+// from a board, with a ticket still to make, is not retired, since its display
+// would no longer offer it and nobody could mark the ticket ready. Once the
+// ticket is on the pass, it can go. A station worked from paper alone never
+// puts a ticket on the pass, so its tickets never leave the kitchen; they do
+// not hold it (ADR-473).
+func TestRetireAStationWithTicketsToMake(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	r := w.refs[plain]
+	juice := w.station(t, plain, "juice", "Juice bar")
+	w.openTicket(t, plain)
+	ticket := func(seq int, station, status, readyAt string) {
+		t.Helper()
+		var ready any
+		if readyAt != "" {
+			ready = readyAt
+		}
+		if _, err := w.d.Writer().ExecContext(ctx,
+			`INSERT INTO station_tickets (order_id, ticket_seq, venue_id, station, status, sent_at, ready_at)
+			 VALUES ((SELECT id FROM orders WHERE public_id = 'ord_COURSE01'), ?, ?, ?, ?, '2026-11-11 10:00:00+00:00', ?)`,
+			seq, plain, station, status, ready); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ticket(1, "kitchen", "fired", "")
+	ticket(2, "kitchen", "collected", "2026-11-11 09:30:00+00:00") // worked from a board
+	ticket(3, "bar", "fired", "")                                  // printed, never bumped
+
+	if _, err := w.s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: juice}); fieldOf(err) != "id" {
+		t.Fatalf("retiring a board's station with a ticket to make: %v, want it refused", err)
+	}
+	if st, _ := stationByID(w.editor(t, plain), r.kitchen); !st.Active {
+		t.Fatal("the refused retire took the kitchen out of service")
+	}
+	if _, err := w.s.RetireStation(ctx, plain, r.bar, RetireInput{MoveTo: juice}); err != nil {
+		t.Fatalf("retiring a station worked from paper: %v, want it retired", err)
+	}
+
+	if _, err := w.d.Writer().ExecContext(ctx,
+		`UPDATE station_tickets SET status = 'ready', ready_at = '2026-11-11 10:05:00+00:00' WHERE station = 'kitchen' AND ticket_seq = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: juice}); err != nil {
+		t.Fatalf("retiring the station once its ticket is on the pass: %v", err)
+	}
+}
+
 func TestRetireAStationWithAPrinter(t *testing.T) {
 	tests := []struct {
 		name        string

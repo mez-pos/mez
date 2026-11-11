@@ -62,6 +62,7 @@ type Orders interface {
 	Refund(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.Refund) (svcorder.Result, error)
 	IssueInvoice(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	Close(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
+	CloseSending(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	Reopen(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.Reopen) (svcorder.Result, error)
 }
 
@@ -686,8 +687,23 @@ func (s *Server) issueInvoice(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// closeRequest is a close's optional body. send_waiting closes a table's
+// ticket after sending what waits for a course nobody fired; without it that
+// close is refused, so the till can ask (TILL-52, ADR-533). A till from
+// before sends no body, which is a plain close.
+type closeRequest struct {
+	SendWaiting bool `json:"send_waiting"`
+}
+
 func (s *Server) closeOrder(w http.ResponseWriter, r *http.Request) {
 	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
+		var req closeRequest
+		if r.ContentLength != 0 && !s.decode(w, r, &req) {
+			return svcorder.Result{}, errAnswered
+		}
+		if req.SendWaiting {
+			return s.orders.CloseSending(r.Context(), meta, orderID)
+		}
 		return s.orders.Close(r.Context(), meta, orderID)
 	})
 }

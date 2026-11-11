@@ -177,8 +177,9 @@ func (s *Service) OrderStations(ctx context.Context, venueID int64, ids []int64)
 // RetireStation takes a station out of service. Its items and its printer
 // must go somewhere: in.MoveTo names another station in service, which takes
 // every item (retired ones too, so none is brought back onto a station that is
-// gone) and the printer, if it has none of its own. Tickets already sent to
-// the station stay on its board until they are done.
+// gone) and the printer, if it has none of its own. A station with a ticket
+// still to make is refused: its display would no longer offer it, and nobody
+// could mark the ticket ready (BO-56, ADR-533).
 //
 // A venue keeps at least one station in service that makes items, and an
 // expo takes none (ADR-453). Retiring one already retired changes nothing.
@@ -203,6 +204,14 @@ func (s *Service) RetireStation(ctx context.Context, venueID, id int64, in Retir
 			if live < 2 {
 				return &Invalid{"id", "This is the only station in service that makes items. Add another before retiring it."}
 			}
+		}
+		// Its tickets still to make would be stranded: its display no longer offers it (BO-56, ADR-533).
+		making, err := q.StationTicketsToMake(ctx, gen.StationTicketsToMakeParams{VenueID: venueID, StationID: id})
+		if err != nil {
+			return fmt.Errorf("menus: counting station %d's tickets: %w", id, err)
+		}
+		if making > 0 {
+			return &Invalid{"id", fmt.Sprintf("This station still has %s to make. Mark %s ready before retiring it.", tickets(making), them(making))}
 		}
 		items, err := q.ItemCountForStation(ctx, gen.ItemCountForStationParams{VenueID: venueID, StationID: id})
 		if err != nil {
@@ -306,4 +315,19 @@ func validCode(code string) bool {
 		return false
 	}
 	return strings.Trim(code, "abcdefghijklmnopqrstuvwxyz0123456789_-") == ""
+}
+
+// tickets is "1 ticket" or "3 tickets"; them is "it" or "them", to match.
+func tickets(n int64) string {
+	if n == 1 {
+		return "1 ticket"
+	}
+	return fmt.Sprintf("%d tickets", n)
+}
+
+func them(n int64) string {
+	if n == 1 {
+		return "it"
+	}
+	return "them"
 }

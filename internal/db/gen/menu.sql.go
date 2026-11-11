@@ -2096,6 +2096,34 @@ func (q *Queries) StationSettingsByCode(ctx context.Context, arg StationSettings
 	return i, err
 }
 
+const stationTicketsToMake = `-- name: StationTicketsToMake :one
+SELECT COUNT(*)
+FROM station_tickets st
+JOIN stations s ON s.venue_id = st.venue_id AND s.code = st.station
+WHERE st.venue_id = ?1 AND s.id = ?2 AND st.status = 'fired'
+  AND EXISTS (
+    SELECT 1 FROM station_tickets w
+    WHERE w.venue_id = st.venue_id AND w.station = st.station AND w.status IN ('ready', 'collected')
+  )
+`
+
+type StationTicketsToMakeParams struct {
+	VenueID   int64
+	StationID int64
+}
+
+// A station's tickets still to make on its board, not yet on the pass: what
+// retiring it would strand, since its display no longer offers it (BO-56,
+// ADR-533). Only a station worked from a board: one worked from paper alone
+// never puts a ticket on the pass, so its tickets stay in the kitchen for good
+// (ADR-473), and counting them would forbid ever retiring it.
+func (q *Queries) StationTicketsToMake(ctx context.Context, arg StationTicketsToMakeParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, stationTicketsToMake, arg.VenueID, arg.StationID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const taxClassForEdit = `-- name: TaxClassForEdit :one
 SELECT id, active
 FROM tax_classes

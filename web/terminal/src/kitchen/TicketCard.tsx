@@ -16,14 +16,14 @@
 // note in a box that starts with the word. The type grows with the screen
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
-import { CheckIcon, PlayIcon } from "lucide-react";
+import { CheckIcon, PlayIcon, XIcon } from "lucide-react";
 import { memo, useRef } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { clockText } from "../../../shared/venue-text";
-import { cardTone, latePercent, sourceParts, stateParts, stateWord, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import { allVoided, cardTone, latePercent, sourceParts, stateParts, stateWord, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
@@ -140,7 +140,10 @@ export const TicketCard = memo(function TicketCard({
   slot = null,
   selected = false,
 }: TicketCardProps) {
-  const tone = useTimerTone(t.sent_at, warnAfter, lateAfter);
+  const timed = useTimerTone(t.sent_at, warnAfter, lateAfter);
+  // Every dish voided: nothing to make, so it stays calm, says VOIDED, and its button clears it (KDS-43, ADR-533).
+  const voided = allVoided(t);
+  const tone = voided ? "calm" : timed;
   const look = looks[cardTone(stage, tone)];
   const state = stateWord(stage, tone);
   const words = stateParts(stage, tone);
@@ -149,14 +152,18 @@ export const TicketCard = memo(function TicketCard({
   // Who sent it and when: what a narrow band drops first (KDS-27).
   const after = [source.by, placed].filter(Boolean).join(" · ");
   // New in its first minute is solid mustard (KDS-1); once Waiting or Late, the time speaks first.
-  const stateChip = isNew && tone === "calm" && stage === "fresh" ? "bg-highlight text-highlight-fg" : look.chip;
+  const stateChip = voided
+    ? "bg-chip-danger-bg text-chip-danger-fg"
+    : isNew && tone === "calm" && stage === "fresh"
+      ? "bg-highlight text-highlight-fg"
+      : look.chip;
   const readies = stage === "preparing" || skipPreparing;
   // Where a keyboard goes once CHANGED is seen: the chip it was on goes quiet and is no longer a button.
   const actionRef = useRef<HTMLButtonElement>(null);
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
@@ -176,7 +183,7 @@ export const TicketCard = memo(function TicketCard({
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
       {/* Preparing, the bar towards late takes the band's foot, in its padding's place, so it costs no height. */}
-      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pt-1", stage === "preparing" ? "pb-0" : "pb-1.5", look.band)}>
+      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pt-1", stage === "preparing" && !voided ? "pb-0" : "pb-1.5", look.band)}>
         {/* 6px apart, not 8: "#0002 10:08" holds one row on 1366's card (KDS-27). */}
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {/* What a runner reads first: the table, or the counter's daily number (ADR-431). */}
@@ -195,8 +202,8 @@ export const TicketCard = memo(function TicketCard({
           )}
           {/* Waiting or Late, a band under 20rem says the time alone: the bar and the button say the stage (KDS-27). */}
           <span className={cx(chipShape, stateChip)}>
-            {words.time ?? words.stage}
-            {words.time && <span className="@max-[20rem]:hidden"> · {words.stage}</span>}
+            {voided ? "Voided" : (words.time ?? words.stage)}
+            {!voided && words.time && <span className="@max-[20rem]:hidden"> · {words.stage}</span>}
           </span>
           {changed === "unseen" && (
             // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.
@@ -236,7 +243,7 @@ export const TicketCard = memo(function TicketCard({
             )}
           </span>
         </p>
-        {stage === "preparing" && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
+        {stage === "preparing" && !voided && <LateBar sentAt={t.sent_at} warnAfter={warnAfter} lateAfter={lateAfter} />}
       </header>
 
       {t.notes.length > 0 && <Note className="mt-2">{t.notes.join(" · ")}</Note>}
@@ -259,8 +266,14 @@ export const TicketCard = memo(function TicketCard({
         // Not disabled while an action runs: a disabled button drops the focus to the page, and a
         // keyboard's Enter on Start lost its place on the board (TECH-38). It says so and does nothing.
         <button ref={actionRef} type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : () => onAct(t, stage)} className={action}>
-          {readies ? <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} /> : <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />}
-          {busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
+          {voided ? (
+            <XIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+          ) : readies ? (
+            <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+          ) : (
+            <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+          )}
+          {voided ? (busy ? "Clearing" : "Clear") : busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
         </button>
       )}
     </article>

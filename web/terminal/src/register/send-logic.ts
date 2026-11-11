@@ -52,6 +52,51 @@ export function heldBack(order: OrderResponse | undefined): ReadonlySet<number> 
   return new Set(held.filter((l) => fired || course(l) !== lowest).map((l) => l.id));
 }
 
+/**
+ * What closing a table's ticket would leave behind (TILL-52, ADR-533): dishes
+ * on the bill held for a course nobody fired. Paid for and never made, so the
+ * server refuses that close, and the till asks first. A comped dish is given
+ * away, not waited on; a counter sale's close sends its own (ADR-532).
+ */
+export function waitsAtClose(order: OrderResponse | undefined): readonly LineResponse[] {
+  if (!order?.table_id) return [];
+  const held = heldBack(order);
+  return order.lines.filter((l) => held.has(l.id) && l.status === "active");
+}
+
+/** The close's question, in the till's words. */
+export interface WaitsWords {
+  readonly title: string;
+  readonly body: string;
+  readonly confirm: string;
+}
+
+/**
+ * The words for waitsAtClose's question: the course by name when the dishes
+ * are one course's ("Dessert hasn't gone to the kitchen"), each dish named,
+ * and what Cancel keeps: the bill open, to send them when they are asked for.
+ */
+export function waitsWords(lines: readonly LineResponse[], courseName: (course: number | undefined) => string | null): WaitsWords {
+  if (lines.length === 0) {
+    // The server found a dish waiting that this screen had not (another device, a race): it still asks.
+    return {
+      title: "A dish hasn't gone to the kitchen",
+      body: "A dish on the bill was never sent. Send it now, or Cancel to keep the bill open and send it when asked.",
+      confirm: "Send it and close",
+    };
+  }
+  const courses = [...new Set(lines.map(course))];
+  const named = courses.length === 1 ? courseName(courses[0]) : null;
+  const one = lines.length === 1;
+  const dishes = lines.map((l) => (l.qty > 1 ? `${l.qty} × ${l.name}` : l.name));
+  const list = dishes.length > 1 ? `${dishes.slice(0, -1).join(", ")} and ${dishes[dishes.length - 1]}` : (dishes[0] ?? "");
+  return {
+    title: `${named ?? (one ? "A dish" : "Some dishes")} ${named || one ? "hasn't" : "haven't"} gone to the kitchen`,
+    body: `${list} ${one ? "is" : "are"} on the bill and ${one ? "was" : "were"} never sent. Send ${one ? "it" : "them"} now, or Cancel to keep the bill open and send ${one ? "it" : "them"} when asked.`,
+    confirm: one ? "Send it and close" : "Send them and close",
+  };
+}
+
 /** What the payment that settles a counter sale sends (ADR-509). */
 export interface SettlePlan {
   /** Every line still to go, every course: order.ToSettle. */

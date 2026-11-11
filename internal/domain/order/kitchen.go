@@ -209,6 +209,24 @@ func (p *projector) serve(e Event, pl TicketServed) error {
 	return nil
 }
 
+// NothingToMake reports whether every dish on a ticket was voided after it
+// was sent: nothing to make. The board shows it calm until a cook clears it,
+// and nothing counts it as made: not the pass, Done today, the day's figures
+// or the expo (KDS-43, ADR-533). A ticket naming a line the order does not
+// have, or none, is not one.
+func (s State) NothingToMake(t Ticket) bool {
+	if len(t.LineIDs) == 0 {
+		return false
+	}
+	for _, id := range t.LineIDs {
+		i := slices.IndexFunc(s.Lines, func(l Line) bool { return l.ID == id })
+		if i < 0 || s.Lines[i].Status != LineStatusVoided {
+			return false
+		}
+	}
+	return true
+}
+
 // OnThePass is the order's tickets on the pass, ready to be served, by seq.
 func (s State) OnThePass() []int64 {
 	var out []int64

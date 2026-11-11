@@ -78,3 +78,33 @@ func TestTicketRound(t *testing.T) {
 		}
 	}
 }
+
+// TestNothingToMake (KDS-43, ADR-533): a ticket every dish of which was
+// voided has nothing to make; one dish left, a comped one (still made), or a
+// line the order does not have, and it has.
+func TestNothingToMake(t *testing.T) {
+	st := State{Lines: []Line{
+		{ID: 1, Status: LineStatusVoided},
+		{ID: 2, Status: LineStatusVoided},
+		{ID: 3, Status: LineStatusActive},
+		{ID: 4, Status: LineStatusComped},
+	}}
+	tests := []struct {
+		name  string
+		lines []int64
+		want  bool
+	}{
+		{"every dish voided", []int64{1, 2}, true},
+		{"one dish still to make", []int64{1, 3}, false},
+		{"a comped dish is still made", []int64{1, 4}, false},
+		{"a line the order does not have", []int64{1, 9}, false},
+		{"no lines", nil, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := st.NothingToMake(Ticket{LineIDs: tt.lines}); got != tt.want {
+				t.Errorf("NothingToMake(%v) = %v, want %v", tt.lines, got, tt.want)
+			}
+		})
+	}
+}

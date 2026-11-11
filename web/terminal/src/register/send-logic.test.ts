@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
-import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines, settlePlan } from "./send-logic";
+import { courseGroups, heldBack, readyLines, sendLabel, sendPlan, sendPreview, servedLines, settlePlan, waitsAtClose, waitsWords } from "./send-logic";
 
 const line = (id: number, course: number, extra: Partial<LineResponse> = {}): LineResponse =>
   ({ id, course, station: "kitchen", status: "active", sent: false, course_fired: false, ...extra }) as LineResponse;
@@ -226,5 +226,56 @@ describe("settlePlan (TILL-35, ADR-509)", () => {
       held: [],
     });
     expect(settlePlan(undefined)).toEqual({ lines: 0, held: [] });
+  });
+});
+
+describe("waitsAtClose", () => {
+  // A table's ticket: the coffee sent with course 1 fired, the tart and the brownie waiting for course 2.
+  const line = (id: number, extra: Partial<LineResponse>): LineResponse =>
+    ({ id, name: `dish ${id}`, qty: 1, status: "active", station: "kitchen", course: 1, sent: false, course_fired: false, ...extra }) as LineResponse;
+  const ticket = (lines: LineResponse[], extra: Partial<OrderResponse> = {}) => ({ table_id: 6, lines, ...extra }) as unknown as OrderResponse;
+  const coffee = line(1, { sent: true, course_fired: true });
+  const tart = line(2, { course: 2 });
+  const cases: [string, OrderResponse | undefined, number[]][] = [
+    ["a dessert never fired", ticket([coffee, tart]), [2]],
+    ["the dessert fired and sent", ticket([coffee, line(2, { course: 2, sent: true, course_fired: true })]), []],
+    ["nothing fired yet: Send would take course 1, so only the dessert waits", ticket([line(1, {}), line(2, { course: 2 })]), [2]],
+    ["a dessert comped: given away, not waited on", ticket([coffee, line(2, { course: 2, status: "comped" })]), []],
+    ["a dessert voided", ticket([coffee, line(2, { course: 2, status: "voided" })]), []],
+    ["a counter sale: its close sends its own (ADR-532)", { lines: [coffee, tart] } as unknown as OrderResponse, []],
+    ["no order", undefined, []],
+  ];
+  it.each(cases)("%s", (_name, order, ids) => {
+    expect(waitsAtClose(order).map((l) => l.id)).toEqual(ids);
+  });
+});
+
+describe("waitsWords", () => {
+  const line = (name: string, course: number, qty = 1) => ({ name, course, qty }) as LineResponse;
+  const named = (c: number | undefined) => (c === 2 ? "Dessert" : null);
+  it("names the course and the dish", () => {
+    expect(waitsWords([line("Lemon tart", 2)], named)).toEqual({
+      title: "Dessert hasn't gone to the kitchen",
+      body: "Lemon tart is on the bill and was never sent. Send it now, or Cancel to keep the bill open and send it when asked.",
+      confirm: "Send it and close",
+    });
+  });
+  it("lists several, with their quantities", () => {
+    const words = waitsWords([line("Lemon tart", 2, 2), line("Brownie", 2)], named);
+    expect(words.title).toBe("Dessert hasn't gone to the kitchen");
+    expect(words.body).toBe(
+      "2 × Lemon tart and Brownie are on the bill and were never sent. Send them now, or Cancel to keep the bill open and send them when asked.",
+    );
+    expect(words.confirm).toBe("Send them and close");
+  });
+  it("still asks when the server saw a dish this screen did not", () => {
+    expect(waitsWords([], named)).toEqual({
+      title: "A dish hasn't gone to the kitchen",
+      body: "A dish on the bill was never sent. Send it now, or Cancel to keep the bill open and send it when asked.",
+      confirm: "Send it and close",
+    });
+  });
+  it("says dishes when they are more than one course's", () => {
+    expect(waitsWords([line("Soup", 3), line("Tart", 2)], named).title).toBe("Some dishes haven't gone to the kitchen");
   });
 });

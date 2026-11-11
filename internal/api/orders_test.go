@@ -802,6 +802,33 @@ func TestTablesOverHTTP(t *testing.T) {
 	_ = other
 }
 
+// TestClosingOverACourseNeverFired (TILL-52, ADR-533): a table paid in full
+// with its second course never fired. A close with no body, as a till from
+// before sends, is refused as lines_waiting; send_waiting sends the course,
+// then closes.
+func TestClosingOverACourseNeverFired(t *testing.T) {
+	r := newRegister(t)
+	id := r.openOrder(t)
+	for _, l := range []struct {
+		name   string
+		course int
+	}{{"Samosa", 1}, {"Kulfi", 2}} {
+		r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/lines", fmt.Sprintf(
+			`{"item_id":1,"name":%q,"qty":1,"unit_price":{"minor":10000,"currency":"INR"},"station":"kitchen","course":%d,"tax_rate":5000,"hsn":"996331"}`,
+			l.name, l.course))
+	}
+	sent := r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/send", ``)
+	r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/payments", fmt.Sprintf(`{"method":"card","amount":{"minor":%d,"currency":"INR"}}`, sent.Order.Totals.BalanceDue.Minor))
+
+	if status, _, apiErr := r.call(t, http.MethodPost, "/api/v1/orders/"+id+"/close", ``); status != http.StatusConflict || apiErr.Code != CodeLinesWaiting {
+		t.Fatalf("closing over a course never fired: %d %s, want 409 %s", status, apiErr.Code, CodeLinesWaiting)
+	}
+	closed := r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/close", `{"send_waiting":true}`)
+	if closed.Order.Status != "closed" || !closed.Order.Lines[1].Sent {
+		t.Errorf("after the close that sends: status %s, the kulfi sent %v", closed.Order.Status, closed.Order.Lines[1].Sent)
+	}
+}
+
 // TestSendOverHTTP: Send fires the first course, one ticket per station;
 // a second Send has nothing; firing course 2 sends it on its own (ADR-089).
 func TestSendOverHTTP(t *testing.T) {

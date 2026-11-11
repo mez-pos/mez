@@ -4,6 +4,7 @@ import type { KitchenBoardResponse, KitchenTicketResponse } from "../../../share
 import {
   agoText,
   allDay,
+  allVoided,
   boardColumns,
   boardPaging,
   moreText,
@@ -442,5 +443,17 @@ describe("the pass (Phase 19 Task 12a)", () => {
       ],
     });
     expect(passLines(t)).toBe("1× Avocado toast · 2× Egg bhurji toast");
+  });
+});
+
+describe("allVoided", () => {
+  const lines = (...statuses: string[]) => ({ lines: statuses.map((status) => ({ status })) }) as unknown as Pick<KitchenTicketResponse, "lines">;
+  it.each([
+    ["every dish voided: nothing to make", lines("voided", "voided"), true],
+    ["one dish still to make", lines("voided", "active"), false],
+    ["a comped dish is still made", lines("voided", "comped"), false],
+    ["no lines at all", lines(), false],
+  ])("%s", (_name, ticket, want) => {
+    expect(allVoided(ticket)).toBe(want);
   });
 });

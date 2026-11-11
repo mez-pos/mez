@@ -132,9 +132,11 @@ export interface Ticket {
   issueInvoice: () => Promise<void>;
   /**
    * Next order: closes the ticket, unless the payment that settled it closed
-   * it already (ADR-383); the register then starts a counter ticket.
+   * it already (ADR-383); the register then starts a counter ticket. `send`
+   * sends first what waits for a course nobody fired, which a table's close
+   * is otherwise refused over (TILL-52, ADR-533).
    */
-  close: () => Promise<void>;
+  close: (send?: boolean) => Promise<void>;
   /**
    * Lets the order this till just paid go, once its payment screen is left
    * by another way than Next order: closed, the register moves on from it.
@@ -295,9 +297,9 @@ export function useTicket(): Ticket {
       return read.data;
     },
     issueInvoice: () => post("/invoice", undefined),
-    close: async () => {
+    close: async (send = false) => {
       // A counter sale its payment closed is done: Next order only lets it go.
-      if (order.data?.status !== "closed") await post("/close", undefined);
+      if (order.data?.status !== "closed") await post("/close", send ? { send_waiting: true } : undefined);
       release();
     },
     release,

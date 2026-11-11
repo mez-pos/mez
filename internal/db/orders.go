@@ -609,6 +609,15 @@ func syncTickets(ctx context.Context, q *gen.Queries, orderID, venueID int64, pr
 		if b, ok := before[t.Seq]; ok && indexed(b.Status) == status && b.ReadyAt.Equal(t.ReadyAt) {
 			continue
 		}
+		// Out of the kitchen with every dish voided: nothing was made, so it is
+		// no ticket on the pass, in Done today or in the day's figures. In the
+		// kitchen it stays, for the cook to see the cancel (KDS-43, ADR-533).
+		if status != kitchen.TicketFired && next.NothingToMake(t) {
+			if err := q.DeleteStationTicket(ctx, gen.DeleteStationTicketParams{OrderID: orderID, TicketSeq: t.Seq}); err != nil {
+				return fmt.Errorf("order %d: dropping ticket %d: %w", orderID, t.Seq, err)
+			}
+			continue
+		}
 		err := q.UpsertStationTicket(ctx, gen.UpsertStationTicketParams{
 			OrderID: orderID, TicketSeq: t.Seq, VenueID: venueID, Station: t.Station,
 			Status: string(status), SentAt: t.At, ReadyAt: nullTime(t.ReadyAt),
