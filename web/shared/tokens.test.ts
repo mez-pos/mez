@@ -46,22 +46,11 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const tones = ["neutral", "success", "warning", "danger", "accent", "info"] as const;
+const tones = ["neutral", "success", "warning", "danger", "info"] as const;
 
 // Every ground a sentence is written on: the page, cards, wells, the
 // selected row, and every tint and chip fill.
-const grounds = [
-  "canvas",
-  "chrome",
-  "raised",
-  "raised-high",
-  "sunken",
-  "selected",
-  "accent-tint",
-  "highlight-tint",
-  "danger-tint",
-  ...tones.map((tone) => `chip-${tone}-bg`),
-];
+const grounds = ["canvas", "chrome", "raised", "raised-high", "sunken", "selected", "highlight-tint", "danger-tint", ...tones.map((tone) => `chip-${tone}-bg`)];
 
 // The quiet inks and every state's ink: each must read on all of them.
 const inks = [
@@ -117,9 +106,8 @@ describe.each(["paper", "ink"] as const)("on %s", (surface) => {
     expect(hex("fg-muted", surface)).toBe(hex("fg-3", surface));
   });
 
-  it("keeps the retired roles on the ink: no maroon heading (attention, the terracotta, is gone: TECH-36)", () => {
+  it("keeps the retired roles on the ink: no maroon heading (attention, the terracotta, and the accent chip are gone: TECH-36, Task 23c)", () => {
     expect(hex("fg-heading", surface)).toBe(hex("fg", surface));
-    expect(hex("chip-accent-fg", surface)).toBe(hex("chip-danger-fg", surface));
   });
 });
 

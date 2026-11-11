@@ -20,15 +20,16 @@ export interface ChipSpec {
   readonly solid?: true;
 }
 
-/** The kitchen's states, from tokens.md. Not a server enum yet (phase 08). */
-export type KitchenStatus = "queued" | "firing" | "ready" | "late" | "void";
+/** A kitchen ticket's stages in the board's words (tokens.md, "A kitchen card"). Not a server enum. */
+export type KitchenStatus = "new" | "preparing" | "ready" | "late" | "void";
 
 export const kitchenStatuses: Readonly<Record<KitchenStatus, ChipSpec>> = {
-  queued: { tone: "neutral", word: "Queued" },
-  firing: { tone: "warning", word: "Firing" },
+  new: { tone: "warning", word: "New" },
+  preparing: { tone: "info", word: "Preparing" },
   ready: { tone: "success", word: "Ready" },
   late: { tone: "danger", word: "Late" },
-  void: { tone: "neutral", word: "Void", struck: true },
+  // Red, as the board's VOID chip, and not struck: the word is read across the pass (KDS-13).
+  void: { tone: "danger", word: "Void" },
 };
 
 export const orderStatuses: Readonly<Record<OrderStatus, ChipSpec>> = {

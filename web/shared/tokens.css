@@ -148,7 +148,6 @@
      screen, 30px and 48px on a 1080 one (ADR-381, ADR-425). */
   --text-kitchen: calc(clamp(24px, 0.5rem + 2vmin, 30px) * var(--text-scale));
   --text-display: calc(clamp(40px, 1rem + 3vmin, 48px) * var(--text-scale));
-  --text-hero: var(--text-display); /* retired with the login poster (Task 21) */
   --tracking-meta: 0.06em;
   --tracking-title: -0.01em; /* a title's tracking, `tracking-title`, beside `font-title` at 650 */
 
@@ -230,7 +229,6 @@
   --accent-hover: var(--ink-hover);
   --accent-fg: var(--white);
   --accent-text: var(--ink);
-  --accent-tint: var(--stone-selected);
 
   /* Mustard asks. */
   --highlight: var(--mustard);
@@ -281,10 +279,6 @@
   --chip-danger-bg: var(--red-tint);
   --chip-danger-border: var(--red-tint);
   --chip-danger-fg: var(--red);
-  /* Retired tone (Late in terracotta): Late is danger now. */
-  --chip-accent-bg: var(--red-tint);
-  --chip-accent-border: var(--red-tint);
-  --chip-accent-fg: var(--red);
   --chip-info-bg: var(--blue-tint);
   --chip-info-border: var(--blue-tint);
   --chip-info-fg: var(--blue);
@@ -328,7 +322,6 @@
   --accent-hover: var(--white);
   --accent-fg: var(--ink);
   --accent-text: var(--night-text);
-  --accent-tint: var(--night-selected);
 
   --highlight: var(--mustard);
   --highlight-fg: var(--ink);
@@ -376,9 +369,6 @@
   --chip-danger-bg: var(--night-red-band);
   --chip-danger-border: var(--night-red-band);
   --chip-danger-fg: var(--night-red-text);
-  --chip-accent-bg: var(--night-red-band);
-  --chip-accent-border: var(--night-red-rule);
-  --chip-accent-fg: var(--night-red-text);
   --chip-info-bg: var(--night-blue-band);
   --chip-info-border: var(--night-blue-band);
   --chip-info-fg: var(--night-blue-text);

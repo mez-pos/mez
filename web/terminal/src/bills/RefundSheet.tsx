@@ -170,7 +170,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
                 onClick={() => setPaymentId(t.id)}
                 className={cx(
                   cx("flex min-h-tap items-center justify-between gap-3 rounded border px-4 text-base", focusButton),
-                  paymentId === t.id ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line-strong bg-raised text-fg",
+                  paymentId === t.id ? "border-accent bg-selected font-semibold text-accent-text" : "border-line-strong bg-raised text-fg",
                 )}
               >
                 <span>
@@ -241,7 +241,7 @@ function Choice({ on, title, detail, amount, disabled = false, onChoose }: Choic
       onClick={() => !on && onChoose()}
       className={cx(
         cx("flex min-h-charge items-center gap-3 rounded border px-4 py-3 text-left disabled:opacity-40", focusButton),
-        on ? "border-accent bg-accent-tint" : "border-line-strong bg-raised hover:bg-raised-high",
+        on ? "border-accent bg-selected" : "border-line-strong bg-raised hover:bg-raised-high",
       )}
     >
       <span

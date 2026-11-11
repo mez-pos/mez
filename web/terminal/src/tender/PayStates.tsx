@@ -48,7 +48,7 @@ export function WaitingCard({ method, charge, tip, reference, since, busy, onRef
       <h2 className="mt-2.5 font-title tracking-title text-xl">{byCard ? "Insert or tap card" : "Guest pays by UPI"}</h2>
       <span
         aria-hidden="true"
-        className="mx-auto my-5 flex size-32 items-center justify-center rounded-round border-8 border-chip-success-bg bg-accent-tint text-accent-text short:my-3 short:size-24"
+        className="mx-auto my-5 flex size-32 items-center justify-center rounded-round border-8 border-chip-success-bg bg-selected text-accent-text short:my-3 short:size-24"
       >
         <Icon size={52} strokeWidth={stroke.large} />
       </span>
@@ -222,7 +222,7 @@ export function ReceivedCard({ received, next, onNext }: ReceivedCardProps) {
           <Money amount={change} variant="total" tone="accent" className="block text-left leading-tight" />
         </div>
       )}
-      <p className="mt-4 rounded bg-accent-tint p-3.5 text-sm text-fg">
+      <p className="mt-4 rounded bg-selected p-3.5 text-sm text-fg">
         <Money amount={left} className="font-bold" /> is still owed on this bill.
       </p>
       <Button variant="primary" onClick={onNext} className="mt-4 w-full">

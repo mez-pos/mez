@@ -61,10 +61,12 @@ describe("one of each in the kit (TECH-23, ADR-406)", () => {
     }
   });
 
-  // Every folder since Task 23b8b took the last of them out and their aliases with them (TECH-36, ADR-528).
+  // Every folder since Task 23b8b took the last of them out and their aliases with them (TECH-36, ADR-528);
+  // `accent-tint`, `text-hero` and the accent chip since Task 23c (ADR-530).
   it.each(["shared/", "terminal/src/", "backoffice/src/", "guest/src/"])("asks for no retired role in %s (tokens.md, From the old roles)", (folder) => {
     const files = Object.entries(sources).filter(([file]) => named(file).startsWith(folder));
-    const retired = /\b(font-serif|font-mono|font-script|(bg|text|border|outline|ring)-attention[\w-]*|shadow-action)\b/;
+    const retired =
+      /\b(font-serif|font-mono|font-script|(bg|text|border|outline|ring)-attention[\w-]*|shadow-action|accent-tint|text-hero|chip-accent[\w-]*)\b/;
     expect(files.length).toBeGreaterThan(0);
     expect(files.flatMap(([file, text]) => (retired.test(text) ? [named(file)] : []))).toEqual([]);
   });

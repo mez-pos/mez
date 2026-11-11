@@ -262,7 +262,7 @@ function OrderRow({ selected, number, time, table, type, items, amount, status, 
         className={cx(
           columns,
           "min-h-14 w-full rounded px-3 text-left text-base -outline-offset-3 outline-focus focus-visible:outline-2",
-          selected ? "bg-accent-tint" : "hover:bg-raised-high",
+          selected ? "bg-selected" : "hover:bg-raised-high",
         )}
       >
         <span className="flex min-w-0 flex-col">

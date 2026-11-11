@@ -1605,7 +1605,7 @@ touches it builds that repository too.
         partly; new, TECH-39 (P2) and TECH-40, TECH-41 (P3), none a P1:
         they wait with the other open entries (`KNOWN.md`). The record is
         the audit file's "The technical audit again, Task 23b8c".
-  - [ ] **23c - DESIGN.md.** impeccable's documenter
+  - [x] **23c - DESIGN.md.** impeccable's documenter
     (`impeccable-documenter`, to its `reference/document.md`) writes
     `DESIGN.md` and `.impeccable/design.json` at the root from the shipped
     build (`tokens.css`, the preset, the primitives, the screens), given
@@ -1616,6 +1616,15 @@ touches it builds that repository too.
     build is, and each disagreement listed. Nothing the craft floor
     refuses is written into it as a rule. To commit `DESIGN.md` instead
     overturns ADR-381's line: the human's choice (STATE, Open questions).
+    **Done 2026-11-11 (ADR-530).** Both written by the documenter and
+    ignored. Nineteen disagreements with `tokens.md`, each read in both:
+    three settled in the build (`accent-tint` folded into `selected`,
+    `text-hero` and the `accent` chip tone gone, the kitchen's chip
+    vocabulary in the board's words), fifteen in `tokens.md` (weights,
+    line heights, the kitchen card's chips, padding, rings and pass, the
+    foot's 56, mustard and ink where the build sets them, the green
+    Change), and the till's pills in neither: the rule stands, the build
+    is to move (ADR-428), and the sheet names them.
   - [ ] **23d - The README's screenshots.** `docs/img/till.png` (1366x900,
     the first language, Phase 12) replaced from a demo venue on a fresh
     build: the till at 1366x768 with a takeaway order of three lines, and

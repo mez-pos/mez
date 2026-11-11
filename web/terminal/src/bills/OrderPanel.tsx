@@ -134,7 +134,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
         {collecting && (
           <section
             aria-label="Pickup code"
-            className={cx("mt-5 rounded-card border p-4 text-center", kitchen.ready ? "border-line bg-accent-tint" : "border-line bg-raised")}
+            className={cx("mt-5 rounded-card border p-4 text-center", kitchen.ready ? "border-line bg-selected" : "border-line bg-raised")}
           >
             <p className="text-meta font-bold uppercase text-fg-muted">Call out</p>
             <p className="mt-1 text-display font-bold tracking-[.16em] text-accent-text">{pickupCode}</p>

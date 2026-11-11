@@ -28,7 +28,7 @@ export function ReasonPicker({ reasons, chosen, onChoose, label }: ReasonPickerP
             className={cx(
               "min-h-tap rounded border px-4 py-2.5 text-left text-base",
               focusButton,
-              chosen === r.code ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
+              chosen === r.code ? "border-accent bg-selected font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
             )}
           >
             {r.label}

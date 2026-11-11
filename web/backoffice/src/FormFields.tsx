@@ -82,7 +82,7 @@ export function Choice<T extends string>({ label, value, options, onChange, erro
             className={cx(
               "min-h-tap rounded border px-4 text-base",
               focusButton,
-              value === o.value ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line-strong bg-raised text-fg hover:bg-raised-high",
+              value === o.value ? "border-accent bg-selected font-semibold text-accent-text" : "border-line-strong bg-raised text-fg hover:bg-raised-high",
             )}
           >
             {o.label}

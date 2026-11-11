@@ -24,7 +24,9 @@
   kitchen's "Sound is blocked" band 38 to 42px tall where service asks
   48. **Known, not filed:** the till's segmented controls and four buttons
   still pills (ADR-428); the owner's phone's 40px `md` buttons under a
-  finger; a "terracotta" comment (ticket-time.ts:2). **Not seen:** a
+  finger; a "terracotta" comment (ticket-time.ts:2); the direction
+  contracts' motion (a 150 ms crossfade, a 200 ms sheet) and the pass's
+  green head band, not built (ADR-530). **Not seen:** a
   screen reader, 200% zoom, forced colours, the floor's drag under touch,
   a real tablet's parse time, the guest's bill, receipt and decline, the
   till fully offline, Compact and Large text.

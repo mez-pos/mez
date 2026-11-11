@@ -57,7 +57,7 @@ export function DiscountSheet({ target, worth, onSubmit, onClose }: DiscountShee
               className={cx(
                 "min-h-tap rounded border px-4 text-base",
                 focusButton,
-                kind === k ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
+                kind === k ? "border-accent bg-selected font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
               )}
             >
               {k === "pct" ? "Percentage" : "Amount"}

@@ -37,7 +37,7 @@ interface AmountCardProps {
 }
 
 const chip = cx("flex min-h-tap flex-col items-center justify-center rounded-button border px-2 text-base leading-tight disabled:opacity-40", focusButton);
-const chipOn = "border-accent bg-accent-tint font-semibold text-accent-text";
+const chipOn = "border-accent bg-selected font-semibold text-accent-text";
 const chipOff = "border-line-strong bg-raised font-semibold hover:bg-raised-high";
 
 export function AmountCard(props: AmountCardProps) {

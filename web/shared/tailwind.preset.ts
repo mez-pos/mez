@@ -57,7 +57,6 @@ const preset = {
         hover: v("accent-hover"),
         fg: v("accent-fg"),
         text: v("accent-text"),
-        tint: v("accent-tint"),
       },
 
       // Mustard asks: a guest request, Waiting, New, the unsent count. `fg` is
@@ -73,7 +72,7 @@ const preset = {
 
       // Status chips: a background, border and text per tone. See tokens.md.
       chip: Object.fromEntries(
-        (["neutral", "success", "warning", "danger", "accent", "info"] as const).map((tone) => [
+        (["neutral", "success", "warning", "danger", "info"] as const).map((tone) => [
           tone,
           { bg: v(`chip-${tone}-bg`), border: v(`chip-${tone}-border`), fg: v(`chip-${tone}-fg`) },
         ]),
@@ -135,7 +134,6 @@ const preset = {
       "head-title": v("text-head-title"),
       kitchen: v("text-kitchen"),
       display: v("text-display"),
-      hero: v("text-hero"),
     },
 
     borderRadius: {

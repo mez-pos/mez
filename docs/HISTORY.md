@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 19, Task 23b8c: The technical audit run again**, 2026-11-11
+(ADR-529): **18/20 Excellent** (a11y 3, perf 4, theming 4, responsive 3,
+integrity 4), from 16, above its 2026-11-01 17; 23b8 is done, and with
+it every part of 23b: each surface the audit of 2026-11-08 found below its
+2026-11-01 score is back at it or above. A reviewer that did not make
+23b8a or 23b8b ran it on build c11a4fd2 (75 screenshots, 33 keyboard
+walks). New: TECH-39 (P2, the guest's dish sheet gives the focus to the
+page on every close: preact runs `useDialog`'s cleanup before the dialog
+goes, so ADR-527's fix does nothing there), TECH-40 and TECH-41 (P3), none
+a P1, so they wait (`KNOWN.md`).
+
 **Phase 19, Task 23b8b: What the kit is spelled in**, 2026-11-10
 (ADR-528): TECH-33 to TECH-37 fixed. **A field's edge is a role of its
 own**, `line-field` (#8F877A, #857D72 at night), 3:1 on every ground where

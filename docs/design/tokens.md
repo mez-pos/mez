@@ -7,11 +7,13 @@ sheet. The plan, the research and the critique behind it are in
 `redesign-2026-11-03.md`; the first two languages are kept as history in
 `tokens-mez-2026-10.md` (ADR-128) and `tokens-nofiltr.md`.
 
-**Built in Phase 19.** Task 2a puts these values in `tokens.css`, the
-preset and the fonts; Task 2b rebuilds the primitives; each screen task
-redraws its screen. Until Task 2a lands the code still renders the old
-values: a fix in the meantime uses roles (classes) only, never a hex, and
-lets the values change under it.
+**Built in Phase 19.** `tokens.css`, the preset and the fonts carry these
+values since Task 2a, the primitives since Task 2b, and every screen is
+redrawn in them. A fix uses roles (classes) only, never a hex. In Task 23c
+this sheet was read against the build and, where the two disagreed, one
+of them was corrected (ADR-530). `DESIGN.md`, impeccable's record written
+from the build, stays on the maintainer's machine (ADR-381): this sheet is
+the repository's record.
 
 ## The language in one paragraph
 
@@ -27,14 +29,25 @@ language on night: light on dark, the state in a band.
 
 1. **Ink commits.** The primary action (Pay, Send on a screen whose job is
    sending, Save, Confirm) is an ink fill. One per screen. Nothing else is
-   filled with ink except the chosen item in a list or a segmented control.
-2. **Mustard asks.** A guest request, Waiting, New on the kitchen, the
-   unsent count on Send. Never a button's fill on paper, never body text
-   on a light ground.
+   filled with ink except the chosen item in a list or a segmented control,
+   a count badge (a tile's quantity, the open orders' count) and the toast
+   that says a thing is done: none of them is an action.
+2. **Mustard asks.** A guest request, Waiting, New on the kitchen and its
+   quantities, the kitchen's all-day counts, the unsent count on Send. A
+   button is mustard only while it asks to be pressed again or looked at
+   (the kitchen's armed "Tap again to change station", a change not yet
+   seen, CHANGED), with ink text, on either surface. Never a commit's fill,
+   never body text on a light ground.
 3. **Green, red and blue describe a state, always beside a word.** Green is
-   money in and good to go (Paid, Ready, Free, Online). Red is Late, Void,
-   failed and destructive. Blue is Seated, Preparing, Held and plain
-   information. A dot or a fill without its word is a bug.
+   money in and good to go (Paid, Ready, Free, Online), and the change to
+   hand back beside the word Change (`terminal-tender.md`). Red is Late, a
+   voided line on the kitchen, failed and destructive; a voided record
+   anywhere else (a payment, a bill's line, a bill on the day's list) is
+   neutral and struck through, since it stays in view for good
+   (`02-domain.md`). Blue is Seated, Preparing, Held and plain
+   information. On a kitchen card a dish's quantity takes its stage's ink,
+   beside the stage's word in the band. A dot or a fill without its word
+   is a bug.
 4. **Nothing else is coloured.** No brand colour on chrome, no tinted
    headers, no coloured icons. The mark's mustard and green live in the
    logo.
@@ -117,11 +130,11 @@ holds 7:1 or more on every band.
 
 | Tone | Words | Paper ink, tint | Night ink, band, rule |
 |---|---|---|---|
-| `success` | Paid, Ready, Free, Online, Served | `#1F6B3A`, `#E5F2E7` | `#8FD3A3`, `#1C3A27`, `#3FA163` |
-| `danger` | Late, Void, Failed, Remove, an allergy or a removal | `#A63A26`, `#FBE9E5` | `#FF9C87`, `#4A1F19`, `#E0533D` |
+| `success` | Paid, Ready, Free, Online, Served, Closed (an order settled), Printed | `#1F6B3A`, `#E5F2E7` | `#8FD3A3`, `#1C3A27`, `#3FA163` |
+| `danger` | Late, Void (the kitchen's), Failed, Refunded, Remove, an allergy or a removal | `#A63A26`, `#FBE9E5` | `#FF9C87`, `#4A1F19`, `#E0533D` |
 | `info` | Seated, Preparing, Held, plain information | `#2D5A9E`, `#E7EEF9` | `#9DBBEF`, `#1E2C45`, `#5B8DEF` |
 | `warning` | Waiting, New (kitchen), Not sent, Paying, a guest request | `#6B4800`, `#FBF0D9` | `#EDB54F`, `#3D3018`, `#E7A83A` |
-| `neutral` | To clear, Closed, Off, Draft | `#5C564E`, `#EDE9E2` | `#D2CBC0`, `#34302B`, `#4D4740` |
+| `neutral` | To clear, Closed (a venue on mez Cloud), Off, Draft, Void and Voided on a record (struck through) | `#5C564E`, `#EDE9E2` | `#D2CBC0`, `#34302B`, `#4D4740` |
 
 In code each tone is `status-<tone>` (the ink), `chip-<tone>-bg`,
 `-border` and `-fg` (a chip), and `rule-<tone>` (the 4px rule or a bar
@@ -129,7 +142,8 @@ towards late: the paper ink on paper, mustard for `warning`, the night rule
 on night).
 
 The old `accent` chip tone (Late in terracotta) retires: Late is
-`danger`. The old Reserved purple retires; nothing used it.
+`danger`, and the tone is gone from the code since Task 23c. The old
+Reserved purple retires; nothing used it.
 
 The destructive button is `danger` ink on its tint, hover `#F7DDD6`, edge
 `#EBC9C0`, and is always confirmed. A solid red fill is for one thing: the
@@ -152,8 +166,11 @@ name; a guest's phone asking to order is the mustard "Wants to order".
 
 **A kitchen card** (Tasks 12 and 13a, ADR-444), on night and on paper: a
 4px rule in its stage's rule colour along the top (New `warning`, Preparing
-`info`), the stage's word in a chip of its tint and ink, the ticket's name
-and timer in `fg` on the card's own ground. Time escalates, as K1 and K2
+`info`), the stage's word in a chip of its tint and ink (in a ticket's
+first minute, New in solid mustard: KDS-1), the ticket's name and timer in
+`fg` on the card's own ground. The card's chips (the stage, DONE, VOID)
+are 15px bold capitals, a label's floor read from two metres, where a
+chip on paper is `text-meta`. Time escalates, as K1 and K2
 draw it: **Waiting** tints the band `warning` (the night band, or the paper
 tint), says WAITING in a solid mustard chip, and turns the timer mustard;
 **Late** changes the whole card, a red band, a 2px red edge all round, LATE
@@ -163,7 +180,12 @@ A Preparing card's bar towards late is a 4px line across the band's foot,
 mustard, then red once late. On a band under 20rem (the cards at 1024,
 1280 and 1366) the chip row keeps one line: who sent the ticket and when
 are dropped, and a Waiting or Late chip says WAITING or LATE alone, the
-bar and the button (Start or Ready) saying the stage (ADR-506).
+bar and the button (Start or Ready) saying the stage (ADR-506). The card
+pads 8px at its sides and foot, not a card's 16: its height budget
+(ADR-506). A ticket picked by the keys takes a 4px `fg` ring inset 4px,
+and a change not yet seen a 4px mustard ring inside the edge, so the two
+show at once. The pass names a ready ticket at `text-title` on its card
+and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
 
 ## Charts
 
@@ -196,7 +218,8 @@ out.
 A chosen thing is never drawn as focus. A chosen item in a list or a
 segmented control is filled with `accent`; a chosen option in a group
 (an item's choice, a table on the plan) takes `selectedRing`, a 2px `fg`
-ring inside its edge.
+ring inside its edge. The kitchen's ticket picked by the keys is the same
+kind of ring at 4px, read from two metres (`TicketCard.tsx`).
 
 ## Typography
 
@@ -224,15 +247,17 @@ unless the venue's language needs one.
 A fixed scale, ratio about 1.2. Each size is its px times `--text-scale`,
 the device's text size (below); the px are at Regular. The root's font
 size is never changed: rem stays 16px, so Tailwind's spacing does not move
-with the text (`tokens.css`).
+with the text (`tokens.css`). A class sets the size only (`text-meta` its
+tracking too); the weight and the capitals are the call site's, as the
+table has them, and text given none is Geist 400.
 
 | Class | Size | Weight | Role |
 |---|---|---|---|
 | `text-meta` | 12px | 600, uppercase, `.06em` | Section labels, chip words. Never tapped |
-| `text-sm` | 13px | 500 | Secondary text, table cells, a line's modifiers in the rail |
-| `text-base` | 15px | 500, 600 for a label | Body; every tappable label |
+| `text-sm` | 13px | 400 | Secondary text, table cells, a line's modifiers in the rail |
+| `text-base` | 15px | 400, 600 for a label | Body; every tappable label |
 | `text-lg` | 17px | 600 | Emphasised rows, dish names in the rail |
-| `text-xl` | 20px | 650 | Section titles; a kitchen line's modifiers |
+| `text-xl` | 20px | 650 | Section titles; a kitchen line's modifiers, at 400 in `fg-2` |
 | `text-title` | 24px | 650 | Page titles, the table's name in the rail |
 | `text-total` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The one total on a screen |
 | `text-number` | `clamp(28px, 1rem + 1.6vmin, 32px)` | 700 | The daily number where it names a ticket on paper: the rail's head, the paid panel |
@@ -244,12 +269,15 @@ with the text (`tokens.css`).
 names a ticket, always in `fg`: never coloured, never boxed or put in a
 chip. It leads the till's rail head (`text-number`, one hairline between it
 and the table's name), is the largest thing on the paid panel after the
-amount, names a counter, takeaway or phone ticket on the kitchen and the
-pass (`text-display`), and prints at double size on the KOT. A dine-in
+amount, names a counter, takeaway or phone ticket on the kitchen
+(`text-display`) and on the pass (`text-title`), and prints at double size
+on the KOT. A dine-in
 ticket is named by its table on the kitchen and the floor (ADR-425) and
 carries its number small beside the source.
 
-Line height 1.2 on labels and titles, 1.35 on sentences. Titles are a
+Line height: the preset sets none, so a sentence takes the page's 1.5; a
+label or title that can wrap is `leading-tight` (1.25), the kitchen's
+lines 1.2, and large figures `leading-none`. Titles are a
 weight, not a face (`font-title`, 650, and on the till `tracking-title`,
 -0.01em, which the retired serif class carried until Task 23b8b): the same hierarchy holds two steps
 smaller than the serif's did. `text-hero` retires with the login poster. The plan's names
@@ -287,11 +315,20 @@ here, so the existing `text-lg` call sites keep their size.
 | `rounded-pill` | 999px | Avatars, status dots, count badges. Never a button |
 | `rounded-round` | 50% | The same, for a square box |
 
+**Still pills, against the rule** (ADR-428, `KNOWN.md`): the till's
+segmented controls inside a panel (the service type, the pay tabs, the
+split, an item's course, the receipt's choice), a few buttons and options
+(an item's quick notes, the payment's note, the Orders screen's View, the
+back office's Till link, the connection's indicator) and the typed
+quantity's bar. The rule stands and the build is to move: a pill is never
+copied from these.
+
 ## Spacing
 
 The steps are **4, 8, 12, 16, 24, 32**. Tailwind's other steps stay
 defined so nothing breaks, and 2 is allowed for a hairline nudge, but new
-work uses these six. Card padding 16 (12 under `short:`), rail padding 16,
+work uses these six. Card padding 16 (12 under `short:`; the kitchen's
+ticket 8 at its sides and foot, ADR-506), rail padding 16,
 page padding 24 in the back office, 8 between adjacent tap targets.
 
 ## Elevation
@@ -421,7 +458,7 @@ a 16px gap leaves 1046, which holds four 253px cards and three 12px gaps:
 size's 40px floor (ADR-506).
 
 **The ticket's height budget.** Two per column at 768 tall (head 48 and
-foot 48 under `short:`) and three per column at 1080 (head 56, foot 48)
+foot 48 under `short:`) and three per column at 1080 (head 56, foot 56)
 leave about **300px for a three-line ticket with two modifiers**, at either
 height. The plan's anatomy as written (a separate chip row, lines at the
 1080 clamp of 30px, modifiers at 20px, the 56px button) measures about
@@ -504,16 +541,16 @@ ones it touches.
 | Old | New |
 |---|---|
 | `accent` (green) | `accent` (ink): every primary turns ink in Task 2a |
-| `accent-tint` (green tint, selected rows) | `selected` |
+| `accent-tint` (green tint, selected rows) | `selected`; the alias is gone from the code since Task 23c (ADR-530) |
 | `attention`, `-hover`, `-fg`, `-text`, `-tint` (terracotta) | retired; Task 2a pointed them at `accent`, `accent-hover`, `accent-fg`, `fg`, `sunken`; gone from the code since Task 23b8b (TECH-36, ADR-528) |
 | `highlight` (mustard) | `highlight`, with `highlight-fg` now ink |
 | `fg-heading` (maroon) | `fg` |
-| chip tone `accent` (Late) | chip tone `danger` |
+| chip tone `accent` (Late) | chip tone `danger`; `accent` gone from the code since Task 23c |
 | `font-serif` (Fraunces) | retired; titles are `font-sans` at 650; gone from the code since Task 23b8b |
 | `font-mono` (Archivo, the numeral face) | `font-sans`, since every root sets tabular figures; Task 2a pointed the class at Geist, and Task 23b8b took it out of the code |
 | `font-script` (Caveat) | retired, and gone from the code |
 | `text-meta` 11px, `text-xl` 22px, `text-total` 32px | 12px, 20px, 28 to 32px |
-| `text-hero` | retired |
+| `text-hero` | retired, and gone from the code since Task 23c |
 | `rounded` 14, `rounded-card` 20, `rounded-sheet` 24 | 12, 12, 16 |
 | buttons `rounded-pill` | `rounded-button` (10px) |
 | `shadow-action` | none, and gone from the code (Task 23b8b) |

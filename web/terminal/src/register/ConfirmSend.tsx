@@ -76,7 +76,7 @@ export function ConfirmSend({ order, title, service, courseName, onSend, onClose
         </div>
       }
     >
-      <div className="flex gap-3 rounded-card border border-chip-success-border bg-accent-tint p-4">
+      <div className="flex gap-3 rounded-card border border-chip-success-border bg-selected p-4">
         <ChefHatIcon aria-hidden="true" size={22} className="shrink-0 text-chip-success-fg" />
         <div>
           <p className="text-base font-bold text-chip-success-fg">{count === 1 ? "1 new item" : `${count} new items`} will be sent to the kitchen</p>

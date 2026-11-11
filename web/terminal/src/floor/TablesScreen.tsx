@@ -168,7 +168,7 @@ export function TablesScreen() {
         )}
 
         {banner && (
-          <div role="status" className="flex flex-wrap items-center gap-tap-gap rounded border border-accent bg-accent-tint px-4 py-2 text-accent-text">
+          <div role="status" className="flex flex-wrap items-center gap-tap-gap rounded border border-accent bg-selected px-4 py-2 text-accent-text">
             <p className="flex-1 text-base font-semibold">{banner}</p>
             <Button
               variant="primary"

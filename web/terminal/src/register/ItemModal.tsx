@@ -65,7 +65,7 @@ const chipTones: Record<ChipTone, string> = {
 
 // Every control in the dialog is a 48px target; a chosen one is the selected tint and an ink edge.
 const tile = cx("flex min-h-tap items-center border text-left text-base", focusButton);
-const tileOn = "border-accent bg-accent-tint text-accent-text";
+const tileOn = "border-accent bg-selected text-accent-text";
 const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
 
 export function ItemModal({ item, groups, courses, quickNotes, line, startQty, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {

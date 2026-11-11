@@ -188,7 +188,7 @@ function Approver({ approver, onChoose, pin, onKey, disabled }: ApproverProps) {
               className={cx(
                 "min-h-tap w-full rounded border px-4 text-left text-base",
                 focusButton,
-                chosen?.id === s.id ? "border-accent bg-accent-tint font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
+                chosen?.id === s.id ? "border-accent bg-selected font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
               )}
             >
               {s.name}

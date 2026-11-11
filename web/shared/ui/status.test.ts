@@ -48,13 +48,20 @@ describe("status vocabularies", () => {
     expect(kitchenStatuses.late.tone).toBe("danger");
   });
 
-  it("strikes through every voided state, and only those", () => {
+  it("names a kitchen ticket's stage in the board's words (tokens.md, A kitchen card; Task 23c)", () => {
+    expect(kitchenStatuses.new).toEqual({ tone: "warning", word: "New" });
+    expect(kitchenStatuses.preparing).toEqual({ tone: "info", word: "Preparing" });
+    // The board's VOID: red, and the word itself never struck, since it is read across the pass (KDS-13).
+    expect(kitchenStatuses.void).toEqual({ tone: "danger", word: "Void" });
+  });
+
+  it("strikes through every voided record, and only those", () => {
     const struck = Object.entries(all).flatMap(([kind, table]) =>
       Object.entries(table)
         .filter(([, spec]) => spec.struck)
         .map(([status]) => `${kind}.${status}`),
     );
-    expect(struck).toEqual(["kitchen.void", "payment.voided", "line.voided", "day.voided"]);
+    expect(struck).toEqual(["payment.voided", "line.voided", "day.voided"]);
   });
 
   it("gives every table state its own tone, so the floor reads at a glance", () => {

@@ -19,8 +19,8 @@ const bill: [string, Amount][] = [
 ];
 
 const chips: ChipStatus[] = [
-  { kind: "kitchen", status: "queued" },
-  { kind: "kitchen", status: "firing" },
+  { kind: "kitchen", status: "new" },
+  { kind: "kitchen", status: "preparing" },
   { kind: "kitchen", status: "ready" },
   { kind: "kitchen", status: "late" },
   { kind: "kitchen", status: "void" },

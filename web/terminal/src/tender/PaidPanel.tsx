@@ -112,10 +112,7 @@ export function PaidPanel(props: PaidPanelProps) {
         {receipt === "ask" && (
           // The venue prints only on asking: No receipt is the default, chosen; Print prints the original, once.
           <div role="group" aria-label="Receipt" className="grid grid-cols-2 gap-1 rounded-pill bg-raised p-1">
-            <span
-              aria-current="true"
-              className="flex min-h-tap items-center justify-center rounded-pill bg-accent-tint text-base font-semibold text-accent-text"
-            >
+            <span aria-current="true" className="flex min-h-tap items-center justify-center rounded-pill bg-selected text-base font-semibold text-accent-text">
               No receipt
             </span>
             <button

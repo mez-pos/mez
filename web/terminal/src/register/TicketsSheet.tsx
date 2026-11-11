@@ -83,7 +83,7 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                     className={cx(
                       "grid min-h-tap w-full grid-cols-[1fr_auto] items-center gap-3 rounded border px-4 py-3 text-left",
                       focusButton,
-                      here ? "border-accent bg-accent-tint text-accent-text" : "border-line bg-raised hover:bg-raised-high",
+                      here ? "border-accent bg-selected text-accent-text" : "border-line bg-raised hover:bg-raised-high",
                     )}
                   >
                     <span className="flex min-w-0 flex-col gap-1">
