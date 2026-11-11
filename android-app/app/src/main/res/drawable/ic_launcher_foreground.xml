@@ -17,7 +17,7 @@
             android:fillColor="@color/mustard"
             android:pathData="M19,44H181A15,15 0 0 1 181,74H19A15,15 0 0 1 19,44Z" />
         <path
-            android:fillColor="@color/card"
+            android:fillColor="@color/mark_light"
             android:pathData="M20 84H180V150a10 10 0 0 1-10 10H160a10 10 0 0 1-10-10V122a17.5 17.5 0 0 0-35 0V150a10 10 0 0 1-10 10H95a10 10 0 0 1-10-10V122a17.5 17.5 0 0 0-35 0V150a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10Z" />
     </group>
 </vector>

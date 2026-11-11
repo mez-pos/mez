@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Out of phase: the small ones left**, 2026-11-11 (ADR-534), at the
+owner's word. Bills gives money back to a guest on a bill not yet
+invoiced (Give back, a manager's approval), and the till points there;
+the note under Pay fits one line with a course named; a station is not
+retired while a dish waits to go to it; a ticket voided on the pass is
+cleared, kept as made. The write-off (TILL-51) waits on the owner's CA.
+
 **Out of phase: ADR-532's findings, fixed**, 2026-11-11 (ADR-533), at the
 owner's word. A table paid in full before its dessert was fired no longer
 closes over it: Next order and the waiter's Close table ask ("Dessert

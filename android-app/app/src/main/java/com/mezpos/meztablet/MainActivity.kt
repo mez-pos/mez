@@ -29,6 +29,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -328,7 +329,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val ground = getColor(R.color.parchment)
+        val ground = getColor(R.color.canvas)
         enableEdgeToEdge(SystemBarStyle.light(ground, ground), SystemBarStyle.light(ground, ground))
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -516,6 +517,7 @@ class MainActivity : ComponentActivity() {
     // The empty page is there: read the pairing at the old address, or write
     // it at the new one.
     private fun finished(url: String) {
+        followSurface()
         wayOutAsk(url)
         val step = carry ?: return
         if (!atCarryPage(url, step.page)) return
@@ -728,7 +730,7 @@ class MainActivity : ComponentActivity() {
 
     private fun stopScan() {
         if (::scanner.isInitialized) scanner.stop()
-        if (::web.isInitialized) web.setBackgroundColor(getColor(R.color.parchment))
+        if (::web.isInitialized) web.setBackgroundColor(groundColor())
     }
 
     // A code read: checked and asked as if it had been typed.
@@ -1637,6 +1639,29 @@ class MainActivity : ComponentActivity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
         return mezWebView(ShellClient(assets, shell))
+    }
+
+    // The ground the page draws on, paper or night (Ground.kt, ADR-535): the
+    // window, the WebView before the next page paints and the bars a swipe
+    // brings in take it, so a kitchen at night shows no light edge or flash.
+    private var night = false
+
+    private fun groundColor(): Int = getColor(if (night) R.color.night else R.color.canvas)
+
+    private fun followSurface() {
+        web.evaluateJavascript(READ_SURFACE) { answer -> paintGround(isNight(answer)) }
+    }
+
+    private fun paintGround(dark: Boolean) {
+        if (dark == night) return
+        night = dark
+        val ground = groundColor()
+        window.setBackgroundDrawable(ground.toDrawable())
+        // While the camera shows through the page, the WebView stays clear.
+        if (!(::scanner.isInitialized && scanner.isRunning)) web.setBackgroundColor(ground)
+        val bars = if (dark) SystemBarStyle.dark(ground) else SystemBarStyle.light(ground, ground)
+        enableEdgeToEdge(bars, bars)
+        hideSystemBars()
     }
 
     // Full screen: the bars come back for a moment with a swipe from the edge,

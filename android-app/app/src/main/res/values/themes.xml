@@ -2,8 +2,9 @@
     <!-- A platform theme: the app draws no native widgets, so neither
          AppCompat nor Material earns its place. Light only, so the WebView
          tells the screens prefers-color-scheme: light whatever the tablet's
-         dark mode, and the parchment ground shows before the first page. -->
+         dark mode, and paper's canvas shows before the first page; a screen
+         at night turns the window dark once it has loaded (ADR-535). -->
     <style name="Theme.Mez" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/parchment</item>
+        <item name="android:windowBackground">@color/canvas</item>
     </style>
 </resources>

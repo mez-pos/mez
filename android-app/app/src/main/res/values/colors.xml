@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- From docs/design/tokens.md. The screens bring their own colours; these
-     are the window behind them and the launcher icon. -->
+<!-- From docs/design/tokens.md, the second language (ADR-425). The screens
+     bring their own colours; these are the window and the WebView behind
+     them, before a page paints, in the ground it draws on: paper's canvas or
+     night's (ADR-535). The launcher icon is the mark: the mez green, the
+     mustard top, and the arches in the light ink the mark takes on a dark
+     ground. -->
 <resources>
-    <color name="parchment">#FFF8F3E9</color>
+    <color name="canvas">#FFF6F4EF</color>
+    <color name="night">#FF1B1916</color>
     <color name="green">#FF2F4A2C</color>
     <color name="mustard">#FFE7A83A</color>
-    <color name="card">#FFFFFDF8</color>
+    <color name="mark_light">#FFF4F1EA</color>
 </resources>

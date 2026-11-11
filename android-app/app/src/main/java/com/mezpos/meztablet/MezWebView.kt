@@ -16,7 +16,8 @@ import android.webkit.WebViewClient
  */
 @SuppressLint("SetJavaScriptEnabled")
 fun Context.mezWebView(client: WebViewClient): WebView = WebView(this).apply {
-    setBackgroundColor(getColor(R.color.parchment))
+    // Paper's canvas until a page says it is at night (ADR-535).
+    setBackgroundColor(getColor(R.color.canvas))
     // PINs are typed on these screens, the way out's included: Android's
     // autofill is not to offer to keep one.
     importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS

@@ -51,14 +51,14 @@ list below.
 
 ## Last completed task
 
-**Out of phase: the small ones left**, 2026-11-11 (ADR-534), at the
-owner's word. Bills gives money back to a guest on a bill not yet
-invoiced (Give back, a manager's approval), and the till points there;
-the note under Pay fits one line with a course named; a station is not
-retired while a dish waits to go to it; a ticket voided on the pass is
-cleared, kept as made. The write-off (TILL-51) waits on the owner's CA.
-Before it, **ADR-533**: a paid table's dessert, a voided ticket, a busy
-station.
+**Out of phase: the tablet app in the second language**, 2026-11-12
+(ADR-535), at the owner's question. Every screen in the app took Phase 19
+from the PC, and its own pages took Task 2a; its native window, WebView
+background and bars kept the first language's parchment, and the icon's
+arches the old card cream. Now the canvas and night grounds, the window and
+bars following the page's `data-surface`, so a kitchen at night is dark
+behind it. Built and unit-tested (`make android`); not walked on a tablet.
+Before it, **ADR-534**: the small ones left.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 

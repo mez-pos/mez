@@ -10,6 +10,12 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
+  canvas and night grounds behind the screens, the bars following the page.
+  **Not seen:** built and unit-tested only, never on a tablet or the
+  emulator (its tablet holds the release build as device owner). A kitchen
+  switched to Night while its page stays loaded keeps a light window until
+  the next load: only the bars a swipe brings in show it.
 - **An order with nothing to pay** (ADR-532, out of phase; 2026-11-11):
   the counter's emptied or comped sale now ends (Remove order, Close
   order), the waiter has Guests left, and a table is not retired under an
