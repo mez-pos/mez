@@ -4,7 +4,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { IssuedInvoiceResponse, OrderResponse, Override, TenderResponse } from "../../../shared/api-types";
+import type { IssuedInvoiceResponse, Money as Amount, OrderResponse, Override, TenderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { Money, Sheet } from "../../../shared/ui";
 import { ApprovalSheet } from "../register/ApprovalSheet";
@@ -13,7 +13,7 @@ import { ReasonPicker } from "../register/ReasonPicker";
 import { orderQueryKey } from "../register/use-ticket";
 import { InvoicePreview } from "../tender/InvoicePreview";
 import { methodNames } from "../tender/tender-logic";
-import { paymentVoidReasons } from "./bills-logic";
+import { paymentVoidReasons, refundReasons } from "./bills-logic";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -76,6 +76,43 @@ export function PickPaymentSheet({ tenders, onPick, onClose }: PickPaymentSheetP
         ))}
       </ul>
     </Sheet>
+  );
+}
+
+interface GiveBackSheetProps {
+  /** The payment it goes back against, and how much (giveBackFrom). */
+  tender: TenderResponse;
+  amount: Amount;
+  giveBack: (paymentId: number, amount: Amount, reason: string, approval: Override) => Promise<void>;
+  onDone: () => void;
+  onClose: () => void;
+}
+
+/**
+ * Money back to a guest on a bill not yet invoiced (TILL-53, ADR-534): a dish
+ * voided after it was paid for. A manager approves it with a reason, and it
+ * goes back against the payment; an invoiced bill gives back by a credit note.
+ */
+export function GiveBackSheet({ tender, amount, giveBack, onDone, onClose }: GiveBackSheetProps) {
+  const [reason, setReason] = useState<string | null>(null);
+  return (
+    <ApprovalSheet
+      title="Give money back"
+      action="Give it back"
+      danger
+      ready={reason !== null}
+      problem={reason ? null : "Choose a reason."}
+      onSubmit={(approval) => giveBack(tender.id, amount, reason ?? "", approval).then(onDone)}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-6">
+        <p className="flex items-baseline justify-between text-base text-fg-2">
+          <span>Back to the {methodNames[tender.method].toLowerCase()} payment</span>
+          <Money amount={amount} className="font-bold text-fg" />
+        </p>
+        <ReasonPicker label="Why?" reasons={refundReasons} chosen={reason} onChoose={setReason} />
+      </div>
+    </ApprovalSheet>
   );
 }
 

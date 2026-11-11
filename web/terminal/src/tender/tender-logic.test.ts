@@ -160,9 +160,21 @@ describe("chargeBlock", () => {
       "owing the guest",
       order({ totals: { balance_due: inr(-100) } as OrderResponse["totals"] }),
       0,
-      "The guest is owed money back. A manager settles that on the Orders screen.",
+      "The guest is owed money back. A manager gives it back from Bills.",
+    ],
+    [
+      "every line voided after money was taken: owed back, not nothing to pay (TILL-53)",
+      order({ lines: [{ status: "voided" }] as OrderResponse["lines"], totals: { balance_due: inr(-100) } as OrderResponse["totals"] }),
+      0,
+      "The guest is owed money back. A manager gives it back from Bills.",
     ],
     ["closed", order({ status: "closed" }), 0, "This order is closed."],
+    [
+      "invoiced, a cash rounding left over: not owed ahead of the order's own state",
+      order({ status: "held", invoiced: true, totals: { balance_due: inr(-50) } as OrderResponse["totals"] }),
+      0,
+      "Resume this order to pay it.",
+    ],
   ];
   it.each(cases)("%s", (_name, o, pending, want) => {
     expect(chargeBlock(o, pending)).toBe(want);
@@ -404,8 +416,8 @@ describe("unsentWords", () => {
   const cases: ReadonlyArray<{ waiting: number; sentWithPayment: boolean; words: string | null }> = [
     { waiting: 0, sentWithPayment: true, words: null },
     { waiting: 0, sentWithPayment: false, words: null },
-    { waiting: 1, sentWithPayment: true, words: "1 item goes to the kitchen with the payment." },
-    { waiting: 3, sentWithPayment: true, words: "3 items go to the kitchen with the payment." },
+    { waiting: 1, sentWithPayment: true, words: "Paying sends 1 item to the kitchen." },
+    { waiting: 3, sentWithPayment: true, words: "Paying sends 3 items to the kitchen." },
     { waiting: 1, sentWithPayment: false, words: "1 item has not gone to the kitchen." },
     { waiting: 2, sentWithPayment: false, words: "2 items have not gone to the kitchen." },
   ];
@@ -414,10 +426,10 @@ describe("unsentWords", () => {
   });
 
   it("names the later courses a counter sale's payment sends (TILL-35, ADR-509)", () => {
-    expect(unsentWords(2, true, ["Dessert"])).toBe("2 items go to the kitchen with the payment, Dessert included.");
-    expect(unsentWords(1, true, ["Dessert"])).toBe("1 item goes to the kitchen with the payment, Dessert included.");
-    expect(unsentWords(4, true, ["Mains", "Dessert"])).toBe("4 items go to the kitchen with the payment, Mains and Dessert included.");
-    expect(unsentWords(5, true, ["Starters", "Mains", "Dessert"])).toBe("5 items go to the kitchen with the payment, Starters, Mains and Dessert included.");
+    expect(unsentWords(2, true, ["Dessert"])).toBe("Paying sends 2 items to the kitchen, Dessert too.");
+    expect(unsentWords(1, true, ["Dessert"])).toBe("Paying sends 1 item to the kitchen, Dessert too.");
+    expect(unsentWords(4, true, ["Mains", "Dessert"])).toBe("Paying sends 4 items to the kitchen, Mains and Dessert too.");
+    expect(unsentWords(5, true, ["Starters", "Mains", "Dessert"])).toBe("Paying sends 5 items to the kitchen, Starters, Mains and Dessert too.");
     // A table's are not sent by the payment: no course is named there.
     expect(unsentWords(2, false, ["Dessert"])).toBe("2 items have not gone to the kitchen.");
   });

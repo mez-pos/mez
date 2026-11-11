@@ -2,7 +2,7 @@
 // Every money figure is the server's: the credit note preview, the order's
 // totals. These only count units, choose, and word.
 
-import type { CreditSelection, LineResponse, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
+import type { CreditSelection, LineResponse, Money, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
 import type { Reason } from "../register/cart-logic";
 
 export const refundReasons: readonly Reason[] = [
@@ -114,4 +114,23 @@ export function commandIdentity(suffix: string, body: unknown): string {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return JSON.stringify({ suffix, body: body ?? null });
   const command = Object.fromEntries(Object.entries(body).filter(([field]) => !approvalFields.has(field)));
   return JSON.stringify({ suffix, command });
+}
+
+/**
+ * Where money owed back to a guest goes, on a bill not yet invoiced (TILL-53,
+ * ADR-534): back against the payment with the most still to give back, as
+ * much of what is owed as that payment holds. Null when nothing is owed or no
+ * payment stands to take it. What is left, if one payment cannot hold it all,
+ * is given back again against the next.
+ */
+export function giveBackFrom(tenders: readonly TenderResponse[], owed: Money): { tender: TenderResponse; amount: Money } | null {
+  if (owed.minor <= 0) return null;
+  let best: TenderResponse | null = null;
+  for (const t of tenders) {
+    if (t.status !== "captured") continue;
+    const left = t.amount.minor - t.refunded.minor;
+    if (left > 0 && (best === null || left > best.amount.minor - best.refunded.minor)) best = t;
+  }
+  if (!best) return null;
+  return { tender: best, amount: { ...owed, minor: Math.min(owed.minor, best.amount.minor - best.refunded.minor) } };
 }

@@ -456,7 +456,8 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	if err != nil {
 		return err
 	}
-	menuEditor, err := menus.New(menus.Options{DB: database, OnChange: events.Notify, Photos: photos})
+	// A station is not retired while dishes on open orders still wait to go to it (BO-56, ADR-534).
+	menuEditor, err := menus.New(menus.Options{DB: database, OnChange: events.Notify, Photos: photos, Unsent: orders.UnsentAt})
 	if err != nil {
 		return err
 	}

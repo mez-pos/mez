@@ -142,7 +142,9 @@ export function courseNamer(courses: readonly { readonly number: number; readonl
 export function endWithoutPay(order: OrderResponse | undefined, pending: number): "remove" | "close" | null {
   if (!order || pending > 0) return null;
   if (order.status !== "open" || !closesWhenPaid(order) || order.invoiced) return null;
-  if (order.tenders.some((t) => t.status !== "voided") || order.totals.paid.minor !== 0 || order.totals.total.minor !== 0) return null;
+  // Money taken and kept settles by Pay; a payment voided or given back in full keeps none (TILL-53).
+  if (order.tenders.some((t) => t.status !== "voided" && t.status !== "refunded") || order.totals.net_paid.minor !== 0 || order.totals.total.minor !== 0)
+    return null;
   if (order.lines.some((l) => l.status === "active")) return null;
   return order.lines.some((l) => l.status === "comped") ? "close" : "remove";
 }

@@ -242,9 +242,13 @@ describe("standing", () => {
     ["money due wins over what was paid", 50000, 36000, { word: "Amount due", amount: inr(50000), tone: "warning" }],
     ["paid in full, the order still open", 0, 86000, { word: "Paid", amount: inr(86000), tone: "success" }],
     ["nothing due and nothing paid", 0, 0, null],
+    ["the guest owed money back says so first (TILL-53)", -10000, 50000, { word: "Owed to the guest", amount: inr(10000), tone: "warning" }],
   ];
   it.each(cases)("%s", (_n, due, paid, want) => {
-    expect(standing({ balance_due: inr(due), net_paid: inr(paid) })).toEqual(want);
+    expect(standing({ balance_due: inr(due), net_paid: inr(paid) }, true)).toEqual(want);
+  });
+  it("leaves a closed or invoiced bill's cash rounding as paid: nothing there gives it back", () => {
+    expect(standing({ balance_due: inr(-50), net_paid: inr(50) }, false)).toEqual({ word: "Paid", amount: inr(50), tone: "success" });
   });
 });
 
@@ -252,6 +256,7 @@ describe("billActions", () => {
   const facts = (extra: Partial<BillFacts>): BillFacts => ({
     status: "open",
     owed: false,
+    owesGuest: false,
     invoiced: false,
     creditable: false,
     voidable: 0,
@@ -276,6 +281,13 @@ describe("billActions", () => {
     ["a bill closed at nothing has no invoice", facts({ status: "closed" }), []],
     ["a reopened bill that owes", facts({ status: "reopened", owed: true, invoiced: true, creditable: true }), ["takeBalance", "reprint", "invoice"]],
     ["an order to collect still out", facts({ collecting: true, invoiced: true, creditable: true }), ["handOver", "openOrder", "reprint", "refund", "invoice"]],
+    ["owing the guest before any invoice: Give back (TILL-53)", facts({ owesGuest: true, voidable: 1 }), ["openOrder", "giveBack", "voidPayment"]],
+    [
+      "owing the guest on an invoiced bill: a credit note, not Give back",
+      facts({ status: "settling", owesGuest: true, invoiced: true, creditable: true, voidable: 1 }),
+      ["openOrder", "reprint", "refund", "invoice", "voidPayment"],
+    ],
+    ["owing the guest on a saved order: resumed first", facts({ status: "held", owesGuest: true }), ["openOrder"]],
   ];
   it.each(cases)("%s", (_n, f, want) => {
     expect(drawn(billActions(f))).toEqual(want);

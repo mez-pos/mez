@@ -349,6 +349,27 @@ type OpenTickets struct {
 	LateAfter time.Duration
 }
 
+// UnsentAt is how many dishes on the venue's open orders still wait to go to
+// a station: on the bill, never sent, rung up for it, a dessert held for its
+// course too. Retiring the station would send them to a station no board
+// offers (BO-56, ADR-534). It reads what OpenOrders reads: the newest open
+// orders up to its cap, and not one that cannot be read, which it logs.
+func (s *Service) UnsentAt(ctx context.Context, venueID int64, station string) (int, error) {
+	open, err := s.OpenOrders(ctx, venueID)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, o := range open.Orders {
+		for _, l := range o.State.Lines {
+			if l.Station == station && !l.Sent && l.Status != order.LineStatusVoided {
+				n++
+			}
+		}
+	}
+	return n, nil
+}
+
 // OpenOrders lists the venue's unclosed orders, oldest first, each
 // projected as a read of it would be.
 func (s *Service) OpenOrders(ctx context.Context, venueID int64) (OpenTickets, error) {

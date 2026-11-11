@@ -122,8 +122,8 @@ menu is T04's: name-and-price tiles, one target each.
     and the total is just above it). Send stays in its place with nothing
     waiting, shut, so Pay never moves under a thumb. Under them one sentence
     in quiet 13px: why Pay is shut ("Nothing to pay yet.", "Resume this
-    order to pay it."), or, on a counter sale with lines waiting, "3 items
-    go to the kitchen with the payment." (ADR-383): every line still to go,
+    order to pay it."), or, on a counter sale with lines waiting, "Paying
+    sends 3 items to the kitchen." (ADR-383; TILL-50): every line still to go,
     every course, a later one named, "2 items go to the kitchen with the
     payment, Dessert included." (ADR-509). Save is under the "..."
     as **Save for later**. A waiter's foot is **Save** and **Send to
@@ -188,7 +188,7 @@ foot that never scrolls away; the rail opens from it as a sheet.
   ("#0142 Takeaway · 2 items" over "₹200.00", and a panel icon), which opens
   the sheet; then **Print**, **Send** with its count, and **Pay**, 176px at
   the far end, so it never moves under a thumb; under them the rail's
-  sentence ("2 items go to the kitchen with the payment."). A waiter's is
+  sentence ("Paying sends 2 items to the kitchen.", with a later course "..., Dessert too.": one line, TILL-50). A waiter's is
   the button, **Save** and **Send to kitchen**, whose confirmation shows
   from the bar as from the rail.
 - **The sheet** (`RailSheet`): the rail itself, its head, lines and foot,

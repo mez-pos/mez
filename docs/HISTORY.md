@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Out of phase: ADR-532's findings, fixed**, 2026-11-11 (ADR-533), at the
+owner's word. A table paid in full before its dessert was fired no longer
+closes over it: Next order and the waiter's Close table ask ("Dessert
+hasn't gone to the kitchen": Send it and close, or Cancel), the party's
+next round from a phone sends it, and the server refuses a close that
+does neither. A ticket whose every dish was voided is calm on the board,
+VOIDED, and cleared by Clear without touching the pass. A station with a
+ticket to make is not retired.
+
 **Out of phase: an order with nothing to pay**, 2026-11-11 (ADR-532): the
 owner's report, walked and fixed. A counter sale emptied by its bins was
 stuck at ₹0 with Pay shut, under Open orders for good and carried at

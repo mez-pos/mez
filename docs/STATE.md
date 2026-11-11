@@ -51,15 +51,14 @@ list below.
 
 ## Last completed task
 
-**Out of phase: ADR-532's findings, fixed**, 2026-11-11 (ADR-533), at the
-owner's word. A table paid in full before its dessert was fired no longer
-closes over it: Next order and the waiter's Close table ask ("Dessert
-hasn't gone to the kitchen": Send it and close, or Cancel), the party's
-next round from a phone sends it, and the server refuses a close that
-does neither. A ticket whose every dish was voided is calm on the board,
-VOIDED, and cleared by Clear without touching the pass. A station with a
-ticket to make is not retired. Before it, **ADR-532**: an order with
-nothing to pay can be removed or closed.
+**Out of phase: the small ones left**, 2026-11-11 (ADR-534), at the
+owner's word. Bills gives money back to a guest on a bill not yet
+invoiced (Give back, a manager's approval), and the till points there;
+the note under Pay fits one line with a course named; a station is not
+retired while a dish waits to go to it; a ticket voided on the pass is
+cleared, kept as made. The write-off (TILL-51) waits on the owner's CA.
+Before it, **ADR-533**: a paid table's dessert, a voided ticket, a busy
+station.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -70,8 +69,7 @@ reopened by voiding its payment can only be closed by paying it again.
 Recommended (2026-11-11): a manager's "Write off the balance" that closes
 it unpaid, the invoice and its tax standing, the loss its own line on the
 Z-report and in the Tally export, not a credit note; the owner is to ask
-their CA first. TILL-53 (the refund for a guest owed money on a bill not
-yet invoiced) waits behind it.
+their CA first. Nothing else from that search is open (ADR-534).
 
 **Waiting at the owner's word:** a full credit note on a bill rounded
 down in cash is refused (its refund is more than the cash paid;

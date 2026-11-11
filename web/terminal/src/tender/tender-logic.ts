@@ -234,11 +234,16 @@ export function tenderOutcome(before: readonly number[], body: TenderRequest, or
  * order still open is not blocked: Pay then finishes it (chargeLabel).
  */
 export function chargeBlock(order: OrderResponse | undefined, pending: number): string | null {
-  if (!order || !order.lines.some((l) => l.status === "active")) return "Nothing to pay yet.";
+  if (!order) return "Nothing to pay yet.";
+  // Owed money back says so before "nothing to pay": every line voided after money was taken is owed, not nothing
+  // (TILL-53). Only before an invoice: after one, a negative balance is a cash rounding a credit note left over.
+  if (order.status !== "closed" && !order.invoiced && order.totals.balance_due.minor < 0)
+    return "The guest is owed money back. A manager gives it back from Bills.";
+  if (!order.lines.some((l) => l.status === "active")) return "Nothing to pay yet.";
   if (order.status === "closed") return "This order is closed.";
   if (order.status === "held") return "Resume this order to pay it.";
   if (pending > 0) return "Wait for every item to be added.";
-  if (order.totals.balance_due.minor < 0) return "The guest is owed money back. A manager settles that on the Orders screen.";
+  if (order.totals.balance_due.minor < 0) return "The guest is owed money back. A manager gives it back from Bills.";
   return null;
 }
 
@@ -274,8 +279,9 @@ export function unsentWords(waiting: number, sentWithPayment: boolean, held: rea
   const one = waiting === 1;
   const items = one ? "1 item" : `${waiting} items`;
   if (sentWithPayment) {
-    const named = held.length === 0 ? "" : `, ${andList(held)} included`;
-    return `${items} ${one ? "goes" : "go"} to the kitchen with the payment${named}.`;
+    // Short enough for one line under Pay with a course named: two lines cost the rail its seventh line at 1366 (TILL-50).
+    const named = held.length === 0 ? "" : `, ${andList(held)} too`;
+    return `Paying sends ${items} to the kitchen${named}.`;
   }
   return `${items} ${one ? "has" : "have"} not gone to the kitchen.`;
 }

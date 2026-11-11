@@ -5,6 +5,7 @@ import {
   closedText,
   commandIdentity,
   fullSelection,
+  giveBackFrom,
   leftOn,
   refundReasonText,
   refundable,
@@ -152,5 +153,21 @@ describe("commandIdentity", () => {
   it("takes a command with no body", () => {
     expect(commandIdentity("/close", undefined)).toBe(commandIdentity("/close", undefined));
     expect(commandIdentity("/close", undefined)).not.toBe(commandIdentity("/hold", undefined));
+  });
+});
+
+describe("giveBackFrom", () => {
+  const paid = (id: number, amount: number, extra: Partial<TenderResponse> = {}) => tender({ id, amount: inr(amount), ...extra });
+  it("gives back against the payment with the most left, all that is owed", () => {
+    expect(giveBackFrom([paid(1, 20000), paid(2, 40000)], inr(10000))).toEqual({ tender: paid(2, 40000), amount: inr(10000) });
+  });
+  it("gives back what one payment holds when it cannot hold it all", () => {
+    expect(giveBackFrom([paid(1, 30000, { refunded: inr(25000) })], inr(10000))?.amount).toEqual(inr(5000));
+  });
+  it("passes over a voided or fully given-back payment", () => {
+    expect(giveBackFrom([paid(1, 30000, { status: "voided" }), paid(2, 30000, { status: "refunded", refunded: inr(30000) })], inr(10000))).toBeNull();
+  });
+  it("is nothing when nothing is owed", () => {
+    expect(giveBackFrom([paid(1, 30000)], inr(0))).toBeNull();
   });
 });

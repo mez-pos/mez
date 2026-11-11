@@ -2031,7 +2031,7 @@ func (q *Queries) StationIDs(ctx context.Context, venueID int64) ([]int64, error
 }
 
 const stationRouting = `-- name: StationRouting :one
-SELECT id, active, printer_id, kind
+SELECT id, active, printer_id, kind, code
 FROM stations
 WHERE venue_id = ? AND id = ?
 `
@@ -2046,10 +2046,12 @@ type StationRoutingRow struct {
 	Active    bool
 	PrinterID sql.NullInt64
 	Kind      string
+	Code      string
 }
 
 // A station as retiring it needs to see it: whether it is in service, the
-// printer its tickets go to, if any, and whether it makes items (ADR-453).
+// printer its tickets go to, if any, whether it makes items (ADR-453), and
+// its code, which an order's lines name it by (BO-56).
 func (q *Queries) StationRouting(ctx context.Context, arg StationRoutingParams) (StationRoutingRow, error) {
 	row := q.db.QueryRowContext(ctx, stationRouting, arg.VenueID, arg.ID)
 	var i StationRoutingRow
@@ -2058,6 +2060,7 @@ func (q *Queries) StationRouting(ctx context.Context, arg StationRoutingParams) 
 		&i.Active,
 		&i.PrinterID,
 		&i.Kind,
+		&i.Code,
 	)
 	return i, err
 }

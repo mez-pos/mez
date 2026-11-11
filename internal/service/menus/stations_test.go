@@ -330,6 +330,38 @@ func TestRetireAStationWithTicketsToMake(t *testing.T) {
 	}
 }
 
+// TestRetireAStationDishesWaitFor (BO-56, ADR-534): dishes rung up for a
+// station and not yet sent, a dessert held for its course, would go to it
+// once retired and no board would offer them; the station is not retired
+// while any wait. Asked of the orders by its code.
+func TestRetireAStationDishesWaitFor(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	r := w.refs[plain]
+	juice := w.station(t, plain, "juice", "Juice bar")
+	waiting := map[string]int{"kitchen": 2}
+	var asked []string
+	s, err := New(Options{DB: w.d, Unsent: func(_ context.Context, _ int64, station string) (int, error) {
+		asked = append(asked, station)
+		return waiting[station], nil
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: juice})
+	if fieldOf(err) != "id" || !strings.Contains(err.Error(), "2 items") {
+		t.Fatalf("retiring a station two dishes wait for: %v, want it refused, saying 2 items", err)
+	}
+	if len(asked) != 1 || asked[0] != "kitchen" {
+		t.Errorf("asked the orders about %v, want the kitchen by its code", asked)
+	}
+	waiting["kitchen"] = 0
+	if _, err := s.RetireStation(ctx, plain, r.kitchen, RetireInput{MoveTo: juice}); err != nil {
+		t.Fatalf("retiring once nothing waits: %v", err)
+	}
+}
+
 func TestRetireAStationWithAPrinter(t *testing.T) {
 	tests := []struct {
 		name        string

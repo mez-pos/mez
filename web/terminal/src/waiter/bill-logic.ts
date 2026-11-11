@@ -100,6 +100,6 @@ export function closeBlock(order: OrderResponse): string | null {
   if (order.status === "closed") return "This order is closed.";
   const due = order.totals.balance_due.minor;
   if (due > 0) return "Collect the whole bill to close the table.";
-  if (due < 0) return "The guest is owed money back. A manager settles that on the Orders screen.";
+  if (due < 0) return "The guest is owed money back. A manager gives it back from Bills, on the till.";
   return null;
 }

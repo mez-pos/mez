@@ -185,6 +185,12 @@ func (s *Service) OrderStations(ctx context.Context, venueID int64, ids []int64)
 // expo takes none (ADR-453). Retiring one already retired changes nothing.
 func (s *Service) RetireStation(ctx context.Context, venueID, id int64, in RetireInput) (StationRetired, error) {
 	var out StationRetired
+	// Dishes rung up for it and not yet sent would go to it when sent, and no
+	// board offers it then (BO-56, ADR-534). Asked before the edit's write: the
+	// orders are read on their own, never inside this transaction.
+	if err := s.nothingWaitsFor(ctx, venueID, id); err != nil {
+		return out, err
+	}
 	err := s.edit(ctx, venueID, func(q *gen.Queries) error {
 		st, err := q.StationRouting(ctx, gen.StationRoutingParams{VenueID: venueID, ID: id})
 		if errors.Is(err, sql.ErrNoRows) {
@@ -330,4 +336,32 @@ func them(n int64) string {
 		return "it"
 	}
 	return "them"
+}
+
+// nothingWaitsFor refuses a station that dishes on open orders still wait to
+// go to (BO-56, ADR-534). A station not found, or retired already, is left to
+// RetireStation to answer.
+func (s *Service) nothingWaitsFor(ctx context.Context, venueID, id int64) error {
+	if s.unsent == nil {
+		return nil
+	}
+	st, err := s.db.Queries().StationRouting(ctx, gen.StationRoutingParams{VenueID: venueID, ID: id})
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && !st.Active) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("menus: reading station %d: %w", id, err)
+	}
+	n, err := s.unsent(ctx, venueID, st.Code)
+	if err != nil {
+		return fmt.Errorf("menus: counting what waits for station %d: %w", id, err)
+	}
+	if n == 0 {
+		return nil
+	}
+	items, has, them := "1 item", "has", "it"
+	if n > 1 {
+		items, has, them = fmt.Sprintf("%d items", n), "have", "them"
+	}
+	return &Invalid{"id", fmt.Sprintf("%s rung up for this station %s not gone to it yet. Send or void %s before retiring it.", items, has, them)}
 }

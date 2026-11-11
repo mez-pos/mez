@@ -10,6 +10,7 @@ import type {
   CreditPlanResponse,
   CreditSelection,
   DayOrdersResponse,
+  Money,
   OrderResponse,
   Override,
   PastBillsResponse,
@@ -71,6 +72,8 @@ export function useAttemptKeys() {
 export interface BillCommands {
   credit: (selection: CreditSelection, paymentId: number, total: CreditPlanResponse["total"], reason: string, approval: Override) => Promise<string>;
   voidPayment: (paymentId: number, reason: string, approval: Override) => Promise<void>;
+  /** Money back to a guest on a bill not yet invoiced, against one payment (TILL-53, ADR-534). */
+  giveBack: (paymentId: number, amount: Money, reason: string, approval: Override) => Promise<void>;
   reprint: (invoiceSeq: number, reason: string, approval: Override) => Promise<void>;
   /** Prints the original receipt of an invoice issued with none (ADR-438): once, no manager. */
   printReceipt: (invoiceSeq: number) => Promise<void>;
@@ -129,6 +132,9 @@ export function useBill(orderId: string): { order: OrderResponse | undefined; er
       },
       voidPayment: async (paymentId, reason, approval) => {
         await post(`/payments/${paymentId}/void`, { ...approval, reason });
+      },
+      giveBack: async (paymentId, amount, reason, approval) => {
+        await post("/refunds", { ...approval, amount, against_payment_id: paymentId, reason });
       },
       reprintTicket: async (ticketSeq) => {
         await post(`/tickets/${ticketSeq}/reprint`, {});

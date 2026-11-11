@@ -88,7 +88,7 @@ describe("closeBlock", () => {
     expect(closeBlock(order(81500))).toBe("Collect the whole bill to close the table.");
   });
   it("does not close over money owed back", () => {
-    expect(closeBlock(order(-500))).toBe("The guest is owed money back. A manager settles that on the Orders screen.");
+    expect(closeBlock(order(-500))).toBe("The guest is owed money back. A manager gives it back from Bills, on the till.");
   });
   it("has nothing to close twice", () => {
     expect(closeBlock(order(0, "closed"))).toBe("This order is closed.");

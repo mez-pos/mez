@@ -73,6 +73,10 @@ type Options struct {
 	// Photos is where item photos are kept. Without it, a photo cannot be
 	// set, and none is served.
 	Photos *PhotoStore
+	// Unsent is how many dishes on open orders still wait to go to a station,
+	// by its code: the orders service's UnsentAt. A station with any is not
+	// retired (BO-56, ADR-534). Without it, nothing is asked.
+	Unsent func(ctx context.Context, venueID int64, station string) (int, error)
 }
 
 // Service is the menu editor.
@@ -81,6 +85,7 @@ type Service struct {
 	clock    Clock
 	onChange func(venueID int64)
 	photos   *PhotoStore
+	unsent   func(ctx context.Context, venueID int64, station string) (int, error)
 }
 
 // New returns a Service.
@@ -94,7 +99,7 @@ func New(o Options) (*Service, error) {
 	if o.OnChange == nil {
 		o.OnChange = func(int64) {}
 	}
-	return &Service{db: o.DB, clock: o.Clock, onChange: o.OnChange, photos: o.Photos}, nil
+	return &Service{db: o.DB, clock: o.Clock, onChange: o.OnChange, photos: o.Photos, unsent: o.Unsent}, nil
 }
 
 // CategoryInput is a category as the editor sends it.

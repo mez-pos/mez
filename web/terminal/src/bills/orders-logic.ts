@@ -218,7 +218,7 @@ export function voidableTenders(tenders: readonly TenderResponse[]): TenderRespo
 
 /** Where the money on an order stands, for the panel's head: what is due, or what was paid. */
 export interface Standing {
-  readonly word: "Amount due" | "Paid";
+  readonly word: "Amount due" | "Owed to the guest" | "Paid";
   readonly amount: Money;
   readonly tone: "warning" | "success";
 }
@@ -229,7 +229,11 @@ export interface Standing {
  * head shows it beside the status, so a paid order still open reads as paid
  * without scrolling to its totals (TBS-16).
  */
-export function standing(totals: Pick<TotalsResponse, "balance_due" | "net_paid">): Standing | null {
+export function standing(totals: Pick<TotalsResponse, "balance_due" | "net_paid">, givesBack: boolean): Standing | null {
+  // Money the guest is owed back, first, where Give back can act: not invoiced, not closed (TILL-53). Elsewhere a
+  // negative balance is a cash rounding left over after a credit note, which nothing gives back: it reads as paid.
+  if (givesBack && totals.balance_due.minor < 0)
+    return { word: "Owed to the guest", amount: { ...totals.balance_due, minor: -totals.balance_due.minor }, tone: "warning" };
   if (totals.balance_due.minor > 0) return { word: "Amount due", amount: totals.balance_due, tone: "warning" };
   if (totals.net_paid.minor > 0) return { word: "Paid", amount: totals.net_paid, tone: "success" };
   return null;
@@ -240,6 +244,8 @@ export interface BillFacts {
   readonly status: OrderStatus;
   /** Money is still due on it. */
   readonly owed: boolean;
+  /** It owes the guest money back: more was paid than it comes to (TILL-53). */
+  readonly owesGuest: boolean;
   /** It has an invoice. */
   readonly invoiced: boolean;
   /** Something on it can still be credited. */
@@ -256,6 +262,8 @@ export interface BillActions {
   readonly handOver: boolean;
   readonly openOrder: boolean;
   readonly pay: boolean;
+  /** Money back to a guest on a bill not yet invoiced, against a payment (TILL-53, ADR-534). */
+  readonly giveBack: boolean;
   readonly reprint: boolean;
   readonly refund: boolean;
   readonly invoice: boolean;
@@ -275,6 +283,8 @@ export function billActions(o: BillFacts): BillActions {
     handOver: o.collecting,
     openOrder: stillOpen,
     pay: stillOpen && o.owed && o.status !== "held",
+    // An invoiced bill gives back by a credit note (Refund); before an invoice, by the payment (TILL-53).
+    giveBack: stillOpen && o.owesGuest && !o.invoiced && o.status !== "held",
     reprint: o.invoiced,
     refund: o.invoiced && o.creditable && !o.owed,
     invoice: o.invoiced,

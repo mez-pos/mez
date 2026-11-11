@@ -17,10 +17,12 @@
   course nobody fired), KDS-43 (a voided ticket is calm and cleared, never
   on the pass), BO-56 (a station with a ticket to make is not retired; lines
   rung up for it and not yet sent still go to it when sent after a retire).
-  Left by ADR-533: a ticket already on the pass when its dishes are voided
-  stays there, with Recall and no Clear (the pass and the expo's Served hand
-  a runner an empty ticket); a board station retired on its first day, before
-  it has put any ticket on the pass, is not held by its tickets.
+  Fixed since, by ADR-534: TILL-53 (Give back on Bills), TILL-50 (the note
+  under Pay on one line), the dishes waiting to go to a station a retire
+  would strand, and Clear for a ticket voided on the pass. Left: a board
+  station retired on its first day, before it has put any ticket on the
+  pass, is not held by its tickets. TILL-51 (the write-off) waits on the
+  owner's CA.
   **Broken, waiting** (the owner's to bring forward): TILL-51 (P2)
   a bill reopened by voiding its payment ("UPI reversed") can only be
   closed by paying it again: a reopen keeps it invoiced, so no line can be

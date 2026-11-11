@@ -9,7 +9,7 @@
 // after Ready (Phase 19 Task 14a2, ADR-450), in place of asking for a second
 // tap (KDS-15): a wet tap is undone, and a deliberate one is not slowed.
 
-import { ConciergeBellIcon, Undo2Icon } from "lucide-react";
+import { ConciergeBellIcon, Undo2Icon, XIcon } from "lucide-react";
 import { memo, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
@@ -17,7 +17,7 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
-import { agoText, passLines, whereParts, whereText } from "./kitchen-logic";
+import { agoText, allVoided, passLines, whereParts, whereText } from "./kitchen-logic";
 
 /** "Ready 2m": it counts in minutes, so it looks every fifteen seconds. */
 function ReadyFor({ readyAt, className }: { readyAt: string | undefined; className?: string }) {
@@ -86,8 +86,13 @@ interface PassCardProps {
 /** A ticket on the pass: where it goes, how long it has been ready, what it holds, and Recall. */
 const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }: PassCardProps) {
   const where = whereParts(t);
+  // Every dish voided once it was on the pass: nothing to run, so Clear in Recall's place (KDS-43, ADR-534).
+  const voided = allVoided(t);
   return (
-    <article aria-label={`${whereText(t)}, ready`} className="rounded-card border border-chip-success-border bg-raised p-3 short:p-2.5">
+    <article
+      aria-label={`${whereText(t)}, ${voided ? "voided" : "ready"}`}
+      className={cx("rounded-card border bg-raised p-3 short:p-2.5", voided ? "border-chip-danger-border" : "border-chip-success-border")}
+    >
       <div className="flex flex-wrap items-baseline gap-x-2">
         {/* The daily number large and "Counter" small, as on the board: the number is what a runner calls. */}
         <h3 className="min-w-0 flex-1 font-title text-title leading-tight">
@@ -96,7 +101,7 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }:
         </h3>
         <ReadyFor readyAt={t.ready_at} className="text-lg" />
       </div>
-      <p className="mt-1 text-lg leading-snug text-fg-2">{passLines(t)}</p>
+      <p className="mt-1 text-lg leading-snug text-fg-2">{voided ? "Voided: nothing to run." : passLines(t)}</p>
       {onRecall && (
         <button
           type="button"
@@ -107,8 +112,8 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall }:
             focusButton,
           )}
         >
-          <Undo2Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
-          {busy ? "Recalling" : "Recall"}
+          {voided ? <XIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} /> : <Undo2Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} />}
+          {voided ? (busy ? "Clearing" : "Clear") : busy ? "Recalling" : "Recall"}
         </button>
       )}
     </article>
@@ -154,12 +159,19 @@ export function PassStrip({ ready, busy, disabled, onRecall, trailing }: PassStr
 /** One ticket on the strip: where it goes and how long ready; a tap recalls it, with Undo after (ADR-450). */
 const PassChip = memo(function PassChip({ ticket: t, busy, disabled, onRecall }: PassCardProps) {
   const where = whereText(t);
+  const voided = allVoided(t);
   const body = (
     <>
       {/* Said aloud first, as the button's name; the eye has the hand's place already. */}
-      {onRecall && !busy && <span className="sr-only">Recall </span>}
+      {onRecall && !busy && <span className="sr-only">{voided ? "Clear " : "Recall "}</span>}
       <span className="font-title text-lg">{where}</span>
-      {busy ? <span className="text-base">Recalling</span> : <ReadyFor readyAt={t.ready_at} className="text-base" />}
+      {busy ? (
+        <span className="text-base">{voided ? "Clearing" : "Recalling"}</span>
+      ) : voided ? (
+        <span className="text-base text-danger">Voided</span>
+      ) : (
+        <ReadyFor readyAt={t.ready_at} className="text-base" />
+      )}
     </>
   );
   if (!onRecall) {

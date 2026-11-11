@@ -233,7 +233,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       .catch((err: unknown) => setError(moveFailure(err, where)))
       .finally(() => setBusy(null));
   };
-  const run = (t: KitchenTicketResponse, stage: CardStage, held = true) => {
+  // `clear`: every dish voided, so the ticket goes off the board (or the pass) and never onto it (KDS-43, ADR-533).
+  const run = (t: KitchenTicketResponse, stage: CardStage, held = true, clear = stage !== "ready" && allVoided(t)) => {
     if (held && tapHeld(movedAt.current)) return;
     const id = ticketId(t);
     const move = (moves.current.get(id) ?? 0) + 1;
@@ -241,7 +242,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     setBusy(id);
     setError(null);
     // Every dish voided: Clear takes it off the board and never onto the pass; nothing to undo (KDS-43, ADR-533).
-    const clearing = stage !== "ready" && allVoided(t);
+    const clearing = clear;
     (clearing ? board.clear(t) : acts[stage](t))
       .then(() => {
         if (clearing) {
@@ -262,12 +263,13 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     latestRun.current = run;
   });
   const act = useCallback((t: KitchenTicketResponse, stage: CardStage) => latestRun.current(t, stage), []);
-  const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready"), []);
+  // On the pass, a ticket voided since it was ready is cleared, not recalled: nothing to run (ADR-534).
+  const recall = useCallback((t: KitchenTicketResponse) => latestRun.current(t, "ready", true, allVoided(t)), []);
   // From the done drawer (ADR-455): closed first, so the toast and its Undo, or an error, are in view. The
   // drawer holds a tap after its own list moves; the board's hold is for the board's.
   const recallFromDrawer = useCallback((t: KitchenTicketResponse) => {
     setDoneOpen(false);
-    latestRun.current(t, "ready", false);
+    latestRun.current(t, "ready", false, false);
   }, []);
   // A dish done, or not after all (ADR-449): one move at a time, held after the board moves, like a ticket's.
   // At a station that readies with the last dish, that dish's tap is the ticket's Ready, with its Undo (ADR-451).
@@ -372,7 +374,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     keyMovedAt.current = Date.now();
     if (move.kind === "recall") {
       const t = cols.ready.find((r) => ticketId(r) === move.id);
-      if (t) run(t, "ready", false);
+      // Backspace on a ticket voided since it was ready clears it, as the pass's button does (ADR-534).
+      if (t) run(t, "ready", false, allVoided(t));
       return;
     }
     const t = making.find((m) => ticketId(m) === move.id);

@@ -114,10 +114,11 @@ func Clear(unclosed int64, lastClosedAt, clearedAt time.Time) error {
 }
 
 // Leavable reports whether guests can get up and go from an order with
-// nothing owed and nothing given: no active line, no money taken, not being
-// paid. Closing it then leaves no bill behind, and no invoice number used.
+// nothing owed and nothing given: no active line, no money kept (a payment
+// given back in full keeps none), not being paid. Closing it then leaves no bill behind, and no invoice number used.
 func Leavable(o order.State) bool {
-	return o.Status != order.StatusSettling && !hasActiveLine(o) && o.Totals.Paid.IsZero() && o.Totals.Total.IsZero()
+	// Money kept, not money ever taken: a payment given back in full keeps none (TILL-53, ADR-534).
+	return o.Status != order.StatusSettling && !hasActiveLine(o) && o.Totals.NetPaid.IsZero() && o.Totals.Total.IsZero()
 }
 
 func hasActiveLine(o order.State) bool {

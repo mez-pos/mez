@@ -696,7 +696,8 @@ type Querier interface {
 	// line.
 	StationPrinter(ctx context.Context, arg StationPrinterParams) (StationPrinterRow, error)
 	// A station as retiring it needs to see it: whether it is in service, the
-	// printer its tickets go to, if any, and whether it makes items (ADR-453).
+	// printer its tickets go to, if any, whether it makes items (ADR-453), and
+	// its code, which an order's lines name it by (BO-56).
 	StationRouting(ctx context.Context, arg StationRoutingParams) (StationRoutingRow, error)
 	//
 	// A board's minutes and flow, by the code it is read by: a retired

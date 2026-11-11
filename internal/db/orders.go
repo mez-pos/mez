@@ -612,7 +612,9 @@ func syncTickets(ctx context.Context, q *gen.Queries, orderID, venueID int64, pr
 		// Out of the kitchen with every dish voided: nothing was made, so it is
 		// no ticket on the pass, in Done today or in the day's figures. In the
 		// kitchen it stays, for the cook to see the cancel (KDS-43, ADR-533).
-		if status != kitchen.TicketFired && next.NothingToMake(t) {
+		// One voided once it was on the pass was made, and is kept as made.
+		b, seen := before[t.Seq]
+		if status != kitchen.TicketFired && next.NothingToMake(t) && (!seen || indexed(b.Status) == kitchen.TicketFired) {
 			if err := q.DeleteStationTicket(ctx, gen.DeleteStationTicketParams{OrderID: orderID, TicketSeq: t.Seq}); err != nil {
 				return fmt.Errorf("order %d: dropping ticket %d: %w", orderID, t.Seq, err)
 			}

@@ -208,6 +208,34 @@ func TestEveryPlanChangeMovesTheVersion(t *testing.T) {
 	}
 }
 
+// TestGuestsLeaveOnceTheirMoneyIsGivenBack (TILL-53, ADR-534): a table paid
+// in part, then its only dish voided, owes the guest; given back, nothing is
+// kept, so the guests may go and the table is free.
+func TestGuestsLeaveOnceTheirMoneyIsGivenBack(t *testing.T) {
+	w := newLive(t)
+	ctx := context.Background()
+	inside := must(w.floor.CreateArea(ctx, 1, AreaSettings{Name: "Inside"}))
+	t1 := must(w.floor.CreateTable(ctx, 1, TableSettings{AreaID: inside, Name: "T1", Seats: 2, Shape: Square}))
+	opened := must(w.orders.Open(ctx, staff, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: t1, Covers: 2}))
+	added := must(w.orders.AddLine(ctx, staff, opened.OrderID, svcorder.AddLine{ItemID: 1, Name: "Thali", Qty: 1, UnitPrice: money.Amount{Minor: 30000, Currency: "INR"}, Station: "kitchen"}))
+	must(w.orders.Send(ctx, staff, opened.OrderID))
+	paid := must(w.orders.TenderPayment(ctx, staff, opened.OrderID, svcorder.TenderPayment{Method: order.PaymentCard, Amount: money.Amount{Minor: 10000, Currency: "INR"}}))
+	must(w.orders.VoidLine(ctx, staff, opened.OrderID, svcorder.VoidLine{LineID: added.State.Lines[0].ID, ReasonCode: "walked_out", AuthorisedBy: 1}))
+	payment := paid.State.Tenders[0].ID
+
+	meta := staff
+	meta.IdempotencyKey = "guests-left-owed"
+	if err := w.floor.Release(ctx, meta, t1); !errors.Is(err, table.ErrNotEmpty) {
+		t.Fatalf("letting guests go while they are owed money: %v, want it refused", err)
+	}
+	must(w.orders.Refund(ctx, staff, opened.OrderID, svcorder.Refund{Amount: money.Amount{Minor: 10000, Currency: "INR"}, AgainstPaymentID: payment, Reason: "wrong_item", AuthorisedBy: 1}))
+	meta.IdempotencyKey = "guests-left-given-back"
+	if err := w.floor.Release(ctx, meta, t1); err != nil {
+		t.Fatalf("letting guests go once their money is given back: %v", err)
+	}
+	w.want(t, t1, table.StatusFree)
+}
+
 // TestARetireLeavesNoOrderBehind (ADR-532): a table with an order open at
 // it is not retired, since the order would be stranded: Guests left and the
 // floor's panel need the table on the floor. Once its order closes, it can go.

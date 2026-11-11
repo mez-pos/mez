@@ -27,9 +27,9 @@ import { failureOf } from "../register/order-messages";
 import { taxRows } from "../register/rail-logic";
 import { ReprintSheet } from "../tender/InvoicePanel";
 import { methodNames } from "../tender/tender-logic";
-import { anythingLeft, refundReasonText } from "./bills-logic";
+import { anythingLeft, giveBackFrom, refundReasonText } from "./bills-logic";
 import { BillMore } from "./BillMore";
-import { InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
+import { GiveBackSheet, InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
 import { billActions, collectWords, paymentText, standing, statusOf, ticketName, timeText, voidableTenders, whereText } from "./orders-logic";
 import { RefundSheet } from "./RefundSheet";
 import { ReprintTicketSheet } from "./ReprintTicketSheet";
@@ -53,6 +53,7 @@ type Open =
   | { kind: "refund" }
   | { kind: "pick" }
   | { kind: "void"; tender: TenderResponse }
+  | { kind: "giveBack" }
   | { kind: "reprint" }
   | { kind: "invoice" }
   | { kind: "history" }
@@ -94,10 +95,13 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
   // code and hands it over, which closes its ticket and frees the code.
   const collecting = pickupCode !== undefined && pickupCode !== "" && !closed;
   const kitchen = collectWords(progress);
-  const stands = standing(totals);
+  const stands = standing(totals, invoice === undefined && !closed);
+  // A dish voided after it was paid for, before any invoice: the guest is owed money back (TILL-53, ADR-534).
+  const back = giveBackFrom(order.tenders, { ...order.totals.balance_due, minor: -order.totals.balance_due.minor });
   const can = billActions({
     status: order.status,
     owed,
+    owesGuest: back !== null,
     invoiced: invoice !== undefined,
     creditable: canRefund,
     voidable: canVoid.length,
@@ -280,6 +284,12 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
               Reprint receipt
             </Button>
           )}
+          {can.giveBack && back && (
+            <Button variant="danger" onClick={() => setOpen({ kind: "giveBack" })} className="flex-auto">
+              <RotateCcwIcon aria-hidden="true" size={17} />
+              Give back <Money amount={back.amount} />
+            </Button>
+          )}
           {can.refund && (
             <Button variant="danger" onClick={() => setOpen({ kind: "refund" })} className="flex-auto">
               <RotateCcwIcon aria-hidden="true" size={17} />
@@ -303,6 +313,15 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           order={order}
           credit={commands.credit}
           onDone={(no) => toast(`Credit note ${no} issued. ${printingWords(receiptPrinter)}`, { tone: "success" })}
+          onClose={() => setOpen(null)}
+        />
+      )}
+      {open?.kind === "giveBack" && back && (
+        <GiveBackSheet
+          tender={back.tender}
+          amount={back.amount}
+          giveBack={commands.giveBack}
+          onDone={() => toast("Money given back.", { tone: "success" })}
           onClose={() => setOpen(null)}
         />
       )}

@@ -64,3 +64,25 @@ func TestAVoidedTicketIsClearedOffTheBoard(t *testing.T) {
 		t.Errorf("the bar's ticket: %d rows, %v; want it indexed still", rows, err)
 	}
 }
+
+// TestAVoidedTicketOnThePassIsKeptAsMade (KDS-43, ADR-534): a ticket readied,
+// then voided while on the pass, was made. Clear takes it off the pass, and
+// it is kept in the kitchen's index as made (collected), not dropped.
+func TestAVoidedTicketOnThePassIsKeptAsMade(t *testing.T) {
+	ctx := context.Background()
+	s, d, _ := newService(t)
+	id := open(t, s).OrderID
+	line := must(t)(s.AddLine(ctx, cashier(""), id, dosa(1))).State.Lines[0].ID
+	seq := must(t)(s.Send(ctx, cashier(""), id)).State.Tickets[0].Seq
+	must(t)(s.Bump(ctx, cashier(""), id, BumpTicket{TicketSeq: seq}))
+	must(t)(s.VoidLine(ctx, cashier(""), id, VoidLine{LineID: line, ReasonCode: "walked_out", AuthorisedBy: 7}))
+
+	cleared := must(t)(s.ClearTicket(ctx, cashier(""), id, BumpTicket{TicketSeq: seq}))
+	if pass := cleared.State.OnThePass(); len(pass) != 0 {
+		t.Errorf("on the pass after a clear: %v", pass)
+	}
+	var status string
+	if err := d.Reader().QueryRowContext(ctx, `SELECT status FROM station_tickets WHERE order_id = ? AND ticket_seq = ?`, id, seq).Scan(&status); err != nil || status != "collected" {
+		t.Errorf("the made ticket in the index: %q, %v; want it kept, collected", status, err)
+	}
+}

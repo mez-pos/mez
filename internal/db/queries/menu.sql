@@ -364,8 +364,9 @@ ORDER BY id;
 
 -- name: StationRouting :one
 -- A station as retiring it needs to see it: whether it is in service, the
--- printer its tickets go to, if any, and whether it makes items (ADR-453).
-SELECT id, active, printer_id, kind
+-- printer its tickets go to, if any, whether it makes items (ADR-453), and
+-- its code, which an order's lines name it by (BO-56).
+SELECT id, active, printer_id, kind, code
 FROM stations
 WHERE venue_id = ? AND id = ?;
 

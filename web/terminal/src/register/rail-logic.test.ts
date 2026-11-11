@@ -216,11 +216,11 @@ describe("payNote", () => {
     expect(payNote(counter, 2, "Resume this order to pay it.")).toBe("Resume this order to pay it.");
   });
   it("says a counter sale's payment sends what waits (ADR-383)", () => {
-    expect(payNote(counter, 1, null)).toBe("1 item goes to the kitchen with the payment.");
-    expect(payNote(counter, 3, null)).toBe("3 items go to the kitchen with the payment.");
+    expect(payNote(counter, 1, null)).toBe("Paying sends 1 item to the kitchen.");
+    expect(payNote(counter, 3, null)).toBe("Paying sends 3 items to the kitchen.");
   });
   it("names a later course the payment sends with them (TILL-35, ADR-509)", () => {
-    expect(payNote(counter, 2, null, ["Dessert"])).toBe("2 items go to the kitchen with the payment, Dessert included.");
+    expect(payNote(counter, 2, null, ["Dessert"])).toBe("Paying sends 2 items to the kitchen, Dessert too.");
     expect(payNote(table, 2, null, ["Dessert"])).toBeNull();
   });
   it("says nothing when Pay sends nothing: a table's order, or nothing waiting", () => {
@@ -318,7 +318,7 @@ describe("endWithoutPay", () => {
       invoiced: false,
       lines: [{ status: "voided" }],
       tenders: [],
-      totals: { total: inr(0), paid: inr(0), balance_due: inr(0), ...totals },
+      totals: { total: inr(0), paid: inr(0), net_paid: inr(0), balance_due: inr(0), ...totals },
       ...extra,
     }) as unknown as OrderResponse;
   const lines = (...statuses: string[]) => ({ lines: statuses.map((status) => ({ status })) }) as unknown as Partial<OrderResponse>;
@@ -329,11 +329,12 @@ describe("endWithoutPay", () => {
     ["a staff meal, every line comped: closed", emptied(lines("comped", "comped")), 0, "close"],
     ["one dish comped, one taken off: closed", emptied(lines("comped", "voided")), 0, "close"],
     ["its only payment voided, then emptied: removed", emptied(tenders("voided")), 0, "remove"],
+    ["its payment given back in full, then emptied: removed (TILL-53)", emptied(tenders("refunded"), { paid: inr(5000) }), 0, "remove"],
     ["no order yet", undefined, 0, null],
     ["a line still being added", emptied(), 1, null],
     ["a line still on it: Pay", emptied(lines("active", "comped")), 0, null],
     ["a payment on it that stands", emptied(tenders("captured")), 0, null],
-    ["money taken", emptied({}, { paid: inr(5000) }), 0, null],
+    ["money taken and kept", emptied({}, { paid: inr(5000), net_paid: inr(5000) }), 0, null],
     ["saved: resumed first", emptied({ status: "held" }), 0, null],
     ["being paid", emptied({ status: "settling" }), 0, null],
     ["closed already", emptied({ status: "closed" }), 0, null],
