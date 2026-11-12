@@ -148,6 +148,8 @@ The rules (ADR-410):
 | `v0.1.0-alpha.2` to `.4` | GitHub | 2026-10-07 and 08, plain tags |
 | `v0.2.0-beta.1` | GitHub | 2026-10-26, the first beta (ADR-380) |
 | `v0.2.0-beta.2` | GitHub | 2026-11-02, Phase 17; the workflow's first run. A draft until the venue's walk passes on its installer |
+| `v0.2.0-beta.3` | GitHub | 2026-11-12, Phase 19. Its run stopped at the tablet app: build-tools 37 names a package's signer `V2 Signer:`, so the key's check read nothing and refused. No files, no draft; replaced by beta.4 |
+| `v0.2.0-beta.4` | GitHub | 2026-11-12, Phase 19 and the fixes after it, the first release carrying the signed tablet app. A draft until the owner publishes it |
 
 ## What the workflow does
 
@@ -220,3 +222,11 @@ from that. The updates (Phase 18 Task 8, ADR-422) were walked on an
 emulator with packages signed by throwaway keys, not this one. The
 workflow has not yet run with the secrets: until they are set, a release
 carries no app.
+
+On 2026-11-12 the four secrets and the variable were set on GitHub (ADR-536).
+`v0.2.0-beta.3`'s run built and signed the app, then stopped at the key's
+check: the runner's build-tools 37.0.0 writes `V2 Signer: certificate SHA-256
+digest:` where 36 wrote `Signer #1 certificate SHA-256 digest:`. The check now
+reads every signer's digest, whatever it is called, and asks that each be the
+tablets' key; run on the developer's PC with build-tools 37.0.0 and the real
+key, it passed (version code 665).

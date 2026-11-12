@@ -254,7 +254,9 @@ android:
 ##          with its app.json in internal/device/tabletapp/app/ for make
 ##          build and make dist to embed. Refuses with no key: never a
 ##          package signed otherwise. With MEZ_ANDROID_KEY_SHA256, the
-##          key's fingerprint, refuses a package another key signed.
+##          key's fingerprint, refuses a package another key signed:
+##          every signer apksigner names ("Signer #1" before build-tools
+##          37, "V2 Signer" from it) must be that key, and only it.
 APP_KEY := MEZ_ANDROID_KEYSTORE MEZ_ANDROID_KEYSTORE_PASSWORD MEZ_ANDROID_KEY_ALIAS MEZ_ANDROID_KEY_PASSWORD
 android-release:
 	@for v in $(APP_KEY); do \
@@ -276,7 +278,7 @@ android-release:
 	if [ -n "$${MEZ_ANDROID_KEY_SHA256:-}" ]; then \
 		tools=$$(ls -d "$${ANDROID_HOME:?ANDROID_HOME names the Android SDK}"/build-tools/*/ | sort -V | tail -1); \
 		signer="$${tools}apksigner"; [ -f "$$signer" ] || signer="$${tools}apksigner.bat"; \
-		got=$$("$$signer" verify --print-certs $(APP_DIR)/mez.apk.new | tr -d '\r' | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'); \
+		got=$$("$$signer" verify --print-certs $(APP_DIR)/mez.apk.new | tr -d '\r' | sed -n 's/^.*[Ss]igner.* certificate SHA-256 digest: //p' | sort -u); \
 		want=$$(printf '%s' "$$MEZ_ANDROID_KEY_SHA256" | tr -d ': ' | tr 'A-F' 'a-f'); \
 		[ -n "$$got" ] && [ "$$got" = "$$want" ] || { rm -f $(APP_DIR)/mez.apk.new; echo "signed by $${got:-no key apksigner could read}, not the tablets' key $$want"; exit 1; }; \
 	fi && \
