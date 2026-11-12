@@ -51,14 +51,16 @@ list below.
 
 ## Last completed task
 
-**Out of phase: the tablet app in the second language**, 2026-11-12
-(ADR-535), at the owner's question. Every screen in the app took Phase 19
-from the PC, and its own pages took Task 2a; its native window, WebView
-background and bars kept the first language's parchment, and the icon's
-arches the old card cream. Now the canvas and night grounds, the window and
-bars following the page's `data-surface`, so a kitchen at night is dark
-behind it. Built and unit-tested (`make android`); not walked on a tablet.
-Before it, **ADR-534**: the small ones left.
+**v0.2.0-beta.4 drafted**, 2026-11-12 (ADR-536), at the owner's word:
+`main` pushed (145 commits, all of Phase 19 and its fixes), the tablet
+app's key set in the release workflow's secrets, and the first release
+carrying the signed app. `v0.2.0-beta.3` stopped at the app's signer check
+(build-tools 37's new wording, fixed in the Makefile) and stays as tagged,
+with no release. beta.4's draft has every file, checked against its
+checksums, and short notes for owners. **The owner's, before it is public:**
+make the image's package public (anonymous pulls are refused), install the
+installer at the venue as `releasing.md` asks, then **Publish**. Before it,
+**ADR-535**: the tablet app's own window in the second language.
 **Since 15d2a, paper changes unasked** for a venue already paired or with
 `public_url`: the e-bill's QR in place of the barcode.
 
@@ -76,10 +78,9 @@ down in cash is refused (its refund is more than the cash paid;
 `KNOWN.md`, ADR-482). A fix of its own, not a Phase 19 task; it wants a
 decision on how the credit note books the rounding back.
 
-**The beta is the human's.** Tasks 1 to 14 are built: the plan
-(`docs/design/redesign-2026-11-03.md`, "Order") releases a beta with the
-till and the kitchen in the new language before the rest. Cutting it is a
-release (a tag, `docs/releasing.md`): never pushed unasked. **Phase 19 is done** (ADR-531): the next phase
+**The beta is drafted** as `v0.2.0-beta.4` (ADR-536): publishing it, after
+the image's package is made public and the installer is walked at the venue,
+is the owner's. **Phase 19 is done** (ADR-531): the next phase
 is the human's to choose (Open questions). The kit is done for now: 23b8a
 to 23b8c (18 of 20, ADR-529); its TECH-39 (P2: the guest's dish sheet
 drops the focus on every close) and TECH-40, TECH-41 (P3) wait in

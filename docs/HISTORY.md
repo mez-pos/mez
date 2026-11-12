@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Out of phase: the tablet app in the second language**, 2026-11-12
+(ADR-535), at the owner's question. Every screen in the app took Phase 19
+from the PC, and its own pages took Task 2a; its native window, WebView
+background and bars kept the first language's parchment, and the icon's
+arches the old card cream. Now the canvas and night grounds, the window and
+bars following the page's `data-surface`, so a kitchen at night is dark
+behind it. Built and unit-tested (`make android`); not walked on a tablet.
+
 **Out of phase: the small ones left**, 2026-11-11 (ADR-534), at the
 owner's word. Bills gives money back to a guest on a bill not yet
 invoiced (Give back, a manager's approval), and the till points there;

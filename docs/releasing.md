@@ -229,4 +229,9 @@ check: the runner's build-tools 37.0.0 writes `V2 Signer: certificate SHA-256
 digest:` where 36 wrote `Signer #1 certificate SHA-256 digest:`. The check now
 reads every signer's digest, whatever it is called, and asks that each be the
 tablets' key; run on the developer's PC with build-tools 37.0.0 and the real
-key, it passed (version code 665).
+key, it passed (version code 665). `v0.2.0-beta.4`'s run then went through:
+the app signed and checked (version code 666), the four binaries carrying it,
+the Windows installer, the image pushed as `ghcr.io/mez-pos/mez:0.2.0-beta.4`
+and the draft with its files; the installer and the Linux binary checked
+against the checksums file. The image's package is still private: an
+anonymous pull is refused until it is made public, as the first time asks.
