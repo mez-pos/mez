@@ -1,0 +1,33 @@
+{
+  "about": "What the simulation finds that the audit of 2026-11-16 already has (docs/e2e-audit-2026-11-16.md, ADR-537): the stage that raises it, the simulation's id, the audit's ID and the Phase 20 task that clears it. make sim fails on a finding not here and on one here that no longer shows: the task that clears a finding takes its line out (Task 1c, ADR-540). says, when given, is words the finding's text must hold, so another refusal under the same id is not taken for this one.",
+  "findings": [
+    { "stage": "venue", "id": "PIN-WEAK", "audit": "EB-10", "task": "30",
+      "what": "a PIN of 0000 is accepted for a cashier" },
+    { "stage": "venue", "id": "STAFF-DUPNAME", "audit": "EB-4", "task": "29",
+      "what": "two active staff may share one name" },
+
+    { "stage": "monday", "id": "NEG-MODIFIER", "audit": "EC-3", "task": "4", "says": "choices_invalid",
+      "what": "a choice priced below zero is accepted, left off the till's menu, and refused when rung" },
+    { "stage": "monday", "id": "JOIN-TAKEN", "audit": "EC-10", "task": "21",
+      "what": "an order can be opened at a table joined to another party's bill" },
+    { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",
+      "what": "an error meant for a person carries the server's insides" },
+    { "stage": "monday", "id": "REPAY-OPEN", "audit": "EC-5", "task": "17",
+      "what": "a counter sale paid again after a payment void is left reopened" },
+    { "stage": "monday", "id": "CN-ROUNDED", "audit": "EC-1", "task": "2", "says": "over_refund",
+      "what": "a part credit note is refused on a bill whose cash was rounded down" },
+    { "stage": "monday", "id": "GUEST-COVERS", "audit": "EC-11", "task": "21",
+      "what": "a table opened from a guest's phone has 0 covers" },
+    { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32",
+      "what": "a cash-out far larger than the drawer holds is accepted" },
+    { "stage": "monday", "id": "COUNTED-WORDS", "audit": "EC-4", "task": "17", "says": "no shift is open",
+      "what": "after the count, a sale is refused as no shift open while the shift is open" },
+    { "stage": "monday", "id": "Z-ROUNDING", "audit": "EC-6", "task": "6",
+      "what": "the Z-report has no line for cash rounding nor for money taken on bills still open" },
+
+    { "stage": "days", "id": "TIP-WEIGHT-ZERO", "audit": "EC-15", "task": null, "why": "P3, given no task in Phase 20",
+      "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" },
+    { "stage": "days", "id": "STOCK-NEGATIVE", "audit": "EC-8", "task": "32",
+      "what": "stock goes below zero with no word at the till" }
+  ]
+}

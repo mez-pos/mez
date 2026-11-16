@@ -8,6 +8,28 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1b - The client and its books**, 2026-11-16 (ADR-539).
+`build/dev/sim/`, Node with no dependencies: the audit's client (`lib.mjs`,
+the venue folder from an argument or `MEZ_SIM_DIR`, the clock written by
+rename), its till, kitchen, phone, `audit(order)`, ledger and `checkZ`
+(`pos.mjs`), the stand-in printers (now reading mez's DLE DC4 drawer kick),
+the server's start, and `venue.mjs`, which makes Saffron Lane Cafe with no
+browser: `mez setup` and `mez pair` on the moved clock, the owner's hour in
+the back office (`backoffice.mjs`, the audit's spreadsheets in `data/`),
+then `configure.mjs`. Made from nothing it equals the audit's `configured`
+snapshot field by field but for the printers' addresses (127.0.0.1, .2 and
+.3 at 9100: mez takes loopback at 9100 only) and the staff's start times;
+the comparison found Hot Chocolate (made in the editor) and the Bar
+station's switches, both now in. `books.test.mjs` (in `make test`) checks
+the checks on a real shift recorded from the server (`testdata/`), each
+spoiled total required to be found; a review found the books lenient where
+they agree with themselves (money read as 0, an untaxed line never tested,
+a Z with no drawer passed), now strict (ADR-539, decision 7). Run against
+the real server: a shift, a cash and a card sale,
+the receipt with its drawer kick, kitchen and bar tickets at the moved
+time, the close, and the Z-report equal to the simulation's own count. Two
+venues run side by side on two printer sets.
+
 **Phase 20 Task 1a - The movable clock**, 2026-11-16 (ADR-538). A sim
 build, `make sim-build` (`bin/mez-sim`, the `devclock` tag that no release
 recipe sets), runs on the PC's clock moved by the seconds in the file

@@ -44,11 +44,18 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // can name, a severity, and what was seen.
 export const log = [];
 export const findings = [];
-// echo: each finding is said as it is found; the checks' own tests turn it off.
-export const options = { echo: true };
+// echo: each finding and scenario is said as it comes (the checks' own tests
+// turn it off); notes: what a day noted along the way, also kept in its log.
+export const options = { echo: true, notes: true };
 export function finding(id, sev, text) { findings.push({ id, sev, text }); if (options.echo) console.log(`!! ${id} [${sev}] ${text}`); }
 
-// One request. Returns {status, json, text, code}. Never throws on an HTTP error.
+// A request with no answer in this long is the server stuck, and thrown, so a
+// run ends with a finding (SCENARIO) and not a hang. The slowest the audit
+// saw was under a second.
+const REQUEST_TIMEOUT_MS = 30_000;
+
+// One request. Returns {status, json, text, code}. Never throws on an HTTP
+// error; throws when no answer comes.
 export async function http(method, p, { device, session, body, headers = {}, raw, key } = {}) {
   if (!BASE) throw new Error("the client has no venue address: useVenue() first, and the server started");
   const h = { ...headers };
@@ -59,7 +66,13 @@ export async function http(method, p, { device, session, body, headers = {}, raw
   if (raw !== undefined) payload = raw;
   else if (body !== undefined) { payload = JSON.stringify(body); h["Content-Type"] = h["Content-Type"] || "application/json"; }
   const t0 = performance.now();
-  const r = await fetch(BASE + p, { method, headers: h, body: payload });
+  let r;
+  try {
+    r = await fetch(BASE + p, { method, headers: h, body: payload, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  } catch (e) {
+    if (e.name !== "TimeoutError") throw e;
+    throw new Error(`${method} ${p}: no answer in ${REQUEST_TIMEOUT_MS / 1000}s`);
+  }
   const text = await r.text();
   let json;
   try { json = JSON.parse(text); } catch { /* not JSON: kept as text */ }
@@ -91,6 +104,19 @@ export class Actor {
   }
 }
 export const override = (name) => ({ authorised_by: state.staff[name].id, pin: state.staff[name].pin });
+
+// A day is a list of scenarios. One that throws is a finding of its own,
+// SCENARIO: the script broke, and the known list never names that.
+export async function scenario(name, fn) {
+  if (options.echo) console.log("== " + name);
+  try { await fn(); } catch (e) { finding("SCENARIO", "??", `${name}: ${String(e.stack || e).slice(0, 600)}`); }
+}
+// expectStatus: the answer is this status (and code, when one is named).
+export function expectStatus(r, status, code, id, sev, text) {
+  const ok = r.status === status && (!code || r.code === code);
+  if (!ok) finding(id, sev, `${text}: expected ${status} ${code || ""}, got ${r.status} ${r.code || ""} ${r.json?.error?.message || ""}`);
+  return ok;
+}
 
 export function assert(cond, id, sev, text) { if (!cond) finding(id, sev, text); return cond; }
 export function eq(actual, expected, id, sev, text) {

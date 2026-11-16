@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build sim run dev generate migrate migrate-new clean dist installer android help
 
 ## check: fmt, vet, test, typecheck and build. The gate. CI runs this.
 check: fmt vet test typecheck build
@@ -128,6 +128,14 @@ sim-build:
 	@mkdir -p bin && \
 	go build -trimpath -tags "$(subst $(space),$(comma),$(strip $(FRONTEND_TAG) devclock))" -ldflags "$(LDFLAGS)" -o $(SIM_BIN) $(CMD) && \
 	echo "  build $(SIM_BIN) (the moved clock, $(if $(FRONTEND_TAG),real,placeholder) frontends)"
+
+## sim:       the audit's simulation from nothing: the sim build, a new venue
+##            in the OS's temp folder, its Monday and the days after, and every
+##            finding held to build/dev/sim/known.json; fails on one not listed
+##            and on a listed one no longer seen (ADR-540). About 30 seconds
+##            after the build; not part of check. Node 20 or later.
+sim: sim-build
+	@node build/dev/sim/sim.mjs --bin $(SIM_BIN)
 
 ## build-web: check formatting, test, typecheck and build the three frontends
 ##            into web/*/dist, then fail if the guest bundle is over 60 KB

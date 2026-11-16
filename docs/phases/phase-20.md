@@ -86,7 +86,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
     device, the sim binary on a free loopback port with its clock file.
     Every path from an argument or the OS's temp folder; nothing of the
     developer's PC.
-  - [ ] **1c - Monday, the days after, and `make sim`.** The scripted
+  - [x] **1c - Monday, the days after, and `make sim`.** The scripted
     Monday and the multi-day run (midnight, the 04:00 day start, 1 April,
     every report and export) on 1b's venue. The findings the audit already
     has are listed in `build/dev/sim/known.json` by the audit's ID and the
