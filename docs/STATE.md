@@ -82,8 +82,14 @@ v0.2.0-beta.4 drafted.
 
 ## Next task
 
-**Phase 20 Task 1**: the audit's simulation into the repository, with a
-movable clock as a real dev-only option.
+**Phase 20 Task 1a**: the movable clock, ADR-538 first. Task 1 is split in
+four (2026-11-16): 1a the clock as a `devclock` build tag, one clock from
+`cmd/mez` to every service; 1b the client and its books in
+`build/dev/sim/`; 1c Monday, the days after and `make sim`, with the
+audit's open findings in `known.json`; 1d the profiles, probes, upgrade
+test and the lab maker. The harness to bring in is at `D:\tmp\mez-e2e`
+(`tools/sim/`, `tools/printers.mjs`, `tools/lab.mjs`; the overlay's file
+list is `tools/make_overlay.py`).
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on

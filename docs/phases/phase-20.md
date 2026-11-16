@@ -24,7 +24,7 @@ every task in "Tax documents and money".
 `internal/service/shift`, `internal/service/firstrun`, `internal/db`
 (migrate), `internal/backup`, `cmd/mez`, and the three apps under `web/`.
 The audit's scripts are on the developer's PC at `D:\tmp\mez-e2e` until
-Task 1 brings them in.
+Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
 
 ## What stays true
 - **Correct before convenient.** No task here loosens a check that the
@@ -52,6 +52,55 @@ Task 1 brings them in.
   first) in place of the overlay. No path of the developer's PC in it.
   `make sim` runs Monday and the multi-day run against a scratch venue and
   fails on any finding.
+  Split in four (2026-11-16): the harness at `D:\tmp\mez-e2e` is about
+  2,400 lines of scripts, a clock swapped into twenty files by an overlay,
+  and a browser driver that loads playwright-core from the developer's own
+  npm folder; bringing it in is more than a session. The clock goes first,
+  since every scripted day runs on it. Every service already takes a clock
+  (a `Clock` interface or a `Now` option, nil for the PC's), and
+  `cmd/mez/main.go` builds them all with the default; no SQL reads the
+  wall clock, so one clock handed down from `cmd/mez` is the whole change.
+  - [ ] **1a - The movable clock, ADR first.** ADR-538 (recommended: a
+    `devclock` build tag that `make build`, `make dist`, the release
+    workflow and the installer never set; the binary built with it takes
+    `-dev-clock-file`, a file of seconds ahead of the PC's clock re-read at
+    most every 100 ms, refuses to start unless `-listen-addr` is loopback,
+    refuses an offset smaller than the last one read, and reports its
+    version with `+devclock` in the start-up log and `/api/v1/health`, so
+    a sim binary cannot pass for a release). One
+    clock made in `cmd/mez` and given to every service, the API, staff and
+    device sign-in, the print queue, and the commands that take a time
+    (`setup`, `unlock`, `reset-pin`): the overlay's twenty files are the
+    list. Tests: the clock moves and does not go back; the default build
+    has no such flag; a wildcard or LAN address is refused. `make
+    sim-build` makes `bin/mez-sim`.
+  - [ ] **1b - The client and its books.** `build/dev/sim/`, Node with no
+    dependencies: the client and its actors, the till, kitchen and phone
+    helpers, `audit(order)` that works every total out again, the ledger
+    and `checkZ` that hold a Z-report or sales report to the simulation's
+    own count, what the owner sets after the wizard (`configure`), and the
+    stand-in printers. A venue maker that makes a configured scratch venue
+    with no browser: `mez setup` with its flags, `mez pair` for each
+    device, the sim binary on a free loopback port with its clock file.
+    Every path from an argument or the OS's temp folder; nothing of the
+    developer's PC.
+  - [ ] **1c - Monday, the days after, and `make sim`.** The scripted
+    Monday and the multi-day run (midnight, the 04:00 day start, 1 April,
+    every report and export) on 1b's venue. The findings the audit already
+    has are listed in `build/dev/sim/known.json` by the audit's ID and the
+    task that clears it; `make sim` builds the sim binary, makes a scratch
+    venue, runs both, and fails on a finding not on the list and on a
+    listed one that no longer shows, so the task that fixes it takes its
+    line out. Not in `make check`: how long it takes is measured and
+    written in `build/dev/sim/README.md`, with how to run one day alone.
+  - [ ] **1d - The rest of the harness.** The five tax profiles (into
+    `make sim`), the probes (thirty sales at one instant, long bills), the
+    upgrade test (from a release binary named by path, every bill the same
+    money after as before), the lab maker and the browser driver for hand
+    walks (Chromium and playwright-core found or named by a flag, never a
+    path of the developer's PC), and the walkers' brief beside them; the
+    API cheat sheet brought in or left out, with the reason. The audit's
+    and ADR-537's "until Task 1" lines answered, and the overlay retired.
 
 ### Tax documents and money
 
