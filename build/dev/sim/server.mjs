@@ -37,8 +37,13 @@ export function mez(bin, dir, args) {
 
 // start runs the server on dir/venue at 127.0.0.1:port, its log in
 // dir/logs/server.log, and resolves once /api/v1/health answers.
-export async function start({ bin, dir, port, wait = 20000 }) {
-  if (!fs.existsSync(bin)) throw new Error(`no sim binary at ${bin}: run \`make sim-build\``);
+// build is what the binary must be: "sim", the sim build, or "release", a
+// build a venue runs (the upgrade test's old binary), whose clock is the
+// PC's. A server that exits as it starts throws with `exited` set to its
+// exit code, so a caller expecting a refusal can tell it from a fault.
+export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
+  if (!["sim", "release"].includes(build)) throw new Error(`start: build is "sim" or "release", not ${build}`);
+  if (!fs.existsSync(bin)) throw new Error(build === "sim" ? `no sim binary at ${bin}: run \`make sim-build\`` : `no binary at ${bin}`);
   fs.mkdirSync(path.join(dir, "logs"), { recursive: true });
   const out = fs.openSync(path.join(dir, "logs", "server.log"), "a");
   const child = spawn(bin, ["-data-dir", path.join(dir, "venue"), "-listen-addr", `127.0.0.1:${port}`, "-cloud-url", "https://cloud.invalid"],
@@ -62,10 +67,12 @@ export async function start({ bin, dir, port, wait = 20000 }) {
   const log = path.join(dir, "logs", "server.log");
   const base = `http://127.0.0.1:${port}`;
   const until = Date.now() + wait;
+  let version = "";
   for (;;) {
     if (exited !== null) {
       await stop();
-      throw new Error(spawnError ? `${bin} did not start: ${spawnError.message}` : `the server stopped as it started (exit ${exited}): see ${log}`);
+      if (spawnError) throw new Error(`${bin} did not start: ${spawnError.message}`);
+      throw Object.assign(new Error(`the server stopped as it started (exit ${exited}): see ${log}`), { exited });
     }
     let h = null;
     try {
@@ -76,10 +83,16 @@ export async function start({ bin, dir, port, wait = 20000 }) {
       // Another server already on the port would answer as well: it is ours
       // only if ours is still running.
       if (exited !== null) continue;
-      if (!String(h.version).endsWith("+devclock")) {
+      const sim = String(h.version).endsWith("+devclock");
+      if (build === "sim" && !sim) {
         await stop();
         throw new Error(`${bin} is version ${h.version}, not a sim build: its clock cannot be moved. Run \`make sim-build\` and use bin/mez-sim`);
       }
+      if (build === "release" && sim) {
+        await stop();
+        throw new Error(`${bin} is version ${h.version}, a sim build, not a build a venue runs: name a release binary`);
+      }
+      version = h.version;
       break;
     }
     if (Date.now() > until) {
@@ -88,5 +101,5 @@ export async function start({ bin, dir, port, wait = 20000 }) {
     }
     await sleep(150);
   }
-  return { base, port, pid: child.pid, stop };
+  return { base, port, pid: child.pid, version, stop };
 }

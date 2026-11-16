@@ -123,7 +123,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
       the days. Each is a stage of `make sim` (and runs alone); their
       findings the audit has go in `known.json` (EC-2 to Task 3, EC-7 to
       Task 5, ES-1 to Task 28); the run's time measured again.
-    - [ ] **1d2 - The upgrade test.** `upgrade.mjs --from <a release
+    - [x] **1d2 - The upgrade test.** `upgrade.mjs --from <a release
       binary>`: a venue made and traded on the old binary, the sim build
       started on the same data mid-shift, every bill the same money after
       as before, the shift closed and its Z-report held to the books.

@@ -13,8 +13,9 @@ make sim
 
 builds the sim binary (`bin/mez-sim`, the clock that moves, ADR-538), makes
 a venue in the OS's temp folder, runs its Monday, the days after and the
-probes, then makes a venue for each of the other five tax profiles and trades
-it, and holds every finding to `known.json`. It fails on a finding the list
+probes, holds its database to what must always hold (`dbcheck.mjs`, below),
+then makes a venue for each of the other five tax profiles and trades it,
+and holds every finding to `known.json`. It fails on a finding the list
 does not name, and on one the list names that the run no longer raised.
 **About 40 seconds** on the developer's PC (2026-11-16: the venue 1 to 4 s,
 Monday 15 s, the days after 13 s, the probes 3 s, the profiles 7 s), after
@@ -31,7 +32,7 @@ keeps a clean one too; `--notes` says each day's notes as they come;
 
 `known.json` names each finding the simulation raises that the audit already
 has: the stage that raises it (`venue`, `monday`, `days`, `probes`,
-`profiles`), the simulation's
+`profiles`, and `upgrade`, run apart), the simulation's
 id, the audit's ID, and the Phase 20 task that clears it (or `null`, with
 why). `says`, when given, is words the finding's text must hold, so another
 refusal under the same id is not taken for the known one. **The task that
@@ -65,6 +66,61 @@ the same way on a venue whose days have run (`probes.mjs --dir`). The tax
 profiles need no venue: `node build/dev/sim/profiles.mjs --dir /tmp/profiles`
 makes all five under it (`--only gst-incl,vat-uk` some of them, held only to
 finding nothing new).
+
+## The upgrade
+
+```sh
+make sim-upgrade FROM=<a release binary>
+node build/dev/sim/upgrade.mjs --from <a release binary> [--dir <new folder>] [--keep]
+```
+
+is what a cafe does when the PC is restarted into a new version (the
+audit's upgrade, ADR-542). On the old binary: `mez setup -demo-menu` (GST
+with tax inside the price), a shift of fifteen sales and a credit note,
+counted and closed, then a second shift open with six more, a table part
+paid by card, a table's food sent and a sale half rung. Then the sim build on
+the same data: every bill, the closed shift's Z-report, the kitchen's
+boards and the open shift must read the same after as before (a newer build
+may add to what they say, never change it; a choice's name may widen into
+an object holding it, as the kitchen's did in Phase 19), every bill passes
+`audit`, the till's pairing holds, a copy of the database at the old
+version must be beside it (EO-2), the numbers carry on (the next invoice,
+the next credit note, the day's order numbers), the three open bills are
+settled, the shift is closed and its Z-report and the day's sales report
+are held to the books. A `--from` at this build's own version migrates
+nothing and is found (`NOT-UPGRADE`): it would test only a restart.
+
+**The way back**, last: the old binary on the data this build migrated, as
+an owner whose upgrade went badly runs the old installer again. A release
+made before Task 8 serves on it, and nothing can change that now, so the
+run says what it did and finds nothing. Then what Task 8 can change: the
+version table is given a row one past this build's newest migration, as a
+newer build's would leave it, and this build is started on it. It should
+refuse in words (EO-1, `OLD-ON-NEW` until then; a crash is `NEWER-CRASH`).
+
+A few seconds. **Not in `make sim`**: a clone has no old binary; take one
+from a release's downloads, or `make dist` on an old tag. A release's
+clock is the PC's, so the venue trades on today's date and the sim build
+is given a clock of 0 (a run across 04:00 IST or 31 March fails, and never
+passes wrongly). A sim build named as `--from` is refused.
+
+**The database's own checks** (`dbcheck.mjs`, the audit's `dbcheck.py`
+in Node) run on a copy taken with the server stopped: SQLite's integrity
+and foreign key checks; each order's events numbered 1 to n and its
+`last_seq` the last; each invoice and credit note series, in each financial
+year, 1 to n with nothing skipped or twice, each number's digits its place,
+and its counter at the last; the Z-reports 1 to n with their counter at the
+last; and every number issued by one event with its row, and every row
+with its event. The upgrade runs them on the old binary's data and after
+the close, and holds their counts to its own (every order it opened,
+invoice and credit note it saw issued, shift it closed), and no event or
+print job there before lost. `make sim` runs them on its venue after the
+probes. They need `node:sqlite`, in Node 22.13 and later: the upgrade test
+does not run without it; `make sim`, which needs only Node 20, says the
+check is left out and goes on. What `dbcheck.py` printed and held nothing
+to (stock movements, the print jobs by state, the columns of the sessions'
+tables) is left out: a person read them, and the checks above are what
+they were read for.
 
 ## Make the venue
 
@@ -128,15 +184,17 @@ currency but INR) the venue gets the audit's small one with awkward prices.
 | `sim.mjs` | `make sim`: the venue, Monday, the days after, the known list |
 | `day1.mjs`, `days.mjs`, `probes.mjs` | Monday, the days after, the probes; each runs alone too (`alone.mjs`) |
 | `profiles.mjs` | the five other tax profiles, a venue each |
+| `upgrade.mjs` | `make sim-upgrade`: a release's venue started on this build mid-shift, and the release on the migrated data |
+| `dbcheck.mjs` | what must always hold in a venue's database, read from a copy |
 | `known.json`, `known.mjs` | the findings already known, and the comparison a run is held to |
 | `lib.mjs` | the client: `useVenue(dir)` (or `MEZ_SIM_DIR`), `http`, `Actor` (signed-in staff on a device), approvals, findings, scenarios, the clock (`setClock`, `advance`) |
 | `pos.mjs` | the till, kitchen and guest's phone; `audit(order)`, which works every total out again from the order and the menu's rates; `Ledger` and `Books`, the simulation's own count; `checkZ`, which holds a Z-report or a sales report to it |
 | `printers.mjs` | stand-in ESC/POS printers that keep and decode every job |
-| `server.mjs` | the sim binary started on a loopback port, refused if it is not a sim build |
+| `server.mjs` | the sim binary started on a loopback port, refused if it is not a sim build (or, for the upgrade's old binary, if it is one) |
 | `backoffice.mjs`, `data/` | the owner's hour in the back office, and the spreadsheets it imported (and the two bad ones it saw refused) |
 | `configure.mjs` | staff, floor, printers, rules, receipt, till, recipes, stock, codes, devices |
 | `venue.mjs` | makes the venue (`makeVenue`) or starts one made before (`runVenue`) |
-| `books.test.mjs`, `profiles.test.mjs`, `known.test.mjs` | the checks and the known list, checked: `make test` runs them |
+| `books.test.mjs`, `profiles.test.mjs`, `upgrade.test.mjs`, `known.test.mjs` | the checks and the known list, checked: `make test` runs them |
 | `testdata/` | `shift.json`, a real shift recorded from the server, and `profiles.json`, real orders from four profiles' venues, which the tests spoil one thing at a time; `capture.mjs` and `capture-profiles.mjs` record them again (after `make sim-build`), and write nothing unless every check passes on them |
 
 `audit` works each order out again as mez does, to the paisa, from each

@@ -63,38 +63,45 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 1d1 - The tax profiles and the probes, in `make sim`**,
-2026-11-16 (ADR-541). `make sim` now also runs the probes on the venue
-after the days (cash on the half rupee, 24 lines and 8 payments on one bill
-at once, two closes, a 120-line bill, a bill of nothing, two counts) and
-then a venue for each other tax profile (GST with tax inside, composition,
-UK VAT, US sales tax, no tax), forty seeded bills each through the shared
-till and books: **about 40 seconds**, as known. `audit` now holds the tax
-by rate to mez's own rule for every profile, to the paisa and line by
-line, worked out from the prices and the listed discounts, never from what
-a line says (the discount shared as `money.Allocate` does, the tax settled
-as `internal/domain/tax` does, tax backed out when inside); the README's
-first gap is closed. A review showed the first cut passing a paisa of tax
-or discount on the wrong line; now eleven mutations each fail a test. Every one of the 200 profile bills passes; EC-2 came back as
-the audit had it (six credit notes, its own 502.87 example), with ES-1
-(`NO-TAX-CLASS`) and EC-7, all three listed. `profiles.test.mjs` spoils
-real orders of four profiles (`testdata/profiles.json`); two mutations of
-the check each fail it. The audit's probe of two closes at once never ran
-(both refused, its dessert unfired): fixed, and held to one close, one
-invoice, nothing appended twice. Before it, **Task 1c**, `make sim` and the
-known list (ADR-540), now in `HISTORY.md`.
+**Phase 20 Task 1d2 - The upgrade test**, 2026-11-16 (ADR-542). `make
+sim-upgrade FROM=<a release binary>` (not in `make sim`: a clone has no
+old binary) makes a venue on the old binary (the demo menu, GST with tax
+inside), trades a shift and closes it, leaves a second open with a table
+part paid, a table's food sent and a sale half rung, then starts the sim
+build on the same data: every bill, the closed shift's Z-report, the
+kitchen's boards and the open shift must read the same after as before
+(added fields allowed, nothing changed), every bill passes `audit`, the
+numbers carry on, the shift closes to the books. Then the way back: the
+old release on the migrated data serves, as every release before Task 8
+will (said, not found); this build on a database given a version row one
+past its newest serves too, `OLD-ON-NEW` (EO-1), which Task 8 clears. From
+`dist/`'s `v0.2.0-beta.2-13`: 13 migrations (58 to 71), 24 bills the
+same, **about 2 seconds**, as known, with EO-2 (`NO-COPY`, Task 9: no
+copy at the old version) and EO-1 (Task 8) listed. One rupee spoiled on
+an open bill between the builds fails it (`BILL-CHANGED`, P0).
+`dbcheck.py` is `dbcheck.mjs` (`node:sqlite`, Node 22.13 or later; the
+upgrade refuses to run without it, `make sim` says it is left out):
+integrity, foreign keys, events 1 to n and `last_seq`, each series gapless
+in each year with its counter at the last, the Z-reports' numbers, numbers
+and rows both ways. It runs on the upgrade's data twice, held to the
+simulation's own counts, and in `make sim` on its venue after the probes
+(sound: 133 invoices over two years, 8 Z-reports; the run still 40 s). A
+review found no false pass; its MEDIUMs (the way back, a run that migrates
+nothing, the gaps in the checks, Ctrl-C) are fixed. Before it, **Task
+1d1**, the profiles and probes (ADR-541), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1d2**: the upgrade test. Port
-`D:\tmp\mez-e2e\tools\sim\upgrade.mjs` onto the shared client as
-`upgrade.mjs --from <a release binary>`: a venue made and traded on the
-old binary, the sim build started on the same data mid-shift (a table part
-paid), every bill the same money after as before, the shift closed and its
-Z-report held to the books; `make sim-upgrade FROM=<path>`, not in `make
-sim`. What `tools/dbcheck.py` holds is checked through the API or by Node
-on a copy of the database, or left out with the reason (no Python). EO-1
-and EO-2 listed for Tasks 8 and 9. Then 1d3 (the hand walks).
+**Phase 20 Task 1d3**: the hand walks. The lab maker (a lab from a venue
+folder `sim.mjs --dir` kept, at a time given, on its own ports and printer
+set), the browser driver (`pw.mjs`, `do.mjs` in
+`D:\tmp\mez-e2e\tools\`: Chromium and playwright-core found, or named by a
+flag or an environment variable, never a path of the developer's PC, none
+in the repository's dependencies) and `LAB-GUIDE.md` beside them. The API
+cheat sheet brought in or left out, with the reason; the one-off scripts
+(`patch*.py`, `apply537.py`, `wizard*.mjs`) left out, with the reason. The
+audit's line 88 and ADR-537's "until Task 1" answered by a new ADR, the
+overlay retired, and `D:\tmp\mez-e2e` no longer needed to re-run the audit.
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on
@@ -421,4 +428,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks, none started)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 in parts, 1a to 1d2 done, ADR-538 to ADR-542)

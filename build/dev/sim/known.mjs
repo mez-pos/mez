@@ -13,6 +13,9 @@ export const KNOWN_FILE = path.join(path.dirname(fileURLToPath(import.meta.url))
 // The stages of a run, in order: the venue made, Monday, the days after,
 // the probes on the same venue, and the tax profiles, each a venue of its own.
 export const STAGES = ["venue", "monday", "days", "probes", "profiles"];
+// Stages run apart from make sim: the upgrade test needs a release binary,
+// which a clone does not have (make sim-upgrade FROM=<path>).
+export const APART = ["upgrade"];
 
 // The keys a line may have: a misspelt "say" would otherwise be a line with
 // no words to match, taking any finding of its id for the known one.
@@ -30,7 +33,7 @@ export function validate(doc) {
     if (e.why !== undefined && e.task !== null) problems.push(`${at}: why is for a line no task clears`);
     if (typeof e.id !== "string" || !/^[A-Z0-9-]+$/.test(e.id)) problems.push(`${at}: id is the simulation's id, such as CN-ROUNDED`);
     if (e.id === "SCENARIO") problems.push(`${at}: a broken script is never a known finding`);
-    if (!STAGES.includes(e.stage)) problems.push(`${at}: stage is one of ${STAGES.join(", ")}`);
+    if (![...STAGES, ...APART].includes(e.stage)) problems.push(`${at}: stage is one of ${[...STAGES, ...APART].join(", ")}`);
     if (typeof e.audit !== "string" || !/^E[A-Z]-\d+$/.test(e.audit)) problems.push(`${at}: audit is the audit's ID, such as EC-1`);
     if (e.task === null) {
       if (typeof e.why !== "string" || !e.why) problems.push(`${at}: a finding no task clears says why`);
@@ -84,13 +87,13 @@ export function report({ listed, unlisted, gone }, out = console.log) {
   const task = (e) => (e.task ? `Task ${e.task}` : "no task");
   const entries = [...new Map(listed.map(({ entry }) => [entry, listed.filter((x) => x.entry === entry).length])).entries()];
   out(`Known and still seen: ${entries.length}`);
-  for (const [e, n] of entries) out(`  ${e.stage.padEnd(6)} ${e.id.padEnd(16)} ${e.audit.padEnd(6)} ${task(e).padEnd(8)} ${e.what}${n > 1 ? ` (${n} times)` : ""}`);
+  for (const [e, n] of entries) out(`  ${e.stage.padEnd(8)} ${e.id.padEnd(16)} ${e.audit.padEnd(6)} ${task(e).padEnd(8)} ${e.what}${n > 1 ? ` (${n} times)` : ""}`);
   if (unlisted.length) {
     out(`\nNOT ON THE LIST: ${unlisted.length}. A fault in mez or in the simulation; an old one that should be listed goes in known.json with its audit ID and task.`);
-    for (const f of unlisted) out(`  ${f.stage.padEnd(6)} ${f.id} [${f.sev}] ${f.text}`);
+    for (const f of unlisted) out(`  ${f.stage.padEnd(8)} ${f.id} [${f.sev}] ${f.text}`);
   }
   if (gone.length) {
     out(`\nON THE LIST AND NOT SEEN: ${gone.length}. If a task cleared it, that task takes its line out of known.json.`);
-    for (const e of gone) out(`  ${e.stage.padEnd(6)} ${e.id.padEnd(16)} ${e.audit.padEnd(6)} ${task(e).padEnd(8)} ${e.what}`);
+    for (const e of gone) out(`  ${e.stage.padEnd(8)} ${e.id.padEnd(16)} ${e.audit.padEnd(6)} ${task(e).padEnd(8)} ${e.what}`);
   }
 }

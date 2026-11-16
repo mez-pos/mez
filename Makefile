@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build sim run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
 
 ## check: fmt, vet, test, typecheck and build. The gate. CI runs this.
 check: fmt vet test typecheck build
@@ -137,6 +137,20 @@ sim-build:
 ##            after the build; not part of check. Node 20 or later.
 sim: sim-build
 	@node build/dev/sim/sim.mjs --bin $(SIM_BIN)
+
+## sim-upgrade: the upgrade test (ADR-542): a venue made and traded on the
+##            release binary FROM, the sim build started on its data
+##            mid-shift, every bill the same money after as before, the
+##            shift closed to the books, then FROM started again on the
+##            migrated data. A few seconds; not in sim, since a clone has no
+##            old binary. Node 22.13 or later for the database's own checks.
+##            make sim-upgrade FROM=dist/mez_v0.2.0-beta.2_windows_amd64.exe
+sim-upgrade: sim-upgrade-from sim-build
+	@node build/dev/sim/upgrade.mjs --from "$(FROM)" --bin $(SIM_BIN)
+
+# Said before the build, not after it.
+sim-upgrade-from:
+	$(if $(FROM),,$(error make sim-upgrade FROM=<a release binary>: the build to upgrade from, from a release or dist/))
 
 ## build-web: check formatting, test, typecheck and build the three frontends
 ##            into web/*/dist, then fail if the guest bundle is over 60 KB

@@ -8,6 +8,26 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1d1 - The tax profiles and the probes, in `make sim`**,
+2026-11-16 (ADR-541). `make sim` now also runs the probes on the venue
+after the days (cash on the half rupee, 24 lines and 8 payments on one bill
+at once, two closes, a 120-line bill, a bill of nothing, two counts) and
+then a venue for each other tax profile (GST with tax inside, composition,
+UK VAT, US sales tax, no tax), forty seeded bills each through the shared
+till and books: **about 40 seconds**, as known. `audit` now holds the tax
+by rate to mez's own rule for every profile, to the paisa and line by
+line, worked out from the prices and the listed discounts, never from what
+a line says (the discount shared as `money.Allocate` does, the tax settled
+as `internal/domain/tax` does, tax backed out when inside); the README's
+first gap is closed. A review showed the first cut passing a paisa of tax
+or discount on the wrong line; now eleven mutations each fail a test. Every
+one of the 200 profile bills passes; EC-2 came back as the audit had it
+(six credit notes, its own 502.87 example), with ES-1 (`NO-TAX-CLASS`) and
+EC-7, all three listed. `profiles.test.mjs` spoils real orders of four
+profiles (`testdata/profiles.json`). The audit's probe of two closes at
+once never ran (both refused, its dessert unfired): fixed, and held to one
+close, one invoice, nothing appended twice.
+
 **Phase 20 Task 1c - Monday, the days after, and `make sim`**, 2026-11-16
 (ADR-540). `make sim` builds `bin/mez-sim`, makes Saffron Lane Cafe in
 the OS's temp folder, runs the audit's Monday (`day1.mjs`) and the days

@@ -25,6 +25,7 @@ import { monday } from "./day1.mjs";
 import { daysAfter } from "./days.mjs";
 import { probes } from "./probes.mjs";
 import { profiles } from "./profiles.mjs";
+import { holdDatabase } from "./dbcheck.mjs";
 import { readKnown, compare, report, STAGES } from "./known.mjs";
 
 const usage = "Options: --bin <mez-sim> --dir <new folder> --until venue|monday|days|probes|profiles --keep --notes --printers 127.0.N";
@@ -81,7 +82,17 @@ try {
   stage("venue", venue.findings);
   if (STAGES.indexOf(until) >= 1) { running = "monday"; stage("monday", (await monday()).findings); }
   if (STAGES.indexOf(until) >= 2) { running = "days"; stage("days", (await daysAfter()).findings); }
-  if (STAGES.indexOf(until) >= 3) { running = "probes"; stage("probes", (await probes()).findings); }
+  if (STAGES.indexOf(until) >= 3) {
+    running = "probes";
+    const at = findings.length;
+    await probes();
+    // The venue is done with: its database, read from a copy with the
+    // server stopped, held to what must always hold (dbcheck.mjs).
+    await stopAll();
+    const db = holdDatabase(path.join(dir, "venue"), "after the probes");
+    console.log(`   ${db.said}`);
+    stage("probes", findings.slice(at));
+  }
   // Last: each profile points the client at a venue of its own.
   if (STAGES.indexOf(until) >= 4) { running = "profiles"; stage("profiles", (await profiles({ root: dir, bin })).findings); }
 } catch (e) {
