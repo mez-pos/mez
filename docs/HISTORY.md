@@ -8,6 +8,30 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 2a - A credit refunds its own total**, 2026-11-16
+(ADR-544), the first of Task 2 (EC-1, P1), split in two since only half
+of it changes no tax document. The projection worked the cash rounding
+out again once a credit stood, so the rounding fell away and a bill
+rounded down owed the guest each credit less its round-off: every credit
+on it was refused. Now a credit note carries the bill's rounding
+(`bill_rounding`) and it stands from then on (`ProjectionVersion` 12): a
+part credit on a bill rounded either way refunds its own total, to any
+payment. A note issued before keeps the old rule, so every stored stream
+projects as it did: a review found two that the first version, applying
+the rule to every credited bill, could no longer read. A credit
+past what was paid (the whole of a bill rounded down) is refused before
+it takes a number (`credit_over_paid`, 409), and the till says to refund
+what each payment has left by amount (ET-17). Found on the way: a bill
+rounded up, credited in full, was left owing the guest its round-up, and
+took a refund that much over its credit; both mended. `make sim`: S12
+clean and its known line out; a probe in place of the soak's refusals
+credits seven rounded bills in part and then in full, the four rounded
+down listed for 2b (CN-ROUNDED-FULL); Z 8's Tally file balanced; `make
+sim-upgrade` from beta.2-13 holds its credited bills the same. Walked
+at the till in a lab: Full refund refused with the words, one brownie
+back on the card, the rest by amount, the bill REFUNDED with its round
+off standing.
+
 **Phase 20 Task 1d3 - The hand walks**, 2026-11-16 (ADR-543), the last of
 **Task 1**: the audit's simulation is all in the repository, and
 `D:\tmp\mez-e2e` is not needed to run the audit again. `node

@@ -16,10 +16,11 @@
   - **Tax documents.** EC-1 (P1), in part: a part credit on a bill rounded
     in cash is mended (Phase 20 Task 2a, ADR-544); the whole of a bill
     rounded down is still refused, the entry further down, until the
-    accountant answers (Task 2b). EC-2 (P1): an amount credit note's CGST is not its
-    SGST, by 1 to 3 paise, on the paper, in the tax register and in the
-    Tally file. EC-16 (P3): "Taxable value" on an invoice includes an
-    exempt line's value.
+    accountant answers (Task 2b). EC-2 (P1), an amount credit note's CGST
+    not its SGST, is mended (Task 3, ADR-545); a line a note before it
+    credited unevenly stays a paisa out until the note that finishes it.
+    EC-16 (P3): "Taxable value" on an invoice includes an exempt line's
+    value.
   - **The menu.** EC-3 (P1): a choice priced below zero is taken by the
     import and the editor, shown on Choices, left out of the till's menu
     and refused when rung (ADR-257's "noted and not changed", now seen at

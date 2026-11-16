@@ -178,11 +178,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     out. If the answer is that the round-off stays with the venue, the
     task is the words and the ADR's record of it, and the known line
     stays with no task and that reason.
-- [ ] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
+- [x] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
   amount credit works out each rate's tax once and halves it (the odd
   paisa handled the way an invoice's is), not each component scaled on its
   own. Tests over the audit's eight amounts; the tax register and Tally
   file for a credit note checked.
+  Done 2026-11-16 (ADR-545), the way an invoice does it: each component
+  worked out on its own from the same figure, one rule for units and
+  amounts, and the line's tax their sum, so CGST and SGST are equal by
+  construction and no odd paisa is left to hand out; the old planner split
+  a scaled sum. No line is left with more tax than value.
+  Tests over the audit's amounts and every amount of two bills; the
+  register and the Tally voucher of a ₹200 note read 15.25 each.
 - [ ] **Task 4 - A choice that takes money off (EC-3, EB-5, P1).** ADR
   first: either the projection lets a choice be below zero as long as the
   line is not (recommended, since the import, the editor and the hint all

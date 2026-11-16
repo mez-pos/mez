@@ -121,8 +121,10 @@ func TestCreditByAmount(t *testing.T) {
 	if p.Lines[0].Amount != inr(9000) || p.Lines[1].Amount != inr(1000) || p.Lines[0].Qty != 0 {
 		t.Errorf("shares = %+v", p.Lines)
 	}
-	// Tax in proportion: 90.00 of 378.00 carries 4.29 of the dosas' 18.00.
-	if p.Lines[0].Tax != inr(429) || p.Lines[1].Tax != inr(48) {
+	// Tax in proportion, component by component: 90.00 of 378.00 carries
+	// 2.14 of each of the dosas' CGST and SGST of 9.00, 4.28 in all. Before
+	// EC-2's fix it carried 4.29 of their 18.00, split 2.15 and 2.14.
+	if p.Lines[0].Tax != inr(428) || p.Lines[1].Tax != inr(48) {
 		t.Errorf("tax = %d and %d", p.Lines[0].Tax.Minor, p.Lines[1].Tax.Minor)
 	}
 

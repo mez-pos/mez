@@ -37,18 +37,19 @@ type CreditPlan struct {
 // PlanCredit works out a credit note against the bill's invoice.
 //
 // By units, a line's share is its Due times the units over its quantity,
-// rounded once, half to even, and so is its tax; the units that finish a line
-// take exactly what is left of it, so a line credited in parts comes to its
-// Due and its tax to the paisa.
+// rounded once, half to even, held to what is left of it; the units that
+// finish a line take exactly what is left of it, so a line credited in parts
+// comes to its Due and its tax to the paisa.
 //
 // By amount, the amount is spread over the lines by what each has left to
-// credit (money.Allocate), and each line's share carries tax in proportion
-// to the tax it has left. A share that finishes a line takes exactly what is
+// credit (money.Allocate). A share that finishes a line takes exactly what is
 // left.
 //
-// Either way a line's tax is split over its components (CGST and SGST, say)
-// in proportion to what is left of each, so the note's rate-wise summary
-// reads like the invoice's.
+// Either way a line's share carries tax by one rule (taxOf): each component
+// in proportion to what is left of it, worked out on its own, and the line's
+// tax their sum, as an invoice's is. CGST and SGST see the same figure and
+// come out equal, so the note's rate-wise summary reads like the invoice's
+// (EC-2, ADR-545).
 func PlanCredit(s State, req CreditRequest) (CreditPlan, error) {
 	if !s.Invoiced || len(s.Invoices) == 0 {
 		return CreditPlan{}, ErrNotInvoiced
@@ -148,17 +149,22 @@ func creditUnits(s State, items []CreditItem) ([]CreditLine, error) {
 		if it.Qty > l.qty {
 			return nil, fmt.Errorf("%w: line %d has %d left to credit, asked for %d", ErrOverCredit, it.LineID, l.qty, it.Qty)
 		}
-		amount, taxPart := l.amount, l.tax
+		// Units can be left on a line whose value went back by amount: they
+		// have nothing left to give back.
+		if l.amount.Minor <= 0 {
+			return nil, fmt.Errorf("%w: line %d has units left but no value: it was credited by amount", ErrOverCredit, it.LineID)
+		}
+		amount, comps, taxPart := l.amount, l.components, l.tax
 		if it.Qty < l.qty {
 			if amount, err = l.line.Due.Scale(it.Qty, l.line.Qty); err != nil {
 				return nil, err
 			}
-			if taxPart, err = l.line.Tax.Scale(it.Qty, l.line.Qty); err != nil {
+			amount.Minor = min(amount.Minor, l.amount.Minor)
+			if comps, taxPart, err = l.taxOf(amount); err != nil {
 				return nil, err
 			}
-			amount.Minor, taxPart.Minor = min(amount.Minor, l.amount.Minor), min(taxPart.Minor, l.tax.Minor)
 		}
-		cl, err := creditLine(l, it.Qty, amount, taxPart)
+		cl, err := creditLine(l, it.Qty, amount, taxPart, comps)
 		if err != nil {
 			return nil, err
 		}
@@ -206,13 +212,13 @@ func creditAmount(s State, amount money.Amount) ([]CreditLine, error) {
 			continue
 		}
 		l := rest[i]
-		taxPart := l.tax
+		comps, taxPart := l.components, l.tax
 		if share.Minor < l.amount.Minor {
-			if taxPart, err = l.tax.Scale(share.Minor, l.amount.Minor); err != nil {
+			if comps, taxPart, err = l.taxOf(share); err != nil {
 				return nil, err
 			}
 		}
-		cl, err := creditLine(l, 0, share, taxPart)
+		cl, err := creditLine(l, 0, share, taxPart, comps)
 		if err != nil {
 			return nil, err
 		}
@@ -221,34 +227,73 @@ func creditAmount(s State, amount money.Amount) ([]CreditLine, error) {
 	return out, nil
 }
 
-// creditLine builds one line of the note, splitting its tax over the line's
-// components by what is left of each.
-func creditLine(l left, qty int64, amount, taxPart money.Amount) (CreditLine, error) {
+// taxOf is the tax a share of what is left of a line carries, worked out
+// component by component (EC-2, ADR-545): each component's share is what
+// is left of it times the share over the value left, half to even, held to
+// what is left of it, and the line's tax is their sum. CGST and SGST are
+// equal on the invoice and every credit takes them alike, so they see the
+// same figure and come out equal, as the invoice's do; a sum split after
+// the fact gave an odd paisa to one of them. Units and amounts take tax by
+// this one rule, so neither can leave a line out of proportion for the
+// other (a review found units taxed from the line as invoiced leaving a
+// line with a paisa of value and two of tax).
+//
+// What is left may never carry more tax than value, or it could not be
+// credited: where rounding would leave that, the share takes a paisa more
+// of every component at a time until it does not, so CGST and SGST stay
+// equal. A line with no components (an untaxed venue's) scales its tax.
+func (l left) taxOf(share money.Amount) ([]tax.ComponentAmount, money.Amount, error) {
+	keep := l.amount.Minor - share.Minor // the value left after this share
+	if len(l.components) == 0 {
+		t, err := l.tax.Scale(share.Minor, l.amount.Minor)
+		if err != nil {
+			return nil, money.Amount{}, err
+		}
+		t.Minor = min(max(t.Minor, l.tax.Minor-keep), l.tax.Minor)
+		return nil, t, nil
+	}
+	parts := make([]tax.ComponentAmount, len(l.components))
+	var sum int64
+	for i, c := range l.components {
+		part, err := c.Amount.Scale(share.Minor, l.amount.Minor)
+		if err != nil {
+			return nil, money.Amount{}, err
+		}
+		part.Minor = min(part.Minor, c.Amount.Minor)
+		parts[i] = tax.ComponentAmount{Name: c.Name, Rate: c.Rate, Amount: part}
+		sum += part.Minor
+	}
+	for short := l.tax.Minor - sum - keep; short > 0; {
+		took := false
+		for i := range parts {
+			if parts[i].Amount.Minor < l.components[i].Amount.Minor {
+				parts[i].Amount.Minor++
+				sum++
+				short--
+				took = true
+			}
+		}
+		if !took {
+			break
+		}
+	}
+	return parts, money.Amount{Minor: sum, Currency: l.tax.Currency}, nil
+}
+
+// creditLine builds one line of the note from its share and its tax, by
+// component where the line has components.
+func creditLine(l left, qty int64, amount, taxPart money.Amount, comps []tax.ComponentAmount) (CreditLine, error) {
 	cl := CreditLine{
 		LineID: l.line.ID, Name: l.line.Name, Qty: qty, Amount: amount, Tax: taxPart,
 		Taxable: money.Amount{Minor: amount.Minor - taxPart.Minor, Currency: amount.Currency},
 	}
-	if len(l.components) == 0 || taxPart.Minor == 0 {
+	if cl.Taxable.Minor < 0 {
+		return CreditLine{}, invalid("line %d: a credit of %d would carry tax %d, more than itself", l.line.ID, amount.Minor, taxPart.Minor)
+	}
+	if len(comps) == 0 || taxPart.Minor == 0 {
 		return cl, nil
 	}
-	weights := make([]int64, len(l.components))
-	for i, c := range l.components {
-		weights[i] = c.Amount.Minor
-	}
-	parts := make([]money.Amount, len(l.components))
-	if taxPart == l.tax {
-		for i, c := range l.components {
-			parts[i] = c.Amount
-		}
-	} else {
-		var err error
-		if parts, err = money.Allocate(taxPart, weights); err != nil {
-			return CreditLine{}, err
-		}
-	}
-	for i, c := range l.components {
-		cl.Components = append(cl.Components, tax.ComponentAmount{Name: c.Name, Rate: c.Rate, Amount: parts[i]})
-	}
+	cl.Components = slices.Clone(comps)
 	return cl, nil
 }
 

@@ -63,41 +63,42 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 2a - A credit refunds its own total**, 2026-11-16
-(ADR-544), the first of Task 2 (EC-1, P1), split in two since only half
-of it changes no tax document. The projection worked the cash rounding
-out again once a credit stood, so the rounding fell away and a bill
-rounded down owed the guest each credit less its round-off: every credit
-on it was refused. Now a credit note carries the bill's rounding
-(`bill_rounding`) and it stands from then on (`ProjectionVersion` 12): a
-part credit on a bill rounded either way refunds its own total, to any
-payment. A note issued before keeps the old rule, so every stored stream
-projects as it did: a review found two that the first version, applying
-the rule to every credited bill, could no longer read. A credit
-past what was paid (the whole of a bill rounded down) is refused before
-it takes a number (`credit_over_paid`, 409), and the till says to refund
-what each payment has left by amount (ET-17). Found on the way: a bill
-rounded up, credited in full, was left owing the guest its round-up, and
-took a refund that much over its credit; both mended. `make sim`: S12
-clean and its known line out; a probe in place of the soak's refusals
-credits seven rounded bills in part and then in full, the four rounded
-down listed for 2b (CN-ROUNDED-FULL); Z 8's Tally file balanced; `make
-sim-upgrade` from beta.2-13 holds its credited bills the same. Walked
-at the till in a lab: Full refund refused with the words, one brownie
-back on the card, the rest by amount, the bill REFUNDED with its round
-off standing. Before it, **Task 1d3**, the hand walks (ADR-543), now in
-`HISTORY.md`.
+**Phase 20 Task 3 - CGST equals SGST on every credit note**, 2026-11-16
+(ADR-545, EC-2, P1). The credit planner scaled a line's whole tax to the
+credit's share and then split that sum over CGST and SGST: an odd number
+of paise cannot split evenly, so a note's two halves differed by a paisa
+a line, up to three over a bill, on the paper, in the tax register and in
+the Tally file. Now a credit is taxed as the invoice was: each component
+worked out on its own from the same figure (`taxOf`), one rule for units
+and amounts, and the line's tax their sum, so the two are equal by
+construction; what finishes a line still takes exactly what is left, and
+no line is left with more tax than value. A review found that hole in
+the first version (units taxed from the line as invoiced: amount, a unit,
+then the rest could not be credited); mended, with 1,200 seeded mixed
+orders as a test, which also found units on a line credited by amount
+planning a note of nothing (now `over_credit`). A
+note's tax can be a paisa off what the old planner gave for the same
+amount (90.00 of the dosas: 4.28, where it was 4.29 split 2.15 and 2.14).
+Notes already issued stand; the projection did not change. Tests: the
+audit's amounts and every amount of two bills (outside and inside tax,
+two rates, a discount), credits in parts coming to the invoice's
+components exactly, and the register and Tally voucher of a ₹200 note
+(15.25 each, where they read 15.26 and 15.25). `make sim`: the profiles'
+CN-CGST-SGST gone and its known line out. Before it, **Task 2a**, a
+credit on a bill rounded in cash (ADR-544), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 3**: CGST equals SGST on every credit note (EC-2, P1),
-which waits on nobody. **Task 2b waits on the owner's accountant**
-(ADR-544, 4, has the questions to forward): whether the whole of a bill
-rounded in cash books its round-off back on the credit note (recommended:
-a "Round off" line on the paper and a row in its Tally voucher, the guest
-given back all they paid) or leaves it with the venue, and whether the
-tax register's credit note value is then as printed. Until then the till
-refunds a bill rounded down by amount, what each payment has left. A fix
+**Phase 20 Task 4**: a choice that takes money off (EC-3, EB-5, P1). It
+opens with an ADR: either the projection lets a choice be below zero as
+long as the line is not (recommended, since the import, the editor and
+the hint all promise it), or the editor and the import refuse it; a
+choice already saved below zero handled either way. **Task 2b waits on
+the owner's accountant** (ADR-544, 4, has the questions to forward):
+whether the whole of a bill rounded in cash books its round-off back on
+the credit note (recommended) or leaves it with the venue, and whether
+the tax register's credit note value is then as printed. Until then the
+till refunds a bill rounded down by amount, what each payment has left. A fix
 is proved the way the fault was found:
 `make sim` and its known list (the task that clears a finding takes its
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
@@ -423,4 +424,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 next)

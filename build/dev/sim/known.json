@@ -33,8 +33,6 @@
     { "stage": "probes", "id": "CN-ROUNDED-FULL", "audit": "EC-1", "task": "2b", "says": "credit_over_paid",
       "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" },
 
-    { "stage": "profiles", "id": "CN-CGST-SGST", "audit": "EC-2", "task": "3",
-      "what": "an amount credit note splits GST unevenly: CGST is not SGST" },
     { "stage": "profiles", "id": "NO-TAX-CLASS", "audit": "ES-1", "task": "28",
       "what": "a new VAT or US venue has no tax class, and a dish cannot be saved without one" },
 

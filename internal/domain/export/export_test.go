@@ -334,3 +334,49 @@ func TestTextKeepsAFormulaAsText(t *testing.T) {
 		})
 	}
 }
+
+// creditAmount credits an amount of the bill, planned as the till plans it.
+func (b *bill) creditAmount(minor, payment int64, no string) {
+	b.t.Helper()
+	st := b.state()
+	amount := b.m(minor)
+	plan, err := order.PlanCredit(st, order.CreditRequest{Amount: &amount})
+	if err != nil {
+		b.t.Fatal(err)
+	}
+	b.add(order.CreditNoteIssued{
+		CreditNo: no, Series: "CN", AgainstInvoiceNo: st.Invoices[len(st.Invoices)-1].InvoiceNo, Reason: "goodwill", AuthorisedBy: 2,
+		Lines: plan.Lines, Taxable: plan.Taxable, Tax: plan.Tax, Total: plan.Total, Components: plan.Components, BillRounding: &plan.Rounding,
+	})
+	b.add(order.RefundIssued{Amount: plan.Total, AgainstPaymentID: payment, Reason: "goodwill"})
+}
+
+// TestAnAmountCreditNoteIsEvenInTheFiles (EC-2, ADR-545): ₹200 credited
+// against two mojitos at 18% (479.00, CGST and SGST 43.11 each, odd) takes
+// 15.25 of each, worked out alike, so the tax register and the Tally
+// voucher say CGST and SGST are the same. Before, the note's tax was 30.51,
+// split 15.26 and 15.25, and both files said so.
+func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
+	b := newBill(t, gstCafe, "INR", order.ChannelCounter)
+	b.line("Mojito", "996331", 2, 23950, 18000, false)
+	card := b.settle(order.PaymentCard, "INV/26-27/000001")
+	b.creditAmount(20000, card, "CN/26-27/000001")
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	equalRows(t, "register", f.Register.Rows, [][]string{
+		{"INV/26-27/000001", "2026-09-28", "29", "996331", "18%", "479.00", "43.11", "43.11", "0.00", "565.22"},
+		{"CN/26-27/000001", "2026-09-28", "29", "996331", "18%", "-169.50", "-15.25", "-15.25", "0.00", "-200.00"},
+	})
+	equalRows(t, "tally", f.Tally.Rows, [][]string{
+		{"28-09-2026", "Sales", "INV/26-27/000001", "", "Card", "565.22", ""},
+		{"28-09-2026", "Sales", "INV/26-27/000001", "", "Sales @ 18%", "", "479.00"},
+		{"28-09-2026", "Sales", "INV/26-27/000001", "", "CGST @ 9%", "", "43.11"},
+		{"28-09-2026", "Sales", "INV/26-27/000001", "", "SGST @ 9%", "", "43.11"},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "Card", "", "200.00"},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "Sales @ 18%", "169.50", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "CGST @ 9%", "15.25", ""},
+		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "SGST @ 9%", "15.25", ""},
+	})
+}
