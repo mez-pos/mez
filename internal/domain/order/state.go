@@ -102,6 +102,15 @@ type State struct {
 	Invoices     []Invoice // every invoice issued; a bill has one (ADR-083)
 	Credits      []Credit  // credit notes against the invoice, in order
 
+	// RoundingStands is true once a credit note that says the bill's cash
+	// rounding (CreditNoteIssued.BillRounding) stands on the bill, and
+	// RoundingAtCredit is that rounding (ADR-544). From then on it is the
+	// bill's rounding: it is not worked out again from what the credits
+	// leave, so what is owed back is what the credit notes credit, against
+	// the bill as it was paid. False and zero on a bill credited before.
+	RoundingStands   bool
+	RoundingAtCredit money.Amount
+
 	Totals Totals
 
 	// TaxDetail is the tax profile's full result for the bill as it stands:

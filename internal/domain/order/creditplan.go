@@ -29,6 +29,9 @@ type CreditPlan struct {
 	Tax        money.Amount
 	Total      money.Amount
 	Components []tax.ComponentTotal
+	// Rounding is the bill's cash rounding the plan was made against: the
+	// credit note carries it as BillRounding (ADR-544).
+	Rounding money.Amount
 }
 
 // PlanCredit works out a credit note against the bill's invoice.
@@ -67,7 +70,27 @@ func PlanCredit(s State, req CreditRequest) (CreditPlan, error) {
 	if err != nil {
 		return CreditPlan{}, err
 	}
-	return summarise(s, lines), nil
+	p := summarise(s, lines)
+	p.Rounding = s.Totals.Rounding
+	if err := withinPaid(s, p.Total); err != nil {
+		return CreditPlan{}, err
+	}
+	return p, nil
+}
+
+// withinPaid refuses a credit that would give back more than the guest paid
+// for the bill (ADR-544). The bill as paid is its total with its cash
+// rounding, so on a bill rounded down the last paise of its total were
+// never paid and no payment holds them; a credit reaching into them could
+// not be refunded. A bill rounded up, or not rounded, never reaches it.
+func withinPaid(s State, credit money.Amount) error {
+	t := s.Totals
+	most := t.Total.Minor + t.Rounding.Minor - t.Credited.Minor
+	if credit.Minor > most {
+		return fmt.Errorf("%w: the bill was rounded by %d in cash, so %d is left to give back, asked for %d",
+			ErrCreditOverPaid, t.Rounding.Minor, max(most, 0), credit.Minor)
+	}
+	return nil
 }
 
 // left is what is still creditable on a line: units, value, tax, and tax by

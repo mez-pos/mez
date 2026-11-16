@@ -17,7 +17,12 @@ import (
 //
 // 11: Invoice.ReceiptPrinted (Phase 19 Task 9b). An older snapshot has it
 // false for an invoice whose receipt printed with the payment.
-const ProjectionVersion = 11
+//
+// 12: State.RoundingStands and RoundingAtCredit: a bill credited by a note
+// that carries its rounding keeps that rounding (Phase 20 Task 2a,
+// ADR-544). An older snapshot has neither field; rebuilt, a bill credited
+// before keeps the old rule, as its events say.
+const ProjectionVersion = 12
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

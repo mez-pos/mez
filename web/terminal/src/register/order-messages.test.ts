@@ -21,3 +21,12 @@ describe("approvalFailure", () => {
     expect(approvalFailure(new Error("There is no ticket to change."), "Asha")).toBe("There is no ticket to change.");
   });
 });
+
+describe("failureOf", () => {
+  // ET-17: a credit refused on a bill rounded down in cash says what the
+  // cashier can do, not only what is wrong (ADR-544).
+  it("tells the cashier how to refund a bill rounded down in cash", () => {
+    const e = new ApiError("credit_over_paid", "credit is more than was paid for the bill: the bill was rounded by -20 in cash", 409);
+    expect(failureOf(e)).toBe("The guest paid less than the bill: its cash was rounded down. Choose An amount, and refund what the payment has left.");
+  });
+});

@@ -437,7 +437,7 @@ export async function monday() {
     note(`S6 was settled with cash rounding of ${M(o.totals.rounding)}`);
     let cn = await till.creditNote(o, "arjun", { lines: [{ line_id: br.id, qty: 1 }] }, ["cash"], "served cold");
     if (cn.failed) {
-      finding("CN-ROUNDED", "P1", `a PART credit note (one brownie, 157.50, of a 1,251.08 bill) is refused on a bill whose cash was rounded down by ${-M(o.totals.rounding)} paise: ${cn.failed.status} ${cn.failed.code} "${cn.failed.json?.error?.message}". KNOWN.md (ADR-482) records this for a FULL credit and says a part credit goes through; it does not. With cash rounded to the rupee about half of all cash bills are rounded down, and none of them can be credited at all`);
+      finding("CN-ROUNDED", "P1", `a PART credit note (one brownie, 157.50, of a 1,251.08 bill) is refused on a bill whose cash was rounded down by ${-M(o.totals.rounding)} paise: ${cn.failed.status} ${cn.failed.code} "${cn.failed.json?.error?.message}". A credit refunds its own total since Phase 20 Task 2a (EC-1, ADR-544): with cash rounded to the rupee about half of all cash bills are rounded down, and this one cannot be credited at all`);
       const cn2 = await till.creditNote(o, "arjun", { lines: [{ line_id: br.id, qty: 1 }] }, ["card"], "served cold");
       note(`  the same credit refunded to the card tender instead: ${cn2.failed ? cn2.failed.status + " " + cn2.failed.code : "accepted"}`);
       if (!cn2.failed) o = cn2.order;

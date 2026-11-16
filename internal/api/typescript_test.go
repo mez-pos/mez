@@ -134,7 +134,7 @@ var errorCodes = []ErrorCode{
 	CodeInvoiceNotFound, CodeOrderInvoiced,
 	CodePrintJobNotFound, CodePrintJobState, CodeNoPrinter,
 	CodePrinterNotFound, CodePrinterRetired, CodeStationNotFound, CodePrinterNameTaken, CodeInvalidPrinter,
-	CodeNotInvoiced, CodeOverCredit, CodeRefundsMismatch,
+	CodeNotInvoiced, CodeOverCredit, CodeRefundsMismatch, CodeCreditOverPaid,
 	CodeAreaNotFound, CodeAreaRetired, CodeAreaInUse, CodeTableNotFound, CodeCellTaken, CodeFloorNameTaken, CodeInvalidFloor,
 	CodeTableOccupied, CodeTableNotEmpty,
 	CodeTableTaken, CodeTableMoved, CodeTableAlreadyAt, CodeTableNotJoined, CodeNoTable, CodeServiceNoTable,

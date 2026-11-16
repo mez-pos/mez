@@ -63,45 +63,42 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 1d3 - The hand walks**, 2026-11-16 (ADR-543), the last of
-**Task 1**: the audit's simulation is all in the repository, and
-`D:\tmp\mez-e2e` is not needed to run the audit again. `node
-build/dev/sim/lab.mjs make --from <a venue folder a run kept> --dir <new>
---at "<IST>"` makes a lab in about 6 s: the venue copied, its own port and
-copy of the sim binary, its own stand-in printers (the first free loopback
-set from `127.0.10`, the venue's printers pointed at them) and a headless
-Chromium per device (till, tablet, back office, the kitchen's and bar's
-displays on their stations, two guests' phones), each paired by a code.
-One keeper per lab (`keeper.mjs`) holds it all; `lab.mjs status | stop |
-start | clock | server stop | server start` work on a lab by its folder,
-never by a program's name. `do.mjs <device> -e '...'` drives one step;
-`pw.mjs` finds playwright-core and Chromium (a flag, `MEZ_PLAYWRIGHT` or
-`MEZ_CHROME`, else node's and npm's folders, Playwright's downloads, an
-installed Chrome or Edge), none of it the repository's. `--empty` is a lab
-at the setup wizard. `LAB-GUIDE.md`, the walkers' brief, is beside them.
-The API cheat sheet and the one-off scripts are left out, with reasons; the
-overlay went with ADR-538. The audit's `outline()` never applied `maxText`
-(its options reached the page as a number): mended. Seen: two labs from one
-Monday side by side, the till signed in at the venue's Tuesday 09:02, a
-ticket on the lab's own kitchen stand-in, a phone at T4's link, a lab
-stopped and started with its pairing held, a keeper killed leaving nothing
-running. 26 tests (`lab.test.mjs`). A review found one HIGH (after a
-restart, `stop` would have ended whatever program had the dead keeper's
-id) and five MEDIUMs: all fixed and seen, the keeper now proving who it is
-before anything is done to it. Before it, **Task 1d2**,
-the upgrade test (ADR-542), now in `HISTORY.md`.
+**Phase 20 Task 2a - A credit refunds its own total**, 2026-11-16
+(ADR-544), the first of Task 2 (EC-1, P1), split in two since only half
+of it changes no tax document. The projection worked the cash rounding
+out again once a credit stood, so the rounding fell away and a bill
+rounded down owed the guest each credit less its round-off: every credit
+on it was refused. Now a credit note carries the bill's rounding
+(`bill_rounding`) and it stands from then on (`ProjectionVersion` 12): a
+part credit on a bill rounded either way refunds its own total, to any
+payment. A note issued before keeps the old rule, so every stored stream
+projects as it did: a review found two that the first version, applying
+the rule to every credited bill, could no longer read. A credit
+past what was paid (the whole of a bill rounded down) is refused before
+it takes a number (`credit_over_paid`, 409), and the till says to refund
+what each payment has left by amount (ET-17). Found on the way: a bill
+rounded up, credited in full, was left owing the guest its round-up, and
+took a refund that much over its credit; both mended. `make sim`: S12
+clean and its known line out; a probe in place of the soak's refusals
+credits seven rounded bills in part and then in full, the four rounded
+down listed for 2b (CN-ROUNDED-FULL); Z 8's Tally file balanced; `make
+sim-upgrade` from beta.2-13 holds its credited bills the same. Walked
+at the till in a lab: Full refund refused with the words, one brownie
+back on the card, the rest by amount, the bill REFUNDED with its round
+off standing. Before it, **Task 1d3**, the hand walks (ADR-543), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 2**: a credit note on a bill rounded in cash (EC-1, P1).
-It opens with an ADR and waits on the owner's accountant: how a credit note
-books the round-off back (ADR-482 has waited on it since 2026-11-06). The
-phase file recommends that a part credit refunds its own total, worked out
-without the bill's round-off, and that a credit taking the bill to nothing
-refunds what was paid, with the round-off booked back as its own line on
-the credit note. The ADR can be written now; the code waits on the answer
-if it changes a tax document. Task 3 (EC-2, CGST equal to SGST on every
-credit note) waits on nobody. A fix is proved the way the fault was found:
+**Phase 20 Task 3**: CGST equals SGST on every credit note (EC-2, P1),
+which waits on nobody. **Task 2b waits on the owner's accountant**
+(ADR-544, 4, has the questions to forward): whether the whole of a bill
+rounded in cash books its round-off back on the credit note (recommended:
+a "Round off" line on the paper and a row in its Tally voucher, the guest
+given back all they paid) or leaves it with the venue, and whether the
+tax register's credit note value is then as printed. Until then the till
+refunds a bill rounded down by amount, what each payment has left. A fix
+is proved the way the fault was found:
 `make sim` and its known list (the task that clears a finding takes its
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
 **The owner's, too:** whether "Taxable value" may carry an exempt line
@@ -116,10 +113,9 @@ it unpaid, the invoice and its tax standing, the loss its own line on the
 Z-report and in the Tally export, not a credit note; the owner is to ask
 their CA first. Nothing else from that search is open (ADR-534).
 
-**Waiting at the owner's word:** a full credit note on a bill rounded
-down in cash is refused (its refund is more than the cash paid;
-`KNOWN.md`, ADR-482). A fix of its own, not a Phase 19 task; it wants a
-decision on how the credit note books the rounding back.
+**Waiting at the accountant's word:** the whole of a bill rounded down
+in cash is refused as a credit (Phase 20 Task 2b, ADR-544, `KNOWN.md`);
+part credits go through since 2a.
 
 **The beta is drafted** as `v0.2.0-beta.4` (ADR-536): publishing it, after
 the image's package is made public and the installer is walked at the venue,
@@ -427,4 +423,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 next)

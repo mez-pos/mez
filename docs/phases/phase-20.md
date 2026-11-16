@@ -156,6 +156,28 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   full, two credits in a row, a credit after a payment void; the audit's
   S12 and the soak's 21 refusals run clean. The till's words for a refusal
   that is left say what the cashier can do (ET-17).
+  Split in two (2026-11-16): the fault is the rounding worked out again
+  once a credit stands, and mending it changes no tax document; booking
+  the round-off back on a credit note does, and waits on the accountant.
+  - [x] **2a - A credit refunds its own total.** ADR-544, with the
+    accountant's questions. A credit note carries the bill's rounding
+    (`bill_rounding`) and it stands from then on, so a part credit on a
+    bill rounded either way refunds its own total to any payment (a note
+    issued before keeps the old rule, so stored streams project); a credit
+    past what was paid (the whole of a bill rounded down) is refused
+    before it takes a number (`credit_over_paid`), and the till's words
+    say to refund what each payment has left by amount. Domain, service
+    and API tests; S12's known line out; a probe for the soak's refusals.
+  - [ ] **2b - The whole of a rounded bill, at the accountant's word.**
+    Recommended (ADR-544, 4): a credit that takes the bill to nothing
+    refunds what was paid and books the round-off back on the credit
+    note, a "Round off" line on the paper and a row in its Tally voucher,
+    rounded down or up; the tax register's credit note value as printed,
+    if the accountant says so. Then the refund sheet's Full refund goes
+    through on a bill rounded down, and CN-ROUNDED-FULL's known line comes
+    out. If the answer is that the round-off stays with the venue, the
+    task is the words and the ADR's record of it, and the known line
+    stays with no task and that reason.
 - [ ] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
   amount credit works out each rate's tax once and halves it (the odd
   paisa handled the way an invoice's is), not each component scaled on its

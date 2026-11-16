@@ -14,8 +14,6 @@
       "what": "an error meant for a person carries the server's insides" },
     { "stage": "monday", "id": "REPAY-OPEN", "audit": "EC-5", "task": "17",
       "what": "a counter sale paid again after a payment void is left reopened" },
-    { "stage": "monday", "id": "CN-ROUNDED", "audit": "EC-1", "task": "2", "says": "over_refund",
-      "what": "a part credit note is refused on a bill whose cash was rounded down" },
     { "stage": "monday", "id": "GUEST-COVERS", "audit": "EC-11", "task": "21",
       "what": "a table opened from a guest's phone has 0 covers" },
     { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32",
@@ -32,6 +30,8 @@
 
     { "stage": "probes", "id": "ROUND-HALF", "audit": "EC-7", "task": "5",
       "what": "cash on an exact 50 paise rounds to the even rupee" },
+    { "stage": "probes", "id": "CN-ROUNDED-FULL", "audit": "EC-1", "task": "2b", "says": "credit_over_paid",
+      "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" },
 
     { "stage": "profiles", "id": "CN-CGST-SGST", "audit": "EC-2", "task": "3",
       "what": "an amount credit note splits GST unevenly: CGST is not SGST" },

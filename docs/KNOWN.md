@@ -13,11 +13,10 @@
 - **The end-to-end audit of 2026-11-16** (ADR-537,
   `docs/e2e-audit-2026-11-16.md`; fixes are Phase 20). **Broken, not
   mended**, each with its evidence and cause in the audit under its ID:
-  - **Tax documents.** EC-1 (P1): no credit note, in part or in full, on a
-    bill whose cash was rounded down: the entry further down, "A full
-    credit note on a bill rounded down in cash is refused", is wider than
-    it says, and its sentence "A part credit under what was paid goes
-    through" is wrong. EC-2 (P1): an amount credit note's CGST is not its
+  - **Tax documents.** EC-1 (P1), in part: a part credit on a bill rounded
+    in cash is mended (Phase 20 Task 2a, ADR-544); the whole of a bill
+    rounded down is still refused, the entry further down, until the
+    accountant answers (Task 2b). EC-2 (P1): an amount credit note's CGST is not its
     SGST, by 1 to 3 paise, on the paper, in the tax register and in the
     Tally file. EC-16 (P3): "Taxable value" on an invoice includes an
     exempt line's value.
@@ -664,17 +663,20 @@
   a CSV downloaded from the new buttons. The phone: the scroll cue's
   entry (ADR-484).
 
-- **A full credit note on a bill rounded down in cash is refused**
-  (found 2026-11-06 with ADR-482; ADR-377). **Broken, not mended.** A
-  credit note credits the bill's total (₹140.70) and its refunds must come
-  to that exactly (`internal/service/order/credit.go`, `checkRefunds`), but
-  the cash tender holds what was paid (₹140.50), so the refund is refused
-  as more than the payment has left (`ErrOverRefund`). A part credit
-  under what was paid goes through; a bill rounded up credits in full and
-  the venue keeps the rounding, booked to Round off on the invoice. Seen
-  in a throwaway domain test, not at the till. The way out wants a
-  decision: the credit note's refund less the invoice's round-off, and
-  the credit note's Tally voucher booking it back.
+- **The whole of a bill rounded down in cash cannot be credited**
+  (found 2026-11-06 with ADR-482; the audit's EC-1; ADR-544). **Left, on
+  purpose, until the accountant answers (Phase 20 Task 2b).** Since Task
+  2a a part credit on a bill rounded either way refunds its own total, to
+  any payment, and the bill's rounding stands once credited. A credit
+  reaching past what was paid (₹140.70 of a bill paid ₹140.50) is refused
+  before it takes a number, `credit_over_paid`, and the till says to
+  refund what each payment has left by amount: the round-off's paise of
+  sales then stay on the invoice, and the bill's Refund sheet still opens
+  and refuses them with the same words. A bill rounded up credits in
+  full and the venue keeps the rounding, booked to Round off on the
+  invoice. Recommended for 2b: the round-off booked back on the credit
+  note, its own line on the paper and a row in its Tally voucher. Seen at
+  the till in a lab (ADR-544). `make sim` lists it as CN-ROUNDED-FULL.
 
 - **Cash rounding in the exports** (ADR-482, 2026-11-06). **Mended:** a
   shift holding a bill settled in rounded cash failed to close, its Tally

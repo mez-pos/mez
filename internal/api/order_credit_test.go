@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -41,6 +42,33 @@ func TestCreditRefusalsOverHTTP(t *testing.T) {
 				t.Errorf("%d %s, want %d %s", status, apiErr.Code, tt.status, tt.code)
 			}
 		})
+	}
+}
+
+// TestACreditPastWhatWasPaidOverHTTP: on a bill rounded down in cash, a
+// credit of the whole bill is more than was paid and the till is told so by
+// its own code (EC-1, ET-17, ADR-544); what was paid can be credited.
+func TestACreditPastWhatWasPaidOverHTTP(t *testing.T) {
+	r := newRegister(t)
+	if _, err := r.db.Writer().ExecContext(context.Background(), `UPDATE venues SET cash_rounding_step_minor = 100 WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	id := r.openOrder(t)
+	path := "/api/v1/orders/" + id
+	r.ok(t, http.MethodPost, path+"/lines",
+		`{"item_id":1,"name":"Dosa","qty":2,"unit_price":{"minor":10000,"currency":"INR"},"station":"kitchen","tax_rate":5000,"hsn":"996331"}`)
+	r.ok(t, http.MethodPost, path+"/payments", `{"method":"card","amount":{"minor":1080,"currency":"INR"}}`)
+	cash := r.ok(t, http.MethodPost, path+"/payments", `{"method":"cash","amount":{"minor":19900,"currency":"INR"}}`)
+	if got := cash.Order.Totals.Rounding.Minor; got != -20 {
+		t.Fatalf("rounding %d, want -20: 210.00 paid as 10.80 card and 199.00 cash", got)
+	}
+	status, _, apiErr := r.call(t, http.MethodPost, path+"/credit-notes/preview", `{"lines":[{"line_id":2,"qty":2}]}`)
+	if status != http.StatusConflict || apiErr.Code != CodeCreditOverPaid {
+		t.Errorf("the whole bill: %d %s, want 409 %s", status, apiErr.Code, CodeCreditOverPaid)
+	}
+	status, _, apiErr = r.call(t, http.MethodPost, path+"/credit-notes/preview", `{"amount":{"minor":20980,"currency":"INR"}}`)
+	if status != http.StatusOK {
+		t.Errorf("what was paid: %d %s", status, apiErr.Code)
 	}
 }
 

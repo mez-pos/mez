@@ -27,11 +27,13 @@ func invoicedBill() []Payload {
 
 var gst = gstCafe(tax.Exclusive)
 
-// note turns a plan into the event, as the service does.
+// note turns a plan into the event, as the service does: with the rounding
+// it was planned against, so the rounding stands after it (ADR-544).
 func note(p CreditPlan, no string) CreditNoteIssued {
 	return CreditNoteIssued{
 		CreditNo: no, Series: "CN", AgainstInvoiceNo: "NF/26-27/000001", Reason: "cold food", AuthorisedBy: 3,
 		Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components,
+		BillRounding: &p.Rounding,
 	}
 }
 

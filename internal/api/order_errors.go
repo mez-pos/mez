@@ -123,6 +123,7 @@ var orderErrors = []struct {
 	{order.ErrOrderInvoiced, http.StatusConflict, CodeOrderInvoiced},
 	{order.ErrNotInvoiced, http.StatusConflict, CodeNotInvoiced},
 	{order.ErrOverCredit, http.StatusConflict, CodeOverCredit},
+	{order.ErrCreditOverPaid, http.StatusConflict, CodeCreditOverPaid},
 	{order.ErrPaymentNotCaptured, http.StatusConflict, CodePaymentNotCaptured},
 	{order.ErrOrderClosed, http.StatusConflict, CodeOrderClosed},
 	{order.ErrOrderNotClosed, http.StatusConflict, CodeOrderNotClosed},

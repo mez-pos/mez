@@ -23,6 +23,13 @@ var (
 	// ErrOverCredit means a credit for more of a line, or more of the bill,
 	// than is left to credit.
 	ErrOverCredit = errors.New("credit exceeds what is left to credit")
+
+	// ErrCreditOverPaid means a credit for more than the guest paid for the
+	// bill (ADR-544): its cash was rounded down, so the last paise of its
+	// total were never paid and no payment holds them. How a credit books
+	// that round-off back waits on the owner's accountant (Phase 20 Task
+	// 2b); until then a credit gives back what was paid, and no more.
+	ErrCreditOverPaid = errors.New("credit is more than was paid for the bill")
 )
 
 // CreditNoteIssued records a credit note against the bill's invoice. Its
@@ -41,6 +48,12 @@ type CreditNoteIssued struct {
 	Total            money.Amount         `json:"total"` // Taxable + Tax: what goes back to the guest
 	Components       []tax.ComponentTotal `json:"components,omitempty"`
 	Seller           *InvoiceSeller       `json:"seller,omitempty"`
+	// BillRounding is the bill's cash rounding as this credit note found it
+	// (ADR-544): the invoice's round-off, as the bill was paid. A credit note
+	// that carries it makes the rounding stand from then on (roundingStands).
+	// Nil on one issued before: its bill keeps the rule it was credited
+	// under, so a stored stream projects as it always did.
+	BillRounding *money.Amount `json:"bill_rounding,omitempty"`
 }
 
 // CreditLine is what a credit note takes off one line. Qty is how many of
@@ -141,6 +154,17 @@ func (p *projector) credit(e Event, pl CreditNoteIssued) error {
 	}
 	if sum != pl.Total || taxSum != pl.Tax || pl.Taxable.Minor+pl.Tax.Minor != pl.Total.Minor {
 		return invalid("the credit note's lines come to %d with tax %d, its totals say %d with tax %d", sum.Minor, taxSum.Minor, pl.Total.Minor, pl.Tax.Minor)
+	}
+	// A credit note that says the rounding it found fixes it (ADR-544):
+	// from here on it is not worked out again (roundingStands). It must be
+	// this bill's: a note planned against another rounding is refused.
+	if r := pl.BillRounding; r != nil {
+		if r.Minor != p.s.Totals.Rounding.Minor {
+			return invalid("the credit note was made against a cash rounding of %d, the bill's is %d", r.Minor, p.s.Totals.Rounding.Minor)
+		}
+		if !p.s.RoundingStands {
+			p.s.RoundingStands, p.s.RoundingAtCredit = true, p.s.Totals.Rounding
+		}
 	}
 	p.s.Credits = append(p.s.Credits, Credit{
 		Seq: e.Seq, CreditNo: pl.CreditNo, Series: pl.Series, AgainstInvoiceNo: pl.AgainstInvoiceNo,

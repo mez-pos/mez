@@ -74,6 +74,7 @@ export type ErrorCode =
   | 'not_invoiced'
   | 'over_credit'
   | 'refunds_mismatch'
+  | 'credit_over_paid'
   | 'area_not_found'
   | 'area_retired'
   | 'area_in_use'
@@ -778,6 +779,7 @@ export interface CreditNoteIssued {
   total: Money;
   components?: ComponentTotal[];
   seller?: InvoiceSeller;
+  bill_rounding?: Money;
 }
 
 export interface CreditLine {

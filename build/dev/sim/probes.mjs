@@ -1,7 +1,8 @@
 // Probes the days did not reach (the audit's probes.mjs, ADR-537): cash on
 // an exact half rupee, one order from many hands at once (24 lines and 8
 // payments at the same instant, two closes), a bill of 120 lines, a bill that
-// comes to nothing, and the shift counted and closed from two tills at once.
+// comes to nothing, credit notes on bills rounded in cash (EC-1, ADR-544),
+// and the shift counted and closed from two tills at once.
 // sim.mjs runs it on the venue after the days; alone, on a venue whose days
 // have run:
 //
@@ -108,6 +109,42 @@ export async function probes() {
     const d = await meera.post(`/api/v1/orders/${o.id}/discounts`, { ...override("arjun"), scope: "order", kind: "pct", basis_points: 10000, reason: "owner's guest" });
     note(`100% off: ${d.status} total ${M(d.json?.order?.totals?.total)}`);
     const c2 = await meera.post(`/api/v1/orders/${o.id}/close`); note(`closing a 100% discounted bill: ${c2.status} invoices ${c2.json?.order?.invoices?.length} status ${c2.json?.order?.status}`);
+  });
+
+  await scenario("credit notes on bills rounded in cash (EC-1)", async () => {
+    // In place of the audit's soak, whose credits on bills rounded down were
+    // refused 21 times: two brownies (315.00), the card paying all but 100
+    // rupees and f paise, cash the rest as asked, rounded to the rupee down
+    // (f under 50) or up. Then 50.00 back in cash, and the rest: on a bill
+    // rounded up it goes back as it is; on one rounded down the rest reaches
+    // past what was paid and is refused (credit_over_paid, ADR-544) until
+    // Task 2b, and what was paid goes back by amount.
+    const rows = [], parts = [], rests = [];
+    for (const f of [2, 20, 43, 49, 51, 77, 98]) {
+      let o = await till.open(); ({ order: o } = await till.add(o, "Chocolate Brownie", 2));
+      o = await till.pay(o, "card", M(o.totals.total) - 10000 - f);
+      o = await till.pay(o, "cash", M(o.totals.cash_due));
+      const rounding = M(o.totals.rounding);
+      if (!rounding || o.status !== "closed") { finding("CN-ROUNDED-SETUP", "P1", `a bill paid in rounded cash is ${o.status} with rounding ${rounding}: the probe expects one rounded and closed`); continue; }
+      let cn = await till.creditNote(o, "arjun", { amount: INR(5000) }, ["cash"], "probe: some back in cash");
+      if (cn.failed) { parts.push(`${rounding}: ${cn.failed.status} ${cn.failed.code}`); continue; }
+      o = cn.order; audit(o, `rounded ${rounding}, part credit`);
+      eq(M(o.totals.balance_due), 0, "CN-ROUNDED-BALANCE", "P0", `a bill rounded by ${rounding} owes nothing after a part credit`);
+      eq(M(o.totals.rounding), rounding, "CN-ROUNDED-BALANCE", "P0", "the bill's rounding stands after a credit");
+      const rest = M(o.totals.total) - M(o.totals.credited), paid = M(o.totals.net_paid);
+      const pr = await meera.post(`/api/v1/orders/${o.id}/credit-notes/preview`, { amount: INR(rest) });
+      let back = rest;
+      if (pr.status === 409 && pr.code === "credit_over_paid") { rests.push(`${rounding}: ${rest} left, ${paid} paid`); back = paid; }
+      else if (pr.status !== 200) finding("CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding}: ${pr.status} ${pr.code} ${pr.json?.error?.message}`);
+      cn = await till.creditNote(o, "arjun", { amount: INR(back) }, null, "probe: the rest");
+      if (cn.failed) { finding("CN-ROUNDED-REST", "P1", `the rest of a bill rounded by ${rounding}, ${back} back: ${cn.failed.status} ${cn.failed.code} ${cn.failed.json?.error?.message}`); continue; }
+      o = cn.order; audit(o, `rounded ${rounding}, credited in full`);
+      eq(M(o.totals.balance_due), 0, "CN-ROUNDED-BALANCE", "P0", `a bill rounded by ${rounding} owes nothing once all of it went back`);
+      rows.push(`${rounding}: paid ${paid + 5000}, back ${back + 5000}`);
+    }
+    note("credited in part, then the rest: " + rows.join(" | "));
+    if (parts.length) finding("CN-ROUNDED", "P1", `a part credit note is refused on a bill rounded in cash (${parts.join("; ")}): its refund is not its own total (EC-1, ADR-544)`);
+    if (rests.length) finding("CN-ROUNDED-FULL", "P1", `the whole of a bill rounded down in cash cannot be credited: the rest reaches past what was paid and is refused, credit_over_paid (${rests.join("; ")}); what was paid goes back by amount, and the round-off stays on the invoice until the accountant's answer (Task 2b, ADR-544)`);
   });
 
   await scenario("the shift, from two tills at once", async () => {

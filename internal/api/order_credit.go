@@ -16,6 +16,9 @@ const (
 	CodeNotInvoiced     ErrorCode = "not_invoiced"
 	CodeOverCredit      ErrorCode = "over_credit"
 	CodeRefundsMismatch ErrorCode = "refunds_mismatch"
+	// CodeCreditOverPaid: a credit for more than was paid for a bill rounded
+	// down in cash (ADR-544).
+	CodeCreditOverPaid ErrorCode = "credit_over_paid"
 )
 
 // creditPreviewRequest is what to credit, for the figures before approval.

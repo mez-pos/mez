@@ -8,6 +8,33 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1d3 - The hand walks**, 2026-11-16 (ADR-543), the last of
+**Task 1**: the audit's simulation is all in the repository, and
+`D:\tmp\mez-e2e` is not needed to run the audit again. `node
+build/dev/sim/lab.mjs make --from <a venue folder a run kept> --dir <new>
+--at "<IST>"` makes a lab in about 6 s: the venue copied, its own port and
+copy of the sim binary, its own stand-in printers (the first free loopback
+set from `127.0.10`, the venue's printers pointed at them) and a headless
+Chromium per device (till, tablet, back office, the kitchen's and bar's
+displays on their stations, two guests' phones), each paired by a code.
+One keeper per lab (`keeper.mjs`) holds it all; `lab.mjs status | stop |
+start | clock | server stop | server start` work on a lab by its folder,
+never by a program's name. `do.mjs <device> -e '...'` drives one step;
+`pw.mjs` finds playwright-core and Chromium (a flag, `MEZ_PLAYWRIGHT` or
+`MEZ_CHROME`, else node's and npm's folders, Playwright's downloads, an
+installed Chrome or Edge), none of it the repository's. `--empty` is a lab
+at the setup wizard. `LAB-GUIDE.md`, the walkers' brief, is beside them.
+The API cheat sheet and the one-off scripts are left out, with reasons; the
+overlay went with ADR-538. The audit's `outline()` never applied `maxText`
+(its options reached the page as a number): mended. Seen: two labs from one
+Monday side by side, the till signed in at the venue's Tuesday 09:02, a
+ticket on the lab's own kitchen stand-in, a phone at T4's link, a lab
+stopped and started with its pairing held, a keeper killed leaving nothing
+running. 26 tests (`lab.test.mjs`). A review found one HIGH (after a
+restart, `stop` would have ended whatever program had the dead keeper's
+id) and five MEDIUMs: all fixed and seen, the keeper now proving who it is
+before anything is done to it.
+
 **Phase 20 Task 1d2 - The upgrade test**, 2026-11-16 (ADR-542). `make
 sim-upgrade FROM=<a release binary>` (not in `make sim`: a clone has no
 old binary) makes a venue on the old binary (the demo menu, GST with tax

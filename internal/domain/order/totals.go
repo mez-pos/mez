@@ -168,6 +168,9 @@ func (p *projector) orderFigures() (Totals, error) {
 // card or UPI, which pay to the paisa, is never rounded.
 func (p *projector) roundCash(t Totals) (Totals, error) {
 	t.CashDue, t.Rounding = t.BalanceDue, p.zero()
+	if p.s.RoundingStands {
+		return p.roundingStands(t)
+	}
 	step := p.s.CashRoundingStep
 	if step <= 1 {
 		return t, nil
@@ -212,6 +215,30 @@ func (p *projector) roundCash(t Totals) (Totals, error) {
 		}
 		t.CashDue = rounded
 	}
+	return t, nil
+}
+
+// roundingStands is the balance once a credit note that says the bill's
+// rounding stands on it (ADR-544; one issued before keeps the rule above,
+// so a stored stream projects as it did). The rounding is what it was as
+// that note found it, the invoice's round-off, and is not worked out again
+// from what the credits leave: worked out again it fell away (EC-1), so a bill rounded
+// down owed the guest its round-off less than each credit, and one rounded
+// up owed the round-off more. The balance is the bill as it was paid, its
+// total with that rounding, less what is credited and what is paid net; on
+// a settled bill what is owed back is the credits less their refunds, to
+// the paisa. Nothing more is rounded: cash after a credit pays to the
+// paisa, since no document would carry a new round-off.
+func (p *projector) roundingStands(t Totals) (Totals, error) {
+	rounding := p.s.RoundingAtCredit
+	if rounding.IsZero() {
+		rounding = p.zero()
+	}
+	due, err := t.BalanceDue.Add(rounding)
+	if err != nil {
+		return Totals{}, err
+	}
+	t.Rounding, t.BalanceDue, t.CashDue = rounding, due, due
 	return t, nil
 }
 
