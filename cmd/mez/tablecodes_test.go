@@ -79,7 +79,7 @@ func TestTableCodesRefusals(t *testing.T) {
 	if err := empty.Migrate(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ensureTableCodes(context.Background(), empty); !errors.Is(err, ErrNoVenue) {
+	if _, err := ensureTableCodes(context.Background(), empty, pcClock{}); !errors.Is(err, ErrNoVenue) {
 		t.Errorf("no venue: %v, want ErrNoVenue", err)
 	}
 }

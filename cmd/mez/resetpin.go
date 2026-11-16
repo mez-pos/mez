@@ -64,6 +64,11 @@ func runResetPIN(args []string, stdout io.Writer) error {
 
 	ctx := context.Background()
 	log := logging.Bootstrap()
+	// A sim build's moved clock, if it has one (ADR-538).
+	now, err := openClock(log, "")
+	if err != nil {
+		return err
+	}
 	database, err := db.Open(ctx, db.Options{Path: path, Log: log})
 	if err != nil {
 		return err
@@ -86,7 +91,7 @@ func runResetPIN(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	name, err := resetStaffPIN(ctx, database, opts.Staff, pin, time.Now())
+	name, err := resetStaffPIN(ctx, database, opts.Staff, pin, now.Now())
 	if err != nil {
 		return err
 	}

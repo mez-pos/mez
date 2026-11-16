@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**The end-to-end audit**, 2026-11-16 (ADR-537), at the owner's word. The
+setup wizard walked from an empty directory; a venue configured in the back
+office; five trading days driven through the server on five devices (two
+shifts in a day, past midnight, across 04:00, across 1 April) with every
+order, Z-report, sales report and accountant's file checked against a count
+the test kept itself; five tax set-ups; the paper read off stand-in
+printers; an upgrade from the build the venue runs; 30 simulated days and
+26 hard kills; hand walks of the till, kitchen display, guest app and back
+office, in two rounds (the first cut short by a usage limit; what neither
+reached is listed at the foot of the audit's second round). A backup, once
+set, restores the venue less its last 30 seconds, and then gives the lost
+sales' invoice numbers out again (EO-14: ADR-342's decision, not built).
+The scripts are on the
+developer's PC at `D:\tmp\mez-e2e`, not in the repository yet (Task 1).
+Nothing in the product was changed by the audit. Before it, **ADR-536**:
+v0.2.0-beta.4 drafted.
+
 **v0.2.0-beta.4 drafted**, 2026-11-12 (ADR-536), at the owner's word:
 `main` pushed (145 commits, all of Phase 19 and its fixes), the tablet
 app's key set in the release workflow's secrets, and the first release

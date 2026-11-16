@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet test typecheck build build-web run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build run dev generate migrate migrate-new clean dist installer android help
 
 ## check: fmt, vet, test, typecheck and build. The gate. CI runs this.
 check: fmt vet test typecheck build
@@ -85,6 +85,8 @@ ifeq ($(strip $(PKGS)),)
 	@echo "  vet   skipped (no packages yet)"
 else
 	@go vet $(PKGS)
+	@# The sim build's own files (ADR-538), which no other build compiles.
+	@go vet -tags devclock ./cmd/mez/
 	@echo "  vet   ok"
 endif
 
@@ -94,6 +96,8 @@ ifeq ($(strip $(PKGS)),)
 	@echo "  test  skipped (no packages yet)"
 else
 	@go test $(PKGS)
+	@# The sim build's fence, tested in the build that has it (ADR-538).
+	@go test -tags devclock -run DevClock ./cmd/mez/
 endif
 
 ## build: compile the server, and the optional relay, to bin/
@@ -112,6 +116,16 @@ else
 		echo "  build ok (no $(CMD) yet)"; \
 	fi
 endif
+
+## sim-build: the simulation's server, bin/mez-sim, with the devclock tag:
+##            its clock is the PC's moved by the seconds in the file
+##            MEZ_DEV_CLOCK_FILE names, served on loopback only, and its
+##            version ends +devclock (ADR-538). Never a release.
+SIM_BIN := bin/mez-sim$(shell go env GOEXE)
+sim-build:
+	@mkdir -p bin && \
+	go build -trimpath -tags "$(subst $(space),$(comma),$(strip $(FRONTEND_TAG) devclock))" -ldflags "$(LDFLAGS)" -o $(SIM_BIN) $(CMD) && \
+	echo "  build $(SIM_BIN) (the moved clock, $(if $(FRONTEND_TAG),real,placeholder) frontends)"
 
 ## build-web: check formatting, test, typecheck and build the three frontends
 ##            into web/*/dist, then fail if the guest bundle is over 60 KB

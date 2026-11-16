@@ -22,9 +22,12 @@ var (
 // when the source arrives as a tarball rather than as a clone.
 const unknown = "unknown"
 
-// buildInfo is what this binary reports about itself at /api/v1/health.
+// buildInfo is what this binary reports about itself at /api/v1/health. A
+// sim build says so in its version (ADR-538).
 func buildInfo() api.BuildInfo {
-	return resolveBuild(version, commit, buildDate, vcsSettings())
+	info := resolveBuild(version, commit, buildDate, vcsSettings())
+	info.Version = withBuildMark(info.Version)
+	return info
 }
 
 func vcsSettings() []debug.BuildSetting {

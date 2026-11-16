@@ -52,6 +52,11 @@ func runTableCodes(args []string, stdout io.Writer) error {
 
 	ctx := context.Background()
 	log := logging.Bootstrap()
+	// A sim build's moved clock, if it has one (ADR-538).
+	now, err := openClock(log, "")
+	if err != nil {
+		return err
+	}
 	database, err := db.Open(ctx, db.Options{Path: path, Log: log})
 	if err != nil {
 		return err
@@ -65,7 +70,7 @@ func runTableCodes(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	codes, err := ensureTableCodes(ctx, database)
+	codes, err := ensureTableCodes(ctx, database, now)
 	if err != nil {
 		return err
 	}
@@ -74,7 +79,7 @@ func runTableCodes(args []string, stdout io.Writer) error {
 }
 
 // ensureTableCodes finds the venue and gives every table without a code one.
-func ensureTableCodes(ctx context.Context, database *db.DB) ([]tablecodes.Coded, error) {
+func ensureTableCodes(ctx context.Context, database *db.DB, now clock) ([]tablecodes.Coded, error) {
 	venues, err := database.Queries().ListVenues(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("table-codes: reading the venue: %w", err)
@@ -82,7 +87,7 @@ func ensureTableCodes(ctx context.Context, database *db.DB) ([]tablecodes.Coded,
 	if len(venues) == 0 {
 		return nil, ErrNoVenue
 	}
-	svc, err := tablecodes.New(database, nil, nil)
+	svc, err := tablecodes.New(database, now.Now, nil)
 	if err != nil {
 		return nil, err
 	}

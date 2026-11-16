@@ -80,6 +80,11 @@ func runPair(args []string, stdout io.Writer) error {
 
 	ctx := context.Background()
 	log := logging.Bootstrap()
+	// A sim build's moved clock, if it has one (ADR-538).
+	now, err := openClock(log, "")
+	if err != nil {
+		return err
+	}
 	database, err := db.Open(ctx, db.Options{Path: path, Log: log})
 	if err != nil {
 		return err
@@ -92,7 +97,7 @@ func runPair(args []string, stdout io.Writer) error {
 	if err := database.Migrate(ctx); err != nil {
 		return err
 	}
-	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log})
+	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log, Now: now.Now})
 	if err != nil {
 		return err
 	}

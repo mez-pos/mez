@@ -257,6 +257,21 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		"relay_enabled", cfg.RelayEnabled(),
 	)
 
+	// The clock the venue's business runs on: the PC's, or in a sim build
+	// one a file moves, refused here, before the port is bound, unless only
+	// this computer can reach it: no LAN address, no relay, no gateway
+	// (ADR-538).
+	venueClock, err := openClock(log, cfg.ListenAddr)
+	if err != nil {
+		return err
+	}
+	moved := clockMoved(venueClock)
+	if moved {
+		if err := movedClockAlone(cfg); err != nil {
+			return err
+		}
+	}
+
 	// Bind before announcing anything. A port already in use is the single most
 	// likely startup failure on a machine that has the old version still
 	// running, and it belongs here, at the top, not inside a goroutine.
@@ -273,16 +288,20 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 
 	// The server's name on the venue's network (ADR-379), answered for as
 	// long as it serves. A machine that refuses the multicast socket serves
-	// without one, and the pairing screen shows the addresses alone.
+	// without one, and the pairing screen shows the addresses alone. A
+	// moved clock serves this computer only, so it is not named on the
+	// network at all (ADR-538).
 	announcer := announce.New(log)
 	named := func() string { return "" }
-	if err := announcer.Start(ctx); err != nil {
-		log.Warn("the server has no name on the network; devices open it by address", "error", err)
-	} else {
-		running.push("announcer", announcer.Close)
-		if _, port, err := net.SplitHostPort(listener.Addr().String()); err == nil {
-			if n, err := strconv.Atoi(port); err == nil {
-				named = func() string { return announce.URL(n) }
+	if !moved {
+		if err := announcer.Start(ctx); err != nil {
+			log.Warn("the server has no name on the network; devices open it by address", "error", err)
+		} else {
+			running.push("announcer", announcer.Close)
+			if _, port, err := net.SplitHostPort(listener.Addr().String()); err == nil {
+				if n, err := strconv.Atoi(port); err == nil {
+					named = func() string { return announce.URL(n) }
+				}
 			}
 		}
 	}
@@ -370,12 +389,12 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// A revoked device's stream is cut as it is revoked: a socket opened
 	// while it was paired would otherwise carry the venue's every event to
 	// it for as long as it stayed open.
-	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log, OnRevoke: events.Disconnect})
+	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log, OnRevoke: events.Disconnect, Now: venueClock.Now})
 	if err != nil {
 		return err
 	}
 
-	staff, err := auth.NewStaffAuth(auth.StaffOptions{DB: database, Log: log})
+	staff, err := auth.NewStaffAuth(auth.StaffOptions{DB: database, Log: log, Now: venueClock.Now})
 	if err != nil {
 		return err
 	}
@@ -385,7 +404,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 
 	// The wizard's way to what `mez setup` does, from a browser on this
 	// machine and nowhere else (ADR-266).
-	firstRun, err := firstrun.New(database, devices, nil)
+	firstRun, err := firstrun.New(database, devices, venueClock)
 	if err != nil {
 		return err
 	}
@@ -408,7 +427,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// half printed, from the moment the server is up. It stops before the
 	// database closes: the stack unwinds in reverse.
 	// A job that moves is announced on the stream, as an order event is.
-	prints, err := printq.New(printq.Options{DB: database, Log: log, OnChange: events.Notify})
+	prints, err := printq.New(printq.Options{DB: database, Log: log, OnChange: events.Notify, Clock: venueClock})
 	if err != nil {
 		return err
 	}
@@ -418,7 +437,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	running.push("print queue", prints.Close)
 
 	orders, err := svcorder.New(svcorder.Options{
-		DB: database, Log: log, Publisher: publisher(events), Prints: prints, OnChange: events.Notify,
+		DB: database, Log: log, Publisher: publisher(events), Prints: prints, OnChange: events.Notify, Clock: venueClock,
 		// Where the owner says guests pay first, they do only if there is a
 		// gateway for them to pay through (ADR-225).
 		CanCharge: cfg.GatewayEnabled(),
@@ -432,7 +451,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 
 	// The housekeeping: what the database sheds once a day (ADR-372). It
 	// stops with the rest, before the database closes.
-	tidier, err := tidy.New(tidy.Options{DB: database, Log: log})
+	tidier, err := tidy.New(tidy.Options{DB: database, Log: log, Clock: venueClock})
 	if err != nil {
 		return err
 	}
@@ -442,12 +461,12 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	running.push("housekeeping", tidier.Close)
 
 	// It can look for printers: its own LAN and this computer (ADR-268).
-	printerSettings, err := printers.New(database, prints, nil, build.Version, printers.WithFinder(&discover.Finder{}))
+	printerSettings, err := printers.New(database, prints, venueClock, build.Version, printers.WithFinder(&discover.Finder{}))
 	if err != nil {
 		return err
 	}
 
-	venueSettings, err := settings.New(settings.Options{DB: database, OnChange: events.Notify, Backups: backups})
+	venueSettings, err := settings.New(settings.Options{DB: database, OnChange: events.Notify, Backups: backups, Clock: venueClock})
 	if err != nil {
 		return err
 	}
@@ -457,17 +476,17 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		return err
 	}
 	// A station is not retired while dishes on open orders still wait to go to it (BO-56, ADR-534).
-	menuEditor, err := menus.New(menus.Options{DB: database, OnChange: events.Notify, Photos: photos, Unsent: orders.UnsentAt})
+	menuEditor, err := menus.New(menus.Options{DB: database, OnChange: events.Notify, Photos: photos, Unsent: orders.UnsentAt, Clock: venueClock})
 	if err != nil {
 		return err
 	}
 
-	stockBook, err := svcstock.New(database, nil)
+	stockBook, err := svcstock.New(database, venueClock)
 	if err != nil {
 		return err
 	}
 
-	staffBook, err := people.New(database, nil)
+	staffBook, err := people.New(database, venueClock)
 	if err != nil {
 		return err
 	}
@@ -482,12 +501,12 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		return err
 	}
 
-	floorPlan, err := floor.New(floor.Options{DB: database, Orders: orders, OnChange: events.Notify})
+	floorPlan, err := floor.New(floor.Options{DB: database, Orders: orders, OnChange: events.Notify, Clock: venueClock})
 	if err != nil {
 		return err
 	}
 
-	shifts, err := svcshift.New(svcshift.Options{DB: database, Log: log, Prints: prints, OnChange: events.Notify})
+	shifts, err := svcshift.New(svcshift.Options{DB: database, Log: log, Prints: prints, OnChange: events.Notify, Clock: venueClock})
 	if err != nil {
 		return err
 	}
@@ -500,7 +519,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	var srv *api.Server
 	// What the venue says of its own health, to a relay that asks for it
 	// (ADR-361): read from its records, never from its printers.
-	venueHealth, err := health.New(health.Options{DB: database, Backups: backups})
+	venueHealth, err := health.New(health.Options{DB: database, Backups: backups, Now: venueClock.Now})
 	if err != nil {
 		return err
 	}
@@ -533,6 +552,11 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 			return err
 		},
 		Apply: func(ctx context.Context, p cloud.Pairing) (bool, error) {
+			// A moved clock takes no relay while it runs either; the
+			// pairing is kept, and the next start refuses it (ADR-538).
+			if moved {
+				return false, fmt.Errorf("%w: a pairing to mez Cloud is not put to use on a moved clock", errMovedClockOutside)
+			}
 			return link.apply(ctx, p, func(p cloud.Pairing) (*tunnel.Client, error) { return dial(p.Relay.URL, p.Relay.Key, true) })
 		},
 	})
@@ -557,7 +581,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		return err
 	}
 
-	guestCodes, err := tablecodes.New(database, nil, nil)
+	guestCodes, err := tablecodes.New(database, venueClock.Now, nil)
 	if err != nil {
 		return err
 	}
@@ -579,7 +603,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 			notices = n
 		}
 		online, err := charges.New(charges.Options{
-			DB: database, Orders: orders, Log: log, OnChange: events.Notify, Notices: notices,
+			DB: database, Orders: orders, Log: log, OnChange: events.Notify, Notices: notices, Clock: venueClock,
 			Gateways: func(context.Context, int64) (gateway.Gateway, error) { return provider, nil },
 		})
 		if err != nil {
@@ -602,6 +626,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	arrived := &arrivalSlot{}
 
 	srv = api.New(cfg, log, build,
+		api.WithClock(venueClock.Now),
 		api.WithStatic(bundles),
 		api.WithDBCheck(dbhealth.Check(database)),
 		api.WithVenue(venueAtStart(ctx, database, log)),

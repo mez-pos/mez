@@ -20,7 +20,10 @@ map them to status codes. Never `panic` in request paths.
 
 **Time.** Inject a clock (`type Clock interface{ Now() time.Time }`) into domain
 code. Never call `time.Now()` inside `internal/domain`. Store UTC, render in the
-venue's timezone.
+venue's timezone. A service takes its clock as an option and `cmd/mez` gives
+it the venue's, so a sim build can move it (ADR-538); a new service that falls
+back to `time.Now` with nothing passed in is wired with the venue's clock in
+`cmd/mez`, or the simulation's days do not reach it.
 
 **Concurrency.** Goroutines are owned by a struct with a `Close()`. No naked
 `go func()` in handlers. Every long-running loop selects on `ctx.Done()`.

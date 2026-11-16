@@ -60,11 +60,13 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
   (a `Clock` interface or a `Now` option, nil for the PC's), and
   `cmd/mez/main.go` builds them all with the default; no SQL reads the
   wall clock, so one clock handed down from `cmd/mez` is the whole change.
-  - [ ] **1a - The movable clock, ADR first.** ADR-538 (recommended: a
+  - [x] **1a - The movable clock, ADR first.** ADR-538 (recommended: a
     `devclock` build tag that `make build`, `make dist`, the release
-    workflow and the installer never set; the binary built with it takes
-    `-dev-clock-file`, a file of seconds ahead of the PC's clock re-read at
-    most every 100 ms, refuses to start unless `-listen-addr` is loopback,
+    workflow and the installer never set; the binary built with it reads
+    `MEZ_DEV_CLOCK_FILE` (an environment variable, not a flag, so that
+    `setup`, `pair` and the server agree), a file of seconds ahead of the
+    PC's clock re-read at most every 100 ms, refuses to start unless
+    `-listen-addr` is loopback,
     refuses an offset smaller than the last one read, and reports its
     version with `+devclock` in the start-up log and `/api/v1/health`, so
     a sim binary cannot pass for a release). One

@@ -63,33 +63,40 @@ list below.
 
 ## Last completed task
 
-**The end-to-end audit**, 2026-11-16 (ADR-537), at the owner's word. The
-setup wizard walked from an empty directory; a venue configured in the back
-office; five trading days driven through the server on five devices (two
-shifts in a day, past midnight, across 04:00, across 1 April) with every
-order, Z-report, sales report and accountant's file checked against a count
-the test kept itself; five tax set-ups; the paper read off stand-in
-printers; an upgrade from the build the venue runs; 30 simulated days and
-26 hard kills; hand walks of the till, kitchen display, guest app and back
-office, in two rounds (the first cut short by a usage limit; what neither
-reached is listed at the foot of the audit's second round). A backup, once
-set, restores the venue less its last 30 seconds, and then gives the lost
-sales' invoice numbers out again (EO-14: ADR-342's decision, not built).
-The scripts are on the
-developer's PC at `D:\tmp\mez-e2e`, not in the repository yet (Task 1).
-Nothing in the product was changed by the audit. Before it, **ADR-536**:
-v0.2.0-beta.4 drafted.
+**Phase 20 Task 1a - The movable clock**, 2026-11-16 (ADR-538). A sim
+build, `make sim-build` (`bin/mez-sim`, the `devclock` tag that no release
+recipe sets), runs on the PC's clock moved by the seconds in the file
+`MEZ_DEV_CLOCK_FILE` names: every command reads it (`setup`, `pair`,
+`unlock`, `reset-pin`, `table-codes`, the server), re-read every 100 ms,
+never back (a smaller offset is refused and logged once), the server refused
+unless it listens on a loopback address and has no relay, pairing or
+payment gateway (a review found the relay reached past the loopback
+fence), not named on the network, the version `+devclock`. One clock from
+`cmd/mez` to the API, sign-in, the print queue and every service the
+overlay patched; the backup, mez Cloud and the tunnel stay on the PC's
+clock. Tests: the clock in `internal/devclock`; in `cmd/mez`, `go list
+-deps` with a release's tags, a walk of every Go file's build constraint,
+the release recipes and the Makefile read for the tag, a release ignoring
+the variable, and the sim build's own (`make vet` and `make test` run them
+with the tag); each fence broken on purpose once and caught. Smoked on
+the real binaries: a venue set up on the 20th, its pairing code good, a
+shift and orders on the moved day, a day's jump, a move back refused, a
+wildcard address refused, the release build on 0.0.0.0 unmoved. The
+overlay at `D:\tmp\mez-e2e` is not needed for a new build; it is retired
+by 1d. Before it, **the end-to-end audit** (ADR-537), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1a**: the movable clock, ADR-538 first. Task 1 is split in
-four (2026-11-16): 1a the clock as a `devclock` build tag, one clock from
-`cmd/mez` to every service; 1b the client and its books in
-`build/dev/sim/`; 1c Monday, the days after and `make sim`, with the
-audit's open findings in `known.json`; 1d the profiles, probes, upgrade
-test and the lab maker. The harness to bring in is at `D:\tmp\mez-e2e`
-(`tools/sim/`, `tools/printers.mjs`, `tools/lab.mjs`; the overlay's file
-list is `tools/make_overlay.py`).
+**Phase 20 Task 1b**: the client and its books in `build/dev/sim/`, Node
+with no dependencies, and a venue maker that needs no browser (`mez-sim
+setup`, `pair` and the server on a free loopback port with its clock file;
+`MEZ_DEV_CLOCK_FILE` is set for every one of them, or `mez pair`'s code is
+out of date to the server). Then 1c (Monday, the days after, `make sim`
+with the audit's open findings in `known.json`) and 1d (the profiles,
+probes, upgrade test and the lab maker). The harness to bring in is at
+`D:\tmp\mez-e2e` (`tools/sim/`, `tools/printers.mjs`, `tools/lab.mjs`).
+A staff session lasts 12 hours of the venue's clock: a script signs in
+again after a jump.
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on

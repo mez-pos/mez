@@ -109,6 +109,11 @@ func runSetup(args []string, stdout io.Writer) error {
 
 	ctx := context.Background()
 	log := logging.Bootstrap()
+	// A sim build's moved clock, if it has one (ADR-538).
+	now, err := openClock(log, "")
+	if err != nil {
+		return err
+	}
 	// Made here rather than by db.Open so that it is restricted before the
 	// database is in it (ADR-259): the venue's data is for the account
 	// running setup and the administrators, not every user on the computer.
@@ -128,12 +133,12 @@ func runSetup(args []string, stdout io.Writer) error {
 	if err := database.Migrate(ctx); err != nil {
 		return err
 	}
-	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log})
+	devices, err := auth.NewDevices(auth.DevicesOptions{DB: database, Log: log, Now: now.Now})
 	if err != nil {
 		return err
 	}
 
-	res, err := setUp(ctx, database, devices, opts, time.Now())
+	res, err := setUp(ctx, database, devices, opts, now.Now())
 	if err != nil {
 		return err
 	}
