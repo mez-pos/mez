@@ -85,16 +85,16 @@ it, **Task 1b**, the client and its books (ADR-539), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1d**: the rest of the harness, from `D:\tmp\mez-e2e\tools`:
-the five tax profiles into `make sim` (`profiles.mjs`), the probes
-(`probes.mjs`: thirty sales at one instant, long bills), the upgrade test
-(`upgrade.mjs`, from a release binary named by path), the lab maker and the
-browser driver for hand walks (`lab.mjs`, `do.mjs`; Chromium and
-playwright-core found or named by a flag), the walkers' brief
-(`LAB-GUIDE.md`), the API cheat sheet in or out with the reason, the
-"until Task 1" lines of the audit and ADR-537 answered, the overlay retired.
-More than a session: split it first (the profiles and probes into the run;
-the upgrade test; the lab maker, driver and brief).
+**Phase 20 Task 1d1**: the tax profiles and the probes, in `make sim`
+(1d is split in three, 2026-11-16: 1d1 the run's pieces, 1d2 the upgrade
+test, 1d3 the hand walks). Port `D:\tmp\mez-e2e\tools\sim\profiles.mjs`
+onto `lib.mjs` and `pos.mjs` (it has its own small client and fixed
+ports; five venues from `mez setup -demo-menu`, one per profile), teach
+`audit` the tax by rate when tax is inside the price (the README's first
+gap), and port `probes.mjs` to run on the venue after the days. Each a
+stage of `sim.mjs`, alone too; the audit's findings from them listed in
+`known.json` (EC-2 to Task 3, EC-7 to Task 5, ES-1 to Task 28); the time
+measured again in the README.
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on

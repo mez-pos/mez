@@ -103,6 +103,45 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
     path of the developer's PC), and the walkers' brief beside them; the
     API cheat sheet brought in or left out, with the reason. The audit's
     and ADR-537's "until Task 1" lines answered, and the overlay retired.
+    Split in three (2026-11-16): about 1,000 lines of scripts in three
+    pieces that share nothing but the client, each with its own problem to
+    solve: the profiles keep their own small client and five demo-menu
+    venues, and need the inclusive-tax check by rate that `audit` lacks
+    (the README's first gap); the upgrade test needs a release binary and
+    leans on `dbcheck.py` (Python, which nothing else needs); the hand
+    walks load playwright-core and Chromium from the developer's own
+    folders and make labs from snapshots. The run's pieces go first.
+    - [ ] **1d1 - The tax profiles and the probes, in `make sim`.**
+      `profiles.mjs` onto `lib.mjs` and `pos.mjs`: GST with tax inside
+      the price, the composition scheme, UK VAT, US sales tax and no tax,
+      each a venue from `mez setup -demo-menu` with its profile, a short
+      day with discounts, voids and credit notes, every order through
+      `audit` and the close through `checkZ`. `audit` learns the tax by
+      rate when tax is inside the price, and the README's gap closes.
+      `probes.mjs` (thirty sales at one instant, a long bill, a bill that
+      comes to nothing, cash on the half rupee) runs on the venue after
+      the days. Each is a stage of `make sim` (and runs alone); their
+      findings the audit has go in `known.json` (EC-2 to Task 3, EC-7 to
+      Task 5, ES-1 to Task 28); the run's time measured again.
+    - [ ] **1d2 - The upgrade test.** `upgrade.mjs --from <a release
+      binary>`: a venue made and traded on the old binary, the sim build
+      started on the same data mid-shift, every bill the same money after
+      as before, the shift closed and its Z-report held to the books.
+      `make sim-upgrade FROM=<path>`, not in `make sim` (no old binary in
+      a clone). What `dbcheck.py` holds is checked through the API or by
+      a Node script on a copy of the database, or left out with the
+      reason; no Python. EO-1 and EO-2 are listed for Tasks 8 and 9.
+    - [ ] **1d3 - The hand walks.** The lab maker (a lab from a venue
+      folder `sim.mjs --dir` kept, at a time given, on its own ports and
+      printer set), the browser driver (`pw.mjs`, `do.mjs`: Chromium and
+      playwright-core found, or named by a flag or an environment
+      variable, never a path of the developer's PC; none in the repository's
+      dependencies), and the walkers' brief (`LAB-GUIDE.md`) beside them.
+      The API cheat sheet brought in or left out, with the reason; the
+      audit's one-off scripts (`patch*.py`, `apply537.py`, `wizard*.mjs`)
+      left out, with the reason. The audit's line 88 and ADR-537's "until
+      Task 1" answered by a new ADR, the overlay retired, and
+      `D:\tmp\mez-e2e` no longer needed to re-run the audit.
 
 ### Tax documents and money
 
