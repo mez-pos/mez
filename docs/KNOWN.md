@@ -56,10 +56,25 @@
   - **Not tested by the audit**: the Android app, the installer and the
     service, Docker and Linux, anything over the internet, online payment,
     a real printer, drawer or card machine, a power cut, a screen reader,
-    the mirror. **Walked only in part** when the document was written:
-    backup and restore, the till's corrections and close of day in the UI,
-    the back office beyond the dashboard and the menu editor, the guest app
-    after the cart.
+    the mirror. **Not walked by either round**: the audit's "Still not
+    walked after both rounds".
+  - **From the second round.** EO-14 (P1): after a restore the invoice
+    numbers of the sales lost since the last send are issued again
+    (ADR-342, decided and not built). EO-15 to EO-18: a restored venue is
+    not backing up; a restore prints again what had printed; one damaged
+    file fails a restore; a failing backup shows on one screen and health
+    says ok. EO-20: twenty wrong table codes shut one address out. ET-18:
+    Close the day has no last question. ET-19: no till screen for cash in
+    or out. ET-20: the percentage pad fills from the right (TILL-25).
+    ET-21: the "says paid" pill outlives its bill. EG-6: two tabs place
+    one cart twice. EG-7: a paid guest reads "Nothing is on this table's
+    bill yet". EB-12 to EB-19: a corrected Z-report is not marked, a
+    Z-report and the Sales report differ by the 04:00 rule unexplained, a
+    range over a year fails raw, a timed PIN lock is unseen in Staff, the
+    accountant's files, stock below zero. **Left out**: table codes
+    printed without mez Cloud; a price that includes tax by item.
+    **Withdrawn or eased by it**: EG-4 and EB-11 are not faults; EC-4 and
+    EC-5 are the API's only (P3), the till handles both.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
   canvas and night grounds behind the screens, the bars following the page.
   **Not seen:** built and unit-tested only, never on a tablet or the

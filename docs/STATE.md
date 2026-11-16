@@ -17,7 +17,7 @@ it: a credit note refused on any cash bill rounded down (EC-1) and one that
 splits GST unevenly (EC-2), a choice below zero that cannot be sold (EC-3),
 an old binary that starts on a newer database and no copy before a
 migration (EO-1, EO-2), thirteen reachable advisories (EO-4), and the
-till's traps (200 keyed for a 200 rupee note is 2.00, ET-2). 41 tasks.
+till's traps (200 keyed for a 200 rupee note is 2.00, ET-2). 50 tasks.
 
 Before it, **Phase 19 - An instrument, not a menu**, `docs/phases/phase-19.md`,
 opened 2026-11-03 (ADR-425), **done 2026-11-11** (ADR-531): the second
@@ -71,10 +71,11 @@ order, Z-report, sales report and accountant's file checked against a count
 the test kept itself; five tax set-ups; the paper read off stand-in
 printers; an upgrade from the build the venue runs; 30 simulated days and
 26 hard kills; hand walks of the till, kitchen display, guest app and back
-office. **A second round of walks was still running when the document was
-written** (backup and restore, the till's corrections and close in the UI,
-the back office's remaining pages, the guest app after the cart, security
-probes): Task 1 finishes what did not arrive. The scripts are on the
+office, in two rounds (the first cut short by a usage limit; what neither
+reached is listed at the foot of the audit's second round). A backup, once
+set, restores the venue less its last 30 seconds, and then gives the lost
+sales' invoice numbers out again (EO-14: ADR-342's decision, not built).
+The scripts are on the
 developer's PC at `D:\tmp\mez-e2e`, not in the repository yet (Task 1).
 Nothing in the product was changed by the audit. Before it, **ADR-536**:
 v0.2.0-beta.4 drafted.
@@ -82,12 +83,13 @@ v0.2.0-beta.4 drafted.
 ## Next task
 
 **Phase 20 Task 1**: the audit's simulation into the repository, with a
-movable clock as a real dev-only option, and the second round finished.
+movable clock as a real dev-only option.
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on
-it since 2026-11-06, and whether "Taxable value" may carry an exempt line
-(Task 7). **Do not publish v0.2.0-beta.4 as the build to trade on** before
+it since 2026-11-06, whether "Taxable value" may carry an exempt line
+(Task 7), and ADR-342's question (invoice numbers skipped ahead after a
+restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on** before
 Tasks 2, 3, 8, 9 and 10: it carries EC-1, EC-2, EO-1, EO-2 and EO-4.
 
 **Waiting at the owner's word, from ADR-532's search:** TILL-51, a bill
@@ -408,4 +410,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 41 tasks, none started)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks, none started)

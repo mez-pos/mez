@@ -51,12 +51,7 @@ Task 1 brings them in.
   dev-only option (a build tag or a flag refused outside loopback, ADR
   first) in place of the overlay. No path of the developer's PC in it.
   `make sim` runs Monday and the multi-day run against a scratch venue and
-  fails on any finding. **Also finish the second round** if any of it did
-  not arrive in time for the audit document (backup and restore, the
-  till's corrections and close in the UI, the back office's remaining
-  pages, the guest app after the cart, security probes): its findings go
-  into the audit document and into the tasks below, or new ones at the
-  foot.
+  fails on any finding.
 
 ### Tax documents and money
 
@@ -69,7 +64,8 @@ Task 1 brings them in.
   its own row in the Tally voucher). The owner asks their accountant; the
   ADR records the answer. Domain tests for rounded down, rounded up, part,
   full, two credits in a row, a credit after a payment void; the audit's
-  S12 and the soak's 21 refusals run clean.
+  S12 and the soak's 21 refusals run clean. The till's words for a refusal
+  that is left say what the cashier can do (ET-17).
 - [ ] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
   amount credit works out each rate's tax once and halves it (the odd
   paisa handled the way an invoice's is), not each component scaled on its
@@ -113,8 +109,8 @@ Task 1 brings them in.
 - [ ] **Task 11 - One server to a data directory (EO-5).** A lock held for
   the life of the process; a second start says who holds it. `running.md`'s
   "address already in use" advice rewritten.
-- [ ] **Task 12 - A backup the owner cannot miss (EO-3).** After the
-  second round's backup findings are in: the wizard's printer step is
+- [ ] **Task 12 - A backup the owner cannot miss (EO-3).** The wizard's
+  printer step is
   followed by a backup step (a folder on another disk or a USB stick, with
   a test write), the dashboard's warning says how many days of sales are
   at risk, and the till's close of day names it once. ADR for where the
@@ -140,11 +136,11 @@ Task 1 brings them in.
   the till says to charge a card; it lists only those who may approve,
   nobody preselected, and its pad fits 1366x768 (TBS-21 and TILL-26 close
   with it).
-- [ ] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5).**
-  A sale after the count is refused as "the drawer is counted: finish the
-  close or ask a manager", and the till says so; a counter sale settled
-  again after a payment void closes itself. TILL-51's write-off stays the
-  owner's.
+- [ ] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5,
+  both P3 since the second round).** The server answers a sale after the
+  count with `drawer_counted` and words to match the till's own screen; a
+  counter sale settled again after a payment void closes in the server, not
+  only because the till asks. TILL-51's write-off stays the owner's.
 - [ ] **Task 18 - Before the shift, after a lock, on an idle tablet (ET-3,
   ET-4, ET-11).** Bills and Tables can be read with no shift open; a
   waiter's tablet goes to its tables when the shift opens; ADR on whether
@@ -235,11 +231,67 @@ Task 1 brings them in.
 - [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
   return asks for them, from the tax register's rows.
 
+### From the second round (numbered after the first forty-one)
+
+- [ ] **Task 42 - After a restore (EO-14 to EO-17, EO-19).** ADR-342's
+  decision, built: a restore skips the invoice and credit series ahead by a
+  margin and records the gap, the back office says the venue was restored
+  and from what time until the owner has read it, and the Z-report of the
+  shift that was open says so. The accountant's word first, as ADR-342
+  asked. A job older than the restore is not printed by itself: it waits in
+  the queue as "from before the restore" for someone to print or let go. A
+  damaged generation is refused with the older ones listed and how to pick
+  one. The restore keeps the backup's destination, or says in the back
+  office that it is off.
+- [ ] **Task 43 - A backup that says when it fails (EO-18).** A backup check
+  in `/api/v1/health`; the failure in words an owner can act on ("the
+  backup's folder is not there: is the drive plugged in?"); the till's
+  close of day names a backup that has failed for a day; the Backup page
+  warns when the folder is on the data's own disk and asks before it makes
+  a folder that was not there.
+- [ ] **Task 44 - Guessing a table's code, and one cart twice (EO-20,
+  EG-6).** The limit on wrong codes counts by address and code prefix, or
+  by the relay's forwarded client when the relay is the caller, so one
+  guesser cannot shut a room out; a cart carries one idempotency key across
+  the tabs of a phone.
+- [ ] **Task 45 - The close of day on the till (ET-18, ET-19, ET-22).** A
+  last question before the close that names every open table, joined ones
+  and paid-not-closed ones too; cash in and cash out as a screen, with the
+  approval sheet; the reconcile card shows how expected was reached (float,
+  in, out, cash sales, cash tips); the screen's words and the paper's
+  agree.
+- [ ] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's
+  decision: 10 is ten per cent; the approval sheet says what is being
+  approved and for how much. TILL-25 closes.
+- [ ] **Task 47 - The guest after paying, and the till's notices (EG-7,
+  EG-8, ET-21, ET-23).** "Paid, thank you" with the receipt; "served" in
+  tracking; banners shown once; the "says paid" pill goes when its bill is
+  paid; Decline stays armed long enough; two phones at one table are told
+  apart.
+- [ ] **Task 48 - Z-reports and reports, read by an owner and an accountant
+  (EB-12, EB-13, EB-14, EB-16).** A corrected report says it was replaced
+  and by which, a correction says what changed, and a screen issues one;
+  the 04:00 rule on the Z-report where a shift crossed it; a range over a
+  year stopped at the picker; the tax register's invoice value once per
+  invoice and a month's file; the Tally file in a shape Tally imports, or
+  renamed for what it is.
+- [ ] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A
+  timed lock shown and cleared in Staff; stock below zero says "sold more
+  than was received"; Receive takes a cost; one count of low and out; the
+  small ones in EB-19.
+- [ ] **Task 50 - Table codes without mez Cloud, and prices that include
+  tax by item.** ADR for each. A venue with no public address prints codes
+  that open the PC's own address on its Wi-Fi (`mez.local` or the number),
+  and says they work only inside. An item or a tax class may be marked
+  "price includes tax" in a venue that adds tax on top, for goods sold at
+  an MRP: the accountant's word first.
+
 ### Close
 
-- [ ] **Task 41 - The audit, again.** `make sim`, the hand walks at the
-  venue's sizes, the soak, the kills, the upgrade from the build the venue
-  runs. What is still open goes to `KNOWN.md`; `v0.2.0-beta.5` is cut at
+- [ ] **Task 41 - The audit, again (after Task 50).** `make sim`, the hand
+  walks at the venue's sizes (first what neither round reached: the
+  audit's "Still not walked after both rounds"), the soak, the kills, a
+  restore, the upgrade from the build the venue runs. What is still open goes to `KNOWN.md`; `v0.2.0-beta.5` is cut at
   the owner's word.
 
 ## Done when
