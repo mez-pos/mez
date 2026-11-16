@@ -10,6 +10,56 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The end-to-end audit of 2026-11-16** (ADR-537,
+  `docs/e2e-audit-2026-11-16.md`; fixes are Phase 20). **Broken, not
+  mended**, each with its evidence and cause in the audit under its ID:
+  - **Tax documents.** EC-1 (P1): no credit note, in part or in full, on a
+    bill whose cash was rounded down: the entry further down, "A full
+    credit note on a bill rounded down in cash is refused", is wider than
+    it says, and its sentence "A part credit under what was paid goes
+    through" is wrong. EC-2 (P1): an amount credit note's CGST is not its
+    SGST, by 1 to 3 paise, on the paper, in the tax register and in the
+    Tally file. EC-16 (P3): "Taxable value" on an invoice includes an
+    exempt line's value.
+  - **The menu.** EC-3 (P1): a choice priced below zero is taken by the
+    import and the editor, shown on Choices, left out of the till's menu
+    and refused when rung (ADR-257's "noted and not changed", now seen at
+    the till).
+  - **The data.** EO-1 (P1): an older binary starts on a newer database.
+    EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
+    advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
+    directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
+  - **The shift and the Z-report.** EC-4: sales after the drawer count are
+    refused as "no shift is open". EC-5: a counter sale paid again after a
+    payment void stays reopened. EC-6: cash rounding and money taken on
+    open bills are one line, "Paid for other shifts". EC-7: cash on an
+    exact 50 paise rounds to the even rupee. EC-9: a cash-out of any size
+    is taken.
+  - **The till.** ET-1: a card tip over the ceiling is refused only after
+    the card step. ET-2: 200 keyed for a 200 rupee note is 2.00. ET-3: an
+    idle waiter's tablet lands on a takeaway order when the shift opens.
+    ET-4: nothing can be read before a shift opens. ET-5 to ET-16 in the
+    audit.
+  - **The kitchen, the guest, the back office.** EK-1: a station cannot
+    take a ticket off the pass without an expo. EG-1: guest search looks
+    only inside the chosen category. EB-1: the browser's Back drops a
+    draft. EB-2: a cashier gets into the back office's dashboard. The rest
+    by ID in the audit.
+  - **Setup.** ES-1: a GST venue is made with no tax class. ES-2: a GSTIN's
+    check digit is not checked. ES-5, ES-6: no `mez version` or `mez help`;
+    `config.toml` refuses a Windows path as written.
+  - **Left out, and asked for** (the audit's "gaps"): the venue's address
+    and phone as fields; stock that warns or sells out at zero (EC-8); an
+    egg mark; cash handed over and change on the receipt; service and
+    packing charge; a buyer's GSTIN; a guest's note; joining two occupied
+    tables; a word when a new version is out.
+  - **Not tested by the audit**: the Android app, the installer and the
+    service, Docker and Linux, anything over the internet, online payment,
+    a real printer, drawer or card machine, a power cut, a screen reader,
+    the mirror. **Walked only in part** when the document was written:
+    backup and restore, the till's corrections and close of day in the UI,
+    the back office beyond the dashboard and the menu editor, the guest app
+    after the cart.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
   canvas and night grounds behind the screens, the bars following the page.
   **Not seen:** built and unit-tested only, never on a tablet or the

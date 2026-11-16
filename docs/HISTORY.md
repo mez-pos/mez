@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**v0.2.0-beta.4 drafted**, 2026-11-12 (ADR-536), at the owner's word:
+`main` pushed (145 commits, all of Phase 19 and its fixes), the tablet
+app's key set in the release workflow's secrets, and the first release
+carrying the signed app. `v0.2.0-beta.3` stopped at the app's signer check
+(build-tools 37's new wording, fixed in the Makefile) and stays as tagged,
+with no release. beta.4's draft has every file, checked against its
+checksums, and short notes for owners. **The owner's, before it is public:**
+make the image's package public (anonymous pulls are refused), install the
+installer at the venue as `releasing.md` asks, then **Publish**. Before it,
+**ADR-535**: the tablet app's own window in the second language.
+**Since 15d2a, paper changes unasked** for a venue already paired or with
+`public_url`: the e-bill's QR in place of the barcode.
+
 **Out of phase: the tablet app in the second language**, 2026-11-12
 (ADR-535), at the owner's question. Every screen in the app took Phase 19
 from the PC, and its own pages took Task 2a; its native window, WebView

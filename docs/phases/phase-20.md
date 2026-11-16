@@ -1,0 +1,250 @@
+# Phase 20 - Ready to be left alone at a cafe
+
+## Goal
+Everything the end-to-end audit of 2026-11-16 found is fixed, decided or
+written down as left out, and the audit run again comes back clean: no P1,
+no P2 that costs a cashier money or an owner their data. Then a beta the
+venue can trade on without the developer in the room. The audit, with every
+finding's evidence and cause, is `docs/e2e-audit-2026-11-16.md` (ADR-537).
+Read the entry a task names there, and nothing else of it.
+
+## Depends on
+ADR-537 (the audit and how it was run). ADR-083 (a refund on an invoiced
+bill is a credit note), ADR-377 and ADR-482 (cash rounding, and the credit
+note on a rounded bill that waited on a decision), ADR-257 (the negative
+choice, "noted and not changed"), ADR-261 (the tip ceiling), ADR-384 (open
+orders carried over a close), ADR-385 (the trading day), ADR-431 (daily
+order numbers). The invariants in `CLAUDE.md`: this phase changes how some
+money is rounded and credited, so `docs/02-domain.md` is read first by
+every task in "Tax documents and money".
+
+## Where the code lives
+`internal/domain/order` (credit plan, settle, totals), `internal/domain/money`
+(rounding), `internal/domain/zreport`, `internal/service/order`,
+`internal/service/shift`, `internal/service/firstrun`, `internal/db`
+(migrate), `internal/backup`, `cmd/mez`, and the three apps under `web/`.
+The audit's scripts are on the developer's PC at `D:\tmp\mez-e2e` until
+Task 1 brings them in.
+
+## What stays true
+- **Correct before convenient.** No task here loosens a check that the
+  audit showed holding: one invoice per bill, gapless numbers, a blind
+  count, an approval by someone else, a frozen invoiced bill.
+- **A change to money has a test in the same task**, table-driven, in
+  `internal/domain`, and the audit's own check for it is run again.
+- **Each fix is seen**: in a browser at the venue's sizes for a screen, on
+  the stand-in printer for paper, in the simulation for a number.
+- **A decision that is the owner's or their accountant's is asked, not
+  taken**: Tasks 2, 4, 5, 13, 15, 18 and 35 each open with an ADR that says
+  what is recommended and why, and wait if the answer changes a tax
+  document.
+
+## Tasks
+
+### Prove it again
+
+- [ ] **Task 1 - The audit's simulation, in the repository.** `build/dev/sim`
+  (or `web/scripts`, wherever a Node script with no dependencies sits best):
+  the client, the order audit, the ledger and the Z-report check, the
+  scripted Monday, the multi-day run, the tax profiles, the upgrade test,
+  the stand-in printers, the lab maker. A movable clock as a real,
+  dev-only option (a build tag or a flag refused outside loopback, ADR
+  first) in place of the overlay. No path of the developer's PC in it.
+  `make sim` runs Monday and the multi-day run against a scratch venue and
+  fails on any finding. **Also finish the second round** if any of it did
+  not arrive in time for the audit document (backup and restore, the
+  till's corrections and close in the UI, the back office's remaining
+  pages, the guest app after the cart, security probes): its findings go
+  into the audit document and into the tasks below, or new ones at the
+  foot.
+
+### Tax documents and money
+
+- [ ] **Task 2 - A credit note on a bill rounded in cash (EC-1, P1).** The
+  decision ADR-482 waited on, now forced by the audit: a part credit is
+  refused too. Recommended: what the guest is owed back is worked out
+  without the bill's round-off, so a part credit refunds its own total;
+  a credit that takes the bill to nothing refunds what was paid, and the
+  round-off is booked back on the credit note (its own line on the paper,
+  its own row in the Tally voucher). The owner asks their accountant; the
+  ADR records the answer. Domain tests for rounded down, rounded up, part,
+  full, two credits in a row, a credit after a payment void; the audit's
+  S12 and the soak's 21 refusals run clean.
+- [ ] **Task 3 - CGST equals SGST on every credit note (EC-2, P1).** An
+  amount credit works out each rate's tax once and halves it (the odd
+  paisa handled the way an invoice's is), not each component scaled on its
+  own. Tests over the audit's eight amounts; the tax register and Tally
+  file for a credit note checked.
+- [ ] **Task 4 - A choice that takes money off (EC-3, EB-5, P1).** ADR
+  first: either the projection lets a choice be below zero as long as the
+  line is not (recommended, since the import, the editor and the hint all
+  promise it), or the editor and the import refuse it. Whichever: the
+  till's menu and the back office agree, and a choice already saved below
+  zero is handled by a migration or shown as unsellable with a reason.
+- [ ] **Task 5 - Cash on the half rupee (EC-7).** ADR: cash rounding takes
+  its own rule (half up, the practice in India) as a venue setting beside
+  the step, banker's rounding staying everywhere else. The order keeps the
+  rule it opened under, as it keeps the step.
+- [ ] **Task 6 - The Z-report says where the difference came from (EC-6).**
+  "Cash rounding" and "Taken on bills still open" (and "Taken earlier on
+  bills invoiced now") as their own lines in the report, on the paper and
+  in the sales file; "Paid for other shifts" goes. A correction recomputes
+  them.
+- [ ] **Task 7 - The accountant's files (EC-14, EC-16).** Names where the
+  sales file has staff numbers; the tax register in invoice-number order;
+  the owner's accountant asked whether "Taxable value" may carry an exempt
+  line, and the invoice changed if not.
+
+### The data survives
+
+- [ ] **Task 8 - An old binary refuses a newer database (EO-1, P1).** At
+  start, a database whose version is above the newest migration the binary
+  carries is refused in a sentence an owner can act on. Test with a
+  doctored version table.
+- [ ] **Task 9 - A copy before migrating, and words when one fails (EO-2,
+  P1).** Before any migration is applied to a database that has a venue,
+  the database is copied beside itself (named by version and date; the
+  last three kept), and a failure says what was not changed and how to go
+  back. `deploy.md`'s Upgrading follows.
+- [ ] **Task 10 - Thirteen advisories (EO-4, P1).** The toolchain to the
+  current patch release, `golang.org/x/net` to its fix, `govulncheck`
+  clean, and `govulncheck` in `make check` or CI so it cannot rot again.
+  Tests on Windows before and after (Litestream stays at v0.5.15).
+- [ ] **Task 11 - One server to a data directory (EO-5).** A lock held for
+  the life of the process; a second start says who holds it. `running.md`'s
+  "address already in use" advice rewritten.
+- [ ] **Task 12 - A backup the owner cannot miss (EO-3).** After the
+  second round's backup findings are in: the wizard's printer step is
+  followed by a backup step (a folder on another disk or a USB stick, with
+  a test write), the dashboard's warning says how many days of sales are
+  at risk, and the till's close of day names it once. ADR for where the
+  line is between nagging and blocking.
+- [ ] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
+  write connection, measured against the soak's latencies, or the reason
+  to stay at NORMAL written down with what an owner loses.
+- [ ] **Task 14 - Range reports that do not slow with history (EO-9).**
+  Measure first with the soak's venue; then a per-day rollup written at
+  the close, or an index, whichever the profile says. A year's report
+  under two seconds on the developer's PC.
+
+### The till
+
+- [ ] **Task 15 - Cash keyed as a cashier keys it (ET-2, ET-9).** ADR:
+  whole rupees by default on the cash pad with a decimal key for paise (or
+  the right-shift kept and a guard that asks before taking a "part
+  payment" under a tenth of the bill). The amount box takes the keyboard
+  the moment the pay screen opens on a PC; Enter completes. TILL-25, the
+  same habit on a percentage discount, is settled by the same decision.
+- [ ] **Task 16 - An approval is checked when it is given (ET-1, ET-8).**
+  The approval sheet checks the PIN and the permission at Approve, before
+  the till says to charge a card; it lists only those who may approve,
+  nobody preselected, and its pad fits 1366x768 (TBS-21 and TILL-26 close
+  with it).
+- [ ] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5).**
+  A sale after the count is refused as "the drawer is counted: finish the
+  close or ask a manager", and the till says so; a counter sale settled
+  again after a payment void closes itself. TILL-51's write-off stays the
+  owner's.
+- [ ] **Task 18 - Before the shift, after a lock, on an idle tablet (ET-3,
+  ET-4, ET-11).** Bills and Tables can be read with no shift open; a
+  waiter's tablet goes to its tables when the shift opens; ADR on whether
+  Lock clears the ticket in front or the next person is told whose it is.
+- [ ] **Task 19 - The order rail (ET-5, ET-6, ET-7, ET-10).** The same dish
+  tapped again raises the line's quantity while it is unsent and its
+  choices are the same; the rail follows the line just rung; a line
+  removed before anything was sent folds to one quiet row with Undo; a
+  tile whose choices have defaults shows that it can be held.
+- [ ] **Task 20 - The till's small ones (ET-12, ET-14 to ET-16).** The
+  split's pay button in view on the tablet; the labels that do not fit;
+  one word for joining tables; the rounding row before payment; a word
+  when a course is fired.
+- [ ] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
+  at an occupied or joined table is refused unless asked for on purpose;
+  a table opened from a phone asks staff for its covers on acceptance.
+
+### The kitchen
+
+- [ ] **Task 22 - The pass without an expo (EK-1).** A station's board can
+  mark its own ticket served when the venue has no expo screen paired (or
+  a setting), and the rail shows the oldest first.
+- [ ] **Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5).** Boxed
+  and larger than a choice on the board, kept on the pass rail and in Done
+  today; marked on the till's dialog and rail; marked in the guest's cart.
+- [ ] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
+  a denser card at 1024 and 1366 so four columns are not half empty; the
+  Undo by the ticket it undoes.
+- [ ] **Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17).** The
+  course's name on paper; a table move flagged CHANGED at once and printed
+  as a slip; a late mark on a ticket printed after an outage and REPEAT on
+  one printed twice; the expo's keys.
+
+### The guest
+
+- [ ] **Task 26 - Search, the cart's total, a stale "closed" (EG-1, EG-3,
+  EG-4).** Search looks at the whole menu or says "in this category"; the
+  cart shows tax and what will be owed when tax is added on top; the menu
+  learns that ordering has opened without a reload. Inside the 60 KB
+  budget.
+- [ ] **Task 27 - A note from the guest (EG-2).** A short note on a dish
+  (and the order), to the kitchen ticket as a typed note goes. Length and
+  characters limited; the budget holds.
+
+### The back office and setup
+
+- [ ] **Task 28 - The venue's address, a tax class and a true GSTIN (ES-1,
+  ES-2, and the address gap).** Address lines, phone and email as fields
+  in the wizard and in Settings, printed on invoices in the seller's block
+  and carried in the invoice's snapshot; the wizard makes the profile's
+  usual tax class; the GSTIN's check digit is checked in the wizard and in
+  Settings, with a way to keep a number the check refuses if the owner
+  insists it is right.
+- [ ] **Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to EB-9).** Back
+  asks before dropping a draft; a long category name is cut; a second
+  thing of the same name is warned of; a new item makes the owner choose
+  its category, tax class and station; the list shows station and tax
+  class; a cut HSN is refused, not shortened.
+- [ ] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
+  EO-8).** The back office's lock screen shows those it is for; the
+  dashboard shows the shift; a PIN of one digit repeated or a run is
+  refused; `mez unlock` and the Staff page clear the timed lock and show
+  it; a device's lock can be cleared by the owner.
+- [ ] **Task 31 - The command line (ES-3 to ES-8).** `mez version`, `mez
+  help`, plain usage on a wrong flag, every command in `-h` with its
+  defaults; `config.toml` takes a Windows path as written and a file with
+  a BOM, or says exactly what to change; `mez setup` checks its flags
+  first and prints its answer last; the test page's words; one way of
+  writing the time.
+- [ ] **Task 32 - Stock that speaks (EC-8, EC-9).** At zero on hand the
+  till shows the dish as running out and the owner chooses per ingredient
+  whether it goes sold out by itself; a cash-out over what the drawer
+  should hold asks twice.
+
+### What a cafe asks for next (each an ADR, then the build)
+
+- [ ] **Task 33 - Egg**, as a fourth diet mark, by shape as the others.
+- [ ] **Task 34 - Cash handed over and change on the receipt.** The event
+  carries what was tendered; old payments have none and print as now.
+- [ ] **Task 35 - Service charge and packing charge.** ADR first: taxed how,
+  shown where, in the Z-report and the files as what. The accountant's
+  word before the build.
+- [ ] **Task 36 - A buyer's name and GSTIN on a bill.**
+- [ ] **Task 37 - Joining two occupied tables; changing covers.**
+- [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
+- [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
+  paired and from nowhere when it is not; `deploy.md` says where to look.
+- [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
+  return asks for them, from the tax register's rows.
+
+### Close
+
+- [ ] **Task 41 - The audit, again.** `make sim`, the hand walks at the
+  venue's sizes, the soak, the kills, the upgrade from the build the venue
+  runs. What is still open goes to `KNOWN.md`; `v0.2.0-beta.5` is cut at
+  the owner's word.
+
+## Done when
+The simulation runs clean from the repository; a credit note can be issued
+on any bill and its CGST equals its SGST; an old binary refuses a newer
+database and an upgrade leaves a copy behind; `govulncheck` is clean; a
+cashier who types 200 pays 200; and a second audit finds no P1 and no P2
+in "Tax documents and money", "The data survives" or "The till".
