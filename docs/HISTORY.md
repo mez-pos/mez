@@ -8,6 +8,32 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1d2 - The upgrade test**, 2026-11-16 (ADR-542). `make
+sim-upgrade FROM=<a release binary>` (not in `make sim`: a clone has no
+old binary) makes a venue on the old binary (the demo menu, GST with tax
+inside), trades a shift and closes it, leaves a second open with a table
+part paid, a table's food sent and a sale half rung, then starts the sim
+build on the same data: every bill, the closed shift's Z-report, the
+kitchen's boards and the open shift must read the same after as before
+(added fields allowed, nothing changed), every bill passes `audit`, the
+numbers carry on, the shift closes to the books. Then the way back: the
+old release on the migrated data serves, as every release before Task 8
+will (said, not found); this build on a database given a version row one
+past its newest serves too, `OLD-ON-NEW` (EO-1), which Task 8 clears. From
+`dist/`'s `v0.2.0-beta.2-13`: 13 migrations (58 to 71), 24 bills the
+same, **about 2 seconds**, as known, with EO-2 (`NO-COPY`, Task 9: no
+copy at the old version) and EO-1 (Task 8) listed. One rupee spoiled on
+an open bill between the builds fails it (`BILL-CHANGED`, P0).
+`dbcheck.py` is `dbcheck.mjs` (`node:sqlite`, Node 22.13 or later; the
+upgrade refuses to run without it, `make sim` says it is left out):
+integrity, foreign keys, events 1 to n and `last_seq`, each series gapless
+in each year with its counter at the last, the Z-reports' numbers, numbers
+and rows both ways. It runs on the upgrade's data twice, held to the
+simulation's own counts, and in `make sim` on its venue after the probes
+(sound: 133 invoices over two years, 8 Z-reports; the run still 40 s). A
+review found no false pass; its MEDIUMs (the way back, a run that migrates
+nothing, the gaps in the checks, Ctrl-C) are fixed.
+
 **Phase 20 Task 1d1 - The tax profiles and the probes, in `make sim`**,
 2026-11-16 (ADR-541). `make sim` now also runs the probes on the venue
 after the days (cash on the half rupee, 24 lines and 8 payments on one bill

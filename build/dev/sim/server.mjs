@@ -41,6 +41,7 @@ export function mez(bin, dir, args) {
 // build a venue runs (the upgrade test's old binary), whose clock is the
 // PC's. A server that exits as it starts throws with `exited` set to its
 // exit code, so a caller expecting a refusal can tell it from a fault.
+// `gone` resolves with the exit code when it stops, by stop() or by itself.
 export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
   if (!["sim", "release"].includes(build)) throw new Error(`start: build is "sim" or "release", not ${build}`);
   if (!fs.existsSync(bin)) throw new Error(build === "sim" ? `no sim binary at ${bin}: run \`make sim-build\`` : `no binary at ${bin}`);
@@ -101,5 +102,5 @@ export async function start({ bin, dir, port, wait = 20000, build = "sim" }) {
     }
     await sleep(150);
   }
-  return { base, port, pid: child.pid, version, stop };
+  return { base, port, pid: child.pid, version, stop, gone };
 }

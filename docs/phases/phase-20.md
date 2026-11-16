@@ -23,8 +23,8 @@ every task in "Tax documents and money".
 (rounding), `internal/domain/zreport`, `internal/service/order`,
 `internal/service/shift`, `internal/service/firstrun`, `internal/db`
 (migrate), `internal/backup`, `cmd/mez`, and the three apps under `web/`.
-The audit's scripts are on the developer's PC at `D:\tmp\mez-e2e` until
-Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
+The audit's scripts are in `build/dev/sim/` since Task 1 (ADR-538 to
+ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ## What stays true
 - **Correct before convenient.** No task here loosens a check that the
@@ -43,7 +43,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
 
 ### Prove it again
 
-- [ ] **Task 1 - The audit's simulation, in the repository.** `build/dev/sim`
+- [x] **Task 1 - The audit's simulation, in the repository.** `build/dev/sim`
   (or `web/scripts`, wherever a Node script with no dependencies sits best):
   the client, the order audit, the ledger and the Z-report check, the
   scripted Monday, the multi-day run, the tax profiles, the upgrade test,
@@ -95,7 +95,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
     listed one that no longer shows, so the task that fixes it takes its
     line out. Not in `make check`: how long it takes is measured and
     written in `build/dev/sim/README.md`, with how to run one day alone.
-  - [ ] **1d - The rest of the harness.** The five tax profiles (into
+  - [x] **1d - The rest of the harness.** The five tax profiles (into
     `make sim`), the probes (thirty sales at one instant, long bills), the
     upgrade test (from a release binary named by path, every bill the same
     money after as before), the lab maker and the browser driver for hand
@@ -131,7 +131,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
       a clone). What `dbcheck.py` holds is checked through the API or by
       a Node script on a copy of the database, or left out with the
       reason; no Python. EO-1 and EO-2 are listed for Tasks 8 and 9.
-    - [ ] **1d3 - The hand walks.** The lab maker (a lab from a venue
+    - [x] **1d3 - The hand walks.** The lab maker (a lab from a venue
       folder `sim.mjs --dir` kept, at a time given, on its own ports and
       printer set), the browser driver (`pw.mjs`, `do.mjs`: Chromium and
       playwright-core found, or named by a flag or an environment

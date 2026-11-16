@@ -3,7 +3,8 @@
 The end-to-end audit of 2026-11-16 (ADR-537), brought into the repository
 (Phase 20 Task 1). It drives a venue over the HTTP API as its devices do,
 keeps its own books, and holds every order and Z-report to them. Node 20 or
-later, no dependencies.
+later, no dependencies (the hand walks drive a browser found on the PC:
+"Hand walks", below).
 
 ## make sim
 
@@ -122,6 +123,56 @@ to (stock movements, the print jobs by state, the columns of the sessions'
 tables) is left out: a person read them, and the checks above are what
 they were read for.
 
+## Hand walks
+
+```sh
+node build/dev/sim/sim.mjs --until monday --dir /tmp/monday      # a venue to walk, kept
+node build/dev/sim/lab.mjs make --from /tmp/monday --dir /tmp/lab-till --at "2026-11-17 09:00"
+export MEZ_LAB=/tmp/lab-till
+node build/dev/sim/do.mjs pc -e 'return outline(page, { maxText: 600 })'
+node build/dev/sim/lab.mjs stop
+```
+
+A lab (ADR-543) is what each of the audit's walkers had: a copy of a venue a
+run kept, on its own loopback port, with its own stand-in printers (the first
+free set from `127.0.10`, held while the lab's folder stands, by a file in the
+OS's temp folder's `mez-sim-labs`) and its own headless browsers, one per device, each
+paired by a code as a tablet is: the till at 1366x768, a waiter's tablet, the
+back office, the kitchen's and the bar's displays on their stations, and two
+guests' phones. Labs made from one venue run side by side and never touch it.
+One process per lab, its keeper (`keeper.mjs`), holds the printers, the
+server and the browsers; `lab.mjs` speaks to it: `status`, `clock`, `server
+stop` and `server start` (a hard stop, as a power cut is), `stop`, and
+`start` again another day, its browsers still paired. Nothing is done to a
+keeper until it answers with the process id and start time `keeper.json`
+names, so a program given its old id after a restart is left alone. `make`
+exits 1 when a device is not paired or a display not on its station. A lab runs its own copy
+of the sim binary, so `make sim-build` works while a walk goes on. About 6
+seconds to make; seven browsers are about 60 processes (`--devices pc,office`
+for fewer). `--empty` makes a lab with no venue, its pc at the setup wizard.
+
+`do.mjs` drives one device a step at a time, the browser kept between steps
+so a walk stays signed in; `pw.mjs` is what it does on a page (an outline of
+the screen, a screenshot, the PIN pad, the API as the page itself calls it)
+and gives the page the venue's clock. `LAB-GUIDE.md` is the brief a walker
+reads, a person or a subagent: the lab, the driver, the venue, its people,
+and the shape of a finding. A walk's own script sets a scene through the API
+with the lab's `client.mjs`, the simulation's client pointed at the lab.
+
+**playwright-core and a Chromium are found, never installed by the
+repository**: `--playwright` or `MEZ_PLAYWRIGHT`, else node's folders from
+here and npm's global one (alone, or inside `playwright`, `@playwright/test`
+or `@playwright/mcp`); `--chrome` or `MEZ_CHROME`, else playwright-core's own
+revision, else the newest Playwright downloaded (`PLAYWRIGHT_BROWSERS_PATH`,
+or its usual folder), else an installed Chrome, Chromium or Edge. `npm install
+-g playwright-core` and `npx playwright-core install chromium` give both. The
+lab writes down which it found (`lab.json`), so every step of a walk drives
+the same.
+
+Walkers in parallel, as the audit learned (ADR-537): a lab each, a narrow
+list and a budget of tool calls each (about 100). Four at once with no budget
+spent a five-hour usage limit in an hour and handed nothing back.
+
 ## Make the venue
 
 ```sh
@@ -186,6 +237,9 @@ currency but INR) the venue gets the audit's small one with awkward prices.
 | `profiles.mjs` | the five other tax profiles, a venue each |
 | `upgrade.mjs` | `make sim-upgrade`: a release's venue started on this build mid-shift, and the release on the migrated data |
 | `dbcheck.mjs` | what must always hold in a venue's database, read from a copy |
+| `lab.mjs`, `keeper.mjs` | a lab for a hand walk: making one and the commands on it; the process that keeps one running |
+| `do.mjs`, `pw.mjs` | the browser driver: one step on one of a lab's devices; finding playwright-core and Chromium, and what a walk does on a page |
+| `LAB-GUIDE.md` | the walkers' brief |
 | `known.json`, `known.mjs` | the findings already known, and the comparison a run is held to |
 | `lib.mjs` | the client: `useVenue(dir)` (or `MEZ_SIM_DIR`), `http`, `Actor` (signed-in staff on a device), approvals, findings, scenarios, the clock (`setClock`, `advance`) |
 | `pos.mjs` | the till, kitchen and guest's phone; `audit(order)`, which works every total out again from the order and the menu's rates; `Ledger` and `Books`, the simulation's own count; `checkZ`, which holds a Z-report or a sales report to it |
@@ -194,7 +248,7 @@ currency but INR) the venue gets the audit's small one with awkward prices.
 | `backoffice.mjs`, `data/` | the owner's hour in the back office, and the spreadsheets it imported (and the two bad ones it saw refused) |
 | `configure.mjs` | staff, floor, printers, rules, receipt, till, recipes, stock, codes, devices |
 | `venue.mjs` | makes the venue (`makeVenue`) or starts one made before (`runVenue`) |
-| `books.test.mjs`, `profiles.test.mjs`, `upgrade.test.mjs`, `known.test.mjs` | the checks and the known list, checked: `make test` runs them |
+| `books.test.mjs`, `profiles.test.mjs`, `upgrade.test.mjs`, `lab.test.mjs`, `known.test.mjs` | the checks, the lab's parts and the known list, checked: `make test` runs them |
 | `testdata/` | `shift.json`, a real shift recorded from the server, and `profiles.json`, real orders from four profiles' venues, which the tests spoil one thing at a time; `capture.mjs` and `capture-profiles.mjs` record them again (after `make sim-build`), and write nothing unless every check passes on them |
 
 `audit` works each order out again as mez does, to the paisa, from each

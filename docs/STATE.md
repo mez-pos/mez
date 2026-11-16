@@ -63,52 +63,51 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 1d2 - The upgrade test**, 2026-11-16 (ADR-542). `make
-sim-upgrade FROM=<a release binary>` (not in `make sim`: a clone has no
-old binary) makes a venue on the old binary (the demo menu, GST with tax
-inside), trades a shift and closes it, leaves a second open with a table
-part paid, a table's food sent and a sale half rung, then starts the sim
-build on the same data: every bill, the closed shift's Z-report, the
-kitchen's boards and the open shift must read the same after as before
-(added fields allowed, nothing changed), every bill passes `audit`, the
-numbers carry on, the shift closes to the books. Then the way back: the
-old release on the migrated data serves, as every release before Task 8
-will (said, not found); this build on a database given a version row one
-past its newest serves too, `OLD-ON-NEW` (EO-1), which Task 8 clears. From
-`dist/`'s `v0.2.0-beta.2-13`: 13 migrations (58 to 71), 24 bills the
-same, **about 2 seconds**, as known, with EO-2 (`NO-COPY`, Task 9: no
-copy at the old version) and EO-1 (Task 8) listed. One rupee spoiled on
-an open bill between the builds fails it (`BILL-CHANGED`, P0).
-`dbcheck.py` is `dbcheck.mjs` (`node:sqlite`, Node 22.13 or later; the
-upgrade refuses to run without it, `make sim` says it is left out):
-integrity, foreign keys, events 1 to n and `last_seq`, each series gapless
-in each year with its counter at the last, the Z-reports' numbers, numbers
-and rows both ways. It runs on the upgrade's data twice, held to the
-simulation's own counts, and in `make sim` on its venue after the probes
-(sound: 133 invoices over two years, 8 Z-reports; the run still 40 s). A
-review found no false pass; its MEDIUMs (the way back, a run that migrates
-nothing, the gaps in the checks, Ctrl-C) are fixed. Before it, **Task
-1d1**, the profiles and probes (ADR-541), now in `HISTORY.md`.
+**Phase 20 Task 1d3 - The hand walks**, 2026-11-16 (ADR-543), the last of
+**Task 1**: the audit's simulation is all in the repository, and
+`D:\tmp\mez-e2e` is not needed to run the audit again. `node
+build/dev/sim/lab.mjs make --from <a venue folder a run kept> --dir <new>
+--at "<IST>"` makes a lab in about 6 s: the venue copied, its own port and
+copy of the sim binary, its own stand-in printers (the first free loopback
+set from `127.0.10`, the venue's printers pointed at them) and a headless
+Chromium per device (till, tablet, back office, the kitchen's and bar's
+displays on their stations, two guests' phones), each paired by a code.
+One keeper per lab (`keeper.mjs`) holds it all; `lab.mjs status | stop |
+start | clock | server stop | server start` work on a lab by its folder,
+never by a program's name. `do.mjs <device> -e '...'` drives one step;
+`pw.mjs` finds playwright-core and Chromium (a flag, `MEZ_PLAYWRIGHT` or
+`MEZ_CHROME`, else node's and npm's folders, Playwright's downloads, an
+installed Chrome or Edge), none of it the repository's. `--empty` is a lab
+at the setup wizard. `LAB-GUIDE.md`, the walkers' brief, is beside them.
+The API cheat sheet and the one-off scripts are left out, with reasons; the
+overlay went with ADR-538. The audit's `outline()` never applied `maxText`
+(its options reached the page as a number): mended. Seen: two labs from one
+Monday side by side, the till signed in at the venue's Tuesday 09:02, a
+ticket on the lab's own kitchen stand-in, a phone at T4's link, a lab
+stopped and started with its pairing held, a keeper killed leaving nothing
+running. 26 tests (`lab.test.mjs`). A review found one HIGH (after a
+restart, `stop` would have ended whatever program had the dead keeper's
+id) and five MEDIUMs: all fixed and seen, the keeper now proving who it is
+before anything is done to it. Before it, **Task 1d2**,
+the upgrade test (ADR-542), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1d3**: the hand walks. The lab maker (a lab from a venue
-folder `sim.mjs --dir` kept, at a time given, on its own ports and printer
-set), the browser driver (`pw.mjs`, `do.mjs` in
-`D:\tmp\mez-e2e\tools\`: Chromium and playwright-core found, or named by a
-flag or an environment variable, never a path of the developer's PC, none
-in the repository's dependencies) and `LAB-GUIDE.md` beside them. The API
-cheat sheet brought in or left out, with the reason; the one-off scripts
-(`patch*.py`, `apply537.py`, `wizard*.mjs`) left out, with the reason. The
-audit's line 88 and ADR-537's "until Task 1" answered by a new ADR, the
-overlay retired, and `D:\tmp\mez-e2e` no longer needed to re-run the audit.
-Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
-**The owner's, first:** ask the accountant the question Task 2 opens with
-(how a credit note books the round-off back), since ADR-482 has waited on
-it since 2026-11-06, whether "Taxable value" may carry an exempt line
+**Phase 20 Task 2**: a credit note on a bill rounded in cash (EC-1, P1).
+It opens with an ADR and waits on the owner's accountant: how a credit note
+books the round-off back (ADR-482 has waited on it since 2026-11-06). The
+phase file recommends that a part credit refunds its own total, worked out
+without the bill's round-off, and that a credit taking the bill to nothing
+refunds what was paid, with the round-off booked back as its own line on
+the credit note. The ADR can be written now; the code waits on the answer
+if it changes a tax document. Task 3 (EC-2, CGST equal to SGST on every
+credit note) waits on nobody. A fix is proved the way the fault was found:
+`make sim` and its known list (the task that clears a finding takes its
+line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
+**The owner's, too:** whether "Taxable value" may carry an exempt line
 (Task 7), and ADR-342's question (invoice numbers skipped ahead after a
-restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on** before
-Tasks 2, 3, 8, 9 and 10: it carries EC-1, EC-2, EO-1, EO-2 and EO-4.
+restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on**
+before Tasks 2, 3, 8, 9 and 10: it carries EC-1, EC-2, EO-1, EO-2 and EO-4.
 
 **Waiting at the owner's word, from ADR-532's search:** TILL-51, a bill
 reopened by voiding its payment can only be closed by paying it again.
@@ -428,4 +427,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 in parts, 1a to 1d2 done, ADR-538 to ADR-542)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 next)
