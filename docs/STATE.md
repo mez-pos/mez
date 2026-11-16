@@ -63,40 +63,42 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 1a - The movable clock**, 2026-11-16 (ADR-538). A sim
-build, `make sim-build` (`bin/mez-sim`, the `devclock` tag that no release
-recipe sets), runs on the PC's clock moved by the seconds in the file
-`MEZ_DEV_CLOCK_FILE` names: every command reads it (`setup`, `pair`,
-`unlock`, `reset-pin`, `table-codes`, the server), re-read every 100 ms,
-never back (a smaller offset is refused and logged once), the server refused
-unless it listens on a loopback address and has no relay, pairing or
-payment gateway (a review found the relay reached past the loopback
-fence), not named on the network, the version `+devclock`. One clock from
-`cmd/mez` to the API, sign-in, the print queue and every service the
-overlay patched; the backup, mez Cloud and the tunnel stay on the PC's
-clock. Tests: the clock in `internal/devclock`; in `cmd/mez`, `go list
--deps` with a release's tags, a walk of every Go file's build constraint,
-the release recipes and the Makefile read for the tag, a release ignoring
-the variable, and the sim build's own (`make vet` and `make test` run them
-with the tag); each fence broken on purpose once and caught. Smoked on
-the real binaries: a venue set up on the 20th, its pairing code good, a
-shift and orders on the moved day, a day's jump, a move back refused, a
-wildcard address refused, the release build on 0.0.0.0 unmoved. The
-overlay at `D:\tmp\mez-e2e` is not needed for a new build; it is retired
-by 1d. Before it, **the end-to-end audit** (ADR-537), now in `HISTORY.md`.
+**Phase 20 Task 1b - The client and its books**, 2026-11-16 (ADR-539).
+`build/dev/sim/`, Node with no dependencies: the audit's client (`lib.mjs`,
+the venue folder from an argument or `MEZ_SIM_DIR`, the clock written by
+rename), its till, kitchen, phone, `audit(order)`, ledger and `checkZ`
+(`pos.mjs`), the stand-in printers (now reading mez's DLE DC4 drawer kick),
+the server's start, and `venue.mjs`, which makes Saffron Lane Cafe with no
+browser: `mez setup` and `mez pair` on the moved clock, the owner's hour in
+the back office (`backoffice.mjs`, the audit's spreadsheets in `data/`),
+then `configure.mjs`. Made from nothing it equals the audit's `configured`
+snapshot field by field but for the printers' addresses (127.0.0.1, .2 and
+.3 at 9100: mez takes loopback at 9100 only) and the staff's start times;
+the comparison found Hot Chocolate (made in the editor) and the Bar
+station's switches, both now in. `books.test.mjs` (in `make test`) checks
+the checks on a real shift recorded from the server (`testdata/`), each
+spoiled total required to be found; a review found the books lenient where
+they agree with themselves (money read as 0, an untaxed line never tested,
+a Z with no drawer passed), now strict (ADR-539, decision 7). Run against
+the real server: a shift, a cash and a card sale,
+the receipt with its drawer kick, kitchen and bar tickets at the moved
+time, the close, and the Z-report equal to the simulation's own count. Two
+venues run side by side on two printer sets. Before it, **Task 1a**, the
+movable clock (ADR-538), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1b**: the client and its books in `build/dev/sim/`, Node
-with no dependencies, and a venue maker that needs no browser (`mez-sim
-setup`, `pair` and the server on a free loopback port with its clock file;
-`MEZ_DEV_CLOCK_FILE` is set for every one of them, or `mez pair`'s code is
-out of date to the server). Then 1c (Monday, the days after, `make sim`
-with the audit's open findings in `known.json`) and 1d (the profiles,
-probes, upgrade test and the lab maker). The harness to bring in is at
-`D:\tmp\mez-e2e` (`tools/sim/`, `tools/printers.mjs`, `tools/lab.mjs`).
-A staff session lasts 12 hours of the venue's clock: a script signs in
-again after a jump.
+**Phase 20 Task 1c**: Monday and the days after on 1b's venue, and `make
+sim`. Port `D:\tmp\mez-e2e\tools\sim\day1.mjs` and `days.mjs` onto
+`build/dev/sim/` (`runVenue(dir)` starts a made venue; `useVenue`,
+`setClock`, `Till`, `Books` and `checkZ` are as the audit had them); the
+findings the audit already has go in `known.json` by audit ID and task;
+`make sim` builds the sim binary, makes a venue in the OS's temp folder,
+runs both, and fails on a finding not listed and on a listed one that no
+longer shows. Measure it and write the time in `build/dev/sim/README.md`.
+The made venue's own two findings (PIN-WEAK, STAFF-DUPNAME) are the first
+lines of the list. Then 1d (the profiles, probes, upgrade test, the lab
+maker).
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on

@@ -98,6 +98,8 @@ else
 	@go test $(PKGS)
 	@# The sim build's fence, tested in the build that has it (ADR-538).
 	@go test -tags devclock -run DevClock ./cmd/mez/
+	@# The simulation's own checks: a wrong one passes everything.
+	@node --test --test-reporter=dot build/dev/sim/*.test.mjs && echo "  sim   ok (the simulation's checks)"
 endif
 
 ## build: compile the server, and the optional relay, to bin/

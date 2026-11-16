@@ -1,0 +1,92 @@
+// Starting and stopping a venue's server: the sim build (`make sim-build`,
+// bin/mez-sim), on a loopback port, with its clock moved by the folder's
+// clock.txt (ADR-538). A binary that is not a sim build is refused, since
+// its clock would not move and every date the simulation checks would be
+// the PC's.
+import fs from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The environment every command of a sim binary is run with, so that `mez
+// setup`, `mez pair` and the server read one clock.
+export function simEnv(dir) {
+  return { ...process.env, MEZ_DEV_CLOCK_FILE: path.join(dir, "clock.txt") };
+}
+
+// A port nobody is listening on, on loopback, for a moment.
+export function freePort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once("error", reject);
+    s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  });
+}
+
+// mez runs one of its commands (setup, pair, ...) on the venue folder and
+// returns what it printed. It throws with that output if the command fails.
+export function mez(bin, dir, args) {
+  const r = spawnSync(bin, args, { env: simEnv(dir), encoding: "utf8" });
+  if (r.error) throw new Error(`${bin} ${args[0]}: ${r.error.message}`);
+  const out = (r.stdout || "") + (r.stderr || "");
+  if (r.status !== 0) throw new Error(`${path.basename(bin)} ${args[0]} failed (exit ${r.status}):\n${out}`);
+  return out;
+}
+
+// start runs the server on dir/venue at 127.0.0.1:port, its log in
+// dir/logs/server.log, and resolves once /api/v1/health answers.
+export async function start({ bin, dir, port, wait = 20000 }) {
+  if (!fs.existsSync(bin)) throw new Error(`no sim binary at ${bin}: run \`make sim-build\``);
+  fs.mkdirSync(path.join(dir, "logs"), { recursive: true });
+  const out = fs.openSync(path.join(dir, "logs", "server.log"), "a");
+  const child = spawn(bin, ["-data-dir", path.join(dir, "venue"), "-listen-addr", `127.0.0.1:${port}`, "-cloud-url", "https://cloud.invalid"],
+    { env: simEnv(dir), stdio: ["ignore", out, out] });
+  fs.closeSync(out);
+  let exited = null, spawnError = null;
+  const gone = new Promise((resolve) => {
+    child.once("exit", (code) => { exited = code ?? -1; resolve(exited); });
+    child.once("error", (e) => { spawnError = e; exited = -1; resolve(exited); });
+  });
+  // A driver that dies leaves no server behind it.
+  const orphan = () => { if (exited === null) child.kill(); };
+  process.once("exit", orphan);
+  // A hard stop, as a power cut or a killed service is: mez is made to come
+  // back from it, and Windows has no gentler signal to send a child.
+  const stop = async () => {
+    process.removeListener("exit", orphan);
+    if (exited === null) child.kill();
+    return gone;
+  };
+  const log = path.join(dir, "logs", "server.log");
+  const base = `http://127.0.0.1:${port}`;
+  const until = Date.now() + wait;
+  for (;;) {
+    if (exited !== null) {
+      await stop();
+      throw new Error(spawnError ? `${bin} did not start: ${spawnError.message}` : `the server stopped as it started (exit ${exited}): see ${log}`);
+    }
+    let h = null;
+    try {
+      const r = await fetch(base + "/api/v1/health", { signal: AbortSignal.timeout(2000) });
+      if (r.ok) h = await r.json();
+    } catch { /* not listening yet */ }
+    if (h) {
+      // Another server already on the port would answer as well: it is ours
+      // only if ours is still running.
+      if (exited !== null) continue;
+      if (!String(h.version).endsWith("+devclock")) {
+        await stop();
+        throw new Error(`${bin} is version ${h.version}, not a sim build: its clock cannot be moved. Run \`make sim-build\` and use bin/mez-sim`);
+      }
+      break;
+    }
+    if (Date.now() > until) {
+      await stop();
+      throw new Error(`the server did not answer on ${base} within ${wait / 1000}s: see ${log}`);
+    }
+    await sleep(150);
+  }
+  return { base, port, pid: child.pid, stop };
+}

@@ -8,6 +8,28 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1a - The movable clock**, 2026-11-16 (ADR-538). A sim
+build, `make sim-build` (`bin/mez-sim`, the `devclock` tag that no release
+recipe sets), runs on the PC's clock moved by the seconds in the file
+`MEZ_DEV_CLOCK_FILE` names: every command reads it (`setup`, `pair`,
+`unlock`, `reset-pin`, `table-codes`, the server), re-read every 100 ms,
+never back (a smaller offset is refused and logged once), the server refused
+unless it listens on a loopback address and has no relay, pairing or
+payment gateway (a review found the relay reached past the loopback
+fence), not named on the network, the version `+devclock`. One clock from
+`cmd/mez` to the API, sign-in, the print queue and every service the
+overlay patched; the backup, mez Cloud and the tunnel stay on the PC's
+clock. Tests: the clock in `internal/devclock`; in `cmd/mez`, `go list
+-deps` with a release's tags, a walk of every Go file's build constraint,
+the release recipes and the Makefile read for the tag, a release ignoring
+the variable, and the sim build's own (`make vet` and `make test` run them
+with the tag); each fence broken on purpose once and caught. Smoked on
+the real binaries: a venue set up on the 20th, its pairing code good, a
+shift and orders on the moved day, a day's jump, a move back refused, a
+wildcard address refused, the release build on 0.0.0.0 unmoved. The
+overlay at `D:\tmp\mez-e2e` is not needed for a new build; it is retired
+by 1d.
+
 **The end-to-end audit**, 2026-11-16 (ADR-537), at the owner's word. The
 setup wizard walked from an empty directory; a venue configured in the back
 office; five trading days driven through the server on five devices (two

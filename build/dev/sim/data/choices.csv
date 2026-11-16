@@ -1,0 +1,17 @@
+Group,Fewest,Most,Choice,Price,Picked to start
+Milk,1,1,Regular milk,0,yes
+Milk,,,Oat milk,40,no
+Milk,,,Almond milk,50,no
+Size,1,1,Regular,0,yes
+Size,,,Large,30,no
+Coffee extras,0,3,Extra shot,40,
+Coffee extras,,,Vanilla syrup,30,
+Coffee extras,,,Whipped cream,30,
+Spice level,1,1,Mild,0,no
+Spice level,,,Medium,0,yes
+Spice level,,,Hot,0,no
+Sandwich add-ons,0,2,Cheese slice,30,
+Sandwich add-ons,,,Fried egg,25,
+Sandwich add-ons,,,Extra chutney,0,
+Swap the side,0,1,No fries,-20,
+Swap the side,,,Salad instead,0,

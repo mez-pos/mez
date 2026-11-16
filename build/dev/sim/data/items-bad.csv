@@ -1,0 +1,11 @@
+Category,Name,Price,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices
+Coffee,Espresso,120,Food,996331,Bar,Main,Duplicate of an existing item,veg,yes,no,
+Coffee,Mocha,-50,Food,996331,Bar,Main,Negative price,veg,yes,no,
+Coffee,Affogato,abc,Food,996331,Bar,Main,Price is words,veg,yes,no,
+Coffee,Flat White,170,Luxury,996331,Bar,Main,Unknown tax class,veg,yes,no,
+Coffee,Cortado,150,Food,996331,Grill,Main,Unknown station,veg,yes,no,
+Coffee,Macchiato,140,Food,996331,Bar,Supper,Unknown course,veg,yes,no,
+Coffee,Americano,130,Food,996331,Bar,Main,Unknown choices,veg,yes,no,Syrups
+,No Category Item,100,Food,996331,Bar,Main,,veg,yes,no,
+Coffee,,100,Food,996331,Bar,Main,No name,veg,yes,no,
+Coffee,"Quoted, with comma",1234.567,Food,996331,Bar,Main,Three decimals,veg,yes,no,

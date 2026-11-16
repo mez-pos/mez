@@ -1,0 +1,25 @@
+Category,Name,Price,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices
+Coffee,Espresso,120,Food,996331,Bar,Main,A double shot,veg,yes,no,Coffee extras
+Coffee,Cappuccino,180,Food,996331,Bar,Main,Espresso with steamed milk foam,veg,yes,yes,Milk; Size; Coffee extras
+Coffee,Cafe Latte,190,Food,996331,Bar,Main,Espresso with steamed milk,veg,yes,yes,Milk; Size; Coffee extras
+Coffee,Filter Coffee,80.50,Food,996331,Bar,Main,South Indian decoction with milk,veg,yes,yes,Milk
+Coffee,Cold Brew,210,Food,996331,Bar,Main,Steeped eighteen hours,vegan,yes,no,Size
+Tea and Coolers,Masala Chai,60,Food,996331,Bar,Main,Spiced milk tea,veg,yes,yes,
+Tea and Coolers,Fresh Lime Soda,90,Food,996331,Bar,Main,Sweet or salted,vegan,yes,no,
+Tea and Coolers,Mango Lassi,140,Food,996331,Bar,Main,,veg,yes,no,
+Breakfast,Masala Dosa,160,Food,996331,Kitchen,Main,Crisp rice crepe with spiced potato,vegan,yes,yes,Spice level
+Breakfast,Idli Sambar,110,Food,996331,Kitchen,Main,Three steamed rice cakes,vegan,yes,no,
+Breakfast,Masala Omelette,130,Food,996331,Kitchen,Main,Two eggs with toast,non-veg,no,no,Spice level
+Breakfast,Butter Croissant,95,Food,996331,Kitchen,Main,Baked each morning,veg,no,no,
+Mains,Paneer Tikka Sandwich,220,Food,996331,Kitchen,Main,Grilled with mint chutney and fries,veg,no,yes,Sandwich add-ons; Swap the side
+Mains,Chicken Club Sandwich,260,Food,996331,Kitchen,Main,Triple decker with fries,non-veg,no,no,Sandwich add-ons; Swap the side
+Mains,Veg Biryani,240,Food,996331,Kitchen,Main,With raita,veg,yes,no,Spice level
+Mains,Butter Chicken Bowl,320,Food,996331,Kitchen,Main,With jeera rice,non-veg,yes,yes,Spice level
+Mains,Pasta Arrabbiata,280,Food,996331,Kitchen,Main,Penne in spiced tomato,vegan,no,no,Spice level
+Desserts,Gulab Jamun,90,Food,996331,Kitchen,Dessert,Two pieces served warm,veg,no,no,
+Desserts,Chocolate Brownie,150,Food,996331,Kitchen,Dessert,With vanilla ice cream,non-veg,no,yes,
+Desserts,Filter Coffee Tiramisu,190,Food,996331,Kitchen,Dessert,,non-veg,no,no,
+Retail,Bottled Water 1L,20,Packaged goods,220110,Bar,Main,,vegan,yes,no,
+Retail,House Blend Beans 250g,450,Packaged goods,090121,Bar,Main,Whole bean,vegan,yes,no,
+Retail,Cola Can 330ml,60,Aerated drinks,220210,Bar,Main,,vegan,yes,no,
+Retail,Banana,15,Exempt items,080390,Bar,Main,Each,vegan,yes,no,

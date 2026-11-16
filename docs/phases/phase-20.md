@@ -76,7 +76,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
     list. Tests: the clock moves and does not go back; the default build
     has no such flag; a wildcard or LAN address is refused. `make
     sim-build` makes `bin/mez-sim`.
-  - [ ] **1b - The client and its books.** `build/dev/sim/`, Node with no
+  - [x] **1b - The client and its books.** `build/dev/sim/`, Node with no
     dependencies: the client and its actors, the till, kitchen and phone
     helpers, `audit(order)` that works every total out again, the ledger
     and `checkZ` that hold a Z-report or sales report to the simulation's
