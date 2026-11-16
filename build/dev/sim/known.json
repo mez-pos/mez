@@ -28,6 +28,14 @@
     { "stage": "days", "id": "TIP-WEIGHT-ZERO", "audit": "EC-15", "task": null, "why": "P3, given no task in Phase 20",
       "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" },
     { "stage": "days", "id": "STOCK-NEGATIVE", "audit": "EC-8", "task": "32",
-      "what": "stock goes below zero with no word at the till" }
+      "what": "stock goes below zero with no word at the till" },
+
+    { "stage": "probes", "id": "ROUND-HALF", "audit": "EC-7", "task": "5",
+      "what": "cash on an exact 50 paise rounds to the even rupee" },
+
+    { "stage": "profiles", "id": "CN-CGST-SGST", "audit": "EC-2", "task": "3",
+      "what": "an amount credit note splits GST unevenly: CGST is not SGST" },
+    { "stage": "profiles", "id": "NO-TAX-CLASS", "audit": "ES-1", "task": "28",
+      "what": "a new VAT or US venue has no tax class, and a dish cannot be saved without one" }
   ]
 }

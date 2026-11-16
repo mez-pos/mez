@@ -38,6 +38,9 @@ export const save = () => fs.writeFileSync(path.join(ROOT, "state.json"), JSON.s
 if (process.env.MEZ_SIM_DIR) useVenue(process.env.MEZ_SIM_DIR);
 
 export const INR = (minor) => ({ minor, currency: "INR" });
+// money is an amount in the venue's own currency: state.currency, which a
+// venue in pounds or dollars sets, and INR when it is not set.
+export const money = (minor) => ({ minor, currency: state.currency || "INR" });
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Everything the simulation found, in the audit's shape: an id the known list

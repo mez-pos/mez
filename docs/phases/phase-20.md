@@ -111,7 +111,7 @@ Task 1 brings them in (1a to 1d); `build/dev/sim/` is where they go.
     leans on `dbcheck.py` (Python, which nothing else needs); the hand
     walks load playwright-core and Chromium from the developer's own
     folders and make labs from snapshots. The run's pieces go first.
-    - [ ] **1d1 - The tax profiles and the probes, in `make sim`.**
+    - [x] **1d1 - The tax profiles and the probes, in `make sim`.**
       `profiles.mjs` onto `lib.mjs` and `pos.mjs`: GST with tax inside
       the price, the composition scheme, UK VAT, US sales tax and no tax,
       each a venue from `mez setup -demo-menu` with its profile, a short

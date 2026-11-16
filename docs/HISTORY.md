@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 1c - Monday, the days after, and `make sim`**, 2026-11-16
+(ADR-540). `make sim` builds `bin/mez-sim`, makes Saffron Lane Cafe in
+the OS's temp folder, runs the audit's Monday (`day1.mjs`) and the days
+after (`days.mjs`: Tuesday's two shifts, past midnight, past 04:00, 31
+March into 1 April, every report and export), and holds every finding to
+`build/dev/sim/known.json` by stage, id and audit ID with the task that
+clears it: a finding not listed, or a listed one not seen, fails it.
+**About 30 seconds after the build**, not in `make check`. The first run
+from nothing raised exactly the audit's thirteen and nothing else, the
+stock below zero to the unit as the audit had it. `known.test.mjs` (in
+`make test`) fails on a line whose task is ticked, an audit ID that is
+not a row, or an id no script raises: **the task that clears a finding
+takes its line out of `known.json`**, and `make sim` is its proof. Two of
+the audit's own script faults fixed: the last drawer counted with a lapsed
+session (its last shift had stayed open), and the tip rule refused at a
+weight of 0 (EC-15, now `TIP-WEIGHT-ZERO`) then set without the manager,
+so the pool by weight is now tried. A day runs alone too (README: Monday on
+a fresh venue, the days after on a copy of one whose Monday ran).
+
 **Phase 20 Task 1b - The client and its books**, 2026-11-16 (ADR-539).
 `build/dev/sim/`, Node with no dependencies: the audit's client (`lib.mjs`,
 the venue folder from an argument or `MEZ_SIM_DIR`, the clock written by

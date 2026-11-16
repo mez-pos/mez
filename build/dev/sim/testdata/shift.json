@@ -1,8 +1,12 @@
 {
  "recorded": "2026-11-16",
- "version": "v0.2.0-beta.4-4-g8bfb7821-dirty+devclock",
+ "version": "v0.2.0-beta.4-8-gaa67b0eb-dirty+devclock",
  "rates": {
   "2": {
+   "rate": 5000,
+   "exempt": false
+  },
+  "4": {
    "rate": 5000,
    "exempt": false
   },
@@ -37,7 +41,7 @@
  },
  "orders": {
   "mix": {
-   "id": "ord_SDZWCF4E",
+   "id": "ord_WFXC4WNY",
    "number": 1,
    "status": "closed",
    "channel": "counter",
@@ -45,9 +49,9 @@
    "service": "takeaway",
    "covers": 2,
    "opened_by": 4,
-   "opened_at": "2026-11-16T02:34:59.6944106Z",
-   "closed_at": "2026-11-16T02:34:59.7902038Z",
-   "updated_at": "2026-11-16T02:50:00.1533081Z",
+   "opened_at": "2026-11-16T02:35:00.1533092Z",
+   "closed_at": "2026-11-16T02:35:00.2789609Z",
+   "updated_at": "2026-11-16T02:55:00.8357904Z",
    "last_seq": 20,
    "invoiced": true,
    "lines": [
@@ -281,9 +285,9 @@
       3,
       4
      ],
-     "at": "2026-11-16T02:34:59.7113749Z",
+     "at": "2026-11-16T02:35:00.1789736Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.1533081Z"
+     "ready_at": "2026-11-16T02:55:00.8357904Z"
     },
     {
      "seq": 10,
@@ -291,9 +295,9 @@
      "line_ids": [
       5
      ],
-     "at": "2026-11-16T02:34:59.7113749Z",
+     "at": "2026-11-16T02:35:00.1789736Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.1363627Z"
+     "ready_at": "2026-11-16T02:55:00.8017214Z"
     }
    ],
    "tenders": [
@@ -453,7 +457,7 @@
    }
   },
   "cash": {
-   "id": "ord_PKG4W7BQ",
+   "id": "ord_MH2XEMZ9",
    "number": 2,
    "status": "closed",
    "channel": "counter",
@@ -461,9 +465,9 @@
    "service": "takeaway",
    "covers": 1,
    "opened_by": 4,
-   "opened_at": "2026-11-16T02:39:59.9317798Z",
-   "closed_at": "2026-11-16T02:39:59.9439687Z",
-   "updated_at": "2026-11-16T02:50:00.1579899Z",
+   "opened_at": "2026-11-16T02:40:00.4195378Z",
+   "closed_at": "2026-11-16T02:40:00.4297581Z",
+   "updated_at": "2026-11-16T02:55:00.8453216Z",
    "last_seq": 13,
    "invoiced": true,
    "lines": [
@@ -568,9 +572,9 @@
      "line_ids": [
       2
      ],
-     "at": "2026-11-16T02:39:59.9439687Z",
+     "at": "2026-11-16T02:40:00.4297581Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.1579899Z"
+     "ready_at": "2026-11-16T02:55:00.8453216Z"
     },
     {
      "seq": 6,
@@ -578,9 +582,9 @@
      "line_ids": [
       3
      ],
-     "at": "2026-11-16T02:39:59.9439687Z",
+     "at": "2026-11-16T02:40:00.4297581Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.141114Z"
+     "ready_at": "2026-11-16T02:55:00.8119163Z"
     }
    ],
    "tenders": [
@@ -727,9 +731,326 @@
     }
    }
   },
-  "table": {
-   "id": "ord_FXTR2MFN",
+  "tie": {
+   "id": "ord_08MZTWT4",
    "number": 3,
+   "status": "closed",
+   "channel": "counter",
+   "currency": "INR",
+   "service": "takeaway",
+   "covers": 3,
+   "opened_by": 4,
+   "opened_at": "2026-11-16T02:45:00.5732904Z",
+   "closed_at": "2026-11-16T02:45:00.5881673Z",
+   "updated_at": "2026-11-16T02:55:00.8530095Z",
+   "last_seq": 11,
+   "invoiced": true,
+   "lines": [
+    {
+     "id": 2,
+     "item_id": 4,
+     "name": "Filter Coffee",
+     "qty": 1,
+     "unit_price": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "modifiers": [
+      {
+       "modifier_id": 1,
+       "name": "Regular milk",
+       "price": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "course": 1,
+     "station": "bar",
+     "status": "active",
+     "course_fired": true,
+     "sent": true,
+     "done": false,
+     "gross": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "discount": {
+      "minor": 0,
+      "currency": "INR"
+     },
+     "tax": {
+      "minor": 404,
+      "currency": "INR"
+     },
+     "due": {
+      "minor": 8454,
+      "currency": "INR"
+     },
+     "credited_qty": 0,
+     "credited": {
+      "minor": 0,
+      "currency": "INR"
+     }
+    },
+    {
+     "id": 3,
+     "item_id": 4,
+     "name": "Filter Coffee",
+     "qty": 1,
+     "unit_price": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "modifiers": [
+      {
+       "modifier_id": 1,
+       "name": "Regular milk",
+       "price": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "course": 1,
+     "station": "bar",
+     "status": "active",
+     "course_fired": true,
+     "sent": true,
+     "done": false,
+     "gross": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "discount": {
+      "minor": 0,
+      "currency": "INR"
+     },
+     "tax": {
+      "minor": 402,
+      "currency": "INR"
+     },
+     "due": {
+      "minor": 8452,
+      "currency": "INR"
+     },
+     "credited_qty": 0,
+     "credited": {
+      "minor": 0,
+      "currency": "INR"
+     }
+    },
+    {
+     "id": 4,
+     "item_id": 4,
+     "name": "Filter Coffee",
+     "qty": 1,
+     "unit_price": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "modifiers": [
+      {
+       "modifier_id": 1,
+       "name": "Regular milk",
+       "price": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "course": 1,
+     "station": "bar",
+     "status": "active",
+     "course_fired": true,
+     "sent": true,
+     "done": false,
+     "gross": {
+      "minor": 8050,
+      "currency": "INR"
+     },
+     "discount": {
+      "minor": 0,
+      "currency": "INR"
+     },
+     "tax": {
+      "minor": 402,
+      "currency": "INR"
+     },
+     "due": {
+      "minor": 8452,
+      "currency": "INR"
+     },
+     "credited_qty": 0,
+     "credited": {
+      "minor": 0,
+      "currency": "INR"
+     }
+    }
+   ],
+   "notes": [],
+   "tickets": [
+    {
+     "seq": 6,
+     "station": "bar",
+     "line_ids": [
+      2,
+      3,
+      4
+     ],
+     "at": "2026-11-16T02:45:00.5881673Z",
+     "status": "ready",
+     "ready_at": "2026-11-16T02:55:00.8530095Z"
+    }
+   ],
+   "tenders": [
+    {
+     "id": 7,
+     "method": "card",
+     "amount": {
+      "minor": 25358,
+      "currency": "INR"
+     },
+     "tip": {
+      "minor": 0,
+      "currency": "INR"
+     },
+     "reference": "slip 3",
+     "status": "captured",
+     "refunded": {
+      "minor": 0,
+      "currency": "INR"
+     }
+    }
+   ],
+   "refunds": [],
+   "invoices": [
+    {
+     "seq": 8,
+     "invoice_no": "SLC/26-27/000003",
+     "series": "INV",
+     "reprints": 0,
+     "receipt_printed": true
+    }
+   ],
+   "credits": [],
+   "discounts": [],
+   "totals": {
+    "gross": {
+     "minor": 24150,
+     "currency": "INR"
+    },
+    "line_discounts": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "order_discounts": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "subtotal": {
+     "minor": 24150,
+     "currency": "INR"
+    },
+    "taxable": {
+     "minor": 24150,
+     "currency": "INR"
+    },
+    "tax": {
+     "minor": 1208,
+     "currency": "INR"
+    },
+    "total": {
+     "minor": 25358,
+     "currency": "INR"
+    },
+    "paid": {
+     "minor": 25358,
+     "currency": "INR"
+    },
+    "refunded": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "net_paid": {
+     "minor": 25358,
+     "currency": "INR"
+    },
+    "credited": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "balance_due": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "cash_due": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "rounding": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "tips": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "voided": {
+     "minor": 0,
+     "currency": "INR"
+    },
+    "comped": {
+     "minor": 0,
+     "currency": "INR"
+    }
+   },
+   "tax": {
+    "profile": "GST (India)",
+    "pricing": "exclusive",
+    "components": [
+     {
+      "name": "CGST",
+      "rate": 2500,
+      "taxable": {
+       "minor": 24150,
+       "currency": "INR"
+      },
+      "amount": {
+       "minor": 604,
+       "currency": "INR"
+      }
+     },
+     {
+      "name": "SGST",
+      "rate": 2500,
+      "taxable": {
+       "minor": 24150,
+       "currency": "INR"
+      },
+      "amount": {
+       "minor": 604,
+       "currency": "INR"
+      }
+     }
+    ],
+    "taxable": {
+     "minor": 24150,
+     "currency": "INR"
+    },
+    "tax": {
+     "minor": 1208,
+     "currency": "INR"
+    },
+    "total": {
+     "minor": 25358,
+     "currency": "INR"
+    }
+   }
+  },
+  "table": {
+   "id": "ord_W93S04HR",
+   "number": 4,
    "status": "closed",
    "channel": "counter",
    "currency": "INR",
@@ -737,9 +1058,9 @@
    "table_id": 3,
    "covers": 2,
    "opened_by": 4,
-   "opened_at": "2026-11-16T02:50:00.0874355Z",
-   "closed_at": "2026-11-16T02:50:00.1037337Z",
-   "updated_at": "2026-11-16T02:50:00.1624489Z",
+   "opened_at": "2026-11-16T02:55:00.7243595Z",
+   "closed_at": "2026-11-16T02:55:00.7521902Z",
+   "updated_at": "2026-11-16T02:55:00.8617519Z",
    "last_seq": 15,
    "invoiced": true,
    "lines": [
@@ -836,9 +1157,9 @@
      "line_ids": [
       2
      ],
-     "at": "2026-11-16T02:50:00.0939033Z",
+     "at": "2026-11-16T02:55:00.7362665Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.1459638Z"
+     "ready_at": "2026-11-16T02:55:00.820469Z"
     },
     {
      "seq": 6,
@@ -846,9 +1167,9 @@
      "line_ids": [
       3
      ],
-     "at": "2026-11-16T02:50:00.0939033Z",
+     "at": "2026-11-16T02:55:00.7362665Z",
      "status": "ready",
-     "ready_at": "2026-11-16T02:50:00.1624489Z"
+     "ready_at": "2026-11-16T02:55:00.8617519Z"
     }
    ],
    "tenders": [
@@ -885,7 +1206,7 @@
    "invoices": [
     {
      "seq": 8,
-     "invoice_no": "SLC/26-27/000003",
+     "invoice_no": "SLC/26-27/000004",
      "series": "INV",
      "reprints": 0,
      "receipt_printed": true
@@ -895,7 +1216,7 @@
     {
      "seq": 10,
      "credit_no": "CN/26-27/000001",
-     "against_invoice_no": "SLC/26-27/000003",
+     "against_invoice_no": "SLC/26-27/000004",
      "reason": "too sweet",
      "taxable": {
       "minor": 14000,
@@ -1030,19 +1351,19 @@
   "number": 1,
   "shift_id": 1,
   "shift": {
-   "public_id": "shf_4E50F1FC",
+   "public_id": "shf_9PG258VJ",
    "trading_day": "2026-11-16",
    "opened_by": 4,
-   "opened_at": "2026-11-16T02:29:59.6203597Z",
+   "opened_at": "2026-11-16T02:30:00.0805298Z",
    "closed_by": 3,
-   "closed_at": "2026-11-16T03:50:00.2277384Z"
+   "closed_at": "2026-11-16T03:55:00.9400627Z"
   },
   "report": {
    "currency": "INR",
    "sales": {
-    "bills": 3,
+    "bills": 4,
     "gross": {
-     "minor": 132000,
+     "minor": 156150,
      "currency": "INR"
     },
     "discounts": {
@@ -1050,39 +1371,39 @@
      "currency": "INR"
     },
     "net": {
-     "minor": 126850,
+     "minor": 151000,
      "currency": "INR"
     },
     "taxable": {
-     "minor": 126850,
+     "minor": 151000,
      "currency": "INR"
     },
     "tax": {
-     "minor": 6276,
+     "minor": 7484,
      "currency": "INR"
     },
     "total": {
-     "minor": 133126,
+     "minor": 158484,
      "currency": "INR"
     },
     "net_of_credits": {
-     "minor": 118426,
+     "minor": 143784,
      "currency": "INR"
     },
-    "covers": 5
+    "covers": 8
    },
    "invoices": {
-    "count": 3,
+    "count": 4,
     "first": "SLC/26-27/000001",
-    "last": "SLC/26-27/000003"
+    "last": "SLC/26-27/000004"
    },
    "by_category": [
     {
      "key": "1",
      "name": "Coffee",
-     "qty": 3,
+     "qty": 6,
      "gross": {
-      "minor": 68000,
+      "minor": 92150,
       "currency": "INR"
      },
      "discounts": {
@@ -1090,15 +1411,15 @@
       "currency": "INR"
      },
      "net": {
-      "minor": 63000,
+      "minor": 87150,
       "currency": "INR"
      },
      "tax": {
-      "minor": 3150,
+      "minor": 4358,
       "currency": "INR"
      },
      "total": {
-      "minor": 66150,
+      "minor": 91508,
       "currency": "INR"
      }
     },
@@ -1280,6 +1601,31 @@
      }
     },
     {
+     "key": "4",
+     "name": "Filter Coffee",
+     "qty": 3,
+     "gross": {
+      "minor": 24150,
+      "currency": "INR"
+     },
+     "discounts": {
+      "minor": 0,
+      "currency": "INR"
+     },
+     "net": {
+      "minor": 24150,
+      "currency": "INR"
+     },
+     "tax": {
+      "minor": 1208,
+      "currency": "INR"
+     },
+     "total": {
+      "minor": 25358,
+      "currency": "INR"
+     }
+    },
+    {
      "key": "12",
      "name": "Butter Croissant",
      "qty": 1,
@@ -1334,9 +1680,9 @@
     {
      "key": "counter",
      "name": "counter",
-     "qty": 3,
+     "qty": 4,
      "gross": {
-      "minor": 132000,
+      "minor": 156150,
       "currency": "INR"
      },
      "discounts": {
@@ -1344,15 +1690,15 @@
       "currency": "INR"
      },
      "net": {
-      "minor": 126850,
+      "minor": 151000,
       "currency": "INR"
      },
      "tax": {
-      "minor": 6276,
+      "minor": 7484,
       "currency": "INR"
      },
      "total": {
-      "minor": 133126,
+      "minor": 158484,
       "currency": "INR"
      }
     }
@@ -1361,9 +1707,9 @@
     {
      "key": "takeaway",
      "name": "takeaway",
-     "qty": 2,
+     "qty": 3,
      "gross": {
-      "minor": 79000,
+      "minor": 103150,
       "currency": "INR"
      },
      "discounts": {
@@ -1371,15 +1717,15 @@
       "currency": "INR"
      },
      "net": {
-      "minor": 73850,
+      "minor": 98000,
       "currency": "INR"
      },
      "tax": {
-      "minor": 3626,
+      "minor": 4834,
       "currency": "INR"
      },
      "total": {
-      "minor": 77476,
+      "minor": 102834,
       "currency": "INR"
      }
     },
@@ -1413,9 +1759,9 @@
     {
      "key": "4",
      "name": "Meera Iyer",
-     "qty": 3,
+     "qty": 4,
      "gross": {
-      "minor": 132000,
+      "minor": 156150,
       "currency": "INR"
      },
      "discounts": {
@@ -1423,15 +1769,15 @@
       "currency": "INR"
      },
      "net": {
-      "minor": 126850,
+      "minor": 151000,
       "currency": "INR"
      },
      "tax": {
-      "minor": 6276,
+      "minor": 7484,
       "currency": "INR"
      },
      "total": {
-      "minor": 133126,
+      "minor": 158484,
       "currency": "INR"
      }
     }
@@ -1487,11 +1833,11 @@
      "name": "CGST",
      "rate": 2500,
      "taxable": {
-      "minor": 111500,
+      "minor": 135650,
       "currency": "INR"
      },
      "amount": {
-      "minor": 2788,
+      "minor": 3392,
       "currency": "INR"
      }
     },
@@ -1499,11 +1845,11 @@
      "name": "SGST",
      "rate": 2500,
      "taxable": {
-      "minor": 111500,
+      "minor": 135650,
       "currency": "INR"
      },
      "amount": {
-      "minor": 2788,
+      "minor": 3392,
       "currency": "INR"
      }
     }
@@ -1531,9 +1877,9 @@
     },
     {
      "method": "card",
-     "count": 2,
+     "count": 3,
      "taken": {
-      "minor": 104250,
+      "minor": 129608,
       "currency": "INR"
      },
      "voided": {
@@ -1545,7 +1891,7 @@
       "currency": "INR"
      },
      "net": {
-      "minor": 89550,
+      "minor": 114908,
       "currency": "INR"
      }
     }
@@ -1573,11 +1919,11 @@
    },
    "balance": {
     "payments": {
-     "minor": 118450,
+     "minor": 143808,
      "currency": "INR"
     },
     "sales": {
-     "minor": 118426,
+     "minor": 143784,
      "currency": "INR"
     },
     "difference": {
@@ -1649,14 +1995,14 @@
    }
   ],
   "generated_by": 3,
-  "generated_at": "2026-11-16T03:50:00.2277384Z"
+  "generated_at": "2026-11-16T03:55:00.9400627Z"
  },
  "ledger": {
   "name": "capture",
   "invoices": [
    {
     "no": "SLC/26-27/000001",
-    "order": "ord_SDZWCF4E",
+    "order": "ord_WFXC4WNY",
     "gross": 51500,
     "discounts": 5150,
     "taxable": 46350,
@@ -1668,7 +2014,7 @@
    },
    {
     "no": "SLC/26-27/000002",
-    "order": "ord_PKG4W7BQ",
+    "order": "ord_MH2XEMZ9",
     "gross": 27500,
     "discounts": 0,
     "taxable": 27500,
@@ -1680,7 +2026,19 @@
    },
    {
     "no": "SLC/26-27/000003",
-    "order": "ord_FXTR2MFN",
+    "order": "ord_08MZTWT4",
+    "gross": 24150,
+    "discounts": 0,
+    "taxable": 24150,
+    "tax": 1208,
+    "total": 25358,
+    "covers": 3,
+    "channel": "counter",
+    "service": "takeaway"
+   },
+   {
+    "no": "SLC/26-27/000004",
+    "order": "ord_W93S04HR",
     "gross": 53000,
     "discounts": 0,
     "taxable": 53000,
@@ -1693,8 +2051,8 @@
   ],
   "pay": {
    "card": {
-    "count": 2,
-    "taken": 104250,
+    "count": 3,
+    "taken": 129608,
     "voided": 0,
     "refunded": 14700
    },
@@ -1738,15 +2096,15 @@
    [
     "CGST@2500",
     {
-     "taxable": 111500,
-     "amount": 2788
+     "taxable": 135650,
+     "amount": 3392
     }
    ],
    [
     "SGST@2500",
     {
-     "taxable": 111500,
-     "amount": 2788
+     "taxable": 135650,
+     "amount": 3392
     }
    ]
   ],
@@ -1768,6 +2126,10 @@
    "Butter Croissant": {
     "qty": 1,
     "gross": 9500
+   },
+   "Filter Coffee": {
+    "qty": 3,
+    "gross": 24150
    },
    "Paneer Tikka Sandwich": {
     "qty": 1,

@@ -1,7 +1,8 @@
 // Records shift.json, the fixture books.test.mjs spoils: one short shift on
 // a venue made from nothing, with a line removed before the kitchen, a void,
 // a comp, an untaxed dish, one at 40%, an order discount, a tip, cash
-// rounded to the rupee, and a table bill credited and refunded in part. Every
+// rounded to the rupee, one dish on three lines whose tax is settled on the
+// first, and a table bill credited and refunded in part. Every
 // order is audited and the Z-report held to the ledger first: a fixture the
 // checks do not pass is not written.
 //
@@ -47,6 +48,14 @@ try {
   ({ order: cash } = await till.add(cash, "Butter Croissant", 1));
   cash = await till.pay(cash, "cash", M(cash.totals.cash_due));
 
+  // One dish on three lines: each line's CGST rounds 201.25 down, the three
+  // together round 603.75 up, so one unit goes to one of three equal lines,
+  // the earliest (internal/domain/tax, reconcile).
+  await advance(300);
+  let tie = await till.open({ covers: 3 });
+  for (let i = 0; i < 3; i++) ({ order: tie } = await till.add(tie, "Filter Coffee", 1, ["Regular milk"]));
+  tie = await till.pay(tie, "card", M(tie.totals.total), { reference: "slip 3" });
+
   // A table, paid by card, closed, then one lassi credited back to the card.
   await advance(600);
   let table = await till.open({ table: "T3", covers: 2 });
@@ -67,7 +76,7 @@ try {
   const z = await arjun.must("GET", `/api/v1/shift/${sh.id}/z-report`);
 
   const orders = {};
-  for (const [k, o] of Object.entries({ mix, cash, table })) orders[k] = await arjun.must("GET", `/api/v1/orders/${o.id}`);
+  for (const [k, o] of Object.entries({ mix, cash, tie, table })) orders[k] = await arjun.must("GET", `/api/v1/orders/${o.id}`);
   const ids = new Set(Object.values(orders).flatMap((o) => o.lines.map((l) => l.item_id)));
   const rates = Object.fromEntries(Object.values(state.menu.items).filter((i) => ids.has(i.id)).map((i) => [i.id, { rate: i.exempt ? 0 : i.tax_rate, exempt: i.exempt }]));
   for (const [k, o] of Object.entries(orders)) audit(o, `fixture ${k}`, { rates });

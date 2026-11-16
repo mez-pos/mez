@@ -63,38 +63,38 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 1c - Monday, the days after, and `make sim`**, 2026-11-16
-(ADR-540). `make sim` builds `bin/mez-sim`, makes Saffron Lane Cafe in
-the OS's temp folder, runs the audit's Monday (`day1.mjs`) and the days
-after (`days.mjs`: Tuesday's two shifts, past midnight, past 04:00, 31
-March into 1 April, every report and export), and holds every finding to
-`build/dev/sim/known.json` by stage, id and audit ID with the task that
-clears it: a finding not listed, or a listed one not seen, fails it.
-**About 30 seconds after the build**, not in `make check`. The first run
-from nothing raised exactly the audit's thirteen and nothing else, the
-stock below zero to the unit as the audit had it. `known.test.mjs` (in
-`make test`) fails on a line whose task is ticked, an audit ID that is
-not a row, or an id no script raises: **the task that clears a finding
-takes its line out of `known.json`**, and `make sim` is its proof. Two of
-the audit's own script faults fixed: the last drawer counted with a lapsed
-session (its last shift had stayed open), and the tip rule refused at a
-weight of 0 (EC-15, now `TIP-WEIGHT-ZERO`) then set without the manager,
-so the pool by weight is now tried. A day runs alone too (README: Monday on
-a fresh venue, the days after on a copy of one whose Monday ran). Before
-it, **Task 1b**, the client and its books (ADR-539), now in `HISTORY.md`.
+**Phase 20 Task 1d1 - The tax profiles and the probes, in `make sim`**,
+2026-11-16 (ADR-541). `make sim` now also runs the probes on the venue
+after the days (cash on the half rupee, 24 lines and 8 payments on one bill
+at once, two closes, a 120-line bill, a bill of nothing, two counts) and
+then a venue for each other tax profile (GST with tax inside, composition,
+UK VAT, US sales tax, no tax), forty seeded bills each through the shared
+till and books: **about 40 seconds**, as known. `audit` now holds the tax
+by rate to mez's own rule for every profile, to the paisa and line by
+line, worked out from the prices and the listed discounts, never from what
+a line says (the discount shared as `money.Allocate` does, the tax settled
+as `internal/domain/tax` does, tax backed out when inside); the README's
+first gap is closed. A review showed the first cut passing a paisa of tax
+or discount on the wrong line; now eleven mutations each fail a test. Every one of the 200 profile bills passes; EC-2 came back as
+the audit had it (six credit notes, its own 502.87 example), with ES-1
+(`NO-TAX-CLASS`) and EC-7, all three listed. `profiles.test.mjs` spoils
+real orders of four profiles (`testdata/profiles.json`); two mutations of
+the check each fail it. The audit's probe of two closes at once never ran
+(both refused, its dessert unfired): fixed, and held to one close, one
+invoice, nothing appended twice. Before it, **Task 1c**, `make sim` and the
+known list (ADR-540), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 1d1**: the tax profiles and the probes, in `make sim`
-(1d is split in three, 2026-11-16: 1d1 the run's pieces, 1d2 the upgrade
-test, 1d3 the hand walks). Port `D:\tmp\mez-e2e\tools\sim\profiles.mjs`
-onto `lib.mjs` and `pos.mjs` (it has its own small client and fixed
-ports; five venues from `mez setup -demo-menu`, one per profile), teach
-`audit` the tax by rate when tax is inside the price (the README's first
-gap), and port `probes.mjs` to run on the venue after the days. Each a
-stage of `sim.mjs`, alone too; the audit's findings from them listed in
-`known.json` (EC-2 to Task 3, EC-7 to Task 5, ES-1 to Task 28); the time
-measured again in the README.
+**Phase 20 Task 1d2**: the upgrade test. Port
+`D:\tmp\mez-e2e\tools\sim\upgrade.mjs` onto the shared client as
+`upgrade.mjs --from <a release binary>`: a venue made and traded on the
+old binary, the sim build started on the same data mid-shift (a table part
+paid), every bill the same money after as before, the shift closed and its
+Z-report held to the books; `make sim-upgrade FROM=<path>`, not in `make
+sim`. What `tools/dbcheck.py` holds is checked through the API or by Node
+on a copy of the database, or left out with the reason (no Python). EO-1
+and EO-2 listed for Tasks 8 and 9. Then 1d3 (the hand walks).
 Then Task 2 (EC-1) and Task 3 (EC-2), the two tax documents that go wrong.
 **The owner's, first:** ask the accountant the question Task 2 opens with
 (how a credit note books the round-off back), since ADR-482 has waited on

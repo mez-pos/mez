@@ -10,8 +10,9 @@ import { fileURLToPath } from "node:url";
 
 export const KNOWN_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "known.json");
 
-// The stages of a run, in order: the venue made, Monday, the days after.
-export const STAGES = ["venue", "monday", "days"];
+// The stages of a run, in order: the venue made, Monday, the days after,
+// the probes on the same venue, and the tax profiles, each a venue of its own.
+export const STAGES = ["venue", "monday", "days", "probes", "profiles"];
 
 // The keys a line may have: a misspelt "say" would otherwise be a line with
 // no words to match, taking any finding of its id for the known one.

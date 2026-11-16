@@ -94,6 +94,15 @@ test("audit finds each total that does not hold", () => {
   }
 });
 
+test("a rounding unit settled over equal lines goes to the earliest, as mez puts it", () => {
+  // Three of one dish on three lines: 201.25 each rounds down, 603.75 up.
+  assert.deepEqual(order("tie").lines.map((l) => l.tax.minor), [404, 402, 402]);
+  const o = order("tie");
+  o.lines[0].tax.minor -= 2; o.lines[0].due.minor -= 2;
+  o.lines[2].tax.minor += 2; o.lines[2].due.minor += 2;
+  found(newFindings(() => audit(o, "tie", { rates: FIXTURE.rates })), "which comes to", "the unit on the last of three equal lines");
+});
+
 test("audit refuses what it cannot read rather than passing it", () => {
   const o = order("mix");
   o.totals.total = { minor: String(o.totals.total.minor), currency: "INR" };

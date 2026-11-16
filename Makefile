@@ -130,9 +130,10 @@ sim-build:
 	echo "  build $(SIM_BIN) (the moved clock, $(if $(FRONTEND_TAG),real,placeholder) frontends)"
 
 ## sim:       the audit's simulation from nothing: the sim build, a new venue
-##            in the OS's temp folder, its Monday and the days after, and every
-##            finding held to build/dev/sim/known.json; fails on one not listed
-##            and on a listed one no longer seen (ADR-540). About 30 seconds
+##            in the OS's temp folder, its Monday, the days after and the
+##            probes, a venue for each other tax profile, and every finding
+##            held to build/dev/sim/known.json; fails on one not listed and on
+##            a listed one no longer seen (ADR-540, ADR-541). About 40 seconds
 ##            after the build; not part of check. Node 20 or later.
 sim: sim-build
 	@node build/dev/sim/sim.mjs --bin $(SIM_BIN)

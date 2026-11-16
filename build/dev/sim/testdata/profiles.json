@@ -1,0 +1,4666 @@
+{
+ "recorded": "2026-11-16",
+ "profiles": {
+  "gst-incl": {
+   "code": "gst_in",
+   "pricing": "inclusive",
+   "jurisdiction": [],
+   "rates": {
+    "1": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "2": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "3": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "4": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "5": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "6": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "7": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "8": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "9": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "10": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "11": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "12": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "13": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "14": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "15": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "16": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "17": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "18": {
+     "rate": 5000,
+     "exempt": false
+    }
+   },
+   "orders": [
+    {
+     "id": "ord_1KYZG2M3",
+     "number": 1,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.4794834Z",
+     "closed_at": "2026-11-20T04:30:00.51573Z",
+     "updated_at": "2026-11-20T04:30:00.51573Z",
+     "last_seq": 13,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 17,
+       "name": "Banana walnut cake",
+       "qty": 2,
+       "unit_price": {
+        "minor": 17000,
+        "currency": "INR"
+       },
+       "course": 2,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": false,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 34000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 1618,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 33968,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 4,
+       "name": "Cappuccino",
+       "qty": 3,
+       "unit_price": {
+        "minor": 19000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 1,
+         "name": "Regular",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 3,
+         "name": "Dairy",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 12,
+         "name": "Hazelnut syrup",
+         "price": {
+          "minor": 2500,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 64500,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 3068,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 64438,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 11,
+       "name": "Idli vada",
+       "qty": 3,
+       "unit_price": {
+        "minor": 11000,
+        "currency": "INR"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 33000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 1570,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 32968,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 1,
+       "name": "Filter coffee",
+       "qty": 2,
+       "unit_price": {
+        "minor": 6000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 1,
+         "name": "Regular",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 7,
+         "name": "Regular sugar",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 12000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 570,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 11989,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 8,
+       "station": "bar",
+       "line_ids": [
+        3,
+        5
+       ],
+       "at": "2026-11-20T04:30:00.51573Z",
+       "status": "fired"
+      },
+      {
+       "seq": 9,
+       "station": "kitchen",
+       "line_ids": [
+        4
+       ],
+       "at": "2026-11-20T04:30:00.51573Z",
+       "status": "fired"
+      },
+      {
+       "seq": 10,
+       "station": "kitchen",
+       "line_ids": [
+        2
+       ],
+       "at": "2026-11-20T04:30:00.51573Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 11,
+       "method": "upi",
+       "amount": {
+        "minor": 143363,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 12,
+       "invoice_no": "INV/26-27/000001",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [
+      {
+       "seq": 6,
+       "scope": "order",
+       "kind": "amount",
+       "reason": "test",
+       "value": {
+        "minor": 137,
+        "currency": "INR"
+       }
+      }
+     ],
+     "totals": {
+      "gross": {
+       "minor": 143500,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 137,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 143363,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 136537,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 6826,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 143363,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 143363,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 143363,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "INR"
+      }
+     },
+     "tax": {
+      "profile": "GST (India)",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "CGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 136537,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 3413,
+         "currency": "INR"
+        }
+       },
+       {
+        "name": "SGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 136537,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 3413,
+         "currency": "INR"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 136537,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 6826,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 143363,
+       "currency": "INR"
+      }
+     }
+    },
+    {
+     "id": "ord_H6EVXAXV",
+     "number": 5,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.6100345Z",
+     "closed_at": "2026-11-20T04:30:00.6146561Z",
+     "updated_at": "2026-11-20T04:30:00.639126Z",
+     "last_seq": 9,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 3,
+       "name": "Americano",
+       "qty": 1,
+       "unit_price": {
+        "minor": 15000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 1,
+         "name": "Regular",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 10,
+         "name": "Extra shot",
+         "price": {
+          "minor": 3000,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 858,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 6000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 4,
+       "station": "bar",
+       "line_ids": [
+        2
+       ],
+       "at": "2026-11-20T04:30:00.6146561Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 5,
+       "method": "card",
+       "amount": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 6000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [
+      {
+       "seq": 9,
+       "amount": {
+        "minor": 6000,
+        "currency": "INR"
+       },
+       "against_payment_id": 5,
+       "reason": "test"
+      }
+     ],
+     "invoices": [
+      {
+       "seq": 6,
+       "invoice_no": "INV/26-27/000005",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [
+      {
+       "seq": 8,
+       "credit_no": "CN/26-27/000001",
+       "against_invoice_no": "INV/26-27/000005",
+       "reason": "test",
+       "taxable": {
+        "minor": 5714,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 286,
+        "currency": "INR"
+       },
+       "total": {
+        "minor": 6000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 17142,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 858,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 6000,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 12000,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 6000,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "INR"
+      }
+     },
+     "tax": {
+      "profile": "GST (India)",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "CGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 17142,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 429,
+         "currency": "INR"
+        }
+       },
+       {
+        "name": "SGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 17142,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 429,
+         "currency": "INR"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 17142,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 858,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 18000,
+       "currency": "INR"
+      }
+     }
+    },
+    {
+     "id": "ord_KJ2ZHN6Q",
+     "number": 9,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.7282985Z",
+     "closed_at": "2026-11-20T04:30:00.7594574Z",
+     "updated_at": "2026-11-20T04:30:00.7594574Z",
+     "last_seq": 10,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 9,
+       "name": "Cold coffee",
+       "qty": 2,
+       "unit_price": {
+        "minor": 22000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 3,
+         "name": "Dairy",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 7,
+         "name": "Regular sugar",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "comped",
+       "reason_code": "regular",
+       "authorised_by": 1,
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 44000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 17,
+       "name": "Banana walnut cake",
+       "qty": 3,
+       "unit_price": {
+        "minor": 17000,
+        "currency": "INR"
+       },
+       "course": 2,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": false,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 51000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 2428,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 51000,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 6,
+       "station": "bar",
+       "line_ids": [
+        2
+       ],
+       "at": "2026-11-20T04:30:00.7594574Z",
+       "status": "fired"
+      },
+      {
+       "seq": 7,
+       "station": "kitchen",
+       "line_ids": [
+        3
+       ],
+       "at": "2026-11-20T04:30:00.7594574Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 8,
+       "method": "card",
+       "amount": {
+        "minor": 51000,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 9,
+       "invoice_no": "INV/26-27/000009",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 51000,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 51000,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 48572,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 2428,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 51000,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 51000,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 51000,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 44000,
+       "currency": "INR"
+      }
+     },
+     "tax": {
+      "profile": "GST (India)",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "CGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 48572,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 1214,
+         "currency": "INR"
+        }
+       },
+       {
+        "name": "SGST",
+        "rate": 2500,
+        "taxable": {
+         "minor": 48572,
+         "currency": "INR"
+        },
+        "amount": {
+         "minor": 1214,
+         "currency": "INR"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 48572,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 2428,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 51000,
+       "currency": "INR"
+      }
+     }
+    }
+   ]
+  },
+  "gst-comp": {
+   "code": "gst_in_composition",
+   "pricing": "none",
+   "jurisdiction": [],
+   "rates": {
+    "1": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "2": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "3": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "4": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "5": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "6": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "7": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "8": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "9": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "10": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "11": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "12": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "13": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "14": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "15": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "16": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "17": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "18": {
+     "rate": 5000,
+     "exempt": false
+    }
+   },
+   "orders": [
+    {
+     "id": "ord_Q3P2TJ68",
+     "number": 1,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.0551268Z",
+     "closed_at": "2026-11-20T04:30:00.0837924Z",
+     "updated_at": "2026-11-20T04:30:00.0837924Z",
+     "last_seq": 9,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 8,
+       "name": "Iced tea",
+       "qty": 1,
+       "unit_price": {
+        "minor": 16000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 7,
+         "name": "Regular sugar",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "comped",
+       "reason_code": "regular",
+       "authorised_by": 1,
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 16000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 1,
+       "name": "Filter coffee",
+       "qty": 3,
+       "unit_price": {
+        "minor": 6000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 1,
+         "name": "Regular",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 7,
+         "name": "Regular sugar",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 6,
+       "station": "bar",
+       "line_ids": [
+        2,
+        3
+       ],
+       "at": "2026-11-20T04:30:00.0837924Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 7,
+       "method": "cash",
+       "amount": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 8,
+       "invoice_no": "INV/26-27/000001",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 18000,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 16000,
+       "currency": "INR"
+      }
+     }
+    },
+    {
+     "id": "ord_WJDZ1GFX",
+     "number": 3,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.1214961Z",
+     "closed_at": "2026-11-20T04:30:00.1255697Z",
+     "updated_at": "2026-11-20T04:30:00.1500346Z",
+     "last_seq": 9,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 5,
+       "name": "Flat white",
+       "qty": 2,
+       "unit_price": {
+        "minor": 21000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 3,
+         "name": "Dairy",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 42000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 42000,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 14000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 4,
+       "station": "bar",
+       "line_ids": [
+        2
+       ],
+       "at": "2026-11-20T04:30:00.1255697Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 5,
+       "method": "cash",
+       "amount": {
+        "minor": 42000,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 14000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [
+      {
+       "seq": 9,
+       "amount": {
+        "minor": 14000,
+        "currency": "INR"
+       },
+       "against_payment_id": 5,
+       "reason": "test"
+      }
+     ],
+     "invoices": [
+      {
+       "seq": 6,
+       "invoice_no": "INV/26-27/000003",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [
+      {
+       "seq": 8,
+       "credit_no": "CN/26-27/000001",
+       "against_invoice_no": "INV/26-27/000003",
+       "reason": "test",
+       "taxable": {
+        "minor": 14000,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "total": {
+        "minor": 14000,
+        "currency": "INR"
+       }
+      }
+     ],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 42000,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 42000,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 42000,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 42000,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 42000,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 14000,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 28000,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 14000,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "INR"
+      }
+     }
+    },
+    {
+     "id": "ord_8YTZEW8Q",
+     "number": 6,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "INR",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.1660686Z",
+     "closed_at": "2026-11-20T04:30:00.1979308Z",
+     "updated_at": "2026-11-20T04:30:00.1979308Z",
+     "last_seq": 13,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 15,
+       "name": "Avocado toast",
+       "qty": 3,
+       "unit_price": {
+        "minor": 32000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 18,
+         "name": "Sourdough",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 96000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 86400,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 6,
+       "name": "Latte",
+       "qty": 1,
+       "unit_price": {
+        "minor": 20000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 1,
+         "name": "Regular",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        },
+        {
+         "modifier_id": 3,
+         "name": "Dairy",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 20000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 18000,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 8,
+       "name": "Iced tea",
+       "qty": 2,
+       "unit_price": {
+        "minor": 16000,
+        "currency": "INR"
+       },
+       "modifiers": [
+        {
+         "modifier_id": 7,
+         "name": "Regular sugar",
+         "price": {
+          "minor": 0,
+          "currency": "INR"
+         }
+        }
+       ],
+       "course": 1,
+       "station": "bar",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 32000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 28800,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 18,
+       "name": "Lemon tart",
+       "qty": 3,
+       "unit_price": {
+        "minor": 19000,
+        "currency": "INR"
+       },
+       "course": 2,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": false,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 57000,
+        "currency": "INR"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "due": {
+        "minor": 51300,
+        "currency": "INR"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 8,
+       "station": "kitchen",
+       "line_ids": [
+        2
+       ],
+       "at": "2026-11-20T04:30:00.1979308Z",
+       "status": "fired"
+      },
+      {
+       "seq": 9,
+       "station": "bar",
+       "line_ids": [
+        3,
+        4
+       ],
+       "at": "2026-11-20T04:30:00.1979308Z",
+       "status": "fired"
+      },
+      {
+       "seq": 10,
+       "station": "kitchen",
+       "line_ids": [
+        5
+       ],
+       "at": "2026-11-20T04:30:00.1979308Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 11,
+       "method": "card",
+       "amount": {
+        "minor": 184500,
+        "currency": "INR"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "INR"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "INR"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 12,
+       "invoice_no": "INV/26-27/000006",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [
+      {
+       "seq": 6,
+       "scope": "order",
+       "kind": "pct",
+       "reason": "test",
+       "value": {
+        "minor": 20500,
+        "currency": "INR"
+       }
+      }
+     ],
+     "totals": {
+      "gross": {
+       "minor": 205000,
+       "currency": "INR"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "order_discounts": {
+       "minor": 20500,
+       "currency": "INR"
+      },
+      "subtotal": {
+       "minor": 184500,
+       "currency": "INR"
+      },
+      "taxable": {
+       "minor": 184500,
+       "currency": "INR"
+      },
+      "tax": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "total": {
+       "minor": 184500,
+       "currency": "INR"
+      },
+      "paid": {
+       "minor": 184500,
+       "currency": "INR"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "net_paid": {
+       "minor": 184500,
+       "currency": "INR"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "INR"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "INR"
+      }
+     }
+    }
+   ]
+  },
+  "vat-uk": {
+   "code": "vat_uk",
+   "pricing": "inclusive",
+   "jurisdiction": [],
+   "rates": {
+    "1": {
+     "rate": 20000,
+     "exempt": false
+    },
+    "2": {
+     "rate": 20000,
+     "exempt": false
+    },
+    "3": {
+     "rate": 5000,
+     "exempt": false
+    },
+    "4": {
+     "rate": 20000,
+     "exempt": false
+    },
+    "5": {
+     "rate": 0,
+     "exempt": true
+    },
+    "6": {
+     "rate": 20000,
+     "exempt": false
+    },
+    "7": {
+     "rate": 20000,
+     "exempt": false
+    }
+   },
+   "orders": [
+    {
+     "id": "ord_AH6SPQHB",
+     "number": 1,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "GBP",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.3840924Z",
+     "closed_at": "2026-11-20T04:30:00.4150864Z",
+     "updated_at": "2026-11-20T04:30:00.4150864Z",
+     "last_seq": 11,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 3,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "comped",
+       "reason_code": "regular",
+       "authorised_by": 1,
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 3747,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 3,
+       "unit_price": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 297,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 50,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 297,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 3,
+       "unit_price": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 297,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 50,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 297,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 3,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 3747,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 624,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 3747,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 8,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4,
+        5
+       ],
+       "at": "2026-11-20T04:30:00.4150864Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 9,
+       "method": "upi",
+       "amount": {
+        "minor": 4341,
+        "currency": "GBP"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 10,
+       "invoice_no": "INV/26-27/000001",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 4341,
+       "currency": "GBP"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "subtotal": {
+       "minor": 4341,
+       "currency": "GBP"
+      },
+      "taxable": {
+       "minor": 3617,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 724,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 4341,
+       "currency": "GBP"
+      },
+      "paid": {
+       "minor": 4341,
+       "currency": "GBP"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "net_paid": {
+       "minor": 4341,
+       "currency": "GBP"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "comped": {
+       "minor": 3747,
+       "currency": "GBP"
+      }
+     },
+     "tax": {
+      "profile": "VAT",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "VAT",
+        "rate": 20000,
+        "taxable": {
+         "minor": 3617,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 724,
+         "currency": "GBP"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 3617,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 724,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 4341,
+       "currency": "GBP"
+      }
+     }
+    },
+    {
+     "id": "ord_SJEHKA3W",
+     "number": 2,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "GBP",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.4171594Z",
+     "closed_at": "2026-11-20T04:30:00.4223131Z",
+     "updated_at": "2026-11-20T04:30:00.4454862Z",
+     "last_seq": 10,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 2,
+       "unit_price": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 198,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 33,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 198,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 66,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 4,
+       "name": "Brownie",
+       "qty": 1,
+       "unit_price": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 50,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 99,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 5,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3
+       ],
+       "at": "2026-11-20T04:30:00.4223131Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 6,
+       "method": "upi",
+       "amount": {
+        "minor": 497,
+        "currency": "GBP"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 165,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "refunds": [
+      {
+       "seq": 10,
+       "amount": {
+        "minor": 165,
+        "currency": "GBP"
+       },
+       "against_payment_id": 6,
+       "reason": "test"
+      }
+     ],
+     "invoices": [
+      {
+       "seq": 7,
+       "invoice_no": "INV/26-27/000002",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [
+      {
+       "seq": 9,
+       "credit_no": "CN/26-27/000001",
+       "against_invoice_no": "INV/26-27/000002",
+       "reason": "test",
+       "taxable": {
+        "minor": 137,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 28,
+        "currency": "GBP"
+       },
+       "total": {
+        "minor": 165,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 497,
+       "currency": "GBP"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "subtotal": {
+       "minor": 497,
+       "currency": "GBP"
+      },
+      "taxable": {
+       "minor": 414,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 83,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 497,
+       "currency": "GBP"
+      },
+      "paid": {
+       "minor": 497,
+       "currency": "GBP"
+      },
+      "refunded": {
+       "minor": 165,
+       "currency": "GBP"
+      },
+      "net_paid": {
+       "minor": 332,
+       "currency": "GBP"
+      },
+      "credited": {
+       "minor": 165,
+       "currency": "GBP"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "GBP"
+      }
+     },
+     "tax": {
+      "profile": "VAT",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "VAT",
+        "rate": 20000,
+        "taxable": {
+         "minor": 414,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 83,
+         "currency": "GBP"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 414,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 83,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 497,
+       "currency": "GBP"
+      }
+     }
+    },
+    {
+     "id": "ord_F826259K",
+     "number": 3,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "GBP",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.4477022Z",
+     "closed_at": "2026-11-20T04:30:00.4778605Z",
+     "updated_at": "2026-11-20T04:30:00.4778605Z",
+     "last_seq": 11,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 4,
+       "name": "Brownie",
+       "qty": 1,
+       "unit_price": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "comped",
+       "reason_code": "regular",
+       "authorised_by": 1,
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 5,
+       "name": "Loaf of bread",
+       "qty": 1,
+       "unit_price": {
+        "minor": 450,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 450,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 450,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 1,
+       "unit_price": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 16,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 4,
+       "name": "Brownie",
+       "qty": 2,
+       "unit_price": {
+        "minor": 299,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 598,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 100,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 598,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 8,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4,
+        5
+       ],
+       "at": "2026-11-20T04:30:00.4778605Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 9,
+       "method": "upi",
+       "amount": {
+        "minor": 1147,
+        "currency": "GBP"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 10,
+       "invoice_no": "INV/26-27/000003",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 1147,
+       "currency": "GBP"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "subtotal": {
+       "minor": 1147,
+       "currency": "GBP"
+      },
+      "taxable": {
+       "minor": 1031,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 116,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 1147,
+       "currency": "GBP"
+      },
+      "paid": {
+       "minor": 1147,
+       "currency": "GBP"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "net_paid": {
+       "minor": 1147,
+       "currency": "GBP"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "comped": {
+       "minor": 299,
+       "currency": "GBP"
+      }
+     },
+     "tax": {
+      "profile": "VAT",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "VAT",
+        "rate": 20000,
+        "taxable": {
+         "minor": 581,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 116,
+         "currency": "GBP"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 1031,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 116,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 1147,
+       "currency": "GBP"
+      }
+     }
+    },
+    {
+     "id": "ord_89EKMGH2",
+     "number": 5,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "GBP",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.4851717Z",
+     "closed_at": "2026-11-20T04:30:00.5103518Z",
+     "updated_at": "2026-11-20T04:30:00.5103518Z",
+     "last_seq": 9,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 2,
+       "name": "Bacon roll",
+       "qty": 3,
+       "unit_price": {
+        "minor": 649,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 1947,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 305,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 1828,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 3,
+       "unit_price": {
+        "minor": 99,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 297,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 46,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 279,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 6,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3
+       ],
+       "at": "2026-11-20T04:30:00.5103518Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 7,
+       "method": "card",
+       "amount": {
+        "minor": 2107,
+        "currency": "GBP"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 8,
+       "invoice_no": "INV/26-27/000005",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [
+      {
+       "seq": 4,
+       "scope": "order",
+       "kind": "amount",
+       "reason": "test",
+       "value": {
+        "minor": 137,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "totals": {
+      "gross": {
+       "minor": 2244,
+       "currency": "GBP"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "order_discounts": {
+       "minor": 137,
+       "currency": "GBP"
+      },
+      "subtotal": {
+       "minor": 2107,
+       "currency": "GBP"
+      },
+      "taxable": {
+       "minor": 1756,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 351,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 2107,
+       "currency": "GBP"
+      },
+      "paid": {
+       "minor": 2107,
+       "currency": "GBP"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "net_paid": {
+       "minor": 2107,
+       "currency": "GBP"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "GBP"
+      }
+     },
+     "tax": {
+      "profile": "VAT",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "VAT",
+        "rate": 20000,
+        "taxable": {
+         "minor": 1756,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 351,
+         "currency": "GBP"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 1756,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 351,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 2107,
+       "currency": "GBP"
+      }
+     }
+    },
+    {
+     "id": "ord_HR96WT27",
+     "number": 11,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "GBP",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.6200104Z",
+     "closed_at": "2026-11-20T04:30:00.630337Z",
+     "updated_at": "2026-11-20T04:30:00.630337Z",
+     "last_seq": 10,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 1,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 1249,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 208,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 1249,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 2,
+       "name": "Bacon roll",
+       "qty": 3,
+       "unit_price": {
+        "minor": 649,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 1947,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 325,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 1947,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 3,
+       "name": "Soup of the day",
+       "qty": 1,
+       "unit_price": {
+        "minor": 725,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 725,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 34,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 725,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 5,
+       "name": "Loaf of bread",
+       "qty": 2,
+       "unit_price": {
+        "minor": 450,
+        "currency": "GBP"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 900,
+        "currency": "GBP"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "due": {
+        "minor": 900,
+        "currency": "GBP"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 7,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4,
+        5
+       ],
+       "at": "2026-11-20T04:30:00.630337Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 8,
+       "method": "cash",
+       "amount": {
+        "minor": 4821,
+        "currency": "GBP"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "GBP"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "GBP"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 9,
+       "invoice_no": "INV/26-27/000011",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 4821,
+       "currency": "GBP"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "subtotal": {
+       "minor": 4821,
+       "currency": "GBP"
+      },
+      "taxable": {
+       "minor": 4254,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 567,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 4821,
+       "currency": "GBP"
+      },
+      "paid": {
+       "minor": 4821,
+       "currency": "GBP"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "net_paid": {
+       "minor": 4821,
+       "currency": "GBP"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "GBP"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "GBP"
+      }
+     },
+     "tax": {
+      "profile": "VAT",
+      "pricing": "inclusive",
+      "components": [
+       {
+        "name": "VAT",
+        "rate": 20000,
+        "taxable": {
+         "minor": 2663,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 533,
+         "currency": "GBP"
+        }
+       },
+       {
+        "name": "VAT",
+        "rate": 5000,
+        "taxable": {
+         "minor": 691,
+         "currency": "GBP"
+        },
+        "amount": {
+         "minor": 34,
+         "currency": "GBP"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 4254,
+       "currency": "GBP"
+      },
+      "tax": {
+       "minor": 567,
+       "currency": "GBP"
+      },
+      "total": {
+       "minor": 4821,
+       "currency": "GBP"
+      }
+     }
+    }
+   ]
+  },
+  "tax-us": {
+   "code": "sales_tax_us",
+   "pricing": "exclusive",
+   "jurisdiction": [
+    {
+     "name": "State",
+     "rate": 4000
+    },
+    {
+     "name": "City",
+     "rate": 4500
+    },
+    {
+     "name": "MCTD",
+     "rate": 375
+    }
+   ],
+   "rates": {
+    "1": {
+     "rate": 8875,
+     "exempt": false
+    },
+    "2": {
+     "rate": 8875,
+     "exempt": false
+    },
+    "3": {
+     "rate": 0,
+     "exempt": true
+    },
+    "4": {
+     "rate": 8875,
+     "exempt": false
+    },
+    "5": {
+     "rate": 0,
+     "exempt": true
+    },
+    "6": {
+     "rate": 8875,
+     "exempt": false
+    },
+    "7": {
+     "rate": 8875,
+     "exempt": false
+    }
+   },
+   "orders": [
+    {
+     "id": "ord_DKJE4EHE",
+     "number": 1,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "USD",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.7750771Z",
+     "closed_at": "2026-11-20T04:30:00.7816502Z",
+     "updated_at": "2026-11-20T04:30:00.7816502Z",
+     "last_seq": 8,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 4,
+       "name": "Brownie",
+       "qty": 3,
+       "unit_price": {
+        "minor": 299,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 897,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 79,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 976,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 5,
+       "name": "Loaf of bread",
+       "qty": 1,
+       "unit_price": {
+        "minor": 450,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 450,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 450,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 5,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3
+       ],
+       "at": "2026-11-20T04:30:00.7816502Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 6,
+       "method": "upi",
+       "amount": {
+        "minor": 1426,
+        "currency": "USD"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 7,
+       "invoice_no": "INV/26-27/000001",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 1347,
+       "currency": "USD"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "subtotal": {
+       "minor": 1347,
+       "currency": "USD"
+      },
+      "taxable": {
+       "minor": 1347,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 79,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 1426,
+       "currency": "USD"
+      },
+      "paid": {
+       "minor": 1426,
+       "currency": "USD"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "net_paid": {
+       "minor": 1426,
+       "currency": "USD"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "USD"
+      }
+     },
+     "tax": {
+      "profile": "US sales tax",
+      "pricing": "exclusive",
+      "components": [
+       {
+        "name": "State",
+        "rate": 4000,
+        "taxable": {
+         "minor": 897,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 36,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "City",
+        "rate": 4500,
+        "taxable": {
+         "minor": 897,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 40,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "MCTD",
+        "rate": 375,
+        "taxable": {
+         "minor": 897,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 3,
+         "currency": "USD"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 1347,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 79,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 1426,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "id": "ord_EJRSP1JZ",
+     "number": 3,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "USD",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.7919548Z",
+     "closed_at": "2026-11-20T04:30:00.823027Z",
+     "updated_at": "2026-11-20T04:30:00.823027Z",
+     "last_seq": 10,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 1,
+       "unit_price": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 8,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 104,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 3,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 3747,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 322,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 3942,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 2,
+       "unit_price": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 198,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 17,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 208,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 7,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4
+       ],
+       "at": "2026-11-20T04:30:00.823027Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 8,
+       "method": "card",
+       "amount": {
+        "minor": 4254,
+        "currency": "USD"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 9,
+       "invoice_no": "INV/26-27/000003",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [
+      {
+       "seq": 5,
+       "scope": "order",
+       "kind": "amount",
+       "reason": "test",
+       "value": {
+        "minor": 137,
+        "currency": "USD"
+       }
+      }
+     ],
+     "totals": {
+      "gross": {
+       "minor": 4044,
+       "currency": "USD"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "order_discounts": {
+       "minor": 137,
+       "currency": "USD"
+      },
+      "subtotal": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "taxable": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 347,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4254,
+       "currency": "USD"
+      },
+      "paid": {
+       "minor": 4254,
+       "currency": "USD"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "net_paid": {
+       "minor": 4254,
+       "currency": "USD"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "USD"
+      }
+     },
+     "tax": {
+      "profile": "US sales tax",
+      "pricing": "exclusive",
+      "components": [
+       {
+        "name": "State",
+        "rate": 4000,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 156,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "City",
+        "rate": 4500,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 176,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "MCTD",
+        "rate": 375,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 15,
+         "currency": "USD"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 347,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4254,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "id": "ord_EJRSP1JZ",
+     "number": 3,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "USD",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:00.7919548Z",
+     "closed_at": "2026-11-20T04:30:00.823027Z",
+     "updated_at": "2026-11-20T04:30:00.8474258Z",
+     "last_seq": 12,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 1,
+       "unit_price": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 8,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 104,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 35,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 3,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 3747,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 322,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 3942,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 1314,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 2,
+       "unit_price": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 198,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 17,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 208,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 69,
+        "currency": "USD"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 7,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4
+       ],
+       "at": "2026-11-20T04:30:00.823027Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 8,
+       "method": "card",
+       "amount": {
+        "minor": 4254,
+        "currency": "USD"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 1418,
+        "currency": "USD"
+       }
+      }
+     ],
+     "refunds": [
+      {
+       "seq": 12,
+       "amount": {
+        "minor": 1418,
+        "currency": "USD"
+       },
+       "against_payment_id": 8,
+       "reason": "test"
+      }
+     ],
+     "invoices": [
+      {
+       "seq": 9,
+       "invoice_no": "INV/26-27/000003",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [
+      {
+       "seq": 11,
+       "credit_no": "CN/26-27/000001",
+       "against_invoice_no": "INV/26-27/000003",
+       "reason": "test",
+       "taxable": {
+        "minor": 1302,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 116,
+        "currency": "USD"
+       },
+       "total": {
+        "minor": 1418,
+        "currency": "USD"
+       }
+      }
+     ],
+     "discounts": [
+      {
+       "seq": 5,
+       "scope": "order",
+       "kind": "amount",
+       "reason": "test",
+       "value": {
+        "minor": 137,
+        "currency": "USD"
+       }
+      }
+     ],
+     "totals": {
+      "gross": {
+       "minor": 4044,
+       "currency": "USD"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "order_discounts": {
+       "minor": 137,
+       "currency": "USD"
+      },
+      "subtotal": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "taxable": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 347,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4254,
+       "currency": "USD"
+      },
+      "paid": {
+       "minor": 4254,
+       "currency": "USD"
+      },
+      "refunded": {
+       "minor": 1418,
+       "currency": "USD"
+      },
+      "net_paid": {
+       "minor": 2836,
+       "currency": "USD"
+      },
+      "credited": {
+       "minor": 1418,
+       "currency": "USD"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "comped": {
+       "minor": 0,
+       "currency": "USD"
+      }
+     },
+     "tax": {
+      "profile": "US sales tax",
+      "pricing": "exclusive",
+      "components": [
+       {
+        "name": "State",
+        "rate": 4000,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 156,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "City",
+        "rate": 4500,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 176,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "MCTD",
+        "rate": 375,
+        "taxable": {
+         "minor": 3907,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 15,
+         "currency": "USD"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 3907,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 347,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4254,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "id": "ord_BVDD35Y5",
+     "number": 37,
+     "status": "closed",
+     "channel": "counter",
+     "currency": "USD",
+     "service": "takeaway",
+     "covers": 1,
+     "opened_by": 1,
+     "opened_at": "2026-11-20T04:30:01.6467309Z",
+     "closed_at": "2026-11-20T04:30:01.6766416Z",
+     "updated_at": "2026-11-20T04:30:01.6766416Z",
+     "last_seq": 11,
+     "invoiced": true,
+     "lines": [
+      {
+       "id": 2,
+       "item_id": 6,
+       "name": "Water",
+       "qty": 1,
+       "unit_price": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "comped",
+       "reason_code": "regular",
+       "authorised_by": 1,
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 99,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 3,
+       "item_id": 4,
+       "name": "Brownie",
+       "qty": 2,
+       "unit_price": {
+        "minor": 299,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 598,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 53,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 651,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 4,
+       "item_id": 7,
+       "name": "Lunch deal",
+       "qty": 2,
+       "unit_price": {
+        "minor": 1249,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 2498,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 222,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 2720,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      },
+      {
+       "id": 5,
+       "item_id": 1,
+       "name": "Flat white",
+       "qty": 3,
+       "unit_price": {
+        "minor": 395,
+        "currency": "USD"
+       },
+       "course": 1,
+       "station": "kitchen",
+       "status": "active",
+       "course_fired": true,
+       "sent": true,
+       "done": false,
+       "gross": {
+        "minor": 1185,
+        "currency": "USD"
+       },
+       "discount": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "tax": {
+        "minor": 105,
+        "currency": "USD"
+       },
+       "due": {
+        "minor": 1290,
+        "currency": "USD"
+       },
+       "credited_qty": 0,
+       "credited": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "notes": [],
+     "tickets": [
+      {
+       "seq": 8,
+       "station": "kitchen",
+       "line_ids": [
+        2,
+        3,
+        4,
+        5
+       ],
+       "at": "2026-11-20T04:30:01.6766416Z",
+       "status": "fired"
+      }
+     ],
+     "tenders": [
+      {
+       "id": 9,
+       "method": "upi",
+       "amount": {
+        "minor": 4661,
+        "currency": "USD"
+       },
+       "tip": {
+        "minor": 0,
+        "currency": "USD"
+       },
+       "status": "captured",
+       "refunded": {
+        "minor": 0,
+        "currency": "USD"
+       }
+      }
+     ],
+     "refunds": [],
+     "invoices": [
+      {
+       "seq": 10,
+       "invoice_no": "INV/26-27/000037",
+       "series": "INV",
+       "reprints": 0,
+       "receipt_printed": true
+      }
+     ],
+     "credits": [],
+     "discounts": [],
+     "totals": {
+      "gross": {
+       "minor": 4281,
+       "currency": "USD"
+      },
+      "line_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "order_discounts": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "subtotal": {
+       "minor": 4281,
+       "currency": "USD"
+      },
+      "taxable": {
+       "minor": 4281,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 380,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4661,
+       "currency": "USD"
+      },
+      "paid": {
+       "minor": 4661,
+       "currency": "USD"
+      },
+      "refunded": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "net_paid": {
+       "minor": 4661,
+       "currency": "USD"
+      },
+      "credited": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "balance_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "cash_due": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "rounding": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "tips": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "voided": {
+       "minor": 0,
+       "currency": "USD"
+      },
+      "comped": {
+       "minor": 99,
+       "currency": "USD"
+      }
+     },
+     "tax": {
+      "profile": "US sales tax",
+      "pricing": "exclusive",
+      "components": [
+       {
+        "name": "State",
+        "rate": 4000,
+        "taxable": {
+         "minor": 4281,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 171,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "City",
+        "rate": 4500,
+        "taxable": {
+         "minor": 4281,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 193,
+         "currency": "USD"
+        }
+       },
+       {
+        "name": "MCTD",
+        "rate": 375,
+        "taxable": {
+         "minor": 4281,
+         "currency": "USD"
+        },
+        "amount": {
+         "minor": 16,
+         "currency": "USD"
+        }
+       }
+      ],
+      "taxable": {
+       "minor": 4281,
+       "currency": "USD"
+      },
+      "tax": {
+       "minor": 380,
+       "currency": "USD"
+      },
+      "total": {
+       "minor": 4661,
+       "currency": "USD"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

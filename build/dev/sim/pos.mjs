@@ -1,6 +1,6 @@
 // Till, kitchen and guest helpers for the simulation, an independent check of
 // every order's arithmetic, and a ledger the Z-report is checked against.
-import { state, http, INR, finding, override, rupees } from "./lib.mjs";
+import { state, http, money, finding, override } from "./lib.mjs";
 
 // M reads money, {minor, currency}, as its minor units. Absent is nothing, as
 // a tender with no tip; present and not a whole number of minor units is the
@@ -27,102 +27,211 @@ export function halfEven(n, d) {
 }
 
 export const item = (name) => { const i = state.menu.items[name]; if (!i) throw new Error("no item " + name); return i; };
+// mods(["Oat milk", "Large"]): choices by name, or as {modifier_id} where a
+// name is in more than one group.
 export function mods(names) {
   return names.map((n) => {
+    if (n && typeof n === "object") return { modifier_id: n.modifier_id };
     for (const g of Object.values(state.menu.groups)) if (g.mods[n]) return { modifier_id: g.mods[n].id };
     throw new Error("no choice " + n);
   });
 }
+
+// loadMenu reads the menu as the till sees it into state.menu, by name.
+export async function loadMenu(device = "till") {
+  const r = await http("GET", "/api/v1/menu", { device });
+  if (r.status !== 200) throw new Error(`the menu: ${r.status} ${r.code || ""}`);
+  const menu = r.json;
+  state.menu = {
+    items: Object.fromEntries(menu.items.map((i) => [i.name, { id: i.id, price: i.price.minor, station: i.station, course: i.course, tax_rate: i.tax_rate, exempt: !!i.tax_exempt, groups: i.modifier_groups }])),
+    groups: Object.fromEntries(menu.modifier_groups.map((g) => [g.name, { id: g.id, min: g.min_select, max: g.max_select, mods: Object.fromEntries(g.modifiers.map((m) => [m.name, { id: m.id, price: m.price.minor, kind: m.kind, def: m.is_default }])) }])),
+  };
+  return menu;
+}
+
 const modPrice = (n) => { for (const g of Object.values(state.menu.groups)) if (g.mods[n]) return g.mods[n].price; throw new Error("no choice " + n); };
 export const lineGross = (name, qty, modNames = [], price) => qty * ((price ?? item(name).price) + modNames.reduce((s, n) => s + modPrice(n), 0));
 
+// ---- How a dish's rate is charged (internal/domain/tax) -----------------------------
+// Rates are per 100,000: 5000 is 5%.
+export const RATE_SCALE = 100000;
+// Each tax profile turns a dish (its rate, and whether it is exempt) into the
+// components that tax it. GST within one state is CGST and SGST (UTGST in a
+// union territory) at half the rate each, to another state IGST at the rate;
+// VAT one component at the rate; US sales tax the venue's jurisdiction rates
+// on every dish not exempt, whatever its class's rate; composition and no tax
+// none. Under GST and VAT a dish at 0 has none.
+const UNION_TERRITORIES = ["04", "26", "31", "35", "38"];
+export function gstIn({ state, supply } = {}) {
+  const stateTax = UNION_TERRITORIES.includes(state) ? "UTGST" : "SGST";
+  const across = supply && state && supply !== state;
+  return (r, exempt) => {
+    if (exempt || r === 0) return [];
+    if (across) return [{ name: "IGST", rate: r }];
+    if (r % 2 !== 0) throw new Error(`a GST rate of ${r} cannot be split into CGST and ${stateTax}: mez refuses it`);
+    return [{ name: "CGST", rate: r / 2 }, { name: stateTax, rate: r / 2 }];
+  };
+}
+export const usSalesTax = (jurisdiction) => (r, exempt) => (exempt ? [] : jurisdiction.map((c) => ({ name: c.name, rate: c.rate })));
+export const SPLITS = {
+  gst_in: gstIn(),
+  vat_uk: (r, exempt) => (exempt || r === 0 ? [] : [{ name: "VAT", rate: r }]),
+  gst_in_composition: () => [],
+  none: () => [],
+};
+const PRICINGS = ["exclusive", "inclusive", "none"];
+
+// allocate is money.Allocate: total spread over the weights by the largest
+// remainder, each part total x weight / sum rounded down, the units left one
+// each to the largest remainders, earliest first on a tie. How an order
+// discount is shared over the lines (domain/order/totals.go, taxFigures).
+export function allocate(total, weights) {
+  const sum = weights.reduce((s, w) => s + w, 0);
+  if (sum === 0) return total === 0 ? weights.map(() => 0) : null;
+  const T = BigInt(total), S = BigInt(sum);
+  let given = 0;
+  const parts = [], rem = [];
+  weights.forEach((w, i) => { const p = T * BigInt(w); parts.push(Number(p / S)); given += Number(p / S); rem.push({ i, r: p % S }); });
+  rem.sort((a, b) => (a.r === b.r ? a.i - b.i : a.r > b.r ? -1 : 1));
+  for (let k = 0; k < total - given; k++) parts[rem[k].i]++;
+  return parts;
+}
+
+// reconcile is internal/domain/tax's settling, for one component on the
+// lines of one set: each line's tax is its base x rate, half to even; the
+// set's is their summed base x rate rounded once; the difference goes a unit
+// at a time to the lines rounded furthest the other way, earliest first.
+function reconcile(lines, j, rate) {
+  let rounded = 0, sum = 0;
+  const cands = lines.map((x) => { const t = halfEven(x.base * rate, RATE_SCALE); x.tax[j] = t; rounded += t; sum += x.base; return { x, res: x.base * rate - t * RATE_SCALE }; });
+  let diff = halfEven(sum * rate, RATE_SCALE) - rounded;
+  const step = diff < 0 ? -1 : 1; diff = Math.abs(diff);
+  cands.sort((a, b) => (step > 0 ? b.res - a.res : a.res - b.res)); // stable: line order on a tie
+  for (let k = 0; k < diff && k < cands.length; k++) cands[k].x.tax[j] += step;
+  return diff <= cands.length;
+}
+
 // ---- The independent check of one order ---------------------------------------
-// Uses only the order as the API returned it and the menu's tax rates.
-// rates: item_id -> {rate, exempt} as they were when the order opened.
-let rateOf = null;
-export function setRates(map) { rateOf = map; }
+// It works the order out again from what it is made of, the way mez does:
+// each line's price and choices, the discounts the order lists, the menu's
+// rates and the venue's profile; and holds every figure the server answered
+// to it. What a line says it comes to is never the starting point.
+// rates: item_id -> {rate, exempt}, as the menu has them (or as they were,
+// where a script changed a rate with the order open).
 function currentRates() {
-  if (rateOf) return rateOf;
   const m = {}; for (const i of Object.values(state.menu.items)) m[i.id] = { rate: i.exempt ? 0 : i.tax_rate, exempt: i.exempt };
   return m;
 }
 
-export function audit(order, where, { pricing = "exclusive", rates } = {}) {
+export function audit(order, where, { pricing = "exclusive", rates, split = SPLITS.gst_in } = {}) {
+  if (!PRICINGS.includes(pricing)) throw new Error(`audit: pricing is one of ${PRICINGS.join(", ")}, not ${JSON.stringify(pricing)}`);
   const bad = (text) => finding("CALC", "P0", `${where} ${order.id} #${order.number}: ${text}`);
   const R = rates || currentRates();
   const t = order.totals; let ok = true;
   const check = (a, b, text) => { if (a !== b) { ok = false; bad(`${text}: ${a} != ${b}`); } };
   const missing = TOTALS.filter((k) => !t || !(k in t));
   if (missing.length) { bad(`${missing.map((k) => "totals." + k).join(", ")} not in the order: the server's shape has changed under the check`); return false; }
-  let gross = 0, voided = 0, comped = 0, ownDisc = 0, orderDisc = 0, tax = 0, due = 0;
-  const byRate = new Map(); const shares = [];
+
+  // The discounts the order lists, each with the value mez gave it; a line's
+  // own is the sum of those on it, and a line not active has none.
+  const listed = order.discounts || [];
+  const orderOff = listed.filter((d) => d.scope === "order").reduce((s, d) => s + M(d.value), 0);
+  const onLine = (id) => listed.filter((d) => d.scope === "line" && d.line_id === id).reduce((s, d) => s + M(d.value), 0);
+
+  let gross = 0, voided = 0, comped = 0, ownDisc = 0;
+  const active = [];
   for (const l of order.lines) {
     const g = l.qty * (M(l.unit_price) + (l.modifiers || []).reduce((s, m) => s + M(m.price), 0));
     check(M(l.gross), g, `line ${l.id} ${l.name} gross`);
     if (!LINE_STATUSES.includes(l.status)) { ok = false; bad(`line ${l.id} ${l.name} is ${JSON.stringify(l.status)}, which the check does not know`); continue; }
-    if (l.status === "voided") { voided += g; check(M(l.due), 0, `voided line ${l.id} due`); check(M(l.tax), 0, `voided line ${l.id} tax`); continue; }
-    if (l.status === "comped") { comped += g; check(M(l.due), 0, `comped line ${l.id} due`); check(M(l.tax), 0, `comped line ${l.id} tax`); continue; }
-    gross += g; tax += M(l.tax); due += M(l.due);
-    // A line's `discount` is its own; its share of an order discount shows
-    // only in what it comes to. net = what the line keeps before tax.
-    const own = M(l.discount);
-    const net = pricing === "exclusive" ? M(l.due) - M(l.tax) : M(l.due);
-    const share = g - own - net;
-    if (own > g || share < 0) { ok = false; bad(`line ${l.id} ${l.name}: gross ${g}, own discount ${own}, comes to ${net} before tax`); }
-    ownDisc += own; orderDisc += share; shares.push({ base: g - own, share, id: l.id });
-    const r = R[l.item_id]?.rate;
-    // A dish the check has no rate for is not passed as untaxed, and an
-    // untaxed one (exempt, or at 0) carries no tax at all.
-    if (!Number.isInteger(r)) { ok = false; bad(`line ${l.id} ${l.name}: no tax rate known for item ${l.item_id}`); continue; }
-    if (r === 0 && M(l.tax) !== 0) { ok = false; bad(`line ${l.id} ${l.name} is untaxed (rate 0) and carries tax ${M(l.tax)}`); }
-    byRate.set(r, (byRate.get(r) || 0) + net);
+    if (l.status !== "active") {
+      if (l.status === "voided") voided += g; else comped += g;
+      check(M(l.due), 0, `${l.status} line ${l.id} due`); check(M(l.tax), 0, `${l.status} line ${l.id} tax`);
+      check(onLine(l.id), 0, `${l.status} line ${l.id}: a discount listed on it with a value`);
+      continue;
+    }
+    const own = onLine(l.id);
+    check(M(l.discount), own, `line ${l.id} ${l.name} discount = the line discounts listed on it`);
+    if (own > g) { ok = false; bad(`line ${l.id} ${l.name}: worth ${g}, its own discount ${own}`); }
+    gross += g; ownDisc += own;
+    const rr = R[l.item_id];
+    // A dish the check has no rate for is not passed as untaxed.
+    if (!Number.isInteger(rr?.rate)) { ok = false; bad(`line ${l.id} ${l.name}: no tax rate known for item ${l.item_id}`); continue; }
+    active.push({ l, net: g - own, rate: rr.rate, exempt: !!rr.exempt, tax: [] });
   }
-  const disc = ownDisc + orderDisc;
   check(M(t.gross), gross, "totals.gross");
   check(M(t.voided), voided, "totals.voided");
   check(M(t.comped), comped, "totals.comped");
-  check(M(t.line_discounts), ownDisc, "line discounts = sum of the lines' own");
-  check(M(t.order_discounts), orderDisc, "order discounts = sum of the lines' shares");
-  const baseSum = shares.reduce((s, x) => s + x.base, 0);
-  if (orderDisc > 0 && baseSum > 0) for (const x of shares) { const exact = (orderDisc * x.base) / baseSum; if (Math.abs(x.share - exact) > 1.0001) { ok = false; bad(`line ${x.id} carries ${x.share} of an order discount of ${orderDisc}; its fair share is ${exact.toFixed(2)}`); } }
-  check(M(t.subtotal), gross - disc, "subtotal");
-  check(M(t.tax), tax, "totals.tax = sum of line tax");
-  check(M(t.total), due, "totals.total = sum of line due");
-  check(M(t.total), M(t.taxable) + M(t.tax), "total = taxable + tax");
-  if (pricing === "exclusive") check(M(t.taxable), gross - disc, "taxable = subtotal (tax added on top)");
-  else check(M(t.total), gross - disc, "total = subtotal (tax inside)");
-  // Tax by component: CGST and SGST each half the rate on the rate's taxable
-  // value. Tax with no breakdown is a receipt that cannot be printed right.
-  const comps = order.tax?.components;
-  if (M(t.tax) !== 0 && !comps?.length) { ok = false; bad(`tax of ${M(t.tax)} with no breakdown by component`); }
-  if (comps?.length) {
-    let compSum = 0; const seen = new Map();
-    for (const c of comps) {
-      compSum += M(c.amount);
-      if (!Number.isInteger(c.rate)) { ok = false; bad(`${c.name} has no whole-number rate: ${JSON.stringify(c.rate)}`); continue; }
-      const k = c.rate; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(c);
-      const exact = M(c.taxable) * c.rate; // per 100000
-      const want = halfEven(exact, 100000);
-      if (Math.abs(M(c.amount) - want) > 0 && pricing === "exclusive") {
-        // allow a per-line sum to differ by under a paisa per line, but say so
-        const lines = order.lines.filter((l) => l.status === "active").length;
-        if (Math.abs(M(c.amount) - want) > lines) { ok = false; bad(`${c.name} ${c.rate}: ${M(c.amount)} on taxable ${M(c.taxable)} (expected about ${want})`); }
-        else finding("TAX-ROUND", "P3", `${where} ${order.id}: ${c.name}@${c.rate} is ${M(c.amount)} where taxable ${M(c.taxable)} x rate rounds to ${want} (rounded per line, not once)`);
-      }
+  check(M(t.line_discounts), ownDisc, "line discounts = the line discounts listed");
+  check(M(t.order_discounts), orderOff, "order discounts = the order discounts listed");
+  const sub = gross - ownDisc - orderOff;
+  check(M(t.subtotal), sub, "subtotal");
+
+  // The order discount shared over the active lines by what each is worth,
+  // and each line's amount before tax what that leaves it.
+  const shares = allocate(orderOff, active.map((x) => x.net));
+  if (!shares) { ok = false; bad(`an order discount of ${orderOff} on lines worth nothing`); return false; }
+  active.forEach((x, i) => { x.share = shares[i]; x.amount = x.net - x.share; });
+
+  // Tax, as internal/domain/tax works it out: a line's base is its amount, or
+  // with tax inside its amount with the tax backed out (x 100% / (100% + its
+  // rates), half to even); the lines sharing one set of components are taxed
+  // together, settled line by line (reconcile); with tax inside a line's
+  // taxable value is its amount less its tax, so it comes to its price.
+  const sets = new Map();
+  for (const x of active) {
+    x.cs = split(x.rate, x.exempt);
+    if (!x.cs.length) continue;
+    const all = x.cs.reduce((s, c) => s + c.rate, 0);
+    x.base = pricing === "inclusive" ? halfEven(x.amount * RATE_SCALE, RATE_SCALE + all) : x.amount;
+    const key = x.cs.map((c) => `${c.name}@${c.rate}`).join("|");
+    if (!sets.has(key)) sets.set(key, { cs: x.cs, lines: [] });
+    sets.get(key).lines.push(x);
+  }
+  for (const s of sets.values()) s.cs.forEach((c, j) => { if (c.rate && !reconcile(s.lines, j, c.rate)) { ok = false; bad(`${c.name} ${c.rate} cannot be settled over its ${s.lines.length} line(s)`); } });
+  const want = new Map(); // "CGST@2500" -> its taxable value and tax, as the check works them out
+  let tax = 0, total = 0;
+  for (const x of active) {
+    const { l } = x;
+    const tx = x.cs.reduce((s, c, j) => s + (c.rate ? x.tax[j] : 0), 0);
+    const taxable = pricing === "exclusive" ? x.amount : x.amount - tx;
+    const due = taxable + tx;
+    if (!x.cs.length && M(l.tax) !== 0) {
+      ok = false;
+      bad(x.rate === 0 || x.exempt ? `line ${l.id} ${l.name} is untaxed (rate 0) and carries tax ${M(l.tax)}` : `line ${l.id} ${l.name} carries tax ${M(l.tax)} where the venue's profile charges none at ${x.rate}`);
+    } else if (M(l.tax) !== tx) {
+      ok = false;
+      bad(`line ${l.id} ${l.name}: tax ${M(l.tax)} on a base of ${x.base} at ${x.cs.map((c) => `${c.name} ${c.rate}`).join(" + ")}, which comes to ${tx}`);
     }
-    check(compSum, M(t.tax), "sum of tax components = tax");
-    for (const [rate, cs] of seen) {
-      const c = cs.find((x) => x.name === "CGST"), s = cs.find((x) => x.name === "SGST");
-      if (c && s) { check(M(c.amount), M(s.amount), `CGST = SGST at ${rate}`); check(M(c.taxable), M(s.taxable), `CGST/SGST taxable at ${rate}`); }
-    }
-    if (pricing === "exclusive") {
-      for (const [r, net] of byRate) {
-        if (r <= 0) continue;
-        const c = comps.find((x) => x.name === "CGST" && x.rate === r / 2);
-        if (!c) { if (net !== 0) { ok = false; bad(`no CGST component at ${r / 2} for taxable ${net}`); } continue; }
-        check(M(c.taxable), net, `component taxable at ${r / 2}`);
-      }
-    }
+    if (M(l.due) !== due) { ok = false; bad(`line ${l.id} ${l.name} comes to ${M(l.due)}; worth ${x.net} after its own discount, less its fair share ${x.share} of the order's ${orderOff}, with tax ${tx}, it comes to ${due}`); }
+    tax += tx; total += due;
+    x.cs.forEach((c, j) => { const k = `${c.name}@${c.rate}`, w = want.get(k) || { taxable: 0, amount: 0 }; w.taxable += taxable; w.amount += c.rate ? x.tax[j] : 0; want.set(k, w); });
+  }
+  check(M(t.tax), tax, "totals.tax = the lines' tax");
+  check(M(t.total), total, "totals.total = what the lines come to");
+  check(M(t.taxable), total - tax, "taxable = total - tax");
+  if (pricing === "exclusive") check(M(t.taxable), sub, "taxable = subtotal (tax added on top)");
+  else check(M(t.total), sub, "total = subtotal (tax inside)");
+
+  // The breakdown by component, as the receipt prints it.
+  const comps = order.tax?.components || [];
+  if (M(t.tax) !== 0 && !comps.length) { ok = false; bad(`tax of ${M(t.tax)} with no breakdown by component`); }
+  let compSum = 0; const atRate = new Map();
+  for (const c of comps) {
+    compSum += M(c.amount);
+    if (!Number.isInteger(c.rate)) { ok = false; bad(`${c.name} has no whole-number rate: ${JSON.stringify(c.rate)}`); continue; }
+    if (!atRate.has(c.rate)) atRate.set(c.rate, []);
+    atRate.get(c.rate).push(c);
+    const w = want.get(`${c.name}@${c.rate}`);
+    if (!w) { if (M(c.amount) || M(c.taxable)) { ok = false; bad(`${c.name} ${c.rate} (taxable ${M(c.taxable)}, tax ${M(c.amount)}) is a component of no dish on the order`); } continue; }
+    check(M(c.taxable), w.taxable, `${c.name} ${c.rate} taxable = its lines' taxable value`);
+    check(M(c.amount), w.amount, `${c.name} ${c.rate} = its lines' base x rate, rounded once`);
+  }
+  for (const [k, w] of want) if ((w.amount || w.taxable) && !comps.some((c) => `${c.name}@${c.rate}` === k)) { ok = false; bad(`no ${k} component for taxable ${w.taxable}`); }
+  check(compSum, M(t.tax), "sum of tax components = tax");
+  for (const [rate, cs] of atRate) {
+    const c = cs.find((x) => x.name === "CGST"), s = cs.find((x) => x.name === "SGST" || x.name === "UTGST");
+    if (c && s) { check(M(c.amount), M(s.amount), `CGST = SGST at ${rate}`); check(M(c.taxable), M(s.taxable), `CGST/SGST taxable at ${rate}`); }
   }
   const paid = (order.tenders || []).filter((x) => x.status !== "voided").reduce((s, x) => s + M(x.amount), 0);
   const tips = (order.tenders || []).filter((x) => x.status !== "voided").reduce((s, x) => s + M(x.tip), 0);
@@ -237,7 +346,7 @@ export class Till {
   async send(o) { return (await this.a.must("POST", `/api/v1/orders/${o.id}/send`)).order; }
   async get(o) { return (await this.a.must("GET", `/api/v1/orders/${o.id || o}`)); }
   async pay(o, method, amount, { tip = 0, by, reference } = {}) {
-    const body = { method, amount: INR(amount) }; if (tip) body.tip = INR(tip); if (reference) body.reference = reference; if (by) Object.assign(body, override(by));
+    const body = { method, amount: money(amount) }; if (tip) body.tip = money(tip); if (reference) body.reference = reference; if (by) Object.assign(body, override(by));
     const r = await this.a.must("POST", `/api/v1/orders/${o.id}/payments`, body);
     this.L.payment(method, amount, tip);
     if (by && tip) this.L.addTipApproved(tip);
@@ -273,7 +382,7 @@ export class Till {
     let left = M(prev.total); const refunds = [];
     for (const tnd of order.tenders.filter((x) => x.status !== "voided" && (!refundsOf || refundsOf.includes(x.method)))) {
       if (left <= 0) break; const room = M(tnd.amount) - M(tnd.refunded); const take = Math.min(room, left); if (take <= 0) continue;
-      refunds.push({ payment_id: tnd.id, amount: INR(take), method: tnd.method }); left -= take;
+      refunds.push({ payment_id: tnd.id, amount: money(take), method: tnd.method }); left -= take;
     }
     const r = await this.a.req("POST", `/api/v1/orders/${o.id}/credit-notes`, { ...override(by), credit, refunds: refunds.map(({ payment_id, amount }) => ({ payment_id, amount })), reason });
     if (r.status >= 300) return { failed: r, preview: prev, refunds };

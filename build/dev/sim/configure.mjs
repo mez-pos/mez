@@ -6,6 +6,7 @@
 // the way (a weak PIN, a taken table cell, a pairing code used twice) are
 // findings when the venue lets them through.
 import { state, save, http, Actor, INR, assert, finding } from "./lib.mjs";
+import { loadMenu } from "./pos.mjs";
 
 // configure runs it all as the owner on the office device. printers names
 // the stand-ins' addresses: {receipt, kitchen, bar}.
@@ -175,11 +176,7 @@ export async function configure({ printers, quiet = false }) {
   save();
 
   // ---- The menu as the till will see it ---------------------------------------------
-  const menu = (await http("GET", "/api/v1/menu", { device: "till" })).json;
-  state.menu = {
-    items: Object.fromEntries(menu.items.map((i) => [i.name, { id: i.id, price: i.price.minor, station: i.station, course: i.course, tax_rate: i.tax_rate, exempt: !!i.tax_exempt, groups: i.modifier_groups }])),
-    groups: Object.fromEntries(menu.modifier_groups.map((g) => [g.name, { id: g.id, min: g.min_select, max: g.max_select, mods: Object.fromEntries(g.modifiers.map((m) => [m.name, { id: m.id, price: m.price.minor, kind: m.kind, def: m.is_default }])) }])),
-  };
+  const menu = await loadMenu("till");
   save();
   log("menu items", menu.items.length, "groups", menu.modifier_groups.length, "version", menu.version);
   log("staff", Object.keys(state.staff).join(" "), "| devices", Object.keys(state.devices).join(" "));

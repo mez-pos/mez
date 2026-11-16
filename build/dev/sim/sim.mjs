@@ -1,16 +1,17 @@
-// make sim: the audit's simulation from nothing (Phase 20 Task 1c). A new
-// venue in the OS's temp folder (venue.mjs), its Monday (day1.mjs) and the
-// days after (days.mjs) on the sim build's moved clock, then every finding
-// held to known.json: the run fails on one the list does not name and on
-// one the list names that no longer shows.
+// make sim: the audit's simulation from nothing (Phase 20 Tasks 1c and 1d1).
+// A new venue in the OS's temp folder (venue.mjs), its Monday (day1.mjs),
+// the days after (days.mjs) and the probes (probes.mjs) on the sim build's
+// moved clock, then the five other tax profiles, each a venue of its own
+// (profiles.mjs); every finding held to known.json: the run fails on one the
+// list does not name and on one the list names that no longer shows.
 //
-//   node build/dev/sim/sim.mjs [--bin <mez-sim>] [--dir <new folder>] [--until venue|monday|days]
+//   node build/dev/sim/sim.mjs [--bin <mez-sim>] [--dir <new folder>] [--until venue|monday|days|probes|profiles]
 //                              [--keep] [--notes] [--printers 127.0.N]
 //
 // --dir      make the venue there (kept); by default a new temp folder,
 //            removed after a run that is as known and kept after one that is not
-// --until    stop after that stage (default days); with --keep, a folder to
-//            copy and run a day on alone (README.md)
+// --until    stop after that stage (default profiles, the last); with
+//            --keep, a folder to copy and run a day on alone (README.md)
 // --keep     keep the temp folder after a clean run too
 // --notes    say each day's notes as they come (they are in logs/ either way)
 // --printers the stand-in printers' loopback set (default 127.0.0)
@@ -22,9 +23,11 @@ import { options, findings } from "./lib.mjs";
 import { makeVenue, printerAddresses, DEFAULT_BIN } from "./venue.mjs";
 import { monday } from "./day1.mjs";
 import { daysAfter } from "./days.mjs";
+import { probes } from "./probes.mjs";
+import { profiles } from "./profiles.mjs";
 import { readKnown, compare, report, STAGES } from "./known.mjs";
 
-const usage = "Options: --bin <mez-sim> --dir <new folder> --until venue|monday|days --keep --notes --printers 127.0.N";
+const usage = "Options: --bin <mez-sim> --dir <new folder> --until venue|monday|days|probes|profiles --keep --notes --printers 127.0.N";
 let opt;
 try {
   ({ values: opt } = parseArgs({ options: {
@@ -35,12 +38,12 @@ try {
   console.error(`sim.mjs: ${e.message}. ${usage}`);
   process.exit(2);
 }
-const until = opt.until || "days";
+const until = opt.until || STAGES[STAGES.length - 1];
 if (!STAGES.includes(until)) { console.error(`sim.mjs: --until is one of ${STAGES.join(", ")}. ${usage}`); process.exit(2); }
 options.notes = !!opt.notes;
 
 const secs = (ms) => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`; };
-const NAMES = { venue: "the venue", monday: "Monday", days: "the days after" };
+const NAMES = { venue: "the venue", monday: "Monday", days: "the days after", probes: "the probes", profiles: "the profiles" };
 
 let known;
 try { known = readKnown(); } catch (e) { console.error(`sim.mjs: ${e.message}`); process.exit(2); }
@@ -78,6 +81,9 @@ try {
   stage("venue", venue.findings);
   if (STAGES.indexOf(until) >= 1) { running = "monday"; stage("monday", (await monday()).findings); }
   if (STAGES.indexOf(until) >= 2) { running = "days"; stage("days", (await daysAfter()).findings); }
+  if (STAGES.indexOf(until) >= 3) { running = "probes"; stage("probes", (await probes()).findings); }
+  // Last: each profile points the client at a venue of its own.
+  if (STAGES.indexOf(until) >= 4) { running = "profiles"; stage("profiles", (await profiles({ root: dir, bin })).findings); }
 } catch (e) {
   broke = e;
 } finally {
