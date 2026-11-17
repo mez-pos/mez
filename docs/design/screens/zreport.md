@@ -109,7 +109,11 @@ closed shows the card; the back office has every report.
   (BO-22); a file stored before keeps its name. An invoice settled in
   rounded cash is booked as paid: its Tally voucher puts the rounding on
   a "Round off" ledger, the day's sales say it in a last column, and the
-  register's invoice value is the invoice as printed (ADR-482).
+  register's invoice value is the invoice as printed (ADR-482). The day's
+  sales add up to the report's payments: after an order's invoice and
+  credit note rows, a row for its money in the shift they do not say,
+  "Taken on an open bill", "Taken earlier" (taken off) or "Other", its
+  sales columns blank (ADR-550).
 
 ## Data
 

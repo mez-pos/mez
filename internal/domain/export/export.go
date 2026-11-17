@@ -23,6 +23,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/tax"
+	"github.com/mez-pos/mez/internal/domain/zreport"
 )
 
 // ErrExport means the shift's documents cannot be written out as they are.
@@ -67,6 +68,7 @@ type Files struct {
 
 // document is an invoice or credit note issued in the shift, as it stood.
 type document struct {
+	order   int // its order's place in Input.Orders
 	Number  string
 	At      time.Time // local
 	Credit  bool
@@ -111,7 +113,11 @@ func Build(in Input) (Files, error) {
 	if f.Tally, err = tally(in, docs); err != nil {
 		return Files{}, err
 	}
-	f.Sales = sales(docs)
+	mv, err := moves(in, docs)
+	if err != nil {
+		return Files{}, err
+	}
+	f.Sales = sales(docs, mv)
 	return f, nil
 }
 
@@ -119,7 +125,7 @@ func Build(in Input) (Files, error) {
 // notes issued in the shift, in the order they were issued.
 func documents(in Input) ([]document, error) {
 	var docs []document
-	for _, events := range in.Orders {
+	for oi, events := range in.Orders {
 		var st order.State
 		for i, se := range events {
 			before := st
@@ -137,9 +143,12 @@ func documents(in Input) ([]document, error) {
 				if err != nil {
 					return nil, err
 				}
+				d.order = oi
 				docs = append(docs, d)
 			case order.CreditNoteIssued:
-				docs = append(docs, creditDoc(in, se.Event, p, before, events[i+1:]))
+				d := creditDoc(in, se.Event, p, before, events[i+1:])
+				d.order = oi
+				docs = append(docs, d)
 			}
 		}
 	}
@@ -172,11 +181,7 @@ func invoiceDoc(in Input, e order.Event, p order.InvoiceIssued, st order.State) 
 // stood at issue, so an invoice with no snapshot, or one issued by a
 // command that left the rounding out of it, is still booked as paid.
 func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amount {
-	minor := st.Totals.Rounding.Minor
-	if p.Prices != nil && p.Prices.Rounding.Minor != 0 {
-		minor = p.Prices.Rounding.Minor
-	}
-	return money.Amount{Minor: minor, Currency: currency}
+	return money.Amount{Minor: zreport.InvoiceRounding(p, st).Minor, Currency: currency}
 }
 
 // creditDoc is a credit note with its lines negative, their HSN and rate
@@ -201,7 +206,9 @@ func creditDoc(in Input, e order.Event, p order.CreditNoteIssued, before order.S
 	back := map[order.PaymentMethod]int64{}
 	for _, se := range after {
 		r, ok := se.Event.Payload.(order.RefundIssued)
-		if !ok {
+		// A refund made later, in another shift, is that shift's money
+		// (ADR-550), not the note's here.
+		if !ok || se.ShiftID != in.ShiftID {
 			break
 		}
 		for _, t := range before.Tenders {

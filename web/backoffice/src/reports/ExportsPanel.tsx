@@ -13,7 +13,10 @@ import { saveFile } from "../save-file";
 const kinds: Readonly<Record<ExportKind, { title: string; what: string }>> = {
   tax_register: { title: "Tax register", what: "Every invoice and credit note by the columns your tax regime reports." },
   tally: { title: "Tally vouchers", what: "A sales voucher per invoice and a credit note voucher per credit note, for Tally's import." },
-  sales: { title: "Day's sales", what: "One row per invoice or credit note, with what it was paid by." },
+  sales: {
+    title: "Day's sales",
+    what: "One row per invoice or credit note, with what it was paid by, and a row for money taken on a bill still open or paid in an earlier shift.",
+  },
 };
 
 /** A size a person reads: "12.4 KB". */

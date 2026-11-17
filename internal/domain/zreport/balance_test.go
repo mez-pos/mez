@@ -160,3 +160,27 @@ func TestACreditNoteWithItsRefundAndWithout(t *testing.T) {
 	owed := shiftReport(t, 2, sold(false))
 	checkBalance(t, owed.Balance, Balance{Payments: inr(13650), Sales: inr(0), Difference: inr(13650)}, parts(0, 0, 0, 13650))
 }
+
+// TestAPaymentVoidedAfterItsInvoiceKeepsItsRoundOff: the rounding is the
+// invoice's round-off as printed (ADR-550), and the bill now owed is Other.
+func TestAPaymentVoidedAfterItsInvoiceKeepsItsRoundOff(t *testing.T) {
+	b := omelette(t, 2)
+	cash := b.pay(order.PaymentCash, 13700)
+	b.invoice("INV/26-27/000007")
+	b.add(order.PaymentVoided{PaymentID: cash, Reason: "counted wrong", AuthorisedBy: 2})
+	r := shiftReport(t, 2, b)
+	checkBalance(t, r.Balance, Balance{Payments: inr(0), Sales: inr(13650), Difference: inr(-13650)}, parts(50, 0, 0, -13700))
+}
+
+// TestAnEarlierPaymentVoidedIsOther: yesterday's card voided today did not
+// pay the bill; the bill paid in cash today took nothing earlier.
+func TestAnEarlierPaymentVoidedIsOther(t *testing.T) {
+	b := omelette(t, 1)
+	card := b.pay(order.PaymentCard, 10000)
+	b.in(2)
+	b.add(order.PaymentVoided{PaymentID: card, Reason: "wrong card", AuthorisedBy: 2})
+	b.pay(order.PaymentCash, b.cashDue())
+	b.invoice("INV/26-27/000008")
+	r := shiftReport(t, 2, b)
+	checkBalance(t, r.Balance, Balance{Payments: inr(13700 - 10000), Sales: inr(13650), Difference: inr(-9950)}, parts(50, 0, 0, -10000))
+}

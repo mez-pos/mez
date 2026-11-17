@@ -39,8 +39,9 @@
     refused as "no shift is open". EC-5: a counter sale paid again after a
     payment void stays reopened. EC-6, cash rounding and money taken on
     open bills as one line, "Paid for other shifts", is mended on the
-    report, the paper and the screen (Task 6a, ADR-549, with TBS-36); the
-    shift's per-invoice sales file waits on 6b. EC-7, cash on an
+    report, the paper and the screen (Task 6a, ADR-549, with TBS-36) and
+    in the day's sales file, which adds up to the report's payments
+    (Task 6b, ADR-550). EC-7, cash on an
     exact 50 paise rounding to the even rupee, is mended (Task 5,
     ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
     size is taken.

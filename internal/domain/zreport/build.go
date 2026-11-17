@@ -116,8 +116,9 @@ func walk(events []shift.StampedEvent, taxes order.Taxes, keys Keys, builderOf f
 				flows[k] = f
 				seen = append(seen, k)
 			}
-			if _, ok := se.Event.Payload.(order.InvoiceIssued); ok {
+			if p, ok := se.Event.Payload.(order.InvoiceIssued); ok {
 				f.invoiced = true
+				f.rounding = InvoiceRounding(p, after)
 			}
 			f.paid = append(f.paid, paidBy(before, after))
 			f.last = after
@@ -142,6 +143,38 @@ type flow struct {
 	first, last order.State
 	paid        []money.Amount
 	invoiced    bool
+	rounding    money.Amount // the invoice's round-off, as printed
+}
+
+// InvoiceRounding is an invoice's cash rounding as printed: its price
+// snapshot's, or where that has none, the bill's as it stood at issue
+// (ADR-482). The day's sales file's round-off column and the Tally file's
+// Round off ledger say the same (ADR-550).
+func InvoiceRounding(p order.InvoiceIssued, st order.State) money.Amount {
+	if p.Prices != nil && p.Prices.Rounding.Minor != 0 {
+		return p.Prices.Rounding
+	}
+	return st.Totals.Rounding
+}
+
+// EarlierPaid is what was paid on a bill before first (a report's first
+// event of it), by tenders not voided by last (its last): money taken
+// earlier that the bill kept. A payment taken earlier and voided in the
+// report did not pay the bill; its void is the report's own.
+func EarlierPaid(first, last order.State) map[order.PaymentMethod]int64 {
+	voided := map[int64]bool{}
+	for _, t := range last.Tenders {
+		if t.Status == order.PaymentStatusVoided {
+			voided[t.ID] = true
+		}
+	}
+	out := map[order.PaymentMethod]int64{}
+	for _, t := range first.Tenders {
+		if (t.Status == order.PaymentStatusCaptured || t.Status == order.PaymentStatusRefunded) && !voided[t.ID] {
+			out[t.Method] += t.Amount.Minor - t.Refunded.Minor
+		}
+	}
+	return out
 }
 
 // paidBy is what one event changed of what the bill has been paid, net of
@@ -157,15 +190,20 @@ func paidBy(before, after order.State) money.Amount {
 }
 
 // settle puts one order's part of the report's balance where it belongs
-// (EC-6, ADR-549): a bill the report invoiced brings its cash rounding as it
-// stood at the report's end, and what was paid on it before the report;
-// one not invoiced by the report's end brings what the report took on it.
-// What a bill invoiced before the report did in it is left to Other.
+// (EC-6, ADR-549): a bill the report invoiced brings its cash rounding as
+// the invoice printed it (ADR-550), and what was paid on it before the
+// report and kept; one not invoiced by the report's end brings what the
+// report took on it. What a bill invoiced before the report did in it, and
+// anything after its invoice, is left to Other.
 func (b *builder) settle(f flow) error {
 	switch {
 	case f.invoiced:
-		b.add(&b.parts.Rounding, nonZero(f.last.Totals.Rounding, b.zero))
-		b.add(&b.parts.TakenEarlier, nonZero(f.first.Totals.NetPaid, b.zero))
+		b.add(&b.parts.Rounding, nonZero(f.rounding, b.zero))
+		var earlier int64
+		for _, v := range EarlierPaid(f.first, f.last) {
+			earlier += v
+		}
+		b.add(&b.parts.TakenEarlier, money.Amount{Minor: earlier, Currency: b.zero.Currency})
 	case !f.first.Invoiced && !f.last.Invoiced:
 		for _, p := range f.paid {
 			b.add(&b.parts.TakenOnOpen, nonZero(p, b.zero))

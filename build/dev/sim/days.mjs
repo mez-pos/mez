@@ -342,6 +342,15 @@ export async function daysAfter() {
         if (f.kind === "sales") {
           const inv = rows.slice(1).filter((r) => r[col("Type")] === "Invoice"); const tot = inv.reduce((s, r) => s + paise(r[col("Total")]), 0);
           eq(inv.length, z.report.sales.bills, "SALESCSV", "P0", `Z ${z.number}: the sales file's invoices`); eq(tot, M(z.report.sales.total), "SALESCSV", "P0", `Z ${z.number}: the sales file's total`);
+          // Each payment column comes to the Z-report's payments by that
+          // method, and the round-off to its cash rounding (EC-6, ADR-550).
+          const sum = (name) => rows.slice(1).reduce((s, r) => s + paise(r[col(name)]), 0);
+          for (const [name, method] of [["Cash", "cash"], ["Card", "card"], ["UPI", "upi"], ["Other", "other"]]) {
+            const p = (z.report.payments || []).find((x) => x.method === method);
+            eq(sum(name), p ? M(p.net) : 0, "SALESCSV-PAID", "P1", `Z ${z.number}: the sales file's ${name} column is the Z-report's ${method} payments`);
+          }
+          eq(sum("Round off"), M(z.report.balance.parts.rounding), "SALESCSV-PAID", "P1", `Z ${z.number}: the sales file's round-off is the Z-report's cash rounding`);
+          note(`Z ${z.number} sales file rows: ${[...new Set(rows.slice(1).map((r) => r[col("Type")]))].map((k) => `${k} ${rows.slice(1).filter((r) => r[col("Type")] === k).length}`).join(", ")}`);
           const dates = [...new Set(rows.slice(1).map((r) => r[col("Date")]))]; note(`Z ${z.number} sales file dates: ${dates.join(", ")}`);
         }
       }

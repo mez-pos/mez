@@ -231,7 +231,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   on the Invoice numbering card, beside the step; `order.opened` carries the
   rule, and an order opened before keeps half to even. The probe's ROUND-HALF
   is gone and it checks the venue's choice end to end.
-- [ ] **Task 6 - The Z-report says where the difference came from (EC-6).**
+- [x] **Task 6 - The Z-report says where the difference came from (EC-6).**
   "Cash rounding" and "Taken on bills still open" (and "Taken earlier on
   bills invoiced now") as their own lines in the report, on the paper and
   in the sales file; "Paid for other shifts" goes. A correction recomputes
@@ -247,13 +247,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     again as the close did; a report from before keeps one "Payments less
     sales". Tests in the report, the service, the paper and the screen;
     `make sim` checks the parts on every report, Z-ROUNDING's line out.
-  - [ ] **6b - The shift's sales file adds up to its payments.** Its rows
+  - [x] **6b - The shift's sales file adds up to its payments.** Its rows
     are invoices and credit notes, and their Cash, Card and UPI columns
     are what each bill was paid however long ago. Rows for money taken on
     bills still open and taken earlier (or columns for what this shift
     took), so the file's payment columns add up to the Z-report's
     payments and its parts can be read from it; an ADR first, since it
     changes what the file is for an accountant who reads it by place.
+    Done 2026-11-17 (ADR-550): every column and document row as it was,
+    and after an order's documents a move row for its money in the shift
+    they do not say ("Taken on an open bill", "Taken earlier", "Other"),
+    its sales columns blank; `make sim` checks each payment column and
+    the round-off against the Z-report.
 - [ ] **Task 7 - The accountant's files (EC-14, EC-16).** Names where the
   sales file has staff numbers; the tax register in invoice-number order;
   the owner's accountant asked whether "Taxable value" may carry an exempt

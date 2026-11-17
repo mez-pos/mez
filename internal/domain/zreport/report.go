@@ -145,14 +145,15 @@ type Balance struct {
 // Parts is a report's Difference, line by line: Rounding plus TakenOnOpen,
 // less TakenEarlier, plus Other, is the Difference to the paisa.
 type Parts struct {
-	// Rounding is the cash rounding on the bills invoiced in the report,
-	// as each stood at its end: what cash added (above zero) or took off.
+	// Rounding is the cash rounding on the bills invoiced in the report, as
+	// each invoice printed it (ADR-550): what cash added (above zero) or
+	// took off. The sales file's round-off and the Tally Round off say it.
 	Rounding money.Amount `json:"rounding"`
 	// TakenOnOpen is the money taken in the report on bills not invoiced
 	// by its end: a deposit on a table still open, a share of a split.
 	TakenOnOpen money.Amount `json:"taken_on_open"`
 	// TakenEarlier is the money taken before the report on the bills
-	// invoiced in it: sold here, paid for there.
+	// invoiced in it, and not voided since: sold here, paid for there.
 	TakenEarlier money.Amount `json:"taken_earlier"`
 	// Other is what is left: money taken, refunded or still owed on bills
 	// invoiced before the report or reopened in it. Zero on a day with

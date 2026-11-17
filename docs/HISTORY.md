@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 6a - The report names its difference's parts**,
+2026-11-17 (ADR-549, EC-6, P2; TBS-36), the first of Task 6, split since
+the shift's per-invoice sales file is a change of what that file is. A
+Z-report said payments less sales as one figure, "Paid for other shifts"
+(Monday's 999.70 was a 1,000.00 deposit on an open table less 30 paise of
+rounding). Now the balance carries `Parts`, worked out per order in the
+report's walk: cash rounding on the bills it invoiced, money taken on
+bills still open at its end, money taken earlier on the bills it
+invoiced, and Other (what is left), adding up to the difference. A line
+each on the paper and the screen, "Of which" rows in the sales report's
+summary file; a correction works them out again as the close did; a
+report from before keeps one "Payments less sales". Tests in the report,
+the service, the paper and the screen; `make sim` checks the parts on
+every report, Z-ROUNDING out.
+
 **Phase 20 Task 5 - Cash on the half rupee**, 2026-11-17 (ADR-548,
 EC-7, P2). Cash was rounded to the venue's step half to even, so 136.50
 asked for 136 and 115.50 for 116: to a cashier and a guest, random. Now

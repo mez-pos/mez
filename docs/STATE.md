@@ -63,29 +63,31 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 6a - The report names its difference's parts**,
-2026-11-17 (ADR-549, EC-6, P2; TBS-36), the first of Task 6, split since
-the shift's per-invoice sales file is a change of what that file is. A
-Z-report said payments less sales as one figure, "Paid for other shifts"
-(Monday's 999.70 was a 1,000.00 deposit on an open table less 30 paise of
-rounding). Now the balance carries `Parts`, worked out per order in the
-report's walk: cash rounding on the bills it invoiced, money taken on
-bills still open at its end, money taken earlier on the bills it
-invoiced, and Other (what is left), adding up to the difference. A line
-each on the paper and the screen, "Of which" rows in the sales report's
-summary file; a correction works them out again as the close did; a
-report from before keeps one "Payments less sales". Tests in the report,
-the service, the paper and the screen; `make sim` checks the parts on
-every report, Z-ROUNDING out. Before it, **Task 5**, cash on the half
-rupee (ADR-548), now in `HISTORY.md`.
+**Phase 20 Task 6b - The shift's sales file adds up to its payments**,
+2026-11-17 (ADR-550, EC-6's rest); Task 6 is done. The day's sales file
+is a row per invoice or credit note, whose payment columns say what a
+bill was paid however long ago, so money taken on a bill still open was
+on no row and a deposit from an earlier shift was counted again: the
+columns did not add up to the Z-report's payments. Now every column and
+document row stays as it was, and after an order's documents a move row
+says its money in the shift they do not (`moves`): "Taken on an open
+bill", "Taken earlier" (taken off, against the invoice) or "Other", by
+method, its sales columns blank. Each payment column now comes to the
+Z-report's payments by method, the Total to its sales and the Round off
+to its cash rounding: a domain test builds both from the same day, and
+`make sim` checks every shift's file. Tuesday's has T8's deposit taken
+off under its invoice. A review's two MEDIUMs are mended, so the file and
+the report now count alike: the report's rounding is the invoices'
+round-off as printed (amending 6a), and a credit note's row takes only its
+own shift's refunds. Before it, **Task 6a**, the report names its
+difference's parts (ADR-549), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 6b**: the shift's sales file adds up to its payments (EC-6's
-rest): rows, or columns, for money taken on bills still open and taken
-earlier, so the file's payment columns match the Z-report's payments. It
-opens with an ADR, since it changes what the per-invoice file is for an
-accountant who reads it by place. **Task 2b waits on
+**Phase 20 Task 7**: the accountant's files (EC-14, EC-16): names where the
+sales file has staff numbers, the tax register in invoice-number order,
+and the owner's accountant asked whether "Taxable value" may carry an
+exempt line (the invoice changed if not). **Task 2b waits on
 the owner's accountant** (ADR-544, 4, has the questions to forward):
 whether the whole of a bill rounded in cash books its round-off back on
 the credit note (recommended) or leaves it with the venue, and whether
@@ -416,4 +418,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 split in two, 6a done, ADR-549; 6b next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 next)
