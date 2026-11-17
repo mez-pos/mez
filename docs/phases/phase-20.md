@@ -360,6 +360,24 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   a test write), the dashboard's warning says how many days of sales are
   at risk, and the till's close of day names it once. ADR for where the
   line is between nagging and blocking.
+  Split in three (2026-11-17): the days at risk are the server's to count
+  and keep across a restart, and the till's cashier may not read the
+  backup's settings; the wizard's step needs the places a backup can go,
+  found by the server; and each of the three screens is walked at its
+  sizes.
+  - [ ] **12a - The line, and the risk in days.** The ADR: what is asked,
+    what is warned, and that nothing is blocked. The server keeps when
+    the backup last had everything, across a restart and for the
+    destination it was, and counts the trading days of sales since (all
+    of them where none has), for every signed-in device to read.
+  - [ ] **12b - The wizard's backup step.** After the printer step: the
+    places a backup can go, found by the server (a USB stick, another
+    disk; the data directory's own disk said to be no copy of it), a
+    folder typed, the test write and a first copy; Skip says what stays
+    on this computer alone.
+  - [ ] **12c - The warnings say the days.** The dashboard's warning and
+    the sidebar's note say how many days of sales are at risk; the till's
+    close of day names it once; `make sim` reads both.
 - [ ] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
   write connection, measured against the soak's latencies, or the reason
   to stay at NORMAL written down with what an owner loses.
