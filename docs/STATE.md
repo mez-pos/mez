@@ -63,42 +63,44 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 6b - The shift's sales file adds up to its payments**,
-2026-11-17 (ADR-550, EC-6's rest); Task 6 is done. The day's sales file
-is a row per invoice or credit note, whose payment columns say what a
-bill was paid however long ago, so money taken on a bill still open was
-on no row and a deposit from an earlier shift was counted again: the
-columns did not add up to the Z-report's payments. Now every column and
-document row stays as it was, and after an order's documents a move row
-says its money in the shift they do not (`moves`): "Taken on an open
-bill", "Taken earlier" (taken off, against the invoice) or "Other", by
-method, its sales columns blank. Each payment column now comes to the
-Z-report's payments by method, the Total to its sales and the Round off
-to its cash rounding: a domain test builds both from the same day, and
-`make sim` checks every shift's file. Tuesday's has T8's deposit taken
-off under its invoice. A review's two MEDIUMs are mended, so the file and
-the report now count alike: the report's rounding is the invoices'
-round-off as printed (amending 6a), and a credit note's row takes only its
-own shift's refunds. Before it, **Task 6a**, the report names its
-difference's parts (ADR-549), now in `HISTORY.md`.
+**Phase 20 Task 7a - The accountant's files read as an accountant reads
+them**, 2026-11-17 (ADR-551, EC-14; EC-16 asked). The day's sales file
+named who opened a bill by staff number, and the tax register and the
+Tally file listed the documents bill by bill, so a bill opened first and
+paid last came first and a credit note stood among the invoices. Now the
+sales file names each person (as the Z-report reads them; "Staff 9" where
+the venue has no name), and the register and the Tally file list the
+invoices, then the credit notes, each in number order as a person reads a
+number (`inNumberOrder`: digits by value, so an unpadded series and a new
+financial year come in order). The sales file stays by bill, its moves
+with their bills. `make sim` checks both on every shift, and the build
+before raises each. Task 7b, an invoice's "Taxable value" with an exempt
+line in it, waits on the owner's accountant (ADR-551, 4, has the
+questions); the invoice is as it was until then. Before it, **Task 6b**,
+the sales file adds up to the shift's payments (ADR-550), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 7**: the accountant's files (EC-14, EC-16): names where the
-sales file has staff numbers, the tax register in invoice-number order,
-and the owner's accountant asked whether "Taxable value" may carry an
-exempt line (the invoice changed if not). **Task 2b waits on
-the owner's accountant** (ADR-544, 4, has the questions to forward):
-whether the whole of a bill rounded in cash books its round-off back on
-the credit note (recommended) or leaves it with the venue, and whether
-the tax register's credit note value is then as printed. Until then the
-till refunds a bill rounded down by amount, what each payment has left. A fix
+**Phase 20 Task 8**: an old binary refuses a newer database (EO-1, P1).
+At start, a database whose version is above the newest migration the
+binary carries is refused in a sentence an owner can act on, tested with
+a doctored version table; and, as the task says, the events whose meaning
+changed with no migration (a choice below zero, ADR-546; a cash rule,
+ADR-548) are guarded too. Its finding is OLD-ON-NEW in `make
+sim-upgrade`. **Two tasks wait on the owner's accountant**: Task 2b
+(ADR-544, 4, has the questions to forward), whether the whole of a bill
+rounded in cash books its round-off back on the credit note
+(recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
+whether an invoice's "Taxable value" may carry an exempt line's value
+(recommended: the taxed value only, the exempt value on a line of its
+own). Until then the till refunds a bill rounded down by amount, what
+each payment has left, and the invoice prints as it does. A fix
 is proved the way the fault was found:
 `make sim` and its known list (the task that clears a finding takes its
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
-**The owner's, too:** whether "Taxable value" may carry an exempt line
-(Task 7), and ADR-342's question (invoice numbers skipped ahead after a
-restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on**
+**The owner's, too:** ADR-342's question (invoice numbers skipped ahead
+after a restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on**
 before Tasks 2, 3, 8, 9 and 10: it carries EC-1, EC-2, EO-1, EO-2 and EO-4.
 
 **Waiting at the owner's word, from ADR-532's search:** TILL-51, a bill
@@ -110,7 +112,8 @@ their CA first. Nothing else from that search is open (ADR-534).
 
 **Waiting at the accountant's word:** the whole of a bill rounded down
 in cash is refused as a credit (Phase 20 Task 2b, ADR-544, `KNOWN.md`);
-part credits go through since 2a.
+part credits go through since 2a. An invoice's "Taxable value" carries
+an exempt line's value (Task 7b, ADR-551, 4).
 
 **The beta is drafted** as `v0.2.0-beta.4` (ADR-536): publishing it, after
 the image's package is made public and the installer is walked at the venue,
@@ -418,4 +421,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 next)

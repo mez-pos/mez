@@ -39,12 +39,12 @@ func TestMoneyOnABillStillOpenIsARow(t *testing.T) {
 	b := numbered(t, 42)
 	b.line("Latte", "996331", 1, 20000, 5000, false) // 210.00
 	b.pay(order.PaymentUPI, 10000)
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "3", "", "", "", "", "", "", "", "100.00", "", ""},
+		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "Meera", "", "", "", "", "", "", "", "100.00", "", ""},
 	})
 	if len(f.Register.Rows) != 0 || len(f.Tally.Rows) != 0 {
 		t.Errorf("a bill not invoiced reached the register %v or Tally %v", f.Register.Rows, f.Tally.Rows)
@@ -60,13 +60,13 @@ func TestMoneyTakenEarlierIsTakenOff(t *testing.T) {
 	stampFrom(b.events, 1, 0)
 	stampFrom(b.events, deposit+1, 1)
 
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000003", "", "counter", "3", "400.00", "0.00", "400.00", "20.00", "420.00", "320.00", "100.00", "", "", ""},
-		{"2026-09-28", "13:30", "Taken earlier", "#0007", "INV/26-27/000003", "counter", "3", "", "", "", "", "", "", "-100.00", "", "", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000003", "", "counter", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "320.00", "100.00", "", "", ""},
+		{"2026-09-28", "13:30", "Taken earlier", "#0007", "INV/26-27/000003", "counter", "Meera", "", "", "", "", "", "", "-100.00", "", "", ""},
 	})
 }
 
@@ -78,12 +78,12 @@ func TestMoneyOnABillInvoicedBeforeIsOther(t *testing.T) {
 	stampFrom(b.events, 1, 0)
 	stampFrom(b.events, voided, 1)
 
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Other", "#0009", "INV/26-27/000004", "counter", "3", "", "", "", "", "", "", "-210.00", "", "", ""},
+		{"2026-09-28", "13:30", "Other", "#0009", "INV/26-27/000004", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", ""},
 	})
 }
 
@@ -240,7 +240,7 @@ func TestEveryShiftsFileAddsUp(t *testing.T) {
 		t.Run(sc.name, func(t *testing.T) {
 			orders := sc.orders(t)
 			for _, id := range []int64{1, 2} {
-				addsUp(t, Input{ShiftID: id, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: orders})
+				addsUp(t, Input{ShiftID: id, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: orders})
 			}
 		})
 	}
@@ -261,15 +261,15 @@ func TestARefundOfALaterShiftIsNotTheNotes(t *testing.T) {
 	refund := b.add(order.RefundIssued{Amount: plan.Total, AgainstPaymentID: card, Reason: "cold"})
 	stampFrom(b.events, refund, 2)
 
-	first := addsUp(t, Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	first := addsUp(t, Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	for _, r := range first.Sales.Rows {
 		if r[2] == "Credit note" && r[13] != "" {
 			t.Errorf("the credit note carries the next shift's refund: %v", r)
 		}
 	}
-	second := addsUp(t, Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	second := addsUp(t, Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	equalRows(t, "the next shift", second.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Other", "#0025", "INV/26-27/000014", "counter", "3", "", "", "", "", "", "", "-210.00", "", "", ""},
+		{"2026-09-28", "13:30", "Other", "#0025", "INV/26-27/000014", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", ""},
 	})
 }
 

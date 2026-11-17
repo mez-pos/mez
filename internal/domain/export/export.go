@@ -36,6 +36,9 @@ type Input struct {
 	Taxes    order.Taxes // the venue's profile and place of supply
 	Location *time.Location
 	Orders   [][]shift.StampedEvent // the whole streams of the orders touched in the shift
+	// Staff is everyone who has worked at the venue, by ID, so the day's
+	// sales names who opened each bill (EC-14, ADR-551).
+	Staff map[int64]string
 }
 
 // Table is a file's header and rows, every cell already text.
@@ -107,22 +110,25 @@ func Build(in Input) (Files, error) {
 		return Files{}, err
 	}
 	var f Files
-	if f.Register, err = register(in, docs); err != nil {
+	byNumber := inNumberOrder(docs)
+	if f.Register, err = register(in, byNumber); err != nil {
 		return Files{}, err
 	}
-	if f.Tally, err = tally(in, docs); err != nil {
+	if f.Tally, err = tally(in, byNumber); err != nil {
 		return Files{}, err
 	}
 	mv, err := moves(in, docs)
 	if err != nil {
 		return Files{}, err
 	}
-	f.Sales = sales(docs, mv)
+	f.Sales = sales(docs, mv, names(in.Staff))
 	return f, nil
 }
 
 // documents folds each order's stream and keeps the invoices and credit
-// notes issued in the shift, in the order they were issued.
+// notes issued in the shift, by bill: each order's in the order they were
+// issued, the orders as the shift read them. The register and the Tally
+// file put them in number order (inNumberOrder).
 func documents(in Input) ([]document, error) {
 	var docs []document
 	for oi, events := range in.Orders {

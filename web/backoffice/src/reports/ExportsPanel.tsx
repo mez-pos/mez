@@ -11,7 +11,7 @@ import { Button, useToast } from "../../../shared/ui";
 import { saveFile } from "../save-file";
 
 const kinds: Readonly<Record<ExportKind, { title: string; what: string }>> = {
-  tax_register: { title: "Tax register", what: "Every invoice and credit note by the columns your tax regime reports." },
+  tax_register: { title: "Tax register", what: "Every invoice, then every credit note, in number order, by the columns your tax regime reports." },
   tally: { title: "Tally vouchers", what: "A sales voucher per invoice and a credit note voucher per credit note, for Tally's import." },
   sales: {
     title: "Day's sales",

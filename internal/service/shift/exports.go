@@ -52,7 +52,17 @@ type ExportBody struct {
 // taxes and the shift's orders already read (ADR-372), and number, the
 // Z-report the close issued.
 func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, number int64, v venue, now time.Time, taxes order.Taxes, orders [][]shift.StampedEvent) error {
-	files, err := export.Build(export.Input{ShiftID: sh.ID, Currency: v.currency, Taxes: taxes, Location: v.location, Orders: orders})
+	// The day's sales names who opened each bill (EC-14, ADR-551): everyone
+	// who has worked at the venue, as the Z-report reads them.
+	people, err := q.StaffNamesForVenue(ctx, venueID)
+	if err != nil {
+		return fmt.Errorf("the exports for %s: reading the staff names: %w", sh.PublicID, err)
+	}
+	staff := make(map[int64]string, len(people))
+	for _, p := range people {
+		staff[p.ID] = p.Name
+	}
+	files, err := export.Build(export.Input{ShiftID: sh.ID, Currency: v.currency, Taxes: taxes, Location: v.location, Orders: orders, Staff: staff})
 	if err != nil {
 		return fmt.Errorf("the exports for %s: %w", sh.PublicID, err)
 	}

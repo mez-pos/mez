@@ -263,6 +263,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   sales file has staff numbers; the tax register in invoice-number order;
   the owner's accountant asked whether "Taxable value" may carry an exempt
   line, and the invoice changed if not.
+  Split in two (2026-11-17): the names and the order change no tax
+  document; the words on an invoice with an exempt line do, and wait on
+  the accountant.
+  - [x] **7a - Names and number order.** Done 2026-11-17 (ADR-551): the
+    day's sales names who opened each bill; the tax register and the
+    Tally file list the invoices, then the credit notes, each in number
+    order, and the sales file stays by bill; the accountant's questions
+    in ADR-551, 4. `make sim` checks both on every shift (EXPORT-ORDER,
+    SALESCSV-NAMES).
+  - [ ] **7b - "Taxable value" at the accountant's word.** Recommended
+    (ADR-551, 4): on a bill with an exempt line, the invoice's "Taxable
+    value" is the taxed lines' value only and the exempt value a line of
+    its own above the taxes, on the paper, the till's preview, the e-bill
+    and the credit note alike; the title and the register's exempt column
+    as the accountant says. If the answer is that it may carry the exempt
+    value, the task is the ADR's record of it, and EC-16 is closed as
+    noted.
 
 ### The data survives
 

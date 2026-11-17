@@ -20,7 +20,10 @@
     not its SGST, is mended (Task 3, ADR-545); a line a note before it
     credited unevenly stays a paisa out until the note that finishes it.
     EC-16 (P3): "Taxable value" on an invoice includes an exempt line's
-    value.
+    value, asked of the owner's accountant (Task 7b, ADR-551, 4); the
+    invoice is as it was until the answer. EC-14 (P3), staff by number in
+    the day's sales and a tax register out of number order, is mended
+    (Task 7a, ADR-551).
   - **The menu.** EC-3 (P1), a choice priced below zero that could not be
     sold, is mended (Task 4a, ADR-546): it sells, and a line it would take
     below zero is refused with words on both sheets. EB-5 (P2), a choice

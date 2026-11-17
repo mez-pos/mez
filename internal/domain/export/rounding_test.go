@@ -42,7 +42,7 @@ func roundedDay(t *testing.T, snap snapshot) Input {
 	t.Helper()
 	down := roundedBill(t, 13400, "INV/26-27/000001", snap) // 140.70, paid 140.50
 	up := roundedBill(t, 13600, "INV/26-27/000002", snap)   // 142.80, paid 143.00
-	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{down.events, up.events}}
+	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{down.events, up.events}}
 }
 
 // A bill settled in cash under the venue's rounding is booked as paid, the
@@ -92,8 +92,8 @@ func TestTheDaysSalesSayTheRoundOff(t *testing.T) {
 		t.Errorf("the last column is %q, want Round off", last)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "3", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20"},
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "3", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20"},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20"},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20"},
 	})
 }
 
@@ -119,7 +119,7 @@ func TestARoundOffThatDoesNotMatchIsRefused(t *testing.T) {
 	due := b.state().Totals
 	b.add(order.PaymentTendered{Method: order.PaymentCash, Amount: due.CashDue, Tip: b.m(0), TenderedBy: 3})
 	b.add(order.InvoiceIssued{InvoiceNo: "INV/26-27/000001", Series: "INV", Prices: &order.InvoicePrices{Total: due.Total, Rounding: b.m(-10)}})
-	in := Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}}
+	in := Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}}
 	if _, err := Build(in); !errors.Is(err, ErrExport) {
 		t.Errorf("a round-off of -0.10 on 140.70 paid as 140.50: err = %v, want refused", err)
 	}

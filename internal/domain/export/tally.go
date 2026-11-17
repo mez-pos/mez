@@ -130,12 +130,12 @@ var salesHeader = []string{
 // round-off make what was paid. A move row has its sales columns blank and
 // its payments filled, so the payment columns add up to the shift's
 // payments and the Total column still to its sales (ADR-550).
-func sales(docs []document, mv []move) Table {
+func sales(docs []document, mv []move, who names) Table {
 	t := Table{Header: salesHeader}
 	next := 0 // the first move not yet written
 	moves := func(upTo int) {
 		for next < len(mv) && mv[next].order <= upTo {
-			t.Rows = append(t.Rows, moveRow(mv[next]))
+			t.Rows = append(t.Rows, moveRow(mv[next], who))
 			next++
 		}
 	}
@@ -144,7 +144,7 @@ func sales(docs []document, mv []move) Table {
 		st := d.State
 		row := []string{
 			d.At.Format("2006-01-02"), d.At.Format("15:04"), "Invoice", d.Number, d.Against,
-			string(st.Channel), fmt.Sprint(st.OpenedBy), "", "",
+			string(st.Channel), who.of(st.OpenedBy), "", "",
 			Decimal(d.Detail.Taxable), Decimal(d.Detail.Tax), Decimal(d.Detail.Total),
 		}
 		if d.Credit {
@@ -183,11 +183,11 @@ func sales(docs []document, mv []move) Table {
 // moveRow is a move as a row of the day's sales: its date, kind, order and
 // invoice, who opened the bill, blank sales columns, the money by method,
 // and no round-off.
-func moveRow(m move) []string {
+func moveRow(m move, who names) []string {
 	st := m.State
 	row := []string{
 		m.At.Format("2006-01-02"), m.At.Format("15:04"), m.Kind, m.Number, m.Against,
-		string(st.Channel), fmt.Sprint(st.OpenedBy), "", "", "", "", "",
+		string(st.Channel), who.of(st.OpenedBy), "", "", "", "", "",
 	}
 	for _, ml := range methodLedgers {
 		cell := ""

@@ -321,16 +321,46 @@ export async function daysAfter() {
     for (const [k, w] of Object.entries(want)) { const g = kinds[k]; if (!g) { if (w.count) finding("AUDIT", "P1", `the audit analysis has no ${k} row (the simulation made ${w.count})`); continue; } if (g.count !== w.count || M(g.amount) !== w.amount) finding("AUDIT", "P1", `audit ${k}: ${g.count} for ${M(g.amount)}; the simulation made ${w.count} for ${w.amount}`); }
   });
 
+  // A file's documents in number order (EC-14, ADR-551): its invoices, then
+  // its credit notes, each by number as a person reads it. docs is a row's
+  // number and whether it is a credit note, a document's rows together.
+  // byNumber reads a number as the export does (compareNumbers): runs of
+  // digits by value and the rest by its text, a shorter padding first.
+  const byNumber = (a, b) => {
+    const x = a.match(/\d+|\D+/g) || [], y = b.match(/\d+|\D+/g) || [];
+    for (let i = 0; i < Math.min(x.length, y.length); i++) {
+      const p = x[i], q = y[i]; let c;
+      if (/^\d/.test(p) && /^\d/.test(q)) { const u = p.replace(/^0+/, ""), v = q.replace(/^0+/, ""); c = u.length - v.length || (u < v ? -1 : u > v ? 1 : 0) || p.length - q.length; }
+      else c = p < q ? -1 : p > q ? 1 : 0;
+      if (c) return c;
+    }
+    return x.length - y.length;
+  };
+  const inNumberOrder = (z, file, docs) => {
+    if (docs.some(([n]) => n === undefined)) { finding("EXPORT-ORDER", "P3", `Z ${z.number}: ${file} has no number column`); return; }
+    const seen = docs.filter(([n], i) => i === 0 || docs[i - 1][0] !== n);
+    const want = [...seen].sort(([a, ca], [b, cb]) => (ca === cb ? byNumber(a, b) : ca ? 1 : -1));
+    const at = seen.findIndex(([n], i) => n !== want[i][0]);
+    if (at >= 0) finding("EXPORT-ORDER", "P3", `Z ${z.number}: ${file} has ${seen[at][0]} where ${want[at][0]} comes in number order`);
+    note(`Z ${z.number} ${file}: ${seen.length} documents, ${seen[0]?.[0]} to ${seen[seen.length - 1]?.[0]}`);
+  };
+
   await scenario("the accountant's files for every shift: do they add up?", async () => {
     for (const { z, L } of zs) {
       const ex = (await A.arjun.get(`/api/v1/shift/${z.shift_id}/exports`)).json;
+      const texts = {}; for (const f of ex.files || []) texts[f.id] = (await A.arjun.get(`/api/v1/exports/${f.id}`)).json.text;
+      // The shift's credit notes, by the sales file's Type: a register row
+      // does not say, and a credit note of nothing has no sign.
+      const credits = new Set(); const sf = (ex.files || []).find((f) => f.kind === "sales");
+      if (sf) { const s = csvRows(texts[sf.id]); for (const r of s.slice(1)) if (r[s[0].indexOf("Type")] === "Credit note") credits.add(r[s[0].indexOf("Number")]); }
       for (const f of ex.files || []) {
-        const file = (await A.arjun.get(`/api/v1/exports/${f.id}`)).json; const rows = csvRows(file.text); const head = rows[0]; const col = (n) => head.indexOf(n);
+        const file = { text: texts[f.id] }; const rows = csvRows(file.text); const head = rows[0]; const col = (n) => head.indexOf(n);
         fs.writeFileSync(path.join(ROOT, "logs", `z${z.number}-${f.kind}.csv`), file.text);
         if (f.kind === "tally") {
           const by = new Map(); for (const r of rows.slice(1)) { const k = r[col("Voucher No")]; const e = by.get(k) || { d: 0, c: 0 }; e.d += paise(r[col("Debit")]); e.c += paise(r[col("Credit")]); by.set(k, e); }
           const off = [...by].filter(([, e]) => e.d !== e.c);
           if (off.length) finding("TALLY", "P0", `Z ${z.number}: ${off.length} Tally vouchers do not balance, e.g. ${off.slice(0, 3).map(([k, e]) => `${k} debit ${e.d} credit ${e.c}`).join("; ")}`);
+          inNumberOrder(z, "the Tally file", rows.slice(1).map((r) => [r[col("Voucher No")], credits.has(r[col("Voucher No")])]));
         }
         if (f.kind === "tax_register") {
           let taxable = 0, tax = 0; for (const r of rows.slice(1)) { taxable += paise(r[col("Taxable value")]); tax += paise(r[col("CGST")]) + paise(r[col("SGST/UTGST")]) + paise(r[col("IGST")]); }
@@ -338,6 +368,7 @@ export async function daysAfter() {
           eq(tax, zt, "TAXREG", "P0", `Z ${z.number}: the tax register's tax equals the Z-report's taxes`);
           const wantTaxable = L.sales.taxable - [...L.tax].reduce((s) => s, 0);
           note(`Z ${z.number} tax register: ${rows.length - 1} rows, taxable ${taxable}, tax ${tax}`);
+          inNumberOrder(z, "the tax register", rows.slice(1).map((r) => [r[col("Invoice No.")], credits.has(r[col("Invoice No.")])]));
         }
         if (f.kind === "sales") {
           const inv = rows.slice(1).filter((r) => r[col("Type")] === "Invoice"); const tot = inv.reduce((s, r) => s + paise(r[col("Total")]), 0);
@@ -350,6 +381,10 @@ export async function daysAfter() {
             eq(sum(name), p ? M(p.net) : 0, "SALESCSV-PAID", "P1", `Z ${z.number}: the sales file's ${name} column is the Z-report's ${method} payments`);
           }
           eq(sum("Round off"), M(z.report.balance.parts.rounding), "SALESCSV-PAID", "P1", `Z ${z.number}: the sales file's round-off is the Z-report's cash rounding`);
+          // Who opened each bill, by name (EC-14, ADR-551).
+          const people = new Set(Object.values(state.staff).map((s) => s.name));
+          const unnamed = [...new Set(rows.slice(1).map((r) => r[col("Opened by")]).filter((n) => !people.has(n)))];
+          if (unnamed.length) finding("SALESCSV-NAMES", "P3", `Z ${z.number}: the sales file's Opened by has ${unnamed.slice(0, 5).map((n) => JSON.stringify(n)).join(", ")}, not a name of the venue's staff`);
           note(`Z ${z.number} sales file rows: ${[...new Set(rows.slice(1).map((r) => r[col("Type")]))].map((k) => `${k} ${rows.slice(1).filter((r) => r[col("Type")] === k).length}`).join(", ")}`);
           const dates = [...new Set(rows.slice(1).map((r) => r[col("Date")]))]; note(`Z ${z.number} sales file dates: ${dates.join(", ")}`);
         }

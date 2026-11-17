@@ -102,8 +102,9 @@ closed shows the card; the back office has every report.
   yet." with **Record the tips**, then **See the tips** (ADR-481); and
   **Exports**, a row per file: its name, the file and its size, **Download**.
 - **Exports**, under a report, in a card: a row per file the close wrote:
-  **Tax register** ("Every invoice and credit note by the columns your tax
-  regime reports."), **Tally vouchers**, **Day's sales**, each with what it
+  **Tax register** ("Every invoice, then every credit note, in number
+  order, by the columns your tax regime reports."), **Tally vouchers**,
+  **Day's sales**, each with what it
   holds, its file name and size, and **Download**. A file is named by the
   trading day and the report, `2026-10-05-z-report-12-tax-register.csv`
   (BO-22); a file stored before keeps its name. An invoice settled in
@@ -113,7 +114,9 @@ closed shows the card; the back office has every report.
   sales add up to the report's payments: after an order's invoice and
   credit note rows, a row for its money in the shift they do not say,
   "Taken on an open bill", "Taken earlier" (taken off) or "Other", its
-  sales columns blank (ADR-550).
+  sales columns blank (ADR-550). The register and the Tally vouchers list
+  the invoices, then the credit notes, each in number order; the day's
+  sales list them by bill, and name who opened each by name (ADR-551).
 
 ## Data
 

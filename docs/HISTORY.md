@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 6b - The shift's sales file adds up to its payments**,
+2026-11-17 (ADR-550, EC-6's rest); Task 6 is done. The day's sales file
+is a row per invoice or credit note, whose payment columns say what a
+bill was paid however long ago, so money taken on a bill still open was
+on no row and a deposit from an earlier shift was counted again: the
+columns did not add up to the Z-report's payments. Now every column and
+document row stays as it was, and after an order's documents a move row
+says its money in the shift they do not (`moves`): "Taken on an open
+bill", "Taken earlier" (taken off, against the invoice) or "Other", by
+method, its sales columns blank. Each payment column now comes to the
+Z-report's payments by method, the Total to its sales and the Round off
+to its cash rounding: a domain test builds both from the same day, and
+`make sim` checks every shift's file. Tuesday's has T8's deposit taken
+off under its invoice. A review's two MEDIUMs are mended, so the file and
+the report now count alike: the report's rounding is the invoices'
+round-off as printed (amending 6a), and a credit note's row takes only its
+own shift's refunds.
+
 **Phase 20 Task 6a - The report names its difference's parts**,
 2026-11-17 (ADR-549, EC-6, P2; TBS-36), the first of Task 6, split since
 the shift's per-invoice sales file is a change of what that file is. A

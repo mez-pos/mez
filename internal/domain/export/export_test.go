@@ -103,7 +103,7 @@ func gstDay(t *testing.T) Input {
 	latte := b.line("Latte", "996331", 2, 20000, 5000, false)
 	card := b.settle(order.PaymentCard, "INV/26-27/000002")
 	b.credit(latte, 1, card, "CN/26-27/000001")
-	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{a.events, b.events}}
+	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events, b.events}}
 }
 
 func TestAGSTRegisterIsPerInvoiceHSNAndRate(t *testing.T) {
@@ -155,9 +155,9 @@ func TestTheDaysSales(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := [][]string{
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "3", "270.00", "15.00", "255.00", "30.30", "285.30", "285.30", "", "", "", ""},
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "qr_table", "3", "400.00", "0.00", "400.00", "20.00", "420.00", "", "420.00", "", "", ""},
-		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000002", "qr_table", "3", "", "", "-200.00", "-10.00", "-210.00", "", "-210.00", "", "", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "270.00", "15.00", "255.00", "30.30", "285.30", "285.30", "", "", "", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "qr_table", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "", "420.00", "", "", ""},
+		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000002", "qr_table", "Meera", "", "", "-200.00", "-10.00", "-210.00", "", "-210.00", "", "", ""},
 	}
 	equalRows(t, "sales", f.Sales.Rows, want)
 	if len(f.Sales.Header) != len(want[0]) {
@@ -229,7 +229,7 @@ func TestAnUntaxedVenue(t *testing.T) {
 	a := newBill(t, none, "INR", order.ChannelCounter)
 	a.line("Tea", "", 2, 2000, 0, false)
 	a.settle(order.PaymentUPI, "INV/1")
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: none, Location: kolkata, Orders: [][]shift.StampedEvent{a.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: none, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -289,7 +289,7 @@ func TestBuildRefusals(t *testing.T) {
 	}
 	a := newBill(t, gstCafe, "INR", order.ChannelCounter)
 	a.add(order.PaymentVoided{PaymentID: 9, Reason: "x", AuthorisedBy: 2})
-	if _, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{a.events}}); !errors.Is(err, ErrExport) {
+	if _, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events}}); !errors.Is(err, ErrExport) {
 		t.Errorf("a stream the projection refuses: err = %v", err)
 	}
 }
@@ -361,7 +361,7 @@ func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
 	b.line("Mojito", "996331", 2, 23950, 18000, false)
 	card := b.settle(order.PaymentCard, "INV/26-27/000001")
 	b.creditAmount(20000, card, "CN/26-27/000001")
-	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Orders: [][]shift.StampedEvent{b.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}

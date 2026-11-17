@@ -9,6 +9,7 @@ import (
 
 func TestClosingWritesTheExports(t *testing.T) {
 	f := newFixture(t)
+	withStaff(t, f)
 	w := newTillFor(t, f)
 	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
 	w.sale(45000, cash(45000, 5000))
@@ -35,6 +36,12 @@ func TestClosingWritesTheExports(t *testing.T) {
 	lines := strings.Split(strings.TrimSpace(sales.Text), "\r\n")
 	if len(lines) != 3 || !strings.HasPrefix(lines[0], "Date,Time,Type,Number") || !strings.Contains(lines[1], ",450.00,450.00,,,") || !strings.Contains(lines[2], ",300.00,,300.00,,") {
 		t.Errorf("sales file:\n%s", sales.Text)
+	}
+	// Who opened each bill, by name (EC-14, ADR-551): Ravi, the cashier.
+	for _, l := range lines[1:] {
+		if cells := strings.Split(l, ","); len(cells) < 7 || cells[6] != "Ravi" {
+			t.Errorf("a sales row's Opened by is not Ravi: %s", l)
+		}
 	}
 	tally := must(f.svc.Export(ctx, 1, files[1].ID))
 	if !strings.Contains(tally.Text, "Cash,450.00,") || !strings.Contains(tally.Text, "Sales,,450.00") {
