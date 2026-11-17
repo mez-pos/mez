@@ -93,6 +93,9 @@ var staysAtTheVenue = []string{
 	"PUT /api/v1/settings/payments",
 	"PUT /api/v1/settings/numbering",
 	"PUT /api/v1/settings/backup",
+	// The venue's computer's own drives, for a destination chosen at the
+	// venue: no list of them for whoever reaches the back office from away.
+	"GET /api/v1/settings/backup/places",
 	// Pairing to an account: the code is typed at the venue, as a device's
 	// is made there. From away it would be a way to move a venue to
 	// another account with a manager's PIN and nothing else.

@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 12a - The line, and the risk in days**, 2026-11-18
+(ADR-557, EO-3; Task 12 is split in three). The ADR draws the line:
+nothing waits on a backup (no sale, close or start); the wizard asks
+once, with a skip that says what it means (12b); the dashboard and the
+sidebar warn in days and cannot be dismissed, and the till's close of
+day names it once (12c). The server now counts it: when a backup last
+had everything is written to `backup-whole.json` every five minutes and
+at a stop, so a restart with the USB stick out still knows it, and
+`GET /api/v1/backup/risk` gives any signed-in device the state, that
+time, and the trading days with a bill opened or changed and the
+invoices issued since (none while the backup is well). It says nothing
+of where the backup goes.
+
 **Phase 20 Task 11 - One server to a data directory**, 2026-11-17
 (ADR-556, EO-5). A second server on a venue's data, by hand beside the
 service or on another port as `running.md` used to advise, is refused

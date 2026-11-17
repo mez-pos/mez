@@ -382,12 +382,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Split in two (2026-11-18): finding the places is the server's, and
     different on Windows, Linux and macOS; the step is a screen of its
     own, with its spec and its walk.
-    - [ ] **12b1 - The places a backup can go.** `GET
+    - [x] **12b1 - The places a backup can go.** `GET
       /api/v1/settings/backup/places`: each USB stick, other disk and
       network drive this computer has, with its name, its free space, a
       folder on it to suggest, whether it is mez's own disk, and whether
       that folder holds a mez backup already; on Windows, Linux and
       macOS, and none that does not answer in time.
+      Done 2026-11-18 (ADR-558): the data's own disk by the physical disk
+      (D: beside C: is it), Linux's mounts as the systemd unit leaves
+      them, three seconds for a look.
     - [ ] **12b2 - The step.** After the printer: those places to pick, a
       folder typed, the test write and a first copy through the saving
       and "back up now" the settings have; Skip says what stays on this

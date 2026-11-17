@@ -89,11 +89,56 @@ func (s *Server) mountBackupSettings(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/settings/backup", s.methodNotAllowed)
 	handle("POST /api/v1/settings/backup/now", s.backUpNow)
 	mux.HandleFunc("/api/v1/settings/backup/now", s.methodNotAllowed)
+	// Where on this computer a backup could go, for the wizard's step and
+	// the settings to offer by name (ADR-557).
+	handle("GET /api/v1/settings/backup/places", s.readBackupPlaces)
+	mux.HandleFunc("/api/v1/settings/backup/places", s.methodNotAllowed)
 	// What no backup holds, for every signed-in device: the till's close
 	// of day names it to whoever closes, who may not read the settings
 	// above (ADR-557). It says nothing of where the backup goes.
 	mux.Handle("GET /api/v1/backup/risk", s.requireDevice(s.requireStaff(http.HandlerFunc(s.readBackupRisk))))
 	mux.HandleFunc("/api/v1/backup/risk", s.methodNotAllowed)
+}
+
+// backupPlace is somewhere this computer has that a backup could go:
+// root is where it is (E:\ or /media/usb), name its label, folder the
+// folder on it to suggest. same_disk is the disk the venue's data is on,
+// where a backup goes with the data if the disk fails; holds_backup says
+// folder holds a mez backup already. free_bytes and total_bytes are 0
+// where it would not say.
+type backupPlace struct {
+	Root        string           `json:"root"`
+	Name        string           `json:"name"`
+	Kind        backup.PlaceKind `json:"kind"`
+	FreeBytes   uint64           `json:"free_bytes"`
+	TotalBytes  uint64           `json:"total_bytes"`
+	Folder      string           `json:"folder"`
+	SameDisk    bool             `json:"same_disk"`
+	HoldsBackup bool             `json:"holds_backup"`
+}
+
+// backupPlacesResponse is every place found in time: sticks first, then
+// disks, then network drives, and the data's own disk last.
+type backupPlacesResponse struct {
+	Places []backupPlace `json:"places"`
+}
+
+func (s *Server) readBackupPlaces(w http.ResponseWriter, r *http.Request) {
+	places, err := s.settings.BackupPlaces(r.Context())
+	if errors.Is(err, settings.ErrNoBackups) {
+		writeError(w, s.log, http.StatusNotFound, CodeBackupUnavailable, "This server has no backup to configure.")
+		return
+	}
+	if err != nil {
+		s.writeSettingsError(w, r, err)
+		return
+	}
+	out := backupPlacesResponse{Places: make([]backupPlace, len(places))}
+	for i, p := range places {
+		out.Places[i] = backupPlace{Root: p.Root, Name: p.Name, Kind: p.Kind, FreeBytes: p.FreeBytes, TotalBytes: p.TotalBytes,
+			Folder: p.Folder, SameDisk: p.SameDisk, HoldsBackup: p.HoldsBackup}
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }
 
 // backupRiskResponse is what no backup holds (ADR-557): the trading days

@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/mez-pos/mez/internal/auth"
+	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/service/settings"
 )
 
@@ -39,6 +40,7 @@ type Settings interface {
 	UpdateBackup(ctx context.Context, in settings.BackupInput) (settings.Backup, error)
 	BackUpNow(ctx context.Context) (settings.Backup, error)
 	BackupRisk(ctx context.Context, venueID int64) (settings.BackupRisk, error)
+	BackupPlaces(ctx context.Context) ([]backup.Place, error)
 }
 
 // WithSettings mounts the venue settings (phase 10, Task 6a). Reading them

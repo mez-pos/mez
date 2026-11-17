@@ -88,6 +88,25 @@ func TestBackupSettingsOverHTTP(t *testing.T) {
 		t.Errorf("last_synced_at is in %s, want UTC", out.Status.LastSyncedAt.Location())
 	}
 
+	// Where a backup could go on this computer, for the owner, and not
+	// for a cashier (ADR-557).
+	t.Run("the places", func(t *testing.T) {
+		rec := send(w.handler, http.MethodGet, "/api/v1/settings/backup/places", "", owner)
+		var places backupPlacesResponse
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &places) != nil || places.Places == nil {
+			t.Fatalf("the places: %d %s", rec.Code, rec.Body)
+		}
+		for _, p := range places.Places {
+			if filepath.Base(p.Folder) != "mez-backup" || !strings.HasPrefix(p.Folder, p.Root) {
+				t.Errorf("%s suggests %s", p.Root, p.Folder)
+			}
+		}
+		cashier := w.asStaff(w.signInAs(t, "stf_ASHA0001", "2468").Token)
+		if rec := send(w.handler, http.MethodGet, "/api/v1/settings/backup/places", "", cashier); rec.Code != http.StatusForbidden {
+			t.Errorf("a cashier asking for the places: %d, want 403", rec.Code)
+		}
+	})
+
 	// What no backup holds, for the cashier closing the day, who may not
 	// read the settings above (ADR-557): nothing, with it well.
 	t.Run("the risk, for any signed-in device", func(t *testing.T) {
@@ -202,6 +221,9 @@ func (f *fakeBackups) BackUpNow(context.Context) error {
 	return nil
 }
 func (f *fakeBackups) LastWhole() backup.Whole { return backup.Whole{} }
+func (f *fakeBackups) Places(context.Context) ([]backup.Place, error) {
+	return nil, nil
+}
 func (f *fakeBackups) Set(_ context.Context, cfg backup.Config) (bool, error) {
 	if err := cfg.Validate(os.TempDir()); err != nil {
 		return false, err

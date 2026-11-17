@@ -359,6 +359,11 @@ export type BackupState =
   | 'ok'
   | 'failing';
 
+export type BackupPlaceKind =
+  | 'removable'
+  | 'disk'
+  | 'network';
+
 export type CloudBackupOutcome =
   | 'set'
   | 'kept'
@@ -1410,6 +1415,21 @@ export interface BackupRiskResponse {
   last_whole_at?: string;
   days_at_risk: number;
   invoices_at_risk: number;
+}
+
+export interface BackupPlace {
+  root: string;
+  name: string;
+  kind: BackupPlaceKind;
+  free_bytes: number;
+  total_bytes: number;
+  folder: string;
+  same_disk: boolean;
+  holds_backup: boolean;
+}
+
+export interface BackupPlacesResponse {
+  places: BackupPlace[];
 }
 
 export interface CloudPairRequest {

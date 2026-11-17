@@ -22,6 +22,7 @@ func (b riskBackups) SyncInterval() time.Duration                      { return 
 func (b riskBackups) RestartNeeded() bool                              { return false }
 func (b riskBackups) BackUpNow(context.Context) error                  { return nil }
 func (b riskBackups) LastWhole() backup.Whole                          { return b.whole }
+func (b riskBackups) Places(context.Context) ([]backup.Place, error)   { return nil, nil }
 func (b riskBackups) Set(context.Context, backup.Config) (bool, error) { return false, nil }
 
 // TestTheDaysNoBackupHolds: the trading days with a bill opened or changed,

@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -21,6 +22,8 @@ type Backups interface {
 	// LastWhole is the last time any destination had everything, kept
 	// across a restart (ADR-557).
 	LastWhole() backup.Whole
+	// Places is where on this computer a backup could go.
+	Places(ctx context.Context) ([]backup.Place, error)
 }
 
 // ErrNoBackups means this server was built without a backup to set.
@@ -154,6 +157,20 @@ func (s *Service) backupConfig(in BackupInput) (backup.Config, error) {
 	default:
 		return backup.Config{}, &Invalid{Field: "kind", Message: "The kind of backup is none, a folder or a bucket."}
 	}
+}
+
+// BackupPlaces is where on this computer a backup could go: the sticks,
+// disks and network drives it has, each with a folder to suggest
+// (ADR-557).
+func (s *Service) BackupPlaces(ctx context.Context) ([]backup.Place, error) {
+	if s.backups == nil {
+		return nil, ErrNoBackups
+	}
+	places, err := s.backups.Places(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("settings: looking for where a backup could go: %w", err)
+	}
+	return places, nil
 }
 
 // BackUpNow copies everything to the destination now and reports how the

@@ -63,27 +63,29 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 12a - The line, and the risk in days**, 2026-11-18
-(ADR-557, EO-3; Task 12 is split in three). The ADR draws the line:
-nothing waits on a backup (no sale, close or start); the wizard asks
-once, with a skip that says what it means (12b); the dashboard and the
-sidebar warn in days and cannot be dismissed, and the till's close of
-day names it once (12c). The server now counts it: when a backup last
-had everything is written to `backup-whole.json` every five minutes and
-at a stop, so a restart with the USB stick out still knows it, and
-`GET /api/v1/backup/risk` gives any signed-in device the state, that
-time, and the trading days with a bill opened or changed and the
-invoices issued since (none while the backup is well). It says nothing
-of where the backup goes. Before it, **Task 11**, one server to a data
-directory (ADR-556), now in `HISTORY.md`.
+**Phase 20 Task 12b1 - The places a backup can go**, 2026-11-18
+(ADR-558, EO-3; 12b is split in two). `GET
+/api/v1/settings/backup/places` lists each USB stick, other disk and
+network drive the venue's computer has, by label and free space, with
+`mez-backup` on it to suggest, sticks first and the data's own disk last.
+The data's own disk is the physical disk, so a D: partition beside C: is
+said to be no copy of it (seen on this PC), and a folder holding a mez
+backup already is said so. Windows, Linux (the mount table as the
+systemd unit leaves it: no /tmp, no data directory, nothing read only)
+and macOS; a place that does not answer in three seconds is left out and
+not asked again while it hangs. It stays at the venue. Before it,
+**Task 12a**, the line and the days no backup holds (ADR-557), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 12b1**: the places a backup can go (EO-3, ADR-557;
-12b is split in two, 12b1 and 12b2). `GET /api/v1/settings/backup/places`:
-each USB stick, other disk and network drive, its name and free space, a
-folder to suggest, whether it is mez's own disk, and whether it holds a
-mez backup already; Windows, Linux and macOS. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 12b2**: the wizard's backup step (EO-3, ADR-557,
+ADR-558). After the printer: the places to pick
+(`GET /api/v1/settings/backup/places`), a folder typed, the test write
+and a first copy through `PUT /api/v1/settings/backup` and
+`POST /api/v1/settings/backup/now`; Skip says what stays on this computer
+alone, and that a mez Cloud account keeps one instead (pairing keeps a
+folder already set). `docs/design/screens/setup-wizard.md`. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
@@ -418,4 +420,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b split in two, 12b1 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b split in two, 12b1 done, ADR-558, 12b2 next)
