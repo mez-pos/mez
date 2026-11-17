@@ -49,7 +49,7 @@ func aVenueWithACopy(t *testing.T, keepLog bool) (dbPath string, c db.Copy) {
 	addVenue(t, d, 2, "ven_SINCE001", "Opened after the upgrade")
 	if keepLog {
 		for _, suffix := range []string{"", "-wal"} {
-			if err := copyWhole(live+suffix, dbPath+suffix); err != nil {
+			if _, err := copyWhole(live+suffix, dbPath+suffix, nil); err != nil {
 				t.Fatalf("taking the database as a killed mez leaves it: %v", err)
 			}
 		}
@@ -350,7 +350,7 @@ func TestKeepAs(t *testing.T) {
 		t.Fatal(err)
 	}
 	aside := dbPath + ".upgraded-20261118T083000Z"
-	if err := keepAs(dbPath, aside); err != nil {
+	if err := keepAs(dbPath, aside, nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, f := range []string{dbPath, aside} {
@@ -358,7 +358,7 @@ func TestKeepAs(t *testing.T) {
 			t.Errorf("%s: %q, %v", f, raw, err)
 		}
 	}
-	if err := keepAs(dbPath, aside); err == nil {
+	if err := keepAs(dbPath, aside, nil); err == nil {
 		t.Error("kept under a name already taken")
 	}
 	if raw, err := os.ReadFile(aside); err != nil || string(raw) != "the upgraded database" {
@@ -408,5 +408,37 @@ func TestIssuedSince(t *testing.T) {
 	_, credits, notes = issuedSince(context.Background(), older, aside)
 	if len(notes) != 0 || credits.Count != 1 {
 		t.Errorf("from a copy with no credit notes table: %+v, %v", credits, notes)
+	}
+}
+
+// TestCopyWholeMakesANewFile: it never writes into, or through, what is
+// already at the name it writes: a file, or a link put there to point
+// elsewhere.
+func TestCopyWholeMakesANewFile(t *testing.T) {
+	dir := t.TempDir()
+	from, target, at := filepath.Join(dir, "from"), filepath.Join(dir, "target"), filepath.Join(dir, "at")
+	for f, content := range map[string]string{from: "the copy", target: "someone else's"} {
+		if err := os.WriteFile(f, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(at, []byte("there first"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := copyWhole(from, at, nil); !errors.Is(err, os.ErrExist) {
+		t.Errorf("over a file: %v, want it refused", err)
+	}
+	if raw, _ := os.ReadFile(at); string(raw) != "there first" {
+		t.Errorf("the file there first now holds %q", raw)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("no links on this system for this account: %v", err)
+	}
+	if _, err := copyWhole(from, link, nil); !errors.Is(err, os.ErrExist) {
+		t.Errorf("over a link: %v, want it refused", err)
+	}
+	if raw, _ := os.ReadFile(target); string(raw) != "someone else's" {
+		t.Errorf("the file the link points at now holds %q", raw)
 	}
 }

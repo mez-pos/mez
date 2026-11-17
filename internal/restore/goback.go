@@ -178,7 +178,14 @@ func GoBack(ctx context.Context, dbPath string, c db.Copy, now time.Time) (WentB
 		}
 		return WentBack{Copy: c}, fmt.Errorf("%w. %s", err, stands)
 	}
-	if err := copyWhole(c.Path, incoming); err != nil {
+	// Given the owner and permissions of the database it is to replace as
+	// it is written, through its own handle (keepOwner).
+	var owner os.FileInfo
+	if inPlace {
+		owner = was
+	}
+	wrote, err := copyWhole(c.Path, incoming, owner)
+	if err != nil {
 		return refuse(fmt.Errorf("restore: writing the copy beside the database: %w", err))
 	}
 	if err := soundCopy(ctx, incoming, c.Path); err != nil {
@@ -205,7 +212,7 @@ func GoBack(ctx context.Context, dbPath string, c db.Copy, now time.Time) (WentB
 
 	if inPlace {
 		out.Aside = dbPath + ".upgraded-" + now.UTC().Format("20060102T150405Z")
-		if err := keepAs(dbPath, out.Aside); err != nil {
+		if err := keepAs(dbPath, out.Aside, was); err != nil {
 			return refuse(fmt.Errorf("restore: keeping the upgraded database as %s: %w", out.Aside, err))
 		}
 		// From here the upgraded database is kept whatever happens, and a
@@ -213,9 +220,6 @@ func GoBack(ctx context.Context, dbPath string, c db.Copy, now time.Time) (WentB
 		kept, stands = out.Aside, "The database in place is as it was"
 		if err := syncDir(filepath.Dir(dbPath)); err != nil {
 			return refuse(fmt.Errorf("restore: writing the second name to the disk: %w", err))
-		}
-		if err := keepOwner(was, incoming); err != nil {
-			return refuse(err)
 		}
 		// Asked again, now the copy is written and as late as it can be: a
 		// service set to restart may have started since the first time.
@@ -237,6 +241,12 @@ func GoBack(ctx context.Context, dbPath string, c db.Copy, now time.Time) (WentB
 	}
 	if err := os.Remove(db.UpgradeWord(dbPath)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return refuse(fmt.Errorf("restore: clearing %s: %w", db.UpgradeWord(dbPath), err))
+	}
+	// The file at that name must still be the one written and checked: in
+	// a folder another account can write, it could have been changed for
+	// something else since.
+	if now, err := os.Lstat(incoming); err != nil || !now.Mode().IsRegular() || !os.SameFile(wrote, now) {
+		return refuse(fmt.Errorf("restore: %s is not the copy written a moment ago (%v): something else writes in this folder", filepath.Base(incoming), err))
 	}
 	if err := os.Rename(incoming, dbPath); err != nil {
 		return refuse(fmt.Errorf("restore: putting the copy in place: %w", err))
@@ -347,11 +357,11 @@ func soundCopy(ctx context.Context, path, named string) error {
 // keepAs gives the database at dbPath the name aside too: a second name
 // for the same file, so nothing is written, or else a whole copy of it.
 // The database stays in place under its own name.
-func keepAs(dbPath, aside string) error {
+func keepAs(dbPath, aside string, was os.FileInfo) error {
 	if err := os.Link(dbPath, aside); err == nil {
 		return nil
 	}
-	if err := copyWhole(dbPath, aside); err != nil {
+	if _, err := copyWhole(dbPath, aside, was); err != nil {
 		// What it began is taken back; a file that was there before is not
 		// this one's to take.
 		if !errors.Is(err, os.ErrExist) {
@@ -476,21 +486,35 @@ func (i Issued) String() string {
 	return strconv.Itoa(i.Count) + ", " + i.First + " to " + i.Last
 }
 
-// copyWhole writes the file at from to to, a new file, and to the disk.
-func copyWhole(from, to string) error {
+// copyWhole writes the file at from to to, a new file, and to the disk,
+// and returns what it wrote. Made new (O_EXCL), it is never a file or a
+// link already at that name. With was given, it takes was's owner and
+// permissions through its own handle while it is open (keepOwner): run
+// with sudo, a change made by its name could be turned onto whatever a
+// link put there in the moment between points at.
+func copyWhole(from, to string, was os.FileInfo) (os.FileInfo, error) {
 	src, err := os.Open(from)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer src.Close()
 	dst, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if _, err := io.Copy(dst, src); err != nil {
-		return errors.Join(err, dst.Close())
+		return nil, errors.Join(err, dst.Close())
 	}
-	return errors.Join(dst.Sync(), dst.Close())
+	if was != nil {
+		if err := keepOwner(was, dst); err != nil {
+			return nil, errors.Join(err, dst.Close())
+		}
+	}
+	wrote, err := dst.Stat()
+	if err = errors.Join(err, dst.Sync(), dst.Close()); err != nil {
+		return nil, err
+	}
+	return wrote, nil
 }
 
 // noTable is whether err is SQLite saying a table is not there.
