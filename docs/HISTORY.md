@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 9a - A copy before every upgrade, and words when one
+fails**, 2026-11-17 (ADR-553, EO-2). Before a migration is applied to a
+database with a venue, mez copies it beside itself
+(`mez.db.before-upgrade-schema71-20261117T091312Z`: one snapshot by
+VACUUM INTO, written to the disk, read back sound at that version), one
+kept at each of the three highest versions; one that cannot be taken
+stops the upgrade with nothing changed. A migration that stops partway
+says which were applied and which not, that no sale was lost, and names
+the copy, as Task 8's refusal now does; an upgrade under way leaves word
+of its copy, so a restart after a failure keeps the one from before.
+`deploy.md` has Going back, by hand; Task 9 is split, and 9b makes it
+one command. The mirror's copy of a backup is not copied. `make sim-upgrade` finds the copy from both releases; NO-COPY is
+out.
+
 **Phase 20 Task 8 - An older mez refuses a newer database**, 2026-11-17
 (ADR-552, EO-1). goose called a database past its newest migration
 current, so an older mez served on data a newer one had migrated. Now

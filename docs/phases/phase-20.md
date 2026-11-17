@@ -300,7 +300,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   projection's version moves until the decision is written. `make
   sim-upgrade` refuses its newer database in those words; OLD-ON-NEW is
   out of the known list.
-- [ ] **Task 9 - A copy before migrating, and words when one fails (EO-2,
+- [x] **Task 9 - A copy before migrating, and words when one fails (EO-2,
   P1).** Before any migration is applied to a database that has a venue,
   the database is copied beside itself (named by version and date; the
   last three kept), and a failure says what was not changed and how to go
@@ -325,12 +325,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     partway and of Task 8's refusal name the copy and `deploy.md`'s
     Going back. `make sim-upgrade` finds the copy at the old version
     from both releases.
-  - [ ] **9b - Going back in one command.** A `mez` command that puts a
+  - [x] **9b - Going back in one command.** A `mez` command that puts a
     copy from before an upgrade back in the venue database's place: it
     refuses while mez runs, checks the copy is sound and the same venue,
     and moves the upgraded database aside with its log files and the
     backup's working folder cleared (as `restore.MoveAside` does). The
     failure's words, the refusal and Going back name it.
+    Done 2026-11-17 (ADR-554): `mez go-back` (`-list`, `-copy`) checks
+    everything before anything moves, keeps the upgraded database under
+    a second name and replaces it in one rename, so a power cut leaves
+    one database or the other; it says which invoice and credit note
+    numbers the copy will issue again (ADR-342). `make sim-upgrade` goes
+    back with it and starts each old release on the copy.
 - [ ] **Task 10 - Thirteen advisories (EO-4, P1).** The toolchain to the
   current patch release, `golang.org/x/net` to its fix, `govulncheck`
   clean, and `govulncheck` in `make check` or CI so it cannot rot again.

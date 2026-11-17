@@ -313,6 +313,7 @@ export async function upgrade({ root, from, bin }) {
     const firstNew = ctx.ids.length;
     const o1 = await sale("card");
     carries(o1.invoices?.[0]?.invoice_no, lastInvoice, "invoice");
+    ctx.firstAfter = o1.invoices?.[0]?.invoice_no;
 
     let o = await byId(ctx.rung);
     o = await ctx.till.pay(o, "cash", M(o.totals.cash_due));
@@ -380,6 +381,36 @@ export async function upgrade({ root, from, bin }) {
         if (named && !words.includes(release)) finding("NEWER-WORDS", "P2", `this build refused a database at version ${newer} without naming ${release}, the release recorded as having upgraded it: ${words}`);
       }
     } finally { await stop(); }
+
+    // Then back for real (ADR-554): this build's go-back puts the copy
+    // from before the upgrade in place, and the release the venue had
+    // starts on it and holds what it held as the upgrade began.
+    let out;
+    try { out = mez(bin, root, ["go-back", "-data-dir", dataDir]); } catch (e) {
+      finding("GO-BACK", "P1", `go-back did not put the copy from before the upgrade back: ${e.message}`);
+      return;
+    }
+    note(`go-back: ${out.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 4).join(" / ")}`);
+    // The invoices issued after the upgrade are not in the copy, which
+    // will number them again: go-back says which (ADR-342).
+    const again = out.split("\n").find((l) => l.startsWith("Invoices issued after the copy"));
+    if (again) note(again.trim());
+    if (ctx.firstAfter && !out.includes(`issue ${ctx.firstAfter} again`)) finding("GO-BACK-WORDS", "P2", `go-back did not say the copy will issue ${ctx.firstAfter} again, the first invoice after the upgrade: ${out}`);
+    offset = logSize(serverLog);
+    try {
+      await run(from, "release");
+      note(`${ctx.from} serves on the copy go-back put back (${said(logSince(serverLog, offset))})`);
+    } catch (e) {
+      if (e.exited === undefined) throw e;
+      finding("GO-BACK", "P1", `${ctx.from} would not start on the copy go-back put back (exit ${e.exited}): ${rawTail(serverLog, offset)}`);
+      return;
+    } finally { await stop(); }
+    const back = holdDatabase(dataDir, "after going back");
+    note(back.said);
+    if (!back.check) return;
+    for (const t of ["orders", "invoices", "credit_notes", "z_reports", "order_events"]) {
+      if (back.check.counts[t] !== ctx.dbBefore.counts[t]) finding("GO-BACK", "P1", `after going back the database holds ${back.check.counts[t]} ${t}; as the upgrade began it held ${ctx.dbBefore.counts[t]}`);
+    }
   };
 
   try {

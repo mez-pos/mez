@@ -404,12 +404,13 @@ upgraded, as happens when an upgrade went badly and the older installer
 was run again. It refuses rather than misread the bills the newer one
 wrote, and changes nothing (ADR-552). To carry on, install the release it
 names, or a newer one: it opens the data as it was left. To go back to the
-older version, put back the copy taken before the upgrade, which the
-words name where it is beside the database ([`deploy.md`](deploy.md#going-back),
-Going back); what was sold since is only in the newer data, and is lost. Where it says "a newer mez", the
-release that upgraded it is not recorded: install the newest. A mez from before this
-check (v0.2.0-beta.4 and older) does not check, starts on such data and
-misreads it: never run one on data a newer mez has opened.
+older version, `mez go-back` puts back the copy taken before the upgrade,
+which the words name, and sets the newer data aside with what was sold
+since ([`deploy.md`](deploy.md#going-back), Going back). Where it says "a
+newer mez", the release that upgraded it is not recorded: install the
+newest. A mez from before this check (v0.2.0-beta.4 and older) does not
+check, starts on such data and misreads it: never run one on data a newer
+mez has opened.
 
 **`this venue's data was not upgraded, because a copy of it could not be
 taken first`.** mez copies the venue's database beside itself before an
@@ -422,8 +423,10 @@ opens the data as it is.
 migration failed. The ones before it were applied and the rest were not,
 each whole or not at all, so the failed one left nothing and no sale is
 lost; mez will not start on data upgraded part of the way. The words name
-the copy taken before the upgrade: to go back to the release you had, follow
-[`deploy.md`](deploy.md#going-back), Going back. Or send the words to
+the copy taken before the upgrade: to go back to the release you had,
+`mez go-back` puts it back ([`deploy.md`](deploy.md#going-back), Going
+back), and a restart that tried the upgrade again keeps that same copy.
+Or send the words to
 whoever supports your mez: a release that mends the migration carries on
 from where it stopped.
 

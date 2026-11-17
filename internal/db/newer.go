@@ -50,15 +50,15 @@ func (e *NewerError) Error() string {
 	if e.This != "" {
 		this, back = "this mez ("+e.This+")", e.This
 	}
-	putBack := "a copy of the data directory from before the upgrade"
+	goBack := "put back a copy of the data directory from before the upgrade, and what was sold since is lost"
 	if e.Copy != "" {
-		putBack = "the copy from before the upgrade, " + e.Copy + " (docs/deploy.md, Going back)"
+		goBack = "run `mez go-back`: it puts back the copy from before the upgrade, " + e.Copy +
+			", and sets this data aside, with what was sold since"
 	}
 	return fmt.Sprintf("db: this venue's data was upgraded by %s, and %s is older: it would misread what the newer one wrote, "+
-		"so it has not opened it, and nothing is changed. Install %s again. To go back to %s instead, "+
-		"put back %s, and what was sold since is lost "+
+		"so it has not opened it, and nothing is changed. Install %s again. To go back to %s instead, %s "+
 		"(schema version %d; this mez reads up to %d)",
-		by, this, again, back, putBack, e.Version, e.Newest)
+		by, this, again, back, goBack, e.Version, e.Newest)
 }
 
 // NewestMigration is the newest schema version this binary carries.

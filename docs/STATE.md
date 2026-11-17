@@ -63,31 +63,28 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 9a - A copy before every upgrade, and words when one
-fails**, 2026-11-17 (ADR-553, EO-2). Before a migration is applied to a
-database with a venue, mez copies it beside itself
-(`mez.db.before-upgrade-schema71-20261117T091312Z`: one snapshot by
-VACUUM INTO, written to the disk, read back sound at that version), one
-kept at each of the three highest versions; one that cannot be taken
-stops the upgrade with nothing changed. A migration that stops partway
-says which were applied and which not, that no sale was lost, and names
-the copy, as Task 8's refusal now does; an upgrade under way leaves word
-of its copy, so a restart after a failure keeps the one from before.
-`deploy.md` has Going back, by hand; Task 9 is split, and 9b makes it
-one command. The mirror's copy of a backup is not copied. `make sim-upgrade` finds the copy from both releases; NO-COPY is
-out. Before it, **Task 8**, an older mez refuses a newer database
-(ADR-552), now in `HISTORY.md`.
+**Phase 20 Task 9b - Going back in one command**, 2026-11-17 (ADR-554);
+Task 9 is done. `mez go-back` puts the copy from before an upgrade back
+in place of the venue's database (`-list` shows the copies, `-copy`
+names one; the default is the one an unfinished upgrade began from, else
+the newest this mez reads). It checks everything before anything moves:
+mez not running, the log folded in, the copy written beside the database
+and read back there, sound, at the version its name says, the same
+venue. Then the upgraded database is kept under a second name and the
+copy replaces it in one rename, so a power cut leaves one or the other.
+Copies of later versions go with the set-aside database, and it says
+which invoices and credit notes the copy will number again (ADR-342).
+The failure's words, the refusal and Going back name it. `make
+sim-upgrade` goes back with it, and each old release serves on the copy
+with what it held as the upgrade began. Before it, **Task 9a**, a copy
+before every upgrade (ADR-553), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 9b**: going back in one command. A `mez` command puts a
-copy from before an upgrade back in the venue database's place: it
-refuses while mez runs, checks the copy is sound and holds the same
-venue, and moves the upgraded database aside with its `-wal` (renamed
-with it, so the pair stays whole), clearing `-shm` and the backup's
-working folder as `restore.MoveAside` does. The words of a failed
-upgrade and of the refusal, and `deploy.md`'s Going back, then name the
-command in place of the steps. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 10**: thirteen advisories (EO-4, P1). The toolchain to
+the current patch release, `golang.org/x/net` to its fix, `govulncheck`
+clean, and `govulncheck` in `make check` or CI so it cannot rot again.
+Tests on Windows before and after (Litestream stays at v0.5.15). **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
@@ -422,4 +419,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 split in two, 9a done, ADR-553; 9b next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 next)

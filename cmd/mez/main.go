@@ -92,7 +92,7 @@ func main() {
 	// The subcommands are read before the flags: each takes its own, and
 	// the server's parser refuses a positional argument.
 	if len(os.Args) > 1 {
-		commands := map[string]func([]string, io.Writer) error{"setup": runSetup, "setup-link": runSetupLink, "pair": runPair, "table-codes": runTableCodes, "unlock": runUnlock, "reset-pin": runResetPIN, "restore": runRestore, "mirror": runMirror, "service": runService, "open": runOpen}
+		commands := map[string]func([]string, io.Writer) error{"setup": runSetup, "setup-link": runSetupLink, "pair": runPair, "table-codes": runTableCodes, "unlock": runUnlock, "reset-pin": runResetPIN, "restore": runRestore, "go-back": runGoBack, "mirror": runMirror, "service": runService, "open": runOpen}
 		if command, ok := commands[os.Args[1]]; ok {
 			if os.Args[1] == "open" {
 				// From a shortcut there is nobody at the console it was
@@ -150,6 +150,7 @@ func main() {
 				"  pair\tmake another pairing code at this machine (-device-kind, -device-name)\n"+
 				"  table-codes\tlist each table's code for guest ordering, making any that are missing\n"+
 				"  restore\tbring a venue back from its backup, into a data directory with no venue in it (-from, -list)\n"+
+				"  go-back\tput back the copy of the venue's database from before an upgrade (-list, -copy)\n"+
 				"  mirror\topen the back office over a copy of a venue's backup, to read (-from, -listen-addr)\n"+
 				"  service\trun as a Windows service: install, uninstall, start, stop, status\n"+
 				"  --test-print ADDRESS\tprint a test page on a receipt printer (-paper 58, -drawer, -save FILE)\n",

@@ -350,8 +350,8 @@ func (e *MigrationError) Error() string {
 	}
 	back := "Send this to whoever supports your mez: a release that mends the migration carries on from here"
 	if e.Copy != "" {
-		back = "To go back to the mez you had, put back the copy taken before the upgrade, " + e.Copy +
-			" (docs/deploy.md, Going back), and install it again; or send this to whoever supports your mez: a release that mends the migration carries on from here"
+		back = "To go back to the mez you had, run `mez go-back`: it puts back the copy taken before the upgrade, " + e.Copy +
+			", and sets this data aside; then install the mez you had. Or send this to whoever supports your mez: a release that mends the migration carries on from here"
 	}
 	return fmt.Sprintf("db: the upgrade of this venue's data stopped at migration %d of %d (%v): %s, and %s. "+
 		"Each is applied whole or not at all, so the failed one left nothing, and no sale, bill or payment is lost. "+
@@ -378,4 +378,48 @@ func failedUpgrade(err error, from, newest int64, taken string) error {
 		}
 	}
 	return &MigrationError{From: from, Reached: reached, Failed: partial.Failed.Source.Version, Newest: newest, Copy: taken, Err: partial.Err}
+}
+
+// Copy is a copy of the database from before an upgrade, for `mez go-back`
+// (ADR-554): where it is, the schema version it stood at, and when it was
+// taken, as its name says.
+type Copy struct {
+	Path    string
+	Version int64
+	Taken   time.Time
+}
+
+// CopiesBeside lists the copies from before an upgrade beside the database
+// at dbPath, the highest version first and the newest first within one.
+func CopiesBeside(dbPath string) ([]Copy, error) {
+	copies, err := copiesOf(dbPath)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Copy, 0, len(copies))
+	for _, c := range copies {
+		out = append(out, Copy{Path: c.path, Version: c.version, Taken: c.taken})
+	}
+	return out, nil
+}
+
+// UpgradeWord is the file an upgrade under way leaves beside the database
+// at dbPath, until it is done.
+func UpgradeWord(dbPath string) string { return dbPath + upgradingSuffix }
+
+// UpgradeBegunFrom is the copy an upgrade that has not finished was begun
+// from, as the word it left says, where that copy is still there.
+func UpgradeBegunFrom(dbPath string) (string, bool) {
+	raw, err := os.ReadFile(UpgradeWord(dbPath))
+	if err != nil {
+		return "", false
+	}
+	var u upgrading
+	if err := json.Unmarshal(raw, &u); err != nil || u.Copy == "" {
+		return "", false
+	}
+	if _, err := os.Stat(u.Copy); err != nil {
+		return "", false
+	}
+	return u.Copy, true
 }

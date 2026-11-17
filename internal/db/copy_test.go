@@ -295,7 +295,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		"migration "+num(top-1)+" was applied, and "+num(top)+" was not.",
 		"Each is applied whole or not at all, so the failed one left nothing, and no sale, bill or payment is lost.",
 		"This mez will not start on data upgraded part of the way.",
-		"put back the copy taken before the upgrade, "+first+" (docs/deploy.md, Going back)")
+		"run `mez go-back`: it puts back the copy taken before the upgrade, "+first+", and sets this data aside; then install the mez you had.")
 	if v, err := d.Version(ctx); err != nil || v != top-1 {
 		t.Errorf("the database after: version %d, %v; want %d, where it stopped", v, err, top-1)
 	}
@@ -416,7 +416,7 @@ func TestMigrationErrorWords(t *testing.T) {
 	}{
 		{"none applied, several after", MigrationError{From: 59, Reached: 59, Failed: 60, Newest: 72, Err: errors.New("duplicate column name")},
 			[]string{"stopped at migration 60 of 72 (duplicate column name)", "no migration was applied, and 60 and after were not.",
-				"Send this to whoever supports your mez"}, "Going back"},
+				"Send this to whoever supports your mez"}, "go-back"},
 		{"several applied", MigrationError{From: 59, Reached: 70, Failed: 71, Newest: 72, Copy: "mez.db.before-upgrade-schema59-20261117T091312Z", Err: errors.New("x")},
 			[]string{"migrations 60 to 70 were applied, and 71 and after were not.", "mez.db.before-upgrade-schema59-20261117T091312Z"}, ""},
 	}
@@ -461,5 +461,5 @@ func TestTheRefusalNamesTheCopy(t *testing.T) {
 	if refused.Copy != copies[0] {
 		t.Errorf("the refusal names %q; want %s", refused.Copy, copies[0])
 	}
-	says(t, err, "put back the copy from before the upgrade, "+copies[0]+" (docs/deploy.md, Going back)")
+	says(t, err, "To go back to v0.2.1 instead, run `mez go-back`: it puts back the copy from before the upgrade, "+copies[0]+", and sets this data aside, with what was sold since")
 }
