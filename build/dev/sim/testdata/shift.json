@@ -1929,6 +1929,12 @@
     "difference": {
      "minor": 24,
      "currency": "INR"
+    },
+    "parts": {
+     "rounding": { "minor": 24, "currency": "INR" },
+     "taken_on_open": { "minor": 0, "currency": "INR" },
+     "taken_earlier": { "minor": 0, "currency": "INR" },
+     "other": { "minor": 0, "currency": "INR" }
     }
    }
   },

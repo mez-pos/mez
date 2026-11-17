@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   approvedTips,
+  balanceRows,
   carriedText,
   channelName,
   creditLines,
@@ -117,5 +118,40 @@ describe("carriedText", () => {
   });
   it("is nothing on a report issued before they were counted", () => {
     expect(carriedText(undefined)).toBeNull();
+  });
+});
+
+// Where payments and sales differ (EC-6, ADR-549).
+describe("balanceRows", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const balance = (difference: number, parts?: [number, number, number, number]) => ({
+    payments: inr(0),
+    sales: inr(0),
+    difference: inr(difference),
+    ...(parts ? { parts: { rounding: inr(parts[0]), taken_on_open: inr(parts[1]), taken_earlier: inr(parts[2]), other: inr(parts[3]) } } : {}),
+  });
+
+  it("says nothing on a day that balances", () => {
+    expect(balanceRows(balance(0, [0, 0, 0, 0]))).toEqual([]);
+  });
+
+  it("names Monday's 999.70: a deposit on an open table, less 30 paise of rounding", () => {
+    expect(balanceRows(balance(99970, [-30, 100000, 0, 0]))).toEqual([
+      { label: "Cash rounding", amount: inr(-30) },
+      { label: "Taken on bills still open", amount: inr(100000) },
+    ]);
+  });
+
+  it("takes off what was taken earlier, and shows what is left", () => {
+    expect(balanceRows(balance(-100117 + 500, [-117, 0, 100000, 500]))).toEqual([
+      { label: "Cash rounding", amount: inr(-117) },
+      { label: "Taken earlier, on bills invoiced now", amount: inr(-100000) },
+      { label: "Other difference", amount: inr(500) },
+    ]);
+  });
+
+  it("says a report from before the parts as its one figure", () => {
+    expect(balanceRows(balance(99970))).toEqual([{ label: "Payments less sales", amount: inr(99970) }]);
+    expect(balanceRows(balance(0))).toEqual([]);
   });
 });

@@ -130,10 +130,32 @@ type Payment struct {
 }
 
 // Balance sets what was paid against what was sold. Difference is zero on a
-// day whose bills were all paid and invoiced within it; otherwise it is
-// money taken for bills invoiced in another shift, or not yet.
+// day whose bills were all paid and invoiced within it, with no cash
+// rounding; Parts says where any other difference came from.
 type Balance struct {
 	Payments   money.Amount `json:"payments"`   // every method's net
 	Sales      money.Amount `json:"sales"`      // Sales.NetOfCredits
 	Difference money.Amount `json:"difference"` // Payments less Sales
+	// Parts is the Difference by where it came from (EC-6, ADR-549). Nil on
+	// a report issued before it was counted, which says only the
+	// Difference.
+	Parts *Parts `json:"parts,omitempty"`
+}
+
+// Parts is a report's Difference, line by line: Rounding plus TakenOnOpen,
+// less TakenEarlier, plus Other, is the Difference to the paisa.
+type Parts struct {
+	// Rounding is the cash rounding on the bills invoiced in the report,
+	// as each stood at its end: what cash added (above zero) or took off.
+	Rounding money.Amount `json:"rounding"`
+	// TakenOnOpen is the money taken in the report on bills not invoiced
+	// by its end: a deposit on a table still open, a share of a split.
+	TakenOnOpen money.Amount `json:"taken_on_open"`
+	// TakenEarlier is the money taken before the report on the bills
+	// invoiced in it: sold here, paid for there.
+	TakenEarlier money.Amount `json:"taken_earlier"`
+	// Other is what is left: money taken, refunded or still owed on bills
+	// invoiced before the report or reopened in it. Zero on a day with
+	// none of those.
+	Other money.Amount `json:"other"`
 }

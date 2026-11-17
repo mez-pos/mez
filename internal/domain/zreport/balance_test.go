@@ -1,0 +1,162 @@
+package zreport
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
+	"github.com/mez-pos/mez/internal/domain/shift"
+)
+
+// The balance says where its difference came from (EC-6, ADR-549): the
+// cash rounding on the bills invoiced, the money taken on bills still open,
+// the money taken before on the bills invoiced now, and what is left. On
+// Monday the audit's paper said "Paid for other shifts 999.70": a 1,000.00
+// deposit on an open table less 30 paise of rounding, neither named.
+
+// omelette opens a bill rounding cash to the rupee, half up, in shiftID,
+// and rings one 130.00 dish at 5%: 136.50, which cash pays as 137.00.
+func omelette(t *testing.T, shiftID int64) *bill {
+	t.Helper()
+	b := &bill{t: t, shift: shiftID}
+	b.as(3, order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", OpenedBy: 3,
+		CashRoundingStep: 100, CashRoundingRule: money.HalfUp})
+	b.line(1, "Masala omelette", 1, 13000, gst5)
+	return b
+}
+
+func (b *bill) pay(method order.PaymentMethod, minor int64) int64 {
+	return b.add(order.PaymentTendered{Method: method, Amount: inr(minor), Tip: inr(0), TenderedBy: 3})
+}
+
+// cashDue is what cash asks for the bill now.
+func (b *bill) cashDue() int64 {
+	b.t.Helper()
+	return b.state().Totals.CashDue.Minor
+}
+
+// shiftReport builds shift id's report from the bills.
+func shiftReport(t *testing.T, id int64, bills ...*bill) Report {
+	t.Helper()
+	var orders [][]shift.StampedEvent
+	for _, b := range bills {
+		orders = append(orders, b.events)
+	}
+	r, err := Build(Input{ShiftID: id, Currency: "INR", Taxes: gstCafe, Orders: orders, Categories: menu})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func TestCashRoundingIsItsOwnPart(t *testing.T) {
+	b := omelette(t, 2)
+	if due := b.cashDue(); due != 13700 {
+		t.Fatalf("cash due = %d, want 137.00", due)
+	}
+	b.pay(order.PaymentCash, 13700)
+	b.invoice("INV/26-27/000001")
+
+	r := shiftReport(t, 2, b)
+	checkBalance(t, r.Balance, Balance{Payments: inr(13700), Sales: inr(13650), Difference: inr(50)}, parts(50, 0, 0, 0))
+}
+
+// TestADepositIsOpenOnOneDayAndEarlierOnTheNext: taken on Monday on a bill
+// still open, it is Monday's money taken on an open bill and Tuesday's
+// money taken earlier, when Tuesday invoices the bill with the rest in cash.
+func TestADepositIsOpenOnOneDayAndEarlierOnTheNext(t *testing.T) {
+	b := omelette(t, 1)
+	b.pay(order.PaymentCard, 10000) // Monday's deposit
+	b.in(2)
+	if due := b.cashDue(); due != 3700 {
+		t.Fatalf("cash due on Tuesday = %d, want 37.00 for 36.50", due)
+	}
+	b.pay(order.PaymentCash, 3700)
+	b.invoice("INV/26-27/000002")
+
+	monday := shiftReport(t, 1, b)
+	checkBalance(t, monday.Balance, Balance{Payments: inr(10000), Sales: inr(0), Difference: inr(10000)}, parts(0, 10000, 0, 0))
+	tuesday := shiftReport(t, 2, b)
+	checkBalance(t, tuesday.Balance, Balance{Payments: inr(3700), Sales: inr(13650), Difference: inr(-9950)}, parts(50, 0, 10000, 0))
+
+	// Built together, as a range report builds its days, the same.
+	both, err := BuildEach(Input{Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{b.events}, Categories: menu},
+		[]string{"mon", "tue"}, func(se shift.StampedEvent) []string {
+			return []string{map[int64]string{1: "mon", 2: "tue"}[se.ShiftID]}
+		})
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkBalance(t, both["mon"].Balance, monday.Balance, *monday.Balance.Parts)
+	checkBalance(t, both["tue"].Balance, tuesday.Balance, *tuesday.Balance.Parts)
+}
+
+// TestAShareOfASplitBillStillOpen: a guest's share paid, the rest not yet.
+func TestAShareOfASplitBillStillOpen(t *testing.T) {
+	b := omelette(t, 2)
+	b.pay(order.PaymentUPI, 6825)
+	r := shiftReport(t, 2, b)
+	checkBalance(t, r.Balance, Balance{Payments: inr(6825), Sales: inr(0), Difference: inr(6825)}, parts(0, 6825, 0, 0))
+}
+
+// TestWhatIsLeftIsOther: a bill invoiced yesterday whose payment is voided
+// today and not taken again (TILL-51) is neither rounding nor an open bill
+// nor money taken earlier: it is Other, and the parts still make the
+// difference.
+func TestWhatIsLeftIsOther(t *testing.T) {
+	b := omelette(t, 1)
+	card := b.pay(order.PaymentCard, 13650)
+	b.invoice("INV/26-27/000003")
+	b.in(2)
+	b.add(order.PaymentVoided{PaymentID: card, Reason: "wrong card", AuthorisedBy: 2})
+
+	today := omelette(t, 2)
+	today.pay(order.PaymentCash, 13700)
+	today.invoice("INV/26-27/000004")
+
+	r := shiftReport(t, 2, b, today)
+	checkBalance(t, r.Balance, Balance{Payments: inr(13700 - 13650), Sales: inr(13650), Difference: inr(50 - 13650)}, parts(50, 0, 0, -13650))
+}
+
+// TestAReportIssuedBeforeThePartsHasNone: a stored report from before the
+// parts decodes with none, and says only its difference.
+func TestAReportIssuedBeforeThePartsHasNone(t *testing.T) {
+	var old Balance
+	if err := json.Unmarshal([]byte(`{"payments":{"minor":100,"currency":"INR"},"sales":{"minor":0,"currency":"INR"},"difference":{"minor":100,"currency":"INR"}}`), &old); err != nil {
+		t.Fatal(err)
+	}
+	if old.Parts != nil || old.Difference != inr(100) {
+		t.Errorf("an old balance = %+v", old)
+	}
+}
+
+// TestADepositAndItsInvoiceInOneShift: money taken in the shift before it
+// invoiced the bill is not money taken earlier.
+func TestADepositAndItsInvoiceInOneShift(t *testing.T) {
+	b := omelette(t, 2)
+	b.pay(order.PaymentCard, 10000)
+	b.pay(order.PaymentCash, b.cashDue())
+	b.invoice("INV/26-27/000005")
+	r := shiftReport(t, 2, b)
+	checkBalance(t, r.Balance, Balance{Payments: inr(13700), Sales: inr(13650), Difference: inr(50)}, parts(50, 0, 0, 0))
+}
+
+// TestACreditNoteWithItsRefundAndWithout: refunded in the shift, a credit
+// note leaves nothing over; not refunded, it is Other, the venue owing it.
+func TestACreditNoteWithItsRefundAndWithout(t *testing.T) {
+	sold := func(refund bool) *bill {
+		b := omelette(t, 2)
+		card := b.pay(order.PaymentCard, 13650)
+		b.invoice("INV/26-27/000006")
+		cn := b.credit(2, 1)
+		if refund {
+			b.as(2, order.RefundIssued{Amount: cn.Total, AgainstPaymentID: card, Reason: "cold"})
+		}
+		return b
+	}
+	refunded := shiftReport(t, 2, sold(true))
+	checkBalance(t, refunded.Balance, Balance{Payments: inr(0), Sales: inr(0), Difference: inr(0)}, parts(0, 0, 0, 0))
+	owed := shiftReport(t, 2, sold(false))
+	checkBalance(t, owed.Balance, Balance{Payments: inr(13650), Sales: inr(0), Difference: inr(13650)}, parts(0, 0, 0, 13650))
+}

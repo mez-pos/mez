@@ -56,7 +56,10 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 	if r.CreditNotes.Count > 0 {
 		z.NetOfCredits = &net
 	}
-	if !r.Balance.Difference.IsZero() {
+	if p := r.Balance.Parts; p != nil {
+		z.Balance = &escpos.ZBalance{Rounding: p.Rounding, OnOpen: p.TakenOnOpen, Earlier: p.TakenEarlier, Other: p.Other}
+	} else if !r.Balance.Difference.IsZero() {
+		// A report issued before the parts were counted says its one figure.
 		diff := r.Balance.Difference
 		z.Unbalanced = &diff
 	}

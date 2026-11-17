@@ -12,7 +12,19 @@ import { dayText } from "../venue-clock";
 import { cx } from "../ui/cx";
 import { GroupTable, Pair, Row, Section } from "./ZTables";
 import { ZPaper } from "./ZPaper";
-import { approvedTips, carriedText, channelName, clockText, differenceWords, methodName, rateText, serviceName, staffName, taxNote } from "./zreport-logic";
+import {
+  approvedTips,
+  balanceRows,
+  carriedText,
+  channelName,
+  clockText,
+  differenceWords,
+  methodName,
+  rateText,
+  serviceName,
+  staffName,
+  taxNote,
+} from "./zreport-logic";
 
 interface ZReportViewProps {
   z: ZReportResponse;
@@ -117,7 +129,10 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
             <Row key={t.staff_id} label={`Tips on payments taken by ${who(t.staff_id)}`} count={t.count} amount={t.amount} tone="muted" />
           ))}
           {approved && <Row label="Of them, approved by a manager over the ceiling" count={approved.count} amount={approved.amount} tone="muted" />}
-          {r.balance.difference.minor !== 0 && <Row label="Paid for bills of other shifts" amount={r.balance.difference} />}
+          {/* Where payments and sales differ, each part on its own line (EC-6, ADR-549). */}
+          {balanceRows(r.balance).map((row) => (
+            <Row key={row.label} label={row.label} amount={row.amount} />
+          ))}
         </Section>
 
         <Section title="Exceptions">

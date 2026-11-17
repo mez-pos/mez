@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 5 - Cash on the half rupee**, 2026-11-17 (ADR-548,
+EC-7, P2). Cash was rounded to the venue's step half to even, so 136.50
+asked for 136 and 115.50 for 116: to a cashier and a guest, random. Now
+cash rounding has its own rule, half up (`money.HalfUp`), unless the venue
+chooses half to even on the Invoice numbering card, beside the step ("A
+bill exactly halfway", each rule worked on the step as typed; kept as
+`cash.rounding`, unset is half up). `order.opened` carries the rule, so an
+order keeps the one it opened under and one opened before keeps half to
+even; `ProjectionVersion` 13. Every other rounding stays half to even. No
+tax document changes shape. Tests in money, the order, the service, the
+settings and the card; `make sim`'s probe finds every exact half going up
+and checks the venue's choice end to end (ROUND-HALF out); `make
+sim-upgrade` as known; the card walked at 1920 and 1366. A review's
+MEDIUM is mended: the card's examples were off the step where it does
+not divide a rupee. An older binary
+misreads an order that took half up, and no migration marks it: Task 8 is
+told.
+
 **Phase 20 Task 4b - The back office compares a choice with its dishes**,
 2026-11-17 (ADR-547, EB-5, P2), the second of Task 4, which is done. The
 back office took a removal at -500 picked to start on a 220 sandwich,

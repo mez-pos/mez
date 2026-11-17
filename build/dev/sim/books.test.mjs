@@ -140,6 +140,9 @@ test("checkZ finds each line of a Z-report the ledger does not have", () => {
     ["expected cash", (x) => { x.drawer.expected.minor -= 100; x.drawer.variance.minor += 100; }, "drawer expected cash"],
     ["the variance", (x) => { x.drawer.variance.minor += 1; }, "variance = counted - expected"],
     ["a shift's Z with no drawer", (x) => { delete x.drawer; }, "no drawer"],
+    // Where payments and sales differ (EC-6, ADR-549).
+    ["parts that do not make the difference", (x) => { r(x).balance.parts.other.minor += 1; }, "the balance's parts against its difference"],
+    ["rounding the ledger did not count", (x) => { r(x).balance.parts.rounding.minor += 1; r(x).balance.parts.other.minor -= 1; }, "cash rounding"],
   ];
   for (const [name, spoil, says] of cases) {
     const x = z();
@@ -148,6 +151,11 @@ test("checkZ finds each line of a Z-report the ledger does not have", () => {
     found(got, says, name);
     assert.ok(got.every((f) => f.id === "Z"), `${name}: ${JSON.stringify(got)}`);
   }
+  // A report that does not say where its difference came from.
+  const bare = z();
+  delete bare.report.balance.parts;
+  const noParts = newFindings(() => assert.equal(checkZ(bare, ledger(), "Z"), false));
+  assert.ok(noParts.some((f) => f.id === "Z-PARTS"), JSON.stringify(noParts));
   // A range report has no shift and so no drawer, and is not faulted for it.
   const range = z();
   delete range.drawer;

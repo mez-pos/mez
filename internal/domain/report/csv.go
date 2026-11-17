@@ -131,6 +131,11 @@ func (r Result) summary(in func(string) string) export.Table {
 			tally("Refunds", t.Refunds),
 			amount("Payments", t.Balance.Payments),
 			amount("Payments less sales", t.Balance.Difference),
+			// Where the difference came from (EC-6, ADR-549).
+			part("Of which cash rounding", t.Balance, func(p zreport.Parts) money.Amount { return p.Rounding }),
+			part("Of which taken on bills still open", t.Balance, func(p zreport.Parts) money.Amount { return p.TakenOnOpen }),
+			part("Of which taken earlier, on bills invoiced in these days", t.Balance, func(p zreport.Parts) money.Amount { return negated(p.TakenEarlier) }),
+			part("Of which other", t.Balance, func(p zreport.Parts) money.Amount { return p.Other }),
 			amount("Tips", t.Tips),
 			{"Invoice copies printed", count(t.Reprints), ""},
 		},
@@ -150,3 +155,15 @@ func groups(heading, qty string, gs []zreport.Group, in func(string) string) exp
 }
 
 func count(n int64) string { return strconv.FormatInt(n, 10) }
+
+// part is a row for one part of a balance's difference; its amount blank
+// where the balance has no parts (built before they were counted), so the
+// rows never read as adding up to what they do not.
+func part(name string, b zreport.Balance, of func(zreport.Parts) money.Amount) []string {
+	if b.Parts == nil {
+		return []string{name, "", ""}
+	}
+	return []string{name, "", export.Decimal(of(*b.Parts))}
+}
+
+func negated(a money.Amount) money.Amount { return money.Amount{Minor: -a.Minor, Currency: a.Currency} }

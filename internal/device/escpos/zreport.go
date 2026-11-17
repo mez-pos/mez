@@ -49,7 +49,11 @@ type ZReport struct {
 	LastInvoice  string
 	Invoices     int64
 	Reprints     int64
-	Unbalanced   *money.Amount // payments less sales, when not zero
+	// Balance is where payments and sales differ (EC-6, ADR-549), a line
+	// for each part not zero; nil on a report issued before it was counted,
+	// which prints its one Unbalanced figure as "Payments less sales".
+	Balance    *ZBalance
+	Unbalanced *money.Amount // payments less sales, when not zero
 	// Carried is the orders still open at the close and what was still to
 	// pay on them, which go on into the next shift; nil to leave out.
 	Carried        *ZCount
@@ -61,6 +65,15 @@ type ZReport struct {
 	CashCounted    *money.Amount // nil until the blind count is entered
 	CashDifference *money.Amount // counted less expected, from phase 09
 	CashReason     string        // why the drawer was over or short
+}
+
+// ZBalance is a report's payments less its sales, by where it came from:
+// Rounding plus OnOpen, less Earlier, plus Other.
+type ZBalance struct {
+	Rounding money.Amount // cash rounding on the bills invoiced
+	OnOpen   money.Amount // taken on bills still open at the close
+	Earlier  money.Amount // taken before the shift on bills invoiced in it
+	Other    money.Amount // what is left: money on bills of other shifts, or reopened
 }
 
 // ZTax is one tax component over the shift.
@@ -126,9 +139,7 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 		total(b, fmt.Sprintf("%s (%d)", methodWord(t.Method), t.Count), t.Amount, w)
 	}
 	total(b, "Tips, apart from sales", z.Tips, w)
-	if z.Unbalanced != nil {
-		total(b, "Paid for other shifts", *z.Unbalanced, w)
-	}
+	balance(b, z, w)
 
 	section(b, "EXCEPTIONS", w)
 	counted(b, "Refunds", z.Refunds, w)
@@ -242,4 +253,30 @@ func stamp(t time.Time) string {
 		return ""
 	}
 	return t.Format("02/01/2006 15:04")
+}
+
+// balance prints where payments and sales differ, each part not zero on a
+// line of its own, so a day that balances to the paisa reads so (EC-6,
+// ADR-549); a report issued before the parts prints its one figure.
+func balance(b *Builder, z ZReport, w int) {
+	if z.Balance == nil {
+		if z.Unbalanced != nil {
+			total(b, "Payments less sales", *z.Unbalanced, w)
+		}
+		return
+	}
+	parts := []struct {
+		label string
+		a     money.Amount
+	}{
+		{"Cash rounding", z.Balance.Rounding},
+		{"Taken on bills still open", z.Balance.OnOpen},
+		{"Taken earlier, invoiced now", negate(z.Balance.Earlier)},
+		{"Other difference", z.Balance.Other},
+	}
+	for _, p := range parts {
+		if p.a.Minor != 0 {
+			total(b, p.label, p.a, w)
+		}
+	}
 }

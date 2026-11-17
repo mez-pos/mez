@@ -9,6 +9,8 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/zreport"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // withStaff names staff 1 to 3 at venue 1: Asha, Priya (the manager, 2)
@@ -190,5 +192,40 @@ func TestAZReportCannotBeRewritten(t *testing.T) {
 		if err == nil {
 			t.Errorf("the database let %q through", stmt)
 		}
+	}
+}
+
+// TestTheReportSaysWhereItsDifferenceCameFrom (EC-6, ADR-549): a deposit
+// taken in one shift on a bill paid off in the next is the first shift's
+// money taken on a bill still open, and the second's money taken earlier;
+// a correction of the first, made after the second, says the same.
+func TestTheReportSaysWhereItsDifferenceCameFrom(t *testing.T) {
+	f := newFixture(t)
+	w := newTillFor(t, f)
+	first := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	tab := w.openAt(seller, svcorder.OpenOrder{Channel: order.ChannelCounter, Covers: 1}, 30000, card(10000))
+	closeExact(t, f, cashier, first.ID)
+
+	second := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	must(w.orders.TenderPayment(ctx, seller, tab, card(20000)))
+	closeExact(t, f, cashier, second.ID)
+
+	parts := func(shiftID int64) zreport.Parts {
+		t.Helper()
+		b := must(f.svc.ZReportForShift(ctx, 1, shiftID)).Document.Report.Balance
+		if b.Parts == nil {
+			t.Fatalf("shift %d's report has no parts: %+v", shiftID, b)
+		}
+		return *b.Parts
+	}
+	if p := parts(first.ID); p.TakenOnOpen != inr(10000) || !p.Other.IsZero() || !p.TakenEarlier.IsZero() {
+		t.Errorf("the first shift: %+v, want 100.00 taken on a bill still open", p)
+	}
+	if p := parts(second.ID); p.TakenEarlier != inr(10000) || !p.Other.IsZero() || !p.TakenOnOpen.IsZero() {
+		t.Errorf("the second shift: %+v, want 100.00 taken earlier", p)
+	}
+	must(f.svc.CorrectZReport(ctx, Meta{VenueID: 1, ActorID: 2}, first.ID, "checked again"))
+	if p := parts(first.ID); p.TakenOnOpen != inr(10000) || !p.Other.IsZero() {
+		t.Errorf("the first shift corrected after the second: %+v, want what its close said", p)
 	}
 }

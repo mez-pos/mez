@@ -2827,6 +2827,14 @@ export interface Balance {
   payments: Money;
   sales: Money;
   difference: Money;
+  parts?: Parts;
+}
+
+export interface Parts {
+  rounding: Money;
+  taken_on_open: Money;
+  taken_earlier: Money;
+  other: Money;
 }
 
 export interface SalesPoint {

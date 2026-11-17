@@ -37,8 +37,10 @@
     directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a
-    payment void stays reopened. EC-6: cash rounding and money taken on
-    open bills are one line, "Paid for other shifts". EC-7, cash on an
+    payment void stays reopened. EC-6, cash rounding and money taken on
+    open bills as one line, "Paid for other shifts", is mended on the
+    report, the paper and the screen (Task 6a, ADR-549, with TBS-36); the
+    shift's per-invoice sales file waits on 6b. EC-7, cash on an
     exact 50 paise rounding to the even rupee, is mended (Task 5,
     ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
     size is taken.

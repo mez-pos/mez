@@ -27,6 +27,9 @@ type builder struct {
 	payments                                     map[order.PaymentMethod]*Payment
 	taxes                                        map[taxKey]*TaxLine
 	invoices                                     []string
+	// parts is the balance's difference by where it came from, Other
+	// worked out at the finish (settle).
+	parts Parts
 }
 
 type taxKey struct {
@@ -60,6 +63,7 @@ func newBuilder(in Input, zero money.Amount) *builder {
 		tips:       map[int64]*StaffTally{},
 		payments:   map[order.PaymentMethod]*Payment{},
 		taxes:      map[taxKey]*TaxLine{},
+		parts:      Parts{Rounding: z, TakenOnOpen: z, TakenEarlier: z, Other: z},
 	}
 }
 
@@ -168,6 +172,14 @@ func (b *builder) finish() (Report, error) {
 	}
 	b.add(&r.Balance.Difference, r.Balance.Payments)
 	b.sub(&r.Balance.Difference, r.Balance.Sales)
+	// Other is what the named parts leave of the difference, so they always
+	// add up to it.
+	parts := b.parts
+	b.add(&parts.Other, r.Balance.Difference)
+	b.sub(&parts.Other, parts.Rounding)
+	b.sub(&parts.Other, parts.TakenOnOpen)
+	b.add(&parts.Other, parts.TakenEarlier)
+	r.Balance.Parts = &parts
 
 	r.Invoices = invoiceRun(b.invoices)
 	if b.err != nil {

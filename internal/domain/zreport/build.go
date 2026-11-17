@@ -94,9 +94,13 @@ func BuildEach(in Input, want []string, keys Keys) (map[string]Report, error) {
 
 // walk goes through one order's stream, projecting as it goes, and counts
 // each event in the reports keys names, against the state just before and
-// after it.
+// after it. Then it tells each report what the order did to its balance:
+// where the order stood before the report's first event of it, whether
+// the report invoiced it, and where it stood after the report's last.
 func walk(events []shift.StampedEvent, taxes order.Taxes, keys Keys, builderOf func(string) *builder) error {
 	var before order.State
+	flows := map[string]*flow{}
+	var seen []string // the keys in the order first met, so the run is the same each time
 	for _, se := range events {
 		after, err := order.Resume(before, []order.Event{se.Event}, taxes)
 		if err != nil {
@@ -106,10 +110,68 @@ func walk(events []shift.StampedEvent, taxes order.Taxes, keys Keys, builderOf f
 			if err := builderOf(k).event(se.Event, before, after); err != nil {
 				return fmt.Errorf("zreport: %s at seq %d: %w", se.Event.Type, se.Event.Seq, err)
 			}
+			f, ok := flows[k]
+			if !ok {
+				f = &flow{first: before}
+				flows[k] = f
+				seen = append(seen, k)
+			}
+			if _, ok := se.Event.Payload.(order.InvoiceIssued); ok {
+				f.invoiced = true
+			}
+			f.paid = append(f.paid, paidBy(before, after))
+			f.last = after
 		}
 		before = after
 	}
+	for _, k := range seen {
+		if err := builderOf(k).settle(*flows[k]); err != nil {
+			return fmt.Errorf("zreport: the balance of an order: %w", err)
+		}
+	}
 	return nil
+}
+
+// flow is what one order did within one report: where it stood before the
+// report's first event of it, what each of the report's events changed of
+// what was paid, whether the report invoiced it, and where it stood after
+// the report's last. A report's events of an order are one run in time; a
+// till that stamped one late, between another report's, would move what it
+// explains into Other, never out of the balance (Other is the remainder).
+type flow struct {
+	first, last order.State
+	paid        []money.Amount
+	invoiced    bool
+}
+
+// paidBy is what one event changed of what the bill has been paid, net of
+// refunds and tips apart: a tender adds, a void or a refund takes away.
+func paidBy(before, after order.State) money.Amount {
+	if after.Totals.NetPaid == (money.Amount{}) {
+		return money.Amount{}
+	}
+	if before.Totals.NetPaid == (money.Amount{}) {
+		return after.Totals.NetPaid
+	}
+	return money.Amount{Minor: after.Totals.NetPaid.Minor - before.Totals.NetPaid.Minor, Currency: after.Totals.NetPaid.Currency}
+}
+
+// settle puts one order's part of the report's balance where it belongs
+// (EC-6, ADR-549): a bill the report invoiced brings its cash rounding as it
+// stood at the report's end, and what was paid on it before the report;
+// one not invoiced by the report's end brings what the report took on it.
+// What a bill invoiced before the report did in it is left to Other.
+func (b *builder) settle(f flow) error {
+	switch {
+	case f.invoiced:
+		b.add(&b.parts.Rounding, nonZero(f.last.Totals.Rounding, b.zero))
+		b.add(&b.parts.TakenEarlier, nonZero(f.first.Totals.NetPaid, b.zero))
+	case !f.first.Invoiced && !f.last.Invoiced:
+		for _, p := range f.paid {
+			b.add(&b.parts.TakenOnOpen, nonZero(p, b.zero))
+		}
+	}
+	return b.err
 }
 
 // event counts one of the shift's events.

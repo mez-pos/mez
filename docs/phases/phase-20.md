@@ -236,6 +236,24 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   bills invoiced now") as their own lines in the report, on the paper and
   in the sales file; "Paid for other shifts" goes. A correction recomputes
   them.
+  Split in two (2026-11-17, ADR-549): the report's balance and what shows
+  it, and the shift's per-invoice sales file, whose rows would change.
+  - [x] **6a - The report names its difference's parts.** Cash rounding,
+    money taken on bills still open, money taken earlier on bills invoiced
+    now, and Other (what is left: money on bills of other shifts or
+    reopened), worked out per order in the report's walk and adding up to
+    the difference; a line each on the paper and the screen, "Of which"
+    rows in the sales report's summary file; a correction works them out
+    again as the close did; a report from before keeps one "Payments less
+    sales". Tests in the report, the service, the paper and the screen;
+    `make sim` checks the parts on every report, Z-ROUNDING's line out.
+  - [ ] **6b - The shift's sales file adds up to its payments.** Its rows
+    are invoices and credit notes, and their Cash, Card and UPI columns
+    are what each bill was paid however long ago. Rows for money taken on
+    bills still open and taken earlier (or columns for what this shift
+    took), so the file's payment columns add up to the Z-report's
+    payments and its parts can be read from it; an ADR first, since it
+    changes what the file is for an accountant who reads it by place.
 - [ ] **Task 7 - The accountant's files (EC-14, EC-16).** Names where the
   sales file has staff numbers; the tax register in invoice-number order;
   the owner's accountant asked whether "Taxable value" may carry an exempt

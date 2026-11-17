@@ -6,8 +6,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/zreport"
 )
 
 // The week of report_test.go, worked out by hand: two bills of 200.00 plus
@@ -29,6 +31,13 @@ func TestTables(t *testing.T) {
 			{"Credit notes", "1", "105.00"},
 			{"Total net of credit notes", "", "315.00"},
 			{"Payments", "", "420.00"},
+			// The credit note on a bill from before the range, not refunded
+			// in it: payments less sales is 105.00, Other (EC-6, ADR-549).
+			{"Payments less sales", "", "105.00"},
+			{"Of which cash rounding", "", "0.00"},
+			{"Of which taken on bills still open", "", "0.00"},
+			{"Of which taken earlier, on bills invoiced in these days", "", "0.00"},
+			{"Of which other", "", "105.00"},
 		}, -1},
 		{SheetOverTime, []string{"From", "To", "Bills", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Taxable (INR)", "Tax (INR)", "Total (INR)", "Net of credit notes (INR)"}, [][]string{
 			{"2026-09-27", "2026-09-30", "1", "200.00", "0.00", "200.00", "200.00", "10.00", "210.00", "105.00"},
@@ -140,5 +149,35 @@ func TestNoSuchSheet(t *testing.T) {
 		if err := s.Check(); !errors.Is(err, ErrNoSheet) {
 			t.Errorf("%q: Check %v, want ErrNoSheet", s, err)
 		}
+	}
+}
+
+// TestTheSummarySaysWhereTheDifferenceCameFrom: each part on its row, money
+// taken earlier taken off, and blank rows for a report from before the parts
+// (EC-6, ADR-549).
+func TestTheSummarySaysWhereTheDifferenceCameFrom(t *testing.T) {
+	inr := func(minor int64) money.Amount { return money.Amount{Minor: minor, Currency: "INR"} }
+	rowsOf := func(b zreport.Balance) map[string]string {
+		tb := Result{From: "2026-11-16", To: "2026-11-17", Totals: zreport.Report{Currency: "INR", Balance: b}}.summary(func(s string) string { return s })
+		out := map[string]string{}
+		for _, r := range tb.Rows {
+			out[r[0]] = r[2]
+		}
+		return out
+	}
+	got := rowsOf(zreport.Balance{Payments: inr(0), Sales: inr(0), Difference: inr(-9950),
+		Parts: &zreport.Parts{Rounding: inr(50), TakenOnOpen: inr(0), TakenEarlier: inr(10000), Other: inr(0)}})
+	want := map[string]string{
+		"Payments less sales": "-99.50", "Of which cash rounding": "0.50", "Of which taken on bills still open": "0.00",
+		"Of which taken earlier, on bills invoiced in these days": "-100.00", "Of which other": "0.00",
+	}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("%s = %q, want %q", k, got[k], v)
+		}
+	}
+	old := rowsOf(zreport.Balance{Payments: inr(0), Sales: inr(0), Difference: inr(9950)})
+	if old["Payments less sales"] != "99.50" || old["Of which cash rounding"] != "" || old["Of which other"] != "" {
+		t.Errorf("a report from before the parts: %v", old)
 	}
 }

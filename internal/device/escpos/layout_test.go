@@ -448,9 +448,57 @@ func TestZReportPhase09Sections(t *testing.T) {
 		p.has(t, "Z-REPORT 3", "COPY", "CORRECTS Z-REPORT 1", "The cakes were", "Trading day", "2026-09-28",
 			"Discounts (2)", "CGST 2.5%", "CGST 9%", "Less credit notes", "-199.50", "Net sales", "610.80",
 			"BY CATEGORY", "Coffee (5)", "651.00", "Cakes (1)", "BY CHANNEL", "Counter (2)", "BY STAFF", "Ravi (2)",
-			"Paid for other shifts", "50.00", "Credit notes (1)", "Removed in error (1)",
+			"Payments less sales", "50.00", "Credit notes (1)", "Removed in error (1)",
 			"Float", "2,000.00", "Cash out", "-120.50", "Cash sales, net", "285.30", "Expected", "2,529.50",
 			"Difference", "-9.50", "Why: Change given twice")
+	}
+}
+
+// TestZReportBalanceParts (EC-6, ADR-549): where payments and sales
+// differ, a line for each part not zero, on both papers; "Paid for other
+// shifts" is gone, and a day that balances prints none of them.
+func TestZReportBalanceParts(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		balance ZBalance
+		has     []string
+		hasNot  []string
+	}{
+		{"Monday's 999.70", ZBalance{Rounding: inr(-30), OnOpen: inr(100000), Earlier: inr(0), Other: inr(0)},
+			// On 58mm a long label wraps, as the drawer's reason does.
+			[]string{"Cash rounding", "-0.30", "Taken on bills still", "1,000.00"},
+			[]string{"Taken earlier", "Other difference", "Paid for other shifts", "Payments less sales"}},
+		{"Tuesday's -1,001.17", ZBalance{Rounding: inr(-117), OnOpen: inr(0), Earlier: inr(100000), Other: inr(0)},
+			// On 58mm the label wraps after its comma.
+			[]string{"Cash rounding", "-1.17", "Taken earlier,", "invoiced now", "-1,000.00"},
+			[]string{"Taken on bills still open", "Other difference"}},
+		{"what is left", ZBalance{Rounding: inr(0), OnOpen: inr(0), Earlier: inr(0), Other: inr(-13650)},
+			[]string{"Other difference", "-136.50"},
+			[]string{"Cash rounding"}},
+		{"a day that balances", ZBalance{Rounding: inr(0), OnOpen: inr(0), Earlier: inr(0), Other: inr(0)},
+			nil,
+			[]string{"Cash rounding", "Taken on", "Taken earlier", "Other difference", "Payments less sales"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b := tc.balance
+			z := ZReport{Final: true, Number: 1, Venue: "Filter Coffee House", TradingDay: "2026-11-16", Tips: inr(0), Balance: &b}
+			for _, paper := range []Paper{Paper80, Paper58} {
+				data, err := z.Layout(paper)
+				if err != nil {
+					t.Fatal(err)
+				}
+				p := decode(t, data)
+				p.fits(t, paper)
+				if len(tc.has) > 0 {
+					p.has(t, tc.has...)
+				}
+				for _, s := range tc.hasNot {
+					if strings.Contains(p.text(), s) {
+						t.Errorf("%v: prints %q", paper, s)
+					}
+				}
+			}
+		})
 	}
 }
 

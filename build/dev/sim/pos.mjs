@@ -304,6 +304,14 @@ export function checkZ(z, L, where) {
   c(M(r.tips), L.tips, "tips");
   const removedCount = (r.removed || []).reduce((a, x) => a + x.count, 0), removedAmt = (r.removed || []).reduce((a, x) => a + M(x.amount), 0);
   c(removedCount, L.removed.count, "removed-before-kitchen count", "P2"); c(removedAmt, L.removed.amount, "removed-before-kitchen amount", "P2");
+  // Where payments and sales differ (EC-6, ADR-549): the parts make the
+  // difference to the paisa, and their rounding is the simulation's own.
+  const bal = r.balance, parts = bal && bal.parts;
+  if (!parts) { ok = false; finding("Z-PARTS", "P1", `${where}: the balance does not say where its difference came from`); }
+  else {
+    c(M(parts.rounding) + M(parts.taken_on_open) - M(parts.taken_earlier) + M(parts.other), M(bal.difference), "the balance's parts against its difference");
+    c(M(parts.rounding), L.rounding, "cash rounding", "P1");
+  }
   const methods = (r.payments || []).map((x) => x.method);
   for (const m of new Set(methods)) if (methods.filter((x) => x === m).length > 1) { ok = false; finding("Z", "P0", `${where}: ${m} has more than one row in payments`); }
   for (const [method, p] of Object.entries(L.pay)) {

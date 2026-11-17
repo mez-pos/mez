@@ -18,8 +18,6 @@
       "what": "a cash-out far larger than the drawer holds is accepted" },
     { "stage": "monday", "id": "COUNTED-WORDS", "audit": "EC-4", "task": "17", "says": "no shift is open",
       "what": "after the count, a sale is refused as no shift open while the shift is open" },
-    { "stage": "monday", "id": "Z-ROUNDING", "audit": "EC-6", "task": "6",
-      "what": "the Z-report has no line for cash rounding nor for money taken on bills still open" },
 
     { "stage": "days", "id": "TIP-WEIGHT-ZERO", "audit": "EC-15", "task": null, "why": "P3, given no task in Phase 20",
       "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" },

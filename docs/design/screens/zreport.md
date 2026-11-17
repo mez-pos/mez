@@ -52,8 +52,11 @@ the report.
   the same, folded after ten rows.
 - **Payments:** each method with its count and net, and what was voided and
   refunded on it; **Tips, apart from sales**, and under it "Tips on payments
-  taken by Kabir" for each person; when payments and sales differ, "Paid for
-  bills of other shifts".
+  taken by Kabir" for each person; when payments and sales differ, where
+  from, a line for each part not zero (ADR-549): "Cash rounding", "Taken on
+  bills still open", "Taken earlier, on bills invoiced now" (taken off) and
+  "Other difference"; a report from before the parts says "Payments less
+  sales".
 - **Exceptions:** Comps, Voids, "Removed in error by Kabir" for each person,
   Credit notes, Refunds, each a count and an amount; Reprints.
 - **Cash drawer:** Float, Cash in, Cash out, Cash taken, Cash voided and

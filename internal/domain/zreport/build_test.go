@@ -214,9 +214,7 @@ func TestAHandComputedDayBalancesToThePaisa(t *testing.T) {
 	if r.Tips != inr(2000) {
 		t.Errorf("tips = %s, want 20.00 and apart from the payments", r.Tips)
 	}
-	if r.Balance != (Balance{Payments: inr(61080), Sales: inr(61080), Difference: inr(0)}) {
-		t.Errorf("balance = %+v, want 610.80 paid against 610.80 sold", r.Balance)
-	}
+	checkBalance(t, r.Balance, Balance{Payments: inr(61080), Sales: inr(61080), Difference: inr(0)}, parts(0, 0, 0, 0))
 
 	groups := []struct {
 		name string
@@ -290,9 +288,9 @@ func TestOnlyTheShiftsEventsCount(t *testing.T) {
 	}
 	// Paid today: 50.00 deposit in, 210.00 back to a card. Sold today:
 	// nothing, less 210.00 credited. The difference is the deposit.
-	if r.Balance != (Balance{Payments: inr(-16000), Sales: inr(-21000), Difference: inr(5000)}) {
-		t.Errorf("balance = %+v, want the 50.00 deposit as the difference", r.Balance)
-	}
+	// The credit and its refund on yesterday's bill cancel; the deposit is
+	// money taken on a bill still open.
+	checkBalance(t, r.Balance, Balance{Payments: inr(-16000), Sales: inr(-21000), Difference: inr(5000)}, parts(0, 5000, 0, 0))
 	if len(r.Taxes) != 2 || r.Taxes[0].Amount != inr(-500) {
 		t.Errorf("taxes = %+v, want only the credited tax, negative", r.Taxes)
 	}
@@ -357,4 +355,30 @@ func equalSlices[T comparable](a, b []T) bool {
 		}
 	}
 	return true
+}
+
+// parts is a balance's Parts in paise: rounding, taken on open bills, taken
+// earlier, other.
+func parts(rounding, onOpen, earlier, other int64) Parts {
+	return Parts{Rounding: inr(rounding), TakenOnOpen: inr(onOpen), TakenEarlier: inr(earlier), Other: inr(other)}
+}
+
+// checkBalance checks a balance's three figures and its parts, and that the
+// parts make the difference.
+func checkBalance(t *testing.T, got, want Balance, wantParts Parts) {
+	t.Helper()
+	if got.Payments != want.Payments || got.Sales != want.Sales || got.Difference != want.Difference {
+		t.Errorf("balance = %v paid, %v sold, %v difference; want %v, %v, %v",
+			got.Payments, got.Sales, got.Difference, want.Payments, want.Sales, want.Difference)
+	}
+	if got.Parts == nil {
+		t.Fatal("the balance has no parts")
+	}
+	if *got.Parts != wantParts {
+		t.Errorf("parts = %+v\n want %+v", *got.Parts, wantParts)
+	}
+	p := got.Parts
+	if p.Rounding.Minor+p.TakenOnOpen.Minor-p.TakenEarlier.Minor+p.Other.Minor != got.Difference.Minor {
+		t.Errorf("parts %+v do not make the difference %v", *p, got.Difference)
+	}
 }

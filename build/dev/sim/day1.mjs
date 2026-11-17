@@ -808,7 +808,13 @@ export async function monday() {
     // what should the difference be? payments - sales = deposit on the open table + rounding - (anything else)
     const explain = 100000 + L.rounding;
     if (M(bal.difference) !== explain) finding("Z-BALANCE", "P1", `the Z-report's difference is ${M(bal.difference)}; a deposit of 100000 on an open table and rounding of ${L.rounding} explain ${explain}`);
-    if (!JSON.stringify(z.report).includes("rounding")) finding("Z-ROUNDING", "P2", `the Z-report has no line for cash rounding (${rupees(L.rounding)} today) nor for money taken on bills still open (${rupees(100000)}): both are folded into one unexplained "difference" of ${rupees(M(bal.difference))}, so a day that balances to the paisa reads as out`);
+    // Each named (EC-6, ADR-549): the deposit is money taken on a bill still
+    // open, the rounding is cash rounding, and nothing is left over.
+    const parts = bal.parts;
+    if (!parts) finding("Z-ROUNDING", "P2", `the Z-report has no line for cash rounding (${rupees(L.rounding)} today) nor for money taken on bills still open (${rupees(100000)}): both are folded into one unexplained "difference" of ${rupees(M(bal.difference))}, so a day that balances to the paisa reads as out`);
+    else if (M(parts.taken_on_open) !== 100000 || M(parts.rounding) !== L.rounding || M(parts.other) !== 0 || M(parts.taken_earlier) !== 0) {
+      finding("Z-PARTS", "P1", `Monday's difference of ${rupees(M(bal.difference))} is not a deposit of 1000.00 on an open table and ${rupees(L.rounding)} of rounding: the report says rounding ${M(parts.rounding)}, taken on open bills ${M(parts.taken_on_open)}, taken earlier ${M(parts.taken_earlier)}, other ${M(parts.other)}`);
+    }
     note(`tips ${M(z.report.tips)} by ${JSON.stringify(z.report.tips_by.map((t) => [t.staff_id, M(t.amount)]))}`);
   });
 

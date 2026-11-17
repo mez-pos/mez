@@ -1,7 +1,7 @@
 // Words for a Z-report on screen (docs/design/screens/zreport.md). Nothing
 // here adds money up: every figure is the stored report's.
 
-import type { Money, PaymentMethod, Tally, ZNameResponse } from "../api-types";
+import type { Balance, Money, PaymentMethod, Tally, ZNameResponse } from "../api-types";
 import { formatMoney } from "../money";
 import { dayShort, dayText, venueDay, venueTime } from "../venue-clock";
 
@@ -46,6 +46,31 @@ export function methodName(m: PaymentMethod): string {
 /** Who an ID is, from the names the report was issued with. */
 export function staffName(names: readonly ZNameResponse[], id: number): string {
   return names.find((n) => n.id === id)?.name ?? `Staff ${id}`;
+}
+
+/** One line of where payments and sales differ. */
+export interface BalanceRow {
+  readonly label: string;
+  readonly amount: Money;
+}
+
+/**
+ * Where a report's payments and sales differ, a row for each part not zero
+ * (EC-6, ADR-549): cash rounding, money taken on bills still open, money
+ * taken earlier on bills invoiced now (taken off), and what is left. A report
+ * issued before the parts were counted says its one figure, as payments less
+ * sales. A day that balances to the paisa has no row.
+ */
+export function balanceRows(b: Balance): BalanceRow[] {
+  if (!b.parts) return b.difference.minor === 0 ? [] : [{ label: "Payments less sales", amount: b.difference }];
+  const p = b.parts;
+  const rows: BalanceRow[] = [
+    { label: "Cash rounding", amount: p.rounding },
+    { label: "Taken on bills still open", amount: p.taken_on_open },
+    { label: "Taken earlier, on bills invoiced now", amount: { ...p.taken_earlier, minor: -p.taken_earlier.minor } },
+    { label: "Other difference", amount: p.other },
+  ];
+  return rows.filter((r) => r.amount.minor !== 0);
 }
 
 /** How the drawer came out: a word and a tone, never colour alone. */
