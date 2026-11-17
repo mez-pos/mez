@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 10 - Thirteen advisories**, 2026-11-17 (ADR-555, EO-4).
+`govulncheck` found 13 advisories the code reaches: twelve in the
+standard library at go1.26.8 (an HTTP/1 server crash among them) and in
+`golang.org/x/net` v0.55.0 (a panic parsing a DNS record, reachable from
+the mDNS announcer on the cafe's Wi-Fi). The toolchain is go1.26.11, the
+current patch release of 1.26, and x/net v0.62.0, which raises the
+module's `go` line to 1.26 and the other x modules with it; Litestream
+stays at v0.5.15. `make vuln` runs a pinned govulncheck for each system
+and architecture a release is built for, and is clean (one advisory in
+x/crypto's openpgp, which mez never imports); on the old go.mod it fails
+with the 13. CI runs it
+on every push and pull request and every Monday, and a release does not
+go out without it. `make check`, `make sim` and `make sim-upgrade` from
+both releases pass on the new toolchain.
+
 **Phase 20 Task 9b - Going back in one command**, 2026-11-17 (ADR-554);
 Task 9 is done. `mez go-back` puts the copy from before an upgrade back
 in place of the venue's database (`-list` shows the copies, `-copy`

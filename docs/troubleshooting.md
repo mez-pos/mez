@@ -136,8 +136,9 @@ Check in this order. Each step rules out everything before it.
    - Windows, installed: in a terminal opened as administrator,
      `& "C:\Program Files\mez\mez.exe" service status`, and
      `service start` if it is stopped. If it will not stay up, Event
-     Viewer says why (see the table above). A port already in use is the
-     common one.
+     Viewer says why (see the table above). A port already in use, and
+     another mez on the same data (started by hand in a window), are the
+     common ones; the words say which, and `running.md` says what to do.
    - Linux: `systemctl status mez`, then `journalctl -u mez -n 50`.
    - Docker: `docker compose ps`, then `docker compose logs mez`.
 2. **Is the address right?** A tablet uses the computer's address on the

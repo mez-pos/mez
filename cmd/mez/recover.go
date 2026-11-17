@@ -30,6 +30,17 @@ var errStartAgain = errors.New("the server is to start again")
 // The process ends with what went wrong, and whatever starts mez next
 // adopts the venue that is waiting.
 func runUntilStopped(ctx context.Context, args []string, opts runOptions) error {
+	// The data directory is held once, for the life of the process, and
+	// not by each start: let go between two of this one's, it could be
+	// another's (ADR-556).
+	held, err := holdDataDirFor(args, opts)
+	if err != nil {
+		return err
+	}
+	// The lock goes with the process in any case, so letting it go cannot
+	// fail in a way that matters.
+	defer func() { _ = held.Release() }()
+	opts.held = held
 	for {
 		err := run(ctx, args, opts)
 		if !errors.Is(err, errStartAgain) {

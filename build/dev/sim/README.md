@@ -85,8 +85,11 @@ boards and the open shift must read the same after as before (a newer build
 may add to what they say, never change it; a choice's name may widen into
 an object holding it, as the kitchen's did in Phase 19), every bill passes
 `audit`, the till's pairing holds, a copy of the database at the old
-version must be beside it (EO-2, ADR-553; `NO-COPY` where none is), the
-numbers carry on (the next invoice,
+version must be beside it (EO-2, ADR-553; `NO-COPY` where none is), a
+second sim build started on the same data on a port of its own is refused
+in words naming the one serving, which serves on (EO-5, ADR-556;
+`TWO-SERVERS` if it serves, `TWO-SERVERS-WORDS` if the words do not name
+it), the numbers carry on (the next invoice,
 the next credit note, the day's order numbers), the three open bills are
 settled, the shift is closed and its Z-report and the day's sales report
 are held to the books. A `--from` at this build's own version migrates

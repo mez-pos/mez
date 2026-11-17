@@ -96,6 +96,21 @@ func runRestore(args []string, stdout io.Writer) error {
 	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
 		return fmt.Errorf("restore: creating data directory %s: %w", cfg.DataDir, err)
 	}
+	// Held while the venue is written in, so that no server starts on a
+	// database half restored, or makes an empty one where it is going;
+	// and refused while a server holds it, saying which, before anything
+	// here is changed (ADR-556).
+	held, err := holdForCommand(cfg.DataDir, "restore")
+	if err != nil {
+		return err
+	}
+	// The lock goes with the process in any case.
+	defer func() { _ = held.Release() }()
+	// Asked again now that nothing else can start here: a server started
+	// and stopped since the first look may have made a venue.
+	if empty, err = restore.EmptyInstall(ctx, dbPath); err != nil {
+		return err
+	}
 	// As the server does on its way up (ADR-259): what is about to be
 	// written here is a venue's sales.
 	if err := fsperm.Restrict(cfg.DataDir); err != nil {

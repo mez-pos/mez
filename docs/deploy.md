@@ -274,7 +274,9 @@ binary is read as before.
 Warnings and errors go to the Windows event log as well as to
 `C:\ProgramData\mez\logs\mez.log`: in Event Viewer, **Windows Logs**,
 **Application**, source **mez**. If the till does not open after a start,
-look there first: a port already in use is said in words.
+look there first: a port already in use is said in words, and so is a
+mez started by hand on the same data, which the service is refused beside
+(ADR-556) until that one stops; the service is started again by itself.
 
 The service runs as its own account, `NT SERVICE\mez`, which Windows makes
 for it: it has no password and no rights over the rest of the computer.

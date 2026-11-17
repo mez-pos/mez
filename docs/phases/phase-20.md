@@ -346,9 +346,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   (govulncheck v1.9.0 for each system and architecture a release is)
   clean, run by CI on every push and pull request, every Monday, and
   before a release.
-- [ ] **Task 11 - One server to a data directory (EO-5).** A lock held for
+- [x] **Task 11 - One server to a data directory (EO-5).** A lock held for
   the life of the process; a second start says who holds it. `running.md`'s
   "address already in use" advice rewritten.
+  Done 2026-11-17 (ADR-556): `mez.lock` in the data directory, the
+  operating system's lock, held by the server for the life of the process
+  and by `mez restore` and `mez go-back` while they work; a second start is
+  refused before it touches anything, naming the holder and how to stop
+  it; `make sim-upgrade` checks it.
 - [ ] **Task 12 - A backup the owner cannot miss (EO-3).** The wizard's
   printer step is
   followed by a backup step (a folder on another disk or a USB stick, with

@@ -65,6 +65,15 @@ Stop mez first; then install the release you had.
 	if err != nil {
 		return err
 	}
+	// Held while the database is changed, so that no server starts on it
+	// half put back; and refused while a server holds it, saying which
+	// (ADR-556).
+	held, err := holdForCommand(cfg.DataDir, "go-back")
+	if err != nil {
+		return err
+	}
+	// The lock goes with the process in any case.
+	defer func() { _ = held.Release() }()
 	went, err := restore.GoBack(context.Background(), dbPath, chosen, time.Now())
 	if err != nil {
 		return err

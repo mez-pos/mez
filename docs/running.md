@@ -210,15 +210,24 @@ sits in one directory:
 | Docker | `/data` in the container, the volume `mez-data` |
 
 Every command that reads the venue (`setup`, `pair`, `unlock`, `reset-pin`, `restore`,
-`setup-link`, `table-codes`) looks in the same place, and takes `-data-dir`
-when the server was given one.
+`go-back`, `setup-link`, `table-codes`) looks in the same place, and takes
+`-data-dir` when the server was given one.
+
+One server has the directory at a time (ADR-556). A second started on it,
+by hand beside the service or on another port, is refused before it
+touches anything, and is told which holds it and how to stop that one.
+`mez restore` and `mez go-back` hold it too while they work, so that no
+server starts on a database half put in place, and are refused while a
+server runs. The other commands run beside a server, as they always have.
 
 The server keeps that directory to itself: on Windows only administrators,
 the service's own account and the account that ran setup can open it, and
 elsewhere it is mode 0700.
 
 Inside it: `mez.db` (with `mez.db-wal` and `mez.db-shm` while it runs),
-`photos/` for menu photos, and `logs/`. With a backup turned on there is
+`photos/` for menu photos, `logs/`, and `mez.lock`, which says which mez
+has the directory while one does and is empty when none does; leave it
+where it is. With a backup turned on there is
 also `backup.json`, which says where it goes and may hold a bucket's
 secret, and Litestream's working files, whose names begin
 `.mez.db-litestream`; leave both alone. [`deploy.md`](deploy.md#backups)
@@ -386,9 +395,41 @@ found, a tablet that cannot reach the server, Windows's warning about the
 installer, guests who cannot order from their phones, and a cash drawer
 that will not open, see [`troubleshooting.md`](troubleshooting.md).
 
+**`mez is already running on this data directory`.** Another mez has the
+venue's data: the Windows service, the systemd service, a container, one
+started by hand in another window, or `mez go-back` or `mez restore` at
+work. The words say which, its process,
+when it started and where it serves, and nothing was changed (ADR-556). If
+you wanted the till, open the address they name: that mez is the venue's.
+To start this one instead, stop that one first, as the words say. Never
+start a second mez on the same data on another port: two servers on one
+venue's data each tell only their own tills and kitchen screens what is
+sold, and both write its backup, which is why mez refuses it. For a second
+venue on one computer, give it a data directory and a port of its own
+(`-data-dir`, `-listen-addr`).
+
+**`mez.lock ... is a link`, `is not a file`, or `is another file's second
+name`.** Something that is not mez's own lock is at `mez.lock` in the data
+directory. mez does not write through it, and nothing is changed. Move it
+away while no mez runs, and start mez again. If you did not put it there,
+someone with the account mez runs as did: look at what else they changed.
+
+**`the disk ... cannot lock a file`.** The data directory is on a network
+share or a folder shared into a virtual machine, which cannot hold mez's
+lock and is no safe place for a venue's database either. Move it to a disk
+of the computer mez runs on (`-data-dir`).
+
 **`bind: address already in use`, or `Only one usage of each socket address`.**
-Something already holds port 7777, usually an older copy of mez still
-running. Stop it, or start this one on another port with `-listen-addr :7778`.
+Something else holds the port. It is not a mez on this venue's data, which
+is refused before the port with the words above, but another program, a mez
+on another data directory (a second venue, or a copy to try something on),
+or a mez from v0.2.0-beta.4 or older, which does not hold its data directory
+and so is not named. Find which: on Windows, `netstat -ano | findstr :7777`
+gives the process number in its last column, and Task Manager's **Details**
+tab names it; on Linux, `sudo ss -ltnp 'sport = :7777'`. If it is an older
+mez on this same data, stop it before starting this one, and do not move
+this one to another port. If it is another venue's mez, or another program,
+give one of them a port of its own (`-listen-addr :7778`).
 
 **`creating data directory ...: permission denied`.** The account running the
 server cannot write to `data_dir`. Either grant it access or point it somewhere

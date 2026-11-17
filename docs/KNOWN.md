@@ -43,8 +43,10 @@
     the copy, said and not mended (ADR-342, Task 42). EO-4 (P1), 13
     reachable advisories at go1.26.8 and x/net v0.55.0, is mended (Task 10,
     ADR-555): go1.26.11 and x/net v0.62.0, `make vuln` clean, run by CI
-    every push and week and before a release. EO-5: two servers on one data
-    directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
+    every push and week and before a release. EO-5, two servers on one data
+    directory, is mended (Task 11, ADR-556): one holds it, a second is
+    refused naming the first, and `running.md`'s advice for a port in use
+    no longer leads there. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a
     payment void stays reopened. EC-6, cash rounding and money taken on

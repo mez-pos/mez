@@ -23,6 +23,7 @@ import (
 	"github.com/mez-pos/mez/internal/backup/s3fake"
 	"github.com/mez-pos/mez/internal/cloud"
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/service/cloudrecover"
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
@@ -249,6 +250,14 @@ func TestAVenueIsBroughtBackByItsOwnersPhone(t *testing.T) {
 	}
 	if kept, err := cloud.Load(fresh); err != nil || kept == nil || kept.Venue.Hostname != "corner-cafe.mezpos.test" {
 		t.Errorf("the pairing kept on the new computer: %v, %v", kept, err)
+	}
+
+	// Through the start again, the data directory stayed this process's,
+	// and the new start wrote where it serves (ADR-556).
+	_, err = dirlock.Take(fresh, dirlock.Holder{}, time.Now())
+	var holder *dirlock.HeldError
+	if !errors.As(err, &holder) || holder.Holder == nil || holder.Holder.PID != os.Getpid() || holder.Holder.Address != addr {
+		t.Errorf("the data directory after the start again: %v, want held by this process, serving at %s", err, addr)
 	}
 
 	// The start that brought the venue back ended the wizard: its token

@@ -35,6 +35,7 @@ import (
 	"github.com/mez-pos/mez/internal/device/discover"
 	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/device/printq"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/fsperm"
 	"github.com/mez-pos/mez/internal/gateway"
 	"github.com/mez-pos/mez/internal/gateway/razorpay"
@@ -171,6 +172,9 @@ type runOptions struct {
 	// system is the operating system's log, the Windows event log under a
 	// service, or nil.
 	system logging.SystemLog
+	// held is the data directory's lock, when runUntilStopped holds it
+	// across starts; run takes one of its own without it.
+	held *dirlock.Lock
 }
 
 // run is main with errors instead of exits, so every path below unwinds through
@@ -187,6 +191,23 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// path rather than letting the database open fail less clearly.
 	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
 		return fmt.Errorf("creating data directory %s: %w", cfg.DataDir, err)
+	}
+	// One server to a data directory (ADR-556), held before anything in it
+	// is touched, so that a start refused changes nothing: not the log, not
+	// the database, not the port. runUntilStopped holds it for the life of
+	// the process; a run on its own, or on another directory than the one
+	// the process holds, takes its own.
+	if !opts.held.Holds(cfg.DataDir) {
+		held, err := holdDataDir(cfg.DataDir, opts)
+		if err != nil {
+			return err
+		}
+		// Last of all on the way out: the deferred shutdown below closes
+		// the database and the backup first. The lock goes with the
+		// process in any case, so letting it go cannot fail in a way
+		// that matters.
+		defer func() { _ = held.Release() }()
+		opts.held = held
 	}
 	// The mode above means nothing on Windows, where the directory inherits
 	// an ACL that lets any user read it (ADR-259). Restricted before the
@@ -286,6 +307,10 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	// must not stay bound through it. After a clean shutdown the server has
 	// already closed it, and closing a closed listener is nothing.
 	defer func() { _ = listener.Close() }()
+	// For a second start to name, so that whoever made it can open this one.
+	if err := opts.held.Serving(listener.Addr().String()); err != nil {
+		log.Warn("could not write where this server serves into the data directory's lock; a second start is still refused, and is not told the address", "error", err)
+	}
 
 	// The server's name on the venue's network (ADR-379), answered for as
 	// long as it serves. A machine that refuses the multicast socket serves

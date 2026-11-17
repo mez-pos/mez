@@ -18,6 +18,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/dirlock"
 )
 
 // backedUpVenue makes a venue the way an owner does (`mez setup`), runs the
@@ -261,8 +262,12 @@ func TestRestoreRefusesWhileMezIsRunning(t *testing.T) {
 
 	var said bytes.Buffer
 	err := runRestore([]string{"-data-dir", fresh, "-from", to.Folder}, &said)
-	if !errors.Is(err, ErrStillRunning) {
-		t.Errorf("restore under a running server = %v, want ErrStillRunning\n%s", err, said.String())
+	if !errors.Is(err, ErrStillRunning) || !errors.Is(err, dirlock.ErrHeld) {
+		t.Errorf("restore under a running server = %v, want ErrStillRunning, from the lock\n%s", err, said.String())
+	}
+	// Refused by the server's lock, which names it (ADR-556).
+	if err != nil && !strings.Contains(err.Error(), "`mez restore` has not run, and nothing is changed") {
+		t.Errorf("the refusal does not say the restore did not run:\n%s", err)
 	}
 	if aside, _ := filepath.Glob(filepath.Join(fresh, db.FileName+".empty-*")); len(aside) != 0 {
 		t.Errorf("the running server's database was moved aside: %v", aside)

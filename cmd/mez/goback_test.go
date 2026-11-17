@@ -9,8 +9,10 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mez-pos/mez/internal/db"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/restore"
 )
 
@@ -70,6 +72,28 @@ func TestGoBackSaysWhatItDid(t *testing.T) {
 		if strings.Contains(line, later) && strings.Contains(line, "the one go-back takes") {
 			t.Errorf("-list marks the later release's copy: %s", line)
 		}
+	}
+
+	// A server holding the directory: refused, naming it, and nothing
+	// moved (ADR-556).
+	server, err := dirlock.Take(dataDir, dirlock.Holder{Release: "v0.3.0", Service: dirlock.ServiceWindows}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = runGoBack([]string{"-data-dir", dataDir, "-copy", name}, &said)
+	if !errors.Is(err, dirlock.ErrHeld) {
+		t.Fatalf("go-back beside a server: %v, want ErrHeld", err)
+	}
+	for _, want := range []string{"mez is already running on this data directory", "the Windows service", "`mez go-back` has not run, and nothing is changed", "Stop it first, with `mez service stop`, then run this again"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the words want %q:\n%s", want, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dataDir, name)); err != nil {
+		t.Errorf("the copy moved while a server held the directory: %v", err)
+	}
+	if err := server.Release(); err != nil {
+		t.Fatal(err)
 	}
 
 	said.Reset()

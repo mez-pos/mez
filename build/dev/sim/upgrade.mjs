@@ -297,6 +297,31 @@ export async function upgrade({ root, from, bin }) {
     const sdiff = changed(before.shift, after.shift);
     if (sdiff.length) finding("SHIFT-LOST", "P0", `the shift open before the upgrade reads differently after it: ${sdiff.join("; ")}`);
     note(`${ctx.ids.length} bills, the closed shift's Z-report, ${ctx.stations.length} kitchen boards (${ctx.stations.map((st) => `${st} ${before.boards[st].length}`).join(", ")} tickets) and the open shift compared`);
+    await secondServer();
+  };
+
+  // ---- A second server on the same data, on a port of its own, as the old
+  // advice for a port in use led to (EO-5, Task 11): refused, naming the
+  // one serving, which serves on (ADR-556).
+  const secondServer = async () => {
+    const first = live.server, offset = logSize(serverLog);
+    let second = null;
+    try {
+      second = await start({ bin, dir: root, port: await freePort(), build: "sim" });
+    } catch (e) {
+      if (e.exited === undefined) throw e;
+    }
+    if (second) {
+      await second.stop();
+      finding("TWO-SERVERS", "P2", `a second server started on the venue's data on port ${second.port}, beside the one on ${first.port}, and served`);
+      return;
+    }
+    const words = refusal(serverLog, offset) ?? rawTail(serverLog, offset);
+    const names = words.includes("already running on this data directory") && words.includes(`process ${first.pid}`) && words.includes(`127.0.0.1:${first.port}`);
+    if (!names) finding("TWO-SERVERS-WORDS", "P3", `a second server on the venue's data was refused without naming the one serving (process ${first.pid}, port ${first.port}): ${words}`);
+    note(`a second server on the same data was refused: ${words.slice(0, 150)}...`);
+    const h = await fetch(first.base + "/api/v1/health", { signal: AbortSignal.timeout(5000) }).then((r) => r.status, (e) => e.message);
+    if (h !== 200) finding("TWO-SERVERS", "P2", `the server serving the venue stopped answering when a second was refused beside it: ${h}`);
   };
 
   // ---- Trading on: the next numbers, the bills left open, a credit note on
