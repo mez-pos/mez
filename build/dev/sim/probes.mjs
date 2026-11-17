@@ -41,7 +41,34 @@ export async function probes() {
     note("total -> cash asked: " + rows.join(" | "));
     const downs = rows.filter((r) => { const [a, b] = r.split(" -> ").map(Number); return Math.round(a * 100) % 100 === 50 && b < a; });
     const ups = rows.filter((r) => { const [a, b] = r.split(" -> ").map(Number); return Math.round(a * 100) % 100 === 50 && b > a; });
-    if (downs.length && ups.length) finding("ROUND-HALF", "P2", `cash on an exact 50 paise rounds to the EVEN rupee: ${downs.join(", ")} round down while ${ups.join(", ")} round up. A cashier and a guest expect 50 paise to round up every time (the usual practice in India); to them this looks random`);
+    // Half up is the venue's rule unless the owner chooses (ADR-548): no exact half goes down.
+    if (downs.length) finding("ROUND-HALF", "P2", `cash on an exact 50 paise rounds down: ${downs.join(", ")}${ups.length ? `, while ${ups.join(", ")} round up` : ""}. A cashier and a guest expect 50 paise to round up every time (the usual practice in India), and the venue's rule is half up`);
+    if (!ups.length) finding("ROUND-HALF", "P2", `no bill in the probe came to an exact 50 paise to show the rule (${rows.join(" | ")}): the probe's dishes have changed`);
+
+    // The owner's other choice, half to even, rounds the next 136.50 down, and
+    // an order opened before the change keeps half up (ADR-548).
+    const priya = await new Actor("priya", "office").signIn();
+    const num = (await priya.get("/api/v1/settings/numbering")).json;
+    const save = (rule) => priya.put("/api/v1/settings/numbering", {
+      invoice_series: num.invoice_series, credit_series: num.credit_series, invoice_prefix: num.invoice_prefix, credit_prefix: num.credit_prefix,
+      template: num.template, financial_year_start_month: num.financial_year_start_month, cash_rounding_step: num.cash_rounding_step,
+      cash_rounding_rule: rule,
+    });
+    let kept = await till.open(); ({ order: kept } = await till.add(kept, "Masala Omelette", 1, ["Medium"]));
+    try {
+      const chose = await save("half_even");
+      let even = await till.open(); ({ order: even } = await till.add(even, "Masala Omelette", 1, ["Medium"]));
+      kept = await till.get(kept);
+      note(`half to even chosen (${chose.status}): a new 136.50 asks ${M(even.totals.cash_due)}, one opened before asks ${M(kept.totals.cash_due)}`);
+      if (chose.status !== 200 || M(even.totals.cash_due) !== 13600 || M(kept.totals.cash_due) !== 13700) {
+        finding("ROUND-HALF", "P2", `the venue's choice of half to even is not what the next order rounds by, or an open order took it: ${chose.status}, new ${M(even.totals.cash_due)}, open ${M(kept.totals.cash_due)}`);
+      }
+      for (const o of [kept, even]) await till.pay(o, "cash", M(o.totals.cash_due));
+    } finally {
+      // Half up again whatever happened, or every probe after would round by the wrong rule.
+      const back = await save("half_up");
+      if (back.status !== 200) finding("ROUND-HALF", "P2", `half up could not be chosen again: ${back.status}`);
+    }
   });
 
   await scenario("one order, many hands at once", async () => {

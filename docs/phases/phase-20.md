@@ -223,10 +223,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     must take and every choice below zero it may, and a write that takes
     one below zero, or further below, is refused in its transaction, named
     and on its field; a probe in `make sim` tries EB-5's save.
-- [ ] **Task 5 - Cash on the half rupee (EC-7).** ADR: cash rounding takes
+- [x] **Task 5 - Cash on the half rupee (EC-7).** ADR: cash rounding takes
   its own rule (half up, the practice in India) as a venue setting beside
   the step, banker's rounding staying everywhere else. The order keeps the
   rule it opened under, as it keeps the step.
+  Done 2026-11-17 (ADR-548): half up unless the venue chooses half to even
+  on the Invoice numbering card, beside the step; `order.opened` carries the
+  rule, and an order opened before keeps half to even. The probe's ROUND-HALF
+  is gone and it checks the venue's choice end to end.
 - [ ] **Task 6 - The Z-report says where the difference came from (EC-6).**
   "Cash rounding" and "Taken on bills still open" (and "Taken earlier on
   bills invoiced now") as their own lines in the report, on the paper and
@@ -242,7 +246,11 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 8 - An old binary refuses a newer database (EO-1, P1).** At
   start, a database whose version is above the newest migration the binary
   carries is refused in a sentence an owner can act on. Test with a
-  doctored version table.
+  doctored version table. Mind events whose meaning changed with no
+  migration: an older binary misreads an order with a choice below zero
+  (Task 4a, ADR-546) or a cash rule (Task 5, ADR-548) on a database at the
+  same version, so the guard compares those too (a marker migration with
+  each such change, or the newest event format the database holds).
 - [ ] **Task 9 - A copy before migrating, and words when one fails (EO-2,
   P1).** Before any migration is applied to a database that has a venue,
   the database is copied beside itself (named by version and date; the

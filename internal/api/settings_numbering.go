@@ -15,6 +15,10 @@ type numberingRequest struct {
 	Template                string `json:"template"`
 	FinancialYearStartMonth int    `json:"financial_year_start_month"`
 	CashRoundingStep        int64  `json:"cash_rounding_step"`
+	// CashRoundingRule is "half_up" or "half_even": how cash exactly half a
+	// step between two settles (ADR-548). Left out of a save, the venue's
+	// rule stands.
+	CashRoundingRule string `json:"cash_rounding_rule"`
 }
 
 // numberingResponse is how invoices and credit notes are numbered as they

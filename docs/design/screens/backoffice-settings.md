@@ -424,7 +424,11 @@ design's guess at a backup that was not yet built.
   sign-in or reload.
 - A renamed role orphans its tip weight; it is not shown and drops at the
   next save.
-- The cash rounding step is saved and nothing applies it yet (ADR-132).
+- The cash rounding step rounds a bill paid in cash (ADR-377), and "A bill
+  exactly halfway" under it says which way an exact half goes: up by
+  default, or to the even step (ADR-548), each worked on the step as typed.
+  It shows only where the step has an exact half; an order keeps the rule
+  it opened under.
 
 ## Reference
 

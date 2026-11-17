@@ -91,6 +91,10 @@ type State struct {
 	// CashRoundingStep is the venue's cash rounding as the order opened
 	// (ADR-377); zero or one is none.
 	CashRoundingStep int64
+	// CashRoundingRule is how an exact half step was settled as the order
+	// opened (ADR-548); empty is half to even, as every order opened before
+	// it was rung.
+	CashRoundingRule money.Rule
 
 	Lines        []Line     // in the order they were added
 	Discounts    []Discount // line and order discounts, in the order applied

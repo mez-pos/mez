@@ -13,6 +13,7 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/payment"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -48,7 +49,25 @@ const (
 	// SettingInvoiceTemplate is how a number is written. Default:
 	// {prefix}/{fy:short}/{seq:06d}, which is 16 characters, GST's limit.
 	SettingInvoiceTemplate = "invoice.template"
+
+	// SettingCashRounding is how cash exactly half the rounding step
+	// between two settles (ADR-548): "half_up", 136.50 asking for 137, or
+	// "half_even". Default: half_up.
+	SettingCashRounding = "cash.rounding"
 )
+
+// DefaultCashRounding is the cash rounding rule of a venue that has not
+// chosen one: an exact half goes up, as a counter in India expects (EC-7).
+const DefaultCashRounding = money.HalfUp
+
+// CashRoundingOf is the rule a stored setting names, or the default for one
+// unset or not a rule (the settings check refuses one on its way in).
+func CashRoundingOf(value string) money.Rule {
+	if r := money.Rule(value); r.Valid() {
+		return r
+	}
+	return DefaultCashRounding
+}
 
 const (
 	// SettingCreditSeries is the code of the series credit notes are issued
@@ -104,8 +123,10 @@ type venue struct {
 	// TaxCode is the profile's stored code, which an order opening records
 	// with its taxes (ADR-374).
 	TaxCode string
-	// CashStep is the venue's cash rounding step in minor units (ADR-377).
+	// CashStep is the venue's cash rounding step in minor units (ADR-377),
+	// and CashRule how an exact half of it settles (ADR-548).
 	CashStep  int64
+	CashRule  money.Rule
 	Series    invoice.Series
 	Credits   invoice.Series // the credit note series
 	LateAfter time.Duration
@@ -186,7 +207,8 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 	}
 	return venue{
 		ID: row.ID, Currency: row.Currency, Location: loc, Taxes: taxes, TaxCode: row.TaxProfile, CashStep: row.CashRoundingStepMinor,
-		Series: series, Credits: credits,
+		CashRule: CashRoundingOf(settings[SettingCashRounding]),
+		Series:   series, Credits: credits,
 		LateAfter: lateAfter(settings[SettingTicketLateMinutes]),
 		Seller:    SellerFor(row, settings),
 		PayMode:   payModeOf(settings[SettingPayMode]),

@@ -41,6 +41,11 @@ type NumberingInput struct {
 	// CashRoundingStep is in minor units: 50 settles cash to the nearest 50
 	// paise, 1 rounds nothing.
 	CashRoundingStep int64 `json:"cash_rounding_step"`
+	// CashRoundingRule is how cash exactly half a step between two settles:
+	// "half_up" (136.50 asks for 137) or "half_even" (ADR-548). Empty keeps
+	// the rule the venue has, so a caller that does not know it changes
+	// nothing.
+	CashRoundingRule string `json:"cash_rounding_rule"`
 }
 
 // Numbering is the numbering as it stands, and what it would write next.
@@ -107,6 +112,7 @@ func (s *Service) numberingOf(ctx context.Context, q *gen.Queries, v gen.Venue, 
 			InvoiceSeries: inv.Code, CreditSeries: credit.Code, InvoicePrefix: inv.Prefix, CreditPrefix: credit.Prefix,
 			Template: inv.Template.String(), FinancialYearStartMonth: int(v.FinancialYearStartMonth),
 			CashRoundingStep: v.CashRoundingStepMinor,
+			CashRoundingRule: string(svcorder.CashRoundingOf(stored[svcorder.SettingCashRounding])),
 		},
 		Currency: v.Currency, NumberLimit: inv.MaxLength, FYLocked: issued > 0,
 		MaxRoundingStep: maxRoundingStep(v.Currency),
@@ -216,6 +222,10 @@ func cleanNumbering(in NumberingInput, currency string, stored map[string]string
 	if in.Template == "" {
 		in.Template = svcorder.DefaultTemplate
 	}
+	in.CashRoundingRule = strings.TrimSpace(in.CashRoundingRule)
+	if in.CashRoundingRule == "" {
+		in.CashRoundingRule = string(svcorder.CashRoundingOf(stored[svcorder.SettingCashRounding]))
+	}
 
 	checks := []struct {
 		field, key, value string
@@ -225,6 +235,7 @@ func cleanNumbering(in NumberingInput, currency string, stored map[string]string
 		{"invoice_prefix", svcorder.SettingInvoicePrefix, in.InvoicePrefix},
 		{"credit_prefix", svcorder.SettingCreditPrefix, in.CreditPrefix},
 		{"template", svcorder.SettingInvoiceTemplate, in.Template},
+		{"cash_rounding_rule", svcorder.SettingCashRounding, in.CashRoundingRule},
 	}
 	for _, c := range checks {
 		k, _ := find(c.key)
@@ -253,6 +264,7 @@ func cleanNumbering(in NumberingInput, currency string, stored map[string]string
 		svcorder.SettingInvoicePrefix:   ifNot(in.InvoicePrefix, in.InvoiceSeries),
 		svcorder.SettingCreditPrefix:    ifNot(in.CreditPrefix, in.CreditSeries),
 		svcorder.SettingInvoiceTemplate: ifNot(in.Template, svcorder.DefaultTemplate),
+		svcorder.SettingCashRounding:    ifNot(in.CashRoundingRule, string(svcorder.DefaultCashRounding)),
 	}, nil
 }
 

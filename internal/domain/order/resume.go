@@ -22,7 +22,12 @@ import (
 // that carries its rounding keeps that rounding (Phase 20 Task 2a,
 // ADR-544). An older snapshot has neither field; rebuilt, a bill credited
 // before keeps the old rule, as its events say.
-const ProjectionVersion = 12
+//
+// 13: State.CashRoundingRule: cash exactly half a step between two settles
+// by the venue's rule as the order opened, half up by default (Phase 20
+// Task 5, ADR-548). An older snapshot has none, which is half to even, as
+// its events say.
+const ProjectionVersion = 13
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

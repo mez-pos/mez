@@ -576,6 +576,7 @@ export interface OrderOpened {
   opened_by: number;
   taxes?: TaxSnapshot;
   cash_rounding_step?: number;
+  cash_rounding_rule?: string;
   number?: number;
   trading_day?: string;
 }
@@ -2041,6 +2042,7 @@ export interface NumberingRequest {
   template: string;
   financial_year_start_month: number;
   cash_rounding_step: number;
+  cash_rounding_rule: string;
 }
 
 export interface NumberingResponse {
@@ -2051,6 +2053,7 @@ export interface NumberingResponse {
   template: string;
   financial_year_start_month: number;
   cash_rounding_step: number;
+  cash_rounding_rule: string;
   currency: string;
   next_invoice_no: string;
   next_credit_no: string;

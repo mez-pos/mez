@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 4b - The back office compares a choice with its dishes**,
+2026-11-17 (ADR-547, EB-5, P2), the second of Task 4, which is done. The
+back office took a removal at -500 picked to start on a 220 sandwich,
+since nothing compared a choice with the dishes that offer it. Now every
+menu write (`Service.edit`) reads the menu as the till reads it before
+and after itself, in its own transaction, and is refused when a dish's
+floor (the cheapest each group must take and every choice below zero it
+may, `menu.Floor`) is below zero where it was not, or further below: on
+the group's choices, a dish's price, its groups or an import's file,
+naming the dish, the choices and the figure. A dish already below zero
+does not stop other edits. A new dish whose groups are refused says why.
+A review's two MEDIUMs are mended: the floor is summed exactly, so an
+absurd price cannot stop every edit, and a menu the till cannot read can
+still be mended in the editor.
+Tests over each write, all failing with the check off; a probe in `make
+sim` tries EB-5's save (NEG-FLOOR). Walked in the back office: the group
+form and the item's price refused in place.
+
 **Phase 20 Task 4a - A choice below zero sells; a line below zero does
 not**, 2026-11-17 (ADR-546, EC-3, P1), the first of Task 4, split in two
 since the back office's comparison (EB-5, P2) touches every menu write. A

@@ -26,8 +26,6 @@
     { "stage": "days", "id": "STOCK-NEGATIVE", "audit": "EC-8", "task": "32",
       "what": "stock goes below zero with no word at the till" },
 
-    { "stage": "probes", "id": "ROUND-HALF", "audit": "EC-7", "task": "5",
-      "what": "cash on an exact 50 paise rounds to the even rupee" },
     { "stage": "probes", "id": "CN-ROUNDED-FULL", "audit": "EC-1", "task": "2b", "says": "credit_over_paid",
       "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" },
 

@@ -567,6 +567,7 @@ async function setPrefix(api: ApiClient, wanted: string): Promise<void> {
     template: now.template,
     financial_year_start_month: now.financial_year_start_month,
     cash_rounding_step: now.cash_rounding_step,
+    cash_rounding_rule: now.cash_rounding_rule,
   };
   await api.put<NumberingResponse>("/api/v1/settings/numbering", body);
 }

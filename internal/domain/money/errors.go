@@ -38,6 +38,9 @@ var (
 	// ErrInvalidStep means a rounding step was not a positive number of minor
 	// units.
 	ErrInvalidStep = errors.New("rounding step must be positive")
+
+	// ErrInvalidRule means a rounding rule was none of HalfEven and HalfUp.
+	ErrInvalidRule = errors.New("rounding rule is none mez knows")
 )
 
 // CurrencyMismatchError reports which two currencies met. It exists so that a

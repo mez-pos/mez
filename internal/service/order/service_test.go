@@ -714,7 +714,7 @@ func TestCashSettlesAtTheRoundedBalance(t *testing.T) {
 	res := open(t, s)
 	res = must(t)(s.AddLine(ctx, cashier(""), res.OrderID, coffee(1)))
 	due := res.State.Totals.BalanceDue
-	want, err := due.RoundToNearest(50)
+	want, err := due.RoundToNearestBy(50, DefaultCashRounding)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -758,5 +758,30 @@ func TestAVoidNamesTheStationItsLineWentTo(t *testing.T) {
 		if got := res.Events[0].Payload.(order.LineVoided).Station; got != tc.want {
 			t.Errorf("void of line %d names station %q, want %q", tc.line, got, tc.want)
 		}
+	}
+}
+
+// TestAnOrderKeepsTheCashRuleItOpenedUnder (ADR-548): a new order takes the
+// venue's rule, half up until the owner chooses, and keeps it when the
+// venue's changes, as it keeps the step.
+func TestAnOrderKeepsTheCashRuleItOpenedUnder(t *testing.T) {
+	s, d, _ := newService(t)
+	ctx := context.Background()
+	first := open(t, s)
+	if first.State.CashRoundingRule != money.HalfUp {
+		t.Fatalf("a venue that has not chosen: %q, want half_up", first.State.CashRoundingRule)
+	}
+	if err := d.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: SettingCashRounding, Value: "half_even", UpdatedAt: now})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	second := open(t, s)
+	if second.State.CashRoundingRule != money.HalfEven {
+		t.Errorf("after the venue chose half to even: %q", second.State.CashRoundingRule)
+	}
+	again := must(t)(s.AddLine(ctx, cashier(""), first.OrderID, coffee(1)))
+	if again.State.CashRoundingRule != money.HalfUp {
+		t.Errorf("the first order took the venue's new rule: %q", again.State.CashRoundingRule)
 	}
 }

@@ -107,6 +107,12 @@ type OrderOpened struct {
 	// minor units (ADR-377): 50 settles cash to the nearest fifty paise. Zero
 	// or one is no rounding. It rides with the order as the taxes do.
 	CashRoundingStep int64 `json:"cash_rounding_step,omitempty"`
+	// CashRoundingRule is how the venue settled cash exactly half a step
+	// between two (ADR-548): half up, 136.50 asking for 137, or half to
+	// even. Empty on an order opened before the rule was the venue's, which
+	// keeps half to even as it was rung. It rides with the order as the step
+	// does.
+	CashRoundingRule money.Rule `json:"cash_rounding_rule,omitempty"`
 	// Number is the order's daily number, "#0142" wherever a screen or a
 	// ticket names it (Phase 19 Task 5, ADR-431): one more than the last the
 	// venue gave out on TradingDay, taken in the transaction that opens the

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { NumberingResponse } from "../../../shared/api-types";
 import {
+  cashRuleOf,
+  halfExample,
   MONTHS,
   numberingChanged,
   numberingFormFrom,
@@ -23,6 +25,7 @@ const saved: NumberingResponse = {
   template: "{prefix}/{fy:short}/{seq:06d}",
   financial_year_start_month: 4,
   cash_rounding_step: 50,
+  cash_rounding_rule: "half_up",
   currency: "INR",
   next_invoice_no: "INV/26-27/000001",
   next_credit_no: "CN/26-27/000001",
@@ -83,6 +86,7 @@ describe("the numbering form", () => {
       template: "{prefix}/{fy:short}/{seq:06d}",
       month: 4,
       step: "0.50",
+      rule: "half_up",
     });
   });
 
@@ -96,6 +100,7 @@ describe("the numbering form", () => {
       template: "{prefix}/{fy:short}/{seq:06d}",
       financial_year_start_month: 4,
       cash_rounding_step: 100,
+      cash_rounding_rule: "half_up",
     });
   });
 
@@ -106,6 +111,7 @@ describe("the numbering form", () => {
     expect(numberingChanged({ ...f, invoiceSeries: "NF" }, f)).toBe(true);
     expect(numberingChanged({ ...f, month: 1 }, f)).toBe(true);
     expect(numberingChanged({ ...f, step: "0.05" }, f)).toBe(true);
+    expect(numberingChanged({ ...f, rule: "half_even" }, f)).toBe(true);
     expect(numberingChanged({ ...f, template: "{prefix}-{fy}-{seq}" }, f)).toBe(true);
     expect(numberingChanged({ ...f, creditPrefix: "CR" }, f)).toBe(true);
   });
@@ -159,5 +165,41 @@ describe("the preview key", () => {
     expect(previewKey(f, 100)).toBe(previewKey({ ...f, invoiceSeries: "inv " }, 100));
     expect(previewKey(f, 100)).not.toBe(previewKey({ ...f, month: 1 }, 100));
     expect(previewKey(f, 100)).not.toBe(previewKey({ ...f, step: "1" }, 100));
+  });
+});
+
+// How cash exactly halfway settles (ADR-548, EC-7).
+describe("the cash rounding rule", () => {
+  it("reads the server's rule, and anything else as half up, the default", () => {
+    expect(cashRuleOf("half_even")).toBe("half_even");
+    expect(cashRuleOf("half_up")).toBe("half_up");
+    expect(cashRuleOf("")).toBe("half_up");
+  });
+
+  it("shows each rule on a bill exactly halfway to a rupee", () => {
+    expect(halfExample(100, 100)).toEqual({ half: "136.50", up: "137.00", even: "136.00", nextHalf: "137.50", nextEven: "138.00" });
+  });
+
+  it("and to fifty paise", () => {
+    expect(halfExample(50, 100)).toEqual({ half: "136.25", up: "136.50", even: "136.00", nextHalf: "136.75", nextEven: "137.00" });
+  });
+
+  // A review's MEDIUM: from 136.00 a step of 0.06 showed 136.03 is 136.06, neither on the step.
+  it("works from a multiple of a step that does not divide a rupee", () => {
+    expect(halfExample(6, 100)).toEqual({ half: "135.99", up: "136.02", even: "135.96", nextHalf: "136.05", nextEven: "136.08" });
+    const minor = (text: string | undefined) => Math.round(Number(text) * 100);
+    for (const step of [2, 4, 6, 8, 12, 14, 18, 22, 24, 30, 48, 98]) {
+      const e = halfExample(step, 100);
+      expect(e).not.toBeNull();
+      expect(minor(e?.up) % step).toBe(0);
+      expect(minor(e?.even) % step).toBe(0);
+      expect(minor(e?.nextEven) % step).toBe(0);
+      expect(minor(e?.half) % step).toBe(step / 2);
+    }
+  });
+
+  it("has nothing to show where a step has no exact half", () => {
+    expect(halfExample(1, 100)).toBeNull();
+    expect(halfExample(5, 100)).toBeNull();
   });
 });

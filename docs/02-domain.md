@@ -20,7 +20,10 @@ Rules:
 - Addition and subtraction require matching currency or they return an error.
 - Rounding happens **once**, at the last possible moment, using banker's
   rounding (half-to-even). The rounding rule is a venue setting because tax
-  regimes differ.
+  regimes differ. **Cash is the exception** (ADR-548): the venue's cash
+  rounding settles an exact half step up by default (136.50 asks for 137),
+  or half to even if the venue chooses, and an order keeps the rule it
+  opened under, as it keeps the step.
 - Every rounding operation that loses money records a `rounding_adjustment` on
   the order so the Z-report still balances to zero. Cash rounding is the
   bill's `Rounding` (ADR-377): total and rounding make what was paid, and

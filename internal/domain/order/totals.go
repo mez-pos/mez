@@ -194,7 +194,7 @@ func (p *projector) roundCash(t Totals) (Totals, error) {
 			return Totals{}, err
 		}
 		if owedToCash.Minor > 0 {
-			rounded, err := owedToCash.RoundToNearest(step)
+			rounded, err := owedToCash.RoundToNearestBy(step, p.cashRule())
 			if err != nil {
 				return Totals{}, err
 			}
@@ -209,13 +209,23 @@ func (p *projector) roundCash(t Totals) (Totals, error) {
 		}
 	}
 	if t.BalanceDue.Minor > 0 {
-		rounded, err := t.BalanceDue.RoundToNearest(step)
+		rounded, err := t.BalanceDue.RoundToNearestBy(step, p.cashRule())
 		if err != nil {
 			return Totals{}, err
 		}
 		t.CashDue = rounded
 	}
 	return t, nil
+}
+
+// cashRule is how the order settles cash exactly half a step between two:
+// the venue's rule as it opened (ADR-548), or half to even for an order
+// opened before there was one.
+func (p *projector) cashRule() money.Rule {
+	if p.s.CashRoundingRule == "" {
+		return money.HalfEven
+	}
+	return p.s.CashRoundingRule
 }
 
 // roundingStands is the balance once a credit note that says the bill's

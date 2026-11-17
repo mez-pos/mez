@@ -7,6 +7,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // base is the numbering a new venue has, as the screen would send it.
@@ -27,6 +28,7 @@ func with(f func(*NumberingInput)) NumberingInput {
 func stock() NumberingInput {
 	in := base()
 	in.InvoicePrefix, in.CreditPrefix = "INV", "CN"
+	in.CashRoundingRule = "half_up" // a venue that has not chosen (ADR-548)
 	return in
 }
 
@@ -457,5 +459,75 @@ func TestPreviewNumberingIgnoresTheYearLock(t *testing.T) {
 	got, err := s.PreviewNumbering(context.Background(), 1, with(func(in *NumberingInput) { in.FinancialYearStartMonth = 1 }))
 	if err != nil || got.FinancialYearStartMonth != 1 || !got.FYLocked {
 		t.Fatalf("%+v, %v", got, err)
+	}
+}
+
+// TestTheCashRoundingRule (ADR-548): half up until the owner chooses, kept
+// only when it is not the default, left alone by a save that does not name
+// it, and refused, in a save and in a preview, when it is none of the two.
+// (That the next order reads it is the order service's test, and make sim's
+// probe walks the whole way.)
+func TestTheCashRoundingRule(t *testing.T) {
+	ctx := context.Background()
+	s, d := newService(t)
+	stored := func() (string, bool) {
+		t.Helper()
+		rows, err := d.Queries().SettingsForVenue(ctx, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rows {
+			if r.Key == svcorder.SettingCashRounding {
+				return r.Value, true
+			}
+		}
+		return "", false
+	}
+	rule := func() string {
+		t.Helper()
+		n, err := s.Numbering(ctx, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return n.CashRoundingRule
+	}
+
+	if got := rule(); got != "half_up" {
+		t.Fatalf("a new venue's rule = %q, want half_up", got)
+	}
+	if err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = "half_even" })); err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := stored(); rule() != "half_even" || !ok || v != "half_even" {
+		t.Fatalf("after choosing half_even: read %q, stored %q %v", rule(), v, ok)
+	}
+	// A save that does not name the rule (the step alone) keeps it.
+	if err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingStep = 100 })); err != nil {
+		t.Fatal(err)
+	}
+	if got := rule(); got != "half_even" {
+		t.Errorf("a save without the rule changed it to %q", got)
+	}
+	// Back to the default: nothing is kept, so the default stands.
+	if err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = "half_up" })); err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := stored(); ok {
+		t.Errorf("the default was kept as %q", v)
+	}
+	for _, bad := range []string{"half_down", "Half_Up"} {
+		err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = bad }))
+		var inv *Invalid
+		if !errors.As(err, &inv) || inv.Field != "cash_rounding_rule" {
+			t.Errorf("saving %q: %v, want a refusal of cash_rounding_rule", bad, err)
+		}
+		_, err = s.PreviewNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = bad }))
+		if !errors.As(err, &inv) || inv.Field != "cash_rounding_rule" {
+			t.Errorf("previewing %q: %v, want a refusal of cash_rounding_rule", bad, err)
+		}
+	}
+	// Spaces around it are not the owner's choice.
+	if err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = " half_even " })); err != nil || rule() != "half_even" {
+		t.Errorf("a rule with spaces: %v, read %q", err, rule())
 	}
 }

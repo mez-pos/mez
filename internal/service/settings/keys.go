@@ -13,6 +13,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/hours"
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/tips"
@@ -53,6 +54,7 @@ var keys = []key{
 	{Name: svcorder.SettingInvoiceTemplate, Default: svcorder.DefaultTemplate, Check: template},
 	{Name: svcorder.SettingCreditSeries, Default: svcorder.DefaultCreditSeries, Check: seriesCode},
 	{Name: svcorder.SettingCreditPrefix, Check: prefix, Clean: strings.ToUpper, KeepStored: true},
+	{Name: svcorder.SettingCashRounding, Default: string(svcorder.DefaultCashRounding), Check: oneOf(string(money.HalfUp), string(money.HalfEven))},
 	{Name: svcorder.SettingTicketLateMinutes, Default: strconv.Itoa(svcorder.DefaultLateMinutes), Check: wholeNumber(1, 600, "minutes")},
 	{Name: svcshift.SettingDayStart, Default: shift.FormatDayStart(shift.DefaultDayStart), Check: timeOfDay},
 	{Name: svcshift.SettingOpeningHours, Check: openingHours},

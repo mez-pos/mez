@@ -28,16 +28,20 @@
     (Task 4b, ADR-547); a dish saved that way before stays on the menu,
     unsellable with the sheet's reason, until its choice or price is
     changed.
-  - **The data.** EO-1 (P1): an older binary starts on a newer database.
+  - **The data.** EO-1 (P1): an older binary starts on a newer database;
+    since Tasks 4a and 5 it also misreads orders whose events gained
+    meaning with no migration (a choice below zero, a cash rule), which
+    Task 8's guard is told to see.
     EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
     advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
     directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a
     payment void stays reopened. EC-6: cash rounding and money taken on
-    open bills are one line, "Paid for other shifts". EC-7: cash on an
-    exact 50 paise rounds to the even rupee. EC-9: a cash-out of any size
-    is taken.
+    open bills are one line, "Paid for other shifts". EC-7, cash on an
+    exact 50 paise rounding to the even rupee, is mended (Task 5,
+    ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
+    size is taken.
   - **The till.** ET-1: a card tip over the ceiling is refused only after
     the card step. ET-2: 200 keyed for a 200 rupee note is 2.00. ET-3: an
     idle waiter's tablet lands on a takeaway order when the shift opens.

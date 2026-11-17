@@ -1,6 +1,6 @@
 // The numbering half of "Tax and numbering" (docs/design/screens/backoffice-settings.md):
 // how invoices and credit notes are numbered, the financial year they restart
-// in, and the cash rounding step, as a form. The server checks everything and
+// in, and the cash rounding step and rule, as a form. The server checks everything and
 // previews what a draft would write next; what is checked here is only what
 // costs nothing. No React in this file, so all of it is tested directly.
 
@@ -20,7 +20,15 @@ export interface NumberingForm {
   month: number;
   /** In major units, as typed: "0.50". */
   step: string;
+  /** How cash exactly halfway between two steps settles (ADR-548). */
+  rule: CashRule;
 }
+
+/** Half up (136.50 asks for 137) or half to even (136.50 for 136, 137.50 for 138). */
+export type CashRule = "half_up" | "half_even";
+
+/** The server's rule as the form holds it: anything but half to even is half up, the default. */
+export const cashRuleOf = (value: string): CashRule => (value === "half_even" ? "half_even" : "half_up");
 
 export function numberingFormFrom(n: NumberingResponse): NumberingForm {
   return {
@@ -31,7 +39,38 @@ export function numberingFormFrom(n: NumberingResponse): NumberingForm {
     template: n.template,
     month: n.financial_year_start_month,
     step: stepText(n.cash_rounding_step, n.max_rounding_step),
+    rule: cashRuleOf(n.cash_rounding_rule),
   };
+}
+
+/** What each rule does to a bill exactly halfway, in figures: "136.50 is 137.00". */
+export interface HalfExample {
+  /** A bill exactly halfway, and where half up takes it. */
+  readonly half: string;
+  readonly up: string;
+  /** Where half to even takes it, and the next halfway bill and where that goes. */
+  readonly even: string;
+  readonly nextHalf: string;
+  readonly nextEven: string;
+}
+
+/**
+ * The rule's examples for a step in minor units, at the multiple of the step
+ * nearest below 136 whole units (a step need not divide a whole unit: at 0.06
+ * the multiples are 135.96 and 136.02); null where the step has no exact half
+ * (one minor unit, or an odd step), and the rule changes nothing.
+ */
+export function halfExample(step: number, maxStep: number): HalfExample | null {
+  if (step < 2 || step % 2 !== 0) return null;
+  const base = Math.floor((136 * maxStep) / step) * step;
+  const evenOf = (x: number) => {
+    const below = Math.floor(x / step);
+    return (below % 2 === 0 ? below : below + 1) * step;
+  };
+  const half = base + step / 2;
+  const next = half + step;
+  const text = (minor: number) => stepText(minor, maxStep);
+  return { half: text(half), up: text(half + step / 2), even: text(evenOf(half)), nextHalf: text(next), nextEven: text(evenOf(next)) };
 }
 
 /** A rounding step in minor units as major units: 50 paise is "0.50". */
@@ -47,7 +86,14 @@ export function parseStep(text: string, maxStep: number): number | null {
 export const stepRange = (maxStep: number): string => `from ${stepText(1, maxStep)} to ${stepText(maxStep, maxStep)}`;
 
 export type NumberingField =
-  "invoice_series" | "credit_series" | "invoice_prefix" | "credit_prefix" | "template" | "financial_year_start_month" | "cash_rounding_step";
+  | "invoice_series"
+  | "credit_series"
+  | "invoice_prefix"
+  | "credit_prefix"
+  | "template"
+  | "financial_year_start_month"
+  | "cash_rounding_step"
+  | "cash_rounding_rule";
 
 const numberingFields: readonly NumberingField[] = [
   "invoice_series",
@@ -57,6 +103,7 @@ const numberingFields: readonly NumberingField[] = [
   "template",
   "financial_year_start_month",
   "cash_rounding_step",
+  "cash_rounding_rule",
 ];
 
 export const numberingProblemOf = (err: unknown): Problem<NumberingField> => problemWith(err, numberingFields);
@@ -79,6 +126,7 @@ export function toNumberingInput(f: NumberingForm, maxStep: number): NumberingRe
     template: f.template.trim(),
     financial_year_start_month: f.month,
     cash_rounding_step: parseStep(f.step, maxStep) ?? 0,
+    cash_rounding_rule: f.rule,
   };
 }
 
@@ -93,6 +141,7 @@ export function numberingChanged(draft: NumberingForm, saved: NumberingForm): bo
       f.template.trim(),
       f.month,
       f.step.trim(),
+      f.rule,
     ]);
   return norm(draft) !== norm(saved);
 }

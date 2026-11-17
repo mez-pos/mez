@@ -149,6 +149,8 @@ func (s *Service) Open(ctx context.Context, meta Meta, cmd OpenOrder) (Result, e
 		// The venue's taxes as they are now, which are this order's for
 		// good (ADR-374).
 		Taxes: order.SnapshotTaxes(v.TaxCode, v.Taxes), CashRoundingStep: v.CashStep,
+		// And how an exact half of the step settles, kept as the step is (ADR-548).
+		CashRoundingRule: v.CashRule,
 	})
 
 	for range maxPublicIDDraws {

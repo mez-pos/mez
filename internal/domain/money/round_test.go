@@ -109,3 +109,53 @@ func TestRoundToNearestNeverMovesMoreThanHalfAStep(t *testing.T) {
 		}
 	}
 }
+
+// TestRoundToNearestBy: an exact half goes up by HalfUp and to the even
+// multiple by HalfEven; anything else goes to the nearest either way, and an
+// odd step has no exact half (ADR-548, EC-7: 136.50 asked for 136 in cash).
+func TestRoundToNearestBy(t *testing.T) {
+	inr := func(minor int64) Amount { return Amount{Minor: minor, Currency: "INR"} }
+	tests := []struct {
+		name     string
+		in, step int64
+		up, even int64
+	}{
+		{"the audit's 136.50", 13650, 100, 13700, 13600},
+		{"the audit's 94.50", 9450, 100, 9500, 9400},
+		{"the audit's 115.50, even up either way", 11550, 100, 11600, 11600},
+		{"half of fifty paise", 13625, 50, 13650, 13600},
+		{"a paisa below half", 13649, 100, 13600, 13600},
+		{"a paisa past half", 13651, 100, 13700, 13700},
+		{"on the step", 13600, 100, 13600, 13600},
+		{"an odd step has no half", 12, 5, 10, 10},
+		{"an odd step, past half", 13, 5, 15, 15},
+		{"a negative half goes away from zero", -13650, 100, -13700, -13600},
+		{"a step of one", 13651, 1, 13651, 13651},
+		{"a step near the largest", math.MaxInt64 - 1, math.MaxInt64, math.MaxInt64, math.MaxInt64},
+		{"half of the largest odd step is below half", math.MaxInt64 / 2, math.MaxInt64, 0, 0},
+		{"the least int64 to a hundred", math.MinInt64, 100, math.MinInt64 + 8, math.MinInt64 + 8},
+		{"a negative amount, a step of one", -13651, 1, -13651, -13651},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for _, c := range []struct {
+				rule Rule
+				want int64
+			}{{HalfUp, tt.up}, {HalfEven, tt.even}} {
+				got, err := inr(tt.in).RoundToNearestBy(tt.step, c.rule)
+				if err != nil {
+					t.Fatalf("%s: %v", c.rule, err)
+				}
+				if got.Minor != c.want {
+					t.Errorf("%s: %d to a step of %d = %d, want %d", c.rule, tt.in, tt.step, got.Minor, c.want)
+				}
+			}
+		})
+	}
+	if _, err := inr(100).RoundToNearestBy(50, "half_down"); !errors.Is(err, ErrInvalidRule) {
+		t.Errorf("an unknown rule: err = %v, want ErrInvalidRule", err)
+	}
+	if got, err := inr(13650).RoundToNearest(100); err != nil || got.Minor != 13600 {
+		t.Errorf("RoundToNearest is half to even: %v, %v", got, err)
+	}
+}

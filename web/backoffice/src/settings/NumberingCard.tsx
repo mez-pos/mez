@@ -1,5 +1,6 @@
 // How invoices and credit notes are numbered, the financial year they restart
-// in, and the cash rounding step (backoffice-settings.md, "Invoice numbering").
+// in, and the cash rounding step and rule (backoffice-settings.md, "Invoice
+// numbering"; ADR-548).
 // The next numbers are shown as the draft is typed, asked of the server.
 
 import type { ReactNode } from "react";
@@ -8,6 +9,7 @@ import { Field, inputClass } from "../FormFields";
 import { useAway } from "../../../shared/use-realtime";
 import { SectionCard } from "./SectionCard";
 import {
+  halfExample,
   MONTHS,
   numberingChanged,
   numberingFormFrom,
@@ -16,8 +18,10 @@ import {
   previewKey,
   stepRange,
   stepText,
+  parseStep,
   toNumberingInput,
   withSeries,
+  type CashRule,
 } from "./numbering-logic";
 import { usePreview, type Preview } from "./use-preview";
 import { useSectionDraft } from "./use-section-draft";
@@ -43,6 +47,8 @@ export function NumberingCard({ numbering: n, api, onDirty }: NumberingCardProps
   const { form, busy } = d;
   const set = (patch: Partial<typeof form>) => d.update((f) => ({ ...f, ...patch }));
   const stepOk = numberingProblem(form, max) === null;
+  // The rule matters only where the step has an exact half: shown with what it does to one.
+  const example = halfExample(parseStep(form.step, max) ?? 0, max);
   const input: NumberingRequest | null = stepOk ? toNumberingInput(form, max) : null;
   const preview = usePreview({
     active: d.dirty,
@@ -149,6 +155,31 @@ export function NumberingCard({ numbering: n, api, onDirty }: NumberingCardProps
           />
         )}
       </Field>
+      {example && (
+        <Field
+          label="A bill exactly halfway"
+          hint="Anything nearer one step goes to it either way. Orders already open keep the rule they were opened with."
+          error={d.on("cash_rounding_rule")}
+        >
+          {(id, aria) => (
+            <select
+              id={id}
+              {...aria}
+              className={`${inputClass} max-w-md`}
+              value={form.rule}
+              disabled={busy}
+              onChange={(e) => set({ rule: e.target.value as CashRule })}
+            >
+              <option value="half_up">
+                Goes up: {example.half} is {example.up}
+              </option>
+              <option value="half_even">
+                Goes to the even step: {example.half} is {example.even}, {example.nextHalf} is {example.nextEven}
+              </option>
+            </select>
+          )}
+        </Field>
+      )}
 
       <NextNumbers dirty={d.dirty} saved={n} preview={preview} />
     </SectionCard>

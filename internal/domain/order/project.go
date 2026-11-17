@@ -213,6 +213,9 @@ func (p *projector) open(e Event, pl OrderOpened) error {
 	if err := checkNumber(pl.Number, pl.TradingDay); err != nil {
 		return err
 	}
+	if pl.CashRoundingRule != "" && !pl.CashRoundingRule.Valid() {
+		return invalid("cash rounding rule %q is none of half_up and half_even", pl.CashRoundingRule)
+	}
 	p.opened = true
 	p.s = State{
 		Channel:    pl.Channel,
@@ -227,6 +230,7 @@ func (p *projector) open(e Event, pl OrderOpened) error {
 		Taxes:      pl.Taxes.clone(),
 
 		CashRoundingStep: pl.CashRoundingStep,
+		CashRoundingRule: pl.CashRoundingRule,
 	}
 	return nil
 }

@@ -54,6 +54,8 @@ const numbering: NumberingResponse = {
   template: "{prefix}/{fy:short}/{seq:06d}",
   financial_year_start_month: 4,
   cash_rounding_step: 1,
+  // Not the default, so a wizard that dropped it would be seen (ADR-548).
+  cash_rounding_rule: "half_even",
   currency: "INR",
   next_invoice_no: "INV/26-27/000001",
   next_credit_no: "CN/26-27/000001",
@@ -353,6 +355,7 @@ describe("finishSetup", () => {
       template: "{prefix}/{fy:short}/{seq:06d}",
       financial_year_start_month: 4,
       cash_rounding_step: 1,
+      cash_rounding_rule: "half_even",
     });
   });
 
