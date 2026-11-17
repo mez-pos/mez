@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"os"
 
 	"github.com/pressly/goose/v3"
 )
@@ -41,6 +42,11 @@ const gooseDialect = "sqlite3"
 // newer mez migrated it, and this one would misread what that one wrote.
 // goose alone calls such a database current and carries on. Every way in
 // (the server, setup, pair, restore, the mirror) comes through here.
+//
+// Before any migration is applied to a database with a venue in it, a copy
+// is taken beside it (EO-2, ADR-553); one that cannot be taken stops the
+// upgrade with nothing changed, a *CopyError. A migration that fails is a
+// *MigrationError: what was applied, what was not, and the copy.
 func (d *DB) Migrate(ctx context.Context) error {
 	provider, err := d.migrationProvider()
 	if err != nil {
@@ -55,10 +61,17 @@ func (d *DB) Migrate(ctx context.Context) error {
 		return d.refuseNewer(ctx, before, newest)
 	}
 
+	taken, err := d.copyIfUpgrading(ctx, before, newest)
+	if err != nil {
+		return err
+	}
+
 	results, err := provider.Up(ctx)
 	if err != nil {
-		return fmt.Errorf("db: applying migrations: %w", err)
+		d.settle(ctx)
+		return failedUpgrade(err, before, newest, taken)
 	}
+	d.upgraded()
 
 	after, err := provider.GetDBVersion(ctx)
 	if err != nil {
@@ -146,4 +159,42 @@ func (g gooseLogger) Printf(format string, v ...any) {
 // service with nothing in the log explaining it.
 func (g gooseLogger) Fatalf(format string, v ...any) {
 	g.log.Error("goose: " + fmt.Sprintf(format, v...))
+}
+
+// copyIfUpgrading takes the copy that comes before an upgrade, where there
+// is one to apply and a venue in the database, and returns where it is
+// ("" where none was needed). One that cannot be taken is a *CopyError,
+// and nothing is migrated.
+func (d *DB) copyIfUpgrading(ctx context.Context, before, newest int64) (string, error) {
+	if before >= newest || d.noCopy {
+		return "", nil
+	}
+	held, err := d.holdsAVenue(ctx)
+	if err != nil {
+		return "", fmt.Errorf("db: reading whether the database holds a venue, before upgrading it: %w", err)
+	}
+	if !held {
+		return "", nil
+	}
+	// An earlier try that stopped partway left word of the copy it began
+	// from. The data has been served by nothing since, and a copy of it
+	// part upgraded is no way back for the mez the venue had: that one is
+	// kept, and no other taken.
+	if earlier, ok := d.begunEarlier(before); ok {
+		d.log.Warn("an upgrade that stopped partway is tried again: the copy from before it is kept", "copy", earlier.Copy, "from", earlier.From, "version", before)
+		return earlier.Copy, nil
+	}
+	to, err := d.copyBefore(ctx, before)
+	if err != nil {
+		refused := &CopyError{Version: before, Path: d.path, Err: err}
+		for _, f := range []string{d.path, d.path + "-wal"} {
+			if info, statErr := os.Stat(f); statErr == nil {
+				refused.Size += info.Size()
+			}
+		}
+		return "", refused
+	}
+	d.leaveWord(upgrading{From: before, Copy: to})
+	d.log.Info("a copy of the database was taken before upgrading it", "copy", to, "version", before)
+	return to, nil
 }

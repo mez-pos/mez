@@ -32,6 +32,9 @@ type NewerError struct {
 	By string
 	// This is this binary's release, or "" where it was not given.
 	This string
+	// Copy is the newest copy beside the database from before an upgrade
+	// that this binary reads (ADR-553), or "" where there is none.
+	Copy string
 }
 
 // Error is the refusal in words an owner can act on, in the log and the
@@ -47,11 +50,15 @@ func (e *NewerError) Error() string {
 	if e.This != "" {
 		this, back = "this mez ("+e.This+")", e.This
 	}
+	putBack := "a copy of the data directory from before the upgrade"
+	if e.Copy != "" {
+		putBack = "the copy from before the upgrade, " + e.Copy + " (docs/deploy.md, Going back)"
+	}
 	return fmt.Sprintf("db: this venue's data was upgraded by %s, and %s is older: it would misread what the newer one wrote, "+
 		"so it has not opened it, and nothing is changed. Install %s again. To go back to %s instead, "+
-		"put back a copy of the data directory from before the upgrade, and what was sold since is lost "+
+		"put back %s, and what was sold since is lost "+
 		"(schema version %d; this mez reads up to %d)",
-		by, this, again, back, e.Version, e.Newest)
+		by, this, again, back, putBack, e.Version, e.Newest)
 }
 
 // NewestMigration is the newest schema version this binary carries.
@@ -89,7 +96,7 @@ func Newer(ctx context.Context, conn *sql.DB) error {
 		return err
 	}
 	var version int64
-	err = conn.QueryRowContext(ctx, "SELECT coalesce(max(version_id), 0) FROM goose_db_version WHERE is_applied").Scan(&version)
+	err = conn.QueryRowContext(ctx, versionQuery).Scan(&version)
 	if err != nil {
 		return fmt.Errorf("db: reading the schema version: %w", err)
 	}
@@ -107,7 +114,7 @@ func Newer(ctx context.Context, conn *sql.DB) error {
 // refuseNewer is the NewerError for a database at version, naming the
 // release that brought it there where one is recorded.
 func (d *DB) refuseNewer(ctx context.Context, version, newest int64) error {
-	refused := &NewerError{Version: version, Newest: newest, This: d.release}
+	refused := &NewerError{Version: version, Newest: newest, This: d.release, Copy: d.copyFor(newest)}
 	by, err := releaseAt(ctx, d.Queries(), version)
 	if err != nil {
 		// The refusal stands either way; only the release it names is

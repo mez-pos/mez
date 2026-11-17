@@ -37,7 +37,8 @@
     check, serve on a newer database and misread an order with a choice
     below zero or a cash rule; `deploy.md` and `running.md` say never to
     run one on data a newer mez has opened.
-    EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
+    EO-2 (P1), no copy before a migration, is mended (Task 9a, ADR-553);
+    going back is by hand until 9b's command. EO-4 (P1): 13 reachable
     advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
     directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are

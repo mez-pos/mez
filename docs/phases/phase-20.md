@@ -305,6 +305,32 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   the database is copied beside itself (named by version and date; the
   last three kept), and a failure says what was not changed and how to go
   back. `deploy.md`'s Upgrading follows.
+  Split in two (2026-11-17): going back means stopping mez, clearing the
+  database's log files and the backup's working folder, and putting the
+  copy in place, and done by hand a stale log file damages the database
+  it is put beside; a command for it is its own part.
+  - [x] **9a - The copy, and the words.** Before a migration is applied
+    to a database with a venue, a copy beside it, written to the disk
+    and read back sound at its version, named by version and date, the
+    newest three kept; a copy that cannot be taken stops the upgrade with
+    nothing changed. A failed migration says what was applied, what was
+    not and that no sale was changed, and names the copy; so does Task
+    8's refusal. `deploy.md` gains Going back, by hand. The mirror's copy
+    of a backup is not copied. NO-COPY out of the known list.
+    Done 2026-11-17 (ADR-553): `mez.db.before-upgrade-schema71-<UTC
+    time>` beside the database, by VACUUM INTO, synced and read back,
+    one kept at each of the three highest versions; an upgrade under way
+    leaves word of its copy, so a restart after a failure keeps it. The
+    words of a copy that could not be taken, of a migration that stopped
+    partway and of Task 8's refusal name the copy and `deploy.md`'s
+    Going back. `make sim-upgrade` finds the copy at the old version
+    from both releases.
+  - [ ] **9b - Going back in one command.** A `mez` command that puts a
+    copy from before an upgrade back in the venue database's place: it
+    refuses while mez runs, checks the copy is sound and the same venue,
+    and moves the upgraded database aside with its log files and the
+    backup's working folder cleared (as `restore.MoveAside` does). The
+    failure's words, the refusal and Going back name it.
 - [ ] **Task 10 - Thirteen advisories (EO-4, P1).** The toolchain to the
   current patch release, `golang.org/x/net` to its fix, `govulncheck`
   clean, and `govulncheck` in `make check` or CI so it cannot rot again.

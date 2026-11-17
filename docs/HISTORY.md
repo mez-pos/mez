@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 8 - An older mez refuses a newer database**, 2026-11-17
+(ADR-552, EO-1). goose called a database past its newest migration
+current, so an older mez served on data a newer one had migrated. Now
+`Migrate` refuses it before anything is written, saying nothing was
+changed, which release upgraded it ("Install mez v0.3.0 or newer again")
+and that going back loses what was sold since: each start records its
+release beside the version it leaves (`schema_releases`, migration
+00072). The wizard's recovery refuses a newer backup before staging it.
+A change an older mez would misread with no schema change brings a
+marker migration (00072 marks ADR-546 and ADR-548), and a test fails
+when the projection's version moves until the decision is written.
+Releases up to v0.2.0-beta.4 cannot be made to check; the docs say never
+to run one on newer data. `make sim-upgrade` refuses in those words,
+OLD-ON-NEW is out.
+
 **Phase 20 Task 7a - The accountant's files read as an accountant reads
 them**, 2026-11-17 (ADR-551, EC-14; EC-16 asked). The day's sales file
 named who opened a bill by staff number, and the tax register and the

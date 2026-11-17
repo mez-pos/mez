@@ -297,7 +297,9 @@ func (s *source) open(ctx context.Context, generation backup.Generation) (_ *mir
 		}
 	}
 
-	c.database, err = db.Open(ctx, db.Options{Path: dbPath, Log: s.log})
+	// It is itself a copy, put away with the mirror, so none is taken of it
+	// before it is migrated (ADR-553).
+	c.database, err = db.Open(ctx, db.Options{Path: dbPath, Log: s.log, NoCopy: true})
 	if err != nil {
 		return nil, fmt.Errorf("mirror: opening the copy: %w", err)
 	}

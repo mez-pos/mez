@@ -28,9 +28,6 @@
       "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" },
 
     { "stage": "profiles", "id": "NO-TAX-CLASS", "audit": "ES-1", "task": "28",
-      "what": "a new VAT or US venue has no tax class, and a dish cannot be saved without one" },
-
-    { "stage": "upgrade", "id": "NO-COPY", "audit": "EO-2", "task": "9",
-      "what": "no copy of the database is taken before migrations run" }
+      "what": "a new VAT or US venue has no tax class, and a dish cannot be saved without one" }
   ]
 }

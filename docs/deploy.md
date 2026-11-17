@@ -1350,12 +1350,17 @@ again.
 
 ## Upgrading
 
-1. Take a backup: check **Settings**, **Backup** says Backing up and press
-   **Back up now**, or copy the data directory by hand as above. Migrations
-   only go forward, and an older mez refuses a database a newer one has
-   migrated, naming the release to run instead (ADR-552; v0.2.0-beta.4 and
-   older do not check, and must never be run on it), so the backup is how
-   you go back.
+1. Check the backup: **Settings**, **Backup** says Backing up; press
+   **Back up now**. mez also copies the venue's database beside itself
+   before it upgrades it (ADR-553): `mez.db.before-upgrade-schema71-20261117T091312Z`
+   in the data directory is the database as it stood at schema version
+   71, taken at that time (UTC), and the newest three are kept. The copy
+   is taken by the mez being installed, so it is there from the first
+   upgrade to a release that has it. If it cannot be taken (a full disk),
+   nothing is upgraded and mez says so. Migrations only go forward, and
+   an older mez refuses a database a newer one has migrated, naming the
+   release to run instead and the copy to go back to (ADR-552;
+   v0.2.0-beta.4 and older do not check, and must never be run on it).
 2. Put the new mez in place. Migrations apply by themselves when it starts.
    - **Windows, installed:** run the newer installer over the old one. It
      stops the service, replaces `mez.exe` and starts it again.
@@ -1371,3 +1376,32 @@ again.
 3. Check `/api/v1/health` reports the new `version` and `"db": "ok"`.
 
 Paired devices stay paired across an upgrade.
+
+### Going back
+
+If an upgrade goes badly (it stops partway, or the new release does not
+do what the old one did), the copy taken before it is the way back.
+Everything done after the upgrade (sales, staff added, devices paired,
+settings changed) is only in the upgraded database: going back leaves it
+there, set aside, and the venue trades on from the copy. Done by hand:
+
+1. Stop mez, and leave it stopped until the last step: `mez service
+   stop` on Windows (as an administrator), `sudo systemctl stop mez` on
+   Linux.
+2. In the data directory (`C:\ProgramData\mez` on Windows,
+   `/var/lib/mez` on Linux), set the upgraded database aside under a
+   name of its own, with its log beside it under the same name: rename
+   `mez.db` to, say, `mez.db.upgraded-20261117`, and `mez.db-wal`, if it
+   is there, to `mez.db.upgraded-20261117-wal`. The log holds what the
+   database has not yet taken in, and the two are a pair only under
+   matching names. Then delete `mez.db-shm`, `mez.db.upgrading`, the
+   folder `.mez.db-litestream` and the file `.mez.db-litestream-for`,
+   where they are there: they are the upgraded database's, and left, the
+   backup would carry its history on into the copy.
+3. Copy (do not rename) the copy from before the upgrade to `mez.db`:
+   the one the words of the failure or the refusal name. On Linux, give
+   it to the service's user: `sudo chown mez:mez /var/lib/mez/mez.db`.
+4. Install the release you had over the newer one, and start it. Check
+   `/api/v1/health` reports that `version` and `"db": "ok"`, then look at
+   the last invoices before selling. The backup begins a run of its own
+   beside the earlier ones, as after a restore.

@@ -84,6 +84,12 @@ type Options struct {
 	// database at, and names it when it refuses a newer one (ADR-552).
 	// Empty records nothing: a test, or a copy only read.
 	Release string
+
+	// NoCopy is for a database that is itself a throwaway copy (the
+	// mirror's of a backup): it is migrated with no copy taken first.
+	// Every other database with a venue in it is copied beside itself
+	// before a migration is applied (EO-2, ADR-553).
+	NoCopy bool
 }
 
 // DB owns the connections to one SQLite database, and the goroutine that
@@ -109,8 +115,12 @@ type DB struct {
 
 	logKeptBy func() bool
 
-	// release is Options.Release.
+	// release is Options.Release, and noCopy Options.NoCopy.
 	release string
+	noCopy  bool
+
+	// now names a copy taken before migrating: the time it was taken.
+	now func() time.Time
 
 	closeOnce sync.Once
 	closeErr  error
@@ -179,6 +189,8 @@ func Open(ctx context.Context, opts Options) (*DB, error) {
 		proberDone: make(chan struct{}),
 		logKeptBy:  opts.LogKeptBy,
 		release:    opts.Release,
+		noCopy:     opts.NoCopy,
+		now:        time.Now,
 	}
 
 	// Answer once before returning, so the first request to /api/v1/health
