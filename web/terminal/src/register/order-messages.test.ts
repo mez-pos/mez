@@ -25,6 +25,11 @@ describe("approvalFailure", () => {
 describe("failureOf", () => {
   // ET-17: a credit refused on a bill rounded down in cash says what the
   // cashier can do, not only what is wrong (ADR-544).
+  it("tells the cashier to choose again when the choices take a dish below nothing", () => {
+    const e = new ApiError("line_below_zero", "These choices take Paneer Tikka Sandwich below nothing. Choose others.", 422);
+    expect(failureOf(e)).toBe("These choices take the dish below nothing. Choose others.");
+  });
+
   it("tells the cashier how to refund a bill rounded down in cash", () => {
     const e = new ApiError("credit_over_paid", "credit is more than was paid for the bill: the bill was rounded by -20 in cash", 409);
     expect(failureOf(e)).toBe("The guest paid less than the bill: its cash was rounded down. Choose An amount, and refund what the payment has left.");

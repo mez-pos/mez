@@ -143,6 +143,9 @@ func TestTheRateIsTheLinesPriceForOne(t *testing.T) {
 		{"a dish", order.InvoiceLine{Qty: 2, UnitPrice: inr(19000), Gross: inr(38000)}, "190.00"},
 		{"with a priced choice", order.InvoiceLine{Qty: 2, UnitPrice: inr(19000),
 			Modifiers: []order.Modifier{{Name: "Oat milk", Price: inr(4000)}, {Name: "No sugar"}}, Gross: inr(46000)}, "230.00"},
+		// A choice may take money off (ADR-546): the rate is the dish less it.
+		{"with a choice that takes off", order.InvoiceLine{Qty: 2, UnitPrice: inr(22000),
+			Modifiers: []order.Modifier{{Name: "No fries", Price: inr(-2000)}}, Gross: inr(40000)}, "200.00"},
 		{"a lakh, grouped", order.InvoiceLine{Qty: 1, UnitPrice: inr(12000000), Gross: inr(12000000)}, "1,20,000.00"},
 		{"figures that do not multiply out", order.InvoiceLine{Qty: 3, UnitPrice: inr(10000), Gross: inr(29999)}, ""},
 		{"a choice in another currency", order.InvoiceLine{Qty: 1, UnitPrice: inr(10000),

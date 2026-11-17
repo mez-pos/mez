@@ -196,6 +196,29 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   promise it), or the editor and the import refuse it. Whichever: the
   till's menu and the back office agree, and a choice already saved below
   zero is handled by a migration or shown as unsellable with a reason.
+  Split in two (2026-11-17, ADR-546): the recommended rule, and the sale
+  (EC-3, P1), change the projection, the menu and two sheets; the back
+  office's comparison (EB-5, P2) touches every menu write.
+  - [x] **4a - A choice below zero sells; a line below zero does not.**
+    The projection takes a choice of any price and refuses a line whose
+    dish and choices come below zero for one (`line_below_zero`); the menu
+    refuses the same pick first, in words; every choice is on the till's
+    and the guest's menus; both sheets print a choice that takes off
+    ("-₹20.00") and keep Add shut, saying why, while the choices come below
+    zero, and a tap whose defaults do opens the sheet. A choice saved below
+    zero before sells now with nothing migrated. Domain, menu, database,
+    API and web tests; S4's known line out; walked on the till at 1366 and
+    1024 and on a guest's phone.
+  - [ ] **4b - The back office compares a choice with its dishes (EB-5,
+    P2).** A menu write (a group saved, a dish's price, the groups a dish
+    offers, an import, a group brought back) is refused when it leaves a
+    dish that can be rung below zero, the least its groups' bounds allow,
+    and it could not be before, naming the dish and the choices; checked
+    before and after the write in its transaction, so a menu already
+    holding one is not stopped from other edits (ADR-546, 4). The editor
+    shows the refusal on the group's choices, a dish's price or its
+    groups; an import says it. Tests over each write; EB-5's -500 picked to
+    start refused in a lab.
 - [ ] **Task 5 - Cash on the half rupee (EC-7).** ADR: cash rounding takes
   its own rule (half up, the practice in India) as a venue setting beside
   the step, banker's rounding staying everywhere else. The order keeps the

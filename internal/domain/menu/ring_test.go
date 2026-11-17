@@ -159,6 +159,69 @@ func TestRingRefuses(t *testing.T) {
 	}
 }
 
+// TestRingRefusesALineBelowZero: a choice may take money off, the line may
+// not come below nothing (ADR-546), whatever the count.
+func TestRingRefusesALineBelowZero(t *testing.T) {
+	withChai := func(price int64) Menu {
+		m := cafe()
+		m.Items = append(m.Items, Item{ID: 4, Name: "Cutting chai", Price: inr(price), Station: "bar", Groups: []int64{11}})
+		return m
+	}
+	tests := []struct {
+		name  string
+		price int64
+		qty   int64
+		want  error
+	}{
+		{"a paisa above what it takes off", 1001, 1, nil},
+		{"exactly what it takes off", 1000, 3, nil},
+		{"a paisa below", 999, 1, ErrBelowZero},
+		{"more of them is still below", 800, 5, ErrBelowZero},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := withChai(tt.price).Ring(Pick{ItemID: 4, ModifierIDs: []int64{112}, Qty: tt.qty}, ringAt)
+			if !errors.Is(err, tt.want) {
+				t.Fatalf("err = %v, want %v", err, tt.want)
+			}
+			if tt.want != nil {
+				var pe *PickError
+				if !errors.As(err, &pe) || pe.Item != "Cutting chai" {
+					t.Errorf("refused as %+v, want it to name the dish", pe)
+				}
+				return
+			}
+			if got.Qty != tt.qty {
+				t.Errorf("qty = %d, want %d", got.Qty, tt.qty)
+			}
+			if v, err := LineValue(got); err != nil || v.Minor != (tt.price-1000)*tt.qty {
+				t.Errorf("value = %v, %v, want %d", v, err, (tt.price-1000)*tt.qty)
+			}
+		})
+	}
+}
+
+// TestRingChoicesLeavesTheSignToTheLine: a line already on a bill keeps its
+// own price, so its choices are rung without the menu's sign check, and the
+// dish's bounds still hold.
+func TestRingChoicesLeavesTheSignToTheLine(t *testing.T) {
+	m := cafe()
+	m.Items = append(m.Items, Item{ID: 4, Name: "Cutting chai", Price: inr(800), Station: "bar", Groups: []int64{11}})
+	if _, err := m.Ring(Pick{ItemID: 4, ModifierIDs: []int64{112}, Qty: 1}, ringAt); !errors.Is(err, ErrBelowZero) {
+		t.Fatalf("Ring: err = %v, want ErrBelowZero", err)
+	}
+	got, err := m.RingChoices(Pick{ItemID: 4, ModifierIDs: []int64{112}, Qty: 1}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []order.Modifier{{ModifierID: 112, Name: "Less milk", Price: inr(-1000)}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("choices = %+v, want %+v", got, want)
+	}
+	if _, err := m.RingChoices(Pick{ItemID: 4, ModifierIDs: []int64{110, 111, 112}, Qty: 1}, ringAt); !errors.Is(err, ErrChoices) {
+		t.Errorf("three where two are allowed: err = %v, want ErrChoices", err)
+	}
+}
+
 func TestRingOnceSoldOutIsOver(t *testing.T) {
 	m := cafe()
 	if _, err := m.Ring(Pick{ItemID: 3, Qty: 1}, *m.Items[2].SoldOutUntil); err != nil {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ModifierGroupResponse } from "./api-types";
 import {
+  belowZero,
+  belowZeroText,
   firstUnmet,
   groupHint,
   groupState,
@@ -177,5 +179,29 @@ describe("lineTotal", () => {
     ];
     expect(lineTotal(inr(18000), chosen, 3)).toEqual(inr(78000));
     expect(lineTotal(inr(18000), [], 1)).toEqual(inr(18000));
+  });
+
+  it("takes off what a choice below zero takes off (ADR-546)", () => {
+    const noFries = { modifier_id: 31, name: "No fries", price: inr(-2000) };
+    expect(lineTotal(inr(22000), [noFries], 2)).toEqual(inr(40000));
+  });
+});
+
+describe("belowZero", () => {
+  const off = (minor: number) => ({ modifier_id: 31, name: "Less", price: inr(minor) });
+  const cases: [string, number, number[], boolean][] = [
+    ["no choices", 2000, [], false],
+    ["a choice that takes off less than the dish", 2000, [-1999], false],
+    ["exactly the dish", 2000, [-2000], false],
+    ["a paisa more than the dish", 2000, [-2001], true],
+    ["two that take off more between them", 22000, [-2000, -20001], true],
+    ["one that adds makes room for one that takes off", 2000, [4000, -5000], false],
+  ];
+  it.each(cases)("%s", (_, base, prices, want) => {
+    expect(belowZero(inr(base), prices.map(off))).toBe(want);
+  });
+
+  it("says so in the server's words", () => {
+    expect(belowZeroText("Paneer Tikka Sandwich")).toBe("These choices take Paneer Tikka Sandwich below nothing. Choose others.");
   });
 });

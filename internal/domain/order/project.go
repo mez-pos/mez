@@ -271,6 +271,9 @@ func (p *projector) addLine(e Event, pl LineAdded) error {
 			return err
 		}
 	}
+	if err := checkNotBelowZero(e.Seq, pl.UnitPrice, pl.Modifiers); err != nil {
+		return err
+	}
 	p.s.Lines = append(p.s.Lines, Line{
 		ID:          e.Seq,
 		ItemID:      pl.ItemID,
@@ -334,13 +337,18 @@ func (p *projector) modifyLine(pl LineModified) error {
 			return err
 		}
 	}
+	if err := checkNotBelowZero(l.ID, l.UnitPrice, pl.To); err != nil {
+		return err
+	}
 	l.Modifiers = slices.Clone(pl.To)
 	return nil
 }
 
-// checkModifier checks a modifier's price and its kind (ADR-445). A plain
+// checkModifier checks a modifier's currency and its kind (ADR-445). A plain
 // choice keeps no kind on a line (OnLine), so a line rung today reads as one
-// rung before kinds existed, and an echo of its choices matches.
+// rung before kinds existed, and an echo of its choices matches. Its price
+// may be below zero, a choice that takes money off; what the line comes to
+// is checkNotBelowZero's (ADR-546).
 func (p *projector) checkModifier(m Modifier) error {
 	if !m.Kind.Valid() {
 		return invalid("modifier %s: kind %q is none of choice, removal or allergy", m.Name, m.Kind)
@@ -348,7 +356,29 @@ func (p *projector) checkModifier(m Modifier) error {
 	if m.Kind == ModifierChoice {
 		return invalid("modifier %s: a plain choice keeps no kind on a line", m.Name)
 	}
-	return p.checkPrice("modifier "+m.Name, m.Price)
+	if m.Price.Currency != p.s.Currency {
+		return invalid("modifier %s is in %q, the order is in %q", m.Name, m.Price.Currency, p.s.Currency)
+	}
+	return nil
+}
+
+// checkNotBelowZero refuses a line whose dish and choices come to less than
+// nothing for one (ADR-546). Exactly nothing is a line, a dish given with its
+// choices; below it, the line would take money and tax off the rest of the
+// bill with nobody's approval. The quantity cannot change the sign, so one is
+// checked. Every amount is in the order's currency by now.
+func checkNotBelowZero(lineID int64, unit money.Amount, mods []Modifier) error {
+	each := unit
+	for _, m := range mods {
+		var err error
+		if each, err = each.Add(m.Price); err != nil {
+			return fmt.Errorf("pricing line %d: %w", lineID, err) // as lineFigures says it
+		}
+	}
+	if each.Minor < 0 {
+		return fmt.Errorf("%w: line %d comes to %d for one", ErrLineBelowZero, lineID, each.Minor)
+	}
+	return nil
 }
 
 // sameModifiers compares two modifier lists in order. Order is part of the

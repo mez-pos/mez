@@ -1,7 +1,8 @@
 // What the register decides without React: which items a search finds, and
 // what ringing an item up sends (docs/design/screens/terminal-register.md).
 
-import type { AddLine, CategoryResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
+import type { AddLine, CategoryResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse, Money } from "../../../shared/api-types";
+import { belowZero } from "../../../shared/modifier-selection";
 
 /** Lowercase, accents stripped: "Café" and "cafe" are the same word. */
 export function fold(text: string): string {
@@ -53,11 +54,14 @@ export type TileTap = "tap" | "hold";
  * What pressing a dish's tile does (ADR-430, retiring ADR-154's second
  * target): the modifiers to ring it up with at once, or null to open the
  * item dialog. A tap adds the defaults, the plain order in a rush, unless
- * they leave a choice open; a hold always opens the dialog, for a choice, a
- * quantity or a note.
+ * they leave a choice open or take the dish below nothing (ADR-546), where
+ * the dialog says why rather than the server refusing it; a hold always
+ * opens the dialog, for a choice, a quantity or a note.
  */
-export function ringsUpWith(groups: readonly ModifierGroupResponse[], tap: TileTap): LineModifier[] | null {
-  return tap === "hold" ? null : defaultModifiers(groups);
+export function ringsUpWith(groups: readonly ModifierGroupResponse[], tap: TileTap, price: Money): LineModifier[] | null {
+  if (tap === "hold") return null;
+  const defaults = defaultModifiers(groups);
+  return defaults && !belowZero(price, defaults) ? defaults : null;
 }
 
 /** The groups whose defaults leave a choice open, so a tap cannot ring the dish up as it is. */

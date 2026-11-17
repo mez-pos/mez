@@ -40,6 +40,9 @@ var (
 	ErrChoices = errors.New("the choices do not fit the item")
 	// ErrPickQty is a count below one or above MaxPickQty.
 	ErrPickQty = errors.New("the quantity is out of range")
+	// ErrBelowZero is choices that take the dish below nothing: a choice may
+	// take money off, the line may not come below zero (ADR-546).
+	ErrBelowZero = errors.New("the choices take the item below zero")
 )
 
 // PickError is a pick that was refused, and the dish it was for. Item is
@@ -62,8 +65,42 @@ func (e *PickError) Unwrap() error { return e.Err }
 // Ring turns a pick into the line a till would have sent for it: the name,
 // the price, each choice and the tax facts, copied from the menu as it is at
 // now. The choices come out in group order and then the menu's, whatever
-// order they were asked in, so the same choice is always the same line.
+// order they were asked in, so the same choice is always the same line. A
+// choice may take money off; a line that comes below zero for one is refused
+// (ErrBelowZero, ADR-546), and the count cannot change the sign.
 func (m Menu) Ring(p Pick, now time.Time) (order.LineAdded, error) {
+	line, err := m.pick(p, now)
+	if err != nil {
+		return order.LineAdded{}, err
+	}
+	one := line
+	one.Qty = 1
+	each, err := LineValue(one)
+	if err != nil {
+		return order.LineAdded{}, &PickError{ItemID: line.ItemID, Item: line.Name, Err: err}
+	}
+	if each.Minor < 0 {
+		return order.LineAdded{}, &PickError{ItemID: line.ItemID, Item: line.Name, Err: ErrBelowZero}
+	}
+	return line, nil
+}
+
+// RingChoices is Ring for the choices of a line already on a bill: each as
+// the menu names and prices it now, the dish's bounds and sale checked as
+// Ring checks them. Whether the line then comes below zero is the
+// projection's to say, against the line's own price: a dish whose price fell
+// since it was rung may take a choice its new price could not carry, and one
+// whose price rose may not take one its new price could (ADR-546).
+func (m Menu) RingChoices(p Pick, now time.Time) ([]order.Modifier, error) {
+	line, err := m.pick(p, now)
+	if err != nil {
+		return nil, err
+	}
+	return line.Modifiers, nil
+}
+
+// pick is Ring without the line's sign: the line as the menu has it.
+func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 	item, ok := m.item(p.ItemID)
 	if !ok {
 		return order.LineAdded{}, &PickError{ItemID: p.ItemID, Err: ErrNoSuchItem}

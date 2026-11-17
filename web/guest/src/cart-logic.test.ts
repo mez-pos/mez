@@ -202,6 +202,17 @@ describe("reconcile", () => {
     expect(got.lines).toHaveLength(1);
   });
 
+  // A choice may take money off; a menu change that took the dish below
+  // nothing takes the line out, as a choice no longer offered does (ADR-546).
+  it("takes out a line whose choices a menu change took below nothing", () => {
+    const cheaper = { ...menu, items: menu.items.map((it) => (it.id === 1 ? { ...it, price: inr(900) } : it)) };
+    const decaf = { item_id: 1, modifier_ids: [100, 111], qty: 1 };
+    expect(reconcile([decaf], menu).lines[0]?.total.minor).toBeGreaterThan(0);
+    const got = reconcile([filter, decaf], cheaper);
+    expect(got.dropped).toEqual(["Flat white"]);
+    expect(got.cart).toEqual([filter]);
+  });
+
   it("hands back the very same cart when nothing was taken out", () => {
     const cart: Cart = [filter, flatWhiteOat];
     expect(reconcile(cart, menu).cart).toBe(cart);

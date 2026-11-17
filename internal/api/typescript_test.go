@@ -154,7 +154,7 @@ var errorCodes = []ErrorCode{
 	CodeTaxClassNotFound, CodeTaxClassNameTaken, CodeTaxClassInUse, CodeTicketsOpen,
 	CodeNumberingLocked, CodeNumberTaken, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired,
 	CodeTableCodeUnknown, CodeGuestSessionRequired,
-	CodeDishUnavailable, CodeChoicesInvalid, CodeTableNotOrdering, CodeRequestsWaiting,
+	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting,
 	CodeRequestNotFound, CodeRequestDecided, CodeRequestLapsed, CodeNothingToPay, CodeNoticeNotFound, CodeGatewayUnavailable, CodeChargeNotFound, CodeChargeNotWaiting,
 	CodeNoPrinterSearch, CodeSetupLocked, CodeSetupNotHere, CodeNoVenue, CodeAlreadySetUp, CodeInvalidSetup, CodeSetupNoCode,
 	CodeRecoverPhoneInvalid, CodeRecoverPhoneRefused, CodeRecoverCodeInvalid, CodeRecoverCodeRefused, CodeRecoverSignedOut,

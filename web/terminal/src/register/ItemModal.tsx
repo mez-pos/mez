@@ -8,7 +8,8 @@
 // "Add to order · ₹370.00". A dish with three groups fits 768 high with
 // nothing to scroll. Its defaults are chosen for a new line; a line being
 // changed shows its own choices and quantity. The button stays shut until
-// every required group is met, and says which is not (ADR-153).
+// every required group is met, and says which is not (ADR-153), and while
+// the choices take the dish below nothing, and says that (ADR-546).
 
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useId, useState } from "react";
@@ -18,7 +19,17 @@ import { cx } from "../../../shared/ui/cx";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { useDialog } from "../../../shared/ui/use-dialog";
 import { DietMark } from "../../../shared/ui/DietMark";
-import { firstUnmet, groupState, initialSelection, lineTotal, toggle, toModifiers, type GroupState } from "../../../shared/modifier-selection";
+import {
+  belowZero,
+  belowZeroText,
+  firstUnmet,
+  groupState,
+  initialSelection,
+  lineTotal,
+  toggle,
+  toModifiers,
+  type GroupState,
+} from "../../../shared/modifier-selection";
 import { stroke } from "../../../shared/ui/stroke";
 import { fieldClass } from "../../../shared/ui/field";
 import { fitTyped, groupChip, livePicks, noteText, togglePick, typingRoom, type ChipTone, type GroupChip } from "./item-logic";
@@ -80,7 +91,11 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
 
   const chosen = toModifiers(groups, selection);
   const unmet = firstUnmet(groups, selection);
-  const shut = unmet !== null || busy || Boolean(blocked);
+  // A line being changed keeps the price it was rung at, whatever the menu's
+  // is now: its figure and its floor are worked from that, as the server does (ADR-546).
+  const unit = line?.unit_price ?? item.price;
+  const below = belowZero(unit, chosen);
+  const shut = unmet !== null || below || busy || Boolean(blocked);
   // A chip tapped after a long note leaves less room: the note is cut to fit, never sent over.
   // Only the chips the venue still has (a rename in Settings can land while this is open).
   const live = livePicks(picked, quickNotes);
@@ -167,6 +182,8 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
             <span className="text-danger">{error}</span>
           ) : unmet ? (
             <span className="text-fg-muted">Choose {unmet.name.toLowerCase()} to carry on.</span>
+          ) : below ? (
+            <span className="text-danger">{belowZeroText(item.name)}</span>
           ) : null}
         </p>
         <div className="flex items-center gap-3">
@@ -184,7 +201,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
             {!editing && <PlusIcon aria-hidden="true" size={19} strokeWidth={stroke.bold} />}
             <span>{editing ? "Save changes" : "Add to order"}</span>
             <span aria-hidden="true">·</span>
-            <Money amount={lineTotal(item.price, chosen, qty)} />
+            <Money amount={lineTotal(unit, chosen, qty)} />
           </Button>
         </div>
       </div>
@@ -240,9 +257,11 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
               {/* What it adds goes under the name: beside it, "Hazelnut syrup" was cut in a 218px column. A long name wraps to two lines, so two that differ at the end still read apart. */}
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
                 <span className={cx("line-clamp-2 break-words", on && "font-semibold")}>{m.name}</span>
-                {m.price.minor > 0 && (
+                {m.price.minor !== 0 && (
                   <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted")}>
-                    +<Money amount={m.price} />
+                    {/* One that takes off prints its own minus (ADR-546): "−₹20.00". */}
+                    {m.price.minor > 0 && "+"}
+                    <Money amount={m.price} />
                   </span>
                 )}
               </span>

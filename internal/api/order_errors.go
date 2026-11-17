@@ -25,6 +25,7 @@ const (
 	CodeOrderNotClosed       ErrorCode = "order_not_closed"
 	CodeQtyMismatch          ErrorCode = "qty_mismatch"
 	CodeModifiersMismatch    ErrorCode = "modifiers_mismatch"
+	CodeLineBelowZero        ErrorCode = "line_below_zero"
 	CodeLineInKitchen        ErrorCode = "line_in_kitchen"
 	CodeNeedsApproval        ErrorCode = "needs_approval"
 	CodeTipNeedsApproval     ErrorCode = "tip_needs_approval"
@@ -130,6 +131,7 @@ var orderErrors = []struct {
 	{order.ErrAlreadyOpened, http.StatusConflict, CodeOrderClosed},
 	{order.ErrQtyMismatch, http.StatusConflict, CodeQtyMismatch},
 	{order.ErrModifiersMismatch, http.StatusConflict, CodeModifiersMismatch},
+	{order.ErrLineBelowZero, http.StatusUnprocessableEntity, CodeLineBelowZero},
 	{order.ErrLineInKitchen, http.StatusConflict, CodeLineInKitchen},
 	{order.ErrOrderHeld, http.StatusConflict, CodeOrderHeld},
 	{order.ErrOrderNotHeld, http.StatusConflict, CodeOrderNotHeld},

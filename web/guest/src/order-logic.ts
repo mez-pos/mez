@@ -410,6 +410,7 @@ export function refusalOf(error: unknown): Refusal {
   switch (error.code) {
     case "dish_unavailable":
     case "choices_invalid":
+    case "line_below_zero":
       return { text: error.message, readMenu: true };
     case "no_open_shift":
     case "table_not_ordering":

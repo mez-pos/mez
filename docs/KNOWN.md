@@ -21,10 +21,13 @@
     credited unevenly stays a paisa out until the note that finishes it.
     EC-16 (P3): "Taxable value" on an invoice includes an exempt line's
     value.
-  - **The menu.** EC-3 (P1): a choice priced below zero is taken by the
-    import and the editor, shown on Choices, left out of the till's menu
-    and refused when rung (ADR-257's "noted and not changed", now seen at
-    the till).
+  - **The menu.** EC-3 (P1), a choice priced below zero that could not be
+    sold, is mended (Task 4a, ADR-546): it sells, and a line it would take
+    below zero is refused with words on both sheets. EB-5 (P2) waits on
+    Task 4b: nothing compares a choice with the dishes that offer it, so
+    one that takes a dish below nothing (a -500 removal picked to start)
+    is still saved, and that dish then cannot be added, the sheet saying
+    why.
   - **The data.** EO-1 (P1): an older binary starts on a newer database.
     EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
     advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
@@ -2213,9 +2216,9 @@
   a hostname or public address before ADR-259 keeps it until next edited,
   the send does not re-check the address, and the binary's own folder, such
   as `C:\mez`, is not restricted until phase 12's installer.)
-- **Quality, noted and not changed** (ADR-257): the menu allows a negative
-  modifier price and the projection refuses it, so "no cheese, less 20" can
-  never be rung up; the cash rounding step is validated and stored and never
+- **Quality, noted and not changed** (ADR-257): the menu allowing a
+  negative modifier price the projection refused is mended (ADR-546, Phase
+  20 Task 4a); the cash rounding step is validated and stored and never
   applied; releasing a table closes each order in its own transaction, so a
   failure part way leaves some closed and the tables not cleared; one event
   whose payload the running binary cannot decode (after a downgrade) ends

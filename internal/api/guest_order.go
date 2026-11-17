@@ -199,6 +199,8 @@ func (s *Server) writeGuestOrderError(w http.ResponseWriter, r *http.Request, er
 		refuse(http.StatusConflict, CodeDishUnavailable, dish+" is no longer available. Take it out of your cart to order the rest.")
 	case errors.Is(err, menu.ErrChoices):
 		refuse(http.StatusConflict, CodeChoicesInvalid, "The choices for "+dish+" have changed. Take it out of your cart and add it again.")
+	case errors.Is(err, menu.ErrBelowZero):
+		refuse(http.StatusConflict, CodeLineBelowZero, "The choices for "+dish+" take it below nothing. Take it out of your cart and choose again.")
 	case errors.Is(err, menu.ErrPickQty):
 		refuse(http.StatusBadRequest, CodeInvalidRequest, dish+": the quantity is out of range.")
 	case errors.Is(err, shift.ErrNoOpenShift):

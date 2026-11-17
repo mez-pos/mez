@@ -280,9 +280,8 @@ func TestATillsLineTheMenuRefuses(t *testing.T) {
 			}
 		})
 	}
-	read := r.ok(t, http.MethodGet, "/api/v1/orders/"+id, "")
-	if len(read.Order.Lines) != 0 {
-		t.Errorf("a refused line was added: %+v", read.Order.Lines)
+	if read := r.read(t, id); len(read.Lines) != 0 {
+		t.Errorf("a refused line was added: %+v", read.Lines)
 	}
 
 	// Many of one dish is still fine at a till: the guest's bound of

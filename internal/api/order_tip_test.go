@@ -59,8 +59,8 @@ func TestATipOverTheCeilingNeedsAManagerOverHTTP(t *testing.T) {
 	})
 
 	// Nothing was recorded by any of them.
-	if res := r.ok(t, http.MethodGet, "/api/v1/orders/"+id, ""); len(res.Order.Tenders) != 0 {
-		t.Fatalf("a refused tip left a payment: %+v", res.Order.Tenders)
+	if read := r.read(t, id); len(read.Tenders) != 0 {
+		t.Fatalf("a refused tip left a payment: %+v", read.Tenders)
 	}
 
 	// At the ceiling needs nobody.

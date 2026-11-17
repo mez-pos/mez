@@ -160,6 +160,7 @@ export type ErrorCode =
   | 'guest_session_required'
   | 'dish_unavailable'
   | 'choices_invalid'
+  | 'line_below_zero'
   | 'table_not_ordering'
   | 'requests_waiting'
   | 'request_not_found'

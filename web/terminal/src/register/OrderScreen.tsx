@@ -131,7 +131,7 @@ export function OrderScreen() {
 
   const ringUp = (item: MenuItemResponse, tap: TileTap, qty = 1) => {
     if (!index) return;
-    const modifiers = ringsUpWith(index.groupsFor(item), tap);
+    const modifiers = ringsUpWith(index.groupsFor(item), tap, item.price);
     if (modifiers) ticket.ringUp(addLineFor(item, modifiers, { qty }));
     else setSheet({ kind: "add", item, qty, error: null, busy: false });
   };

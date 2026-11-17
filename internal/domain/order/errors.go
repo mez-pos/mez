@@ -114,6 +114,12 @@ var (
 	// order, add up to more than what they are discounting.
 	ErrDiscountExceedsValue = errors.New("discount exceeds the value it applies to")
 
+	// ErrLineBelowZero means a line's dish and choices come to less than
+	// nothing for one. A choice may take money off ("No fries, less 20");
+	// the line may not go below zero, or it would be a refund nobody
+	// approved (ADR-546).
+	ErrLineBelowZero = errors.New("the choices take the line below zero")
+
 	// ErrOverTender means a tender is larger than the balance due. Change
 	// given for cash is not part of the order, so a tender records only what
 	// settles the bill.

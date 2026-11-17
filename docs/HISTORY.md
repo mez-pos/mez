@@ -8,6 +8,29 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 3 - CGST equals SGST on every credit note**, 2026-11-16
+(ADR-545, EC-2, P1). The credit planner scaled a line's whole tax to the
+credit's share and then split that sum over CGST and SGST: an odd number
+of paise cannot split evenly, so a note's two halves differed by a paisa
+a line, up to three over a bill, on the paper, in the tax register and in
+the Tally file. Now a credit is taxed as the invoice was: each component
+worked out on its own from the same figure (`taxOf`), one rule for units
+and amounts, and the line's tax their sum, so the two are equal by
+construction; what finishes a line still takes exactly what is left, and
+no line is left with more tax than value. A review found that hole in
+the first version (units taxed from the line as invoiced: amount, a unit,
+then the rest could not be credited); mended, with 1,200 seeded mixed
+orders as a test, which also found units on a line credited by amount
+planning a note of nothing (now `over_credit`). A
+note's tax can be a paisa off what the old planner gave for the same
+amount (90.00 of the dosas: 4.28, where it was 4.29 split 2.15 and 2.14).
+Notes already issued stand; the projection did not change. Tests: the
+audit's amounts and every amount of two bills (outside and inside tax,
+two rates, a discount), credits in parts coming to the invoice's
+components exactly, and the register and Tally voucher of a ₹200 note
+(15.25 each, where they read 15.26 and 15.25). `make sim`: the profiles'
+CN-CGST-SGST gone and its known line out.
+
 **Phase 20 Task 2a - A credit refunds its own total**, 2026-11-16
 (ADR-544), the first of Task 2 (EC-1, P1), split in two since only half
 of it changes no tax document. The projection worked the cash rounding

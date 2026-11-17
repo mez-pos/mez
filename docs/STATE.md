@@ -63,37 +63,36 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 3 - CGST equals SGST on every credit note**, 2026-11-16
-(ADR-545, EC-2, P1). The credit planner scaled a line's whole tax to the
-credit's share and then split that sum over CGST and SGST: an odd number
-of paise cannot split evenly, so a note's two halves differed by a paisa
-a line, up to three over a bill, on the paper, in the tax register and in
-the Tally file. Now a credit is taxed as the invoice was: each component
-worked out on its own from the same figure (`taxOf`), one rule for units
-and amounts, and the line's tax their sum, so the two are equal by
-construction; what finishes a line still takes exactly what is left, and
-no line is left with more tax than value. A review found that hole in
-the first version (units taxed from the line as invoiced: amount, a unit,
-then the rest could not be credited); mended, with 1,200 seeded mixed
-orders as a test, which also found units on a line credited by amount
-planning a note of nothing (now `over_credit`). A
-note's tax can be a paisa off what the old planner gave for the same
-amount (90.00 of the dosas: 4.28, where it was 4.29 split 2.15 and 2.14).
-Notes already issued stand; the projection did not change. Tests: the
-audit's amounts and every amount of two bills (outside and inside tax,
-two rates, a discount), credits in parts coming to the invoice's
-components exactly, and the register and Tally voucher of a ₹200 note
-(15.25 each, where they read 15.26 and 15.25). `make sim`: the profiles'
-CN-CGST-SGST gone and its known line out. Before it, **Task 2a**, a
-credit on a bill rounded in cash (ADR-544), now in `HISTORY.md`.
+**Phase 20 Task 4a - A choice below zero sells; a line below zero does
+not**, 2026-11-17 (ADR-546, EC-3, P1), the first of Task 4, split in two
+since the back office's comparison (EB-5, P2) touches every menu write. A
+choice priced below zero ("No fries, -20") was taken by the import and the
+editor and then could not be sold: the menu read left it off the till's and
+the guest's menus, and the projection refused any modifier below zero. Now
+a choice may take money off and a line may not come below zero for one
+(`ErrLineBelowZero`, `line_below_zero`, 422), checked in the projection on
+adding and changing a line and in `menu.Ring` before it, in words; every
+choice is on both menus; both sheets print "-₹20.00" under a choice that
+takes off and keep Add shut, saying why, while the choices come below zero;
+a tile tap whose defaults do opens the sheet. Stored streams project as
+they did (none held one). No tax document changes shape: the line's rate
+folds its choices in, as before. Tests in the domain, the menu, the
+database, the API and the web; two API checks that read nothing now read
+the order. A review's MEDIUM is mended: a line's choices changed after a
+price drop were held to the menu's new price, not the line's own
+(`RingChoices`). `make sim`: S4 rings "No fries" at 200.00, its known line
+out. Walked on the till at 1366 and 1024 and a guest's phone. Before it,
+**Task 3**, CGST equals SGST on every credit note (ADR-545), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 4**: a choice that takes money off (EC-3, EB-5, P1). It
-opens with an ADR: either the projection lets a choice be below zero as
-long as the line is not (recommended, since the import, the editor and
-the hint all promise it), or the editor and the import refuse it; a
-choice already saved below zero handled either way. **Task 2b waits on
+**Phase 20 Task 4b**: the back office compares a choice with the dishes
+that offer it (EB-5, P2; ADR-546, 4): a menu write that leaves a dish that
+can be rung below zero, the least its groups' bounds allow, and could not
+be before, is refused, naming the dish and the choices, checked before and
+after the write in its transaction (`Service.edit`, every menu write goes
+through `db.EditMenu`). Then Task 5. **Task 2b waits on
 the owner's accountant** (ADR-544, 4, has the questions to forward):
 whether the whole of a bill rounded in cash books its round-off back on
 the credit note (recommended) or leaves it with the venue, and whether
@@ -424,4 +423,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 split in two, 4a done, ADR-546; 4b next)

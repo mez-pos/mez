@@ -6,8 +6,6 @@
     { "stage": "venue", "id": "STAFF-DUPNAME", "audit": "EB-4", "task": "29",
       "what": "two active staff may share one name" },
 
-    { "stage": "monday", "id": "NEG-MODIFIER", "audit": "EC-3", "task": "4", "says": "choices_invalid",
-      "what": "a choice priced below zero is accepted, left off the till's menu, and refused when rung" },
     { "stage": "monday", "id": "JOIN-TAKEN", "audit": "EC-10", "task": "21",
       "what": "an order can be opened at a table joined to another party's bill" },
     { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",

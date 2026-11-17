@@ -95,20 +95,32 @@ describe("ringsUpWith", () => {
   const mustChoose = group(1, 1, [false, false]);
   const milk = [{ modifier_id: 10, name: "m0", price: inr(0) }];
 
+  const price = inr(18000);
+
   it("rings up an item with no choices from a tap, and opens the dialog from a hold", () => {
-    expect(ringsUpWith([], "tap")).toEqual([]);
-    expect(ringsUpWith([], "hold")).toBeNull();
+    expect(ringsUpWith([], "tap", price)).toEqual([]);
+    expect(ringsUpWith([], "hold", price)).toBeNull();
   });
 
   it("adds the defaults from a tap, and opens the dialog from a hold (ADR-430)", () => {
-    expect(ringsUpWith([withDefault, optional], "tap")).toEqual(milk);
-    expect(ringsUpWith([withDefault, optional], "hold")).toBeNull();
-    expect(ringsUpWith([optional], "tap")).toEqual([]);
+    expect(ringsUpWith([withDefault, optional], "tap", price)).toEqual(milk);
+    expect(ringsUpWith([withDefault, optional], "hold", price)).toBeNull();
+    expect(ringsUpWith([optional], "tap", price)).toEqual([]);
   });
 
   it("opens the dialog from a tap too when somebody has to choose", () => {
-    expect(ringsUpWith([mustChoose], "tap")).toBeNull();
-    expect(ringsUpWith([mustChoose], "hold")).toBeNull();
+    expect(ringsUpWith([mustChoose], "tap", price)).toBeNull();
+    expect(ringsUpWith([mustChoose], "hold", price)).toBeNull();
+  });
+
+  it("opens the dialog from a tap when the defaults take the dish below nothing (ADR-546)", () => {
+    const off = (minor: number): ModifierGroupResponse => {
+      const g = group(0, 1, [true]);
+      return { ...g, modifiers: g.modifiers.map((m) => ({ ...m, price: inr(minor) })) };
+    };
+    expect(ringsUpWith([off(-2000)], "tap", inr(22000))).toEqual([{ modifier_id: 10, name: "m0", price: inr(-2000) }]);
+    expect(ringsUpWith([off(-22000)], "tap", inr(22000))).toHaveLength(1);
+    expect(ringsUpWith([off(-50000)], "tap", inr(22000))).toBeNull();
   });
 });
 

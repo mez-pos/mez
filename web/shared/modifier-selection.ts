@@ -94,6 +94,21 @@ export function unitPrice(base: Money, modifiers: readonly LineModifier[]): Mone
   return { currency: base.currency, minor: modifiers.reduce((sum, m) => sum + m.price.minor, base.minor) };
 }
 
+/**
+ * Whether these choices take one of the item below nothing (ADR-546). A
+ * choice may take money off ("No fries, less 20"); the line may not come
+ * below zero, so a sheet keeps Add shut and says why. Display only: the
+ * server refuses the same line.
+ */
+export function belowZero(base: Money, modifiers: readonly LineModifier[]): boolean {
+  return unitPrice(base, modifiers).minor < 0;
+}
+
+/** What a sheet says while its choices take the dish below nothing: the server's words for the same refusal. */
+export function belowZeroText(item: string): string {
+  return `These choices take ${item} below nothing. Choose others.`;
+}
+
 /** The whole line as the item modal's button shows it: one of it, times how many. Display only. */
 export function lineTotal(base: Money, modifiers: readonly LineModifier[], qty: number): Money {
   return { currency: base.currency, minor: unitPrice(base, modifiers).minor * qty };

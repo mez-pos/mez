@@ -184,6 +184,14 @@ func TestGuestOrderRefusals(t *testing.T) {
 		}, http.StatusConflict, CodeChoicesInvalid, "The choices for Flat white have changed"},
 		{"too many of one dish", nil, func(o *orderingWorld) *httptest.ResponseRecorder { return o.place("k", 21) },
 			http.StatusBadRequest, CodeInvalidRequest, "Flat white"},
+		// A choice may take money off; one the menu changed to take the dish
+		// below nothing since the phone read it is refused (ADR-546).
+		{"choices that take the dish below nothing", func(t *testing.T, o *orderingWorld) {
+			if _, err := o.db.Writer().ExecContext(context.Background(), `UPDATE modifiers SET price = -1000000 WHERE id = ?`, o.oat); err != nil {
+				t.Fatal(err)
+			}
+		}, func(o *orderingWorld) *httptest.ResponseRecorder { return o.place("k", 1) },
+			http.StatusConflict, CodeLineBelowZero, "The choices for Flat white take it below nothing"},
 		{"a ticket on hold", func(t *testing.T, o *orderingWorld) {
 			if _, err := o.orders.Hold(context.Background(), svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}, o.seat(t).OrderID); err != nil {
 				t.Fatal(err)

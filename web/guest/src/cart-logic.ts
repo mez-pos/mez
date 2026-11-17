@@ -8,7 +8,7 @@
 // units throughout, never a float.
 
 import type { GuestItemResponse, GuestMenuResponse, LineModifier, Money } from "../../shared/api-types";
-import { firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
+import { belowZero, firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
 
 /** The most of one line. More than any table orders of one dish, and a bound on what a stored cart can claim. */
 export const MAX_QTY = 20;
@@ -161,6 +161,9 @@ function price(look: MenuLookup, line: CartLine): PricedLine | null {
   if (firstUnmet(groups, selection) !== null) return null;
 
   const modifiers = toModifiers(groups, selection);
+  // A menu change that took these choices below nothing (ADR-546): no longer
+  // orderable as chosen, so out, as a choice no longer offered is.
+  if (belowZero(item.price, modifiers)) return null;
   const unit = unitPrice(item.price, modifiers);
   return {
     key: lineKey(line),

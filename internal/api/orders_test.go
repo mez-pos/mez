@@ -148,6 +148,21 @@ func (r *register) ok(t *testing.T, method, path, body string) commandResponse {
 	return res
 }
 
+// read is the order as a GET answers it: the order itself, where a command
+// answers it inside its envelope (so ok's Order is empty for a GET).
+func (r *register) read(t *testing.T, id string) orderResponse {
+	t.Helper()
+	rec := send(r.handler, http.MethodGet, "/api/v1/orders/"+id, "", r.asStaff(r.staffToken))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("reading order %s: %d %s", id, rec.Code, rec.Body)
+	}
+	var out orderResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.ID != id {
+		t.Fatalf("reading order %s: %v: %s", id, err, rec.Body)
+	}
+	return out
+}
+
 // override is a manager's authorisation, as a request body fragment.
 func (r *register) override() string {
 	return `"authorised_by":"stf_PRIYA001","pin":"` + r.ownerPIN + `"`

@@ -431,11 +431,9 @@ func (s *Server) priceChoices(r *http.Request, orderID, lineID int64, to []order
 	if err != nil {
 		return nil, fmt.Errorf("reading the menu: %w", err)
 	}
-	rung, err := onSale(m, itemID).Ring(menu.Pick{ItemID: itemID, ModifierIDs: modifierIDs(to), Qty: 1}, s.now())
-	if err != nil {
-		return nil, err
-	}
-	return rung.Modifiers, nil
+	// The choices only: the line keeps the price it was rung at, and the
+	// projection holds it to that, not the menu's now (ADR-546).
+	return onSale(m, itemID).RingChoices(menu.Pick{ItemID: itemID, ModifierIDs: modifierIDs(to), Qty: 1}, s.now())
 }
 
 // lineItem is the menu item a line was rung from.
@@ -494,6 +492,9 @@ func (s *Server) writePickError(w http.ResponseWriter, r *http.Request, err erro
 	case errors.Is(err, menu.ErrChoices):
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeChoicesInvalid,
 			"The choices for "+item+" do not match the menu. Reload the menu and choose again.", field)
+	case errors.Is(err, menu.ErrBelowZero):
+		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeLineBelowZero,
+			"These choices take "+item+" below nothing. Choose others.", field)
 	default:
 		writeFieldError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, pick.Error(), field)
 	}

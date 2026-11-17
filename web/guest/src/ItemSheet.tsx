@@ -5,7 +5,18 @@
 
 import { useState } from "react";
 import type { GuestItemResponse, GuestMenuResponse, ModifierGroupResponse, Money } from "../../shared/api-types";
-import { firstUnmet, groupHint, groupState, initialSelection, lineTotal, toggle, toModifiers, type Selection } from "../../shared/modifier-selection";
+import {
+  belowZero,
+  belowZeroText,
+  firstUnmet,
+  groupHint,
+  groupState,
+  initialSelection,
+  lineTotal,
+  toggle,
+  toModifiers,
+  type Selection,
+} from "../../shared/modifier-selection";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
@@ -61,6 +72,9 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
 
   const modifiers = toModifiers(groups, selection);
   const unmet = firstUnmet(groups, selection);
+  // A choice may take money off; choices that take the dish below nothing
+  // cannot be ordered, and the sheet says so before the server does (ADR-546).
+  const below = unmet === null && belowZero(item.price, modifiers);
   const add = () => {
     onAdd({ item_id: item.id, modifier_ids: modifiers.map((m) => m.modifier_id), qty });
     onClose();
@@ -71,14 +85,23 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
   ) : notOrdering !== null ? (
     <p className="py-2 text-center text-base font-semibold text-fg-2">{notOrdering}</p>
   ) : (
-    <div className="flex min-w-0 items-center gap-3">
-      <Qty value={qty} onChange={setQty} bounds={{ min: 1, max: MAX_QTY }} label={item.name} />
-      <Button variant="primary" className="min-w-0 flex-1" disabled={unmet !== null} onClick={add}>
-        {/* "Add", as on the card: the cart's words, not the order's, and short
-            enough to sit beside the count on a 360 phone. A group with a long
-            name ends in an ellipsis rather than push the count off (GST-12, GST-13). */}
-        <span className="min-w-0 truncate">{unmet ? `Choose ${unmet.name.toLowerCase()}` : `Add · ${formatMoney(lineTotal(item.price, modifiers, qty))}`}</span>
-      </Button>
+    <div className="flex min-w-0 flex-col gap-2">
+      {below && (
+        <p className="text-sm text-danger" role="status">
+          {belowZeroText(item.name)}
+        </p>
+      )}
+      <div className="flex min-w-0 items-center gap-3">
+        <Qty value={qty} onChange={setQty} bounds={{ min: 1, max: MAX_QTY }} label={item.name} />
+        <Button variant="primary" className="min-w-0 flex-1" disabled={unmet !== null || below} onClick={add}>
+          {/* "Add", as on the card: the cart's words, not the order's, and short
+              enough to sit beside the count on a 360 phone. A group with a long
+              name ends in an ellipsis rather than push the count off (GST-12, GST-13). */}
+          <span className="min-w-0 truncate">
+            {unmet ? `Choose ${unmet.name.toLowerCase()}` : below ? "Choose others" : `Add · ${formatMoney(lineTotal(item.price, modifiers, qty))}`}
+          </span>
+        </Button>
+      </div>
     </div>
   );
 

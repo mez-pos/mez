@@ -22,6 +22,8 @@ const words: Partial<Record<ErrorCode, string>> = {
   line_not_found: "That line isn't on this order.",
   line_not_active: "That line has been voided or comped.",
   modifiers_mismatch: "This line was changed on another screen. Close this and look again.",
+  // A choice may take money off; the line may not come below zero (EC-3, ADR-546).
+  line_below_zero: "These choices take the dish below nothing. Choose others.",
   qty_mismatch: "This line was changed on another screen. Look again and retry.",
   line_in_kitchen: "This has gone to the kitchen. Void it and add it again.",
   needs_approval: "This needs a manager now. Use Void.",

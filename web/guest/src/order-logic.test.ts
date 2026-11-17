@@ -360,6 +360,9 @@ describe("refusalOf", () => {
       readMenu: true,
     });
     expect(refusalOf(new ApiError("choices_invalid", "The choices for Latte have changed.", 409)).readMenu).toBe(true);
+    // A menu change took the choices below nothing since the phone read it (ADR-546).
+    const below = "The choices for Latte take it below nothing. Take it out of your cart and choose again.";
+    expect(refusalOf(new ApiError("line_below_zero", below, 409))).toEqual({ text: below, readMenu: true });
     expect(refusalOf(new ApiError("no_open_shift", "Ordering is closed right now. Ask a member of staff.", 409))).toEqual({
       text: "Ordering is closed right now. Ask a member of staff.",
       readMenu: false,
