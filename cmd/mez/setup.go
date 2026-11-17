@@ -121,7 +121,7 @@ func runSetup(args []string, stdout io.Writer) error {
 		return fmt.Errorf("creating data directory %s: %w", cfg.DataDir, err)
 	}
 	restrict(log, "data directory", cfg.DataDir)
-	database, err := db.Open(ctx, db.Options{Path: filepath.Join(cfg.DataDir, db.FileName), Log: log})
+	database, err := db.Open(ctx, db.Options{Path: filepath.Join(cfg.DataDir, db.FileName), Log: log, Release: buildInfo().Version})
 	if err != nil {
 		return err
 	}

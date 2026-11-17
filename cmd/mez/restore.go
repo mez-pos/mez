@@ -138,6 +138,10 @@ func runRestore(args []string, stdout io.Writer) error {
 	}
 
 	if err := summarise(ctx, stdout, dbPath); err != nil {
+		var newer *db.NewerError
+		if errors.As(err, &newer) {
+			return newerRestored(dbPath, newer)
+		}
 		return fmt.Errorf("restore: the database was restored to %s, and could not be opened to say what is in it: %w", dbPath, err)
 	}
 
@@ -263,6 +267,22 @@ func listGenerations(ctx context.Context, stdout io.Writer, from backup.Config) 
 	return nil
 }
 
+// newerRestored is a backup a newer mez made, restored and then refused
+// by this one (ADR-552). The restore stands: the database is the venue's,
+// as it was backed up, and the mez it names opens it.
+func newerRestored(dbPath string, e *db.NewerError) error {
+	by, install := "a newer mez", "the newest mez"
+	if e.By != "" {
+		by, install = "mez "+e.By, "mez "+e.By+" or newer"
+	}
+	this := "this mez"
+	if e.This != "" {
+		this = "this mez (" + e.This + ")"
+	}
+	return fmt.Errorf("restore: the backup was made by %s, and %s is older and would misread it, so it has not opened it. "+
+		"The database is restored to %s as it was backed up: install %s, then start mez", by, this, dbPath, install)
+}
+
 // localTime is a time for a person at this machine. A zero time is not
 // known.
 func localTime(at time.Time) string {
@@ -277,7 +297,7 @@ func localTime(at time.Time) string {
 // owner to see it is their venue and how recent.
 func summarise(ctx context.Context, stdout io.Writer, dbPath string) error {
 	log := quietLog()
-	database, err := db.Open(ctx, db.Options{Path: dbPath, Log: log})
+	database, err := db.Open(ctx, db.Options{Path: dbPath, Log: log, Release: buildInfo().Version})
 	if err != nil {
 		return err
 	}

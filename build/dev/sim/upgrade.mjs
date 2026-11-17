@@ -88,6 +88,13 @@ const logText = (file, offset) => (fs.existsSync(file) ? fs.readFileSync(file, "
 const logSince = (file, offset) => logText(file, offset).split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 const rawTail = (file, offset, n = 5) => logText(file, offset).split("\n").map((l) => l.trim()).filter(Boolean).slice(-n).map((l) => l.slice(0, 300)).join(" | ");
 const logSize = (file) => logText(file, 0).length;
+// refusal is the error of the last "startup failed" line since offset, the
+// whole of it (the server writes that line as text, not JSON), or null.
+const refusal = (file, offset) => {
+  const line = logText(file, offset).split("\n").filter((l) => l.includes('msg="startup failed"')).pop();
+  const m = line && /error="((?:[^"\\]|\\.)*)"/.exec(line);
+  return m ? m[1].replace(/\\(.)/g, "$1") : null;
+};
 const said = (lines) => lines.filter((l) => l.level !== "DEBUG").slice(-4).map((l) => [l.msg, l.version !== undefined && `version ${l.version}`, l.err || l.error].filter(Boolean).join(", ")).join(" / ");
 
 // upgrade makes the venue in root (a new folder), runs the upgrade from the
@@ -273,7 +280,10 @@ export async function upgrade({ root, from, bin }) {
     }
     const zdiff = changed(before.z1, after.z1);
     if (zdiff.length) finding("Z-CHANGED", "P0", `the Z-report of the shift closed before the upgrade reads differently after it: ${zdiff.join("; ")}`);
-    checkZ(after.z1, ctx.books.shifts[0], "the Z-report of the shift closed before the upgrade, read by this build");
+    // A report the old build issued before ADR-549 has no parts, and keeps
+    // its one figure; one that had them is held to them.
+    const partsBefore = Boolean((before.z1.report || before.z1).balance?.parts);
+    checkZ(after.z1, ctx.books.shifts[0], "the Z-report of the shift closed before the upgrade, read by this build", { before: !partsBefore });
     for (const st of ctx.stations) {
       const key = (t) => `${t.order_id}#${t.ticket_seq}`;
       const was = new Map(before.boards[st].map((t) => [key(t), t])), is = new Map(after.boards[st].map((t) => [key(t), t]));
@@ -340,9 +350,10 @@ export async function upgrade({ root, from, bin }) {
   // ---- The way back. The old build on the data this build migrated, as an
   // owner whose upgrade went badly runs the old installer again: a release
   // made before Task 8 serves, and nothing can change that now, so it is
-  // said, not found. Then what Task 8 can change: this build on a database
-  // a newer build migrated, a version past every migration it carries. It
-  // should refuse, in words; until Task 8 it serves (EO-1).
+  // said, not found. Then what Task 8 changed: this build on a database a
+  // newer build migrated, a version past every migration it carries, with
+  // that build's release recorded beside it. It refuses, in words naming
+  // the release (EO-1, ADR-552).
   const goBack = async () => {
     let offset = logSize(serverLog);
     try {
@@ -353,18 +364,21 @@ export async function upgrade({ root, from, bin }) {
       note(`${ctx.from} refused the database this build migrated (exit ${e.exited}): ${rawTail(serverLog, offset)}`);
     } finally { await stop(); }
 
-    const newer = ctx.migrated.to + 1;
-    pretendNewer(dataDir, newer);
-    note(`the version table given a row ${newer}, as a newer build's migration would leave it`);
+    const newer = ctx.migrated.to + 1, release = "v9.9.9-sim";
+    const named = pretendNewer(dataDir, newer, release);
+    note(`the version table given a row ${newer}${named ? `, ${release} recorded beside it,` : ""} as a newer build's migration would leave it`);
     offset = logSize(serverLog);
     try {
       await run(bin, "sim");
       finding("OLD-ON-NEW", "P1", `this build, whose newest migration is ${ctx.migrated.to}, started on a database at version ${newer}, as a newer build leaves it, and served; it said: ${said(logSince(serverLog, offset))}`);
     } catch (e) {
       if (e.exited === undefined) throw e;
-      const words = rawTail(serverLog, offset);
+      const words = refusal(serverLog, offset) ?? rawTail(serverLog, offset);
       if (/panic|goroutine \d+/.test(logText(serverLog, offset))) finding("NEWER-CRASH", "P1", `this build crashed on a database at version ${newer}, rather than refuse it in words: ${words}`);
-      else note(`this build refused a database at version ${newer} (exit ${e.exited}): ${words}`);
+      else {
+        note(`this build refused a database at version ${newer} (exit ${e.exited}): ${words}`);
+        if (named && !words.includes(release)) finding("NEWER-WORDS", "P2", `this build refused a database at version ${newer} without naming ${release}, the release recorded as having upgraded it: ${words}`);
+      }
     } finally { await stop(); }
   };
 

@@ -78,6 +78,12 @@ type Options struct {
 	// itself: the backup (ADR-276). When it is, Close leaves the log
 	// alone. Nil is nobody.
 	LogKeptBy func() bool
+
+	// Release is the mez this binary is, as its health check reports it
+	// ("v0.3.0"). Migrate records it beside the version it leaves the
+	// database at, and names it when it refuses a newer one (ADR-552).
+	// Empty records nothing: a test, or a copy only read.
+	Release string
 }
 
 // DB owns the connections to one SQLite database, and the goroutine that
@@ -102,6 +108,9 @@ type DB struct {
 	proberDone chan struct{}
 
 	logKeptBy func() bool
+
+	// release is Options.Release.
+	release string
 
 	closeOnce sync.Once
 	closeErr  error
@@ -169,6 +178,7 @@ func Open(ctx context.Context, opts Options) (*DB, error) {
 		log:        opts.Log.With("db_path", opts.Path),
 		proberDone: make(chan struct{}),
 		logKeptBy:  opts.LogKeptBy,
+		release:    opts.Release,
 	}
 
 	// Answer once before returning, so the first request to /api/v1/health

@@ -156,6 +156,12 @@ test("checkZ finds each line of a Z-report the ledger does not have", () => {
   delete bare.report.balance.parts;
   const noParts = newFindings(() => assert.equal(checkZ(bare, ledger(), "Z"), false));
   assert.ok(noParts.some((f) => f.id === "Z-PARTS"), JSON.stringify(noParts));
+  // Unless an older build issued it, before the parts were counted
+  // (ADR-549): its one figure stands. Parts it does have are still held.
+  assert.deepEqual(newFindings(() => assert.equal(checkZ(bare, ledger(), "Z", { before: true }), true)), []);
+  const before = z();
+  r(before).balance.parts.other.minor += 1;
+  found(newFindings(() => checkZ(before, ledger(), "Z", { before: true })), "the balance's parts against its difference", "parts on a report from before");
   // A range report has no shift and so no drawer, and is not faulted for it.
   const range = z();
   delete range.drawer;

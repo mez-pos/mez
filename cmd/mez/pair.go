@@ -85,7 +85,7 @@ func runPair(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	database, err := db.Open(ctx, db.Options{Path: path, Log: log})
+	database, err := db.Open(ctx, db.Options{Path: path, Log: log, Release: buildInfo().Version})
 	if err != nil {
 		return err
 	}

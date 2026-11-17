@@ -191,6 +191,7 @@ export type ErrorCode =
   | 'recover_held'
   | 'recover_under_way'
   | 'recover_backup_failed'
+  | 'recover_newer_backup'
   | 'recover_nothing'
   | 'bill_claimed'
   | 'bill_moved'

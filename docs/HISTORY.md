@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 7a - The accountant's files read as an accountant reads
+them**, 2026-11-17 (ADR-551, EC-14; EC-16 asked). The day's sales file
+named who opened a bill by staff number, and the tax register and the
+Tally file listed the documents bill by bill, so a bill opened first and
+paid last came first and a credit note stood among the invoices. Now the
+sales file names each person (as the Z-report reads them; "Staff 9" where
+the venue has no name), and the register and the Tally file list the
+invoices, then the credit notes, each in number order as a person reads a
+number (`inNumberOrder`: digits by value, so an unpadded series and a new
+financial year come in order). The sales file stays by bill, its moves
+with their bills. `make sim` checks both on every shift, and the build
+before raises each. Task 7b, an invoice's "Taxable value" with an exempt
+line in it, waits on the owner's accountant (ADR-551, 4, has the
+questions); the invoice is as it was until then.
+
 **Phase 20 Task 6b - The shift's sales file adds up to its payments**,
 2026-11-17 (ADR-550, EC-6's rest); Task 6 is done. The day's sales file
 is a row per invoice or credit note, whose payment columns say what a

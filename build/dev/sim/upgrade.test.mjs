@@ -204,8 +204,19 @@ test("a database pretended newer reads at that version, from a copy", { skip }, 
   const s = await sampleDb();
   try {
     assert.equal(versionOf(s.file), 71);
-    pretendNewer(path.dirname(s.file), 72);
+    assert.equal(pretendNewer(path.dirname(s.file), 72, "v9.9.9"), false, "no releases table, so none recorded");
     assert.equal(versionOf(s.file), 72);
     assert.equal(checkFile(s.file).version, 72);
+  } finally { s.done(); }
+});
+
+test("a database pretended newer records the newer release where it keeps them", { skip }, async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const s = await sampleDb((db) => db.exec("CREATE TABLE schema_releases (version INTEGER PRIMARY KEY, release TEXT NOT NULL)"));
+  try {
+    assert.equal(pretendNewer(path.dirname(s.file), 73, "v9.9.9"), true);
+    const db = new DatabaseSync(s.file);
+    try { assert.deepEqual(db.prepare("SELECT version, release FROM schema_releases").all().map((r) => [r.version, r.release]), [[73, "v9.9.9"]]); } finally { db.close(); }
+    assert.equal(versionOf(s.file), 73);
   } finally { s.done(); }
 });

@@ -172,11 +172,19 @@ export function versionOf(file) {
 
 // pretendNewer gives dataDir's database a version past every migration
 // this build carries, as a newer build's would be, by a row in goose's own
-// table: what the audit did by hand to show EO-1. The server must be stopped.
-export function pretendNewer(dataDir, version) {
+// table: what the audit did by hand to show EO-1. Given a release, it is
+// recorded beside the version as that build would record itself (ADR-552),
+// where the database has the table; it returns whether it was. The server
+// must be stopped.
+export function pretendNewer(dataDir, version, release) {
   if (!sqlite) throw new Error(sqliteMissing);
   const db = new sqlite.DatabaseSync(path.join(dataDir, DB_FILE));
-  try { db.prepare("INSERT INTO goose_db_version (version_id, is_applied) VALUES (?, 1)").run(version); } finally { db.close(); }
+  try {
+    db.prepare("INSERT INTO goose_db_version (version_id, is_applied) VALUES (?, 1)").run(version);
+    if (!release || !db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'schema_releases'").all().length) return false;
+    db.prepare("INSERT INTO schema_releases (version, release) VALUES (?, ?)").run(version, release);
+    return true;
+  } finally { db.close(); }
 }
 
 // holdDatabase checks dataDir's database (its server stopped) and raises

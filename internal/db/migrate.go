@@ -35,15 +35,24 @@ const gooseDialect = "sqlite3"
 //
 // It uses the writer, which is a single connection, so migrations serialise
 // against everything else by construction.
+//
+// A database past the newest migration this binary carries is refused, a
+// *NewerError, before anything is applied or written (EO-1, ADR-552): a
+// newer mez migrated it, and this one would misread what that one wrote.
+// goose alone calls such a database current and carries on. Every way in
+// (the server, setup, pair, restore, the mirror) comes through here.
 func (d *DB) Migrate(ctx context.Context) error {
 	provider, err := d.migrationProvider()
 	if err != nil {
 		return err
 	}
 
-	before, err := provider.GetDBVersion(ctx)
+	before, newest, err := provider.GetVersions(ctx)
 	if err != nil {
 		return fmt.Errorf("db: reading the schema version: %w", err)
+	}
+	if before > newest {
+		return d.refuseNewer(ctx, before, newest)
 	}
 
 	results, err := provider.Up(ctx)
@@ -55,6 +64,7 @@ func (d *DB) Migrate(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("db: reading the schema version: %w", err)
 	}
+	d.recordRelease(ctx, after)
 
 	// One line either way. "Already at version 3" is the line an operator
 	// needs when they are looking at a machine that will not start, and its

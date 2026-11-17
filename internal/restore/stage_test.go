@@ -137,3 +137,39 @@ func TestNotRunning(t *testing.T) {
 		t.Errorf("under a server that is writing: %v, want ErrStillRunning", err)
 	}
 }
+
+// TestABackupANewerMezWroteIsNotStaged: the staged file is read as it lies
+// and refused before its venue is looked for, as the start that adopted it
+// would refuse it (ADR-552), naming the release that wrote it.
+func TestABackupANewerMezWroteIsNotStaged(t *testing.T) {
+	ctx := context.Background()
+	path := emptyDatabase(t, t.TempDir())
+	newest, err := db.NewestMigration()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, err := db.Open(ctx, db.Options{Path: path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		"INSERT INTO goose_db_version (version_id, is_applied) VALUES (?1, 1)",
+		"INSERT INTO schema_releases (version, release) VALUES (?1, 'v9.9.9')",
+	} {
+		if _, err := d.Writer().ExecContext(ctx, q, newest+1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.Close(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = venueIn(ctx, path, "ven_A1B2C3D4")
+	var newer *db.NewerError
+	if !errors.As(err, &newer) || newer.By != "v9.9.9" || newer.Version != newest+1 {
+		t.Fatalf("venueIn: %v; want a *db.NewerError naming v9.9.9 at %d", err, newest+1)
+	}
+	if errors.Is(err, ErrNoVenueInBackup) {
+		t.Error("a newer backup was read for its venue before it was refused")
+	}
+}

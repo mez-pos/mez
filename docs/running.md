@@ -398,6 +398,19 @@ it can write, with `-data-dir`.
 the keys the server knows. It refuses to start rather than ignore the line,
 because a setting that is silently dropped is a change you believe you made.
 
+**`this venue's data was upgraded by mez v0.3.0, and this mez (v0.2.1) is
+older`.** An older mez was started on data a newer one has already
+upgraded, as happens when an upgrade went badly and the older installer
+was run again. It refuses rather than misread the bills the newer one
+wrote, and changes nothing (ADR-552). To carry on, install the release it
+names, or a newer one: it opens the data as it was left. To go back to the
+older version, put back the copy of the data directory taken before the
+upgrade ([`deploy.md`](deploy.md#upgrading), step 1); what was sold since
+is only in the newer data, and is lost. Where it says "a newer mez", the
+release that upgraded it is not recorded: install the newest. A mez from before this
+check (v0.2.0-beta.4 and older) does not check, starts on such data and
+misreads it: never run one on data a newer mez has opened.
+
 **`timezone "...": unknown timezone`.** Use an IANA name such as
 `Asia/Kolkata` or `Europe/Lisbon`, not an abbreviation like `IST`.
 

@@ -61,6 +61,19 @@ request during service, because sqlc reads the migrations as its schema.
   sequential, not timestamped: one line of history, so the number is also the
   order it ran in. They are embedded, and the server applies them on every
   startup; `make migrate` is only for migrating a database without starting one.
+- **A mez refuses a database past its newest migration** (ADR-552), so a
+  change that an older mez would misread with no schema change of its own
+  (a new field on an event, a rule an event is read by, a value an event
+  may now carry that it could not before) brings a **marker migration**: a
+  file of comments naming the change, from `make migrate-new`. An older mez
+  then refuses the database it leaves rather than misread it.
+  `TestAChangeAnOlderMezMisreadsIsMarked` fails when
+  `order.ProjectionVersion` moves, until whoever moved it has written the
+  decision in its `decided` table. No test sees a change that leaves the
+  projection's version alone (a new event type, a value an event may now
+  carry): ask the question of every change to what an event holds.
+  `schema_releases` is read by older binaries to name the newer one: no
+  migration changes it.
 - **Declare the type you want in Go.** SQLite ignores the declared type beyond
   affinity, but sqlc and the driver both read it, so it is the contract:
   `TIMESTAMP` gives `time.Time`, `BOOLEAN` gives `bool`, `INTEGER` gives

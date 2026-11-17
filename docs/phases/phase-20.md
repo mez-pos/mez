@@ -283,7 +283,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### The data survives
 
-- [ ] **Task 8 - An old binary refuses a newer database (EO-1, P1).** At
+- [x] **Task 8 - An old binary refuses a newer database (EO-1, P1).** At
   start, a database whose version is above the newest migration the binary
   carries is refused in a sentence an owner can act on. Test with a
   doctored version table. Mind events whose meaning changed with no
@@ -291,6 +291,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   (Task 4a, ADR-546) or a cash rule (Task 5, ADR-548) on a database at the
   same version, so the guard compares those too (a marker migration with
   each such change, or the newest event format the database holds).
+  Done 2026-11-17 (ADR-552): `Migrate` refuses a database past the newest
+  migration before anything is written, naming the release that upgraded
+  it (recorded beside each version since 00072); the wizard's recovery
+  refuses a newer backup before staging it, and `mez restore` says which
+  mez opens one. A change an older mez would misread brings a marker
+  migration, 00072 marking ADR-546 and ADR-548, and a test fails when the
+  projection's version moves until the decision is written. `make
+  sim-upgrade` refuses its newer database in those words; OLD-ON-NEW is
+  out of the known list.
 - [ ] **Task 9 - A copy before migrating, and words when one fails (EO-2,
   P1).** Before any migration is applied to a database that has a venue,
   the database is copied beside itself (named by version and date; the

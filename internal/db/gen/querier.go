@@ -524,6 +524,10 @@ type Querier interface {
 	// Only those that arrived one way: the venue's attempts and the ones from
 	// away are counted apart (ADR-314).
 	RecentStaffVerdicts(ctx context.Context, arg RecentStaffVerdictsParams) ([]RecentStaffVerdictsRow, error)
+	// Which mez brought the database to each schema version (ADR-552).
+	// The first release to reach a version is kept: it is the oldest that
+	// reads the database, so the one a refusal names.
+	RecordSchemaRelease(ctx context.Context, arg RecordSchemaReleaseParams) error
 	// Staff sessions and sign-in attempts. internal/auth is the only caller.
 	RecordSignInAttempt(ctx context.Context, arg RecordSignInAttemptParams) error
 	// The hard lock (ADR-260). A lockout is recorded at the wrong PIN that locks
@@ -572,6 +576,7 @@ type Querier interface {
 	RolesForVenue(ctx context.Context, venueID int64) ([]Role, error)
 	SaveIdempotencyKey(ctx context.Context, arg SaveIdempotencyKeyParams) error
 	SaveOrderSnapshot(ctx context.Context, arg SaveOrderSnapshotParams) error
+	SchemaReleaseAt(ctx context.Context, version int64) (string, error)
 	// Puts a paid order to collect on its ticket, with the code it is called
 	// out by (ADR-249). Only one still waiting, with no table, can be sent, so
 	// of two settles at once one writes nothing.

@@ -390,3 +390,32 @@ func TestRestoreFromASavedBackupFile(t *testing.T) {
 		t.Errorf("no database restored: %v", err)
 	}
 }
+
+// TestARestoreANewerMezMadeSaysWhichToInstall: a backup a newer mez made
+// is restored, and refused as it is opened (ADR-552). The words say the
+// restore stands, where, and which mez opens it.
+func TestARestoreANewerMezMadeSaysWhichToInstall(t *testing.T) {
+	tests := []struct {
+		name string
+		e    db.NewerError
+		says []string
+	}{
+		{"named", db.NewerError{Version: 80, Newest: 72, By: "v0.4.0", This: "v0.2.1"}, []string{
+			"the backup was made by mez v0.4.0, and this mez (v0.2.1) is older and would misread it, so it has not opened it",
+			`restored to C:\ProgramData\mez\mez.db as it was backed up: install mez v0.4.0 or newer, then start mez`,
+		}},
+		{"not said which", db.NewerError{Version: 80, Newest: 72}, []string{
+			"the backup was made by a newer mez, and this mez is older", "install the newest mez, then start mez",
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := newerRestored(`C:\ProgramData\mez\mez.db`, &tt.e)
+			for _, s := range tt.says {
+				if !strings.Contains(err.Error(), s) {
+					t.Errorf("it says %q; want %q", err, s)
+				}
+			}
+		})
+	}
+}

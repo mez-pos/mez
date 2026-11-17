@@ -306,6 +306,10 @@ func (s *source) open(ctx context.Context, generation backup.Generation) (_ *mir
 	// last thing written to the copy: who is let in is kept beside it
 	// (ADR-327).
 	if err := c.database.Migrate(ctx); err != nil {
+		var newer *db.NewerError
+		if errors.As(err, &newer) {
+			return nil, newerBackup(newer)
+		}
 		return nil, fmt.Errorf("mirror: the copy could not be read by this version of mez: %w", err)
 	}
 	venues, err := c.database.Queries().ListVenues(ctx)
@@ -700,4 +704,17 @@ func server(database *db.DB, s *source, venue gen.Venue, photosDir string, info 
 		// copy, and the codes they scan lead to the venue, not here.
 	)
 	return srv, nil
+}
+
+// newerBackup is a backup a newer mez wrote, refused as the venue's own
+// database is (ADR-552), in words for someone reading a backup: there is
+// no copy to put back, only a newer mez to read it with.
+func newerBackup(e *db.NewerError) error {
+	with := "the newest mez"
+	by := "a newer mez"
+	if e.By != "" {
+		by, with = "mez "+e.By, "mez "+e.By+" or newer"
+	}
+	return fmt.Errorf("mirror: this backup is of a database upgraded by %s (schema version %d), and this mez reads up to version %d: read it with %s",
+		by, e.Version, e.Newest, with)
 }

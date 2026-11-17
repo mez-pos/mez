@@ -31,8 +31,6 @@
       "what": "a new VAT or US venue has no tax class, and a dish cannot be saved without one" },
 
     { "stage": "upgrade", "id": "NO-COPY", "audit": "EO-2", "task": "9",
-      "what": "no copy of the database is taken before migrations run" },
-    { "stage": "upgrade", "id": "OLD-ON-NEW", "audit": "EO-1", "task": "8",
-      "what": "mez starts and serves on a database a newer build migrated, a version past its own newest" }
+      "what": "no copy of the database is taken before migrations run" }
   ]
 }

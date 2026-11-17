@@ -159,7 +159,7 @@ var errorCodes = []ErrorCode{
 	CodeNoPrinterSearch, CodeSetupLocked, CodeSetupNotHere, CodeNoVenue, CodeAlreadySetUp, CodeInvalidSetup, CodeSetupNoCode,
 	CodeRecoverPhoneInvalid, CodeRecoverPhoneRefused, CodeRecoverCodeInvalid, CodeRecoverCodeRefused, CodeRecoverSignedOut,
 	CodeRecoverVenueNotFound, CodeRecoverNoBackup, CodeRecoverBackupGone, CodeRecoverRefused, CodeRecoverAwaitingLink, CodeRecoverHeld, CodeRecoverUnderWay,
-	CodeRecoverBackupFailed, CodeRecoverNothing,
+	CodeRecoverBackupFailed, CodeRecoverNewerBackup, CodeRecoverNothing,
 	CodeBillClaimed, CodeBillMoved, CodeReceiptNotFound, CodeNoPublicURL, CodeNoPickupCode, CodePickupCodeUnknown, CodePickupOff,
 }
 

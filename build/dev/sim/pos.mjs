@@ -281,7 +281,10 @@ export class Ledger {
 }
 
 // Compare a Z-report (or a range report's totals) with the ledger.
-export function checkZ(z, L, where) {
+// A report issued before the parts were counted (opts.before, a shift an
+// older build closed) keeps its one figure and has no parts (ADR-549); one
+// that has them is held to them all the same.
+export function checkZ(z, L, where, opts = {}) {
   const r = z.report || z; const s = L.sales; let ok = true;
   const c = (a, b, text, sev = "P0") => { if (a !== b) { ok = false; finding("Z", sev, `${where}: ${text}: report ${a}, the simulation's own count ${b}`); } };
   c(r.sales.bills, s.bills, "bills");
@@ -307,7 +310,7 @@ export function checkZ(z, L, where) {
   // Where payments and sales differ (EC-6, ADR-549): the parts make the
   // difference to the paisa, and their rounding is the simulation's own.
   const bal = r.balance, parts = bal && bal.parts;
-  if (!parts) { ok = false; finding("Z-PARTS", "P1", `${where}: the balance does not say where its difference came from`); }
+  if (!parts) { if (!opts.before) { ok = false; finding("Z-PARTS", "P1", `${where}: the balance does not say where its difference came from`); } }
   else {
     c(M(parts.rounding) + M(parts.taken_on_open) - M(parts.taken_earlier) + M(parts.other), M(bal.difference), "the balance's parts against its difference");
     c(M(parts.rounding), L.rounding, "cash rounding", "P1");

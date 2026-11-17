@@ -346,6 +346,9 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		Log:  log,
 		// The log is the backup's to fold in while one runs.
 		LogKeptBy: backups.Running,
+		// Recorded beside the schema, and named to an older mez that
+		// refuses it (ADR-552).
+		Release: buildInfo().Version,
 	})
 	if err != nil {
 		return err

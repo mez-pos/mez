@@ -31,10 +31,12 @@
     (Task 4b, ADR-547); a dish saved that way before stays on the menu,
     unsellable with the sheet's reason, until its choice or price is
     changed.
-  - **The data.** EO-1 (P1): an older binary starts on a newer database;
-    since Tasks 4a and 5 it also misreads orders whose events gained
-    meaning with no migration (a choice below zero, a cash rule), which
-    Task 8's guard is told to see.
+  - **The data.** EO-1 (P1), an older binary starting on a newer
+    database, is mended for every release from Task 8 on (ADR-552): it
+    refuses, naming the release to run. v0.2.0-beta.4 and older do not
+    check, serve on a newer database and misread an order with a choice
+    below zero or a cash rule; `deploy.md` and `running.md` say never to
+    run one on data a newer mez has opened.
     EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
     advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
     directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.

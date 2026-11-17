@@ -16,6 +16,7 @@ import (
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/cloud"
+	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/restore"
 	"github.com/mez-pos/mez/internal/service/cloudrecover"
 )
@@ -296,6 +297,8 @@ func TestRecoveryRefusalsAreInAnOwnersWords(t *testing.T) {
 		{"a computer that has its venue", cloudrecover.ErrAlreadySetUp, http.StatusConflict, CodeAlreadySetUp, "", "already has a venue"},
 		{"a venue made while it came down", fmt.Errorf("%w: %w", restore.ErrVenueThere, underneath), http.StatusConflict, CodeAlreadySetUp, "", "already has a venue"},
 		{"one already under way", cloudrecover.ErrUnderWay, http.StatusConflict, CodeRecoverUnderWay, "", "Wait"},
+		{"a backup a newer mez wrote", fmt.Errorf("restore: %w", &db.NewerError{Version: 80, Newest: 72, By: "v0.4.0"}), http.StatusConflict, CodeRecoverNewerBackup, "", "Install mez v0.4.0 or newer on this computer"},
+		{"a backup a newer mez wrote, not said which", fmt.Errorf("restore: %w", &db.NewerError{Version: 80, Newest: 72}), http.StatusConflict, CodeRecoverNewerBackup, "", "Install the newest mez on this computer, then bring the venue back again. Nothing here was changed."},
 		{"a backup of another venue", fmt.Errorf("restore: %w", restore.ErrWrongVenue), http.StatusBadGateway, CodeRecoverBackupFailed, "", "Nothing here was changed"},
 		{"a bucket that stopped answering", context.DeadlineExceeded, http.StatusBadGateway, CodeRecoverBackupFailed, "", "try again"},
 		{"anything else", underneath, http.StatusBadGateway, CodeRecoverBackupFailed, "", "Nothing here was changed"},

@@ -166,6 +166,14 @@ func venueIn(ctx context.Context, staged, wantID string) (string, error) {
 	}
 	defer probe.Close()
 
+	// A backup a newer mez wrote is refused before it is staged, as the
+	// database would be at the start that adopts it (ADR-552): the owner
+	// is told to restore it with that mez, and this computer is left as it
+	// was rather than holding a venue it will not start on.
+	if err := db.Newer(ctx, probe); err != nil {
+		return "", fmt.Errorf("restore: %w", err)
+	}
+
 	rows, err := probe.QueryContext(ctx, "SELECT public_id, name FROM venues ORDER BY id")
 	if err != nil {
 		return "", fmt.Errorf("restore: the restored database cannot be read: %w", err)

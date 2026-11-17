@@ -11,6 +11,7 @@ import (
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/cloud"
+	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/restore"
 	"github.com/mez-pos/mez/internal/service/cloudrecover"
 )
@@ -83,6 +84,10 @@ const (
 	// CodeRecoverBackupFailed is a backup that could not be brought down
 	// or was not what it should be. Nothing on this computer was changed.
 	CodeRecoverBackupFailed ErrorCode = "recover_backup_failed"
+	// CodeRecoverNewerBackup is a backup a newer mez wrote than the one on
+	// this computer, which would misread it (ADR-552). Nothing on this
+	// computer was changed.
+	CodeRecoverNewerBackup ErrorCode = "recover_newer_backup"
 	// CodeRecoverNothing is an outcome asked for with no claim, a wrong
 	// one, or one that has run out.
 	CodeRecoverNothing ErrorCode = "recover_nothing"
@@ -433,6 +438,8 @@ func (s *Server) recoverError(w http.ResponseWriter, r *http.Request, what strin
 	case errors.Is(err, cloudrecover.ErrUnderWay):
 		writeError(w, s.log, http.StatusConflict, CodeRecoverUnderWay,
 			"A venue is already being brought back on this computer. Wait for it to finish.")
+	case errors.As(err, new(*db.NewerError)):
+		writeError(w, s.log, http.StatusConflict, CodeRecoverNewerBackup, newerBackupMessage(err))
 	case !restoring:
 		// Nothing was being brought down: this is a fault of this
 		// computer's own, and is said as any other is.
@@ -444,4 +451,17 @@ func (s *Server) recoverError(w http.ResponseWriter, r *http.Request, what strin
 		writeError(w, s.log, http.StatusBadGateway, CodeRecoverBackupFailed,
 			"The venue's backup could not be brought down to this computer. Nothing here was changed. Check the internet and try again.")
 	}
+}
+
+// newerBackupMessage is a venue's backup that a newer mez wrote, in words
+// for the owner at the wizard: which mez to install here first.
+func newerBackupMessage(err error) string {
+	var newer *db.NewerError
+	errors.As(err, &newer)
+	install := "the newest mez"
+	if newer.By != "" {
+		install = "mez " + newer.By + " or newer"
+	}
+	return "This venue's backup was made by a newer mez than the one on this computer, which would misread it. " +
+		"Install " + install + " on this computer, then bring the venue back again. Nothing here was changed."
 }

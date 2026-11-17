@@ -391,6 +391,11 @@ type Role struct {
 	CreatedAt   time.Time
 }
 
+type SchemaRelease struct {
+	Version int64
+	Release string
+}
+
 type Setting struct {
 	VenueID   int64
 	Key       string

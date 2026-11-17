@@ -94,10 +94,14 @@ nothing and is found (`NOT-UPGRADE`): it would test only a restart.
 **The way back**, last: the old binary on the data this build migrated, as
 an owner whose upgrade went badly runs the old installer again. A release
 made before Task 8 serves on it, and nothing can change that now, so the
-run says what it did and finds nothing. Then what Task 8 can change: the
-version table is given a row one past this build's newest migration, as a
-newer build's would leave it, and this build is started on it. It should
-refuse in words (EO-1, `OLD-ON-NEW` until then; a crash is `NEWER-CRASH`).
+run says what it did and finds nothing. Then what Task 8 changed: the
+version table is given a row one past this build's newest migration, with
+a release recorded beside it, as a newer build's would leave it, and this
+build is started on it. It refuses in words naming that release (EO-1,
+ADR-552): serving is `OLD-ON-NEW`, a crash `NEWER-CRASH`, and a refusal
+that does not name the release `NEWER-WORDS`. A Z-report the old build
+closed before ADR-549 has no parts to its difference, and is not faulted
+for it.
 
 A few seconds. **Not in `make sim`**: a clone has no old binary; take one
 from a release's downloads, or `make dist` on an old tag. A release's

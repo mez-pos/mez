@@ -20,8 +20,9 @@ import (
 )
 
 // backedUp is the venue seed makes, backed up by the venue's own backup
-// into a folder: what a mirror is opened on.
-func backedUp(t *testing.T) backup.Config {
+// into a folder: what a mirror is opened on. Each then is done to the
+// database before it is backed up.
+func backedUp(t *testing.T, then ...func(*testing.T, *db.DB)) backup.Config {
 	t.Helper()
 	ctx := context.Background()
 	dataDir := t.TempDir()
@@ -34,6 +35,9 @@ func backedUp(t *testing.T) backup.Config {
 		t.Fatal(err)
 	}
 	seed(t, d)
+	for _, f := range then {
+		f(t, d)
+	}
 	to := backup.Config{Kind: backup.KindFolder, Folder: filepath.Join(t.TempDir(), "backups")}
 	photos := filepath.Join(dataDir, "photos")
 	if err := os.MkdirAll(photos, 0o750); err != nil {
@@ -160,9 +164,31 @@ func TestAMirrorIsOpenedServedAndPutAway(t *testing.T) {
 	}
 }
 
+// upgradedBy leaves the database as mez release would, one migration past
+// this build's newest (ADR-552).
+func upgradedBy(release string) func(*testing.T, *db.DB) {
+	return func(t *testing.T, d *db.DB) {
+		t.Helper()
+		ctx := context.Background()
+		version, err := d.Version(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, q := range []string{
+			"INSERT INTO goose_db_version (version_id, is_applied) VALUES (?1, 1)",
+			"INSERT INTO schema_releases (version, release) VALUES (?1, ?2)",
+		} {
+			if _, err := d.Writer().ExecContext(ctx, q, version+1, release); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
 func TestOpenRefuses(t *testing.T) {
 	ctx := context.Background()
 	to := backedUp(t)
+	newer := backedUp(t, upgradedBy("v9.9.9"))
 	empty := backup.Config{Kind: backup.KindFolder, Folder: t.TempDir()}
 	tests := []struct {
 		name string
@@ -174,6 +200,8 @@ func TestOpenRefuses(t *testing.T) {
 		{"a folder with no backup in it", OpenOptions{From: empty, StateDir: t.TempDir()}, backup.ErrNothingToRestore, ""},
 		{"a backup of another venue than expected", OpenOptions{From: to, StateDir: t.TempDir(), Venue: "ven_SOMEONE1"}, nil, "ven_SOMEONE1 was expected"},
 		{"a backup named and not there", OpenOptions{From: to, StateDir: t.TempDir(), Generation: "20260101T000000Z-nothere"}, backup.ErrNothingToRestore, ""},
+		{"a backup a newer mez wrote", OpenOptions{From: newer, StateDir: t.TempDir()}, nil, "upgraded by mez v9.9.9 (schema version "},
+		{"a backup a newer mez wrote, and how to read it", OpenOptions{From: newer, StateDir: t.TempDir()}, nil, "read it with mez v9.9.9 or newer"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

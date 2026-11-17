@@ -1352,9 +1352,10 @@ again.
 
 1. Take a backup: check **Settings**, **Backup** says Backing up and press
    **Back up now**, or copy the data directory by hand as above. Migrations
-   only go forward, and an older mez is
-   not built to run on a database a newer one has migrated, so the backup is
-   how you go back.
+   only go forward, and an older mez refuses a database a newer one has
+   migrated, naming the release to run instead (ADR-552; v0.2.0-beta.4 and
+   older do not check, and must never be run on it), so the backup is how
+   you go back.
 2. Put the new mez in place. Migrations apply by themselves when it starts.
    - **Windows, installed:** run the newer installer over the old one. It
      stops the service, replaces `mez.exe` and starts it again.
