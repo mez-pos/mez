@@ -89,6 +89,40 @@ func (s *Server) mountBackupSettings(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/settings/backup", s.methodNotAllowed)
 	handle("POST /api/v1/settings/backup/now", s.backUpNow)
 	mux.HandleFunc("/api/v1/settings/backup/now", s.methodNotAllowed)
+	// What no backup holds, for every signed-in device: the till's close
+	// of day names it to whoever closes, who may not read the settings
+	// above (ADR-557). It says nothing of where the backup goes.
+	mux.Handle("GET /api/v1/backup/risk", s.requireDevice(s.requireStaff(http.HandlerFunc(s.readBackupRisk))))
+	mux.HandleFunc("/api/v1/backup/risk", s.methodNotAllowed)
+}
+
+// backupRiskResponse is what no backup holds (ADR-557): the trading days
+// with a bill opened or changed, and the invoices issued, since
+// last_whole_at, when a backup last had everything (absent if none ever
+// has, as far as this computer knows). Both are 0 while state is "ok".
+type backupRiskResponse struct {
+	State          backup.State `json:"state"`
+	LastWholeAt    *time.Time   `json:"last_whole_at,omitempty"`
+	DaysAtRisk     int64        `json:"days_at_risk"`
+	InvoicesAtRisk int64        `json:"invoices_at_risk"`
+}
+
+func (s *Server) readBackupRisk(w http.ResponseWriter, r *http.Request) {
+	risk, err := s.settings.BackupRisk(r.Context(), Meta(r).VenueID)
+	if errors.Is(err, settings.ErrNoBackups) {
+		writeError(w, s.log, http.StatusNotFound, CodeBackupUnavailable, "This server has no backup.")
+		return
+	}
+	if err != nil {
+		s.writeSettingsError(w, r, err)
+		return
+	}
+	out := backupRiskResponse{State: risk.State, DaysAtRisk: risk.Days, InvoicesAtRisk: risk.Invoices}
+	if !risk.LastWhole.At.IsZero() {
+		at := risk.LastWhole.At.UTC()
+		out.LastWholeAt = &at
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }
 
 func (s *Server) readBackup(w http.ResponseWriter, r *http.Request) {

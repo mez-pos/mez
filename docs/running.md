@@ -229,8 +229,10 @@ Inside it: `mez.db` (with `mez.db-wal` and `mez.db-shm` while it runs),
 has the directory while one does and is empty when none does; leave it
 where it is. With a backup turned on there is
 also `backup.json`, which says where it goes and may hold a bucket's
-secret, and Litestream's working files, whose names begin
-`.mez.db-litestream`; leave both alone. [`deploy.md`](deploy.md#backups)
+secret, Litestream's working files, whose names begin
+`.mez.db-litestream`, and `backup-whole.json`, when a backup last had
+everything, which the days of sales at risk are counted from (ADR-557);
+leave them alone. [`deploy.md`](deploy.md#backups)
 says how to turn the backup on, what it covers, and how to get a venue
 back with `mez restore`.
 

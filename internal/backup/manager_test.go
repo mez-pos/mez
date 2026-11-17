@@ -23,12 +23,25 @@ type managed struct {
 
 func newManaged(t *testing.T, v venue, live bool) managed {
 	t.Helper()
+	return newManagedWith(t, v, live, 0)
+}
+
+// newManagedEvery is a managed venue whose last whole copy is written down
+// every turn of every.
+func newManagedEvery(t *testing.T, v venue, every time.Duration) managed {
+	t.Helper()
+	return newManagedWith(t, v, false, every)
+}
+
+func newManagedWith(t *testing.T, v venue, live bool, wholeEvery time.Duration) managed {
+	t.Helper()
 	ctx := context.Background()
 	manager, err := backup.NewManager(backup.ManagerOptions{
 		DataDir: v.dataDir, DBPath: v.dbPath(), PhotosDir: v.photosDir(), Log: testLog(t),
 		// Looked at often, so that a test of what the looking finds is
 		// not a test of waiting fifteen seconds.
 		ProbeEvery: 100 * time.Millisecond,
+		WholeEvery: wholeEvery,
 	})
 	if err != nil {
 		t.Fatalf("NewManager: %v", err)

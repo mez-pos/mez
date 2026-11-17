@@ -38,6 +38,7 @@ type Settings interface {
 	Backup(ctx context.Context) (settings.Backup, error)
 	UpdateBackup(ctx context.Context, in settings.BackupInput) (settings.Backup, error)
 	BackUpNow(ctx context.Context) (settings.Backup, error)
+	BackupRisk(ctx context.Context, venueID int64) (settings.BackupRisk, error)
 }
 
 // WithSettings mounts the venue settings (phase 10, Task 6a). Reading them

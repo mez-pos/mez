@@ -63,29 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 11 - One server to a data directory**, 2026-11-17
-(ADR-556, EO-5). A second server on a venue's data, by hand beside the
-service or on another port as `running.md` used to advise, is refused
-before it touches the log, the database or the port, in words naming the
-one that holds it (process, release, what started it, when, where it
-serves) and how to stop that one. The lock is the operating system's, on
-`mez.lock` in the data directory (`internal/dirlock`), so it goes with a
-crashed or killed process; the server holds it for the life of the
-process, through a start again, and `mez restore` and `mez go-back` hold
-it while they work. A link at its name is refused, root's lock is given
-to the directory's owner, a disk with no locks says so. `running.md`'s
-advice for a port in use is rewritten. Tested on Windows and Linux;
-`make sim-upgrade` starts a second server beside the first and finds
-`TWO-SERVERS` without the lock. Before it, **Task 10**, thirteen
-advisories cleared (ADR-555), now in `HISTORY.md`.
+**Phase 20 Task 12a - The line, and the risk in days**, 2026-11-18
+(ADR-557, EO-3; Task 12 is split in three). The ADR draws the line:
+nothing waits on a backup (no sale, close or start); the wizard asks
+once, with a skip that says what it means (12b); the dashboard and the
+sidebar warn in days and cannot be dismissed, and the till's close of
+day names it once (12c). The server now counts it: when a backup last
+had everything is written to `backup-whole.json` every five minutes and
+at a stop, so a restart with the USB stick out still knows it, and
+`GET /api/v1/backup/risk` gives any signed-in device the state, that
+time, and the trading days with a bill opened or changed and the
+invoices issued since (none while the backup is well). It says nothing
+of where the backup goes. Before it, **Task 11**, one server to a data
+directory (ADR-556), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 12a**: the line, and the risk in days (EO-3; Task 12 is
-split in three, 12a to 12c). The ADR for what is asked, what is warned
-and that nothing is blocked; the server keeps when the backup last had
-everything across a restart, and counts the trading days of sales since,
-for every signed-in device to read. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 12b**: the wizard's backup step (EO-3, ADR-557). After
+the printer step: the places a backup can go, found by the server (a USB
+stick, another disk; the data directory's own disk said to be no copy
+of it), a folder typed, the test write and a first copy; Skip says what
+stays on this computer alone. `docs/design/screens/setup-wizard.md`. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
@@ -420,4 +418,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b next)

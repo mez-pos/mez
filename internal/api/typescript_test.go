@@ -359,7 +359,7 @@ func generate() (*ts.Generator, error) {
 		guestTableResponse{}, guestPickupResponse{}, guestMenuResponse{}, guestOrderRequest{}, guestRoundResponse{}, guestBillResponse{}, guestPaidResponse{}, guestChargeResponse{}, guestShareRequest{}, guestReceiptResponse{}, resolveChargeRequest{}, tableCodesResponse{}, tableCodeQRResponse{}, tableCodeSheetResponse{}, pickupCodeQRResponse{},
 		paymentSettingsRequest{}, paymentSettingsResponse{},
 		tillSettingsRequest{}, tillSettingsResponse{},
-		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{},
+		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{}, backupRiskResponse{},
 		cloudPairRequest{}, cloudPairResponse{}, cloudSessionResponse{},
 		recoverStartRequest{}, recoverStartResponse{}, recoverVerifyRequest{}, recoverVerifyResponse{}, recoverVenue{},
 		recoverRestoreRequest{}, recoverRestoreResponse{}, recoverOutcomeRequest{}, recoverOutcomeResponse{},

@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 11 - One server to a data directory**, 2026-11-17
+(ADR-556, EO-5). A second server on a venue's data, by hand beside the
+service or on another port as `running.md` used to advise, is refused
+before it touches the log, the database or the port, in words naming the
+one that holds it (process, release, what started it, when, where it
+serves) and how to stop that one. The lock is the operating system's, on
+`mez.lock` in the data directory (`internal/dirlock`), so it goes with a
+crashed or killed process; the server holds it for the life of the
+process, through a start again, and `mez restore` and `mez go-back` hold
+it while they work. A link at its name is refused, root's lock is given
+to the directory's owner, a disk with no locks says so. `running.md`'s
+advice for a port in use is rewritten. Tested on Windows and Linux;
+`make sim-upgrade` starts a second server beside the first and finds
+`TWO-SERVERS` without the lock.
+
 **Phase 20 Task 10 - Thirteen advisories**, 2026-11-17 (ADR-555, EO-4).
 `govulncheck` found 13 advisories the code reaches: twelve in the
 standard library at go1.26.8 (an HTTP/1 server crash among them) and in

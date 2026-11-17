@@ -18,6 +18,9 @@ type Backups interface {
 	RestartNeeded() bool
 	Set(ctx context.Context, cfg backup.Config) (restartNeeded bool, err error)
 	BackUpNow(ctx context.Context) error
+	// LastWhole is the last time any destination had everything, kept
+	// across a restart (ADR-557).
+	LastWhole() backup.Whole
 }
 
 // ErrNoBackups means this server was built without a backup to set.

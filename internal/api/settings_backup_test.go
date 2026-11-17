@@ -88,6 +88,31 @@ func TestBackupSettingsOverHTTP(t *testing.T) {
 		t.Errorf("last_synced_at is in %s, want UTC", out.Status.LastSyncedAt.Location())
 	}
 
+	// What no backup holds, for the cashier closing the day, who may not
+	// read the settings above (ADR-557): nothing, with it well.
+	t.Run("the risk, for any signed-in device", func(t *testing.T) {
+		cashier := w.asStaff(w.signInAs(t, "stf_ASHA0001", "2468").Token)
+		if rec := send(w.handler, http.MethodGet, at, "", cashier); rec.Code != http.StatusForbidden {
+			t.Fatalf("the cashier reading the backup's settings: %d, want them kept from a cashier", rec.Code)
+		}
+		rec := send(w.handler, http.MethodGet, "/api/v1/backup/risk", "", cashier)
+		var risk backupRiskResponse
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &risk) != nil {
+			t.Fatalf("the cashier reading the risk: %d %s", rec.Code, rec.Body)
+		}
+		if risk.State != backup.StateOK || risk.DaysAtRisk != 0 || risk.InvoicesAtRisk != 0 || risk.LastWholeAt == nil || risk.LastWholeAt.Location().String() != "UTC" {
+			t.Errorf("the risk with the backup well: %+v", risk)
+		}
+		for _, word := range []string{"folder", "bucket", "destination", folder} {
+			if strings.Contains(rec.Body.String(), word) {
+				t.Errorf("the risk says %q, which is the settings' to say: %s", word, rec.Body)
+			}
+		}
+		if rec := send(w.handler, http.MethodGet, "/api/v1/backup/risk", "", nil); rec.Code != http.StatusUnauthorized {
+			t.Errorf("the risk with no device: %d, want 401", rec.Code)
+		}
+	})
+
 	t.Run("refusals", func(t *testing.T) {
 		blocked := filepath.Join(t.TempDir(), "blocked")
 		if err := os.WriteFile(blocked, []byte("not a folder"), 0o600); err != nil {
@@ -176,6 +201,7 @@ func (f *fakeBackups) SyncInterval() time.Duration {
 func (f *fakeBackups) BackUpNow(context.Context) error {
 	return nil
 }
+func (f *fakeBackups) LastWhole() backup.Whole { return backup.Whole{} }
 func (f *fakeBackups) Set(_ context.Context, cfg backup.Config) (bool, error) {
 	if err := cfg.Validate(os.TempDir()); err != nil {
 		return false, err

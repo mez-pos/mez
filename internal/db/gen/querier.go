@@ -328,6 +328,8 @@ type Querier interface {
 	InvoiceSeriesCount(ctx context.Context, venueID int64) (int64, error)
 	InvoiceSeriesLastSeq(ctx context.Context, arg InvoiceSeriesLastSeqParams) (int64, error)
 	InvoicesForVenue(ctx context.Context, venueID int64) ([]InvoicesForVenueRow, error)
+	// The invoices issued after since.
+	InvoicesIssuedSince(ctx context.Context, arg InvoicesIssuedSinceParams) (int64, error)
 	// Every item's category, retired ones included: a report names what was
 	// sold, even if it is off the menu now.
 	ItemCategoriesForVenue(ctx context.Context, venueID int64) ([]ItemCategoriesForVenueRow, error)
@@ -754,6 +756,12 @@ type Querier interface {
 	TaxClassesForVenue(ctx context.Context, venueID int64) ([]TaxClassesForVenueRow, error)
 	TipPool(ctx context.Context, shiftID int64) (TipPool, error)
 	TouchDevice(ctx context.Context, arg TouchDeviceParams) error
+	// What no backup holds, counted from the last time one had everything
+	// (ADR-557).
+	// The trading days with a bill opened or changed after since. A bill from
+	// before bills kept their trading day (migration 00059) counts by its
+	// date.
+	TradingDaysChangedSince(ctx context.Context, arg TradingDaysChangedSinceParams) (int64, error)
 	// The ticket open at a table, its own or one it is joined to, the oldest if
 	// there is more than one: where a guest's round goes.
 	UnclosedOrderAtTable(ctx context.Context, arg UnclosedOrderAtTableParams) (int64, error)

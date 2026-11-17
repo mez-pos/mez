@@ -365,11 +365,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   backup's settings; the wizard's step needs the places a backup can go,
   found by the server; and each of the three screens is walked at its
   sizes.
-  - [ ] **12a - The line, and the risk in days.** The ADR: what is asked,
+  - [x] **12a - The line, and the risk in days.** The ADR: what is asked,
     what is warned, and that nothing is blocked. The server keeps when
     the backup last had everything, across a restart and for the
     destination it was, and counts the trading days of sales since (all
     of them where none has), for every signed-in device to read.
+    Done 2026-11-18 (ADR-557): `backup-whole.json`, written every five
+    minutes and at a stop; `GET /api/v1/backup/risk`, the days with a
+    bill opened or changed and the invoices issued since, for any
+    signed-in device and the back office from away.
   - [ ] **12b - The wizard's backup step.** After the printer step: the
     places a backup can go, found by the server (a USB stick, another
     disk; the data directory's own disk said to be no copy of it), a

@@ -120,9 +120,11 @@ var remoteRoutes = map[string]struct{}{
 	// Settings: all of them can be read. The receipt, the venue's name and
 	// address, the rules and tax can be changed. Where the money goes
 	// (payments), where the backup goes and how invoices are numbered are
-	// changed at the venue.
+	// changed at the venue. What no backup holds is read as the backup is
+	// (ADR-557).
 	"GET /api/v1/settings":                           {},
 	"GET /api/v1/settings/backup":                    {},
+	"GET /api/v1/backup/risk":                        {},
 	"GET /api/v1/settings/numbering":                 {},
 	"POST /api/v1/settings/numbering/preview":        {},
 	"GET /api/v1/settings/payments":                  {},

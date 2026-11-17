@@ -33,6 +33,9 @@ type ManagerOptions struct {
 	// for the requests of is not sent to as fast as one's own (ADR-315).
 	// Zero from it is no floor.
 	SyncFloor func(Config) time.Duration
+	// WholeEvery is how often the last whole copy is written down. Zero
+	// is every five minutes.
+	WholeEvery time.Duration
 }
 
 // Manager is the venue's backup for as long as the server runs: the
@@ -68,6 +71,14 @@ type Manager struct {
 	engine         *Engine
 	started        bool
 	closed         bool
+	// whole is the last whole copy written down (WholeFile), and noting
+	// is held while it is, so two writers cannot leave the older on disk.
+	whole  Whole
+	noting sync.Mutex
+	// stopNoting ends the turn that writes it down, and noted is closed
+	// once it has.
+	stopNoting context.CancelFunc
+	noted      chan struct{}
 }
 
 // NewManager reads the destination kept in the data directory. It starts
@@ -84,7 +95,13 @@ func NewManager(opts ManagerOptions) (*Manager, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Manager{opts: opts, swapsLive: runtime.GOOS == "windows", saved: cfg, running: cfg, saving: make(chan struct{}, 1)}, nil
+	// A record that cannot be read costs a count of days, not the start:
+	// said, and taken as never.
+	whole, err := loadWhole(opts.DataDir)
+	if err != nil {
+		opts.Log.Warn("could not read when the backup last had everything; every day is counted as at risk until it has again", "error", err)
+	}
+	return &Manager{opts: opts, swapsLive: runtime.GOOS == "windows", saved: cfg, running: cfg, saving: make(chan struct{}, 1), whole: whole}, nil
 }
 
 // Start begins backing up to the saved destination. Call it once the
@@ -96,11 +113,21 @@ func (m *Manager) Start(ctx context.Context) error {
 	if m.started {
 		return errors.New("backup: already started")
 	}
+	if m.closed {
+		return ErrStopping
+	}
 	engine, err := m.startEngine(ctx, m.saved)
 	if err != nil {
 		return err
 	}
 	m.engine, m.running, m.started = engine, m.saved, true
+	every := m.opts.WholeEvery
+	if every <= 0 {
+		every = wholeEvery
+	}
+	noting, stop := context.WithCancel(context.Background())
+	m.stopNoting, m.noted = stop, make(chan struct{})
+	go m.keepNoting(noting, every, m.noted)
 	return nil
 }
 
@@ -287,10 +314,12 @@ func (m *Manager) Set(ctx context.Context, cfg Config) (restartNeeded bool, err 
 
 	// Stop the old before starting the new: two Litestreams on one
 	// database would each believe the log was theirs. The old one's last
-	// act is to copy what it has, so the destination being left is whole.
+	// act is to copy what it has, so the destination being left is whole,
+	// and that is written down before it is let go.
 	if err := old.Close(ctx); err != nil {
 		return false, fmt.Errorf("backup: stopping the old backup: %w", err)
 	}
+	m.noteWhole()
 	engine, err := m.startEngine(ctx, cfg)
 	if err != nil {
 		// Validated and checked, so not expected. The venue is left with
@@ -324,7 +353,21 @@ func (m *Manager) Close(ctx context.Context) error {
 	if m.lock(ctx) {
 		defer m.unlock()
 	}
-	return m.current().Close(ctx)
+	m.mu.RLock()
+	stop, noted := m.stopNoting, m.noted
+	m.mu.RUnlock()
+	if stop != nil {
+		stop()
+		select {
+		case <-noted:
+		case <-ctx.Done():
+		}
+	}
+	// Written down on the way out, after the last copy, which the close
+	// makes: a stop between two turns loses nothing of it.
+	err := m.current().Close(ctx)
+	m.noteWhole()
+	return err
 }
 
 // lock takes the manager's turn, or gives up when ctx does.

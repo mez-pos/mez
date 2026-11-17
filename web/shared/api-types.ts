@@ -1405,6 +1405,13 @@ export interface BackupStatus {
   sync_interval_seconds?: number;
 }
 
+export interface BackupRiskResponse {
+  state: BackupState;
+  last_whole_at?: string;
+  days_at_risk: number;
+  invoices_at_risk: number;
+}
+
 export interface CloudPairRequest {
   code: string;
 }
