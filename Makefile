@@ -53,7 +53,7 @@ space := $(empty) $(empty)
 TAGS  := $(subst $(space),$(comma),$(strip $(FRONTEND_TAG) $(APP_TAG)))
 
 .DEFAULT_GOAL := check
-.PHONY: check fmt fmt-web vet test typecheck build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
+.PHONY: check fmt fmt-web vet test typecheck vuln build build-web sim-build sim sim-upgrade sim-upgrade-from run dev generate migrate migrate-new clean dist installer android help
 
 ## check: fmt, vet, test, typecheck and build. The gate. CI runs this.
 check: fmt vet test typecheck build
@@ -101,6 +101,25 @@ else
 	@# The simulation's own checks: a wrong one passes everything.
 	@node --test --test-reporter=dot build/dev/sim/*.test.mjs && echo "  sim   ok (the simulation's checks)"
 endif
+
+## vuln:      govulncheck over every package, as built for each system and
+##            architecture a release is (make dist's): fails on an advisory
+##            the code can reach (EO-4, ADR-555). Its database is online, so
+##            it is not part of check; CI runs it on every push and every
+##            week. The scanner is pinned and installed to bin/.
+GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.9.0
+VULN_TARGETS := windows/amd64 linux/amd64 linux/arm64 darwin/arm64
+vuln:
+	@GOBIN="$(CURDIR)/bin" go install $(GOVULNCHECK)
+	@for t in $(VULN_TARGETS); do \
+		if out=$$(GOOS=$${t%/*} GOARCH=$${t#*/} ./bin/govulncheck ./... 2>&1); then \
+			echo "  vuln  $$t ok"; \
+		else \
+			echo "$$out"; \
+			echo "  vuln  $$t: govulncheck failed, on an advisory the code can reach or on reaching its database (above)"; \
+			exit 1; \
+		fi; \
+	done
 
 ## build: compile the server, and the optional relay, to bin/
 build:

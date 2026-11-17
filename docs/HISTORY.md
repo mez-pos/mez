@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 9b - Going back in one command**, 2026-11-17 (ADR-554);
+Task 9 is done. `mez go-back` puts the copy from before an upgrade back
+in place of the venue's database (`-list` shows the copies, `-copy`
+names one; the default is the one an unfinished upgrade began from, else
+the newest this mez reads). It checks everything before anything moves:
+mez not running, the log folded in, the copy written beside the database
+and read back there, sound, at the version its name says, the same
+venue. Then the upgraded database is kept under a second name and the
+copy replaces it in one rename, so a power cut leaves one or the other.
+Copies of later versions go with the set-aside database, and it says
+which invoices and credit notes the copy will number again (ADR-342).
+The failure's words, the refusal and Going back name it. `make
+sim-upgrade` goes back with it, and each old release serves on the copy
+with what it held as the upgrade began.
+
 **Phase 20 Task 9a - A copy before every upgrade, and words when one
 fails**, 2026-11-17 (ADR-553, EO-2). Before a migration is applied to a
 database with a venue, mez copies it beside itself

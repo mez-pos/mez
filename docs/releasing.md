@@ -155,7 +155,7 @@ The rules (ADR-410):
 
 | Job | Makes |
 |---|---|
-| make check | Nothing. It runs `make build-web` and `make check`, and stops the release if either fails. |
+| make check | Nothing. It runs `make build-web`, `make check` and `make vuln`, and stops the release if any fails: `make vuln` is a Go advisory the code can reach, on any system a release is built for (ADR-555). |
 | tablet app | `make android-release`: the Android app, signed with the key above, for the binaries and the image to carry (ADR-421). Nothing without the key. |
 | binaries | `make dist`: Windows, Linux amd64 and arm64, macOS arm64, each carrying the tablet app when there is one |
 | Windows installer | `mez_<version>_windows_amd64_setup.exe`, on a Windows runner with Inno Setup |

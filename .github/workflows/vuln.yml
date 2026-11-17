@@ -1,0 +1,39 @@
+name: govulncheck
+
+# The Go advisories the code can reach (EO-4, ADR-555): on every push and
+# pull request, and every week, since an advisory published after the last
+# push is one the code reaches all the same. A failure is fixed by raising
+# the toolchain line in go.mod or the module the advisory names.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A second push makes the first run pointless; a push does not cancel the
+# weekly run, which is the one that finds what is new.
+concurrency:
+  group: vuln-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vuln:
+    name: make vuln
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          # The toolchain go.mod names, so the standard library checked is
+          # the one a release is built with.
+          go-version-file: go.mod
+          check-latest: true
+
+      - run: make vuln

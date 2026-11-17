@@ -184,6 +184,17 @@ Two things it needs from you:
 
 ## Dependencies
 
+**Advisories.** `make vuln` runs `govulncheck` (pinned in the Makefile) over
+every package as built for each system and architecture a release is
+(`make dist`'s), and fails on an
+advisory the code can reach. CI runs it on every push and every Monday, and
+a release does not go out with one (ADR-555). It needs the advisory
+database online, so `make check` stays without it. A finding is mended by
+raising the `toolchain` line in `go.mod` to the patch release that fixes it
+(`go mod edit -toolchain=go1.26.11`), or the module it names (`go get
+golang.org/x/net@v0.62.0`), then `go mod tidy`; the module's `go` line
+follows whatever the modules ask for.
+
 Adding a Go dependency requires a line in `DECISIONS.md`. The bar is high — every
 dependency is a thing a cafe owner's antivirus might flag and a thing you must
 maintain. Prefer stdlib. Current allowed set:

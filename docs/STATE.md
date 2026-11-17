@@ -63,28 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 9b - Going back in one command**, 2026-11-17 (ADR-554);
-Task 9 is done. `mez go-back` puts the copy from before an upgrade back
-in place of the venue's database (`-list` shows the copies, `-copy`
-names one; the default is the one an unfinished upgrade began from, else
-the newest this mez reads). It checks everything before anything moves:
-mez not running, the log folded in, the copy written beside the database
-and read back there, sound, at the version its name says, the same
-venue. Then the upgraded database is kept under a second name and the
-copy replaces it in one rename, so a power cut leaves one or the other.
-Copies of later versions go with the set-aside database, and it says
-which invoices and credit notes the copy will number again (ADR-342).
-The failure's words, the refusal and Going back name it. `make
-sim-upgrade` goes back with it, and each old release serves on the copy
-with what it held as the upgrade began. Before it, **Task 9a**, a copy
-before every upgrade (ADR-553), now in `HISTORY.md`.
+**Phase 20 Task 10 - Thirteen advisories**, 2026-11-17 (ADR-555, EO-4).
+`govulncheck` found 13 advisories the code reaches: twelve in the
+standard library at go1.26.8 (an HTTP/1 server crash among them) and in
+`golang.org/x/net` v0.55.0 (a panic parsing a DNS record, reachable from
+the mDNS announcer on the cafe's Wi-Fi). The toolchain is go1.26.11, the
+current patch release of 1.26, and x/net v0.62.0, which raises the
+module's `go` line to 1.26 and the other x modules with it; Litestream
+stays at v0.5.15. `make vuln` runs a pinned govulncheck for each system
+and architecture a release is built for, and is clean (one advisory in
+x/crypto's openpgp, which mez never imports); on the old go.mod it fails
+with the 13. CI runs it
+on every push and pull request and every Monday, and a release does not
+go out without it. `make check`, `make sim` and `make sim-upgrade` from
+both releases pass on the new toolchain. Before it, **Task 9b**, going
+back in one command (ADR-554), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 10**: thirteen advisories (EO-4, P1). The toolchain to
-the current patch release, `golang.org/x/net` to its fix, `govulncheck`
-clean, and `govulncheck` in `make check` or CI so it cannot rot again.
-Tests on Windows before and after (Litestream stays at v0.5.15). **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 11**: one server to a data directory (EO-5). A lock held
+for the life of the process; a second start says who holds it.
+`running.md`'s "address already in use" advice rewritten. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
@@ -97,7 +96,7 @@ is proved the way the fault was found:
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
 **The owner's, too:** ADR-342's question (invoice numbers skipped ahead
 after a restore, Task 42). **Do not publish v0.2.0-beta.4 as the build to trade on**
-before Tasks 2, 3, 8, 9 and 10: it carries EC-1, EC-2, EO-1, EO-2 and EO-4, and
+before Tasks 2, 3, 8, 9 and 10 (all done but 2b): it carries EC-1, EC-2, EO-1, EO-2 and EO-4, and
 it cannot refuse a newer database, so it must never be run on data a later
 build has opened (ADR-552, 4).
 
@@ -419,4 +418,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 next)

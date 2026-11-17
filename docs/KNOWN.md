@@ -40,8 +40,10 @@
     EO-2 (P1), no copy before a migration, is mended (Task 9, ADR-553
     and ADR-554): a copy before every upgrade, and `mez go-back`. Going
     back leaves the invoice numbers issued since to be issued again from
-    the copy, said and not mended (ADR-342, Task 42). EO-4 (P1): 13 reachable
-    advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data
+    the copy, said and not mended (ADR-342, Task 42). EO-4 (P1), 13
+    reachable advisories at go1.26.8 and x/net v0.55.0, is mended (Task 10,
+    ADR-555): go1.26.11 and x/net v0.62.0, `make vuln` clean, run by CI
+    every push and week and before a release. EO-5: two servers on one data
     directory. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a

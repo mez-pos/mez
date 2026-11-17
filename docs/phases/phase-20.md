@@ -337,10 +337,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     one database or the other; it says which invoice and credit note
     numbers the copy will issue again (ADR-342). `make sim-upgrade` goes
     back with it and starts each old release on the copy.
-- [ ] **Task 10 - Thirteen advisories (EO-4, P1).** The toolchain to the
+- [x] **Task 10 - Thirteen advisories (EO-4, P1).** The toolchain to the
   current patch release, `golang.org/x/net` to its fix, `govulncheck`
   clean, and `govulncheck` in `make check` or CI so it cannot rot again.
   Tests on Windows before and after (Litestream stays at v0.5.15).
+  Done 2026-11-17 (ADR-555): go1.26.11 and x/net v0.62.0 (the module's
+  `go` line to 1.26, as x/net asks), Litestream at v0.5.15; `make vuln`
+  (govulncheck v1.9.0 for each system and architecture a release is)
+  clean, run by CI on every push and pull request, every Monday, and
+  before a release.
 - [ ] **Task 11 - One server to a data directory (EO-5).** A lock held for
   the life of the process; a second start says who holds it. `running.md`'s
   "address already in use" advice rewritten.

@@ -39,6 +39,9 @@ jobs:
       # a release is not made from a commit whose apps do not build.
       - run: make build-web
       - run: make check
+      # Nor from one the advisories reach, on any system it is built for
+      # (EO-4, ADR-555).
+      - run: make vuln
 
   # The tablet app (ADR-421), built and signed with the human's key from the
   # repository's secrets, for the binaries and the image to carry. With no
