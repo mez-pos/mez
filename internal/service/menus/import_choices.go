@@ -72,7 +72,7 @@ func (s *Service) PreviewChoices(ctx context.Context, venueID int64, data []byte
 // nothing the second time.
 func (s *Service) ImportChoices(ctx context.Context, venueID int64, data []byte) (ChoicesImport, error) {
 	var out ChoicesImport
-	err := s.edit(ctx, venueID, func(q *gen.Queries) error {
+	err := s.editAt(ctx, venueID, "file", func(q *gen.Queries) error {
 		plan, currency, err := planChoices(ctx, q, venueID, data)
 		if err != nil {
 			return err

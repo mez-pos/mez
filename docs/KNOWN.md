@@ -23,11 +23,11 @@
     value.
   - **The menu.** EC-3 (P1), a choice priced below zero that could not be
     sold, is mended (Task 4a, ADR-546): it sells, and a line it would take
-    below zero is refused with words on both sheets. EB-5 (P2) waits on
-    Task 4b: nothing compares a choice with the dishes that offer it, so
-    one that takes a dish below nothing (a -500 removal picked to start)
-    is still saved, and that dish then cannot be added, the sheet saying
-    why.
+    below zero is refused with words on both sheets. EB-5 (P2), a choice
+    that takes a dish below nothing saved by the back office, is mended
+    (Task 4b, ADR-547); a dish saved that way before stays on the menu,
+    unsellable with the sheet's reason, until its choice or price is
+    changed.
   - **The data.** EO-1 (P1): an older binary starts on a newer database.
     EO-2 (P1): no copy before a migration. EO-4 (P1): 13 reachable
     advisories at go1.26.8 and x/net v0.55.0. EO-5: two servers on one data

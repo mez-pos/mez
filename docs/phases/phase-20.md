@@ -190,7 +190,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   a scaled sum. No line is left with more tax than value.
   Tests over the audit's amounts and every amount of two bills; the
   register and the Tally voucher of a ₹200 note read 15.25 each.
-- [ ] **Task 4 - A choice that takes money off (EC-3, EB-5, P1).** ADR
+- [x] **Task 4 - A choice that takes money off (EC-3, EB-5, P1).** ADR
   first: either the projection lets a choice be below zero as long as the
   line is not (recommended, since the import, the editor and the hint all
   promise it), or the editor and the import refuse it. Whichever: the
@@ -209,7 +209,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     zero before sells now with nothing migrated. Domain, menu, database,
     API and web tests; S4's known line out; walked on the till at 1366 and
     1024 and on a guest's phone.
-  - [ ] **4b - The back office compares a choice with its dishes (EB-5,
+  - [x] **4b - The back office compares a choice with its dishes (EB-5,
     P2).** A menu write (a group saved, a dish's price, the groups a dish
     offers, an import, a group brought back) is refused when it leaves a
     dish that can be rung below zero, the least its groups' bounds allow,
@@ -219,6 +219,10 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     shows the refusal on the group's choices, a dish's price or its
     groups; an import says it. Tests over each write; EB-5's -500 picked to
     start refused in a lab.
+    Done 2026-11-17 (ADR-547): a dish's floor is the cheapest each group
+    must take and every choice below zero it may, and a write that takes
+    one below zero, or further below, is refused in its transaction, named
+    and on its field; a probe in `make sim` tries EB-5's save.
 - [ ] **Task 5 - Cash on the half rupee (EC-7).** ADR: cash rounding takes
   its own rule (half up, the practice in India) as a venue setting beside
   the step, banker's rounding staying everywhere else. The order keeps the

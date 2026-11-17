@@ -243,6 +243,16 @@ const itemFields: readonly string[] = [
   "shortcode",
 ];
 
+/**
+ * The toast for a new item saved without some of what was asked (ADR-108):
+ * what did not save and, where the server said why (a group that would take
+ * the dish below nothing, ADR-546), its words; else to set them again.
+ */
+export function savedWithout(name: string, missing: readonly string[], why: string | null): string {
+  const what = `${name} is saved, but ${missing.join(" and ")} did not.`;
+  return why ? `${what} ${why}` : `${what} Set them again and save.`;
+}
+
 export function problemOf(err: unknown): Problem {
   if (err instanceof ApiError) {
     if (err.unreachable) return { field: null, message: "Can't reach the mez server. Check this computer's connection." };

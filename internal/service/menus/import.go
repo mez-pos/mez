@@ -92,7 +92,7 @@ func (s *Service) PreviewImport(ctx context.Context, venueID int64, data []byte)
 // over. Sending the same file twice adds nothing the second time.
 func (s *Service) ImportMenu(ctx context.Context, venueID int64, data []byte) (Import, error) {
 	var out Import
-	err := s.edit(ctx, venueID, func(q *gen.Queries) error {
+	err := s.editAt(ctx, venueID, "file", func(q *gen.Queries) error {
 		plan, v, err := s.planImport(ctx, q, venueID, data)
 		if err != nil {
 			return err

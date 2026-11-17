@@ -218,7 +218,7 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 // every line already on a ticket keeps what it copied. An item moved to
 // another category goes to the end of it.
 func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInput) error {
-	return s.edit(ctx, venueID, func(q *gen.Queries) error {
+	return s.editAt(ctx, venueID, "price", func(q *gen.Queries) error {
 		current, err := q.ItemForEdit(ctx, gen.ItemForEditParams{VenueID: venueID, ID: id})
 		if errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("%w: %d", ErrItemNotFound, id)
@@ -340,9 +340,44 @@ func (s *Service) OrderItems(ctx context.Context, venueID, categoryID int64, ids
 }
 
 // edit runs fn as one menu edit and, once it has committed, tells the
-// stream. A failed edit tells nobody.
+// stream. A failed edit tells nobody. It is editAt with a dish taken below
+// zero said at the top of the form.
 func (s *Service) edit(ctx context.Context, venueID int64, fn func(q *gen.Queries) error) error {
-	if _, err := s.db.EditMenu(ctx, venueID, fn); err != nil {
+	return s.editAt(ctx, venueID, "", fn)
+}
+
+// editAt is edit, refusing a write that leaves a dish that can be rung below
+// zero, the least its groups' bounds allow, where it could not be before or
+// not as far (ADR-546, EB-5): a group's choices, a dish's price, the groups
+// it offers, an import, or something brought back. The menu is read before
+// and after fn in the same transaction, as the till would read it, so what
+// fn wrote is seen and a menu already holding such a dish is not stopped
+// from other edits. field is where the editor shows the refusal: a group's
+// "modifiers", a dish's "price" or "ids", an import's "file", or "" for the
+// top of the form.
+//
+// A menu the till cannot read (a row written by hand that the read refuses)
+// sells nothing, so no dish on it can be rung below zero: there the edit
+// runs as it did before this check, so the editor can still mend it.
+func (s *Service) editAt(ctx context.Context, venueID int64, field string, fn func(q *gen.Queries) error) error {
+	_, err := s.db.EditMenu(ctx, venueID, func(q *gen.Queries) error {
+		before, err := db.MenuIn(ctx, q, venueID)
+		if err != nil {
+			return fn(q)
+		}
+		if err := fn(q); err != nil {
+			return err
+		}
+		after, err := db.MenuIn(ctx, q, venueID)
+		if err != nil {
+			return fmt.Errorf("menus: the menu after the edit: %w", err)
+		}
+		if f, below := menu.NewlyBelowZero(before, after); below {
+			return &Invalid{field, f.Refusal()}
+		}
+		return nil
+	})
+	if err != nil {
 		return err
 	}
 	s.onChange(venueID)

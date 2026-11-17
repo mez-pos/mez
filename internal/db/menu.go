@@ -46,6 +46,13 @@ func (d *DB) Menu(ctx context.Context, venueID int64) (menu.Menu, error) {
 	return m, nil
 }
 
+// MenuIn reads the venue's menu inside a transaction already open, as the
+// till would read it once that transaction commits: a menu edit reads it
+// before and after its own write (ADR-546), so it sees what it wrote.
+func MenuIn(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, error) {
+	return readMenu(ctx, q, venueID)
+}
+
 // menuRows is every row the menu is built from.
 type menuRows struct {
 	stations   []gen.ActiveStationsRow

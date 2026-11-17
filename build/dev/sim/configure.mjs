@@ -133,6 +133,24 @@ export async function configure({ printers, quiet = false }) {
     }
   }
 
+  // ---- EB-5: a choice that would take a dish below nothing is refused -------------
+  // A removal at -500 picked to start, on the 220 sandwich: the back office
+  // compares a choice with the dishes that offer it (ADR-546, Task 4b).
+  {
+    const eb5 = (await priya.get("/api/v1/menu/editor")).json;
+    const side = eb5.modifier_groups.find((g) => g.name === "Swap the side");
+    const keep = side.modifiers.map((m) => ({ id: m.id, name: m.name, price: m.price, is_default: m.is_default, kind: m.kind }));
+    const r = await priya.put(`/api/v1/menu/groups/${side.id}`, {
+      // One more allowed, so picking it to start is within the bounds whatever the group starts with.
+      name: side.name, min_select: side.min_select, max_select: side.max_select + 1,
+      modifiers: [...keep, { name: "No paneer", price: INR(-50000), is_default: true, kind: "removal" }],
+    });
+    const says = r.json?.error?.message ?? "";
+    if (r.status !== 422 || r.json?.error?.field !== "modifiers" || !says.includes("less than nothing")) {
+      finding("NEG-FLOOR", "P2", `a removal at -500 picked to start, on a 220 sandwich, is not refused for taking it below nothing: ${r.status} ${r.code ?? ""} "${says}" (EB-5)`);
+    }
+  }
+
   // ---- Recipes on choices, and the first delivery ------------------------------
   const stock = (await priya.get("/api/v1/stock")).json;
   const sid = (n) => stock.items.find((s) => s.name === n).id;

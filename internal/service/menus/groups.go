@@ -66,7 +66,7 @@ func (s *Service) CreateGroup(ctx context.Context, venueID int64, in GroupInput)
 // UpdateGroup saves a group whole: its name, its bounds, and its choices
 // as listed. A line already rung up keeps the choices and prices it copied.
 func (s *Service) UpdateGroup(ctx context.Context, venueID, id int64, in GroupInput) error {
-	return s.edit(ctx, venueID, func(q *gen.Queries) error {
+	return s.editAt(ctx, venueID, "modifiers", func(q *gen.Queries) error {
 		if _, err := s.group(ctx, q, venueID, id); err != nil {
 			return err
 		}
@@ -102,7 +102,7 @@ func (s *Service) SetGroupActive(ctx context.Context, venueID, id int64, active 
 // sheet shows them. An empty list offers none. A retired group may be
 // listed: it shows again when it is brought back.
 func (s *Service) SetItemGroups(ctx context.Context, venueID, itemID int64, ids []int64) error {
-	return s.edit(ctx, venueID, func(q *gen.Queries) error {
+	return s.editAt(ctx, venueID, "ids", func(q *gen.Queries) error {
 		if _, err := q.ItemForEdit(ctx, gen.ItemForEditParams{VenueID: venueID, ID: itemID}); errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("%w: %d", ErrItemNotFound, itemID)
 		} else if err != nil {

@@ -8,6 +8,26 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 4a - A choice below zero sells; a line below zero does
+not**, 2026-11-17 (ADR-546, EC-3, P1), the first of Task 4, split in two
+since the back office's comparison (EB-5, P2) touches every menu write. A
+choice priced below zero ("No fries, -20") was taken by the import and the
+editor and then could not be sold: the menu read left it off the till's and
+the guest's menus, and the projection refused any modifier below zero. Now
+a choice may take money off and a line may not come below zero for one
+(`ErrLineBelowZero`, `line_below_zero`, 422), checked in the projection on
+adding and changing a line and in `menu.Ring` before it, in words; every
+choice is on both menus; both sheets print "-₹20.00" under a choice that
+takes off and keep Add shut, saying why, while the choices come below zero;
+a tile tap whose defaults do opens the sheet. Stored streams project as
+they did (none held one). No tax document changes shape: the line's rate
+folds its choices in, as before. Tests in the domain, the menu, the
+database, the API and the web; two API checks that read nothing now read
+the order. A review's MEDIUM is mended: a line's choices changed after a
+price drop were held to the menu's new price, not the line's own
+(`RingChoices`). `make sim`: S4 rings "No fries" at 200.00, its known line
+out. Walked on the till at 1366 and 1024 and a guest's phone.
+
 **Phase 20 Task 3 - CGST equals SGST on every credit note**, 2026-11-16
 (ADR-545, EC-2, P1). The credit planner scaled a line's whole tax to the
 credit's share and then split that sum over CGST and SGST: an odd number

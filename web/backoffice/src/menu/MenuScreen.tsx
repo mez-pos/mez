@@ -10,6 +10,7 @@ import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { EditorGroup, MenuEditor } from "../../../shared/api-types";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
+import { ApiError } from "../../../shared/api";
 import { Button, Card, EmptyState, InboxIcon, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { SearchField } from "../../../shared/ui/SearchField";
@@ -31,7 +32,7 @@ import { SpreadsheetMenu } from "./SpreadsheetMenu";
 import { ItemEditor } from "./ItemEditor";
 import { ItemList } from "./ItemList";
 import type { PhotoChange } from "./ItemPhotoField";
-import { itemFormFrom, itemFromSearch, newItemForm, problemOf, viewFromSearch, viewWords, type MenuView } from "./menu-logic";
+import { itemFormFrom, itemFromSearch, newItemForm, problemOf, savedWithout, viewFromSearch, viewWords, type MenuView } from "./menu-logic";
 import { SetupView } from "./SetupView";
 import { useMenuEditor, type MenuEditorApi } from "./use-menu-editor";
 import { useRetireItem } from "./use-retire-item";
@@ -300,12 +301,20 @@ export function MenuScreen() {
                   // and a later Save cannot clear choices it never saw. A failure
                   // here still opens it: Save on this form again would add it twice.
                   const missing: string[] = [];
-                  if (groups.length > 0) await api.setItemGroups(id, groups).catch(() => missing.push("its choices"));
+                  // A refusal of the choices says why: a group that takes the dish below nothing (ADR-546).
+                  let why: string | null = null;
+                  if (groups.length > 0) {
+                    await api.setItemGroups(id, groups).catch((err: unknown) => {
+                      missing.push("its choices");
+                      // The server's words only for its refusal: a lost connection still says to set them again.
+                      if (err instanceof ApiError && err.code === "invalid_menu") why = err.message;
+                    });
+                  }
                   await applyPhoto(api, id, photo).catch(() => missing.push("its photo"));
                   setOpen({ kind: "item", id });
                   pickAfresh({ scope: input.category_id });
                   if (missing.length > 0) {
-                    toast(`${input.name} is saved, but ${missing.join(" and ")} did not. Set them again and save.`, { tone: "warning" });
+                    toast(savedWithout(input.name, missing, why), { tone: "warning" });
                     return;
                   }
                   toast("Saved.", { tone: "success" });

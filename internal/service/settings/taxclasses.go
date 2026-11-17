@@ -90,7 +90,10 @@ func (s *Service) nameTaken(ctx context.Context, q *gen.Queries, venueID, except
 
 // edit runs one change that travels with the menu (a tax class, the till's
 // photos) through the menu's write path, which bumps the menu version in
-// the same transaction, and then tells the tills.
+// the same transaction, and then tells the tills. It does not go through
+// the menu editor's check of a dish taken below zero (menus.Service.editAt,
+// ADR-547): nothing here changes a price, a choice or what is on the menu.
+// A change that could must go through the menu editor instead.
 func (s *Service) edit(ctx context.Context, venueID int64, fn func(q *gen.Queries) error) error {
 	if _, err := s.db.EditMenu(ctx, venueID, fn); err != nil {
 		return err

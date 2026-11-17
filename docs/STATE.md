@@ -63,36 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 4a - A choice below zero sells; a line below zero does
-not**, 2026-11-17 (ADR-546, EC-3, P1), the first of Task 4, split in two
-since the back office's comparison (EB-5, P2) touches every menu write. A
-choice priced below zero ("No fries, -20") was taken by the import and the
-editor and then could not be sold: the menu read left it off the till's and
-the guest's menus, and the projection refused any modifier below zero. Now
-a choice may take money off and a line may not come below zero for one
-(`ErrLineBelowZero`, `line_below_zero`, 422), checked in the projection on
-adding and changing a line and in `menu.Ring` before it, in words; every
-choice is on both menus; both sheets print "-₹20.00" under a choice that
-takes off and keep Add shut, saying why, while the choices come below zero;
-a tile tap whose defaults do opens the sheet. Stored streams project as
-they did (none held one). No tax document changes shape: the line's rate
-folds its choices in, as before. Tests in the domain, the menu, the
-database, the API and the web; two API checks that read nothing now read
-the order. A review's MEDIUM is mended: a line's choices changed after a
-price drop were held to the menu's new price, not the line's own
-(`RingChoices`). `make sim`: S4 rings "No fries" at 200.00, its known line
-out. Walked on the till at 1366 and 1024 and a guest's phone. Before it,
-**Task 3**, CGST equals SGST on every credit note (ADR-545), now in
-`HISTORY.md`.
+**Phase 20 Task 4b - The back office compares a choice with its dishes**,
+2026-11-17 (ADR-547, EB-5, P2), the second of Task 4, which is done. The
+back office took a removal at -500 picked to start on a 220 sandwich,
+since nothing compared a choice with the dishes that offer it. Now every
+menu write (`Service.edit`) reads the menu as the till reads it before
+and after itself, in its own transaction, and is refused when a dish's
+floor (the cheapest each group must take and every choice below zero it
+may, `menu.Floor`) is below zero where it was not, or further below: on
+the group's choices, a dish's price, its groups or an import's file,
+naming the dish, the choices and the figure. A dish already below zero
+does not stop other edits. A new dish whose groups are refused says why.
+A review's two MEDIUMs are mended: the floor is summed exactly, so an
+absurd price cannot stop every edit, and a menu the till cannot read can
+still be mended in the editor.
+Tests over each write, all failing with the check off; a probe in `make
+sim` tries EB-5's save (NEG-FLOOR). Walked in the back office: the group
+form and the item's price refused in place. Before it, **Task 4a**, a
+choice below zero sells (ADR-546), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 4b**: the back office compares a choice with the dishes
-that offer it (EB-5, P2; ADR-546, 4): a menu write that leaves a dish that
-can be rung below zero, the least its groups' bounds allow, and could not
-be before, is refused, naming the dish and the choices, checked before and
-after the write in its transaction (`Service.edit`, every menu write goes
-through `db.EditMenu`). Then Task 5. **Task 2b waits on
+**Phase 20 Task 5**: cash on the half rupee (EC-7). It opens with an ADR:
+cash rounding takes its own rule (half up, the practice in India) as a
+venue setting beside the step, banker's rounding staying everywhere else,
+and the order keeps the rule it opened under, as it keeps the step.
+**Task 2b waits on
 the owner's accountant** (ADR-544, 4, has the questions to forward):
 whether the whole of a bill rounded in cash books its round-off back on
 the credit note (recommended) or leaves it with the venue, and whether
@@ -423,4 +419,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 split in two, 4a done, ADR-546; 4b next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 next)

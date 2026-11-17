@@ -98,7 +98,7 @@ func (s *Service) ApplyPrices(ctx context.Context, venueID int64, data []byte, v
 		return Prices{}, err
 	}
 	var out Prices
-	err := s.edit(ctx, venueID, func(q *gen.Queries) error {
+	err := s.editAt(ctx, venueID, "file", func(q *gen.Queries) error {
 		now, err := q.MenuVersion(ctx, venueID)
 		if err != nil {
 			return fmt.Errorf("menus: reading the menu version: %w", err)

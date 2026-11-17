@@ -14,6 +14,7 @@ import {
   newItemForm,
   priceChange,
   problemOf,
+  savedWithout,
   rateText,
   shortcodeRule,
   taxClassText,
@@ -318,6 +319,18 @@ describe("formChanged", () => {
     expect(formChanged(blank, { ...blank, name: "   " }, "INR")).toBe(false);
     expect(formChanged(blank, { ...blank, name: "Chai" }, "INR")).toBe(true);
     expect(formChanged(blank, { ...blank, price: "60" }, "INR")).toBe(true);
+  });
+});
+
+describe("savedWithout", () => {
+  it("says what did not save, and to set it again", () => {
+    expect(savedWithout("Kids sandwich", ["its choices", "its photo"], null)).toBe(
+      "Kids sandwich is saved, but its choices and its photo did not. Set them again and save.",
+    );
+  });
+  it("says why, where the server said (ADR-546)", () => {
+    const why = "Kids sandwich with No fries would come to -5.00, less than nothing, and could not be sold. Price the choice nearer zero, or the dish higher.";
+    expect(savedWithout("Kids sandwich", ["its choices"], why)).toBe(`Kids sandwich is saved, but its choices did not. ${why}`);
   });
 });
 
