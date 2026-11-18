@@ -514,12 +514,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   the pay screen is the one a cashier keys a hundred times a day, with
   the keyboard and Enter; the refund, the discount and the drawer count
   follow on the same rule.
-  - [ ] **15a - The pay screen keys money as it is said.** The ADR; an
+  - [x] **15a - The pay screen keys money as it is said.** The ADR; an
     amount keyed in whole rupees with a decimal key for paise (the
     currency's own digits), shown as it is typed; the pay screen's
     amount, tip and split amounts and the waiter's bill on it; the amount
     box takes the keyboard when the pay screen opens on a PC, and Enter
     completes a payment that is ready. Walked on a PC and a tablet.
+    Done 2026-11-19 (ADR-568): 300 typed is ₹300.00, the point and 5
+    "₹305.5"; the amount box has the keyboard after a tab, a quick amount
+    or a tip, and Enter completes; walked at 1366x768 with a keyboard and
+    1024x768 by touch.
   - [ ] **15b - The refund, the discount and the drawer on the same
     rule.** A refund by amount, a discount by amount or percentage (10 is
     10%, TILL-25) and the drawer's total keyed as the pay screen keys;

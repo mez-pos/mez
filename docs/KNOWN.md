@@ -67,7 +67,11 @@
     ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
     size is taken.
   - **The till.** ET-1: a card tip over the ceiling is refused only after
-    the card step. ET-2: 200 keyed for a 200 rupee note is 2.00. ET-3: an
+    the card step. ET-2, 200 keyed for a 200 rupee note being 2.00, and
+    ET-9, Enter not completing, are mended on the pay screen and the
+    waiter's bill (Task 15a, ADR-568): money is keyed as it is said, the
+    point for paise; the refund, the discount (TILL-25) and the drawer's
+    total still key from the right until 15b. ET-3: an
     idle waiter's tablet lands on a takeaway order when the shift opens.
     ET-4: nothing can be read before a shift opens. ET-5 to ET-16 in the
     audit.

@@ -54,6 +54,33 @@ export function formatMoney(amount: Money, locale?: string): string {
 }
 
 /**
+ * An amount as it is being keyed (ADR-568): typed is how many minor digits
+ * were keyed after the point, or null before it. Before it, or with every
+ * digit keyed, it is formatMoney's; between, "₹12." and "₹12.5", so the
+ * cashier sees what the pad took.
+ */
+export function formatKeyed(amount: Money, typed: number | null, locale?: string): string {
+  const { minor, currency } = amount;
+  const exponent = exponentOf(currency);
+  if (typed === null || typed >= exponent) return formatMoney(amount, locale);
+  if (!Number.isSafeInteger(minor)) {
+    throw new RangeError(`money must be a safe integer of minor units, got ${minor} ${currency}`);
+  }
+  const { major, fraction } = split(Math.abs(minor), exponent);
+  const shown = fraction.slice(0, Math.max(0, typed));
+  const sign = minor < 0 ? minus : "";
+  const format = formatterFor(locale ?? localeByCurrency[currency] ?? "en", currency, exponent);
+  if (!format) return `${sign}${major}.${shown} ${currency}`;
+  return (
+    sign +
+    format
+      .formatToParts(BigInt(major))
+      .map((part) => (part.type === "fraction" ? shown : part.value))
+      .join("")
+  );
+}
+
+/**
  * An amount in short, for a chart's axis: "₹4K", "₹1.5L", "$250". The minor
  * units are dropped, so this is a label for a round tick and never a figure
  * anyone is charged: every figure goes through formatMoney.

@@ -5,7 +5,7 @@
 // total on a screen is `total`, Geist at 700 (tokens.md).
 
 import type { Money as Amount } from "../api-types";
-import { formatMoney } from "../money";
+import { formatKeyed } from "../money";
 import { cx } from "./cx";
 
 export interface MoneyProps {
@@ -19,6 +19,12 @@ export interface MoneyProps {
   /** Tone for a figure that means something: a refund, an amount due, change to hand back. */
   tone?: "default" | "muted" | "accent" | "danger" | "success";
   locale?: string;
+  /**
+   * For an amount being keyed (ADR-568): how many minor digits were keyed
+   * after the point, so "₹12." shows before its paise; null or left out,
+   * the amount as any other.
+   */
+  typed?: number | null;
   className?: string;
 }
 
@@ -37,10 +43,10 @@ const tones = {
   success: "text-success",
 } as const;
 
-export function Money({ amount, variant = "figure", tone = "default", locale, className }: MoneyProps) {
+export function Money({ amount, variant = "figure", tone = "default", locale, typed = null, className }: MoneyProps) {
   let text: string;
   try {
-    text = formatMoney(amount, locale);
+    text = formatKeyed(amount, typed, locale);
   } catch {
     // A bad amount is a bug upstream. Say so where staff can see it, instead
     // of a blank or a rounded guess, and keep the rest of the screen working.

@@ -20,7 +20,13 @@ interface AmountCardProps {
   /** A split share is being paid: card and UPI take exactly it. */
   share: boolean;
   amount: Amount;
+  /** How many minor digits were keyed after the point (ADR-568). */
+  typed: number | null;
   active: boolean;
+  /** Takes the keyboard as it appears, and each time this moves on (ET-9). */
+  keyboardTurn: number;
+  /** Enter from the keyboard: the pay button's action. */
+  onEnter: () => void;
   /** Exact first, then the round sums above it, in minor units. Cash only. */
   quick: readonly number[];
   /** A tip is chosen: the exact sum is the bill and the tip, and says so. */
@@ -41,7 +47,8 @@ const chipOn = "border-accent bg-selected font-semibold text-accent-text";
 const chipOff = "border-line-strong bg-raised font-semibold hover:bg-raised-high";
 
 export function AmountCard(props: AmountCardProps) {
-  const { method, target, share, amount, active, quick, withTip, fast, onFast, busy, onActivate, onKey, onQuick, onCustom } = props;
+  const { method, target, share, amount, typed, active, keyboardTurn, onEnter, quick, withTip, fast, onFast, busy, onActivate, onKey, onQuick, onCustom } =
+    props;
   const cash = method === "cash";
   const money = (minor: number): Amount => ({ minor, currency: target.currency });
   const shown = quickShown(quick, 4);
@@ -56,7 +63,10 @@ export function AmountCard(props: AmountCardProps) {
       <AmountField
         label={cash ? "Amount received" : "Amount"}
         amount={amount}
+        typed={typed}
         active={active}
+        keyboardTurn={keyboardTurn}
+        onEnter={onEnter}
         placeholder={cash ? "Enter amount" : undefined}
         disabled={busy || (share && !cash)}
         onActivate={onActivate}

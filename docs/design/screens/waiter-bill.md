@@ -56,7 +56,8 @@ view for a bill nobody shares.
     when there is one; and **Slip reference** or **UPI transaction ID**,
     optional. For cash: **Cash received**, a field with "Tap an amount, or
     here to key one"; four quick amounts, exact first (the share and the
-    tip); the keypad once the field is tapped; **Change to return**.
+    tip); the keypad once the field is tapped, keying money as it is said
+    (200 is ₹200, the point for paise; ADR-568); **Change to return**.
   - **The button**, full width, 56px, the one primary, saying what the
     waiter has just seen: **Card went through · mark paid**, **UPI came
     through · mark paid**, **Cash received**.

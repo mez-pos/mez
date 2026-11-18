@@ -63,8 +63,17 @@ the order steps aside and the guests take the width (ADR-439).
     once keyed, and a tap on it clears a preset first, so digits are never
     shifted onto 10%'s sum. A tip over the ceiling says so under the row.
     What the payment comes to with the tip is on the pay button.
-  - **The pad** (`NumPad`, amount layout), typing into whichever field was
-    last tapped.
+  - **The pad** (`NumPad`, the decimal layout), typing into whichever field
+    was last tapped. An amount is keyed as it is said (ADR-568): 2, 0, 0 is
+    ₹200, the point starts the paise and the field shows "₹12." as keyed,
+    two digits of paise at most.
+- **On a PC (ET-9)**, the amount box has the keyboard as the payment opens,
+  and again after a tab, a quick amount or a preset tip (Custom tip keeps
+  it): its ring is the focus; digits, the point, Backspace and Delete key
+  the field the pad types into wherever the focus is on the payment; and
+  **Enter completes**, as the pay button does, when the payment is ready,
+  from a key of the pad too; on a tab, a quick amount or a tip, Enter
+  presses that button. A digit after a quick amount starts a new one.
 - **The foot, kept in sight:** once the cash handed over covers what is
   owed, **Change ₹40.00** at the total's size, semibold, in the success ink,
   at every size (TILL-4, ADR-381); otherwise what is in the way, or "A part
@@ -270,7 +279,9 @@ At 900px and wider nothing changes.
 |---|---|---|---|
 | Tap Cash, Card or UPI | Chooses it; clears the tip and the reference | | Cash starts at nothing; card and UPI at the balance |
 | Tap a field | The pad types into it | | |
-| Pad keys | Digits shift in from the right | | Card and UPI cannot type past the balance; the first digit starts a following amount afresh |
+| Pad keys | An amount as it is said: 200 is ₹200; the point, then up to two digits of paise (ADR-568) | | Card and UPI cannot type past the balance; the first digit starts a following amount afresh |
+| A key on a PC's keyboard | Digits, the point, Backspace and Delete key the field the pad types into | | Anywhere on the payment but a box of its own and a sheet (ET-9) |
+| Enter | Completes, as the pay button does, when the payment is ready | As the pay button | On a quick amount or a tip, presses that button |
 | A quick amount | Cash received becomes it | | The change shows at once, in the foot. With a tip, the exact sum is the bill and the tip |
 | Pay exact (Fast Cash on, no tip) | Sends the exact cash at once, as Complete payment would | `payment.tendered`, `invoice.issued` | The paid screen |
 | A tip percentage | Sets the tip; a second tap takes it off | | The pay button's sum moves |

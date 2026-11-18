@@ -14,8 +14,12 @@ import { BackspaceIcon } from "./icons";
 import { keyFromKeyboard, type NumKey } from "./numpad-keys";
 
 export interface NumPadProps {
-  /** `amount` has a 00 key; `pin` has clear there instead. */
-  layout: "amount" | "pin";
+  /**
+   * `decimal`, for money, has the point where `amount`, for a count, has 00
+   * (ADR-568); `pin` has clear there instead. moneyPad picks one for a
+   * currency.
+   */
+  layout: "decimal" | "amount" | "pin";
   onKey: (key: NumKey) => void;
   /** Names the pad for screen readers: "PIN", "Cash tendered". */
   label: string;
@@ -48,6 +52,8 @@ function face(key: NumKey, size: NonNullable<NumPadProps["size"]>): { content: R
     }
     case "clear":
       return { content: "Clear", name: "Clear" };
+    case "dot":
+      return { content: ".", name: "Decimal point" };
     default:
       return { content: key, name: key };
   }
@@ -62,7 +68,13 @@ const keySize = {
 } as const;
 
 export function NumPad({ layout, onKey, label, size = "md", action, disabled = false, className }: NumPadProps) {
-  const bottom: NumKey[] = action ? ["back", "0"] : layout === "amount" ? ["00", "0", "back"] : ["clear", "0", "back"];
+  const bottom: NumKey[] = action
+    ? ["back", "0"]
+    : layout === "decimal"
+      ? ["dot", "0", "back"]
+      : layout === "amount"
+        ? ["00", "0", "back"]
+        : ["clear", "0", "back"];
 
   // A keyboard works too: the back office has one, and so do most tills.
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -76,6 +88,8 @@ export function NumPad({ layout, onKey, label, size = "md", action, disabled = f
     <div
       role="group"
       aria-label={label}
+      // A screen that takes Enter for itself knows a pad key from its other buttons (ADR-568).
+      data-numpad=""
       tabIndex={-1}
       onKeyDown={keyDown}
       // The sign-in pad's gaps close to the 8px two targets need on a short screen, and no further.
@@ -110,4 +124,9 @@ export function NumPad({ layout, onKey, label, size = "md", action, disabled = f
       {action}
     </div>
   );
+}
+
+/** The pad money is keyed on: the point for a currency with minor digits, 00 for one without. */
+export function moneyPad(exponent: number): "decimal" | "amount" {
+  return exponent > 0 ? "decimal" : "amount";
 }

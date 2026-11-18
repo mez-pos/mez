@@ -18,7 +18,8 @@ import { CoinsIcon, DivideIcon, UsersIcon, type LucideIcon } from "lucide-react"
 import { useState } from "react";
 import type { Money as Amount, OrderResponse, SplitResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
-import { Button, Money, NumPad, Qty, applyAmountKey } from "../../../shared/ui";
+import { Button, Money, NumPad, Qty, keyAmount, moneyPad, unkeyed, type Keyed } from "../../../shared/ui";
+import { exponentOf } from "../../../shared/money";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { radioGroup } from "../../../shared/ui/radio-group";
@@ -62,7 +63,8 @@ const modes: readonly { kind: TillSplit; icon: LucideIcon }[] = [
 
 export function SplitPanel({ order, title, draft, onDraft, onUse, backDisabled, backLabel, onBack }: SplitPanelProps) {
   const store = useAuthStore();
-  const [keyed, setKeyed] = useState(0);
+  // Keyed as it is said (ADR-568): whole rupees, the point for paise.
+  const [keyed, setKeyed] = useState<Keyed>(unkeyed);
   const [picked, setPicked] = useState(0);
   const currency = order.currency;
   const money = (minor: number): Amount => ({ minor, currency });
@@ -251,12 +253,13 @@ export function SplitPanel({ order, title, draft, onDraft, onUse, backDisabled, 
         {draft.kind === "amount" && (
           <AmountChooser
             guest={draft.amounts.length + 1}
-            keyed={money(keyed)}
+            keyed={money(keyed.minor)}
+            typed={keyed.decimals}
             full={draft.amounts.length >= maxWays - 1}
-            onKey={(k) => setKeyed((m) => applyAmountKey(m, k, order.totals.balance_due.minor))}
+            onKey={(k) => setKeyed((m) => keyAmount(m, k, order.totals.balance_due.minor, exponentOf(currency)))}
             onAdd={() => {
-              set({ amounts: [...draft.amounts, keyed] });
-              setKeyed(0);
+              set({ amounts: [...draft.amounts, keyed.minor] });
+              setKeyed(unkeyed);
             }}
           />
         )}
@@ -276,6 +279,8 @@ interface AmountChooserProps {
   /** Which guest the amount being keyed is for, counted from one. */
   guest: number;
   keyed: Amount;
+  /** How many minor digits were keyed after the point. */
+  typed: number | null;
   /** No more guests can be added. */
   full: boolean;
   onKey: Parameters<typeof NumPad>[0]["onKey"];
@@ -283,7 +288,7 @@ interface AmountChooserProps {
 }
 
 /** By amount, the last column: the next guest's amount on the keypad, then Add guest. */
-function AmountChooser({ guest, keyed, full, onKey, onAdd }: AmountChooserProps) {
+function AmountChooser({ guest, keyed, typed, full, onKey, onAdd }: AmountChooserProps) {
   return (
     <section
       aria-label={`Guest ${guest} pays`}
@@ -291,9 +296,9 @@ function AmountChooser({ guest, keyed, full, onKey, onAdd }: AmountChooserProps)
     >
       <ColumnHeading>Guest {guest} pays</ColumnHeading>
       <div className="flex min-h-charge items-center justify-end rounded border border-line-field bg-raised px-4 outline-2 outline-offset-2 outline-focus">
-        <Money amount={keyed} className="text-xl font-bold" />
+        <Money amount={keyed} typed={typed} className="text-xl font-bold" />
       </div>
-      <NumPad layout="amount" label={`What guest ${guest} pays`} onKey={onKey} />
+      <NumPad layout={moneyPad(exponentOf(keyed.currency))} label={`What guest ${guest} pays`} onKey={onKey} />
       <Button disabled={keyed.minor <= 0 || full} onClick={onAdd}>
         Add guest
       </Button>

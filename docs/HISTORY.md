@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 14d - Summed after the close**, 2026-11-19 (ADR-567,
+EO-9; Task 14 is done, ADR-563 to ADR-567). The shift service says each
+close (`Options.Closed`); `reports.Behind`, on a goroutine of its own,
+sums every day over by then, back a year, with no stored day standing,
+the newest first, waiting after each as long as it took. ADR-563's year
+caught up behind one close in 1 min 39 s; then a year's sales 1.13 s
+(13.5 s live) and its items 1.71 s. `make sim` waits for the stored days
+(REPORT-DAYS) and reads its reports through them: as known, 136 days.
+EO-9 is mended.
+
 **Phase 20 Task 14c2 - Stored days**, 2026-11-18 (ADR-566, EO-9; Task
 14c is done). `report_days` (migration 00073) keeps each day's
 `report.DaySums` with what it was summed under (the sums' and the

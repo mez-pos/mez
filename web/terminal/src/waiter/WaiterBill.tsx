@@ -32,7 +32,8 @@ import { Link } from "wouter";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { reportRenderError } from "../../../shared/error-report";
-import { Button, Money, applyAmountKey, useToast, type NumKey } from "../../../shared/ui";
+import { Button, Money, keyAmount, keyedOf, unkeyed, useToast, type Keyed, type NumKey } from "../../../shared/ui";
+import { exponentOf } from "../../../shared/money";
 import { useVenue } from "../../../shared/use-venue";
 import { wordsOf } from "../register/order-messages";
 import { newKey } from "../register/ticket-key";
@@ -122,8 +123,14 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const [paid, setPaid] = useState<PaidShares>(nobodyPaid);
   const [picked, setPicked] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("upi");
-  const [entered, setEntered] = useState(0);
-  const [tip, setTip] = useState(0);
+  // Keyed as it is said (ADR-568): whole rupees, the point for paise.
+  const exponent = exponentOf(currency);
+  const [enteredKeyed, setEnteredKeyed] = useState<Keyed>(unkeyed);
+  const [tipKeyed, setTipKeyed] = useState<Keyed>(unkeyed);
+  const entered = enteredKeyed.minor;
+  const tip = tipKeyed.minor;
+  const setEntered = (minor: number) => setEnteredKeyed(keyedOf(minor, exponent));
+  const setTip = (minor: number) => setTipKeyed(keyedOf(minor, exponent));
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -455,7 +462,9 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                   target={share.amount}
                   method={method}
                   entered={entered}
+                  enteredTyped={enteredKeyed.decimals}
                   tip={tip}
+                  tipTyped={tipKeyed.decimals}
                   reference={reference}
                   plan={plan}
                   note={note}
@@ -473,7 +482,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                     setError(null);
                   }}
                   onKey={(k: NumKey) => {
-                    setEntered((e) => applyAmountKey(e, k, padCeiling));
+                    setEnteredKeyed((e) => keyAmount(e, k, padCeiling, exponent));
                     setError(null);
                   }}
                   onTip={(minor) => {
@@ -482,7 +491,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                   }}
                   onTipKey={(k: NumKey) => {
                     // A key typed onto one of the offered tips starts afresh, as on the payment screen.
-                    setTip((t) => applyAmountKey(isOfferedTip(t, target, currency) ? 0 : t, k, padCeiling));
+                    setTipKeyed((t) => keyAmount(isOfferedTip(t.minor, target, currency) ? unkeyed : t, k, padCeiling, exponent));
                     setError(null);
                   }}
                   onReference={setReference}

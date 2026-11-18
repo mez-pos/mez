@@ -15,7 +15,8 @@
 import { BanknoteIcon, CreditCardIcon, QrCodeIcon, SplitIcon, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import type { Money as Amount, PaymentMethod } from "../../../shared/api-types";
-import { Button, Money, NumPad, type NumKey } from "../../../shared/ui";
+import { Button, Money, NumPad, moneyPad, type NumKey } from "../../../shared/ui";
+import { exponentOf } from "../../../shared/money";
 import { cx } from "../../../shared/ui/cx";
 import { fieldClass } from "../../../shared/ui/field";
 import { focusButton } from "../../../shared/ui/focus";
@@ -93,7 +94,11 @@ interface BillCollectProps {
   method: PaymentMethod;
   /** Cash handed over, in minor units. */
   entered: number;
+  /** How many minor digits of the cash were keyed after the point (ADR-568). */
+  enteredTyped: number | null;
   tip: number;
+  /** The same of a custom tip. */
+  tipTyped: number | null;
   reference: string;
   plan: TenderPlan;
   /** "Over 50%: needs a manager" for a tip over the venue's ceiling, or null. */
@@ -121,7 +126,8 @@ interface BillCollectProps {
 }
 
 export function BillCollect(props: BillCollectProps) {
-  const { from, target, method, entered, tip, reference, plan, note, quick, error, uncertain, checking } = props;
+  const { from, target, method, entered, enteredTyped, tip, tipTyped, reference, plan, note, quick, error, uncertain, checking } = props;
+  const padLayout = moneyPad(exponentOf(target.currency));
   const { onCheck, onEntered, onKey, onTip, onTipKey, onReference, onSend } = props;
   // Nothing is changed while a payment that may have been recorded is unresolved.
   const busy = props.busy || uncertain;
@@ -142,6 +148,7 @@ export function BillCollect(props: BillCollectProps) {
       <TipCard
         base={target.minor}
         tip={money(tip)}
+        typed={tipTyped}
         cash={cash}
         note={note}
         active={pad === "tip"}
@@ -153,7 +160,7 @@ export function BillCollect(props: BillCollectProps) {
           onTip(minor);
         }}
       />
-      {pad === "tip" && <NumPad layout="amount" label="Tip" onKey={onTipKey} disabled={busy} />}
+      {pad === "tip" && <NumPad layout={padLayout} label="Tip" onKey={onTipKey} disabled={busy} />}
 
       <div className="flex flex-col gap-3 rounded-card border border-line bg-raised p-5 shadow-card">
         {cash ? (
@@ -161,6 +168,7 @@ export function BillCollect(props: BillCollectProps) {
             <AmountField
               label="Cash received"
               amount={money(entered)}
+              typed={enteredTyped}
               active={pad === "cash"}
               placeholder="Tap an amount, or here to key one"
               disabled={busy}
@@ -189,7 +197,7 @@ export function BillCollect(props: BillCollectProps) {
                 </button>
               ))}
             </div>
-            {pad === "cash" && <NumPad layout="amount" label="Cash received" onKey={onKey} disabled={busy} />}
+            {pad === "cash" && <NumPad layout={padLayout} label="Cash received" onKey={onKey} disabled={busy} />}
             <p aria-live="polite" className="flex items-baseline justify-between gap-3 text-base text-fg-2">
               Change to return
               <Money amount={money(plan.problem === null ? plan.change : 0)} variant="heading" />

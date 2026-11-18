@@ -21,6 +21,8 @@ interface TipCardProps {
    */
   base: number;
   tip: Amount;
+  /** How many minor digits of a custom tip were keyed after the point (ADR-568). */
+  typed?: number | null;
   /** Tips come out of the cash handed over. */
   cash: boolean;
   /** "Over 50%: needs a manager" for a tip over the venue's ceiling, or null (tipNote). */
@@ -30,12 +32,14 @@ interface TipCardProps {
   busy: boolean;
   onActivate: () => void;
   onKey: (key: NumKey) => void;
+  /** Enter from the keyboard: the pay button's action (ET-9). */
+  onEnter?: (() => void) | undefined;
   onTip: (minor: number) => void;
 }
 
 const chip = cx("flex min-h-tap flex-col items-center justify-center rounded-button border px-2 leading-tight disabled:opacity-40", focusButton);
 
-export function TipCard({ base, tip, cash, note, active, busy, onActivate, onKey, onTip }: TipCardProps) {
+export function TipCard({ base, tip, typed = null, cash, note, active, busy, onActivate, onKey, onEnter, onTip }: TipCardProps) {
   const money = (minor: number): Amount => ({ minor, currency: tip.currency });
   const offers = tipPercents.map((percent) => ({ percent, minor: tipFor(base, percent, tip.currency) })).filter((o) => o.minor > 0);
   const chosen = offers.find((o) => o.minor === tip.minor);
@@ -80,6 +84,11 @@ export function TipCard({ base, tip, cash, note, active, busy, onActivate, onKey
           onKeyDown={(e) => {
             // Ctrl+0 and the like are the browser's, not digits for the till.
             if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === "Enter" && onEnter) {
+              e.preventDefault();
+              onEnter();
+              return;
+            }
             const key = keyFromKeyboard(e.key);
             if (!key) return;
             e.preventDefault();
@@ -93,7 +102,7 @@ export function TipCard({ base, tip, cash, note, active, busy, onActivate, onKey
           )}
         >
           <span className="text-base font-semibold">Custom</span>
-          {custom && <Money amount={tip} className="text-sm" />}
+          {custom && <Money amount={tip} typed={typed} className="text-sm" />}
         </button>
       </div>
       {note && <TipNote note={note} />}

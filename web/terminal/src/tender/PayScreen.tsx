@@ -19,10 +19,12 @@
 // The server checks the ceiling and the PIN again, and when it asks for an
 // approval the till did not know it needed, the sheet opens then.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../../shared/api";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
-import { Button, Money, NumPad, applyAmountKey, type NumKey } from "../../../shared/ui";
+import { Button, Money, NumPad, keyAmount, keyedOf, moneyPad, unkeyed, type Keyed, type NumKey } from "../../../shared/ui";
+import { exponentOf } from "../../../shared/money";
+import { keyFromKeyboard } from "../../../shared/ui/numpad-keys";
 import { ArrowRightIcon } from "lucide-react";
 import { useVenue } from "../../../shared/use-venue";
 import { useMenu } from "../../../shared/use-menu";
@@ -120,11 +122,23 @@ interface SplitInUse {
 export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const { tender } = ticket;
   const currency = order.currency;
+  const exponent = exponentOf(currency);
   const due = order.totals.balance_due.minor;
   const [method, setMethod] = useState<PaymentMethod>("cash");
-  // Null means "the balance": card and UPI follow it as it moves.
-  const [entered, setEntered] = useState<number | null>(0);
-  const [tip, setTip] = useState(0);
+  // Null means "the balance": card and UPI follow it as it moves. The
+  // amount and the tip are kept as keyed (ADR-568), so "₹12." shows as typed.
+  const [enteredKeyed, setEnteredKeyed] = useState<Keyed | null>(unkeyed);
+  const [tipKeyed, setTipKeyed] = useState<Keyed>(unkeyed);
+  const entered = enteredKeyed === null ? null : enteredKeyed.minor;
+  const tip = tipKeyed.minor;
+  // A sum given, not keyed: a quick amount, a preset tip, a reset.
+  const setEntered = (minor: number | null) => setEnteredKeyed(minor === null ? null : keyedOf(minor, exponent));
+  const setTip = (minor: number) => setTipKeyed(keyedOf(minor, exponent));
+  // The amount box takes the keyboard as the payment opens, and again after
+  // a tab, a quick amount or a tip is tapped, so a key or Enter lands there,
+  // never on the button just tapped (ET-9).
+  const [keyboardTurn, setKeyboardTurn] = useState(1);
+  const toTheAmount = () => setKeyboardTurn((n) => n + 1);
   const [reference, setReference] = useState("");
   const [field, setField] = useState<Field>("amount");
   const [busy, setBusy] = useState(false);
@@ -222,6 +236,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
     setMethod(next);
     setEntered(next === "cash" ? 0 : null);
     setTip(0);
+    toTheAmount();
     setReference("");
     setField(next !== "cash" && whole ? "tip" : "amount");
     setError(null);
@@ -242,14 +257,14 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
     setError(null);
     if (into === "tip") {
       // A key onto 5%, 10% or 15% starts a custom tip afresh, from the pad or a keyboard alike.
-      setTip((t) => applyAmountKey(isOfferedTip(t, target, currency) ? 0 : t, k, padCeiling));
+      setTipKeyed((t) => keyAmount(isOfferedTip(t.minor, target, currency) ? unkeyed : t, k, padCeiling, exponent));
       return;
     }
     if (whole && !cash) return;
     // A card amount that is following the balance starts afresh on the first
     // digit, so a part payment is keyed, not the balance backspaced away.
-    const from = entered === null && k !== "back" ? 0 : amountShown;
-    setEntered(applyAmountKey(from, k, cash ? padCeiling : target));
+    const from = enteredKeyed === null ? (k === "back" ? keyedOf(amountShown, exponent) : unkeyed) : enteredKeyed;
+    setEnteredKeyed(keyAmount(from, k, cash ? padCeiling : target, exponent));
   };
 
   // Taken up from before a reload: the order is asked at once.
@@ -375,6 +390,54 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   // A dish on a table's bill waiting for a course nobody fired: the close asks first (TILL-52, ADR-533).
   const waits = waitsAtClose(order);
   const [askingWaits, setAskingWaits] = useState(false);
+  const canComplete = !busy && plan.problem === null;
+  /** The pay button: a tap, or Enter from the keyboard (ET-9). */
+  const complete = () => {
+    if (!canComplete) return;
+    // A tip over the ceiling is approved first. Cash is in the hand; a card
+    // or UPI payment is taken first, then marked paid.
+    if (needsManager) setApproving(true);
+    else if (cash) void send();
+    else {
+      setError(null);
+      setWaiting(() => Date.now());
+    }
+  };
+  // On a PC the payment takes the keyboard wherever its focus is (ET-9):
+  // a digit, the point, Backspace or Delete keys the field the pad types
+  // into, and Enter completes, unless a button or a box of its own has it.
+  const entry = useRef<HTMLDivElement>(null);
+  const keyboardOn = step === "payment" && view === "entry" && !approving && !askingWaits;
+  useEffect(() => {
+    if (!keyboardOn) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const at = e.target instanceof HTMLElement ? e.target : null;
+      // A box of its own (the reference) and a sheet keep their keys; so does
+      // anything outside the payment but the page itself.
+      if (at && at.closest("input, textarea, select, [contenteditable], dialog, [role=dialog]")) return;
+      if (at && at !== document.body && !(entry.current?.contains(at) ?? false)) return;
+      if (e.key === "Enter") {
+        // Held down, it is said once. On a button it presses that button
+        // (a tab, a quick amount, a tip), but on a key of the pad it
+        // completes: the pad's 2 tapped and Enter is not ₹2,000.
+        if (e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (at?.tagName === "BUTTON" && !at.closest("[data-numpad]")) return;
+        e.preventDefault();
+        complete();
+        return;
+      }
+      const key = keyFromKeyboard(e.key);
+      if (!key) return;
+      e.preventDefault();
+      keyIn(field, key);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  });
 
   /** Next order: this order is closed (a counter sale is, by its payment), and the till starts the next one. */
   const closeOrder = (send = false) => {
@@ -428,7 +491,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
 
       {/* The work and, once paid, the paid panel beside it: a row under the order's strip when upright. */}
       <div className="flex min-h-0 min-w-0 flex-1">
-        <section aria-label="Payment" className="flex min-w-0 flex-1 flex-col">
+        <section ref={entry} aria-label="Payment" className="flex min-w-0 flex-1 flex-col">
           {/* A paid bill has no way left to pay: "Paid in full" heads the invoice instead, and nothing wraps beside the paid panel. */}
           {step !== "complete" && (
             <div className="shrink-0 px-4 pt-4 short:pt-3 xl:px-6 xl:pt-5 2xl:px-7 2xl:pt-6">
@@ -593,7 +656,10 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                         target={money(target)}
                         share={whole}
                         amount={money(amountShown)}
+                        typed={enteredKeyed?.decimals ?? null}
                         active={field === "amount"}
+                        keyboardTurn={keyboardTurn}
+                        onEnter={complete}
                         // The tip comes out of the cash: "exact" is the bill and the tip.
                         quick={cash ? quickTenders(target + tip, currency) : []}
                         withTip={tip > 0}
@@ -611,25 +677,31 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                           setEntered(q);
                           setField("amount");
                           setError(null);
+                          toTheAmount();
                         }}
                         onCustom={() => {
                           setEntered(0);
                           setField("amount");
                           setError(null);
+                          toTheAmount();
                         }}
                       />
                       <TipCard
                         base={target}
                         tip={money(tip)}
+                        typed={tipKeyed.decimals}
                         cash={cash}
                         note={note}
                         active={field === "tip"}
                         busy={busy}
                         onActivate={() => setField("tip")}
                         onKey={(k) => keyIn("tip", k)}
+                        onEnter={complete}
                         onTip={(minor) => {
                           setTip(minor);
                           setError(null);
+                          // A tip chosen sends the keyboard back to the amount; Custom keeps it for the tip.
+                          if (minor > 0) toTheAmount();
                         }}
                       />
                     </div>
@@ -637,7 +709,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                       under the amount and the tip, no wider than its widest beside them. */}
                     <div className="rounded-card border border-line bg-raised p-4 short:p-3 upright:max-w-[27.5rem]">
                       <NumPad
-                        layout="amount"
+                        layout={moneyPad(exponent)}
                         label={field === "tip" ? "Tip" : cash ? "Amount received" : "Amount"}
                         onKey={(k) => keyIn(field, k)}
                         disabled={busy}
@@ -670,21 +742,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                   </p>
                 )}
               </div>
-              <Button
-                variant="primary"
-                size="charge"
-                disabled={busy || plan.problem !== null}
-                onClick={() => {
-                  // A tip over the ceiling is approved first. Cash is in the
-                  // hand; a card or UPI payment is taken first, then marked paid.
-                  if (needsManager) setApproving(true);
-                  else if (cash) void send();
-                  else {
-                    setError(null);
-                    setWaiting(Date.now());
-                  }
-                }}
-              >
+              <Button variant="primary" size="charge" disabled={!canComplete} onClick={complete}>
                 {busy ? "Sending" : cash ? "Complete payment" : `Collect by ${methodNames[method]}`}
                 {!busy && (
                   <>

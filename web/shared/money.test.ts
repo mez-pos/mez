@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountInputText, averageMoney, exponentOf, formatMoney, formatMoneyCompact, parseAmount } from "./money";
+import { amountInputText, averageMoney, exponentOf, formatKeyed, formatMoney, formatMoneyCompact, parseAmount } from "./money";
 
 describe("formatMoney", () => {
   // Intl joins a currency code to its number with a no-break space (U+00A0),
@@ -136,4 +136,20 @@ describe("averageMoney", () => {
     expect(averageMoney(inr(100), 0)).toBeNull();
     expect(averageMoney(inr(100), -1)).toBeNull();
   });
+});
+
+// Shown as keyed (ADR-568): the point and the paise as far as they went.
+describe("formatKeyed", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const tests: { name: string; minor: number; typed: number | null; currency?: string; want: string }[] = [
+    { name: "before the point, as any amount", minor: 200_00, typed: null, want: "₹200.00" },
+    { name: "just after the point", minor: 12_00, typed: 0, want: "₹12." },
+    { name: "one digit of paise", minor: 12_50, typed: 1, want: "₹12.5" },
+    { name: "both digits, as any amount", minor: 12_55, typed: 2, want: "₹12.55" },
+    { name: "a lakh, grouped as in India", minor: 1_00_000_00, typed: 0, want: "₹1,00,000." },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(formatKeyed(tt.currency ? { minor: tt.minor, currency: tt.currency } : inr(tt.minor), tt.typed)).toBe(tt.want));
+  }
+  it("pounds too", () => expect(formatKeyed({ minor: 3_40, currency: "GBP" }, 1)).toBe("£3.4"));
 });
