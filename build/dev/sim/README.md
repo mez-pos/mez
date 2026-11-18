@@ -25,7 +25,8 @@ the build. It is not part of `make check`.
 A run that is as known removes its folder; one that is not keeps it and says
 where: the venue, `prints/`, and `logs/` with each day's findings and notes
 (`day1-findings.json`, `days-findings.json`), the reports and exports, the
-server's log, and `sim-result.json`. `node build/dev/sim/sim.mjs --keep`
+server's log, `sim-result.json`, and `requests.json`, every request with
+what it took (a measurement's source, ADR-562). `node build/dev/sim/sim.mjs --keep`
 keeps a clean one too; `--notes` says each day's notes as they come;
 `--until venue|monday|days|probes` stops early.
 

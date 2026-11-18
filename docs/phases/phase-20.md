@@ -425,9 +425,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       Done 2026-11-18 (ADR-561): on the close's second step, under its
       title; the simulation holds each close's count to the bills it saw.
       Task 12 is done (ADR-557 to ADR-561).
-- [ ] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
+- [x] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
   write connection, measured against the soak's latencies, or the reason
   to stay at NORMAL written down with what an owner loses.
+  Done 2026-11-18 (ADR-562): FULL on the writer, NORMAL on the readers;
+  measured on this PC's SSD (about 1 ms a commit) and hard disk (about 55
+  ms, and a rush that waits); `hardware.md` says to run on an SSD, with a
+  UPS. No power was pulled.
 - [ ] **Task 14 - Range reports that do not slow with history (EO-9).**
   Measure first with the soak's venue; then a per-day rollup written at
   the close, or an index, whichever the profile says. A year's report

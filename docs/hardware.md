@@ -23,6 +23,7 @@ repository, pass or fail.
   [updates](#updates), [keeping it in mez](#keeping-it-in-mez), [the way
   out](#the-way-out), [an iPad](#an-ipad), [a tablet that cannot take the
   app](#a-tablet-that-cannot-take-the-app)
+- [The computer mez runs on](#the-computer-mez-runs-on)
 - [Not supported](#not-supported)
 
 ## What a printer needs
@@ -440,6 +441,29 @@ until another ticket is picked, or Escape is pressed. The expo's board
 keys can be set, set its Bump key to Enter and its Recall key to
 Backspace. The same list is on the screen that asks "Which station is
 this?".
+
+## The computer mez runs on
+
+Any Windows, Linux or Mac computer that can stay on through service. Two
+things about it matter more than its speed:
+
+- **An SSD, not a spinning hard disk.** mez puts every change to a sale on
+  the disk before it tells the till it is in, so an invoice that was printed
+  and handed over is still there after a power cut, and its number is never
+  given to the next sale (ADR-562). Measured on one PC with both: a sale's
+  write takes about 1 ms on its SSD and about 55 ms on its hard disk, and
+  in a rush, with several tills at once, the hard disk's waits add up to
+  half a second or more. A till on a hard disk works; one on an SSD does
+  not make anyone wait.
+- **A UPS** (a battery the computer plugs into) if the power at the venue
+  goes off. mez keeps through a power cut everything the till was told is
+  in, a bill half rung up included, but the tills and the printers stop,
+  and the computer has to start again before anything more can be sold.
+  Ten minutes of battery is enough to finish the bill in hand and shut
+  down.
+
+Keep a backup on another disk or a USB stick as well (the wizard asks for
+one): a power cut is not the only way a computer's disk is lost.
 
 ## Not supported
 

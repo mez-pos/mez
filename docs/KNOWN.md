@@ -46,7 +46,11 @@
     every push and week and before a release. EO-5, two servers on one data
     directory, is mended (Task 11, ADR-556): one holds it, a second is
     refused naming the first, and `running.md`'s advice for a port in use
-    no longer leads there. EO-10 (on paper): `synchronous=NORMAL` and a power cut.
+    no longer leads there. EO-10, the last commits lost to a power cut, is
+    mended on paper (Task 13, ADR-562): `synchronous=FULL` on the write
+    connection, measured (about 1 ms a commit on an SSD, 55 on a hard
+    disk); no power has been pulled under it, and a disk that answers a
+    flush before its data is down is not mez's to mend.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a
     payment void stays reopened. EC-6, cash rounding and money taken on

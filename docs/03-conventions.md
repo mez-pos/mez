@@ -54,7 +54,9 @@ request during service, because sqlc reads the migrations as its schema.
 - Every multi-statement write is in an explicit transaction with a deferred
   rollback.
 - Foreign keys on, `PRAGMA foreign_keys = ON` at connection setup.
-- WAL mode, `busy_timeout=5000`, `synchronous=NORMAL`.
+- WAL mode, `busy_timeout=5000`, `synchronous=FULL` on the write connection
+  (an invoice handed over outlives a power cut, ADR-562), `NORMAL` on the
+  read pool, which writes nothing.
 - Migrations are goose, numbered, forward-only in practice. Never edit a
   migration that has shipped — add a new one.
 - `make migrate-new NAME=add_orders` scaffolds the next file. Numbering is

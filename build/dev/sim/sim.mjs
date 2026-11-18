@@ -19,7 +19,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { options, findings } from "./lib.mjs";
+import { options, findings, log } from "./lib.mjs";
 import { makeVenue, printerAddresses, DEFAULT_BIN } from "./venue.mjs";
 import { monday } from "./day1.mjs";
 import { daysAfter } from "./days.mjs";
@@ -115,6 +115,9 @@ if (fs.existsSync(logs)) {
   fs.writeFileSync(path.join(logs, "sim-result.json"), JSON.stringify({
     clean, ran, took, unlisted: verdict.unlisted, gone: verdict.gone, broke: broke ? String(broke.stack || broke) : undefined,
   }, null, 1));
+  // Every request, with what it took: what a measurement of the server's
+  // latency reads (ADR-562), an order's id put as "ord".
+  fs.writeFileSync(path.join(logs, "requests.json"), JSON.stringify(log.map((x) => ({ ...x, path: x.path.replace(/ord_\w+/g, "ord") }))));
 }
 const said = clean ? (partial ? `As known, up to ${NAMES[until]} (a part of the run: --until ${until}).` : "As known.") : "NOT AS KNOWN.";
 if (clean && !opt.dir && !opt.keep) {

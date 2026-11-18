@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 12c2 - The till's close names it once**, 2026-11-18
+(ADR-561, EO-3; Task 12 is done, ADR-557 to ADR-561). While the backup
+is off or failing, the close of day's second step says so under its
+title, once, in the warning tint and with nothing to press: "Nothing is
+backed up" over "6 days of sales and their 126 invoices are on this
+computer alone. Tell the owner: ...", from `GET /api/v1/backup/risk`,
+read once. Never at the register, never a dialog, and the close does not
+wait on it. `make sim` reads, at each close of the days after Monday,
+what the closing till and the owner's office are told, against the
+trading days and invoices of the bills it saw.
+
 **Phase 20 Task 12c1 - The back office says the days**, 2026-11-18
 (ADR-560, EO-3; 12c is split in two). While the backup is off or
 failing, the dashboard's Needs attention says how many trading days of

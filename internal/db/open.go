@@ -28,14 +28,23 @@ const driverName = "sqlite"
 // Connection settings, from docs/03-conventions.md.
 //
 // WAL so a reader never blocks the writer during service. busy_timeout so a
-// locked database waits rather than failing a sale. synchronous=NORMAL, which
-// under WAL survives a power cut without an fsync on every commit, and a venue
-// PC loses power more often than anyone would like. foreign_keys because an
-// order line with no order is a wrong bill.
+// locked database waits rather than failing a sale. synchronous=FULL for the
+// writer: under WAL, NORMAL keeps the database whole through a power cut but
+// can lose its last commits, and an invoice already printed and handed over
+// would then have its number given to the next sale; FULL puts each commit's
+// log on the disk before it returns, a millisecond on an SSD and about 55 on
+// a spinning disk (ADR-562). A reader writes nothing, and keeps NORMAL.
+// foreign_keys because an order line with no order is a wrong bill.
 const (
 	journalMode = "WAL"
 	busyTimeout = 5000
-	synchronous = "NORMAL"
+	// readSynchronous is the read pool's: a read connection writes nothing.
+	readSynchronous = "NORMAL"
+	// writeSynchronous is FULL for the one connection that writes: each
+	// commit's log is on the disk before the commit returns, so an invoice
+	// printed and handed over is not lost to a power cut, and its number not
+	// given to the next sale (EO-10, ADR-562).
+	writeSynchronous = "FULL"
 )
 
 // timeFormat is how the driver writes a time.Time.
@@ -204,7 +213,7 @@ func Open(ctx context.Context, opts Options) (*DB, error) {
 	d.log.Info("database open",
 		"journal_mode", journalMode,
 		"busy_timeout_ms", busyTimeout,
-		"synchronous", synchronous,
+		"synchronous", writeSynchronous,
 		"read_pool", opts.ReadPoolSize,
 	)
 
@@ -323,11 +332,17 @@ func checkPath(path string) error {
 // turns a possible mid-transaction failure into a wait the busy timeout
 // already covers.
 func writeDSN(path string) string {
+	return writeDSNSync(path, writeSynchronous)
+}
+
+// writeDSNSync is the writer's connection string with synchronous as given:
+// the measurement of what FULL costs against NORMAL opens both (ADR-562).
+func writeDSNSync(path, sync string) string {
 	return "file:" + path +
 		"?_pragma=journal_mode(" + journalMode + ")" +
 		"&_pragma=foreign_keys(1)" +
 		"&_pragma=busy_timeout(" + fmt.Sprint(busyTimeout) + ")" +
-		"&_pragma=synchronous(" + synchronous + ")" +
+		"&_pragma=synchronous(" + sync + ")" +
 		"&_time_format=" + timeFormat +
 		"&_txlock=immediate"
 }
@@ -343,7 +358,7 @@ func readDSN(path string) string {
 		"?mode=ro" +
 		"&_pragma=foreign_keys(1)" +
 		"&_pragma=busy_timeout(" + fmt.Sprint(busyTimeout) + ")" +
-		"&_pragma=synchronous(" + synchronous + ")" +
+		"&_pragma=synchronous(" + readSynchronous + ")" +
 		"&_time_format=" + timeFormat
 }
 

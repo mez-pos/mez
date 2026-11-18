@@ -12,10 +12,11 @@
 //
 // # Settings
 //
-// WAL, foreign_keys, busy_timeout and synchronous=NORMAL are set in the DSN,
-// not by a PRAGMA after opening. All but journal_mode are per connection, and
-// database/sql opens connections whenever the pool decides to, so a pragma run
-// once protects the first connection and leaves every later one unguarded.
+// WAL, foreign_keys, busy_timeout and synchronous (FULL for the writer,
+// NORMAL for the readers, ADR-562) are set in the DSN, not by a PRAGMA after
+// opening. All but journal_mode are per connection, and database/sql opens
+// connections whenever the pool decides to, so a pragma run once protects
+// the first connection and leaves every later one unguarded.
 //
 // # Transactions
 //

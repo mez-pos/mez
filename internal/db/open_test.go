@@ -131,12 +131,16 @@ func TestPragmasHoldOnEveryConnection(t *testing.T) {
 	tests := []struct {
 		pragma string
 		want   string
-		why    string
+		// wantReader is what a read connection says, where it differs.
+		wantReader string
+		why        string
 	}{
 		{pragma: "journal_mode", want: "wal", why: "readers must not block the writer during service"},
 		{pragma: "foreign_keys", want: "1", why: "an orphaned order line is a wrong bill"},
 		{pragma: "busy_timeout", want: "5000", why: "a locked database should wait, not fail a sale"},
-		{pragma: "synchronous", want: "1", why: "NORMAL is safe under WAL and survives a power cut"},
+		// FULL (2) for the writer: an invoice handed over is on the disk
+		// before its commit returns (ADR-562). A reader writes nothing.
+		{pragma: "synchronous", want: "2", wantReader: "1", why: "an invoice handed over must outlive a power cut"},
 	}
 
 	for _, pool := range []struct {
@@ -178,8 +182,12 @@ func TestPragmasHoldOnEveryConnection(t *testing.T) {
 					if err := conn.QueryRowContext(ctx, "PRAGMA "+tt.pragma).Scan(&got); err != nil {
 						t.Fatalf("connection %d: PRAGMA %s: %v", i, tt.pragma, err)
 					}
-					if !strings.EqualFold(got, tt.want) {
-						t.Errorf("connection %d: %s = %s, want %s (%s)", i, tt.pragma, got, tt.want, tt.why)
+					want := tt.want
+					if pool.name == "reader" && tt.wantReader != "" {
+						want = tt.wantReader
+					}
+					if !strings.EqualFold(got, want) {
+						t.Errorf("connection %d: %s = %s, want %s (%s)", i, tt.pragma, got, want, tt.why)
 					}
 				}
 			})
