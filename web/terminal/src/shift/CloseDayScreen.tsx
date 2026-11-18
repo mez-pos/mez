@@ -24,6 +24,7 @@ import { useVenueClock } from "../../../shared/use-venue";
 import { useQuietHold } from "../shell/quiet";
 import { dayText, venueTime } from "../../../shared/venue-clock";
 import { useDayOrders } from "../bills/use-bills";
+import { BackupCloseNote } from "./BackupCloseNote";
 import { CloseSteps } from "./CloseSteps";
 import { ClosingStock } from "./ClosingStock";
 import { stockCountOwed } from "./closing-stock-logic";
@@ -106,6 +107,8 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
           </header>
 
           {!rec && <OpenOrdersNote open={open} failed={day.isError} names={names} onSee={onSeeOpenOrders} />}
+          {/* Named once, on the step where the day is closed, while no backup holds it (ADR-557 point 4). */}
+          {rec && <BackupCloseNote />}
 
           {rec ? (
             <>

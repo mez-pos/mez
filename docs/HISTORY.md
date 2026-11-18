@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 12c1 - The back office says the days**, 2026-11-18
+(ADR-560, EO-3; 12c is split in two). While the backup is off or
+failing, the dashboard's Needs attention says how many trading days of
+sales no backup holds and their invoices ("6 days of sales are not
+backed up", "Those sales and their 126 invoices are on this computer
+alone"), and the sidebar's note the days alone ("6 days at risk", all
+its one line has room for); from `GET /api/v1/backup/risk`, read once a
+minute for both while the backup is not well. Failing, when it last had
+everything is the count's time, so a stick swapped for a blank one is
+not said to hold a copy. Unread or nothing traded, both say what they
+said before. Walked on the simulation's venue at four sizes.
+
 **Phase 20 Task 12b2 - The wizard's backup step**, 2026-11-18
 (ADR-559, EO-3; 12b is done). After the printer, "A backup, away from
 this computer": the places the server finds as rows to pick (name, kind,

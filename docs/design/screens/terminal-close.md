@@ -4,7 +4,8 @@ The end of a shift: the drawer is counted blind, checked against what was
 expected, explained when it is out, and closed. The Z-report follows. Built in
 phase 09 (ADR-093 to ADR-095) and laid out again from D23 in the rebuild's
 Task 16j (ADR-194). `web/terminal/src/shift/CloseDayScreen.tsx`,
-`DrawerCounter.tsx`, `ClosingStock.tsx`, `shift-logic.ts`, `use-shift.ts`;
+`DrawerCounter.tsx`, `ClosingStock.tsx`, `BackupCloseNote.tsx`,
+`shift-logic.ts`, `backup-close-logic.ts`, `use-shift.ts`;
 carried at `/shift/close` by `shell/pages.tsx`.
 
 Opening the shift is `terminal-open-shift.md`.
@@ -63,6 +64,18 @@ follows." on the second.
 **Step 2, reconcile and close**, which is also what a counted shift opens on
 after a reload or on another device:
 
+- **The backup, named once** (ADR-557 point 4, ADR-561), under the title,
+  while it is off or failing: in the warning tint with the backup's sign, as
+  the open orders are on step 1, and nothing to press. "Nothing is backed
+  up" over "6 days of sales and their 126 invoices are on this computer
+  alone. Tell the owner: a backup is set in the back office, under
+  Settings."; failing, "The backup is not working" over "... are not in it.
+  Tell the owner: the back office says why." Where nothing was counted,
+  the same titles over the sentence without the counts. A cashier cannot
+  set a backup and may not read its settings: what they can do is tell the
+  owner. It is said on this step alone, never at the register and never as
+  a dialog, and it stops nothing: Close the day does not wait on it.
+
 - **Cash reconciliation**, a card: Opening float; **Expected in drawer**;
   Counted; then how it came out as a word in its own tint, never a colour
   alone: "Balanced" (green), "Short ₹9.50" (danger), "Over ₹282.00"
@@ -101,6 +114,9 @@ total as the one total on the screen.
 
 - `GET /api/v1/orders/today`, key `["orders", "today"]`, the Orders screen's
   own list and cache: on step 1, the orders whose status is `open`.
+- `GET /api/v1/backup/risk` (any signed-in device), key `["backup", "risk",
+  "close"]`: once, as step 2 arrives, for the note. Not read again while it
+  is open, and a read that fails says nothing.
 - `GET /api/v1/shift`, key `["shift"]`: the open shift, with `counted`,
   `reconciliation` and `reason` once they exist. Read on start, every 30
   seconds, and from every command's answer.
@@ -139,6 +155,7 @@ total as the one total on the screen.
   pad.", and the pad types one total.
 - **A report that cannot be built:** the close is refused and says why; the
   shift stays open (ADR-097).
+- **The backup well, or starting, or its count not read:** no note.
 - **Permission denied:** Close the day is not in the profile menu without
   `shift.manage`; the server refuses the close as well.
 

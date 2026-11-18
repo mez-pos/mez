@@ -354,7 +354,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   and by `mez restore` and `mez go-back` while they work; a second start is
   refused before it touches anything, naming the holder and how to stop
   it; `make sim-upgrade` checks it.
-- [ ] **Task 12 - A backup the owner cannot miss (EO-3).** The wizard's
+- [x] **Task 12 - A backup the owner cannot miss (EO-3).** The wizard's
   printer step is
   followed by a backup step (a folder on another disk or a USB stick, with
   a test write), the dashboard's warning says how many days of sales are
@@ -401,7 +401,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       did not go is done, not skipped. With it, a double click passes no
       step by (`one-press.ts`) and a refused prefix goes on to the
       printer (SET-45).
-  - [ ] **12c - The warnings say the days.** The dashboard's warning and
+  - [x] **12c - The warnings say the days.** The dashboard's warning and
     the sidebar's note say how many days of sales are at risk; the till's
     close of day names it once; `make sim` reads both.
     Split in two (2026-11-18): the back office's two warnings are one app,
@@ -417,11 +417,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the sidebar's one line the days alone ("6 days at risk"); failing,
       the time is the count's, so a destination that lost its copy is
       not said to hold one.
-    - [ ] **12c2 - The till's close names it once.** The close of day says
+    - [x] **12c2 - The till's close names it once.** The close of day says
       it once, to whoever closes, in words a cashier can act on (tell the
       owner), while the backup is off or failing; never at the register,
       never a dialog. `make sim` reads the days and invoices the owner
       and the closing cashier are told, against the venue it traded.
+      Done 2026-11-18 (ADR-561): on the close's second step, under its
+      title; the simulation holds each close's count to the bills it saw.
+      Task 12 is done (ADR-557 to ADR-561).
 - [ ] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
   write connection, measured against the soak's latencies, or the reason
   to stay at NORMAL written down with what an owner loses.

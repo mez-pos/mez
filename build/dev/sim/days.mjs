@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options } from "./lib.mjs";
+import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk } from "./lib.mjs";
 import { Till, Kitchen, Books, audit, checkZ, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
@@ -98,6 +98,26 @@ export async function daysAfter() {
     eq(r.json.trading_day, expectDay, "TRADING-DAY", "P1", `shift ${r.json.id} trading day`);
     return r.json.id;
   }
+  // What no backup holds, as the till that closes and the owner's office are told (ADR-557 points 3
+  // to 5, ADR-561): this venue never backs up, so every trading day it has a bill on, and every
+  // invoice, by the bills the simulation saw.
+  async function backupRisk(when) {
+    // A venue made before the simulation kept what it saw has no count to hold the server's to.
+    if (!state.seen || Object.keys(state.seen.orders ?? {}).length === 0) {
+      note(`backup: not held, ${when}: this venue's folder has no record of the bills it saw`);
+      return;
+    }
+    const want = seenAtRisk();
+    for (const who of ["arjun", "priya"]) {
+      const r = await A[who].get("/api/v1/backup/risk");
+      if (!expectStatus(r, 200, null, "BACKUP-RISK", "P1", `${who} reading what no backup holds, ${when}`)) continue;
+      eq(r.json.state, "off", "BACKUP-RISK", "P1", `the backup's state as ${who} is told it, ${when}`);
+      eq(r.json.days_at_risk, want.days, "BACKUP-RISK-DAYS", "P1", `the trading days no backup holds, as ${who} is told them, ${when}`);
+      eq(r.json.invoices_at_risk, want.invoices, "BACKUP-RISK-INVOICES", "P1", `the invoices no backup holds, as ${who} is told them, ${when}`);
+    }
+    note(`backup: ${want.days} days and ${want.invoices} invoices at risk, ${when}`);
+  }
+
   const zs = [];
   async function closeShift(id, { short = 0, expectZ } = {}) {
     const L = B.shift; const counted = L.expectedCash - short;
@@ -105,6 +125,8 @@ export async function daysAfter() {
     if (!expectStatus(r, 200, null, "COUNT", "P0", `counting shift ${id}`)) return null;
     eq(M(r.json.reconciliation.expected), L.expectedCash, "DRAWER", "P0", `shift ${id} expected cash`);
     if (r.json.reconciliation.reason_required) await A.meera.post(`/api/v1/shift/${id}/reason`, { reason: "small change" });
+    // Read as the close's second step reads it, before the day is closed.
+    await backupRisk(`at the close of shift ${id}`);
     r = await A.arjun.post(`/api/v1/shift/${id}/close`);
     if (!expectStatus(r, 200, null, "CLOSE", "P0", `closing shift ${id}`)) return null;
     if (expectZ) eq(r.json.z_report, expectZ, "Z-NO", "P1", `shift ${id}'s Z-report number`);

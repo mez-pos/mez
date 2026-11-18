@@ -131,6 +131,14 @@ to (stock movements, the print jobs by state, the columns of the sessions'
 tables) is left out: a person read them, and the checks above are what
 they were read for.
 
+**What no backup holds** (ADR-557, ADR-561): the venue never backs up, so
+at each close of the days after Monday, `GET /api/v1/backup/risk` is read
+as the closing manager's till and as the owner's office, and its days and
+invoices held to the simulation's own count: every trading day it opened a
+bill on, by its own rule (IST, the day turning at 04:00), and every invoice
+number it was answered with (`lib.mjs`, `noteOrders` and `seenAtRisk`).
+Its notes say each pair as it is read.
+
 ## Hand walks
 
 ```sh

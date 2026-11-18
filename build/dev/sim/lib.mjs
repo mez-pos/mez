@@ -81,7 +81,35 @@ export async function http(method, p, { device, session, body, headers = {}, raw
   try { json = JSON.parse(text); } catch { /* not JSON: kept as text */ }
   const ms = Math.round(performance.now() - t0);
   log.push({ method, path: p, status: r.status, ms });
+  if (r.status < 300) noteOrders(json);
   return { status: r.status, json, text: json ? undefined : text, ms, code: json?.error?.code, headers: r.headers };
+}
+
+// Each bill the venue answers with, kept as the simulation's own count of
+// what no backup holds (ADR-557, ADR-561): when it was opened, and each
+// invoice it has. The venue never backs up, so every one is at risk.
+function noteOrders(json) {
+  if (!json || typeof json !== "object") return;
+  const orders = [];
+  if (json.order && typeof json.order === "object") orders.push(json.order);
+  if (Array.isArray(json.orders)) orders.push(...json.orders);
+  if (typeof json.id === "string" && json.opened_at) orders.push(json);
+  for (const o of orders) {
+    if (typeof o?.id !== "string" || !o.opened_at) continue;
+    const seen = (state.seen ??= { orders: {}, invoices: {} });
+    seen.orders[o.id] ??= o.opened_at;
+    for (const inv of o.invoices ?? []) if (inv?.invoice_no) seen.invoices[inv.invoice_no] = true;
+  }
+}
+
+// A bill's trading day by the simulation's own rule: the venue's clock
+// (IST, +05:30) four hours back, as the trading day turns at 04:00.
+export const billDay = (iso) => new Date(new Date(iso).getTime() + 5.5 * 3600e3 - 4 * 3600e3).toISOString().slice(0, 10);
+
+// What no backup holds, by the bills seen: the trading days with one, and their invoices.
+export function seenAtRisk() {
+  const days = new Set(Object.values(state.seen?.orders ?? {}).map(billDay));
+  return { days: days.size, invoices: Object.keys(state.seen?.invoices ?? {}).length };
 }
 
 // A signed-in member of staff on a device.
