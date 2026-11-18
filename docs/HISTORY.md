@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 14b - The builder's sums add**, 2026-11-18 (ADR-564,
+EO-9). `zreport.Sums` is the builder's figures before the finish, a
+value that adds and goes to JSON and back: `SumEach`, `Sums.Add` and a
+`Finish` that changes nothing it is given; `BuildEach` is the two. The
+categories are added up from the items at the finish; a group keeps the
+first order it was met on, by ID (`Input.IDs`). Every report the
+package's tests build, and each of the range tests' reports, is held the
+same from its orders in parts; the simulation's every Z-report and range
+report, and a year's, are the same byte for byte before and after.
+
 **Phase 20 Task 14a - Measure, and decide**, 2026-11-18 (ADR-563,
 EO-9). The simulation's 131 bills copied onto a year, 220 a day (80,300
 orders, 912,111 events): the sales report over a year takes 13.4 to

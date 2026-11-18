@@ -471,7 +471,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     built from days and live orders, is pure and proved in the domain;
     the table, what a day was summed under and the service's read are
     the database's, proved through the service.
-    - [ ] **14c1 - A range from days.** `report.Day`, a trading day's
+    - [x] **14c1 - A range from days.** `report.Day`, a trading day's
       sums over the orders wholly on it, its invoices by the hour and
       those orders at their last events; a range built from usable days
       plus its other orders live; which days are usable, against the
@@ -480,6 +480,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       orders across days, a refund a week later, a credit note, a void,
       a renamed item, split payments and tips; an order written again
       after its day was summed, and one the range no longer reads.
+      Done 2026-11-18 (ADR-565): three weeks of twelve orders, every one
+      of their 693 ranges the same from days as live, on Kolkata's clock
+      and Sydney's.
     - [ ] **14c2 - Stored days.** `report_days` (a migration), what a day
       was summed under (timezone, day start, taxes, the versions, the
       release), summing a day into it, and the sales, items and CSV

@@ -63,25 +63,25 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 14b - The builder's sums add**, 2026-11-18 (ADR-564,
-EO-9). `zreport.Sums` is the builder's figures before the finish, a
-value that adds and goes to JSON and back: `SumEach`, `Sums.Add` and a
-`Finish` that changes nothing it is given; `BuildEach` is the two. The
-categories are added up from the items at the finish; a group keeps the
-first order it was met on, by ID (`Input.IDs`). Every report the
-package's tests build, and each of the range tests' reports, is held the
-same from its orders in parts; the simulation's every Z-report and range
-report, and a year's, are the same byte for byte before and after.
-Before it, **Task 14a**, measure and decide (ADR-563), now in
-`HISTORY.md`.
+**Phase 20 Task 14c1 - A range from days**, 2026-11-18 (ADR-565,
+EO-9). `report.DaySums` is a trading day's sums over the orders wholly
+on it, its invoices by the hour and those orders at their last events
+(`SumDay`); `Build` takes usable days plus the range's other orders
+live, a day's sums into the totals and its period alike; `Usable` takes
+a day only while every order it holds is read at the event it was summed
+at. Three weeks of twelve orders of every kind: all 693 of their ranges
+the same from days as live, on Kolkata's clock and Sydney's. Task 14c was split in two (14c2, the table and
+the service, next). Before it, **Task 14b**, the builder's sums add
+(ADR-564), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 14c1**: a range from days. `report.Day`, a trading
-day's sums over the orders wholly on it; a range built from usable days
-plus its other orders live; every range of the domain's test streams
-equal both ways (ADR-563, 3 to 5 and 7). Then 14c2, the table and the
-service. The builder's sums are `zreport.Sums` (ADR-564). **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 14c2**: stored days. `report_days` (a migration), what
+a day was summed under (timezone, day start, taxes, `zreport.SumsVersion`,
+`order.ProjectionVersion`, the release), summing a day into it, and the
+sales, items and CSV reports read through `report.Usable` and `Build`
+with days (ADR-565); a test reads the service's ranges both ways, and
+after a change of tax, timezone and day start (ADR-563, 4 and 7). **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
@@ -416,4 +416,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 split in four, 14a and 14b done, ADR-563 and ADR-564; 14c split in two, 14c1 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 split in four, 14a and 14b done, ADR-563 and ADR-564; 14c split in two, 14c1 done, ADR-565; 14c2 next)

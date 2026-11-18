@@ -36,6 +36,10 @@ func Everys() []Every { return []Every{Day, Week, Month} }
 // ErrBadRange refuses a range that cannot be reported on.
 var ErrBadRange = errors.New("report: the range cannot be read")
 
+// ErrBadDays refuses days a range cannot take (Build with Days): the
+// caller's mistake, never the range's, so never told as a bad range.
+var ErrBadDays = errors.New("report: the days cannot be taken")
+
 // MaxDays is the longest range one report covers.
 const MaxDays = 366
 
@@ -98,8 +102,16 @@ type Input struct {
 	Currency string
 	Taxes    order.Taxes
 	// Orders are the whole streams of the orders with any event in the
-	// range: a refund in it may be against a payment taken before it.
+	// range: a refund in it may be against a payment taken before it. With
+	// Days, those the days do not hold.
 	Orders [][]shift.StampedEvent
+	// IDs are Orders' IDs, one each, in its order, as the database reads
+	// them. Without Days they may be left out (ADR-564).
+	IDs []int64
+	// Days are trading days of the range already summed, each in place of
+	// the orders it holds, as Usable picks them (Phase 20 Task 14c1,
+	// ADR-563). A range cut at a moment takes none.
+	Days []DaySums
 	// Categories are the menu's categories by item ID, as they stand now.
 	Categories map[int64]zreport.Category
 }
@@ -123,9 +135,7 @@ func Build(in Input) (Result, error) {
 	for _, p := range periods {
 		want = append(want, periodKey(p.Start))
 	}
-	reports, err := zreport.BuildEach(zreport.Input{
-		Currency: in.Currency, Taxes: in.Taxes, Orders: in.Orders, Categories: in.Categories,
-	}, want, r.keys)
+	reports, err := r.built(in, want)
 	if err != nil {
 		return Result{}, fmt.Errorf("report: %w", err)
 	}
@@ -144,6 +154,104 @@ func Build(in Input) (Result, error) {
 		}
 	}
 	return out, nil
+}
+
+// built is each of the range's reports: its orders summed as they are,
+// each day it takes added into the totals, into its period and into its
+// hours, and all of it finished once. A day's sums count every event of
+// its orders, where a period's own sums count their invoices and credit
+// notes alone; but a period's points read only sales and the ways of
+// serving, which nothing else counts into, so they come out the same.
+func (r Range) built(in Input, want []string) (map[string]zreport.Report, error) {
+	zin := zreport.Input{Currency: in.Currency, Taxes: in.Taxes, Orders: in.Orders, IDs: in.IDs, Categories: in.Categories}
+	if len(in.Days) == 0 {
+		return zreport.BuildEach(zin, want, r.keys)
+	}
+	if err := r.checkDays(in); err != nil {
+		return nil, err
+	}
+	sums, err := zreport.SumEach(zin, r.keys)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range in.Days {
+		if err := addInto(sums, totalKey, d.Sums); err != nil {
+			return nil, err
+		}
+		if err := addInto(sums, periodKey(r.periodStart(d.Day)), d.Sums); err != nil {
+			return nil, err
+		}
+		for _, h := range sortedHours(d) {
+			hour, err := salesOnly(d.Hours[h], in.Currency)
+			if err != nil {
+				return nil, err
+			}
+			if err := addInto(sums, hourKey(isoWeekday(d.Day), h), hour); err != nil {
+				return nil, err
+			}
+		}
+	}
+	out := make(map[string]zreport.Report, len(sums)+len(want))
+	for _, k := range want {
+		if _, ok := sums[k]; !ok {
+			if sums[k], err = zreport.NewSums(in.Currency); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for k, s := range sums {
+		if out[k], err = zreport.Finish(s, in.Categories); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// checkDays refuses days a range cannot take: in a range cut at a moment,
+// outside it, a date twice, or holding an order also given live; and live
+// orders without their IDs.
+func (r Range) checkDays(in Input) error {
+	if !r.Until.IsZero() {
+		return fmt.Errorf("%w: a range cut at a moment is read live", ErrBadDays)
+	}
+	if len(in.IDs) != len(in.Orders) {
+		return fmt.Errorf("%w: %d IDs for %d orders", ErrBadDays, len(in.IDs), len(in.Orders))
+	}
+	held := map[int64]string{}
+	seen := map[string]bool{}
+	for _, d := range in.Days {
+		if !r.holds(d.Day) || seen[d.Day] {
+			return fmt.Errorf("%w: the day %s is not one of the range's, or is given twice", ErrBadDays, d.Day)
+		}
+		seen[d.Day] = true
+		for _, h := range d.Orders {
+			if was, ok := held[h.ID]; ok {
+				return fmt.Errorf("%w: order %d is held by %s and %s", ErrBadDays, h.ID, was, d.Day)
+			}
+			held[h.ID] = d.Day
+		}
+	}
+	for _, id := range in.IDs {
+		if day, ok := held[id]; ok {
+			return fmt.Errorf("%w: order %d is given live and held by %s", ErrBadDays, id, day)
+		}
+	}
+	return nil
+}
+
+// addInto adds s into the sums under key.
+func addInto(sums map[string]zreport.Sums, key string, s zreport.Sums) error {
+	have, ok := sums[key]
+	if !ok {
+		sums[key] = s
+		return nil
+	}
+	sum, err := have.Add(s)
+	if err != nil {
+		return err
+	}
+	sums[key] = sum
+	return nil
 }
 
 // keys places an event: in the totals when its trading day is in the range
