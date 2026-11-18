@@ -12,6 +12,7 @@ import { backOfficeAddress, cleanCode, codeRefusal, pairRefusal, pairToCloud, pa
 import { Button } from "../../ui";
 import { TextField } from "./fields";
 import { reveal, revealField } from "./reveal";
+import { onePress } from "./one-press";
 import { stroke } from "../../ui/stroke";
 
 export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: boolean) => void }) {
@@ -66,7 +67,7 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
           <p className="text-lg font-semibold break-all">{backOfficeAddress(paired.hostname)}</p>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-end gap-3 pt-6">
-          <Button variant="primary" className="min-w-44" onClick={() => onDone(true)}>
+          <Button variant="primary" className="min-w-44" onClick={onePress(() => onDone(true))}>
             Continue
             <ArrowRightIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
           </Button>
@@ -103,10 +104,19 @@ export function CloudStep({ api, onDone }: { api: ApiClient; onDone: (paired: bo
         />
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-end gap-3 pt-6">
-        <Button disabled={busy} onClick={() => onDone(false)}>
+        <Button disabled={busy} onClick={onePress(() => onDone(false))}>
           Skip for now
         </Button>
-        <Button type="submit" variant="primary" className="min-w-44" disabled={busy}>
+        <Button
+          type="submit"
+          variant="primary"
+          className="min-w-44"
+          disabled={busy}
+          // A double click on the step before's button is not a Connect (one-press.ts).
+          onClick={(event) => {
+            if (event.detail > 1) event.preventDefault();
+          }}
+        >
           {busy ? "Connecting" : "Connect"}
         </Button>
       </div>

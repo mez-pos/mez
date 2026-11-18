@@ -374,7 +374,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     minutes and at a stop; `GET /api/v1/backup/risk`, the days with a
     bill opened or changed and the invoices issued since, for any
     signed-in device and the back office from away.
-  - [ ] **12b - The wizard's backup step.** After the printer step: the
+  - [x] **12b - The wizard's backup step.** After the printer step: the
     places a backup can go, found by the server (a USB stick, another
     disk; the data directory's own disk said to be no copy of it), a
     folder typed, the test write and a first copy; Skip says what stays
@@ -391,10 +391,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       Done 2026-11-18 (ADR-558): the data's own disk by the physical disk
       (D: beside C: is it), Linux's mounts as the systemd unit leaves
       them, three seconds for a look.
-    - [ ] **12b2 - The step.** After the printer: those places to pick, a
+    - [x] **12b2 - The step.** After the printer: those places to pick, a
       folder typed, the test write and a first copy through the saving
       and "back up now" the settings have; Skip says what stays on this
       computer alone, and that a mez Cloud account keeps one instead.
+      Done 2026-11-18 (ADR-559): the data's own disk named and never a
+      tap, a folder typed there warned and tried; Skip says it on the
+      first press and goes on the second; a kept folder whose first copy
+      did not go is done, not skipped. With it, a double click passes no
+      step by (`one-press.ts`) and a refused prefix goes on to the
+      printer (SET-45).
   - [ ] **12c - The warnings say the days.** The dashboard's warning and
     the sidebar's note say how many days of sales are at risk; the till's
     close of day names it once; `make sim` reads both.

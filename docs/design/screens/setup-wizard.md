@@ -3,10 +3,12 @@
 The first thing a new venue sees: the questions that make the venue, asked
 once, on the computer mez runs on. Built from D24 in phase 12, Task 3b
 (ADR-267), its printer step in Task 3c (ADR-268) and its last in 3d and
-3f (ADR-269, ADR-271).
+3f (ADR-269, ADR-271), its backup step in Phase 20 Task 12b2 (ADR-557,
+ADR-559).
 `web/shared/screens/setup/`: `SetupWizard.tsx`, `steps.tsx`,
-`PrinterStep.tsx`, `ReadyStep.tsx`, `SetupFrame.tsx`, `fields.tsx`,
-`setup-logic.ts`, `printer-logic.ts`, `ready-logic.ts` and
+`PrinterStep.tsx`, `BackupStep.tsx`, `ReadyStep.tsx`, `SetupFrame.tsx`,
+`fields.tsx`, `setup-logic.ts`, `printer-logic.ts`, `backup-logic.ts`,
+`ready-logic.ts`, `one-press.ts` and
 `use-setup-status.ts`; and, for a venue brought back (phase 14, Task 7c,
 ADR-336), `RecoverFlow.tsx` and `recover-logic.ts`.
 It is the terminal's, at `/setup`, outside the guard, and below 640px
@@ -77,16 +79,20 @@ rounds are 44px, "I had mez before" and "Search again" the wizard's 48
   good to go), with "Done" under its name as a skipped one has "Skipped"
   (SET-24), and can be gone back to; the one in hand is ink with its
   number, its name in ink; the rest are outlined. The rule after a done
-  step is green, after any other grey. A step passed over (the printer or mez Cloud,
-  skipped) is a dashed round with a dash and "Skipped" under its name,
-  never a tick (SET-2). **The printer and mez Cloud say "Optional"** under
-  their names until reached, so skipping either is no surprise (S1).
+  step is green, after any other grey. A step passed over (the printer, the
+  backup or mez Cloud, skipped) is a dashed round with a dash and "Skipped" under its name,
+  never a tick (SET-2). **The printer, the backup and mez Cloud say "Optional"** under
+  their names until reached, so skipping any of them is no surprise (S1).
+  Below 640px wide only the step in hand is named under its round, and the
+  others' names and words are read and not drawn: seven names do not fit
+  under seven rounds at 390px, and the rounds' ticks and dashes still say
+  which are done and which skipped (ADR-559).
 - **The card:** what the step asks, as a sentence at the title's size
   ("Tell mez about the venue", "Tax and invoice numbers", "You, and your
   PIN"; the step's short name is in the row above), a line under it saying
   why, its fields, and along the foot **Back** and the ink **Continue**
   with its arrow (**Create the venue** on the last of the questions).
-  Where in the six it is, the rounds say, for every step alike: the
+  Where among the seven it is, the rounds say, for every step alike: the
   questions' "Step 2 of 6", which the steps after Create never had, went
   (SET-11).
 - **Foot:** where the wizard is being served from.
@@ -144,7 +150,41 @@ The steps:
    above the list, which takes the focus (SET-24, SET-26). After a
    page is sent, **Nothing came out, skip**, **Print again** and the ink
    **It printed** (SET-5).
-5. **mez Cloud** (phase 14, Task 4c2, ADR-322; `CloudStep.tsx`, with its
+5. **Backup** (Phase 20 Task 12b2, ADR-557 point 2, ADR-559). "A backup,
+   away from this computer": a line saying mez copies every sale, invoice,
+   the menu and the settings to a USB stick or another disk as they change,
+   to plug a stick in now if there is one, and that an owner with a mez
+   Cloud account can skip it, since the next step keeps the backup there.
+   **Where it can go**, with **Look again**: the places the server finds
+   (ADR-558), sticks first, each a row to pick with its name ("KINGSTON
+   (E:)", the letter alone where it has no label, the mount's name on Linux
+   and a Mac), what it is, its free and total space as Windows' Explorer
+   counts it, and the folder the backup goes in (`E:\mez-backup`); a row
+   whose folder holds a mez backup already says so, and that it stays and
+   this venue's goes beside it (nothing at a destination is deleted,
+   ADR-276). Under them always **Type a folder**, which opens a **Folder**
+   field, written in full, where Enter backs up. The data's own disk is not
+   a row: under the list one line names each such place and why ("Not
+   offered: C: and D: are on the same disk as mez's data..."), and says a
+   stick plugged in now is found by Look again. A folder typed on the
+   data's own disk is warned under the field and still tried. One place
+   found is picked for the owner, who still has to press the button. The
+   foot has **Skip for now** and the ink **Back up here**, never grey:
+   pressed with nothing picked it says to pick one, by the list, which
+   takes the focus. **Skip for now** says first what skipping means, in a
+   warning card above the row that takes the focus: the sales, invoices,
+   menu and settings are on this computer alone, the back office says how
+   many days of sales no backup holds until one is set, and a mez Cloud
+   account, the next step, keeps one away from the computer. The button is
+   then **Skip anyway**, and the second press goes. Once a copy is there
+   the card is **The venue is backed up**: the folder, that each change is
+   copied there as it is made, for a stick to leave it in and for a network
+   drive what happens while it is away, that Settings, Backup changes it,
+   and the warning again for a folder on the data's own disk; and the ink
+   **Continue**. A folder kept whose first copy did not go says so with the
+   reason, above the row, with **Try the copy again** and the ink
+   **Continue**.
+6. **mez Cloud** (phase 14, Task 4c2, ADR-322; `CloudStep.tsx`, with its
    words in `web/shared/cloud-pair.ts`). "Connect to mez Cloud": a line
    saying what a code from a mez Cloud account does, that the till works
    the same without it, and that it can be done any time later in the back
@@ -158,8 +198,10 @@ The steps:
    take up to twenty seconds. Then the card is **Connected to mez Cloud**:
    whose account, a line for the backup, "Restart mez to finish" if part
    of it waits for a start, the address the back office opens at from
-   away, and the ink **Continue**.
-6. **Another device.** "Add another device", as three numbered things to do
+   away, and the ink **Continue**. A venue that set a folder in the step
+   before keeps it: pairing says the backup is left where it was, and how
+   to move it to mez Cloud (`cloud-pair.ts`).
+7. **Another device.** "Add another device", as three numbered things to do
    on it. **1. What is it?** Another till, Kitchen display or Back office,
    as cards. **2. On that device, scan this or open the address**: first, where the
    server answers for its name (ADR-379), a sunken band holding a QR code
@@ -197,7 +239,7 @@ The wizard's other way through, for an owner whose venue was on another
 computer and paired to mez Cloud. It is entered from step 1: a sunken
 band above "Venue name" with one sentence and the ghost **I had mez
 before**. It then has four steps of its own in the same frame, and the
-six above are not shown. **Set up a new venue instead** is on each form
+seven above are not shown. **Set up a new venue instead** is on each form
 and goes back to step 1.
 
 1. **Your number.** "Bring your venue back", what comes back and that the
@@ -246,6 +288,14 @@ and goes back to step 1.
   `GET /api/v1/printers` again every 600ms for up to 12 seconds to read
   the test page's job. `PUT /api/v1/printers/{id}`, `/restore` and
   `/retire` where a printer is reused or replaced.
+- The backup step, as the signed-in owner (`settings.edit`): `GET
+  /api/v1/settings/backup/places` on arriving and on Look again (the server
+  gives each place three seconds, ADR-558); `PUT /api/v1/settings/backup`
+  `{kind: "folder", folder}` when Back up here is pressed (the server
+  writes its note there first and keeps nothing it cannot write; 40
+  seconds), then `POST /api/v1/settings/backup/now` (45 seconds). Trying
+  again where this step kept the folder already asks for the copy alone.
+  Nothing is written anywhere if the step is skipped.
 - The mez Cloud step, as the signed-in owner: `POST /api/v1/cloud/pair`
   `{code}`, once, when Connect is pressed. Nothing is asked on arriving,
   and nothing at all if the step is skipped.
@@ -319,9 +369,27 @@ PIN is in memory until the wizard is left.
   retired, and its test pages go with it, so a page that never came out
   does not stay "Not printed" on the till (SET-14).
 - **It printed**, and each way of leaving the printer (**Skip for now**,
-  **Continue without it**, **Nothing came out, skip**), go to the mez Cloud
-  step; **Skip for now** there, and **Continue** once paired, go to the
-  last. A step left without its thing done is marked Skipped in the row.
+  **Continue without it**, **Nothing came out, skip**), go to the backup
+  step; **Skip anyway** there, and **Continue** once a folder is kept, go
+  to the mez Cloud step; **Skip for now** there, and **Continue** once
+  paired, go to the last. A step left without its thing done is marked
+  Skipped in the row.
+- **The buttons of the steps after Create take one press from a double
+  click** (ADR-559): those steps put their buttons in one place, and a
+  double click's second click landed on the button that had taken the
+  first one's place, so a double click on the backup's Skip anyway passed
+  mez Cloud by unread. A key press is always a press.
+- **Back up here** keeps the folder picked or typed, said as it goes
+  ("Trying E:\mez-backup: mez writes a small note there first.", then
+  "Copying the venue to E:\mez-backup."), then copies the venue there. A
+  folder typed is checked first: written in full, from the drive or the
+  share. What the server refuses about the folder (it could not write
+  there, with the reason it was given; inside the data directory) is said
+  under the field where it was typed, and above the row for a place
+  picked; the ink button is then **Try again**. Picking another place, or
+  typing, takes the answer away.
+- **Look again** asks for the places again: a stick plugged in since is
+  listed, and a pick no longer listed is let go.
 - **Show a pairing code** makes a code for one device of the kind chosen,
   named Counter 2, Kitchen or Office until it is renamed. Choosing another
   kind takes the code off the screen: a code pairs the kind it was made
@@ -381,7 +449,10 @@ PIN is in memory until the wizard is left.
   will no longer pair: says the venue exists and that this device needs a
   code, from `mez pair` on this computer.
 - **The prefix was refused** after everything else worked: says so and
-  offers Continue; it is changed in Settings.
+  offers Continue, which goes on to the printer step and the rest after
+  Create, as if nothing had failed (SET-45, ADR-559); it is changed in
+  Settings. A prefix not answered offers Try again and Continue without
+  it, which goes on the same way.
 - **Searching:** "Looking on this network and this computer", for the few
   seconds it takes. **Nothing found:** says what to check. **The search
   failed:** says why; Enter its address still works. One find is picked
@@ -391,7 +462,21 @@ PIN is in memory until the wizard is left.
   that is not one, an address not on this network named by its number
   ("8.8.8.8 is not an address on this network"), or a port other than 9100
   on this computer's own or a 169.254 one; never a range's name (SET-12).
-- **On this computer alone:** as step 6 says, above.
+- **Looking for places:** "Looking at this computer's drives", for the
+  few seconds it takes. **None found:** no USB stick or other disk was
+  found, to plug one in and look again, or type a folder on a network
+  drive. **The look failed:** says why, and that a folder can still be
+  typed; Type a folder still works. A mez that may not set a backup, or
+  has none (`forbidden`, `backup_unavailable`), says so, and to skip.
+- **A folder kept, its first copy not gone:** "Kept, but the first copy did
+  not go", the reason it was given, and that mez keeps trying while it runs
+  and the back office says how it is doing; a copy not answered in time is
+  said as one that may still be going. The step is then done, not
+  skipped: a destination is set.
+- **A folder kept to copy at the next start** (a backup that was running
+  cannot be swapped live, `restart_needed`): "The backup is set", and that
+  mez starts copying there the next time it starts.
+- **On this computer alone:** as step 7 says, above.
 - **No address to show** (the server could not read its own): says to
   find the computer's IP address in Windows and gives the port and path to
   put after it. With the name to
@@ -425,7 +510,8 @@ PIN is in memory until the wizard is left.
   Reloading after it leaves a venue: the device pairs with a new code.
   Reloading on the printer step or the last lands on the till; printers
   are then the back office's Printers screen, which has no search of its
-  own, and codes its Devices screen.
+  own, the backup its Settings, Backup, which takes a folder typed, and
+  codes its Devices screen.
 
 ## Reference
 
@@ -504,3 +590,9 @@ menu, SET-6); the three answers to the test page as the foot's buttons,
 as they are already (SET-5). Not taken: S5's green "Next: your menu" card
 beside the code (the foot's sentence and its primary say it), and "import
 them from a spreadsheet" (no import exists).
+
+**The backup step is drawn nowhere** (Phase 20 Task 12b2, ADR-559): D24
+and S1 to S5 have no backup. It is the printer step's shape, a list of
+rows to pick with a way to type one, its search, its foot of buttons
+alone and its answers above the row, so a step between them looks like
+them.

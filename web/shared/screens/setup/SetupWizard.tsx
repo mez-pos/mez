@@ -10,6 +10,7 @@ import { paths } from "../../auth/route";
 import { useAuthStore } from "../../auth/use-auth";
 import { Button } from "../../ui";
 import { Splash } from "../Splash";
+import { BackupStep } from "./BackupStep";
 import { CloudStep } from "./CloudStep";
 import { PrinterStep } from "./PrinterStep";
 import { ReadyStep } from "./ReadyStep";
@@ -27,6 +28,7 @@ import {
   nextAfter,
   notAnswering,
   notStarted,
+  withoutPrefix,
   stageWords,
   startingAnswers,
   stepOf,
@@ -242,13 +244,14 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
     };
     return (
       <SetupFrame
-        lead="Your venue is ready. Three things more, if you have them to hand."
+        lead="Your venue is ready. Four things more, if you have them to hand."
         leadWhenShort={after === "printer"}
         steps={allSteps}
         current={indexOfAfter(after)}
         skipped={skipped}
       >
         {after === "printer" && <PrinterStep api={store.api} onDone={onward} />}
+        {after === "backup" && <BackupStep api={store.api} onDone={onward} />}
         {after === "cloud" && <CloudStep api={store.api} onDone={onward} />}
         {/* A new venue has no menu: the way on is to add one, and the till is the other (SET-6). */}
         {after === "ready" && <ReadyStep api={store.api} onMenu={() => window.location.assign(menuAddress)} onTill={leave} />}
@@ -296,7 +299,19 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
         arrival={failure ? `create:${failure.kind}` : "create"}
         fill={false}
       >
-        <Creating progress={progress} failure={failure} busy={busy} onRetry={() => void create()} onLeave={leave} onEdit={() => setFailure(null)} />
+        <Creating
+          progress={progress}
+          failure={failure}
+          busy={busy}
+          onRetry={() => void create()}
+          onLeave={leave}
+          onOnward={() => {
+            // The prefix alone is left: on to the printer and the backup, as with no failure (SET-45).
+            setFailure(null);
+            setProgress(withoutPrefix);
+          }}
+          onEdit={() => setFailure(null)}
+        />
       </SetupFrame>
     );
   }
@@ -334,7 +349,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
           {current.key === "taxes" && <TaxesStep {...stepProps} onProfile={chooseProfile} />}
           {current.key === "you" && <YouStep {...stepProps} />}
         </div>
-        {/* Where in the six this is, the rounds above say, for every step alike (SET-11). */}
+        {/* Where among the steps this is, the rounds above say, for every step alike (SET-11). */}
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
           {/* Why the page moved when Continue read on, and how to go on from a list (SET-28). */}
           <p role="status" className="text-sm text-fg-2 empty:hidden">
@@ -383,12 +398,14 @@ interface CreatingProps {
   busy: boolean;
   onRetry: () => void;
   onLeave: () => void;
+  /** On to the steps after Create without the prefix, which Settings sets: the backup is asked there. */
+  onOnward: () => void;
   /** Back to the questions: only offered before a venue exists. */
   onEdit: () => void;
 }
 
 /** Create, as it runs and where it stops (setup-wizard.md, States). */
-function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: CreatingProps) {
+function Creating({ progress, failure, busy, onRetry, onLeave, onOnward, onEdit }: CreatingProps) {
   if (!failure) {
     return (
       <Notice title={stageWords[progress.stage]} body="This takes a moment. Leave this page open.">
@@ -419,9 +436,9 @@ function Creating({ progress, failure, busy, onRetry, onLeave, onEdit }: Creatin
       {(failure.kind === "retry" || failure.kind === "locked") && !created && failure.unanswered !== true && (
         <Button onClick={onEdit}>Back to the questions</Button>
       )}
-      {failure.kind === "retry" && progress.stage === "prefix" && <Button onClick={onLeave}>Continue without it</Button>}
+      {failure.kind === "retry" && progress.stage === "prefix" && <Button onClick={onOnward}>Continue without it</Button>}
       {failure.kind === "prefix" && (
-        <Button variant="primary" onClick={onLeave}>
+        <Button variant="primary" onClick={onOnward}>
           Continue
         </Button>
       )}

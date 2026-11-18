@@ -31,6 +31,7 @@ import {
   type Place,
 } from "./ready-logic";
 import { stroke } from "../../ui/stroke";
+import { onePress } from "./one-press";
 
 interface ReadyStepProps {
   api: ApiClient;
@@ -170,7 +171,7 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
           <p className="text-base font-semibold">3. Enter this code there</p>
           {!code && (
             <div className="flex flex-wrap items-center gap-3">
-              <Button disabled={busy} onClick={() => void show()}>
+              <Button disabled={busy} onClick={onePress(() => void show())}>
                 {busy ? "Making a code" : "Show a pairing code"}
               </Button>
               <p className="text-sm text-fg-3">
@@ -208,12 +209,12 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
         <p className="text-sm text-fg-3">Next, your menu: the till sells what is on it.</p>
         <div className="ml-auto flex flex-wrap gap-3">
           {code && (
-            <Button disabled={busy} onClick={() => void show()}>
+            <Button disabled={busy} onClick={onePress(() => void show())}>
               Another code
             </Button>
           )}
-          <Button onClick={onTill}>Go to the till</Button>
-          <Button variant="primary" className="min-w-44" onClick={onMenu}>
+          <Button onClick={onePress(onTill)}>Go to the till</Button>
+          <Button variant="primary" className="min-w-44" onClick={onePress(onMenu)}>
             Add your menu
             <ArrowRightIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
           </Button>

@@ -73,13 +73,15 @@ export type StepKey = (typeof steps)[number]["key"];
 export const allSteps = [
   ...steps,
   { key: "printer", name: "Printer", optional: true },
+  // Asked once, here, while the owner is at the computer with time to plug a stick in (ADR-557).
+  { key: "backup", name: "Backup", optional: true },
   { key: "cloud", name: "mez Cloud", optional: true },
   // Named as the step's own heading says, "Add another device" (SET-11).
   { key: "ready", name: "Another device" },
 ] as const;
 
 /** The steps after the venue is made, in the order they are shown. */
-export const afterSteps = ["printer", "cloud", "ready"] as const;
+export const afterSteps = ["printer", "backup", "cloud", "ready"] as const;
 export type AfterStep = (typeof afterSteps)[number];
 
 /** The step after one of those, or null after the last: the wizard is then left. */
@@ -451,6 +453,16 @@ export interface Progress {
 }
 
 export const notStarted: Progress = { stage: "create", made: null };
+
+/**
+ * Going on without the invoice prefix, where only it is left: the venue
+ * exists and the owner is signed in, so the steps after Create follow as they
+ * would have, the backup's among them (SET-45, ADR-559). The prefix is
+ * Settings' to set. Anywhere else, nothing changes.
+ */
+export function withoutPrefix(p: Progress): Progress {
+  return p.stage === "prefix" && p.made !== null ? { ...p, stage: "done" } : p;
+}
 
 /** What Create needs of the app: the client, and the auth store's pairing and sign-in. */
 export interface SetupDeps {

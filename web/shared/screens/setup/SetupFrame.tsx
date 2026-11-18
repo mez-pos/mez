@@ -205,7 +205,10 @@ function Steps({ steps, current, skipped, onStep }: StepsProps) {
               )}
               {!last && <span aria-hidden="true" className={cx("h-0.5 flex-1", done ? "bg-success" : "bg-line-strong")} />}
             </div>
-            <span className={cx("pr-3 text-sm font-semibold", here ? "text-fg" : "text-fg-2")}>
+            {/* Seven names do not fit under seven rounds on a phone's width: there only the step in hand is
+                named, and the rest are read and not drawn; the rounds' ticks and dashes still say which are
+                done and which skipped (ADR-559). */}
+            <span className={cx("pr-3 text-sm font-semibold", here ? "text-fg" : "text-fg-2 max-sm:sr-only")}>
               <span className="sr-only">{skip ? "Skipped: " : done ? "Done: " : here ? "Now: " : ""}</span>
               {step.name}
               {/* Said in a word where everyone reads it, as a skipped step is, not to a screen reader alone (SET-24). */}

@@ -27,6 +27,7 @@ import {
 } from "./printer-logic";
 import { radioGroup } from "../../ui/radio-group";
 import { askFoot, reveal, revealField } from "./reveal";
+import { onePress } from "./one-press";
 import { stroke } from "../../ui/stroke";
 
 /** The key of the choice that is "enter an address", which no found printer can have. */
@@ -257,23 +258,23 @@ export function PrinterStep({ api, onDone }: { api: ApiClient; onDone: (kept: bo
           {outcome?.kind === "sent" ? (
             <>
               {/* A page that never came out is not a dead end (SET-5): the printer is left behind, as Skip for now does. */}
-              <Button disabled={busy} onClick={() => void leaveWithout()}>
+              <Button disabled={busy} onClick={onePress(() => void leaveWithout())}>
                 Nothing came out, skip
               </Button>
-              <Button disabled={busy} onClick={() => void print()}>
+              <Button disabled={busy} onClick={onePress(() => void print())}>
                 Print again
               </Button>
-              <Button variant="primary" className="min-w-44" onClick={() => onDone(true)}>
+              <Button variant="primary" className="min-w-44" onClick={onePress(() => onDone(true))}>
                 It printed
                 <ArrowRightIcon aria-hidden="true" size={18} strokeWidth={stroke.bold} />
               </Button>
             </>
           ) : (
             <>
-              <Button disabled={busy} onClick={() => void leaveWithout()}>
+              <Button disabled={busy} onClick={onePress(() => void leaveWithout())}>
                 {outcome ? "Continue without it" : "Skip for now"}
               </Button>
-              <Button variant="primary" className="min-w-44" disabled={busy} onClick={() => void print()}>
+              <Button variant="primary" className="min-w-44" disabled={busy} onClick={onePress(() => void print())}>
                 <PrinterIcon aria-hidden="true" size={18} />
                 {outcome ? "Try again" : "Print a test page"}
               </Button>

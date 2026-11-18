@@ -5,6 +5,7 @@
 
 import { ApiError } from "../../../shared/api";
 import type { BackupKind, BackupRequest, BackupResponse, BackupState } from "../../../shared/api-types";
+import { reasonText, writtenInFull } from "../../../shared/backup-words";
 import type { ChipTone } from "../../../shared/ui";
 import { problemWith, type Problem } from "./problem";
 
@@ -107,9 +108,6 @@ export function secretKept(draft: BackupForm, saved: BackupForm, secretSet: bool
   return secretSet && saved.kind === "s3" && !bucketMoved(draft, saved);
 }
 
-/** A full path as Windows or anything else writes one: a drive, a share, or a leading slash. */
-const FULL_PATH = /^([A-Za-z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+|\/)/;
-
 /** A bucket's name by the rule S3 and its copies share. */
 const BUCKET = /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/;
 
@@ -117,7 +115,7 @@ export function backupProblem(f: BackupForm, saved: BackupForm, secretSet: boole
   if (f.kind === "folder") {
     const folder = f.folder.trim();
     if (folder === "") return { field: "folder", message: "Enter the folder to back up to." };
-    if (!FULL_PATH.test(folder)) {
+    if (!writtenInFull(folder)) {
       return { field: "folder", message: "Write the folder in full, starting from the drive or the share: D:\\mez-backup, not mez-backup." };
     }
     return null;
@@ -180,18 +178,6 @@ export function backUpNowProblem(err: unknown): string {
     if (err.code === "timeout") return "mez did not answer in time. The backup may still be going: look again in a minute.";
   }
   return problemWith(err, []).message;
-}
-
-/**
- * A reason as the destination or the system gave it. It is quoted, not
- * rewritten: "mkdir E:\\backups: ..." with a capital M is nobody's sentence,
- * and the words are what someone helping will search for. Only the server's
- * own prefix is taken off, and a full stop put on.
- */
-function reasonText(reason: string): string {
-  const text = reason.trim().replace(/^backup: (backing up now: )?/, "");
-  if (text === "") return "none.";
-  return /[.!?)]$/.test(text) ? text : `${text}.`;
 }
 
 /** Where the saved backup goes, as one line, or null when it goes nowhere. */

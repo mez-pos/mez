@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 12b1 - The places a backup can go**, 2026-11-18
+(ADR-558, EO-3; 12b is split in two). `GET
+/api/v1/settings/backup/places` lists each USB stick, other disk and
+network drive the venue's computer has, by label and free space, with
+`mez-backup` on it to suggest, sticks first and the data's own disk last.
+The data's own disk is the physical disk, so a D: partition beside C: is
+said to be no copy of it (seen on this PC), and a folder holding a mez
+backup already is said so. Windows, Linux (the mount table as the
+systemd unit leaves it: no /tmp, no data directory, nothing read only)
+and macOS; a place that does not answer in three seconds is left out and
+not asked again while it hangs. It stays at the venue.
+
 **Phase 20 Task 12a - The line, and the risk in days**, 2026-11-18
 (ADR-557, EO-3; Task 12 is split in three). The ADR draws the line:
 nothing waits on a backup (no sale, close or start); the wizard asks

@@ -236,6 +236,19 @@
   margins with real sales (tested), the Z panel and its files, the slip
   of a close after midnight (tested), Tips with tips and with none, the
   pairing's words where mez knows no address (tested), a screen reader.
+- **The wizard's backup step** (ADR-559, Phase 20 Task 12b2;
+  2026-11-18): seen in labs on this PC at 1366x768, 1024x768, 800x600 and
+  390x844, through a folder kept and copied, refusals, the two presses of
+  Skip, a first copy that did not go (faked) and a refused prefix (faked).
+  SET-45 mended with it: Almost there's Continue goes on to the printer and
+  the backup, not to the till. **Broken, waiting** (P3): SET-47 the
+  printer step's Enter its address, reached by the arrows, takes the focus
+  out of the list (the backup's Type a folder no longer does); SET-48 an
+  answer revealed above the row (the backup's first copy not gone) was
+  seen once with its lower edge a few pixels under the row at 1366x768,
+  not measured. **Not seen:** a real USB stick, a network drive, a folder
+  holding a backup already, a copy failing for real, `restart_needed`,
+  Linux and macOS, a screen reader.
 - **The wizard walked again, 35** (ADR-523, Phase 19 Task 23b5e;
   2026-11-09): **35/40**, above its 2026-11-01 34, so it no longer holds
   the phase open; SET-36 to SET-39 fixed, SET-40 but SET-43. **Broken,
@@ -249,8 +262,7 @@
   work" above "does not know whether the venue was made"; SET-43 Already
   set up reached by Create leaves the focus on the page and is not
   announced; SET-44 a server fault reads "The server refused: internal
-  error"; SET-45 Almost there's Continue leaves for the till, the last
-  three steps never shown; SET-46 at 390 on You only the first refused
+  error"; SET-46 at 390 on You only the first refused
   field is brought clear of the row. **Seen and not counted:** offline,
   mez Cloud says "the code is still good" of a made-up code; a dead
   printer's words have a capital after a colon; Try again while mez is

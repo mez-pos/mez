@@ -19,6 +19,7 @@ import {
   pricingWords,
   profiles,
   notStarted,
+  withoutPrefix,
   prefixLimit,
   prefixProblem,
   startingAnswers,
@@ -524,17 +525,31 @@ describe("timezoneList", () => {
 });
 
 describe("the steps after the venue is made", () => {
-  it("are the printer, mez Cloud and more devices, in that order, and the last leaves", () => {
-    expect(allSteps.map((s) => s.name)).toEqual(["Your venue", "Taxes and invoices", "You", "Printer", "mez Cloud", "Another device"]);
-    expect(nextAfter("printer")).toBe("cloud");
+  it("are the printer, the backup, mez Cloud and more devices, in that order, and the last leaves", () => {
+    expect(allSteps.map((s) => s.name)).toEqual(["Your venue", "Taxes and invoices", "You", "Printer", "Backup", "mez Cloud", "Another device"]);
+    expect(nextAfter("printer")).toBe("backup");
+    expect(nextAfter("backup")).toBe("cloud");
     expect(nextAfter("cloud")).toBe("ready");
     expect(nextAfter("ready")).toBeNull();
   });
 
   it("are numbered after the questions", () => {
     expect(indexOfAfter("printer")).toBe(3);
-    expect(indexOfAfter("cloud")).toBe(4);
-    expect(indexOfAfter("ready")).toBe(5);
+    expect(indexOfAfter("backup")).toBe(4);
+    expect(indexOfAfter("cloud")).toBe(5);
+    expect(indexOfAfter("ready")).toBe(6);
+  });
+
+  it("follow a refused prefix, where only it was left, and nothing else (SET-45)", () => {
+    const made = { venue_id: 1 } as unknown as NonNullable<Progress["made"]>;
+    expect(withoutPrefix({ stage: "prefix", made })).toEqual({ stage: "done", made });
+    expect(withoutPrefix({ stage: "sign_in", made })).toEqual({ stage: "sign_in", made });
+    expect(withoutPrefix({ stage: "prefix", made: null })).toEqual({ stage: "prefix", made: null });
+    expect(withoutPrefix(notStarted)).toBe(notStarted);
+  });
+
+  it("say which can be passed over before they are reached", () => {
+    expect(allSteps.filter((s) => "optional" in s && s.optional).map((s) => s.key)).toEqual(["printer", "backup", "cloud"]);
   });
 });
 
