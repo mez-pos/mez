@@ -7,7 +7,8 @@ import { cx } from "../../../shared/ui/cx";
 import type { ChipTone } from "../../../shared/ui/status";
 import { useVenueClock } from "../../../shared/use-venue";
 import { clockText } from "../../../shared/venue-text";
-import { useBackupStatus } from "../dashboard/use-dashboard";
+import { atRisk } from "../../../shared/backup-words";
+import { useBackupRisk, useBackupStatus } from "../dashboard/use-dashboard";
 import { backupNote } from "./backup-note";
 import { useGuardedLink } from "./leave-guard";
 import { focusButton } from "../../../shared/ui/focus";
@@ -33,8 +34,10 @@ export function BackupNote({ onPick, className }: { onPick: () => void; classNam
   const guarded = useGuardedLink();
   // The key Settings reads, so a change made there is seen here at once; the dashboard's Needs attention shares it.
   const backup = useBackupStatus(true);
+  // What no backup holds, while it is not well, under the key the dashboard reads too (ADR-560).
+  const risk = useBackupRisk(backup.data, true);
   if (!backup.data) return null;
-  const note = backupNote(backup.data, (at) => clockText(at, clock.timezone));
+  const note = backupNote(backup.data, atRisk(risk.data), (at) => clockText(at, clock.timezone));
   // Written out whole, so Tailwind finds them: a class put together at run time is never built.
   const box = note.tone === "danger" ? alarmBoxes.danger : note.tone === "warning" ? alarmBoxes.warning : "border-line bg-raised";
   return (

@@ -15,6 +15,7 @@ import type {
   WaitingOrderResponse,
   WaitingResponse,
 } from "../../../shared/api-types";
+import { invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
 import { formatMoney } from "../../../shared/money";
 import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
@@ -101,23 +102,54 @@ export function printerNeeds(data: Pick<PrintersResponse, "printers" | "stations
   });
 }
 
-/** The backup when it is not well: off, or failing. Its note at the sidebar's foot says it on every screen; here it is a problem among the others. */
-export function backupNeed(b: Pick<BackupResponse, "status"> | undefined, time: (iso: string) => string): Need | null {
+/** "Those sales and their 212 invoices", "Those sales": what the counts are, said after the days. */
+function thoseSales(risk: AtRisk): string {
+  return risk.invoices > 0 ? `Those sales and their ${invoiceCount(risk.invoices)}` : "Those sales";
+}
+
+/**
+ * The backup when it is not well: off, or failing. Where the server could
+ * count it, the title says how many days of sales no backup holds and the
+ * line their invoices (ADR-557 point 3, ADR-560); where it could not, the
+ * words are as they were. Its note at the sidebar's foot says it on every
+ * screen; here it is a problem among the others, and as they are, it stands
+ * until it is put right.
+ */
+export function backupNeed(b: Pick<BackupResponse, "status"> | undefined, risk: AtRisk | null | undefined, time: (iso: string) => string): Need | null {
   if (!b) return null;
   const href = "/settings/backup";
+  const lost = risk ?? null;
+  const are = (days: number) => (days === 1 ? "is" : "are");
   if (b.status.state === "off") {
     return {
       key: "backup",
       kind: "backup",
       tone: "warning",
-      title: "Nothing is being backed up",
-      line: "If this computer's disk fails, the sales, menu and settings go with it. Set it up in Settings.",
+      ...(lost
+        ? {
+            title: `${salesDays(lost.days)} ${are(lost.days)} not backed up`,
+            line: `${thoseSales(lost)} are on this computer alone: if its disk fails, they go with it. Set it up in Settings.`,
+          }
+        : {
+            title: "Nothing is being backed up",
+            line: "If this computer's disk fails, the sales, menu and settings go with it. Set it up in Settings.",
+          }),
       href,
     };
   }
   if (b.status.state === "failing") {
-    const last = b.status.last_synced_at ? `It last had everything at ${time(b.status.last_synced_at)}.` : "It has not had everything yet.";
-    return { key: "backup", kind: "backup", tone: "danger", title: "The backup is failing", line: `${last} See why in Settings.`, href };
+    // Where the server counted it, its time: a destination that lost what it had holds no copy, though its
+    // status still says when it last reached it (ADR-557 point 5).
+    const since = lost ? lost.since : (b.status.last_synced_at ?? null);
+    const last = since ? `It last had everything at ${time(since)}.` : lost ? "Nothing it holds now has everything." : "It has not had everything yet.";
+    return {
+      key: "backup",
+      kind: "backup",
+      tone: "danger",
+      title: lost ? `The backup is failing: ${salesDays(lost.days)} ${are(lost.days)} not in it` : "The backup is failing",
+      line: lost ? `${last} ${thoseSales(lost)} are on this computer alone. See why in Settings.` : `${last} See why in Settings.`,
+      href,
+    };
   }
   return null;
 }
@@ -237,6 +269,8 @@ export function waitingNeeds(w: Pick<WaitingResponse, "at" | "orders" | "more">)
 export interface Checked {
   printers?: Pick<PrintersResponse, "printers" | "stations">;
   backup?: Pick<BackupResponse, "status">;
+  /** What no backup holds, where it was counted (ADR-560): null where nothing is at risk or it was not read. */
+  backupRisk?: AtRisk | null;
   stock?: readonly StockItem[];
   menu?: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[];
   waiting?: Pick<WaitingResponse, "at" | "orders" | "more">;
@@ -247,7 +281,7 @@ export function needs(c: Checked, now: number, time: (iso: string) => string): N
   return [
     ...(c.printers ? printerNeeds(c.printers, time) : []),
     ...(c.waiting ? waitingNeeds(c.waiting) : []),
-    backupNeed(c.backup, time),
+    backupNeed(c.backup, c.backupRisk, time),
     c.stock ? stockNeed(c.stock) : null,
     c.menu ? soldOutNeed(c.menu, now, time) : null,
   ].filter((n): n is Need => n !== null);

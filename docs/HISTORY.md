@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 12b2 - The wizard's backup step**, 2026-11-18
+(ADR-559, EO-3; 12b is done). After the printer, "A backup, away from
+this computer": the places the server finds as rows to pick (name, kind,
+space, folder), the data's own disk named under them and never a tap,
+and Type a folder (one on the data's disk warned and tried). Back up here
+is Settings' save and "back up now": refused said under the field, kept
+and copied said on a card of its own, kept and not copied said with the
+reason and counted done. Skip says first what stays on this computer
+alone and that mez Cloud keeps one, and goes on the second press. With
+it: a double click passes no step by, the rounds' names below 640px are
+the step in hand's alone, and a refused prefix goes on to the printer
+(SET-45). Walked in labs at four sizes.
+
 **Phase 20 Task 12b1 - The places a backup can go**, 2026-11-18
 (ADR-558, EO-3; 12b is split in two). `GET
 /api/v1/settings/backup/places` lists each USB stick, other disk and

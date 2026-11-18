@@ -5,9 +5,10 @@
 // fix it; a part nobody here may read is neither a problem nor fine.
 
 import type { Permission } from "../../../shared/api-types";
+import { atRisk } from "../../../shared/backup-words";
 import { useStockItems } from "../stock/use-stock";
 import { fineText, needs, whenText, type Checked, type Need } from "./needs-logic";
-import { useBackupStatus, useMenuMarks, usePrinterList, useWaiting } from "./use-dashboard";
+import { useBackupRisk, useBackupStatus, useMenuMarks, usePrinterList, useWaiting } from "./use-dashboard";
 
 export interface NeedsState {
   /** Whether this role reads any part of it: no card where it reads none. */
@@ -28,6 +29,8 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
   const canOrders = held.includes("order.open");
   const printers = usePrinterList(canSettings);
   const backup = useBackupStatus(canSettings);
+  // What no backup holds, read only while it is not well (ADR-560). Not a part of its own: unread, the row says what it said before.
+  const risk = useBackupRisk(backup.data, canSettings);
   const stock = useStockItems(canStock);
   const menu = useMenuMarks(canMenu);
   const waiting = useWaiting(canOrders);
@@ -44,7 +47,7 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
   // seen stays shown; but it is unread, and nothing is called fine meanwhile.
   const checked: Checked = {
     ...(canSettings && printers.data ? { printers: printers.data } : {}),
-    ...(canSettings && backup.data ? { backup: backup.data } : {}),
+    ...(canSettings && backup.data ? { backup: backup.data, backupRisk: atRisk(risk.data) } : {}),
     ...(canStock && stock.data ? { stock: stock.data.items } : {}),
     ...(canMenu && menu.data ? { menu: menu.data.items } : {}),
     ...(canOrders && waiting.data ? { waiting: waiting.data } : {}),

@@ -71,7 +71,18 @@ what is in it, and a card nobody could fill is not drawn.
       right; past three, the two waiting longest and "3 more are waiting
       too long" (counted as three in the title's count; "At least 1 more"
       where the server read sixty and left more);
-    - the backup off or failing (`settings.edit`); to Settings, Backup;
+    - the backup off or failing (`settings.edit`); to Settings, Backup.
+      Where the server counted what no backup holds (ADR-557, ADR-560),
+      the title says the days of sales and the line their invoices: "6 days
+      of sales are not backed up" over "Those sales and their 126 invoices
+      are on this computer alone: if its disk fails, they go with it. Set
+      it up in Settings."; failing, "The backup is failing: 6 days of sales
+      are not in it" over when it last had everything by the count's own
+      time ("Nothing it holds now has everything." for a destination that
+      lost what it had, whatever its status last said), the invoices, and
+      "See why in Settings."; with nothing counted yet, or none traded,
+      "Nothing is being backed up" and "The backup is failing" as before.
+      It cannot be put away: it stands until the backup is well;
     - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli
       batter are low or out" over what is left; to Inventory;
     - dishes sold out (`menu.edit`), one row, "Latte is sold out" over "Back
@@ -99,6 +110,8 @@ stream of its own.
   own screen reads: `GET /api/v1/printers` with each printer's
   `last_printed_at`, `last_failed_at`, `failure` and `given_up`
   (`settings.edit`), `GET /api/v1/settings/backup` (`settings.edit`),
+  and while it is off or failing `GET /api/v1/backup/risk` under
+  `["backup", "risk"]`, the key the sidebar's note reads (ADR-560),
   `GET /api/v1/stock` (`stock.manage`), `GET /api/v1/menu/editor`
   (`menu.edit`, read again on a menu change).
 - `GET /api/v1/orders/today` (`order.open`), for Right now.

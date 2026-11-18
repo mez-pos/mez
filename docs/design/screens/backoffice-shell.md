@@ -74,7 +74,12 @@ screen each scroll on their own.
     D:\mez-backups", "Starting the backup", "Not backed up" over "Set it up
     in Settings" on the warning tint, "Not backing up" over when it last had
     everything on the danger tint; it opens Settings, Backup. The **?**
-    beside it, from 768px.
+    beside it, from 768px. While it is off or failing and the server has
+    counted what no backup holds, the line is the days of sales, "6 days at
+    risk" (ADR-560): the days alone, as the one line beside the **?** has
+    room for (with the invoices it was cut, and on two lines the sidebar
+    scrolled at 1366x768); the dashboard's Needs attention says the
+    invoices. It cannot be put away.
   - **Under 768px there is no sidebar** (ADR-311). The bar has a menu
     button at its left, 48px, and the sections are a drawer it opens: from
     the left, 288px or 85% of the width, over the screen, with a scrim
@@ -141,7 +146,9 @@ device paired as a back office.
 - The signed-in person and their permissions, from the auth store.
 - `GET /api/v1/venue`, for the zone the clock is read in.
 - `GET /api/v1/settings/backup` every minute, for whoever holds
-  `settings.edit`, under the key Settings reads (ADR-470).
+  `settings.edit`, under the key Settings reads (ADR-470); and while it is
+  off or failing, `GET /api/v1/backup/risk` every minute under `["backup",
+  "risk"]`, shared with the dashboard (ADR-560).
 - For the counts, every minute and under the screens' own keys:
   `GET /api/v1/stock` (`stock.manage`) and `GET /api/v1/printers`
   (`settings.edit`, and on the stream's print notice) (ADR-472).

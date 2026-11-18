@@ -408,11 +408,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     one query and one walk; the till's close is another app, read by a
     cashier who may not see the backup's settings, and `make sim` reads
     what each is told.
-    - [ ] **12c1 - The back office says the days.** The dashboard's Needs
+    - [x] **12c1 - The back office says the days.** The dashboard's Needs
       attention and the sidebar's note say how many trading days of
       sales, and invoices, no backup holds, from `GET
       /api/v1/backup/risk`, while it is off or failing; neither can be
       dismissed. Walked at the back office's sizes.
+      Done 2026-11-18 (ADR-560): the row says the days and the invoices,
+      the sidebar's one line the days alone ("6 days at risk"); failing,
+      the time is the count's, so a destination that lost its copy is
+      not said to hold one.
     - [ ] **12c2 - The till's close names it once.** The close of day says
       it once, to whoever closes, in words a cashier can act on (tell the
       owner), while the backup is off or failing; never at the register,

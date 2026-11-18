@@ -93,15 +93,98 @@ describe("printerNeeds", () => {
 
 describe("backupNeed", () => {
   it("raises a backup that is off or failing, and nothing for one that is well", () => {
-    expect(backupNeed({ status: { state: "off" } }, time)).toMatchObject({ tone: "warning", title: "Nothing is being backed up", href: "/settings/backup" });
-    expect(backupNeed({ status: { state: "failing", last_synced_at: "2026-11-05T09:05:00Z" } }, time)).toMatchObject({
+    expect(backupNeed({ status: { state: "off" } }, null, time)).toMatchObject({
+      tone: "warning",
+      title: "Nothing is being backed up",
+      href: "/settings/backup",
+    });
+    expect(backupNeed({ status: { state: "failing", last_synced_at: "2026-11-05T09:05:00Z" } }, null, time)).toMatchObject({
       tone: "danger",
       title: "The backup is failing",
       line: "It last had everything at 9:05. See why in Settings.",
     });
-    expect(backupNeed({ status: { state: "failing" } }, time)?.line).toBe("It has not had everything yet. See why in Settings.");
-    expect(backupNeed({ status: { state: "ok", last_synced_at: "2026-11-05T09:05:00Z" } }, time)).toBeNull();
-    expect(backupNeed(undefined, time)).toBeNull();
+    expect(backupNeed({ status: { state: "failing" } }, null, time)?.line).toBe("It has not had everything yet. See why in Settings.");
+    expect(backupNeed({ status: { state: "ok", last_synced_at: "2026-11-05T09:05:00Z" } }, null, time)).toBeNull();
+    expect(backupNeed(undefined, null, time)).toBeNull();
+  });
+
+  it("says the days of sales and the invoices no backup holds, where they were counted (ADR-560)", () => {
+    expect(backupNeed({ status: { state: "off" } }, { days: 4, invoices: 212, since: null }, time)).toEqual({
+      key: "backup",
+      kind: "backup",
+      tone: "warning",
+      title: "4 days of sales are not backed up",
+      line: "Those sales and their 212 invoices are on this computer alone: if its disk fails, they go with it. Set it up in Settings.",
+      href: "/settings/backup",
+    });
+    expect(backupNeed({ status: { state: "off" } }, { days: 1, invoices: 0, since: null }, time)).toMatchObject({
+      title: "1 day of sales is not backed up",
+      line: "Those sales are on this computer alone: if its disk fails, they go with it. Set it up in Settings.",
+    });
+    expect(
+      backupNeed({ status: { state: "failing", last_synced_at: "2026-11-05T09:05:00Z" } }, { days: 2, invoices: 1, since: "2026-11-05T09:05:00Z" }, time),
+    ).toMatchObject({
+      tone: "danger",
+      title: "The backup is failing: 2 days of sales are not in it",
+      line: "It last had everything at 9:05. Those sales and their 1 invoice are on this computer alone. See why in Settings.",
+    });
+  });
+
+  it("says no time of a destination that lost what it had, whatever its status last said", () => {
+    // The stick swapped for a blank one: the backup last reached it at 9:05, and it holds nothing now.
+    expect(backupNeed({ status: { state: "failing", last_synced_at: "2026-11-05T09:05:00Z" } }, { days: 6, invoices: 126, since: null }, time)?.line).toBe(
+      "Nothing it holds now has everything. Those sales and their 126 invoices are on this computer alone. See why in Settings.",
+    );
+    // Not yet counted: the status's time, as before.
+    expect(backupNeed({ status: { state: "failing", last_synced_at: "2026-11-05T09:05:00Z" } }, null, time)?.line).toBe(
+      "It last had everything at 9:05. See why in Settings.",
+    );
+  });
+
+  it("takes the count's time over the status's, wherever the two differ", () => {
+    const failing = { status: { state: "failing" as const, last_synced_at: "2026-11-05T09:05:00Z" } };
+    expect(backupNeed(failing, { days: 1, invoices: 0, since: "2026-11-05T08:40:00Z" }, time)?.line).toBe(
+      "It last had everything at 8:40. Those sales are on this computer alone. See why in Settings.",
+    );
+    // Off, the time is not said: there is no backup to have had it.
+    expect(backupNeed({ status: { state: "off" } }, { days: 2, invoices: 5, since: "2026-11-05T08:40:00Z" }, time)?.line).toBe(
+      "Those sales and their 5 invoices are on this computer alone: if its disk fails, they go with it. Set it up in Settings.",
+    );
+  });
+
+  it("marks the thousands of a long count", () => {
+    expect(backupNeed({ status: { state: "off" } }, { days: 1043, invoices: 21212, since: null }, time)).toMatchObject({
+      title: "1,043 days of sales are not backed up",
+      line: "Those sales and their 21,212 invoices are on this computer alone: if its disk fails, they go with it. Set it up in Settings.",
+    });
+  });
+
+  it("keeps its place among the others, and the backup said fine only while it is well", () => {
+    const backupRisk = { days: 3, invoices: 40, since: null };
+    const found = needs(
+      {
+        backup: { status: { state: "off" } },
+        backupRisk,
+        stock: [stock(1, "Oat milk", 0, true)],
+      },
+      0,
+      time,
+    );
+    expect(found.map((n) => n.kind)).toEqual(["backup", "stock"]);
+    // A count kept from when it was off says nothing once the backup is well.
+    expect(fineText({ backup: { status: { state: "ok", last_synced_at: "2026-11-05T09:05:00Z" } }, backupRisk }, [], time)).toBe("the last backup was at 9:05");
+  });
+
+  // Starting lasts until a few syncs' time has passed with no first copy, and is then failing
+  // (engine.go, staleAfter): it is not warned of, or every start would flash a warning.
+  it("goes the moment the backup is well, and says nothing while it is first reaching its destination", () => {
+    expect(backupNeed({ status: { state: "ok" } }, { days: 4, invoices: 212, since: null }, time)).toBeNull();
+    expect(backupNeed({ status: { state: "starting" } }, { days: 4, invoices: 212, since: null }, time)).toBeNull();
+  });
+
+  it("is in the list with the counts the dashboard read", () => {
+    const found = needs({ backup: { status: { state: "off" } }, backupRisk: { days: 3, invoices: 40, since: null } }, 0, time);
+    expect(found.map((n) => n.title)).toEqual(["3 days of sales are not backed up"]);
   });
 });
 

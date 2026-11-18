@@ -4,7 +4,15 @@
 // another screen makes too keeps that screen's key, so the two agree.
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { BackupResponse, DayOrdersResponse, MenuEditor, PrintersResponse, TodayReport, WaitingResponse } from "../../../shared/api-types";
+import type {
+  BackupResponse,
+  BackupRiskResponse,
+  DayOrdersResponse,
+  MenuEditor,
+  PrintersResponse,
+  TodayReport,
+  WaitingResponse,
+} from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { menuEditorKey } from "../query-keys";
@@ -72,6 +80,31 @@ export function useBackupStatus(enabled: boolean) {
     queryKey: ["settings", "backup"],
     queryFn: ({ signal }) => store.api.get<BackupResponse>("/api/v1/settings/backup", { signal }),
     enabled,
+    refetchInterval: everyMinute,
+  });
+}
+
+/** Whether the backup is off or failing: the only times what it does not hold is counted, or said. */
+export function backupNotWell(b: Pick<BackupResponse, "status"> | undefined): boolean {
+  return b?.status.state === "off" || b?.status.state === "failing";
+}
+
+/**
+ * What no backup holds (`GET /api/v1/backup/risk`, ADR-557 point 5): the
+ * trading days with sales and the invoices since a backup last had
+ * everything. Read every minute while the backup is not well, for whoever
+ * may read the backup (`allowed`), under one key for the dashboard and the
+ * sidebar. The key carries the status's moment, its state and when it last
+ * reached its destination, so a count kept from an earlier time the backup
+ * was off or failing is never shown against a later one (ADR-560): a new
+ * moment is read afresh, and its words wait for the count as they did.
+ */
+export function useBackupRisk(backup: Pick<BackupResponse, "status"> | undefined, allowed: boolean) {
+  const store = useAuthStore();
+  return useQuery({
+    queryKey: ["backup", "risk", backup?.status.state ?? null, backup?.status.last_synced_at ?? null],
+    queryFn: ({ signal }) => store.api.get<BackupRiskResponse>("/api/v1/backup/risk", { signal }),
+    enabled: allowed && backupNotWell(backup),
     refetchInterval: everyMinute,
   });
 }
