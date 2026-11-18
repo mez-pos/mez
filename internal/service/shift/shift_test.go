@@ -71,12 +71,22 @@ type fixture struct {
 	db      *db.DB
 	clock   *clock
 	changed []int64
+	// closings is what Closed was told: a venue and the time of the close.
+	closings []toldClosed
+}
+
+type toldClosed struct {
+	venueID int64
+	at      time.Time
 }
 
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 	f := &fixture{db: openDB(t), clock: &clock{now: start}}
-	svc, err := New(Options{DB: f.db, Clock: f.clock, OnChange: func(v int64) { f.changed = append(f.changed, v) }})
+	svc, err := New(Options{
+		DB: f.db, Clock: f.clock, OnChange: func(v int64) { f.changed = append(f.changed, v) },
+		Closed: func(v int64, at time.Time) { f.closings = append(f.closings, toldClosed{v, at}) },
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,6 +191,10 @@ func TestAShiftFromOpenToClose(t *testing.T) {
 	}
 	if closed.Status != shift.StatusClosed || closed.ClosedBy != 2 || !closed.ClosedAt.Equal(start.Add(4*time.Hour)) {
 		t.Errorf("closed = %+v", closed)
+	}
+	// The range reports' days are summed behind it (ADR-567).
+	if len(f.closings) != 1 || f.closings[0].venueID != 1 || !f.closings[0].at.Equal(start.Add(4*time.Hour)) {
+		t.Errorf("Closed was told %+v, want venue 1 at the close", f.closings)
 	}
 
 	var types []EventType
@@ -313,6 +327,9 @@ func TestAClosedShiftTakesNothingMore(t *testing.T) {
 	_, err := f.svc.Close(ctx, cashier, open.ID)
 	if !errors.Is(err, ErrShiftClosed) || !errors.Is(err, fsm.ErrInvalidTransition) {
 		t.Errorf("closing twice: err = %v, want ErrShiftClosed and ErrInvalidTransition", err)
+	}
+	if len(f.closings) != 1 {
+		t.Errorf("Closed was told %d times, want once: a refused close closes nothing", len(f.closings))
 	}
 }
 

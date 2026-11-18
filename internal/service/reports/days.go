@@ -57,6 +57,11 @@ func (s *Service) SumDay(ctx context.Context, venueID int64, day string) error {
 	if err != nil {
 		return err
 	}
+	return s.sumDay(ctx, q, f, stamp, venueID, day)
+}
+
+// sumDay is SumDay with the venue's frame and stamp already read.
+func (s *Service) sumDay(ctx context.Context, q *gen.Queries, f frame, stamp string, venueID int64, day string) error {
 	rg := f.rangeOf(day, day, report.Day)
 	periods, err := rg.Periods()
 	if err != nil {

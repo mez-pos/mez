@@ -432,7 +432,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   measured on this PC's SSD (about 1 ms a commit) and hard disk (about 55
   ms, and a rush that waits); `hardware.md` says to run on an SSD, with a
   UPS. No power was pulled.
-- [ ] **Task 14 - Range reports that do not slow with history (EO-9).**
+- [x] **Task 14 - Range reports that do not slow with history (EO-9).**
   Measure first with the soak's venue; then a per-day rollup written at
   the close, or an index, whichever the profile says. A year's report
   under two seconds on the developer's PC.
@@ -491,11 +491,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       Done 2026-11-18 (ADR-566): every range of a week through the order
       service the same both ways; a year with its days summed, 1.05 s
       (13.5 s live), its items 1.6 s. Task 14c is done (ADR-565, ADR-566).
-  - [ ] **14d - Summed after the close.** Each day before the close's
+  - [x] **14d - Summed after the close.** Each day before the close's
     trading day, back a year, summed in the background after a close;
     the measurement again (a year's sales and items under two seconds on
     the developer's PC); `make sim` with its reports read from stored
     days; EO-9 mended.
+    Done 2026-11-19 (ADR-567): `reports.Behind` sums behind each close
+    on its own goroutine, half a core at most; a year caught up in 1 min
+    39 s, then its sales 1.13 s and its items 1.71 s; `make sim` stored
+    136 days behind its closes and read its reports through them. Task 14
+    is done (ADR-563 to ADR-567).
 
 ### The till
 

@@ -45,6 +45,15 @@ export function copyDatabase(src) {
 }
 const removeCopy = (copy) => fs.rmSync(path.dirname(copy), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 
+// readLive runs one query on the venue's own database, read only, while
+// its server runs: for what the server writes behind a request, the range
+// reports' stored days (ADR-567). null when node:sqlite is missing.
+export function readLive(file, query, ...params) {
+  if (!sqlite) return null;
+  const db = new sqlite.DatabaseSync(file, { readOnly: true });
+  try { return db.prepare(query).all(...params); } finally { db.close(); }
+}
+
 // gaps returns the numbers missing from 1..max and those given twice.
 export function gaps(seqs) {
   const sorted = [...seqs].sort((a, b) => a - b), seen = new Set(), twice = [];

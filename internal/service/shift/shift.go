@@ -59,6 +59,12 @@ type Options struct {
 	OnChange func(venueID int64)
 	// Prints, when set, is woken after a Z-report is queued to print.
 	Prints PrintQueue
+	// Closed is told a venue closed a shift, and when, after it is
+	// committed: the range reports' stored days are summed behind it
+	// (ADR-567). A retried close is told again, at the retry's time, which
+	// costs one look at days already summed. It must not wait; nil is
+	// nothing.
+	Closed func(venueID int64, at time.Time)
 }
 
 // Service is a venue's shifts. When its trading day begins is the venue's
@@ -69,6 +75,7 @@ type Service struct {
 	log      *slog.Logger
 	onChange func(venueID int64)
 	prints   PrintQueue
+	closed   func(venueID int64, at time.Time)
 }
 
 // New returns a Service.
@@ -82,11 +89,14 @@ func New(o Options) (*Service, error) {
 	if o.OnChange == nil {
 		o.OnChange = func(int64) {}
 	}
+	if o.Closed == nil {
+		o.Closed = func(int64, time.Time) {}
+	}
 	log := o.Log
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Service{log: log, db: o.DB, clock: o.Clock, onChange: o.OnChange, prints: o.Prints}, nil
+	return &Service{log: log, db: o.DB, clock: o.Clock, onChange: o.OnChange, prints: o.Prints, closed: o.Closed}, nil
 }
 
 // Meta is who is doing it, where, and the request's idempotency key.
@@ -322,6 +332,7 @@ func (s *Service) Close(ctx context.Context, meta Meta, shiftID int64) (Shift, e
 	}
 	s.wake()
 	s.onChange(meta.VenueID)
+	s.closed(meta.VenueID, now)
 	return s.ByID(ctx, meta.VenueID, shiftID)
 }
 

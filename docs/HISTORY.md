@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 14c2 - Stored days**, 2026-11-18 (ADR-566, EO-9; Task
+14c is done). `report_days` (migration 00073) keeps each day's
+`report.DaySums` with what it was summed under (the sums' and the
+projection's versions, the release, the venue's zone, day start,
+currency and taxes); `Service.SumDay` sums a day into it; the sales
+report, its CSV and the items report read a range in one snapshot, its
+stored days that still stand plus its other orders live, by ID. A week
+through the order service the same both ways, and after a change of
+taxes, timezone or day start. ADR-563's year with every day summed: a
+year's sales 1.05 s (13.5 s live), its items 1.6 s (15 s), 30 days 0.21
+s; summing the 365 days took 45 s. Nothing sums a day yet but the tests
+and `MEZ_MEASURE_REPORTS_SUM`.
+
 **Phase 20 Task 14c1 - A range from days**, 2026-11-18 (ADR-565,
 EO-9). `report.DaySums` is a trading day's sums over the orders wholly
 on it, its invoices by the hour and those orders at their last events

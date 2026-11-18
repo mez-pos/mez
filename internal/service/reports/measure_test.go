@@ -10,6 +10,7 @@ import (
 	"runtime/pprof"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -36,7 +37,7 @@ import (
 // copies' events lie together, order by order, where a real year's are
 // interleaved, so a real year reads no faster than this. With
 // MEZ_MEASURE_REPORTS_SUM set, every grown day is summed and stored first
-// (SumDay, ADR-566), so the reads take the stored days.
+// (SumBehind, ADR-567), so the reads take the stored days.
 func TestMeasureRangeReports(t *testing.T) {
 	src := os.Getenv("MEZ_MEASURE_REPORTS_DB")
 	if src == "" {
@@ -104,20 +105,68 @@ func TestMeasureRangeReports(t *testing.T) {
 	}
 }
 
-// sumGrown sums and stores every grown day up to last, as the close will.
+// sumGrown throws away whatever days were stored and sums the grown days
+// again as a close after an upgrade does (SumBehind, its pauses and all),
+// up to last.
 func sumGrown(t *testing.T, s *Service, venueID int64, r *sql.DB, last string) {
 	t.Helper()
-	n, err := daysGrown(context.Background(), r)
+	ctx := context.Background()
+	if _, err := s.db.Writer().ExecContext(ctx, `DELETE FROM report_days`); err != nil {
+		t.Fatal(err)
+	}
+	n, err := daysGrown(ctx, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstShiftOn(t, s, dayAdd(t, last, -(n-1)))
+	next, err := time.ParseInLocation(time.DateOnly, dayAdd(t, last, 1), time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
 	start := time.Now()
-	for i := range n {
-		if err := s.SumDay(context.Background(), venueID, dayAdd(t, last, -i)); err != nil {
+	n, err = s.SumBehind(ctx, venueID, next.Add(12*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("summed %d days behind a close in %s, its waits included", n, time.Since(start).Round(time.Millisecond))
+}
+
+// firstShiftOn gives the grown year a first shift, on day: a venue's
+// trading begins with its first shift, and the copies brought none of
+// their own. It copies the venue's first, once.
+func firstShiftOn(t *testing.T, s *Service, day string) {
+	t.Helper()
+	ctx := context.Background()
+	rows, err := s.db.Reader().QueryContext(ctx, `SELECT name FROM pragma_table_info('shifts')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cols, vals []string
+	for rows.Next() {
+		var c string
+		if err := rows.Scan(&c); err != nil {
 			t.Fatal(err)
 		}
+		switch c {
+		case "id":
+			continue
+		case "public_id":
+			vals = append(vals, "public_id || '-year'")
+		case "trading_day":
+			vals = append(vals, "?1")
+		default:
+			vals = append(vals, c)
+		}
+		cols = append(cols, c)
 	}
-	t.Logf("summed %d days in %s", n, time.Since(start).Round(time.Millisecond))
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.db.Writer().ExecContext(ctx, `INSERT INTO shifts (`+strings.Join(cols, ", ")+`) SELECT `+strings.Join(vals, ", ")+
+		` FROM shifts WHERE NOT EXISTS (SELECT 1 FROM shifts WHERE trading_day = ?1) ORDER BY id LIMIT 1`, day)
+	if err != nil {
+		t.Fatal(err)
+	}
 }
 
 // timeSales reads a range n times and gives the fastest and the slowest.

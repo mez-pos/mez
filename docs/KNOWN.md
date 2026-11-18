@@ -50,7 +50,12 @@
     mended on paper (Task 13, ADR-562): `synchronous=FULL` on the write
     connection, measured (about 1 ms a commit on an SSD, 55 on a hard
     disk); no power has been pulled under it, and a disk that answers a
-    flush before its data is down is not mez's to mend.
+    flush before its data is down is not mez's to mend. EO-9, range
+    reports slowing with history, is mended (Task 14, ADR-563 to
+    ADR-567): each day is summed and stored behind the close, and a range
+    reads its stored days plus the rest live; a year at the soak's size
+    reads in 1.1 s on the developer's PC (13.5 s before). Until the first
+    close after an upgrade, the reports are read live, as before.
   - **The shift and the Z-report.** EC-4: sales after the drawer count are
     refused as "no shift is open". EC-5: a counter sale paid again after a
     payment void stays reopened. EC-6, cash rounding and money taken on

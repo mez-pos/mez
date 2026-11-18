@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk } from "./lib.mjs";
 import { Till, Kitchen, Books, audit, checkZ, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
+import { DB_FILE, readLive, sqliteMissing } from "./dbcheck.mjs";
 
 export async function daysAfter() {
   if (!state.shift1 || !state.t8) throw new Error(`Monday has not run on ${ROOT}: run day1.mjs on it first (or sim.mjs, which runs both)`);
@@ -287,6 +288,26 @@ export async function daysAfter() {
   // =========================== The reports ===========================
   const csvRows = (text) => text.replace(/^﻿/, "").trim().split(/\r?\n/).map((l) => { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; });
   const paise = (s) => Math.round(Number(String(s).replace(/,/g, "")) * 100) || 0;
+
+  // Each close sums the days before it, behind it (ADR-567): the reports
+  // below read those stored days, and the rest live. Every traded day but
+  // the last should be stored by now, or within the minute.
+  await scenario("the days summed behind the closes", async () => {
+    const want = [...B.days.keys()].sort().slice(0, -1);
+    const file = path.join(ROOT, "venue", DB_FILE);
+    let got = [];
+    for (const until = Date.now() + 60000; ;) {
+      let rows;
+      try { rows = readLive(file, "SELECT trading_day FROM report_days ORDER BY trading_day"); } catch { rows = undefined; } // busy a moment: read again
+      if (rows === null) { note(`the stored days are not read: ${sqliteMissing}`); return; }
+      if (rows) got = rows.map((r) => r.trading_day);
+      if (want.every((d) => got.includes(d)) || Date.now() > until) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    const missing = want.filter((d) => !got.includes(d));
+    if (missing.length) finding("REPORT-DAYS", "P2", `${missing.length} traded days were not summed behind the closes within a minute: ${missing.join(", ")}`);
+    note(`stored days: ${got.length}, ${got[0]} to ${got[got.length - 1]} (traded before the last close: ${want.join(", ")})`);
+  });
 
   await scenario("reports against the simulation's own books", async () => {
     await signIn();

@@ -529,13 +529,26 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	if err != nil {
 		return err
 	}
+	// The range reports' stored days, summed behind each close on a
+	// goroutine of their own (ADR-567). They stop with the rest, before
+	// the database closes.
+	daysBehind, err := reports.NewBehind(rangeReports, log)
+	if err != nil {
+		return err
+	}
+	if err := daysBehind.Start(); err != nil {
+		return err
+	}
+	running.push("stored days", daysBehind.Close)
 
 	floorPlan, err := floor.New(floor.Options{DB: database, Orders: orders, OnChange: events.Notify, Clock: venueClock})
 	if err != nil {
 		return err
 	}
 
-	shifts, err := svcshift.New(svcshift.Options{DB: database, Log: log, Prints: prints, OnChange: events.Notify, Clock: venueClock})
+	shifts, err := svcshift.New(svcshift.Options{
+		DB: database, Log: log, Prints: prints, OnChange: events.Notify, Clock: venueClock, Closed: daysBehind.Ask,
+	})
 	if err != nil {
 		return err
 	}

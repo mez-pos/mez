@@ -132,6 +132,13 @@ to (stock movements, the print jobs by state, the columns of the sessions'
 tables) is left out: a person read them, and the checks above are what
 they were read for.
 
+**The days stored behind the closes** (ADR-567): each close sums the
+trading days before it into the range reports' stored days, on the
+server's own goroutine. Before its reports are read against its own books,
+the days after Monday read the venue's database, read only (`dbcheck.mjs`,
+`readLive`), until every traded day but the last is stored, or a minute
+passes (REPORT-DAYS); the reports then read those days.
+
 **What no backup holds** (ADR-557, ADR-561): the venue never backs up, so
 at each close of the days after Monday, `GET /api/v1/backup/risk` is read
 as the closing manager's till and as the owner's office, and its days and
