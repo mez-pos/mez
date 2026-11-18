@@ -436,6 +436,38 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   Measure first with the soak's venue; then a per-day rollup written at
   the close, or an index, whichever the profile says. A year's report
   under two seconds on the developer's PC.
+  Split in four (2026-11-18, ADR-563): the measurement and the decision
+  are a session; the builder's sums, the stored days and their summing
+  each change the money's own code and want a review apiece.
+  - [x] **14a - Measure, and decide.** A year of the simulation's bills
+    at the soak's size, read by every range report, with its profile;
+    the ADR.
+    Done 2026-11-18 (ADR-563): a year's sales 13.4 to 13.7 s, 30 days
+    1.0 s; a third of a year's read is reading the rows, so not an index:
+    a stored day for each trading day.
+  - [ ] **14b - The builder's sums add.** `zreport`'s working sums as a
+    value that adds: one builder over some orders, and the sums of
+    builders over parts of them in order, finish to the same report in
+    every field, held by a test over every stream the package's tests
+    have; the categories added up from the items at the finish; each
+    group knows the first order it was met on. The finish runs once, on
+    the sums put together (today it moves each group's and payment's net
+    in place), and drops a tipper whose tips came to nothing only then.
+    No figure on any report changes.
+  - [ ] **14c - Ranges through stored days.** `report_days` (a
+    migration), a day summed from its orders, and a range read from the
+    days that still hold plus the rest live, under ADR-563's rules (what
+    a day was summed under, its orders at their last events). A test
+    reads every range of the reports' tests both ways, equal in every
+    figure, with orders across days, a refund a week later, a credit
+    note, a void, a renamed item, split payments and tips, an order
+    written again after its day was summed (once with the clock set
+    back), and a change of tax, timezone and day start.
+  - [ ] **14d - Summed after the close.** Each day before the close's
+    trading day, back a year, summed in the background after a close;
+    the measurement again (a year's sales and items under two seconds on
+    the developer's PC); `make sim` with its reports read from stored
+    days; EO-9 mended.
 
 ### The till
 

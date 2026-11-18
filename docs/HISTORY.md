@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 13 - A power cut**, 2026-11-18 (ADR-562, EO-10). The
+write connection runs `synchronous=FULL` (the readers keep NORMAL), so
+whatever the till was told is in, an invoice and its number among it, is
+on the disk before the commit returns, and a power cut cannot give a
+handed-over invoice's number to the next sale. Measured on this PC: a
+payment's commit about 1 ms on its SSD, about 55 ms on its hard disk, and
+on the hard disk a machine-speed rush waits up to seconds;
+`hardware.md` now says to run mez on an SSD, with a UPS.
+`internal/db/sync_measure_test.go` measures it again by hand, and `make
+sim` writes `logs/requests.json`. No power was pulled.
+
 **Phase 20 Task 12c2 - The till's close names it once**, 2026-11-18
 (ADR-561, EO-3; Task 12 is done, ADR-557 to ADR-561). While the backup
 is off or failing, the close of day's second step says so under its
