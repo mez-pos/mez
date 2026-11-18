@@ -483,11 +483,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       Done 2026-11-18 (ADR-565): three weeks of twelve orders, every one
       of their 693 ranges the same from days as live, on Kolkata's clock
       and Sydney's.
-    - [ ] **14c2 - Stored days.** `report_days` (a migration), what a day
+    - [x] **14c2 - Stored days.** `report_days` (a migration), what a day
       was summed under (timezone, day start, taxes, the versions, the
       release), summing a day into it, and the sales, items and CSV
       reports read through it; a test reads the service's ranges both
       ways, and after a change of tax, timezone and day start.
+      Done 2026-11-18 (ADR-566): every range of a week through the order
+      service the same both ways; a year with its days summed, 1.05 s
+      (13.5 s live), its items 1.6 s. Task 14c is done (ADR-565, ADR-566).
   - [ ] **14d - Summed after the close.** Each day before the close's
     trading day, back a year, summed in the background after a close;
     the measurement again (a year's sales and items under two seconds on

@@ -274,7 +274,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 	old := atVersion(t, path, top-2, true)
 	// The newest migration makes this table: there already, it fails, as
 	// "duplicate column name" did in the audit (EO-2).
-	exec(t, old, "CREATE TABLE schema_releases (version INTEGER PRIMARY KEY, release TEXT)")
+	exec(t, old, "CREATE TABLE report_days (venue_id INTEGER, trading_day TEXT)")
 
 	d := openAs(t, path, "")
 	err := d.Migrate(ctx)
@@ -312,7 +312,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		t.Errorf("after trying again, copies %v; want only %s", got, first)
 	}
 
-	exec(t, d, "DROP TABLE schema_releases")
+	exec(t, d, "DROP TABLE report_days")
 	if err := openAs(t, path, "").Migrate(ctx); err != nil {
 		t.Fatalf("mended and tried again: %v", err)
 	}

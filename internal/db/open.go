@@ -233,6 +233,11 @@ func (d *DB) Reader() *sql.DB { return d.read }
 // file the process actually opened.
 func (d *DB) Path() string { return d.path }
 
+// Release is the build that opened the database, as Options gave it: what
+// a stored derivative of the events, a range's day, is stamped with, so a
+// later build sums it again (ADR-566). Empty when none was given.
+func (d *DB) Release() string { return d.release }
+
 // Close stops the prober and closes both pools. It is safe to call twice,
 // because shutdown must not depend on being reached exactly once.
 //

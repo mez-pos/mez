@@ -34,7 +34,9 @@ import (
 // database at that path and reads it again next time; and
 // MEZ_MEASURE_REPORTS_PROFILE writes a CPU profile of one year's read. The
 // copies' events lie together, order by order, where a real year's are
-// interleaved, so a real year reads no faster than this.
+// interleaved, so a real year reads no faster than this. With
+// MEZ_MEASURE_REPORTS_SUM set, every grown day is summed and stored first
+// (SumDay, ADR-566), so the reads take the stored days.
 func TestMeasureRangeReports(t *testing.T) {
 	src := os.Getenv("MEZ_MEASURE_REPORTS_DB")
 	if src == "" {
@@ -60,6 +62,9 @@ func TestMeasureRangeReports(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = d.Close(context.Background()) })
+	if err := d.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
 	s, err := New(d)
 	if err != nil {
 		t.Fatal(err)
@@ -69,6 +74,9 @@ func TestMeasureRangeReports(t *testing.T) {
 		t.Fatal(err)
 	}
 	last := dayAdd(t, first, -1)
+	if os.Getenv("MEZ_MEASURE_REPORTS_SUM") != "" {
+		sumGrown(t, s, venueID, d.Reader(), last)
+	}
 
 	grownDays, err := daysGrown(ctx, d.Reader())
 	if err != nil {
@@ -94,6 +102,22 @@ func TestMeasureRangeReports(t *testing.T) {
 	if path := os.Getenv("MEZ_MEASURE_REPORTS_PROFILE"); path != "" {
 		profileSales(t, s, venueID, year, path)
 	}
+}
+
+// sumGrown sums and stores every grown day up to last, as the close will.
+func sumGrown(t *testing.T, s *Service, venueID int64, r *sql.DB, last string) {
+	t.Helper()
+	n, err := daysGrown(context.Background(), r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	for i := range n {
+		if err := s.SumDay(context.Background(), venueID, dayAdd(t, last, -i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Logf("summed %d days in %s", n, time.Since(start).Round(time.Millisecond))
 }
 
 // timeSales reads a range n times and gives the fastest and the slowest.

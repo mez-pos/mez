@@ -383,6 +383,14 @@ type Printer struct {
 	LineColumns int64
 }
 
+type ReportDay struct {
+	VenueID     int64
+	TradingDay  string
+	SummedUnder string
+	Body        string
+	SummedAt    time.Time
+}
+
 type Role struct {
 	ID          int64
 	VenueID     int64

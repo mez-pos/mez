@@ -26,6 +26,65 @@ func (q *Queries) FirstTradingDay(ctx context.Context, venueID int64) (string, e
 	return first_day, err
 }
 
+const orderEventsOfOrders = `-- name: OrderEventsOfOrders :many
+SELECT e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at, e.shift_id
+FROM order_events e
+JOIN orders o ON o.id = e.order_id
+WHERE o.venue_id = ?1
+  AND e.order_id IN (SELECT value FROM json_each(CAST(?2 AS TEXT)))
+ORDER BY e.order_id, e.seq
+`
+
+type OrderEventsOfOrdersParams struct {
+	VenueID int64
+	Ids     string
+}
+
+type OrderEventsOfOrdersRow struct {
+	OrderID  int64
+	Seq      int64
+	Type     string
+	Payload  string
+	ActorID  int64
+	DeviceID int64
+	At       time.Time
+	ShiftID  int64
+}
+
+// The whole streams of the venue's orders named in ids, a JSON array of
+// their IDs: the orders of a range its stored days do not hold.
+func (q *Queries) OrderEventsOfOrders(ctx context.Context, arg OrderEventsOfOrdersParams) ([]OrderEventsOfOrdersRow, error) {
+	rows, err := q.db.QueryContext(ctx, orderEventsOfOrders, arg.VenueID, arg.Ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OrderEventsOfOrdersRow{}
+	for rows.Next() {
+		var i OrderEventsOfOrdersRow
+		if err := rows.Scan(
+			&i.OrderID,
+			&i.Seq,
+			&i.Type,
+			&i.Payload,
+			&i.ActorID,
+			&i.DeviceID,
+			&i.At,
+			&i.ShiftID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const orderEventsTouchingRange = `-- name: OrderEventsTouchingRange :many
 
 SELECT e.order_id, e.seq, e.type, e.payload, e.actor_id, e.device_id, e.at, e.shift_id
@@ -77,6 +136,124 @@ func (q *Queries) OrderEventsTouchingRange(ctx context.Context, arg OrderEventsT
 			&i.At,
 			&i.ShiftID,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const ordersTouchingRangeAt = `-- name: OrdersTouchingRangeAt :many
+SELECT id, last_seq
+FROM orders
+WHERE venue_id = ?1
+  AND updated_at >= ?2 AND opened_at < ?3
+`
+
+type OrdersTouchingRangeAtParams struct {
+	VenueID int64
+	FromAt  time.Time
+	ToAt    time.Time
+}
+
+type OrdersTouchingRangeAtRow struct {
+	ID      int64
+	LastSeq int64
+}
+
+// The orders OrderEventsTouchingRange reads, each at its last event, and
+// none of their events: what a range holds its stored days against
+// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word;
+// a test holds the two to the same orders.
+func (q *Queries) OrdersTouchingRangeAt(ctx context.Context, arg OrdersTouchingRangeAtParams) ([]OrdersTouchingRangeAtRow, error) {
+	rows, err := q.db.QueryContext(ctx, ordersTouchingRangeAt, arg.VenueID, arg.FromAt, arg.ToAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OrdersTouchingRangeAtRow{}
+	for rows.Next() {
+		var i OrdersTouchingRangeAtRow
+		if err := rows.Scan(&i.ID, &i.LastSeq); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const putReportDay = `-- name: PutReportDay :exec
+INSERT INTO report_days (venue_id, trading_day, summed_under, body, summed_at)
+VALUES (?1, ?2, ?3, ?4, ?5)
+ON CONFLICT (venue_id, trading_day) DO UPDATE
+SET summed_under = excluded.summed_under, body = excluded.body, summed_at = excluded.summed_at
+WHERE excluded.summed_at >= report_days.summed_at
+`
+
+type PutReportDayParams struct {
+	VenueID     int64
+	TradingDay  string
+	SummedUnder string
+	Body        string
+	SummedAt    time.Time
+}
+
+// A day summed, over whatever was stored for it before, unless that was
+// summed later: two sums of one day finishing out of order leave the newer.
+func (q *Queries) PutReportDay(ctx context.Context, arg PutReportDayParams) error {
+	_, err := q.db.ExecContext(ctx, putReportDay,
+		arg.VenueID,
+		arg.TradingDay,
+		arg.SummedUnder,
+		arg.Body,
+		arg.SummedAt,
+	)
+	return err
+}
+
+const reportDaysBetween = `-- name: ReportDaysBetween :many
+SELECT trading_day, summed_under, body
+FROM report_days
+WHERE venue_id = ?1
+  AND trading_day >= ?2 AND trading_day <= ?3
+ORDER BY trading_day
+`
+
+type ReportDaysBetweenParams struct {
+	VenueID int64
+	FromDay string
+	ToDay   string
+}
+
+type ReportDaysBetweenRow struct {
+	TradingDay  string
+	SummedUnder string
+	Body        string
+}
+
+// The stored days from from_day to to_day, as they were summed.
+func (q *Queries) ReportDaysBetween(ctx context.Context, arg ReportDaysBetweenParams) ([]ReportDaysBetweenRow, error) {
+	rows, err := q.db.QueryContext(ctx, reportDaysBetween, arg.VenueID, arg.FromDay, arg.ToDay)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ReportDaysBetweenRow{}
+	for rows.Next() {
+		var i ReportDaysBetweenRow
+		if err := rows.Scan(&i.TradingDay, &i.SummedUnder, &i.Body); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

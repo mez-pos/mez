@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 14c1 - A range from days**, 2026-11-18 (ADR-565,
+EO-9). `report.DaySums` is a trading day's sums over the orders wholly
+on it, its invoices by the hour and those orders at their last events
+(`SumDay`); `Build` takes usable days plus the range's other orders
+live, a day's sums into the totals and its period alike; `Usable` takes
+a day only while every order it holds is read at the event it was summed
+at. Three weeks of twelve orders of every kind: all 693 of their ranges
+the same from days as live, on Kolkata's clock and Sydney's. Task 14c was split in two (14c2, the table and
+the service, next).
+
 **Phase 20 Task 14b - The builder's sums add**, 2026-11-18 (ADR-564,
 EO-9). `zreport.Sums` is the builder's figures before the finish, a
 value that adds and goes to JSON and back: `SumEach`, `Sums.Add` and a

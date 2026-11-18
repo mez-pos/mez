@@ -1,6 +1,8 @@
 // Package reports reads the range reports (phase 10, Task 5a, ADR-118):
 // a range of trading days added up from the order events, through the
 // Z-report's builder, with the venue's timezone, taxes, menu and staff.
+// A day summed and stored (SumDay) stands in for its orders while they
+// stand as it holds them (ADR-563 to ADR-566).
 package reports
 
 import (
@@ -33,7 +35,8 @@ var ErrNoSheet = report.ErrNoSheet
 
 // Service reads the reports.
 type Service struct {
-	db *db.DB
+	db  *db.DB
+	now func() time.Time
 }
 
 // New returns a Service.
@@ -41,7 +44,7 @@ func New(d *db.DB) (*Service, error) {
 	if d == nil {
 		return nil, errors.New("reports: a database is required")
 	}
-	return &Service{db: d}, nil
+	return &Service{db: d, now: time.Now}, nil
 }
 
 // Query is what the owner asks for: trading days From to To inclusive,
@@ -73,11 +76,11 @@ func (s *Service) Sales(ctx context.Context, venueID int64, qy Query) (Sales, er
 		qy.Every = report.Day
 	}
 	rg := f.rangeOf(qy.From, qy.To, qy.Every)
-	orders, err := rangeOrders(ctx, q, venueID, rg)
+	in, err := s.rangeInput(ctx, venueID, f, rg)
 	if err != nil {
 		return Sales{}, err
 	}
-	res, err := f.build(rg, orders)
+	res, err := report.Build(in)
 	if err != nil {
 		return Sales{}, fmt.Errorf("reports: %s to %s: %w", qy.From, qy.To, err)
 	}
@@ -166,8 +169,10 @@ func (s *Service) SalesTable(ctx context.Context, venueID int64, qy Query, sheet
 // clock and its menu.
 type frame struct {
 	currency   string
+	zone       string
 	loc        *time.Location
 	dayStart   time.Duration
+	taxCode    string
 	taxes      order.Taxes
 	categories map[int64]zreport.Category
 }
@@ -193,7 +198,9 @@ func frameOf(ctx context.Context, q *gen.Queries, venueID int64) (frame, error) 
 	if err != nil {
 		return frame{}, err
 	}
-	return frame{currency: v.Currency, loc: loc, dayStart: dayStart, taxes: taxes, categories: categories}, nil
+	return frame{
+		currency: v.Currency, zone: v.Timezone, loc: loc, dayStart: dayStart, taxCode: v.TaxProfile, taxes: taxes, categories: categories,
+	}, nil
 }
 
 func (f frame) rangeOf(from, to string, every report.Every) report.Range {
@@ -201,7 +208,14 @@ func (f frame) rangeOf(from, to string, every report.Every) report.Range {
 }
 
 func (f frame) build(rg report.Range, orders [][]shift.StampedEvent) (report.Result, error) {
-	return report.Build(report.Input{Range: rg, Currency: f.currency, Taxes: f.taxes, Orders: orders, Categories: f.categories})
+	in := f.input(rg)
+	in.Orders = orders
+	return report.Build(in)
+}
+
+// input is a range's report.Input with no orders yet.
+func (f frame) input(rg report.Range) report.Input {
+	return report.Input{Range: rg, Currency: f.currency, Taxes: f.taxes, Categories: f.categories}
 }
 
 // rangeOrders is the whole streams of the orders touching a range's days.
@@ -214,7 +228,8 @@ func rangeOrders(ctx context.Context, q *gen.Queries, venueID int64, rg report.R
 	if err != nil {
 		return nil, err
 	}
-	return ordersTouching(ctx, q, venueID, from, to)
+	orders, _, err := ordersTouching(ctx, q, venueID, from, to)
+	return orders, err
 }
 
 // instants is the UTC span the range's trading days run over, to read the
@@ -238,27 +253,49 @@ func instants(rg report.Range, periods []report.Period) (time.Time, time.Time, e
 }
 
 // ordersTouching is the whole streams of the orders with any event between
-// from and to.
-func ordersTouching(ctx context.Context, q *gen.Queries, venueID int64, from, to time.Time) ([][]shift.StampedEvent, error) {
+// from and to, with their IDs.
+func ordersTouching(ctx context.Context, q *gen.Queries, venueID int64, from, to time.Time) ([][]shift.StampedEvent, []int64, error) {
 	rows, err := q.OrderEventsTouchingRange(ctx, gen.OrderEventsTouchingRangeParams{VenueID: venueID, FromAt: from, ToAt: to})
 	if err != nil {
-		return nil, fmt.Errorf("reports: reading the orders: %w", err)
+		return nil, nil, fmt.Errorf("reports: reading the orders: %w", err)
 	}
-	var orders [][]shift.StampedEvent
-	last := int64(0)
+	events := make([]eventRow, len(rows))
+	for i, r := range rows {
+		events[i] = eventRow(r)
+	}
+	return streams(events)
+}
+
+// eventRow is an order event as the queries read it.
+type eventRow struct {
+	OrderID  int64
+	Seq      int64
+	Type     string
+	Payload  string
+	ActorID  int64
+	DeviceID int64
+	At       time.Time
+	ShiftID  int64
+}
+
+// streams is event rows, in order by order and seq, as each order's stream
+// and its ID.
+func streams(rows []eventRow) ([][]shift.StampedEvent, []int64, error) {
+	orders := [][]shift.StampedEvent{}
+	ids := []int64{}
 	for _, r := range rows {
 		p, err := order.DecodePayload(order.Type(r.Type), json.RawMessage(r.Payload))
 		if err != nil {
-			return nil, fmt.Errorf("reports: order %d, seq %d: %w", r.OrderID, r.Seq, err)
+			return nil, nil, fmt.Errorf("reports: order %d, seq %d: %w", r.OrderID, r.Seq, err)
 		}
-		if r.OrderID != last || len(orders) == 0 {
+		if len(ids) == 0 || r.OrderID != ids[len(ids)-1] {
 			orders = append(orders, nil)
-			last = r.OrderID
+			ids = append(ids, r.OrderID)
 		}
 		e := order.Event{Seq: r.Seq, Type: order.Type(r.Type), At: r.At.UTC(), ActorID: r.ActorID, DeviceID: r.DeviceID, Payload: p}
 		orders[len(orders)-1] = append(orders[len(orders)-1], shift.StampedEvent{Event: e, ShiftID: r.ShiftID})
 	}
-	return orders, nil
+	return orders, ids, nil
 }
 
 func itemCategories(ctx context.Context, q *gen.Queries, venueID int64) (map[int64]zreport.Category, error) {

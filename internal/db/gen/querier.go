@@ -456,6 +456,10 @@ type Querier interface {
 	OrderByID(ctx context.Context, id int64) (OrderByIDRow, error)
 	OrderByPublicID(ctx context.Context, publicID string) (OrderByPublicIDRow, error)
 	OrderEventsAfter(ctx context.Context, arg OrderEventsAfterParams) ([]OrderEventsAfterRow, error)
+	//
+	// The whole streams of the venue's orders named in ids, a JSON array of
+	// their IDs: the orders of a range its stored days do not hold.
+	OrderEventsOfOrders(ctx context.Context, arg OrderEventsOfOrdersParams) ([]OrderEventsOfOrdersRow, error)
 	// The range reports (phase 10, Task 5a, ADR-118).
 	//
 	// The whole streams of the orders with any event in [from_at, to_at): a
@@ -474,6 +478,12 @@ type Querier interface {
 	// since the trading day began, and any still open from before it, newest
 	// first. A day at a busy counter is hundreds of orders, so it is capped.
 	OrdersOfDay(ctx context.Context, arg OrdersOfDayParams) ([]OrdersOfDayRow, error)
+	//
+	// The orders OrderEventsTouchingRange reads, each at its last event, and
+	// none of their events: what a range holds its stored days against
+	// (Phase 20 Task 14c2, ADR-566). Its WHERE is that query's, word for word;
+	// a test holds the two to the same orders.
+	OrdersTouchingRangeAt(ctx context.Context, arg OrdersTouchingRangeAtParams) ([]OrdersTouchingRangeAtRow, error)
 	PaidNoticeByPublicID(ctx context.Context, publicID string) (PaidNoticeByPublicIDRow, error)
 	PairingCodeByHash(ctx context.Context, codeHash string) (PairingCode, error)
 	// The venue's live pickup code. No row when it has none.
@@ -515,6 +525,10 @@ type Querier interface {
 	// only, so nothing a month old decides anything, and the table would
 	// otherwise grow by every PIN ever typed.
 	PruneSignInAttempts(ctx context.Context, at time.Time) (int64, error)
+	//
+	// A day summed, over whatever was stored for it before, unless that was
+	// summed later: two sums of one day finishing out of order leave the newer.
+	PutReportDay(ctx context.Context, arg PutReportDayParams) error
 	// The venue's receipt printer, if it has one in service, and its line.
 	ReceiptPrinter(ctx context.Context, venueID int64) (ReceiptPrinterRow, error)
 	// The device's latest failed attempts, of any staff member, newest first,
@@ -544,6 +558,9 @@ type Querier interface {
 	// A revoked device keeps the name its history knows it by.
 	RenameDevice(ctx context.Context, arg RenameDeviceParams) (int64, error)
 	RenameStation(ctx context.Context, arg RenameStationParams) (int64, error)
+	//
+	// The stored days from from_day to to_day, as they were summed.
+	ReportDaysBetween(ctx context.Context, arg ReportDaysBetweenParams) ([]ReportDaysBetweenRow, error)
 	// On start, jobs a crash left printing go back to queued. Whether their
 	// bytes reached the printer is unknown; printing twice beats never.
 	RequeueStalePrintJobs(ctx context.Context, now time.Time) (int64, error)
