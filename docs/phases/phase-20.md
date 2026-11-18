@@ -404,6 +404,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   - [ ] **12c - The warnings say the days.** The dashboard's warning and
     the sidebar's note say how many days of sales are at risk; the till's
     close of day names it once; `make sim` reads both.
+    Split in two (2026-11-18): the back office's two warnings are one app,
+    one query and one walk; the till's close is another app, read by a
+    cashier who may not see the backup's settings, and `make sim` reads
+    what each is told.
+    - [ ] **12c1 - The back office says the days.** The dashboard's Needs
+      attention and the sidebar's note say how many trading days of
+      sales, and invoices, no backup holds, from `GET
+      /api/v1/backup/risk`, while it is off or failing; neither can be
+      dismissed. Walked at the back office's sizes.
+    - [ ] **12c2 - The till's close names it once.** The close of day says
+      it once, to whoever closes, in words a cashier can act on (tell the
+      owner), while the backup is off or failing; never at the register,
+      never a dialog. `make sim` reads the days and invoices the owner
+      and the closing cashier are told, against the venue it traded.
 - [ ] **Task 13 - A power cut (EO-10).** ADR: `synchronous=FULL` for the
   write connection, measured against the soak's latencies, or the reason
   to stay at NORMAL written down with what an owner loses.
