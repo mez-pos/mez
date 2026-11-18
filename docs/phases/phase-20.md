@@ -510,6 +510,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   payment" under a tenth of the bill). The amount box takes the keyboard
   the moment the pay screen opens on a PC; Enter completes. TILL-25, the
   same habit on a percentage discount, is settled by the same decision.
+  Split in two (2026-11-19): seven screens key money through one rule;
+  the pay screen is the one a cashier keys a hundred times a day, with
+  the keyboard and Enter; the refund, the discount and the drawer count
+  follow on the same rule.
+  - [ ] **15a - The pay screen keys money as it is said.** The ADR; an
+    amount keyed in whole rupees with a decimal key for paise (the
+    currency's own digits), shown as it is typed; the pay screen's
+    amount, tip and split amounts and the waiter's bill on it; the amount
+    box takes the keyboard when the pay screen opens on a PC, and Enter
+    completes a payment that is ready. Walked on a PC and a tablet.
+  - [ ] **15b - The refund, the discount and the drawer on the same
+    rule.** A refund by amount, a discount by amount or percentage (10 is
+    10%, TILL-25) and the drawer's total keyed as the pay screen keys;
+    the drawer's note and coin counts stay counts. Walked.
 - [ ] **Task 16 - An approval is checked when it is given (ET-1, ET-8).**
   The approval sheet checks the PIN and the permission at Approve, before
   the till says to charge a card; it lists only those who may approve,
