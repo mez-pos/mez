@@ -29,8 +29,14 @@ type Input struct {
 	Currency string
 	Taxes    order.Taxes
 	// Orders are the whole streams of the orders with any event in the
-	// shift, each stamped with the shift it was recorded in.
+	// shift, each stamped with the shift it was recorded in, in the order
+	// of their IDs, as the database reads them.
 	Orders [][]shift.StampedEvent
+	// IDs are the orders' IDs, one for each of Orders and in its order.
+	// Without them an order is counted by its place, 1 for the first: a
+	// report is the same either way, but sums added to others' (Sums.Add)
+	// must have had them.
+	IDs []int64
 	// Categories are the menu's categories by item ID, as they stand when
 	// the report is built.
 	Categories map[int64]Category
@@ -59,35 +65,67 @@ type Keys func(shift.StampedEvent) []string
 // Z-report counts it, in each report keys names for it. Every key in want
 // has a report, an empty one if nothing was counted in it; a key keys
 // names that is not in want is counted all the same. in.ShiftID is unused.
+// It is SumEach, each report's sums then finished.
 func BuildEach(in Input, want []string, keys Keys) (map[string]Report, error) {
-	zero, err := money.New(0, in.Currency)
+	sums, err := SumEach(in, keys)
 	if err != nil {
-		return nil, fmt.Errorf("zreport: %w", err)
-	}
-	builders := make(map[string]*builder, len(want))
-	builderOf := func(k string) *builder {
-		b, ok := builders[k]
-		if !ok {
-			b = newBuilder(in, zero)
-			builders[k] = b
-		}
-		return b
+		return nil, err
 	}
 	for _, k := range want {
-		builderOf(k)
-	}
-	for _, events := range in.Orders {
-		if err := walk(events, in.Taxes, keys, builderOf); err != nil {
-			return nil, err
+		if _, ok := sums[k]; !ok {
+			if sums[k], err = NewSums(in.Currency); err != nil {
+				return nil, err
+			}
 		}
 	}
-	out := make(map[string]Report, len(builders))
-	for k, b := range builders {
-		r, err := b.finish()
+	out := make(map[string]Report, len(sums))
+	for k, s := range sums {
+		r, err := Finish(s, in.Categories)
 		if err != nil {
 			return nil, err
 		}
 		out[k] = r
+	}
+	return out, nil
+}
+
+// SumEach adds up the orders into one Sums per key keys names for any of
+// their events, in one pass over them, as BuildEach counts them before the
+// finish (Phase 20 Task 14b, ADR-563). in.ShiftID and in.Categories are
+// unused: the categories are the finish's.
+func SumEach(in Input, keys Keys) (map[string]Sums, error) {
+	zero, err := money.New(0, in.Currency)
+	if err != nil {
+		return nil, fmt.Errorf("zreport: %w", err)
+	}
+	if in.IDs != nil && len(in.IDs) != len(in.Orders) {
+		return nil, fmt.Errorf("zreport: %d IDs for %d orders", len(in.IDs), len(in.Orders))
+	}
+	builders := map[string]*builder{}
+	builderOf := func(k string) *builder {
+		b, ok := builders[k]
+		if !ok {
+			b = newBuilder(zero)
+			builders[k] = b
+		}
+		return b
+	}
+	for i, events := range in.Orders {
+		id := int64(i + 1)
+		if in.IDs != nil {
+			id = in.IDs[i]
+		}
+		if err := walk(events, id, in.Taxes, keys, builderOf); err != nil {
+			return nil, err
+		}
+	}
+	out := make(map[string]Sums, len(builders))
+	for k, b := range builders {
+		s, err := b.sums()
+		if err != nil {
+			return nil, err
+		}
+		out[k] = s
 	}
 	return out, nil
 }
@@ -97,7 +135,7 @@ func BuildEach(in Input, want []string, keys Keys) (map[string]Report, error) {
 // after it. Then it tells each report what the order did to its balance:
 // where the order stood before the report's first event of it, whether
 // the report invoiced it, and where it stood after the report's last.
-func walk(events []shift.StampedEvent, taxes order.Taxes, keys Keys, builderOf func(string) *builder) error {
+func walk(events []shift.StampedEvent, id int64, taxes order.Taxes, keys Keys, builderOf func(string) *builder) error {
 	var before order.State
 	flows := map[string]*flow{}
 	var seen []string // the keys in the order first met, so the run is the same each time
@@ -107,7 +145,9 @@ func walk(events []shift.StampedEvent, taxes order.Taxes, keys Keys, builderOf f
 			return fmt.Errorf("zreport: projecting: %w", err)
 		}
 		for _, k := range keys(se) {
-			if err := builderOf(k).event(se.Event, before, after); err != nil {
+			b := builderOf(k)
+			b.id = id
+			if err := b.event(se.Event, before, after); err != nil {
 				return fmt.Errorf("zreport: %s at seq %d: %w", se.Event.Type, se.Event.Seq, err)
 			}
 			f, ok := flows[k]
@@ -198,15 +238,15 @@ func paidBy(before, after order.State) money.Amount {
 func (b *builder) settle(f flow) error {
 	switch {
 	case f.invoiced:
-		b.add(&b.parts.Rounding, nonZero(f.rounding, b.zero))
+		b.add(&b.s.Balance.Rounding, nonZero(f.rounding, b.zero))
 		var earlier int64
 		for _, v := range EarlierPaid(f.first, f.last) {
 			earlier += v
 		}
-		b.add(&b.parts.TakenEarlier, money.Amount{Minor: earlier, Currency: b.zero.Currency})
+		b.add(&b.s.Balance.TakenEarlier, money.Amount{Minor: earlier, Currency: b.zero.Currency})
 	case !f.first.Invoiced && !f.last.Invoiced:
 		for _, p := range f.paid {
-			b.add(&b.parts.TakenOnOpen, nonZero(p, b.zero))
+			b.add(&b.s.Balance.TakenOnOpen, nonZero(p, b.zero))
 		}
 	}
 	return b.err
@@ -220,7 +260,7 @@ func (b *builder) event(e order.Event, before, after order.State) error {
 	case order.CreditNoteIssued:
 		return b.credit(p)
 	case order.InvoiceReprinted:
-		b.r.Reprints++
+		b.s.Reprints++
 	case order.LineVoided:
 		return b.void(e, p, before)
 	case order.LineComped:
@@ -228,7 +268,7 @@ func (b *builder) event(e order.Event, before, after order.State) error {
 		if err != nil {
 			return err
 		}
-		return b.tally(&b.r.Comps, line.Gross)
+		return b.tally(&b.s.Comps, line.Gross)
 	case order.PaymentTendered:
 		return b.tender(p)
 	case order.PaymentVoided:
@@ -239,14 +279,14 @@ func (b *builder) event(e order.Event, before, after order.State) error {
 		pay := b.payment(t.Method)
 		b.add(&pay.Voided, t.Amount)
 		tip := nonZero(t.Tip, b.zero)
-		b.sub(&b.r.Tips, tip)
+		b.sub(&b.s.Tips, tip)
 		if !tip.IsZero() {
-			by := b.tipsOf(t.TenderedBy)
+			by := b.staffTally(b.tips, t.TenderedBy)
 			by.Count--
 			b.sub(&by.Amount, tip)
 			if t.AuthorisedBy != 0 {
-				b.r.TipsApproved.Count--
-				b.sub(&b.r.TipsApproved.Amount, tip)
+				b.s.TipsApproved.Count--
+				b.sub(&b.s.TipsApproved.Amount, tip)
 			}
 		}
 		return b.err
@@ -256,7 +296,7 @@ func (b *builder) event(e order.Event, before, after order.State) error {
 			return err
 		}
 		b.add(&b.payment(t.Method).Refunded, p.Amount)
-		return b.tally(&b.r.Refunds, p.Amount)
+		return b.tally(&b.s.Refunds, p.Amount)
 	}
 	return nil
 }
@@ -267,14 +307,9 @@ func (b *builder) void(e order.Event, p order.LineVoided, before order.State) er
 		return err
 	}
 	if p.ReasonCode != order.ReasonEnteredInError {
-		return b.tally(&b.r.Voids, line.Gross)
+		return b.tally(&b.s.Voids, line.Gross)
 	}
-	t, ok := b.removed[e.ActorID]
-	if !ok {
-		t = &StaffTally{StaffID: e.ActorID, Tally: Tally{Amount: b.zero}}
-		b.removed[e.ActorID] = t
-	}
-	return b.tally(&t.Tally, line.Gross)
+	return b.tally(b.staffTally(b.removed, e.ActorID), line.Gross)
 }
 
 func (b *builder) tender(p order.PaymentTendered) error {
@@ -282,32 +317,22 @@ func (b *builder) tender(p order.PaymentTendered) error {
 	pay.Count++
 	b.add(&pay.Taken, p.Amount)
 	tip := nonZero(p.Tip, b.zero)
-	b.add(&b.r.Tips, tip)
+	b.add(&b.s.Tips, tip)
 	if !tip.IsZero() {
-		by := b.tipsOf(p.TenderedBy)
+		by := b.staffTally(b.tips, p.TenderedBy)
 		by.Count++
 		b.add(&by.Amount, tip)
 		if p.AuthorisedBy != 0 {
-			b.r.TipsApproved.Count++
-			b.add(&b.r.TipsApproved.Amount, tip)
+			b.s.TipsApproved.Count++
+			b.add(&b.s.TipsApproved.Amount, tip)
 		}
 	}
 	return b.err
 }
 
-// tipsOf is the tips tally of whoever took a payment.
-func (b *builder) tipsOf(staffID int64) *StaffTally {
-	t, ok := b.tips[staffID]
-	if !ok {
-		t = &StaffTally{StaffID: staffID, Tally: Tally{Amount: b.zero}}
-		b.tips[staffID] = t
-	}
-	return t
-}
-
 // credit counts a credit note: sales reversed, and its tax off the tax lines.
 func (b *builder) credit(p order.CreditNoteIssued) error {
-	if err := b.tally(&b.r.CreditNotes, p.Total); err != nil {
+	if err := b.tally(&b.s.CreditNotes, p.Total); err != nil {
 		return err
 	}
 	for _, c := range p.Components {
@@ -322,8 +347,8 @@ func (b *builder) credit(p order.CreditNoteIssued) error {
 // heading is built from the same active lines, so each adds up to the
 // same sales.
 func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
-	b.invoices = append(b.invoices, p.InvoiceNo)
-	bill := Group{Qty: 1, Gross: b.zero, Discounts: b.zero, Tax: b.zero, Total: b.zero}
+	b.invoice(p.InvoiceNo)
+	bill := GroupSums{Qty: 1, Gross: b.zero, Discounts: b.zero, Tax: b.zero, Total: b.zero}
 	for _, l := range st.Lines {
 		if l.Status == order.LineStatusActive {
 			b.line(l, &bill)
@@ -332,7 +357,7 @@ func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
 	if b.err == nil && bill.Total != st.Totals.Total {
 		return fmt.Errorf("%w: invoice %s's lines come to %s, its total is %s", ErrInconsistent, p.InvoiceNo, bill.Total, st.Totals.Total)
 	}
-	s := &b.r.Sales
+	s := &b.s.Sales
 	s.Bills++
 	s.Covers += st.Covers
 	b.add(&s.Gross, bill.Gross)
@@ -340,9 +365,9 @@ func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
 	b.add(&s.Taxable, st.Totals.Taxable)
 	b.add(&s.Tax, bill.Tax)
 	b.add(&s.Total, bill.Total)
-	b.add(&b.r.Discounts.Amount, bill.Discounts)
+	b.add(&b.s.Discounts.Amount, bill.Discounts)
 	staff := strconv.FormatInt(st.OpenedBy, 10)
-	for _, g := range []*Group{
+	for _, g := range []*GroupSums{
 		b.group(b.channels, string(st.Channel), string(st.Channel)),
 		b.group(b.services, string(st.Service), string(st.Service)),
 		b.group(b.staff, staff, staff),
@@ -352,7 +377,7 @@ func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
 	}
 	for _, d := range st.Discounts {
 		if !d.Value.IsZero() {
-			b.r.Discounts.Count++
+			b.s.Discounts.Count++
 		}
 	}
 	for _, c := range st.TaxDetail.Components {
@@ -363,28 +388,19 @@ func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
 	return b.err
 }
 
-// line counts an active line of an invoiced bill under its item and its
-// category, and into the bill.
-func (b *builder) line(l order.Line, bill *Group) {
+// line counts an active line of an invoiced bill under its item, and into
+// the bill. Its category is the finish's, from the item.
+func (b *builder) line(l order.Line, bill *GroupSums) {
 	discount := b.zero
 	b.add(&discount, l.Discount)
 	b.add(&discount, l.OrderDiscount)
-	cat, ok := b.in.Categories[l.ItemID]
-	if !ok {
-		cat = Uncategorised
-	}
-	item := strconv.FormatInt(l.ItemID, 10)
-	for _, g := range []*Group{
-		b.group(b.items, item, l.Name),
-		b.group(b.categories, strconv.FormatInt(cat.ID, 10), cat.Name),
-	} {
-		g.Qty += l.Qty
-		b.into(g, l.Gross, discount, l.Tax, l.Due)
-	}
+	g := b.group(b.items, strconv.FormatInt(l.ItemID, 10), l.Name)
+	g.Qty += l.Qty
+	b.into(g, l.Gross, discount, l.Tax, l.Due)
 	b.into(bill, l.Gross, discount, l.Tax, l.Due)
 }
 
-func (b *builder) into(g *Group, gross, discount, tax, total money.Amount) {
+func (b *builder) into(g *GroupSums, gross, discount, tax, total money.Amount) {
 	b.add(&g.Gross, gross)
 	b.add(&g.Discounts, discount)
 	b.add(&g.Tax, tax)

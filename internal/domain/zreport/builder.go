@@ -1,35 +1,29 @@
 package zreport
 
 import (
-	"cmp"
-	"slices"
-
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
 
-// methods is the order payments are reported in.
-var methods = []order.PaymentMethod{order.PaymentCash, order.PaymentCard, order.PaymentUPI, order.PaymentOther}
-
-// builder is Build's working state. Money is added through add and sub,
-// which keep the first error, so a mismatched currency anywhere fails the
-// report instead of being skipped.
+// builder is one report's working state while the orders are walked: its
+// sums, the headed ones by pointer while they grow. Money is added through
+// add and sub, which keep the first error, so a mismatched currency
+// anywhere fails the report instead of being skipped. sums hands out what
+// it came to; Finish makes that the report.
 type builder struct {
-	in   Input
 	zero money.Amount
 	err  error
-	r    Report
+	// id is the order being walked: a group keeps the first it was met on.
+	id int64
+	// s is the figures with no heading. Its maps and Taxes are filled from
+	// the ones below by sums.
+	s Sums
 
-	categories, items, channels, services, staff map[string]*Group
-	removed                                      map[int64]*StaffTally
-	tips                                         map[int64]*StaffTally
-	payments                                     map[order.PaymentMethod]*Payment
-	taxes                                        map[taxKey]*TaxLine
-	invoices                                     []string
-	// parts is the balance's difference by where it came from, Other
-	// worked out at the finish (settle).
-	parts Parts
+	items, channels, services, staff map[string]*GroupSums
+	removed, tips                    map[int64]*Tally
+	payments                         map[order.PaymentMethod]*PaymentSums
+	taxes                            map[taxKey]*TaxLine
 }
 
 type taxKey struct {
@@ -37,33 +31,18 @@ type taxKey struct {
 	rate tax.Rate
 }
 
-func newBuilder(in Input, zero money.Amount) *builder {
-	z := zero
+func newBuilder(zero money.Amount) *builder {
 	return &builder{
-		in:   in,
-		zero: zero,
-		r: Report{
-			Currency:    in.Currency,
-			Sales:       Sales{Gross: z, Discounts: z, Net: z, Taxable: z, Tax: z, Total: z, NetOfCredits: z},
-			Discounts:   Tally{Amount: z},
-			Comps:       Tally{Amount: z},
-			Voids:       Tally{Amount: z},
-			CreditNotes: Tally{Amount: z},
-			Refunds:     Tally{Amount: z},
-			Tips:        z,
-
-			TipsApproved: Tally{Amount: z},
-		},
-		categories: map[string]*Group{},
-		items:      map[string]*Group{},
-		channels:   map[string]*Group{},
-		services:   map[string]*Group{},
-		staff:      map[string]*Group{},
-		removed:    map[int64]*StaffTally{},
-		tips:       map[int64]*StaffTally{},
-		payments:   map[order.PaymentMethod]*Payment{},
-		taxes:      map[taxKey]*TaxLine{},
-		parts:      Parts{Rounding: z, TakenOnOpen: z, TakenEarlier: z, Other: z},
+		zero:     zero,
+		s:        zeroFigures(zero),
+		items:    map[string]*GroupSums{},
+		channels: map[string]*GroupSums{},
+		services: map[string]*GroupSums{},
+		staff:    map[string]*GroupSums{},
+		removed:  map[int64]*Tally{},
+		tips:     map[int64]*Tally{},
+		payments: map[order.PaymentMethod]*PaymentSums{},
+		taxes:    map[taxKey]*TaxLine{},
 	}
 }
 
@@ -87,21 +66,38 @@ func (b *builder) tally(t *Tally, x money.Amount) error {
 	return b.err
 }
 
-func (b *builder) group(in map[string]*Group, key, name string) *Group {
+// group is the group under key, met now on the order being walked. Should
+// that order come before the one it was first met on, its name is the
+// group's: orders are walked in the order of their IDs, so this is Add's
+// rule too.
+func (b *builder) group(in map[string]*GroupSums, key, name string) *GroupSums {
 	g, ok := in[key]
 	if !ok {
 		z := b.zero
-		g = &Group{Key: key, Name: name, Gross: z, Discounts: z, Net: z, Tax: z, Total: z}
+		g = &GroupSums{Name: name, First: b.id, Gross: z, Discounts: z, Tax: z, Total: z}
 		in[key] = g
+	}
+	if b.id < g.First {
+		g.Name, g.First = name, b.id
 	}
 	return g
 }
 
-func (b *builder) payment(m order.PaymentMethod) *Payment {
+// staffTally is the tally under a staff member's ID.
+func (b *builder) staffTally(in map[int64]*Tally, staffID int64) *Tally {
+	t, ok := in[staffID]
+	if !ok {
+		t = &Tally{Amount: b.zero}
+		in[staffID] = t
+	}
+	return t
+}
+
+func (b *builder) payment(m order.PaymentMethod) *PaymentSums {
 	p, ok := b.payments[m]
 	if !ok {
 		z := b.zero
-		p = &Payment{Method: m, Taken: z, Voided: z, Refunded: z, Net: z}
+		p = &PaymentSums{Taken: z, Voided: z, Refunded: z}
 		b.payments[m] = p
 	}
 	return p
@@ -117,98 +113,34 @@ func (b *builder) taxLine(name string, rate tax.Rate) *TaxLine {
 	return t
 }
 
-// finish works out the nets, puts every list in its order and balances
-// payments against sales.
-func (b *builder) finish() (Report, error) {
-	r := b.r
-	b.sub(&r.Sales.Net, r.Sales.Discounts)
-	b.add(&r.Sales.Net, r.Sales.Gross)
-	b.add(&r.Sales.NetOfCredits, r.Sales.Total)
-	b.sub(&r.Sales.NetOfCredits, r.CreditNotes.Amount)
+// invoice counts an invoice's number into the run.
+func (b *builder) invoice(no string) {
+	b.s.Invoices = addInvoices(b.s.Invoices, Invoices{Count: 1, First: no, Last: no})
+}
 
-	r.ByCategory = b.groups(b.categories)
-	r.ByItem = b.groups(b.items)
-	r.ByChannel = b.groups(b.channels)
-	r.ByService = b.groups(b.services)
-	r.ByStaff = b.groups(b.staff)
-
-	r.Removed = []StaffTally{}
-	for _, t := range b.removed {
-		r.Removed = append(r.Removed, *t)
-	}
-	slices.SortFunc(r.Removed, func(x, y StaffTally) int { return cmp.Compare(x.StaffID, y.StaffID) })
-
-	r.TipsBy = []StaffTally{}
-	for _, t := range b.tips {
-		// Someone whose every tipped payment was voided took no tips.
-		if t.Count > 0 || t.Amount.Minor != 0 {
-			r.TipsBy = append(r.TipsBy, *t)
-		}
-	}
-	slices.SortFunc(r.TipsBy, func(x, y StaffTally) int {
-		return cmp.Or(cmp.Compare(y.Amount.Minor, x.Amount.Minor), cmp.Compare(x.StaffID, y.StaffID))
-	})
-
-	r.Taxes = []TaxLine{}
-	for _, t := range b.taxes {
-		r.Taxes = append(r.Taxes, *t)
-	}
-	slices.SortFunc(r.Taxes, func(x, y TaxLine) int {
-		return cmp.Or(cmp.Compare(x.Rate, y.Rate), cmp.Compare(x.Name, y.Name))
-	})
-
-	r.Payments = []Payment{}
-	r.Balance = Balance{Payments: b.zero, Sales: r.Sales.NetOfCredits, Difference: b.zero}
-	for _, m := range methods {
-		p, ok := b.payments[m]
-		if !ok {
-			continue
-		}
-		b.add(&p.Net, p.Taken)
-		b.sub(&p.Net, p.Voided)
-		b.sub(&p.Net, p.Refunded)
-		b.add(&r.Balance.Payments, p.Net)
-		r.Payments = append(r.Payments, *p)
-	}
-	b.add(&r.Balance.Difference, r.Balance.Payments)
-	b.sub(&r.Balance.Difference, r.Balance.Sales)
-	// Other is what the named parts leave of the difference, so they always
-	// add up to it.
-	parts := b.parts
-	b.add(&parts.Other, r.Balance.Difference)
-	b.sub(&parts.Other, parts.Rounding)
-	b.sub(&parts.Other, parts.TakenOnOpen)
-	b.add(&parts.Other, parts.TakenEarlier)
-	r.Balance.Parts = &parts
-
-	r.Invoices = invoiceRun(b.invoices)
+// sums is what the builder came to, as a value of its own: nothing in it
+// is shared with the builder.
+func (b *builder) sums() (Sums, error) {
 	if b.err != nil {
-		return Report{}, b.err
+		return Sums{}, b.err
 	}
-	return r, nil
+	s := b.s
+	s.Items, s.Channels, s.Services, s.Staff = values(b.items), values(b.channels), values(b.services), values(b.staff)
+	s.Removed, s.TipsBy = values(b.removed), values(b.tips)
+	s.Payments = values(b.payments)
+	s.Taxes = make([]TaxLine, 0, len(b.taxes))
+	for _, t := range b.taxes {
+		s.Taxes = append(s.Taxes, *t)
+	}
+	sortTaxes(s.Taxes)
+	return s, nil
 }
 
-// groups is a heading's groups with their nets, largest total first.
-func (b *builder) groups(in map[string]*Group) []Group {
-	out := make([]Group, 0, len(in))
-	for _, g := range in {
-		b.add(&g.Net, g.Gross)
-		b.sub(&g.Net, g.Discounts)
-		out = append(out, *g)
+// values is a map of the values pointed to, a copy of each.
+func values[K comparable, V any](in map[K]*V) map[K]V {
+	out := make(map[K]V, len(in))
+	for k, v := range in {
+		out[k] = *v
 	}
-	slices.SortFunc(out, func(x, y Group) int {
-		return cmp.Or(cmp.Compare(y.Total.Minor, x.Total.Minor), cmp.Compare(x.Name, y.Name), cmp.Compare(x.Key, y.Key))
-	})
 	return out
-}
-
-// invoiceRun is the count and the first and last numbers. Numbers in one
-// series and year are zero-padded, so they sort as they were issued.
-func invoiceRun(numbers []string) Invoices {
-	if len(numbers) == 0 {
-		return Invoices{}
-	}
-	sorted := slices.Clone(numbers)
-	slices.Sort(sorted)
-	return Invoices{Count: int64(len(numbers)), First: sorted[0], Last: sorted[len(sorted)-1]}
 }

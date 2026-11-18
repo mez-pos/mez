@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 14a - Measure, and decide**, 2026-11-18 (ADR-563,
+EO-9). The simulation's 131 bills copied onto a year, 220 a day (80,300
+orders, 912,111 events): the sales report over a year takes 13.4 to
+13.7 s on this PC, 30 days 1.0 s, the items report a year 14.4 to 15 s,
+and a year's read holds 418 MB. A third of it is reading the rows, so
+not an index: a stored day for each trading day, a range its stored
+days plus the rest live, summed after each close, proved by reading
+every range both ways. Task 14 is split in four; 14b to 14d build it.
+`internal/service/reports/measure_test.go` measures it by hand
+(`MEZ_MEASURE_REPORTS_DB`).
+
 **Phase 20 Task 13 - A power cut**, 2026-11-18 (ADR-562, EO-10). The
 write connection runs `synchronous=FULL` (the readers keep NORMAL), so
 whatever the till was told is in, an invoice and its number among it, is

@@ -142,7 +142,7 @@ func handDay(t *testing.T) Input {
 }
 
 func TestAHandComputedDayBalancesToThePaisa(t *testing.T) {
-	r, err := Build(handDay(t))
+	r, err := build(t, handDay(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -276,7 +276,7 @@ func TestOnlyTheShiftsEventsCount(t *testing.T) {
 	tab.line(1, "Filter coffee", 1, 6000, gst5)
 	tab.add(order.PaymentTendered{Method: order.PaymentCash, Amount: inr(5000), Tip: inr(0), TenderedBy: 5})
 
-	r, err := Build(Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{old.events, tab.events}, Categories: menu})
+	r, err := build(t, Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{old.events, tab.events}, Categories: menu})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -297,7 +297,7 @@ func TestOnlyTheShiftsEventsCount(t *testing.T) {
 }
 
 func TestAnEmptyShift(t *testing.T) {
-	r, err := Build(Input{ShiftID: 1, Currency: "INR"})
+	r, err := build(t, Input{ShiftID: 1, Currency: "INR"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -310,7 +310,7 @@ func TestAManagersVoidIsNotARemoval(t *testing.T) {
 	a := newBill(t, 1, order.ChannelCounter, 3)
 	l := a.line(1, "Filter coffee", 3, 6000, gst5)
 	a.as(2, order.LineVoided{LineID: l, ReasonCode: "guest_left", AuthorisedBy: 2})
-	r, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{a.events}})
+	r, err := build(t, Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{a.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -320,20 +320,20 @@ func TestAManagersVoidIsNotARemoval(t *testing.T) {
 }
 
 func TestBuildRefusals(t *testing.T) {
-	if _, err := Build(Input{Currency: "inr"}); err == nil {
+	if _, err := build(t, Input{Currency: "inr"}); err == nil {
 		t.Error("a malformed currency: want an error")
 	}
 	// A stream the projection refuses fails the report, not a line of it.
 	a := newBill(t, 1, order.ChannelCounter, 3)
 	a.add(order.PaymentVoided{PaymentID: 9, Reason: "x", AuthorisedBy: 2})
-	if _, err := Build(Input{ShiftID: 1, Currency: "INR", Orders: [][]shift.StampedEvent{a.events}}); err == nil {
+	if _, err := build(t, Input{ShiftID: 1, Currency: "INR", Orders: [][]shift.StampedEvent{a.events}}); err == nil {
 		t.Error("a void of no payment: want an error")
 	}
 	// A bill in dollars at a rupee venue.
 	d := &bill{t: t, shift: 1}
 	d.as(3, order.OrderOpened{Channel: order.ChannelCounter, Currency: "USD", OpenedBy: 3})
 	d.add(order.PaymentTendered{Method: order.PaymentCash, Amount: money.Amount{Minor: 100, Currency: "USD"}, TenderedBy: 3})
-	_, err := Build(Input{ShiftID: 1, Currency: "INR", Orders: [][]shift.StampedEvent{d.events}})
+	_, err := build(t, Input{ShiftID: 1, Currency: "INR", Orders: [][]shift.StampedEvent{d.events}})
 	if err == nil {
 		t.Fatal("a dollar bill at a rupee venue: want an error")
 	}

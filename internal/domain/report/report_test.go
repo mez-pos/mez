@@ -126,13 +126,15 @@ func week(t *testing.T) [][]shift.StampedEvent {
 
 func build(t *testing.T, every Every, orders [][]shift.StampedEvent) Result {
 	t.Helper()
-	r, err := Build(Input{
+	in := Input{
 		Range:    Range{From: "2026-09-27", To: "2026-10-04", Every: every, Loc: kolkata, DayStart: shift.DefaultDayStart},
 		Currency: "INR", Taxes: gstCafe, Orders: orders, Categories: menu,
-	})
+	}
+	r, err := Build(in)
 	if err != nil {
 		t.Fatal(err)
 	}
+	holdSums(t, in)
 	return r
 }
 
@@ -244,13 +246,15 @@ func TestUntilCutsTheRange(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r, err := Build(Input{
+			in := Input{
 				Range:    Range{From: "2026-09-28", To: "2026-09-28", Every: Day, Loc: kolkata, DayStart: shift.DefaultDayStart, Until: tt.until},
 				Currency: "INR", Taxes: gstCafe, Orders: week(t), Categories: menu,
-			})
+			}
+			r, err := Build(in)
 			if err != nil {
 				t.Fatal(err)
 			}
+			holdSums(t, in)
 			if r.Totals.Sales.Bills != tt.bills || len(r.Hours) != tt.hours || len(r.Series) != 1 || r.Series[0].Sales.Bills != tt.bills {
 				t.Errorf("%d bills, %d hours, series %+v; want %d bills, %d hours", r.Totals.Sales.Bills, len(r.Hours), r.Series, tt.bills, tt.hours)
 			}

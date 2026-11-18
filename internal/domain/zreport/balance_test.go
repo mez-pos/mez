@@ -43,7 +43,7 @@ func shiftReport(t *testing.T, id int64, bills ...*bill) Report {
 	for _, b := range bills {
 		orders = append(orders, b.events)
 	}
-	r, err := Build(Input{ShiftID: id, Currency: "INR", Taxes: gstCafe, Orders: orders, Categories: menu})
+	r, err := build(t, Input{ShiftID: id, Currency: "INR", Taxes: gstCafe, Orders: orders, Categories: menu})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestADepositIsOpenOnOneDayAndEarlierOnTheNext(t *testing.T) {
 	checkBalance(t, tuesday.Balance, Balance{Payments: inr(3700), Sales: inr(13650), Difference: inr(-9950)}, parts(50, 0, 10000, 0))
 
 	// Built together, as a range report builds its days, the same.
-	both, err := BuildEach(Input{Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{b.events}, Categories: menu},
+	both, err := buildEach(t, Input{Currency: "INR", Taxes: gstCafe, Orders: [][]shift.StampedEvent{b.events}, Categories: menu},
 		[]string{"mon", "tue"}, func(se shift.StampedEvent) []string {
 			return []string{map[int64]string{1: "mon", 2: "tue"}[se.ShiftID]}
 		})

@@ -46,7 +46,7 @@ func tippedDay(t *testing.T) Input {
 }
 
 func TestTipsByWhoTookThePayment(t *testing.T) {
-	r, err := Build(tippedDay(t))
+	r, err := build(t, tippedDay(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestSomeoneWhoseOnlyTipWasVoidedIsNotListed(t *testing.T) {
 	b.as(2, order.PaymentVoided{PaymentID: id, Reason: "wrong bill", AuthorisedBy: 2})
 	b.as(5, order.PaymentTendered{Method: order.PaymentCash, Amount: inr(12600), Tip: inr(0), TenderedBy: 5})
 	b.invoice("INV/26-27/000001")
-	r, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Categories: menu, Orders: [][]shift.StampedEvent{b.events}})
+	r, err := build(t, Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Categories: menu, Orders: [][]shift.StampedEvent{b.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,14 +99,14 @@ func TestATipVoidedInALaterShiftIsTakenBackThere(t *testing.T) {
 		return Input{ShiftID: shiftID, Currency: "INR", Taxes: gstCafe, Categories: menu, Orders: [][]shift.StampedEvent{b.events}}
 	}
 
-	first, err := Build(in(1))
+	first, err := build(t, in(1))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := []StaffTally{{StaffID: 3, Tally: Tally{Count: 1, Amount: inr(1500)}}}; !equalSlices(first.TipsBy, want) || first.Tips != inr(1500) {
 		t.Errorf("the first shift: tips %s by %+v, want 15.00 by %+v", first.Tips, first.TipsBy, want)
 	}
-	second, err := Build(in(2))
+	second, err := build(t, in(2))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +134,7 @@ func TestTipsThatNeededAManagerAreCountedApart(t *testing.T) {
 	approved := func(method order.PaymentMethod, tip int64) order.PaymentTendered {
 		return order.PaymentTendered{Method: method, Amount: inr(12600), Tip: inr(tip), TenderedBy: 3, AuthorisedBy: 2}
 	}
-	r, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Categories: menu, Orders: [][]shift.StampedEvent{
+	r, err := build(t, Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Categories: menu, Orders: [][]shift.StampedEvent{
 		paid("INV/26-27/000001", func(b *bill) { b.as(3, approved(order.PaymentCard, 9000)) }),
 		paid("INV/26-27/000002", func(b *bill) {
 			id := b.as(3, approved(order.PaymentCash, 7000))
@@ -156,7 +156,7 @@ func TestTipsThatNeededAManagerAreCountedApart(t *testing.T) {
 	}
 
 	// A day with none still says so, in the venue's currency.
-	none, err := Build(tippedDay(t))
+	none, err := build(t, tippedDay(t))
 	if err != nil {
 		t.Fatal(err)
 	}

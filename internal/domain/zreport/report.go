@@ -13,6 +13,9 @@
 //     invoiced in.
 //
 // Build is pure; storing, numbering and printing it is internal/service.
+// Under it, SumEach adds the events up into Sums, a value that adds, and
+// Finish makes Sums the report: the sums of some orders added to the sums
+// of the others finish to the report of them all (ADR-563).
 package zreport
 
 import (

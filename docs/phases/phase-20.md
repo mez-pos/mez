@@ -445,7 +445,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Done 2026-11-18 (ADR-563): a year's sales 13.4 to 13.7 s, 30 days
     1.0 s; a third of a year's read is reading the rows, so not an index:
     a stored day for each trading day.
-  - [ ] **14b - The builder's sums add.** `zreport`'s working sums as a
+  - [x] **14b - The builder's sums add.** `zreport`'s working sums as a
     value that adds: one builder over some orders, and the sums of
     builders over parts of them in order, finish to the same report in
     every field, held by a test over every stream the package's tests
@@ -454,6 +454,10 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     the sums put together (today it moves each group's and payment's net
     in place), and drops a tipper whose tips came to nothing only then.
     No figure on any report changes.
+    Done 2026-11-18 (ADR-564): every report the package's tests build,
+    and each of the range tests' reports, built again from its orders in
+    parts; the simulation's reports and a year's the same, byte for
+    byte, before and after.
   - [ ] **14c - Ranges through stored days.** `report_days` (a
     migration), a day summed from its orders, and a range read from the
     days that still hold plus the rest live, under ADR-563's rules (what
