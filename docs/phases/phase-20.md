@@ -467,6 +467,24 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     note, a void, a renamed item, split payments and tips, an order
     written again after its day was summed (once with the clock set
     back), and a change of tax, timezone and day start.
+    Split in two (2026-11-18): what a stored day is, and how a range is
+    built from days and live orders, is pure and proved in the domain;
+    the table, what a day was summed under and the service's read are
+    the database's, proved through the service.
+    - [ ] **14c1 - A range from days.** `report.Day`, a trading day's
+      sums over the orders wholly on it, its invoices by the hour and
+      those orders at their last events; a range built from usable days
+      plus its other orders live; which days are usable, against the
+      range's orders at their last events. Every range of the domain's
+      test streams, built live and from days, equal in every figure:
+      orders across days, a refund a week later, a credit note, a void,
+      a renamed item, split payments and tips; an order written again
+      after its day was summed, and one the range no longer reads.
+    - [ ] **14c2 - Stored days.** `report_days` (a migration), what a day
+      was summed under (timezone, day start, taxes, the versions, the
+      release), summing a day into it, and the sales, items and CSV
+      reports read through it; a test reads the service's ranges both
+      ways, and after a change of tax, timezone and day start.
   - [ ] **14d - Summed after the close.** Each day before the close's
     trading day, back a year, summed in the background after a close;
     the measurement again (a year's sales and items under two seconds on
