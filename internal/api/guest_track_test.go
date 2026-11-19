@@ -45,7 +45,7 @@ func TestGuestTracksAnOrder(t *testing.T) {
 	}
 
 	staff := svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}
-	accepted, err := o.orders.AcceptRound(ctx, staff, placed.ID)
+	accepted, err := o.orders.AcceptRound(ctx, staff, placed.ID, svcorder.AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func TestAnOrderSaysItsBillIsPaid(t *testing.T) {
 	ctx := context.Background()
 	placed := decodeRound(t, o.place("k1", 2))
 	staff := svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}
-	accepted, err := o.orders.AcceptRound(ctx, staff, placed.ID)
+	accepted, err := o.orders.AcceptRound(ctx, staff, placed.ID, svcorder.AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -100,7 +100,7 @@ func TestTheLandingSaysWhatPlacingDoes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("placing: %v", err)
 		}
-		if _, err := w.s.AcceptRound(ctx, cashier("a1"), round.PublicID); !errors.Is(err, ErrTableBusy) {
+		if _, err := w.s.AcceptRound(ctx, cashier("a1"), round.PublicID, AcceptRequest{}); !errors.Is(err, ErrTableBusy) {
 			t.Errorf("accepting: %v, want ErrTableBusy", err)
 		}
 	})

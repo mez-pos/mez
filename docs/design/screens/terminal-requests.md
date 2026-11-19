@@ -64,6 +64,10 @@ it.
   - "3 dishes, before tax" and the subtotal where the venue adds tax to its
     prices; "3 dishes" where they hold it or it charges none (TILL-18,
     ADR-386)
+  - for a request that will open its table, "How many are sitting down?"
+    and a stepper, starting at the table's seats within 1 to 12, as Seat
+    does; the ticket opens with that count (EC-11, ADR-579). A phone
+    asking to join is not asked: its party is counted
   - **Accept and send**, the primary, and **Decline**
   - an error line when the server refused
 - **On the floor:** a table with a request waiting shows a terracotta mark,
@@ -98,7 +102,7 @@ it.
 | Action | Does | Then |
 |---|---|---|
 | The pill | Opens the sheet | |
-| Accept and send | Puts the lines on the table's ticket, opening one if it has none, and sends them to their stations | The request leaves the list; the table reads Ordered |
+| Accept and send | Puts the lines on the table's ticket, opening one if it has none with the guests counted, and sends them to their stations | The request leaves the list; the table reads Ordered |
 | Decline | Arms: the button reads "Tap again to decline" for four seconds | A second tap declines; the request leaves the list |
 
 Each answer is said in a toast: "Table T8: sent to the kitchen.", "Table T8:

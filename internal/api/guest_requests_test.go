@@ -116,6 +116,38 @@ func TestGuestRequestsAreListedAndAccepted(t *testing.T) {
 	}
 }
 
+// TestAcceptingSaysHowManyOverHTTP (EC-11, ADR-579): an accept carries the
+// guests counted, and the table's ticket opens with them; a count that is not
+// one is refused, the request still waiting.
+func TestAcceptingSaysHowManyOverHTTP(t *testing.T) {
+	w := newRequestsWorld(t)
+	id := w.ask(t, "k1")
+	accept := func(body string) *httptest.ResponseRecorder {
+		header := w.asStaff(w.staffToken)
+		header["Content-Type"] = "application/json"
+		return send(w.handler, http.MethodPost, "/api/v1/guest-requests/"+id+"/accept", body, header)
+	}
+	for _, body := range []string{`{"covers":-1}`, `{"covers":"three"}`, `{"guests":3}`} {
+		if rec := accept(body); rec.Code != http.StatusBadRequest || errorOf(t, rec).Code != CodeInvalidRequest {
+			t.Errorf("accepting with %s: %d %s", body, rec.Code, rec.Body)
+		}
+	}
+	if len(w.waiting(t)) != 1 {
+		t.Fatal("a refused accept answered the request")
+	}
+	rec := accept(`{"covers":3}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("accepting with 3: %d %s", rec.Code, rec.Body)
+	}
+	orderID, err := w.orders.Resolve(context.Background(), 1, decodeDecision(t, rec).OrderID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res, err := w.orders.Order(context.Background(), 1, orderID); err != nil || res.State.Covers != 3 {
+		t.Errorf("the table's ticket has %d guests (%v), want 3", res.State.Covers, err)
+	}
+}
+
 func TestGuestRequestIsDeclined(t *testing.T) {
 	w := newRequestsWorld(t)
 	id := w.ask(t, "k1")

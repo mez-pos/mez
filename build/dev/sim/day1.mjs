@@ -501,14 +501,17 @@ export async function monday() {
     const p2 = new Phone("T7");
     const l2 = await p2.land();
     note(`second phone landing: ordering=${l2.json.ordering} session=${l2.json.session ? "given" : "none"} not_ordering=${l2.json.not_ordering || ""}`);
-    r = await kabir.post(`/api/v1/guest-requests/${round1}/accept`);
+    // staff count the guests as they accept, as the till asks (EC-11, ADR-579)
+    r = await kabir.post(`/api/v1/guest-requests/${round1}/accept`, { covers: -1 });
+    expectStatus(r, 400, "invalid_request", "GUEST-COVERS", "P2", "accepting a guest's table with guests below nothing");
+    r = await kabir.post(`/api/v1/guest-requests/${round1}/accept`, { covers: 2 });
     expectStatus(r, 200, null, "GUEST-ACCEPT", "P0", "accepting the round");
     const orderId = r.json.order_id;
     let o = await till.get(orderId);
     eq(o.channel, "qr_table", "GUEST-CHANNEL", "P1", "a guest's ticket is channel qr_table");
     assert(o.lines.every((l) => l.sent), "GUEST-SENT", "P0", "accepted lines go to the kitchen");
     note(`guest ticket covers=${o.covers} opened_by=${o.opened_by}`);
-    if (o.covers === 0) finding("GUEST-COVERS", "P2", "a table opened from a guest's phone has 0 covers: the Z-report's covers and the average per guest leave these tables out, and nothing asks staff for the number");
+    eq(o.covers, 2, "GUEST-COVERS", "P2", "a table opened from a guest's phone has the guests staff counted as they accepted");
     let tr = await p1.track(round1);
     eq(tr.json.status, "sent", "GUEST-TRACK", "P1", "the phone sees its round sent");
     // second round from the same phone: straight to the kitchen

@@ -91,7 +91,8 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 
 	guest := Meta{VenueID: venueID}
 	for range maxRoundAttempts {
-		orderID, err := s.ticketAt(ctx, guest, row.TableID)
+		// Nobody is there to count the guests of a round paid first (EC-11).
+		orderID, err := s.ticketAt(ctx, guest, row.TableID, 0)
 		if errors.Is(err, errTableChanged) {
 			continue
 		}

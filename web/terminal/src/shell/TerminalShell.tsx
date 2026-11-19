@@ -26,6 +26,7 @@
 import { ALargeSmallIcon, BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
+import type { LiveTableResponse } from "../../../shared/api-types";
 import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
 import { Logo } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -55,11 +56,14 @@ import { WaiterBack } from "./WaiterBack";
 import { WaiterNav } from "./WaiterNav";
 import { focusButton } from "../../../shared/ui/focus";
 
+/** No floor read yet: the requests sheet starts its count at two (EC-11). */
+const noTables: readonly LiveTableResponse[] = [];
+
 export function TerminalShell({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const store = useAuthStore();
   const [path, navigate] = useLocation();
-  const { shift, guests, ticket, requestsOpen, setRequestsOpen } = useTerminal();
+  const { shift, guests, ticket, requestsOpen, setRequestsOpen, floor } = useTerminal();
   const venue = useVenue();
   const queue = usePrintJobs();
   const [printOpen, setPrintOpen] = useState(false);
@@ -175,6 +179,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
       {requestsOpen && (
         <RequestsSheet
           guests={guests}
+          tables={floor.data?.tables ?? noTables}
           onClose={() => setRequestsOpen(false)}
           onTakePayment={(orderId) => {
             setRequestsOpen(false);

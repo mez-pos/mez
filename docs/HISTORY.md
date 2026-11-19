@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 21a - A second order where a party sits**, 2026-11-20
+(ADR-578, EC-10). An order at a table where a party sits is refused as
+`table_taken` in the opening's own transaction, unless asked for as
+`another_party`; at a table joined to a party's bill, either way. A Seat
+raced by another till toasts that on the till's floor, the panel showing
+that party and the ticket in front kept; the waiter's sheet says so too.
+Walked at 1366x768 and 1024x768. Task 21 was split in two.
+
 **Phase 20 Task 20b - The words that do not fit or do not say**,
 2026-11-19 (ADR-577, ET-14 to ET-16; Task 20 is done, ADR-576 and
 ADR-577). The line sheet's Remove; the till's toasts under the search

@@ -30,7 +30,7 @@ const (
 // GuestRequests is what the API needs to answer guests' requests.
 type GuestRequests interface {
 	WaitingRounds(ctx context.Context, venueID int64) ([]svcorder.Request, error)
-	AcceptRound(ctx context.Context, meta svcorder.Meta, publicID string) (svcorder.Decision, error)
+	AcceptRound(ctx context.Context, meta svcorder.Meta, publicID string, how svcorder.AcceptRequest) (svcorder.Decision, error)
 	DeclineRound(ctx context.Context, meta svcorder.Meta, publicID string) (svcorder.Decision, error)
 	PaidNotices(ctx context.Context, venueID int64) ([]svcorder.PaidNotice, error)
 	SeePaidNotice(ctx context.Context, meta svcorder.Meta, publicID string) error
@@ -53,9 +53,12 @@ func (s *Server) mountGuestRequests(mux *http.ServeMux) {
 	}
 	handle("GET /api/v1/guest-requests", s.listGuestRequests)
 	mux.HandleFunc("/api/v1/guest-requests", s.methodNotAllowed)
-	handle("POST /api/v1/guest-requests/{id}/accept", s.decideGuestRequest(func(g GuestRequests) decideRound { return g.AcceptRound }))
+	handle("POST /api/v1/guest-requests/{id}/accept", s.acceptGuestRequest)
 	handle("POST /api/v1/guest-requests/{id}/decline", s.decideGuestRequest(func(g GuestRequests) decideRound { return g.DeclineRound }))
 }
+
+// acceptRequest is an accept's optional body: the guests counted (EC-11).
+type acceptRequest = svcorder.AcceptRequest
 
 type decideRound func(ctx context.Context, meta svcorder.Meta, publicID string) (svcorder.Decision, error)
 
@@ -139,6 +142,21 @@ func (s *Server) listGuestRequests(w http.ResponseWriter, r *http.Request) {
 		out.Unapplied = toUnappliedResponses(waiting)
 	}
 	writeJSON(w, s.log, http.StatusOK, out)
+}
+
+// acceptGuestRequest takes the guests counted, for a request that opens the
+// table's ticket (EC-11, ADR-579). Its body is optional: a till from before
+// sends none, and accepts as it did.
+func (s *Server) acceptGuestRequest(w http.ResponseWriter, r *http.Request) {
+	var how acceptRequest
+	if r.ContentLength != 0 && !s.decode(w, r, &how) {
+		return
+	}
+	s.decideGuestRequest(func(g GuestRequests) decideRound {
+		return func(ctx context.Context, meta svcorder.Meta, publicID string) (svcorder.Decision, error) {
+			return g.AcceptRound(ctx, meta, publicID, how)
+		}
+	})(w, r)
 }
 
 func (s *Server) decideGuestRequest(pick func(GuestRequests) decideRound) http.HandlerFunc {

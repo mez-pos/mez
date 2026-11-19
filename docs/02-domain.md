@@ -258,7 +258,9 @@ the three. It is a field of `order.opened`, always written by the service.
   service never disagrees with the table. A delivery cannot be seated
   (`ErrServiceNoTable`).
 - Guests are `covers` on the same event. There is no event to change them
-  after the order opens.
+  after the order opens. A table opened by accepting a guest's request
+  opens with the count staff give as they accept (EC-11, ADR-579); one
+  opened by a round paid first has none, nobody being there to ask.
 - One party at a table (EC-10, ADR-578): an order opens at a table only
   where no order is open, its own or one it is joined to (`table_taken`).
   `another_party` opens a second at a table with its own party, on purpose;

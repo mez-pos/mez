@@ -79,7 +79,7 @@ func TestWherePayingComesFirstARoundWaitsForItsPayment(t *testing.T) {
 	}
 
 	// Staff cannot answer it: to them it is not there.
-	if _, err := w.s.AcceptRound(ctx, cashier(""), round.PublicID); !errors.Is(err, ErrRoundNotFound) {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), round.PublicID, AcceptRequest{}); !errors.Is(err, ErrRoundNotFound) {
 		t.Errorf("accepting an unpaid round: %v", err)
 	}
 	if _, err := w.s.DeclineRound(ctx, cashier(""), round.PublicID); !errors.Is(err, ErrRoundNotFound) {

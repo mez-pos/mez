@@ -619,7 +619,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Done 2026-11-19 (ADR-577): Remove, toasts at 128px under the search,
     "₹244.00" owed and "Opened 3 Apr, 5:29 AM", "Join Table T4", "Dessert
     fired: the kitchen has it." Task 20 is done (ADR-576, ADR-577).
-- [ ] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
+- [x] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
   at an occupied or joined table is refused unless asked for on purpose;
   a table opened from a phone asks staff for its covers on acceptance.
   Split in two (2026-11-20): two findings, each with its own walk; the
@@ -634,10 +634,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     toasted "Table T5 was seated at another till..." with #0001 kept in
     front, and at 1024x768 the waiter's sheet said "That table isn't free
     any more."
-  - [ ] **21b - A phone's table asks for its covers (EC-11).** Accepting a
+  - [x] **21b - A phone's table asks for its covers (EC-11).** Accepting a
     guest's request that opens a table asks staff how many are sitting
     down, and the ticket opens with them (covers are on `order.opened`
     alone); `make sim`'s GUEST-COVERS goes. Walked.
+    Done 2026-11-20 (ADR-579): "How many are sitting down?" on the
+    request, from the table's seats; T3 accepted at three read 3 guests,
+    and a phone joining it was not asked. Task 21 is done (ADR-578,
+    ADR-579).
 
 ### The kitchen
 

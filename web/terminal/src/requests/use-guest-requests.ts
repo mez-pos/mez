@@ -4,6 +4,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  AcceptRequest,
   ChargeResolution,
   GuestDecisionResponse,
   GuestRequestResponse,
@@ -30,8 +31,11 @@ export interface GuestRequests {
   /** Undefined until the list has been read once. */
   loaded: boolean;
   error: string | null;
-  /** Rejects with the terminal's words when the server refuses. */
-  accept: (id: string) => Promise<GuestDecisionResponse>;
+  /**
+   * Rejects with the terminal's words when the server refuses. Covers is
+   * how many are sitting down, for a request that opens the table (EC-11).
+   */
+  accept: (id: string, covers?: number) => Promise<GuestDecisionResponse>;
   decline: (id: string) => Promise<GuestDecisionResponse>;
   /** Puts a paid notice away: staff looked and no payment had come. */
   seen: (id: string) => Promise<void>;
@@ -67,9 +71,9 @@ export function useGuestRequests(): GuestRequests {
     void queryClient.invalidateQueries({ queryKey: liveFloorKey });
     void queryClient.invalidateQueries({ queryKey: openTicketsKey });
   };
-  const answer = (id: string, what: "accept" | "decline") =>
+  const answer = (id: string, what: "accept" | "decline", body?: AcceptRequest) =>
     store.api
-      .post<GuestDecisionResponse>(`/api/v1/guest-requests/${encodeURIComponent(id)}/${what}`)
+      .post<GuestDecisionResponse>(`/api/v1/guest-requests/${encodeURIComponent(id)}/${what}`, body)
       .catch((err: unknown) => {
         throw new Error(failureOf(err), { cause: err });
       })
@@ -82,7 +86,7 @@ export function useGuestRequests(): GuestRequests {
     taxAdded: query.data?.tax_added ?? true,
     loaded: query.data !== undefined,
     error: query.isError ? failureOf(query.error) : null,
-    accept: (id) => answer(id, "accept"),
+    accept: (id, covers) => answer(id, "accept", covers === undefined ? undefined : { covers }),
     decline: (id) => answer(id, "decline"),
     seen: (id) =>
       store.api

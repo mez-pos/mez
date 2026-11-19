@@ -103,7 +103,7 @@ func TestAcceptingARequest(t *testing.T) {
 	id := w.ask(t, "k1", 4)
 	version, nudges := w.floorVersion(t), w.nudges.Load()
 
-	got, err := w.s.AcceptRound(ctx, cashier("click-1"), id)
+	got, err := w.s.AcceptRound(ctx, cashier("click-1"), id, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestAcceptingARequest(t *testing.T) {
 	}
 
 	// A second click is the first one's answer, and sends nothing more.
-	twice, err := w.s.AcceptRound(ctx, cashier("click-2"), id)
+	twice, err := w.s.AcceptRound(ctx, cashier("click-2"), id, AcceptRequest{})
 	if err != nil || !twice.Replayed || twice.OrderPublicID != got.OrderPublicID {
 		t.Errorf("accepted twice = %+v, %v", twice, err)
 	}
@@ -174,7 +174,7 @@ func TestAcceptingKeepsThePriceTheGuestSaw(t *testing.T) {
 		t.Fatalf("the menu did not move: %+v, %v", m.Items[0].Price, err)
 	}
 
-	got, err := w.s.AcceptRound(ctx, cashier(""), id)
+	got, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,6 +187,52 @@ func TestAcceptingKeepsThePriceTheGuestSaw(t *testing.T) {
 	}
 }
 
+// TestAcceptingCountsTheGuests (EC-11, ADR-579): the request that opens the
+// table's ticket opens it with the guests staff counted; one onto a ticket
+// already open leaves the party's count as it is; a count below nothing is
+// refused, the request still waiting; no count is a till from before, and
+// opens with none, as it did.
+func TestAcceptingCountsTheGuests(t *testing.T) {
+	w := newRequestWorld(t)
+	ctx := context.Background()
+	covers := func(orderID int64) int64 {
+		t.Helper()
+		res, err := w.s.Order(ctx, 1, orderID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.State.Covers
+	}
+	accept := func(id string, covers int64) Decision {
+		t.Helper()
+		got, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{Covers: covers})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	first, second := w.ask(t, "k1", 4), w.ask(t, "k2", 4)
+	if _, err := w.s.AcceptRound(ctx, cashier(""), first, AcceptRequest{Covers: -2}); !errors.Is(err, ErrInvalidCommand) {
+		t.Fatalf("a count below nothing: %v, want ErrInvalidCommand", err)
+	}
+	if waiting, _ := w.s.WaitingRounds(ctx, 1); len(waiting) != 2 {
+		t.Fatalf("%d waiting after a refused count, want 2", len(waiting))
+	}
+	a := accept(first, 3)
+	if got := covers(a.Round.OrderID); got != 3 {
+		t.Errorf("the table opened with %d guests, want 3", got)
+	}
+	b := accept(second, 5)
+	if b.Round.OrderID != a.Round.OrderID || covers(a.Round.OrderID) != 3 {
+		t.Errorf("onto order %d of %d, with %d guests; want the party's 3 kept", b.Round.OrderID, a.Round.OrderID, covers(a.Round.OrderID))
+	}
+
+	before := accept(w.ask(t, "k3", 5), 0)
+	if got := covers(before.Round.OrderID); got != 0 {
+		t.Errorf("a till from before opened the table with %d guests, want 0", got)
+	}
+}
+
 // TestASecondRequestJoinsTheTicket: two phones asked before anyone answered.
 // Each is answered on its own, and both end on the one ticket.
 func TestASecondRequestJoinsTheTicket(t *testing.T) {
@@ -194,14 +240,14 @@ func TestASecondRequestJoinsTheTicket(t *testing.T) {
 	ctx := context.Background()
 	first, second := w.ask(t, "k1", 4), w.ask(t, "k2", 4)
 
-	a, err := w.s.AcceptRound(ctx, cashier(""), first)
+	a, err := w.s.AcceptRound(ctx, cashier(""), first, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if waiting, _ := w.s.WaitingRounds(ctx, 1); len(waiting) != 1 || waiting[0].PublicID != second {
 		t.Fatalf("waiting = %+v, want the second request still there", waiting)
 	}
-	b, err := w.s.AcceptRound(ctx, cashier(""), second)
+	b, err := w.s.AcceptRound(ctx, cashier(""), second, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +267,7 @@ func TestAcceptingAfterStaffSeatTheTable(t *testing.T) {
 	id := w.ask(t, "k1", 4)
 	seated := must(t)(w.s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4, Covers: 2}))
 
-	got, err := w.s.AcceptRound(ctx, cashier(""), id)
+	got, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -269,7 +315,7 @@ func TestDecliningARequest(t *testing.T) {
 	if err != nil || !twice.Replayed || w.floorVersion(t) != version+1 {
 		t.Errorf("declined twice = %+v, %v", twice, err)
 	}
-	if _, err := w.s.AcceptRound(ctx, cashier(""), id); !errors.Is(err, ErrRoundDecided) {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{}); !errors.Is(err, ErrRoundDecided) {
 		t.Errorf("accepting a declined request: %v", err)
 	}
 	again, err := party(t, w.s).PlaceRound(ctx, guest("k1"), w.g.twoOatAndABrownie(4))
@@ -285,7 +331,7 @@ func TestAnsweringIsRefused(t *testing.T) {
 		want error
 	}{
 		{"for a request that does not exist", func(_ *testing.T, w *requestWorld) error {
-			_, err := w.s.AcceptRound(context.Background(), cashier(""), "rnd_NOPE0000")
+			_, err := w.s.AcceptRound(context.Background(), cashier(""), "rnd_NOPE0000", AcceptRequest{})
 			return err
 		}, ErrRoundNotFound},
 		{"for another venue's request", func(t *testing.T, w *requestWorld) error {
@@ -295,12 +341,12 @@ func TestAnsweringIsRefused(t *testing.T) {
 		}, ErrRoundNotFound},
 		{"by nobody", func(t *testing.T, w *requestWorld) error {
 			id := w.ask(t, "k1", 4)
-			_, err := w.s.AcceptRound(context.Background(), guest(""), id)
+			_, err := w.s.AcceptRound(context.Background(), guest(""), id, AcceptRequest{})
 			return err
 		}, ErrInvalidCommand},
 		{"declining one already accepted", func(t *testing.T, w *requestWorld) error {
 			id := w.ask(t, "k1", 4)
-			if _, err := w.s.AcceptRound(context.Background(), cashier(""), id); err != nil {
+			if _, err := w.s.AcceptRound(context.Background(), cashier(""), id, AcceptRequest{}); err != nil {
 				t.Fatal(err)
 			}
 			_, err := w.s.DeclineRound(context.Background(), cashier(""), id)
@@ -309,7 +355,7 @@ func TestAnsweringIsRefused(t *testing.T) {
 		{"accepting with the venue shut", func(t *testing.T, w *requestWorld) error {
 			id := w.ask(t, "k1", 4)
 			w.closeShift(t)
-			_, err := w.s.AcceptRound(context.Background(), cashier(""), id)
+			_, err := w.s.AcceptRound(context.Background(), cashier(""), id, AcceptRequest{})
 			return err
 		}, shift.ErrNoOpenShift},
 		{"accepting onto a ticket on hold", func(t *testing.T, w *requestWorld) error {
@@ -317,7 +363,7 @@ func TestAnsweringIsRefused(t *testing.T) {
 			ctx := context.Background()
 			seated := must(t)(w.s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4}))
 			must(t)(w.s.Hold(ctx, cashier(""), seated.OrderID))
-			_, err := w.s.AcceptRound(ctx, cashier(""), id)
+			_, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{})
 			return err
 		}, ErrTableBusy},
 	}
@@ -354,7 +400,7 @@ func TestARequestLapsesWithItsShift(t *testing.T) {
 	if waiting, _ := w.s.WaitingRounds(ctx, 1); len(waiting) != 0 {
 		t.Errorf("%d waiting in the next shift", len(waiting))
 	}
-	if _, err := w.s.AcceptRound(ctx, cashier(""), id); !errors.Is(err, ErrRoundLapsed) {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{}); !errors.Is(err, ErrRoundLapsed) {
 		t.Errorf("accepting yesterday's request: %v", err)
 	}
 	// It can still be declined, to put it away.
@@ -378,7 +424,7 @@ func TestTwoTillsAcceptAtOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			got[i], errs[i] = w.s.AcceptRound(ctx, cashier(""), id)
+			got[i], errs[i] = w.s.AcceptRound(ctx, cashier(""), id, AcceptRequest{})
 		}()
 	}
 	wg.Wait()

@@ -4,20 +4,22 @@
 // long it has waited, and Accept or Decline.
 
 import { useEffect, useState } from "react";
-import type { ChargeResolution, GuestRequestResponse, PaidNoticeResponse, UnappliedChargeResponse } from "../../../shared/api-types";
-import { Button, EmptyState, InboxIcon, Money, Sheet, useToast } from "../../../shared/ui";
+import type { ChargeResolution, GuestRequestResponse, LiveTableResponse, PaidNoticeResponse, UnappliedChargeResponse } from "../../../shared/api-types";
+import { Button, EmptyState, InboxIcon, Money, Qty, Sheet, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
-import { choicesOf, dishCount, dishesText, gatewayName, methodWord, owesOtherwise, requestHeading, saidAgo, waited } from "./request-logic";
+import { choicesOf, coversToAsk, dishCount, dishesText, gatewayName, methodWord, owesOtherwise, requestHeading, saidAgo, waited } from "./request-logic";
 import type { GuestRequests } from "./use-guest-requests";
 
 interface RequestsSheetProps {
   guests: GuestRequests;
+  /** The floor's tables: a request that opens one asks how many, from its seats (EC-11). */
+  tables: readonly LiveTableResponse[];
   onClose: () => void;
   /** On to the payment screen of the ticket a notice is about. */
   onTakePayment: (orderId: string) => void;
 }
 
-export function RequestsSheet({ guests, onClose, onTakePayment }: RequestsSheetProps) {
+export function RequestsSheet({ guests, tables, onClose, onTakePayment }: RequestsSheetProps) {
   // "4 min" moves on while the sheet is open.
   const now = useClock(15_000);
   // Once its last request or notice is answered the sheet closes, and a toast
@@ -71,7 +73,7 @@ export function RequestsSheet({ guests, onClose, onTakePayment }: RequestsSheetP
         )}
         <ol>
           {guests.requests.map((request) => (
-            <RequestRow key={request.id} request={request} now={now} guests={guests} />
+            <RequestRow key={request.id} request={request} now={now} guests={guests} tables={tables} />
           ))}
         </ol>
       </div>
@@ -79,8 +81,22 @@ export function RequestsSheet({ guests, onClose, onTakePayment }: RequestsSheetP
   );
 }
 
-function RequestRow({ request, now, guests }: { request: GuestRequestResponse; now: number; guests: GuestRequests }) {
+interface RequestRowProps {
+  request: GuestRequestResponse;
+  now: number;
+  guests: GuestRequests;
+  tables: readonly LiveTableResponse[];
+}
+
+function RequestRow({ request, now, guests, tables }: RequestRowProps) {
   const toast = useToast();
+  // A request that opens the table's ticket asks how many are sitting down:
+  // guests are counted as the ticket opens, and nothing counts them after (EC-11).
+  // What staff set is kept; until they set it the count follows the request
+  // as it is now, so a floor read late or a row that turns to opening the
+  // table never sends a stale count, or none.
+  const asked = coversToAsk(request, tables);
+  const [chosen, setChosen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Decline tells a guest no, so it is asked twice, on the button.
@@ -92,10 +108,10 @@ function RequestRow({ request, now, guests }: { request: GuestRequestResponse; n
   }, [armed]);
 
   const heading = requestHeading(request);
-  const act = (fn: (id: string) => Promise<unknown>, done: string) => {
+  const act = (answer: () => Promise<unknown>, done: string) => {
     setBusy(true);
     setError(null);
-    fn(request.id)
+    answer()
       .then(() => toast(done, { tone: "success" }))
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)))
       .finally(() => setBusy(false));
@@ -125,11 +141,21 @@ function RequestRow({ request, now, guests }: { request: GuestRequestResponse; n
         <span>{dishesText(dishCount(request), guests.taxAdded)}</span>
         <Money amount={request.subtotal} />
       </div>
+      {asked !== null && (
+        <div className="mt-3 flex items-center justify-between gap-4">
+          <span className="text-base font-semibold">How many are sitting down?</span>
+          <Qty value={chosen ?? asked} onChange={setChosen} label="Guests" bounds={{ min: 1, max: 99 }} disabled={busy} />
+        </div>
+      )}
       <div className="mt-3 flex gap-tap-gap">
-        <Button variant="primary" disabled={busy} onClick={() => act(guests.accept, `${heading.title}: sent to the kitchen.`)}>
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={() => act(() => guests.accept(request.id, asked === null ? undefined : (chosen ?? asked)), `${heading.title}: sent to the kitchen.`)}
+        >
           Accept and send
         </Button>
-        <Button variant="ghost" disabled={busy} onClick={() => (armed ? act(guests.decline, `${heading.title}: declined.`) : setArmed(true))}>
+        <Button variant="ghost" disabled={busy} onClick={() => (armed ? act(() => guests.decline(request.id), `${heading.title}: declined.`) : setArmed(true))}>
           {armed ? "Tap again to decline" : "Decline"}
         </Button>
       </div>

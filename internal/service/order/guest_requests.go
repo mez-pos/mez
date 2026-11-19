@@ -52,6 +52,17 @@ type Request struct {
 	JoinsOpenTicket bool
 }
 
+// AcceptRequest is a request answered yes (EC-11, ADR-579). Covers is how
+// many are sitting down, asked of staff when the request opens the table's
+// ticket: a table opened from a phone had none, so the Z-report's covers and
+// anything per guest left it out, and guests are on order.opened alone, with
+// nothing to change them after. For a request onto a ticket already open it
+// is not used: the party's own count stands. Zero is a till from before,
+// which never asked.
+type AcceptRequest struct {
+	Covers int64 `json:"covers,omitempty"`
+}
+
 // Decision is a request once answered. OrderPublicID is the ticket its
 // lines went onto, empty for one declined. Replayed is true when it had
 // been answered this way already and nothing was written.
@@ -103,7 +114,10 @@ func (s *Service) WaitingRounds(ctx context.Context, venueID int64) ([]Request, 
 //
 // The events are the accepting staff member's: they are who let the order
 // into the kitchen, and the timeline should name a person.
-func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string) (Decision, error) {
+func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string, how AcceptRequest) (Decision, error) {
+	if how.Covers < 0 {
+		return Decision{}, fmt.Errorf("%w: covers must not be negative", ErrInvalidCommand)
+	}
 	// One at a time: the look for the table's ticket and the opening of one
 	// are two steps, and this process is the only writer there is.
 	s.accepting.Lock()
@@ -138,7 +152,7 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string) (
 	}
 
 	for range maxRoundAttempts {
-		orderID, err := s.ticketAt(ctx, staff, row.TableID)
+		orderID, err := s.ticketAt(ctx, staff, row.TableID, how.Covers)
 		if errors.Is(err, errTableChanged) {
 			continue
 		}
@@ -197,8 +211,9 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string) (
 }
 
 // ticketAt is the ticket open at a table, opened now if there is none: a
-// guest's own, on the qr_table channel, by the staff member accepting.
-func (s *Service) ticketAt(ctx context.Context, staff Meta, tableID int64) (int64, error) {
+// guest's own, on the qr_table channel, by the staff member accepting, with
+// the guests they counted (none when nobody was asked).
+func (s *Service) ticketAt(ctx context.Context, staff Meta, tableID, covers int64) (int64, error) {
 	orderID, err := s.db.Queries().UnclosedOrderAtTable(ctx, gen.UnclosedOrderAtTableParams{TableID: tableID, VenueID: staff.VenueID})
 	if err == nil {
 		return orderID, nil
@@ -206,7 +221,7 @@ func (s *Service) ticketAt(ctx context.Context, staff Meta, tableID int64) (int6
 	if !isNoRows(err) {
 		return 0, fmt.Errorf("reading the ticket at table %d: %w", tableID, err)
 	}
-	opened, err := s.Open(ctx, staff, OpenOrder{Channel: order.ChannelQRTable, TableID: tableID})
+	opened, err := s.Open(ctx, staff, OpenOrder{Channel: order.ChannelQRTable, TableID: tableID, Covers: covers})
 	if errors.Is(err, ErrTableTaken) {
 		// Seated at a till between the look and the open (EC-10, ADR-578):
 		// the round goes onto that party's ticket, as it would have a moment

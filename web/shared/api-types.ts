@@ -1557,6 +1557,10 @@ export interface GuestDecisionResponse {
   order_id?: string;
 }
 
+export interface AcceptRequest {
+  covers?: number;
+}
+
 export interface StaffListResponse {
   staff: StaffResponse[];
 }

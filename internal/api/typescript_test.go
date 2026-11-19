@@ -364,7 +364,7 @@ func generate() (*ts.Generator, error) {
 		cloudPairRequest{}, cloudPairResponse{}, cloudSessionResponse{},
 		recoverStartRequest{}, recoverStartResponse{}, recoverVerifyRequest{}, recoverVerifyResponse{}, recoverVenue{},
 		recoverRestoreRequest{}, recoverRestoreResponse{}, recoverOutcomeRequest{}, recoverOutcomeResponse{},
-		guestRequestsResponse{}, guestDecisionResponse{},
+		guestRequestsResponse{}, guestDecisionResponse{}, acceptRequest{},
 		// Staff.
 		staffResponse{}, staffListResponse{}, approvalResponse{}, signInRequest{}, sessionResponse{},
 		// Orders: what is sent.

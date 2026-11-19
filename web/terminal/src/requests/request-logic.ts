@@ -2,7 +2,8 @@
 // ADR-212). The requests are the server's; this words them, and says which
 // are new since the terminal last looked.
 
-import type { GuestRequestResponse, GuestRoundLineResponse, PaidNoticeResponse } from "../../../shared/api-types";
+import type { GuestRequestResponse, GuestRoundLineResponse, LiveTableResponse, PaidNoticeResponse } from "../../../shared/api-types";
+import { startingCovers } from "../floor/floor-logic";
 
 /** How often the chime repeats while a request waits unanswered. */
 export const remindEveryMs = 30_000;
@@ -14,6 +15,20 @@ export const remindEveryMs = 30_000;
  */
 export function arrived(seen: ReadonlySet<string> | null, requests: readonly Pick<GuestRequestResponse, "id">[]): string[] {
   return requests.filter((r) => !seen?.has(r.id)).map((r) => r.id);
+}
+
+/**
+ * How many are sitting down, as Accept asks it of a request that opens the
+ * table's ticket (EC-11, ADR-579): null for one onto a ticket already open,
+ * whose party is counted; else the count starts where Seat starts, at the
+ * table's seats (two while the floor has not been read).
+ */
+export function coversToAsk(
+  request: Pick<GuestRequestResponse, "table_id" | "joins_open_ticket">,
+  tables: readonly Pick<LiveTableResponse, "id" | "seats">[],
+): number | null {
+  if (request.joins_open_ticket) return null;
+  return startingCovers(tables.find((t) => t.id === request.table_id)?.seats ?? 2);
 }
 
 /** The tables with a request waiting, for the floor's marker. */

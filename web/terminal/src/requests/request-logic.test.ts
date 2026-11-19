@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   arrived,
   choicesOf,
+  coversToAsk,
   dishCount,
   dishesText,
   gatewayName,
@@ -137,5 +138,20 @@ describe("requestHeading", () => {
     const heading = requestHeading({ table_name: "5", joins_open_ticket: true });
     expect(heading.title).toBe("New phone at Table 5");
     expect(heading.note).toContain("join the table's open bill");
+  });
+});
+
+describe("coversToAsk", () => {
+  const tables = [
+    { id: 4, seats: 4 },
+    { id: 9, seats: 20 },
+  ];
+  it("asks how many when the request opens the table, from its seats as Seat does (EC-11)", () => {
+    expect(coversToAsk({ table_id: 4 }, tables)).toBe(4);
+    expect(coversToAsk({ table_id: 9 }, tables)).toBe(12);
+    expect(coversToAsk({ table_id: 7 }, tables)).toBe(2);
+  });
+  it("does not ask of a phone joining a ticket already open: its party is counted", () => {
+    expect(coversToAsk({ table_id: 4, joins_open_ticket: true }, tables)).toBeNull();
   });
 });

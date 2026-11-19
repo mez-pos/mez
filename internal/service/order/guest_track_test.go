@@ -51,7 +51,7 @@ func TestARequestIsTrackedThroughTheKitchen(t *testing.T) {
 		t.Fatalf("a waiting request = %+v", got)
 	}
 
-	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id)
+	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestARoundSentBeforeItKnewItsLines(t *testing.T) {
 	w := newRequestWorld(t)
 	ctx := context.Background()
 	id := w.ask(t, "k1", 4)
-	if _, err := w.s.AcceptRound(ctx, cashier("a1"), id); err != nil {
+	if _, err := w.s.AcceptRound(ctx, cashier("a1"), id, AcceptRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := w.d.Writer().ExecContext(ctx, `UPDATE guest_rounds SET first_seq = NULL WHERE public_id = ?`, id); err != nil {
@@ -213,7 +213,7 @@ func TestATablesPaidBillIsTold(t *testing.T) {
 	if got := track(t, w.s, 4, id); got.BillPaid {
 		t.Fatal("a waiting request says its bill is paid")
 	}
-	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id)
+	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}

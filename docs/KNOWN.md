@@ -109,8 +109,11 @@
     and the waiter's sheet say so when another till seated it first.
     **Left out**: no screen seats a second party at a table on purpose
     (the API's `another_party` alone); the waiter's sheet stays open on
-    the refusal. EC-11, a phone's table opened with 0 covers, waits for
-    Task 21b.
+    the refusal. EC-11 is mended (Task 21b, ADR-579): accepting a
+    request that opens a table asks "How many are sitting down?", and the
+    ticket opens with that count. **Left**: a round paid first at an empty
+    table opens it with no count, nobody being there to ask, and no event
+    changes covers after an order opens.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a

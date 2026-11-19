@@ -227,7 +227,7 @@ func TestARoundBindsItsSession(t *testing.T) {
 	if err != nil || first.Status != RoundWaiting {
 		t.Fatalf("first round = %+v, %v", first, err)
 	}
-	got, err := w.s.AcceptRound(ctx, cashier(""), first.PublicID)
+	got, err := w.s.AcceptRound(ctx, cashier(""), first.PublicID, AcceptRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,7 @@ func TestTwoPhonesBeforeTheTicketOpens(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := w.s.AcceptRound(ctx, cashier(""), ra.PublicID); err != nil {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), ra.PublicID, AcceptRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	if !good(w.s, 4, a) || good(w.s, 4, b) {
@@ -270,7 +270,7 @@ func TestTwoPhonesBeforeTheTicketOpens(t *testing.T) {
 	if list, _ := w.s.WaitingRounds(ctx, 1); len(list) != 1 || !list[0].JoinsOpenTicket {
 		t.Errorf("waiting = %+v, want b's asking to join", list)
 	}
-	if _, err := w.s.AcceptRound(ctx, cashier(""), rb.PublicID); err != nil {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), rb.PublicID, AcceptRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	if !good(w.s, 4, a) || !good(w.s, 4, b) {
@@ -305,7 +305,7 @@ func TestAPhoneWithNoSessionAsksToJoin(t *testing.T) {
 		t.Error("a session was handed over before anyone accepted")
 	}
 
-	if _, err := w.s.AcceptRound(ctx, cashier(""), round.PublicID); err != nil {
+	if _, err := w.s.AcceptRound(ctx, cashier(""), round.PublicID, AcceptRequest{}); err != nil {
 		t.Fatal(err)
 	}
 	tracked, err := w.s.TrackRound(ctx, 1, 4, round.PublicID)
