@@ -1,6 +1,8 @@
 // How long a ticket has been open, as the ticket list shows it. Past the
 // venue's threshold it is late, which is a "now" signal: terracotta (Task 5).
 
+import { dayShort, venueDay, venueTime } from "../../../shared/venue-clock";
+
 export interface Elapsed {
   /** "4m", "1h 05m": minutes are what a floor works in. */
   readonly text: string;
@@ -28,4 +30,17 @@ export function ticketLabel(
   const where = tables ? `Table ${tables}` : "Counter";
   if (!t.covers) return where;
   return `${where} · ${t.covers} ${t.covers === 1 ? "cover" : "covers"}`;
+}
+
+/**
+ * When an open order was opened, as its row says it (ET-14, ADR-577): the
+ * time for one opened today at the venue, "Opened 10:58 AM"; the day too
+ * for one opened before, "Opened 2 Apr, 9:40 PM", so last night's table is
+ * not read as this morning's.
+ */
+export function openedText(openedAt: string, now: number, timezone: string | null): string {
+  const time = venueTime(openedAt, timezone);
+  const day = venueDay(openedAt, timezone);
+  if (!time) return "";
+  return day && day !== venueDay(new Date(now), timezone) ? `Opened ${dayShort(day)}, ${time}` : `Opened ${time}`;
 }

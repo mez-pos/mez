@@ -598,7 +598,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     where it was about 155, Undo while it is the last thing on the order;
     a sliders mark by the name of a dish with choices behind a hold. Task
     19 is done (ADR-574, ADR-575).
-- [ ] **Task 20 - The till's small ones (ET-12, ET-14 to ET-16).** The
+- [x] **Task 20 - The till's small ones (ET-12, ET-14 to ET-16).** The
   split's pay button in view on the tablet; the labels that do not fit;
   one word for joining tables; the rounding row before payment; a word
   when a course is fired.
@@ -612,10 +612,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     till's pay screen had its button in view); its button now holds at
     the foot, 696 to 752px of 768 in a split of three; "Cash rounding
     +₹0.50" under the amount to collect, as recorded once paid.
-  - [ ] **20b - The words that do not fit or do not say (ET-14 to ET-16).**
+  - [x] **20b - The words that do not fit or do not say (ET-14 to ET-16).**
     "Remove (rung up by mistake)" fits its button, the shift's toast stays
     off the search, the Open orders row shows the balance and the day; one
     word for joining tables; a word when a course is fired. Walked.
+    Done 2026-11-19 (ADR-577): Remove, toasts at 128px under the search,
+    "₹244.00" owed and "Opened 3 Apr, 5:29 AM", "Join Table T4", "Dessert
+    fired: the kitchen has it." Task 20 is done (ADR-576, ADR-577).
 - [ ] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
   at an occupied or joined table is refused unless asked for on purpose;
   a table opened from a phone asks staff for its covers on acceptance.

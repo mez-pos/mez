@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elapsed, ticketLabel } from "./ticket-time";
+import { elapsed, openedText, ticketLabel } from "./ticket-time";
 
 const opened = "2026-09-23T10:00:00Z";
 const at = (minutes: number, seconds = 0) => Date.parse(opened) + minutes * 60_000 + seconds * 1000;
@@ -48,5 +48,19 @@ describe("ticketLabel", () => {
         ]),
       ),
     ).toBe("Table T4 + T7 · 6 covers");
+  });
+});
+
+describe("openedText", () => {
+  // 3 Apr 2027, 04:30 IST.
+  const now = Date.parse("2027-04-02T23:00:00Z");
+  it("says the time for an order opened today at the venue", () => {
+    expect(openedText("2027-04-02T22:45:00Z", now, "Asia/Kolkata")).toBe("Opened 4:15 AM");
+  });
+  it("says the day too for one opened before, last night's table not read as this morning's", () => {
+    expect(openedText("2027-04-02T16:10:00Z", now, "Asia/Kolkata")).toBe("Opened 2 Apr, 9:40 PM");
+  });
+  it("says nothing for what is not a time", () => {
+    expect(openedText("not a time", now, "Asia/Kolkata")).toBe("");
   });
 });

@@ -36,7 +36,7 @@ import { useTableOrder } from "../floor/use-table-order";
 import { ConfirmSend } from "../register/ConfirmSend";
 import { HistorySheet } from "../register/HistorySheet";
 import { NoteSheet } from "../register/NoteSheet";
-import { failureOf, wordsOf } from "../register/order-messages";
+import { failureOf, firedWords, wordsOf } from "../register/order-messages";
 import { OrderTotals } from "../register/OrderTotals";
 import { billBlock, courseNamer, serviceLabels } from "../register/rail-logic";
 import { sendPlan } from "../register/send-logic";
@@ -141,7 +141,7 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
           courseName={courseName}
           notes={notes}
           canFire={!held && !busy}
-          onFire={(course) => run(() => fire(course))}
+          onFire={(course) => run(() => fire(course).then(() => toast(firedWords(courseName(course), course), { tone: "success" })))}
           toSend={plan.waiting}
           onSend={sendShut || busy ? null : () => setSheet("send")}
           sendShut={sendShut}

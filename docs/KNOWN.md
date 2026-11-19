@@ -97,8 +97,12 @@
     the kitchen had it folds to one row with Undo, and a tile shows its
     choices behind a hold. ET-12 is mended (Task 20a, ADR-576): the
     waiter's pay button holds at the foot in a split; so is ET-16's
-    rounding, said before payment in cash. ET-14, ET-15 and the rest of
-    ET-16 (the words) wait for 20b.
+    rounding, said before payment in cash. The words of ET-14 to ET-16
+    are mended (Task 20b, ADR-577): Remove fits, the toasts clear the
+    search, an open order shows its balance and its day, Join is one word,
+    and a course fired says so. Left from those lines: "OPTIONAL · ANY"
+    over a choice that takes one, "Ready" on the till and "SERVED" on the
+    waiter's screen, and a takeaway's dessert held back from Send.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a

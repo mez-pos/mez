@@ -34,9 +34,11 @@ export interface ToastProviderProps {
   placement?: "top" | "bottom";
 }
 
-// Clears the terminal's header at its tallest (the waiter's, 88px; 72px short).
+// Clears the terminal's header at its tallest (the waiter's, 88px; 72px short)
+// and the order screen's search row under it: the shift's "open" toast sat on
+// the search box as the cashier began to type (ET-14, ADR-577).
 const stacks = {
-  top: "top-0 pt-24 short:pt-20",
+  top: "top-0 pt-36 short:pt-32",
   bottom: "bottom-0 p-4",
 } as const;
 

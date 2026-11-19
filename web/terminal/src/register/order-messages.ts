@@ -102,3 +102,12 @@ export function approvalFailure(err: unknown, who: string): string {
   }
   return err instanceof Error ? err.message : failureOf(err);
 }
+
+/**
+ * What the till says once a course is fired (ET-16, ADR-577): it went, on
+ * one tap, and nothing on the screen moved to say so. Named as its button
+ * names it, "Dessert", or by its number.
+ */
+export function firedWords(name: string | null, course: number): string {
+  return `${name?.trim() || `Course ${course}`} fired: the kitchen has it.`;
+}

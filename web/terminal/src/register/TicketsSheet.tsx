@@ -6,13 +6,12 @@
 import { useState } from "react";
 import { useClock } from "../../../shared/use-clock";
 import { useVenueClock } from "../../../shared/use-venue";
-import { venueTime } from "../../../shared/venue-clock";
 import type { OpenOrder, OpenTicketsResponse, TicketSummary } from "../../../shared/api-types";
 import { Button, Money, Sheet, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
 import { failureOf } from "./order-messages";
-import { elapsed, ticketLabel } from "./ticket-time";
+import { elapsed, openedText, ticketLabel } from "./ticket-time";
 import { focusButton } from "../../../shared/ui/focus";
 
 interface TicketsSheetProps {
@@ -87,16 +86,17 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                     )}
                   >
                     <span className="flex min-w-0 flex-col gap-1">
-                      <span className="flex items-center gap-2">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         {/* The daily number leads (T06, ADR-431): what the counter calls. */}
                         {t.number > 0 && <span className="text-base font-bold tabular-nums">{orderNumberText(t.number)}</span>}
                         <span className="text-base font-semibold">{ticketLabel(t, names)}</span>
                         {t.status !== "open" && <StatusChip status={{ kind: "order", status: t.status }} />}
                         {here && <span className="text-meta uppercase text-fg-faint">On screen</span>}
                       </span>
-                      <span className="flex items-center gap-2 text-sm text-fg-muted">
-                        {/* When it was opened, never its ord_ id: the system's name, not staff's (TILL-8). */}
-                        <span>Opened {venueTime(t.opened_at, timezone)}</span>
+                      <span className="flex flex-wrap items-center gap-x-2 text-sm text-fg-muted">
+                        {/* When it was opened, never its ord_ id: the system's name, not staff's (TILL-8);
+                            the day too for one opened before today (ET-14, ADR-577). */}
+                        <span>{openedText(t.opened_at, now, timezone)}</span>
                         <span>·</span>
                         <span>
                           {t.lines} {t.lines === 1 ? "item" : "items"}
@@ -104,7 +104,8 @@ export function TicketsSheet({ open, currentId, names, onPick, onNew, onPastBill
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1">
-                      <Money amount={t.total} />
+                      {/* What it owes, which is what the cashier comes for; the same as its total until paid in part. */}
+                      <Money amount={t.balance_due} />
                       <span className="flex items-center gap-2">
                         {time.late && <StatusChip status={{ kind: "kitchen", status: "late" }} />}
                         <span className={cx("text-sm tabular-nums", time.late ? "text-fg" : "text-fg-muted")}>{time.text}</span>

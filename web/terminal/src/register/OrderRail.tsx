@@ -36,6 +36,7 @@ import { cx } from "../../../shared/ui/cx";
 import { tabIds, tabList } from "../../../shared/ui/radio-group";
 import { orderNumberText } from "../../../shared/order-number";
 import { useVenue } from "../../../shared/use-venue";
+import { firedWords } from "./order-messages";
 import { clearableLines } from "./cart-logic";
 import { ConfirmSend } from "./ConfirmSend";
 import { CourseView } from "./CourseView";
@@ -235,7 +236,11 @@ export function OrderRail(props: OrderRailProps) {
           onOrders={onOrders}
           onHistory={onHistory}
           onDiscount={onDiscount}
-          onFire={(course) => ticket.fire(course).catch(onFail(`Couldn't fire course ${course}`))}
+          onFire={(course) =>
+            ticket
+              .fire(course)
+              .then(() => toast(firedWords(courseName?.(course) ?? null, course), { tone: "success" }), onFail(`Couldn't fire course ${course}`))
+          }
           onPastBills={onPastBills}
           {...(waiter
             ? { pay: { label: chargeLabel === "Pay" ? "Bill and pay" : chargeLabel, blocked: chargeBlock !== null, reason: chargeBlock, onPay } }
@@ -313,7 +318,9 @@ export function OrderRail(props: OrderRailProps) {
             courseName={courseName ?? (() => null)}
             ready={readyLines(order)}
             canFire={!held}
-            onFire={(course) => ticket.fire(course).catch(onFail("Couldn't fire the course"))}
+            onFire={(course) =>
+              ticket.fire(course).then(() => toast(firedWords(courseName?.(course) ?? null, course), { tone: "success" }), onFail("Couldn't fire the course"))
+            }
           />
         ) : (
           <RailLines

@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 20a - The pay screens show what is taken**, 2026-11-19
+(ADR-576, ET-12, ET-16). On the waiter's bill the pay button holds at the
+foot of the column, in view for every guest in a split of three on the
+tablet (it was at 983 to 1039px of 768); the till's pay screen in cash
+says "Cash rounding +₹0.50" under the amount to collect before payment.
+Walked at 1366x768 and 1024x768. Task 20 was split in two.
+
 **Phase 20 Task 19b - A removal folds, a hold shows**, 2026-11-19
 (ADR-575, ET-7, ET-10; Task 19 is done, ADR-574 and ADR-575). A line
 taken off with the bin before the kitchen had it folds to one quiet row,

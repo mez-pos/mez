@@ -75,7 +75,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
     <Modal
       open
       onClose={onClose}
-      title={`Move ${title}`}
+      title={`${mode === "transfer" ? "Move" : "Join"} ${title}`}
       size="md"
       footer={
         <div className="flex w-full gap-3">
@@ -83,7 +83,7 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
             Cancel
           </Button>
           <Button variant="primary" size="charge" className="flex-1" disabled={busy || label === null} onClick={() => void confirm()}>
-            {label ?? (mode === "transfer" ? "Move" : "Merge")}
+            {label ?? (mode === "transfer" ? "Move" : "Join")}
             {mode === "transfer" && <ArrowRightIcon aria-hidden="true" size={18} />}
           </Button>
         </div>

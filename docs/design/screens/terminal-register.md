@@ -242,7 +242,7 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 
 - **A line** (Note on the open line): the stepper, or "2 × with the kitchen: void to
   change"; its notes and a field to add one; **Modify** (opens the item
-  modal on the line), **Discount**, **Comp**, and **Remove (rung up by
+  modal on the line), **Discount**, **Comp**, and **Remove** (rung up by
   mistake)** before the kitchen has it, **Void** after. **Save**, or **Done**
   when nothing changed.
 - **Void, Comp, Discount** (`ApprovalSheet`): first what and why, a reason
@@ -258,7 +258,7 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 - **Note on the order:** "Everyone working this order sees it", up to 200
   characters, **Add note**.
 - **Orders:** every order not closed, oldest first: where it is, a Held or
-  Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8), its item count, its total, and how long it has run; a
+  Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8; "Opened 3 Apr, 9:40 PM" for one opened before today, ADR-577), its item count, its balance (the total until paid in part, ADR-577), and how long it has run; a
   Late chip and terracotta time past the venue's limit (20 minutes by
   default); "On screen" on the one in front. The sheet is **Open orders**.
   Under them **Today's orders**,

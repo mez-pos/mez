@@ -102,7 +102,7 @@ export function LineSheet({ line, notes, hasChoices, paid, onSave, onRemove, onA
             // Nothing has happened to it yet, so no manager: it is still a
             // void on the order, with who and why (ADR-073).
             <Button variant="danger" disabled={busy} onClick={() => void attempt(onRemove)}>
-              Remove (rung up by mistake)
+              Remove
             </Button>
           ) : (
             can.void && (

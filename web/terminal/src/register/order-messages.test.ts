@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
-import { approvalFailure, failureOf } from "./order-messages";
+import { approvalFailure, failureOf, firedWords } from "./order-messages";
 
 const wrapped = (e: ApiError) => new Error(failureOf(e), { cause: e });
 
@@ -33,5 +33,13 @@ describe("failureOf", () => {
   it("tells the cashier how to refund a bill rounded down in cash", () => {
     const e = new ApiError("credit_over_paid", "credit is more than was paid for the bill: the bill was rounded by -20 in cash", 409);
     expect(failureOf(e)).toBe("The guest paid less than the bill: its cash was rounded down. Choose An amount, and refund what the payment has left.");
+  });
+});
+
+describe("firedWords", () => {
+  it("names the course as its button does, or by its number", () => {
+    expect(firedWords("Dessert", 3)).toBe("Dessert fired: the kitchen has it.");
+    expect(firedWords(null, 2)).toBe("Course 2 fired: the kitchen has it.");
+    expect(firedWords("  ", 2)).toBe("Course 2 fired: the kitchen has it.");
   });
 });

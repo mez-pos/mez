@@ -29,7 +29,7 @@ import { buttonClass } from "../../../shared/ui/Button";
 import { cx } from "../../../shared/ui/cx";
 import { useMenu } from "../../../shared/use-menu";
 import { HistorySheet } from "../register/HistorySheet";
-import { failureOf, wordsOf } from "../register/order-messages";
+import { failureOf, firedWords, wordsOf } from "../register/order-messages";
 import { billBlock, courseNamer } from "../register/rail-logic";
 import { heldBack, sendPlan } from "../register/send-logic";
 import { usePrintBill } from "../register/use-print-bill";
@@ -191,7 +191,11 @@ export function TableOrderView({ table, orderId, head, now, lateAfter, allOrders
             Join
           </GridButton>
           {next !== null && (
-            <GridButton icon={FlameIcon} disabled={busy} onClick={() => run(() => fire(next))}>
+            <GridButton
+              icon={FlameIcon}
+              disabled={busy}
+              onClick={() => run(() => fire(next).then(() => toast(firedWords(courseName(next), next), { tone: "success" })))}
+            >
               Fire {courseName(next) ?? `course ${next}`}
             </GridButton>
           )}

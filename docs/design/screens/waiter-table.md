@@ -55,8 +55,9 @@ A head, then two columns; the items scroll.
 
 ## Move and Join (T06)
 
-A modal, "Move Table T4", with "8 items · ₹2,445.00 · 6 guests" under the
-title.
+A modal titled by what it does, "Move Table T4" or "Join Table T4"
+(ADR-577), with "8 items · ₹2,445.00 · 6 guests" under the title; its
+button says "Join" before a table is chosen, as its tab does.
 
 - **Move** and **Join** as the till's segmented control (`floor/segment.ts`,
   the till's words for them, ADR-488); it opens on whichever button was
