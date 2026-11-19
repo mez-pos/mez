@@ -602,6 +602,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   split's pay button in view on the tablet; the labels that do not fit;
   one word for joining tables; the rounding row before payment; a word
   when a course is fired.
+  Split in two (2026-11-19): the money on the pay screens, then the words.
+  - [ ] **20a - The pay screens show what is taken (ET-12, ET-16).** In a
+    split on the tablet the button that takes each guest's money is in
+    view; the pay screen shows the cash rounding as a row before payment,
+    so the total and the amount to collect agree on screen. Walked on a
+    PC and a tablet.
+  - [ ] **20b - The words that do not fit or do not say (ET-14 to ET-16).**
+    "Remove (rung up by mistake)" fits its button, the shift's toast stays
+    off the search, the Open orders row shows the balance and the day; one
+    word for joining tables; a word when a course is fired. Walked.
 - [ ] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
   at an occupied or joined table is refused unless asked for on purpose;
   a table opened from a phone asks staff for its covers on acceptance.
