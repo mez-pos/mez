@@ -1,15 +1,18 @@
 // The counter (terminal-close.md): a row per note and coin, largest first.
 // Tap a row, type its count on the pad, Next for the row below. It shows
 // what has been counted and nothing else: no expected figure reaches it.
-// A currency with no table is counted as one total on the pad.
+// A count is keyed digit by digit; a currency with no table is counted as
+// one total on the pad, keyed as the pay screen keys money (ADR-568,
+// ADR-569): 1, 5, 0 is 150, the point starts what comes after it.
 //
 // On a 768 screen the coins sit under the screen's sticky foot, so a row
 // picked by a tap or by Next is scrolled into sight (TBS-15); the screen
 // keeps room for its foot when it scrolls (CloseDayScreen).
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Money, NumPad } from "../../../shared/ui";
-import { applyAmountKey, type NumKey } from "../../../shared/ui/numpad-keys";
+import { exponentOf } from "../../../shared/money";
+import { Button, Money, NumPad, moneyPad } from "../../../shared/ui";
+import { keyAmount, unkeyed, type Keyed, type NumKey } from "../../../shared/ui/numpad-keys";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton, selectedRing } from "../../../shared/ui/focus";
 import { faceText } from "./open-shift-logic";
@@ -23,8 +26,8 @@ const columns = "grid grid-cols-[1fr_5rem_8rem] items-center gap-3 px-4";
 
 export interface Counted {
   tally: Tally;
-  /** The total typed on the pad, for a currency with no table. */
-  typed: number;
+  /** The total typed on the pad, as it is keyed, for a currency with no table. */
+  typed: Keyed;
 }
 
 interface DrawerCounterProps {
@@ -53,10 +56,12 @@ export function DrawerCounter({ label, currency, value, onChange, disabled = fal
   }, [picked]);
 
   const key = (k: NumKey) => {
-    if (rows.length === 0) onChange({ ...value, typed: applyAmountKey(value.typed, k, maxTyped) });
+    if (rows.length === 0) onChange({ ...value, typed: keyAmount(value.typed, k, maxTyped, exponentOf(currency)) });
     else if (picked !== null) onChange({ ...value, tally: keyCount(value.tally, picked, k) });
   };
-  const total = rows.length > 0 ? tallyTotal(value.tally) : value.typed;
+  const total = rows.length > 0 ? tallyTotal(value.tally) : value.typed.minor;
+  // Only a typed total shows a point keyed; the rows' sum is whole.
+  const typed = rows.length > 0 ? null : value.typed.decimals;
 
   return (
     <section aria-label={label} className="flex w-full max-w-3xl flex-col gap-4 short:gap-3">
@@ -109,7 +114,8 @@ export function DrawerCounter({ label, currency, value, onChange, disabled = fal
         )}
         <div className="flex flex-col gap-tap-gap">
           <NumPad
-            layout="amount"
+            // A count has 00 where money has the point (ADR-568).
+            layout={rows.length > 0 ? "amount" : moneyPad(exponentOf(currency))}
             size="lg"
             label={picked !== null && rows.length > 0 ? "Count of this note" : "Total counted"}
             onKey={key}
@@ -124,11 +130,11 @@ export function DrawerCounter({ label, currency, value, onChange, disabled = fal
       </div>
       <p className={cx("flex items-baseline justify-between border-t border-line pt-3", totalBeside && "lg:hidden")}>
         <span className="text-lg font-semibold">Counted so far</span>
-        <Money amount={{ minor: total, currency }} variant="total" />
+        <Money amount={{ minor: total, currency }} typed={typed} variant="total" />
       </p>
     </section>
   );
 }
 
 /** A counter with nothing counted yet. */
-export const emptyCount: Counted = { tally: {}, typed: 0 };
+export const emptyCount: Counted = { tally: {}, typed: unkeyed };

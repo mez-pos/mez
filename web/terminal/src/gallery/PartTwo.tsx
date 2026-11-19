@@ -5,12 +5,12 @@ import { useState } from "react";
 import { DataTable, type Column } from "../../../shared/ui/DataTable";
 import { firstPage, nextPage, pageNumber, previousPage, type Sort } from "../../../shared/ui/table-state";
 import {
-  applyAmountKey,
   applyPinKey,
   Button,
   Confirm,
   EmptyState,
   InboxIcon,
+  keyAmount,
   Modal,
   Money,
   NumPad,
@@ -18,7 +18,9 @@ import {
   Sheet,
   StatusChip,
   Timeline,
+  unkeyed,
   useToast,
+  type Keyed,
 } from "../../../shared/ui";
 import { inr, sampleEvents, sampleOrders, staffNames, type SampleOrder } from "./samples";
 import { Section } from "./Section";
@@ -83,7 +85,7 @@ function Overlays() {
 
 function Pads() {
   const [pin, setPin] = useState("");
-  const [minor, setMinor] = useState(0);
+  const [keyed, setKeyed] = useState<Keyed>(unkeyed);
   return (
     <div className="flex flex-wrap gap-12">
       <div className="w-64">
@@ -96,9 +98,9 @@ function Pads() {
       </div>
       <div className="w-64">
         <div className="mb-3 flex h-8 items-center justify-end">
-          <Money amount={inr(minor)} className="text-xl" />
+          <Money amount={inr(keyed.minor)} typed={keyed.decimals} className="text-xl" />
         </div>
-        <NumPad layout="amount" label="Cash tendered" onKey={(key) => setMinor((m) => applyAmountKey(m, key, 99_999_99))} />
+        <NumPad layout="decimal" label="Cash tendered" onKey={(key) => setKeyed((k) => keyAmount(k, key, 99_999_99, 2))} />
       </div>
     </div>
   );

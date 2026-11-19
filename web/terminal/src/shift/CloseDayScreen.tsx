@@ -32,7 +32,7 @@ import { DrawerCounter, emptyCount, type Counted } from "./DrawerCounter";
 import { carryWords, openOrders } from "./open-orders-logic";
 import { OpenOrdersNote } from "./OpenOrdersNote";
 import { useClosingStock } from "./use-closing-stock";
-import { countRequest, maxReason, reasonOwed, toleranceText, varianceWords } from "./shift-logic";
+import { countRequest, facesFor, maxReason, reasonOwed, toleranceText, varianceWords } from "./shift-logic";
 import type { ShiftCommands } from "./use-shift";
 import { fieldClass } from "../../../shared/ui/field";
 
@@ -81,7 +81,7 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
     }
   };
 
-  const request = countRequest(currency, counted.tally, counted.typed);
+  const request = countRequest(currency, counted.tally, counted.typed.minor);
   const rec = shift.reconciliation;
   const blocked = rec ? reasonOwed(rec, shift.reason !== undefined) !== null || stockCountOwed(stock.sheet.data) : false;
 
@@ -173,7 +173,8 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
             <div className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
               <dt className="text-lg font-semibold">Counted so far</dt>
               <dd>
-                <Money amount={request.total} variant="total" />
+                {/* A typed total as it is keyed; with a table of notes nothing is typed there. */}
+                <Money amount={request.total} typed={facesFor(currency).length > 0 ? null : counted.typed.decimals} variant="total" />
               </dd>
             </div>
           )}

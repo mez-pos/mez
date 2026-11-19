@@ -80,7 +80,7 @@ export function clearableLines(order: Pick<OrderResponse, "lines" | "tenders"> |
   return order.lines.filter((l) => lineActions(l, paid).remove);
 }
 
-/** A discount as typed: basis points (1250 is 12.5%) or an amount in minor units. */
+/** A discount as keyed (ADR-569): basis points (1250 is 12.5%, keyed 1, 2, the point, 5) or an amount in minor units. */
 export type DiscountEntry = { readonly kind: "pct"; readonly basisPoints: number } | { readonly kind: "amount"; readonly minor: number };
 
 /**

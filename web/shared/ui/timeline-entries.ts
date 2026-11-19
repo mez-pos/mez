@@ -217,6 +217,19 @@ export function percent(basisPoints: number): string {
   return rest ? `${whole}.${rest}%` : `${whole}%`;
 }
 
+/**
+ * A percentage being keyed (ADR-569), as formatKeyed shows money: typed is
+ * how many of its two digits were keyed after the point, so "12.%" and
+ * "12.5%" show what the pad took; null, before the point, it is percent's.
+ */
+export function percentKeyed(basisPoints: number, typed: number | null): string {
+  if (typed === null) return percent(basisPoints);
+  const fraction = String(Math.abs(basisPoints % 100))
+    .padStart(2, "0")
+    .slice(0, Math.max(0, typed));
+  return `${Math.trunc(basisPoints / 100)}.${fraction}%`;
+}
+
 /** "wrong_item" to "Wrong item". */
 export function humanise(code: string): string | null {
   const words = code.replace(/_/g, " ").trim();

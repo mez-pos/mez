@@ -68,10 +68,12 @@
     size is taken.
   - **The till.** ET-1: a card tip over the ceiling is refused only after
     the card step. ET-2, 200 keyed for a 200 rupee note being 2.00, and
-    ET-9, Enter not completing, are mended on the pay screen and the
-    waiter's bill (Task 15a, ADR-568): money is keyed as it is said, the
-    point for paise; the refund, the discount (TILL-25) and the drawer's
-    total still key from the right until 15b. ET-3: an
+    ET-9, Enter not completing, are mended (Task 15, ADR-568, ADR-569):
+    money is keyed as it is said, the point for paise, on the pay screen,
+    the waiter's bill, the refund, the discount and the drawer's total;
+    so are ET-20 and TILL-25, the percentage keyed from the right and an
+    approval that did not say it (10 is 10%, and the button reads "Apply
+    10% discount"). ET-3: an
     idle waiter's tablet lands on a takeaway order when the shift opens.
     ET-4: nothing can be read before a shift opens. ET-5 to ET-16 in the
     audit.
@@ -100,8 +102,7 @@
     file fails a restore; a failing backup shows on one screen and health
     says ok. EO-20: twenty wrong table codes shut one address out. ET-18:
     Close the day has no last question. ET-19: no till screen for cash in
-    or out. ET-20: the percentage pad fills from the right (TILL-25).
-    ET-21: the "says paid" pill outlives its bill. EG-6: two tabs place
+    or out. ET-21: the "says paid" pill outlives its bill. EG-6: two tabs place
     one cart twice. EG-7: a paid guest reads "Nothing is on this table's
     bill yet". EB-12 to EB-19: a corrected Z-report is not marked, a
     Z-report and the Sales report differ by the 04:00 rule unexplained, a
@@ -577,8 +578,8 @@
   (ADR-509), **still in v0.2.0-beta.2** until a release carries it.
   KDS-27 (P1), at 768 tall the kitchen held one
   ticket a column, 4 at 1366; 8 since 23a2 (ADR-506, the entry above). **Open from earlier
-  runs:** TILL-25 and TILL-26 with TBS-21 (the discount keyed from the
-  right, the approval sheet), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,
+  runs:** TILL-26 with TBS-21 (the approval sheet; TILL-25, the discount
+  keyed from the right, mended by ADR-569), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,
   TBS-29, KDS-7 (as KDS-27), KDS-23, KDS-24. 14 new P2 and 24 P3 are
   listed there and wait. **Not seen:** the till's header offline, the
   receipt choice, split equally and by amount to the end, a tip needing
@@ -1495,8 +1496,8 @@
 
 - **The audit re-run** (Phase 17 Task 33; 2026-11-01). Broken, found by it:
   a refund's approval opens scrolled with the cashier chosen (TBS-21,
-  TILL-26); a percentage discount is keyed from the right and its approval
-  does not restate it (TILL-25). 55 more, and what each screen still owes
+  TILL-26); a percentage discount was keyed from the right and its approval
+  did not restate it (TILL-25, mended by ADR-569). 55 more, and what each screen still owes
   of the first audit, are in `docs/design/ui-audit-2026-10-31.md`,
   "Re-run, 2026-11-01", with what the re-run did not see. TBS-20, every
   waiter payment ending on "Maximum call stack size exceeded", is fixed

@@ -50,7 +50,7 @@ follows." on the second.
   face as staff name it ("₹500", not "₹500.00"; a coin under the unit keeps
   its fraction, "$0.25"), the count, and the row's amount. The picked row has
   the ink ring inside its edge, as a chosen option has (tokens.md). Beside the rows the pad (`NumPad`, amount
-  layout, large) and **Next**. Under them, "Counted so far" and the total, below
+  layout, large: a count is keyed digit by digit, with 00) and **Next**. Under them, "Counted so far" and the total, below
   1024px only: from 1024px the rail says it, so the screen has one total.
 - **A row picked is always in sight** (TBS-15). At 768 tall the last coins
   start under the sticky foot; a row picked by a tap or by Next scrolls into
@@ -152,7 +152,9 @@ total as the one total on the screen.
 - **Counted elsewhere:** a device that submits after another did gets "The
   drawer has already been counted." and, on the next read, step 2.
 - **A currency with no table of notes:** "Type the total counted on the
-  pad.", and the pad types one total.
+  pad.", and the pad types one total, keyed as the pay screen keys money
+  (ADR-569): the point where 00 was for a currency with minor digits, so
+  1, 5, 0, the point, 2, 5 is 150.25; 00 kept for one with none.
 - **A report that cannot be built:** the close is refused and says why; the
   shift stays open (ADR-097).
 - **The backup well, or starting, or its count not read:** no note.

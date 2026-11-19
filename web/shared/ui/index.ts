@@ -16,6 +16,7 @@ export { Meta, type MetaProps } from "./Meta";
 export { Confirm, Modal, type ConfirmProps, type ModalProps } from "./Modal";
 export { Money, type MoneyProps } from "./Money";
 export { moneyPad, NumPad, type NumPadProps } from "./NumPad";
+export { PadKeys, type PadKeysProps } from "./PadKeys";
 export { applyAmountKey, applyPinKey, keyAmount, keyedOf, unkeyed, type Keyed, type NumKey } from "./numpad-keys";
 export { Qty, type QtyProps } from "./Qty";
 export { SearchField, type SearchFieldProps } from "./SearchField";

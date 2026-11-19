@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse, OrderResponse, TenderResponse } from "../../../shared/api-types";
+import { unkeyed } from "../../../shared/ui/numpad-keys";
 import {
   anythingLeft,
   closedText,
@@ -52,8 +53,10 @@ describe("selectionOf", () => {
     expect(selectionOf({ kind: "items", units: {} }, "INR")).toBeNull();
   });
   it("asks for an amount, and nothing for zero", () => {
-    expect(selectionOf({ kind: "amount", minor: 10000 }, "INR")).toEqual({ amount: inr(10000) });
-    expect(selectionOf({ kind: "amount", minor: 0 }, "INR")).toBeNull();
+    expect(selectionOf({ kind: "amount", keyed: { minor: 10000, decimals: null } }, "INR")).toEqual({ amount: inr(10000) });
+    expect(selectionOf({ kind: "amount", keyed: { minor: 15050, decimals: 2 } }, "INR")).toEqual({ amount: inr(15050) });
+    expect(selectionOf({ kind: "amount", keyed: { minor: 0, decimals: 0 } }, "INR")).toBeNull();
+    expect(selectionOf({ kind: "amount", keyed: unkeyed }, "INR")).toBeNull();
   });
 });
 

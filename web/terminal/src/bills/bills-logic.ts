@@ -4,6 +4,7 @@
 
 import type { CreditSelection, LineResponse, Money, OrderResponse, PastBillResponse, TenderResponse } from "../../../shared/api-types";
 import type { Reason } from "../register/cart-logic";
+import type { Keyed } from "../../../shared/ui/numpad-keys";
 
 export const refundReasons: readonly Reason[] = [
   { code: "wrong_item", label: "Dish was wrong" },
@@ -57,8 +58,8 @@ export function leftOn(t: Pick<TenderResponse, "amount" | "refunded">): number {
   return t.amount.minor - t.refunded.minor;
 }
 
-/** What the refund asks the server to plan: chosen items, the whole bill, or an amount. */
-export type RefundDraft = { kind: "items"; units: Readonly<Record<number, number>> } | { kind: "full" } | { kind: "amount"; minor: number };
+/** What the refund asks the server to plan: chosen items, the whole bill, or an amount, as it is keyed (ADR-569). */
+export type RefundDraft = { kind: "items"; units: Readonly<Record<number, number>> } | { kind: "full" } | { kind: "amount"; keyed: Keyed };
 
 /** The selection for a draft, or null while it asks for nothing. The whole bill needs its lines. */
 export function selectionOf(
@@ -68,7 +69,7 @@ export function selectionOf(
 ): CreditSelection | null {
   if (draft.kind === "full") return fullSelection(billLines);
   if (draft.kind === "amount") {
-    return draft.minor > 0 ? { amount: { minor: draft.minor, currency } } : null;
+    return draft.keyed.minor > 0 ? { amount: { minor: draft.keyed.minor, currency } } : null;
   }
   const lines = Object.entries(draft.units)
     .filter(([, qty]) => qty > 0)

@@ -116,3 +116,34 @@ export function keyFromKeyboard(key: string): NumKey | null {
   if (key === "Delete") return "clear";
   return null;
 }
+
+/** A keyboard press, as much of it as padPress reads. */
+export interface Press {
+  readonly key: string;
+  readonly target: EventTarget | null;
+  readonly defaultPrevented: boolean;
+  /** Held down: the browser says the key again. */
+  readonly repeat: boolean;
+  readonly ctrlKey: boolean;
+  readonly metaKey: boolean;
+  readonly altKey: boolean;
+}
+
+/**
+ * What a press anywhere on a sheet means for the one pad on it (PadKeys,
+ * ADR-569): one of the pad's keys; "hold", Enter on a key of the pad, held
+ * back so a key clicked and then Enter is not that key twice, and a digit or
+ * the point held down, said once as the menu's quantity is (a held Backspace
+ * goes on taking); or null, a press that is not the pad's (a box of its
+ * own, Ctrl and the like, Enter on any other button, which presses it).
+ */
+export function padPress(press: Press): NumKey | "hold" | null {
+  if (press.defaultPrevented || press.ctrlKey || press.metaKey || press.altKey) return null;
+  // Duck-typed, not instanceof Element: the logic tests run with no DOM.
+  const at = press.target as { closest?: (selector: string) => unknown } | null;
+  const within = (selector: string) => at !== null && typeof at.closest === "function" && at.closest(selector) != null;
+  if (within("input, textarea, select, [contenteditable=''], [contenteditable='true']")) return null;
+  if (press.key === "Enter") return within("[data-numpad]") ? "hold" : null;
+  const key = keyFromKeyboard(press.key);
+  return key !== null && press.repeat && key !== "back" ? "hold" : key;
+}

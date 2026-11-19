@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAmountKey, applyPinKey, keyAmount, keyedOf, keyFromKeyboard, unkeyed, type Keyed, type NumKey } from "./numpad-keys";
+import { applyAmountKey, applyPinKey, keyAmount, keyedOf, keyFromKeyboard, padPress, unkeyed, type Keyed, type NumKey, type Press } from "./numpad-keys";
 
 // Money keyed as it is said (ADR-568): whole rupees, the point for paise.
 describe("keyAmount", () => {
@@ -114,4 +114,75 @@ describe("keyFromKeyboard", () => {
   for (const tt of tests) {
     it(tt.key, () => expect(keyFromKeyboard(tt.key)).toBe(tt.want));
   }
+});
+
+describe("padPress", () => {
+  // An element, as far as padPress asks: which selectors it sits within.
+  const at = (...within: string[]) => ({
+    closest: (selector: string) => (selector.split(", ").some((one) => within.includes(one)) ? {} : null),
+  });
+  const press = (key: string, target: unknown, more: Partial<Press> = {}): Press => ({
+    key,
+    target: target as EventTarget | null,
+    defaultPrevented: false,
+    repeat: false,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    ...more,
+  });
+  const button = at();
+  const padKey = at("[data-numpad]");
+  const tests: { name: string; press: Press; want: NumKey | "hold" | null }[] = [
+    { name: "a digit on a button anywhere on the sheet", press: press("7", button), want: "7" },
+    { name: "the point", press: press(".", button), want: "dot" },
+    { name: "backspace", press: press("Backspace", button), want: "back" },
+    { name: "delete clears", press: press("Delete", button), want: "clear" },
+    { name: "a digit held down is said once", press: press("1", button, { repeat: true }), want: "hold" },
+    { name: "the point held down too", press: press(".", button, { repeat: true }), want: "hold" },
+    { name: "a held backspace goes on taking", press: press("Backspace", button, { repeat: true }), want: "back" },
+    { name: "a held letter is still not the pad's", press: press("a", button, { repeat: true }), want: null },
+    { name: "a digit with nothing focused", press: press("4", null), want: "4" },
+    { name: "a digit on a page with no DOM", press: press("4", {}), want: "4" },
+    { name: "a digit in a box of its own", press: press("7", at("input")), want: null },
+    { name: "a digit in a text area", press: press("7", at("textarea")), want: null },
+    { name: "a digit in something editable", press: press("7", at("[contenteditable='true']")), want: null },
+    { name: "Ctrl and a digit, the browser's", press: press("0", button, { ctrlKey: true }), want: null },
+    { name: "Alt and a digit", press: press("1", button, { altKey: true }), want: null },
+    { name: "Meta and a digit", press: press("1", button, { metaKey: true }), want: null },
+    { name: "Enter with nothing focused", press: press("Enter", null), want: null },
+    { name: "Enter already taken", press: press("Enter", padKey, { defaultPrevented: true }), want: null },
+    { name: "a press already taken, by the pad's own listener", press: press("7", padKey, { defaultPrevented: true }), want: null },
+    { name: "Enter on a key of the pad is held back", press: press("Enter", padKey), want: "hold" },
+    { name: "Enter on another button presses it", press: press("Enter", button), want: null },
+    { name: "Escape closes the sheet, not the pad's", press: press("Escape", button), want: null },
+    { name: "a letter", press: press("a", button), want: null },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(padPress(tt.press)).toBe(tt.want));
+  }
+});
+
+// The other shapes the sheets key (ADR-569): a percentage in basis points,
+// two digits after the point under the discount's ceiling, and a currency
+// with three minor digits.
+describe("keyAmount, as the discount and the drawer key", () => {
+  const tests: { name: string; keys: NumKey[]; max: number; exponent: number; want: Keyed }[] = [
+    { name: "10 is 10%", keys: ["1", "0"], max: 999_999, exponent: 2, want: { minor: 1000, decimals: null } },
+    { name: "12.50%, as keyed", keys: ["1", "2", "dot", "5", "0"], max: 999_999, exponent: 2, want: { minor: 1250, decimals: 2 } },
+    { name: "a stray 0 shows 1000%, for the sheet to refuse", keys: ["1", "0", "0", "0"], max: 999_999, exponent: 2, want: { minor: 100_000, decimals: null } },
+    { name: "a 12.05% back to 12.0%", keys: ["1", "2", "dot", "0", "5", "back"], max: 999_999, exponent: 2, want: { minor: 1200, decimals: 1 } },
+    { name: "three minor digits", keys: ["1", "dot", "2", "3", "4", "5"], max: 1e12, exponent: 3, want: { minor: 1234, decimals: 3 } },
+    { name: "back through the point at three", keys: ["1", "dot", "2", "back", "back"], max: 1e12, exponent: 3, want: { minor: 1000, decimals: null } },
+    { name: "none: 00 for a hundred yen", keys: ["1", "5", "00", "back"], max: 1e12, exponent: 0, want: { minor: 150, decimals: null } },
+    { name: "none: 00 past the ceiling is ignored", keys: ["9", "9", "00"], max: 999, exponent: 0, want: { minor: 99, decimals: null } },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(tt.keys.reduce((k, key) => keyAmount(k, key, tt.max, tt.exponent), unkeyed)).toEqual(tt.want));
+  }
+
+  it("takes a value given with three minor digits whole", () => {
+    expect(keyedOf(1234, 3)).toEqual({ minor: 1234, decimals: 3, given: true });
+    expect(keyedOf(2000, 3)).toEqual({ minor: 2000, decimals: null, given: true });
+  });
 });

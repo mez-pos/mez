@@ -3,15 +3,19 @@
 // server's credit note preview; nothing is worked out here.
 //
 // The design offers selected items or the whole bill. An amount, which the
-// till already had, is the third choice. Its lines about the kitchen and the
-// guest being told are left out: neither is. A credit note is what is issued.
+// till already had, is the third choice, keyed as the pay screen keys money
+// (ADR-568, ADR-569): 1, 5, 0 is ₹150, the point starts the paise, and a
+// keyboard keys it from anywhere on the sheet. Its lines about the kitchen
+// and the guest being told are left out: neither is. A credit note is what
+// is issued.
 
 import { useQuery } from "@tanstack/react-query";
 import { RotateCcwIcon, ShieldAlertIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { CreditPlanResponse, CreditSelection, Money as Amount, OrderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
-import { Money, NumPad, Qty, applyAmountKey } from "../../../shared/ui";
+import { Money, NumPad, PadKeys, Qty, keyAmount, moneyPad, unkeyed, type NumKey } from "../../../shared/ui";
+import { exponentOf } from "../../../shared/money";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
 import { ApprovalSheet } from "../register/ApprovalSheet";
@@ -59,6 +63,9 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
           : null;
   const units = draft.kind === "items" ? draft.units : {};
   const picked = unitsText(units, order.lines);
+  // Functional: keys quicker than a render must each count.
+  const keyRefund = (k: NumKey) =>
+    setDraft((d) => (d.kind === "amount" ? { kind: "amount", keyed: keyAmount(d.keyed, k, amountCeiling, exponentOf(order.currency)) } : d));
 
   return (
     <ApprovalSheet
@@ -106,7 +113,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
             title="An amount"
             detail="A part of the bill, not tied to an item"
             amount={draft.kind === "amount" ? plan?.total : undefined}
-            onChoose={() => setDraft({ kind: "amount", minor: 0 })}
+            onChoose={() => setDraft({ kind: "amount", keyed: unkeyed })}
           />
         </div>
 
@@ -135,14 +142,12 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
 
         {draft.kind === "amount" && (
           <div className="mx-auto flex w-full max-w-80 flex-col gap-3">
+            {/* The ring says where the keys go: the pad's, and a keyboard's from anywhere here (PadKeys). */}
             <div className="flex min-h-charge items-center justify-end rounded border border-line-field bg-raised px-4 outline-2 outline-offset-2 outline-focus">
-              <Money amount={{ minor: draft.minor, currency: order.currency }} className="text-xl font-bold" />
+              <Money amount={{ minor: draft.keyed.minor, currency: order.currency }} typed={draft.keyed.decimals} className="text-xl font-bold" />
             </div>
-            <NumPad
-              layout="amount"
-              label="Amount to credit"
-              onKey={(k) => setDraft((d) => (d.kind === "amount" ? { kind: "amount", minor: applyAmountKey(d.minor, k, amountCeiling) } : d))}
-            />
+            <NumPad layout={moneyPad(exponentOf(order.currency))} label="Amount to credit" onKey={keyRefund} />
+            <PadKeys onKey={keyRefund} />
           </div>
         )}
 

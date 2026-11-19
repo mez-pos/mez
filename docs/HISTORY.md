@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 15a - The pay screen keys money as it is said**,
+2026-11-19 (ADR-568, ET-2, ET-9). 2, 0, 0 is ₹200; the pad's point (where
+00 was) starts the paise, shown as keyed ("₹12.5"); a value given (the
+balance, a quick amount, a tip) is taken whole. The pay screen's amount,
+tip and split by amount and the waiter's bill key so (`keyAmount`,
+`<Money typed>`). The amount box has the keyboard as the payment opens and
+after a tab, a quick amount or a tip; digits from anywhere on the payment
+key the pad's field, and Enter completes. Walked at 1366x768 with a
+keyboard and 1024x768 by touch. Task 15 was split in two.
+
 **Phase 20 Task 14d - Summed after the close**, 2026-11-19 (ADR-567,
 EO-9; Task 14 is done, ADR-563 to ADR-567). The shift service says each
 close (`Options.Closed`); `reports.Behind`, on a goroutine of its own,

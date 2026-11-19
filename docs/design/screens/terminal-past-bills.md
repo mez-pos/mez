@@ -115,7 +115,9 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
     stepper from 0 to what is left on it.
   - **Full refund:** "Everything on this bill not yet credited".
   - **An amount:** "A part of the bill, not tied to an item", keyed on the
-    pad.
+    pad as the pay screen keys money (ADR-569): 1, 5, 0 is ₹150, the point
+    starts the paise ("₹150.5" as keyed), and a PC's keyboard keys it from
+    anywhere on the sheet.
 - **The credit note's figures**, from the server's preview: each line, each
   tax, and the total.
 - **Back to:** the payments with anything left, one to choose and what each

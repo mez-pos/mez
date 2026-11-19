@@ -242,7 +242,12 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   when nothing changed.
 - **Void, Comp, Discount** (`ApprovalSheet`): first what and why, a reason
   from a fixed list, and for a discount Percentage or Amount keyed on the
-  pad; then "Who is approving this?", a person and their PIN.
+  pad as it is said (ADR-569): 1, 0 is 10% or ₹10, the point starts what
+  comes after it ("12.5%", "₹12.5" as keyed), and a PC's keyboard keys
+  the pad from anywhere on the sheet. Past what it may be, the figure
+  stands and the sheet says why it cannot go ("That's more than it's
+  worth."). Then "Who is approving this?", a person and their PIN, and the
+  last button names the discount: "Apply 10% discount".
 - **Note on the order:** "Everyone working this order sees it", up to 200
   characters, **Add note**.
 - **Orders:** every order not closed, oldest first: where it is, a Held or

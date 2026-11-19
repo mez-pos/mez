@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BillPrinted, OrderEvent } from "../api-types";
-import { humanise, percent, timelineEntries } from "./timeline-entries";
+import { humanise, percent, percentKeyed, timelineEntries } from "./timeline-entries";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const at = "2026-09-21T13:05:00Z";
@@ -129,6 +129,24 @@ describe("percent", () => {
   ];
   for (const tt of tests) {
     it(`${tt.bp} basis points`, () => expect(percent(tt.bp)).toBe(tt.want));
+  }
+});
+
+describe("percentKeyed", () => {
+  const tests = [
+    { name: "before the point, as percent", bp: 1000, typed: null, want: "10%" },
+    { name: "nothing keyed", bp: 0, typed: null, want: "0%" },
+    { name: "the point taken", bp: 1200, typed: 0, want: "12.%" },
+    { name: "one digit after it", bp: 1250, typed: 1, want: "12.5%" },
+    { name: "a zero after it, kept", bp: 1205, typed: 1, want: "12.0%" },
+    { name: "past the limit, as keyed", bp: 100_000, typed: null, want: "1000%" },
+    { name: "two, a zero kept as keyed", bp: 1250, typed: 2, want: "12.50%" },
+    { name: "under one percent", bp: 5, typed: 2, want: "0.05%" },
+    { name: "the point first", bp: 0, typed: 0, want: "0.%" },
+    { name: "a hundred", bp: 10000, typed: null, want: "100%" },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => expect(percentKeyed(tt.bp, tt.typed)).toBe(tt.want));
   }
 });
 

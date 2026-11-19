@@ -504,7 +504,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### The till
 
-- [ ] **Task 15 - Cash keyed as a cashier keys it (ET-2, ET-9).** ADR:
+- [x] **Task 15 - Cash keyed as a cashier keys it (ET-2, ET-9).** ADR:
   whole rupees by default on the cash pad with a decimal key for paise (or
   the right-shift kept and a guard that asks before taking a "part
   payment" under a tenth of the bill). The amount box takes the keyboard
@@ -524,10 +524,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     "₹305.5"; the amount box has the keyboard after a tab, a quick amount
     or a tip, and Enter completes; walked at 1366x768 with a keyboard and
     1024x768 by touch.
-  - [ ] **15b - The refund, the discount and the drawer on the same
+  - [x] **15b - The refund, the discount and the drawer on the same
     rule.** A refund by amount, a discount by amount or percentage (10 is
     10%, TILL-25) and the drawer's total keyed as the pay screen keys;
     the drawer's note and coin counts stay counts. Walked.
+    Done 2026-11-19 (ADR-569): 1, 0 is 10% and the approval reads "Apply
+    10% discount"; a refund of ₹150.50 keyed and credited so; the
+    drawer's total keyed with the point (or 00 for yen), its rows still
+    counts; a sheet's pad takes the keyboard. Task 15 is done (ADR-568,
+    ADR-569).
 - [ ] **Task 16 - An approval is checked when it is given (ET-1, ET-8).**
   The approval sheet checks the PIN and the permission at Approve, before
   the till says to charge a card; it lists only those who may approve,
