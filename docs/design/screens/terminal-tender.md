@@ -266,9 +266,11 @@ At 900px and wider nothing changes.
   card says "Over 50%: needs a manager" (a warning chip, the colour and the
   words), and the paying button opens the approval sheet ("Approve the tip",
   someone holding `tip.approve` and their PIN) before anything is sent. Cash
-  goes with the approval at once. A card or UPI payment carries it to **Mark
-  as paid**, so the manager says yes before the machine is keyed; the server
-  checks the PIN then, and a refused approval is asked for again. The body
+  goes with the approval at once. A card or UPI payment has its approval
+  checked at **Approve** (ADR-570, ET-1): a wrong PIN, or someone who may
+  not, is said then, before the machine is keyed with the tip. The approval
+  is carried to **Mark as paid**, where the server checks it again, and a
+  refusal there is asked for again. The body
   gains `authorised_by` and `pin`. When the server answers
   `tip_needs_approval` (403), because the till had not read the ceiling or
   it changed, the sheet opens then. The waiter's bill does the same.

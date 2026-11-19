@@ -22,6 +22,7 @@ export function VoidCompSheet({ kind, line, onSubmit, onClose }: VoidCompSheetPr
   return (
     <ApprovalSheet
       title={`${voiding ? "Void" : "Comp"} ${line.qty} × ${line.name}`}
+      permission={voiding ? "line.void" : "line.comp"}
       action={voiding ? "Void it" : "Comp it"}
       danger={voiding}
       ready={reason !== null}

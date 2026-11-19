@@ -69,6 +69,7 @@ import {
   type Attempt,
 } from "./tender-logic";
 import { TipApprovalSheet } from "./TipApprovalSheet";
+import { useApprovalCheck } from "../register/use-approvals";
 import { TipCard } from "./TipCard";
 
 interface PayScreenProps {
@@ -188,6 +189,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const [asked, setAsked] = useState<string | null>(null);
   const [approval, setApproval] = useState<{ for: string; override: Override } | null>(null);
   const [approving, setApproving] = useState(false);
+  const checkApproval = useApprovalCheck();
   const invoice = order.invoices.at(-1);
 
   const paid = due <= 0;
@@ -800,10 +802,13 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
           action={cash || waiting !== null ? "Approve and record" : "Approve"}
           // Cash, or a card already taken on the machine, goes with the
           // approval now. A card not yet taken carries it to Mark as paid:
-          // the manager says yes before the machine is keyed, and the server
-          // checks the PIN when the payment is recorded.
+          // the manager says yes before the machine is keyed, so the PIN and
+          // the permission are checked now, a refusal said while nothing is
+          // charged (ET-1, ADR-570); the server checks them again when the
+          // payment is recorded.
           onSubmit={async (override) => {
             if (cash || waiting !== null) return send(override, true);
+            await checkApproval("tip.approve", override);
             setApproval({ for: thisPayment, override });
             setError(null);
             setWaiting(Date.now());

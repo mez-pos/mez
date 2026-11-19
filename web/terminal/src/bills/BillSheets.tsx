@@ -98,6 +98,7 @@ export function GiveBackSheet({ tender, amount, giveBack, onDone, onClose }: Giv
   return (
     <ApprovalSheet
       title="Give money back"
+      permission="refund.give"
       action="Give it back"
       danger
       ready={reason !== null}
@@ -129,6 +130,7 @@ export function VoidSheet({ tender, closed, voidPayment, onClose }: VoidSheetPro
   return (
     <ApprovalSheet
       title={`Void the ${methodNames[tender.method].toLowerCase()} payment`}
+      permission="payment.void"
       action="Void it"
       danger
       ready={reason !== null}

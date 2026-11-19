@@ -154,6 +154,7 @@ func (s *Server) routes() http.Handler {
 	s.mountCloudPairing(mux)
 	s.mountGuests(mux)
 	s.mountStaff(mux)
+	s.mountApprovals(mux)
 	s.mountCloudSignIn(mux)
 	s.mountOrders(mux)
 	s.mountGuestRequests(mux)

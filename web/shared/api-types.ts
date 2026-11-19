@@ -1561,6 +1561,10 @@ export interface StaffListResponse {
   staff: StaffResponse[];
 }
 
+export interface ApprovalResponse {
+  approved_by: StaffResponse;
+}
+
 export interface SignInRequest {
   staff_id: string;
   pin: string;

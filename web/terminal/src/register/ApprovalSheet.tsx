@@ -1,22 +1,25 @@
-// A manager's approval for a void, a comp or a discount (Task 4). Two steps
-// in one sheet: first what is being done and why (the caller's content),
-// then who approves it and their PIN. The server checks that person's PIN
-// and permission; the cashier's own session is not enough (ADR-072).
+// A manager's approval for a void, a comp, a discount, a refund, a reprint or
+// a tip (Task 4). Two steps in one sheet: first what is being done and why
+// (the caller's content), then who approves it and their PIN: only those
+// whose role gives the approval are listed, and nobody is chosen for them
+// (ADR-570). The server checks that person's PIN and permission; the
+// cashier's own session is not enough (ADR-072).
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { isUnreachable } from "../../../shared/api";
-import type { Override, StaffResponse } from "../../../shared/api-types";
-import { useAuth } from "../../../shared/auth/use-auth";
+import type { Override, Permission, StaffResponse } from "../../../shared/api-types";
 import { minPin, PinDots } from "../../../shared/screens/PinDots";
 import { applyPinKey, Button, Modal, NumPad, Sheet, type NumKey } from "../../../shared/ui";
 import { keyFromKeyboard } from "../../../shared/ui/numpad-keys";
 import { cx } from "../../../shared/ui/cx";
-import { useStaffList } from "../../../shared/use-staff-list";
 import { approvalFailure } from "./order-messages";
+import { useApprovers } from "./use-approvals";
 import { focusButton } from "../../../shared/ui/focus";
 
 interface ApprovalSheetProps {
   title: string;
+  /** What the approval gives: the sheet lists only those who hold it. */
+  permission: Permission;
   /** "Void", "Comp", "Apply discount": the last button. */
   action: ReactNode;
   /** The first step: the reason, and for a discount its size. */
@@ -34,7 +37,7 @@ interface ApprovalSheetProps {
   modal?: { icon: ReactNode };
 }
 
-export function ApprovalSheet({ title, action, children, ready, problem, onSubmit, onClose, danger, modal }: ApprovalSheetProps) {
+export function ApprovalSheet({ title, permission, action, children, ready, problem, onSubmit, onClose, danger, modal }: ApprovalSheetProps) {
   const [step, setStep] = useState<"what" | "who">("what");
   const [approver, setApprover] = useState<StaffResponse | null>(null);
   const [pin, setPin] = useState("");
@@ -124,6 +127,7 @@ export function ApprovalSheet({ title, action, children, ready, problem, onSubmi
       children
     ) : (
       <Approver
+        permission={permission}
         approver={approver}
         onChoose={(s) => {
           setApprover(s);
@@ -136,23 +140,32 @@ export function ApprovalSheet({ title, action, children, ready, problem, onSubmi
         disabled={busy}
       />
     );
+  // The sheet's body scrolls, and each step takes the other's place in it:
+  // begun at the top, before it is drawn, so the approval's question and
+  // names are first and Back finds the reason where it starts (TBS-21).
+  const stepTop = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    stepTop.current?.parentElement?.scrollTo({ top: 0 });
+  }, [step]);
+  const stepped = <div ref={stepTop}>{body}</div>;
 
   if (modal) {
     return (
       <Modal open onClose={onClose} title={title} size="lg" icon={modal.icon} footer={<div className="w-full">{footer}</div>}>
-        {body}
+        {stepped}
       </Modal>
     );
   }
   return (
     // A reason, then who approves and their PIN: never lost to a stray tap (TECH-9).
     <Sheet open onClose={onClose} title={title} footer={footer} holdsForm>
-      {body}
+      {stepped}
     </Sheet>
   );
 }
 
 interface ApproverProps {
+  permission: Permission;
   approver: StaffResponse | null;
   onChoose: (staff: StaffResponse) => void;
   pin: string;
@@ -160,35 +173,46 @@ interface ApproverProps {
   disabled: boolean;
 }
 
-function Approver({ approver, onChoose, pin, onKey, disabled }: ApproverProps) {
-  const status = useAuth();
-  const me = status.kind === "signed_in" ? status.staff.id : null;
-  const staff = useStaffList();
+function Approver({ permission, approver, onChoose, pin, onKey, disabled }: ApproverProps) {
+  // Only those who may give this approval, and nobody chosen for them: the
+  // person asking is not offered, and the one approving taps their own name
+  // (ET-8, TILL-26, ADR-570).
+  const staff = useApprovers(permission);
+  const pad = useRef<HTMLDivElement>(null);
 
-  // The person signed in is the likeliest approver: a manager voiding their
-  // own mistake. A cashier taps the manager's name instead.
-  const mine = staff.data?.find((s) => s.id === me) ?? null;
-  useEffect(() => {
-    if (!approver && mine) onChoose(mine);
-  }, [approver, mine, onChoose]);
-  const chosen = approver ?? mine;
+  const choose = (s: StaffResponse) => {
+    onChoose(s);
+    // With many who may, the pad can start below the fold: brought into sight once someone is chosen.
+    pad.current?.scrollIntoView({ block: "nearest" });
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-base text-fg-2">Who is approving this?</p>
-      {staff.isPending && <p className="text-sm text-fg-muted">Loading staff</p>}
-      {staff.isError && <p className="text-sm text-danger">Can't load the staff list. Check the connection.</p>}
+      {staff.isPending && <p className="text-sm text-fg-muted">Loading who may approve</p>}
+      {staff.isError && (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-danger">Can't load who may approve. Check the connection.</p>
+          <Button onClick={() => void staff.refetch()}>Try again</Button>
+        </div>
+      )}
+      {/* Said once the list is read now, not from a list kept from before a role changed. */}
+      {staff.data?.length === 0 && !staff.isFetching && (
+        <p role="alert" className="text-sm text-danger">
+          Nobody here may approve this. The owner gives a role the permission in the back office.
+        </p>
+      )}
       <ul className="grid grid-cols-2 gap-tap-gap">
         {staff.data?.map((s) => (
           <li key={s.id}>
             <button
               type="button"
-              aria-pressed={chosen?.id === s.id}
-              onClick={() => onChoose(s)}
+              aria-pressed={approver?.id === s.id}
+              onClick={() => choose(s)}
               className={cx(
                 "min-h-tap w-full rounded border px-4 text-left text-base",
                 focusButton,
-                chosen?.id === s.id ? "border-accent bg-selected font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
+                approver?.id === s.id ? "border-accent bg-selected font-semibold text-accent-text" : "border-line bg-raised text-fg-2",
               )}
             >
               {s.name}
@@ -197,10 +221,12 @@ function Approver({ approver, onChoose, pin, onKey, disabled }: ApproverProps) {
         ))}
       </ul>
       <div>
-        <p className="text-sm text-fg-muted">{chosen ? `${chosen.name}'s PIN` : "Choose who is approving"}</p>
+        <p className="text-sm text-fg-muted">{approver ? `${approver.name}'s PIN` : "Choose who is approving"}</p>
         <PinDots length={pin.length} />
       </div>
-      <NumPad layout="pin" label="Approval PIN" disabled={!chosen || disabled} onKey={onKey} />
+      <div ref={pad}>
+        <NumPad layout="pin" label="Approval PIN" disabled={!approver || disabled} onKey={onKey} />
+      </div>
     </div>
   );
 }

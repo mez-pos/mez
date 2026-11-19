@@ -77,6 +77,10 @@ var staysAtTheVenue = []string{
 	// Letting a tablet out of mez (ADR-419): a manager standing at it.
 	"GET /api/v1/devices/me/way-out",
 	"POST /api/v1/devices/me/way-out",
+	// A manager's approval at the till (ADR-570): who may give one, and its
+	// PIN checked, for someone standing at the till.
+	"GET /api/v1/approvals/{permission}",
+	"POST /api/v1/approvals/{permission}",
 	// Orders, as anything but something to read.
 	"POST /api/v1/orders",
 	"GET /api/v1/orders/closed",

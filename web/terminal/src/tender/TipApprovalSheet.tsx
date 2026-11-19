@@ -28,7 +28,7 @@ export function TipApprovalSheet({ tip, amount, ceiling, action, onSubmit, onClo
         ? " needs a manager's approval: this venue asks for one on every tip."
         : ` is over this venue's ceiling of ${ceiling}% of the payment.`;
   return (
-    <ApprovalSheet title="Approve the tip" action={action} ready onSubmit={onSubmit} onClose={onClose}>
+    <ApprovalSheet title="Approve the tip" permission="tip.approve" action={action} ready onSubmit={onSubmit} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <p className="text-base text-fg-2">
           A tip of <Money amount={tip} className="font-bold text-fg" /> on a payment of <Money amount={amount} />

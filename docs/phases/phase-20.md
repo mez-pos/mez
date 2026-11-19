@@ -533,11 +533,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     drawer's total keyed with the point (or 00 for yen), its rows still
     counts; a sheet's pad takes the keyboard. Task 15 is done (ADR-568,
     ADR-569).
-- [ ] **Task 16 - An approval is checked when it is given (ET-1, ET-8).**
+- [x] **Task 16 - An approval is checked when it is given (ET-1, ET-8).**
   The approval sheet checks the PIN and the permission at Approve, before
   the till says to charge a card; it lists only those who may approve,
   nobody preselected, and its pad fits 1366x768 (TBS-21 and TILL-26 close
   with it).
+  Done 2026-11-19 (ADR-570): `GET` and `POST /api/v1/approvals/{permission}`;
+  a card tip's wrong PIN refused at Approve with no card step; Arjun and
+  Priya offered, nobody chosen, the pad in view at 1366x768 and 1024x768;
+  the refund's approval opens at the top.
 - [ ] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5,
   both P3 since the second round).** The server answers a sale after the
   count with `drawer_counted` and words to match the till's own screen; a

@@ -366,7 +366,7 @@ func generate() (*ts.Generator, error) {
 		recoverRestoreRequest{}, recoverRestoreResponse{}, recoverOutcomeRequest{}, recoverOutcomeResponse{},
 		guestRequestsResponse{}, guestDecisionResponse{},
 		// Staff.
-		staffResponse{}, staffListResponse{}, signInRequest{}, sessionResponse{},
+		staffResponse{}, staffListResponse{}, approvalResponse{}, signInRequest{}, sessionResponse{},
 		// Orders: what is sent.
 		Override{}, amount{}, openOrderRequest{}, addLineRequest{}, changeQtyRequest{},
 		modifyLineRequest{}, voidLineRequest{}, discountRequest{}, removeDiscountRequest{}, order.TaxSnapshot{}, addNoteRequest{}, sendTicketRequest{},

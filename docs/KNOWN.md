@@ -66,8 +66,10 @@
     exact 50 paise rounding to the even rupee, is mended (Task 5,
     ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
     size is taken.
-  - **The till.** ET-1: a card tip over the ceiling is refused only after
-    the card step. ET-2, 200 keyed for a 200 rupee note being 2.00, and
+  - **The till.** ET-1 and ET-8 are mended (Task 16, ADR-570): an
+    approval is checked at Approve, before a card is keyed with its tip,
+    and the sheet lists only those who may give it, nobody chosen, its
+    pad in sight at 1366x768 (with TBS-21 and TILL-26). ET-2, 200 keyed for a 200 rupee note being 2.00, and
     ET-9, Enter not completing, are mended (Task 15, ADR-568, ADR-569):
     money is keyed as it is said, the point for paise, on the pay screen,
     the waiter's bill, the refund, the discount and the drawer's total;
@@ -76,7 +78,7 @@
     10% discount"). ET-3: an
     idle waiter's tablet lands on a takeaway order when the shift opens.
     ET-4: nothing can be read before a shift opens. ET-5 to ET-16 in the
-    audit.
+    audit, ET-8 aside.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
@@ -578,8 +580,8 @@
   (ADR-509), **still in v0.2.0-beta.2** until a release carries it.
   KDS-27 (P1), at 768 tall the kitchen held one
   ticket a column, 4 at 1366; 8 since 23a2 (ADR-506, the entry above). **Open from earlier
-  runs:** TILL-26 with TBS-21 (the approval sheet; TILL-25, the discount
-  keyed from the right, mended by ADR-569), TILL-31, TILL-33, TILL-34, TBS-25 to TBS-27,
+  runs:** TILL-31 (TILL-25, the discount keyed from the right, mended by
+  ADR-569; TILL-26 and TBS-21, the approval sheet, by ADR-570), TILL-33, TILL-34, TBS-25 to TBS-27,
   TBS-29, KDS-7 (as KDS-27), KDS-23, KDS-24. 14 new P2 and 24 P3 are
   listed there and wait. **Not seen:** the till's header offline, the
   receipt choice, split equally and by amount to the end, a tip needing
@@ -1495,8 +1497,8 @@
   its denominations, as in any tablet browser.
 
 - **The audit re-run** (Phase 17 Task 33; 2026-11-01). Broken, found by it:
-  a refund's approval opens scrolled with the cashier chosen (TBS-21,
-  TILL-26); a percentage discount was keyed from the right and its approval
+  a refund's approval opened scrolled with the cashier chosen (TBS-21,
+  TILL-26, mended by ADR-570); a percentage discount was keyed from the right and its approval
   did not restate it (TILL-25, mended by ADR-569). 55 more, and what each screen still owes
   of the first audit, are in `docs/design/ui-audit-2026-10-31.md`,
   "Re-run, 2026-11-01", with what the re-run did not see. TBS-20, every

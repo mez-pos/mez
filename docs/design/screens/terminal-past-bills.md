@@ -217,8 +217,9 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 - **Refused:** the server's reason in the modal ("That's more than is left
   to credit").
 - **Offline:** the list and the panel stay as last read; nothing is issued.
-- **Permission denied:** the approver's PIN is refused in the approval, in
-  words; the person signed in needs no more than to reach the screen.
+- **Permission denied:** the approval lists only those who may give it,
+  nobody chosen (ADR-570), and a wrong PIN is refused in it, in words; the
+  person signed in needs no more than to reach the screen.
 
 ## Constraints
 

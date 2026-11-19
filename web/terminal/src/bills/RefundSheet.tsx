@@ -70,6 +70,7 @@ export function RefundSheet({ order, credit, onDone, onClose }: RefundSheetProps
   return (
     <ApprovalSheet
       title={`Refund ${order.invoices.at(-1)?.invoice_no ?? (orderNumberText(order.number) || "this bill")}?`}
+      permission="refund.give"
       action={
         plan ? (
           <>

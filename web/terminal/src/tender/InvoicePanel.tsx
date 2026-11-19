@@ -97,6 +97,7 @@ export function ReprintSheet({ invoiceNo, onSubmit, onClose }: ReprintSheetProps
   return (
     <ApprovalSheet
       title={`Reprint ${invoiceNo}`}
+      permission="invoice.reprint"
       action="Reprint"
       ready={reason !== null}
       problem={reason ? null : "Choose a reason."}

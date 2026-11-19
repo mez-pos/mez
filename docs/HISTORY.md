@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 15b - The refund, the discount and the drawer on the
+same rule**, 2026-11-19 (ADR-569, ET-2, ET-20, TILL-25; Task 15 is done,
+ADR-568 and ADR-569). The refund by amount, the discount and the
+drawer's total (a currency with no table) key as the pay screen does: 1,
+5, 0 is ₹150, the point for paise; a percentage the same, 10 is 10% and
+"12.5%" as keyed. The discount keys past its limit and says why; its
+approval reads "Apply 10% discount". The drawer's rows stay counts. A
+sheet's pad takes the PC's keyboard (`PadKeys`). Walked at 1366x768 with
+a keyboard and 1024x768 by touch.
+
 **Phase 20 Task 15a - The pay screen keys money as it is said**,
 2026-11-19 (ADR-568, ET-2, ET-9). 2, 0, 0 is ₹200; the pad's point (where
 00 was) starts the paise, shown as keyed ("₹12.5"); a value given (the

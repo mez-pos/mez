@@ -50,6 +50,7 @@ export function DiscountSheet({ target, worth, onSubmit, onClose }: DiscountShee
   return (
     <ApprovalSheet
       title={target === "order" ? "Discount the order" : `Discount ${target.name}`}
+      permission="discount.give"
       // The approval restates what is approved (TILL-25): a manager reads the figure under the PIN.
       action={`Apply ${kind === "pct" ? percent(keyed.minor) : formatMoney({ minor: keyed.minor, currency: worth.currency })} discount`}
       ready={problem === null}

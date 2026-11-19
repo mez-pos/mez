@@ -23,6 +23,7 @@ export function RemoveDiscountSheet({ discount, onSubmit, onClose }: RemoveDisco
   return (
     <ApprovalSheet
       title="Remove discount"
+      permission="discount.give"
       action="Remove discount"
       ready={reason !== null}
       problem={reason ? null : "Choose a reason."}
