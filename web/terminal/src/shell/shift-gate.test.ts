@@ -17,38 +17,48 @@ const shift = (extra: Partial<ShiftResponse> = {}): ShiftResponse => ({
 
 describe("shiftGate", () => {
   it("waits until the server has said whether a shift is open", () => {
-    expect(shiftGate(undefined, "/pos")).toEqual({ kind: "wait" });
+    expect(shiftGate(undefined, "/pos", "/pos")).toEqual({ kind: "wait" });
   });
 
   describe("with the till closed", () => {
-    it("sends every screen to /shift, where the float is counted in", () => {
-      for (const path of ["/pos", "/tables", "/pay/ord_ABC", "/orders/ord_ABC", "/shift/close"]) {
-        expect(shiftGate(null, path)).toEqual({ kind: "go", to: "/shift" });
+    it("sends what would ring up or pay to /shift, where the float is counted in", () => {
+      for (const path of ["/pos", "/pay/ord_ABC", "/shift/close", "/waiter", "/waiter/table/4", "/waiter/shift"]) {
+        expect(shiftGate(null, path, "/pos")).toEqual({ kind: "go", to: "/shift" });
       }
     });
     it("lets /shift stand, and the Z-report the close just issued", () => {
-      expect(shiftGate(null, "/shift")).toEqual({ kind: "stay" });
-      expect(shiftGate(null, "/shift/z/12")).toEqual({ kind: "stay" });
+      expect(shiftGate(null, "/shift", "/pos")).toEqual({ kind: "stay" });
+      expect(shiftGate(null, "/shift/z/12", "/pos")).toEqual({ kind: "stay" });
+    });
+    it("lets Bills and Tables be read: yesterday's invoice, the table left open overnight (ET-4)", () => {
+      for (const path of ["/orders", "/orders/ord_ABC", "/tables"]) {
+        expect(shiftGate(null, path, "/pos")).toEqual({ kind: "stay" });
+      }
+    });
+    it("does not take a path that only begins like one", () => {
+      expect(shiftGate(null, "/ordersx", "/pos")).toEqual({ kind: "go", to: "/shift" });
+      expect(shiftGate(null, "/tables/4", "/pos")).toEqual({ kind: "go", to: "/shift" });
     });
   });
 
   describe("with the drawer counted", () => {
     it("holds every screen at the close, the only way on", () => {
-      for (const path of ["/pos", "/tables", "/shift"]) {
-        expect(shiftGate(shift({ counted: true }), path)).toEqual({ kind: "go", to: "/shift/close" });
+      for (const path of ["/pos", "/tables", "/shift", "/orders"]) {
+        expect(shiftGate(shift({ counted: true }), path, "/pos")).toEqual({ kind: "go", to: "/shift/close" });
       }
-      expect(shiftGate(shift({ counted: true }), "/shift/close")).toEqual({ kind: "stay" });
+      expect(shiftGate(shift({ counted: true }), "/shift/close", "/pos")).toEqual({ kind: "stay" });
     });
   });
 
   describe("with a shift open", () => {
     it("lets the screen asked for stand, the close included", () => {
-      for (const path of ["/pos", "/tables", "/pay/ord_ABC", "/shift/close", "/shift/z/3"]) {
-        expect(shiftGate(shift(), path)).toEqual({ kind: "stay" });
+      for (const path of ["/pos", "/tables", "/pay/ord_ABC", "/shift/close", "/shift/z/3", "/waiter"]) {
+        expect(shiftGate(shift(), path, "/pos")).toEqual({ kind: "stay" });
       }
     });
-    it("sends /shift on to the order screen: there is nothing to open", () => {
-      expect(shiftGate(shift(), "/shift")).toEqual({ kind: "go", to: "/pos" });
+    it("sends /shift on to the person's own first screen: there is nothing to open (ET-3)", () => {
+      expect(shiftGate(shift(), "/shift", "/pos")).toEqual({ kind: "go", to: "/pos" });
+      expect(shiftGate(shift(), "/shift", "/waiter")).toEqual({ kind: "go", to: "/waiter" });
     });
   });
 });

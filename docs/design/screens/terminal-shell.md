@@ -172,12 +172,17 @@ Anywhere else is landed again by role.
 Every screen inside the frame waits on the shift (`shiftGate`, ADR-094):
 
 - **Not yet known:** "Checking the shift", and no screen behind it.
-- **No shift open:** every path goes to `/shift`. A Z-report just issued can
+- **No shift open:** a path that would ring up or take money goes to
+  `/shift`, the waiter's screens with it. Bills (`/orders`, a bill at
+  `/orders/:id`) and Tables (`/tables`) are read (ET-4, ADR-572): yesterday's
+  invoice looked up, the table left open overnight; what they would change
+  is refused by the server in the till's words. A Z-report just issued can
   still be read at `/shift/z/:n`.
 - **The drawer has been counted:** every path goes to `/shift/close`. The
   close is the only way on.
 - **A shift open:** the screen asked for stands; `/shift` itself goes to the
-  order screen.
+  person's own first screen (`landingFor`): a waiter's tables, the order
+  screen for the rest (ET-3, ADR-572).
 
 ## Text size and night
 

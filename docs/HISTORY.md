@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 17 - The counted drawer and the bill paid again**,
+2026-11-19 (ADR-571, EC-4, EC-5). A sale after the drawer count is
+refused as `drawer_counted` in the closing screen's words (the error
+wraps `no_open_shift`, so a guest is told ordering is closed, as
+before). A counter sale paid again after a payment void, exactly or in
+rounded cash, closes by that payment, its invoice the first. `make sim`
+with COUNTED-WORDS and REPAY-OPEN off its known list; walked on the PC.
+
 **Phase 20 Task 16 - An approval is checked when it is given**,
 2026-11-19 (ADR-570, ET-1, ET-8; TBS-21 and TILL-26 close with it). The
 server says who may give an approval and checks one on its own (`GET`

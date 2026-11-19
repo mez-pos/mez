@@ -82,10 +82,10 @@
     the waiter's bill, the refund, the discount and the drawer's total;
     so are ET-20 and TILL-25, the percentage keyed from the right and an
     approval that did not say it (10 is 10%, and the button reads "Apply
-    10% discount"). ET-3: an
-    idle waiter's tablet lands on a takeaway order when the shift opens.
-    ET-4: nothing can be read before a shift opens. ET-5 to ET-16 in the
-    audit, ET-8 aside.
+    10% discount"). ET-3 and ET-4 are mended (Task 18a, ADR-572): with no
+    shift open Bills and Tables are read, and when the shift opens a
+    waiter's tablet goes to its tables. ET-11, the order in front kept
+    through Lock, waits for 18b. ET-5 to ET-16 in the audit, ET-8 aside.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a

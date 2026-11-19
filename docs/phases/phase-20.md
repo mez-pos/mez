@@ -559,13 +559,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   path rule and its tests; what Lock does with the ticket in front is a
   decision of its own, with the ticket's memory and a walk of two people
   on one till.
-  - [ ] **18a - The gate lets a closed till read, and sends each to their
+  - [x] **18a - The gate lets a closed till read, and sends each to their
     own work.** With no shift open, Bills (today's and past bills) and
     Tables (the floor and the waiter's tables) are read, not sent to "Open
     the shift"; what they would change is refused by the server in the
     till's words. When the shift opens, the screen waiting for it goes to
     the person's own first screen (a waiter's tables), not the order
     screen. Walked on a PC and a waiter's tablet.
+    Done 2026-11-19 (ADR-572): Bills and Tables read with no shift, a
+    refund refused in the till's words; the waiter's tablet went to its
+    tables when the shift opened.
   - [ ] **18b - Lock and the ticket in front (ET-11).** The ADR: whether
     Lock clears the ticket in front or the next person is told whose it
     is; built and walked with two people on one till.

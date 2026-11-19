@@ -14,7 +14,7 @@ and starts; whoever may not is told who can.
 ## Layout
 
 Inside the frame (`terminal-shell.md`), with no shift open every path leads
-here. Two columns from 1280px, one under it, the right column dropping
+here but Bills and Tables, which are read (ADR-572). Two columns from 1280px, one under it, the right column dropping
 below. Redrawn after T03 in Phase 19 Task 21b (ADR-497): no leaf, no step
 label, no tinted panel.
 
@@ -84,7 +84,7 @@ label, no tinted panel.
 |---|---|---|
 | Type in a row's box | Sets how many of that note | The row's value and the total redraw. Digits only; anything else typed or pasted is dropped |
 | Focus a box | Selects what is in it | Typing replaces it |
-| Open the shift with ₹2,000.00 | `POST /shift/open` | A toast, "The shift is open with ₹2,000.00.", and the gate goes to the order screen |
+| Open the shift with ₹2,000.00 | `POST /shift/open` | A toast, "The shift is open with ₹2,000.00.", and the gate goes to the person's own first screen (the order screen; a waiter's tables, ADR-572) |
 | Cancel, Lock | Ends the session | Staff login |
 | View the report | Opens `/shift/z/:n` | The Z-report, with Back to here |
 | Review the menu | Leaves for the back office's Menu | |
