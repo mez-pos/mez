@@ -542,11 +542,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   a card tip's wrong PIN refused at Approve with no card step; Arjun and
   Priya offered, nobody chosen, the pad in view at 1366x768 and 1024x768;
   the refund's approval opens at the top.
-- [ ] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5,
+- [x] **Task 17 - The counted drawer and the bill paid again (EC-4, EC-5,
   both P3 since the second round).** The server answers a sale after the
   count with `drawer_counted` and words to match the till's own screen; a
   counter sale settled again after a payment void closes in the server, not
   only because the till asks. TILL-51's write-off stays the owner's.
+  Done 2026-11-19 (ADR-571): `drawer_counted` in the closing screen's
+  words, still no shift to a guest; a counter sale paid again (exactly,
+  or in rounded cash) closes by that payment; `make sim` with both lines
+  off its known list, and the paid-again sale walked on the PC.
 - [ ] **Task 18 - Before the shift, after a lock, on an idle tablet (ET-3,
   ET-4, ET-11).** Bills and Tables can be read with no shift open; a
   waiter's tablet goes to its tables when the shift opens; ADR on whether

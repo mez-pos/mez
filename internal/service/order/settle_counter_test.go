@@ -288,3 +288,139 @@ func TestAVoidedPaymentReopensACounterSaleItClosed(t *testing.T) {
 		t.Fatalf("after the void: status %s, due %v, want open again and owing %v", voided.State.Status, voided.State.Totals.BalanceDue, res.State.Totals.BalanceDue)
 	}
 }
+
+// TestACounterSalePaidAgainClosesItself (EC-5, ADR-571): a counter sale
+// whose payment is voided reopens, and the payment that clears it again
+// closes it, as the first did, without a second invoice. A part payment
+// leaves it open until the rest; a table's bill stays at its table.
+func TestACounterSalePaidAgainClosesItself(t *testing.T) {
+	ctx := context.Background()
+	tests := []struct {
+		name   string
+		open   func(t *testing.T, s *Service) Result
+		parts  int
+		closed bool
+	}{
+		{name: "paid again in full", open: takeaway, parts: 1, closed: true},
+		{name: "paid again in two parts, closed by the second", open: takeaway, parts: 2, closed: true},
+		{name: "a table's bill paid again stays at its table (TILL-51)", open: open, parts: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _, _ := newService(t)
+			id := tt.open(t, s).OrderID
+			res := must(t)(s.AddLine(ctx, cashier(""), id, coffee(2)))
+			due := res.State.Totals.BalanceDue
+			paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCard, Amount: due}))
+			if paid.State.Status != order.StatusClosed {
+				// A table's bill is closed by hand, so the void reopens it as it does a counter sale's.
+				must(t)(s.Close(ctx, cashier(""), id))
+			}
+			voided := must(t)(s.VoidPayment(ctx, cashier(""), id, VoidPayment{PaymentID: paid.State.Tenders[0].ID, Reason: "wrong card", AuthorisedBy: 7}))
+			if voided.State.Status != order.StatusReopened {
+				t.Fatalf("after the void: status %s, want reopened", voided.State.Status)
+			}
+			first := due
+			if tt.parts == 2 {
+				first.Minor = due.Minor / 2
+				part := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: first}))
+				if part.State.Status == order.StatusClosed {
+					t.Fatalf("a part payment closed it")
+				}
+				first.Minor = due.Minor - first.Minor
+			}
+			again := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCard, Amount: first}))
+			if closed := again.State.Status == order.StatusClosed; closed != tt.closed {
+				t.Fatalf("status %s after paying again, want closed %v", again.State.Status, tt.closed)
+			}
+			if again.State.Totals.BalanceDue.Minor != 0 {
+				t.Errorf("owes %v after paying again", again.State.Totals.BalanceDue)
+			}
+			if n := len(again.State.Invoices); n != 1 {
+				t.Errorf("%d invoices after paying again, want the first alone", n)
+			}
+			if slices.Contains(kinds(again), order.TypeInvoiceIssued) {
+				t.Errorf("paying again issued an invoice: %v", kinds(again))
+			}
+			// The till's Next order after it is done, not refused.
+			if tt.closed {
+				done := must(t)(s.Close(ctx, cashier(""), id))
+				if done.State.Status != order.StatusClosed {
+					t.Errorf("closing it after: status %s", done.State.Status)
+				}
+			}
+		})
+	}
+}
+
+// TestACounterSalePaidAgainInCash (EC-5, ADR-377): on a venue that rounds
+// cash, a counter sale paid again closes at what it owes and at that rounded
+// to the step, as the first payment did; neither is refused for the close.
+func TestACounterSalePaidAgainInCash(t *testing.T) {
+	ctx := context.Background()
+	for _, rounded := range []bool{false, true} {
+		name := map[bool]string{false: "what it owes", true: "rounded to the step"}[rounded]
+		t.Run(name, func(t *testing.T) {
+			s, d, _ := newService(t)
+			if _, err := d.Writer().ExecContext(ctx, `UPDATE venues SET cash_rounding_step_minor = 50 WHERE id = 1`); err != nil {
+				t.Fatal(err)
+			}
+			id := takeaway(t, s).OrderID
+			// ₹41.23 and 5% GST is ₹43.29, off the fifty paise step.
+			odd := coffee(1)
+			odd.UnitPrice = inr(4123)
+			res := must(t)(s.AddLine(ctx, cashier(""), id, odd))
+			paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: res.State.Totals.CashDue}))
+			voided := must(t)(s.VoidPayment(ctx, cashier(""), id, VoidPayment{PaymentID: paid.State.Tenders[0].ID, Reason: "miscounted", AuthorisedBy: 7}))
+			amount := voided.State.Totals.BalanceDue
+			if rounded {
+				amount = voided.State.Totals.CashDue
+			}
+			if amount == voided.State.Totals.BalanceDue && rounded {
+				t.Fatalf("the balance %v is on the step: the test needs one that is not", amount)
+			}
+			again := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: amount}))
+			if again.State.Status != order.StatusClosed || again.State.Totals.BalanceDue.Minor != 0 {
+				t.Errorf("paid again %v: status %s, owes %v, want closed and nothing owed", amount, again.State.Status, again.State.Totals.BalanceDue)
+			}
+			if n := len(again.State.Invoices); n != 1 {
+				t.Errorf("%d invoices, want the first alone", n)
+			}
+		})
+	}
+}
+
+// TestACounterSalePaidAgainWithCashKept (ADR-571): a reopened bill that
+// keeps a cash payment off the step is not closed by cash at its rounded
+// balance, which would leave paise owed and refuse the payment for the
+// close; the payment is taken as a part, as before, and the exact rest
+// closes it.
+func TestACounterSalePaidAgainWithCashKept(t *testing.T) {
+	s, d, _ := newService(t)
+	ctx := context.Background()
+	if _, err := d.Writer().ExecContext(ctx, `UPDATE venues SET cash_rounding_step_minor = 50 WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	id := takeaway(t, s).OrderID
+	odd := coffee(1)
+	odd.UnitPrice = inr(4123) // ₹43.29 with GST
+	must(t)(s.AddLine(ctx, cashier(""), id, odd))
+	must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: inr(1020)}))
+	paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCard, Amount: inr(3309)}))
+	if paid.State.Status != order.StatusClosed {
+		t.Fatalf("status %s after the card, want closed", paid.State.Status)
+	}
+	voided := must(t)(s.VoidPayment(ctx, cashier(""), id, VoidPayment{PaymentID: paid.State.Tenders[1].ID, Reason: "wrong card", AuthorisedBy: 7}))
+	cashDue := voided.State.Totals.CashDue
+	again, err := s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: cashDue})
+	if err != nil {
+		t.Fatalf("cash at the rounded balance %v was refused: %v", cashDue, err)
+	}
+	if again.State.Status == order.StatusClosed {
+		t.Fatalf("closed with %v owed", again.State.Totals.BalanceDue)
+	}
+	rest := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCard, Amount: again.State.Totals.BalanceDue}))
+	if rest.State.Status != order.StatusClosed {
+		t.Errorf("status %s after the exact rest, want closed", rest.State.Status)
+	}
+}

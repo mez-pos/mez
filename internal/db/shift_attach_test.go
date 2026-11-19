@@ -44,13 +44,48 @@ func TestAnOrderWithNoShiftOpenIsRefused(t *testing.T) {
 		PublicID: "ord_NOSHIFT1", VenueID: 1,
 		Opened: ev(order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", OpenedBy: 1}),
 	}, untaxed)
-	if !errors.Is(err, shift.ErrNoOpenShift) {
-		t.Fatalf("err = %v, want ErrNoOpenShift", err)
+	if !errors.Is(err, shift.ErrNoOpenShift) || errors.Is(err, shift.ErrDrawerCounted) {
+		t.Fatalf("err = %v, want ErrNoOpenShift alone", err)
 	}
 	var n int
 	if err := d.Reader().QueryRow("SELECT count(*) FROM orders").Scan(&n); err != nil || n != 0 {
 		t.Errorf("orders left behind: %d, %v", n, err)
 	}
+}
+
+// TestASaleAfterTheCountIsRefusedAsCounted (EC-4, ADR-571): once the
+// drawer is counted the shift takes nothing more, and the refusal says the
+// drawer is counted, not that no shift is open; it is still a refusal for
+// no shift to a caller that asks only that (a guest's order). The kitchen
+// finishes its tickets as after a close.
+func TestASaleAfterTheCountIsRefusedAsCounted(t *testing.T) {
+	d := migratedDB(t)
+	ctx := context.Background()
+	seedTradingVenue(t, d)
+	orderID := openTestOrder(t, d, "ord_COUNTED1", untaxed)
+	mustAppend(t, d, orderID, untaxed, emit(dish(1)))
+	mustAppend(t, d, orderID, untaxed, emit(order.TicketSent{Station: "kitchen", LineIDs: []int64{2}}))
+
+	err := d.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.CreateDrawerCount(ctx, gen.CreateDrawerCountParams{
+			ShiftID: 1, Kind: "closing", Denominations: "[]", Total: 0, CountedBy: 1, CountedAt: at,
+		})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = d.AppendOrder(ctx, orderID, untaxed, emit(dish(2)))
+	if !errors.Is(err, shift.ErrDrawerCounted) || !errors.Is(err, shift.ErrNoOpenShift) {
+		t.Fatalf("a line after the count: err = %v, want ErrDrawerCounted, and ErrNoOpenShift with it", err)
+	}
+	_, _, err = d.OpenOrder(ctx, NewOrder{
+		PublicID: "ord_COUNTED2", VenueID: 1,
+		Opened: ev(order.OrderOpened{Channel: order.ChannelCounter, Currency: "INR", OpenedBy: 1}),
+	}, untaxed)
+	if !errors.Is(err, shift.ErrDrawerCounted) {
+		t.Fatalf("an order opened after the count: err = %v, want ErrDrawerCounted", err)
+	}
+	mustAppend(t, d, orderID, untaxed, emit(order.TicketBumped{TicketSeq: 3, Station: "kitchen"}))
 }
 
 func TestEventsCarryTheShiftTheyHappenedIn(t *testing.T) {

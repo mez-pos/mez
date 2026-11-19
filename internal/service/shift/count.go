@@ -22,7 +22,7 @@ import (
 var (
 	ErrAlreadyCounted      = errors.New("the drawer has already been counted")
 	ErrNotCounted          = errors.New("the drawer has not been counted")
-	ErrDrawerCounted       = errors.New("the drawer is counted: nothing more goes in or out")
+	ErrDrawerCounted       = shift.ErrDrawerCounted
 	ErrVarianceUnexplained = errors.New("the drawer is over or short past the threshold and needs a reason")
 	ErrAlreadyExplained    = errors.New("the variance already has a reason")
 )

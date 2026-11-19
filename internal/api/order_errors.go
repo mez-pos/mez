@@ -78,6 +78,10 @@ var orderErrors = []struct {
 }{
 	// The service's own refusals.
 	{svcorder.ErrOrderNotFound, http.StatusNotFound, CodeOrderNotFound},
+	// The day is being closed: the drawer is counted and nothing more is
+	// sold on this shift (ADR-095, EC-4). Before ErrNoOpenShift, which it
+	// wraps for the guest's paths.
+	{shift.ErrDrawerCounted, http.StatusConflict, CodeDrawerCounted},
 	// The till is shut: nothing is sold until a shift opens (ADR-094).
 	{shift.ErrNoOpenShift, http.StatusConflict, CodeNoOpenShift},
 	{svcorder.ErrNoSuchTable, http.StatusUnprocessableEntity, CodeTableNotFound},
@@ -162,6 +166,10 @@ var orderErrors = []struct {
 // they are.
 var orderErrorWords = map[ErrorCode]struct{ message, field string }{
 	CodeTipNeedsApproval: {"A tip this large needs a manager's approval.", "tip"},
+	// The till's own words (EC-4, ADR-571), not the database's: the same
+	// sentences as its order-messages.ts, for a sale, a payment or a refund.
+	CodeDrawerCounted: {"The drawer has been counted. A manager is closing the day: nothing more goes through the till on this shift.", ""},
+	CodeNoOpenShift:   {"The shift isn't open. Someone who can open it needs to count the drawer first.", ""},
 	// The receipt asked for on the paid panel printed already (Phase 19 Task 9b).
 	CodeReceiptPrinted:    {"This receipt has printed. Print a copy instead.", ""},
 	CodeReceiptNotPrinted: {"This receipt has not printed yet. Print it, not a copy.", ""},

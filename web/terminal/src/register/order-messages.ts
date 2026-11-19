@@ -14,7 +14,8 @@ const words: Partial<Record<ErrorCode, string>> = {
   invalid_count: "The notes and coins don't add up. Count them again.",
   already_counted: "The drawer has already been counted.",
   not_counted: "Count the drawer first.",
-  drawer_counted: "The drawer is counted: nothing more goes in or out.",
+  // A sale, a payment, a refund or a cash move after the count (EC-4, ADR-571); the server says the same.
+  drawer_counted: "The drawer has been counted. A manager is closing the day: nothing more goes through the till on this shift.",
   variance_unexplained: "Say why the drawer is over or short before closing.",
   already_explained: "A reason has already been given.",
   order_not_found: "This order isn't on the server any more.",

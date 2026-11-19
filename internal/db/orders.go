@@ -475,9 +475,11 @@ func snapshotBasis(taxes order.Taxes) (string, error) {
 
 // shiftFor is the venue's open shift, which the events are recorded in, or
 // 0 with none open. With none open, an event that needs a shift refuses
-// the whole append with shift.ErrNoOpenShift (ADR-094). It is read in the
-// appending transaction, so a shift cannot close between the check and
-// the write: SQLite has one writer.
+// the whole append with shift.ErrNoOpenShift (ADR-094); with one open whose
+// drawer is counted, with shift.ErrDrawerCounted as well, so the till is
+// told the day is being closed rather than that it never opened (EC-4,
+// ADR-571). It is read in the appending transaction, so a shift cannot close
+// between the check and the write: SQLite has one writer.
 func shiftFor(ctx context.Context, q *gen.Queries, venueID int64, events []order.Event) (int64, error) {
 	shiftID, err := q.OpenShiftIDForVenue(ctx, venueID)
 	if err == nil {
@@ -487,9 +489,16 @@ func shiftFor(ctx context.Context, q *gen.Queries, venueID int64, events []order
 		return 0, fmt.Errorf("reading venue %d's open shift: %w", venueID, err)
 	}
 	for _, e := range events {
-		if shift.NeedsShift(e.Type) {
-			return 0, fmt.Errorf("%w: %s at venue %d", shift.ErrNoOpenShift, e.Type, venueID)
+		if !shift.NeedsShift(e.Type) {
+			continue
 		}
+		switch _, err := q.OpenShiftForVenue(ctx, venueID); {
+		case err == nil:
+			return 0, fmt.Errorf("%w (%w): %s at venue %d", shift.ErrDrawerCounted, shift.ErrNoOpenShift, e.Type, venueID)
+		case !errors.Is(err, sql.ErrNoRows):
+			return 0, fmt.Errorf("reading venue %d's counted shift: %w", venueID, err)
+		}
+		return 0, fmt.Errorf("%w: %s at venue %d", shift.ErrNoOpenShift, e.Type, venueID)
 	}
 	return 0, nil
 }

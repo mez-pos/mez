@@ -414,6 +414,12 @@ func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, c
 			AuthorisedBy: cmd.AuthorisedBy,
 		}
 		if !settles(tx.State, cmd.Method, cmd.Amount) {
+			if paysAgain(tx.State, cmd.Method, cmd.Amount) {
+				// A counter sale reopened by a payment void and paid again
+				// closes as it did the first time, its invoice standing
+				// (EC-5, ADR-571): not only because the till asks.
+				return append(order.ToSettle(tx.State), tendered, order.OrderClosed{ClosedBy: meta.ActorID}), nil
+			}
 			return []order.Payload{tendered}, nil
 		}
 		// Cash settling at the rounded balance: the invoice says the
@@ -433,6 +439,37 @@ func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, c
 		out := order.ToSettle(tx.State)
 		return append(out, tendered, inv, order.OrderClosed{ClosedBy: meta.ActorID}), nil
 	})
+}
+
+// paysAgain reports whether a tender clears a counter sale that was paid,
+// invoiced and closed, then reopened by a payment void (ADR-084), so that
+// the close that follows cannot be what refuses the payment: what it owes,
+// exactly; or cash at that rounded to the venue's step (ADR-377), but only
+// with no other cash left on the bill and no rounding standing from a
+// credit, the one case the projection rounds the whole of. Cash already on
+// the bill makes the rounding the bill's, not the balance's (₹10.20 kept,
+// then ₹33.00 on ₹33.09 owed leaves 9 paise), and the payment is then
+// taken as a part, as before.
+func paysAgain(st order.State, method order.PaymentMethod, amount money.Amount) bool {
+	due := st.Totals.BalanceDue
+	if !st.Invoiced || !closesWhenPaid(st) || amount.Currency != due.Currency || due.Minor <= 0 {
+		return false
+	}
+	if amount.Minor == due.Minor {
+		return true
+	}
+	return method == order.PaymentCash && !st.RoundingStands && !cashKept(st) &&
+		st.Totals.CashDue.Minor > 0 && amount.Minor == st.Totals.CashDue.Minor
+}
+
+// cashKept reports whether a cash payment not voided is on the bill.
+func cashKept(st order.State) bool {
+	for _, t := range st.Tenders {
+		if t.Method == order.PaymentCash && t.Status != order.PaymentStatusVoided {
+			return true
+		}
+	}
+	return false
 }
 
 // closesWhenPaid reports whether the payment that settles an order also

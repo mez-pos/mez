@@ -412,7 +412,7 @@ export async function monday() {
     r = await meera.post(`/api/v1/orders/${o.id}/payments`, { method: "upi", amount: INR(total), reference: "UPI 7788" });
     expectStatus(r, 200, null, "REPAY", "P1", "paying it again"); o = r.json.order; L.payment("upi", total);
     eq(o.invoices.length, 1, "REPAY-INVOICE", "P0", "no second invoice for the same bill"); eq(o.invoices[0].invoice_no, inv, "REPAY-INVOICE", "P0", "the same number");
-    note(`after paying again: status ${o.status} (a counter sale; does it close itself?)`);
+    note(`after paying again: status ${o.status} (a counter sale closes itself, EC-5, ADR-571)`);
     if (o.status !== "closed") {
       finding("REPAY-OPEN", "P3", `a counter sale paid again after a payment void is left ${o.status}: the cashier must find and close it by hand (TILL-51 names the reopened bill; this is the counter's version)`);
       r = await meera.post(`/api/v1/orders/${o.id}/close`); expectStatus(r, 200, null, "REPAY-CLOSE", "P1", "closing it by hand");
@@ -794,7 +794,9 @@ export async function monday() {
     // selling after the count
     r = await meera.post("/api/v1/orders", { channel: "counter", covers: 1 });
     note(`an order after the count, before the close: ${r.status} ${r.code} "${r.json?.error?.message}"`);
-    if (r.status === 409 && r.code === "no_open_shift") finding("COUNTED-WORDS", "P3", `after the drawer is counted the till refuses sales with "${r.json.error.message}" while GET /shift still says the shift is open: the cashier is told no shift is open when one is, with no hint to finish the close`);
+    // Refused for the count, in the till's own words (EC-4, ADR-571), not as no shift open.
+    expectStatus(r, 409, "drawer_counted", "COUNTED-WORDS", "P3", "a sale after the count, before the close");
+    if (!String(r.json?.error?.message).startsWith("The drawer has been counted. A manager is closing the day")) finding("COUNTED-WORDS", "P3", `after the drawer is counted a sale is refused with "${r.json?.error?.message}", not the till's words`);
     r = await arjun.post(`/api/v1/shift/${shiftId}/close`); expectStatus(r, 409, "variance_unexplained", "CLOSE-UNEXPLAINED", "P0", "closing with the variance unexplained");
     r = await meera.post(`/api/v1/shift/${shiftId}/reason`, { reason: "a 30 rupee note given as change by mistake" }); expectStatus(r, 200, null, "REASON", "P1", "the reason");
     r = await meera.post(`/api/v1/shift/${shiftId}/close`); expectStatus(r, 403, "forbidden", "PERM-CLOSE", "P0", "a cashier closing the shift");

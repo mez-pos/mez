@@ -238,6 +238,27 @@ func TestGuestOrderWithTheVenueShut(t *testing.T) {
 	}
 }
 
+// TestGuestOrderAfterTheDrawerCount (EC-4, ADR-571): with the drawer
+// counted and the day being closed, a guest is told ordering is closed, as
+// with no shift at all, never the till's drawer_counted.
+func TestGuestOrderAfterTheDrawerCount(t *testing.T) {
+	o := newOrderingWorld(t)
+	ctx := context.Background()
+	err := o.db.WriteTx(ctx, func(q *gen.Queries) error {
+		return q.CreateDrawerCount(ctx, gen.CreateDrawerCountParams{
+			ShiftID: 1, Kind: "closing", Denominations: "[]", CountedBy: 2, CountedAt: seededAt,
+		})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := o.place("k", 1)
+	got := errorOf(t, rec)
+	if rec.Code != http.StatusConflict || got.Code != CodeNoOpenShift || !strings.Contains(got.Message, "Ordering is closed") {
+		t.Errorf("%d %+v", rec.Code, got)
+	}
+}
+
 // TestGuestOrderPastTheWaitingLimit: a table can only have so many requests
 // nobody has answered.
 func TestGuestOrderPastTheWaitingLimit(t *testing.T) {

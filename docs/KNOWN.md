@@ -56,9 +56,16 @@
     reads its stored days plus the rest live; a year at the soak's size
     reads in 1.1 s on the developer's PC (13.5 s before). Until the first
     close after an upgrade, the reports are read live, as before.
-  - **The shift and the Z-report.** EC-4: sales after the drawer count are
-    refused as "no shift is open". EC-5: a counter sale paid again after a
-    payment void stays reopened. EC-6, cash rounding and money taken on
+  - **The shift and the Z-report.** EC-4 and EC-5 are mended (Task 17,
+    ADR-571): a sale after the drawer count is refused as `drawer_counted`
+    in the closing screen's words, and a counter sale paid again after a
+    payment void closes by that payment. EC-19 (P3, found in Task 17's
+    review, ADR-571): on a venue that rounds cash, a bill with cash on it
+    off the step (₹10.20 of ₹43.29) is refused whole when the rest is paid
+    in cash at the cash due shown (₹33.00: "balance due is not zero: 9
+    outstanding"), the till's figure being the balance's rounding and not
+    the bill's; the exact balance goes through, and cash kept in whole
+    notes (on the step) is not affected. No task yet. EC-6, cash rounding and money taken on
     open bills as one line, "Paid for other shifts", is mended on the
     report, the paper and the screen (Task 6a, ADR-549, with TBS-36) and
     in the day's sales file, which adds up to the report's payments
@@ -112,7 +119,8 @@
     accountant's files, stock below zero. **Left out**: table codes
     printed without mez Cloud; a price that includes tax by item.
     **Withdrawn or eased by it**: EG-4 and EB-11 are not faults; EC-4 and
-    EC-5 are the API's only (P3), the till handles both.
+    EC-5 were the API's only (P3), the till handling both; both mended by
+    ADR-571.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the
   canvas and night grounds behind the screens, the bars following the page.
   **Not seen:** built and unit-tested only, never on a tablet or the

@@ -138,8 +138,10 @@ A modal, "Refund INV/26-27/000042?", in two steps like every approval.
 - **Void a payment:** "Void the card payment", "The money was never taken",
   a reason (Card declined after, Charged twice, UPI reversed, Wrong method
   recorded), then the approval. On a closed bill: "The bill reopens so the
-  balance can be paid again. Its invoice keeps its number." With several
-  payments, **Void which payment?** asks first.
+  balance can be paid again. Its invoice keeps its number." A counter sale
+  paid again closes by that payment, as it did the first time (ADR-571); a
+  table's bill stays open at its table (TILL-51). With several payments,
+  **Void which payment?** asks first.
 - **Reprint receipt:** a reason (Guest asked for a copy, Printer jammed,
   Receipt lost, For the accounts), then the approval.
 - **Invoice:** the invoice as issued (`terminal-tender.md`).

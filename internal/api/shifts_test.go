@@ -117,6 +117,10 @@ func TestAShiftOverHTTP(t *testing.T) {
 		t.Fatalf("a new venue has a shift open: %+v", got)
 	}
 	w.refused(t, w.cashier, http.MethodPost, "/api/v1/orders", openOrderBody, http.StatusConflict, CodeNoOpenShift)
+	// In the till's words, not the database's (ADR-571).
+	if _, raw := w.do(w.cashier, http.MethodPost, "/api/v1/orders", openOrderBody, ""); !strings.Contains(string(raw), "The shift isn't open.") || strings.Contains(string(raw), "db:") {
+		t.Errorf("a sale with no shift open is answered %s", raw)
+	}
 
 	float := `{"total":{"minor":110000,"currency":"INR"},"denominations":[{"face":1000,"count":10},{"face":50000,"count":2}]}`
 	w.refused(t, w.owner, http.MethodPost, "/api/v1/shift/open",
@@ -178,7 +182,13 @@ func TestAShiftOverHTTP(t *testing.T) {
 	}
 	w.refused(t, w.cashier, http.MethodPost, countPath, `{"total":{"minor":97950,"currency":"INR"}}`, http.StatusConflict, CodeAlreadyCounted)
 	w.refused(t, w.cashier, http.MethodPost, cash, payout("stf_PRIYA001"), http.StatusConflict, CodeDrawerCounted)
-	w.refused(t, w.cashier, http.MethodPost, "/api/v1/orders", openOrderBody, http.StatusConflict, CodeNoOpenShift)
+	// A sale after the count is told the drawer is counted, in the till's
+	// words, not that the shift never opened (EC-4, ADR-571).
+	w.refused(t, w.cashier, http.MethodPost, "/api/v1/orders", openOrderBody, http.StatusConflict, CodeDrawerCounted)
+	if _, raw := w.do(w.cashier, http.MethodPost, "/api/v1/orders", openOrderBody, ""); !strings.Contains(string(raw), "The drawer has been counted. A manager is closing the day") ||
+		strings.Contains(string(raw), "db:") {
+		t.Errorf("a sale after the count is answered %s", raw)
+	}
 	if got := w.current(t); got == nil || got.Reconciliation == nil || got.Reconciliation.Variance.Minor != -950 {
 		t.Errorf("after the count the shift shows its reconciliation: %+v", got)
 	}

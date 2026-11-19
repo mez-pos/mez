@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 16 - An approval is checked when it is given**,
+2026-11-19 (ADR-570, ET-1, ET-8; TBS-21 and TILL-26 close with it). The
+server says who may give an approval and checks one on its own (`GET`
+and `POST /api/v1/approvals/{permission}`, the override's gauntlet,
+acting on nothing). A card tip over the ceiling is checked at Approve,
+before the machine is keyed, and again at Mark as paid. The sheet lists
+only those who may, nobody chosen; its second step starts at the top
+and the pad comes into sight when a name is chosen. Walked at 1366x768
+and 1024x768.
+
 **Phase 20 Task 15b - The refund, the discount and the drawer on the
 same rule**, 2026-11-19 (ADR-569, ET-2, ET-20, TILL-25; Task 15 is done,
 ADR-568 and ADR-569). The refund by amount, the discount and the

@@ -11,6 +11,14 @@ import (
 // someone counts a float into the drawer.
 var ErrNoOpenShift = errors.New("no shift is open")
 
+// ErrDrawerCounted refuses what would go into a shift whose drawer has been
+// counted (ADR-095): the day is being closed, and nothing more goes in or
+// out. An order event refused for it is refused as one with no shift open
+// too (it wraps ErrNoOpenShift where the order path returns it), so a guest
+// is told ordering is closed, as before, while the till is told why (EC-4,
+// ADR-571).
+var ErrDrawerCounted = errors.New("the drawer is counted: nothing more goes in or out")
+
 // outsideShift are the order events that may happen with no shift open.
 // None of them touches money or what the Z-report counts: the kitchen
 // finishing a ticket after close, or paper for a bill already issued, a copy
