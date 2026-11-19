@@ -274,8 +274,13 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   HSN. Each tap has its own `Idempotency-Key`, reused by Retry.
 - `GET /api/v1/orders/{id}`, key `["order", id]`. A command's answer replaces
   the cached order, so the rail redraws from the server's projection.
-- The order in front is kept in `sessionStorage` (`mez.terminal.ticket`) and
-  above the routes, so a reload or another screen comes back to it.
+- The order in front is kept in `sessionStorage` (`mez.terminal.ticket`),
+  each person's apart, and above the routes, so a reload or another screen
+  comes back to it. After a lock (ET-11, ADR-573) the person who left it has
+  it back; anyone else starts on their own ticket or a blank one and is told
+  of the last one left, "Meera Iyer left order #0019 open." with **Open
+  it**, the order staying open on the server, in Open orders and at its
+  table.
 - On a line: `.../lines/{line}/modifiers` `{from, to}`, `.../qty` `{from,
   to}`, `.../void` and `/comp` with the approval, and a remove, which is a
   void needing no manager (ADR-073). On the order: `.../notes`,

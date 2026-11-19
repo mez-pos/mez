@@ -95,7 +95,7 @@ L as 1." (the server reads them so, `id.Normalize`), the error line, and
 | More, Back | Shows the next page, or the one before | Whoever is chosen stays chosen; the pad still names them |
 | Tap a digit, or type one | Appends, up to 8 | A dot fills; past four, a dot is added |
 | Delete, or Backspace | Removes one digit | |
-| Login, or Enter | `POST /sessions` once the PIN has 4 digits | Signed in: the Gate goes to `/`, which lands the person by their role (`terminal-shell.md`) |
+| Login, or Enter | `POST /sessions` once the PIN has 4 digits | Signed in: the Gate goes to `/`, which lands the person by their role (`terminal-shell.md`); the order left in front is theirs again, or named to them as another's (ADR-573) |
 | Wrong PIN | | "That PIN isn't right. Try again." The PIN is cleared |
 | Locked out (429) | | "Too many wrong PINs. Try again in 14:41." counting down from `Retry-After`; the pad and Login wait until it ends |
 | Server unreachable | | "Can't reach the mez server at host. Check this device is on the venue's network. Your PIN wasn't checked." |

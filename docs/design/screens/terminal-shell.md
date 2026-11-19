@@ -160,7 +160,7 @@ Anywhere else is landed again by role.
 | Bills | Opens `/orders` | Pressed on the day's orders and one picked |
 | Menu, Reports | Leave for `/backoffice/menu`, `/backoffice/sales` | The back office is another app: it has its own pairing and sign-in |
 | The profile | Opens its menu | Focus moves to the first choice; Escape, a tap elsewhere or Tab leaving closes it |
-| Lock | Ends the session, locally even if the server cannot be told | Staff login |
+| Lock | Ends the session, locally even if the server cannot be told; the order in front kept for the person who left it (ADR-573) | Staff login |
 | Close the day | Opens `/shift/close` | Close the day |
 | Print queue, Not printed | Opens the print queue sheet | `terminal-print-queue.md` |
 | Text size and night | Opens its sheet | The sheet; a choice is drawn and kept at once |

@@ -19,12 +19,12 @@ import type {
   TenderRequest,
 } from "../../../shared/api-types";
 import { browserStorage } from "../../../shared/auth/storage";
-import { useAuthStore } from "../../../shared/auth/use-auth";
+import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
 import { useToast } from "../../../shared/ui";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { pageQuiet } from "../shell/quiet";
 import { holdsWork, TicketBook } from "./ticket-book";
-import { newKey, ticketMemory } from "./ticket-key";
+import { newKey, ticketMemory, ticketOnSignIn, type Holder, type Remembered } from "./ticket-key";
 import { TicketQueue, type ModifyLine, type PendingLine } from "./ticket-queue";
 
 /**
@@ -95,6 +95,13 @@ export interface Ticket {
   /** Seats a party: a ticket in front whose order opens now, at the table. */
   seat: (open: OpenOrder) => Promise<void>;
   switchTo: (orderId: string) => void;
+  /**
+   * The ticket another person left in front when this one signed in, which
+   * the till did not take up (ET-11, ADR-573): theirs, open on the server,
+   * to be named to whoever is here now. Null when there was none, or it was
+   * this person's own.
+   */
+  left: Remembered | null;
   /** Parks the ticket in front and starts a counter ticket. */
   hold: () => Promise<void>;
   /** Brings a held ticket to the front and takes it off hold. */
@@ -152,14 +159,20 @@ const counterSale: OpenOrder = { channel: "counter", covers: 0 };
 
 export function useTicket(): Ticket {
   const store = useAuthStore();
+  const auth = useAuth();
   const queryClient = useQueryClient();
   const toast = useToast();
+  // Who is signed in, for the ticket's memory: whose ticket it is decides
+  // whether the next person to sign in has it in front (ADR-573).
+  const me: Holder | null = auth.kind === "signed_in" ? { id: auth.staff.id, name: auth.staff.name } : null;
   // The book is made once; what it says when a note is lost follows the render.
   const noteLost = useRef<(name: string, why: string) => void>(() => undefined);
   useLayoutEffect(() => {
     noteLost.current = (name, why) => toast(`${name} is on the order, but its note is not. ${why}`, { tone: "warning" });
   });
 
+  // Read once, as the till opens for the person signing in: theirs back, or a blank ticket and the one left named.
+  const [start] = useState(() => ticketOnSignIn(ticketMemory(browserStorage("session")).read(), me?.id ?? null));
   const [book] = useState(() => {
     const memory = ticketMemory(browserStorage("session"));
     const url = (id: string, suffix = "") => `/api/v1/orders/${encodeURIComponent(id)}${suffix}`;
@@ -180,8 +193,8 @@ export function useTicket(): Ticket {
             void queryClient.invalidateQueries({ queryKey: openTicketsKey });
           },
         }),
-      remember: (id) => memory.write(id),
-      initialOrderId: memory.read(),
+      remember: (id) => memory.write(id, me),
+      initialOrderId: start.front,
     });
   });
   // The tablet app updates only at a quiet moment (ADR-422): never over an
@@ -271,6 +284,7 @@ export function useTicket(): Ticket {
     startNew: (opening) => book.startNew(opening),
     seat: (opening) => book.seat(opening).then(() => undefined),
     switchTo: (id) => void book.switchTo(id),
+    left: start.left,
     hold: async () => {
       await post("/hold", undefined);
       book.startNew(counterSale);

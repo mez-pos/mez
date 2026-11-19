@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 18a - The gate lets a closed till read, and sends each
+to their own work**, 2026-11-19 (ADR-572, ET-3, ET-4). With no shift
+open, Bills (`/orders`, a bill) and Tables (`/tables`) are read; the
+rest still waits at `/shift`, and what Bills would change is refused by
+the server in the till's words. When the shift opens, `/shift` goes to
+the person's own first screen (`landingFor`): a waiter's tablet to its
+tables. Walked at 1366x768 and 1024x768. Task 18 was split in two.
+
 **Phase 20 Task 17 - The counted drawer and the bill paid again**,
 2026-11-19 (ADR-571, EC-4, EC-5). A sale after the drawer count is
 refused as `drawer_counted` in the closing screen's words (the error

@@ -48,6 +48,7 @@ import { ProfileMenu, type ProfileAction } from "../../../shared/shell/ProfileMe
 import { route } from "./routes";
 import { HeaderClock } from "./HeaderClock";
 import { useTerminal } from "./terminal-context";
+import { LeftTicketNotice } from "./LeftTicketNotice";
 import { useWaiterFrame } from "./use-waiter-frame";
 import { WaiterOrderBar } from "../waiter/WaiterOrderBar";
 import { WaiterBack } from "./WaiterBack";
@@ -90,6 +91,8 @@ export function TerminalShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-canvas text-fg">
+      {/* Another person's ticket left in front at the last lock, named once (ADR-573). */}
+      <LeftTicketNotice />
       <header
         ref={bar}
         className={cx(

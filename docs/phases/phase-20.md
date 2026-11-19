@@ -551,7 +551,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   words, still no shift to a guest; a counter sale paid again (exactly,
   or in rounded cash) closes by that payment; `make sim` with both lines
   off its known list, and the paid-again sale walked on the PC.
-- [ ] **Task 18 - Before the shift, after a lock, on an idle tablet (ET-3,
+- [x] **Task 18 - Before the shift, after a lock, on an idle tablet (ET-3,
   ET-4, ET-11).** Bills and Tables can be read with no shift open; a
   waiter's tablet goes to its tables when the shift opens; ADR on whether
   Lock clears the ticket in front or the next person is told whose it is.
@@ -569,9 +569,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Done 2026-11-19 (ADR-572): Bills and Tables read with no shift, a
     refund refused in the till's words; the waiter's tablet went to its
     tables when the shift opened.
-  - [ ] **18b - Lock and the ticket in front (ET-11).** The ADR: whether
+  - [x] **18b - Lock and the ticket in front (ET-11).** The ADR: whether
     Lock clears the ticket in front or the next person is told whose it
     is; built and walked with two people on one till.
+    Done 2026-11-19 (ADR-573): both, by whose it is: the person who left
+    it has it back, anyone else starts on their own or a blank one and is
+    told "Meera Iyer left order #0019 open." with Open it. Walked with
+    Meera and Arjun on one till, each leaving a ticket. ET-24, a dish not yet sent dropped at Lock, found and left in
+    `KNOWN.md`. Task 18 is done (ADR-572, ADR-573).
 - [ ] **Task 19 - The order rail (ET-5, ET-6, ET-7, ET-10).** The same dish
   tapped again raises the line's quantity while it is unsent and its
   choices are the same; the rail follows the line just rung; a line

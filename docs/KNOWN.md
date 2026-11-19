@@ -84,8 +84,14 @@
     approval that did not say it (10 is 10%, and the button reads "Apply
     10% discount"). ET-3 and ET-4 are mended (Task 18a, ADR-572): with no
     shift open Bills and Tables are read, and when the shift opens a
-    waiter's tablet goes to its tables. ET-11, the order in front kept
-    through Lock, waits for 18b. ET-5 to ET-16 in the audit, ET-8 aside.
+    waiter's tablet goes to its tables. ET-11 is mended (Task 18b,
+    ADR-573): after a lock the person who left the order in front has it
+    back, and anyone else starts blank and is told whose was left, with
+    Open it. ET-24 (P2, found walking 18b): a dish keyed while the server
+    cannot be reached waits on the rail ("Not sent: the server can't be
+    reached"), and Lock drops it without a word: the outbox is the till's
+    memory alone, and Lock asks nothing while a line is on its way. No task
+    yet. ET-5 to ET-16 in the audit, ET-8 aside.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
