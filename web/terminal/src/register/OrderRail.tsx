@@ -59,6 +59,8 @@ interface OrderRailProps {
   names: ReadonlyMap<number, string>;
   /** The line's sheet: its note, and Modify, Discount, Comp, Remove or Void. */
   onOpenLine: (line: LineResponse) => void;
+  /** Rings a line removed before the kitchen had it up again (ADR-575). */
+  onRestoreLine?: (line: LineResponse) => void;
   /** A discount on one line. */
   onDiscountLine: (line: LineResponse) => void;
   onVoidLine: (line: LineResponse) => void;
@@ -91,8 +93,23 @@ export interface RailFold {
 }
 
 export function OrderRail(props: OrderRailProps) {
-  const { ticket, currency, names, onOpenLine, onDiscountLine, onVoidLine, onNote, onDiscount, onOrders, onHistory, onPastBills, onTables, onPay, onFail } =
-    props;
+  const {
+    ticket,
+    currency,
+    names,
+    onOpenLine,
+    onRestoreLine,
+    onDiscountLine,
+    onVoidLine,
+    onNote,
+    onDiscount,
+    onOrders,
+    onHistory,
+    onPastBills,
+    onTables,
+    onPay,
+    onFail,
+  } = props;
   const { waiter = false, courseName, onSaved, fold } = props;
   const [clearing, setClearing] = useState(false);
   // An order on its way out: a second tap on Remove or Close does nothing.
@@ -311,6 +328,7 @@ export function OrderRail(props: OrderRailProps) {
             onDiscountLine={onDiscountLine}
             onVoidLine={onVoidLine}
             onRemoveLine={(line) => ticket.removeLine(line.id).catch(onFail(`Couldn't remove ${line.name}`))}
+            {...(onRestoreLine ? { onRestoreLine } : {})}
             onQty={(line, next) => ticket.changeQty(line.id, line.qty, next).catch(onFail(`Couldn't change ${line.name}`))}
             onRetry={ticket.retry}
             onDrop={ticket.remove}

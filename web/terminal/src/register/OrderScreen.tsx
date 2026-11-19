@@ -167,6 +167,24 @@ export function OrderScreen() {
     return true;
   };
 
+  /**
+   * Undo of a line taken off before the kitchen had it (ET-7, ADR-575): the
+   * same dish rung up again, its choices, quantity, course and note, as a
+   * line of its own. A dish gone from the menu cannot come back.
+   */
+  const restore = (line: LineResponse) => {
+    const item = index?.item(line.item_id);
+    if (!item) {
+      fail("Not added")(new Error(`${line.name} is no longer on the menu.`));
+      return;
+    }
+    const note = (ticket.order?.notes ?? [])
+      .filter((n) => n.scope === "line" && n.line_id === line.id)
+      .map((n) => n.text)
+      .join("; ");
+    ticket.ringUp(addLineFor(item, line.modifiers ?? [], { qty: line.qty, course: line.course ?? item.course }), note);
+  };
+
   /** The menu item behind a line the kitchen has not seen, if it has choices. */
   const editable = (line: LineResponse): MenuItemResponse | null => {
     if (!index || line.status !== "active" || line.sent || line.course_fired) return null;
@@ -277,6 +295,7 @@ export function OrderScreen() {
           currency={index?.menu.currency ?? "INR"}
           names={names}
           onOpenLine={(line) => setPanel({ kind: "line", lineId: line.id })}
+          onRestoreLine={restore}
           onDiscountLine={(line) => setPanel({ kind: "discount", lineId: line.id })}
           onVoidLine={(line) => setPanel({ kind: "void", lineId: line.id })}
           onNote={() => setPanel({ kind: "note" })}

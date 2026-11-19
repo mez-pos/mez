@@ -9,6 +9,7 @@ import {
   dietSummary,
   filterItems,
   fold,
+  holdsChoices,
   inOrderCounts,
   itemsForView,
   noDietFilter,
@@ -140,6 +141,28 @@ describe("pickText", () => {
     expect(pickText(groups)).toBe(want);
     // The tile says "Pick" exactly when a tap opens the dialog instead of ringing up.
     expect(pickText(groups) !== null).toBe(defaultModifiers(groups) === null);
+  });
+});
+
+// A tile whose choices a tap does not ask for shows they are there (ET-10, ADR-575).
+describe("holdsChoices", () => {
+  const cases: [string, ModifierGroupResponse[], boolean][] = [
+    ["no groups", [], false],
+    ["a default that satisfies its group", [group(1, 1, [true, false])], true],
+    ["only optional groups", [group(0, 3, [false, false])], true],
+    ["a required group with no default: a tap asks", [group(1, 1, [false, false])], false],
+    ["a group with nothing in it", [group(0, 1, [])], false],
+  ];
+  it.each(cases)("%s", (_name, groups, want) => {
+    expect(holdsChoices(groups)).toBe(want);
+    // Never both: "Pick bread" already says a tap opens the choices.
+    if (want) expect(pickText(groups)).toBeNull();
+  });
+
+  it("names the hold to a screen reader, and not beside a pick", () => {
+    const flat = item(1, "Flat white");
+    expect(cardLabel(flat, "₹180.00", { pick: null, holds: true, inOrder: 0, soldOut: false })).toBe("Flat white, ₹180.00, hold for choices");
+    expect(cardLabel(flat, "₹180.00", { pick: "Pick milk", holds: true, inOrder: 0, soldOut: false })).toBe("Flat white, ₹180.00, pick milk");
   });
 });
 

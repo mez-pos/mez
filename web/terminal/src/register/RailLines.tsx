@@ -25,7 +25,7 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { humanise } from "../../../shared/ui/timeline-entries";
 import { justRung, type RailShape } from "./just-rung";
-import { lineActions } from "./cart-logic";
+import { lineActions, removedBeforeSent } from "./cart-logic";
 import { lineState, type LineState } from "./rail-logic";
 import { servedLines } from "./send-logic";
 import type { PendingLine } from "./ticket-queue";
@@ -43,6 +43,8 @@ interface RailLinesProps {
   onOpenLine: (line: LineResponse) => void;
   onVoidLine: (line: LineResponse) => void;
   onRemoveLine: (line: LineResponse) => void;
+  /** Rings a line removed before the kitchen had it up again (ADR-575); left out, no Undo. */
+  onRestoreLine?: (line: LineResponse) => void;
   onDiscountLine: (line: LineResponse) => void;
   onQty: (line: LineResponse, next: number) => void;
   onRetry: (key: string) => void;
@@ -64,8 +66,24 @@ const grid = "grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] gap-x-2.5 py-2 
 const square = (variant: "secondary" | "danger") => cx(buttonClass(variant, null), "size-tap shrink-0");
 
 export function RailLines(props: RailLinesProps) {
-  const { order, pending, ready, timezone, waitsFor, onOpenLine, onVoidLine, onRemoveLine, onDiscountLine, onQty, onRetry, onDrop, onNote, courseName, clear } =
-    props;
+  const {
+    order,
+    pending,
+    ready,
+    timezone,
+    waitsFor,
+    onOpenLine,
+    onVoidLine,
+    onRemoveLine,
+    onRestoreLine,
+    onDiscountLine,
+    onQty,
+    onRetry,
+    onDrop,
+    onNote,
+    courseName,
+    clear,
+  } = props;
   const [openId, setOpenId] = useState<number | null>(null);
   const empty = (order?.lines.length ?? 0) === 0 && pending.length === 0;
 
@@ -93,24 +111,34 @@ export function RailLines(props: RailLinesProps) {
         </div>
       ) : (
         <ol>
-          {order?.lines.map((line) => (
-            <OrderLine
-              key={line.id}
-              line={line}
-              state={lineState(line, order.tickets, ready.has(line.id), timezone, waitsFor.get(line.id) ?? null, served.has(line.id))}
-              // A line waiting for its course says so under the price, not twice.
-              course={waitsFor.has(line.id) ? null : (courseName?.(line) ?? null)}
-              notes={order.notes}
-              paid={paid}
-              open={openId === line.id}
-              onToggle={() => setOpenId((id) => (id === line.id ? null : line.id))}
-              onNote={() => onOpenLine(line)}
-              onDiscount={() => onDiscountLine(line)}
-              onVoid={() => onVoidLine(line)}
-              onRemove={() => onRemoveLine(line)}
-              onQty={(next) => onQty(line, next)}
-            />
-          ))}
+          {order?.lines.map((line, i) =>
+            removedBeforeSent(line) ? (
+              <RemovedRow
+                key={line.id}
+                line={line}
+                // Undo while the removal is the last thing on the order: once anything
+                // is rung after it, an undone one included, it is history (ADR-575).
+                onUndo={onRestoreLine && i === order.lines.length - 1 && pending.length === 0 ? () => onRestoreLine(line) : null}
+              />
+            ) : (
+              <OrderLine
+                key={line.id}
+                line={line}
+                state={lineState(line, order.tickets, ready.has(line.id), timezone, waitsFor.get(line.id) ?? null, served.has(line.id))}
+                // A line waiting for its course says so under the price, not twice.
+                course={waitsFor.has(line.id) ? null : (courseName?.(line) ?? null)}
+                notes={order.notes}
+                paid={paid}
+                open={openId === line.id}
+                onToggle={() => setOpenId((id) => (id === line.id ? null : line.id))}
+                onNote={() => onOpenLine(line)}
+                onDiscount={() => onDiscountLine(line)}
+                onVoid={() => onVoidLine(line)}
+                onRemove={() => onRemoveLine(line)}
+                onQty={(next) => onQty(line, next)}
+              />
+            ),
+          )}
           {pending.map((p) => (
             <PendingRow key={p.key} line={p} onRetry={onRetry} onDrop={onDrop} />
           ))}
@@ -248,6 +276,27 @@ interface PendingRowProps {
 }
 
 // A tap on its way, in the same shape: faint with "Adding", or "Not added" with Retry.
+/**
+ * A line taken off before the kitchen had it (ET-7, ADR-575): one quiet row,
+ * "2× Mango Lassi removed", with Undo while it is the last thing on the
+ * order, which rings it up again. It stays in the order's history; its full
+ * struck row was a void's, and read as one.
+ */
+function RemovedRow({ line, onUndo }: { line: LineResponse; onUndo: (() => void) | null }) {
+  return (
+    <li data-line={line.id} className={cx("flex items-center justify-between gap-3 border-b border-line", edge)}>
+      <span className="min-w-0 truncate py-2 text-sm text-fg-3">
+        <span className="tabular-nums">{line.qty}×</span> {line.name} removed
+      </span>
+      {onUndo && (
+        <Button variant="ghost" size="tap" onClick={onUndo} aria-label={`Undo removing ${line.name}`}>
+          Undo
+        </Button>
+      )}
+    </li>
+  );
+}
+
 function PendingRow({ line, onRetry, onDrop }: PendingRowProps) {
   const failed = line.status === "failed";
   const { command } = line;

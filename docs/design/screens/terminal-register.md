@@ -60,7 +60,9 @@ menu is T04's: name-and-price tiles, one target each.
     only when the menu gives it one, ADR-436) and "GF" for a gluten-free
     dish, and at the right,
     in quiet 13px, **"Pick bread"** when a tap cannot ring the dish up as it
-    is (a required group with no default; "Pick 2 choices" for more). Once
+    is (a required group with no default; "Pick 2 choices" for more). A
+    dish whose choices a tap does not ask for has a quiet sliders mark by
+    its name, "Hold for choices" (ET-10, ADR-575). Once
     the dish is on the order, how many stands in an ink badge on the tile's
     top-right corner, counting what is on its way to the server and leaving
     out what is voided or refused. No description, no choice count, no crown:
@@ -96,7 +98,10 @@ menu is T04's: name-and-price tiles, one target each.
     mark (Send will take it), "Waits for Dessert" quiet (a course still to
     be fired: Send does not take it, so "Not sent" would ask for the wrong
     button), or Ready in green on the pass. A voided line stays, struck
-    through, with its chip and reason; a comped one has its chip. No diet
+    through, with its chip and reason; a comped one has its chip. A line
+    taken off with the bin before the kitchen had it folds to one quiet
+    row, "1× Mango Lassi removed", with **Undo** while nothing has been
+    rung after it, which rings it up again (ET-7, ADR-575). No diet
     mark: the name keeps its width. A line still on its way to the server is
     faint with "Adding"; one the server refused says "Not added" in danger,
     with **Retry** and **Remove**.

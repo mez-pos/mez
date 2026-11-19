@@ -80,6 +80,15 @@ export function clearableLines(order: Pick<OrderResponse, "lines" | "tenders"> |
   return order.lines.filter((l) => lineActions(l, paid).remove);
 }
 
+/**
+ * A line taken off before the kitchen had it (the bin, ADR-072): voided as
+ * entered in error, never sent. The rail folds it to one quiet row with Undo
+ * (ET-7, ADR-575); a void after the kitchen had it keeps its full row.
+ */
+export function removedBeforeSent(line: Pick<LineResponse, "status" | "reason_code" | "sent" | "course_fired">): boolean {
+  return line.status === "voided" && line.reason_code === "entered_in_error" && !line.sent && !line.course_fired;
+}
+
 /** A discount as keyed (ADR-569): basis points (1250 is 12.5%, keyed 1, 2, the point, 5) or an amount in minor units. */
 export type DiscountEntry = { readonly kind: "pct"; readonly basisPoints: number } | { readonly kind: "amount"; readonly minor: number };
 

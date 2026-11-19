@@ -577,7 +577,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     told "Meera Iyer left order #0019 open." with Open it. Walked with
     Meera and Arjun on one till, each leaving a ticket. ET-24, a dish not yet sent dropped at Lock, found and left in
     `KNOWN.md`. Task 18 is done (ADR-572, ADR-573).
-- [ ] **Task 19 - The order rail (ET-5, ET-6, ET-7, ET-10).** The same dish
+- [x] **Task 19 - The order rail (ET-5, ET-6, ET-7, ET-10).** The same dish
   tapped again raises the line's quantity while it is unsent and its
   choices are the same; the rail follows the line just rung; a line
   removed before anything was sent folds to one quiet row with Undo; a
@@ -591,9 +591,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Done 2026-11-19 (ADR-574): two taps are "2× Mango Lassi", five quick
     taps "5× Cappuccino", "3 MANGO LASSI" at the bar; eight dishes rung on
     the tablet each in view as rung.
-  - [ ] **19b - A removal folds, a hold shows (ET-7, ET-10).** A line
+  - [x] **19b - A removal folds, a hold shows (ET-7, ET-10).** A line
     removed before anything was sent folds to one quiet row with Undo; a
     tile whose choices have defaults shows that it can be held. Walked.
+    Done 2026-11-19 (ADR-575): "1× Mango Lassi removed" with Undo, 49px
+    where it was about 155, Undo while it is the last thing on the order;
+    a sliders mark by the name of a dish with choices behind a hold. Task
+    19 is done (ADR-574, ADR-575).
 - [ ] **Task 20 - The till's small ones (ET-12, ET-14 to ET-16).** The
   split's pay button in view on the tablet; the labels that do not fit;
   one word for joining tables; the rounding row before payment; a word

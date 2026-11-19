@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 19a - A tap rings up where it shows**, 2026-11-19
+(ADR-574, ET-5, ET-6). The same dish tapped again raises its unsent line
+when its choices, course, note and discount are the same (`sameLine`),
+in turn through the outbox from the quantity then (`ringAgain`), so quick
+taps each count once; the rail scrolls to the line just rung
+(`justRung`). Walked at 1366x768 and 1024x768. Task 19 was split in two.
+
 **Phase 20 Task 18b - Lock and the ticket in front**, 2026-11-19
 (ADR-573, ET-11; Task 18 is done, ADR-572 and ADR-573). The ticket's
 memory keeps each person's ticket in front: after a lock the person who

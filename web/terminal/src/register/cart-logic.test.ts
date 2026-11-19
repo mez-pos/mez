@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse } from "../../../shared/api-types";
 import { humanise } from "../../../shared/ui/timeline-entries";
-import { clearableLines, compReasons, discountProblem, discountReasons, discountRequest, lineActions, voidReasons } from "./cart-logic";
+import { removedBeforeSent, clearableLines, compReasons, discountProblem, discountReasons, discountRequest, lineActions, voidReasons } from "./cart-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const override = { authorised_by: "stf_MGR00001", pin: "2468" };
@@ -102,5 +102,28 @@ describe("clearableLines", () => {
   });
   it("takes nothing from no order", () => {
     expect(clearableLines(undefined)).toEqual([]);
+  });
+});
+
+// A line taken off before the kitchen had it folds to one row with Undo (ET-7, ADR-575).
+describe("removedBeforeSent", () => {
+  const line = (extra: Partial<{ status: "active" | "voided" | "comped"; reason_code: string; sent: boolean; course_fired: boolean }>) => ({
+    status: "voided" as const,
+    reason_code: "entered_in_error",
+    sent: false,
+    course_fired: false,
+    ...extra,
+  });
+  it("is a line voided as entered in error that never went to the kitchen", () => {
+    expect(removedBeforeSent(line({}))).toBe(true);
+  });
+  it("is not a void after the kitchen had it, for any reason", () => {
+    expect(removedBeforeSent(line({ sent: true }))).toBe(false);
+    expect(removedBeforeSent(line({ course_fired: true }))).toBe(false);
+  });
+  it("is not a void for another reason, nor a line standing or comped", () => {
+    expect(removedBeforeSent(line({ reason_code: "wrong_item" }))).toBe(false);
+    expect(removedBeforeSent(line({ status: "active" }))).toBe(false);
+    expect(removedBeforeSent(line({ status: "comped" }))).toBe(false);
   });
 });

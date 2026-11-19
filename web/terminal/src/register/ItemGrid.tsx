@@ -1,6 +1,8 @@
 // The dish tiles (T04, Phase 19 Task 4, ADR-430): what a cashier needs and
 // nothing else. The diet mark and the name, two lines at most; the price;
-// "Pick bread" beside it when a tap cannot ring the dish up as it is; and,
+// "Pick bread" beside it when a tap cannot ring the dish up as it is, or a
+// quiet choices mark by the name when a tap rings it up with its defaults
+// and a hold opens the rest (ET-10, ADR-575); and,
 // once the dish is on the order, how many in an ink badge on its corner.
 // One target per tile: a tap adds it with its defaults (or opens the dialog
 // when a choice is open), and a hold of 400 ms opens the dialog, where
@@ -19,7 +21,8 @@ import { Money, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { DietMark } from "../../../shared/ui/DietMark";
 import { focusButton } from "../../../shared/ui/focus";
-import { cardLabel, pickText, type TileTap } from "./register-logic";
+import { SlidersHorizontalIcon } from "lucide-react";
+import { cardLabel, holdsChoices, pickText, type TileTap } from "./register-logic";
 import { usePress } from "./use-press";
 
 interface ItemGridProps {
@@ -45,6 +48,7 @@ export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: 
           key={item.id}
           item={item}
           pick={pickText(groupsFor(item))}
+          holds={holdsChoices(groupsFor(item))}
           count={inOrder.get(item.id) ?? 0}
           gone={soldOut(item)}
           photo={photos ? item.photo : undefined}
@@ -58,6 +62,8 @@ export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: 
 interface TileProps {
   item: MenuItemResponse;
   pick: string | null;
+  /** Choices a tap does not ask for, opened by a hold. */
+  holds: boolean;
   count: number;
   gone: boolean;
   /** The photo to draw, when the venue shows them and the dish has one. */
@@ -69,7 +75,7 @@ interface TileProps {
 // contrast (TECH-13, ADR-390): the quiet ink holds 4.5:1 on both.
 const hatched = "bg-[repeating-linear-gradient(135deg,var(--raised)_0_8px,var(--sunken)_8px_16px)]";
 
-function Tile({ item, pick, count, gone, photo, onTap }: TileProps) {
+function Tile({ item, pick, holds, count, gone, photo, onTap }: TileProps) {
   const press = usePress(
     () => onTap(item, "tap"),
     () => onTap(item, "hold"),
@@ -80,7 +86,7 @@ function Tile({ item, pick, count, gone, photo, onTap }: TileProps) {
       <button
         type="button"
         disabled={gone}
-        aria-label={cardLabel(item, formatMoney(item.price), { pick, inOrder: count, soldOut: gone })}
+        aria-label={cardLabel(item, formatMoney(item.price), { pick, holds, inOrder: count, soldOut: gone })}
         // Shift+Enter opens the dialog, as a hold does (use-press.ts).
         aria-keyshortcuts={gone ? undefined : "Shift+Enter"}
         {...(gone ? {} : press)}
@@ -107,6 +113,12 @@ function Tile({ item, pick, count, gone, photo, onTap }: TileProps) {
           <span className="flex items-start gap-2">
             <DietMark diet={item.diet} className="mt-0.5" />
             <span className={cx("line-clamp-2 text-base font-semibold leading-tight", gone ? "text-fg-3 line-through" : "text-fg")}>{item.name}</span>
+            {holds && !pick && !gone && (
+              // Choices behind a hold (a right click, Shift+Enter): a mark, quiet, so the name still leads; the label says it.
+              <SlidersHorizontalIcon aria-hidden="true" size={15} className="ml-auto mt-0.5 shrink-0 text-fg-3">
+                <title>Hold for choices</title>
+              </SlidersHorizontalIcon>
+            )}
           </span>
           <span className="flex min-w-0 items-center gap-2">
             <Money amount={item.price} className={cx("shrink-0 text-base font-semibold", gone ? "text-fg-3" : "text-fg")} />

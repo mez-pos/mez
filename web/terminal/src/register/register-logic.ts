@@ -72,6 +72,16 @@ function openGroups(groups: readonly ModifierGroupResponse[]): ModifierGroupResp
   });
 }
 
+/**
+ * Whether a tile has choices a tap does not ask for: its dish has choices,
+ * and every one a tap needs has a default (ET-10, ADR-575). Then a tap rings
+ * it up as it is, and a hold (a right click, Shift+Enter) opens them, which
+ * the tile shows; a tile that says "Pick bread" opens them on a tap anyway.
+ */
+export function holdsChoices(groups: readonly ModifierGroupResponse[]): boolean {
+  return groups.some((g) => g.modifiers.length > 0) && openGroups(groups).length === 0;
+}
+
 /** "Bread" reads "bread" mid-sentence; "GF bread" keeps its capitals. */
 function midSentence(name: string): string {
   const [first = "", second = ""] = name;
@@ -133,6 +143,8 @@ export function addLineFor(item: MenuItemResponse, modifiers: readonly LineModif
 export interface TileState {
   /** "Pick bread", or null when a tap rings the dish up. */
   readonly pick: string | null;
+  /** Choices a tap does not ask for, opened by a hold (ADR-575). */
+  readonly holds?: boolean;
   /** How many the order in front holds. */
   readonly inOrder: number;
   readonly soldOut: boolean;
@@ -153,6 +165,7 @@ export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten
     diet,
     item.gluten_free ? "gluten free" : null,
     tile.pick?.toLowerCase() ?? null,
+    tile.holds && !tile.pick ? "hold for choices" : null,
     tile.inOrder > 0 ? `${tile.inOrder} on the order` : null,
   ];
   return [item.name, ...marks].filter(Boolean).join(", ");
