@@ -3,6 +3,7 @@
 // queue is shown; a queue still sending keeps sending to its own order, so a
 // switch mid-tap loses nothing and misfiles nothing (ADR-074).
 
+import { apiErrorOf } from "../../../shared/api";
 import type { OpenOrder } from "../../../shared/api-types";
 import { TicketQueue, type TicketQueueOptions } from "./ticket-queue";
 
@@ -53,11 +54,26 @@ export class TicketBook {
   /**
    * Seats a party: a new ticket in front whose order opens now, at the
    * table, so the floor shows it seated before the first item. Resolves
-   * with the order's id.
+   * with the order's id. Refused because the table was seated at another
+   * till a moment before (EC-10), the ticket that was in front comes back:
+   * a blank one left there would only try to open at that table again. Any
+   * other failure leaves the new ticket in front with its key, so an answer
+   * lost on the way is found again by a retry, not opened twice.
    */
-  seat(open: OpenOrder): Promise<string> {
+  async seat(open: OpenOrder): Promise<string> {
+    const before = this.state;
     this.startNew(open);
-    return this.state.current.openNow();
+    const fresh = this.state.current;
+    try {
+      return await fresh.openNow();
+    } catch (err) {
+      // Unless the till moved to another ticket meanwhile, which then stays.
+      if (apiErrorOf(err)?.code === "table_taken" && this.state.current === fresh && isBlank(fresh)) {
+        this.set(before);
+        this.opts.remember(before.current.current().orderId);
+      }
+      throw err;
+    }
   }
 
   /** Brings an existing order to the front, with its own queue. */

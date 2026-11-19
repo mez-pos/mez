@@ -407,7 +407,12 @@ func TestAWaiterStartingANewTicketAtAPaidTableRollsIt(t *testing.T) {
 
 	owed := must(t)(s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 5, Covers: 2}))
 	must(t)(s.AddLine(ctx, cashier(""), owed.OrderID, coffee(1)))
-	must(t)(s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 5, Covers: 1}))
+	// A bill still owed is the party's: a new one there is refused (EC-10,
+	// ADR-578), and one asked for on purpose leaves it open.
+	if _, err := s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 5, Covers: 1}); !errors.Is(err, ErrTableTaken) {
+		t.Fatalf("a new ticket at a table still owed: %v, want ErrTableTaken", err)
+	}
+	must(t)(s.Open(ctx, cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 5, Covers: 1, AnotherParty: true}))
 	if still := must(t)(s.Order(ctx, 1, owed.OrderID)); still.State.Status == order.StatusClosed {
 		t.Fatal("a ticket still owed was closed by a new one at its table")
 	}

@@ -2,6 +2,7 @@
 // panel shows for the table picked, the counts, the table list's rows and each
 // tile's small print. The tables and their states are the server's (ADR-086).
 
+import { apiErrorOf } from "../../../shared/api";
 import type { AreaResponse, LiveFloorResponse, LiveTableResponse, TableStatus } from "../../../shared/api-types";
 import { tablePaid } from "../../../shared/ui/status";
 import { elapsed } from "../register/ticket-time";
@@ -199,6 +200,17 @@ export function listRows(floor: LiveFloorResponse, areas: readonly AreaResponse[
   const place = new Map(areas.map((a, i) => [a.id, i]));
   const at = (t: LiveTableResponse) => place.get(t.area_id) ?? 0;
   return floor.tables.filter((t) => place.has(t.area_id)).sort((a, b) => at(a) - at(b) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+/**
+ * What the floor says when Seat is refused because the table was taken at
+ * another till since this floor was read (EC-10, ADR-578); null for any
+ * other refusal. The floor is read again, so the panel shows that party in
+ * place of Seat: these words say why it changed.
+ */
+export function seatTakenWords(err: unknown, name: string): string | null {
+  if (apiErrorOf(err)?.code !== "table_taken") return null;
+  return `Table ${name} was seated at another till. Look at its order before seating anyone there.`;
 }
 
 /** The guests a free table's panel starts at: the table's seats, within 1 to 12. */

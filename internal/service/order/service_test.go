@@ -143,7 +143,9 @@ func must(t *testing.T) func(Result, error) Result {
 
 func open(t *testing.T, s *Service) Result {
 	t.Helper()
-	return must(t)(s.Open(context.Background(), cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4, Covers: 2}))
+	// Tests open several at table 4, each a party of its own, so on purpose
+	// (EC-10, ADR-578); the refusal itself is TestASecondOrderAtATable's.
+	return must(t)(s.Open(context.Background(), cashier(""), OpenOrder{Channel: order.ChannelCounter, TableID: 4, Covers: 2, AnotherParty: true}))
 }
 
 // TestAWholeSale is the phase's done-when run through the service: open,

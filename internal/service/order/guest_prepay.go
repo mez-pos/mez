@@ -92,6 +92,9 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 	guest := Meta{VenueID: venueID}
 	for range maxRoundAttempts {
 		orderID, err := s.ticketAt(ctx, guest, row.TableID)
+		if errors.Is(err, errTableChanged) {
+			continue
+		}
 		if err != nil {
 			return Round{}, busy(err)
 		}

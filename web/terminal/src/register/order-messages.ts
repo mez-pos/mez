@@ -55,6 +55,8 @@ const words: Partial<Record<ErrorCode, string>> = {
   course_already_fired: "That course has already been fired.",
   table_not_found: "That table isn't on the floor any more. Look at the floor again.",
   table_occupied: "Guests are still at this table: settle or move their order first.",
+  // Seated, joined or waiting to be cleared, at another till since this screen looked (EC-10, ADR-578).
+  table_taken: "That table isn't free any more. Look at the floor again.",
   table_not_empty: "Something is on this table's order: void it or take the payment first.",
   charge_not_found: "That payment isn't on this venue's list any more. Look at the list again.",
   charge_not_waiting: "Someone has already dealt with that payment.",

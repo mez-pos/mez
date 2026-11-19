@@ -139,6 +139,9 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string) (
 
 	for range maxRoundAttempts {
 		orderID, err := s.ticketAt(ctx, staff, row.TableID)
+		if errors.Is(err, errTableChanged) {
+			continue
+		}
 		if err != nil {
 			return Decision{}, err
 		}
@@ -204,6 +207,17 @@ func (s *Service) ticketAt(ctx context.Context, staff Meta, tableID int64) (int6
 		return 0, fmt.Errorf("reading the ticket at table %d: %w", tableID, err)
 	}
 	opened, err := s.Open(ctx, staff, OpenOrder{Channel: order.ChannelQRTable, TableID: tableID})
+	if errors.Is(err, ErrTableTaken) {
+		// Seated at a till between the look and the open (EC-10, ADR-578):
+		// the round goes onto that party's ticket, as it would have a moment
+		// later, rather than onto a second one at the table. Gone again by
+		// the look, the caller looks once more.
+		orderID, err := s.ticketOf(ctx, s.db.Queries(), staff.VenueID, tableID)
+		if isNoRows(err) {
+			return 0, errTableChanged
+		}
+		return orderID, err
+	}
 	if err != nil {
 		return 0, err
 	}

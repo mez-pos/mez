@@ -1587,6 +1587,7 @@ export interface OpenOrder {
   service?: ServiceType;
   table_id?: number;
   covers: number;
+  another_party?: boolean;
 }
 
 export interface AddLine {

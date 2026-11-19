@@ -59,11 +59,19 @@ type (
 // the caller, so neither is the client's to say. A Service left out is
 // dine-in at a table and takeaway with none (ADR-146); the event always
 // records the one that was meant.
+//
+// An order at a table where a party already sits is refused (EC-10,
+// ADR-578): two tills seating one table at once, or a screen that has not
+// caught up, would otherwise split one party's food over two bills.
+// AnotherParty asks for a second party at a table that has one, on purpose
+// (strangers sharing a long table); a table joined to a party's bill is
+// refused even so.
 type OpenOrder struct {
-	Channel order.Channel     `json:"channel"`
-	Service order.ServiceType `json:"service,omitempty"`
-	TableID int64             `json:"table_id,omitempty"`
-	Covers  int64             `json:"covers"`
+	Channel      order.Channel     `json:"channel"`
+	Service      order.ServiceType `json:"service,omitempty"`
+	TableID      int64             `json:"table_id,omitempty"`
+	Covers       int64             `json:"covers"`
+	AnotherParty bool              `json:"another_party,omitempty"`
 }
 
 // SendTicket sends lines to a station. With no LineIDs it sends every line
@@ -179,7 +187,7 @@ func (s *Service) Open(ctx context.Context, meta Meta, cmd OpenOrder) (Result, e
 				return nil
 			},
 			Within: func(ctx context.Context, tx *db.OrderTx) error {
-				if err := tableInService(ctx, tx.Queries(), meta.VenueID, cmd.TableID); err != nil {
+				if err := tableSeatable(ctx, tx.Queries(), meta.VenueID, cmd.TableID, tx.OrderID, cmd.AnotherParty); err != nil {
 					return err
 				}
 				return saveKey(ctx, tx.Queries(), meta, fp, tx.OrderID, 1, 1, at)

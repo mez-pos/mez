@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 20b - The words that do not fit or do not say**,
+2026-11-19 (ADR-577, ET-14 to ET-16; Task 20 is done, ADR-576 and
+ADR-577). The line sheet's Remove; the till's toasts under the search
+row; an open order's balance and the day it opened (`openedText`); Join,
+one word, on the waiter's sheet; "Dessert fired: the kitchen has it."
+(`firedWords`). Walked at 1366x768 and 1024x768. Left in `KNOWN.md`:
+"OPTIONAL · ANY", Ready and SERVED, a takeaway's dessert held from Send.
+
 **Phase 20 Task 20a - The pay screens show what is taken**, 2026-11-19
 (ADR-576, ET-12, ET-16). On the waiter's bill the pay button holds at the
 foot of the column, in view for every guest in a split of three on the

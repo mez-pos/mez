@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ApiError } from "../../../shared/api";
 import type { AddLine, CommandResponse, OrderResponse } from "../../../shared/api-types";
 import { holdsWork, TicketBook } from "./ticket-book";
 import { TicketQueue, type TicketCommands } from "./ticket-queue";
@@ -20,9 +21,12 @@ function world(initialOrderId: string | null = null) {
   const calls: string[] = [];
   let opened = 0;
   let gate: Promise<void> = Promise.resolve();
+  let refusing: "table_taken" | "network" | null = null;
   const commands: TicketCommands = {
     openOrder: async (open) => {
       await gate;
+      if (refusing === "table_taken") throw new ApiError("table_taken", "that table is not free", 409);
+      if (refusing === "network") throw new ApiError("network", "no answer");
       opened += 1;
       calls.push(`open ord_${opened}${open.table_id ? ` table ${open.table_id}` : ""}`);
       return answer(`ord_${opened}`);
@@ -45,6 +49,10 @@ function world(initialOrderId: string | null = null) {
     book,
     calls,
     remembered,
+    /** Every open fails from now: refused as a table seated at another till is, or with no answer. */
+    refuseOpens: (how: "table_taken" | "network" = "table_taken") => {
+      refusing = how;
+    },
     holdOpens: () => {
       let release!: () => void;
       gate = new Promise((r) => (release = r));
@@ -62,6 +70,36 @@ describe("TicketBook.seat", () => {
     expect(book.current().current.current().orderId).toBe("ord_1");
     expect(book.current().current.opening).toEqual({ channel: "counter", table_id: 4, covers: 3 });
     expect(remembered).toEqual([null, "ord_1"]);
+  });
+
+  it("puts back the ticket in front when the table was seated at another till (EC-10)", async () => {
+    const { book, remembered, refuseOpens } = world("ord_7");
+    const before = book.current().current;
+    refuseOpens();
+    await expect(book.seat({ channel: "counter", table_id: 4, covers: 2 })).rejects.toThrow();
+    expect(book.current().current).toBe(before);
+    expect(book.current().queues).toEqual([before]);
+    expect(remembered).toEqual([null, "ord_7"]);
+  });
+
+  it("keeps the new ticket and its key in front when the answer was lost, so a retry finds the same order", async () => {
+    const { book, refuseOpens } = world("ord_7");
+    const before = book.current().current;
+    refuseOpens("network");
+    await expect(book.seat({ channel: "counter", table_id: 4, covers: 2 })).rejects.toThrow();
+    expect(book.current().current).not.toBe(before);
+    expect(book.current().current.opening).toEqual({ channel: "counter", table_id: 4, covers: 2 });
+  });
+
+  it("leaves a ticket the till moved to meanwhile in front", async () => {
+    const { book, holdOpens, refuseOpens } = world();
+    refuseOpens();
+    const release = holdOpens();
+    const seating = book.seat({ channel: "counter", table_id: 4, covers: 2 });
+    const moved = book.switchTo("ord_9");
+    release();
+    await expect(seating).rejects.toThrow();
+    expect(book.current().current).toBe(moved);
   });
 });
 

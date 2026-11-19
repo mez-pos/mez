@@ -16,7 +16,7 @@ import { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { LiveTableResponse } from "../../../shared/api-types";
 import { useAuth } from "../../../shared/auth/use-auth";
-import { Button, EmptyState, InboxIcon } from "../../../shared/ui";
+import { Button, EmptyState, InboxIcon, useToast } from "../../../shared/ui";
 import { backOffice } from "../shell/nav-logic";
 import { useClock } from "../../../shared/use-clock";
 import { failureOf, wordsOf } from "../register/order-messages";
@@ -34,6 +34,7 @@ import {
   modeText,
   panelTitle,
   partyTable,
+  seatTakenWords,
   stepMode,
   tableInSearch,
   tablesView,
@@ -53,6 +54,7 @@ export function TablesScreen() {
   const floorHref = auth.kind === "signed_in" && auth.permissions.includes("settings.edit") ? backOffice.floor : null;
   const { floor, ticket, names, wanting } = useTerminal();
   const [, navigate] = useLocation();
+  const toast = useToast();
   // The plan, or upright the list, until a person chooses (tablesView).
   const upright = useUpright();
   const [chosen, setChosen] = useState<TablesView | null>(null);
@@ -201,7 +203,17 @@ export function TablesScreen() {
           // to the menu with it; plain Seat stays on the floor, and waits for
           // the floor so Seat is shut until the table reads seated: a second
           // tap would open a second order at it.
-          await ticket.seat({ channel: "counter", table_id: t.id, covers });
+          try {
+            await ticket.seat({ channel: "counter", table_id: t.id, covers });
+          } catch (err) {
+            const taken = seatTakenWords(err, t.name);
+            if (!taken) throw err;
+            // Seated at another till since this floor was read (EC-10): the
+            // floor is read again, so the panel shows that party, and says why.
+            toast(taken, { tone: "warning" });
+            await floor.refresh();
+            return;
+          }
           if (thenOrder) navigate(route.order);
           else await floor.refresh();
         }}

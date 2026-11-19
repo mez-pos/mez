@@ -103,6 +103,14 @@
     and a course fired says so. Left from those lines: "OPTIONAL · ANY"
     over a choice that takes one, "Ready" on the till and "SERVED" on the
     waiter's screen, and a takeaway's dessert held back from Send.
+  - **The floor.** EC-10 is mended (Task 21a, ADR-578): an order at a
+    table where a party sits is refused as `table_taken` unless asked for
+    as `another_party`, and at a joined table either way; the till's floor
+    and the waiter's sheet say so when another till seated it first.
+    **Left out**: no screen seats a second party at a table on purpose
+    (the API's `another_party` alone); the waiter's sheet stays open on
+    the refusal. EC-11, a phone's table opened with 0 covers, waits for
+    Task 21b.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a

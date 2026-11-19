@@ -624,11 +624,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   a table opened from a phone asks staff for its covers on acceptance.
   Split in two (2026-11-20): two findings, each with its own walk; the
   second order first, then the covers.
-  - [ ] **21a - A second order where a party sits (EC-10).** Refused
+  - [x] **21a - A second order where a party sits (EC-10).** Refused
     unless asked for on purpose, and at a table joined to a party's bill
     refused even so; the till's floor and the waiter's sheet say so when
     another till seated the table first. `make sim`'s JOIN-TAKEN goes.
     Walked on a PC and a tablet.
+    Done 2026-11-20 (ADR-578): `table_taken` in the opening's own
+    transaction, `another_party` on purpose; a Seat raced at 1366x768
+    toasted "Table T5 was seated at another till..." with #0001 kept in
+    front, and at 1024x768 the waiter's sheet said "That table isn't free
+    any more."
   - [ ] **21b - A phone's table asks for its covers (EC-11).** Accepting a
     guest's request that opens a table asks staff how many are sitting
     down, and the ticket opens with them (covers are on `order.opened`

@@ -259,6 +259,10 @@ the three. It is a field of `order.opened`, always written by the service.
   (`ErrServiceNoTable`).
 - Guests are `covers` on the same event. There is no event to change them
   after the order opens.
+- One party at a table (EC-10, ADR-578): an order opens at a table only
+  where no order is open, its own or one it is joined to (`table_taken`).
+  `another_party` opens a second at a table with its own party, on purpose;
+  at a table joined to a party's bill, never: part it first.
 
 ## States
 

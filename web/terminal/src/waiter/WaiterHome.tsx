@@ -25,7 +25,7 @@ import { radioGroup } from "../../../shared/ui/radio-group";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { TableTile } from "../floor/FloorPlan";
-import { partyTable } from "../floor/floor-logic";
+import { partyTable, seatTakenWords } from "../floor/floor-logic";
 import { segmentClass, segmentTrack } from "../floor/segment";
 import { failureOf, wordsOf } from "../register/order-messages";
 import { backOffice } from "../shell/nav-logic";
@@ -179,7 +179,12 @@ export function WaiterHome() {
           onClose={() => setAsking(null)}
           onSeat={async (covers, thenOrder) => {
             // Seating puts the party's order in front, as on the floor (ADR-158).
-            await ticket.seat({ channel: "counter", table_id: asking.table.id, covers });
+            // Seated at another till first (EC-10, ADR-578): the tables are
+            // read again behind the sheet, which says so in its own words.
+            await ticket.seat({ channel: "counter", table_id: asking.table.id, covers }).catch(async (err: unknown) => {
+              if (seatTakenWords(err, asking.table.name)) await floor.refresh();
+              throw err;
+            });
             if (thenOrder) navigate(route.order);
             else {
               await floor.refresh();

@@ -275,7 +275,7 @@ func TestGuestsLeave(t *testing.T) {
 	// Two empty tickets at T1: both close, with one key between them.
 	w.clock.tick()
 	first := must(w.orders.Open(ctx, staff, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: t1, Covers: 2}))
-	must(w.orders.Open(ctx, staff, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: t1, Covers: 1}))
+	must(w.orders.Open(ctx, staff, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: t1, Covers: 1, AnotherParty: true}))
 	w.clock.tick()
 	if err := w.floor.Release(ctx, meta, t1); err != nil {
 		t.Fatal(err)

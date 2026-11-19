@@ -246,6 +246,37 @@ func (q *Queries) LiveTables(ctx context.Context, venueID int64) ([]LiveTablesRo
 	return items, nil
 }
 
+const partiesAtTable = `-- name: PartiesAtTable :one
+SELECT CAST(COALESCE(SUM(o.table_id = ?1), 0) AS INTEGER) AS own,
+       CAST(COALESCE(SUM(o.table_id != ?1), 0) AS INTEGER) AS joined
+FROM order_tables ot
+JOIN orders o ON o.id = ot.order_id
+WHERE ot.table_id = ?1 AND ot.closed_at IS NULL AND o.venue_id = ?2
+  AND o.id != ?3
+`
+
+type PartiesAtTableParams struct {
+	TableID int64
+	VenueID int64
+	Opening int64
+}
+
+type PartiesAtTableRow struct {
+	Own    int64
+	Joined int64
+}
+
+// Who sits at a table, for an order opening there (EC-10, ADR-578): how
+// many orders are open with it as their own table, and how many are open
+// with it joined to theirs. The order being opened is written before it is
+// checked, in the same transaction, and is not counted.
+func (q *Queries) PartiesAtTable(ctx context.Context, arg PartiesAtTableParams) (PartiesAtTableRow, error) {
+	row := q.db.QueryRowContext(ctx, partiesAtTable, arg.TableID, arg.VenueID, arg.Opening)
+	var i PartiesAtTableRow
+	err := row.Scan(&i.Own, &i.Joined)
+	return i, err
+}
+
 const renameArea = `-- name: RenameArea :execrows
 UPDATE areas SET name = ?1, updated_at = ?2
 WHERE id = ?3 AND venue_id = ?4

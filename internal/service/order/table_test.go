@@ -42,6 +42,56 @@ func TestAnOrderOpensOnlyAtATableInService(t *testing.T) {
 	}
 }
 
+// TestASecondOrderAtATable: an order opens where nobody sits, and where the
+// last party has gone and left the table to clear; where a party sits it is
+// refused unless a second party is asked for on purpose, and at a table
+// joined to a party's bill it is refused even so (EC-10, ADR-578). A retry
+// of an open that went through is its answer, not a second party.
+func TestASecondOrderAtATable(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	at := func(table int64, another bool) OpenOrder {
+		return OpenOrder{Channel: order.ChannelCounter, TableID: table, Covers: 2, AnotherParty: another}
+	}
+	party := must(t)(s.Open(ctx, cashier(""), at(4, false)))
+	must(t)(s.JoinTables(ctx, cashier(""), party.OrderID, JoinTables{Tables: []int64{6}}))
+	gone := must(t)(s.Open(ctx, cashier(""), at(7, false)))
+	must(t)(s.Close(ctx, cashier(""), gone.OrderID)) // table 7 waits to be cleared
+	parted := must(t)(s.Open(ctx, cashier(""), at(8, false)))
+	must(t)(s.JoinTables(ctx, cashier(""), parted.OrderID, JoinTables{Tables: []int64{9}}))
+	must(t)(s.PartTables(ctx, cashier(""), parted.OrderID, PartTables{Tables: []int64{9}}))
+
+	tests := []struct {
+		name    string
+		cmd     OpenOrder
+		wantErr error
+	}{
+		{"a table nobody sits at", at(3, false), nil},
+		{"a table its last party left, to clear", at(7, false), nil},
+		{"a table parted from a party's bill", at(9, false), nil},
+		{"a table where a party sits", at(4, false), ErrTableTaken},
+		{"a table joined to a party's bill", at(6, false), ErrTableTaken},
+		{"a second party there, on purpose", at(4, true), nil},
+		{"a second party at a joined table, on purpose", at(6, true), ErrTableTaken},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := s.Open(ctx, cashier(""), tt.cmd)
+			if !errors.Is(err, tt.wantErr) {
+				t.Errorf("err = %v, want %v", err, tt.wantErr)
+			}
+		})
+	}
+
+	// The table opened above is seated now; a retry of that open, under its
+	// key, is answered with the order it opened.
+	first := must(t)(s.Open(ctx, cashier("open-table-2"), at(2, false)))
+	again, err := s.Open(ctx, cashier("open-table-2"), at(2, false))
+	if err != nil || again.OrderID != first.OrderID {
+		t.Errorf("a retry of an open: %d, %v; want order %d", again.OrderID, err, first.OrderID)
+	}
+}
+
 // TestMoveJoinAndPart: a ticket moves only to a free table, joins free
 // tables, lets one go; the joined tables count as occupied, then dirty
 // once the bill closes (ADR-088).

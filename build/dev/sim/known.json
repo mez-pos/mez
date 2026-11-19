@@ -6,11 +6,9 @@
     { "stage": "venue", "id": "STAFF-DUPNAME", "audit": "EB-4", "task": "29",
       "what": "two active staff may share one name" },
 
-    { "stage": "monday", "id": "JOIN-TAKEN", "audit": "EC-10", "task": "21",
-      "what": "an order can be opened at a table joined to another party's bill" },
     { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",
       "what": "an error meant for a person carries the server's insides" },
-    { "stage": "monday", "id": "GUEST-COVERS", "audit": "EC-11", "task": "21",
+    { "stage": "monday", "id": "GUEST-COVERS", "audit": "EC-11", "task": "21b",
       "what": "a table opened from a guest's phone has 0 covers" },
     { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32",
       "what": "a cash-out far larger than the drawer holds is accepted" },

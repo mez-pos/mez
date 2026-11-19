@@ -486,6 +486,11 @@ type Querier interface {
 	OrdersTouchingRangeAt(ctx context.Context, arg OrdersTouchingRangeAtParams) ([]OrdersTouchingRangeAtRow, error)
 	PaidNoticeByPublicID(ctx context.Context, publicID string) (PaidNoticeByPublicIDRow, error)
 	PairingCodeByHash(ctx context.Context, codeHash string) (PairingCode, error)
+	// Who sits at a table, for an order opening there (EC-10, ADR-578): how
+	// many orders are open with it as their own table, and how many are open
+	// with it joined to theirs. The order being opened is written before it is
+	// checked, in the same transaction, and is not counted.
+	PartiesAtTable(ctx context.Context, arg PartiesAtTableParams) (PartiesAtTableRow, error)
 	// The venue's live pickup code. No row when it has none.
 	PickupCodeForVenue(ctx context.Context, venueID int64) (string, error)
 	// The pickup code of each order to collect on the till's list of the day

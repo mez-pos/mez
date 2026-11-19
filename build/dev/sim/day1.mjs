@@ -312,9 +312,12 @@ export async function monday() {
     r = await kabir.post(`/api/v1/orders/${o.id}/table`, { from: state.tables.P1, to: state.tables.P2 }); expectStatus(r, 200, null, "MOVE", "P1", "moving P1 to P2"); o = r.json.order;
     r = await kabir.post(`/api/v1/orders/${o.id}/table`, { from: state.tables.P1, to: state.tables.P3 }); expectStatus(r, 409, "table_moved", "MOVE-STALE", "P2", "a stale table move");
     r = await kabir.post(`/api/v1/orders/${o.id}/tables/join`, { tables: [state.tables.P3] }); expectStatus(r, 200, null, "JOIN", "P1", "joining P3"); o = r.json.order;
-    // another party cannot sit at the joined table
-    r = await lakshmi.post("/api/v1/orders", { channel: "counter", covers: 2, table_id: state.tables.P3 });
-    if (r.status === 201) { finding("JOIN-TAKEN", "P2", "a new order can be opened at a table that is joined to another party's bill (POST /orders only checks the table exists)"); const c = await lakshmi.post(`/api/v1/orders/${r.json.order.id}/close`); note(`  the stray order at P3 closed: ${c.status} ${c.json?.order?.status}`); }
+    // another party cannot sit at the joined table, asked for on purpose or not (EC-10, ADR-578)
+    for (const anotherParty of [false, true]) {
+      r = await lakshmi.post("/api/v1/orders", { channel: "counter", covers: 2, table_id: state.tables.P3, ...(anotherParty ? { another_party: true } : {}) });
+      expectStatus(r, 409, "table_taken", "JOIN-TAKEN", "P2", `a new order at a table joined to another party's bill${anotherParty ? ", as another party" : ""}`);
+      if (r.status === 201) { const c = await lakshmi.post(`/api/v1/orders/${r.json.order.id}/close`); note(`  the stray order at P3 closed: ${c.status} ${c.json?.order?.status}`); }
+    }
     ({ order: o, line: c } = await floor.add(o, "Gulab Jamun", 1));
     ({ order: o, line: d } = await floor.add(o, "Bottled Water 1L", 4));
     o = await floor.send(o);
@@ -708,9 +711,13 @@ export async function monday() {
 
   await scenario("S21 two orders at one table; reopening a closed bill", async () => {
     let o = await floor.open({ table: "T4", covers: 2 });
+    // a second order where a party sits is refused, and opens when asked for on purpose (EC-10, ADR-578)
     const r0 = await lakshmi.post("/api/v1/orders", { channel: "counter", covers: 2, table_id: state.tables.T4 });
-    note(`a second order at an occupied table: ${r0.status} ${r0.code || ""}`);
-    if (r0.status === 201) { note("  (the till allows two tickets at one table)"); await lakshmi.post(`/api/v1/orders/${r0.json.order.id}/close`); }
+    expectStatus(r0, 409, "table_taken", "TABLE-TWICE", "P2", "a second order at an occupied table");
+    if (r0.status === 201) await lakshmi.post(`/api/v1/orders/${r0.json.order.id}/close`);
+    const r1 = await lakshmi.post("/api/v1/orders", { channel: "counter", covers: 2, table_id: state.tables.T4, another_party: true });
+    expectStatus(r1, 201, null, "TABLE-SHARED", "P2", "a second party at an occupied table, asked for on purpose");
+    if (r1.status === 201) await lakshmi.post(`/api/v1/orders/${r1.json.order.id}/close`);
     ({ order: o } = await floor.add(o, "Idli Sambar", 1)); o = await floor.send(o); await kds.makeAll();
     o = await floor.pay(o, "card", M(o.totals.total)); o = await floor.close(o);
     let r = await kabir.post(`/api/v1/orders/${o.id}/reopen`, { ...override("arjun"), reason: "guest disputes the card" });

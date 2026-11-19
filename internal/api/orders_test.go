@@ -171,7 +171,9 @@ func (r *register) override() string {
 // openOrder opens one and returns its public ID.
 func (r *register) openOrder(t *testing.T) string {
 	t.Helper()
-	status, res, apiErr := r.call(t, http.MethodPost, "/api/v1/orders", `{"channel":"counter","table_id":4,"covers":2}`)
+	// Tests open several at table 4, each a party of its own, so on purpose
+	// (EC-10, ADR-578); the refusal itself is TestASecondOrderAtATableOverHTTP's.
+	status, res, apiErr := r.call(t, http.MethodPost, "/api/v1/orders", `{"channel":"counter","table_id":4,"covers":2,"another_party":true}`)
 	if status != http.StatusCreated {
 		t.Fatalf("open: %d %+v", status, apiErr)
 	}
@@ -815,6 +817,46 @@ func TestTablesOverHTTP(t *testing.T) {
 		})
 	}
 	_ = other
+}
+
+// TestASecondOrderAtATableOverHTTP (EC-10, ADR-578): an order at a table
+// where a party sits is refused as table_taken, which the till words; one
+// asked for as another_party opens; a table joined to a party's bill is
+// refused either way.
+func TestASecondOrderAtATableOverHTTP(t *testing.T) {
+	r := newRegister(t)
+	open := func(body string) (int, commandResponse, Error) {
+		t.Helper()
+		return r.call(t, http.MethodPost, "/api/v1/orders", body)
+	}
+	status, party, _ := open(`{"channel":"counter","table_id":5,"covers":2}`)
+	if status != http.StatusCreated {
+		t.Fatalf("seating table 5: %d", status)
+	}
+	if status, _, _ := r.call(t, http.MethodPost, "/api/v1/orders/"+party.Order.ID+"/tables/join", `{"tables":[6]}`); status != http.StatusOK {
+		t.Fatalf("joining table 6: %d", status)
+	}
+	tests := []struct {
+		name, body string
+		status     int
+		code       ErrorCode
+	}{
+		{"where a party sits", `{"channel":"counter","table_id":5,"covers":2}`, 409, CodeTableTaken},
+		{"at a table joined to a party's bill", `{"channel":"counter","table_id":6,"covers":2}`, 409, CodeTableTaken},
+		{"at a joined table, on purpose", `{"channel":"counter","table_id":6,"covers":2,"another_party":true}`, 409, CodeTableTaken},
+		{"a second party, on purpose", `{"channel":"counter","table_id":5,"covers":3,"another_party":true}`, 201, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status, res, apiErr := open(tt.body)
+			if status != tt.status || apiErr.Code != tt.code {
+				t.Fatalf("%d %s, want %d %s", status, apiErr.Code, tt.status, tt.code)
+			}
+			if status == http.StatusCreated && (res.Order.ID == party.Order.ID || res.Order.Covers != 3) {
+				t.Errorf("the second party's order: %s with %d covers", res.Order.ID, res.Order.Covers)
+			}
+		})
+	}
 }
 
 // TestClosingOverACourseNeverFired (TILL-52, ADR-533): a table paid in full

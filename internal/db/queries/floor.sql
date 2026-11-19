@@ -85,6 +85,18 @@ SELECT t.id, t.venue_id, t.name, t.active, t.cleared_at,
 FROM tables t
 WHERE t.id = ?;
 
+-- name: PartiesAtTable :one
+-- Who sits at a table, for an order opening there (EC-10, ADR-578): how
+-- many orders are open with it as their own table, and how many are open
+-- with it joined to theirs. The order being opened is written before it is
+-- checked, in the same transaction, and is not counted.
+SELECT CAST(COALESCE(SUM(o.table_id = sqlc.arg(table_id)), 0) AS INTEGER) AS own,
+       CAST(COALESCE(SUM(o.table_id != sqlc.arg(table_id)), 0) AS INTEGER) AS joined
+FROM order_tables ot
+JOIN orders o ON o.id = ot.order_id
+WHERE ot.table_id = sqlc.arg(table_id) AND ot.closed_at IS NULL AND o.venue_id = sqlc.arg(venue_id)
+  AND o.id != sqlc.arg(opening);
+
 -- name: ClearTable :execrows
 UPDATE tables SET cleared_at = sqlc.arg(now), updated_at = sqlc.arg(now)
 WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id);

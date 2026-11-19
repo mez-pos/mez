@@ -198,7 +198,7 @@ cannot be moved from here.
 |---|---|---|---|
 | Tap a tile or a row | Picks the table, or the party's own table if it is joined | | The panel shows it; below 1280px it lays itself over the floor |
 | The panel's X, below 1280px | Lets go of the table | | The panel goes; the whole floor is in view |
-| Seat 4 guests | Opens an order at the table | `order.opened` | Stays on Tables; the button waits until the tile reads Seated, so a second tap cannot open a second order |
+| Seat 4 guests | Opens an order at the table | `order.opened` | Stays on Tables; the button waits until the tile reads Seated, so a second tap cannot open a second order. Seated at another till since the floor was read, it is refused (`table_taken`): the floor is read again, the panel shows that party, a toast says "Table T5 was seated at another till. Look at its order before seating anyone there.", and the ticket that was in front stays (EC-10, ADR-578) |
 | Seat and order | The same, then the order screen | `order.opened` | The order screen, on the new order |
 | Add to this order, or Add | Brings the order to the front, off hold if it was saved | `order.resumed` if saved | The order screen |
 | Send 2 | Sends what waits | `ticket.sent`, `course.fired` | "Sent". Shut while this device still has items on their way to that order |

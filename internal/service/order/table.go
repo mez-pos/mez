@@ -90,6 +90,32 @@ func tableFree(ctx context.Context, q *gen.Queries, venueID, tableID int64) erro
 	return nil
 }
 
+// tableSeatable refuses an order opened where a party already sits (EC-10,
+// ADR-578), after the checks of tableInService: at a table with its own
+// order open, unless a second party there is asked for on purpose; and at a
+// table joined to a party's bill however it is asked, since a joined
+// table's guests are counted, and owe, at the party's own table, and a
+// second party there would be counted nowhere. It runs in the opening's own
+// transaction, so two tills seating one table at once cannot both open;
+// opening is the order being opened, already written there. Zero is no
+// table: a counter sale.
+func tableSeatable(ctx context.Context, q *gen.Queries, venueID, tableID, opening int64, anotherParty bool) error {
+	if err := tableInService(ctx, q, venueID, tableID); err != nil || tableID == 0 {
+		return err
+	}
+	at, err := q.PartiesAtTable(ctx, gen.PartiesAtTableParams{TableID: tableID, VenueID: venueID, Opening: opening})
+	if err != nil {
+		return fmt.Errorf("reading who sits at table %d: %w", tableID, err)
+	}
+	switch {
+	case at.Joined > 0:
+		return fmt.Errorf("%w: table %d is joined to another party's bill; part it first", ErrTableTaken, tableID)
+	case at.Own > 0 && !anotherParty:
+		return fmt.Errorf("%w: an order is open at table %d; another_party opens a second one there", ErrTableTaken, tableID)
+	}
+	return nil
+}
+
 // tableInService refuses an order opened at a table the venue does not have
 // in service (ADR-086). Zero is no table: a counter sale.
 func tableInService(ctx context.Context, q *gen.Queries, venueID, tableID int64) error {

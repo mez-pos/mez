@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ApiError } from "../../../shared/api";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
 import {
   areaToShow,
@@ -10,6 +11,7 @@ import {
   idle,
   lateOf,
   listRows,
+  seatTakenWords,
   modeText,
   packed,
   panelFor,
@@ -326,5 +328,16 @@ describe("areaCounts", () => {
         [20, 1],
       ]),
     );
+  });
+});
+
+describe("seatTakenWords", () => {
+  it("says the table was seated at another till, for that refusal alone (EC-10)", () => {
+    const taken = new ApiError("table_taken", "that table is not free", 409);
+    expect(seatTakenWords(taken, "T4")).toBe("Table T4 was seated at another till. Look at its order before seating anyone there.");
+    // As the order queue rejects it: in its own words, the server's refusal its cause.
+    expect(seatTakenWords(new Error("That table isn't free any more.", { cause: taken }), "T4")).not.toBeNull();
+    expect(seatTakenWords(new ApiError("no_open_shift", "x", 409), "T4")).toBeNull();
+    expect(seatTakenWords(new Error("offline"), "T4")).toBeNull();
   });
 });
