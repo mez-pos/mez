@@ -622,6 +622,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 21 - Two parties, one table (EC-10, EC-11).** A second order
   at an occupied or joined table is refused unless asked for on purpose;
   a table opened from a phone asks staff for its covers on acceptance.
+  Split in two (2026-11-20): two findings, each with its own walk; the
+  second order first, then the covers.
+  - [ ] **21a - A second order where a party sits (EC-10).** Refused
+    unless asked for on purpose, and at a table joined to a party's bill
+    refused even so; the till's floor and the waiter's sheet say so when
+    another till seated the table first. `make sim`'s JOIN-TAKEN goes.
+    Walked on a PC and a tablet.
+  - [ ] **21b - A phone's table asks for its covers (EC-11).** Accepting a
+    guest's request that opens a table asks staff how many are sitting
+    down, and the ticket opens with them (covers are on `order.opened`
+    alone); `make sim`'s GUEST-COVERS goes. Walked.
 
 ### The kitchen
 
