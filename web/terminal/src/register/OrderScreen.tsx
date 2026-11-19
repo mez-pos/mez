@@ -32,6 +32,7 @@ import { route } from "../shell/routes";
 import { useTerminal } from "../shell/terminal-context";
 import { useWaiterFrame } from "../shell/use-waiter-frame";
 import { useUpright } from "../shell/widths";
+import { sameLine } from "./same-line";
 import { CategorySidebar, CategoryStrip } from "./CategorySidebar";
 import { TillFoot } from "./TillFoot";
 import { HistorySheet } from "./HistorySheet";
@@ -132,8 +133,15 @@ export function OrderScreen() {
   const ringUp = (item: MenuItemResponse, tap: TileTap, qty = 1) => {
     if (!index) return;
     const modifiers = ringsUpWith(index.groupsFor(item), tap, item.price);
-    if (modifiers) ticket.ringUp(addLineFor(item, modifiers, { qty }));
-    else setSheet({ kind: "add", item, qty, error: null, busy: false });
+    if (!modifiers) {
+      setSheet({ kind: "add", item, qty, error: null, busy: false });
+      return;
+    }
+    const command = addLineFor(item, modifiers, { qty });
+    // The same dish again raises its line while the kitchen has not had it (ET-5, ADR-574).
+    const same = ticket.order ? sameLine(ticket.order.lines, ticket.order.notes, command) : null;
+    if (same) ticket.ringAgain(same.id, qty).catch(fail("Not added"));
+    else ticket.ringUp(command);
   };
 
   // "/" to the search; digits typed first are how many the next dish rings up (ADR-436).

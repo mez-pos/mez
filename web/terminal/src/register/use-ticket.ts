@@ -109,6 +109,13 @@ export interface Ticket {
   /** Rejects with the words to show when the server refuses. */
   modify: (lineId: number, change: ModifyLine) => Promise<void>;
   changeQty: (lineId: number, from: number, to: number) => Promise<void>;
+  /**
+   * The same dish tapped again (ET-5, ADR-574): its line raised by qty, in
+   * turn behind what is on its way, from the quantity the line has then, so
+   * taps quicker than the server each count once. Rejects with the till's
+   * words.
+   */
+  ringAgain: (lineId: number, qty: number) => Promise<void>;
   addNote: (note: AddNote) => Promise<void>;
   /** Sends what is waiting to its stations, firing the first course if none has gone (ADR-089). */
   send: () => Promise<void>;
@@ -292,6 +299,17 @@ export function useTicket(): Ticket {
     resume: (id) => post("/resume", undefined, book.switchTo(id)),
     modify: (lineId, change) => queue.modify(lineId, change),
     changeQty: (lineId, from, to) => post(`/lines/${lineId}/qty`, { from, to }),
+    ringAgain: (lineId, qty) =>
+      queue.run((id, key) => {
+        // Read as its turn comes: a tap before it has raised the line already.
+        const now = queryClient.getQueryData<OrderResponse>(orderQueryKey(id))?.lines.find((l) => l.id === lineId);
+        if (!now) throw new Error("That line isn't on this order.");
+        return store.api.post<CommandResponse>(
+          `/api/v1/orders/${encodeURIComponent(id)}/lines/${lineId}/qty`,
+          { from: now.qty, to: now.qty + qty },
+          { idempotencyKey: key },
+        );
+      }),
     addNote: (note) => post("/notes", note),
     send: () => post("/send", undefined),
     printBill: () => post("/bill", undefined),

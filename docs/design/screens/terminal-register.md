@@ -307,7 +307,7 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | A tap (or Enter, or a hold) with a quantity typed | Rings up that many, or opens the dialog at that many | `line.added` | The quantity goes |
 | Veg only | Toggles the Veg filter: veg and vegan dishes | | In ink while on |
 | Diet, then a filter | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
-| Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices | `order.opened` (first item), `line.added` | The line appears faint, then settles, and the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), the dialog opens instead |
+| Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices; the same dish again raises its line while the kitchen has not had it and its choices, course, note and discount are the same (ADR-574) | `order.opened` (first item), `line.added`, or `line.qty_changed` | The line appears faint, then settles, or its quantity goes up, and the rail scrolls to it; the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), the dialog opens instead |
 | Hold a tile 400 ms (right-click, or the menu key or Shift+F10) | Opens the item dialog, defaults chosen, for a choice, a quantity or a note | | Adds nothing until Add to order. A finger that drifts 10px is scrolling, not holding (ADR-430) |
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |
 | Add to order | Adds the line with its choices, quantity and course, then its note | `line.added`, `note.added` | The modal closes |

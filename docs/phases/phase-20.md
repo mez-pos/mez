@@ -584,10 +584,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   tile whose choices have defaults shows that it can be held.
   Split in two (2026-11-19): what a tap rings up, and what a removal and a
   hold look like, each walked on its own.
-  - [ ] **19a - A tap rings up where it shows (ET-5, ET-6).** The same dish
+  - [x] **19a - A tap rings up where it shows (ET-5, ET-6).** The same dish
     tapped again raises its line's quantity while the line is unsent and
     its choices, course and note are the same, on the rail, the kitchen's
     ticket and the bill; the rail scrolls to the line just rung. Walked.
+    Done 2026-11-19 (ADR-574): two taps are "2× Mango Lassi", five quick
+    taps "5× Cappuccino", "3 MANGO LASSI" at the bar; eight dishes rung on
+    the tablet each in view as rung.
   - [ ] **19b - A removal folds, a hold shows (ET-7, ET-10).** A line
     removed before anything was sent folds to one quiet row with Undo; a
     tile whose choices have defaults shows that it can be held. Walked.

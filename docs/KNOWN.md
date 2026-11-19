@@ -91,7 +91,9 @@
     cannot be reached waits on the rail ("Not sent: the server can't be
     reached"), and Lock drops it without a word: the outbox is the till's
     memory alone, and Lock asks nothing while a line is on its way. No task
-    yet. ET-5 to ET-16 in the audit, ET-8 aside.
+    yet. ET-5 and ET-6 are mended (Task 19a, ADR-574): the same dish tapped
+    again raises its unsent line, and the rail follows the line just rung;
+    ET-7 and ET-10 wait for 19b. ET-12 to ET-16 in the audit.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a

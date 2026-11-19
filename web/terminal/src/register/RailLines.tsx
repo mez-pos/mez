@@ -24,6 +24,7 @@ import { Button, buttonClass, Money, Qty, StatusChip } from "../../../shared/ui"
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { humanise } from "../../../shared/ui/timeline-entries";
+import { justRung, type RailShape } from "./just-rung";
 import { lineActions } from "./cart-logic";
 import { lineState, type LineState } from "./rail-logic";
 import { servedLines } from "./send-logic";
@@ -67,12 +68,24 @@ export function RailLines(props: RailLinesProps) {
     props;
   const [openId, setOpenId] = useState<number | null>(null);
   const empty = (order?.lines.length ?? 0) === 0 && pending.length === 0;
+
+  // The rail follows the line just rung, below the fold on a long order (ET-6, ADR-574).
+  const box = useRef<HTMLDivElement>(null);
+  const shape: RailShape = { orderId: order?.id ?? null, lines: new Map(order?.lines.map((l) => [l.id, l.qty])), pending: pending.map((p) => p.key) };
+  const before = useRef<RailShape>(shape);
+  useEffect(() => {
+    const rung = justRung(before.current, shape);
+    before.current = shape;
+    if (!rung) return;
+    const row = rung.kind === "line" ? `[data-line="${rung.id}"]` : `[data-pending="${rung.key}"]`;
+    box.current?.querySelector(row)?.scrollIntoView?.({ block: "nearest" });
+  });
   const orderNotes = order?.notes.filter((n) => n.scope === "order") ?? [];
   const paid = order?.tenders.some((t) => t.status !== "voided") ?? false;
   const served = servedLines(order);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-1 2xl:px-5">
+    <div ref={box} className="min-h-0 flex-1 overflow-y-auto px-4 py-1 2xl:px-5">
       {empty ? (
         <div className="py-12 text-center short:py-8">
           <p className="font-title text-xl text-fg-3">No items yet</p>
@@ -170,7 +183,7 @@ function OrderLine({ line, state, course, notes, paid, open, onToggle, onNote, o
   ].filter(Boolean);
 
   return (
-    <li ref={row} className={cx("border-b border-line", edge, open && "bg-sunken")}>
+    <li ref={row} data-line={line.id} className={cx("border-b border-line", edge, open && "bg-sunken")}>
       <button type="button" aria-expanded={open} onClick={onToggle} className={cx(grid, "rounded", focusButton, !open && "hover:bg-raised-high")}>
         <span className="pt-px text-base font-semibold tabular-nums text-fg-2">{line.qty}×</span>
         <span className="min-w-0">
@@ -239,7 +252,7 @@ function PendingRow({ line, onRetry, onDrop }: PendingRowProps) {
   const failed = line.status === "failed";
   const { command } = line;
   return (
-    <li className={cx("border-b border-line", edge)} aria-busy={!failed}>
+    <li data-pending={line.key} className={cx("border-b border-line", edge)} aria-busy={!failed}>
       <div className={cx(grid, !failed && "text-fg-3")}>
         <span className="pt-px text-base font-semibold tabular-nums">{command.qty}×</span>
         <span className="min-w-0">

@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 18b - Lock and the ticket in front**, 2026-11-19
+(ADR-573, ET-11; Task 18 is done, ADR-572 and ADR-573). The ticket's
+memory keeps each person's ticket in front: after a lock the person who
+left it has it back, anyone else starts on their own or a blank one and
+is told, "Meera Iyer left order #0019 open." with Open it
+(`ticketOnSignIn`, `LeftTicketNotice`). Walked with two people on one till. Found walking
+it: ET-24 (P2), a dish keyed with the server unreachable is dropped by
+Lock without a word; in `KNOWN.md`, no task yet.
+
 **Phase 20 Task 18a - The gate lets a closed till read, and sends each
 to their own work**, 2026-11-19 (ADR-572, ET-3, ET-4). With no shift
 open, Bills (`/orders`, a bill) and Tables (`/tables`) are read; the
