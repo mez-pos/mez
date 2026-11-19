@@ -60,7 +60,9 @@ view for a bill nobody shares.
     (200 is ₹200, the point for paise; ADR-568); **Change to return**.
   - **The button**, full width, 56px, the one primary, saying what the
     waiter has just seen: **Card went through · mark paid**, **UPI came
-    through · mark paid**, **Cash received**.
+    through · mark paid**, **Cash received**. It holds at the foot of the
+    column as it scrolls, so in a split of three on the tablet it is in view
+    for every guest (ET-12, ADR-576).
 - **Paid in full**, in place of the right column once nothing is owed: a
   tick in the success green, standing bare; the heading at the title's
   size; how it was paid and "Invoice INV/26-27/000042"; "Tips, apart from

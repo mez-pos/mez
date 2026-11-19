@@ -222,6 +222,8 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   // The whole bill in cash is the balance as the venue rounds cash (ADR-377).
   const target = share ? share.amount.minor : cash && order.totals.cash_due.minor > 0 ? order.totals.cash_due.minor : due;
   const whole = share !== undefined;
+  // The whole bill in cash at the rounded figure: what the rounding adds or takes off, said before payment (ET-16, ADR-576).
+  const cashRounding = cash && !share && order.totals.cash_due.minor > 0 ? order.totals.cash_due.minor - due : 0;
   const amountShown = entered === null || (whole && !cash) ? target : cash ? entered : Math.min(entered, target);
   const plan = stale
     ? { amount: 0, change: 0, charge: 0, problem: "Split the bill again before taking payment." }
@@ -657,6 +659,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                         method={method}
                         target={money(target)}
                         share={whole}
+                        rounding={cashRounding !== 0 ? money(cashRounding) : null}
                         amount={money(amountShown)}
                         typed={enteredKeyed?.decimals ?? null}
                         active={field === "amount"}

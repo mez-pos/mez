@@ -44,7 +44,9 @@ the order steps aside and the guests take the width (ADR-439).
 - **Down the left, the amount and the tip; the pad (`--panel`) beside
   them**, so an odd sum is keyed with the amount to collect in view.
   - **The amount:** "Amount to collect" (or "This share") with the figure
-    at the total's size on the same line; under it the field the pad types
+    at the total's size on the same line; for the whole bill in cash, when
+    the venue's rounding moves it, a quiet "Cash rounding +₹0.50" under it
+    (ET-16, ADR-576); under them the field the pad types
     into, "Amount received" for cash, "Amount" for card and UPI. For cash,
     the quick amounts: **Exact** named first with the sum to the rupee
     (**Exact + tip** once a tip is chosen, the bill and the tip), then

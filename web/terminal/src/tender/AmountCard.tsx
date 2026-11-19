@@ -19,6 +19,12 @@ interface AmountCardProps {
   target: Amount;
   /** A split share is being paid: card and UPI take exactly it. */
   share: boolean;
+  /**
+   * What the venue's cash rounding adds to the balance (less than nothing
+   * when it takes off), when the whole bill is paid in cash; null otherwise
+   * (ET-16, ADR-576).
+   */
+  rounding?: Amount | null;
   amount: Amount;
   /** How many minor digits were keyed after the point (ADR-568). */
   typed: number | null;
@@ -47,8 +53,26 @@ const chipOn = "border-accent bg-selected font-semibold text-accent-text";
 const chipOff = "border-line-strong bg-raised font-semibold hover:bg-raised-high";
 
 export function AmountCard(props: AmountCardProps) {
-  const { method, target, share, amount, typed, active, keyboardTurn, onEnter, quick, withTip, fast, onFast, busy, onActivate, onKey, onQuick, onCustom } =
-    props;
+  const {
+    method,
+    target,
+    share,
+    rounding = null,
+    amount,
+    typed,
+    active,
+    keyboardTurn,
+    onEnter,
+    quick,
+    withTip,
+    fast,
+    onFast,
+    busy,
+    onActivate,
+    onKey,
+    onQuick,
+    onCustom,
+  } = props;
   const cash = method === "cash";
   const money = (minor: number): Amount => ({ minor, currency: target.currency });
   const shown = quickShown(quick, 4);
@@ -59,6 +83,16 @@ export function AmountCard(props: AmountCardProps) {
         <span className="text-base text-fg-2">{share ? "This share" : "Amount to collect"}</span>
         <Money amount={target} className="text-total font-semibold leading-none tabular-nums" />
       </div>
+      {rounding && rounding.minor !== 0 && (
+        // Why the amount to collect is not the bill's total, said before the cash is taken (ET-16).
+        <p className="-mt-2 flex items-baseline justify-between gap-4 text-sm text-fg-3">
+          <span>Cash rounding</span>
+          <span className="tabular-nums">
+            {rounding.minor > 0 ? "+" : ""}
+            <Money amount={rounding} />
+          </span>
+        </p>
+      )}
 
       <AmountField
         label={cash ? "Amount received" : "Amount"}

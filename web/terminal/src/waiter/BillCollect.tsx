@@ -244,15 +244,19 @@ export function BillCollect(props: BillCollectProps) {
         )}
       </div>
 
-      {uncertain ? (
-        <Button variant="primary" size="charge" disabled={checking} onClick={onCheck} className="w-full">
-          {checking ? "Checking" : "Check again"}
-        </Button>
-      ) : (
-        <Button variant="primary" size="charge" disabled={busy || plan.problem !== null} onClick={onSend} className="w-full">
-          {busy ? "Recording" : error ? "Try again" : paidLabel(method)}
-        </Button>
-      )}
+      {/* Held at the foot of the bill's column as it scrolls: in a split of three on the tablet the
+          shares, the tip and the keypad pushed it below the fold for every guest (ET-12, ADR-576). */}
+      <div className="sticky bottom-0 bg-canvas pb-1 pt-2">
+        {uncertain ? (
+          <Button variant="primary" size="charge" disabled={checking} onClick={onCheck} className="w-full">
+            {checking ? "Checking" : "Check again"}
+          </Button>
+        ) : (
+          <Button variant="primary" size="charge" disabled={busy || plan.problem !== null} onClick={onSend} className="w-full">
+            {busy ? "Recording" : error ? "Try again" : paidLabel(method)}
+          </Button>
+        )}
+      </div>
     </section>
   );
 }

@@ -603,11 +603,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   one word for joining tables; the rounding row before payment; a word
   when a course is fired.
   Split in two (2026-11-19): the money on the pay screens, then the words.
-  - [ ] **20a - The pay screens show what is taken (ET-12, ET-16).** In a
+  - [x] **20a - The pay screens show what is taken (ET-12, ET-16).** In a
     split on the tablet the button that takes each guest's money is in
     view; the pay screen shows the cash rounding as a row before payment,
     so the total and the amount to collect agree on screen. Walked on a
     PC and a tablet.
+    Done 2026-11-19 (ADR-576): the found fault was the waiter's bill (the
+    till's pay screen had its button in view); its button now holds at
+    the foot, 696 to 752px of 768 in a split of three; "Cash rounding
+    +₹0.50" under the amount to collect, as recorded once paid.
   - [ ] **20b - The words that do not fit or do not say (ET-14 to ET-16).**
     "Remove (rung up by mistake)" fits its button, the shift's toast stays
     off the search, the Open orders row shows the balance and the day; one

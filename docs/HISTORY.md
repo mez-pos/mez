@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 19b - A removal folds, a hold shows**, 2026-11-19
+(ADR-575, ET-7, ET-10; Task 19 is done, ADR-574 and ADR-575). A line
+taken off with the bin before the kitchen had it folds to one quiet row,
+"1× Mango Lassi removed", with Undo while it is the last thing on the
+order (`removedBeforeSent`, `RemovedRow`); a dish whose choices a tap
+does not ask for has a quiet sliders mark by its name, "Hold for
+choices" (`holdsChoices`). Walked at 1366x768.
+
 **Phase 20 Task 19a - A tap rings up where it shows**, 2026-11-19
 (ADR-574, ET-5, ET-6). The same dish tapped again raises its unsent line
 when its choices, course, note and discount are the same (`sameLine`),

@@ -95,7 +95,10 @@
     again raises its unsent line, and the rail follows the line just rung;
     ET-7 and ET-10 are mended (Task 19b, ADR-575): a line taken off before
     the kitchen had it folds to one row with Undo, and a tile shows its
-    choices behind a hold. ET-12 to ET-16 in the audit.
+    choices behind a hold. ET-12 is mended (Task 20a, ADR-576): the
+    waiter's pay button holds at the foot in a split; so is ET-16's
+    rounding, said before payment in cash. ET-14, ET-15 and the rest of
+    ET-16 (the words) wait for 20b.
   - **The kitchen, the guest, the back office.** EK-1: a station cannot
     take a ticket off the pass without an expo. EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
