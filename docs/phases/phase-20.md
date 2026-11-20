@@ -706,6 +706,28 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     1366 (about 321px of 654, a dish's name on two lines), the dish's size
     kept (tokens.md); the fit table in `kitchen-display.md` measured again.
     Walked at 1024, 1366 and 1920.
+    Split in two (2026-11-21): measured in a fresh rush, the ticket is 311px
+    at 1024 and 340 at 1366 with a name on two lines. The card's chrome can
+    give about 22px, which is 1366's whole need, and 1024's on a board
+    without Coming next's strip (598px, 293 a ticket). On the 566px board,
+    with the pass strip and Coming next both drawn, the last 13px or so are
+    the head's second row, the dishes' 48px tap or Coming next's 32px
+    strip, and which of them gives way is the owner's to choose.
+    - [ ] **24b1 - The card's chrome (EK-3).** The card's one button at the
+      kitchen's 48px tap (was 56), 4px under the dishes; a dish without its
+      2px above and below (a plain one is held at 48 by its tap); the
+      card's foot 6px and its band's top 2; an outlined chip (Late, a
+      course, CHANGED once seen, the key's cap) drawn inside its box, so
+      the chip row is one height whatever it holds. The expo's card the
+      same. Two to a column at 1366 in any state, and at 1024 on the board
+      without Coming next. The fit table measured again. Walked at 1024,
+      1366 and 1920.
+    - [ ] **24b2 - 1024 with courses held (EK-3): the owner's word.** With
+      the pass strip and Coming next both drawn, the board at 1024 is 566px
+      and two tickets need 277 each, where the card at its floors is about
+      290. Asked: Coming next as a count that opens its list while the
+      board has pages; the stage's chip beside the name where it fits; or
+      one ticket a column while courses are held.
   - [ ] **24c - Undo by its ticket (EK-4).** A move's Undo where its ticket
     went: on its pass card or strip button after Ready, on its card after a
     recall; the toast kept where there is no place on screen (Served).
