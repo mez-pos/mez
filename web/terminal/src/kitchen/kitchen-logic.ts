@@ -4,7 +4,7 @@
 // the server's (ADR-090); this only reads it.
 
 import { ApiError } from "../../../shared/api";
-import type { KitchenBoardResponse, KitchenComingResponse, KitchenModifierResponse, KitchenTicketResponse } from "../../../shared/api-types";
+import type { KitchenBoardResponse, KitchenComingResponse, KitchenModifierResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
 import { orderNumberText } from "../../../shared/order-number";
 
 /** A ticket's timer: calm, then waiting from the station's warn time, then late from its late time. */
@@ -121,9 +121,9 @@ export function toMake(board: KitchenBoardResponse | undefined): KitchenTicketRe
 
 /**
  * The board's three columns (D10, ADR-175): new tickets nobody has started,
- * those a cook is making, and those on the pass. The first two are oldest
- * first, as they should be made; the pass has the latest on top, since that
- * is the one a runner has just been called for.
+ * those a cook is making, and those on the pass. All three are oldest first:
+ * the first two as they should be made, and the pass with the plate waiting
+ * longest on top, since a full pass hid it under the newest (EK-1, ADR-580).
  */
 export interface BoardColumns {
   fresh: KitchenTicketResponse[];
@@ -133,10 +133,44 @@ export interface BoardColumns {
 
 export function boardColumns(board: KitchenBoardResponse | undefined): BoardColumns {
   const making = toMake(board);
-  const ready = (board?.tickets ?? [])
-    .filter((t) => t.status === "ready")
-    .sort((a, b) => Date.parse(b.ready_at ?? b.sent_at) - Date.parse(a.ready_at ?? a.sent_at) || b.ticket_seq - a.ticket_seq);
+  const ready = (board?.tickets ?? []).filter((t) => t.status === "ready").sort(byPassed);
   return { fresh: making.filter((t) => t.status === "fired"), preparing: making.filter((t) => t.status === "in_progress"), ready };
+}
+
+/**
+ * Which went on the pass first; at the same moment, the one sent first, and then by order and ticket, so the
+ * order is the same on every screen (a ticket's seq counts within its own order, and says nothing of another's).
+ */
+function byPassed(a: KitchenTicketResponse, b: KitchenTicketResponse): number {
+  return (
+    Date.parse(a.ready_at ?? a.sent_at) - Date.parse(b.ready_at ?? b.sent_at) ||
+    Date.parse(a.sent_at) - Date.parse(b.sent_at) ||
+    a.order_id.localeCompare(b.order_id) ||
+    a.ticket_seq - b.ticket_seq
+  );
+}
+
+/**
+ * The ticket put on the pass last, which Backspace brings back (ADR-450). Found, not the rail's first: the
+ * rail lists the oldest first (EK-1).
+ */
+export function lastToPass(ready: readonly KitchenTicketResponse[]): KitchenTicketResponse | null {
+  return ready.reduce<KitchenTicketResponse | null>((last, t) => (last === null || byPassed(t, last) > 0 ? t : last), null);
+}
+
+/** Whether the board, as read, has every one of these tickets of the order on its pass: a lost Served's key is kept only then. */
+export function stillOnPass(board: KitchenBoardResponse | undefined, orderId: string, seqs: readonly number[]): boolean {
+  const up = new Set((board?.tickets ?? []).filter((t) => t.order_id === orderId && t.status === "ready").map((t) => t.ticket_seq));
+  return seqs.every((s) => up.has(s));
+}
+
+/**
+ * Whether a station's own pass serves its tickets (EK-1, ADR-580): only where no expo station is in service,
+ * since an expo serves what it sees (ADR-452) and a cook clearing the pass would take plates from under it.
+ * Not before the menu is read: Served would come and go as it loads.
+ */
+export function servesOwnPass(stations: readonly Pick<StationResponse, "kind">[] | undefined): boolean {
+  return stations !== undefined && !stations.some((s) => s.kind === "expo");
 }
 
 /** Where a ticket stands: new, being made, or on the pass. */

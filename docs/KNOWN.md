@@ -114,8 +114,11 @@
     ticket opens with that count. **Left**: a round paid first at an empty
     table opens it with no count, nobody being there to ask, and no event
     changes covers after an order opens.
-  - **The kitchen, the guest, the back office.** EK-1: a station cannot
-    take a ticket off the pass without an expo. EG-1: guest search looks
+  - **The kitchen, the guest, the back office.** EK-1 is mended (Task
+    22, ADR-580): where the venue has no expo station, a station's pass has
+    Served beside Recall, and the pass lists the oldest first. **Left**: a
+    venue with an expo station and no screen on it has Recall alone; no
+    key serves (EK-6, Task 25). EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.

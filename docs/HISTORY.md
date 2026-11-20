@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 21b - A phone's table asks for its covers**, 2026-11-20
+(ADR-579, EC-11; Task 21 is done, ADR-578 and ADR-579). Accepting a
+guest's request that opens a table asks "How many are sitting down?",
+from the table's seats, and the ticket opens with that count (the
+accept's optional `covers`); a phone joining a ticket is not asked. A
+round paid first still opens with none. Walked at 1366x768.
+
 **Phase 20 Task 21a - A second order where a party sits**, 2026-11-20
 (ADR-578, EC-10). An order at a table where a party sits is refused as
 `table_taken` in the opening's own transaction, unless asked for as

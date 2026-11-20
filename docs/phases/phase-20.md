@@ -645,9 +645,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### The kitchen
 
-- [ ] **Task 22 - The pass without an expo (EK-1).** A station's board can
+- [x] **Task 22 - The pass without an expo (EK-1).** A station's board can
   mark its own ticket served when the venue has no expo screen paired (or
   a setting), and the rail shows the oldest first.
+  Done 2026-11-20 (ADR-580): Served beside Recall where no expo station
+  is in service (the expo station is the setting), on the rail and the
+  strip, with Undo; the pass oldest first, Backspace still the last sent.
+  Walked at 1366x768 and 1024x768.
 - [ ] **Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5).** Boxed
   and larger than a choice on the board, kept on the pass rail and in Done
   today; marked on the till's dialog and rail; marked in the guest's cart.

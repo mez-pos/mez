@@ -63,20 +63,20 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 21b - A phone's table asks for its covers**, 2026-11-20
-(ADR-579, EC-11; Task 21 is done, ADR-578 and ADR-579). Accepting a
-guest's request that opens a table asks "How many are sitting down?",
-from the table's seats, and the ticket opens with that count (the
-accept's optional `covers`); a phone joining a ticket is not asked. A
-round paid first still opens with none. Walked at 1366x768. Before it,
-**Task 21a**, a second order refused where a party sits (ADR-578), now
-in `HISTORY.md`.
+**Phase 20 Task 22 - The pass without an expo**, 2026-11-20 (ADR-580,
+EK-1). Where the venue has no expo station in service, each ticket on a
+station's pass has Served beside Recall, with Undo, on the rail and the
+strip; with an expo, the expo serves. The pass lists the oldest first, and
+Backspace still brings back the last sent. Walked at 1366x768 and
+1024x768. Before it, **Task 21b**, a phone's table asks for its covers
+(ADR-579), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 22 - The pass without an expo (EK-1)**: a station's
-board can mark its own ticket served when the venue has no expo screen
-paired (or a setting), and the rail shows the oldest first. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5)**:
+boxed and larger than a choice on the board, kept on the pass rail and in
+Done today; marked on the till's dialog and rail; marked in the guest's
+cart. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

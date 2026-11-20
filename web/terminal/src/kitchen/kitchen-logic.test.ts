@@ -7,6 +7,7 @@ import {
   allVoided,
   boardColumns,
   boardPaging,
+  lastToPass,
   moreText,
   passLines,
   stageOf,
@@ -28,7 +29,9 @@ import {
   stateWord,
   readFailure,
   readStation,
+  servesOwnPass,
   staleText,
+  stillOnPass,
   tapHeld,
   ticketChip,
   timerText,
@@ -116,11 +119,50 @@ describe("the board", () => {
   it("sorts the board into new, preparing and ready", () => {
     const started = ticket({ ticket_seq: 8, status: "in_progress", sent_at: "2026-09-28T11:40:00Z", started_at: "2026-09-28T11:45:00Z" });
     const cols = boardColumns(board([ticket(), bumped, older, started, bumpedLater]));
-    // To make: oldest first. On the pass: the one just called first.
+    // To make: oldest first. On the pass too: the plate waiting longest is the one in view (EK-1).
     expect(cols.fresh.map((t) => t.ticket_seq)).toEqual([5, 3]);
     expect(cols.preparing.map((t) => t.ticket_seq)).toEqual([8]);
-    expect(cols.ready.map((t) => t.ticket_seq)).toEqual([9, 7]);
+    expect(cols.ready.map((t) => t.ticket_seq)).toEqual([7, 9]);
     expect(boardColumns(undefined)).toEqual({ fresh: [], preparing: [], ready: [] });
+    // Two put on the pass in the same second keep the order they were sent in, across orders: a ticket's seq
+    // counts within its own order, so it says nothing about another's.
+    const sameSecond = ticket({ order_id: "ord_OTHER111", ticket_seq: 12, status: "ready", sent_at: "2026-09-28T11:30:00Z", ready_at: "2026-09-28T12:10:00Z" });
+    expect(boardColumns(board([bumped, sameSecond])).ready.map((t) => `${t.order_id}/${t.ticket_seq}`)).toEqual(["ord_OTHER111/12", "ord_NMRNWWW1/7"]);
+    const sentTogether = ticket({ ticket_seq: 4, status: "ready", ready_at: "2026-09-28T12:10:00Z" });
+    expect(boardColumns(board([bumped, sentTogether])).ready.map((t) => t.ticket_seq)).toEqual([4, 7]);
+  });
+
+  it("names the ticket last put on the pass, which Backspace brings back, whatever the rail's order", () => {
+    expect(lastToPass([bumped, bumpedLater])?.ticket_seq).toBe(9);
+    expect(lastToPass([bumpedLater, bumped])?.ticket_seq).toBe(9);
+    // In the same second, the one sent later, whatever its seq in its own order.
+    const sameSecond = ticket({ order_id: "ord_OTHER111", ticket_seq: 1, status: "ready", sent_at: "2026-09-28T12:05:00Z", ready_at: "2026-09-28T12:12:00Z" });
+    expect(lastToPass([sameSecond, bumpedLater, bumped])?.order_id).toBe("ord_OTHER111");
+    expect(lastToPass([bumpedLater, sameSecond, bumped])?.order_id).toBe("ord_OTHER111");
+    expect(lastToPass([])).toBeNull();
+  });
+
+  it("says whether a Served's tickets are still on the station's pass, so a lost answer's key is kept only then", () => {
+    const b = board([ticket(), bumped, bumpedLater]);
+    const order = bumped.order_id;
+    expect(stillOnPass(b, order, [7])).toBe(true);
+    expect(stillOnPass(b, order, [7, 9])).toBe(true);
+    // Still being made, or gone from the pass (served, or past the window): not on it.
+    expect(stillOnPass(b, order, [3])).toBe(false);
+    expect(stillOnPass(board([ticket()]), order, [7])).toBe(false);
+    expect(stillOnPass(b, "another-order", [7])).toBe(false);
+    expect(stillOnPass(undefined, order, [7])).toBe(false);
+  });
+
+  it("serves from a station's own pass only where no expo serves (EK-1)", () => {
+    const cases: readonly { name: string; stations: readonly { kind: "prep" | "expo" }[] | undefined; want: boolean }[] = [
+      { name: "a kitchen and a bar", stations: [{ kind: "prep" }, { kind: "prep" }], want: true },
+      { name: "one station", stations: [{ kind: "prep" }], want: true },
+      { name: "an expo in service", stations: [{ kind: "prep" }, { kind: "expo" }], want: false },
+      // Until the menu is read nobody knows: the pass waits, and offers Recall alone.
+      { name: "the menu not read yet", stations: undefined, want: false },
+    ];
+    for (const c of cases) expect(servesOwnPass(c.stations), c.name).toBe(c.want);
   });
 
   it("says where a ticket came from, who it is for and how it leaves (Task 13a)", () => {

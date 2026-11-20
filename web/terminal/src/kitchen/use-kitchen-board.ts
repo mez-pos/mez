@@ -1,6 +1,7 @@
 // A station's board (kitchen-display.md). Read again on any event at the
 // station (the stream is subscribed to it alone), on a resync, and every 20
 // seconds, since a void or a note on a sent line carries no station.
+// Where no expo serves, its pass serves its own tickets (EK-1, ADR-580).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { KitchenBoardResponse, KitchenTicketResponse } from "../../../shared/api-types";
@@ -10,6 +11,8 @@ import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { useRef } from "react";
 import { newKey } from "../register/ticket-key";
 import { tenderFailure } from "../tender/tender-logic";
+import { stillOnPass } from "./kitchen-logic";
+import { useServe } from "./use-serve";
 
 export const boardKey = (station: string) => ["kitchen", station] as const;
 
@@ -32,6 +35,10 @@ export interface KitchenBoardApi {
    * that readies with the last dish, that dish's tap has put the ticket on the pass (ADR-451).
    */
   markLine: (t: KitchenTicketResponse, lineId: number, done: boolean) => Promise<KitchenBoardResponse>;
+  /** Off the pass to the table, where no expo serves (EK-1, ADR-580), and the board read again. */
+  serve: (t: KitchenTicketResponse) => Promise<void>;
+  /** A Served undone: back on the pass. */
+  unserve: (t: KitchenTicketResponse) => Promise<void>;
 }
 
 export function useKitchenBoard(station: string): KitchenBoardApi {
@@ -78,6 +85,9 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
     return post(`${verb}|${t.order_id}|${t.ticket_seq}|${lineId}`, `${ticketPath(t)}/lines/${lineId}/${verb}`);
   };
 
+  // Served and its Undo are the expo's (use-serve.ts), for this station's one ticket: Served answers with the order.
+  const served = useServe(key, query.data, stillOnPass);
+
   return {
     data: query.data,
     loading: query.isPending,
@@ -89,5 +99,7 @@ export function useKitchenBoard(station: string): KitchenBoardApi {
     // A ticket whose every dish was voided: off the board, never onto the pass (KDS-43, ADR-533).
     clear: move("clear"),
     markLine,
+    serve: (t) => served.serve(t.order_id, [t.ticket_seq]),
+    unserve: (t) => served.unserve(t.order_id, [t.ticket_seq]),
   };
 }

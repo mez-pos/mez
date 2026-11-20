@@ -8,7 +8,8 @@
 // Kept, where the design draws nothing (rule 4): the station's name as the
 // title, the all-day counts in a strip under it, and Recall on each ready
 // ticket. A new ticket is started before it is marked ready here; the server
-// would take a bump from new too (ADR-175).
+// would take a bump from new too (ADR-175). Where the venue has no expo
+// station, the pass serves its own tickets too (EK-1, ADR-580).
 //
 // The foot holds what the display is set to: its station, the chime, a
 // table's tickets together, and espresso night (D11), the same board on the
@@ -41,9 +42,11 @@ import {
   comingRows,
   holdsTickets,
   isNewTicket,
+  lastToPass,
   lineFailure,
   moveFailure,
   readFailure,
+  servesOwnPass,
   stageOf,
   tapHeld,
   ticketChip,
@@ -52,7 +55,7 @@ import {
   whereText,
   type CardStage,
 } from "./kitchen-logic";
-import { PassRail, PassStrip } from "./PassRail";
+import { PassRail, PassStrip, type PassMove } from "./PassRail";
 import { TicketCard } from "./TicketCard";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
@@ -84,6 +87,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // Timers move by the second.
   const now = useClock(1000);
   const [busy, setBusy] = useState<string | null>(null);
+  // The move on its way, when it was tapped on the pass: its button says Serving or Recalling (PassRail.tsx).
+  const [passMove, setPassMove] = useState<PassMove | null>(null);
   const [error, setError] = useState<string | null>(null);
   // The done drawer, opened from the foot (ADR-455).
   const [doneOpen, setDoneOpen] = useState(false);
@@ -175,6 +180,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const canWork = signedIn?.canWork ?? true;
   const menu = useMenu();
   const courseName = useMemo(() => courseNamer(menu.data?.courses ?? []), [menu.data]);
+  // Nobody else serves where the venue has no expo station: the pass that made it does (EK-1, ADR-580).
+  const canServe = canWork && servesOwnPass(menu.data?.stations);
   const coming = comingRows(board.data?.coming ?? [], courseName);
   const comingMore = board.data?.coming_more ?? 0;
   // With the station's Skip preparing on (ADR-451, KDS-20), New Orders go straight to the pass: the server
@@ -240,6 +247,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     const move = (moves.current.get(id) ?? 0) + 1;
     moves.current.set(id, move);
     setBusy(id);
+    if (stage === "ready") setPassMove("recall");
     setError(null);
     // Every dish voided: Clear takes it off the board and never onto the pass; nothing to undo (KDS-43, ADR-533).
     const clearing = clear;
@@ -254,7 +262,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         else if (stage === "ready") toast(`${whereText(t)} back on the board`, offer);
       })
       .catch((err: unknown) => setError(moveFailure(err, whereText(t))))
-      .finally(() => setBusy(null));
+      .finally(() => {
+        setBusy(null);
+        setPassMove(null);
+      });
   };
   // One function for every card, so a card is drawn again only when it
   // changes, and not every second with the clock (TECH-19).
@@ -301,6 +312,48 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     latestLine.current = runLine;
   });
   const markLine = useCallback((t: KitchenTicketResponse, line: KitchenLine) => latestLine.current(t, line), []);
+  // Served from the pass, where no expo serves (EK-1, ADR-580): off every screen's pass to the table, and
+  // Undo for five seconds puts it back, as the expo's Served (ADR-452). Held after the board moves, as a tap.
+  const undoServe = (t: KitchenTicketResponse, move: number) => {
+    const id = ticketId(t);
+    if (busyRef.current !== null || !canWork) return;
+    const where = whereText(t);
+    // Moved since (back on the pass from another screen, or tapped again): the Undo is for the Served it followed.
+    if (moves.current.get(id) !== move || latestBoard.current.ready.some((r) => ticketId(r) === id)) {
+      setError(`${where} has moved since: nothing to undo.`);
+      return;
+    }
+    moves.current.set(id, move + 1);
+    setBusy(id);
+    setError(null);
+    board
+      .unserve(t)
+      .catch((err: unknown) => setError(moveFailure(err, where)))
+      .finally(() => setBusy(null));
+  };
+  const runServe = (t: KitchenTicketResponse) => {
+    if (tapHeld(movedAt.current)) return;
+    const id = ticketId(t);
+    const where = whereText(t);
+    const move = (moves.current.get(id) ?? 0) + 1;
+    moves.current.set(id, move);
+    setBusy(id);
+    setPassMove("serve");
+    setError(null);
+    board
+      .serve(t)
+      .then(() => toast(`${where} served`, { tone: "success", durationMs: UNDO_MS, button: { label: "Undo", run: () => undoServe(t, move) } }))
+      .catch((err: unknown) => setError(moveFailure(err, where)))
+      .finally(() => {
+        setBusy(null);
+        setPassMove(null);
+      });
+  };
+  const latestServe = useRef(runServe);
+  useEffect(() => {
+    latestServe.current = runServe;
+  });
+  const serve = useCallback((t: KitchenTicketResponse) => latestServe.current(t), []);
   // A change seen, by one function for every card (TECH-19); kept on the device as it changes.
   const markSeen = useCallback((t: KitchenTicketResponse) => setSeen((prev) => withSeen(prev, t)), []);
   useEffect(() => writeSeen(browserStorage("local"), seen), [seen]);
@@ -347,11 +400,13 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       setKeyboard(true);
       writeKeyboard(browserStorage("local"));
     }
+    const lastOne = lastToPass(cols.ready);
     const move = keyMove(e.key, {
       order: making.map(ticketId),
       slots,
       selected,
-      lastReady: cols.ready[0] ? ticketId(cols.ready[0]) : null,
+      // The one put on the pass last, not the rail's first: the rail is oldest first (EK-1).
+      lastReady: lastOne ? ticketId(lastOne) : null,
       lost: lostPick,
     });
     if (!move) return;
@@ -479,7 +534,14 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
             );
           }}
         />
-        <PassRail ready={cols.ready} busy={busy} disabled={busy !== null} onRecall={canWork ? recall : null}>
+        <PassRail
+          ready={cols.ready}
+          busy={busy}
+          passMove={passMove}
+          disabled={busy !== null}
+          onRecall={canWork ? recall : null}
+          onServe={canServe ? serve : null}
+        >
           {coming.length > 0 && <ComingList coming={coming} comingMore={comingMore} />}
           {pager && <BoardPager {...pager} layout="rail" />}
         </PassRail>
@@ -488,8 +550,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       <PassStrip
         ready={cols.ready}
         busy={busy}
+        passMove={passMove}
         disabled={busy !== null}
         onRecall={canWork ? recall : null}
+        onServe={canServe ? serve : null}
         trailing={pager && <BoardPager {...pager} layout="strip" />}
       />
 

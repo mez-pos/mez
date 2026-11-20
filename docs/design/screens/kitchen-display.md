@@ -81,18 +81,27 @@ type gets smaller.
   tap is held for 700 ms whenever a card moves, not only on a move (KDS-3).
   With Group by table, an order's tickets sit together at the place of its
   first. With nothing to make: "Nothing to make."
-- **The pass** (`PassRail`): the tickets marked ready, newest on top, for
+- **The pass** (`PassRail`): the tickets marked ready, oldest on top (Task
+  22, ADR-580: the plate waiting longest is the one in view), for
   thirty minutes (the server's `recall_minutes`), then off the board (Task
   14b keeps them in a done drawer). **From 1280px a rail** at the `w-pass`
   width (300px at 1366, 380 at 1920) beside the board: "On the pass" and the
   count in green, then a card for each: where it goes (the daily number
   large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
   ("2× Cappuccino · 1× Masala chai"), and **Recall**, 48px, one tap, with
-  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap). "The pass is clear." when
+  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap).
+  **Where the venue has no expo station in service** (Task 22, ADR-580),
+  **Served** comes first beside it, the screen's primary, the two sharing
+  the card's width: it takes the ticket off every pass to the table,
+  "Counter · #0010 served" with Undo for five seconds; a ticket every dish
+  of which was voided has Clear and no Served. With an expo the expo serves
+  (ADR-452) and the pass has Recall alone; the pass follows the stations
+  as they change, without a reload. "The pass is clear." when
   empty. Under it **Coming next**, then the board's pages. **Under 1280px a
   strip** above the foot, drawn when something is on the pass or the board
   has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
-  2m", that recalls it in one tap, with Undo after, scrolling sideways rather than hide
+  2m", that recalls it in one tap, with Undo after, and where no expo serves
+  **Served** beside it (4px off, 12px to the next ticket), scrolling sideways rather than hide
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
   (K2, ADR-443), at 1024 as at 1920: **Change station**; then the kit's
@@ -237,7 +246,8 @@ late reminder by the expo's minutes. It listens to the whole venue.
   stations: `POST /api/v1/kitchen/orders/{id}/served` (the tickets named in
   `ticket_seqs`, from every station's pass at once) and `.../unserved`
   (those named, back on the pass), answering with the order. A served
-  ticket leaves every station's pass; the Expo's board taps it (14b2b).
+  ticket leaves every station's pass; the Expo's board taps it (14b2b), and
+  a station's own pass where the venue has no expo (Task 22, ADR-580).
 - **The done drawer** (Task 14b3, ADR-455): `GET
   /api/v1/kitchen/{station}/done`, the station's tickets put on the pass
   today and off it now (served, or past the recall window), the newest on
@@ -281,7 +291,8 @@ late reminder by the expo's minutes. It listens to the whole venue.
 | 1 to 9 | Picks the ticket in that slot on the page in view | | A ring in the ink inside its edge (ADR-450) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
-| Backspace | Recalls the newest ticket on the pass | `ticket.recalled` | With its Undo |
+| Served (the rail, or beside a ticket on the strip; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
+| Backspace | Recalls the ticket put on the pass last, the rail's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
 | Escape | Lets go of the pick | | |
 | 4 more, Oldest | Pages the board | | The next page, or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |

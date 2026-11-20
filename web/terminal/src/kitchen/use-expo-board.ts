@@ -1,17 +1,15 @@
 // The expo's board (Phase 19 Task 14b2b2, ADR-453): read again on any event in
 // the venue (an expo listens to every station), a burst at once, on a resync,
-// and every 20 seconds. A Served whose answer was lost goes out again under
-// its key while its tickets are on the pass, so a tap through a wifi blip is
-// one Served (ADR-452).
+// and every 20 seconds. Served and its Undo are use-serve.ts's, shared with a
+// station's own pass (ADR-452, ADR-580).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import type { ExpoBoardResponse, ExpoOrderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
-import { newKey } from "../register/ticket-key";
-import { tenderFailure } from "../tender/tender-logic";
 import { stillToServe } from "./expo-logic";
+import { useServe } from "./use-serve";
 
 // Its own first key: a prep station coded "expo" has ["kitchen", "expo"] (boardKey).
 export const expoKey = (station: string) => ["kitchen-expo", station] as const;
@@ -54,39 +52,14 @@ export function useExpoBoard(station: string): ExpoBoardApi {
     }, settleMs);
   });
 
-  // A Served whose answer was lost goes out again under the same key, so a tap through a wifi blip is one
-  // Served; but only while its tickets are still on the pass: once the board shows them gone it went
-  // through, and a later Served of the same tickets is a new one (ADR-452).
-  const lostKeys = useRef(new Map<string, { orderId: string; seqs: readonly number[]; key: string }>());
-  useEffect(() => {
-    for (const [slot, lost] of lostKeys.current) if (!stillToServe(query.data, lost.orderId, lost.seqs)) lostKeys.current.delete(slot);
-  }, [query.data]);
-  const post = (verb: "served" | "unserved", o: ExpoOrderResponse, seqs: readonly number[]) => {
-    const slot = `${o.order_id}|${seqs.join(",")}`;
-    // An Undo keeps no key: it is offered once, and a key kept would only be sent by a later, other Undo.
-    const sent = (verb === "served" ? lostKeys.current.get(slot)?.key : undefined) ?? newKey();
-    const reread = () => queryClient.invalidateQueries({ queryKey: key });
-    return store.api
-      .post(`/api/v1/kitchen/orders/${encodeURIComponent(o.order_id)}/${verb}`, { ticket_seqs: seqs }, { idempotencyKey: sent })
-      .then(() => {
-        if (verb === "served") lostKeys.current.delete(slot);
-        // The answer is the order, not the board: read the board again, so the card moves now.
-        return reread();
-      })
-      .catch((err: unknown) => {
-        if (verb === "served" && tenderFailure(err) === "uncertain") lostKeys.current.set(slot, { orderId: o.order_id, seqs, key: sent });
-        else if (verb === "served") lostKeys.current.delete(slot);
-        // Refused, the card was out of date (another screen moved it): read it again now.
-        void reread();
-        throw err;
-      });
-  };
+  // Served and its Undo, with a lost answer's key kept while its tickets are on the pass (use-serve.ts).
+  const served = useServe(key, query.data, stillToServe);
 
   return {
     data: query.data,
     loading: query.isPending,
     error: query.error,
-    serve: (o, seqs) => post("served", o, seqs),
-    unserve: (o, seqs) => post("unserved", o, seqs),
+    serve: (o, seqs) => served.serve(o.order_id, seqs),
+    unserve: (o, seqs) => served.unserve(o.order_id, seqs),
   };
 }
