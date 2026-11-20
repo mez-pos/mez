@@ -4,6 +4,7 @@
 // cashier could not.
 
 import { useState } from "react";
+import { allergyWords } from "../../shared/allergy";
 import type { GuestItemResponse, GuestMenuResponse, ModifierGroupResponse, Money } from "../../shared/api-types";
 import {
   belowZero,
@@ -24,6 +25,7 @@ import { focusButton } from "../../shared/ui/focus";
 import { radioGroup } from "../../shared/ui/radio-group";
 import { Qty } from "../../shared/ui/Qty";
 import { Sheet } from "../../shared/ui/Sheet";
+import { AllergyGlyph } from "./AllergyMark";
 import { MAX_QTY, groupsFor, type CartLine } from "./cart-logic";
 import { photoUrl } from "./menu-logic";
 
@@ -153,6 +155,10 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
           const on = chosen.includes(m.id);
           // A full pick-several group takes no more until one is let go.
           const blocked = !on && !one && state.full;
+          // An allergy, by its kind (ADR-445): the warning glyph and red words, chosen or not, Allergy said
+          // once; chosen, the danger tint in place of the selected ground (EG-5, ADR-583). A removal is the
+          // guest's own words, and reads as any choice.
+          const allergy = m.kind === "allergy";
           return (
             <button
               key={m.id}
@@ -161,11 +167,12 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
               aria-checked={on}
               disabled={blocked}
               onClick={() => onToggle(m.id)}
-              // Chosen as the till's choices are: an ink edge on the selected ground (ItemModal.tsx).
+              // Chosen as the till's choices are: an ink edge on the selected ground (ItemModal.tsx), an allergy's
+              // the danger tint with a red edge.
               className={cx(
-                "flex min-h-tap items-center gap-3 rounded border px-4 text-left text-base disabled:opacity-50",
+                "flex min-h-tap items-center gap-3 rounded border px-4 py-2 text-left text-base disabled:opacity-50",
                 focusButton,
-                on ? "border-accent bg-selected font-semibold" : "border-line-strong bg-raised",
+                on ? (allergy ? "border-danger bg-danger-tint font-semibold" : "border-accent bg-selected font-semibold") : "border-line-strong bg-raised",
               )}
             >
               <span
@@ -178,7 +185,10 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
               >
                 {on && <span className={cx("bg-accent-fg", one ? "size-2 rounded-round" : "size-2.5 rounded-[2px]")} />}
               </span>
-              <span className="min-w-0 flex-1">{m.name}</span>
+              <span className={cx("min-w-0 flex-1 wrap-break-word", allergy && "font-semibold text-danger")}>
+                {allergy && <AllergyGlyph className="mr-1.5 inline-block size-4 align-[-2px]" />}
+                {allergy ? allergyWords(m.name) : m.name}
+              </span>
               <span className="shrink-0 font-semibold text-fg-2">{deltaText(m.price)}</span>
             </button>
           );

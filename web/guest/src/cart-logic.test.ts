@@ -28,6 +28,7 @@ import {
   type Cart,
   type CartLine,
 } from "./cart-logic";
+import { toRequest } from "./order-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -180,6 +181,49 @@ describe("reconcile", () => {
 
   it("has no options text for a dish with no choices", () => {
     expect(reconcile([filter], menu).lines[0]?.options).toBe("");
+  });
+
+  describe("an allergy apart from the choices (EG-5, ADR-583)", () => {
+    // The flat white with an optional group of a venue's allergies, and a removal among them.
+    const withAllergies: GuestMenuResponse = {
+      ...menu,
+      items: menu.items.map((it) => (it.id === 1 ? { ...it, modifier_groups: [10, 11, 12] } : it)),
+      modifier_groups: [
+        ...menu.modifier_groups,
+        {
+          id: 12,
+          name: "Allergies",
+          min_select: 0,
+          max_select: 3,
+          modifiers: [
+            { id: 120, name: "Nut allergy", price: inr(0), is_default: false, kind: "allergy" },
+            { id: 121, name: "Peanuts", price: inr(0), is_default: false, kind: "allergy" },
+            { id: 122, name: "No sugar", price: inr(0), is_default: false, kind: "removal" },
+          ],
+        },
+      ],
+    };
+
+    it("takes an allergy out of the choices' words, and says Allergy once", () => {
+      const { lines } = reconcile([{ item_id: 1, modifier_ids: [101, 120, 121, 122], qty: 1 }], withAllergies);
+      // A removal is the guest's own words, and stays with the choices.
+      expect(lines[0]).toMatchObject({ options: "Oat, No sugar", allergies: ["Nut allergy", "Allergy: Peanuts"] });
+    });
+
+    it("has an allergy alone, and no words for the choices", () => {
+      const { lines } = reconcile([{ item_id: 1, modifier_ids: [100, 120], qty: 1 }], withAllergies);
+      expect(lines[0]).toMatchObject({ options: "Dairy", allergies: ["Nut allergy"] });
+    });
+
+    it("still sends the allergy: the order is ids and counts, whatever the cart shows", () => {
+      const { lines } = reconcile([{ item_id: 1, modifier_ids: [101, 120, 121, 122], qty: 2 }], withAllergies);
+      expect(toRequest(lines)).toEqual({ lines: [{ item_id: 1, modifier_ids: [101, 120, 121, 122], qty: 2 }] });
+    });
+
+    it("has none on a line without one", () => {
+      expect(reconcile([filter], menu).lines[0]?.allergies).toEqual([]);
+      expect(reconcile([flatWhiteOat], withAllergies).lines[0]?.allergies).toEqual([]);
+    });
   });
 
   it("uses today's price, not the one the dish was added at", () => {

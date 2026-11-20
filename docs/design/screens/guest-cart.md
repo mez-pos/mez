@@ -20,7 +20,10 @@ each, how many, and the total.
 - **A notice,** when a dish was taken out (see States).
 - **The lines, in one card** on hairlines (G4; Phase 19 Task 20b,
   ADR-492). Each: the diet mark and the dish's name in semibold; its
-  choices in words under it ("Large, Regular sugar"); the line's total, and
+  choices in words under it ("Large, Regular sugar"); an allergy not among
+  them but under them, in a chip of the danger tint with the warning glyph
+  and its words in bold, "Nut allergy", "Allergy: Peanuts" (EG-5,
+  ADR-583); the line's total, and
   beside it "· ₹100.00 each" when there is more than one; and the count with
   − and + at the right.
 - **Add more dishes,** the card's last row, with a plus, back to the menu.

@@ -652,7 +652,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   is in service (the expo station is the setting), on the rail and the
   strip, with Undo; the pass oldest first, Backspace still the last sent.
   Walked at 1366x768 and 1024x768.
-- [ ] **Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5).** Boxed
+- [x] **Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5).** Boxed
   and larger than a choice on the board, kept on the pass rail and in Done
   today; marked on the till's dialog and rail; marked in the guest's cart.
   Split in three (2026-11-20): three apps, each with its own walk; the
@@ -679,9 +679,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     words, chosen or not, the danger tint chosen, its name never cut. A
     line still being added keeps a choice's kind (`lineModifier`), so a
     default removal's tap raises its line.
-  - [ ] **23c - The guest (EG-5's allergy).** The guest's allergy choice
+  - [x] **23c - The guest (EG-5's allergy).** The guest's allergy choice
     marked in the item sheet and the cart's line, not grey text; inside the
     60 KB budget. Walked on a phone.
+    Done 2026-11-20 (ADR-583): in the dish sheet the warning glyph and red
+    words, the danger tint chosen; on the cart's line a chip of the danger
+    tint under the choices, "Nut allergy" (`AllergyMark.tsx`, an inline
+    glyph; `allergies` in `cart-logic.ts`). A removal stays the guest's own
+    words. 0.3 KB gzipped (55.1 to 55.4 of 60). Walked at 390x844 and 360.
 - [ ] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
   a denser card at 1024 and 1366 so four columns are not half empty; the
   Undo by the ticket it undoes.

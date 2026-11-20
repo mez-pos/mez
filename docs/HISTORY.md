@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 23b - An allergy nobody can miss: the till**,
+2026-11-20 (ADR-582, ET-13). On the rail's line and in Send's list a
+removal is red with a stop sign and an allergy a chip of the danger tint
+in bold capitals, "NUT ALLERGY", under the line's quiet choices; in the
+dialog each has its glyph and red words, chosen or not, and its name is
+never cut. A line still being added keeps a choice's kind, so a default
+removal's tap raises its line. Walked at 1024 and 1366.
+
 **Phase 20 Task 23a - An allergy nobody can miss: the kitchen**,
 2026-11-20 (ADR-581, EK-2; Task 23 split in three). An allergy on the
 board's cards and the expo's is a box of solid red in white capitals at

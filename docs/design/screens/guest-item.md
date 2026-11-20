@@ -32,6 +32,11 @@ sits above it (GST-6).
     the choice's name, and what it adds ("+₹40.00"), takes off ("−₹10.00")
     or nothing when it costs the same. A chosen row is the till's (an ink
     edge on the selected ground, its name in semibold, the mark in ink).
+    An allergy, by its kind, has the warning glyph and its words in red
+    semibold, chosen or not, with "Allergy:" before a name that does not
+    say it, and its name wraps whole; chosen, its row is the danger tint
+    with a red edge. A removal reads as any choice: the guest's own words
+    (EG-5, ADR-583).
 - **The foot,** which stays: how many (1 to 20), and **Add · ₹200.00**,
   the primary button, with the figure for the dish, its choices and the
   count. One line beside the count on a 360 phone, at twelve of a dish

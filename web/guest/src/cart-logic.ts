@@ -7,6 +7,7 @@
 // the phone was in a pocket is never shown as it was. Money is integer minor
 // units throughout, never a float.
 
+import { allergyWords } from "../../shared/allergy";
 import type { GuestItemResponse, GuestMenuResponse, LineModifier, Money } from "../../shared/api-types";
 import { belowZero, firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
 
@@ -118,8 +119,13 @@ export interface PricedLine {
   readonly key: string;
   readonly item: GuestItemResponse;
   readonly modifiers: readonly LineModifier[];
-  /** The choices in words, "Oat, Extra shot", or empty. */
+  /** The choices in words, "Oat, Extra shot", or empty. Not all of them: an allergy is in `allergies`, and a screen that prints a line's choices prints those too. */
   readonly options: string;
+  /**
+   * The guest's allergies on this dish, each in its own red chip under the words (EG-5, ADR-583), Allergy said
+   * once: "Nut allergy", "Allergy: Peanuts". By the choice's kind, never its words (ADR-445).
+   */
+  readonly allergies: readonly string[];
   readonly qty: number;
   readonly unit: Money;
   readonly total: Money;
@@ -169,7 +175,11 @@ function price(look: MenuLookup, line: CartLine): PricedLine | null {
     key: lineKey(line),
     item,
     modifiers,
-    options: modifiers.map((m) => m.name).join(", "),
+    options: modifiers
+      .filter((m) => m.kind !== "allergy")
+      .map((m) => m.name)
+      .join(", "),
+    allergies: modifiers.filter((m) => m.kind === "allergy").map((m) => allergyWords(m.name)),
     qty: line.qty,
     unit,
     total: { currency: unit.currency, minor: unit.minor * line.qty },

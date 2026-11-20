@@ -63,22 +63,19 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 23b - An allergy nobody can miss: the till**,
-2026-11-20 (ADR-582, ET-13). On the rail's line and in Send's list a
-removal is red with a stop sign and an allergy a chip of the danger tint
-in bold capitals, "NUT ALLERGY", under the line's quiet choices; in the
-dialog each has its glyph and red words, chosen or not, and its name is
-never cut. A line still being added keeps a choice's kind, so a default
-removal's tap raises its line. Walked at 1024 and 1366. Before it,
-**Task 23a**, the kitchen (ADR-581), now in `HISTORY.md`.
+**Phase 20 Task 23c - An allergy nobody can miss: the guest**,
+2026-11-20 (ADR-583, EG-5's allergy; Task 23 done). The guest's dish
+sheet marks an allergy with the warning glyph and red words, the danger
+tint once chosen; the cart's line puts it in a chip of the danger tint
+under the choices, "Nut allergy". A removal stays the guest's own words.
+0.3 KB gzipped (55.4 of 60). Walked on a phone at 390 and 360. Before it,
+**Task 23b**, the till (ADR-582), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 23c - An allergy nobody can miss: the guest (EG-5's
-allergy)**: the guest's allergy choice marked in the item sheet and the
-cart's line, not grey text, by its kind (`allergyWords` and `choiceParts`
-in `web/shared/allergy.ts`), inside the 60 KB budget; walked on a phone.
-**Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 24 - A rush on the board (EK-3, EK-4)**: a step back one
+page; a denser card at 1024 and 1366 so four columns are not half empty;
+the Undo by the ticket it undoes. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

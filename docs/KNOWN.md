@@ -127,8 +127,14 @@
     past bill in Bills, the floor's table, the waiter's table list, Pay's
     summary, the invoice preview, a split's parts) show them as quiet text
     still, the waiter's list the likeliest to be read aloud; the dialog's
-    Add to order always makes a new line (ADR-574). The guest's cart
-    (EG-5, 23c) still shows an allergy as any choice.
+    Add to order always makes a new line (ADR-574). EG-5's allergy is
+    mended (Task 23c, ADR-583): the guest's dish sheet marks an allergy
+    with the warning glyph in red, and the cart's line puts it in a red
+    chip under the choices. **Left**: once placed, the guest's order, bill
+    and receipt show it among the choices' grey words, the server sending
+    them names alone; the rest of EG-5 (a cart line's choices cannot be
+    changed, a line taken out has no undo, the words before the cafe
+    opens) has no task yet.
     EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest

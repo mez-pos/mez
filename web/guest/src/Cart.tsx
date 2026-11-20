@@ -8,6 +8,7 @@ import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { DietMark } from "../../shared/ui/DietMark";
 import { Qty } from "../../shared/ui/Qty";
+import { AllergyChips } from "./AllergyMark";
 import { BackButton } from "./BackButton";
 import { MAX_QTY, itemsText, tapPlaces, totalNote } from "./cart-logic";
 import { Notice } from "./Notice";
@@ -99,6 +100,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
                         <h2 className="text-base leading-snug font-semibold">{line.item.name}</h2>
                       </div>
                       {line.options && <p className="mt-0.5 text-sm text-fg-2">{line.options}</p>}
+                      {/* An allergy is not quiet words among the choices: it is the one the guest checks the venue has (EG-5, ADR-583). */}
+                      <AllergyChips allergies={line.allergies} />
                       <p className="mt-1 text-base font-semibold">
                         {formatMoney(line.total)}
                         {line.qty > 1 && <span className="text-sm font-normal text-fg-3"> · {formatMoney(line.unit)} each</span>}
