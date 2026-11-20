@@ -23,7 +23,19 @@ import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { clockText } from "../../../shared/venue-text";
-import { allVoided, cardTone, latePercent, sourceParts, stateParts, stateWord, timerTone, whereParts, whereText, type CardTone } from "./kitchen-logic";
+import {
+  allVoided,
+  cardTone,
+  hasAllergy,
+  latePercent,
+  sourceParts,
+  stateParts,
+  stateWord,
+  timerTone,
+  whereParts,
+  whereText,
+  type CardTone,
+} from "./kitchen-logic";
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
@@ -163,7 +175,7 @@ export const TicketCard = memo(function TicketCard({
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.

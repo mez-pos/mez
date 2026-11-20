@@ -657,12 +657,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   today; marked on the till's dialog and rail; marked in the guest's cart.
   Split in three (2026-11-20): three apps, each with its own walk; the
   kitchen first, where a missed allergy is served.
-  - [ ] **23a - The kitchen (EK-2).** An allergy on a station's card and
+  - [x] **23a - The kitchen (EK-2).** An allergy on a station's card and
     the expo's in a box of its own, larger than a choice and apart from a
     LATE card's red; named on the pass rail (and its strip) and in Done
     today, which show none now (`card-parts.tsx`, `PassRail.tsx`,
     `DoneDrawer.tsx`, `kitchen-logic.ts`). Walked at 1024, 1366 and 1920,
     a LATE card among them.
+    Done 2026-11-20 (ADR-581): a box of solid red in white capitals at the
+    dish's size, a band under its dish; "NUT ALLERGY · Masala Dosa" on the
+    pass and in Done today, ALLERGY on the strip; "Allergy:" before a name
+    that does not say it (`web/shared/allergy.ts`, for 23b and 23c).
   - [ ] **23b - The till (ET-13).** An allergy choice marked in the item
     dialog (`ItemModal.tsx`), on the rail's line (`RailLines.tsx`) and in
     Send's list (`ConfirmSend.tsx`), by the choice's kind, never its

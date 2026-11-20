@@ -88,7 +88,9 @@ type gets smaller.
   width (300px at 1366, 380 at 1920) beside the board: "On the pass" and the
   count in green, then a card for each: where it goes (the daily number
   large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
-  ("2× Cappuccino · 1× Masala chai"), and **Recall**, 48px, one tap, with
+  ("2× Cappuccino · 1× Masala chai"), each dish with an allergy in the
+  allergy's box at the pass's size, "NUT ALLERGY · Masala Dosa" (ADR-581),
+  and **Recall**, 48px, one tap, with
   Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap).
   **Where the venue has no expo station in service** (Task 22, ADR-580),
   **Served** comes first beside it, the screen's primary, the two sharing
@@ -100,7 +102,8 @@ type gets smaller.
   empty. Under it **Coming next**, then the board's pages. **Under 1280px a
   strip** above the foot, drawn when something is on the pass or the board
   has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
-  2m", that recalls it in one tap, with Undo after, and where no expo serves
+  2m" (with a red **ALLERGY** mark before the time when a dish carries one,
+  ADR-581), that recalls it in one tap, with Undo after, and where no expo serves
   **Served** beside it (4px off, 12px to the next ticket), scrolling sideways rather than hide
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
@@ -167,11 +170,15 @@ of padding at its sides:
   quantity at `text-kitchen`, bold, in the card's colour, and the name at
   `text-kitchen`, semibold; plain choices under them on one line at
   `text-xl` in the second ink, "Extra chutney, Ghee"; then each **removal**
-  and **allergy** on a line of its own, in red with a glyph (a stop sign for
-  a removal, "No onion"; a warning triangle and capitals in bold for an
-  allergy, "NUT ALLERGY"), from the modifier's kind and never its words, and
-  said to a screen reader as "Removal:" and "Allergy:" (Task 13b1,
-  ADR-445; on a voided line they go grey with it); each of a line's notes in
+  on a line of its own, in red with a stop sign, "No onion", said to a
+  screen reader as "Removal:" (Task 13b1, ADR-445); and each **allergy** in
+  a **box of solid red** (Task 23a, ADR-581): white words in bold capitals
+  at the dish's size with a warning triangle, starting under the quantity,
+  a band across the card under its dish, "NUT ALLERGY" on one line at 1366
+  (a longer name takes two, never smaller type); a name that does not say
+  allergy shows "ALLERGY: PEANUTS". Both by the modifier's kind and never
+  its words; on a voided line they go grey with it, the allergy out of its
+  box. The card's name to a screen reader ends ", allergy". Each of a line's notes in
   a **Note:** box, so a note differs from a choice by more than its colour.
   A line voided after it was sent has its quantity and name struck through
   and a chip that is not, **VOID** and why in a cook's words, "VOID ·
@@ -299,7 +306,7 @@ late reminder by the expo's minutes. It listens to the whole venue.
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
-| Done today | Opens the done drawer (ADR-455) | | The station's tickets off the pass today, newest first: "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo) |
+| Done today | Opens the done drawer (ADR-455) | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo) |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 

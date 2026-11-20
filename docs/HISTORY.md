@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 22 - The pass without an expo**, 2026-11-20 (ADR-580,
+EK-1). Where the venue has no expo station in service, each ticket on a
+station's pass has Served beside Recall, with Undo, on the rail and the
+strip; with an expo, the expo serves. The pass lists the oldest first, and
+Backspace still brings back the last sent. Walked at 1366x768 and
+1024x768.
+
 **Phase 20 Task 21b - A phone's table asks for its covers**, 2026-11-20
 (ADR-579, EC-11; Task 21 is done, ADR-578 and ADR-579). Accepting a
 guest's request that opens a table asks "How many are sitting down?",

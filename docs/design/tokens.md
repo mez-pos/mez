@@ -146,10 +146,12 @@ The old `accent` chip tone (Late in terracotta) retires: Late is
 Reserved purple retires; nothing used it.
 
 The destructive button is `danger` ink on its tint, hover `#F7DDD6`, edge
-`#EBC9C0`, and is always confirmed. A solid red fill is for one thing: the
-last step of a destructive confirmation (`danger-fill`, `#A63A26`, with
-`danger-fg` white text, 6.5:1, on both surfaces: `accent-fg` is ink at
-night and must never sit on red).
+`#EBC9C0`, and is always confirmed. A solid red fill is for two things: the
+last step of a destructive confirmation, and an allergy on the kitchen's
+tickets, the one mark on the board that can harm a guest (Phase 20 Task
+23a, ADR-581) (`danger-fill`, `#A63A26`, with `danger-fg` white text,
+6.5:1, on both surfaces: `accent-fg` is ink at night and must never sit on
+red).
 
 **Tables' six states** (Task 11) each take a fill and a word, so the floor
 reads from across the room: Free `success` tint, Seated `info` tint,

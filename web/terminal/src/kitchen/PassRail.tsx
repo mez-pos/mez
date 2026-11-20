@@ -22,7 +22,8 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { ticketId } from "./board-prefs";
-import { agoText, allVoided, passLines, whereParts, whereText } from "./kitchen-logic";
+import { AllergyMark, PassAllergies } from "./card-parts";
+import { agoText, allVoided, hasAllergy, passLines, whereParts, whereText } from "./kitchen-logic";
 
 /** "Ready 2m": it counts in minutes, so it looks every fifteen seconds. */
 function ReadyFor({ readyAt, className }: { readyAt: string | undefined; className?: string }) {
@@ -118,7 +119,7 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall, o
   const serve = voided ? null : onServe;
   return (
     <article
-      aria-label={`${whereText(t)}, ${voided ? "voided" : "ready"}`}
+      aria-label={`${whereText(t)}, ${voided ? "voided" : "ready"}${hasAllergy(t) ? ", allergy" : ""}`}
       className={cx("rounded-card border bg-raised p-3 short:p-2.5", voided ? "border-chip-danger-border" : "border-chip-success-border")}
     >
       <div className="flex flex-wrap items-baseline gap-x-2">
@@ -130,6 +131,8 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall, o
         <ReadyFor readyAt={t.ready_at} className="text-lg" />
       </div>
       <p className="mt-1 text-lg leading-snug text-fg-2">{voided ? "Voided: nothing to run." : passLines(t)}</p>
+      {/* An allergy is kept on the pass, with its dish (EK-2, ADR-581). */}
+      <PassAllergies ticket={t} className="mt-1.5" />
       {(onRecall || serve) && (
         <div className="mt-2.5 flex gap-2 short:mt-2">
           {serve && (
@@ -213,6 +216,7 @@ const PassChip = memo(function PassChip({ ticket: t, busy, disabled, onRecall, o
       {/* Said aloud first, as the button's name; the eye has the hand's place already. */}
       {onRecall && !recalling && <span className="sr-only">{voided ? "Clear " : "Recall "}</span>}
       <span className="font-title text-lg">{where}</span>
+      {hasAllergy(t) && <AllergyMark />}
       {recalling ? (
         <span className="text-base">{voided ? "Clearing" : "Recalling"}</span>
       ) : voided ? (

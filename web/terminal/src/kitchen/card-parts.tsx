@@ -1,15 +1,16 @@
 // The parts of a kitchen card a station's ticket (TicketCard) and the expo's
-// order (ExpoCard, ADR-453) both draw: a dish, its choices, a note, VOID, and
-// the timer that ticks by itself.
+// order (ExpoCard, ADR-453) both draw: a dish, its choices, an allergy in its
+// box (EK-2, ADR-581), a note, VOID, and the timer that ticks by itself.
 
 import { BanIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { allergyWords } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { figures } from "./card-styles";
-import { choiceParts, timerText, voidWords, type ChoiceAlert } from "./kitchen-logic";
+import { choiceParts, passAllergies, timerText, voidWords, type ChoiceAlert } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {
@@ -99,32 +100,103 @@ export function Timer({ sentAt, className }: { sentAt: string; className: string
 }
 
 // A removal and an allergy, as the kitchen must not miss them (ADR-445): red, with a glyph and, for a
-// screen reader, the word, so "Onion" set as a removal still reads as one.
+// screen reader, the word, so "Onion" set as a removal still reads as one. An allergy to make is boxed
+// (AllergyBox); this is its look on a voided line, and an allergy's words say Allergy already.
 const alertLook: Readonly<Record<ChoiceAlert["kind"], { Icon: typeof BanIcon; said: string; text: string }>> = {
-  removal: { Icon: BanIcon, said: "Removal:", text: "font-semibold" },
-  allergy: { Icon: TriangleAlertIcon, said: "Allergy:", text: "font-bold uppercase" },
+  removal: { Icon: BanIcon, said: "Removal: ", text: "font-semibold" },
+  allergy: { Icon: TriangleAlertIcon, said: "", text: "font-bold uppercase" },
 };
 
-/** A line's choices: the plain ones on one line, each removal or allergy on its own, red with its glyph. */
+/** A line's choices: the plain ones on one line, each removal on its own, red with its glyph, and each allergy boxed. */
 export function Choices({ modifiers, voided }: { modifiers: KitchenTicketResponse["lines"][number]["modifiers"]; voided: boolean }) {
   const { plain, alerts } = choiceParts(modifiers);
   return (
     <>
       {plain && <span className="block text-xl font-normal leading-[1.2] text-fg-2">{plain}</span>}
       {alerts.map((a, i) => {
+        const words = a.kind === "allergy" ? allergyWords(a.name) : a.name;
+        if (a.kind === "allergy" && !voided) return <AllergyBox key={i} words={words} />;
         const look = alertLook[a.kind];
         return (
-          // A voided line is not made: its alerts go quiet with it.
+          // A voided line is not made: its alerts go quiet with it, the allergy out of its box.
           <span key={i} className={cx("flex items-start gap-1.5 text-xl leading-[1.2]", look.text, voided ? "text-fg-muted" : "text-danger")}>
             <look.Icon aria-hidden="true" size={20} strokeWidth={stroke.bold} className="mt-0.5 shrink-0" />
             <span>
-              <span className="sr-only">{look.said} </span>
-              {a.name}
+              {look.said && <span className="sr-only">{look.said}</span>}
+              {words}
             </span>
           </span>
         );
       })}
     </>
+  );
+}
+
+interface AllergyBoxProps {
+  /** Its words, Allergy said once (allergyWords). */
+  words: string;
+  /** On the pass and in Done today, the dish it is on, after it and not in capitals. */
+  dish?: string;
+  /** A card's, at the dish's size; or the pass's and Done today's, at their lines' size. */
+  size?: "card" | "pass";
+  className?: string;
+}
+
+/**
+ * An allergy, boxed (EK-2, ADR-581): the one solid red on a card, its words white in capitals with the warning
+ * glyph, at the dish's own size. A LATE card's band, edge, chip, timer and quantity are red too, each a tint, a
+ * rule or a word: a block of solid red is none of them, and reads as the allergy from across the pass. A
+ * note's box is mustard and starts with Note:, so the two never read as one.
+ */
+export function AllergyBox({ words, dish, size = "card", className }: AllergyBoxProps) {
+  const card = size === "card";
+  return (
+    <span
+      className={cx(
+        "flex items-start gap-2 rounded-tight bg-danger-fill px-2 font-bold uppercase text-danger-fg",
+        // On a card it starts under the quantity, not the dish's name: a band across the card under its own
+        // dish, louder, and wider by the quantity's 24px and the gap, so "NUT ALLERGY" holds one line on 1366's
+        // 241px card. A longer name, "ALLERGY: PEANUTS", takes two at the dish's size: never smaller type.
+        card ? "my-1 -ml-8 py-1 text-kitchen leading-[1.15]" : "py-0.5 text-lg leading-snug",
+        className,
+      )}
+    >
+      <TriangleAlertIcon aria-hidden="true" size={card ? 24 : 20} strokeWidth={stroke.bold} className="mt-[0.1em] shrink-0" />
+      <span className="min-w-0 wrap-break-word">
+        {words}
+        {dish && <span className="font-semibold normal-case"> · {dish}</span>}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The allergies of a ticket on the pass and in Done today (EK-2, ADR-581), each boxed with the dish it is on,
+ * "NUT ALLERGY · Masala Dosa": the plate a runner must not hand to the wrong guest. Nothing when none.
+ */
+export function PassAllergies({ ticket, className }: { ticket: Pick<KitchenTicketResponse, "lines">; className?: string }) {
+  const dishes = passAllergies(ticket);
+  if (dishes.length === 0) return null;
+  return (
+    <span className={cx("grid gap-1", className)}>
+      {dishes.map((d, i) => (
+        <AllergyBox key={i} size="pass" words={d.allergies.join(", ")} dish={d.dish} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The strip's short mark for a ticket with an allergy (ADR-581): the box's red and glyph, and the one word. Heard
+ * in the ticket's button as "with an allergy", so the button is not heard as recalling one.
+ */
+export function AllergyMark() {
+  return (
+    <span className="flex shrink-0 items-center gap-1 rounded-tight bg-danger-fill px-1.5 text-sm font-bold uppercase leading-snug text-danger-fg">
+      <TriangleAlertIcon aria-hidden="true" size={14} strokeWidth={stroke.bold} />
+      <span className="sr-only">with an </span>
+      Allergy
+    </span>
   );
 }
 

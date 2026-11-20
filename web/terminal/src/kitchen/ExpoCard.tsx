@@ -18,7 +18,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
 import { action, chipShape, figures } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
-import { sourceParts, whereParts, whereText } from "./kitchen-logic";
+import { hasAllergy, sourceParts, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
@@ -83,7 +83,7 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
       className={cx("box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2 pb-2 pt-10 shadow-rest", look.card)}
     >

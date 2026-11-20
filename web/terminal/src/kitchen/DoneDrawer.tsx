@@ -15,8 +15,9 @@ import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { ticketId } from "./board-prefs";
+import { PassAllergies } from "./card-parts";
 import { doneWhen, recallable } from "./done-logic";
-import { passLines, readFailure, tapHeld, whereParts, whereText } from "./kitchen-logic";
+import { hasAllergy, passLines, readFailure, tapHeld, whereParts, whereText } from "./kitchen-logic";
 
 const doneKey = (station: string) => ["kitchen-done", station] as const;
 
@@ -83,12 +84,17 @@ export function DoneDrawer({ open, onClose, station, busy, disabled, onRecall }:
             const where = whereParts(t);
             return (
               <li key={id}>
-                <article aria-label={`${whereText(t)}, ${doneWhen(t, serves).toLowerCase()}`} className="rounded-card border border-line bg-raised p-3">
+                <article
+                  aria-label={`${whereText(t)}, ${doneWhen(t, serves).toLowerCase()}${hasAllergy(t) ? ", allergy" : ""}`}
+                  className="rounded-card border border-line bg-raised p-3"
+                >
                   <h3 className="font-title text-title leading-tight">
                     {where.lead && <span className="text-lg text-fg-2">{where.lead} · </span>}
                     {where.main}
                   </h3>
                   <p className="mt-1 text-lg leading-snug text-fg-2">{passLines(t)}</p>
+                  {/* Asked at nine whether table 4's dosa went, the allergy is part of the answer (EK-2, ADR-581). */}
+                  <PassAllergies ticket={t} className="mt-1.5" />
                   <p className={cx("mt-1 text-base font-semibold", t.served_at ? "text-fg-3" : "text-success")}>{doneWhen(t, serves)}</p>
                   {onRecall && recallable(t) && (
                     <button

@@ -118,7 +118,11 @@
     22, ADR-580): where the venue has no expo station, a station's pass has
     Served beside Recall, and the pass lists the oldest first. **Left**: a
     venue with an expo station and no screen on it has Recall alone; no
-    key serves (EK-6, Task 25). EG-1: guest search looks
+    key serves (EK-6, Task 25). EK-2 is mended (Task 23a, ADR-581): an
+    allergy is a box of solid red on the board's cards and the expo's,
+    and is kept on the pass, its strip and Done today; the till (ET-13,
+    23b) and the guest's cart (EG-5, 23c) still show it as any choice.
+    EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.

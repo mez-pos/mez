@@ -9,6 +9,8 @@ import {
   boardPaging,
   lastToPass,
   moreText,
+  hasAllergy,
+  passAllergies,
   passLines,
   stageOf,
   holdsTickets,
@@ -485,6 +487,48 @@ describe("the pass (Phase 19 Task 12a)", () => {
       ],
     });
     expect(passLines(t)).toBe("1× Avocado toast · 2× Egg bhurji toast");
+  });
+
+  it("names each dish that carries an allergy, so the plate goes to the right guest (EK-2)", () => {
+    const nut = { name: "Nut allergy", kind: "allergy" as const };
+    const t = ticket({
+      status: "ready",
+      lines: [
+        {
+          id: 1,
+          name: "Masala Dosa",
+          qty: 1,
+          course: 0,
+          status: "active",
+          modifiers: [{ name: "Hot" }, nut, { name: "No onion", kind: "removal" }],
+          notes: [],
+          done: false,
+        },
+        { id: 2, name: "Idli Vada", qty: 2, course: 0, status: "active", modifiers: [{ name: "Medium" }], notes: [], done: false },
+        // Set as an allergy and named for the food: the board says Allergy before it.
+        { id: 3, name: "Upma", qty: 1, course: 0, status: "active", modifiers: [nut, { name: "Peanuts", kind: "allergy" }], notes: [], done: false },
+        // Voided: not made, so not run.
+        { id: 4, name: "Pongal", qty: 1, course: 0, status: "voided", modifiers: [nut], notes: [], done: false },
+      ],
+    });
+    expect(passAllergies(t)).toEqual([
+      { dish: "Masala Dosa", allergies: ["Nut allergy"] },
+      { dish: "Upma", allergies: ["Nut allergy", "Allergy: Peanuts"] },
+    ]);
+    expect(passAllergies(ticket({ lines: [] }))).toEqual([]);
+    // The same allergy twice on one dish (two groups offer it) is said once.
+    const twice = ticket({
+      lines: [
+        { id: 1, name: "Upma", qty: 1, course: 0, status: "active", modifiers: [nut, { name: "NUT ALLERGY ", kind: "allergy" }], notes: [], done: false },
+      ],
+    });
+    expect(passAllergies(twice)).toEqual([{ dish: "Upma", allergies: ["Nut allergy"] }]);
+    // Whether any dish to run carries one: the strip's mark and the cards' names.
+    expect(hasAllergy(t)).toBe(true);
+    expect(hasAllergy(ticket({ lines: [{ id: 4, name: "Pongal", qty: 1, course: 0, status: "voided", modifiers: [nut], notes: [], done: false }] }))).toBe(
+      false,
+    );
+    expect(hasAllergy(ticket({ lines: [] }))).toBe(false);
   });
 });
 

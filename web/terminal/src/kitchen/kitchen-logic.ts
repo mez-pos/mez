@@ -5,6 +5,7 @@
 
 import { ApiError } from "../../../shared/api";
 import type { KitchenBoardResponse, KitchenComingResponse, KitchenModifierResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
+import { allergyWords } from "../../../shared/allergy";
 import { orderNumberText } from "../../../shared/order-number";
 
 /** A ticket's timer: calm, then waiting from the station's warn time, then late from its late time. */
@@ -214,6 +215,32 @@ export function passLines(t: Pick<KitchenTicketResponse, "lines">): string {
     .filter((l) => l.status !== "voided")
     .map((l) => `${l.qty}× ${l.name}`)
     .join(" · ");
+}
+
+/** A dish on the pass that carries an allergy, and the allergies' words (EK-2, ADR-581). */
+export interface PassAllergy {
+  readonly dish: string;
+  readonly allergies: readonly string[];
+}
+
+/**
+ * The dishes on a ticket that carry an allergy, for the pass and Done today (EK-2, ADR-581): the plate a
+ * runner must not hand to the wrong guest. A voided dish is not made, and is not run. One allergy offered by
+ * two groups is said once.
+ */
+export function passAllergies(t: Pick<KitchenTicketResponse, "lines">): PassAllergy[] {
+  return t.lines
+    .filter((l) => l.status !== "voided")
+    .map((l) => {
+      const words = l.modifiers.filter((m) => m.kind === "allergy").map((m) => allergyWords(m.name));
+      return { dish: l.name, allergies: words.filter((w, i) => words.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === i) };
+    })
+    .filter((a) => a.allergies.length > 0);
+}
+
+/** Whether a dish to run on the ticket carries an allergy: the strip's mark, and each card's name to a screen reader. */
+export function hasAllergy(t: Pick<KitchenTicketResponse, "lines">): boolean {
+  return t.lines.some((l) => l.status !== "voided" && l.modifiers.some((m) => m.kind === "allergy"));
 }
 
 /** How far a ticket is towards late, 0 to 100: the bar under a ticket being made. */
