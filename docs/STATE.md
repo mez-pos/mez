@@ -73,9 +73,10 @@ under the choices, "Nut allergy". A removal stays the guest's own words.
 
 ## Next task
 
-**Phase 20 Task 24 - A rush on the board (EK-3, EK-4)**: a step back one
-page; a denser card at 1024 and 1366 so four columns are not half empty;
-the Undo by the ticket it undoes. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 24a - A rush on the board: a step back one page (EK-3)**:
+from the third page on, a step back one page beside Oldest, on the rail
+and the strip, a station's board and the expo's; Task 24 is split in three
+(24b the denser card, 24c the Undo by its ticket). **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

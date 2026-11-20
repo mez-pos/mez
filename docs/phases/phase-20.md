@@ -690,6 +690,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
   a denser card at 1024 and 1366 so four columns are not half empty; the
   Undo by the ticket it undoes.
+  Split in three (2026-11-20): three changes to the board, each with its
+  own walk in a rush; the step back first, the smallest, then the card,
+  then the Undo.
+  - [ ] **24a - A step back one page (EK-3).** From the third page on, a
+    step back one page beside Oldest (`BoardPager` in `TicketFlow.tsx`), on
+    the rail and the strip, a station's board and the expo's alike. Walked
+    in a rush of about 21 tickets at 1024, 1366 and 1920.
+  - [ ] **24b - A denser card (EK-3).** A three-line ticket with two
+    choices two to a column at 1024 (about 277px of a 566px board) and at
+    1366 (about 321px of 654, a dish's name on two lines), the dish's size
+    kept (tokens.md); the fit table in `kitchen-display.md` measured again.
+    Walked at 1024, 1366 and 1920.
+  - [ ] **24c - Undo by its ticket (EK-4).** A move's Undo where its ticket
+    went: on its pass card or strip button after Ready, on its card after a
+    recall; the toast kept where there is no place on screen (Served).
+    Walked at 1024 and 1366.
 - [ ] **Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17).** The
   course's name on paper; a table move flagged CHANGED at once and printed
   as a slip; a late mark on a ticket printed after an outage and REPEAT on
