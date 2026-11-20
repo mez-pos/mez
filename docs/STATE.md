@@ -73,10 +73,9 @@ Backspace still brings back the last sent. Walked at 1366x768 and
 
 ## Next task
 
-**Phase 20 Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5)**:
-boxed and larger than a choice on the board, kept on the pass rail and in
-Done today; marked on the till's dialog and rail; marked in the guest's
-cart. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 23a - An allergy nobody can miss: the kitchen (EK-2)**:
+Task 23 split in three (the kitchen, the till, the guest); 23a boxes an
+allergy on the board's cards and names it on the pass and in Done today. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

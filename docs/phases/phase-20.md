@@ -655,6 +655,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 23 - An allergy nobody can miss (EK-2, ET-13, EG-5).** Boxed
   and larger than a choice on the board, kept on the pass rail and in Done
   today; marked on the till's dialog and rail; marked in the guest's cart.
+  Split in three (2026-11-20): three apps, each with its own walk; the
+  kitchen first, where a missed allergy is served.
+  - [ ] **23a - The kitchen (EK-2).** An allergy on a station's card and
+    the expo's in a box of its own, larger than a choice and apart from a
+    LATE card's red; named on the pass rail (and its strip) and in Done
+    today, which show none now (`card-parts.tsx`, `PassRail.tsx`,
+    `DoneDrawer.tsx`, `kitchen-logic.ts`). Walked at 1024, 1366 and 1920,
+    a LATE card among them.
+  - [ ] **23b - The till (ET-13).** An allergy choice marked in the item
+    dialog (`ItemModal.tsx`), on the rail's line (`RailLines.tsx`) and in
+    Send's list (`ConfirmSend.tsx`), by the choice's kind, never its
+    words; a removal marked as the kitchen marks it. Walked at 1024 and
+    1366.
+  - [ ] **23c - The guest (EG-5's allergy).** The guest's allergy choice
+    marked in the item sheet and the cart's line, not grey text; inside the
+    60 KB budget. Walked on a phone.
 - [ ] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
   a denser card at 1024 and 1366 so four columns are not half empty; the
   Undo by the ticket it undoes.
