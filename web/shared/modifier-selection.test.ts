@@ -146,6 +146,27 @@ describe("toModifiers and unitPrice", () => {
     expect(mods.map((m) => m.name)).toEqual(["Oat", "Shot", "Vanilla"]);
     expect(unitPrice(inr(21000), mods)).toEqual(inr(31500));
   });
+
+  it("carries a removal's and an allergy's kind, as the server rings it, and no kind for a plain choice (ET-13)", () => {
+    const leaveOut: ModifierGroupResponse = {
+      id: 3,
+      name: "Leave out",
+      min_select: 0,
+      max_select: 3,
+      modifiers: [
+        { id: 30, name: "No onion", price: inr(0), is_default: false, kind: "removal" },
+        { id: 31, name: "Nut allergy", price: inr(0), is_default: false, kind: "allergy" },
+      ],
+    };
+    let s = initialSelection([milk, leaveOut]);
+    s = toggle(s, leaveOut, 30);
+    s = toggle(s, leaveOut, 31);
+    expect(toModifiers([milk, leaveOut], s)).toEqual([
+      { modifier_id: 10, name: "Dairy", price: inr(0) },
+      { modifier_id: 30, name: "No onion", price: inr(0), kind: "removal" },
+      { modifier_id: 31, name: "Nut allergy", price: inr(0), kind: "allergy" },
+    ]);
+  });
 });
 
 describe("sameModifiers", () => {

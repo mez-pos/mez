@@ -4,13 +4,13 @@
 
 import { BanIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { allergyWords } from "../../../shared/allergy";
+import { allergyWords, choiceParts, type ChoiceAlert } from "../../../shared/allergy";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { useClock } from "../../../shared/use-clock";
 import { figures } from "./card-styles";
-import { choiceParts, passAllergies, timerText, voidWords, type ChoiceAlert } from "./kitchen-logic";
+import { passAllergies, timerText, voidWords } from "./kitchen-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 export interface DishProps {

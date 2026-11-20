@@ -3,7 +3,7 @@
 // A group's bounds are min_select and max_select from the menu; the domain
 // takes the result as the line's modifiers, in group then menu order.
 
-import type { LineModifier, Money, ModifierGroupResponse } from "./api-types";
+import type { LineModifier, Money, ModifierGroupResponse, ModifierResponse } from "./api-types";
 
 /** Chosen modifier ids per group id, each list in the menu's order. */
 export type Selection = ReadonlyMap<number, readonly number[]>;
@@ -78,11 +78,21 @@ export function firstUnmet(groups: readonly ModifierGroupResponse[], selection: 
   return groups.find((g) => !groupState(g, selection).satisfied) ?? null;
 }
 
+/**
+ * A menu's choice as a line holds it: a removal's or an allergy's kind kept, as the server rings it (ADR-445),
+ * so a line still being added is marked as the one it becomes, and is the same line to raise (ADR-574). A
+ * plain choice has no kind on a line. The server rings the choice again from the menu by its id: the kind
+ * here is the till's to show (ET-13, ADR-582).
+ */
+export function lineModifier(m: ModifierResponse): LineModifier {
+  return { modifier_id: m.id, name: m.name, price: m.price, ...(m.kind === "removal" || m.kind === "allergy" ? { kind: m.kind } : {}) };
+}
+
 /** The line's modifiers, in group order and then menu order. */
 export function toModifiers(groups: readonly ModifierGroupResponse[], selection: Selection): LineModifier[] {
   return groups.flatMap((g) => {
     const chosen = new Set(selection.get(g.id) ?? []);
-    return g.modifiers.filter((m) => chosen.has(m.id)).map((m) => ({ modifier_id: m.id, name: m.name, price: m.price }));
+    return g.modifiers.filter((m) => chosen.has(m.id)).map(lineModifier);
   });
 }
 

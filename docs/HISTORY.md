@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 23a - An allergy nobody can miss: the kitchen**,
+2026-11-20 (ADR-581, EK-2; Task 23 split in three). An allergy on the
+board's cards and the expo's is a box of solid red in white capitals at
+the dish's size, and is kept on the pass, its strip and Done today; a name
+that does not say allergy is shown "Allergy: Peanuts". Walked at 1024,
+1366 and 1920.
+
 **Phase 20 Task 22 - The pass without an expo**, 2026-11-20 (ADR-580,
 EK-1). Where the venue has no expo station in service, each ticket on a
 station's pass has Served beside Recall, with Undo, on the rail and the

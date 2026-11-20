@@ -19,7 +19,6 @@ import {
   cardTone,
   lineFailure,
   voidWords,
-  choiceParts,
   latePercent,
   moveFailure,
   msToNextTone,
@@ -195,22 +194,6 @@ describe("the board", () => {
     // A guest's phone sent it, so no one; and nothing at all for a table with no covers.
     expect(sourceParts(ticket({ table: "T4", table_id: 4, channel: "qr_table" }))).toEqual({ what: "From a phone · 2 guests", by: null });
     expect(sourceParts(ticket({ table: "T4", table_id: 4, covers: 0, sent_by: "" }))).toEqual({ what: "", by: null });
-  });
-
-  it("draws a line's plain choices together and each removal or allergy apart (ADR-445)", () => {
-    expect(choiceParts([])).toEqual({ plain: "", alerts: [] });
-    expect(choiceParts([{ name: "Extra chutney" }, { name: "Ghee", kind: "choice" }])).toEqual({ plain: "Extra chutney, Ghee", alerts: [] });
-    expect(choiceParts([{ name: "Extra chutney" }, { name: "No onion", kind: "removal" }, { name: "Ghee" }, { name: "Nut allergy", kind: "allergy" }])).toEqual(
-      {
-        plain: "Extra chutney, Ghee",
-        alerts: [
-          { name: "No onion", kind: "removal" },
-          { name: "Nut allergy", kind: "allergy" },
-        ],
-      },
-    );
-    // By its kind, never its words: a choice called "No onion" is a plain choice.
-    expect(choiceParts([{ name: "No onion" }]).alerts).toEqual([]);
   });
 
   it("says a dish's done that did not take, naming the dish and where it goes (ADR-449)", () => {

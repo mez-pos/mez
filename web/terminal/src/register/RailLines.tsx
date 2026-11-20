@@ -18,12 +18,14 @@
 
 import { PercentIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { choiceParts } from "../../../shared/allergy";
 import type { LineResponse, Money as Amount, NoteResponse, OrderResponse } from "../../../shared/api-types";
 import { formatMoney } from "../../../shared/money";
 import { Button, buttonClass, Money, Qty, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { humanise } from "../../../shared/ui/timeline-entries";
+import { ChoiceMarks } from "./ChoiceMarks";
 import { justRung, type RailShape } from "./just-rung";
 import { lineActions, removedBeforeSent } from "./cart-logic";
 import { lineState, type LineState } from "./rail-logic";
@@ -202,9 +204,11 @@ function OrderLine({ line, state, course, notes, paid, open, onToggle, onNote, o
   const voided = line.status === "voided";
   const mine = notes.filter((n) => n.scope === "line" && n.line_id === line.id);
   const bin = can.remove ? { label: `Remove ${line.name}`, act: onRemove } : can.void ? { label: `Void ${line.name}`, act: onVoid } : null;
-  // Its choices, notes, course and discount, in one quiet line under the name.
+  // Its plain choices, notes, course and discount, in one quiet line under the name; a removal or an allergy
+  // marked under it, as the kitchen marks it (ET-13, ADR-582). A voided line's are history: in the quiet line.
+  const choices = choiceParts(line.modifiers ?? []);
   const details = [
-    modifierText(line.modifiers),
+    voided ? modifierText(line.modifiers) : choices.plain,
     ...mine.map((n) => `Note: ${n.text}`),
     course,
     line.discount.minor > 0 ? `Discount ${formatMoney(negate(line.discount))}` : null,
@@ -217,6 +221,7 @@ function OrderLine({ line, state, course, notes, paid, open, onToggle, onNote, o
         <span className="min-w-0">
           <span className={cx("block text-lg font-semibold leading-tight", voided && "text-fg-3 line-through")}>{line.name}</span>
           {details.length > 0 && <span className={cx("mt-0.5 block text-sm text-fg-2", voided && "line-through")}>{details.join(" · ")}</span>}
+          {!voided && <ChoiceMarks alerts={choices.alerts} />}
           {line.status !== "active" && (
             <span className="mt-1 flex items-center gap-2">
               <StatusChip status={{ kind: "line", status: line.status }} />
@@ -300,13 +305,15 @@ function RemovedRow({ line, onUndo }: { line: LineResponse; onUndo: (() => void)
 function PendingRow({ line, onRetry, onDrop }: PendingRowProps) {
   const failed = line.status === "failed";
   const { command } = line;
+  const pendingChoices = choiceParts(command.modifiers);
   return (
     <li data-pending={line.key} className={cx("border-b border-line", edge)} aria-busy={!failed}>
       <div className={cx(grid, !failed && "text-fg-3")}>
         <span className="pt-px text-base font-semibold tabular-nums">{command.qty}×</span>
         <span className="min-w-0">
           <span className="block text-lg font-semibold leading-tight">{command.name}</span>
-          {command.modifiers.length > 0 && <span className="mt-0.5 block text-sm">{modifierText(command.modifiers)}</span>}
+          {pendingChoices.plain && <span className="mt-0.5 block text-sm">{pendingChoices.plain}</span>}
+          <ChoiceMarks alerts={pendingChoices.alerts} />
         </span>
         <span className={cx("whitespace-nowrap pt-0.5 text-sm font-semibold", failed ? "text-danger" : "text-fg-3")}>{failed ? "Not added" : "Adding"}</span>
       </div>

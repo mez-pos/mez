@@ -9,12 +9,14 @@
 
 import { ChefHatIcon, SendIcon } from "lucide-react";
 import { useState } from "react";
+import { choiceParts } from "../../../shared/allergy";
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
 import { useAuth } from "../../../shared/auth/use-auth";
 import { Button, Modal, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { useVenue } from "../../../shared/use-venue";
 import { clockText } from "../../../shared/venue-text";
+import { ChoiceMarks } from "./ChoiceMarks";
 import { wordsOf } from "./order-messages";
 import { sendPreview } from "./send-logic";
 
@@ -112,7 +114,8 @@ export function ConfirmSend({ order, title, service, courseName, onSend, onClose
         </div>
         <ul aria-label="Items to send" className="grid max-h-64 gap-3 overflow-y-auto border-b border-dashed border-line-strong py-3.5">
           {preview.going.map((line) => {
-            const mods = (line.modifiers ?? []).map((m) => m.name).join(" · ");
+            // The plain choices quiet, a removal or an allergy marked as the kitchen will (ET-13, ADR-582).
+            const choices = choiceParts(line.modifiers ?? [], " · ");
             const notes = order.notes.filter((n) => n.scope === "line" && n.line_id === line.id);
             const course = courseName(line);
             return (
@@ -120,7 +123,8 @@ export function ConfirmSend({ order, title, service, courseName, onSend, onClose
                 <span className="font-bold tabular-nums">{line.qty}×</span>
                 <div className="min-w-0">
                   <p className="font-bold uppercase">{line.name}</p>
-                  {mods && <p className="mt-0.5 text-sm text-fg-muted">{mods}</p>}
+                  {choices.plain && <p className="mt-0.5 text-sm text-fg-muted">{choices.plain}</p>}
+                  <ChoiceMarks alerts={choices.alerts} className="normal-case" />
                   {notes.map((n) => (
                     <p key={n.seq} className="mt-0.5 text-sm text-fg-2">
                       {n.text}

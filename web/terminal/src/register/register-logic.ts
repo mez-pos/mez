@@ -2,7 +2,7 @@
 // what ringing an item up sends (docs/design/screens/terminal-register.md).
 
 import type { AddLine, CategoryResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse, Money } from "../../../shared/api-types";
-import { belowZero } from "../../../shared/modifier-selection";
+import { belowZero, lineModifier } from "../../../shared/modifier-selection";
 
 /** Lowercase, accents stripped: "Café" and "cafe" are the same word. */
 export function fold(text: string): string {
@@ -42,7 +42,7 @@ export function defaultModifiers(groups: readonly ModifierGroupResponse[]): Line
   for (const group of groups) {
     const defaults = group.modifiers.filter((m) => m.is_default);
     if (defaults.length < group.min_select || defaults.length > group.max_select) return null;
-    for (const m of defaults) chosen.push({ modifier_id: m.id, name: m.name, price: m.price });
+    for (const m of defaults) chosen.push(lineModifier(m));
   }
   return chosen;
 }

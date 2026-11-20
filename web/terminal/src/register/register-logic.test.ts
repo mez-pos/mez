@@ -80,6 +80,12 @@ describe("defaultModifiers", () => {
     expect(defaultModifiers([group(1, 1, [true, false]), group(0, 3, [false, false])])).toEqual([{ modifier_id: 10, name: "m0", price: inr(0) }]);
   });
 
+  it("carries a default removal's kind, as the server rings it (ET-13)", () => {
+    const g = group(1, 1, [true]);
+    const removal = { ...g, modifiers: g.modifiers.map((m) => ({ ...m, kind: "removal" as const })) };
+    expect(defaultModifiers([removal])).toEqual([{ modifier_id: 10, name: "m0", price: inr(0), kind: "removal" }]);
+  });
+
   const refused: [string, ModifierGroupResponse][] = [
     ["a required group with no default", group(1, 1, [false, false])],
     ["too few defaults", group(2, 3, [true, false, false])],

@@ -120,8 +120,15 @@
     venue with an expo station and no screen on it has Recall alone; no
     key serves (EK-6, Task 25). EK-2 is mended (Task 23a, ADR-581): an
     allergy is a box of solid red on the board's cards and the expo's,
-    and is kept on the pass, its strip and Done today; the till (ET-13,
-    23b) and the guest's cart (EG-5, 23c) still show it as any choice.
+    and is kept on the pass, its strip and Done today. ET-13 is mended
+    (Task 23b, ADR-582): on the till's dialog, the rail's line and Send's
+    list an allergy is a red chip in capitals and a removal red with a stop
+    sign. **Left**: the till's other places that print a line's choices (a
+    past bill in Bills, the floor's table, the waiter's table list, Pay's
+    summary, the invoice preview, a split's parts) show them as quiet text
+    still, the waiter's list the likeliest to be read aloud; the dialog's
+    Add to order always makes a new line (ADR-574). The guest's cart
+    (EG-5, 23c) still shows an allergy as any choice.
     EG-1: guest search looks
     only inside the chosen category. EB-1: the browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest

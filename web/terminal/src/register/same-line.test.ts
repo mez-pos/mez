@@ -42,6 +42,16 @@ const tap = (extra: Partial<AddLine> = {}): AddLine => ({
 
 const none: NoteResponse[] = [];
 
+describe("the same dish with an allergy (ET-13)", () => {
+  const nut = { modifier_id: 9, name: "Nut allergy", price: inr(0) };
+  it("raises its line when the till's choices carry the kind the server rang, and not otherwise", () => {
+    const rung = line(5, { modifiers: [oat, { ...nut, kind: "allergy" }] });
+    expect(sameLine([rung], none, tap({ modifiers: [oat, { ...nut, kind: "allergy" }] }))).toBe(rung);
+    // A dish without the allergy is another line, whatever else it shares.
+    expect(sameLine([rung], none, tap({ modifiers: [oat] }))).toBeNull();
+  });
+});
+
 // The same dish tapped again raises its line (ET-5, ADR-574).
 describe("sameLine", () => {
   it("finds the unsent line of the same dish, choices in any order", () => {

@@ -667,11 +667,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     dish's size, a band under its dish; "NUT ALLERGY · Masala Dosa" on the
     pass and in Done today, ALLERGY on the strip; "Allergy:" before a name
     that does not say it (`web/shared/allergy.ts`, for 23b and 23c).
-  - [ ] **23b - The till (ET-13).** An allergy choice marked in the item
+  - [x] **23b - The till (ET-13).** An allergy choice marked in the item
     dialog (`ItemModal.tsx`), on the rail's line (`RailLines.tsx`) and in
     Send's list (`ConfirmSend.tsx`), by the choice's kind, never its
     words; a removal marked as the kitchen marks it. Walked at 1024 and
     1366.
+    Done 2026-11-20 (ADR-582): under the line's quiet choices a removal red
+    with a stop sign and an allergy in a chip of the danger tint, "NUT
+    ALLERGY" (`ChoiceMarks.tsx`; `choiceParts` now in
+    `web/shared/allergy.ts`); in the dialog each has its glyph and red
+    words, chosen or not, the danger tint chosen, its name never cut. A
+    line still being added keeps a choice's kind (`lineModifier`), so a
+    default removal's tap raises its line.
   - [ ] **23c - The guest (EG-5's allergy).** The guest's allergy choice
     marked in the item sheet and the cart's line, not grey text; inside the
     60 KB budget. Walked on a phone.

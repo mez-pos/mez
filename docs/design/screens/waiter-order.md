@@ -90,8 +90,10 @@ will put in front of the kitchen, read before it goes.
   course waits until that course is fired."
 - **Kitchen ticket preview**, a card in the numeral face: "KITCHEN ORDER
   TICKET" and the venue; the table and how it is served, with the date and
-  time; each line going, "2×" and its name in capitals, its choices, its
-  notes, and its course in terracotta; then "WAITER: Kabir", "GUESTS: 6", and
+  time; each line going, "2×" and its name in capitals, its choices (a
+  removal red with a stop sign and an allergy in its red chip under the
+  rest, as on the till's rail, ET-13, ADR-582), its notes, and its course
+  in terracotta; then "WAITER: Kabir", "GUESTS: 6", and
   each note on the order in a mustard box.
 - **Back**, and **Send 3 items to kitchen** (the primary, 56px).
 

@@ -4,7 +4,7 @@
 // the server's (ADR-090); this only reads it.
 
 import { ApiError } from "../../../shared/api";
-import type { KitchenBoardResponse, KitchenComingResponse, KitchenModifierResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
+import type { KitchenBoardResponse, KitchenComingResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
 import { allergyWords } from "../../../shared/allergy";
 import { orderNumberText } from "../../../shared/order-number";
 
@@ -247,27 +247,6 @@ export function hasAllergy(t: Pick<KitchenTicketResponse, "lines">): boolean {
 export function latePercent(elapsedMs: number, lateAfterMinutes: number): number {
   const late = Math.max(lateAfterMinutes, 1) * 60_000;
   return Math.min(100, Math.max(0, Math.round((elapsedMs * 100) / late)));
-}
-
-/** A choice the kitchen must not miss: a removal or an allergy, by its kind and never its words (ADR-445). */
-export interface ChoiceAlert {
-  readonly name: string;
-  readonly kind: "removal" | "allergy";
-}
-
-/**
- * A line's choices as the card draws them (Phase 19 Task 13b1): the plain
- * ones on one line, "Extra chutney, Ghee", and each removal or allergy on a
- * line of its own, in the order the line has them.
- */
-export function choiceParts(modifiers: readonly KitchenModifierResponse[]): { plain: string; alerts: ChoiceAlert[] } {
-  const alerts: ChoiceAlert[] = [];
-  const plain: string[] = [];
-  for (const m of modifiers) {
-    if (m.kind === "removal" || m.kind === "allergy") alerts.push({ name: m.name, kind: m.kind });
-    else plain.push(m.name);
-  }
-  return { plain: plain.join(", "), alerts };
 }
 
 /**

@@ -92,7 +92,11 @@ menu is T04's: name-and-price tiles, one target each.
     added." and **Resume**.
   - **The lines** (T04, ADR-433), scrolling, each one collapsed row: how
     many ("2×"), the name at 17px, its choices, notes, course (the waiter's)
-    and discount in one quiet 13px line under it, what it comes to, and
+    and discount in one quiet 13px line under it, a removal or an allergy
+    marked under that as the kitchen marks it (ET-13, ADR-582: "No onion"
+    red with a stop sign, "NUT ALLERGY" in bold capitals in a chip of the
+    danger tint with the warning glyph; a voided line's stay in its struck
+    line), what it comes to, and
     under the price where it stands with the kitchen: "Sent 1:34 PM" quiet
     (when the ticket that took it went), "Not sent" in mustard with a hollow
     mark (Send will take it), "Waits for Dessert" quiet (a course still to
@@ -220,7 +224,12 @@ venue shows them, ADR-430).
   mustard until it is met, then green; an optional group's is quiet until
   something is picked, then green. Under it the options as 48px rows, three
   across at every width: the radio or the box, the name, and what it adds
-  ("+₹40.00"). The chosen row is the selected tint with an ink edge.
+  ("+₹40.00"). The chosen row is the selected tint with an ink edge. A
+  removal or an allergy, by its kind, has its glyph and red words chosen or
+  not (a stop sign; the warning glyph, bold, and "Allergy:" before a name
+  that does not say it), and chosen its row is the danger tint with a red
+  edge. Its name is never cut, where a plain choice stops at two lines
+  (ET-13, ADR-582).
 - **Course**, a segmented control on one row with its label, for a new line
   on a menu with more than one course.
 - **Quick notes:** the venue's chips (Settings, On the till; four by default:

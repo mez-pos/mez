@@ -11,8 +11,9 @@
 // every required group is met, and says which is not (ADR-153), and while
 // the choices take the dish below nothing, and says that (ADR-546).
 
-import { CheckIcon, PlusIcon } from "lucide-react";
+import { BanIcon, CheckIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { useId, useState } from "react";
+import { allergyWords } from "../../../shared/allergy";
 import type { CourseResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
 import { Button, CloseIcon, Money, Qty } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -77,6 +78,8 @@ const chipTones: Record<ChipTone, string> = {
 // Every control in the dialog is a 48px target; a chosen one is the selected tint and an ink edge.
 const tile = cx("flex min-h-tap items-center border text-left text-base", focusButton);
 const tileOn = "border-accent bg-selected text-accent-text";
+// A removal or an allergy chosen (ET-13, ADR-582): the danger tint and its edge, as the line will be marked.
+const tileOnAlert = "border-danger bg-danger-tint text-danger";
 const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
 
 export function ItemModal({ item, groups, courses, quickNotes, line, startQty, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
@@ -234,6 +237,10 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
         {group.modifiers.map((m) => {
           const on = picked.includes(m.id);
           const full = !on && !single && state.full;
+          // A removal or an allergy, by its kind (ADR-445): its glyph and red words, chosen or not, so it does
+          // not read as any other choice (ET-13, ADR-582); an allergy says Allergy once.
+          const alert = m.kind === "removal" || m.kind === "allergy" ? m.kind : null;
+          const AlertIcon = alert === "allergy" ? TriangleAlertIcon : BanIcon;
           return (
             <button
               key={m.id}
@@ -242,7 +249,7 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
               aria-checked={on}
               aria-disabled={full}
               onClick={() => onTap(m.id)}
-              className={cx(tile, "gap-2.5 rounded-button px-3", on ? tileOn : tileOff, full && "opacity-40")}
+              className={cx(tile, "gap-2.5 rounded-button px-3", on ? (alert ? tileOnAlert : tileOn) : tileOff, full && "opacity-40")}
             >
               <span
                 aria-hidden="true"
@@ -254,9 +261,21 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
               >
                 {on && (single ? <span className="size-2.5 rounded-round bg-accent" /> : <CheckIcon size={14} strokeWidth={stroke.bold} />)}
               </span>
-              {/* What it adds goes under the name: beside it, "Hazelnut syrup" was cut in a 218px column. A long name wraps to two lines, so two that differ at the end still read apart. */}
+              {/* What it adds goes under the name: beside it, "Hazelnut syrup" was cut in a 218px column. A long name wraps to two lines, so two that differ at the end still read apart. A removal or an allergy is never cut: "Allergy: Tree nuts (almond, cashew)" takes three lines at 1024, and its last word is the allergen. */}
               <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                <span className={cx("line-clamp-2 break-words", on && "font-semibold")}>{m.name}</span>
+                <span
+                  className={cx(
+                    "break-words",
+                    !alert && "line-clamp-2",
+                    on && "font-semibold",
+                    alert && "font-semibold text-danger",
+                    alert === "allergy" && "font-bold",
+                  )}
+                >
+                  {alert && <AlertIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} className="mr-1 inline-block align-[-2px]" />}
+                  {alert === "removal" && <span className="sr-only">Removal: </span>}
+                  {alert === "allergy" ? allergyWords(m.name) : m.name}
+                </span>
                 {m.price.minor !== 0 && (
                   <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted")}>
                     {/* One that takes off prints its own minus (ADR-546): "−₹20.00". */}

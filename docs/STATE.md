@@ -63,20 +63,22 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 23a - An allergy nobody can miss: the kitchen**,
-2026-11-20 (ADR-581, EK-2; Task 23 split in three). An allergy on the
-board's cards and the expo's is a box of solid red in white capitals at
-the dish's size, and is kept on the pass, its strip and Done today; a name
-that does not say allergy is shown "Allergy: Peanuts". Walked at 1024,
-1366 and 1920. Before it, **Task 22**, the pass without an expo
-(ADR-580), now in `HISTORY.md`.
+**Phase 20 Task 23b - An allergy nobody can miss: the till**,
+2026-11-20 (ADR-582, ET-13). On the rail's line and in Send's list a
+removal is red with a stop sign and an allergy a chip of the danger tint
+in bold capitals, "NUT ALLERGY", under the line's quiet choices; in the
+dialog each has its glyph and red words, chosen or not, and its name is
+never cut. A line still being added keeps a choice's kind, so a default
+removal's tap raises its line. Walked at 1024 and 1366. Before it,
+**Task 23a**, the kitchen (ADR-581), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 23b - An allergy nobody can miss: the till (ET-13)**: an
-allergy choice marked in the item dialog, on the rail's line and in Send's
-list, by its kind (`allergyWords` in `web/shared/allergy.ts` is 23a's), a
-removal as the kitchen marks it. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 23c - An allergy nobody can miss: the guest (EG-5's
+allergy)**: the guest's allergy choice marked in the item sheet and the
+cart's line, not grey text, by its kind (`allergyWords` and `choiceParts`
+in `web/shared/allergy.ts`), inside the 60 KB budget; walked on a phone.
+**Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
