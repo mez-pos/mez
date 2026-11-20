@@ -461,6 +461,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
           newBeyond: beyond.filter((t) => newIds.has(ticketId(t))).length,
           changedBeyond: beyond.filter((t) => changeState(t, seen) === "unseen").length,
           onOldest: () => setPage(0),
+          onBack: () => setPage(Math.max(0, shown - 1)),
           onNext: () => setPage(shown + 1),
         }
       : null;

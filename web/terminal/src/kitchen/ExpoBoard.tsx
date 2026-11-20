@@ -137,7 +137,17 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
 
   const beyond = leads.filter((t) => (paging.pageOf.get(orderKey(t)) ?? 0) > shown);
   const pager =
-    paging.pages > 1 ? { pages: paging.pages, shown, beyond: beyond.length, newBeyond: 0, onOldest: () => setPage(0), onNext: () => setPage(shown + 1) } : null;
+    paging.pages > 1
+      ? {
+          pages: paging.pages,
+          shown,
+          beyond: beyond.length,
+          newBeyond: 0,
+          onOldest: () => setPage(0),
+          onBack: () => setPage(Math.max(0, shown - 1)),
+          onNext: () => setPage(shown + 1),
+        }
+      : null;
 
   return (
     <main

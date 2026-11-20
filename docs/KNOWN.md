@@ -118,7 +118,11 @@
     22, ADR-580): where the venue has no expo station, a station's pass has
     Served beside Recall, and the pass lists the oldest first. **Left**: a
     venue with an expo station and no screen on it has Recall alone; no
-    key serves (EK-6, Task 25). EK-2 is mended (Task 23a, ADR-581): an
+    key serves (EK-6, Task 25). EK-3 is half mended (Task 24a, ADR-584):
+    from a rush's third page Back steps one page, on a station's board
+    and the expo's; a card that fills a column alone at 1024 and 1366,
+    so a rush is six or seven pages there, is 24b, and the Undo far from
+    its ticket (EK-4) is 24c. EK-2 is mended (Task 23a, ADR-581): an
     allergy is a box of solid red on the board's cards and the expo's,
     and is kept on the pass, its strip and Done today. ET-13 is mended
     (Task 23b, ADR-582): on the till's dialog, the rail's line and Send's

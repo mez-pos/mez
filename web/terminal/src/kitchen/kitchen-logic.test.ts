@@ -9,6 +9,7 @@ import {
   boardPaging,
   lastToPass,
   moreText,
+  pagerSteps,
   hasAllergy,
   passAllergies,
   passLines,
@@ -447,6 +448,20 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
   });
   it("never pages a board it cannot measure", () => {
     expect(boardPaging([0, 500], 0, 12, 0)).toEqual({ pages: 1, pageOf: [0, 0] });
+  });
+
+  // A rush is pages; from the third, a step back one page as well as all the way (EK-3, ADR-584).
+  it.each([
+    [0, 1, { oldest: false, back: false, next: false }],
+    [0, 3, { oldest: false, back: false, next: true }],
+    // On the second page Oldest is the step back: one move, one button.
+    [1, 3, { oldest: true, back: false, next: true }],
+    [2, 5, { oldest: true, back: true, next: true }],
+    [4, 5, { oldest: true, back: true, next: false }],
+    // A page past the last, as the board shrinks under it, steps back and never on.
+    [6, 5, { oldest: true, back: true, next: false }],
+  ])("on page %i (counted from 0) of %i, offers %o", (shown, pages, want) => {
+    expect(pagerSteps(shown, pages)).toEqual(want);
   });
 
   it("says how many tickets are past the screen, and how many of them are new", () => {

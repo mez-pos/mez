@@ -693,10 +693,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   Split in three (2026-11-20): three changes to the board, each with its
   own walk in a rush; the step back first, the smallest, then the card,
   then the Undo.
-  - [ ] **24a - A step back one page (EK-3).** From the third page on, a
+  - [x] **24a - A step back one page (EK-3).** From the third page on, a
     step back one page beside Oldest (`BoardPager` in `TicketFlow.tsx`), on
     the rail and the strip, a station's board and the expo's alike. Walked
     in a rush of about 21 tickets at 1024, 1366 and 1920.
+    Done 2026-11-20 (ADR-584): Back from the third page, between Oldest
+    and the next (`pagerSteps` in `kitchen-logic.ts`); Oldest's arrow runs
+    to a line. 28 tickets were 3 pages at 1920, 4 at 1366 and 6 or 7 at
+    1024; Back from page 3 went to page 2 on each, and on the expo's.
   - [ ] **24b - A denser card (EK-3).** A three-line ticket with two
     choices two to a column at 1024 (about 277px of a 566px board) and at
     1366 (about 321px of 654, a dish's name on two lines), the dish's size

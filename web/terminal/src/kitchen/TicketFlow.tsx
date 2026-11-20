@@ -17,14 +17,14 @@
 // (BoardPager), which sits in the pass rail or on the pass strip, never under
 // the tickets, where it would cost them a row (Task 12b, ADR-443).
 
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeftIcon, ArrowLeftToLineIcon, ArrowRightIcon } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { stroke } from "../../../shared/ui/stroke";
 import { ticketId } from "./board-prefs";
-import { boardPaging, moreText, whereParts } from "./kitchen-logic";
+import { boardPaging, moreText, pagerSteps, whereParts } from "./kitchen-logic";
 
 /** Where a ticket that continues picks up again, in the board's box. */
 interface Join {
@@ -227,36 +227,66 @@ interface BoardPagerProps {
   /** Of them, how many changed since they were sent, unseen (ADR-446). */
   changedBeyond?: number;
   onOldest: () => void;
+  /** One page back, offered from the third page (EK-3, ADR-584). */
+  onBack: () => void;
   onNext: () => void;
   /** Stacked in the rail, or in a row on the strip. */
   layout: "rail" | "strip";
 }
 
 /**
- * The board's pages: "Page 1 of 3", Oldest from a later page, and "4 more"
- * ("4 more · 1 new" in mustard, KDS-1), or Next page when only the rest of a
- * long ticket is there. In the pass rail from 1280px and on the pass strip
- * below, so it costs the tickets nothing (Task 12b).
+ * The board's pages: "Page 1 of 3", Oldest from a later page, Back one page
+ * from the third (EK-3, ADR-584: in a rush of five pages Oldest alone lost the
+ * page just left), and "4 more" ("4 more · 1 new" in mustard, KDS-1), or Next
+ * page when only the rest of a long ticket is there. Left to right as the
+ * board runs: the oldest, a page back, on. In the pass rail from 1280px and on
+ * the pass strip below, so it costs the tickets nothing (Task 12b).
  */
-export function BoardPager({ pages, shown, beyond, newBeyond, changedBeyond = 0, onOldest, onNext, layout }: BoardPagerProps) {
+export function BoardPager({ pages, shown, beyond, newBeyond, changedBeyond = 0, onOldest, onBack, onNext, layout }: BoardPagerProps) {
+  const steps = pagerSteps(shown, pages);
+  // A page turned from the keyboard keeps the focus in the pager: Back is gone on the second page, Oldest on
+  // the first and the next on the last, and a lost focus would send a keyboard back to the top (ADR-584). Not
+  // after a tap: there the focus falls away as before, so a bump bar's Enter moves the picked ticket, not a page.
+  const nav = useRef<HTMLElement>(null);
+  const fromKeys = useRef(false);
+  const step = (go: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
+    // A button pressed by Enter or Space clicks with no count of clicks.
+    fromKeys.current = e.detail === 0;
+    go();
+  };
+  // Every render, so a press that turned nothing is let go at the next, and never moves a later focus.
+  useLayoutEffect(() => {
+    if (!fromKeys.current) return;
+    fromKeys.current = false;
+    const el = nav.current;
+    if (el && !el.contains(document.activeElement)) el.querySelector<HTMLButtonElement>("button")?.focus();
+  });
   return (
     <nav
+      ref={nav}
       aria-label="Pages of tickets"
       className={cx("flex shrink-0 items-center gap-2", layout === "rail" ? "flex-wrap rounded-card border border-line bg-chrome p-3" : "")}
     >
       <span className={cx("text-lg text-fg-3", layout === "rail" ? "basis-full" : "whitespace-nowrap")}>
         Page {shown + 1} of {pages}
       </span>
-      {shown > 0 && (
-        <button type="button" onClick={onOldest} className={pagerButton(false)}>
-          <ArrowLeftIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
+      {steps.oldest && (
+        // All the way back: the arrow to its line, so it is not read as the step beside it.
+        <button type="button" onClick={step(onOldest)} className={pagerButton(false)}>
+          <ArrowLeftToLineIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
           Oldest
         </button>
       )}
+      {steps.back && (
+        <button type="button" onClick={step(onBack)} className={pagerButton(false)}>
+          <ArrowLeftIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
+          Back
+        </button>
+      )}
       {/* Wherever there is a next page: a ticket that continues past this one has its rest there. */}
-      {shown < pages - 1 && (
+      {steps.next && (
         // Mustard when something new, or changed and unseen, is past the screen: it asks to be looked at (tokens.md).
-        <button type="button" onClick={onNext} className={cx(pagerButton(newBeyond + changedBeyond > 0), layout === "rail" && "flex-1 justify-center")}>
+        <button type="button" onClick={step(onNext)} className={cx(pagerButton(newBeyond + changedBeyond > 0), layout === "rail" && "flex-1 justify-center")}>
           {beyond > 0 ? moreText(beyond, newBeyond, changedBeyond) : "Next page"}
           <ArrowRightIcon aria-hidden="true" size={20} strokeWidth={stroke.bold} />
         </button>

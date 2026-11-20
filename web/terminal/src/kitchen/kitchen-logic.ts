@@ -209,6 +209,26 @@ export function moreText(count: number, fresh: number, changed = 0): string {
   return parts.join(" · ");
 }
 
+/** Which of the pager's moves a page offers. */
+export interface PagerSteps {
+  /** All the way back, to the oldest: from any page but the first. */
+  readonly oldest: boolean;
+  /** One page back: from the third page on. On the second it is Oldest, and one move has one button. */
+  readonly back: boolean;
+  /** On to the next page, where there is one. */
+  readonly next: boolean;
+}
+
+/**
+ * The pager's moves on the page in view, counted from 0, of so many (EK-3,
+ * ADR-584): a rush is three to five pages, and from the third, Oldest alone
+ * lost the page just left. A page past the last, as the board shrinks under
+ * it, steps back and never on.
+ */
+export function pagerSteps(shown: number, pages: number): PagerSteps {
+  return { oldest: shown > 0, back: shown > 1, next: shown < pages - 1 };
+}
+
 /** What a ticket on the pass holds, on one line: "1× Avocado toast · 2× Egg bhurji toast". */
 export function passLines(t: Pick<KitchenTicketResponse, "lines">): string {
   return t.lines

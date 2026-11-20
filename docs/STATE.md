@@ -63,20 +63,21 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 23c - An allergy nobody can miss: the guest**,
-2026-11-20 (ADR-583, EG-5's allergy; Task 23 done). The guest's dish
-sheet marks an allergy with the warning glyph and red words, the danger
-tint once chosen; the cart's line puts it in a chip of the danger tint
-under the choices, "Nut allergy". A removal stays the guest's own words.
-0.3 KB gzipped (55.4 of 60). Walked on a phone at 390 and 360. Before it,
-**Task 23b**, the till (ADR-582), now in `HISTORY.md`.
+**Phase 20 Task 24a - A rush on the board: a step back one page**,
+2026-11-20 (ADR-584, EK-3; Task 24 split in three). From the third page
+the kitchen's pager has Back, one page, between Oldest and the next, on
+the rail, the strip and the expo's board. Walked in a rush of 28 tickets
+at 1024, 1366 and 1920. Before it, **Task 23c**, the guest's allergy
+(ADR-583), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 24a - A rush on the board: a step back one page (EK-3)**:
-from the third page on, a step back one page beside Oldest, on the rail
-and the strip, a station's board and the expo's; Task 24 is split in three
-(24b the denser card, 24c the Undo by its ticket). **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 24b - A rush on the board: a denser card (EK-3)**: a
+three-line ticket with two choices two to a column at 1024 (about 277px
+of a 566px board) and at 1366 (about 321px of 654, a dish's name on two
+lines), the dish's size kept (tokens.md); the fit table in
+`kitchen-display.md` measured again. 24c, the Undo by its ticket, after
+it. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

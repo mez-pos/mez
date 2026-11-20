@@ -76,7 +76,11 @@ type gets smaller.
   pass strip (below), never under the tickets, "Page 1 of 3" and **4 more** (in mustard,
   "4 more · 1 new", when any of them came in the last minute, KDS-1), or
   **Next page** when only the rest of a long ticket is there; on a later
-  page **Oldest** goes back. The oldest are always on the first page, and a
+  page **Oldest** goes back to the first, and from the third **Back** goes
+  one page back (EK-3, ADR-584), left to right as the board runs: Oldest,
+  Back, then 4 more; a page turned from the keyboard keeps the focus on
+  the pager, and after a tap it falls away, so Enter moves the picked
+  ticket. The oldest are always on the first page, and a
   board left on a later page goes back to it after a minute untouched. A
   tap is held for 700 ms whenever a card moves, not only on a move (KDS-3).
   With Group by table, an order's tickets sit together at the place of its
@@ -301,7 +305,7 @@ late reminder by the expo's minutes. It listens to the whole venue.
 | Served (the rail, or beside a ticket on the strip; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
 | Backspace | Recalls the ticket put on the pass last, the rail's last since it lists the oldest first (ADR-580) | `ticket.recalled` | With its Undo |
 | Escape | Lets go of the pick | | |
-| 4 more, Oldest | Pages the board | | The next page, or the first |
+| 4 more, Back, Oldest | Pages the board | | The next page; the one before, from the third (EK-3, ADR-584); or the first |
 | Sound | Toggles the board's sounds | | Two rising notes, twice, half a second apart, when a new ticket arrives (ADR-391); two falling, twice, when a line to make is voided (KDS-13); two alike, twice, a knock, when a ticket is changed after it was sent and no line was voided (ADR-448) |
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
