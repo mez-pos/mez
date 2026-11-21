@@ -39,7 +39,7 @@ import {
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, chipShape, figures } from "./card-styles";
+import { action, band, chipShape, figures, frame } from "./card-styles";
 import { focusButton } from "../../../shared/ui/focus";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -87,7 +87,7 @@ const looks: Readonly<Record<CardTone, Look>> = {
   late: {
     card: "border-2 border-t-4 border-rule-danger",
     band: "bg-chip-danger-bg",
-    chip: "border border-rule-danger bg-raised text-danger",
+    chip: "bg-raised text-danger inset-ring inset-ring-rule-danger",
     qty: "text-danger",
     timer: "text-danger",
   },
@@ -183,8 +183,8 @@ export const TicketCard = memo(function TicketCard({
       // edge, laid over the card so the band does not hide it, where one outside would be cut by the board's
       // edge; never an outline, which is focus's (ADR-403).
       className={cx(
-        // Its chrome is trimmed to the pixel: two three-line tickets to a 654px column at 768 (KDS-27, ADR-506).
-        "box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2 pb-2 pt-10 shadow-rest",
+        // Its chrome is trimmed to the pixel: two three-line tickets to a 654px column at 768 (ADR-506, ADR-585).
+        frame,
         look.card,
         changed === "unseen" &&
           "relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-4 after:ring-inset after:ring-highlight",
@@ -195,7 +195,7 @@ export const TicketCard = memo(function TicketCard({
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
       {/* Preparing, the bar towards late takes the band's foot, in its padding's place, so it costs no height. */}
-      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pt-1", stage === "preparing" && !voided ? "pb-0" : "pb-1.5", look.band)}>
+      <header className={cx(band, stage === "preparing" && !voided ? "pb-0" : "pb-1.5", look.band)}>
         {/* 6px apart, not 8: "#0002 10:08" holds one row on 1366's card (KDS-27). */}
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {/* What a runner reads first: the table, or the counter's daily number (ADR-431). */}
@@ -207,7 +207,7 @@ export const TicketCard = memo(function TicketCard({
           {slot && (
             <span
               aria-hidden="true"
-              className="min-w-7 shrink-0 rounded-tight border-2 border-fg-muted px-1.5 text-center text-base font-bold tabular-nums text-fg"
+              className="min-w-7 shrink-0 rounded-tight px-1.5 py-px text-center text-base font-bold tabular-nums text-fg inset-ring-2 inset-ring-fg-muted"
             >
               {slot}
             </span>
@@ -230,7 +230,7 @@ export const TicketCard = memo(function TicketCard({
               className={cx(
                 chipShape,
                 cx(
-                  "relative animate-pulse border border-highlight bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-inset-y-3 motion-reduce:animate-none",
+                  "relative animate-pulse bg-highlight text-highlight-fg after:absolute after:-inset-x-2 after:-inset-y-3 motion-reduce:animate-none",
                   focusButton,
                 ),
               )}
@@ -238,9 +238,9 @@ export const TicketCard = memo(function TicketCard({
               Changed
             </button>
           )}
-          {changed === "seen" && <span className={cx(chipShape, "border border-highlight text-highlight-text")}>Changed</span>}
+          {changed === "seen" && <span className={cx(chipShape, "text-highlight-text inset-ring inset-ring-highlight")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
-          {chip && <span className={cx(chipShape, "border border-line-strong text-fg-2")}>{chip}</span>}
+          {chip && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{chip}</span>}
           <span className="min-w-0">
             {source.what}
             {/* Who sent it and when it was placed, where the band has the room (20rem, wider than the

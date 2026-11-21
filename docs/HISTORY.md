@@ -8,6 +8,12 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 24a - A rush on the board: a step back one page**,
+2026-11-20 (ADR-584, EK-3; Task 24 split in three). From the third page
+the kitchen's pager has Back, one page, between Oldest and the next, on
+the rail, the strip and the expo's board. Walked in a rush of 28 tickets
+at 1024, 1366 and 1920.
+
 **Phase 20 Task 23c - An allergy nobody can miss: the guest**,
 2026-11-20 (ADR-583, EG-5's allergy; Task 23 done). The guest's dish
 sheet marks an allergy with the warning glyph and red words, the danger

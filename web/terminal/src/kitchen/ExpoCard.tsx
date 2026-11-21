@@ -16,7 +16,7 @@ import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, chipShape, figures } from "./card-styles";
+import { action, band, chipShape, figures, frame } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
 import { hasAllergy, sourceParts, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
@@ -36,12 +36,12 @@ interface Look {
 // the one thing to do now. Waiting and Late as a station's card has them.
 const looks: Readonly<Record<ExpoTone, Look>> = {
   up: { card: "border-line border-t-rule-success", band: "bg-chip-success-bg", chip: "bg-success text-success-fg", timer: "" },
-  calm: { card: "border-line border-t-rule-neutral", band: "", chip: "border border-line-strong text-fg-2", timer: "" },
+  calm: { card: "border-line border-t-rule-neutral", band: "", chip: "text-fg-2 inset-ring inset-ring-line-strong", timer: "" },
   waiting: { card: "border-line border-t-rule-warning", band: "bg-chip-warning-bg", chip: "bg-highlight text-highlight-fg", timer: "text-highlight-text" },
   late: {
     card: "border-2 border-t-4 border-rule-danger",
     band: "bg-chip-danger-bg",
-    chip: "border border-rule-danger bg-raised text-danger",
+    chip: "bg-raised text-danger inset-ring inset-ring-rule-danger",
     timer: "text-danger",
   },
 };
@@ -85,10 +85,10 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
     <article
       aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
-      className={cx("box-decoration-clone overflow-clip rounded-card border border-t-4 bg-raised px-2 pb-2 pt-10 shadow-rest", look.card)}
+      className={cx(frame, look.card)}
     >
-      {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506). */}
-      <header className={cx("@container -mx-2 -mt-10 break-inside-avoid px-2 pb-1.5 pt-1", look.band)}>
+      {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506; ADR-585). */}
+      <header className={cx(band, "pb-1.5", look.band)}>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(lead).main}</h3>
           {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}

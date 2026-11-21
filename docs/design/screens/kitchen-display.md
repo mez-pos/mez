@@ -120,20 +120,24 @@ type gets smaller.
   (ADR-448). No script line (ADR-381).
 
 **At the venue's sizes** (Task 12b, ADR-443; the card from Task 13a,
-ADR-444), the board's height once the head, the foot and the strips are
-paid, and what a three-line ticket with two choices measures (tokens.md's
-budget is about 300px):
+ADR-444, measured again in Task 24b1, ADR-585), the board's height once
+the head, the foot and the strips are paid, and what a three-line ticket
+with two choices measures (tokens.md's budget is about 300px). Whole on
+page 1 is counted in a rush of that ticket alone, one name on two lines
+at 1366:
 
 | Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
 |---|---|---|---|---|---|
-| 1024x768 | three columns of about 323px | a strip above the foot | 566px with the pass and Coming next strips | 316px | 3 (6); 6 with neither strip |
-| 1366x768 | four columns of 241px | the rail, 300px | 654px | 316px, 345 when a dish's name takes two lines | 8 when every name holds one line; 4 in the walk, where every other ticket has one that does not (6) |
-| 1920x1080 | four columns of about 359px | the rail, 380px | 944px | 344px | 8 (12) |
+| 1024x768 | three columns of 323px | a strip above the foot | 566px with the pass and Coming next strips, 597 with the pass strip alone | 289px, 290 Late (316 before) | 6 on 597 (3 before); 3 on 566, where two need 277 each (6: Task 24b2, the owner's word) |
+| 1366x768 | four columns of 253px | the rail, 264px | 654px | 289px, 318 when a dish's name takes two lines, 319 Late (316 and 345 before) | 8, every ticket with a name on two lines (4 before) |
+| 1920x1080 | four columns of 362px | the rail, 380px | 944px | 311px, 312 Late (344 before) | 8 (12) |
 
 A name holds one line at 1366 up to about 183px at 24px: "Egg bhurji
 toast" does, "Chocolate brownie" and "Banana walnut cake" do not. 12 at
-1920 needs 304px a ticket, and `text-kitchen` there is 30px: the number is
-8, and the type stays (tokens.md).
+1920 needs 306px a ticket, and `text-kitchen` there is 30px: the number is
+8, and the type stays (tokens.md). The 24b1 rush of sixteen such tickets
+and seven small ones was 4 pages at 1024 (7 before, with Coming next 7
+still), 3 at 1366 (5) and 3 at 1920 (3).
 
 **A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
 in its stage's colour (New mustard, Preparing blue), a 1px edge, and 10px
@@ -142,7 +146,7 @@ of padding at its sides:
 - **The head band**, one row: **its name** at `text-display`, bold, set at
   -0.04em: the table, "T4", "T4 + T7", or a counter order's daily number
   alone, "#0142" (ADR-431); and **its timer** at the right, the same size,
-  tabular, "7:42". At 1366 the pair holds one row on a 241px card up to a
+  tabular, "7:42". At 1366 the pair holds one row on a 253px card up to a
   five-figure timer ("#0059 12:04"); a joined table's or an hour's timer
   wraps under the name.
 - **The chip row** under them, at 15px: the state in words, **NEW** (a
@@ -154,8 +158,10 @@ of padding at its sides:
   who sent it ("From a phone · 3 guests", "Counter · Priya", "2 guests ·
   Meera"; Task 13b2, ADR-446; nobody for a guest's phone), and when it was
   placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
-  241px card, where the timer says how long and the clock would take a
-  second line).
+  253px card, where the timer says how long and the clock would take a
+  second line). An outlined chip draws its line inside its box, so the
+  row is one height whatever it holds: a Late or keyed card is no taller
+  than a calm one (ADR-585).
 - **Time changes the whole card** against the station's own two times
   (Task 13c1, ADR-447; a kitchen's 8 and 15 minutes, a bar's 3 and 6, set
   on the back office's stations card): from its Waiting time the band turns
@@ -191,7 +197,7 @@ of padding at its sides:
   chimes two falling notes (KDS-13, ADR-392).
 - **A dish tapped done** (Task 14a1, ADR-449): a cook taps one dish when it
   is made, ahead of its ticket. The dish is a button at least 48px tall
-  (its row 2px above and below; a dish with choices is taller anyway),
+  (nothing above or below it, ADR-585; a dish with choices is taller anyway),
   for someone who may work, never on a voided line. Done, its quantity
   turns green, **DONE** sits beside its name in green, and its words dim;
   it is never struck through, which is a void's. A second tap takes it
@@ -211,7 +217,8 @@ of padding at its sides:
   (`mez.kitchen.seen`, the newest 200), so a reload does not ask twice; another display
   at the station asks its own cook.
 - In Preparing, a bar towards late, mustard, then red once late.
-- **Its button**, full width, 56px, the screen's primary (ink on paper,
+- **Its button**, full width, the kitchen's 48px tap, 4px under the
+  dishes (56px and 6 until ADR-585), the screen's primary (ink on paper,
   light on night): **Start** while New (**Ready** at a station that skips
   Preparing, ADR-451), **Ready** while Preparing.
 
@@ -231,7 +238,7 @@ table), and in the flow an order a card, oldest first: the head band (the
 table or number, the time since its first ticket), a chip ("All up", "1 of
 2 up", "Making", with Waiting or Late), then each ticket under its station
 and where it is (**Kitchen** PREPARING, **Bar** READY), its dishes read-only.
-All up is a green band. One **Served** at the foot of the card, 56px:
+All up is a green band. One **Served** at the foot of the card, 48px:
 "Served", or "Served · Bar" when only some stations' tickets are on the
 pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
 Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
@@ -383,7 +390,8 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
   30px), so a large screen at the pass reads from further off. The card
   meets its height by its leading and padding, never by its type; when it
   cannot, the number of tickets drops (tokens.md).
-- A ticket's button is 56px tall; nothing in the foot is under 48px.
+- A ticket's button is the kitchen's 48px tap (56 until ADR-585);
+  nothing in the foot is under 48px.
 - The card's stage gives its rule its colour (New mustard, Preparing blue);
   Waiting and Late take the whole head band, **and a word**. The danger tint
   here means Late, and a void, only.

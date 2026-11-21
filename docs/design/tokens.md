@@ -183,8 +183,11 @@ mustard, then red once late. On a band under 20rem (the cards at 1024,
 1280 and 1366) the chip row keeps one line: who sent the ticket and when
 are dropped, and a Waiting or Late chip says WAITING or LATE alone, the
 bar and the button (Start or Ready) saying the stage (ADR-506). The card
-pads 8px at its sides and foot, not a card's 16: its height budget
-(ADR-506). A ticket picked by the keys takes a 4px `fg` ring inset 4px,
+pads 8px at its sides and 6 at its foot, not a card's 16, and its band 2
+above the name; its button is the kitchen's 48px tap, 4px under the
+dishes; an outlined chip (Late, a course, CHANGED once seen, a key's cap)
+draws its line inside its box (`inset-ring`), so the chip row is one
+height whatever it holds: its height budget (ADR-506, ADR-585). A ticket picked by the keys takes a 4px `fg` ring inset 4px,
 and a change not yet seen a 4px mustard ring inside the edge, so the two
 show at once. The pass names a ready ticket at `text-title` on its card
 and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
@@ -465,8 +468,8 @@ leave about **300px for a three-line ticket with two modifiers**, at either
 height. The plan's anatomy as written (a separate chip row, lines at the
 1080 clamp of 30px, modifiers at 20px, the 56px button) measures about
 330px at 768 and 360px at 1080. Tasks 12b and 13 take the difference out
-of chrome (the chip row folded into the head, the gaps), never out of the
-type's floors; if a fit number still fails, the task says so in
+of chrome (the chip row folded into the head, the gaps; Task 24b1 the
+button's 8px, ADR-585), never out of the type's floors; if a fit number still fails, the task says so in
 `KNOWN.md` and the number drops, not the type.
 
 **Measured in Task 13a** (ADR-444): the card at the type's floors, its
@@ -492,7 +495,7 @@ any state, so **8 at 1366**, 6 at 1280x800, 3 at 1024 with the pass strip,
 | Token | Value | Rule |
 |---|---|---|
 | `--tap-min` | `48px` | Anything tapped during service |
-| `--tap-charge` | `56px` | The charge button; the kitchen card's one button |
+| `--tap-charge` | `56px` | The charge button (the kitchen card's took `--tap`, 48px, ADR-585) |
 | `--tap-gap` | `8px` | Between adjacent tap targets |
 
 Mouse-and-keyboard screens in the back office may use 40px (`md`) and

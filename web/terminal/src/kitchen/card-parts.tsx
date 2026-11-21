@@ -62,9 +62,9 @@ export function Dish({ line: l, qtyClass, onTap, disabled, pending }: DishProps)
       </span>
     </>
   );
-  // 2px above and below: a dish with its choices is taller than 48px anyway, and a plain one is held
-  // there by the button's least height, so the rows keep a ticket to a column's half (ADR-449).
-  const row = cx("flex w-full gap-2 py-0.5 text-left", (voided || done) && "text-fg-muted");
+  // Nothing above or below: a dish with its choices is taller than 48px anyway, and a plain one is held
+  // there by the button's least height, so the rows keep a ticket to a column's half (ADR-449, ADR-585).
+  const row = cx("flex w-full gap-2 text-left", (voided || done) && "text-fg-muted");
   if (!onTap) return <span className={row}>{body}</span>;
   return (
     // aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus.

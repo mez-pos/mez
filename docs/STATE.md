@@ -63,21 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 24a - A rush on the board: a step back one page**,
-2026-11-20 (ADR-584, EK-3; Task 24 split in three). From the third page
-the kitchen's pager has Back, one page, between Oldest and the next, on
-the rail, the strip and the expo's board. Walked in a rush of 28 tickets
-at 1024, 1366 and 1920. Before it, **Task 23c**, the guest's allergy
-(ADR-583), now in `HISTORY.md`.
+**Phase 20 Task 24b1 - A rush on the board: the card's chrome**,
+2026-11-21 (ADR-585, EK-3; 24b split in two). The kitchen card's button
+is the kitchen's 48px tap, a dish loses its 2px above and below, and an
+outlined chip draws its line inside its box: a three-line ticket with two
+choices is 289px (311 before), 318 at 1366 with a name on two lines
+(340). A rush of sixteen was 3 pages at 1366 (5) and 4 at 1024 (7).
+Before it, **Task 24a**, the step back one page (ADR-584), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 24b - A rush on the board: a denser card (EK-3)**: a
-three-line ticket with two choices two to a column at 1024 (about 277px
-of a 566px board) and at 1366 (about 321px of 654, a dish's name on two
-lines), the dish's size kept (tokens.md); the fit table in
-`kitchen-display.md` measured again. 24c, the Undo by its ticket, after
-it. **Two tasks wait on the owner's accountant**: Task 2b
+**Phase 20 Task 24c - A rush on the board: Undo by its ticket (EK-4)**:
+a move's Undo where its ticket went, on its pass card or strip button
+after Ready and on its card after a recall; the toast kept where there
+is no place on screen (Served). Walked at 1024 and 1366. **24b2 waits on
+the owner's word**: at 1024 with the pass strip and Coming next both
+drawn the board is 566px, two tickets need 277 each and the card is 289.
+Recommended: Coming next as a count that opens its list while the board
+has pages (the strip's 32px back to the board); or the stage's chip
+beside the name where it fits (NEW and LATE fit, PREPARING and WAITING
+do not); or one ticket a column while courses are held. **Two tasks wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

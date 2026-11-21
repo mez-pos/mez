@@ -713,7 +713,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     with the pass strip and Coming next both drawn, the last 13px or so are
     the head's second row, the dishes' 48px tap or Coming next's 32px
     strip, and which of them gives way is the owner's to choose.
-    - [ ] **24b1 - The card's chrome (EK-3).** The card's one button at the
+    - [x] **24b1 - The card's chrome (EK-3).** The card's one button at the
       kitchen's 48px tap (was 56), 4px under the dishes; a dish without its
       2px above and below (a plain one is held at 48 by its tap); the
       card's foot 6px and its band's top 2; an outlined chip (Late, a
@@ -722,6 +722,11 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       same. Two to a column at 1366 in any state, and at 1024 on the board
       without Coming next. The fit table measured again. Walked at 1024,
       1366 and 1920.
+      Done 2026-11-21 (ADR-585): the ticket is 289px (311 before), 318
+      at 1366 with a name on two lines (340), 319 Late; the chip row is
+      20.8px whatever it holds (`frame`, `band` in `card-styles.ts`). A
+      rush of sixteen such tickets was 3 pages at 1366 (5 before), 4 at
+      1024 on the pass strip's board (7), 7 with Coming next too (7).
     - [ ] **24b2 - 1024 with courses held (EK-3): the owner's word.** With
       the pass strip and Coming next both drawn, the board at 1024 is 566px
       and two tickets need 277 each, where the card at its floors is about
