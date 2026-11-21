@@ -32,3 +32,56 @@ export async function putBack(moves: PutBackMoves): Promise<string[]> {
   if (moves.start) await moves.start().catch(() => left.push("not started: tap Start"));
   return left;
 }
+
+/**
+ * Where a move's Undo is offered (EK-4, ADR-587): where its ticket went, not a
+ * toast at the top. After Ready on the ticket's place on the pass (the rail's
+ * card, the strip's button), in Recall's; after a recall on its card, beside
+ * Start. Served takes the ticket off the screen, and keeps the toast.
+ */
+export type UndoPlace = "pass" | "board";
+
+export interface UndoOffer {
+  readonly place: UndoPlace;
+  /** The move it undoes, counted per ticket: a later move's offer is another. */
+  readonly move: number;
+  /** Its ticket as said: "T6", "Counter · #0010". */
+  readonly where: string;
+  readonly run: () => void;
+}
+
+/** The Undos on offer, one per ticket, by the ticket's id. */
+export type UndoOffers = ReadonlyMap<string, UndoOffer>;
+
+/** With the ticket's offer, in place of any earlier one. */
+export function withOffer(offers: UndoOffers, id: string, offer: UndoOffer): UndoOffers {
+  return new Map(offers).set(id, offer);
+}
+
+/**
+ * Without the ticket's offer: whatever it was for when the ticket moves again,
+ * or only that move's when its five seconds are up, so an older timer never
+ * takes a later offer. The same map when there is nothing to take.
+ */
+export function withoutOffer(offers: UndoOffers, id: string, move?: number): UndoOffers {
+  const offer = offers.get(id);
+  if (!offer || (move !== undefined && offer.move !== move)) return offers;
+  const next = new Map(offers);
+  next.delete(id);
+  return next;
+}
+
+/** The ticket's Undo at that place, or null. */
+export function offeredAt(offers: UndoOffers, id: string, place: UndoPlace): (() => void) | null {
+  const offer = offers.get(id);
+  return offer && offer.place === place ? offer.run : null;
+}
+
+/**
+ * Where a recall's Undo is seen: on the card, when the ticket starts on the
+ * page in view; on another page the toast has it; not yet measured, wait.
+ */
+export function boardUndoAt(page: number | undefined, shown: number): "card" | "toast" | "wait" {
+  if (page === undefined) return "wait";
+  return page === shown ? "card" : "toast";
+}

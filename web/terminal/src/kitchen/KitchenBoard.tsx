@@ -62,7 +62,7 @@ import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { changeState, readSeen, withSeen, writeSeen, type Seen } from "./seen-changes";
 import { boardTakes, keyMove, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
-import { putBack } from "./undo-logic";
+import { boardUndoAt, offeredAt, putBack, withOffer, withoutOffer, type UndoOffer, type UndoOffers } from "./undo-logic";
 import { useKitchenBoard } from "./use-kitchen-board";
 
 /** One dish on a ticket, as the board reads it. */
@@ -219,6 +219,37 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // ready by a wet tap, or recalled by one, is put back as it was, in place of asking for a second tap.
   const toast = useToast();
   const readies = (stage: CardStage) => stage === "preparing" || (stage === "fresh" && skipPreparing);
+  // That Undo is on the ticket, where it went (EK-4, ADR-587): on its place on the pass after Ready, beside
+  // its card's button after a recall. One per ticket, gone after five seconds or at its ticket's next move.
+  const [offers, setOffers] = useState<UndoOffers>(() => new Map());
+  // Said to a screen reader as the toast said it, now that the Undo is on the ticket and no toast speaks.
+  const [said, setSaid] = useState("");
+  // The recalls' offers already placed, on their card or in the toast (below), by ticket and move: each key is
+  // a move's own, so one placed is never placed again, and the set is a day's recalls at most.
+  const placed = useRef(new Set<string>());
+  const offerTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = offerTimers.current;
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  const offerUndo = (id: string, offer: UndoOffer, words: string) => {
+    setOffers((m) => withOffer(m, id, offer));
+    setSaid(words);
+    const timer = setTimeout(() => {
+      offerTimers.current.delete(timer);
+      // Undo goes and Recall (or a widened Start) takes its place: a tap aimed at Undo as it goes is held, as
+      // a tap is after the board moves (KDS-3).
+      movedAt.current = Date.now();
+      setOffers((m) => withoutOffer(m, id, offer.move));
+    }, UNDO_MS);
+    offerTimers.current.add(timer);
+  };
+  // A ticket moved again on this screen, or undone: its earlier Undo is spent. The status line is cleared too,
+  // so "T6 marked ready" said again after an Undo is heard again, the region's words having changed.
+  const spendOffer = (id: string) => {
+    setOffers((m) => withoutOffer(m, id));
+    setSaid("");
+  };
   // What an Undo, offered by a toast made earlier, reads at the time it is tapped: the board as it is now.
   const busyRef = useRef(busy);
   const latestBoard = useRef({ making, ready: cols.ready });
@@ -233,6 +264,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const undo = (t: KitchenTicketResponse, stage: CardStage, move: number, dish?: KitchenLine) => {
     const id = ticketId(t);
     if (busyRef.current !== null || !canWork) return;
+    spendOffer(id);
     const where = whereText(t);
     const now = latestBoard.current;
     const still = stage === "ready" ? now.making.some((m) => ticketId(m) === id) : now.ready.some((r) => ticketId(r) === id);
@@ -268,6 +300,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     const id = ticketId(t);
     const move = (moves.current.get(id) ?? 0) + 1;
     moves.current.set(id, move);
+    spendOffer(id);
     setBusy(id);
     if (stage === "ready") setPassMove("recall");
     setError(null);
@@ -279,9 +312,11 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
           toast(`${whereText(t)} cleared`);
           return;
         }
-        const offer = { durationMs: UNDO_MS, button: { label: "Undo", run: () => undo(t, stage, move) } };
-        if (readies(stage)) toast(`${whereText(t)} marked ready`, { tone: "success", ...offer });
-        else if (stage === "ready") toast(`${whereText(t)} back on the board`, offer);
+        // Its Undo where it went (ADR-587): on the pass after Ready, beside its card's button after a recall.
+        const where = whereText(t);
+        const undoIt = () => undo(t, stage, move);
+        if (readies(stage)) offerUndo(id, { place: "pass", move, where, run: undoIt }, `${where} marked ready`);
+        else if (stage === "ready") offerUndo(id, { place: "board", move, where, run: undoIt }, `${where} back on the board`);
       })
       .catch((err: unknown) => setError(moveFailure(err, whereText(t))))
       .finally(() => {
@@ -320,11 +355,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         // Only a tap that moved the ticket is a move: one that left it on the board leaves an older Undo as it was.
         const move = (moves.current.get(id) ?? 0) + 1;
         moves.current.set(id, move);
-        toast(`${whereText(t)} marked ready`, {
-          tone: "success",
-          durationMs: UNDO_MS,
-          button: { label: "Undo", run: () => undo(t, stage, move, line) },
-        });
+        const where = whereText(t);
+        offerUndo(id, { place: "pass", move, where, run: () => undo(t, stage, move, line) }, `${where} marked ready`);
       })
       .catch((err: unknown) => setError(lineFailure(err, line.name, whereText(t))))
       .finally(() => setBusy(null));
@@ -359,6 +391,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     const where = whereText(t);
     const move = (moves.current.get(id) ?? 0) + 1;
     moves.current.set(id, move);
+    spendOffer(id);
     setBusy(id);
     setPassMove("serve");
     setError(null);
@@ -474,6 +507,22 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     window.addEventListener("keydown", listen);
     return () => window.removeEventListener("keydown", listen);
   }, []);
+  // A recall's Undo is on its card when the card starts on the page in view; on another page the toast has
+  // it, saying which (ADR-587). Placed once, when the board has measured where the ticket fell.
+  useEffect(() => {
+    for (const [id, offer] of offers) {
+      const key = `${id}#${offer.move}`;
+      if (offer.place !== "board" || placed.current.has(key)) continue;
+      const page = paging.pageOf.get(id);
+      const at = boardUndoAt(page, shown);
+      if (at === "wait") continue;
+      placed.current.add(key);
+      if (at === "toast") {
+        toast(`${offer.where} back on the board, page ${(page ?? 0) + 1}`, { durationMs: UNDO_MS, button: { label: "Undo", run: offer.run } });
+      }
+    }
+  }, [offers, paging.pageOf, shown, toast]);
+
   const pager =
     paging.pages > 1
       ? {
@@ -516,6 +565,10 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         </div>
       )}
 
+      {/* A move whose Undo is on its ticket, said as its toast said it (ADR-587). */}
+      <p role="status" className="sr-only">
+        {said}
+      </p>
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="new tickets chime" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
 
@@ -564,6 +617,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
                 skipPreparing={skipPreparing}
                 changed={changeState(t, seen)}
                 onSeen={markSeen}
+                onUndo={offeredAt(offers, id, "board")}
               />
             );
           }}
@@ -575,6 +629,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
           disabled={busy !== null}
           onRecall={canWork ? recall : null}
           onServe={canServe ? serve : null}
+          offers={offers}
         >
           {coming.length > 0 && <ComingList coming={coming} comingMore={comingMore} />}
           {pager && <BoardPager {...pager} layout="rail" />}
@@ -588,6 +643,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         disabled={busy !== null}
         onRecall={canWork ? recall : null}
         onServe={canServe ? serve : null}
+        offers={offers}
         trailing={pager && <BoardPager {...pager} layout="strip" />}
       />
 

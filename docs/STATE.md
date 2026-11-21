@@ -63,20 +63,21 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 24b2 - A rush on the board: Coming next folded**,
-2026-11-21 (ADR-586, EK-3 mended; Task 24b done), the owner's choice.
-Below 1280px, while the board pages, Coming next's strip folds to
-"Coming next 16" in the head, its list in a sheet, and comes back when
-the page has room for it under its fullest column. The rush with courses
-held was 4 pages at 1024 (7). Before it, **Task 24b1**, the card's chrome
-(ADR-585), now in `HISTORY.md`.
+**Phase 20 Task 24c - A rush on the board: Undo by its ticket**,
+2026-11-22 (ADR-587, EK-4 mended; Task 24 done). A move's Undo is on its
+ticket for five seconds, where it went: after Ready the ticket's Recall
+on the pass is a mustard Undo; after a recall the card has Undo beside
+its Start, the card no taller. The toast keeps Served's, and a recall's
+when its card is on a page not in view. Walked at 1366 and 1024, by tap
+and by key. Before it, **Task 24b2**, Coming next folded (ADR-586), now
+in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 24c - A rush on the board: Undo by its ticket (EK-4)**:
-a move's Undo where its ticket went, on its pass card or strip button
-after Ready and on its card after a recall; the toast kept where there
-is no place on screen (Served). Walked at 1024 and 1366. **Two tasks
+**Phase 20 Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17)**:
+the course's name on paper; a table move flagged CHANGED at once and
+printed as a slip; a late mark on a ticket printed after an outage and
+REPEAT on one printed twice; the expo's keys. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

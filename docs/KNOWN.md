@@ -126,8 +126,11 @@
     1024, where Coming next folds to a count in the head while the board
     pages. **Left**: on a PC (not a tablet) the pass strip's classic
     scrollbar takes 15px while the pass holds tickets, so at 1024 there two
-    such tickets do not share a column (582 of 590). The Undo far from its
-    ticket (EK-4) is 24c. EK-2 is mended (Task 23a, ADR-581): an
+    such tickets do not share a column (582 of 590). EK-4 is mended (Task
+    24c, ADR-587): a move's Undo is on its ticket, where it went, for five
+    seconds: on the pass in Recall's place after Ready, beside the card's
+    Start after a recall; the toast only for Served and for a recall to a
+    page not in view. EK-2 is mended (Task 23a, ADR-581): an
     allergy is a box of solid red on the board's cards and the expo's,
     and is kept on the pass, its strip and Done today. ET-13 is mended
     (Task 23b, ADR-582): on the till's dialog, the rail's line and Send's

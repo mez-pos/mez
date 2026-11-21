@@ -104,7 +104,10 @@ type gets smaller.
   ("2× Cappuccino · 1× Masala chai"), each dish with an allergy in the
   allergy's box at the pass's size, "NUT ALLERGY · Masala Dosa" (ADR-581),
   and **Recall**, 48px, one tap, with
-  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap).
+  Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap). **A
+  ticket just marked ready has its Undo here** (EK-4, ADR-587): for five
+  seconds its Recall is **Undo**, mustard with ink words, in Recall's box,
+  scrolled into view, where the toast at the top was.
   **Where the venue has no expo station in service** (Task 22, ADR-580),
   **Served** comes first beside it, the screen's primary, the two sharing
   the card's width: it takes the ticket off every pass to the table,
@@ -116,7 +119,8 @@ type gets smaller.
   strip** above the foot, drawn when something is on the pass or the board
   has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
   2m" (with a red **ALLERGY** mark before the time when a dish carries one,
-  ADR-581), that recalls it in one tap, with Undo after, and where no expo serves
+  ADR-581), that recalls it in one tap, with Undo after, and for five
+  seconds after Ready is its Undo, mustard, "#0036 Undo" (ADR-587); and where no expo serves
   **Served** beside it (4px off, 12px to the next ticket), scrolling sideways rather than hide
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
@@ -230,7 +234,10 @@ of padding at its sides:
   at the station asks its own cook.
 - In Preparing, a bar towards late, mustard, then red once late.
 - **Its button**, full width, the kitchen's 48px tap, 4px under the
-  dishes (56px and 6 until ADR-585), the screen's primary (ink on paper,
+  dishes (56px and 6 until ADR-585); for five seconds after a recall brought
+  the ticket back, **Undo** before it in the same row, mustard, the two
+  sharing the width, so the card is no taller (EK-4, ADR-587); the screen's
+  primary (ink on paper,
   light on night): **Start** while New (**Ready** at a station that skips
   Preparing, ADR-451), **Ready** while Preparing.
 
@@ -314,12 +321,12 @@ late reminder by the expo's minutes. It listens to the whole venue.
 |---|---|---|---|
 | Choose a station | Keeps it on the device | | The board. The wall display reloads, to listen to that station alone; a terminal does not need to |
 | Start | `.../start` | `ticket.started` | The card says Preparing, in blue, in its place |
-| Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done`; and `ticket.bumped` for the last dish at a station that readies with it (ADR-451) | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449). The last dish, at such a station: the ticket goes on the pass with "T6 marked ready · Undo", and Undo recalls it, takes the dish back and starts it if it was Preparing |
-| Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen; "T6 marked ready · Undo" for 5 s (ADR-450) |
-| Undo (the toast) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
+| Tap a dish | `.../tickets/{seq}/lines/{line}/done`, or `/undone` when it is done | `ticket.line_done`; and `ticket.bumped` for the last dish at a station that readies with it (ADR-451) | The dish says DONE in green, or not again; Ready on the till and the waiter's (ADR-449). The last dish, at such a station: the ticket goes on the pass with its Undo there (ADR-587), and Undo recalls it, takes the dish back and starts it if it was Preparing |
+| Ready | `.../bump` | `ticket.bumped` | The ticket leaves the board for the pass; the order's lines read Ready on the order screen; for 5 s its Recall on the pass is Undo (ADR-450, ADR-587), and a screen reader hears "T6 marked ready" |
+| Undo (on its ticket; the toast only for Served, or a recall to a page not in view) | `.../recall`, then `.../start` when it had been Preparing; or `.../bump` for a recall | `ticket.recalled`, `ticket.started`, `ticket.bumped` | The ticket is as it was before the move |
 | Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
-| Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age; "T6 back on the board · Undo" for 5 s |
+| Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age, with Undo beside its Start for 5 s; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
 | 1 to 9 | Picks the ticket in that slot on the page in view | | A ring in the ink inside its edge (ADR-450) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
@@ -344,7 +351,8 @@ has a keyboard (`mez.kitchen.keyboard`), so a bump bar's display shows its
 slots from the start. The keys move whole tickets; a dish is done by a tap
 (ADR-449). Enter and Space on a ticket's own button (the focus a tap
 leaves) move the pick when there is one; any other focused button keeps
-them, so the toast's Undo is reached by Tab. A key move names its ticket,
+them, so an Undo is reached by Tab: on the pass, on its card, or in the
+  toast (ADR-587). A key move names its ticket,
 so it is not held after the board moves, but a held key's repeats move
 nothing and two presses inside 700 ms are one. A pick on a page not in
 view is shown before Enter moves it. An Undo is for its own move: once the

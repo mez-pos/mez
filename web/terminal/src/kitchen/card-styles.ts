@@ -26,7 +26,17 @@ export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px te
 // The card's one button (tokens.md): the screen's primary, full width, at the kitchen's 48px tap,
 // 4px under the dishes (EK-3, ADR-585; 56 and 6 before, which cost 1366 its second ticket when a
 // dish's name took two lines). On night it keeps a 2px edge in the muted ink (KDS-9, ADR-391).
-export const action = cx(
-  "mt-1 flex min-h-tap w-full break-before-avoid break-inside-avoid items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted",
+const actionFace =
+  "flex min-h-tap items-center justify-center gap-2.5 rounded-button bg-accent text-xl font-semibold text-accent-fg hover:bg-accent-hover disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:hover:bg-accent ink:border-2 ink:border-fg-muted";
+export const action = cx("mt-1 w-full break-before-avoid break-inside-avoid", actionFace, focusButton);
+
+// A station's card sets its button in a row (TicketCard's ActionRow): for five seconds after a recall brought
+// the ticket back, its Undo beside it (EK-4, ADR-587), the two sharing the width the one button had, so the
+// card is no taller. Undo is mustard, as a button is while it asks to be pressed again (tokens.md), with ink
+// words. The expo's card has its one button, `action`.
+export const actionRow = "mt-1 flex gap-2 break-before-avoid break-inside-avoid";
+export const actionInRow = cx("min-w-0 flex-1 whitespace-nowrap", actionFace, focusButton);
+export const undoInRow = cx(
+  "flex min-h-tap min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-button bg-highlight text-xl font-semibold text-highlight-fg aria-disabled:opacity-50",
   focusButton,
 );

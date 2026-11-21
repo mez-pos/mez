@@ -16,8 +16,8 @@
 // note in a box that starts with the word. The type grows with the screen
 // (ADR-381); the card meets its height by its chrome, never by its type.
 
-import { CheckIcon, PlayIcon, XIcon } from "lucide-react";
-import { memo, useRef } from "react";
+import { CheckIcon, PlayIcon, Undo2Icon, XIcon } from "lucide-react";
+import { memo, useRef, type ReactNode } from "react";
 import type { KitchenTicketResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
@@ -39,7 +39,7 @@ import {
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, band, chipShape, figures, frame } from "./card-styles";
+import { actionInRow, actionRow, band, chipShape, figures, frame, undoInRow } from "./card-styles";
 import { focusButton } from "../../../shared/ui/focus";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -128,6 +128,11 @@ interface TicketCardProps {
   changed?: ChangeState;
   /** It was seen: by a tap on the CHANGED chip, or anywhere on the card (the board's). The same for every card. */
   onSeen?: (ticket: KitchenTicketResponse) => void;
+  /**
+   * Undo, for five seconds after a recall brought it back to the board: beside its button, on the ticket and
+   * not in a toast at the top (EK-4, ADR-587). The offer's own, so the card is drawn again only as it comes and goes.
+   */
+  onUndo?: (() => void) | null;
 }
 
 /**
@@ -151,6 +156,7 @@ export const TicketCard = memo(function TicketCard({
   onLine = null,
   slot = null,
   selected = false,
+  onUndo = null,
 }: TicketCardProps) {
   const timed = useTimerTone(t.sent_at, warnAfter, lateAfter);
   // Every dish voided: nothing to make, so it stays calm, says VOIDED, and its button clears it (KDS-43, ADR-533).
@@ -275,22 +281,60 @@ export const TicketCard = memo(function TicketCard({
       </ul>
 
       {onAct && (
-        // Not disabled while an action runs: a disabled button drops the focus to the page, and a
-        // keyboard's Enter on Start lost its place on the board (TECH-38). It says so and does nothing.
-        <button ref={actionRef} type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : () => onAct(t, stage)} className={action}>
-          {voided ? (
-            <XIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
-          ) : readies ? (
-            <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
-          ) : (
-            <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
-          )}
-          {voided ? (busy ? "Clearing" : "Clear") : busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
-        </button>
+        <ActionRow undo={onUndo} disabled={disabled} where={whereText(t)}>
+          {/* Not disabled while an action runs: a disabled button drops the focus to the page, and a
+              keyboard's Enter on Start lost its place on the board (TECH-38). It says so and does nothing. */}
+          <button
+            ref={actionRef}
+            type="button"
+            aria-disabled={disabled || undefined}
+            onClick={disabled ? undefined : () => onAct(t, stage)}
+            className={actionInRow}
+          >
+            {voided ? (
+              <XIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+            ) : readies ? (
+              <CheckIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+            ) : (
+              <PlayIcon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+            )}
+            {voided ? (busy ? "Clearing" : "Clear") : busy ? (readies ? "Marking" : "Starting") : readies ? "Ready" : "Start"}
+          </button>
+        </ActionRow>
       )}
     </article>
   );
 });
+
+interface ActionRowProps {
+  /** The recall's Undo, while it is offered; null for the one button alone. */
+  undo: (() => void) | null;
+  disabled: boolean;
+  /** The ticket, said after Undo to a screen reader, as the pass's buttons say theirs. */
+  where: string;
+  children: ReactNode;
+}
+
+/**
+ * The card's button, and for five seconds Undo before it in the same row (ADR-587). Always the one row, the button
+ * in the same place in it, so the button is the same element as Undo comes and goes: a keyboard's focus on Start
+ * stays on Start.
+ */
+function ActionRow({ undo, disabled, where, children }: ActionRowProps) {
+  return (
+    <div className={actionRow}>
+      {/* aria-disabled, not disabled, while a move is out: a disabled button lets go of the keyboard's focus. */}
+      {undo && (
+        <button type="button" aria-disabled={disabled || undefined} onClick={disabled ? undefined : undo} className={undoInRow}>
+          <Undo2Icon aria-hidden="true" size={24} strokeWidth={stroke.bold} />
+          Undo
+          <span className="sr-only"> {where}</span>
+        </button>
+      )}
+      {children}
+    </div>
+  );
+}
 
 /**
  * How far a ticket in preparation is towards late, by the second: mustard,

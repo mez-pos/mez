@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 24b2 - A rush on the board: Coming next folded**,
+2026-11-21 (ADR-586, EK-3 mended; Task 24b done), the owner's choice.
+Below 1280px, while the board pages, Coming next's strip folds to
+"Coming next 16" in the head, its list in a sheet, and comes back when
+the page has room for it under its fullest column. The rush with courses
+held was 4 pages at 1024 (7).
+
 **Phase 20 Task 24b1 - A rush on the board: the card's chrome**,
 2026-11-21 (ADR-585, EK-3; 24b split in two). The kitchen card's button
 is the kitchen's 48px tap, a dish loses its 2px above and below, and an

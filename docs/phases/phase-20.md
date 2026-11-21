@@ -687,7 +687,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     tint under the choices, "Nut allergy" (`AllergyMark.tsx`, an inline
     glyph; `allergies` in `cart-logic.ts`). A removal stays the guest's own
     words. 0.3 KB gzipped (55.1 to 55.4 of 60). Walked at 390x844 and 360.
-- [ ] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
+- [x] **Task 24 - A rush on the board (EK-3, EK-4).** A step back one page;
   a denser card at 1024 and 1366 so four columns are not half empty; the
   Undo by the ticket it undoes.
   Split in three (2026-11-20): three changes to the board, each with its
@@ -738,10 +738,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       list in a sheet; back when the page has room under its fullest
       column (`comingFolded`, `room` in `Paging`). The rush with courses
       held was 4 pages at 1024 (7).
-  - [ ] **24c - Undo by its ticket (EK-4).** A move's Undo where its ticket
+  - [x] **24c - Undo by its ticket (EK-4).** A move's Undo where its ticket
     went: on its pass card or strip button after Ready, on its card after a
     recall; the toast kept where there is no place on screen (Served).
     Walked at 1024 and 1366.
+    Done 2026-11-22 (ADR-587): Ready's Undo is the ticket's Recall on the
+    pass for five seconds, mustard; a recall's is beside the card's Start
+    in the same row; a recall to a page not in view, and Served, keep the
+    toast (`offers` in `KitchenBoard.tsx`, `withOffer` in `undo-logic.ts`).
+    Walked with taps and keys at 1366 and 1024.
 - [ ] **Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17).** The
   course's name on paper; a table move flagged CHANGED at once and printed
   as a slip; a late mark on a ticket printed after an outage and REPEAT on
