@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 24b1 - A rush on the board: the card's chrome**,
+2026-11-21 (ADR-585, EK-3; 24b split in two). The kitchen card's button
+is the kitchen's 48px tap, a dish loses its 2px above and below, and an
+outlined chip draws its line inside its box: a three-line ticket with two
+choices is 289px (311 before), 318 at 1366 with a name on two lines
+(340). A rush of sixteen was 3 pages at 1366 (5) and 4 at 1024 (7).
+
 **Phase 20 Task 24a - A rush on the board: a step back one page**,
 2026-11-20 (ADR-584, EK-3; Task 24 split in three). From the third page
 the kitchen's pager has Back, one page, between Oldest and the next, on

@@ -118,15 +118,16 @@
     22, ADR-580): where the venue has no expo station, a station's pass has
     Served beside Recall, and the pass lists the oldest first. **Left**: a
     venue with an expo station and no screen on it has Recall alone; no
-    key serves (EK-6, Task 25). EK-3 is mostly mended (Task 24a, ADR-584;
-    Task 24b1, ADR-585): from a rush's third page Back steps one page, and
-    the card's chrome is trimmed (its button the kitchen's 48px tap), so
-    a three-line ticket with two choices is 289px and two share a column
-    at 1366 (318 with a name on two lines) and at 1024 on the pass
-    strip's board. **Left**: at 1024 with Coming next's strip drawn too,
-    the board is 566px and a column holds one such ticket (two need 277
-    each); which gives way is the owner's word (24b2). The Undo far from
-    its ticket (EK-4) is 24c. EK-2 is mended (Task 23a, ADR-581): an
+    key serves (EK-6, Task 25). EK-3 is mended (Task 24a, ADR-584; Task
+    24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
+    steps one page; the card's chrome is trimmed (its button the
+    kitchen's 48px tap), so a three-line ticket with two choices is 289px
+    and two share a column at 1366 (318 with a name on two lines) and at
+    1024, where Coming next folds to a count in the head while the board
+    pages. **Left**: on a PC (not a tablet) the pass strip's classic
+    scrollbar takes 15px while the pass holds tickets, so at 1024 there two
+    such tickets do not share a column (582 of 590). The Undo far from its
+    ticket (EK-4) is 24c. EK-2 is mended (Task 23a, ADR-581): an
     allergy is a box of solid red on the board's cards and the expo's,
     and is kept on the pass, its strip and Done today. ET-13 is mended
     (Task 23b, ADR-582): on the till's dialog, the rail's line and Send's

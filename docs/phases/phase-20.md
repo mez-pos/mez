@@ -701,7 +701,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     and the next (`pagerSteps` in `kitchen-logic.ts`); Oldest's arrow runs
     to a line. 28 tickets were 3 pages at 1920, 4 at 1366 and 6 or 7 at
     1024; Back from page 3 went to page 2 on each, and on the expo's.
-  - [ ] **24b - A denser card (EK-3).** A three-line ticket with two
+  - [x] **24b - A denser card (EK-3).** A three-line ticket with two
     choices two to a column at 1024 (about 277px of a 566px board) and at
     1366 (about 321px of 654, a dish's name on two lines), the dish's size
     kept (tokens.md); the fit table in `kitchen-display.md` measured again.
@@ -727,12 +727,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       20.8px whatever it holds (`frame`, `band` in `card-styles.ts`). A
       rush of sixteen such tickets was 3 pages at 1366 (5 before), 4 at
       1024 on the pass strip's board (7), 7 with Coming next too (7).
-    - [ ] **24b2 - 1024 with courses held (EK-3): the owner's word.** With
+    - [x] **24b2 - 1024 with courses held (EK-3): the owner's word.** With
       the pass strip and Coming next both drawn, the board at 1024 is 566px
       and two tickets need 277 each, where the card at its floors is about
       290. Asked: Coming next as a count that opens its list while the
       board has pages; the stage's chip beside the name where it fits; or
       one ticket a column while courses are held.
+      Done 2026-11-21 (ADR-586), the owner's first: below 1280, while the
+      board pages, the strip folds to "Coming next 16" in the head, its
+      list in a sheet; back when the page has room under its fullest
+      column (`comingFolded`, `room` in `Paging`). The rush with courses
+      held was 4 pages at 1024 (7).
   - [ ] **24c - Undo by its ticket (EK-4).** A move's Undo where its ticket
     went: on its pass card or strip button after Ready, on its card after a
     recall; the toast kept where there is no place on screen (Served).

@@ -229,6 +229,18 @@ export function pagerSteps(shown: number, pages: number): PagerSteps {
   return { oldest: shown > 0, back: shown > 1, next: shown < pages - 1 };
 }
 
+/**
+ * Whether Coming next is folded to a count in the head (EK-3, ADR-586): below
+ * 1280 its strip costs the board 32px, which at 1024 is the room of a second
+ * ticket in each column. Folded while the board pages; back only when the page
+ * has room for the strip under its fullest column, or the strip would take the
+ * room that made the one page, turn it, and fold again.
+ */
+export function comingFolded(was: boolean, pages: number, room: number, strip: number): boolean {
+  if (pages > 1) return true;
+  return was && room < strip;
+}
+
 /** What a ticket on the pass holds, on one line: "1× Avocado toast · 2× Egg bhurji toast". */
 export function passLines(t: Pick<KitchenTicketResponse, "lines">): string {
   return t.lines

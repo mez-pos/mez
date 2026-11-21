@@ -63,27 +63,21 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 24b1 - A rush on the board: the card's chrome**,
-2026-11-21 (ADR-585, EK-3; 24b split in two). The kitchen card's button
-is the kitchen's 48px tap, a dish loses its 2px above and below, and an
-outlined chip draws its line inside its box: a three-line ticket with two
-choices is 289px (311 before), 318 at 1366 with a name on two lines
-(340). A rush of sixteen was 3 pages at 1366 (5) and 4 at 1024 (7).
-Before it, **Task 24a**, the step back one page (ADR-584), now in
-`HISTORY.md`.
+**Phase 20 Task 24b2 - A rush on the board: Coming next folded**,
+2026-11-21 (ADR-586, EK-3 mended; Task 24b done), the owner's choice.
+Below 1280px, while the board pages, Coming next's strip folds to
+"Coming next 16" in the head, its list in a sheet, and comes back when
+the page has room for it under its fullest column. The rush with courses
+held was 4 pages at 1024 (7). Before it, **Task 24b1**, the card's chrome
+(ADR-585), now in `HISTORY.md`.
 
 ## Next task
 
 **Phase 20 Task 24c - A rush on the board: Undo by its ticket (EK-4)**:
 a move's Undo where its ticket went, on its pass card or strip button
 after Ready and on its card after a recall; the toast kept where there
-is no place on screen (Served). Walked at 1024 and 1366. **24b2 waits on
-the owner's word**: at 1024 with the pass strip and Coming next both
-drawn the board is 566px, two tickets need 277 each and the card is 289.
-Recommended: Coming next as a count that opens its list while the board
-has pages (the strip's 32px back to the board); or the stage's chip
-beside the name where it fits (NEW and LATE fit, PREPARING and WAITING
-do not); or one ticket a column while courses are held. **Two tasks wait on the owner's accountant**: Task 2b
+is no place on screen (Served). Walked at 1024 and 1366. **Two tasks
+wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),

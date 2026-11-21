@@ -3,11 +3,14 @@
 // (next 5)" (ADR-181) with minutes to go, nothing knows when an order will be
 // sent; what is known is the mains behind the starters that have gone. So the
 // list is that, with the course where the design has minutes. It shows only
-// when it has rows (ADR-381); without the rail it is a strip (BoardHead.tsx).
-// Today's stats left the board in Task 12b (ADR-443): prep times are the
-// owner's.
+// when it has rows (ADR-381); without the rail it is a strip (BoardHead.tsx),
+// and while that board pages, a count in the head that opens it in a sheet
+// (EK-3, ADR-586). Today's stats left the board in Task 12b (ADR-443): prep
+// times are the owner's.
 
 import { HourglassIcon } from "lucide-react";
+import { Sheet } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
 import type { ComingRow } from "./kitchen-logic";
 
 interface ComingListProps {
@@ -25,7 +28,31 @@ export function ComingList({ coming, comingMore }: ComingListProps) {
         Coming next
         <span className="ml-auto tabular-nums text-fg-3">{coming.length + comingMore}</span>
       </h2>
-      <ul className="mt-3 grid min-h-0 content-start gap-2 overflow-y-auto short:mt-2">
+      <ComingRows coming={coming} comingMore={comingMore} className="mt-3 overflow-y-auto short:mt-2" />
+    </section>
+  );
+}
+
+interface ComingSheetProps extends ComingListProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+/** Coming next, opened from its count in the head while a narrow board pages (ADR-586). */
+export function ComingSheet({ open, onClose, coming, comingMore }: ComingSheetProps) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Coming next">
+      {/* Fired while it was open, the last course leaves the list: it says so rather than closing under a finger. */}
+      {coming.length === 0 ? <p className="text-lg text-fg-3">Nothing is held back now.</p> : <ComingRows coming={coming} comingMore={comingMore} />}
+    </Sheet>
+  );
+}
+
+/** The rows: where, the course as a chip, the dishes; then how many more wait behind them. */
+function ComingRows({ coming, comingMore, className }: ComingListProps & { className?: string }) {
+  return (
+    <>
+      <ul className={cx("grid min-h-0 content-start gap-2", className)}>
         {coming.map((c) => (
           <li key={c.id} className="rounded border border-line p-3 short:p-2.5">
             <div className="flex items-center gap-2.5">
@@ -37,6 +64,6 @@ export function ComingList({ coming, comingMore }: ComingListProps) {
         ))}
       </ul>
       {comingMore > 0 && <p className="mt-2 text-base text-fg-3">And {comingMore} more behind these.</p>}
-    </section>
+    </>
   );
 }

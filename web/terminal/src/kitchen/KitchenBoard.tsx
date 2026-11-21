@@ -31,7 +31,7 @@ import { BoardFoot, type SignedIn } from "./BoardFoot";
 import { DoneDrawer } from "./DoneDrawer";
 import { SoundBlockedBand, StaleBand, useStale } from "./BoardBands";
 import { BoardHeader, ComingStrip } from "./BoardHead";
-import { ComingList } from "./ComingNext";
+import { ComingList, ComingSheet } from "./ComingNext";
 import { groupByTable, noArrivals, noteArrivals, readPrefs, surfaceOf, ticketId, writePrefs, type Arrived, type BoardPrefs } from "./board-prefs";
 import { paintSurface } from "../shell/home-screen";
 import { useQuietHold } from "../shell/quiet";
@@ -39,6 +39,7 @@ import {
   allDay,
   allVoided,
   boardColumns,
+  comingFolded,
   comingRows,
   holdsTickets,
   isNewTicket,
@@ -149,9 +150,30 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   // Which page of the board is in view (TicketFlow measures how many there are). A page that is
   // gone is gone: the board does not jump back to it when more tickets come.
   const [page, setPage] = useState(0);
-  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
+  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map(), room: 0 });
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
+  // Below 1280 Coming next's strip folds to a count in the head while the board pages, and comes back when
+  // the page has room for it (EK-3, ADR-586). Its height as drawn: 40 until it is, more than it ever is.
+  const [stripHeight, setStripHeight] = useState(40);
+  const stripWatch = useRef<ResizeObserver | null>(null);
+  const comingStrip = useCallback((el: HTMLDivElement | null) => {
+    stripWatch.current?.disconnect();
+    stripWatch.current = null;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    // From 1280 the strip is not drawn (the rail has the list): a height of 0 is not its height. Rounded up, as
+    // the room is down, so a fraction of a pixel never brings it back to a board it would page (ADR-586).
+    const watch = new ResizeObserver(() => {
+      const height = Math.ceil(el.getBoundingClientRect().height);
+      if (height > 0) setStripHeight(height);
+    });
+    watch.observe(el);
+    stripWatch.current = watch;
+  }, []);
+  const [comingFold, setComingFold] = useState(false);
+  const folded = comingFolded(comingFold, paging.pages, paging.room, stripHeight);
+  if (folded !== comingFold) setComingFold(folded);
+  const [comingOpen, setComingOpen] = useState(false);
   // Left on a later page and untouched for a minute, the board shows the oldest again. The last
   // touch is a ref, not state: a tap does not draw the whole board again to say it happened.
   const touchedAt = useRef(0);
@@ -480,8 +502,19 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         if (t && changeState(t, seen) === "unseen") markSeen(t);
       }}
     >
-      <BoardHeader stationName={station.name} now={now} counts={counts} sound={prefs.sound} stale={stale !== null} />
-      {coming.length > 0 && <ComingStrip coming={coming} comingMore={comingMore} />}
+      <BoardHeader
+        stationName={station.name}
+        now={now}
+        counts={counts}
+        sound={prefs.sound}
+        stale={stale !== null}
+        coming={folded && coming.length > 0 ? { count: coming.length + comingMore, onOpen: () => setComingOpen(true) } : null}
+      />
+      {coming.length > 0 && !folded && (
+        <div ref={comingStrip} className="shrink-0">
+          <ComingStrip coming={coming} comingMore={comingMore} />
+        </div>
+      )}
 
       {chime.blocked && <SoundBlockedBand onTap={chime.unblock} what="new tickets chime" />}
       {stale && <StaleBand text={stale} onRetry={reconnectNow} />}
@@ -559,6 +592,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
       />
 
       <BoardFoot prefs={prefs} onPrefs={keep} onChangeStation={onChangeStation} signedIn={signedIn} onDone={() => setDoneOpen(true)} />
+      <ComingSheet open={comingOpen} onClose={() => setComingOpen(false)} coming={coming} comingMore={comingMore} />
       <DoneDrawer
         open={doneOpen}
         onClose={() => setDoneOpen(false)}

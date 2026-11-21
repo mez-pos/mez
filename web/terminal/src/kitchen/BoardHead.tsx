@@ -2,7 +2,8 @@
 // row, 56px (48 on a screen 820px tall or less): the mark, the station's name,
 // the all-day counts, the sound as a state, the connection, and the clock. Then,
 // under 1280px and only when a later course is held back, Coming next as a
-// strip (from 1280 it is in the pass rail).
+// strip (from 1280 it is in the pass rail); while that board pages, the strip
+// folds to a count in the head that opens its list (EK-3, ADR-586).
 //
 // The station is the title because it is what a cook checks from across the
 // pass: which board this is. The all-day counts sit in the head, not under it,
@@ -17,6 +18,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { ConnectionIndicator } from "../../../shared/ConnectionIndicator";
 import { Logo } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { focusButton } from "../../../shared/ui/focus";
 import { clockText } from "../../../shared/venue-text";
 import type { AllDay, ComingRow } from "./kitchen-logic";
 
@@ -29,9 +31,14 @@ interface BoardHeaderProps {
   sound: boolean;
   /** The stale band is up under the head, with its own Retry: the head's indicator steps aside. */
   stale: boolean;
+  /**
+   * Coming next folded to its count under 1280px, while the board pages (ADR-586): how many courses wait,
+   * and what opens their list. Null where its strip or the rail shows it.
+   */
+  coming?: { count: number; onOpen: () => void } | null;
 }
 
-export function BoardHeader({ stationName, now, counts, sound, stale }: BoardHeaderProps) {
+export function BoardHeader({ stationName, now, counts, sound, stale, coming = null }: BoardHeaderProps) {
   const time = clockText(new Date(now), null).split(" · ")[1] ?? "";
   return (
     // A minimum, not a height: the connection's 48px pill and the 1px edge are 49.
@@ -44,9 +51,28 @@ export function BoardHeader({ stationName, now, counts, sound, stale }: BoardHea
         <span className="truncate">{stationName}</span>
       </h1>
       {counts.length > 0 ? <AllDayCounts counts={counts} /> : <span className="flex-1" />}
+      {coming && (
+        // After All day, what is still to come: the count, its list a tap away. Only where the strip would be.
+        // Words and a count, no glyph: at 1024 the 26px are All day's first dish, whole.
+        <button
+          type="button"
+          onClick={coming.onOpen}
+          aria-haspopup="dialog"
+          aria-label={`Coming next, ${coming.count} ${coming.count === 1 ? "course" : "courses"}`}
+          className={cx(
+            "flex min-h-tap shrink-0 items-center gap-2 rounded-button border border-line-strong bg-raised px-3 text-base font-semibold hover:bg-raised-high ink:border-fg-muted xl:hidden",
+            focusButton,
+          )}
+        >
+          Coming next
+          <span className="tabular-nums text-fg-3">{coming.count}</span>
+        </button>
+      )}
       <span className={cx("flex shrink-0 items-center gap-1.5 text-base font-semibold", sound ? "text-fg-2" : "text-fg-3")}>
         {sound ? <Volume2Icon aria-hidden="true" size={18} /> : <VolumeXIcon aria-hidden="true" size={18} />}
-        {sound ? "Sound on" : "Sound off"}
+        {/* With the count beside All day, the glyph says it below 1280 (the foot's Sound says it in words): the
+            70px keeps All day's first dish whole at 1024. */}
+        <span className={cx(coming && "max-xl:sr-only")}>{sound ? "Sound on" : "Sound off"}</span>
       </span>
       {!stale && (
         <span className="shrink-0">
@@ -82,11 +108,12 @@ export function ComingStrip({ coming, comingMore }: ComingStripProps) {
   const items = coming.map((c) => ({
     key: c.id,
     node: (
-      <span className="flex items-baseline gap-2">
-        <span className="font-bold">{c.where}</span>
-        <span className="rounded-tight bg-chip-neutral-bg px-2 text-sm font-bold text-chip-neutral-fg">{c.course}</span>
-        <span className="text-fg-2">{c.items}</span>
-      </span>
+      // Inline, not a flex row: the strip's first item ends in "…" on a narrow head, as All day's does.
+      <>
+        <span className="font-bold">{c.where}</span>{" "}
+        <span className="ml-1 rounded-tight bg-chip-neutral-bg px-2 text-sm font-bold text-chip-neutral-fg">{c.course}</span>{" "}
+        <span className="ml-1 text-fg-2">{c.items}</span>
+      </>
     ),
   }));
   const measure = coming.map((c) => `${c.id} ${c.course} ${c.items}`).join("\n");
@@ -124,7 +151,8 @@ function Strip({ label, items, more = 0, measure, inline = false, className }: S
       {/* One row that never wraps: an item past its end is hidden whole and counted, not cut in half. */}
       <ul ref={list} className="relative flex min-w-0 flex-1 gap-x-5 overflow-hidden short:gap-x-4">
         {items.map((item, i) => (
-          <li key={item.key} className={cx("shrink-0 whitespace-nowrap", i > 0 && i >= items.length - cut && "invisible")}>
+          // The first is always shown: on a crowded head it ends in "…" at the row's end, never cut mid-letter.
+          <li key={item.key} className={cx("shrink-0 whitespace-nowrap", i === 0 && "max-w-full truncate", i > 0 && i >= items.length - cut && "invisible")}>
             {item.node}
           </li>
         ))}

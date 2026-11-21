@@ -52,8 +52,12 @@ type gets smaller.
   at 768); **All day**, how many of each dish are still to make, new and in
   preparation together, most first, "6 Masala dosa 5 Idli vada", the counts
   in mustard, tabular, on the one line that is left, a dish that does not
-  fit hidden whole and the line ending "+3 more"; **Sound on** or **Sound
-  off**, a state, not a button (the foot switches it); the connection
+  fit hidden whole and the line ending "+3 more" (the first, on a head too
+  crowded for it, ends in "…", never cut mid-letter); while Coming next is
+  folded (below), **Coming next 16**, a 48px button with the count that
+  opens its list in a sheet; **Sound on** or **Sound off**, a state, not a
+  button (the foot switches it), its glyph alone below 1280px while the
+  count is there (still the words to a screen reader); the connection
   indicator (**Online**, as every bar says it, or what is wrong with Retry now); and the time,
   "9:24 PM". The station is what a cook checks from across the pass, so it
   is the title. No stats on the board: prep times are the owner's.
@@ -62,6 +66,11 @@ type gets smaller.
   later course is held back for this station (ADR-381): where, the course as
   a chip, and the dishes, "T2 Dessert 1 × Lemon tart". One line; its "+N
   more" counts what does not fit and what the server holds past its list.
+  **While the board pages it folds** to its count in the head (EK-3,
+  ADR-586): at 1024 its 32px are the room of a second ticket in each
+  column. It comes back when the page has room for it under its fullest
+  column, and not before: back sooner, it would turn the page and fold
+  again.
 - A line for someone who may only look: "You can see the board. Starting and
   finishing tickets is the kitchen's."
 - **The board** (`TicketFlow`, ADR-442): the tickets to make, New and
@@ -128,7 +137,7 @@ at 1366:
 
 | Screen | Board | Pass | Board height | A three-line ticket | Whole on page 1 (target) |
 |---|---|---|---|---|---|
-| 1024x768 | three columns of 323px | a strip above the foot | 566px with the pass and Coming next strips, 597 with the pass strip alone | 289px, 290 Late (316 before) | 6 on 597 (3 before); 3 on 566, where two need 277 each (6: Task 24b2, the owner's word) |
+| 1024x768 | three columns of 323px | a strip above the foot | 597px with the pass strip, Coming next folded to its count while the board pages (ADR-586; 566 with its strip) | 289px, 290 Late (316 before) | 6 (3 before) |
 | 1366x768 | four columns of 253px | the rail, 264px | 654px | 289px, 318 when a dish's name takes two lines, 319 Late (316 and 345 before) | 8, every ticket with a name on two lines (4 before) |
 | 1920x1080 | four columns of 362px | the rail, 380px | 944px | 311px, 312 Late (344 before) | 8 (12) |
 
@@ -136,8 +145,11 @@ A name holds one line at 1366 up to about 183px at 24px: "Egg bhurji
 toast" does, "Chocolate brownie" and "Banana walnut cake" do not. 12 at
 1920 needs 306px a ticket, and `text-kitchen` there is 30px: the number is
 8, and the type stays (tokens.md). The 24b1 rush of sixteen such tickets
-and seven small ones was 4 pages at 1024 (7 before, with Coming next 7
-still), 3 at 1366 (5) and 3 at 1920 (3).
+and seven small ones was 4 pages at 1024 (7 before), and with courses held
+too since Task 24b2 (7 before it), 3 at 1366 (5) and 3 at 1920 (3). On a PC,
+a classic scrollbar under the pass strip's tickets takes 15px (582 at
+1024), where a tablet's takes none: there two such tickets do not share a
+column while the pass holds tickets.
 
 **A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
 in its stage's colour (New mustard, Preparing blue), a 1px edge, and 10px
@@ -226,7 +238,9 @@ of padding at its sides:
 course is fired. Each: where ("T2"), the course as a chip ("Dessert"), and the
 dishes ("1 × Lemon tart"). Drawn only when it has rows (ADR-381): in the
 pass rail from 1280px, under the pass, with "And 3 more behind these." past
-the list; as a strip under All day below that.
+the list; as a strip under All day below that, or while that board pages, its
+count in the head and the list in a sheet (ADR-586), which says "Nothing is
+held back now." when the last is fired while it is open.
 
 **Espresso night** (D11) is the same board on the ink surface: every token
 under it turns (tokens.md). Paper is the same board again. Nothing else

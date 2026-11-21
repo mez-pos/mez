@@ -89,7 +89,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
 
   // The page in view, as a station's board pages (TicketFlow measures how many there are).
   const [page, setPage] = useState(0);
-  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map() });
+  const [paging, setPaging] = useState<Paging>({ pages: 1, pageOf: new Map(), room: 0 });
   const shown = Math.min(page, paging.pages - 1);
   if (page > shown) setPage(shown);
   const touchedAt = useRef(0);

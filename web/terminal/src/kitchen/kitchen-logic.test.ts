@@ -10,6 +10,7 @@ import {
   lastToPass,
   moreText,
   pagerSteps,
+  comingFolded,
   hasAllergy,
   passAllergies,
   passLines,
@@ -462,6 +463,24 @@ describe("the flowing board (Phase 19 Task 12a)", () => {
     [6, 5, { oldest: true, back: true, next: false }],
   ])("on page %i (counted from 0) of %i, offers %o", (shown, pages, want) => {
     expect(pagerSteps(shown, pages)).toEqual(want);
+  });
+
+  // Below 1280 Coming next is a strip over the board; while the board pages it folds to a count in the head,
+  // and comes back only when the board has room for the strip again (EK-3, ADR-586).
+  it.each([
+    // was folded, pages, room under the fullest column, the strip's height
+    [false, 1, 200, 32, false],
+    [false, 2, 0, 32, true],
+    [true, 3, 0, 32, true],
+    // One page again, with room for the strip: it comes back.
+    [true, 1, 40, 32, false],
+    [true, 1, 32, 32, false],
+    // One page only because the strip was folded: back, it would turn the page and fold again.
+    [true, 1, 20, 32, true],
+    // Not folded, one page with little room: the strip is there already and the board fits under it.
+    [false, 1, 0, 32, false],
+  ])("folded %s, %i pages, %ipx free, a %ipx strip: folded %s", (was, pages, room, strip, want) => {
+    expect(comingFolded(was, pages, room, strip)).toBe(want);
   });
 
   it("says how many tickets are past the screen, and how many of them are new", () => {

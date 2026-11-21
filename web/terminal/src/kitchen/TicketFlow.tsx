@@ -45,17 +45,25 @@ interface Measured {
   readonly long: ReadonlySet<string>;
   /** Where every card sits, as one string: when it changes, the board moved under a finger. */
   readonly layout: string;
+  /** The height free under the fullest column on the page in view. */
+  readonly room: number;
 }
 
-const unmeasured: Measured = { pages: 1, pageOf: new Map(), joins: [], long: new Set(), layout: "" };
+const unmeasured: Measured = { pages: 1, pageOf: new Map(), joins: [], long: new Set(), layout: "", room: 0 };
 
 const sameMeasure = (a: Measured, b: Measured) =>
-  a.layout === b.layout && JSON.stringify([a.pages, [...a.pageOf], a.joins, [...a.long]]) === JSON.stringify([b.pages, [...b.pageOf], b.joins, [...b.long]]);
+  a.layout === b.layout &&
+  JSON.stringify([a.pages, [...a.pageOf], a.joins, [...a.long], a.room]) === JSON.stringify([b.pages, [...b.pageOf], b.joins, [...b.long], b.room]);
 
-/** How the board pages: how many pages, and the page each ticket starts on, by its id. */
+/** How the board pages: how many pages, the page each ticket starts on, by its id, and the room left. */
 export interface Paging {
   readonly pages: number;
   readonly pageOf: ReadonlyMap<string, number>;
+  /**
+   * The height free under the fullest column on the page in view, in px: what the board could give up and
+   * keep every card where it is (Coming next's strip, ADR-586). A column's last card drops its margin there.
+   */
+  readonly room: number;
 }
 
 interface TicketFlowProps {
@@ -121,6 +129,12 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
         const long = new Set(
           cards.filter((c) => [...c.getClientRects()].reduce((sum, f) => sum + f.height, 0) > el.clientHeight + 1).map((c) => c.dataset.ticket ?? ""),
         );
+        // The lowest edge of any card on the page in view: what is under it is free. Read from the box's own
+        // height, not the rounded clientHeight, and rounded down: never more room than there is (ADR-586).
+        const bottoms = cards.flatMap((c) =>
+          [...c.getClientRects()].filter((f) => f.left >= at.left - 1 && f.left < at.right - 1).map((f) => f.bottom - at.top),
+        );
+        const room = Math.max(0, Math.floor(at.height - Math.max(0, ...bottoms)));
         const layout = cards
           .map((c) => {
             const r = c.getBoundingClientRect();
@@ -133,6 +147,7 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
           joins,
           long,
           layout,
+          room,
         };
         setMeasured((prev) => (sameMeasure(prev, next) ? prev : next));
       });
@@ -172,8 +187,8 @@ export function TicketFlow({ label = "Tickets to make", keyOf = ticketId, ticket
     if (measured.layout) moved.current();
   }, [measured.layout, shown]);
   useEffect(() => {
-    paged.current({ pages: measured.pages, pageOf: measured.pageOf });
-  }, [measured.pages, measured.pageOf]);
+    paged.current({ pages: measured.pages, pageOf: measured.pageOf, room: measured.room });
+  }, [measured.pages, measured.pageOf, measured.room]);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
