@@ -277,6 +277,67 @@ func TestReprintTicket(t *testing.T) {
 	}
 }
 
+// TestTheKitchenTicketNamesItsCourse: the paper says what the board's
+// chip says (EK-5, ADR-588): the first course's ticket no course at all, a
+// later course by the name the back office gives it, a later send of the
+// same course ADD-ON, a reprint as its ticket was, and a course the menu no
+// longer names by its number.
+func TestTheKitchenTicketNamesItsCourse(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	for _, stmt := range []string{
+		`INSERT INTO courses (venue_id, number, name, created_at, updated_at) VALUES (1, 1, 'Main', '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
+		`INSERT INTO courses (venue_id, number, name, created_at, updated_at) VALUES (1, 2, 'Dessert', '2026-09-18 04:30:00+00:00', '2026-09-18 04:30:00+00:00')`,
+	} {
+		if _, err := d.Writer().ExecContext(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m := cashier("")
+	id := open(t, s).OrderID
+	main, tart, late := dosa(1), dosa(1), dosa(1)
+	main.Course = 1
+	tart.Name, tart.Course = "Lemon tart", 2
+	late.Name, late.Course = "Kulfi", 3
+	must(t)(s.AddLine(ctx, m, id, main))
+	must(t)(s.AddLine(ctx, m, id, tart))
+	must(t)(s.AddLine(ctx, m, id, late))
+
+	last := func() string {
+		t.Helper()
+		var newest gen.PrintJobsForVenueRow
+		for _, j := range jobs(t, d) {
+			if j.ID > newest.ID {
+				newest = j
+			}
+		}
+		return string(payload(t, d, newest.ID))
+	}
+	sent := must(t)(s.Send(ctx, m, id)).State.Tickets
+	if p := last(); strings.Contains(p, "COURSE") || strings.Contains(p, "MAIN") || strings.Contains(p, "ADD-ON") {
+		t.Errorf("the first course's ticket is marked:\n%s", p)
+	}
+	must(t)(s.FireCourse(ctx, m, id, FireCourse{Course: 2}))
+	if p := last(); !strings.Contains(p, "DESSERT") || strings.Contains(p, "COURSE 2") {
+		t.Errorf("the dessert's ticket does not say DESSERT:\n%s", p)
+	}
+	more := main
+	more.Name = "Plain dosa"
+	must(t)(s.AddLine(ctx, m, id, more))
+	must(t)(s.Send(ctx, m, id))
+	if p := last(); !strings.Contains(p, "ADD-ON") || !strings.Contains(p, "PLAIN DOSA") {
+		t.Errorf("a later send of the main is not ADD-ON:\n%s", p)
+	}
+	must(t)(s.FireCourse(ctx, m, id, FireCourse{Course: 3}))
+	if p := last(); !strings.Contains(p, "COURSE 3") || !strings.Contains(p, "KULFI") {
+		t.Errorf("a course the menu does not name:\n%s", p)
+	}
+	must(t)(s.ReprintTicket(ctx, m, id, BumpTicket{TicketSeq: sent[0].Seq}))
+	if p := last(); !strings.Contains(p, "REPRINT") || strings.Contains(p, "ADD-ON") || strings.Contains(p, "COURSE") {
+		t.Errorf("the first ticket's reprint is marked as a later one:\n%s", p)
+	}
+}
+
 // TestTheLogoOnPaper: the venue's logo heads the bill and the receipt,
 // centred on the receipt printer's line, and never a kitchen ticket
 // (Phase 19 Task 16b1, ADR-468).

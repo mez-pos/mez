@@ -209,7 +209,11 @@ func reprint(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, false, err
 	}
 	k.Station, k.Note, k.Reprint, k.SentAt = title(pl.Station), orderNotes(in.State), true, sent.At.In(in.Location)
-	k.Lines, k.Course = ticketLines(in.State, sent.LineIDs)
+	var course int64
+	k.Lines, course = ticketLines(in.State, sent.LineIDs)
+	if k.Course, err = ticketMark(ctx, tx, in, sent, course); err != nil {
+		return printq.Job{}, false, err
+	}
 	label := fmt.Sprintf("%s ticket REPRINT, %s", title(pl.Station), ticketWhere(in, k.Table))
 	data, layoutErr := k.Layout(paper(route))
 	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
@@ -251,6 +255,43 @@ func ticketLines(s order.State, ids []int64) ([]escpos.KitchenLine, int64) {
 		course = 0
 	}
 	return lines, course
+}
+
+// ticketMark is the mark a ticket prints under its head (EK-5, ADR-588):
+// its courseMark, the menu's courses read only where a later course needs
+// its name.
+func ticketMark(ctx context.Context, tx *gen.Queries, in Input, t order.Ticket, course int64) (string, error) {
+	var names map[int64]string
+	if course > 1 {
+		courses, err := tx.CoursesForVenue(ctx, in.VenueID)
+		if err != nil {
+			return "", fmt.Errorf("printing: the names of the courses: %w", err)
+		}
+		names = make(map[int64]string, len(courses))
+		for _, c := range courses {
+			names[c.Number] = strings.TrimSpace(c.Name)
+		}
+	}
+	return courseMark(course, in.State.TicketRound(t), names), nil
+}
+
+// courseMark is what tells a later send from an order's first at its
+// station, in the words of the board's chip (KDS-12, ADR-392), so the paper
+// and the screen agree (EK-5, ADR-588): a later course by the name the menu
+// gives it, "Course 3" for one it does not name (the board's courses are
+// the menu's active ones), or "Add-on" for a later send of the same course.
+// Nothing for the order's first ticket at the station.
+func courseMark(course int64, round int, names map[int64]string) string {
+	if course > 1 {
+		if name := names[course]; name != "" {
+			return name
+		}
+		return fmt.Sprintf("Course %d", course)
+	}
+	if round > 1 {
+		return "Add-on"
+	}
+	return ""
 }
 
 // kitchenLine is a line as a kitchen ticket prints it: its quantity, name,

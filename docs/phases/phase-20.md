@@ -755,11 +755,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   print queue, the stream and three boards), each its own proof. Paper
   first, the smallest and the server's alone; then the move, which is the
   stream's and the paper's; the outage, the queue's; then the screens.
-  - [ ] **25a - The course's name on paper (EK-5).** A kitchen ticket names
+  - [x] **25a - The course's name on paper (EK-5).** A kitchen ticket names
     its course as the back office does ("DESSERT", not "COURSE 2"), and
     says it where the board's chip would; "COURSE 2" only for a course the
     menu no longer names. The VOIDED, CHANGED and REPRINT slips the same.
     Seen in the layout's tests and on the sim's paper.
+    Done 2026-11-22 (ADR-588): the KOT prints the chip's words under its
+    head (`courseMark` in `printing/kot.go`): a later course by its name,
+    ADD-ON for a later send, nothing for the first. Seen on the lab's
+    kitchen printer beside the board's chips.
   - [ ] **25b - A table move at the kitchen (EC-17).** A move reaches each
     station that holds the order's tickets at once (not at the board's
     next read), the card flagged CHANGED until seen, and a slip at each

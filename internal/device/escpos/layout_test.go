@@ -204,7 +204,7 @@ func TestReceiptCopyAndBill(t *testing.T) {
 
 func TestKitchenTicket(t *testing.T) {
 	k := KitchenTicket{
-		Station: "Kitchen", OrderRef: "#0142", Table: "T12", Service: "Dine in", Covers: 4, Course: 2, At: issued, By: "Asha",
+		Station: "Kitchen", OrderRef: "#0142", Table: "T12", Service: "Dine in", Covers: 4, Course: "Dessert", At: issued, By: "Asha",
 		Part: 1, Parts: 2,
 		Lines: []KitchenLine{
 			{Qty: 2, Name: "Masala dosa", Modifiers: []KitchenModifier{
@@ -221,7 +221,7 @@ func TestKitchenTicket(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "#0142", "13:05", "T12", "DINE IN  4 guests  Asha", "COURSE 2",
+		p.has(t, "#0142", "13:05", "T12", "DINE IN  4 guests  Asha", "DESSERT",
 			" 2  MASALA DOSA", "    + Extra chutney", "    - NO ONION", "    !! NUT ALLERGY", "    NOTE: well done",
 			"12  PANEER TIKKA", "ORDER NOTE: Birthday table", "Kitchen  1 of 2", "2 items / 14 pcs")
 		if strings.Contains(p.text(), "x Masala") || strings.Contains(p.text(), "covers") {
@@ -239,6 +239,11 @@ func TestKitchenTicket(t *testing.T) {
 			case strings.Contains(l.text, "MASALA DOSA"):
 				if l.width != 1 || !l.bold {
 					t.Errorf("%q prints at width %d, bold %v; want 1, bold", l.text, l.width, l.bold)
+				}
+			case trimmed == "DESSERT":
+				// The course, by the name the back office gives it (EK-5, ADR-588).
+				if !l.bold {
+					t.Errorf("the course prints plain: %q", l.text)
 				}
 			case trimmed == "+ Extra chutney":
 				if l.bold {
@@ -264,6 +269,19 @@ func TestKitchenTicket(t *testing.T) {
 			t.Errorf("cuts = %v, want one full cut", p.cuts)
 		}
 	}
+
+	// An order's first ticket at its station has no mark; a long course
+	// name wraps on the narrowest paper (EK-5, ADR-588).
+	first := k
+	first.Course = ""
+	if got := decode(t, must(first.Layout(Paper58))).text(); strings.Contains(got, "DESSERT") || strings.Contains(got, "COURSE") {
+		t.Errorf("a first ticket prints a course:\n%s", got)
+	}
+	long := k
+	long.Course = "Something sweet from the counter, after the mains"
+	lp := decode(t, must(long.Layout(Paper58)))
+	lp.fits(t, Paper58)
+	lp.has(t, "SOMETHING SWEET")
 
 	// Where it goes at no table: how it is served, or the counter.
 	for _, tt := range []struct{ service, want string }{

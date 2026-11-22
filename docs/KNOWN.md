@@ -589,7 +589,7 @@
   DESSERT. **Left as it is:** the dessert reaches the kitchen at the
   payment, before the guest has had the coffee; the cook holds it by its
   chip. "2 items" counts lines, not dishes (TILL-39). **Not seen:** a
-  printed KOT for the later course (it says COURSE 2), a split or part
+  printed KOT for the later course (it says DESSERT since ADR-588), a split or part
   payment that settles last, a counter sale with three courses, the till
   upright.
 - **A print job let go: cancelled** (ADR-508, Phase 19 Task 23b1;
@@ -954,6 +954,10 @@
   receipt and a
   bill still print "Table 4" by the table's id, where the KOT prints its
   name; an order to collect's pickup code is on the board, not the KOT.
+  EK-5 is mended (Phase 20 Task 25a, ADR-588): under its head the KOT
+  says what the board's chip says, a later course by its name (DESSERT),
+  ADD-ON for a later send of the same course, nothing for the first; it
+  printed COURSE 1 and COURSE 2. Seen on the lab's stand-in printer.
 
 - **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
   15d; decided with the human 2026-11-04). **Left out, by choice:** the

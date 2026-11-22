@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 24c - A rush on the board: Undo by its ticket**,
+2026-11-22 (ADR-587, EK-4 mended; Task 24 done). A move's Undo is on its
+ticket for five seconds, where it went: after Ready the ticket's Recall
+on the pass is a mustard Undo; after a recall the card has Undo beside
+its Start, the card no taller. The toast keeps Served's, and a recall's
+when its card is on a page not in view. Walked at 1366 and 1024, by tap
+and by key.
+
 **Phase 20 Task 24b2 - A rush on the board: Coming next folded**,
 2026-11-21 (ADR-586, EK-3 mended; Task 24b done), the owner's choice.
 Below 1280px, while the board pages, Coming next's strip folds to

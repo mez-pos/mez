@@ -63,21 +63,20 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 24c - A rush on the board: Undo by its ticket**,
-2026-11-22 (ADR-587, EK-4 mended; Task 24 done). A move's Undo is on its
-ticket for five seconds, where it went: after Ready the ticket's Recall
-on the pass is a mustard Undo; after a recall the card has Undo beside
-its Start, the card no taller. The toast keeps Served's, and a recall's
-when its card is on a page not in view. Walked at 1366 and 1024, by tap
-and by key. Before it, **Task 24b2**, Coming next folded (ADR-586), now
-in `HISTORY.md`.
+**Phase 20 Task 25a - The kitchen's small ones: the course's name on
+paper**, 2026-11-22 (ADR-588, EK-5 mended). The KOT says what the
+board's chip says under its head: a later course by its name (DESSERT),
+ADD-ON for a later send of the same course, nothing for the first (it
+printed COURSE 1 and COURSE 2). Seen on the lab's kitchen printer beside
+the board. Task 25 is split in six (25a to 25f). Before it, **Task 24c**,
+Undo by its ticket (ADR-587), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25a - The kitchen's small ones: the course's name on
-paper (EK-5)**: a kitchen ticket names its course as the back office does
-("DESSERT", not "COURSE 2"), where the board's chip would; the slips the
-same. Task 25 is split in six (25a to 25f, 2026-11-22). **Two tasks
+**Phase 20 Task 25b - The kitchen's small ones: a table move at the
+kitchen (EC-17)**: a move reaches each station holding the order's
+tickets at once, the card flagged CHANGED until seen, and a slip at each
+such station's printer. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

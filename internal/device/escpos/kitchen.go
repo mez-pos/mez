@@ -14,7 +14,7 @@ type KitchenTicket struct {
 	Table    string    // the table's name, "T6"; empty for an order at no table
 	Service  string    // how it is served, in words: "Dine in", "Takeaway"; empty if not known
 	Covers   int64     // 0 when not counted
-	Course   int64     // 0 when the lines are not coursed
+	Course   string    // the board's chip for a later send (EK-5, ADR-588): "Dessert", "Add-on"; empty for the first
 	At       time.Time // when it was sent, in the venue's zone
 	By       string    // who sent it: a name, "Guest" for a guest's phone; empty if not known
 	Lines    []KitchenLine
@@ -99,7 +99,7 @@ const (
 //	#0142            13:05     the number and the time, double size
 //	T6                         where it goes, double width and height
 //	DINE IN  4 guests  Asha
-//	COURSE 2
+//	DESSERT                    a later course by its name, or ADD-ON
 //	------------------------------------------------
 //	2  MASALA DOSA             quantity first, the dish double height
 //	   + Extra chutney
@@ -234,8 +234,12 @@ func (k KitchenTicket) head(b *Builder, w int) {
 	for _, s := range phrases(meta, w) {
 		b.Line(s)
 	}
-	if k.Course > 0 {
-		b.Bold(true).Line(fmt.Sprintf("COURSE %d", k.Course)).Bold(false)
+	if k.Course != "" {
+		b.Bold(true)
+		for _, s := range wrap(strings.ToUpper(k.Course), w) {
+			b.Line(s)
+		}
+		b.Bold(false)
 	}
 }
 

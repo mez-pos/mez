@@ -298,7 +298,12 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 	}
 	k.Station, k.Note = title(pl.Station), orderNotes(in.State)
 	k.Part, k.Parts = partOf(in.Appended, e.Seq)
-	k.Lines, k.Course = ticketLines(in.State, pl.LineIDs)
+	var course int64
+	k.Lines, course = ticketLines(in.State, pl.LineIDs)
+	// The ticket this send made: its seq is the event's (State.Tickets).
+	if k.Course, err = ticketMark(ctx, tx, in, order.Ticket{Seq: e.Seq, Station: pl.Station}, course); err != nil {
+		return printq.Job{}, false, err
+	}
 	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), ticketWhere(in, k.Table))
 	data, layoutErr := k.Layout(paper(route))
 	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil

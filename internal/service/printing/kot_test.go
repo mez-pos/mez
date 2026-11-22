@@ -79,3 +79,32 @@ func TestServiceWords(t *testing.T) {
 		}
 	}
 }
+
+// TestCourseMark: a kitchen ticket's mark is the board's chip (KDS-12,
+// ADR-392; EK-5, ADR-588): a later course by the menu's name for it,
+// "Course n" for one the menu no longer names, "Add-on" for a later send of
+// the same course, and nothing for the order's first ticket at the station.
+func TestCourseMark(t *testing.T) {
+	names := map[int64]string{1: "Main", 2: "Dessert"}
+	for _, tt := range []struct {
+		name   string
+		course int64
+		round  int
+		want   string
+	}{
+		{"the first ticket, the first course", 1, 1, ""},
+		{"the first ticket, no course", 0, 1, ""},
+		{"a later course, by its name", 2, 2, "Dessert"},
+		{"a later course sent first", 2, 1, "Dessert"},
+		{"a course the menu no longer names", 3, 3, "Course 3"},
+		{"a later send of the first course", 1, 2, "Add-on"},
+		{"a later send with no course", 0, 3, "Add-on"},
+	} {
+		if got := courseMark(tt.course, tt.round, names); got != tt.want {
+			t.Errorf("%s: courseMark(%d, %d) = %q, want %q", tt.name, tt.course, tt.round, got, tt.want)
+		}
+	}
+	if got := courseMark(2, 2, nil); got != "Course 2" {
+		t.Errorf("no names at all: %q", got)
+	}
+}
