@@ -18,7 +18,7 @@ import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
 import { action, band, chipShape, figures, frame } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
-import { hasAllergy, sourceParts, whereParts, whereText } from "./kitchen-logic";
+import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
 interface Look {
@@ -66,10 +66,27 @@ interface ExpoCardProps {
   disabled: boolean;
   /** Serves what is on the pass; null for someone who may only look (ADR-180). The same for every card. */
   onServe: ((order: ExpoOrderResponse) => void) | null;
+  /** A later course's name by its number, for a ticket's chip (KDS-12); null where the menu names none. The same for every card. */
+  courseName: (course: number) => string | null;
+  /** Its key, 1 to 9, when the device has a keyboard and it is on the page in view (EK-6, ADR-592). */
+  slot?: number | null;
+  /** Picked by the keys: Enter or Space serves it. */
+  selected?: boolean;
 }
 
 /** An order's card. Drawn again only when it changes, or its tone does: its digits tick by themselves (TECH-19). */
-export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lateAfter, busy, disabled, onServe }: ExpoCardProps) {
+export const ExpoCard = memo(function ExpoCard({
+  order: o,
+  names,
+  warnAfter,
+  lateAfter,
+  busy,
+  disabled,
+  onServe,
+  courseName,
+  slot = null,
+  selected = false,
+}: ExpoCardProps) {
   const lead = o.tickets[0];
   const sent = firstSent(o);
   const time = useTimerTone(sent, warnAfter, lateAfter);
@@ -79,13 +96,22 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
   const label = servedLabel(o, names);
   if (!lead) return null;
   const notes = lead.notes;
+  // Each ticket's later course or add-on, said in the card's name as a station's card says its chip.
+  const laters = o.tickets.flatMap((t) => ticketChip(t, courseName) ?? []);
   const source = sourceParts(lead);
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
-      className={cx(frame, look.card)}
+      // Picked by the keys: a ring in the ink inset a little, as a station's card is picked; a choice is a ring,
+      // never an outline, which is focus's (ADR-403).
+      className={cx(
+        frame,
+        look.card,
+        selected &&
+          "relative before:pointer-events-none before:absolute before:inset-1 before:rounded-[inherit] before:ring-4 before:ring-inset before:ring-fg",
+      )}
     >
       {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506; ADR-585). */}
       <header className={cx(band, "pb-1.5", look.band)}>
@@ -95,6 +121,15 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
           <Timer sentAt={sent} className={time === "calm" ? "" : looks[time].timer} />
         </div>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+          {/* Its key on a keyboard or a bump bar, a key cap before the chip, as a station's card has it (ADR-450). */}
+          {slot && (
+            <span
+              aria-hidden="true"
+              className="min-w-7 shrink-0 rounded-tight px-1.5 py-px text-center text-base font-bold tabular-nums text-fg inset-ring-2 inset-ring-fg-muted"
+            >
+              {slot}
+            </span>
+          )}
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
           <span className="min-w-0">
             {source.what}
@@ -107,11 +142,14 @@ export const ExpoCard = memo(function ExpoCard({ order: o, names, warnAfter, lat
 
       {o.tickets.map((t) => {
         const stage = expoStage(t);
+        // A later course or a later send to the station, as the station's own card says it (KDS-12, EK-6).
+        const later = ticketChip(t, courseName);
         return (
           <section key={t.ticket_seq} className="mt-2">
             <h4 className="flex break-after-avoid items-center gap-2 text-lg font-bold leading-tight">
               <span className="min-w-0 truncate">{stationName(names, t.station)}</span>
               <span className={cx(chipShape, stageLook[stage].chip)}>{stageWords[stage]}</span>
+              {later && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{later}</span>}
             </h4>
             <ul className="divide-y divide-line-soft">
               {t.lines.map((l) => (

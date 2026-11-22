@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25c2 - Paper after an outage: late and REPEAT on
+paper**, 2026-11-23 (ADR-591, EK-7 mended; Task 25c done). The queue
+adds to a job's fixed bytes as it sends: a kitchen ticket printed 2
+minutes or more after it was queued gets "LATE: SENT 15:15, PRINTED
+15:21" under its head (migration 00074: `head_end`, from
+`LayoutMarked`), and a job put back after a stop mid-send or a stuck
+send (`maybe_printed`) is headed REPEAT. Seen on the sim's S18 paper.
+
 **Phase 20 Task 25c1 - Paper after an outage: a printer back is tried
 at once**, 2026-11-23 (ADR-590, EK-7 in part). Task 25c is split in
 two. A TCP printer that did not answer a send is asked every 3 s

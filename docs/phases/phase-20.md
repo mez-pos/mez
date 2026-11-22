@@ -811,7 +811,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Split in two (2026-11-23): the keys and the chip are the board's
     alone; Done today needs a read of the orders served today, which the
     server has for a station's tickets and not for the expo's orders.
-    - [ ] **25d1 - The expo's keys and its chips.** 1 to 9 pick an order
+    - [x] **25d1 - The expo's keys and its chips.** 1 to 9 pick an order
       on the page in view, the arrows step, Escape lets go; Enter serves
       the picked order, or with none picked the first in view with
       something on the pass; Backspace is the last Served's Undo while it
@@ -819,6 +819,11 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       and the pick drawn as a station's cards draw them; each ticket's
       course or Add-on chip beside its station. Walked at 1024 and 1366,
       by key.
+      Done 2026-11-23 (ADR-592): `expoKeyMove`, the card's key cap and
+      ring, `ticketChip` on the expo's tickets. In a lab at 1366 and
+      1024: 3 picked T3, Enter served it, Backspace put it back, a bare
+      Enter served T1's chai (the oldest food up), and DESSERT and ADD-ON
+      beside their stations.
     - [ ] **25d2 - The expo's Done today.** The orders served today, the
       newest first, from the foot as a station's drawer opens: when each
       went and what went, read-only. Walked at 1024 and 1366.

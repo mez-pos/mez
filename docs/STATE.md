@@ -63,23 +63,24 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25c2 - Paper after an outage: late and REPEAT on
-paper**, 2026-11-23 (ADR-591, EK-7 mended; Task 25c done). The queue
-adds to a job's fixed bytes as it sends: a kitchen ticket printed 2
-minutes or more after it was queued gets "LATE: SENT 15:15, PRINTED
-15:21" under its head (migration 00074: `head_end`, from
-`LayoutMarked`), and a job put back after a stop mid-send or a stuck
-send (`maybe_printed`) is headed REPEAT. Seen on the sim's S18 paper.
-Before it, **Task 25c1**, a printer back tried at once (ADR-590), now in
-`HISTORY.md`.
+**Phase 20 Task 25d1 - The expo's keys and its chips**, 2026-11-23
+(ADR-592, EK-6 in part). Task 25d is split in two. The expo board takes
+a station's keys: 1 to 9 pick an order, the arrows step, Enter serves
+(with none picked, the first in view with food up), Backspace is the
+last Served's Undo while offered, Escape lets go (`expoKeyMove`); its
+cards draw the key caps and the pick as a station's do, and a ticket's
+DESSERT or ADD-ON beside its station. Walked by key at 1366 and 1024 in
+a lab. Before it, **Task 25c2**, late and REPEAT on paper (ADR-591),
+now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25d - The kitchen's small ones: the expo's keys, Done
-today, its marks (EK-6)**: the expo board takes the keys a station's
-board does (pick, Served, Recall); a Done today drawer as a station's; a
-ticket's course or Add-on chip on the expo's card. Walked at 1024 and
-1366, by key. **Two tasks
+**Phase 20 Task 25d2 - The kitchen's small ones: the expo's Done today
+(EK-6)**: the orders served today, the newest first, from the expo's
+foot as a station's drawer opens: when each went and what went,
+read-only (a served order went to the table, ADR-455). The server reads
+a station's done tickets (`StationDone`), not the expo's served orders:
+a read of its own. Walked at 1024 and 1366. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

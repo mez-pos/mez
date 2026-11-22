@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { ExpoBoardResponse, ExpoOrderResponse, KitchenTicketResponse } from "../../../shared/api-types";
 import {
   chipWord,
+  expoKeyMove,
   expoStage,
   expoTone,
+  type ExpoKeys,
   firstSent,
   lateOrders,
   leadOf,
@@ -134,5 +136,56 @@ describe("the expo's board (ADR-453)", () => {
     kept.set("mez.kitchen.station_kind", "line");
     expect(readStationKind(storage)).toBeNull();
     expect(readStationKind(null)).toBeNull();
+  });
+});
+
+describe("the expo's keys (EK-6, ADR-592)", () => {
+  // Four orders in the board's order; B and D have something on the pass, A and C are still cooking.
+  const keys = (over: Partial<ExpoKeys> = {}): ExpoKeys => ({
+    order: ["A", "B", "C", "D"],
+    slots: ["A", "B", "C"],
+    selected: null,
+    up: new Set(["B", "D"]),
+    undo: null,
+    ...over,
+  });
+
+  it("picks by slot, steps by arrow and lets go, as a station's board does", () => {
+    expect(expoKeyMove("2", keys())).toEqual({ kind: "select", id: "B" });
+    expect(expoKeyMove("4", keys())).toBeNull(); // no fourth slot on the page
+    expect(expoKeyMove("ArrowDown", keys())).toEqual({ kind: "select", id: "A" });
+    expect(expoKeyMove("ArrowRight", keys({ selected: "C" }))).toEqual({ kind: "select", id: "D" });
+    expect(expoKeyMove("Escape", keys({ selected: "C" }))).toEqual({ kind: "clear" });
+  });
+
+  it("serves the picked order with Enter or Space", () => {
+    expect(expoKeyMove("Enter", keys({ selected: "D" }))).toEqual({ kind: "act", id: "D" });
+    expect(expoKeyMove(" ", keys({ selected: "B" }))).toEqual({ kind: "act", id: "B" });
+  });
+
+  it("with none picked, serves the first in view with something on the pass, so a bump bar's Bump key works", () => {
+    expect(expoKeyMove("Enter", keys())).toEqual({ kind: "act", id: "B" });
+    // Nothing up on the page in view: the first up on the board, as a station's Enter falls back to its order.
+    expect(expoKeyMove("Enter", keys({ slots: ["A", "C"] }))).toEqual({ kind: "act", id: "B" });
+    expect(expoKeyMove("Enter", keys({ up: new Set() }))).toBeNull();
+    // A pick let go because its order left moves nothing (KDS-38).
+    expect(expoKeyMove("Enter", keys({ lost: true }))).toBeNull();
+  });
+
+  it("makes Backspace the last Served's Undo while it is offered, and nothing after", () => {
+    expect(expoKeyMove("Backspace", keys({ undo: "ord_9" }))).toEqual({ kind: "recall", id: "ord_9" });
+    expect(expoKeyMove("Backspace", keys())).toBeNull();
+    // A pick lost to another screen does not keep the Undo from its key.
+    expect(expoKeyMove("Backspace", keys({ undo: "ord_9", lost: true }))).toEqual({ kind: "recall", id: "ord_9" });
+  });
+
+  it("takes Space as Enter, steps back with the left and up arrows, and lets a lost pick go with Escape", () => {
+    expect(expoKeyMove(" ", keys())).toEqual({ kind: "act", id: "B" });
+    expect(expoKeyMove("ArrowUp", keys({ selected: "C" }))).toEqual({ kind: "select", id: "B" });
+    expect(expoKeyMove("ArrowLeft", keys({ selected: "A" }))).toBeNull(); // the first has none before it
+    expect(expoKeyMove("Escape", keys({ lost: true }))).toEqual({ kind: "clear" });
+    expect(expoKeyMove("Escape", keys())).toBeNull();
+    // A new pick after one was lost is served as any pick is.
+    expect(expoKeyMove("Enter", keys({ selected: "D", lost: true }))).toEqual({ kind: "act", id: "D" });
   });
 });

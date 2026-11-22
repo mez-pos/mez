@@ -118,7 +118,12 @@
     22, ADR-580): where the venue has no expo station, a station's pass has
     Served beside Recall, and the pass lists the oldest first. **Left**: a
     venue with an expo station and no screen on it has Recall alone; no
-    key serves (EK-6, Task 25). EK-3 is mended (Task 24a, ADR-584; Task
+    key serves on a station's own pass. EK-6 in part (Task 25d1, ADR-592):
+    the expo's board takes a station's keys (1 to 9, the arrows, Enter
+    serves, Backspace the last Served's Undo while offered, Escape) and
+    its cards say a later course (DESSERT) or ADD-ON beside the station;
+    walked by key at 1366 and 1024. **Broken, for 25d2:** the expo has no
+    Done today. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

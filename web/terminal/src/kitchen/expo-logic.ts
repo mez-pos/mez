@@ -5,7 +5,45 @@
 // it is tested directly.
 
 import type { ExpoBoardResponse, ExpoOrderResponse, KitchenTicketResponse, StationKind } from "../../../shared/api-types";
+import { keyMove, type KeyMove } from "./keys-logic";
 import { timerTone, type KitchenTiming, type TimerTone } from "./kitchen-logic";
+
+/** The expo's board as its keys read it: orders by their key (orderKey). */
+export interface ExpoKeys {
+  /** The orders, in the board's order. */
+  readonly order: readonly string[];
+  /** The first nine on the page in view, slot 1 first. */
+  readonly slots: readonly string[];
+  /** The order picked, if any and still on the board. */
+  readonly selected: string | null;
+  /** The orders with something on the pass: what Enter can serve. */
+  readonly up: ReadonlySet<string>;
+  /** The order whose Served's Undo is offered now, if any. */
+  readonly undo: string | null;
+  /** A pick let go because its order left the board (KDS-38). */
+  readonly lost?: boolean;
+}
+
+/**
+ * What a key asks of the expo's board (EK-6, ADR-592): a station's keys
+ * (keyMove, ADR-450), turned to the expo's one move. 1 to 9 pick an order on
+ * the page in view, the arrows step, Escape lets go; Enter or Space serves
+ * the picked order, and with none picked the first in view with something
+ * on the pass, the board's first with something on it where the page has
+ * none, so a bump bar's one Bump key runs the oldest food up; Backspace is
+ * the last Served's Undo while it is offered, and nothing after: a served
+ * order went to the table (ADR-455).
+ */
+export function expoKeyMove(key: string, b: ExpoKeys): KeyMove | null {
+  if (key === "Backspace") return b.undo ? { kind: "recall", id: b.undo } : null;
+  const picked = b.selected !== null && b.order.includes(b.selected);
+  if ((key === "Enter" || key === " ") && !picked) {
+    if (b.selected !== null || b.lost) return null;
+    const first = b.slots.find((id) => b.up.has(id)) ?? b.order.find((id) => b.up.has(id));
+    return first ? { kind: "act", id: first } : null;
+  }
+  return keyMove(key, { order: b.order, slots: b.slots, selected: b.selected, lastReady: null, lost: b.lost === true });
+}
 
 /** Where a ticket is, as the expo reads it: new at its station, being made, or on the pass. */
 export type ExpoStage = "new" | "preparing" | "ready";

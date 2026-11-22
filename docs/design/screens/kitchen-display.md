@@ -263,7 +263,16 @@ All up is a green band. One **Served** at the foot of the card, 48px:
 "Served", or "Served · Bar" when only some stations' tickets are on the
 pass; "Nothing on the pass yet" while nothing is. Then "#0033 served ·
 Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches the pass, and keeps the
-late reminder by the expo's minutes. It listens to the whole venue.
+late reminder by the expo's minutes. It listens to the whole venue. A
+ticket of a later course says it beside its station as the station's card
+does (DESSERT), a later send to the station ADD-ON (EK-6, ADR-592). **Its
+keys** (Task 25d1, ADR-592) are a station's turned to the expo: 1 to 9 pick
+an order on the page in view, a key cap before its chip and a ring in the
+ink when picked; the arrows step; Enter or Space serves the picked order,
+and with none picked the first in view with something on the pass, so a
+bump bar's Bump runs the oldest food up; Backspace is the last Served's
+Undo while it is offered, and nothing after (a served order went to the
+table, ADR-455); Escape lets go.
 
 ## Data
 
