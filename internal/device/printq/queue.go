@@ -80,6 +80,9 @@ type Queue struct {
 	// answered: if that try fails at its door too, the job waits out its
 	// own backoff before the printer is asked again.
 	broughtForward map[int64]bool
+	// zones is each venue time zone read, by name, for a late ticket's
+	// times (ADR-591).
+	zones map[string]*time.Location
 }
 
 // stuckAfter is how long a job may sit in printing before the sweep takes
@@ -104,7 +107,7 @@ func New(o Options) (*Queue, error) {
 	q := &Queue{
 		db: o.DB, log: o.Log, clock: o.Clock, transports: o.Transports, inFlight: map[int64]int64{},
 		poll: o.Poll, sendTimeout: o.SendTimeout, onChange: o.OnChange, wake: make(chan struct{}, 1),
-		silent: map[int64]silentPrinter{}, broughtForward: map[int64]bool{},
+		silent: map[int64]silentPrinter{}, broughtForward: map[int64]bool{}, zones: map[string]*time.Location{},
 	}
 	if q.log == nil {
 		q.log = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -347,7 +350,7 @@ func (q *Queue) transmit(ctx context.Context, job gen.DuePrintJobsRow) error {
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, q.sendTimeout)
 	defer cancel()
-	return t.Send(sendCtx, job.Address, job.Payload)
+	return t.Send(sendCtx, job.Address, q.printable(job))
 }
 
 // finish records a send's outcome, and returns the state the job is left

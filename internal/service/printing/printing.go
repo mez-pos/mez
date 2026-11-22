@@ -305,8 +305,7 @@ func kitchen(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, false, err
 	}
 	label := fmt.Sprintf("%s ticket, %s", title(pl.Station), ticketWhere(in, k.Table))
-	data, layoutErr := k.Layout(paper(route))
-	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
+	return kitchenJob(in, e, route, label, pl.Station, k), true, nil
 }
 
 // kitchenAlert is how a choice's kind prints on the KOT (ADR-445).

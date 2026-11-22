@@ -1,6 +1,7 @@
 package printq
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -36,6 +37,14 @@ type printers struct {
 	byBytes map[string]string // payload to its label
 	answers map[string]error  // what a probe of an address says, where it is not what a send would
 	probes  map[string]int    // how often each address was asked
+	raw     map[string][][]byte
+}
+
+// sent is the bytes each send to address carried, in order.
+func (p *printers) sent(address string) [][]byte {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return append([][]byte(nil), p.raw[address]...)
 }
 
 func (p *printers) Probe(_ context.Context, address string) error {
@@ -80,6 +89,10 @@ func (p *printers) Send(_ context.Context, address string, data []byte) error {
 		return err
 	}
 	p.got[address] = append(p.got[address], p.byBytes[string(data)])
+	if p.raw == nil {
+		p.raw = map[string][][]byte{}
+	}
+	p.raw[address] = append(p.raw[address], bytes.Clone(data))
 	return nil
 }
 

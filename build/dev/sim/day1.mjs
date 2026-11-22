@@ -670,6 +670,13 @@ export async function monday() {
     } while (still.length > 0 && Date.now() - back < 12000);
     note(`the bar's ticket printed ${((Date.now() - back) / 1000).toFixed(1)} s after its printer came back, with no retry by hand`);
     assert(still.length === 0, "PRINT-BACK", "P2", `the printer back for 12 s, kitchen jobs still waiting out their backoff: ${still.map((x) => `${x.state} next ${x.next_attempt_at}`)}`);
+    // Sent six minutes before it printed, the ticket says so under its head (ADR-591).
+    const barDir = path.join(ROOT, "prints", "bar");
+    const lastBar = fs.existsSync(barDir) ? fs.readdirSync(barDir).filter((f) => f.endsWith(".txt")).sort().pop() : null;
+    const paper = lastBar ? fs.readFileSync(path.join(barDir, lastBar), "utf8").split("\n") : [];
+    const late = paper.find((l) => l.trim().startsWith("LATE:"));
+    note(`the bar's ticket on paper: ${late?.trim() ?? "no late line"}, under ${paper.slice(0, paper.indexOf(late)).filter((l) => l.trim()).slice(-1)[0]?.trim()}`);
+    assert(late, "PRINT-LATE", "P3", "a ticket printed minutes after it was sent says nothing of it");
     await bar.makeAll({ start: false });
   });
 

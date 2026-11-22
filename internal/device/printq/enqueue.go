@@ -25,6 +25,10 @@ type Job struct {
 	// Fail keeps the job dead from the start with this reason: something that
 	// could not be laid out is still on the queue for a person, never lost.
 	Fail string
+	// HeadEnd is where a kitchen ticket's head ends in Payload
+	// (escpos.KitchenTicket.LayoutMarked): printed well after it was queued,
+	// it says so there (ADR-591). 0 for any other job.
+	HeadEnd int
 }
 
 // NoPrinter is the error a job with no printer is kept with.
@@ -59,6 +63,9 @@ func EnqueueTx(ctx context.Context, tx *gen.Queries, j Job, now time.Time) (int6
 		params.EventSeq = sql.NullInt64{Int64: j.EventSeq, Valid: true}
 	}
 	params.Station = j.Station
+	if j.HeadEnd > 0 {
+		params.HeadEnd = sql.NullInt64{Int64: int64(j.HeadEnd), Valid: true}
+	}
 	id, err := tx.CreatePrintJob(ctx, params)
 	if err != nil {
 		return 0, fmt.Errorf("printq: queueing %q: %w", j.Label, err)
@@ -122,6 +129,8 @@ func (j Job) check() error {
 		return fmt.Errorf("%w: no venue", ErrInvalidJob)
 	case (j.OrderID == 0) != (j.EventSeq == 0):
 		return fmt.Errorf("%w: an order needs the event that caused the job", ErrInvalidJob)
+	case j.HeadEnd < 0 || j.HeadEnd > len(j.Payload):
+		return fmt.Errorf("%w: a head ending at %d of %d bytes", ErrInvalidJob, j.HeadEnd, len(j.Payload))
 	}
 	for _, k := range printjob.Kinds() {
 		if k == j.Kind {

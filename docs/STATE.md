@@ -63,26 +63,23 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25c1 - Paper after an outage: a printer back is tried
-at once**, 2026-11-23 (ADR-590, EK-7 in part). Task 25c is split in
-two. A TCP printer that did not answer a send is asked every 3 s
-whether it answers (a connection opened and closed, nothing sent), and
-its jobs are due as soon as it does; a try brought forward that fails
-at its door again waits out its own backoff. The sim's S18, no retry by
-hand: printed 3.1 s after the printer came back, its next try 127 s
-away. Before it, **Task 25b**, a table move at the kitchen (ADR-589),
-now in `HISTORY.md`.
+**Phase 20 Task 25c2 - Paper after an outage: late and REPEAT on
+paper**, 2026-11-23 (ADR-591, EK-7 mended; Task 25c done). The queue
+adds to a job's fixed bytes as it sends: a kitchen ticket printed 2
+minutes or more after it was queued gets "LATE: SENT 15:15, PRINTED
+15:21" under its head (migration 00074: `head_end`, from
+`LayoutMarked`), and a job put back after a stop mid-send or a stuck
+send (`maybe_printed`) is headed REPEAT. Seen on the sim's S18 paper.
+Before it, **Task 25c1**, a printer back tried at once (ADR-590), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25c2 - Paper after an outage: late and REPEAT on paper
-(EK-7)**: a kitchen ticket printed well after it was sent says so under
-its head (when it was sent, when it printed); a job put back after a
-hard kill or a stuck send prints again headed REPEAT. The bytes are
-fixed when the job is queued (ADR-080), so the queue adds to them at
-the send: a column for where the head ends, one for a job that may have
-printed (a migration). S18 already moves the clock on 6 minutes while
-the bar's printer is off, so its ticket prints late. **Two tasks
+**Phase 20 Task 25d - The kitchen's small ones: the expo's keys, Done
+today, its marks (EK-6)**: the expo board takes the keys a station's
+board does (pick, Served, Recall); a Done today drawer as a station's; a
+ticket's course or Add-on chip on the expo's card. Walked at 1024 and
+1366, by key. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

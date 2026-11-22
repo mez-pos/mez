@@ -114,6 +114,13 @@ func TestTheKitchenTicketsFace(t *testing.T) {
 	if strings.Contains(p, "TABLE") {
 		t.Errorf("named tables print with TABLE before them:\n%s", p)
 	}
+	// Queued with where its head ends, for a late line there (ADR-591).
+	if j, err := d.Queries().PrintJobByID(ctx, got[0].ID); err != nil || !j.HeadEnd.Valid {
+		t.Errorf("the ticket's job has no head's end: %v", err)
+	} else if head, rest := string(j.Payload[:j.HeadEnd.Int64]), string(j.Payload[j.HeadEnd.Int64:]); !strings.Contains(head, "Asha") ||
+		strings.Contains(head, "MASALA DOSA") || !strings.Contains(rest, "MASALA DOSA") {
+		t.Errorf("the head ends in the wrong place:\nhead %q\nrest %q", head, rest)
+	}
 
 	// A guest's phone sends as nobody on the staff.
 	guest := Meta{VenueID: 1, DeviceID: 3}

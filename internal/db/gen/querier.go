@@ -250,7 +250,10 @@ type Querier interface {
 	// The next job for each printer, if it is due: the oldest job not yet done
 	// or dead. A printer's jobs print one at a time and in order, because a job
 	// still printing, or failed and waiting out its backoff, holds back every
-	// later one for that printer. Jobs with no printer are never picked.
+	// later one for that printer. Jobs with no printer are never picked. With
+	// it, what the queue adds to its bytes as it sends (ADR-591): when it was
+	// queued and where a kitchen ticket's head ends, read in the venue's zone,
+	// and whether it may have printed already.
 	DuePrintJobs(ctx context.Context, now time.Time) ([]DuePrintJobsRow, error)
 	EditorCategories(ctx context.Context, venueID int64) ([]EditorCategoriesRow, error)
 	EditorCourses(ctx context.Context, venueID int64) ([]EditorCoursesRow, error)
@@ -581,9 +584,11 @@ type Querier interface {
 	// The stored days from from_day to to_day, as they were summed.
 	ReportDaysBetween(ctx context.Context, arg ReportDaysBetweenParams) ([]ReportDaysBetweenRow, error)
 	// On start, jobs a crash left printing go back to queued. Whether their
-	// bytes reached the printer is unknown; printing twice beats never.
+	// bytes reached the printer is unknown; printing twice beats never, and the
+	// second is headed REPEAT (ADR-591).
 	RequeueStalePrintJobs(ctx context.Context, now time.Time) (int64, error)
-	// One stuck job back to queued, if it is still printing.
+	// One stuck job back to queued, if it is still printing. Its bytes may have
+	// gone, so it prints again headed REPEAT (ADR-591).
 	RequeueStuckPrintJob(ctx context.Context, arg RequeueStuckPrintJobParams) (int64, error)
 	// Says how an unapplied charge was dealt with, once. Whoever is second
 	// writes nothing.

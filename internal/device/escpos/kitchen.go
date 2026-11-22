@@ -126,6 +126,15 @@ const (
 //	------------------------------------------------
 //	Kitchen  1 of 2               2 items / 3 pcs
 func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
+	data, _, err := k.LayoutMarked(p)
+	return data, err
+}
+
+// LayoutMarked is Layout, and where in its bytes the head ends: the print
+// queue lays a ticket printed well after it was sent there, under its head
+// (EK-7, ADR-591, LateMark). There the printer is as a ticket's lines leave
+// it: left aligned, single size, not bold.
+func (k KitchenTicket) LayoutMarked(p Paper) ([]byte, int, error) {
 	w := p.Columns
 	b := New()
 	if word, ask := k.banner(); word != "" {
@@ -142,6 +151,7 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	}
 	b.Align(Left)
 	k.head(b, w)
+	headEnd := b.buf.Len()
 
 	// Each line double height, quantity first: the quantity is what gets
 	// misread across a busy pass, and the dish in capitals is read at a
@@ -220,7 +230,11 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 		b.Line(s)
 	}
 	b.Bold(false).Feed(2)
-	return b.Cut(false).Bytes()
+	data, err := b.Cut(false).Bytes()
+	if err != nil {
+		return nil, 0, err
+	}
+	return data, headEnd, nil
 }
 
 // head is the ticket's top: the number and the time at double size, where

@@ -272,9 +272,9 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 	path := filepath.Join(t.TempDir(), FileName)
 	top := newest(t)
 	old := atVersion(t, path, top-2, true)
-	// The newest migration makes this table: there already, it fails, as
-	// "duplicate column name" did in the audit (EO-2).
-	exec(t, old, "CREATE TABLE report_days (venue_id INTEGER, trading_day TEXT)")
+	// The newest migration adds this column: there already, it fails with
+	// "duplicate column name", as in the audit (EO-2).
+	exec(t, old, "ALTER TABLE print_jobs ADD COLUMN head_end INTEGER")
 
 	d := openAs(t, path, "")
 	err := d.Migrate(ctx)
@@ -291,7 +291,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		t.Errorf("failed %+v, want %+v", *failed, want)
 	}
 	says(t, err,
-		"db: the upgrade of this venue's data stopped at migration "+num(top)+" of "+num(top)+" (", "already exists",
+		"db: the upgrade of this venue's data stopped at migration "+num(top)+" of "+num(top)+" (", "duplicate column name",
 		"migration "+num(top-1)+" was applied, and "+num(top)+" was not.",
 		"Each is applied whole or not at all, so the failed one left nothing, and no sale, bill or payment is lost.",
 		"This mez will not start on data upgraded part of the way.",
@@ -312,7 +312,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		t.Errorf("after trying again, copies %v; want only %s", got, first)
 	}
 
-	exec(t, d, "DROP TABLE report_days")
+	exec(t, d, "ALTER TABLE print_jobs DROP COLUMN head_end")
 	if err := openAs(t, path, "").Migrate(ctx); err != nil {
 		t.Fatalf("mended and tried again: %v", err)
 	}

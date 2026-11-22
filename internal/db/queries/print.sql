@@ -12,13 +12,13 @@ WHERE id = ?;
 
 -- name: CreatePrintJob :one
 INSERT INTO print_jobs (venue_id, printer_id, kind, label, payload, state, attempts, next_attempt_at,
-                        last_error, order_id, event_seq, station, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)
+                        last_error, order_id, event_seq, station, created_at, updated_at, head_end)
+VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: PrintJobByID :one
 SELECT id, venue_id, printer_id, kind, label, payload, state, attempts, next_attempt_at, last_error,
-       order_id, event_seq, station, created_at, updated_at, done_at
+       order_id, event_seq, station, created_at, updated_at, done_at, head_end, maybe_printed
 FROM print_jobs
 WHERE id = ?;
 
@@ -26,11 +26,17 @@ WHERE id = ?;
 -- The next job for each printer, if it is due: the oldest job not yet done
 -- or dead. A printer's jobs print one at a time and in order, because a job
 -- still printing, or failed and waiting out its backoff, holds back every
--- later one for that printer. Jobs with no printer are never picked.
+-- later one for that printer. Jobs with no printer are never picked. With
+-- it, what the queue adds to its bytes as it sends (ADR-591): when it was
+-- queued and where a kitchen ticket's head ends, read in the venue's zone,
+-- and whether it may have printed already.
 SELECT j.id, j.venue_id, j.printer_id, j.kind, j.label, j.payload, j.state, j.attempts,
-       p.name AS printer_name, p.transport, p.address, p.active AS printer_active
+       j.created_at, j.head_end, j.maybe_printed,
+       p.name AS printer_name, p.transport, p.address, p.active AS printer_active, p.line_columns,
+       v.timezone
 FROM print_jobs j
 JOIN printers p ON p.id = j.printer_id
+JOIN venues v ON v.id = j.venue_id
 WHERE j.state IN ('queued', 'failed')
   AND j.next_attempt_at <= sqlc.arg(now)
   AND j.id = (
@@ -69,10 +75,11 @@ SELECT count(*) FROM print_jobs WHERE printer_id = sqlc.arg(printer_id) AND stat
 
 -- name: RequeueStalePrintJobs :execrows
 -- On start, jobs a crash left printing go back to queued. Whether their
--- bytes reached the printer is unknown; printing twice beats never.
+-- bytes reached the printer is unknown; printing twice beats never, and the
+-- second is headed REPEAT (ADR-591).
 UPDATE print_jobs
 SET state = 'queued', next_attempt_at = sqlc.arg(now), updated_at = sqlc.arg(now),
-    last_error = 'the server stopped while this was printing'
+    last_error = 'the server stopped while this was printing', maybe_printed = 1
 WHERE state = 'printing';
 
 -- name: ReceiptPrinter :one
@@ -233,8 +240,9 @@ FROM print_jobs
 WHERE state = 'printing' AND updated_at < sqlc.arg(before);
 
 -- name: RequeueStuckPrintJob :execrows
--- One stuck job back to queued, if it is still printing.
+-- One stuck job back to queued, if it is still printing. Its bytes may have
+-- gone, so it prints again headed REPEAT (ADR-591).
 UPDATE print_jobs
 SET state = 'queued', next_attempt_at = sqlc.arg(now), updated_at = sqlc.arg(now),
-    last_error = 'the send did not finish and nothing recorded it; tried again'
+    last_error = 'the send did not finish and nothing recorded it; tried again', maybe_printed = 1
 WHERE id = sqlc.arg(id) AND state = 'printing';

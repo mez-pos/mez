@@ -362,6 +362,8 @@ type PrintJob struct {
 	UpdatedAt     time.Time
 	DoneAt        sql.NullTime
 	Station       string
+	HeadEnd       sql.NullInt64
+	MaybePrinted  int64
 }
 
 type PrintVersion struct {

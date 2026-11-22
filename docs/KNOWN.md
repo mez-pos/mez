@@ -970,14 +970,21 @@
   runner already knows the way; at a station that prints and has no
   screen nobody serves, so each move prints a slip there for every ticket
   of the order, eaten or not.
-  EK-7 in part (Phase 20 Task 25c1, ADR-590): a printer switched back on
-  prints its waiting tickets within seconds, asked every 3 s whether it
-  answers (the sim's S18: 3.1 s, its next try 127 s away), not at the end
-  of a backoff that reaches five minutes. **Broken, for 25c2:** a ticket
-  printed late says nothing of it, and a job put back after a hard kill
-  prints again unmarked. **Left:** a USB printer (the spooler) is not
-  asked, its jobs keep their backoff; after a restart a printer is asked
-  only once a send has failed at its door again.
+  EK-7 is mended (Phase 20 Task 25c1, ADR-590; Task 25c2, ADR-591): a
+  printer switched back on prints its waiting tickets within seconds,
+  asked every 3 s whether it answers (the sim's S18: 3.1 s, its next try
+  127 s away), not at the end of a backoff that reaches five minutes; a
+  kitchen ticket printed 2 minutes or more after it was sent says "LATE:
+  SENT 15:15, PRINTED 15:21" under its head (S18's paper); a job put back
+  after the server stopped mid-send, or a stuck send swept, prints again
+  headed REPEAT ("MAY HAVE PRINTED ALREADY", a ticket "MAKE IT ONCE").
+  **Left:** a USB printer (the spooler) is not asked, its jobs keep their
+  backoff; after a restart a printer is asked only once a send has failed
+  at its door again; a receipt or a Z-report printed late says nothing of
+  it (its own time is on it); REPEAT is seen in the queue's tests and the
+  layout's, not on a lab's paper (a send cut by a hard stop is a matter
+  of milliseconds); a job queued before this build has no head's end and
+  prints late unmarked.
 
 - **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
   15d; decided with the human 2026-11-04). **Left out, by choice:** the

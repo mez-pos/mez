@@ -777,7 +777,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     till's Move with the kitchen's and the bar's boards open, both read
     8 ms after the move, CHANGED on both; MOVED at both printers, then
     at the kitchen's alone once the bar's chai was served.
-  - [ ] **25c - Paper after an outage (EK-7).** A ticket printed well after
+  - [x] **25c - Paper after an outage (EK-7).** A ticket printed well after
     it was sent says when it was sent, under its head; the queue tries a
     printer again soon after it answers, not at the end of its backoff; a
     job that may have printed before a hard kill prints again marked
@@ -795,11 +795,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       (every 3 s, TCP only), `BringForwardPrintJobs`. S18 keeps the bar's
       printer off while the clock moves on 6 minutes (seven tries, the next
       127 s away), then prints 3.1 s after it is switched on.
-    - [ ] **25c2 - Late and REPEAT on paper.** A kitchen ticket printed
+    - [x] **25c2 - Late and REPEAT on paper.** A kitchen ticket printed
       well after it was sent says so under its head, when it was sent and
       when it printed; a job put back after a hard kill or a stuck send
       prints again headed REPEAT. Seen in the queue's tests and the sim's
       outage, its clock moved on while the printer is off.
+      Done 2026-11-23 (ADR-591): migration 00074 (`head_end`,
+      `maybe_printed`), `LayoutMarked`, `LateMark`, `RepeatBanner`, the
+      queue's `printable`. S18's bar ticket printed with "LATE: SENT
+      15:15, PRINTED 15:21" under its head.
   - [ ] **25d - The expo's keys, Done today, its marks (EK-6).** The expo
     board takes the keys a station's board does (pick, Served, Recall); a
     Done today drawer as a station's; a ticket's course or Add-on chip on

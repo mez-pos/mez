@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25c1 - Paper after an outage: a printer back is tried
+at once**, 2026-11-23 (ADR-590, EK-7 in part). Task 25c is split in
+two. A TCP printer that did not answer a send is asked every 3 s
+whether it answers (a connection opened and closed, nothing sent), and
+its jobs are due as soon as it does; a try brought forward that fails
+at its door again waits out its own backoff. The sim's S18, no retry by
+hand: printed 3.1 s after the printer came back, its next try 127 s
+away.
+
 **Phase 20 Task 25b - The kitchen's small ones: a table move at the
 kitchen**, 2026-11-23 (ADR-589, EC-17 mended). A move is a change by
 the one rule for CHANGED: every ticket not yet served flags CHANGED

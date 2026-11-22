@@ -149,8 +149,7 @@ func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]pr
 			k.SentAt = at[0].In(in.Location)
 		}
 		label := fmt.Sprintf("%s ticket %s, %s", title(station), k.Delta, ticketWhere(in, k.Table))
-		data, layoutErr := k.Layout(paper(route))
-		out = append(out, job(in, e, route, printjob.Kitchen, label, station, data, layoutErr))
+		out = append(out, kitchenJob(in, e, route, label, station, k))
 	}
 	return out, nil
 }
@@ -226,8 +225,18 @@ func reprint(ctx context.Context, tx *gen.Queries, in Input, e order.Event, pl o
 		return printq.Job{}, false, err
 	}
 	label := fmt.Sprintf("%s ticket REPRINT, %s", title(pl.Station), ticketWhere(in, k.Table))
-	data, layoutErr := k.Layout(paper(route))
-	return job(in, e, route, printjob.Kitchen, label, pl.Station, data, layoutErr), true, nil
+	return kitchenJob(in, e, route, label, pl.Station, k), true, nil
+}
+
+// kitchenJob is a kitchen ticket's job, laid out with where its head ends,
+// so one printed well after it was sent says so there (EK-7, ADR-591).
+func kitchenJob(in Input, e order.Event, route printq.Route, label, station string, k escpos.KitchenTicket) printq.Job {
+	data, headEnd, layoutErr := k.LayoutMarked(paper(route))
+	j := job(in, e, route, printjob.Kitchen, label, station, data, layoutErr)
+	if layoutErr == nil {
+		j.HeadEnd = headEnd
+	}
+	return j
 }
 
 // ticketHead is what heads every kitchen ticket an event prints (ADR-465):
