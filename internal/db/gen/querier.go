@@ -58,6 +58,10 @@ type Querier interface {
 	// Binds a session to the ticket its round went onto. One bound to it already
 	// counts as bound; one bound to another, ended or expired binds nothing.
 	BindGuestSession(ctx context.Context, arg BindGuestSessionParams) (int64, error)
+	// A printer that did not answer a send answers again (EK-7, ADR-590): its
+	// jobs waiting out a backoff are due now, not a minute or five later. Their
+	// tries are left as they are.
+	BringForwardPrintJobs(ctx context.Context, arg BringForwardPrintJobsParams) (int64, error)
 	// For a change that touches every venue at once: the requeue on start.
 	BumpAllPrintVersions(ctx context.Context) error
 	// Moves the venue's floor version on, in the transaction that changed it.
@@ -283,6 +287,9 @@ type Querier interface {
 	ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error)
 	ExportByID(ctx context.Context, id int64) (ExportByIDRow, error)
 	ExportsForShift(ctx context.Context, shiftID int64) ([]ExportsForShiftRow, error)
+	// How many of a printer's jobs wait out a backoff: a printer with none left
+	// is asked no more whether it answers (ADR-590).
+	FailedPrintJobsFor(ctx context.Context, printerID sql.NullInt64) (int64, error)
 	// Records how a send went. Only a job still printing can finish.
 	FinishPrintJob(ctx context.Context, arg FinishPrintJobParams) (int64, error)
 	//

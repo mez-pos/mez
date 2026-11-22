@@ -63,22 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25b - The kitchen's small ones: a table move at the
-kitchen**, 2026-11-23 (ADR-589, EC-17 mended). A move is a change by
-the one rule for CHANGED: every ticket not yet served flags CHANGED
-until seen, and each such station's printer prints MOVED, "FROM T4 TO
-T6", no dishes. The stream takes a move, and a note, to the stations
-holding the order's tickets at once (the boards read 8 ms after the
-move in the lab; it was the 20 s backstop). A ticket on the pass gets
-the new table and the slip, no CHANGED (`KNOWN.md`). Before it, **Task
-25a**, the course's name on paper (ADR-588), now in `HISTORY.md`.
+**Phase 20 Task 25c1 - Paper after an outage: a printer back is tried
+at once**, 2026-11-23 (ADR-590, EK-7 in part). Task 25c is split in
+two. A TCP printer that did not answer a send is asked every 3 s
+whether it answers (a connection opened and closed, nothing sent), and
+its jobs are due as soon as it does; a try brought forward that fails
+at its door again waits out its own backoff. The sim's S18, no retry by
+hand: printed 3.1 s after the printer came back, its next try 127 s
+away. Before it, **Task 25b**, a table move at the kitchen (ADR-589),
+now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25c - The kitchen's small ones: paper after an outage
-(EK-7)**: a ticket printed well after it was sent says when it was sent;
-the queue tries a printer again soon after it answers; a job that may
-have printed before a hard kill prints again marked REPEAT. **Two tasks
+**Phase 20 Task 25c2 - Paper after an outage: late and REPEAT on paper
+(EK-7)**: a kitchen ticket printed well after it was sent says so under
+its head (when it was sent, when it printed); a job put back after a
+hard kill or a stuck send prints again headed REPEAT. The bytes are
+fixed when the job is queued (ADR-080), so the queue adds to them at
+the send: a column for where the head ends, one for a job that may have
+printed (a migration). S18 already moves the clock on 6 minutes while
+the bar's printer is off, so its ticket prints late. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

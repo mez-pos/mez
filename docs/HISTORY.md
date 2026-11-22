@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25b - The kitchen's small ones: a table move at the
+kitchen**, 2026-11-23 (ADR-589, EC-17 mended). A move is a change by
+the one rule for CHANGED: every ticket not yet served flags CHANGED
+until seen, and each such station's printer prints MOVED, "FROM T4 TO
+T6", no dishes. The stream takes a move, and a note, to the stations
+holding the order's tickets at once (the boards read 8 ms after the
+move in the lab; it was the 20 s backstop). A ticket on the pass gets
+the new table and the slip, no CHANGED (`KNOWN.md`).
+
 **Phase 20 Task 25a - The kitchen's small ones: the course's name on
 paper**, 2026-11-22 (ADR-588, EK-5 mended). The KOT says what the
 board's chip says under its head: a later course by its name (DESSERT),

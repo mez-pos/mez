@@ -3,6 +3,7 @@ package printq
 import (
 	"errors"
 	"fmt"
+	"net"
 
 	"github.com/mez-pos/mez/internal/domain/printjob"
 )
@@ -32,6 +33,16 @@ func Reason(err error) string {
 		return s.Error()
 	}
 	return Unreachable
+}
+
+// notAnswered is whether a send failed before any bytes went: the printer
+// did not take the connection (off, unplugged, a wrong address). Only such
+// a printer is asked whether it answers now (ADR-590); one that took the
+// connection and failed after (paper out, a reset mid-job) answered, and
+// asking it again says nothing new.
+func notAnswered(err error) bool {
+	var op *net.OpError
+	return errors.As(err, &op) && op.Op == "dial"
 }
 
 // RetiredReason is what a job is kept with, dead, when its printer has been

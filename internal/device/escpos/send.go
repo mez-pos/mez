@@ -48,6 +48,23 @@ func Send(ctx context.Context, addr string, data []byte) error {
 	return nil
 }
 
+// Probe asks the printer at addr whether it answers: a connection to its
+// raw port, opened and closed with nothing written, so nothing prints. The
+// print queue asks a printer that did not answer a send, and tries its jobs
+// as soon as it does (EK-7, ADR-590).
+func Probe(ctx context.Context, addr string) error {
+	target := withPort(addr)
+	var d net.Dialer
+	conn, err := d.DialContext(ctx, "tcp", target)
+	if err != nil {
+		return fmt.Errorf("escpos: asking the printer at %s: %w", target, err)
+	}
+	if err := conn.Close(); err != nil {
+		return fmt.Errorf("escpos: closing the connection to %s: %w", target, err)
+	}
+	return nil
+}
+
 // withPort adds the raw-print port to an address that has none.
 func withPort(addr string) string {
 	addr = strings.TrimSpace(addr)

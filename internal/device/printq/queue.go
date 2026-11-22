@@ -66,9 +66,20 @@ type Queue struct {
 	mu       sync.Mutex
 	started  bool
 	closed   bool
-	// inFlight is every job this process is sending now, so that the sweep
-	// for stuck jobs (ADR-376) never requeues one that is still going.
-	inFlight map[int64]struct{}
+	// inFlight is every job this process is sending now, and its printer,
+	// so that the sweep for stuck jobs (ADR-376) never requeues one that is
+	// still going, and a printer is not asked whether it answers while it
+	// prints (ADR-590).
+	inFlight map[int64]int64
+	// silent is each printer whose last send it did not answer, by id: it
+	// is asked every probeEvery whether it answers now (ADR-590). Kept in
+	// memory: after a restart a printer's jobs keep their backoff until a
+	// send fails at its door again.
+	silent map[int64]silentPrinter
+	// broughtForward is each printer whose jobs were made due because it
+	// answered: if that try fails at its door too, the job waits out its
+	// own backoff before the printer is asked again.
+	broughtForward map[int64]bool
 }
 
 // stuckAfter is how long a job may sit in printing before the sweep takes
@@ -76,14 +87,24 @@ type Queue struct {
 // slow printer is never printed on twice by it.
 const stuckAfter = 2 * time.Minute
 
+// probeEvery is how often a printer that did not answer is asked whether it
+// answers now, and probeTimeout how long it is given to: a printer switched
+// back on prints its waiting tickets within a few seconds, not at the end
+// of a backoff that can reach five minutes (EK-7, ADR-590).
+const (
+	probeEvery   = 3 * time.Second
+	probeTimeout = 2 * time.Second
+)
+
 // New builds a queue. It does not start the worker.
 func New(o Options) (*Queue, error) {
 	if o.DB == nil {
 		return nil, errors.New("printq: no database")
 	}
 	q := &Queue{
-		db: o.DB, log: o.Log, clock: o.Clock, transports: o.Transports, inFlight: map[int64]struct{}{},
+		db: o.DB, log: o.Log, clock: o.Clock, transports: o.Transports, inFlight: map[int64]int64{},
 		poll: o.Poll, sendTimeout: o.SendTimeout, onChange: o.OnChange, wake: make(chan struct{}, 1),
+		silent: map[int64]silentPrinter{}, broughtForward: map[int64]bool{},
 	}
 	if q.log == nil {
 		q.log = slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -179,6 +200,7 @@ func (q *Queue) loop(ctx context.Context) {
 				lastSaid = now
 			}
 		}
+		q.probe(ctx)
 		select {
 		case <-ctx.Done():
 			return
@@ -204,10 +226,10 @@ func (q *Queue) dispatch(ctx context.Context) error {
 			continue
 		}
 		q.sends.Add(1)
-		q.flying(job.ID, true)
+		q.flying(job.ID, job.PrinterID.Int64, true)
 		go func() {
 			defer q.sends.Done()
-			defer q.flying(job.ID, false)
+			defer q.flying(job.ID, job.PrinterID.Int64, false)
 			q.send(ctx, job)
 		}()
 	}
@@ -295,6 +317,8 @@ func (q *Queue) send(ctx context.Context, job gen.DuePrintJobsRow) {
 		q.log.Error("print queue: recording a send failed; this printer's jobs wait for a restart", "job_id", job.ID, "printer", job.PrinterName, "error", ferr)
 		return
 	}
+	// Once recorded, so a printer asked and answering finds its job failed and waiting.
+	q.heard(job, err, out, recorded)
 	q.changed(job.VenueID)
 	attrs := []any{"job_id", job.ID, "venue_id", job.VenueID, "printer", job.PrinterName, "kind", job.Kind, "attempt", attempt}
 	switch recorded {
@@ -369,12 +393,13 @@ func (q *Queue) finish(ctx context.Context, venueID, id int64, out printjob.Outc
 	return recorded, nil
 }
 
-// flying marks a job as being sent by this process, or not any more.
-func (q *Queue) flying(id int64, on bool) {
+// flying marks a job as being sent to its printer by this process, or not
+// any more.
+func (q *Queue) flying(id, printer int64, on bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	if on {
-		q.inFlight[id] = struct{}{}
+		q.inFlight[id] = printer
 	} else {
 		delete(q.inFlight, id)
 	}

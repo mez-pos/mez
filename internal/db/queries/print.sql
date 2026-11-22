@@ -54,6 +54,19 @@ SET state = sqlc.arg(state), next_attempt_at = sqlc.arg(next_attempt_at), last_e
     done_at = sqlc.narg(done_at), updated_at = sqlc.arg(now)
 WHERE id = sqlc.arg(id) AND state = 'printing';
 
+-- name: BringForwardPrintJobs :execrows
+-- A printer that did not answer a send answers again (EK-7, ADR-590): its
+-- jobs waiting out a backoff are due now, not a minute or five later. Their
+-- tries are left as they are.
+UPDATE print_jobs
+SET next_attempt_at = sqlc.arg(now), updated_at = sqlc.arg(now)
+WHERE printer_id = sqlc.arg(printer_id) AND state = 'failed' AND next_attempt_at > sqlc.arg(now);
+
+-- name: FailedPrintJobsFor :one
+-- How many of a printer's jobs wait out a backoff: a printer with none left
+-- is asked no more whether it answers (ADR-590).
+SELECT count(*) FROM print_jobs WHERE printer_id = sqlc.arg(printer_id) AND state = 'failed';
+
 -- name: RequeueStalePrintJobs :execrows
 -- On start, jobs a crash left printing go back to queued. Whether their
 -- bytes reached the printer is unknown; printing twice beats never.

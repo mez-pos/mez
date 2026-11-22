@@ -11,6 +11,28 @@ import (
 	"time"
 )
 
+const bringForwardPrintJobs = `-- name: BringForwardPrintJobs :execrows
+UPDATE print_jobs
+SET next_attempt_at = ?1, updated_at = ?1
+WHERE printer_id = ?2 AND state = 'failed' AND next_attempt_at > ?1
+`
+
+type BringForwardPrintJobsParams struct {
+	Now       time.Time
+	PrinterID sql.NullInt64
+}
+
+// A printer that did not answer a send answers again (EK-7, ADR-590): its
+// jobs waiting out a backoff are due now, not a minute or five later. Their
+// tries are left as they are.
+func (q *Queries) BringForwardPrintJobs(ctx context.Context, arg BringForwardPrintJobsParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, bringForwardPrintJobs, arg.Now, arg.PrinterID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const bumpAllPrintVersions = `-- name: BumpAllPrintVersions :exec
 UPDATE print_versions SET version = version + 1
 `
@@ -246,6 +268,19 @@ func (q *Queries) DuePrintJobs(ctx context.Context, now time.Time) ([]DuePrintJo
 		return nil, err
 	}
 	return items, nil
+}
+
+const failedPrintJobsFor = `-- name: FailedPrintJobsFor :one
+SELECT count(*) FROM print_jobs WHERE printer_id = ?1 AND state = 'failed'
+`
+
+// How many of a printer's jobs wait out a backoff: a printer with none left
+// is asked no more whether it answers (ADR-590).
+func (q *Queries) FailedPrintJobsFor(ctx context.Context, printerID sql.NullInt64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, failedPrintJobsFor, printerID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const finishPrintJob = `-- name: FinishPrintJob :execrows

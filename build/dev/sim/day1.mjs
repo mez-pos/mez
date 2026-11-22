@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options } from "./lib.mjs";
+import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow } from "./lib.mjs";
 import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
@@ -652,13 +652,24 @@ export async function monday() {
     note(`with the bar printer off: ${failing.map((x) => [x.kind, x.station || x.printer, x.state, x.attempts, x.last_error?.slice(0, 60)].join("/")).join(" ; ")}`);
     assert(failing.some((x) => x.kind === "kitchen"), "PRINT-FAIL", "P1", "the failed bar ticket is listed for the till");
     const h = (await http("GET", "/api/v1/health", { key: false })).json; note("health while a printer is down: " + JSON.stringify(h.checks));
-    fs.unlinkSync(path.join(ROOT, "prints", "bar.down")); await sleep(600);
+    // Off for minutes, the ticket's wait grows past a minute (EK-7): the clock moved on five times, each try failing.
+    for (let i = 0; i < 5; i++) { await advance(70); await sleep(1300); }
     const job = failing.find((x) => x.kind === "kitchen");
-    if (job) { const r = await meera.post(`/api/v1/print-jobs/${job.id}/retry`); note(`retry: ${r.status}`); }
-    await sleep(2500);
-    j = (await meera.get("/api/v1/print-jobs")).json;
-    const still = j.jobs.filter((x) => x.kind === "kitchen" && x.state !== "done" && x.state !== "cancelled");
-    assert(still.length === 0, "PRINT-RETRY", "P1", `after the printer came back and a retry, kitchen jobs still not done: ${still.map((x) => x.state)}`);
+    const waiting = job && (await meera.get("/api/v1/print-jobs")).json.jobs.find((x) => x.id === job.id);
+    const owed = waiting?.next_attempt_at ? Math.round((Date.parse(waiting.next_attempt_at) - venueNow().getTime()) / 1000) : null;
+    note(`after minutes off: the bar's ticket ${waiting?.state} after ${waiting?.attempts} tries, its next try ${owed} s away`);
+    assert(!waiting || waiting.attempts >= 6, "PRINT-OUTAGE", "P3", `the outage did not grow the ticket's wait: ${waiting?.attempts} tries`);
+    // Switched on, and no retry by hand: the queue asks the printer every few seconds and prints once it answers (ADR-590).
+    fs.unlinkSync(path.join(ROOT, "prints", "bar.down"));
+    const back = Date.now();
+    let still;
+    do {
+      await sleep(500);
+      j = (await meera.get("/api/v1/print-jobs")).json;
+      still = j.jobs.filter((x) => x.kind === "kitchen" && x.state !== "done" && x.state !== "cancelled");
+    } while (still.length > 0 && Date.now() - back < 12000);
+    note(`the bar's ticket printed ${((Date.now() - back) / 1000).toFixed(1)} s after its printer came back, with no retry by hand`);
+    assert(still.length === 0, "PRINT-BACK", "P2", `the printer back for 12 s, kitchen jobs still waiting out their backoff: ${still.map((x) => `${x.state} next ${x.next_attempt_at}`)}`);
     await bar.makeAll({ start: false });
   });
 

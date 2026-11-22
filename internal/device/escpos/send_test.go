@@ -3,6 +3,7 @@ package escpos
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"net"
 	"testing"
@@ -49,6 +50,48 @@ func TestSend(t *testing.T) {
 	defer cancel()
 	if err := Send(ctx, addr, want); err == nil {
 		t.Error("Send to a closed port succeeded")
+	}
+}
+
+// TestProbe: a printer that listens answers, and is sent nothing; one that
+// does not refuses the dial, which the queue reads as not answering
+// (ADR-590).
+func TestProbe(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	got := make(chan int, 1)
+	go func() {
+		conn, err := ln.Accept()
+		if err != nil {
+			got <- -1
+			return
+		}
+		defer conn.Close()
+		data, _ := io.ReadAll(conn)
+		got <- len(data)
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if err := Probe(ctx, ln.Addr().String()); err != nil {
+		t.Fatalf("Probe of a printer that listens: %v", err)
+	}
+	select {
+	case n := <-got:
+		if n != 0 {
+			t.Errorf("asking sent the printer %d bytes", n)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the printer was never asked")
+	}
+
+	addr := ln.Addr().String()
+	ln.Close()
+	var op *net.OpError
+	if err := Probe(ctx, addr); !errors.As(err, &op) || op.Op != "dial" {
+		t.Errorf("Probe of a closed port = %v, want a dial error", err)
 	}
 }
 

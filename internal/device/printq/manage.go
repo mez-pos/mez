@@ -186,13 +186,18 @@ func Retired(ctx context.Context, tx *gen.Queries, venueID, printerID int64, nam
 // caller's transaction: its test pages not printed are let go, since they
 // were for where it was, and one still failing would otherwise hold back
 // the next test page behind its wait (the setup wizard trying address after
-// address, SET-23). Receipts and tickets stay: they print at the new address.
-// Tell the tills with Notify once the transaction commits.
+// address, SET-23). Receipts and tickets stay: they print at the new address,
+// at once, not at the end of a backoff the old address earned them
+// (ADR-590). Tell the tills with Notify once the transaction commits.
 func Moved(ctx context.Context, tx *gen.Queries, venueID, printerID int64, now time.Time) error {
+	printer := sql.NullInt64{Int64: printerID, Valid: true}
 	if _, err := tx.LetGoPrinterTests(ctx, gen.LetGoPrinterTestsParams{
-		Reason: LetGoMoved, Now: now, PrinterID: sql.NullInt64{Int64: printerID, Valid: true}, VenueID: venueID,
+		Reason: LetGoMoved, Now: now, PrinterID: printer, VenueID: venueID,
 	}); err != nil {
 		return fmt.Errorf("printq: letting go of printer %d's test pages: %w", printerID, err)
+	}
+	if _, err := tx.BringForwardPrintJobs(ctx, gen.BringForwardPrintJobsParams{Now: now.UTC(), PrinterID: printer}); err != nil {
+		return fmt.Errorf("printq: bringing printer %d's jobs forward: %w", printerID, err)
 	}
 	return tx.BumpPrintVersion(ctx, venueID)
 }

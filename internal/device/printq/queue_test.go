@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -26,12 +27,50 @@ func (c *clock) Now() time.Time      { c.mu.Lock(); defer c.mu.Unlock(); return 
 func (c *clock) add(d time.Duration) { c.mu.Lock(); defer c.mu.Unlock(); c.now = c.now.Add(d) }
 
 // printers is a fake transport: it records what each address was sent and
-// fails an address while told to.
+// fails an address while told to. Asked whether an address answers, it says
+// what a send there would, unless told otherwise (answers).
 type printers struct {
 	mu      sync.Mutex
 	got     map[string][]string // address to the labels, in print order
 	failing map[string]error
 	byBytes map[string]string // payload to its label
+	answers map[string]error  // what a probe of an address says, where it is not what a send would
+	probes  map[string]int    // how often each address was asked
+}
+
+func (p *printers) Probe(_ context.Context, address string) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.probes == nil {
+		p.probes = map[string]int{}
+	}
+	p.probes[address]++
+	if err, ok := p.answers[address]; ok {
+		return err
+	}
+	return p.failing[address]
+}
+
+// answer has a probe of address say err, whatever a send there says.
+func (p *printers) answer(address string, err error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.answers == nil {
+		p.answers = map[string]error{}
+	}
+	p.answers[address] = err
+}
+
+func (p *printers) asked(address string) int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.probes[address]
+}
+
+// off is what a send to a printer with no power says: the dial refused.
+func off(address string) error {
+	return fmt.Errorf("escpos: connecting to the printer at %s: %w", address,
+		&net.OpError{Op: "dial", Net: "tcp", Err: errors.New("connection refused")})
 }
 
 func (p *printers) Send(_ context.Context, address string, data []byte) error {
@@ -183,6 +222,165 @@ func TestRetriesWithBackoff(t *testing.T) {
 	f.pass(t)
 	if j := f.job(t, id); j.State != "done" || j.Attempts != 3 {
 		t.Errorf("after the printer came back: %+v", j)
+	}
+}
+
+// probe asks the printers that could not be reached whether they answer,
+// and waits for the asking and what it set going.
+func (f *fixture) probe(t *testing.T) {
+	t.Helper()
+	f.q.probe(context.Background())
+	f.q.sends.Wait()
+}
+
+// failUntil fails a job against a printer that is off until its backoff
+// is long: tries tries, the clock moved past each wait.
+func (f *fixture) failUntil(t *testing.T, id int64, tries int) gen.PrintJobByIDRow {
+	t.Helper()
+	for range tries {
+		f.pass(t)
+		j := f.job(t, id)
+		if j.State != "failed" {
+			t.Fatalf("a job for a printer that is off is %s", j.State)
+		}
+		if int(j.Attempts) == tries {
+			return j
+		}
+		f.clock.add(j.NextAttemptAt.Sub(f.clock.Now()))
+	}
+	return f.job(t, id)
+}
+
+// TestAPrinterBackIsTriedAtOnce (EK-7, ADR-590): a printer that could not
+// be reached is asked every few seconds whether it answers; while it does
+// not, its job keeps its backoff, and once it does, the job is tried at
+// the next pass, not a minute later.
+func TestAPrinterBackIsTriedAtOnce(t *testing.T) {
+	f := newFixture(t)
+	f.fake.fail("bar", off("bar"))
+	id := f.add(t, 1, "KOT 1")
+	j := f.failUntil(t, id, 6) // its next try is 64 seconds away
+	next := j.NextAttemptAt
+
+	// Still off: asked, and nothing moves.
+	f.clock.add(probeEvery)
+	f.probe(t)
+	if f.fake.asked("bar") != 1 || !f.job(t, id).NextAttemptAt.Equal(next) {
+		t.Fatalf("asked %d times; next try %v, want %v", f.fake.asked("bar"), f.job(t, id).NextAttemptAt, next)
+	}
+	// Asked again only once probeEvery has passed.
+	f.probe(t)
+	if n := f.fake.asked("bar"); n != 1 {
+		t.Fatalf("asked %d times within %v", n, probeEvery)
+	}
+
+	f.fake.fail("bar", nil) // switched on
+	f.clock.add(probeEvery)
+	f.probe(t)
+	if got := f.job(t, id).NextAttemptAt; !got.Equal(f.clock.Now()) {
+		t.Fatalf("once it answers the next try is %v, want now (%v)", got, f.clock.Now())
+	}
+	f.pass(t)
+	if j := f.job(t, id); j.State != "done" || j.Attempts != 7 {
+		t.Errorf("after it answered: %+v", j)
+	}
+	if got := f.fake.printed("bar"); len(got) != 1 || got[0] != "KOT 1" {
+		t.Errorf("bar printed %v", got)
+	}
+}
+
+// TestASilentPrinterIsAskedNoMore: a printer is asked only while it has a
+// job waiting: not once a try at its own time printed, not once a person
+// let its job go; and a printer given another address has its jobs tried
+// there at once (ADR-590).
+func TestASilentPrinterIsAskedNoMore(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	f.fake.fail("bar", off("bar"))
+	printed := f.add(t, 1, "KOT 1")
+	j := f.failUntil(t, printed, 2)
+	f.fake.fail("bar", nil) // back, and tried at its own time before anyone asked
+	f.clock.add(j.NextAttemptAt.Sub(f.clock.Now()))
+	f.pass(t)
+	f.clock.add(probeEvery)
+	f.probe(t)
+	if f.job(t, printed).State != "done" || f.fake.asked("bar") != 0 {
+		t.Fatalf("printed at its own time: %s, asked %d times", f.job(t, printed).State, f.fake.asked("bar"))
+	}
+
+	f.fake.fail("bar", off("bar"))
+	letGo := f.add(t, 1, "KOT 2")
+	f.pass(t)
+	if err := f.q.Cancel(ctx, 1, letGo, "Meera"); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		f.clock.add(probeEvery)
+		f.probe(t)
+	}
+	if n := f.fake.asked("bar"); n != 0 {
+		t.Errorf("a printer whose job was let go was asked %d times", n)
+	}
+
+	// A wrong address mended: the ticket is due at once, at the new one.
+	moved := f.add(t, 2, "KOT 3")
+	f.fake.fail("kitchen", off("kitchen"))
+	f.failUntil(t, moved, 4)
+	err := f.db.WriteTx(ctx, func(tx *gen.Queries) error { return Moved(ctx, tx, 1, 2, f.clock.Now()) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := f.job(t, moved); got.State != "failed" || !got.NextAttemptAt.Equal(f.clock.Now()) {
+		t.Errorf("a printer given another address: %s, next try %v, want now", got.State, got.NextAttemptAt)
+	}
+}
+
+// TestAPrinterThatAnswersAndStillFailsKeepsItsSchedule: one try is brought
+// forward when it answers; if that fails at the door again, the job waits
+// out its own backoff before the printer is asked again, so a printer that
+// answers and will not print does not spend its tries in seconds. A
+// failure once the bytes went (paper out) is not asked about at all: an
+// answer says nothing new of it.
+func TestAPrinterThatAnswersAndStillFailsKeepsItsSchedule(t *testing.T) {
+	f := newFixture(t)
+	f.fake.fail("bar", off("bar"))
+	f.fake.answer("bar", nil) // it answers, and refuses every send
+	id := f.add(t, 1, "KOT 1")
+	f.failUntil(t, id, 5)
+
+	f.clock.add(probeEvery)
+	f.probe(t)
+	f.pass(t) // the try brought forward, which fails
+	j := f.job(t, id)
+	if j.State != "failed" || j.Attempts != 6 {
+		t.Fatalf("the try brought forward: %+v", j)
+	}
+	asked := f.fake.asked("bar")
+	for range 3 {
+		f.clock.add(probeEvery)
+		f.probe(t)
+		f.pass(t)
+	}
+	if got := f.job(t, id); got.Attempts != 6 || f.fake.asked("bar") != asked {
+		t.Errorf("after a failed try brought forward: %d tries, asked %d times more", got.Attempts, f.fake.asked("bar")-asked)
+	}
+	// At its own time it is tried, fails at the door, and is asked about again.
+	f.clock.add(j.NextAttemptAt.Sub(f.clock.Now()))
+	f.pass(t)
+	f.clock.add(probeEvery)
+	f.probe(t)
+	if f.fake.asked("bar") != asked+1 {
+		t.Errorf("after its own try failed the printer was asked %d times more, want 1", f.fake.asked("bar")-asked)
+	}
+
+	// Paper out: the bytes went and the send failed after. Never asked.
+	f.fake.fail("kitchen", errors.New("escpos: sending to the printer at kitchen: broken pipe"))
+	k := f.add(t, 2, "KOT 2")
+	f.pass(t)
+	f.clock.add(probeEvery)
+	f.probe(t)
+	if f.fake.asked("kitchen") != 0 || f.job(t, k).State != "failed" {
+		t.Errorf("a printer that took the connection was asked whether it answers")
 	}
 }
 
@@ -589,8 +787,8 @@ func TestAStuckJobGoesBackToTheQueue(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	f.q.flying(live, true)
-	defer f.q.flying(live, false)
+	f.q.flying(live, 2, true)
+	defer f.q.flying(live, 2, false)
 
 	if err := f.q.requeueStuck(ctx); err != nil {
 		t.Fatal(err)

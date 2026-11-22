@@ -786,11 +786,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     marks both need the queue to add to bytes fixed when the job was
     queued (a column for where the head ends, one for a job that may have
     printed, a migration), each its own proof.
-    - [ ] **25c1 - A printer back is tried at once.** A printer that could
+    - [x] **25c1 - A printer back is tried at once.** A printer that could
       not be reached is asked every few seconds whether it answers, and
       its jobs are tried as soon as it does, not at the end of their
       backoff; one that answers and still fails keeps its schedule. Seen
       in the queue's tests and the sim's S18 with no retry by hand.
+      Done 2026-11-23 (ADR-590): `escpos.Probe`, the queue's `probe.go`
+      (every 3 s, TCP only), `BringForwardPrintJobs`. S18 keeps the bar's
+      printer off while the clock moves on 6 minutes (seven tries, the next
+      127 s away), then prints 3.1 s after it is switched on.
     - [ ] **25c2 - Late and REPEAT on paper.** A kitchen ticket printed
       well after it was sent says so under its head, when it was sent and
       when it printed; a job put back after a hard kill or a stuck send

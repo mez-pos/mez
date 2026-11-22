@@ -970,6 +970,14 @@
   runner already knows the way; at a station that prints and has no
   screen nobody serves, so each move prints a slip there for every ticket
   of the order, eaten or not.
+  EK-7 in part (Phase 20 Task 25c1, ADR-590): a printer switched back on
+  prints its waiting tickets within seconds, asked every 3 s whether it
+  answers (the sim's S18: 3.1 s, its next try 127 s away), not at the end
+  of a backoff that reaches five minutes. **Broken, for 25c2:** a ticket
+  printed late says nothing of it, and a job put back after a hard kill
+  prints again unmarked. **Left:** a USB printer (the spooler) is not
+  asked, its jobs keep their backoff; after a restart a printer is asked
+  only once a send has failed at its door again.
 
 - **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
   15d; decided with the human 2026-11-04). **Left out, by choice:** the
