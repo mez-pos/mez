@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25a - The kitchen's small ones: the course's name on
+paper**, 2026-11-22 (ADR-588, EK-5 mended). The KOT says what the
+board's chip says under its head: a later course by its name (DESSERT),
+ADD-ON for a later send of the same course, nothing for the first (it
+printed COURSE 1 and COURSE 2). Seen on the lab's kitchen printer beside
+the board. Task 25 is split in six (25a to 25f).
+
 **Phase 20 Task 24c - A rush on the board: Undo by its ticket**,
 2026-11-22 (ADR-587, EK-4 mended; Task 24 done). A move's Undo is on its
 ticket for five seconds, where it went: after Ready the ticket's Recall

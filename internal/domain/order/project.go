@@ -105,9 +105,7 @@ func (p *projector) apply(e Event) error {
 		if err := p.endLine(pl.LineID, LineStatusVoided, pl.ReasonCode, pl.AuthorisedBy); err != nil {
 			return err
 		}
-		if line, ok := kitchenChange(pl, p.voided); ok {
-			p.ticketsChanged(e.Seq, line)
-		}
+		p.ticketsChanged(e.Seq, kitchenChange(pl, p.voided))
 		return nil
 	case LineComped:
 		return p.endLine(pl.LineID, LineStatusComped, pl.ReasonCode, pl.AuthorisedBy)
@@ -153,7 +151,11 @@ func (p *projector) apply(e Event) error {
 		p.held = false
 		return nil
 	case OrderTableChanged:
-		return p.changeTable(pl)
+		if err := p.changeTable(pl); err != nil {
+			return err
+		}
+		p.ticketsChanged(e.Seq, kitchenChange(pl, p.voided))
+		return nil
 	case TablesJoined:
 		return p.joinTables(pl)
 	case TablesParted:
@@ -468,9 +470,7 @@ func (p *projector) note(e Event, pl NoteAdded) error {
 		return invalid("note is empty")
 	}
 	p.s.Notes = append(p.s.Notes, Note{Seq: e.Seq, Scope: pl.Scope, LineID: pl.LineID, Text: pl.Text})
-	if line, ok := kitchenChange(pl, p.voided); ok {
-		p.ticketsChanged(e.Seq, line)
-	}
+	p.ticketsChanged(e.Seq, kitchenChange(pl, p.voided))
 	return nil
 }
 
@@ -484,13 +484,17 @@ func (p *projector) voided(id int64) bool {
 	return false
 }
 
-// ticketsChanged marks the tickets already sent with line lineID, or every
-// ticket for 0 (an order's note), as changed by event seq (ADR-446). A line
-// not sent yet is on no ticket, so a change before a send marks nothing: the
-// ticket goes out with it.
-func (p *projector) ticketsChanged(seq, lineID int64) {
+// ticketsChanged marks the tickets already sent that touches picks
+// (kitchenChange: those with a line voided or noted, every one for the
+// order's note, those not served for a move) as changed by event seq
+// (ADR-446, ADR-589). Nil marks none. A line not sent yet is on no ticket,
+// so a change before a send marks nothing: the ticket goes out with it.
+func (p *projector) ticketsChanged(seq int64, touches func(Ticket) bool) {
+	if touches == nil {
+		return
+	}
 	for i := range p.s.Tickets {
-		if lineID == 0 || slices.Contains(p.s.Tickets[i].LineIDs, lineID) {
+		if touches(p.s.Tickets[i]) {
 			p.s.Tickets[i].ChangedSeq = seq
 		}
 	}

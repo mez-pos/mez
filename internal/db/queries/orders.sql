@@ -88,6 +88,19 @@ WHERE o.venue_id = ? AND e.id > ?
 ORDER BY e.id
 LIMIT ?;
 
+-- name: OrderStationsBefore :many
+-- The stations an order had sent tickets to before one of its events, each
+-- once: where the stream takes a change to its tickets that names no
+-- station, a move or a note, so each board hears of it at once (EC-17,
+-- ADR-589). The unique index on (order_id, seq) finds the order's events.
+-- A ticket with no station is refused by the projection; one read without
+-- it is left out here, never scanned as a NULL that fails the stream.
+SELECT DISTINCT CAST(json_extract(payload, '$.station') AS TEXT) AS station
+FROM order_events
+WHERE order_id = sqlc.arg(order_id) AND type = 'ticket.sent' AND seq < sqlc.arg(seq)
+  AND json_extract(payload, '$.station') <> ''
+ORDER BY station;
+
 -- name: VenueLastEventID :one
 -- The cast is what gives sqlc an int64 rather than an any: coalesce over an
 -- aggregate has no column to take a type from.

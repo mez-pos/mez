@@ -394,14 +394,18 @@ func (c *conn) wants(e db.StreamEvent) bool {
 	return false
 }
 
-// topicsOf is where an event belongs: its order, its table, and the station
-// it names, if it names one.
+// topicsOf is where an event belongs: its order, its table, the station it
+// names, if it names one, and, for a move or a note, which name none, each
+// station holding the order's tickets, as the stream says (EC-17, ADR-589).
 func topicsOf(e db.StreamEvent) []string {
 	topics := []string{prefixOrder + e.OrderPublicID}
 	if e.TableID > 0 {
 		topics = append(topics, prefixTable+strconv.FormatInt(e.TableID, 10))
 	}
 	if station := stationOf(e.Event); station != "" {
+		topics = append(topics, prefixStation+station)
+	}
+	for _, station := range e.Stations {
 		topics = append(topics, prefixStation+station)
 	}
 	return topics

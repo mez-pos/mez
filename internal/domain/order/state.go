@@ -215,9 +215,11 @@ type Ticket struct {
 	// order sent from a table's phone (Phase 19 Task 13b2, ADR-446).
 	SentBy int64
 	// ChangedSeq is the last event since it was sent that changed what its
-	// station makes: one of its lines voided or noted, or the order noted.
-	// Zero for a ticket nothing has changed. Its quantities and choices
-	// cannot change once sent (ErrLineInKitchen), so these are all there is.
+	// station makes or where it goes: one of its lines voided or noted, the
+	// order noted, or, before it was served, the party moved to another
+	// table (ADR-589). Zero for a ticket nothing has changed. Its quantities
+	// and choices cannot change once sent (ErrLineInKitchen), so these are
+	// all there is.
 	ChangedSeq int64
 }
 

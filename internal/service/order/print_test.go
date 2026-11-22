@@ -214,6 +214,82 @@ func TestKitchenDeltaTickets(t *testing.T) {
 	}
 }
 
+// TestKitchenMovedTickets: a party moved after its tickets were sent prints
+// MOVED at each station with a printer that holds one not yet served, where
+// it was and where it goes, of the ticket sent at its time, and nothing to
+// make; once the station's tickets are served a move prints nothing there,
+// and a counter ticket seated says it came from the counter (EC-17,
+// ADR-589).
+func TestKitchenMovedTickets(t *testing.T) {
+	s, d, _ := printingService(t, true)
+	ctx := context.Background()
+	m := cashier("")
+	id := open(t, s).OrderID
+	must(t)(s.AddLine(ctx, m, id, dosa(1)))   // the kitchen
+	must(t)(s.AddLine(ctx, m, id, coffee(1))) // the bar: no printer
+	sent := must(t)(s.Send(ctx, m, id))
+	moved := func() []gen.PrintJobsForVenueRow {
+		t.Helper()
+		var out []gen.PrintJobsForVenueRow
+		for _, j := range jobs(t, d) {
+			if strings.Contains(j.Label, "MOVED") {
+				out = append(out, j)
+			}
+		}
+		return out
+	}
+
+	// A table joined to the party goes with it: where it was is both.
+	must(t)(s.JoinTables(ctx, m, id, JoinTables{Tables: []int64{8}}))
+	must(t)(s.MoveTable(ctx, m, id, MoveTable{From: 4, To: 5}))
+	got := moved()
+	if len(got) != 1 || got[0].Label != "Kitchen ticket MOVED, Table 5 + 8" || got[0].Station != "kitchen" || got[0].PrinterID.Int64 != 2 {
+		t.Fatalf("after a move: %+v", got)
+	}
+	p := string(payload(t, d, got[0].ID))
+	for _, want := range []string{"MOVED", "FROM TABLE 4 + 8 TO TABLE 5 + 8", "of the ticket sent", "TABLE 5 + 8"} {
+		if !strings.Contains(p, want) {
+			t.Errorf("no %q on the move:\n%s", want, p)
+		}
+	}
+	if strings.Contains(p, "MASALA DOSA") || strings.Contains(p, "MAKE") {
+		t.Errorf("a move asks for something to make:\n%s", p)
+	}
+
+	// Served, the dosa is at table 5 already: a move after it prints nothing.
+	var kitchen int64
+	for _, tk := range sent.State.Tickets {
+		if tk.Station == "kitchen" {
+			kitchen = tk.Seq
+		}
+	}
+	must(t)(s.Bump(ctx, m, id, BumpTicket{TicketSeq: kitchen}))
+	must(t)(s.Serve(ctx, m, id, ServeTickets{TicketSeqs: []int64{kitchen}}))
+	must(t)(s.MoveTable(ctx, m, id, MoveTable{From: 5, To: 6}))
+	if got := moved(); len(got) != 1 {
+		t.Fatalf("a move after the kitchen served printed again: %+v", got)
+	}
+
+	// A counter ticket seated at a table came from the counter.
+	counter := must(t)(s.Open(ctx, m, OpenOrder{Channel: order.ChannelCounter, Covers: 1})).OrderID
+	must(t)(s.AddLine(ctx, m, counter, dosa(2)))
+	must(t)(s.Send(ctx, m, counter))
+	must(t)(s.MoveTable(ctx, m, counter, MoveTable{From: 0, To: 5}))
+	got = moved()
+	if len(got) != 2 {
+		t.Fatalf("a counter ticket seated: %+v", got)
+	}
+	last := got[0]
+	for _, j := range got {
+		if j.ID > last.ID {
+			last = j
+		}
+	}
+	if p := string(payload(t, d, last.ID)); !strings.Contains(p, "FROM THE COUNTER TO TABLE 5") || !strings.Contains(p, "DINE IN") {
+		t.Errorf("a counter ticket seated:\n%s", p)
+	}
+}
+
 // TestReprintTicket: a sent ticket printed again on asking is headed
 // REPRINT with its lines as they are now, a voided one left out, and who
 // asked; at a station with no printer, or for a ticket the order does not

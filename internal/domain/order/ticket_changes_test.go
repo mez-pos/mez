@@ -40,6 +40,21 @@ func TestTicketChanges(t *testing.T) {
 		// The void changes it; a note on the voided line afterwards is history, not something to make.
 		{"a voided line noted", []Payload{void(4), NoteAdded{Scope: ScopeLine, LineID: 4, Text: "sent back: too salty"}}, 7, 0},
 		{"paid for", []Payload{pay(PaymentCash, 1000)}, 0, 0},
+		// Where it goes changes every ticket still to go (EC-17, ADR-589): a counter
+		// ticket seated, and a party moved on.
+		{"seated at a table", []Payload{OrderTableChanged{To: 7}}, 7, 7},
+		{"moved again", []Payload{OrderTableChanged{To: 7}, OrderTableChanged{From: 7, To: 9}}, 8, 8},
+		// A table joined or parted leaves the party where it is: the dishes go to its own table still.
+		{"a table joined", []Payload{OrderTableChanged{To: 7}, TablesJoined{Tables: []int64{8}}}, 7, 7},
+		{"a table parted", []Payload{OrderTableChanged{To: 7}, TablesJoined{Tables: []int64{8}}, TablesParted{Tables: []int64{8}}}, 7, 7},
+		// One on the pass goes to the new table; one served is at the old one, and moves with the party.
+		{"moved once the bar's was served", []Payload{
+			TicketBumped{TicketSeq: 5, Station: "kitchen"},
+			TicketBumped{TicketSeq: 6, Station: "bar"}, TicketServed{TicketSeq: 6, Station: "bar", Served: true},
+			OrderTableChanged{To: 7},
+		}, 10, 0},
+		// Every dish voided, the kitchen's ticket has nothing to take anywhere: its void is its last change.
+		{"moved once the kitchen's every dish was voided", []Payload{void(2), void(4), OrderTableChanged{To: 7}}, 8, 9},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -74,6 +89,12 @@ func TestTicketsChangedBy(t *testing.T) {
 		{"a line comped", []Payload{LineComped{LineID: 2, ReasonCode: "regular", AuthorisedBy: 3}}, nil},
 		{"a voided line noted", []Payload{void(4), NoteAdded{Scope: ScopeLine, LineID: 4, Text: "sent back: too salty"}}, nil},
 		{"paid for", []Payload{pay(PaymentCash, 1000)}, nil},
+		{"seated at a table", []Payload{OrderTableChanged{To: 7}}, []string{"kitchen", "bar"}},
+		{"a table joined", []Payload{OrderTableChanged{To: 7}, TablesJoined{Tables: []int64{8}}}, nil},
+		{"moved once the bar's was served", []Payload{
+			TicketBumped{TicketSeq: 6, Station: "bar"}, TicketServed{TicketSeq: 6, Station: "bar", Served: true},
+			OrderTableChanged{To: 7},
+		}, []string{"kitchen"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -99,6 +120,31 @@ func TestTicketsChangedBy(t *testing.T) {
 	s := mustProject(t, opened(), kitchenItem("Masala dosa"), NoteAdded{Scope: ScopeOrder, Text: "birthday"})
 	if got := s.TicketsChangedBy(NoteAdded{Scope: ScopeOrder, Text: "birthday"}); len(got) != 0 {
 		t.Errorf("a note before any send changed %d tickets", len(got))
+	}
+}
+
+// TestReachesItsStations: a change that names no station but changes tickets
+// already sent goes to every station holding the order's tickets (EC-17,
+// ADR-589); a ticket's own events and a void name theirs, and the rest
+// change nothing at the kitchen.
+func TestReachesItsStations(t *testing.T) {
+	tests := []struct {
+		p    Payload
+		want bool
+	}{
+		{OrderTableChanged{From: 4, To: 7}, true},
+		{NoteAdded{Scope: ScopeOrder, Text: "birthday"}, true},
+		{NoteAdded{Scope: ScopeLine, LineID: 2, Text: "extra hot"}, true},
+		{LineVoided{LineID: 2, ReasonCode: "wrong_item", Station: "bar"}, false},
+		{TicketSent{Station: "bar", LineIDs: []int64{2}}, false},
+		{TablesJoined{Tables: []int64{8}}, false},
+		{TablesParted{Tables: []int64{8}}, false},
+		{pay(PaymentCash, 1000), false},
+	}
+	for _, tt := range tests {
+		if got := ReachesItsStations(tt.p); got != tt.want {
+			t.Errorf("ReachesItsStations(%T) = %v, want %v", tt.p, got, tt.want)
+		}
 	}
 }
 

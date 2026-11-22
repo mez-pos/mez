@@ -3,8 +3,8 @@
 // prints one only when asked, the drawer's kick alone when cash was taken,
 // and the receipt when it is asked for), a DUPLICATE when one is reprinted,
 // a kitchen ticket for each ticket sent to a station that has a printer,
-// and one headed VOIDED or CHANGED when a ticket already sent changes
-// (Phase 19 Task 16a2). It lays each out with
+// and one headed VOIDED, CHANGED or MOVED when a ticket already sent
+// changes (Phase 19 Task 16a2, ADR-589). It lays each out with
 // escpos, finds its printer, and queues it with printq, all inside the
 // transaction that appends the events. So a job exists exactly when its
 // event does: a payment that commits has its receipt queued, and one that
@@ -109,7 +109,7 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			j, ok, err = kitchen(ctx, tx, in, e, pl)
 		case order.TicketReprinted:
 			j, ok, err = reprint(ctx, tx, in, e, pl)
-		case order.LineVoided, order.NoteAdded:
+		case order.LineVoided, order.NoteAdded, order.OrderTableChanged:
 			// A change to tickets already sent: a delta at each station it
 			// touches, so none here.
 			var more []printq.Job

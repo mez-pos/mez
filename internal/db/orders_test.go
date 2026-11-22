@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -652,6 +653,49 @@ func TestVenueStream(t *testing.T) {
 	}
 	if last, err := d.VenueLastEventID(ctx, 2); err != nil || last != 0 {
 		t.Errorf("venue 2 last = %d (%v), want 0", last, err)
+	}
+}
+
+// TestTheStreamNamesAChangesStations: a move or a note names no station, so
+// the stream carries the stations the order had sent tickets to before it,
+// each once, for the hub to take it to their boards at once (EC-17,
+// ADR-589). Before any send, and on any other event, it carries none: a
+// ticket's own events and a void name their station themselves.
+func TestTheStreamNamesAChangesStations(t *testing.T) {
+	d := migratedDB(t)
+	ctx := context.Background()
+	seedTradingVenue(t, d)
+
+	id := openTestOrder(t, d, "ord_STATIONS", untaxed) // at table 4
+	bar, grill := dish(3), dish(4)
+	bar.Station, grill.Station = "bar", "grill"
+	mustAppend(t, d, id, untaxed, emit(order.NoteAdded{Scope: order.ScopeOrder, Text: "before the send"})) // seq 2
+	mustAppend(t, d, id, untaxed, emit(dish(1), dish(2), bar, grill))                                      // lines 3 to 6
+	mustAppend(t, d, id, untaxed, emit(
+		order.TicketSent{Station: "kitchen", LineIDs: []int64{3}},
+		order.TicketSent{Station: "bar", LineIDs: []int64{5}},
+		order.TicketSent{Station: "kitchen", LineIDs: []int64{4}},
+	)) // seqs 7 to 9
+	mustAppend(t, d, id, untaxed, emit(
+		order.OrderTableChanged{From: 4, To: 9},                               // seq 10
+		order.TicketSent{Station: "grill", LineIDs: []int64{6}},               // seq 11: after the move
+		order.NoteAdded{Scope: order.ScopeLine, LineID: 5, Text: "extra hot"}, // seq 12
+		order.TablesJoined{Tables: []int64{10}},                               // seq 13
+	))
+
+	all, err := d.VenueEventsAfter(ctx, 1, 0, 0)
+	if err != nil {
+		t.Fatalf("VenueEventsAfter: %v", err)
+	}
+	// By the order's seq: what came before each counts, never what came after.
+	want := map[int64][]string{
+		10: {"bar", "kitchen"},
+		12: {"bar", "grill", "kitchen"},
+	}
+	for _, e := range all {
+		if got, wanted := e.Stations, want[e.Event.Seq]; !slices.Equal(got, wanted) && (len(got) != 0 || len(wanted) != 0) {
+			t.Errorf("%s at seq %d names %q, want %q", e.Event.Type, e.Event.Seq, got, wanted)
+		}
 	}
 }
 

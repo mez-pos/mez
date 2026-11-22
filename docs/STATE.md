@@ -63,20 +63,22 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25a - The kitchen's small ones: the course's name on
-paper**, 2026-11-22 (ADR-588, EK-5 mended). The KOT says what the
-board's chip says under its head: a later course by its name (DESSERT),
-ADD-ON for a later send of the same course, nothing for the first (it
-printed COURSE 1 and COURSE 2). Seen on the lab's kitchen printer beside
-the board. Task 25 is split in six (25a to 25f). Before it, **Task 24c**,
-Undo by its ticket (ADR-587), now in `HISTORY.md`.
+**Phase 20 Task 25b - The kitchen's small ones: a table move at the
+kitchen**, 2026-11-23 (ADR-589, EC-17 mended). A move is a change by
+the one rule for CHANGED: every ticket not yet served flags CHANGED
+until seen, and each such station's printer prints MOVED, "FROM T4 TO
+T6", no dishes. The stream takes a move, and a note, to the stations
+holding the order's tickets at once (the boards read 8 ms after the
+move in the lab; it was the 20 s backstop). A ticket on the pass gets
+the new table and the slip, no CHANGED (`KNOWN.md`). Before it, **Task
+25a**, the course's name on paper (ADR-588), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25b - The kitchen's small ones: a table move at the
-kitchen (EC-17)**: a move reaches each station holding the order's
-tickets at once, the card flagged CHANGED until seen, and a slip at each
-such station's printer. **Two tasks
+**Phase 20 Task 25c - The kitchen's small ones: paper after an outage
+(EK-7)**: a ticket printed well after it was sent says when it was sent;
+the queue tries a printer again soon after it answers; a job that may
+have printed before a hard kill prints again marked REPEAT. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

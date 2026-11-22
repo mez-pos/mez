@@ -764,12 +764,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     head (`courseMark` in `printing/kot.go`): a later course by its name,
     ADD-ON for a later send, nothing for the first. Seen on the lab's
     kitchen printer beside the board's chips.
-  - [ ] **25b - A table move at the kitchen (EC-17).** A move reaches each
+  - [x] **25b - A table move at the kitchen (EC-17).** A move reaches each
     station that holds the order's tickets at once (not at the board's
     next read), the card flagged CHANGED until seen, and a slip at each
     such station's printer: where it was, where it went, of the ticket
     sent at its time. Walked: a move on the till with the board open; the
     slip on the sim's paper.
+    Done 2026-11-23 (ADR-589): a move is a change by the one rule
+    (`kitchenChange`), every ticket not yet served; MOVED slips
+    ("FROM T4 TO T6", no dishes); the stream names the order's stations
+    for a move or a note (`StreamEvent.Stations`). Walked in a lab: the
+    till's Move with the kitchen's and the bar's boards open, both read
+    8 ms after the move, CHANGED on both; MOVED at both printers, then
+    at the kitchen's alone once the bar's chai was served.
   - [ ] **25c - Paper after an outage (EK-7).** A ticket printed well after
     it was sent says when it was sent, under its head; the queue tries a
     printer again soon after it answers, not at the end of its backoff; a

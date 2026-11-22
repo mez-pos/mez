@@ -108,11 +108,12 @@ func serviceWords(s order.ServiceType) string {
 
 // deltas is what a change to tickets already sent prints (Phase 19 Task
 // 16a2): a ticket headed VOIDED where a sent line is voided, CHANGED where
-// a note reaches a sent ticket, one at each station it touches that has a
-// printer, by the board's rule for CHANGED (State.TicketsChangedBy,
-// ADR-446), so the paper and the screen agree. A station working from its
-// display is told there. One delta for a station however many of the
-// order's tickets it holds.
+// a note reaches a sent ticket, MOVED where the party has gone to another
+// table before it was served (EC-17, ADR-589), one at each station it
+// touches that has a printer, by the board's rule for CHANGED
+// (State.TicketsChangedBy, ADR-446), so the paper and the screen agree. A
+// station working from its display is told there. One delta for a station
+// however many of the order's tickets it holds.
 func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]printq.Job, error) {
 	touched := in.State.TicketsChangedBy(e.Payload)
 	var stations []string
@@ -156,13 +157,23 @@ func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]pr
 
 // deltaHead is a delta ticket but for its station: the order's head as its
 // tickets print it, who made the change, and what changed: the voided line
-// and why, the line with its new note, or the order's new note alone.
+// and why, the line with its new note, the order's new note alone, or, for
+// a move, where it was (the head says where it goes) and nothing to make.
 func deltaHead(ctx context.Context, tx *gen.Queries, in Input, e order.Event) (escpos.KitchenTicket, error) {
 	k, err := ticketHead(ctx, tx, in, e)
 	if err != nil {
 		return escpos.KitchenTicket{}, err
 	}
 	switch pl := e.Payload.(type) {
+	case order.OrderTableChanged:
+		k.Delta = escpos.Moved
+		if pl.From > 0 {
+			// A move leaves the tables joined to the party with it, so where
+			// it was is its old table and those (ADR-088).
+			if k.MovedFrom, err = tableText(ctx, tx, in.VenueID, append([]int64{pl.From}, in.State.Joined...)); err != nil {
+				return escpos.KitchenTicket{}, err
+			}
+		}
 	case order.LineVoided:
 		k.Delta = escpos.Voided
 		if l, ok := line(in.State, pl.LineID); ok {

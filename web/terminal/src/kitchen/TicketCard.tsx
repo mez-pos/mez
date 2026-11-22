@@ -124,7 +124,7 @@ interface TicketCardProps {
   slot?: number | null;
   /** Picked by the keys: Enter or Space moves it (ADR-450). */
   selected?: boolean;
-  /** Changed since it was sent (a void or a note): flashing until seen, then said quietly (ADR-446). */
+  /** Changed since it was sent (a void, a note, a move, ADR-589): flashing until seen, then said quietly (ADR-446). */
   changed?: ChangeState;
   /** It was seen: by a tap on the CHANGED chip, or anywhere on the card (the board's). The same for every card. */
   onSeen?: (ticket: KitchenTicketResponse) => void;

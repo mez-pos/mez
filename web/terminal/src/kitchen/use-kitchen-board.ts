@@ -1,6 +1,7 @@
 // A station's board (kitchen-display.md). Read again on any event at the
-// station (the stream is subscribed to it alone), on a resync, and every 20
-// seconds, since a void or a note on a sent line carries no station.
+// station (the stream is subscribed to it alone; a move or a note of an order
+// it holds tickets of reaches it too, EC-17, ADR-589), on a resync, and every
+// 20 seconds, for a nudge missed.
 // Where no expo serves, its pass serves its own tickets (EK-1, ADR-580).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";

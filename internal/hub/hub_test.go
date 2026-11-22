@@ -122,6 +122,16 @@ func (s *source) append(orderID string, table int64, payload order.Payload) int6
 	return id
 }
 
+// appendTo adds an event the stream says concerns the stations named, as
+// it does a move or a note (db.StreamEvent.Stations), and returns its id.
+func (s *source) appendTo(orderID string, table int64, payload order.Payload, stations ...string) int64 {
+	id := s.append(orderID, table, payload)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.events[id-1].Stations = stations
+	return id
+}
+
 func (s *source) breaks(err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -437,7 +447,8 @@ func TestTopicsDecideWhatIsSent(t *testing.T) {
 	c.hello(ClientMessage{Topics: []string{prefixStation + "bar"}})
 
 	// A bar line and a bar ticket are the station's; the kitchen's are not,
-	// and neither is a note on the same order.
+	// and neither is a note on the same order the stream names no station
+	// for (one before any ticket was sent).
 	w.src.append("ord_AAAA1111", 4, line("kitchen"))
 	w.src.append("ord_AAAA1111", 4, order.NoteAdded{Scope: order.ScopeOrder, Text: "hi"})
 	wanted := w.src.append("ord_AAAA1111", 4, line("bar"))
@@ -467,6 +478,17 @@ func TestTopicsDecideWhatIsSent(t *testing.T) {
 	w.hub.Notify(1)
 	if got := c.eventIDs(); len(got) != 1 || got[0] != voided {
 		t.Fatalf("the bar's void gave %v, want only %d", got, voided)
+	}
+
+	// A move or a note names no station: the stream says which stations hold
+	// the order's tickets, and it reaches each of them at once (EC-17,
+	// ADR-589); a station not among them hears nothing.
+	movedHere := w.src.appendTo("ord_AAAA1111", 9, order.OrderTableChanged{From: 4, To: 9}, "bar", "kitchen")
+	w.src.appendTo("ord_CCCC3333", 9, order.OrderTableChanged{From: 5, To: 7}, "kitchen")
+	notedHere := w.src.appendTo("ord_AAAA1111", 9, order.NoteAdded{Scope: order.ScopeOrder, Text: "birthday"}, "bar")
+	w.hub.Notify(1)
+	if got := c.eventIDs(); len(got) != 2 || got[0] != movedHere || got[1] != notedHere {
+		t.Fatalf("a move and a note at the bar gave %v, want %d and %d", got, movedHere, notedHere)
 	}
 
 	// Subscribing again replaces the topics, and a table topic follows the

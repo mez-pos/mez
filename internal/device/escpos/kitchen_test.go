@@ -68,6 +68,13 @@ func TestKitchenDeltaTickets(t *testing.T) {
 	noted.Lines = []KitchenLine{{Qty: 2, Name: "Idli vada", Note: "extra crispy"}}
 	ordered := base
 	ordered.Delta, ordered.SentAt, ordered.Note = Changed, time.Time{}, "birthday, a candle on the cake"
+	// A move says where it was and where it goes, and nothing to make (EC-17, ADR-589).
+	moved := base
+	moved.Delta, moved.Table, moved.MovedFrom = Moved, "T7", "T1"
+	seated := base
+	seated.Delta, seated.OrderRef, seated.Table, seated.MovedFrom, seated.SentAt = Moved, "#0061", "T7", "", time.Time{}
+	far := base
+	far.Delta, far.Table, far.MovedFrom = Moved, "Garden terrace 14 + Garden terrace 15", "Garden terrace 12 + Garden terrace 15"
 
 	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
 		for _, tt := range []struct {
@@ -78,6 +85,9 @@ func TestKitchenDeltaTickets(t *testing.T) {
 			{"a void", voided, []string{"VOIDED", "DO NOT MAKE", "of the ticket sent 18:08", "#0058", "18:20", "T1", "1  MASALA DOSA", "- NO ONION", "Why: changed their mind"}},
 			{"a line's note", noted, []string{"CHANGED", "READ BEFORE MAKING", "of the ticket sent 18:08", "2  IDLI VADA", "NOTE: extra crispy"}},
 			{"the order's note", ordered, []string{"CHANGED", "READ BEFORE MAKING", "ORDER NOTE: birthday"}},
+			{"a move", moved, []string{"MOVED", "FROM T1 TO T7", "of the ticket sent 18:08", "#0058", "18:20", "T7", "DINE IN  3 guests  Priya"}},
+			{"a counter ticket seated", seated, []string{"MOVED", "FROM THE COUNTER TO T7", "#0061", "T7"}},
+			{"a move between long names", far, []string{"MOVED", "GARDEN TERRACE 12", "GARDEN TERRACE 14"}},
 		} {
 			p := decode(t, must(tt.k.Layout(paper)))
 			p.fits(t, paper)
@@ -97,6 +107,9 @@ func TestKitchenDeltaTickets(t *testing.T) {
 			}
 			if last := strings.TrimSpace(p.lines[len(p.lines)-3].text); last != "Kitchen" {
 				t.Errorf("%s's foot = %q, want the station alone", tt.name, last)
+			}
+			if tt.k.Delta == Moved && (strings.Contains(text, "MAKE") || strings.Contains(text, "NOTE")) {
+				t.Errorf("%s asks for something to make:\n%s", tt.name, text)
 			}
 		}
 	}

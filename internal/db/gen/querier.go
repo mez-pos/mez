@@ -470,6 +470,13 @@ type Querier interface {
 	// it may be against a tender taken in an earlier one.
 	OrderEventsTouchingShift(ctx context.Context, shiftID int64) ([]OrderEventsTouchingShiftRow, error)
 	OrderSnapshot(ctx context.Context, orderID int64) (OrderSnapshot, error)
+	// The stations an order had sent tickets to before one of its events, each
+	// once: where the stream takes a change to its tickets that names no
+	// station, a move or a note, so each board hears of it at once (EC-17,
+	// ADR-589). The unique index on (order_id, seq) finds the order's events.
+	// A ticket with no station is refused by the projection; one read without
+	// it is left out here, never scanned as a NULL that fails the stream.
+	OrderStationsBefore(ctx context.Context, arg OrderStationsBeforeParams) ([]string, error)
 	// The orders an invoice or credit note number belongs to, as typed or
 	// scanned from a receipt, or whose invoice has the sequence number seq in
 	// any series or year ("42" for INV/26-27/000042). Newest first.

@@ -83,8 +83,9 @@ type kitchenTicketResponse struct {
 	// SentBy is who sent it, by name: empty for a guest's order from a
 	// table's phone (ADR-446).
 	SentBy string `json:"sent_by,omitempty"`
-	// ChangedSeq is the order's event that last changed what to make since
-	// it was sent (a line voided or noted, the order noted); 0 for none. A
+	// ChangedSeq is the order's event that last changed what to make, or
+	// where it goes, since it was sent (a line voided or noted, the order
+	// noted, the party moved before it was served, ADR-589); 0 for none. A
 	// display flashes CHANGED until it has seen this one (ADR-446).
 	ChangedSeq int64 `json:"changed_seq,omitempty"`
 }

@@ -958,6 +958,18 @@
   says what the board's chip says, a later course by its name (DESSERT),
   ADD-ON for a later send of the same course, nothing for the first; it
   printed COURSE 1 and COURSE 2. Seen on the lab's stand-in printer.
+  EC-17 is mended (Phase 20 Task 25b, ADR-589): a party moved after its
+  tickets were sent reaches each station's board at once (a note too),
+  every ticket not yet served is flagged CHANGED until seen, and each such
+  station's printer prints MOVED, "FROM T4 TO T6", of the ticket sent at
+  its time, no dishes. Walked in a lab with the till, the kitchen's and
+  the bar's boards and their stand-in printers. **Left:** a ticket already
+  on the pass shows the new table at once but no CHANGED: the pass marks
+  no change of any kind (a void's or a note's neither); its station's
+  slip says it. A move flags every ticket still to go, also one whose
+  runner already knows the way; at a station that prints and has no
+  screen nobody serves, so each move prints a slip there for every ticket
+  of the order, eaten or not.
 
 - **The e-bill and the Bills list** (ADR-461 to ADR-463, Phase 19 Task
   15d; decided with the human 2026-11-04). **Left out, by choice:** the

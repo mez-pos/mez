@@ -26,10 +26,15 @@ type KitchenTicket struct {
 	Note        string // the order's note, if any
 	// Delta marks a ticket printed for a change to one already sent
 	// (Phase 19 Task 16a2): VOIDED for its lines not to make after all,
-	// CHANGED for a note to read before making. SentAt is when the ticket
-	// it changes was sent, zero when it changes more than one.
+	// CHANGED for a note to read before making, MOVED for the party gone
+	// to another table (EC-17, ADR-589). SentAt is when the ticket it
+	// changes was sent, zero when it changes more than one.
 	Delta  Delta
 	SentAt time.Time
+	// MovedFrom is where a MOVED ticket was going, as Table names it:
+	// "T4", empty for a ticket seated from the counter. Table is where it
+	// goes now.
+	MovedFrom string
 }
 
 // KitchenLine is one thing to make.
@@ -48,14 +53,17 @@ const (
 	NoDelta Delta = ""
 	Voided  Delta = "VOIDED"
 	Changed Delta = "CHANGED"
+	Moved   Delta = "MOVED"
 )
 
 // banner is the word a ticket that is not simply one to make is headed
-// with, and what it asks: VOIDED or CHANGED for a change (Task 16a2), or
-// REPRINT for a copy of one sent (Task 16a3, ADR-467). None for a ticket
-// as sent.
+// with, and what it asks: VOIDED, CHANGED or MOVED for a change (Task 16a2,
+// ADR-589), or REPRINT for a copy of one sent (Task 16a3, ADR-467). None
+// for a ticket as sent.
 func (k KitchenTicket) banner() (word, ask string) {
 	switch {
+	case k.Delta == Moved:
+		return string(k.Delta), k.moved()
 	case k.Delta != NoDelta:
 		return string(k.Delta), k.Delta.instruction()
 	case k.Reprint:
@@ -73,6 +81,17 @@ func (d Delta) instruction() string {
 		return "READ BEFORE MAKING"
 	}
 	return ""
+}
+
+// moved is what a MOVED ticket asks: take it where the party is now, said
+// as where it was and where it goes, "FROM T4 TO T7"; from the counter for
+// a ticket seated from it (ADR-589).
+func (k KitchenTicket) moved() string {
+	from := strings.TrimSpace(k.MovedFrom)
+	if from == "" {
+		from = "the counter"
+	}
+	return strings.ToUpper(Printable("from " + from + " to " + k.where()))
 }
 
 // KitchenModifier is one of a line's choices, and whether the kitchen must
@@ -113,7 +132,10 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 		// A copy of a ticket already on the rail, or a change to one: its
 		// word at double size, what it asks, and which ticket it is of.
 		b.Align(Center).Bold(true).Size(2, 2).Line(word).Size(1, 1)
-		b.Line(ask).Bold(false)
+		for _, s := range wrap(ask, w) {
+			b.Line(s)
+		}
+		b.Bold(false)
 		if !k.SentAt.IsZero() {
 			b.Line("of the ticket sent " + k.SentAt.Format("15:04"))
 		}
@@ -124,8 +146,11 @@ func (k KitchenTicket) Layout(p Paper) ([]byte, error) {
 	// Each line double height, quantity first: the quantity is what gets
 	// misread across a busy pass, and the dish in capitals is read at a
 	// glance. Double width would halve the room for a long dish name. A
-	// name that wraps hangs under itself, clear of the quantities.
-	b.Line(rule('-', w))
+	// name that wraps hangs under itself, clear of the quantities. A MOVED
+	// slip has nothing under its head but its foot, so no rule of its own.
+	if len(k.Lines) > 0 || k.Note != "" {
+		b.Line(rule('-', w))
+	}
 	qw := qtyWidth(k.Lines)
 	hang := strings.Repeat(" ", qw+2)
 	for _, l := range k.Lines {

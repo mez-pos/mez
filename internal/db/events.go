@@ -28,6 +28,14 @@ type StreamEvent struct {
 	TableID       int64
 
 	Event order.Event
+
+	// Stations is, for a change to the order's tickets that names no
+	// station (a move or a note, order.ReachesItsStations), the stations
+	// the order had sent tickets to before it, each once: the hub takes it
+	// to their boards at once rather than at their next read (EC-17,
+	// ADR-589). None for any other event, which names its station or has
+	// none to reach.
+	Stations []string
 }
 
 // VenueEventsAfter reads the venue's events after a position, oldest first.
@@ -48,6 +56,13 @@ func (d *DB) VenueEventsAfter(ctx context.Context, venueID, afterID int64, limit
 		if err != nil {
 			return nil, fmt.Errorf("db: event %d of order %d: %w", r.ID, r.OrderID, err)
 		}
+		var stations []string
+		if order.ReachesItsStations(p) {
+			// A few to a busy day, so a read each rather than one for every event.
+			if stations, err = d.Queries().OrderStationsBefore(ctx, gen.OrderStationsBeforeParams{OrderID: r.OrderID, Seq: r.Seq}); err != nil {
+				return nil, fmt.Errorf("db: the stations of order %d before event %d: %w", r.OrderID, r.ID, err)
+			}
+		}
 		out[i] = StreamEvent{
 			ID: r.ID, OrderID: r.OrderID, OrderPublicID: r.OrderPublicID,
 			OrderStatus: r.OrderStatus, TableID: r.TableID,
@@ -55,6 +70,7 @@ func (d *DB) VenueEventsAfter(ctx context.Context, venueID, afterID int64, limit
 				Seq: r.Seq, Type: order.Type(r.Type), At: r.At.UTC(),
 				ActorID: r.ActorID, DeviceID: r.DeviceID, Payload: p,
 			},
+			Stations: stations,
 		}
 	}
 	return out, nil

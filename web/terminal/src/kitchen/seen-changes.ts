@@ -1,5 +1,6 @@
 // Which changes this display has seen (Phase 19 Task 13b2, ADR-446): a ticket
-// voided or noted after it was sent flashes CHANGED until a cook taps it, and
+// voided or noted after it was sent, or moved to another table before it was
+// served (ADR-589), flashes CHANGED until a cook taps it, and
 // a tap is kept on the device, so a reload does not flash it again. It is
 // kept by the change, not the ticket: a later change flashes again.
 

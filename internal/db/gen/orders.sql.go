@@ -406,6 +406,48 @@ func (q *Queries) OrderSnapshot(ctx context.Context, orderID int64) (OrderSnapsh
 	return i, err
 }
 
+const orderStationsBefore = `-- name: OrderStationsBefore :many
+SELECT DISTINCT CAST(json_extract(payload, '$.station') AS TEXT) AS station
+FROM order_events
+WHERE order_id = ?1 AND type = 'ticket.sent' AND seq < ?2
+  AND json_extract(payload, '$.station') <> ''
+ORDER BY station
+`
+
+type OrderStationsBeforeParams struct {
+	OrderID int64
+	Seq     int64
+}
+
+// The stations an order had sent tickets to before one of its events, each
+// once: where the stream takes a change to its tickets that names no
+// station, a move or a note, so each board hears of it at once (EC-17,
+// ADR-589). The unique index on (order_id, seq) finds the order's events.
+// A ticket with no station is refused by the projection; one read without
+// it is left out here, never scanned as a NULL that fails the stream.
+func (q *Queries) OrderStationsBefore(ctx context.Context, arg OrderStationsBeforeParams) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, orderStationsBefore, arg.OrderID, arg.Seq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var station string
+		if err := rows.Scan(&station); err != nil {
+			return nil, err
+		}
+		items = append(items, station)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const ordersByDocument = `-- name: OrdersByDocument :many
 SELECT o.id, o.public_id
 FROM orders o
