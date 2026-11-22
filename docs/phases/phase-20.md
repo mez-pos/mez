@@ -751,6 +751,39 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   course's name on paper; a table move flagged CHANGED at once and printed
   as a slip; a late mark on a ticket printed after an outage and REPEAT on
   one printed twice; the expo's keys.
+  Split in six (2026-11-22): six findings in four places (the paper, the
+  print queue, the stream and three boards), each its own proof. Paper
+  first, the smallest and the server's alone; then the move, which is the
+  stream's and the paper's; the outage, the queue's; then the screens.
+  - [ ] **25a - The course's name on paper (EK-5).** A kitchen ticket names
+    its course as the back office does ("DESSERT", not "COURSE 2"), and
+    says it where the board's chip would; "COURSE 2" only for a course the
+    menu no longer names. The VOIDED, CHANGED and REPRINT slips the same.
+    Seen in the layout's tests and on the sim's paper.
+  - [ ] **25b - A table move at the kitchen (EC-17).** A move reaches each
+    station that holds the order's tickets at once (not at the board's
+    next read), the card flagged CHANGED until seen, and a slip at each
+    such station's printer: where it was, where it went, of the ticket
+    sent at its time. Walked: a move on the till with the board open; the
+    slip on the sim's paper.
+  - [ ] **25c - Paper after an outage (EK-7).** A ticket printed well after
+    it was sent says when it was sent, under its head; the queue tries a
+    printer again soon after it answers, not at the end of its backoff; a
+    job that may have printed before a hard kill prints again marked
+    REPEAT. Seen in the queue's tests and the sim's outage.
+  - [ ] **25d - The expo's keys, Done today, its marks (EK-6).** The expo
+    board takes the keys a station's board does (pick, Served, Recall); a
+    Done today drawer as a station's; a ticket's course or Add-on chip on
+    the expo's card. Walked at 1024 and 1366, by key.
+  - [ ] **25e - A new ticket, and no shift (EK-8).** A ticket that lands is
+    seen to land (once, and still where motion is reduced), not only by a
+    NEW chip; with no shift open the board says why nothing comes. Walked.
+  - [ ] **25f - The board's small ones (EK-9).** The pick ring clear of the
+    number and the timer; a bump bar's slot numbers readable and past 9;
+    the stage chip kept on a waiting ticket at 1366 and 1024; the chip row,
+    the foot and the pass's dish line read at two metres; a recalled
+    ticket's dishes as they were; a table's card with its order number.
+    Walked at 1024, 1366 and 1920.
 
 ### The guest
 

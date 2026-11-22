@@ -74,10 +74,10 @@ in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17)**:
-the course's name on paper; a table move flagged CHANGED at once and
-printed as a slip; a late mark on a ticket printed after an outage and
-REPEAT on one printed twice; the expo's keys. **Two tasks
+**Phase 20 Task 25a - The kitchen's small ones: the course's name on
+paper (EK-5)**: a kitchen ticket names its course as the back office does
+("DESSERT", not "COURSE 2"), where the board's chip would; the slips the
+same. Task 25 is split in six (25a to 25f, 2026-11-22). **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
