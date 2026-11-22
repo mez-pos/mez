@@ -782,6 +782,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     printer again soon after it answers, not at the end of its backoff; a
     job that may have printed before a hard kill prints again marked
     REPEAT. Seen in the queue's tests and the sim's outage.
+    Split in two (2026-11-23): the retry is the queue's alone; the two
+    marks both need the queue to add to bytes fixed when the job was
+    queued (a column for where the head ends, one for a job that may have
+    printed, a migration), each its own proof.
+    - [ ] **25c1 - A printer back is tried at once.** A printer that could
+      not be reached is asked every few seconds whether it answers, and
+      its jobs are tried as soon as it does, not at the end of their
+      backoff; one that answers and still fails keeps its schedule. Seen
+      in the queue's tests and the sim's S18 with no retry by hand.
+    - [ ] **25c2 - Late and REPEAT on paper.** A kitchen ticket printed
+      well after it was sent says so under its head, when it was sent and
+      when it printed; a job put back after a hard kill or a stuck send
+      prints again headed REPEAT. Seen in the queue's tests and the sim's
+      outage, its clock moved on while the printer is off.
   - [ ] **25d - The expo's keys, Done today, its marks (EK-6).** The expo
     board takes the keys a station's board does (pick, Served, Recall); a
     Done today drawer as a station's; a ticket's course or Add-on chip on
