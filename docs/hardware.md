@@ -437,7 +437,10 @@ Each move can be undone for five seconds from the message at the top of
 the board. A dish is marked done with a tap, not a key. A ticket picked
 and then readied on another display is let go: Enter then does nothing
 until another ticket is picked, or Escape is pressed. The expo's board
-(a station set up as the expo) takes no keys. If the bump bar's
+(a station set up as the expo) takes the same keys for its orders: 1 to
+9 pick one, Enter serves what of it is on the pass (with none picked,
+the first order with food on the pass), and Backspace undoes the last
+Served while its message shows. If the bump bar's
 keys can be set, set its Bump key to Enter and its Recall key to
 Backspace. The same list is on the screen that asks "Which station is
 this?".

@@ -288,6 +288,14 @@ type Querier interface {
 	// half on the board: its tickets are read from the order. A served ticket
 	// is collected, and on no pass.
 	ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoOrdersRow, error)
+	// The orders with a ticket served from the pass, at any station, that went
+	// on the pass since a time: the expo's Done today (Phase 20 Task 25d2,
+	// ADR-593). The one last on the pass first, capped by order, so an order is
+	// never in the drawer in part: its tickets are read from the order, which
+	// says when each was served. A served ticket keeps when it went on the pass
+	// (ADR-452), and the pass index reads it by that; the caller reaches back
+	// the recall window before the trading day, and keeps the day's Serveds.
+	ExpoServed(ctx context.Context, arg ExpoServedParams) ([]ExpoServedRow, error)
 	ExportByID(ctx context.Context, id int64) (ExportByIDRow, error)
 	ExportsForShift(ctx context.Context, shiftID int64) ([]ExportsForShiftRow, error)
 	// How many of a printer's jobs wait out a backoff: a printer with none left

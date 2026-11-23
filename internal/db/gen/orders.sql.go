@@ -233,6 +233,58 @@ func (q *Queries) ExpoOrders(ctx context.Context, arg ExpoOrdersParams) ([]ExpoO
 	return items, nil
 }
 
+const expoServed = `-- name: ExpoServed :many
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = ?1 AND st.status = 'collected'
+  AND st.ready_at >= ?2
+GROUP BY st.order_id, o.public_id
+ORDER BY MAX(st.ready_at) DESC, st.order_id DESC
+LIMIT ?3
+`
+
+type ExpoServedParams struct {
+	VenueID    int64
+	ReadySince sql.NullTime
+	MaxOrders  int64
+}
+
+type ExpoServedRow struct {
+	OrderID  int64
+	PublicID string
+}
+
+// The orders with a ticket served from the pass, at any station, that went
+// on the pass since a time: the expo's Done today (Phase 20 Task 25d2,
+// ADR-593). The one last on the pass first, capped by order, so an order is
+// never in the drawer in part: its tickets are read from the order, which
+// says when each was served. A served ticket keeps when it went on the pass
+// (ADR-452), and the pass index reads it by that; the caller reaches back
+// the recall window before the trading day, and keeps the day's Serveds.
+func (q *Queries) ExpoServed(ctx context.Context, arg ExpoServedParams) ([]ExpoServedRow, error) {
+	rows, err := q.db.QueryContext(ctx, expoServed, arg.VenueID, arg.ReadySince, arg.MaxOrders)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ExpoServedRow{}
+	for rows.Next() {
+		var i ExpoServedRow
+		if err := rows.Scan(&i.OrderID, &i.PublicID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const nextOrderNumber = `-- name: NextOrderNumber :one
 INSERT INTO order_numbers (venue_id, trading_day, last)
 VALUES (?1, ?2, 1)

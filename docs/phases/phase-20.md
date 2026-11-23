@@ -804,7 +804,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `maybe_printed`), `LayoutMarked`, `LateMark`, `RepeatBanner`, the
       queue's `printable`. S18's bar ticket printed with "LATE: SENT
       15:15, PRINTED 15:21" under its head.
-  - [ ] **25d - The expo's keys, Done today, its marks (EK-6).** The expo
+  - [x] **25d - The expo's keys, Done today, its marks (EK-6).** The expo
     board takes the keys a station's board does (pick, Served, Recall); a
     Done today drawer as a station's; a ticket's course or Add-on chip on
     the expo's card. Walked at 1024 and 1366, by key.
@@ -824,9 +824,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       1024: 3 picked T3, Enter served it, Backspace put it back, a bare
       Enter served T1's chai (the oldest food up), and DESSERT and ADD-ON
       beside their stations.
-    - [ ] **25d2 - The expo's Done today.** The orders served today, the
+    - [x] **25d2 - The expo's Done today.** The orders served today, the
       newest first, from the foot as a station's drawer opens: when each
       went and what went, read-only. Walked at 1024 and 1366.
+      Done 2026-11-23 (ADR-593): `ExpoDone` and `ExpoServed` (the pass
+      index, reaching back the recall window), `ExpoDoneDrawer`. In a lab
+      at 1366 and 1024: T1 served in two goes, on top with Served 12:00 PM
+      · Bar and Served 12:12 PM · Kitchen and its nut allergy boxed; T6
+      "Still on the board: Kitchen"; a Served elsewhere read into the open
+      sheet in 14 ms.
   - [ ] **25e - A new ticket, and no shift (EK-8).** A ticket that lands is
     seen to land (once, and still where motion is reduced), not only by a
     NEW chip; with no shift open the board says why nothing comes. Walked.

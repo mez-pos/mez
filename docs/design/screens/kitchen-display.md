@@ -272,7 +272,13 @@ ink when picked; the arrows step; Enter or Space serves the picked order,
 and with none picked the first in view with something on the pass, so a
 bump bar's Bump runs the oldest food up; Backspace is the last Served's
 Undo while it is offered, and nothing after (a served order went to the
-table, ADR-455); Escape lets go.
+table, ADR-455); Escape lets go. **Done today** (Task 25d2, ADR-593), in
+the foot as at a station, opens a sheet of the orders served today, the
+one served last first: each order's table or number, then each Served
+that took some of it, "Served 7:40 PM · Bar" and its dishes, an allergy
+boxed as on the pass (ADR-581), and "Still on the board: Kitchen" in
+mustard while the rest of the order is on the board. Read-only: nothing
+in it moves, and the board's keys sleep while it is open.
 
 ## Data
 
@@ -301,6 +307,15 @@ table, ADR-455); Escape lets go.
   today and off it now (served, or past the recall window), the newest on
   the pass first, each with `served_at` when served, and `more` past the
   newest hundred. Read while the drawer is open.
+- **The expo's Done today** (Task 25d2, ADR-593): `GET
+  /api/v1/kitchen/{station}/expo/done`, `orders[]` as the expo's board
+  has them, each order with a ticket served today, with its tickets
+  served today (`served_at`) and those still on the board (none), the
+  order served last first, and `more` past a hundred orders. A station
+  that is not an expo is a 404. Read while the sheet is open, again on
+  `ticket.served`, `ticket.sent`, `line.voided`, a table changed, joined
+  or parted, or a resync (the expo hears the whole venue), and every
+  20 s.
 - **The expo's board** (Task 14b2b1, ADR-453): `GET
   /api/v1/kitchen/{station}/expo`, every order with a ticket in the
   kitchen or on the pass, the oldest first, each ticket as above with its
@@ -347,7 +362,7 @@ table, ADR-455); Escape lets go.
 | Late reminder | Toggles, on to start; only with Sound on | | Three low notes when a ticket turns late, then every minute while any ticket to make is late (ADR-448) |
 | Group by table | Toggles | | In each column an order's tickets sit together, at the place of its first |
 | Night mode | Toggles the surface, on to start | | Off is paper, for a bright kitchen. Kept across a reload |
-| Done today | Opens the done drawer (ADR-455) | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo) |
+| Done today | Opens the done drawer (ADR-455) | | The station's tickets off the pass today, newest first, an allergy boxed as on the pass (ADR-581): "Ready 7:42 PM · Served 7:45 PM", or "· Not served" with **Recall**, which is the pass's (with its Undo). On the expo's board, the orders served today, read-only (ADR-593) |
 | Change station | Asks for a second tap: "Tap again to change station", for 4 s (KDS-15); then back to the choice | | |
 | Lock (a terminal) | Signs the cook out | | Staff login, on paper |
 

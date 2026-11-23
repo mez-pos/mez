@@ -122,8 +122,16 @@
     the expo's board takes a station's keys (1 to 9, the arrows, Enter
     serves, Backspace the last Served's Undo while offered, Escape) and
     its cards say a later course (DESSERT) or ADD-ON beside the station;
-    walked by key at 1366 and 1024. **Broken, for 25d2:** the expo has no
-    Done today. EK-3 is mended (Task 24a, ADR-584; Task
+    walked by key at 1366 and 1024. EK-6 is mended (Task 25d2, ADR-593):
+    the expo's foot opens Done today, the orders served today, each
+    Served's time, stations and dishes, and what is still on the board.
+    **Left**: past a hundred orders a day it keeps those whose food went
+    on the pass last; a ticket that left the pass unserved is in its
+    station's drawer alone. Closing either board's Done today puts the
+    focus back on its button, so a bump bar's Enter opens it again until
+    the glass is touched (seen in 25d2's walk). A station's Done today,
+    opened again, shows its last list until its read lands (the expo's
+    reads afresh, ADR-593). EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

@@ -128,6 +128,7 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/guest-requests/{id}/decline",
 	"GET /api/v1/kitchen/{station}/tickets",
 	"GET /api/v1/kitchen/{station}/expo",
+	"GET /api/v1/kitchen/{station}/expo/done",
 	"GET /api/v1/kitchen/{station}/done",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/clear",

@@ -192,6 +192,23 @@ GROUP BY st.order_id, o.public_id
 ORDER BY MIN(st.sent_at), st.order_id
 LIMIT sqlc.arg(max_orders);
 
+-- name: ExpoServed :many
+-- The orders with a ticket served from the pass, at any station, that went
+-- on the pass since a time: the expo's Done today (Phase 20 Task 25d2,
+-- ADR-593). The one last on the pass first, capped by order, so an order is
+-- never in the drawer in part: its tickets are read from the order, which
+-- says when each was served. A served ticket keeps when it went on the pass
+-- (ADR-452), and the pass index reads it by that; the caller reaches back
+-- the recall window before the trading day, and keeps the day's Serveds.
+SELECT st.order_id, o.public_id
+FROM station_tickets st
+JOIN orders o ON o.id = st.order_id
+WHERE st.venue_id = sqlc.arg(venue_id) AND st.status = 'collected'
+  AND st.ready_at >= sqlc.arg(ready_since)
+GROUP BY st.order_id, o.public_id
+ORDER BY MAX(st.ready_at) DESC, st.order_id DESC
+LIMIT sqlc.arg(max_orders);
+
 -- name: StationDone :many
 -- A station's tickets put on the pass since a time (the trading day's
 -- start) and off it now: served (collected), or on the pass since before

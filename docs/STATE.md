@@ -63,24 +63,22 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25d1 - The expo's keys and its chips**, 2026-11-23
-(ADR-592, EK-6 in part). Task 25d is split in two. The expo board takes
-a station's keys: 1 to 9 pick an order, the arrows step, Enter serves
-(with none picked, the first in view with food up), Backspace is the
-last Served's Undo while offered, Escape lets go (`expoKeyMove`); its
-cards draw the key caps and the pick as a station's do, and a ticket's
-DESSERT or ADD-ON beside its station. Walked by key at 1366 and 1024 in
-a lab. Before it, **Task 25c2**, late and REPEAT on paper (ADR-591),
-now in `HISTORY.md`.
+**Phase 20 Task 25d2 - The expo's Done today**, 2026-11-23 (ADR-593,
+EK-6 mended; Task 25d done). The expo's foot opens a sheet of the
+orders served today, the newest Served first: each Served's time,
+stations and dishes, an allergy boxed, and "Still on the board:
+Kitchen" while the rest is made. Its own read (`GET
+/api/v1/kitchen/{station}/expo/done`, `ExpoServed` on the pass index,
+no migration), re-read on what changes it. Walked at 1366 and 1024 in a
+lab. Before it, **Task 25d1**, the expo's keys and chips (ADR-592), now
+in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25d2 - The kitchen's small ones: the expo's Done today
-(EK-6)**: the orders served today, the newest first, from the expo's
-foot as a station's drawer opens: when each went and what went,
-read-only (a served order went to the table, ADR-455). The server reads
-a station's done tickets (`StationDone`), not the expo's served orders:
-a read of its own. Walked at 1024 and 1366. **Two tasks
+**Phase 20 Task 25e - The kitchen's small ones: a new ticket, and no
+shift (EK-8)**: a ticket that lands is seen to land (once, and still
+where motion is reduced), not only by a NEW chip; with no shift open the
+board says why nothing comes. Walked. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

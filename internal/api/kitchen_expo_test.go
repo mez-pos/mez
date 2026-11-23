@@ -120,4 +120,25 @@ func TestTheExpoBoardOverHTTP(t *testing.T) {
 	if b := expo(); len(b.Orders) != 1 || b.Orders[0].OrderID != second {
 		t.Errorf("after the first order is served: %+v", b.Orders)
 	}
+
+	// Its Done today (ADR-593): the first order, served in two goes, is one order with both tickets, each
+	// saying when it went; the second, still in the kitchen, is not in it. Only an expo has one.
+	rec := send(r.handler, http.MethodGet, "/api/v1/kitchen/pass/expo/done", "", kds)
+	var done expoDoneResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &done); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("the expo's Done today: %d %v %s", rec.Code, err, rec.Body)
+	}
+	if done.Station != "pass" || done.More || len(done.Orders) != 1 || done.Orders[0].OrderID != first || len(done.Orders[0].Tickets) != 2 {
+		t.Fatalf("the expo's Done today: %+v", done)
+	}
+	for _, tk := range done.Orders[0].Tickets {
+		if tk.Status != kitchen.TicketCollected || tk.ServedAt == nil || tk.ReadyAt == nil || tk.OrderID != first || len(tk.Lines) != 1 {
+			t.Errorf("a ticket in the expo's Done today: %+v", tk)
+		}
+	}
+	for _, station := range []string{"kitchen", "nonsense"} {
+		if rec := send(r.handler, http.MethodGet, "/api/v1/kitchen/"+station+"/expo/done", "", kds); rec.Code != http.StatusNotFound {
+			t.Errorf("the expo's Done today for %q: %d", station, rec.Code)
+		}
+	}
 }

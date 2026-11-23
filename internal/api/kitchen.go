@@ -32,6 +32,7 @@ type Kitchen interface {
 	Board(ctx context.Context, venueID int64, station string) (svcorder.Board, error)
 	Expo(ctx context.Context, venueID int64, station string) (svcorder.ExpoBoard, error)
 	Done(ctx context.Context, venueID int64, station string) (svcorder.Done, error)
+	ExpoDone(ctx context.Context, venueID int64, station string) (svcorder.ExpoDone, error)
 }
 
 // kitchenLineResponse is a line as the pass reads it: what to make.
@@ -189,6 +190,17 @@ type kitchenDoneResponse struct {
 	More    bool                    `json:"more"`
 }
 
+// expoDoneResponse is the expo's Done today (Phase 20 Task 25d2, ADR-593):
+// the orders served today, the one served last first, each with its tickets
+// served today (served_at says when each went) and those still on the board,
+// in the kitchen or on the pass (no served_at); more when the day served more
+// orders than the drawer holds.
+type expoDoneResponse struct {
+	Station string              `json:"station"`
+	Orders  []expoOrderResponse `json:"orders"`
+	More    bool                `json:"more"`
+}
+
 func (s *Server) mountKitchen(mux *http.ServeMux) {
 	if s.devices == nil || s.orders == nil {
 		return
@@ -201,6 +213,8 @@ func (s *Server) mountKitchen(mux *http.ServeMux) {
 	handle("GET /api/v1/kitchen/{station}/tickets", auth.PermKitchenView, s.kitchenBoard)
 	// The expo's board: every station's tickets in the kitchen or on the pass, a table's together (ADR-453).
 	handle("GET /api/v1/kitchen/{station}/expo", auth.PermKitchenView, s.expoBoard)
+	// The orders the expo served today, what went and when: its Done today (ADR-593).
+	handle("GET /api/v1/kitchen/{station}/expo/done", auth.PermKitchenView, s.expoDone)
 	// A station's tickets made today and gone from its pass: the done drawer (ADR-455).
 	handle("GET /api/v1/kitchen/{station}/done", auth.PermKitchenView, s.kitchenDone)
 	handle("POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start", auth.PermKitchenWork, s.kitchenMove(s.orders.Start))
@@ -292,6 +306,25 @@ func (s *Server) expoBoard(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, code := range slices.Sorted(maps.Keys(board.Stations)) {
 		out.Stations = append(out.Stations, expoStationResponse{Code: code, Name: board.Stations[code]})
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
+}
+
+// expoDone answers with the expo's Done today.
+func (s *Server) expoDone(w http.ResponseWriter, r *http.Request) {
+	station := r.PathValue("station")
+	done, err := s.orders.ExpoDone(r.Context(), Meta(r).VenueID, station)
+	if err != nil {
+		s.writeOrderError(w, r, err)
+		return
+	}
+	out := expoDoneResponse{Station: station, Orders: make([]expoOrderResponse, 0, len(done.Orders)), More: done.More}
+	for _, o := range done.Orders {
+		eo := expoOrderResponse{OrderID: o.PublicID, Tickets: make([]kitchenTicketResponse, 0, len(o.Tickets))}
+		for _, bt := range o.Tickets {
+			eo.Tickets = append(eo.Tickets, kitchenTicket(bt, done.Tables, done.Staff))
+		}
+		out.Orders = append(out.Orders, eo)
 	}
 	writeJSON(w, s.log, http.StatusOK, out)
 }

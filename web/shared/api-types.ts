@@ -3333,6 +3333,12 @@ export interface KitchenDoneResponse {
   more: boolean;
 }
 
+export interface ExpoDoneResponse {
+  station: string;
+  orders: ExpoOrderResponse[];
+  more: boolean;
+}
+
 export interface CreditSelection {
   lines?: CreditItem[];
   amount?: Money;
