@@ -133,6 +133,7 @@ var staysAtTheVenue = []string{
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/bump",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/clear",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/recall",
+	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/unready",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/start",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/done",
 	"POST /api/v1/kitchen/orders/{id}/tickets/{seq}/lines/{line}/undone",

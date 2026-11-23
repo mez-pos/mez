@@ -90,7 +90,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `order.tables_joined` | tables[]: one party spread over more tables, still one order and one bill |
 | `order.tables_parted` | tables[]: joined tables let go again |
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
-| `ticket.recalled` | ticket_seq, station: a bump undone, back in the kitchen as new |
+| `ticket.recalled` | ticket_seq, station, remake: back in the kitchen as new; with remake (a recall from the pass, Phase 20 Task 25f3, ADR-597) its dishes are to make again, without it (a Ready undone, and every recall before remake) as they were |
 | `ticket.served` | ticket_seq, station, served: taken from the pass to the guest (collected), or back on the pass (served false, an event of its own); only from the pass, and back only to it; allowed after a close and on hold (ADR-452) |
 | `ticket.started` | ticket_seq, station: a cook has picked it up, in progress; allowed after a close and on hold |
 | `ticket.reprinted` | ticket_seq, station: a sent ticket printed again on asking, headed REPRINT so it is not made twice; who asked is the actor; changes nothing to make; refused where the station has no printer; allowed after a close and on hold (ADR-467) |

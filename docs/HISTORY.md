@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25f2 - The card's words at two metres**, 2026-11-23
+(ADR-596, EK-9 in part). A waiting chip keeps its stage (WAITING · NEW;
+the time alone beside another chip, or a key's cap at 1366), the
+source cut short rather than wrapped; a table's card says its order
+number; the chips 17px at 1920 (15 below, no width); the foot's words
+17px; the pass's dish line 20px in the ink; the strip scrolls with no
+scrollbar, which had cost 1024 a column's second ticket. Two reference
+tickets a column at 1366 and 1024, walked.
+
 **Phase 20 Task 25f1 - The pick and the keys' numbers**, 2026-11-23
 (ADR-595, EK-9 in part). Task 25f is split in four. A picked card's
 edge and top rule are the ink with a 3px ink ring inside, clear of its

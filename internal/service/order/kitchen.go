@@ -187,14 +187,27 @@ func served(s order.State, seqs []int64, yes bool) ([]order.Payload, error) {
 	return out, nil
 }
 
-// Recall puts a bumped ticket back in the kitchen.
+// Recall puts a bumped ticket back in the kitchen to be made again: new,
+// its dishes to make (EK-9, ADR-597). The pass's Recall, Done today's and
+// a keyboard's Backspace are this.
 func (s *Service) Recall(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
-	return s.run(ctx, meta, orderID, "recall", cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
+	return s.recall(ctx, meta, orderID, cmd, "recall", true)
+}
+
+// UndoReady puts a ticket just marked ready back in the kitchen as it was,
+// its dishes done or not as before: the board's Undo for a Ready in its
+// first seconds, which then starts it again if it had been started.
+func (s *Service) UndoReady(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket) (Result, error) {
+	return s.recall(ctx, meta, orderID, cmd, "undo_ready", false)
+}
+
+func (s *Service) recall(ctx context.Context, meta Meta, orderID int64, cmd BumpTicket, name string, remake bool) (Result, error) {
+	return s.run(ctx, meta, orderID, name, cmd, func(_ context.Context, tx *db.OrderTx, _ venue, _ time.Time) ([]order.Payload, error) {
 		station, err := stationOfTicket(tx.State, cmd.TicketSeq)
 		if err != nil {
 			return nil, err
 		}
-		return []order.Payload{order.TicketRecalled{TicketSeq: cmd.TicketSeq, Station: station}}, nil
+		return []order.Payload{order.TicketRecalled{TicketSeq: cmd.TicketSeq, Station: station, Remake: remake}}, nil
 	})
 }
 

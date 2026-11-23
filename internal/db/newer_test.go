@@ -319,6 +319,10 @@ func TestIsRelease(t *testing.T) {
 // reason beside it.
 var decided = map[int]int64{
 	13: 72, // ADR-546's choice below zero and ADR-548's cash rule: 00072
+	// ADR-597's remake: an older mez reads it as a plain recall and shows the ticket's dishes done, a mark on a
+	// screen, no money and no rule; not worth refusing a step back to it, so no marker. 14 makes this build fold
+	// again an order an older one snapshotted meanwhile.
+	14: 74,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

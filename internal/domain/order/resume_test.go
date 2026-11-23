@@ -48,6 +48,16 @@ func TestResumeFromAnyPointEqualsAFullReplay(t *testing.T) {
 	}
 	streams = append(streams,
 		stream_{"reopened for a payment, then credited", reopenedStream(), untaxed},
+		// A dish done, the ticket on the pass, then recalled to be made again (ADR-597): resumed anywhere, the dish
+		// is to make once the recall is folded, done before it.
+		stream_{"a ticket recalled to be made again", []Payload{
+			opened(), kitchenItem("Masala dosa"), kitchenItem("Idli vada"),
+			TicketSent{Station: "kitchen", LineIDs: []int64{2, 3}},
+			TicketLineDone{TicketSeq: 4, Station: "kitchen", LineID: 2, Done: true},
+			TicketBumped{TicketSeq: 4, Station: "kitchen"},
+			TicketRecalled{TicketSeq: 4, Station: "kitchen", Remake: true},
+			TicketLineDone{TicketSeq: 4, Station: "kitchen", LineID: 3, Done: true},
+		}, untaxed},
 		stream_{"gst exclusive with a discount", []Payload{
 			opened(),
 			dish("Masala dosa", 2, 12000),

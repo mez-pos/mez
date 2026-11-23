@@ -29,10 +29,16 @@ type TicketBumped struct {
 	Station   string `json:"station"`
 }
 
-// TicketRecalled moves a bumped ticket back into the kitchen.
+// TicketRecalled moves a bumped ticket back into the kitchen, new. With
+// Remake it is sent back to be made again (Phase 20 Task 25f3, EK-9,
+// ADR-597): its dishes not done, as it was sent, so the card does not say
+// NEW over a dish DONE. Without it its dishes come back as they were: a
+// Ready undone in its first seconds (the board's Undo, which starts it again
+// if it had been started), and every recall written before Remake was.
 type TicketRecalled struct {
 	TicketSeq int64  `json:"ticket_seq"`
 	Station   string `json:"station"`
+	Remake    bool   `json:"remake,omitempty"`
 }
 
 // TicketStarted moves a fired ticket to in progress: a cook has it.
@@ -248,6 +254,15 @@ func (p *projector) recall(pl TicketRecalled) error {
 	}
 	// Back as new: whoever takes it up again starts it again.
 	t.ReadyAt, t.StartedAt = time.Time{}, time.Time{}
+	if !pl.Remake {
+		return nil
+	}
+	// Made again: each of its dishes is to make, as when it was sent. A line is on one ticket only.
+	for _, id := range t.LineIDs {
+		if l, err := p.line(id); err == nil {
+			l.Done, l.DoneAt = false, time.Time{}
+		}
+	}
 	return nil
 }
 

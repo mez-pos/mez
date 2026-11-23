@@ -145,8 +145,11 @@
     the foot 17px, the pass's dish line 20px, the strip with no scrollbar
     (1024 holds two a column with plates on the pass). **Left**: the
     chips stay 15px at 1366 and 1024 (no width); a keyed card's stage
-    gives way to its cap at 1366; a long source is cut short. **Broken,
-    for 25f3 and 25f4:** a recalled ticket New with a dish DONE. EK-3 is mended (Task 24a, ADR-584; Task
+    gives way to its cap at 1366; a long source is cut short. Task 25f3
+    (ADR-597): a ticket recalled is made again, its dishes to make; a
+    Ready's Undo keeps them. **Left**: a ticket bumped by mistake and
+    recalled after its Undo has gone loses its dishes' marks, to tap
+    again. **Broken, for 25f4:** the two Done today items above. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

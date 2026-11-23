@@ -288,8 +288,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         .finally(() => setBusy(null));
       return;
     }
+    // Not a recall, which sends it back to be made again with its dishes to make: the Ready undone (ADR-597).
     putBack({
-      recall: () => board.recall(t),
+      recall: () => board.unready(t),
       dish: dish ? { name: dish.name, takeBack: () => board.markLine(t, dish.id, false) } : null,
       start: stage === "preparing" ? () => board.start(t) : null,
     })

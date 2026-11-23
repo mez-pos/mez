@@ -870,9 +870,13 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       foot and `Switch size="lg"`, the dish line 20px, the strip's
       scrollbar gone (1024's board 597px with plates on the pass, 582
       before). Two reference tickets to every column at 1366 and 1024.
-    - [ ] **25f3 - A recalled ticket as new.** A ticket recalled comes back
+    - [x] **25f3 - A recalled ticket as new.** A ticket recalled comes back
       New with its dishes not done, as it was sent, not New with a dish
       DONE. The order's replay, with its tests. Walked.
+      Done 2026-11-23 (ADR-597): `TicketRecalled.Remake`, `Recall` and
+      `UndoReady` (`.../unready`), projection version 14. In a lab: a
+      Ready undone came back PREPARING with its idli DONE; recalled from
+      the pass, NEW with no dish DONE.
     - [ ] **25f4 - Done today, closed and opened again.** Enter after
       either board's Done today closes is the board's, not the drawer
       opened again (a bump bar's Bump); a station's Done today, opened

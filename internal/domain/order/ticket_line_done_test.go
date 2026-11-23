@@ -37,6 +37,21 @@ func TestALineDone(t *testing.T) {
 	if !s.Lines[1].Done {
 		t.Errorf("done, bumped, recalled: %+v", s.Lines[1])
 	}
+	// Recalled to be made again (EK-9, ADR-597): new, and both its dishes to make, as it was sent; the bar's
+	// coffee, done on its own ticket, is not the kitchen's to undo.
+	s = mustProject(t, with(done(2, true), done(3, true), TicketLineDone{TicketSeq: 6, Station: "bar", LineID: 5, Done: true},
+		TicketBumped{TicketSeq: 4, Station: "kitchen"}, TicketRecalled{TicketSeq: 4, Station: "kitchen", Remake: true})...)
+	if s.Tickets[0].Status != kitchen.TicketFired || s.Lines[0].Done || !s.Lines[0].DoneAt.IsZero() || s.Lines[1].Done {
+		t.Errorf("remade: ticket %s, the dosa %+v, the idli %+v", s.Tickets[0].Status, s.Lines[0], s.Lines[1])
+	}
+	if !s.Lines[2].Done {
+		t.Errorf("remade, the bar's coffee: %+v", s.Lines[2])
+	}
+	// Made again, a dish is done again by a tap, as any dish is.
+	if _, err := Project(stream(with(done(2, true), TicketBumped{TicketSeq: 4, Station: "kitchen"},
+		TicketRecalled{TicketSeq: 4, Station: "kitchen", Remake: true}, done(2, true))...), untaxed); err != nil {
+		t.Errorf("a dish done again once remade: %v", err)
+	}
 
 	refused := []struct {
 		name string

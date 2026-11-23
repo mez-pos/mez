@@ -27,7 +27,13 @@ import (
 // by the venue's rule as the order opened, half up by default (Phase 20
 // Task 5, ADR-548). An older snapshot has none, which is half to even, as
 // its events say.
-const ProjectionVersion = 13
+//
+// 14: a ticket.recalled with remake clears its ticket's dishes' done marks
+// (Phase 20 Task 25f3, ADR-597). Every event before it has no remake and
+// folds as it did; the bump is for an older build on the same database,
+// which reads a remake as a plain recall and would store a snapshot with a
+// dish still done that this build would trust.
+const ProjectionVersion = 14
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

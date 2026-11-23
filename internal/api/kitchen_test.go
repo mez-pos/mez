@@ -122,6 +122,21 @@ func TestKitchenOverHTTP(t *testing.T) {
 	if _, out, _ = board(http.MethodPost, recall); out.Tickets[0].Status != kitchen.TicketFired || out.Tickets[0].StartedAt != nil {
 		t.Errorf("recalled, new again: %+v", out.Tickets[0])
 	}
+	// A dish done, the Ready undone in its first seconds: back as it was, the dish still done. Recalled once on the
+	// pass again: made again, the dish to make (EK-9, ADR-597).
+	board(http.MethodPost, dish+"/done")
+	board(http.MethodPost, bump)
+	unready := fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/%d/unready", id, tk.TicketSeq)
+	if _, out, _ = board(http.MethodPost, unready); out.Tickets[0].Status != kitchen.TicketFired || !out.Tickets[0].Lines[0].Done {
+		t.Errorf("the Ready undone: %+v", out.Tickets[0])
+	}
+	if status, _, apiErr := board(http.MethodPost, unready); status != http.StatusConflict || apiErr.Code != CodeInvalidTransition {
+		t.Errorf("a Ready undone twice: %d %s", status, apiErr.Code)
+	}
+	board(http.MethodPost, bump)
+	if _, out, _ = board(http.MethodPost, recall); out.Tickets[0].Status != kitchen.TicketFired || out.Tickets[0].Lines[0].Done {
+		t.Errorf("recalled to be made again: %+v", out.Tickets[0])
+	}
 	if status, _, apiErr := board(http.MethodPost, fmt.Sprintf("/api/v1/kitchen/orders/%s/tickets/99/bump", id)); status != http.StatusNotFound || apiErr.Code != CodeTicketNotFound {
 		t.Errorf("no such ticket: %d %s", status, apiErr.Code)
 	}

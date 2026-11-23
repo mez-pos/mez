@@ -839,6 +839,7 @@ export interface TicketBumped {
 export interface TicketRecalled {
   ticket_seq: number;
   station: string;
+  remake?: boolean;
 }
 
 export interface TicketStarted {

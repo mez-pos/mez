@@ -39,6 +39,7 @@ func samplePayloads() []Payload {
 		TablesParted{Tables: []int64{9}},
 		TicketBumped{TicketSeq: 7, Station: "kitchen"},
 		TicketRecalled{TicketSeq: 7, Station: "kitchen"},
+		TicketRecalled{TicketSeq: 7, Station: "kitchen", Remake: true},
 		TicketStarted{TicketSeq: 7, Station: "kitchen"},
 		TicketLineDone{TicketSeq: 7, Station: "kitchen", LineID: 3, Done: true},
 		TicketServed{TicketSeq: 7, Station: "kitchen", Served: true},
