@@ -29,7 +29,7 @@ const receipt: GuestReceiptResponse = {
   invoice_no: "INV/26-27/000041",
   issued_at: "2026-10-06T07:30:00Z",
   time_zone: "Asia/Kolkata",
-  seller: { name: "Demo Cafe", legal_name: "Demo Foods LLP", registration: "29ABCDE1234F1Z5" },
+  seller: { name: "Demo Cafe", legal_name: "Demo Foods LLP", registration: "29ABCDE1234F1ZW" },
   lines: [
     { name: "Flat white", qty: 2, choices: ["Oat"], amount: inr(44000) },
     { name: "Brownie", qty: 1, choices: [], amount: inr(12000) },
