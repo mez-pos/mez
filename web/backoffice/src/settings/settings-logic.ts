@@ -4,7 +4,7 @@
 
 import type { Permission, SettingsVenueResponse, VenueDetailsRequest } from "../../../shared/api-types";
 import { canOpen, section } from "../shell/nav-logic";
-import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "./contact-logic";
+import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../../shared/venue-contact";
 import { problemWith, type Problem as FieldProblem } from "./problem";
 
 export type SettingsSectionId = "venue" | "tax" | "shifts" | "backup";

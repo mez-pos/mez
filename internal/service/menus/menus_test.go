@@ -281,6 +281,30 @@ func TestItemsAreChecked(t *testing.T) {
 	})
 }
 
+// TestTheEditorSaysWhoseRateIsCharged (ADR-602): under US sales tax the
+// rate is the place's, not a class's, and the editor says so, for the item
+// editor to name a taxed class "at the venue's rates"; under GST and no tax
+// a class's own rate is the one charged.
+func TestTheEditorSaysWhoseRateIsCharged(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	if w.editor(t, plain).RatesByPlace || w.editor(t, gst).RatesByPlace {
+		t.Fatal("a venue under no tax or GST says its rates are the place's")
+	}
+	for _, stmt := range []string{
+		`UPDATE venues SET tax_profile = 'sales_tax_us', currency = 'USD', timezone = 'America/New_York' WHERE id = 1`,
+		`INSERT INTO settings (venue_id, key, value, updated_at) VALUES (1, 'tax.pricing', 'exclusive', '2026-10-07 04:30:00+00:00')`,
+		`INSERT INTO settings (venue_id, key, value, updated_at) VALUES (1, 'tax.jurisdiction', '[{"name":"State","rate":4000}]', '2026-10-07 04:30:00+00:00')`,
+	} {
+		if _, err := w.d.Writer().ExecContext(ctx, stmt); err != nil {
+			t.Fatalf("%s: %v", stmt, err)
+		}
+	}
+	if !w.editor(t, plain).RatesByPlace {
+		t.Error("a venue under US sales tax does not say its rates are the place's")
+	}
+}
+
 func TestGSTNeedsAnHSNOnEveryItem(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()

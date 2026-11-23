@@ -1,11 +1,12 @@
 // Where the venue is and how it is reached (Phase 20 Task 28a, ADR-601): the
-// venue card's address, phone and email, kept and checked as the server keeps
-// and checks them (internal/domain/order/contact.go and the settings keys),
-// in the same words, from limits the server generates. Every bill prints
-// them, so the printer's characters are the rule.
+// address, phone and email of the back office's Venue card and the setup
+// wizard's venue step (ADR-602), kept and checked as the server keeps and
+// checks them (internal/domain/order/contact.go and the settings keys), in
+// the same words, from limits the server generates. Every bill prints them,
+// so the printer's characters are the rule.
 
-import { maxAddressLineChars, maxAddressLines, maxEmailChars, maxPhoneChars, maxPhoneDigits, minPhoneDigits } from "../../../shared/api-types";
-import { shownCharacter, unprintable } from "../../../shared/printable";
+import { maxAddressLineChars, maxAddressLines, maxEmailChars, maxPhoneChars, maxPhoneDigits, minPhoneDigits } from "./api-types";
+import { shownCharacter, unprintable } from "./printable";
 
 export { maxAddressLineChars, maxAddressLines };
 

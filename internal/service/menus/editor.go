@@ -22,12 +22,16 @@ type Editor struct {
 	Currency string `json:"currency"`
 	// NeedsHSN: the venue's tax profile prints an HSN or SAC code on every
 	// invoice line, so every item must have one.
-	NeedsHSN   bool       `json:"needs_hsn"`
-	Stations   []Station  `json:"stations"`
-	Courses    []Course   `json:"courses"`
-	TaxClasses []TaxClass `json:"tax_classes"`
-	Categories []Category `json:"categories"`
-	Items      []Item     `json:"items"`
+	NeedsHSN bool `json:"needs_hsn"`
+	// RatesByPlace: the venue's tax profile charges the rates of where it
+	// sells, not a class's own (US sales tax), so the editor names a taxed
+	// class "at the venue's rates", not by a rate it does not use (ADR-602).
+	RatesByPlace bool       `json:"rates_by_place"`
+	Stations     []Station  `json:"stations"`
+	Courses      []Course   `json:"courses"`
+	TaxClasses   []TaxClass `json:"tax_classes"`
+	Categories   []Category `json:"categories"`
+	Items        []Item     `json:"items"`
 	// Groups are every modifier group, retired ones included, by name.
 	Groups []Group `json:"modifier_groups"`
 	// TillPhotos is the venue's "Show photos on the till" (ADR-430): off, the
@@ -144,13 +148,14 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 
 	out := Editor{
 		Version: rows.Version, Currency: venue.Currency, NeedsHSN: tax.NeedsHSN(taxes.Profile),
-		Stations:   make([]Station, len(rows.Stations)),
-		Courses:    make([]Course, len(rows.Courses)),
-		TaxClasses: make([]TaxClass, len(rows.TaxClasses)),
-		Categories: make([]Category, len(rows.Categories)),
-		Items:      make([]Item, len(rows.Items)),
-		Groups:     groupsOf(rows, venue.Currency),
-		TillPhotos: rows.TillPhotos,
+		RatesByPlace: tax.RatesByPlace(venue.TaxProfile),
+		Stations:     make([]Station, len(rows.Stations)),
+		Courses:      make([]Course, len(rows.Courses)),
+		TaxClasses:   make([]TaxClass, len(rows.TaxClasses)),
+		Categories:   make([]Category, len(rows.Categories)),
+		Items:        make([]Item, len(rows.Items)),
+		Groups:       groupsOf(rows, venue.Currency),
+		TillPhotos:   rows.TillPhotos,
 	}
 	for i, r := range rows.Stations {
 		out.Stations[i] = Station{

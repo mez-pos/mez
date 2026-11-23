@@ -63,7 +63,8 @@ func field(t *testing.T, out, label string) string {
 // signs in with the PIN it drew, and the code it printed pairs a device.
 func TestSetupMakesAVenueThatCanSell(t *testing.T) {
 	ctx := context.Background()
-	dir, args := setupArgs(t, "-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1Z5")
+	dir, args := setupArgs(t, "-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1Z5",
+		"-address", "12, MG  Road", "-address", " ", "-address", "Bengaluru 560001", "-phone", "080 4123 4567")
 	out := runSetupIn(t, args)
 
 	d := opened(t, dir)
@@ -84,6 +85,23 @@ func TestSetupMakesAVenueThatCanSell(t *testing.T) {
 	setting, err := d.Queries().Setting(ctx, gen.SettingParams{VenueID: 1, Key: "tax.state_code"})
 	if err != nil || setting.Value != "29" {
 		t.Errorf("state code = %+v, %v", setting, err)
+	}
+	// Where the venue is, a line to an -address, kept as the Venue card
+	// keeps it (ADR-602): the blank one gone, spaces made one.
+	address, err := d.Queries().Setting(ctx, gen.SettingParams{VenueID: 1, Key: "venue.address"})
+	if err != nil || address.Value != "12, MG Road\nBengaluru 560001" {
+		t.Errorf("address = %q, %v", address.Value, err)
+	}
+	if phone, err := d.Queries().Setting(ctx, gen.SettingParams{VenueID: 1, Key: "venue.phone"}); err != nil || phone.Value != "080 4123 4567" {
+		t.Errorf("phone = %q, %v", phone.Value, err)
+	}
+	// And the class a GST cafe usually charges, which the summary names.
+	classes, err := d.Queries().TaxClassesForVenue(ctx, 1)
+	if err != nil || len(classes) != 1 || classes[0].Name != "GST 5%" {
+		t.Errorf("tax classes %+v, %v; want GST 5%%", classes, err)
+	}
+	if !strings.Contains(out, "Tax class   GST 5%   (every dish takes it until you add others: Settings, Tax and numbering)") {
+		t.Errorf("the summary does not name the tax class:\n%s", out)
 	}
 
 	roles, err := d.Queries().RolesForVenue(ctx, 1)
@@ -186,6 +204,8 @@ func TestSetupRefusals(t *testing.T) {
 		{"VAT with no number", []string{"-tax-profile", "vat_uk"}, "VAT number"},
 		{"pricing that is neither", []string{"-tax-pricing", "sometimes"}, "inclusive or exclusive"},
 		{"a first device that is a guest", []string{"-device-kind", "guest"}, "cannot be a"},
+		{"an address of four lines", []string{"-address", "a", "-address", "b", "-address", "c", "-address", "d"}, "pass -address, once for each line"},
+		{"two phone numbers", []string{"-phone", "080 4123 4567 / 98450 12345"}, "pass -phone"},
 		{"a PIN with letters in it", []string{"-owner-pin", "12a4"}, "PIN"},
 		{"a PIN too short", []string{"-owner-pin", "123"}, "PIN"},
 		{"an owner PIN of four digits", []string{"-owner-pin", "1234"}, "6 to 8 digits"},
@@ -254,6 +274,10 @@ func TestSetupDemoMenu(t *testing.T) {
 	want := countItems(demoMenu())
 	if got := field(t, out, "Demo menu"); got != fmt.Sprint(want) {
 		t.Errorf("summary says %s items, want %d", got, want)
+	}
+	// Its menu brings its own classes, so the summary names no starter one.
+	if strings.Contains(out, "Tax class") {
+		t.Errorf("the demo cafe's summary names a starter tax class:\n%s", out)
 	}
 
 	m, err := opened(t, dir).Menu(context.Background(), 1)

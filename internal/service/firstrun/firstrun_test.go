@@ -219,6 +219,11 @@ func TestCheckRefusals(t *testing.T) {
 		{"a name that goes on", func(a *Answers) { a.VenueName = strings.Repeat("a", 61) }, "name", "up to 60"},
 		{"a legal name with a line break", func(a *Answers) { a.LegalName = "Cafe\nPvt Ltd" }, "legal_name", "plain text"},
 		{"a legal name that goes on", func(a *Answers) { a.LegalName = strings.Repeat("a", 121) }, "legal_name", "up to 120"},
+		// In the Venue card's words (ADR-601): the wizard shows them under the field.
+		{"an address of four lines", func(a *Answers) { a.Address = "a\nb\nc\nd" }, "address", "Keep the address to 3 lines."},
+		{"an address the printer cannot print", func(a *Answers) { a.Address = "12 MG रोड" }, "address", "which the printer cannot print"},
+		{"two phone numbers", func(a *Answers) { a.Phone = "080 4123 4567 / 98450 12345" }, "phone", "one phone number"},
+		{"an email with no domain", func(a *Answers) { a.Email = "hello@" }, "email", "not an email address"},
 		{"an owner with a control character", func(a *Answers) { a.OwnerName = "Pri\x1dya" }, "owner_name", "plain text"},
 		{"an owner whose name goes on", func(a *Answers) { a.OwnerName = strings.Repeat("a", 61) }, "owner_name", "up to 60"},
 		{"VAT with no number", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxVATUK, "  " }, "tax_registration", "VAT number"},
@@ -297,6 +302,13 @@ func TestCheckTidies(t *testing.T) {
 	if got, err := Check(a); err != nil || got.LegalName != "Filter Coffee House Ltd" {
 		t.Errorf("legal name = %q, %v", got.LegalName, err)
 	}
+
+	// The address as the Venue card keeps it: a line to a line, the blank
+	// ones gone, spaces made one (ADR-601).
+	a.Address, a.Phone, a.Email = "  12, MG  Road\r\n\r\nBengaluru 560001\r\n", " 080  4123 4567 ", " hello@fch.in "
+	if got, err := Check(a); err != nil || got.Address != "12, MG Road\nBengaluru 560001" || got.Phone != "080 4123 4567" || got.Email != "hello@fch.in" {
+		t.Errorf("address %q, phone %q, email %q, %v", got.Address, got.Phone, got.Email, err)
+	}
 }
 
 func TestRunWritesOnlyTheSettingsItHas(t *testing.T) {
@@ -311,6 +323,14 @@ func TestRunWritesOnlyTheSettingsItHas(t *testing.T) {
 			map[string]string{"tax.state_code": "29", "tax.pricing": "exclusive"}},
 		{"US sales tax asks for no number", func(a *Answers) { a.TaxProfile, a.TaxRegistration, a.Currency = TaxSalesTaxUS, "", "USD" },
 			map[string]string{}},
+		{"where the venue is, when given", func(a *Answers) {
+			a.TaxProfile, a.TaxRegistration = TaxNone, ""
+			a.Address, a.Phone, a.Email = "12, MG Road\n\nBengaluru 560001", "080 4123 4567", "hello@fch.in"
+		}, map[string]string{"venue.address": "12, MG Road\nBengaluru 560001", "venue.phone": "080 4123 4567", "venue.email": "hello@fch.in"}},
+		{"and none of it when only spaces", func(a *Answers) {
+			a.TaxProfile, a.TaxRegistration = TaxNone, ""
+			a.Address, a.Phone, a.Email = " \r\n ", "  ", " "
+		}, map[string]string{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -382,7 +402,8 @@ func TestRunExtras(t *testing.T) {
 }
 
 // TestStarterMenu: a venue starts with the one station and one course every
-// item needs, and no tax class, since a rate is not guessed (ADR-400).
+// item needs (ADR-400), and the one tax class its profile usually charges,
+// so a dish can be saved without first finding Settings (ES-1, ADR-602).
 func TestStarterMenu(t *testing.T) {
 	d := emptyDB(t)
 	s, _ := service(t, d)
@@ -409,34 +430,42 @@ func TestStarterMenu(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TaxClassesForVenue: %v", err)
 	}
-	if len(classes) != 0 {
-		t.Errorf("a new GST venue has %d tax classes, want none: its rates are its own", len(classes))
+	if len(classes) != 1 || classes[0].Name != "GST 5%" || classes[0].Rate != 5000 || classes[0].Exempt || !classes[0].Active {
+		t.Errorf("a new GST venue's tax classes are %+v, want one: GST 5%%", classes)
 	}
 }
 
-// TestStarterMenuUnderNoTax (ADR-401): a venue whose profile charges no tax
-// starts with the one class every item needs, "No tax", exempt; a venue
-// that charges tax is left to set its own rates.
-func TestStarterMenuUnderNoTax(t *testing.T) {
+// TestStarterTaxClassByProfile (ES-1, ADR-602, ADR-401): every venue starts
+// with the one class its profile usually charges: GST 5%, a cafe's
+// restaurant service; VAT 20%, the standard rate on food and drink served;
+// under US sales tax one taxed at the rates of where the venue is (a US
+// class's own rate is not read); and under a profile that charges no tax,
+// "No tax", exempt. Each is a class like any other: renamed, changed or
+// retired in Settings.
+func TestStarterTaxClassByProfile(t *testing.T) {
 	tests := []struct {
-		profile, registration string
-		noTax                 bool
+		profile, registration, currency string
+		name                            string
+		rate                            int64
+		exempt                          bool
 	}{
-		{TaxNone, "", true},
-		{TaxGSTComposition, "29ABCDE1234F1Z5", true},
-		{TaxGSTIndia, "29ABCDE1234F1Z5", false},
-		{TaxVATUK, "GB123456789", false},
+		{TaxNone, "", "INR", "No tax", 0, true},
+		{TaxGSTComposition, "29ABCDE1234F1Z5", "INR", "No tax", 0, true},
+		{TaxGSTIndia, "29ABCDE1234F1Z5", "INR", "GST 5%", 5000, false},
+		{TaxVATUK, "GB123456789", "GBP", "VAT 20%", 20000, false},
+		{TaxSalesTaxUS, "", "USD", "Sales tax", 0, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.profile, func(t *testing.T) {
+			spec, ok := StarterTaxClass(tt.profile)
+			if !ok || spec.Name != tt.name || int64(spec.Rate) != tt.rate || spec.Exempt != tt.exempt {
+				t.Errorf("StarterTaxClass(%q) = %+v, %v; want %s", tt.profile, spec, ok, tt.name)
+			}
 			d := emptyDB(t)
 			s, _ := service(t, d)
 			ctx := context.Background()
 			a := answers()
-			a.TaxProfile, a.TaxRegistration = tt.profile, tt.registration
-			if tt.profile == TaxVATUK {
-				a.Currency = "GBP"
-			}
+			a.TaxProfile, a.TaxRegistration, a.Currency = tt.profile, tt.registration, tt.currency
 			res, err := s.Run(ctx, a, StarterMenu)
 			if err != nil {
 				t.Fatalf("Run: %v", err)
@@ -445,13 +474,13 @@ func TestStarterMenuUnderNoTax(t *testing.T) {
 			if err != nil {
 				t.Fatalf("TaxClassesForVenue: %v", err)
 			}
-			switch {
-			case !tt.noTax && len(classes) != 0:
-				t.Errorf("%d tax classes, want none", len(classes))
-			case tt.noTax && (len(classes) != 1 || classes[0].Name != "No tax" || !classes[0].Exempt || classes[0].Rate != 0 || !classes[0].Active):
-				t.Errorf("tax classes %+v, want one, No tax, exempt", classes)
+			if len(classes) != 1 || classes[0].Name != tt.name || classes[0].Rate != tt.rate || classes[0].Exempt != tt.exempt || !classes[0].Active {
+				t.Errorf("tax classes %+v, want one: %s", classes, tt.name)
 			}
 		})
+	}
+	if spec, ok := StarterTaxClass("gst_in_2031"); ok {
+		t.Errorf("a profile mez does not know has a starter class: %+v", spec)
 	}
 }
 

@@ -49,6 +49,7 @@ const menu: MenuEditor = {
   version: 7,
   currency: "INR",
   needs_hsn: false,
+  rates_by_place: false,
   till_photos: false,
   stations: [
     { id: 1, code: "bar", name: "Bar", active: false, warn_minutes: 3, late_minutes: 6, skip_preparing: false, ready_when_done: false, kind: "prep" },
@@ -110,6 +111,9 @@ describe("rateText and taxClassText", () => {
     expect(taxClassText({ id: 3, name: "Restaurant 5%", rate: 5000, exempt: false, active: true })).toBe("Restaurant 5%");
     expect(taxClassText({ id: 4, name: "Exempt", rate: 0, exempt: true, active: true })).toBe("Exempt");
     expect(taxClassText({ id: 5, name: "Food 5%", rate: 18000, exempt: false, active: true })).toBe("Food 5%, 18%");
+    // Under US sales tax a class's own rate is not charged (ADR-602).
+    expect(taxClassText({ id: 6, name: "Sales tax", rate: 0, exempt: false, active: true }, true)).toBe("Sales tax, at the venue's rates");
+    expect(taxClassText({ id: 7, name: "Groceries", rate: 0, exempt: true, active: true }, true)).toBe("Groceries, exempt");
   });
 });
 

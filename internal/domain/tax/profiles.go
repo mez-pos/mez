@@ -36,6 +36,12 @@ func ProfileByCode(code string) (TaxProfile, bool) {
 	return nil, false
 }
 
+// RatesByPlace reports whether a profile charges the rates of where the sale
+// is, not a tax class's own (US sales tax, which ignores a line's rate): a
+// class there says only whether a dish is taxed, so a screen shows "at the
+// venue's rates" for it, never its unused rate (ADR-602).
+func RatesByPlace(code string) bool { return code == CodeSales }
+
 // UnderGST reports whether a profile's documents are held to GST's rules:
 // they show a GSTIN, called that, and their numbers are 16 characters at
 // most. Regular GST and the composition scheme both are.

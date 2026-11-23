@@ -256,20 +256,35 @@ func keptAs(field, name string, v *string) (*string, error) {
 	if v == nil {
 		return nil, nil
 	}
+	kept, problem, err := Keep(name, *v)
+	if err != nil {
+		return nil, err
+	}
+	if problem != "" {
+		return nil, &Invalid{field, problem}
+	}
+	return &kept, nil
+}
+
+// Keep is value as the setting called name keeps it, trimmed and then its
+// key's Clean, and what the owner is told when its key's Check refuses it,
+// "" when it does not. "" is kept as "", which a write takes as no value.
+// First run keeps the venue's address through it (ADR-602), so a venue the
+// wizard made holds what its Venue card would. An error means name is no
+// setting.
+func Keep(name, value string) (kept, problem string, err error) {
 	k, ok := find(name)
 	if !ok {
-		return nil, fmt.Errorf("settings: %s is not a key", name)
+		return "", "", fmt.Errorf("settings: %s is not a key", name)
 	}
-	kept := strings.TrimSpace(*v)
+	kept = strings.TrimSpace(value)
 	if k.Clean != nil {
 		kept = k.Clean(kept)
 	}
-	if kept != "" {
-		if msg := k.Check(kept); msg != "" {
-			return nil, &Invalid{field, msg}
-		}
+	if kept == "" {
+		return "", "", nil
 	}
-	return &kept, nil
+	return kept, k.Check(kept), nil
 }
 
 // UpdateDetails saves the venue's name, legal name, timezone, FSSAI number,

@@ -3,7 +3,7 @@
 // are here because the wizard is a shared screen and a shared screen cannot
 // reach into an app.
 
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "../../ui/cx";
 import { radioGroup } from "../../ui/radio-group";
 import { inputClass } from "../../ui/field";
@@ -69,6 +69,35 @@ export function TextField({ label, value, onChange, hint, error, optional, class
           autoComplete="off"
           spellCheck={false}
           className={cx(control, className)}
+          {...rest}
+        />
+      )}
+    </FieldFrame>
+  );
+}
+
+export interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange" | "value" | "id"> {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string;
+  error?: string | undefined;
+  optional?: boolean;
+}
+
+/** Text of a few lines, as typed: the venue's address. It grows to what is in it where the browser can. */
+export function TextAreaField({ label, value, onChange, hint, error, optional, className, ...rest }: TextAreaFieldProps) {
+  return (
+    <FieldFrame label={label} {...(hint ? { hint } : {})} error={error} {...(optional ? { optional } : {})}>
+      {({ id, describedBy, invalid }) => (
+        <textarea
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          spellCheck={false}
+          className={cx(control, "min-h-28 py-3 field-sizing-content", className)}
           {...rest}
         />
       )}

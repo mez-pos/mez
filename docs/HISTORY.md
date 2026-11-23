@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 28a - The venue's address on every document**,
+2026-11-23 (ADR-601, the audit's address gap), the first of Task 28's
+three. Address (three lines of 48), phone and email are settings on the
+Venue card, kept and refused in the same words on the server and the
+screen (limits generated for it); the seller's snapshot carries them, so
+the bill, the invoice and the credit note print them under the names
+and above the GSTIN, at 48, 42 and 32 columns, and a reprint keeps the
+original's; the till's invoice and the guest's receipt show them. Marker
+migration 00076. Walked in a lab: refusal, save, preview, paper, both
+screens. Left (`KNOWN.md`): an address typed in the header lines prints
+twice until taken out.
+
 **Phase 20 Task 27 - A note from the guest**, 2026-11-23 (ADR-600,
 EG-2 mended). A guest writes a note on a dish and one on the order, up
 to 140 characters of what the kitchen's printer prints, checked as it

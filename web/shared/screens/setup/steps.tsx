@@ -1,7 +1,8 @@
 // The wizard's three steps (setup-wizard.md). Each draws its fields from the
 // answers and reports a change; none of them holds anything or asks the server.
 
-import { CardChoice, SelectField, TextField } from "./fields";
+import { maxAddressLineChars, maxAddressLines } from "../../venue-contact";
+import { CardChoice, SelectField, TextAreaField, TextField } from "./fields";
 import {
   currencies,
   maxOwnerPin,
@@ -11,6 +12,7 @@ import {
   pricingWords,
   profileOrder,
   profiles,
+  starterClassWords,
   underGST,
   type Answers,
   type Pricing,
@@ -52,6 +54,39 @@ export function VenueStep({ answers, problems, onChange, zones }: StepProps & { 
           maxLength={120}
         />
       </div>
+      {/* Printed on every bill and invoice (ADR-601); each optional, as on the Venue card (ADR-602). */}
+      <div className="md:col-span-2">
+        <TextAreaField
+          label="Address"
+          optional
+          value={answers.address}
+          onChange={(v) => onChange("address", v)}
+          error={problems.address}
+          hint={`Printed under the venue's name on every bill, as a tax invoice must show it. Up to ${maxAddressLines} lines of ${maxAddressLineChars} characters.`}
+          rows={maxAddressLines}
+          autoComplete="street-address"
+        />
+      </div>
+      <TextField
+        label="Phone"
+        optional
+        type="tel"
+        value={answers.phone}
+        onChange={(v) => onChange("phone", v)}
+        error={problems.phone}
+        hint="One number, as a guest would dial it."
+        autoComplete="tel"
+      />
+      <TextField
+        label="Email"
+        optional
+        type="email"
+        value={answers.email}
+        onChange={(v) => onChange("email", v)}
+        error={problems.email}
+        hint="Printed under the phone."
+        autoComplete="email"
+      />
       {/* Said here, as nothing else on the page is: the one answer Settings cannot change (SET-11). */}
       <SelectField
         label="Currency"
@@ -137,6 +172,10 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
           <CardChoice label="Menu prices" value={answers.pricing} onChange={(v) => onChange("pricing", v)} options={pricingOptions} min="16rem" />
         </div>
       )}
+      {/* The class the server makes for this profile, named by it (ES-1, ADR-602). */}
+      <p className="text-sm text-fg-2 md:col-span-2" data-testid="starter-class">
+        {starterClassWords(answers.taxProfile)}
+      </p>
       <SelectField
         label="Financial year starts in"
         value={String(answers.fyStartMonth)}

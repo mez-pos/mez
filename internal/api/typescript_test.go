@@ -33,6 +33,7 @@ import (
 	"github.com/mez-pos/mez/internal/service/charges"
 	"github.com/mez-pos/mez/internal/service/cloudpair"
 	"github.com/mez-pos/mez/internal/service/cloudrecover"
+	"github.com/mez-pos/mez/internal/service/firstrun"
 	"github.com/mez-pos/mez/internal/service/floor"
 	"github.com/mez-pos/mez/internal/service/menus"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -346,6 +347,9 @@ func generate() (*ts.Generator, error) {
 	if err := g.Raw("venueContact", venueContact(), nil); err != nil {
 		return nil, err
 	}
+	if err := g.Raw("starterTaxClasses", starterTaxClasses(), nil); err != nil {
+		return nil, err
+	}
 	var arms string
 	for _, e := range eventTypes {
 		if _, err := g.Add(e.Payload); err != nil {
@@ -508,6 +512,21 @@ func venueContact() string {
 	fmt.Fprintf(&b, "export const maxPhoneDigits = %d;\n\n", order.MaxPhoneDigits)
 	b.WriteString("/** The venue's email address: how long, in characters (ADR-601). */\n")
 	fmt.Fprintf(&b, "export const maxEmailChars = %d;\n", order.MaxEmailChars)
+	return b.String()
+}
+
+// starterTaxClasses is the tax class a new venue starts with under each
+// profile (ADR-602), as a TypeScript constant, so the setup wizard names
+// the class the server makes and the two cannot drift.
+func starterTaxClasses() string {
+	var b strings.Builder
+	b.WriteString("/** The tax class a new venue starts with, by tax profile: what the starter menu makes (ADR-602). Its rate is in thousandths of a percent. */\n")
+	b.WriteString("export const starterTaxClasses: Readonly<Record<string, { readonly name: string; readonly rate: number; readonly exempt: boolean }>> = {\n")
+	for _, code := range []string{firstrun.TaxNone, firstrun.TaxGSTIndia, firstrun.TaxGSTComposition, firstrun.TaxVATUK, firstrun.TaxSalesTaxUS} {
+		c, _ := firstrun.StarterTaxClass(code) // each a profile firstrun knows
+		fmt.Fprintf(&b, "  %s: { name: %q, rate: %d, exempt: %t },\n", code, c.Name, c.Rate, c.Exempt)
+	}
+	b.WriteString("};\n")
 	return b.String()
 }
 

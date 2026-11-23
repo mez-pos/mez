@@ -38,9 +38,9 @@ var (
 )
 
 // Invalid is an answer that cannot be used, and the field it is about. The
-// fields are the API's: name, currency, timezone, fy_start_month,
-// tax_profile, tax_registration, tax_pricing, owner_name, owner_pin,
-// device_name, device_kind.
+// fields are the API's: name, legal_name, address, phone, email, currency,
+// timezone, fy_start_month, tax_profile, tax_registration, tax_pricing,
+// owner_name, owner_pin, device_name, device_kind.
 type Invalid struct {
 	Field   string
 	Message string
@@ -97,8 +97,15 @@ type Answers struct {
 	VenueName string
 	// LegalName is the registered name for invoices; empty means VenueName.
 	LegalName string
-	Currency  string
-	Timezone  string
+	// Address, Phone and Email are where the venue is and how it is reached,
+	// printed on every bill (ADR-601, ADR-602): the address a line to a
+	// line. Each may be empty, as on the Venue card, and each is kept and
+	// refused as the card keeps and refuses it.
+	Address  string
+	Phone    string
+	Email    string
+	Currency string
+	Timezone string
 	// FYStartMonth is 1 to 12: 4 in India, 1 in much of the world.
 	FYStartMonth    int
 	TaxProfile      string
@@ -127,24 +134,50 @@ type Result struct {
 // roles' IDs by name. The demo cafe is one.
 type Extra func(ctx context.Context, q *gen.Queries, venueID int64, roles map[string]int64, now time.Time) error
 
-// The station, course and tax class a new venue starts with (ADR-400,
-// ADR-401).
+// The station, course and tax classes a new venue starts with (ADR-400,
+// ADR-401, ADR-602).
 const (
 	StarterStationCode = "kitchen"
 	StarterStationName = "Kitchen"
 	StarterCourseName  = "Main"
 	StarterNoTaxName   = "No tax"
+	StarterGSTName     = "GST 5%"
+	StarterVATName     = "VAT 20%"
+	StarterSalesName   = "Sales tax"
 )
+
+// StarterTaxClass is the one tax class a new venue under profile starts
+// with: what that profile usually charges a cafe (ES-1, ADR-602). Every item
+// needs a class, and a venue with none could not save its first dish until
+// its owner had found Settings.
+//
+//   - GST: "GST 5%", restaurant service, which is what most cafes charge.
+//   - VAT: "VAT 20%", the standard rate on food and drink served.
+//   - US sales tax: "Sales tax", taxed at the rates of where the venue is,
+//     which the owner sets in Settings; a US class's own rate is not read.
+//   - No tax and the GST composition scheme: "No tax", exempt (ADR-401).
+//
+// It is a class like any other: renamed, changed or retired in Settings, and
+// others added beside it. False for a profile mez does not know.
+func StarterTaxClass(profile string) (db.TaxClassSpec, bool) {
+	switch profile {
+	case TaxNone, TaxGSTComposition:
+		return db.TaxClassSpec{Name: StarterNoTaxName, Exempt: true}, true
+	case TaxGSTIndia:
+		return db.TaxClassSpec{Name: StarterGSTName, Rate: tax.RateFromBP(500)}, true
+	case TaxVATUK:
+		return db.TaxClassSpec{Name: StarterVATName, Rate: tax.RateFromBP(2000)}, true
+	case TaxSalesTaxUS:
+		return db.TaxClassSpec{Name: StarterSalesName}, true
+	}
+	return db.TaxClassSpec{}, false
+}
 
 // StarterMenu gives a new venue the one station and one course every item
 // needs (ADR-400): a Kitchen, and course 1, Main. With exactly one of each,
 // an item added by hand or by a spreadsheet goes to them without being
-// asked.
-//
-// Every item needs a tax class too. Under a profile that charges no tax, No
-// tax or the GST composition scheme, one called "No tax", exempt, guesses
-// nothing, so the venue starts with it (ADR-401). Under any other profile
-// the rates are the owner's: none is guessed.
+// asked. And it gives it the one tax class its profile usually charges
+// (StarterTaxClass), so the first dish has a class to take.
 //
 // The wizard and `mez setup` both pass it, so their venues do not differ.
 // The demo cafe does not: its menu brings its own.
@@ -157,8 +190,8 @@ func StarterMenu(ctx context.Context, q *gen.Queries, venueID int64, _ map[strin
 		Stations: []db.StationSpec{{Code: StarterStationCode, Name: StarterStationName}},
 		Courses:  []db.CourseSpec{{Number: 1, Name: StarterCourseName}},
 	}
-	if p, known := tax.ProfileByCode(venue.TaxProfile); known && p == nil {
-		spec.TaxClasses = []db.TaxClassSpec{{Name: StarterNoTaxName, Exempt: true}}
+	if class, ok := StarterTaxClass(venue.TaxProfile); ok {
+		spec.TaxClasses = []db.TaxClassSpec{class}
 	}
 	if _, err := db.WriteMenu(ctx, q, venueID, spec, now); err != nil {
 		return fmt.Errorf("firstrun: the starter station and course: %w", err)
@@ -319,6 +352,25 @@ func Check(a Answers) (Answers, error) {
 	if utf8.RuneCountInString(a.LegalName) > maxLegalName || !printable(a.LegalName) {
 		return fail("legal_name", "the legal name is up to %d characters of plain text", maxLegalName)
 	}
+	// In the Venue card's words, through its own settings' rules, so what
+	// the wizard keeps the card would keep too.
+	for _, f := range []struct {
+		field, key string
+		value      *string
+	}{
+		{"address", svcorder.SettingAddress, &a.Address},
+		{"phone", svcorder.SettingPhone, &a.Phone},
+		{"email", svcorder.SettingEmail, &a.Email},
+	} {
+		kept, problem, err := settings.Keep(f.key, *f.value)
+		if err != nil {
+			return Answers{}, fmt.Errorf("firstrun: %w", err)
+		}
+		if problem != "" {
+			return fail(f.field, "%s", problem)
+		}
+		*f.value = kept
+	}
 	currency := strings.ToUpper(strings.TrimSpace(a.Currency))
 	if len(currency) != 3 || strings.Trim(currency, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != "" {
 		return fail("currency", "currency %q is not a three letter code", a.Currency)
@@ -449,8 +501,9 @@ func createRoles(ctx context.Context, q *gen.Queries, venueID int64, now time.Ti
 }
 
 // writeSettings stores what the order service reads beside the venue row:
-// how prices are quoted, and the GST state, which is the first two digits
-// of the GSTIN and so is never asked for twice.
+// how prices are quoted, the GST state, which is the first two digits of
+// the GSTIN and so is never asked for twice, and where the venue is and how
+// it is reached, each when given.
 func writeSettings(ctx context.Context, q *gen.Queries, venueID int64, a Answers, now time.Time) error {
 	settings := map[string]string{}
 	if a.TaxPricing != "" {
@@ -458,6 +511,13 @@ func writeSettings(ctx context.Context, q *gen.Queries, venueID int64, a Answers
 	}
 	if a.TaxProfile == TaxGSTIndia {
 		settings[svcorder.SettingTaxStateCode] = a.TaxRegistration[:2]
+	}
+	for key, value := range map[string]string{
+		svcorder.SettingAddress: a.Address, svcorder.SettingPhone: a.Phone, svcorder.SettingEmail: a.Email,
+	} {
+		if value != "" {
+			settings[key] = value
+		}
 	}
 	for key, value := range settings {
 		if err := q.SetSetting(ctx, gen.SetSettingParams{

@@ -62,8 +62,9 @@ export function rateText(rate: number): string {
  * "Food, 5%", or "Water, exempt". A name that already says its rate
  * ("Restaurant 5%") is left alone rather than said twice.
  */
-export function taxClassText(t: EditorTaxClass): string {
-  const rate = t.exempt ? "exempt" : rateText(t.rate);
+export function taxClassText(t: EditorTaxClass, ratesByPlace = false): string {
+  // Under US sales tax a class's own rate is not charged: the place's are (ADR-602).
+  const rate = t.exempt ? "exempt" : ratesByPlace ? "at the venue's rates" : rateText(t.rate);
   return t.name.toLowerCase().includes(rate) ? t.name : `${t.name}, ${rate}`;
 }
 

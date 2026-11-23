@@ -30,6 +30,7 @@ const gst: TaxSettingsResponse = {
   state_code: "29",
   jurisdiction: [],
   needs_hsn: true,
+  rates_by_place: false,
   items_without_hsn: [],
   classes: [],
 };
@@ -44,6 +45,7 @@ const sales: TaxSettingsResponse = {
     { name: "SF", rate: 625 },
   ],
   needs_hsn: false,
+  rates_by_place: false,
 };
 
 describe("percentages", () => {
@@ -239,6 +241,10 @@ describe("the tax class form", () => {
   it("reads a class as its rate or Exempt", () => {
     expect(classRateText(food)).toBe("5%");
     expect(classRateText(water)).toBe("Exempt");
+    // Under US sales tax the place's rates are charged, not a class's (ADR-602).
+    expect(classRateText({ rate: 0, exempt: false }, true)).toBe("At the venue's rates");
+    expect(classRateText(water, true)).toBe("Exempt");
+    expect(classRateText(food, false)).toBe("5%");
     expect(classRateText({ rate: 2500, exempt: false })).toBe("2.5%");
   });
   it("puts the server's words under name or rate", () => {

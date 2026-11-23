@@ -44,7 +44,7 @@ export function TaxSection({ onDirty }: TaxSectionProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <TaxProfileCard tax={tax.data} onSave={tax.save} onDirty={profileDirty} />
-      <TaxClassesCard classes={tax.data.classes} api={tax} />
+      <TaxClassesCard classes={tax.data.classes} ratesByPlace={tax.data.rates_by_place} api={tax} />
       <NumberingCard numbering={numbering.data} api={numbering} onDirty={numberingDirty} />
     </div>
   );

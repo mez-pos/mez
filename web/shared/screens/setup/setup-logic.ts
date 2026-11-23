@@ -4,9 +4,10 @@
 // a venue this device is signed in on.
 
 import { ApiError, type ApiClient } from "../../api";
-import type { NumberingRequest, NumberingResponse, SetupRequest, SetupResponse } from "../../api-types";
+import { starterTaxClasses, type NumberingRequest, type NumberingResponse, type SetupRequest, type SetupResponse } from "../../api-types";
 import { formatWait } from "../../auth/format";
 import { formatMoney } from "../../money";
+import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
 
 export type TaxProfile = "none" | "gst_in" | "gst_in_composition" | "vat_uk" | "sales_tax_us";
@@ -16,6 +17,10 @@ export type Pricing = "inclusive" | "exclusive";
 export interface Answers {
   readonly name: string;
   readonly legalName: string;
+  /** Where the venue is, a line to a line, and how it is reached (ADR-602): each optional, as on the Venue card. */
+  readonly address: string;
+  readonly phone: string;
+  readonly email: string;
   readonly currency: string;
   readonly timezone: string;
   readonly deviceName: string;
@@ -43,6 +48,9 @@ export interface Answers {
 export type Field =
   | "name"
   | "legal_name"
+  | "address"
+  | "phone"
+  | "email"
   | "currency"
   | "timezone"
   | "device_name"
@@ -95,7 +103,7 @@ export function indexOfAfter(step: AfterStep): number {
 }
 
 const fieldsOf: Readonly<Record<StepKey, readonly Field[]>> = {
-  venue: ["name", "legal_name", "currency", "timezone", "device_name"],
+  venue: ["name", "legal_name", "address", "phone", "email", "currency", "timezone", "device_name"],
   taxes: ["tax_profile", "tax_registration", "tax_pricing", "fy_start_month", "invoice_prefix"],
   you: ["owner_name", "owner_pin", "pin_again"],
 };
@@ -171,6 +179,26 @@ export const profiles: Readonly<Record<TaxProfile, ProfileFacts>> = {
 };
 
 export const profileOrder: readonly TaxProfile[] = ["none", "gst_in", "gst_in_composition", "vat_uk", "sales_tax_us"];
+
+/** Why each profile's starter class is the one it is, said after its name (ADR-602). */
+const starterWhy: Readonly<Record<TaxProfile, string>> = {
+  none: "nothing is added to a price",
+  gst_in: "the rate most cafes and restaurants charge",
+  gst_in_composition: "no GST is added under the scheme",
+  vat_uk: "the standard rate on food and drink served",
+  sales_tax_us: "taxed at the rates where the venue is",
+};
+
+/**
+ * The tax class the venue's menu starts with under a profile, and where to
+ * change it (ES-1, ADR-602): the class the server makes, by its generated
+ * name, so the wizard never names one it did not.
+ */
+export function starterClassWords(profile: TaxProfile): string {
+  const name = starterTaxClasses[profile]?.name;
+  if (name === undefined) return "";
+  return `Your menu starts with one tax class, ${name}: ${starterWhy[profile]}. Every dish takes it until you change it or add others in Settings, Tax and numbering.`;
+}
 
 export interface PricingWords {
   readonly inclusive: string;
@@ -285,6 +313,9 @@ export function startingAnswers(timezone: string): Answers {
   return {
     name: "",
     legalName: "",
+    address: "",
+    phone: "",
+    email: "",
     currency: facts.currency ?? "INR",
     timezone,
     deviceName: "Counter 1",
@@ -377,6 +408,13 @@ export function checkStep(step: StepKey, a: Answers, timezones: readonly string[
     if (a.name.trim() === "") problems.name = "Give the venue a name.";
     else if ([...a.name.trim()].length > 60) problems.name = "Keep the name to 60 characters.";
     if ([...a.legalName.trim()].length > 120) problems.legal_name = "Keep the name on invoices to 120 characters.";
+    // The Venue card's rules and words, which the server's are too (ADR-601).
+    const address = addressProblem(a.address);
+    if (address !== null) problems.address = address;
+    const phone = phoneProblem(a.phone);
+    if (phone !== null) problems.phone = phone;
+    const email = emailProblem(a.email);
+    if (email !== null) problems.email = email;
     if (!/^[A-Za-z]{3}$/.test(a.currency.trim())) problems.currency = "Choose a currency.";
     if (a.timezone.trim() === "") problems.timezone = "Choose the venue's time zone.";
     else if (timezones.length > 0 && !timezones.includes(a.timezone.trim())) problems.timezone = "Choose a time zone from the list, such as Asia/Kolkata.";
@@ -418,9 +456,16 @@ export function toRequest(a: Answers): SetupRequest {
   const facts = profiles[a.taxProfile];
   const legal = a.legalName.trim();
   const registration = facts.registration ? a.taxRegistration.trim() : "";
+  // Kept as the server keeps them, and left out when empty, as the legal name is.
+  const address = cleanAddress(a.address);
+  const phone = cleanPhone(a.phone);
+  const email = cleanEmail(a.email);
   return {
     name: a.name.trim(),
     ...(legal !== "" ? { legal_name: legal } : {}),
+    ...(address !== "" ? { address } : {}),
+    ...(phone !== "" ? { phone } : {}),
+    ...(email !== "" ? { email } : {}),
     currency: a.currency.trim().toUpperCase(),
     timezone: a.timezone.trim(),
     fy_start_month: a.fyStartMonth,

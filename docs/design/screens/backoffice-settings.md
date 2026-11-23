@@ -205,7 +205,9 @@ classes save at once.
     the menu". An item given its code in Menu leaves the list without a
     reload (ADR-475).
 - **Tax classes.** A row per class, 44px: its name, its rate ("5%",
-  "Exempt"), and **Edit** and **Retire**, or **Bring back** for a retired
+  "Exempt"; under US sales tax, where the place's rates are charged and a
+  class's own is not, "At the venue's rates", as the item editor's Tax
+  class says "at the venue's rates", ADR-602), and **Edit** and **Retire**, or **Bring back** for a retired
   one, each 32px. A class added, changed or retired here is in the item
   editor's Tax class without a reload (ADR-475). **Add a
   tax class** opens a modal: name; "Charged at a rate" or "Exempt"; the rate

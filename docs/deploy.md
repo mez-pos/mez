@@ -123,6 +123,9 @@ mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
 |---|---|---|
 | `-name` | required | The venue's name, as staff and guests see it |
 | `-legal-name` | the name | The registered name printed on invoices |
+| `-address` | none | A line of the venue's address, printed on every bill; give it once for each line, up to 3 of 48 characters |
+| `-phone` | none | The venue's phone number, printed under its address: one number, 6 to 15 digits |
+| `-email` | none | The venue's email address, printed under its phone |
 | `-owner` | `Owner` | The owner's name |
 | `-owner-pin` | `MEZ_OWNER_PIN`, else drawn and printed | The owner's PIN, 6 to 8 digits; prefer the environment variable, which the shell does not remember |
 | `-timezone` | required, unless `MEZ_TIMEZONE` or `config.toml` already names one | An IANA name such as `Asia/Kolkata` or `Europe/London`; the machine's own zone is never used |
@@ -136,8 +139,10 @@ mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
 | `-demo-menu` | off | Makes a demo cafe: an 18-item menu priced in rupees, twelve tables, and a manager, cashier, waiter and cook with public PINs. Never for a venue that sells |
 | `-data-dir` | the platform default | Where the database goes |
 
-It prints the owner's PIN (only once) and a pairing code that lasts ten
-minutes. Running it again on the same database is refused: one data directory
+It prints the owner's PIN (only once), the tax class the menu starts with
+(GST 5%, VAT 20%, Sales tax, or No tax, by the profile: change it or add
+others in the back office, Settings, Tax and numbering), and a pairing code
+that lasts ten minutes. Running it again on the same database is refused: one data directory
 is one venue.
 
 `mez pair` makes another pairing code at the machine, any time after setup,

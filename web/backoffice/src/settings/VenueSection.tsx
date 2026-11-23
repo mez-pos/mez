@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import type { SettingsVenueResponse, VenueDetailsRequest } from "../../../shared/api-types";
 import { Field, inputClass } from "../FormFields";
-import { maxAddressLineChars, maxAddressLines } from "./contact-logic";
+import { maxAddressLineChars, maxAddressLines } from "../../../shared/venue-contact";
 import { SectionCard } from "./SectionCard";
 import { asksFSSAI, problemOf, timezoneNames, toVenueInput, venueChanged, venueFormFrom, venueProblem } from "./settings-logic";
 import { useSectionDraft } from "./use-section-draft";

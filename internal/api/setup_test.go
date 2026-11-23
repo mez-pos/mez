@@ -18,8 +18,10 @@ import (
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
 
-// setupBody is what the wizard posts for a cafe in Bengaluru.
-const setupBody = `{"name":"Filter Coffee House","currency":"INR","timezone":"Asia/Kolkata","fy_start_month":4,
+// setupBody is what the wizard posts for a cafe in Bengaluru, its address
+// typed with a blank line as a textarea sends it.
+const setupBody = `{"name":"Filter Coffee House","address":"12, MG Road\r\n\r\nBengaluru 560001","phone":"080  4123 4567",
+	"currency":"INR","timezone":"Asia/Kolkata","fy_start_month":4,
 	"tax_profile":"gst_in","tax_registration":"29ABCDE1234F1Z5","owner_name":"Priya","owner_pin":"246813",
 	"device_name":"Counter 1","device_kind":"terminal"}`
 
@@ -161,6 +163,23 @@ func TestSetupOverHTTPMakesAVenueThatCanSell(t *testing.T) {
 	if len(m.Stations) != 1 || m.Stations[0].Name != "Kitchen" || len(m.Courses) != 1 || m.Courses[0].Name != "Main" {
 		t.Errorf("a new venue's stations %+v and courses %+v, want a Kitchen and Main", m.Stations, m.Courses)
 	}
+	// And the tax class a GST cafe usually charges, so its first dish can be
+	// saved (ES-1, ADR-602); and where it is, as the Venue card keeps it.
+	classes, err := d.Queries().TaxClassesForVenue(context.Background(), venue.ID)
+	if err != nil || len(classes) != 1 || classes[0].Name != "GST 5%" {
+		t.Errorf("a new GST venue's tax classes %+v, %v; want GST 5%%", classes, err)
+	}
+	rows, err := d.Queries().SettingsForVenue(context.Background(), venue.ID)
+	if err != nil {
+		t.Fatalf("SettingsForVenue: %v", err)
+	}
+	kept := map[string]string{}
+	for _, r := range rows {
+		kept[r.Key] = r.Value
+	}
+	if kept["venue.address"] != "12, MG Road\nBengaluru 560001" || kept["venue.phone"] != "080 4123 4567" || kept["venue.email"] != "" {
+		t.Errorf("the venue's address %q, phone %q, email %q", kept["venue.address"], kept["venue.phone"], kept["venue.email"])
+	}
 
 	// From here on it is the API any till uses, from anywhere on the LAN.
 	paired := pairOK(t, h, made.PairingCode)
@@ -278,6 +297,8 @@ func TestSetupRefusals(t *testing.T) {
 		{"a financial year starting in month 13", atTheTill(), edit(`"fy_start_month":4`, `"fy_start_month":13`), http.StatusUnprocessableEntity, CodeInvalidSetup, "fy_start_month"},
 		{"GST with a short GSTIN", atTheTill(), edit(`29ABCDE1234F1Z5`, `29ABC`), http.StatusUnprocessableEntity, CodeInvalidSetup, "tax_registration"},
 		{"an owner PIN of four digits", atTheTill(), edit(`246813`, `2468`), http.StatusUnprocessableEntity, CodeInvalidSetup, "owner_pin"},
+		{"two phone numbers", atTheTill(), edit(`"080  4123 4567"`, `"080 4123 4567 / 98450 12345"`), http.StatusUnprocessableEntity, CodeInvalidSetup, "phone"},
+		{"an address of four lines", atTheTill(), edit(`"12, MG Road\r\n\r\nBengaluru 560001"`, `"a\nb\nc\nd"`), http.StatusUnprocessableEntity, CodeInvalidSetup, "address"},
 		{"a first device that is a guest", atTheTill(), edit(`"terminal"`, `"guest"`), http.StatusUnprocessableEntity, CodeInvalidSetup, "device_kind"},
 		{"a first device with no name", atTheTill(), edit(`"Counter 1"`, `""`), http.StatusUnprocessableEntity, CodeInvalidSetup, "device_name"},
 	}

@@ -63,28 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 28a - The venue's address on every document**,
-2026-11-23 (ADR-601, the audit's address gap), the first of Task 28's
-three. Address (three lines of 48), phone and email are settings on the
-Venue card, kept and refused in the same words on the server and the
-screen (limits generated for it); the seller's snapshot carries them, so
-the bill, the invoice and the credit note print them under the names
-and above the GSTIN, at 48, 42 and 32 columns, and a reprint keeps the
-original's; the till's invoice and the guest's receipt show them. Marker
-migration 00076. Walked in a lab: refusal, save, preview, paper, both
-screens. Left (`KNOWN.md`): an address typed in the header lines prints
-twice until taken out. Before it, **Task 27**, a note from the guest
-(ADR-600), now in `HISTORY.md`.
+**Phase 20 Task 28b - Setup asks for the address and makes the tax
+class**, 2026-11-23 (ADR-602, ES-1 mended), the second of Task 28's
+three. A new venue starts with its profile's usual class: GST 5%, VAT
+20%, Sales tax (the place's rates), or No tax; the wizard's taxes step
+names it from a generated constant and `mez setup` prints it. The
+wizard's venue step and `mez setup` (`-address` once a line) take the
+address, phone and email by the Venue card's own rules. Under US sales
+tax a class reads "at the venue's rates". `NO-TAX-CLASS` is out of
+`known.json`. Walked: the first dish of a new venue saved with GST 5%.
+Before it, **Task 28a**, the address on every document (ADR-601), now
+in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 28b - Setup asks for the address and makes the tax
-class (ES-1)**: the wizard's venue step and `mez setup` take the
-address, phone and email (the Venue card's rules, `contact-logic.ts`);
-under GST, VAT or US sales tax the starter menu makes the profile's
-usual class and the wizard says which (amends ADR-400); takes
-`NO-TAX-CLASS` out of `known.json`. Then 28c (the GSTIN's check digit,
-ES-2). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 28c - A true GSTIN (ES-2)**, the last of Task 28's
+three: the mod-36 check digit in Go and the shared screen logic,
+refusing a typo in the wizard, `mez setup` and Settings' tax card in the
+same words, with a way to keep a refused number the owner must choose.
+Nearly every test is set up with 29ABCDE1234F1Z5, which the check
+refuses; 29ABCDE1234F1ZW passes. The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

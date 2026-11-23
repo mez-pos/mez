@@ -597,6 +597,15 @@ export const maxPhoneDigits = 15;
 /** The venue's email address: how long, in characters (ADR-601). */
 export const maxEmailChars = 80;
 
+/** The tax class a new venue starts with, by tax profile: what the starter menu makes (ADR-602). Its rate is in thousandths of a percent. */
+export const starterTaxClasses: Readonly<Record<string, { readonly name: string; readonly rate: number; readonly exempt: boolean }>> = {
+  none: { name: "No tax", rate: 0, exempt: true },
+  gst_in: { name: "GST 5%", rate: 5000, exempt: false },
+  gst_in_composition: { name: "No tax", rate: 0, exempt: true },
+  vat_uk: { name: "VAT 20%", rate: 20000, exempt: false },
+  sales_tax_us: { name: "Sales tax", rate: 0, exempt: false },
+};
+
 export interface OrderOpened {
   channel: OrderChannel;
   currency: string;
@@ -994,6 +1003,9 @@ export interface SetupStatusResponse {
 export interface SetupRequest {
   name: string;
   legal_name?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
   currency: string;
   timezone: string;
   fy_start_month: number;
@@ -2116,6 +2128,7 @@ export interface TaxSettingsResponse {
   state_code: string;
   jurisdiction: JurisdictionRate[];
   needs_hsn: boolean;
+  rates_by_place: boolean;
   items_without_hsn: ItemRefResponse[];
   classes: TaxClassResponse[];
 }
@@ -2267,6 +2280,7 @@ export interface MenuEditor {
   version: number;
   currency: string;
   needs_hsn: boolean;
+  rates_by_place: boolean;
   stations: EditorStation[];
   courses: EditorCourse[];
   tax_classes: EditorTaxClass[];

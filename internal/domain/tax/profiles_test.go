@@ -9,15 +9,17 @@ func TestProfileByCode(t *testing.T) {
 		// charges: the code has a regime that computes tax.
 		charges bool
 		gst     bool
+		// byPlace: the rate is the place's, not a class's (ADR-602).
+		byPlace bool
 	}{
-		{CodeNone, true, false, false},
-		{CodeGST, true, true, true},
+		{CodeNone, true, false, false, false},
+		{CodeGST, true, true, true, false},
 		// The composition scheme charges nothing, and its bill is GST's (ADR-401).
-		{CodeGSTComposition, true, false, true},
-		{CodeVAT, true, true, false},
-		{CodeSales, true, true, false},
-		{"gst", false, false, false},
-		{"", false, false, false},
+		{CodeGSTComposition, true, false, true, false},
+		{CodeVAT, true, true, false, false},
+		{CodeSales, true, true, false, true},
+		{"gst", false, false, false, false},
+		{"", false, false, false, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.code, func(t *testing.T) {
@@ -27,6 +29,9 @@ func TestProfileByCode(t *testing.T) {
 			}
 			if got := UnderGST(tt.code); got != tt.gst {
 				t.Errorf("UnderGST(%q) = %v, want %v", tt.code, got, tt.gst)
+			}
+			if got := RatesByPlace(tt.code); got != tt.byPlace {
+				t.Errorf("RatesByPlace(%q) = %v, want %v", tt.code, got, tt.byPlace)
 			}
 		})
 	}

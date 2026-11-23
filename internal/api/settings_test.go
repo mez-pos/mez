@@ -156,7 +156,7 @@ func TestTaxSettingsOverHTTP(t *testing.T) {
 
 	status, out, _ = call(http.MethodPut, "/api/v1/settings/tax",
 		`{"profile":"gst_in","registration_id":"29abcde1234f1z5","pricing":"inclusive"}`)
-	if status != http.StatusOK || out.Profile != "gst_in" || out.RegistrationID != "29ABCDE1234F1Z5" || out.StateCode != "29" || !out.NeedsHSN {
+	if status != http.StatusOK || out.Profile != "gst_in" || out.RegistrationID != "29ABCDE1234F1Z5" || out.StateCode != "29" || !out.NeedsHSN || out.RatesByPlace {
 		t.Fatalf("gst: %d %+v", status, out)
 	}
 	status, out, _ = call(http.MethodPut, "/api/v1/settings/tax",

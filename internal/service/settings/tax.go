@@ -60,6 +60,10 @@ type TaxSetup struct {
 	TaxInput
 	// NeedsHSN is whether invoices print an HSN or SAC code on every line.
 	NeedsHSN bool
+	// RatesByPlace is whether the place's rates are charged, not a class's
+	// own (US sales tax), so a taxed class is shown "at the venue's rates"
+	// (ADR-602).
+	RatesByPlace bool
 	// ItemsWithoutHSN are the items on the menu with no valid code, when
 	// NeedsHSN. They sell, and their invoices fall short, until each is edited.
 	ItemsWithoutHSN []ItemRef
@@ -108,6 +112,7 @@ func (s *Service) Tax(ctx context.Context, venueID int64) (TaxSetup, error) {
 
 	profile, _ := profileOf(out.Profile)
 	out.NeedsHSN = tax.NeedsHSN(profile)
+	out.RatesByPlace = tax.RatesByPlace(out.Profile)
 	out.ItemsWithoutHSN = []ItemRef{}
 	if out.NeedsHSN {
 		items, err := q.ItemsForHSN(ctx, venueID)

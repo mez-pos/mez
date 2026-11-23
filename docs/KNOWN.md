@@ -198,12 +198,22 @@
     browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
-  - **Setup.** ES-1: a GST venue is made with no tax class. ES-2: a GSTIN's
-    check digit is not checked. ES-5, ES-6: no `mez version` or `mez help`;
+  - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with
+    its profile's usual class (GST 5%, VAT 20%, Sales tax, No tax), named
+    on the wizard's taxes step and by `mez setup`. **Left**: a cafe that
+    charges another rate sells at that one until its owner changes it; a
+    venue made before has none, as before; under US sales tax the class
+    card's and item editor's "at the venue's rates" not walked (tested),
+    and the class form still asks a rate there, which is not charged; a
+    US venue moved to GST or VAT would charge its Sales tax class at 0%,
+    not exempt (the profile's warning does not say so; a venue in USD is
+    unlikely to move, its currency being fixed).
+    ES-2: a GSTIN's check digit is not checked. ES-5, ES-6: no `mez version` or `mez help`;
     `config.toml` refuses a Windows path as written.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
-    28a, ADR-601; setup asks for them in 28b. **Left**: an invoice issued
+    28a, ADR-601; the wizard and `mez setup` ask for them since 28b,
+    ADR-602. **Left**: an invoice issued
     before they were saved prints none, even reprinted; a venue that typed
     its address into the receipt's header lines prints it twice until it
     takes it out, as the sim venue does; one phone number; an address in

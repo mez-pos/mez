@@ -10,7 +10,7 @@ import {
   phoneProblem,
   validEmail,
   validPhone,
-} from "./contact-logic";
+} from "./venue-contact";
 
 // The same cases as the server's (internal/domain/order/contact_test.go), so
 // the card and the server keep and refuse alike.

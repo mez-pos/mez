@@ -14,7 +14,7 @@ import type { TaxApi } from "./use-tax";
 
 type Editing = { kind: "add" } | { kind: "edit"; cls: TaxClassResponse };
 
-export function TaxClassesCard({ classes, api }: { classes: TaxClassResponse[]; api: TaxApi }) {
+export function TaxClassesCard({ classes, ratesByPlace, api }: { classes: TaxClassResponse[]; ratesByPlace: boolean; api: TaxApi }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -53,7 +53,7 @@ export function TaxClassesCard({ classes, api }: { classes: TaxClassResponse[]; 
                 <p className={c.active ? "text-base font-semibold" : "text-base text-fg-muted line-through"}>{c.name}</p>
                 {!c.active && <p className="text-sm text-fg-muted">Retired</p>}
               </div>
-              <p className="text-base tabular-nums">{classRateText(c)}</p>
+              <p className="text-base tabular-nums">{classRateText(c, ratesByPlace)}</p>
               <div hidden={mirror} className="flex gap-2">
                 <Button size="sm" disabled={busy !== null} onClick={() => setEditing({ kind: "edit", cls: c })}>
                   Edit

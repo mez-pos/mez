@@ -84,8 +84,13 @@ type setupStatusResponse struct {
 
 // setupRequest is the body of POST /api/v1/setup: the wizard's answers.
 type setupRequest struct {
-	Name            string          `json:"name"`
-	LegalName       string          `json:"legal_name,omitempty"`
+	Name      string `json:"name"`
+	LegalName string `json:"legal_name,omitempty"`
+	// Address, Phone and Email are where the venue is and how it is reached
+	// (ADR-602), each optional and kept as the Venue card keeps it.
+	Address         string          `json:"address,omitempty"`
+	Phone           string          `json:"phone,omitempty"`
+	Email           string          `json:"email,omitempty"`
 	Currency        string          `json:"currency"`
 	Timezone        string          `json:"timezone"`
 	FYStartMonth    int             `json:"fy_start_month"`
@@ -210,7 +215,8 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 	}
 
 	res, err := s.firstRun.Run(r.Context(), firstrun.Answers{
-		VenueName: req.Name, LegalName: req.LegalName, Currency: req.Currency, Timezone: req.Timezone,
+		VenueName: req.Name, LegalName: req.LegalName, Address: req.Address, Phone: req.Phone, Email: req.Email,
+		Currency: req.Currency, Timezone: req.Timezone,
 		FYStartMonth: req.FYStartMonth, TaxProfile: req.TaxProfile, TaxRegistration: req.TaxRegistration,
 		TaxPricing: req.TaxPricing, OwnerName: req.OwnerName, OwnerPIN: req.OwnerPIN,
 		DeviceName: req.DeviceName, DeviceKind: req.DeviceKind,

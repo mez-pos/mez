@@ -584,13 +584,15 @@ export async function monday() {
     assert(prices[0] === 18000 && prices[1] === 20000, "SNAPSHOT", "P0", `the first cappuccino keeps 180, the second is 200: ${prices}`);
     o = await floor.send(o); await bar.makeAll({ start: false });
     audit(o, "S15");
-    // the tax rate changes too: Food 5% -> 12% for a moment; the open order keeps 5%
-    r = await priya.put(`/api/v1/settings/tax-classes/1`, { name: "Food", rate: 12000, exempt: false }); expectStatus(r, 200, null, "TAXRATE", "P1", "changing a tax class's rate");
+    // the tax rate changes too: Food 5% -> 12% for a moment; the open order keeps 5%.
+    // Found by its name: setup's own class, GST 5%, is the venue's first (ADR-602).
+    const food = ed.tax_classes.find((c) => c.name === "Food").id;
+    r = await priya.put(`/api/v1/settings/tax-classes/${food}`, { name: "Food", rate: 12000, exempt: false }); expectStatus(r, 200, null, "TAXRATE", "P1", "changing a tax class's rate");
     ({ order: o } = await floor.add(o, "Espresso", 1));
     note(`after Food went to 12%: order components ${JSON.stringify(o.tax.components.map((c) => [c.name, c.rate, M(c.taxable), M(c.amount)]))}`);
     const espresso = o.lines.find((l) => l.name === "Espresso");
     note(`espresso rung after the change on an order opened before: tax ${M(espresso.tax)} on ${M(espresso.gross)} (5% = 600, 12% = 1440)`);
-    r = await priya.put(`/api/v1/settings/tax-classes/1`, { name: "Food", rate: 5000, exempt: false });
+    r = await priya.put(`/api/v1/settings/tax-classes/${food}`, { name: "Food", rate: 5000, exempt: false });
     o = await floor.send(o); await bar.makeAll({ start: false });
     const rates = {}; for (const l of o.lines) rates[l.item_id] = { rate: l.name === "Espresso" && M(l.tax) === 1440 ? 12000 : 5000 };
     audit(o, "S15 after rate change", { rates });

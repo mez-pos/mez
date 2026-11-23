@@ -196,7 +196,12 @@ export function toClassInput(f: ClassForm): TaxClassRequest {
   return { name: f.name.trim(), rate: f.exempt ? 0 : (parsePercent(f.rate) ?? 0), exempt: f.exempt };
 }
 
-/** A class as a line: "Food, 5%" or "Water, exempt". */
-export function classRateText(c: Pick<TaxClassResponse, "rate" | "exempt">): string {
-  return c.exempt ? "Exempt" : percentText(c.rate);
+/**
+ * A class's rate as its row says it: "5%", "Exempt", or where the server says
+ * the place's rates are charged and not a class's own (US sales tax,
+ * `rates_by_place`), "At the venue's rates", never a rate it does not charge.
+ */
+export function classRateText(c: Pick<TaxClassResponse, "rate" | "exempt">, ratesByPlace = false): string {
+  if (c.exempt) return "Exempt";
+  return ratesByPlace ? "At the venue's rates" : percentText(c.rate);
 }

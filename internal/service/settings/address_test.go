@@ -131,3 +131,32 @@ func TestThePreviewPrintsTheAddress(t *testing.T) {
 		}
 	}
 }
+
+// TestKeep (ADR-602): a value as its setting keeps it and the owner's words
+// when it will not do, the one path the Venue card and first run share, so
+// a venue the wizard made holds what its card would.
+func TestKeep(t *testing.T) {
+	tests := []struct {
+		name, key, in, kept, says string
+	}{
+		{"an address, cleaned", svcorder.SettingAddress, " 12, MG  Road\r\n\r\nBengaluru ", "12, MG Road\nBengaluru", ""},
+		{"an address of only spaces is none", svcorder.SettingAddress, " \r\n ", "", ""},
+		{"an address of four lines", svcorder.SettingAddress, "a\nb\nc\nd", "a\nb\nc\nd", "Keep the address to 3 lines."},
+		{"a phone, spaces made one", svcorder.SettingPhone, " 080  4123 4567 ", "080 4123 4567", ""},
+		{"two phone numbers", svcorder.SettingPhone, "080 4123 4567 / 98450 12345", "080 4123 4567 / 98450 12345", phoneWords},
+		{"an email, trimmed", svcorder.SettingEmail, " hello@fch.in ", "hello@fch.in", ""},
+		{"an email with no domain", svcorder.SettingEmail, "hello@", "hello@", emailWords},
+		{"an FSSAI number without its spaces", svcorder.SettingFSSAI, "112 2334 4556 677", "11223344556677", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			kept, says, err := Keep(tt.key, tt.in)
+			if err != nil || kept != tt.kept || says != tt.says {
+				t.Errorf("Keep(%s, %q) = %q, %q, %v; want %q, %q", tt.key, tt.in, kept, says, err, tt.kept, tt.says)
+			}
+		})
+	}
+	if _, _, err := Keep("venue.nickname", "x"); err == nil {
+		t.Error("Keep took a key that is no setting")
+	}
+}

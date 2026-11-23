@@ -39,8 +39,13 @@ const envOwnerPIN = "MEZ_OWNER_PIN"
 type setupOptions struct {
 	DataDir string
 
-	VenueName       string
-	LegalName       string
+	VenueName string
+	LegalName string
+	// Address is the venue's address a line to a flag (-address once for
+	// each line); Phone and Email how it is reached (ADR-602).
+	Address         addressLines
+	Phone           string
+	Email           string
 	Currency        string
 	Timezone        string
 	FYStartMonth    int
@@ -70,7 +75,10 @@ type setupResult struct {
 	DBPath        string
 	MenuItems     int
 	Tables        int
-	DemoStaff     []demoPerson
+	// TaxClass is the starter class the venue was made with (ADR-602), or
+	// "" for the demo cafe, whose menu brings its own.
+	TaxClass  string
+	DemoStaff []demoPerson
 
 	// Device and Zone are for the closing lines: which app takes the code,
 	// and the venue's clock the code's expiry is read on.
@@ -147,6 +155,17 @@ func runSetup(args []string, stdout io.Writer) error {
 	return nil
 }
 
+// addressLines is -address, given once for each line of the address: a
+// line typed with a newline in it cannot be passed through every shell.
+type addressLines []string
+
+func (a *addressLines) String() string { return strings.Join(*a, "\n") }
+
+func (a *addressLines) Set(line string) error {
+	*a = append(*a, line)
+	return nil
+}
+
 // parseSetupFlags reads the command line for setup.
 func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	var o setupOptions
@@ -156,6 +175,9 @@ func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
 	set.StringVar(&o.VenueName, "name", "", "the venue's name, as staff and guests see it (required)")
 	set.StringVar(&o.LegalName, "legal-name", "", "the registered name for invoices, if it differs")
+	set.Var(&o.Address, "address", "a line of the venue's address, printed on every bill: give it once for each line, up to 3")
+	set.StringVar(&o.Phone, "phone", "", "the venue's phone number, printed under its address")
+	set.StringVar(&o.Email, "email", "", "the venue's email address, printed under its phone")
 	set.StringVar(&o.Currency, "currency", "INR", "ISO 4217 code: INR, GBP, USD")
 	set.StringVar(&o.Timezone, "timezone", "", "IANA timezone, for example Asia/Kolkata")
 	set.IntVar(&o.FYStartMonth, "fy-start-month", 4, "month the financial year starts: 4 in India, 1 in much of the world")
@@ -201,7 +223,8 @@ func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, o setupO
 		res.OwnerPIN, res.PINGenerated = pin, true
 	}
 	answers, err := firstrun.Check(firstrun.Answers{
-		VenueName: o.VenueName, LegalName: o.LegalName, Currency: o.Currency, Timezone: o.Timezone,
+		VenueName: o.VenueName, LegalName: o.LegalName, Address: o.Address.String(), Phone: o.Phone, Email: o.Email,
+		Currency: o.Currency, Timezone: o.Timezone,
 		FYStartMonth: o.FYStartMonth, TaxProfile: o.TaxProfile, TaxRegistration: o.TaxRegistration,
 		TaxPricing: o.TaxPricing, OwnerName: o.OwnerName, OwnerPIN: res.OwnerPIN,
 		DeviceName: o.DeviceName, DeviceKind: o.DeviceKind,
@@ -217,9 +240,13 @@ func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, o setupO
 		return setupResult{}, fmt.Errorf("setup: %w", err)
 	}
 
-	// A venue starts with a station and a course, as the wizard's does; the
-	// demo cafe's menu brings its own (ADR-400).
+	// A venue starts with a station, a course and its profile's tax class,
+	// as the wizard's does; the demo cafe's menu brings its own (ADR-400,
+	// ADR-602).
 	var extra firstrun.Extra = firstrun.StarterMenu
+	if class, ok := firstrun.StarterTaxClass(answers.TaxProfile); ok && !o.DemoMenu {
+		res.TaxClass = class.Name
+	}
 	if o.DemoMenu {
 		extra = func(ctx context.Context, q *gen.Queries, venueID int64, roles map[string]int64, now time.Time) error {
 			spec := demoMenu()
@@ -256,7 +283,8 @@ func (c fixedClock) Now() time.Time { return time.Time(c) }
 // setupFlags names the flag behind each answer firstrun can refuse, so a
 // refusal at a terminal says what to type.
 var setupFlags = map[string]string{
-	"name": "-name", "currency": "-currency", "timezone": "-timezone (or set MEZ_TIMEZONE)",
+	"name": "-name", "address": "-address, once for each line", "phone": "-phone", "email": "-email",
+	"currency": "-currency", "timezone": "-timezone (or set MEZ_TIMEZONE)",
 	"fy_start_month": "-fy-start-month", "tax_profile": "-tax-profile", "tax_registration": "-tax-registration",
 	"tax_pricing": "-tax-pricing", "owner_name": "-owner", "owner_pin": "-owner-pin",
 	"device_name": "-device-name", "device_kind": "-device-kind",
@@ -299,6 +327,9 @@ func writeSetupSummary(w io.Writer, res setupResult) {
 		fmt.Fprintf(w, "  Owner PIN   %s   (drawn now: write it down, then change it in the back office)\n", res.OwnerPIN)
 	}
 	fmt.Fprintf(w, "  Pairing code %s   (expires %s)\n", res.Code.Code, expiryIn(res.Code, res.Zone))
+	if res.TaxClass != "" {
+		fmt.Fprintf(w, "  Tax class   %s   (every dish takes it until you add others: Settings, Tax and numbering)\n", res.TaxClass)
+	}
 	if res.MenuItems > 0 {
 		fmt.Fprintf(w, "  Demo menu   %d items\n", res.MenuItems)
 		fmt.Fprintf(w, "  Demo floor  %d tables\n", res.Tables)

@@ -100,7 +100,13 @@ rounds are 44px, "I had mez before" and "Search again" the wizard's 48
 The steps:
 
 1. **Your venue.** Venue name; name on invoices (optional, "if it differs");
-   currency, which says it cannot be changed afterwards (nothing in
+   **Address**, optional, a box of three rows the card's width that grows
+   to what is in it, "Printed under the venue's name on every bill, as a
+   tax invoice must show it. Up to 3 lines of 48 characters."; **Phone** and
+   **Email** side by side, each optional ("One number, as a guest would dial
+   it.", "Printed under the phone."), each checked as the back office's
+   Venue card checks it and refused in its words (`venue-contact.ts`,
+   ADR-601, ADR-602), and kept as it keeps them; currency, which says it cannot be changed afterwards (nothing in
    Settings changes it); time zone, the card's whole width so its words are
    not cut at 800 wide (SET-24), chosen from a list in words ("Kolkata ·
    India Standard Time (GMT+5:30)"), listed by city, this computer's own
@@ -131,7 +137,14 @@ The steps:
    kept in them by the server (SET-15), 8 characters at most, 3 under GST
    (an invoice number is 16 at most there, and INV/26-27/000001 is 16), and
    not CN, the credit notes' (`prefixProblem`, tested), so the server never
-   refuses it after the venue is made.
+   refuses it after the venue is made. Under the profile's questions, a
+   line naming the tax class the menu starts with, the one the server makes
+   by its generated name (`starterClassWords`, ES-1, ADR-602): "Your menu
+   starts with one tax class, GST 5%: the rate most cafes and restaurants
+   charge. Every dish takes it until you change it or add others in
+   Settings, Tax and numbering." (VAT 20%, "the standard rate on food and
+   drink served"; Sales tax, "taxed at the rates where the venue is"; No
+   tax under No tax and the composition scheme).
 3. **You.** Your name; a PIN of 6 to 8 digits; the PIN again. What the PIN
    is for, and that more people are added later in the back office.
 4. **Printer**, after Create, when the venue exists and the owner is signed
@@ -543,10 +556,11 @@ PIN is in memory until the wizard is left.
 - **A new venue starts with a Kitchen and course 1, Main** (ADR-400):
   every item needs a station and a course, and with exactly one of each
   nothing asks which. `mez setup` makes the same; the demo cafe brings its
-  own. Under a profile that charges tax no tax class is made: a rate is
-  the owner's to set. Under No tax and the GST composition scheme the venue
-  starts with one, "No tax", exempt, since every item needs a class and
-  there is no rate to guess (ADR-401).
+  own. **And one tax class**, the one its profile usually charges (ES-1,
+  ADR-602, amending ADR-400): GST 5% under GST, VAT 20% under VAT, Sales
+  tax under US sales tax (taxed at the venue's rates, a US class's own rate
+  being unused), and "No tax", exempt, under No tax and the composition
+  scheme (ADR-401). The taxes step names it, and `mez setup` prints it.
 - **The mez Cloud step says guests can order from their phones**, as it
   did: a table's code prints only with the public address mez Cloud gives
   (ADR-320). SET-8's "Cloud claim guests do not need" was a false reading;

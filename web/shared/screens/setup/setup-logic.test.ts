@@ -19,6 +19,7 @@ import {
   pricingWords,
   profiles,
   notStarted,
+  starterClassWords,
   withoutPrefix,
   prefixLimit,
   prefixProblem,
@@ -185,6 +186,12 @@ describe("checkStep", () => {
     ["no time zone", "venue", { timezone: "" }, "timezone"],
     ["a time zone not on the list", "venue", { timezone: "Mars/Olympus" }, "timezone"],
     ["no till name", "venue", { deviceName: " " }, "device_name"],
+    // Where the venue is, in the Venue card's rules (ADR-601, ADR-602); none of it is needed.
+    ["an address, a phone and an email", "venue", { address: "12, MG Road\r\n\r\nBengaluru 560001", phone: "080 4123 4567", email: "hello@fch.in" }, null],
+    ["an address of four lines", "venue", { address: "a\nb\nc\nd" }, "address"],
+    ["an address the printer cannot print", "venue", { address: "12 MG रोड" }, "address"],
+    ["two phone numbers", "venue", { phone: "080 4123 4567 / 98450 12345" }, "phone"],
+    ["an email with no domain", "venue", { email: "hello@" }, "email"],
     ["GST with its GSTIN", "taxes", {}, null],
     ["GST with a GSTIN in small letters", "taxes", { taxRegistration: "29abcde1234f1z5" }, null],
     ["GST with no GSTIN", "taxes", { taxRegistration: "" }, "tax_registration"],
@@ -283,6 +290,24 @@ describe("checkStep", () => {
 
   it("knows which step asks each field", () => {
     expect([stepOf("timezone"), stepOf("tax_registration"), stepOf("owner_pin"), stepOf("nonsense")]).toEqual(["venue", "taxes", "you", null]);
+    // A refusal of the address from the server goes back to the venue step.
+    expect([stepOf("address"), stepOf("phone"), stepOf("email")]).toEqual(["venue", "venue", "venue"]);
+  });
+});
+
+describe("starterClassWords", () => {
+  it("names the class the server makes for each profile, and where to change it (ES-1, ADR-602)", () => {
+    expect(starterClassWords("gst_in")).toBe(
+      "Your menu starts with one tax class, GST 5%: the rate most cafes and restaurants charge. Every dish takes it until you change it or add others in Settings, Tax and numbering.",
+    );
+    expect(starterClassWords("vat_uk")).toContain("one tax class, VAT 20%: the standard rate on food and drink served.");
+    expect(starterClassWords("sales_tax_us")).toContain("one tax class, Sales tax: taxed at the rates where the venue is.");
+    expect(starterClassWords("none")).toContain("one tax class, No tax: nothing is added to a price.");
+    expect(starterClassWords("gst_in_composition")).toContain("one tax class, No tax: no GST is added under the scheme.");
+  });
+
+  it("says one for every profile the wizard offers", () => {
+    for (const p of profileOrder) expect(starterClassWords(p)).toMatch(/^Your menu starts with one tax class, /);
   });
 });
 
@@ -301,6 +326,13 @@ describe("toRequest", () => {
       device_name: "Counter 1",
       device_kind: "terminal",
     });
+  });
+
+  it("sends the address, phone and email as the server keeps them, and none of them when empty", () => {
+    const req = toRequest({ ...filled, address: " 12,  MG Road\r\n\r\nBengaluru 560001\r\n", phone: " 080  4123 4567 ", email: " hello@fch.in " });
+    expect(req).toMatchObject({ address: "12, MG Road\nBengaluru 560001", phone: "080 4123 4567", email: "hello@fch.in" });
+    const none = toRequest({ ...filled, address: " \n ", phone: " ", email: "" });
+    expect("address" in none || "phone" in none || "email" in none).toBe(false);
   });
 
   it("sends a legal name only when there is one", () => {

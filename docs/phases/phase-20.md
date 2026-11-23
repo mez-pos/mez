@@ -951,12 +951,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       on the stand-in printer, the till's invoice sheet and the guest's
       receipt at 390, each with the block under the names and above the
       GSTIN. 57.7 KB of 60.
-  - [ ] **28b - Setup asks for the address and makes the tax class
+  - [x] **28b - Setup asks for the address and makes the tax class
     (ES-1).** The wizard's venue step and `mez setup` take the address,
     phone and email; under GST, VAT or US sales tax the starter menu
     makes the profile's usual class and the wizard says which, and where
     to change it (amends ADR-400). Takes `NO-TAX-CLASS` out of
     `known.json`. Walked from an empty data directory.
+      Done 2026-11-23 (ADR-602): `firstrun.StarterTaxClass` (GST 5%, VAT
+      20%, Sales tax, No tax), `starterTaxClasses` generated for the
+      wizard's line, `settings.Keep` for the address in setup, `-address`
+      once a line; `tax.RatesByPlace` for US labels. `make sim` as known,
+      NO-TAX-CLASS gone. In a lab from an empty data directory at 1366
+      and 1024: two phone numbers refused under Phone; the line under
+      each profile; the venue made with GST 5% and the address kept
+      clean; the first dish saved with GST 5% already chosen.
   - [ ] **28c - A true GSTIN (ES-2).** The mod-36 check digit, in Go and
     in the shared screen logic, refusing a typo in the wizard, `mez
     setup` and Settings' tax card in the same words; a way to keep a

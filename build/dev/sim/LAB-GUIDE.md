@@ -158,7 +158,8 @@ Desserts, Retail); seven groups of choices (Milk and Size are required on
 some coffees; Coffee extras, Spice level, Sandwich add-ons, Swap the side,
 Leave out, with removals and an allergy); stations Kitchen, Bar and an expo
 called Pass; courses Main and Dessert; tax classes Food 5%, Packaged goods
-18%, Aerated drinks 40% and Exempt items. Twelve tables, T1 to T8 inside and P1 to
+18%, Aerated drinks 40% and Exempt items (and GST 5%, which setup made and
+no dish takes, in a venue made since Task 28b). Twelve tables, T1 to T8 inside and P1 to
 P4 on the patio, each with a guest code (`state.json`, `tableCodes`): a
 guest's phone opens `BASE + "/order/t/<code>"`. Cash is rounded to the rupee,
 the tip ceiling is 25%, and 16 stock items have recipes.

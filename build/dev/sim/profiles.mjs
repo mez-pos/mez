@@ -50,7 +50,9 @@ async function handMenu(p, priya) {
   const ed = await priya.must("GET", "/api/v1/menu/editor");
   const g = (await priya.must("POST", "/api/v1/menu/groups", { name: "Extras", min_select: 0, max_select: 2,
     modifiers: [{ name: "Oat milk", price: money(45), is_default: false }, { name: "Extra shot", price: money(60), is_default: false }] })).id;
-  const classes = ed.tax_classes;
+  // Its own classes, by name: since Task 28b (ADR-602) setup makes the
+  // profile's starter class too, and the audit's sales are drawn over these.
+  const classes = ed.tax_classes.filter((c) => HAND_CLASSES[p.key].some(([n]) => n === c.name));
   for (const [name, price, ci] of HAND_ITEMS) {
     const tc = classes[ci < 0 ? classes.length - 1 : ci % classes.length];
     const it = await priya.must("POST", "/api/v1/menu/items", { category_id: cat, name, price: money(price), hsn: "", tax_class_id: tc.id,

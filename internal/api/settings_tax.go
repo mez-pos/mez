@@ -58,12 +58,15 @@ type itemRefResponse struct {
 // taxSettingsResponse is the venue's tax profile and tax classes as they stand.
 // items_without_hsn is what the menu still owes a profile that prints HSN.
 type taxSettingsResponse struct {
-	Profile         string             `json:"profile"`
-	RegistrationID  string             `json:"registration_id"`
-	Pricing         string             `json:"pricing"`
-	StateCode       string             `json:"state_code"`
-	Jurisdiction    []jurisdictionRate `json:"jurisdiction"`
-	NeedsHSN        bool               `json:"needs_hsn"`
+	Profile        string             `json:"profile"`
+	RegistrationID string             `json:"registration_id"`
+	Pricing        string             `json:"pricing"`
+	StateCode      string             `json:"state_code"`
+	Jurisdiction   []jurisdictionRate `json:"jurisdiction"`
+	NeedsHSN       bool               `json:"needs_hsn"`
+	// RatesByPlace: the place's rates are charged, not a class's own (US
+	// sales tax, ADR-602); the classes card says "At the venue's rates".
+	RatesByPlace    bool               `json:"rates_by_place"`
 	ItemsWithoutHSN []itemRefResponse  `json:"items_without_hsn"`
 	Classes         []taxClassResponse `json:"classes"`
 }
@@ -154,6 +157,7 @@ func (s *Server) writeTax(w http.ResponseWriter, r *http.Request, status int) {
 	out := taxSettingsResponse{
 		Profile: t.Profile, RegistrationID: t.RegistrationID, Pricing: t.Pricing, StateCode: t.StateCode,
 		NeedsHSN:        t.NeedsHSN,
+		RatesByPlace:    t.RatesByPlace,
 		Jurisdiction:    make([]jurisdictionRate, len(t.Jurisdiction)),
 		ItemsWithoutHSN: make([]itemRefResponse, len(t.ItemsWithoutHSN)),
 		Classes:         make([]taxClassResponse, len(t.Classes)),
