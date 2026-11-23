@@ -137,7 +137,14 @@
     is open, or that the day is being closed. **Left**: one that lands
     on a page out of view lands unseen (the pager says "1 new"); the
     empty board's words lag a shift opened or counted by up to 20 s (no
-    stream event says so); the expo's new orders do not land. EK-3 is mended (Task 24a, ADR-584; Task
+    stream event says so); the expo's new orders do not land. EK-9 in
+    part (Task 25f1, ADR-595): the pick is the card's edge in the ink and
+    a ring inside it, clear of its name and timer; the key caps are solid
+    at 20px; 0 picks the tenth. **Broken, for 25f2 to 25f4:** the stage
+    dropped from a waiting ticket's chip at 1366 and 1024; no order number
+    on a table's card; the chip row, the foot and the pass's dish line
+    small for two metres (at 1920 a chip row with who and when is two
+    lines); a recalled ticket New with a dish DONE. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

@@ -39,7 +39,8 @@ import {
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
-import { actionInRow, actionRow, band, chipShape, figures, frame, undoInRow } from "./card-styles";
+import { actionInRow, actionRow, band, changedRing, chipShape, figures, frame, keyCap, pickedEdge, undoInRow } from "./card-styles";
+import { slotKey } from "./keys-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 /** Where a ticket on the board stands: new, or being made. */
@@ -122,7 +123,7 @@ interface TicketCardProps {
    * only look. The same function for every card.
    */
   onLine?: ((ticket: KitchenTicketResponse, line: KitchenTicketResponse["lines"][number]) => void) | null;
-  /** Its key, 1 to 9, when the device has a keyboard and it is on the page in view (ADR-450). */
+  /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (ADR-450, EK-9). */
   slot?: number | null;
   /** Picked by the keys: Enter or Space moves it (ADR-450). */
   selected?: boolean;
@@ -184,7 +185,7 @@ export const TicketCard = memo(function TicketCard({
 
   return (
     <article
-      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(t)}, ${voided ? "voided" : state.toLowerCase()}${changed ? ", changed" : ""}${hasAllergy(t) ? ", allergy" : ""}${chip ? `, ${chip}` : ""}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // A ticket taller than its column goes on into the next (TicketFlow.tsx): each part is a card
       // of its own (its edge, rule and padding cloned), and each part after the first keeps a strip
       // at its top where "T6 · continued" is laid. The first part's band is pulled up into that strip.
@@ -194,12 +195,8 @@ export const TicketCard = memo(function TicketCard({
       className={cx(
         // Its chrome is trimmed to the pixel: two three-line tickets to a 654px column at 768 (ADR-506, ADR-585).
         frame,
-        look.card,
-        changed === "unseen" &&
-          "relative after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-4 after:ring-inset after:ring-highlight",
-        // Picked by the keys: a ring in the ink, inset a little so a CHANGED frame and the pick both show; a choice is a ring, never an outline (ADR-403).
-        selected &&
-          "relative before:pointer-events-none before:absolute before:inset-1 before:rounded-[inherit] before:ring-4 before:ring-inset before:ring-fg",
+        selected ? pickedEdge(cardTone(stage, tone) === "late") : look.card,
+        changed === "unseen" && changedRing(selected),
         // Landing, its frame is its last child, laid over it (EK-8, ADR-594).
         landing && "relative",
       )}
@@ -216,11 +213,8 @@ export const TicketCard = memo(function TicketCard({
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
           {/* Its key on a keyboard or a bump bar (ADR-450): a key cap, before the state. */}
           {slot && (
-            <span
-              aria-hidden="true"
-              className="min-w-7 shrink-0 rounded-tight px-1.5 py-px text-center text-base font-bold tabular-nums text-fg inset-ring-2 inset-ring-fg-muted"
-            >
-              {slot}
+            <span aria-hidden="true" className={keyCap}>
+              {slotKey(slot)}
             </span>
           )}
           {/* Waiting or Late, a band under 20rem says the time alone: the bar and the button say the stage (KDS-27). */}

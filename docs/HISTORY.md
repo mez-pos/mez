@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25e - A new ticket, and no shift**, 2026-11-23
+(ADR-594, EK-8 mended). A ticket new to a station's board lands: the
+mustard ring of a change not yet seen, held and faded in 3 s (opacity
+alone, so where motion is reduced too; nothing moves), once (not after
+a reload, nor a ticket back in New from the pass). Both boards' reads
+carry `shift` (`open`, `counted`, `none`), and an empty board says no
+shift is open, or that the day is being closed. Walked in a lab at
+1920 and 1366.
+
 **Phase 20 Task 25d2 - The expo's Done today**, 2026-11-23 (ADR-593,
 EK-6 mended; Task 25d done). The expo's foot opens a sheet of the
 orders served today, the newest Served first: each Served's time,

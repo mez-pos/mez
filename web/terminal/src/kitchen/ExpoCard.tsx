@@ -16,8 +16,9 @@ import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, band, chipShape, figures, frame } from "./card-styles";
+import { action, band, chipShape, figures, frame, keyCap, pickedEdge } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
+import { slotKey } from "./keys-logic";
 import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
 import { useTimerTone } from "./use-timer-tone";
 
@@ -68,7 +69,7 @@ interface ExpoCardProps {
   onServe: ((order: ExpoOrderResponse) => void) | null;
   /** A later course's name by its number, for a ticket's chip (KDS-12); null where the menu names none. The same for every card. */
   courseName: (course: number) => string | null;
-  /** Its key, 1 to 9, when the device has a keyboard and it is on the page in view (EK-6, ADR-592). */
+  /** Its slot, 1 to 10 (the tenth on 0), when the device has a keyboard and it is on the page in view (EK-6, ADR-592). */
   slot?: number | null;
   /** Picked by the keys: Enter or Space serves it. */
   selected?: boolean;
@@ -102,16 +103,10 @@ export const ExpoCard = memo(function ExpoCard({
 
   return (
     <article
-      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slot}` : ""}${selected ? ", picked" : ""}`}
+      aria-label={`${whereText(lead)}, ${up.toLowerCase()}${time === "late" ? ", late" : ""}${o.tickets.some(hasAllergy) ? ", allergy" : ""}${laters.map((c) => `, ${c}`).join("")}${slot ? `, key ${slotKey(slot)}` : ""}${selected ? ", picked" : ""}`}
       // As a station's card: each part after the first, past a column's foot, keeps a strip for "T6 · continued".
-      // Picked by the keys: a ring in the ink inset a little, as a station's card is picked; a choice is a ring,
-      // never an outline, which is focus's (ADR-403).
-      className={cx(
-        frame,
-        look.card,
-        selected &&
-          "relative before:pointer-events-none before:absolute before:inset-1 before:rounded-[inherit] before:ring-4 before:ring-inset before:ring-fg",
-      )}
+      // Picked by the keys: its edge in the ink and a ring inside it, as a station's card is picked (EK-9).
+      className={cx(frame, selected ? pickedEdge(tone === "late") : look.card)}
     >
       {/* Trimmed as a station's card is, and its sender dropped on a narrow band (KDS-27, ADR-506; ADR-585). */}
       <header className={cx(band, "pb-1.5", look.band)}>
@@ -123,11 +118,8 @@ export const ExpoCard = memo(function ExpoCard({
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
           {/* Its key on a keyboard or a bump bar, a key cap before the chip, as a station's card has it (ADR-450). */}
           {slot && (
-            <span
-              aria-hidden="true"
-              className="min-w-7 shrink-0 rounded-tight px-1.5 py-px text-center text-base font-bold tabular-nums text-fg inset-ring-2 inset-ring-fg-muted"
-            >
-              {slot}
+            <span aria-hidden="true" className={keyCap}>
+              {slotKey(slot)}
             </span>
           )}
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>

@@ -19,6 +19,34 @@ export const band = "@container -mx-2 -mt-10 break-inside-avoid px-2 pt-0.5";
 // in 219), where at the face's own spacing the timer wrapped under.
 export const figures = "text-display font-bold leading-none tracking-[-0.04em] tabular-nums";
 
+// A card picked by the keys (ADR-450; EK-9, ADR-595): its edge and its top rule in the ink, and a 3px ink ring inside
+// the edge, a pseudo-element laid over the card. All of it is outside what the card says: the band starts 2px under the
+// rule, and the ring that sat 4px in crossed the tops of the name's figures and the timer. A choice is a ring, never an
+// outline, which is focus's (ADR-403). Late keeps its 2px edge, in the ink: the band, the chip and the timer still say
+// the tone while it is picked. A change not yet seen draws its mustard ring inside this one (`changedRing`).
+export function pickedEdge(late: boolean): string {
+  return cx(
+    late && "border-2 border-t-4",
+    "relative border-fg before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-3 before:ring-inset before:ring-fg",
+  );
+}
+
+// A change not yet seen (ADR-446): a 4px mustard ring inside the card's edge, laid over it as a pseudo-element. On a
+// picked card it is 2px, set 3px in, inside the pick's ink ring, so the two show at once and neither crosses the
+// name's figures, whose tops are 5 or 6px under the band's top (EK-9, ADR-595).
+export function changedRing(picked: boolean): string {
+  return cx(
+    "relative after:pointer-events-none after:absolute after:rounded-[inherit] after:ring-inset after:ring-highlight",
+    picked ? "after:inset-[3px] after:ring-2" : "after:inset-0 after:ring-4",
+  );
+}
+
+// A card's key on a keyboard or a bump bar (ADR-450, EK-9): a solid cap in the ink, its digit at 20px, read at two
+// metres where a 15px digit in an outline was not. Set on the chip row's own line height, so the row and the card are
+// no taller for it (ADR-506).
+export const keyCap =
+  "min-w-8 shrink-0 rounded-tight bg-fg px-1.5 py-px text-center text-xl leading-[calc(var(--text-base)*1.25)] font-bold tabular-nums text-canvas";
+
 // A chip's shape: 15px, bold, in capitals, on one line. An outlined chip draws its line inside its
 // box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds.
 export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px text-base font-bold uppercase";

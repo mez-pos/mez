@@ -185,10 +185,18 @@ are dropped, and a Waiting or Late chip says WAITING or LATE alone, the
 bar and the button (Start or Ready) saying the stage (ADR-506). The card
 pads 8px at its sides and 6 at its foot, not a card's 16, and its band 2
 above the name; its button is the kitchen's 48px tap, 4px under the
-dishes; an outlined chip (Late, a course, CHANGED once seen, a key's cap)
-draws its line inside its box (`inset-ring`), so the chip row is one
-height whatever it holds: its height budget (ADR-506, ADR-585). A ticket picked by the keys takes a 4px `fg` ring inset 4px,
-and a change not yet seen a 4px mustard ring inside the edge, so the two
+dishes; an outlined chip (Late, a course, CHANGED once seen) draws its
+line inside its box (`inset-ring`), so the chip row is one height
+whatever it holds: its height budget (ADR-506, ADR-585). A key's cap is
+solid `fg` with its digit in `canvas` at `text-xl`, set on the chip
+row's line height, so it reads at two metres and the row is no taller
+(EK-9, ADR-595). A ticket picked by the keys takes its edge and its top
+rule in `fg` (Late's 2px edge keeps its width) and a 3px `fg` ring inside
+the edge, all of it outside the band's words: the band starts 2px under
+the rule, and a ring set 4px in crossed the name's and the timer's tops
+(EK-9, ADR-595); the band, the chip and the timer say the tone while it
+is picked. A change not yet seen takes a 4px mustard ring inside the
+edge; on a picked card a 2px one 3px in, inside the pick's, so the two
 show at once. On a station's board, a ticket that lands, as it comes
 and once, takes that mustard ring too, held for a second and a half and
 faded out by the third (`animate-land`, opacity alone, so it shows where

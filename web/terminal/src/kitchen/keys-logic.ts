@@ -1,6 +1,7 @@
 // The kitchen's keys (Phase 19 Task 14a2, ADR-450): a keyboard or a bump bar,
-// which is a keyboard, moves the board without a wet hand on the glass. 1 to 9
-// pick the ticket in that slot on the page in view; the arrows step through
+// which is a keyboard, moves the board without a wet hand on the glass. 1 to 9,
+// and 0 for the tenth (a bump bar's 0 key, EK-9), pick the ticket in that slot
+// on the page in view; the arrows step through
 // the tickets in the board's order; Enter or Space does what the picked
 // ticket's button does (Start, or Ready), and with none picked the first in
 // view does, so a bump bar's one Bump key works (KDS-31); Backspace brings
@@ -13,7 +14,7 @@ export type KeyMove = { kind: "select"; id: string } | { kind: "act"; id: string
 export interface KeyBoard {
   /** The tickets to make, in the board's order. */
   readonly order: readonly string[];
-  /** The first nine on the page in view, slot 1 first. */
+  /** The first ten on the page in view, slot 1 first; the tenth is 0's. */
   readonly slots: readonly string[];
   /** The ticket picked, if any and still on the board. */
   readonly selected: string | null;
@@ -27,12 +28,24 @@ export interface KeyBoard {
   readonly lost?: boolean;
 }
 
-/** How many slots the keys have: 1 to 9. */
-export const SLOTS = 9;
+/** How many slots the keys have: 1 to 9, and 0 for the tenth, as a keyboard's top row and a bump bar have them (EK-9). */
+export const SLOTS = 10;
+
+/** The key that picks a slot, 1 to 10: "1" to "9", and "0" for the tenth. What its card's key cap says; a slot past the tenth has none. */
+export function slotKey(slot: number): string {
+  return slot >= 1 && slot <= SLOTS ? String(slot % 10) : "";
+}
+
+/** The slot a digit key picks, 1 to 10; null for any other key. */
+export function keySlot(key: string): number | null {
+  if (!/^[0-9]$/.test(key)) return null;
+  return key === "0" ? 10 : Number(key);
+}
 
 export function keyMove(key: string, b: KeyBoard): KeyMove | null {
-  if (/^[1-9]$/.test(key)) {
-    const id = b.slots[Number(key) - 1];
+  const slot = keySlot(key);
+  if (slot !== null) {
+    const id = b.slots[slot - 1];
     return id ? { kind: "select", id } : null;
   }
   const picked = b.selected !== null && b.order.includes(b.selected) ? b.selected : null;
@@ -100,7 +113,7 @@ export function boardTakes(key: string, focus: KeyFocus, picked: boolean, mods: 
 
 /** Whether a key is one of the board's: the first such key shows the slots (ADR-450). */
 export function boardKey(key: string): boolean {
-  return /^[1-9]$/.test(key) || ["Enter", " ", "Backspace", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(key);
+  return keySlot(key) !== null || ["Enter", " ", "Backspace", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(key);
 }
 
 /** Where a device keeps that it has a keyboard: a bump bar's display shows its slots from the start. */

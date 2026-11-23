@@ -427,7 +427,7 @@ computer or tablet that shows the board. Nothing needs setting up in mez.
 
 | Key | What it does |
 |---|---|
-| 1 to 9 | Picks the ticket with that number. The numbers show on the tickets once a key has been pressed, and stay on that display. |
+| 1 to 9, and 0 | Picks the ticket with that number; 0 picks the tenth. The numbers show on the tickets once a key has been pressed, and stay on that display. A ticket past the tenth is reached with the arrows. |
 | Enter or Space | Does what the picked ticket's button says: Start, or Ready. With no ticket picked, the first ticket on the screen (the oldest, on the first page). |
 | The arrows | Step to the next ticket, or the one before. |
 | Backspace | Brings back the last ticket sent to the pass. |
@@ -438,7 +438,7 @@ the board. A dish is marked done with a tap, not a key. A ticket picked
 and then readied on another display is let go: Enter then does nothing
 until another ticket is picked, or Escape is pressed. The expo's board
 (a station set up as the expo) takes the same keys for its orders: 1 to
-9 pick one, Enter serves what of it is on the pass (with none picked,
+9, and 0, pick one, Enter serves what of it is on the pass (with none picked,
 the first order with food on the pass), and Backspace undoes the last
 Served while its message shows. If the bump bar's
 keys can be set, set its Bump key to Enter and its Recall key to

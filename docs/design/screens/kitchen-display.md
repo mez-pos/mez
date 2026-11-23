@@ -266,9 +266,9 @@ Undo" (or "#0033: Bar served · Undo") for 5 s. It chimes when something reaches
 late reminder by the expo's minutes. It listens to the whole venue. A
 ticket of a later course says it beside its station as the station's card
 does (DESSERT), a later send to the station ADD-ON (EK-6, ADR-592). **Its
-keys** (Task 25d1, ADR-592) are a station's turned to the expo: 1 to 9 pick
-an order on the page in view, a key cap before its chip and a ring in the
-ink when picked; the arrows step; Enter or Space serves the picked order,
+keys** (Task 25d1, ADR-592) are a station's turned to the expo: 1 to 9,
+and 0 for the tenth, pick an order on the page in view, a key cap before
+its chip and its edge in the ink when picked (ADR-595); the arrows step; Enter or Space serves the picked order,
 and with none picked the first in view with something on the pass, so a
 bump bar's Bump runs the oldest food up; Backspace is the last Served's
 Undo while it is offered, and nothing after (a served order went to the
@@ -354,7 +354,7 @@ in it moves, and the board's keys sleep while it is open.
 | Served (the Expo board) | `.../orders/{id}/served` naming the tickets on the pass (ADR-452, ADR-454) | `ticket.served` | They leave every pass; the card goes when nothing of it is left in the kitchen; "#0033 served · Undo" for 5 s, and Undo is `.../unserved` naming them |
 | Tap a changed card, or its CHANGED | Keeps the change as seen on the device | | The frame goes and CHANGED stays, quiet (ADR-446) |
 | Recall (the rail, or a ticket on the strip) | One tap (ADR-450, in place of KDS-15's second): `.../recall` | `ticket.recalled` | The ticket is back on the board, New, in its place by age, with Undo beside its Start for 5 s; when its place is on a page not in view, "T6 back on the board, page 1 · Undo" in the toast (ADR-587) |
-| 1 to 9 | Picks the ticket in that slot on the page in view | | A ring in the ink inside its edge (ADR-450) |
+| 1 to 9, and 0 | Picks the ticket in that slot on the page in view, 0 the tenth (EK-9) | | Its edge and top rule in the ink and a 3px ring inside, clear of its name and timer (ADR-450, ADR-595) |
 | Arrows | Pick the next or the previous ticket in the board's order, turning the page to it | | |
 | Enter or Space | Moves the picked ticket as its button would: Start, or Ready | as Start or Ready | As the button's, with its Undo |
 | Served (the rail, or beside a ticket on the strip; only where the venue has no expo station, ADR-580) | One tap: `.../served`, the one ticket | `ticket.served` | Off every pass; "Counter · #0010 served · Undo" for 5 s, the Undo `.../unserved` |
@@ -373,7 +373,9 @@ One move at a time: while one is on its way every button waits, and its own
 says "Starting", "Marking" or "Recalling". **The keys** (Task 14a2,
 ADR-450): a keyboard or a bump bar, which is one, moves the board without a
 hand on the glass. The first of its keys shows each ticket's slot, a key cap
-1 to 9 before its state on the page in view, and the device keeps that it
+1 to 9, and 0 for the tenth (a bump bar's 0 key), before its state on the
+page in view, solid in the ink at 20px so it reads at two metres (EK-9,
+ADR-595); a ticket past the tenth is reached by the arrows. The device keeps that it
 has a keyboard (`mez.kitchen.keyboard`), so a bump bar's display shows its
 slots from the start. The keys move whole tickets; a dish is done by a tap
 (ADR-449). Enter and Space on a ticket's own button (the focus a tap

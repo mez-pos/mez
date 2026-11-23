@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardKey, boardTakes, keyMove, readKeyboard, writeKeyboard, type KeyBoard, type KeyFocus } from "./keys-logic";
+import { boardKey, boardTakes, keyMove, keySlot, readKeyboard, SLOTS, slotKey, writeKeyboard, type KeyBoard, type KeyFocus } from "./keys-logic";
 
 const board = (extra: Partial<KeyBoard> = {}): KeyBoard => ({
   order: ["a", "b", "c", "d"],
@@ -14,7 +14,20 @@ describe("the kitchen's keys (ADR-450)", () => {
     expect(keyMove("1", board())).toEqual({ kind: "select", id: "a" });
     expect(keyMove("3", board())).toEqual({ kind: "select", id: "c" });
     expect(keyMove("4", board())).toBeNull(); // d is on the next page
-    expect(keyMove("0", board())).toBeNull();
+    expect(keyMove("0", board())).toBeNull(); // no tenth on this page
+  });
+
+  it("picks the tenth with 0, as a bump bar's 0 key and a keyboard's top row have it, and the arrows beyond (EK-9)", () => {
+    const ten = Array.from({ length: 12 }, (_, i) => `t${i + 1}`);
+    const full = board({ order: ten, slots: ten.slice(0, SLOTS) });
+    expect(SLOTS).toBe(10);
+    expect(keyMove("9", full)).toEqual({ kind: "select", id: "t9" });
+    expect(keyMove("0", full)).toEqual({ kind: "select", id: "t10" });
+    // The eleventh has no key of its own: the arrows reach it.
+    expect(keyMove("ArrowDown", board({ ...full, selected: "t10" }))).toEqual({ kind: "select", id: "t11" });
+    // Each slot's cap says the key that picks it, and back again.
+    expect([1, 9, 10, 11, 0].map(slotKey)).toEqual(["1", "9", "0", "", ""]);
+    expect(["1", "9", "0", "a", "10"].map(keySlot)).toEqual([1, 9, 10, null, null]);
   });
 
   it("moves the picked ticket on Enter or Space", () => {
@@ -83,13 +96,17 @@ describe("the kitchen's keys (ADR-450)", () => {
     expect(boardTakes("Enter", body, true, { modifier: false, repeat: true })).toBe(false);
     expect(boardTakes("Backspace", body, false, { modifier: false, repeat: true })).toBe(false);
     expect(boardTakes("ArrowDown", body, true, { modifier: false, repeat: true })).toBe(true);
-    // A chord is not the board's.
+    // A chord is not the board's: Ctrl+0 is the browser's own zoom.
     expect(boardTakes("1", body, false, { modifier: true, repeat: false })).toBe(false);
+    expect(boardTakes("0", body, false, { modifier: true, repeat: false })).toBe(false);
+    // 0 is the board's, but not in a field.
+    expect(boardTakes("0", body, false, { modifier: false, repeat: false })).toBe(true);
+    expect(boardTakes("0", { field: true, button: false, onTicket: false }, false, { modifier: false, repeat: false })).toBe(false);
   });
 
   it("knows its own keys", () => {
-    for (const k of ["1", "9", "Enter", " ", "Backspace", "Escape", "ArrowUp"]) expect(boardKey(k), k).toBe(true);
-    for (const k of ["0", "a", "Tab", "Shift"]) expect(boardKey(k), k).toBe(false);
+    for (const k of ["1", "9", "0", "Enter", " ", "Backspace", "Escape", "ArrowUp"]) expect(boardKey(k), k).toBe(true);
+    for (const k of ["a", "Tab", "Shift", "-"]) expect(boardKey(k), k).toBe(false);
   });
 
   it("keeps on the device that it has a keyboard", () => {

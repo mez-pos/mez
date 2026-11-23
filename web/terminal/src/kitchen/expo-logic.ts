@@ -12,7 +12,7 @@ import { timerTone, type KitchenTiming, type TimerTone } from "./kitchen-logic";
 export interface ExpoKeys {
   /** The orders, in the board's order. */
   readonly order: readonly string[];
-  /** The first nine on the page in view, slot 1 first. */
+  /** The first ten on the page in view, slot 1 first; the tenth is 0's. */
   readonly slots: readonly string[];
   /** The order picked, if any and still on the board. */
   readonly selected: string | null;
@@ -26,7 +26,7 @@ export interface ExpoKeys {
 
 /**
  * What a key asks of the expo's board (EK-6, ADR-592): a station's keys
- * (keyMove, ADR-450), turned to the expo's one move. 1 to 9 pick an order on
+ * (keyMove, ADR-450), turned to the expo's one move. 1 to 9, and 0, pick an order on
  * the page in view, the arrows step, Escape lets go; Enter or Space serves
  * the picked order, and with none picked the first in view with something
  * on the pass, the board's first with something on it where the page has

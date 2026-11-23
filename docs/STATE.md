@@ -63,24 +63,24 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25e - A new ticket, and no shift**, 2026-11-23
-(ADR-594, EK-8 mended). A ticket new to a station's board lands: the
-mustard ring of a change not yet seen, held and faded in 3 s (opacity
-alone, so where motion is reduced too; nothing moves), once (not after
-a reload, nor a ticket back in New from the pass). Both boards' reads
-carry `shift` (`open`, `counted`, `none`), and an empty board says no
-shift is open, or that the day is being closed. Walked in a lab at
-1920 and 1366. Before it, **Task 25d2**, the expo's Done today
-(ADR-593), now in `HISTORY.md`.
+**Phase 20 Task 25f1 - The pick and the keys' numbers**, 2026-11-23
+(ADR-595, EK-9 in part). Task 25f is split in four. A picked card's
+edge and top rule are the ink with a 3px ink ring inside, clear of its
+name and timer (a change not yet seen keeps a mustard ring inside it);
+the key caps are solid ink at 20px on the row's own height; 0 picks the
+tenth. Both boards. Walked by key at 1024, 1366 and 1920. Before it,
+**Task 25e**, a ticket seen to land and the empty board's words
+(ADR-594), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25f1 - The kitchen's small ones: the pick and the
-keys' numbers (EK-9)**: the pick ring clear of the card's number and its
-timer; the key caps readable at two metres; a tenth slot on 0, the
-arrows beyond. Walked by key at 1024, 1366 and 1920. Task 25f is split
-in four (the card's words in 25f2, the recall in 25f3, Done today in
-25f4). **Two tasks
+**Phase 20 Task 25f2 - The kitchen's small ones: the card's words at
+two metres (EK-9)**: the stage kept on a waiting ticket at 1366 and
+1024; a table's card with its order number, as its paper has; the chip
+row, the foot and the pass's dish line read at two metres; two
+three-line tickets still to a column at 768. Walked at 1024, 1366 and
+1920. At 1920 a card's chip row with who and when is already two lines
+(ADR-595). **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

@@ -153,6 +153,9 @@ describe("the expo's keys (EK-6, ADR-592)", () => {
   it("picks by slot, steps by arrow and lets go, as a station's board does", () => {
     expect(expoKeyMove("2", keys())).toEqual({ kind: "select", id: "B" });
     expect(expoKeyMove("4", keys())).toBeNull(); // no fourth slot on the page
+    expect(expoKeyMove("0", keys())).toBeNull(); // nor a tenth
+    const ten = Array.from({ length: 11 }, (_, i) => `O${i + 1}`);
+    expect(expoKeyMove("0", keys({ order: ten, slots: ten.slice(0, 10) }))).toEqual({ kind: "select", id: "O10" });
     expect(expoKeyMove("ArrowDown", keys())).toEqual({ kind: "select", id: "A" });
     expect(expoKeyMove("ArrowRight", keys({ selected: "C" }))).toEqual({ kind: "select", id: "D" });
     expect(expoKeyMove("Escape", keys({ selected: "C" }))).toEqual({ kind: "clear" });

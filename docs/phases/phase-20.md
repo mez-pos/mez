@@ -851,10 +851,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     (the order's replay, with its tests) and Done today (25d2 found two)
     are each their own, and the card's words are held to the column's
     height budget (ADR-506, ADR-585).
-    - [ ] **25f1 - The pick and the keys' numbers.** The pick ring clear of
+    - [x] **25f1 - The pick and the keys' numbers.** The pick ring clear of
       the card's number and its timer; the key caps readable at two metres;
       a tenth slot on 0 (a bump bar's 0 key), the arrows beyond. Walked by
       key at 1024, 1366 and 1920.
+      Done 2026-11-23 (ADR-595): `pickedEdge`, `changedRing`, `keyCap`,
+      `SLOTS = 10`. In a lab: the pick clear of "T1" and its timer, the
+      card and its chip row no taller (181.75 and 20.75 at 1366); 0 the
+      tenth at 1366 and 1920, nothing at 1024 (nine to a page); a Late
+      card's 2px edge in the ink; the expo's tenth on 0.
     - [ ] **25f2 - The card's words at two metres.** The stage kept on a
       waiting ticket at 1366 and 1024; a table's card with its order
       number, as its paper has; the chip row, the foot and the pass's dish

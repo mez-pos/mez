@@ -424,7 +424,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
 
   const beyond = making.filter((t) => (paging.pageOf.get(ticketId(t)) ?? 0) > shown);
 
-  // The keys (ADR-450): a keyboard or a bump bar picks a ticket by its slot, 1 to 9 on the page in view, or
+  // The keys (ADR-450): a keyboard or a bump bar picks a ticket by its slot, 1 to 9 and 0 on the page in view, or
   // steps to it, and moves it as its button would. The slots show once a key has been pressed, and stay on
   // a device that has a keyboard.
   const [keyboard, setKeyboard] = useState(() => readKeyboard(browserStorage("local")));

@@ -174,7 +174,7 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
 
   const beyond = leads.filter((t) => (paging.pageOf.get(orderKey(t)) ?? 0) > shown);
 
-  // The keys (EK-6, ADR-592), a station's (ADR-450) turned to the expo: 1 to 9 pick an order on the page in
+  // The keys (EK-6, ADR-592), a station's (ADR-450) turned to the expo: 1 to 9, and 0, pick an order on the page in
   // view, the arrows step, Enter serves, Backspace is the last Served's Undo, Escape lets go. The slots show
   // once a key has been pressed, and stay on a device that has a keyboard.
   const [keyboard, setKeyboard] = useState(() => readKeyboard(browserStorage("local")));
