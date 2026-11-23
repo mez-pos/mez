@@ -38,21 +38,30 @@ interface DoneDrawerProps {
 }
 
 export function DoneDrawer({ open, onClose, station, busy, disabled, onRecall }: DoneDrawerProps) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Done today">
+      {/* Drawn only while the sheet is open, so its read goes when it closes: opened again, it reads the day as
+          it is and says so, never showing first a row recalled since (EK-9, ADR-598; the expo's, ADR-593). */}
+      <DoneList station={station} busy={busy} disabled={disabled} onRecall={onRecall} />
+    </Sheet>
+  );
+}
+
+/** The station's tickets off the pass today, read while the sheet is open. */
+function DoneList({ station, busy, disabled, onRecall }: Omit<DoneDrawerProps, "open" | "onClose">) {
   const store = useAuthStore();
   const queryClient = useQueryClient();
   const key = doneKey(station);
-  // Read while it is open, again on the station's events (a recall from it, a ticket served elsewhere), and every 20 seconds.
+  // Read again on the station's events (a recall from it, a ticket served elsewhere), and every 20 seconds.
   const done = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => store.api.get<KitchenDoneResponse>(`/api/v1/kitchen/${encodeURIComponent(station)}/done`, { signal }),
-    enabled: open,
     staleTime: 0,
-    // Not kept once closed: opened again, it shows the day as it is, never a row recalled since.
     gcTime: 0,
-    refetchInterval: open ? 20_000 : false,
+    refetchInterval: 20_000,
   });
   useRealtimeNotices((notice) => {
-    if (open && (notice.kind === "event" || notice.kind === "resync")) void queryClient.invalidateQueries({ queryKey: key });
+    if (notice.kind === "event" || notice.kind === "resync") void queryClient.invalidateQueries({ queryKey: key });
   });
   const tickets = useMemo(() => done.data?.tickets ?? [], [done.data]);
   const serves = tickets.some((t) => t.served_at);
@@ -65,7 +74,7 @@ export function DoneDrawer({ open, onClose, station, busy, disabled, onRecall }:
   }, [ids]);
 
   return (
-    <Sheet open={open} onClose={onClose} title="Done today">
+    <>
       {done.isPending && (
         <p role="status" className="text-lg text-fg-3">
           Reading the day
@@ -121,6 +130,6 @@ export function DoneDrawer({ open, onClose, station, busy, disabled, onRecall }:
         </ul>
       )}
       {done.data?.more && <p className="mt-3 text-base text-fg-3">The drawer holds the newest hundred; earlier ones are in the day&apos;s orders.</p>}
-    </Sheet>
+    </>
   );
 }

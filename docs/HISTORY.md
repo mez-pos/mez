@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25f3 - A recalled ticket as new**, 2026-11-23
+(ADR-597, EK-9 in part). `ticket.recalled` takes `remake`: the
+kitchen's Recall (the pass's, Done today's, Backspace) clears the
+ticket's dishes, so it comes back New with nothing DONE; a Ready's
+Undo is its own move (`.../unready`), back as it was. Projection
+version 14 (each order folded once more on the upgrade). Walked at the
+1920 kitchen display.
+
 **Phase 20 Task 25f2 - The card's words at two metres**, 2026-11-23
 (ADR-596, EK-9 in part). A waiting chip keeps its stage (WAITING · NEW;
 the time alone beside another chip, or a key's cap at 1366), the

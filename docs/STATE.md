@@ -63,23 +63,22 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25f3 - A recalled ticket as new**, 2026-11-23
-(ADR-597, EK-9 in part). `ticket.recalled` takes `remake`: the
-kitchen's Recall (the pass's, Done today's, Backspace) clears the
-ticket's dishes, so it comes back New with nothing DONE; a Ready's
-Undo is its own move (`.../unready`), back as it was. Projection
-version 14 (each order folded once more on the upgrade). Walked at the
-1920 kitchen display. Before it, **Task 25f2**, the card's words at two
-metres (ADR-596), now in `HISTORY.md`.
+**Phase 20 Task 25f4 - Done today, closed and opened again**,
+2026-11-23 (ADR-598, EK-9 mended; Tasks 25f and 25 done). Done today
+(and Coming next's count) opened by a tap lets go of the focus first,
+so closed, Enter is the board's, not the sheet again; opened by a key,
+the focus comes back. A station's Done today reads the day each time
+it opens, as the expo's. Walked by key and tap at 1366, both boards.
+Before it, **Task 25f3**, a recalled ticket made again (ADR-597), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25f4 - The kitchen's small ones: Done today, closed
-and opened again (EK-9)**: Enter after either board's Done today closes
-is the board's, not the drawer opened again (a bump bar's Bump); a
-station's Done today, opened again, reads the day before it shows it,
-as the expo's does (ADR-593). Walked by key. The last of Task 25.
-**Two tasks
+**Phase 20 Task 26 - The guest: search, the cart's total, a stale
+"closed" (EG-1, EG-3, EG-4)**: search looks at the whole menu or says
+"in this category"; the cart shows tax and what will be owed when tax
+is added on top; the menu learns that ordering has opened without a
+reload. Inside the 60 KB budget. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

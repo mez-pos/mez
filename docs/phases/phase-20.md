@@ -747,7 +747,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     in the same row; a recall to a page not in view, and Served, keep the
     toast (`offers` in `KitchenBoard.tsx`, `withOffer` in `undo-logic.ts`).
     Walked with taps and keys at 1366 and 1024.
-- [ ] **Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17).** The
+- [x] **Task 25 - The kitchen's small ones (EK-5 to EK-9, EC-17).** The
   course's name on paper; a table move flagged CHANGED at once and printed
   as a slip; a late mark on a ticket printed after an outage and REPEAT on
   one printed twice; the expo's keys.
@@ -841,7 +841,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     frame full to 1.2 s and gone by 3.4 s, the card unmoved; no landing on
     a reload or a recall; "No shift is open..." at 1920 and 1366, and "The
     day is being closed..." on a station's board and the expo's.
-  - [ ] **25f - The board's small ones (EK-9).** The pick ring clear of the
+  - [x] **25f - The board's small ones (EK-9).** The pick ring clear of the
     number and the timer; a bump bar's slot numbers readable and past 9;
     the stage chip kept on a waiting ticket at 1366 and 1024; the chip row,
     the foot and the pass's dish line read at two metres; a recalled
@@ -877,11 +877,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `UndoReady` (`.../unready`), projection version 14. In a lab: a
       Ready undone came back PREPARING with its idli DONE; recalled from
       the pass, NEW with no dish DONE.
-    - [ ] **25f4 - Done today, closed and opened again.** Enter after
+    - [x] **25f4 - Done today, closed and opened again.** Enter after
       either board's Done today closes is the board's, not the drawer
       opened again (a bump bar's Bump); a station's Done today, opened
       again, reads the day before it shows it, as the expo's does
       (ADR-593). Walked by key.
+      Done 2026-11-23 (ADR-598): `clickedByPointer` on Done today's and
+      Coming next's openers, `DoneList` inside the sheet. In a lab at
+      1366: tapped open and shut, Enter readied T2 (the expo's, served
+      T1) and the drawer stayed shut; key-opened, Escape put the focus
+      back on Done today; opened again, "Reading the day" first.
 
 ### The guest
 

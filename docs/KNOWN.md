@@ -127,11 +127,9 @@
     Served's time, stations and dishes, and what is still on the board.
     **Left**: past a hundred orders a day it keeps those whose food went
     on the pass last; a ticket that left the pass unserved is in its
-    station's drawer alone. Closing either board's Done today puts the
-    focus back on its button, so a bump bar's Enter opens it again until
-    the glass is touched (seen in 25d2's walk). A station's Done today,
-    opened again, shows its last list until its read lands (the expo's
-    reads afresh, ADR-593). EK-8 is mended (Task 25e, ADR-594): a
+    station's drawer alone. Done today closed after a tap gives the focus
+    to the page, so a bump bar's Enter is the board's, and a station's
+    reads the day afresh when opened again (Task 25f4, ADR-598). EK-8 is mended (Task 25e, ADR-594): a
     ticket new to a station's board lands, a mustard frame that fades in
     3 s, where motion is reduced too, once; an empty board says no shift
     is open, or that the day is being closed. **Left**: one that lands
@@ -149,7 +147,7 @@
     (ADR-597): a ticket recalled is made again, its dishes to make; a
     Ready's Undo keeps them. **Left**: a ticket bumped by mistake and
     recalled after its Undo has gone loses its dishes' marks, to tap
-    again. **Broken, for 25f4:** the two Done today items above. EK-3 is mended (Task 24a, ADR-584; Task
+    again. EK-9 is mended (Task 25f4, ADR-598): Task 25 is done. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

@@ -111,6 +111,19 @@ export function boardTakes(key: string, focus: KeyFocus, picked: boolean, mods: 
   return true;
 }
 
+/**
+ * Whether a click on a button that opens a sheet over the board came from a pointer, a mouse, a finger or a pen (EK-9,
+ * ADR-598). Then the button lets the focus go before the sheet opens: the sheet gives the focus back on closing to
+ * what had it, the board leaves Enter on a focused button to that button, and a bump bar's Enter would open the sheet
+ * again. A key's click, or a screen reader's activation, has no pointer type, and keeps the focus to come back to.
+ * Where the browser does not say the pointer's type (Safari), the click's count does.
+ */
+export function clickedByPointer(e: { readonly detail: number; readonly nativeEvent: Event }): boolean {
+  const pointerType: unknown = (e.nativeEvent as Event & { pointerType?: unknown }).pointerType;
+  if (typeof pointerType === "string") return pointerType !== "";
+  return e.detail > 0;
+}
+
 /** Whether a key is one of the board's: the first such key shows the slots (ADR-450). */
 export function boardKey(key: string): boolean {
   return keySlot(key) !== null || ["Enter", " ", "Backspace", "Escape", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(key);

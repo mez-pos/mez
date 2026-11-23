@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { boardKey, boardTakes, keyMove, keySlot, readKeyboard, SLOTS, slotKey, writeKeyboard, type KeyBoard, type KeyFocus } from "./keys-logic";
+import {
+  boardKey,
+  boardTakes,
+  clickedByPointer,
+  keyMove,
+  keySlot,
+  readKeyboard,
+  SLOTS,
+  slotKey,
+  writeKeyboard,
+  type KeyBoard,
+  type KeyFocus,
+} from "./keys-logic";
 
 const board = (extra: Partial<KeyBoard> = {}): KeyBoard => ({
   order: ["a", "b", "c", "d"],
@@ -102,6 +114,22 @@ describe("the kitchen's keys (ADR-450)", () => {
     // 0 is the board's, but not in a field.
     expect(boardTakes("0", body, false, { modifier: false, repeat: false })).toBe(true);
     expect(boardTakes("0", { field: true, button: false, onTicket: false }, false, { modifier: false, repeat: false })).toBe(false);
+  });
+
+  it("tells a pointer's click from a key's or a screen reader's, so a sheet opened by a tap gives the focus back to the page (EK-9)", () => {
+    const click = (detail: number, pointerType?: string) => ({
+      detail,
+      nativeEvent: pointerType === undefined ? new Event("click") : Object.assign(new Event("click"), { pointerType }),
+    });
+    expect(clickedByPointer(click(1, "touch"))).toBe(true);
+    expect(clickedByPointer(click(1, "mouse"))).toBe(true);
+    expect(clickedByPointer(click(1, "pen"))).toBe(true);
+    // Enter or Space on the button, or a screen reader's activation, whatever its count says.
+    expect(clickedByPointer(click(0, ""))).toBe(false);
+    expect(clickedByPointer(click(1, ""))).toBe(false);
+    // Where the browser says no pointer's type: the click's count.
+    expect(clickedByPointer(click(1))).toBe(true);
+    expect(clickedByPointer(click(0))).toBe(false);
   });
 
   it("knows its own keys", () => {

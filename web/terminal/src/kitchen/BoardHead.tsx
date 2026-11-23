@@ -20,6 +20,7 @@ import { Logo } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { clockText } from "../../../shared/venue-text";
+import { clickedByPointer } from "./keys-logic";
 import type { AllDay, ComingRow } from "./kitchen-logic";
 
 interface BoardHeaderProps {
@@ -56,7 +57,12 @@ export function BoardHeader({ stationName, now, counts, sound, stale, coming = n
         // Words and a count, no glyph: at 1024 the 26px are All day's first dish, whole.
         <button
           type="button"
-          onClick={coming.onOpen}
+          onClick={(e) => {
+            // Opened by a tap, its sheet gives the focus back to the page, so a bump bar's Enter after is the
+            // board's, not the sheet again (EK-9, ADR-598).
+            if (clickedByPointer(e)) e.currentTarget.blur();
+            coming.onOpen();
+          }}
           aria-haspopup="dialog"
           aria-label={`Coming next, ${coming.count} ${coming.count === 1 ? "course" : "courses"}`}
           className={cx(

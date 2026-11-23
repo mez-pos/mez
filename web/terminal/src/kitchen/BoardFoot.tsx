@@ -24,6 +24,7 @@ import { cx } from "../../../shared/ui/cx";
 import { focusButton } from "../../../shared/ui/focus";
 import { Switch } from "../../../shared/ui/Switch";
 import type { BoardPrefs } from "./board-prefs";
+import { clickedByPointer } from "./keys-logic";
 
 /** Who is at the board, on a terminal they signed in on (ADR-179). */
 export interface SignedIn {
@@ -85,7 +86,17 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
         {armed ? "Tap again to change station" : "Change station"}
       </button>
       {onDone && (
-        <button type="button" onClick={onDone} className={plain}>
+        <button
+          type="button"
+          onClick={(e) => {
+            // Opened by a tap, the drawer gives the focus back to the page when it closes, not to this button:
+            // a bump bar's Enter then is the board's Bump, not the drawer opened again (EK-9, ADR-598). Opened by
+            // a key or a screen reader, the focus comes back here.
+            if (clickedByPointer(e)) e.currentTarget.blur();
+            onDone();
+          }}
+          className={plain}
+        >
           <HistoryIcon aria-hidden="true" size={19} />
           Done today
         </button>
