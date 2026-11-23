@@ -12,6 +12,7 @@ import { cx } from "../../shared/ui/cx";
 import { BackButton } from "./BackButton";
 import type { BillRow } from "./bill-logic";
 import { tableLabel } from "./Landing";
+import { sellerContact } from "../../shared/seller-contact";
 import { declarationOf, invoiceTitle } from "../../shared/tax-words";
 import { inSentence, issuedText, paidRows, problemWords, receiptProblem, receiptRows, registrationName, type ReceiptProblem } from "./receipt-logic";
 import { useReceipt, useReceiptByLink } from "./use-receipt";
@@ -106,6 +107,12 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
       <section aria-label={document} className="mt-4 rounded-card border border-line bg-raised p-4 text-center shadow-card">
         <h2 className="text-xl font-title">{seller.name}</h2>
         {seller.legal_name && seller.legal_name !== seller.name && <p className="text-sm text-fg-2">{seller.legal_name}</p>}
+        {/* Where the venue is and how it is reached, as the invoice carried them (Phase 20 Task 28a). */}
+        {sellerContact(seller).map((line, i) => (
+          <p key={i} className="text-sm text-fg-2 wrap-break-word">
+            {line}
+          </p>
+        ))}
         {seller.registration && (
           <p className="mt-1 text-sm text-fg-2">
             {registrationName(seller)} <span className="break-all">{seller.registration}</span>

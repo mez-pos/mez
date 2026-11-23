@@ -299,9 +299,11 @@ func numberAndDate(b *Builder, no string, at time.Time, w int) {
 
 // seller is who issues a receipt or a credit note, from the document's own
 // snapshot: the legal name large, the trading name under it when it differs,
-// the tax registration, and the FSSAI licence number (Phase 19 Task 15a),
-// which is a food licence and prints under any tax profile. Lines are
-// centred by the caller.
+// where the venue is and how it is reached (Phase 20 Task 28a), the tax
+// registration, and the FSSAI licence number (Phase 19 Task 15a), which is a
+// food licence and prints under any tax profile. An address line or an
+// email too long for the paper wraps under itself. Lines are centred by the
+// caller.
 func seller(b *Builder, s order.InvoiceSeller, w int) {
 	b.Bold(true).Size(1, 2)
 	for _, l := range wrap(s.LegalName, w) {
@@ -310,6 +312,21 @@ func seller(b *Builder, s order.InvoiceSeller, w int) {
 	b.Size(1, 1).Bold(false)
 	if s.Name != "" && s.Name != s.LegalName {
 		b.Line(s.Name)
+	}
+	for _, line := range s.Address {
+		for _, l := range wrap(line, w) {
+			b.Line(l)
+		}
+	}
+	if s.Phone != "" {
+		for _, l := range wrap("Phone "+s.Phone, w) {
+			b.Line(l)
+		}
+	}
+	if s.Email != "" {
+		for _, l := range wrap(s.Email, w) {
+			b.Line(l)
+		}
 	}
 	if s.Registration != "" {
 		b.Line(registrationLabel(s.TaxProfile) + " " + s.Registration)

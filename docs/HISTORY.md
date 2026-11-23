@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 27 - A note from the guest**, 2026-11-23 (ADR-600,
+EG-2 mended). A guest writes a note on a dish and one on the order, up
+to 140 characters of what the kitchen's printer prints, checked as it
+is typed from constants the server generates; they reach the ticket as
+a typed note does (`note.added` before its tickets) by every path a
+round takes, wait with a request (migration 00075), and the till reads
+them before it accepts. A change now counts only tickets sent before it,
+so a round's own ticket prints once. Walked in a lab: one ticket printed
+with both notes. Left (`KNOWN.md`): Hindi or an emoji is asked for in
+letters; a later round's order note prints CHANGED for earlier tickets.
+
 **Phase 20 Task 26 - The guest: search, the cart's total, a stale
 "closed"**, 2026-11-23 (ADR-599, EG-1 and EG-3 mended, EG-4 walked).
 Where the bill adds tax the cart asks the venue to price it

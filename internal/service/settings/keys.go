@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/mez-pos/mez/internal/device/escpos"
@@ -68,6 +69,9 @@ var keys = []key{
 	{Name: printing.SettingReceiptHideOrderRef, Default: "false", Check: oneOf("true", "false")},
 	{Name: printing.SettingReceiptHideModifiers, Default: "false", Check: oneOf("true", "false")},
 	{Name: svcorder.SettingFSSAI, Check: fssai, Clean: order.CleanFSSAI},
+	{Name: svcorder.SettingAddress, Check: address, Clean: order.CleanAddress},
+	{Name: svcorder.SettingPhone, Check: phone, Clean: order.CleanPhone},
+	{Name: svcorder.SettingEmail, Check: email, Clean: order.CleanEmail},
 	{Name: svcorder.SettingUPIAddress, Check: upiAddress},
 	{Name: svcorder.SettingUPIPayee, Check: upiPayee},
 	{Name: svcorder.SettingPayMode, Default: string(svcorder.PayAtTable), Check: oneOf(string(svcorder.PayAtTable), string(svcorder.PayFirst))},
@@ -87,6 +91,61 @@ const fssaiWords = "An FSSAI licence number is 14 digits, as the licence prints 
 func fssai(v string) string {
 	if !order.ValidFSSAI(order.CleanFSSAI(v)) {
 		return fssaiWords
+	}
+	return ""
+}
+
+// What the owner is told of a phone number or an email address that will
+// not do (Phase 20 Task 28a). The venue card says the same.
+const (
+	phoneWords = "Enter one phone number as a guest would dial it: 6 to 15 digits, with spaces, hyphens or a + if you like."
+	emailWords = "That is not an email address. It looks like hello@yourcafe.in."
+)
+
+// address accepts where the venue is (Phase 20 Task 28a), as its key's
+// Clean keeps it: up to three lines, each one line of 80mm paper, each
+// printable, since every bill prints them.
+func address(v string) string {
+	lines := strings.Split(v, "\n")
+	if len(lines) > order.MaxAddressLines {
+		return fmt.Sprintf("Keep the address to %d lines.", order.MaxAddressLines)
+	}
+	for i, l := range lines {
+		if utf8.RuneCountInString(l) > order.MaxAddressLineChars {
+			return fmt.Sprintf("Keep line %d of the address to %d characters.", i+1, order.MaxAddressLineChars)
+		}
+		if r, bad := escpos.Unprintable(l); bad {
+			return fmt.Sprintf("Line %d of the address has %s, which the printer cannot print. Use letters, digits and common punctuation.", i+1, shown(r))
+		}
+	}
+	return ""
+}
+
+// shown is a character as words can name it: in quotes where it shows, "a
+// character" where it does not (a space of no width), as the screens name it
+// (web/shared/printable.ts), so the venue card and the server say the same.
+func shown(r rune) string {
+	if unicode.In(r, unicode.L, unicode.M, unicode.N, unicode.P, unicode.S) {
+		return "“" + string(r) + "”"
+	}
+	return "a character"
+}
+
+// phone accepts the venue's phone number, as its key's Clean keeps it.
+func phone(v string) string {
+	if !order.ValidPhone(v) {
+		return phoneWords
+	}
+	return ""
+}
+
+// email accepts the venue's email address, as its key's Clean keeps it.
+func email(v string) string {
+	switch {
+	case utf8.RuneCountInString(v) > order.MaxEmailChars:
+		return fmt.Sprintf("Keep the email address to %d characters.", order.MaxEmailChars)
+	case !order.ValidEmail(v):
+		return emailWords
 	}
 	return ""
 }

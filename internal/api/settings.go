@@ -64,6 +64,13 @@ type venueDetailsRequest struct {
 	// 15a): empty clears it, and absent leaves it as it is, so a screen
 	// from before it cannot wipe it.
 	FSSAI *string `json:"fssai,omitempty"`
+	// Address, Phone and Email are where the venue is and how it is
+	// reached, printed on every bill (Phase 20 Task 28a): the address up
+	// to three lines, one to a line. Each as FSSAI: empty clears it, absent
+	// leaves it.
+	Address *string `json:"address,omitempty"`
+	Phone   *string `json:"phone,omitempty"`
+	Email   *string `json:"email,omitempty"`
 }
 
 // venueNameResponse is what a paired device may know of the venue: its name,
@@ -89,6 +96,10 @@ type settingsVenueResponse struct {
 	Currency  string `json:"currency"`
 	Timezone  string `json:"timezone"`
 	FSSAI     string `json:"fssai"` // empty when the venue has given none
+	// Address is one line to a line; each is empty when not given.
+	Address string `json:"address"`
+	Phone   string `json:"phone"`
+	Email   string `json:"email"`
 }
 
 // settingEntryResponse is one key: what it is set to, and what it is when

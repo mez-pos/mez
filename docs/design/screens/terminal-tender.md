@@ -162,7 +162,8 @@ columns scroll above the foot.
 **Paid** (ADR-438):
 
 - **Middle:** the invoice as issued (`InvoicePreview`), a paper slip the
-  shape of the 80mm receipt: the seller and registration, "Tax invoice" and
+  shape of the 80mm receipt: the seller, its address, phone and email as
+  the invoice carried them (ADR-601), and registration, "Tax invoice" and
   its number ("Bill of supply" under the GST composition scheme, with the
   rule's line, "Composition taxable person, not eligible to collect tax on
   supplies", under it: ADR-401), when and where; each line with its choices and HSN; the taxable

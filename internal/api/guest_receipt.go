@@ -37,6 +37,12 @@ type guestReceiptSellerResponse struct {
 	// FSSAI is the venue's food licence number as the invoice carried it;
 	// absent when it carried none (Phase 19 Task 15a).
 	FSSAI string `json:"fssai,omitempty"`
+	// Address, Phone and Email are where the venue is and how it is
+	// reached as the invoice carried them (Phase 20 Task 28a): the address
+	// a line to a line; each absent when it carried none.
+	Address []string `json:"address,omitempty"`
+	Phone   string   `json:"phone,omitempty"`
+	Email   string   `json:"email,omitempty"`
 }
 
 // guestReceiptLineResponse is one line as it was billed.
@@ -135,7 +141,7 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 		Bill: rc.Bill, InvoiceNo: rc.InvoiceNo, IssuedAt: rc.IssuedAt.UTC(), TimeZone: rc.TimeZone,
 		Seller: guestReceiptSellerResponse{
 			Name: rc.Seller.Name, LegalName: rc.Seller.LegalName, Registration: rc.Seller.Registration, TaxProfile: rc.Seller.TaxProfile,
-			FSSAI: rc.Seller.FSSAI,
+			FSSAI: rc.Seller.FSSAI, Address: rc.Seller.Address, Phone: rc.Seller.Phone, Email: rc.Seller.Email,
 		},
 		Lines: make([]guestReceiptLineResponse, len(rc.Lines)), Taxes: make([]guestBillTaxResponse, len(rc.Taxes)),
 		Items: rc.Items, Discounts: rc.Discounts, Taxable: rc.Taxable, TaxIncluded: rc.TaxIncluded, Rounding: rc.Rounding, Total: rc.Total,

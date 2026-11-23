@@ -88,6 +88,14 @@ const (
 	// none prints.
 	SettingFSSAI = "venue.fssai"
 
+	// SettingAddress is where the venue is, up to three lines kept one to
+	// a line; SettingPhone and SettingEmail how a guest reaches it. Printed
+	// in the seller's block of every bill, invoice and credit note (Phase
+	// 20 Task 28a). Unset, none prints.
+	SettingAddress = "venue.address"
+	SettingPhone   = "venue.phone"
+	SettingEmail   = "venue.email"
+
 	// SettingPayMode is when a guest ordering from a phone pays: PayAtTable,
 	// the default, or PayFirst (ADR-225).
 	SettingPayMode = "payment.mode"
@@ -222,12 +230,16 @@ func venueFrom(row gen.Venue, settings map[string]string) (venue, error) {
 // SellerFor is the venue as its invoices name it: what every invoice, bill
 // and credit note snapshots as it is issued, and what the back office's
 // sample receipt is laid out under. The legal name falls back to the trading
-// name, which is what setup does when none is given. The FSSAI number was
-// checked as it was saved; one written another way prints as it stands.
+// name, which is what setup does when none is given. The FSSAI number, the
+// address, the phone and the email were checked as they were saved; one
+// written another way is kept clean and otherwise prints as it stands.
 func SellerFor(row gen.Venue, settings map[string]string) order.InvoiceSeller {
 	s := order.InvoiceSeller{
 		Name: row.Name, LegalName: row.LegalName, TaxProfile: row.TaxProfile, Registration: row.TaxRegistrationID,
-		FSSAI: order.CleanFSSAI(settings[SettingFSSAI]),
+		FSSAI:   order.CleanFSSAI(settings[SettingFSSAI]),
+		Address: order.AddressLines(settings[SettingAddress]),
+		Phone:   order.CleanPhone(settings[SettingPhone]),
+		Email:   order.CleanEmail(settings[SettingEmail]),
 	}
 	if s.LegalName == "" {
 		s.LegalName = row.Name

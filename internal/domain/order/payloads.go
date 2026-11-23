@@ -407,6 +407,13 @@ type InvoiceSeller struct {
 	// (Phase 19 Task 15a): empty for a venue without one, and for anything
 	// issued before the venue gave it, which a reprint keeps.
 	FSSAI string `json:"fssai,omitempty"`
+	// Address, Phone and Email are where the venue is and how it is
+	// reached, as the document was issued (Phase 20 Task 28a): the address
+	// a line to a printed line. Absent for a venue that had given none, and
+	// for anything issued before it did, which a reprint keeps.
+	Address []string `json:"address,omitempty"`
+	Phone   string   `json:"phone,omitempty"`
+	Email   string   `json:"email,omitempty"`
 }
 
 // InvoiceLine is one active line of the bill as it was invoiced.

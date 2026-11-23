@@ -70,7 +70,7 @@ export function ReceiptCard({ receipt, api, onDirty }: ReceiptCardProps) {
     >
       <Field
         label="Under the venue's name"
-        hint={`One line per row, up to ${limits.maxLines} lines of ${limits.maxChars} characters: an address, a phone number. The printer prints plain letters and digits: accents print without them, and other scripts cannot be printed yet.`}
+        hint={`One line per row, up to ${limits.maxLines} lines of ${limits.maxChars} characters: a website, opening hours. The address and phone are the Venue card's, and print above these. The printer prints plain letters and digits: accents print without them, and other scripts cannot be printed yet.`}
         error={d.on("header")}
       >
         {(id, aria) => (

@@ -67,8 +67,10 @@ request during service, because sqlc reads the migrations as its schema.
   change that an older mez would misread with no schema change of its own
   (a new field on an event, a rule an event is read by, a value an event
   may now carry that it could not before) brings a **marker migration**: a
-  file of comments naming the change, from `make migrate-new`. An older mez
-  then refuses the database it leaves rather than misread it.
+  file of comments naming the change, from `make migrate-new`, with
+  `SELECT 1;` as its Up and its Down so goose has a statement to run
+  (00076 is one). An older mez then refuses the database it leaves rather
+  than misread it.
   `TestAChangeAnOlderMezMisreadsIsMarked` fails when
   `order.ProjectionVersion` moves, until whoever moved it has written the
   decision in its `decided` table. No test sees a change that leaves the

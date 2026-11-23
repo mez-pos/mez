@@ -56,6 +56,25 @@ two across.
   and on receipts."
 - **Legal name**, 120 at most. "Printed on invoices. Leave empty to use the
   venue's name."
+- **Address** (Phase 20 Task 28a, ADR-601), a box of three rows: up to 3
+  lines of 48 characters, each what the printer prints; blank lines and
+  doubled spaces are not kept, and empty is none. "Printed under the
+  venue's name on every bill and invoice, as a tax invoice must show it.
+  Up to 3 lines of 48 characters." Beside it, one above the other:
+  - **Phone**: one number, 6 to 15 digits, with spaces, hyphens, brackets
+    and a + before a country code. "Printed under the address. One number,
+    as a guest would dial it." Refused: "Enter one phone number as a guest
+    would dial it: 6 to 15 digits, with spaces, hyphens or a + if you
+    like."
+  - **Email**: an address's shape, 80 characters at most. "Printed under
+    the phone. Leave empty for none." Refused: "That is not an email
+    address. It looks like hello@yourcafe.in."
+  Each is a setting (`venue.address`, `venue.phone`, `venue.email`), saved
+  with the rest of the card and checked in the same words on the server
+  and the screen, from limits the server generates; a line the printer
+  cannot print is refused with its number and the character ("Line 1 of
+  the address has “१”, which the printer cannot print."). Every bill,
+  invoice and credit note carries them as they stood when it was issued.
 - **FSSAI licence number** (Phase 19 Task 15a, ADR-456), for a venue in
   rupees, or one that already has a number to clear: 14 digits, the
   licence's spaces taken out, empty for none. "Printed on every bill and
@@ -249,7 +268,9 @@ the logo as it is chosen.
 - **Receipt.**
   - **Under the venue's name** and **At the bottom**: up to four lines of 48
     characters each. The printer prints plain letters and digits; text it
-    cannot print is refused with the line and the character.
+    cannot print is refused with the line and the character. The first
+    prints under the venue's address and phone, which are the Venue
+    card's (ADR-601), and its hint says so: "a website, opening hours".
   - **Print**, three boxes: **The code at the foot** (the e-bill's QR
     where guests reach the venue from outside, ADR-461, else the invoice
     number as a barcode; `hide_barcode` turns off either), the order

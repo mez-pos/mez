@@ -4,6 +4,7 @@
 
 import type { Permission, SettingsVenueResponse, VenueDetailsRequest } from "../../../shared/api-types";
 import { canOpen, section } from "../shell/nav-logic";
+import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "./contact-logic";
 import { problemWith, type Problem as FieldProblem } from "./problem";
 
 export type SettingsSectionId = "venue" | "tax" | "shifts" | "backup";
@@ -78,10 +79,22 @@ export interface VenueForm {
   timezone: string;
   /** The FSSAI licence number, as typed: the certificate groups it with spaces. */
   fssai: string;
+  /** Where the venue is, a line to a line, and how it is reached (Phase 20 Task 28a), as typed. */
+  address: string;
+  phone: string;
+  email: string;
 }
 
 export function venueFormFrom(v: SettingsVenueResponse): VenueForm {
-  return { name: v.name, legalName: v.legal_name, timezone: v.timezone, fssai: v.fssai };
+  return {
+    name: v.name,
+    legalName: v.legal_name,
+    timezone: v.timezone,
+    fssai: v.fssai,
+    address: v.address,
+    phone: v.phone,
+    email: v.email,
+  };
 }
 
 /** A licence number without the spaces the certificate prints it with, as the server keeps it. */
@@ -89,21 +102,24 @@ export function cleanFSSAI(s: string): string {
   return s.replace(/ /g, "");
 }
 
-/** What Save sends: trimmed, as the server trims it. */
+/** What Save sends: kept as the server keeps it, trimmed and the address a line to a line. */
 export function toVenueInput(form: VenueForm): VenueDetailsRequest {
   return {
     name: form.name.trim(),
     legal_name: form.legalName.trim(),
     timezone: form.timezone.trim(),
     fssai: cleanFSSAI(form.fssai.trim()),
+    address: cleanAddress(form.address),
+    phone: cleanPhone(form.phone),
+    email: cleanEmail(form.email),
   };
 }
 
-/** Whether the draft differs from what the server has, ignoring stray spaces. */
+/** Whether the draft differs from what the server has, ignoring what the server would not keep (stray spaces, blank lines). */
 export function venueChanged(draft: VenueForm, saved: VenueForm): boolean {
   const a = toVenueInput(draft);
   const b = toVenueInput(saved);
-  return a.name !== b.name || a.legal_name !== b.legal_name || a.timezone !== b.timezone || a.fssai !== b.fssai;
+  return (Object.keys(a) as (keyof VenueDetailsRequest)[]).some((k) => a[k] !== b[k]);
 }
 
 /**
@@ -114,7 +130,7 @@ export function asksFSSAI(v: SettingsVenueResponse): boolean {
   return v.currency === "INR" || v.fssai !== "";
 }
 
-export type VenueField = "name" | "legal_name" | "timezone" | "fssai";
+export type VenueField = "name" | "legal_name" | "timezone" | "fssai" | "address" | "phone" | "email";
 
 export type Problem = FieldProblem<VenueField>;
 
@@ -130,10 +146,19 @@ export function venueProblem(form: VenueForm): Problem | null {
   if (input.timezone === "") return { field: "timezone", message: "Choose a timezone, like Asia/Kolkata." };
   const fssai = cleanFSSAI(form.fssai.trim());
   if (fssai !== "" && !FSSAI_PATTERN.test(fssai)) return { field: "fssai", message: FSSAI_WORDS };
+  // In the server's order: the FSSAI number, then where the venue is and how it is reached.
+  const contact: readonly [VenueField, string | null][] = [
+    ["address", addressProblem(form.address)],
+    ["phone", phoneProblem(form.phone)],
+    ["email", emailProblem(form.email)],
+  ];
+  for (const [field, message] of contact) {
+    if (message !== null) return { field, message };
+  }
   return null;
 }
 
-const venueFields: readonly VenueField[] = ["name", "legal_name", "timezone", "fssai"];
+const venueFields: readonly VenueField[] = ["name", "legal_name", "timezone", "fssai", "address", "phone", "email"];
 
 /** A failed request as words, and the field to put them under. */
 export const problemOf = (err: unknown): Problem => problemWith(err, venueFields);

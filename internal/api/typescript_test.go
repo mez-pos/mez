@@ -343,6 +343,9 @@ func generate() (*ts.Generator, error) {
 	if err := g.Raw("guestNotes", guestNotes(), nil); err != nil {
 		return nil, err
 	}
+	if err := g.Raw("venueContact", venueContact(), nil); err != nil {
+		return nil, err
+	}
 	var arms string
 	for _, e := range eventTypes {
 		if _, err := g.Add(e.Payload); err != nil {
@@ -488,6 +491,23 @@ func guestNotes() string {
 	fmt.Fprintf(&b, "export const maxGuestNote = %d;\n\n", svcorder.MaxGuestNote)
 	b.WriteString("/** What the kitchen's printer spells besides ASCII 0x20 to 0x7E; anything else it prints as \"?\" (ADR-600). */\n")
 	fmt.Fprintf(&b, "export const printerSpells = %s;\n", spelled)
+	return b.String()
+}
+
+// venueContact is how long the venue's address, phone and email may be
+// (Phase 20 Task 28a, ADR-601), as TypeScript constants, so the venue card
+// refuses as it is typed what the server would.
+func venueContact() string {
+	var b strings.Builder
+	b.WriteString("/** The venue's address on paper: how many lines, and how long each, in characters (ADR-601). */\n")
+	fmt.Fprintf(&b, "export const maxAddressLines = %d;\n", order.MaxAddressLines)
+	fmt.Fprintf(&b, "export const maxAddressLineChars = %d;\n\n", order.MaxAddressLineChars)
+	b.WriteString("/** The venue's phone number: how long as written, and how many digits it dials (ADR-601). */\n")
+	fmt.Fprintf(&b, "export const maxPhoneChars = %d;\n", order.MaxPhoneChars)
+	fmt.Fprintf(&b, "export const minPhoneDigits = %d;\n", order.MinPhoneDigits)
+	fmt.Fprintf(&b, "export const maxPhoneDigits = %d;\n\n", order.MaxPhoneDigits)
+	b.WriteString("/** The venue's email address: how long, in characters (ADR-601). */\n")
+	fmt.Fprintf(&b, "export const maxEmailChars = %d;\n", order.MaxEmailChars)
 	return b.String()
 }
 

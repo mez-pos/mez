@@ -20,7 +20,10 @@ not a second working-out of the bill.
 - **The bar,** stuck to the top: back to the bill, "Your receipt" at 20px in
   the title's weight, and the table at the right in a sunken tag.
 - **The invoice,** a card, centred: the venue's name at 20px in the title's weight; its legal
-  name under it, small, when it is another name; "GSTIN" ("VAT number";
+  name under it, small, when it is another name; where the venue is and
+  how it is reached, small, as the invoice carried them: its address a line
+  to a line, "Phone" and the number, and the email (Phase 20 Task 28a,
+  ADR-601), none for an invoice issued without them; "GSTIN" ("VAT number";
   "Tax registration" under a profile with no name for it, as the invoice's
   profile names it, GST-15) and the number; "FSSAI" and the
   venue's licence number under it when the invoice carried one (Phase 19

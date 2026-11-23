@@ -117,8 +117,10 @@ carries a full snapshot of everything used to compute it: `tax_snapshot` (the
 tax result) and `prices` (the seller, each active line as billed, and the
 totals). A preview or a reprint renders from those, never from today's menu,
 venue settings or projection (ADR-078). The seller is the venue as the
-document names it: its names, its tax registration and place of supply, and
-its FSSAI food licence number (ADR-456), which is not tax's and is carried
+document names it: its names, where it is and how it is reached (its address,
+a line to a printed line, its phone and its email, ADR-601), its tax
+registration and place of supply, and its FSSAI food licence number
+(ADR-456). The address and the licence are not tax's: they are carried
 under any profile.
 
 **A refund on an invoiced bill is a credit note** (ADR-083): its own gapless

@@ -202,7 +202,14 @@
     check digit is not checked. ES-5, ES-6: no `mez version` or `mez help`;
     `config.toml` refuses a Windows path as written.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
-    and phone as fields; stock that warns or sells out at zero (EC-8); an
+    and phone as fields (on the Venue card and every document since Task
+    28a, ADR-601; setup asks for them in 28b. **Left**: an invoice issued
+    before they were saved prints none, even reprinted; a venue that typed
+    its address into the receipt's header lines prints it twice until it
+    takes it out, as the sim venue does; one phone number; an address in
+    Hindi is asked for in letters the printer has; not walked on a real
+    printer or on an iPad, whose Safari does not grow the address box);
+    stock that warns or sells out at zero (EC-8); an
     egg mark; cash handed over and change on the receipt; service and
     packing charge; a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied

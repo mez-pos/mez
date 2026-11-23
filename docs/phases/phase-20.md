@@ -933,7 +933,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   twenty files), the wizard is a second surface for it and the tax class,
   and the check digit refuses the number nearly every test is set up
   with (29ABCDE1234F1Z5 fails it; 29ABCDE1234F1ZW passes).
-  - [ ] **28a - The venue's address on every document (the address
+  - [x] **28a - The venue's address on every document (the address
     gap).** Address (up to three lines), phone and email as settings on
     the back office's venue card, checked in the same words on the server
     and the screen; `InvoiceSeller` carries them, so the bill, the invoice
@@ -942,6 +942,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     columns; the receipt preview, the till's on-screen invoice and the
     guest's receipt show them. Seen on the stand-in printer and at 1366
     and 1024.
+      Done 2026-11-23 (ADR-601): `venue.address`, `venue.phone`,
+      `venue.email` (`order.AddressLines`, `ValidPhone`, `ValidEmail`,
+      limits generated for the card); `address`, `phone`, `email` on the
+      seller; marker migration 00076. In a lab at 1366 and 1024: two
+      phone numbers refused under Phone; an address with a blank line
+      kept as three; the preview at 80mm and 58mm, a cash sale's receipt
+      on the stand-in printer, the till's invoice sheet and the guest's
+      receipt at 390, each with the block under the names and above the
+      GSTIN. 57.7 KB of 60.
   - [ ] **28b - Setup asks for the address and makes the tax class
     (ES-1).** The wizard's venue step and `mez setup` take the address,
     phone and email; under GST, VAT or US sales tax the starter menu

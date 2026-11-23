@@ -48,9 +48,11 @@ func TestVenueSettingsOverHTTP(t *testing.T) {
 	}
 
 	status, out, _ = call(http.MethodPut, "/api/v1/settings/venue",
-		`{"name":" Blue Door ","legal_name":"Blue Door LLP","timezone":"Europe/London","fssai":"112 2334 4556 677"}`, owner)
+		`{"name":" Blue Door ","legal_name":"Blue Door LLP","timezone":"Europe/London","fssai":"112 2334 4556 677",`+
+			`"address":"12, 100 Feet Road\r\n\r\nBengaluru 560038","phone":" 080 4123  4567","email":"hello@bluedoor.in"}`, owner)
 	if status != http.StatusOK || out.Venue.Name != "Blue Door" || out.Venue.LegalName != "Blue Door LLP" || out.Venue.Timezone != "Europe/London" ||
-		out.Venue.FSSAI != "11223344556677" {
+		out.Venue.FSSAI != "11223344556677" || out.Venue.Address != "12, 100 Feet Road\nBengaluru 560038" ||
+		out.Venue.Phone != "080 4123 4567" || out.Venue.Email != "hello@bluedoor.in" {
 		t.Fatalf("renamed: %d %+v", status, out.Venue)
 	}
 
@@ -63,6 +65,9 @@ func TestVenueSettingsOverHTTP(t *testing.T) {
 		{"no name", `{"name":"","timezone":"Asia/Kolkata"}`, 422, CodeInvalidSetting, "name"},
 		{"not a timezone", `{"name":"A","timezone":"Mars/Olympus"}`, 422, CodeInvalidSetting, "timezone"},
 		{"an FSSAI number short of 14 digits", `{"name":"A","timezone":"Asia/Kolkata","fssai":"1122334455"}`, 422, CodeInvalidSetting, "fssai"},
+		{"an address of four lines", `{"name":"A","timezone":"Asia/Kolkata","address":"a\nb\nc\nd"}`, 422, CodeInvalidSetting, "address"},
+		{"two phone numbers", `{"name":"A","timezone":"Asia/Kolkata","phone":"080 4123 4567 / 98450 12345"}`, 422, CodeInvalidSetting, "phone"},
+		{"an email with no domain", `{"name":"A","timezone":"Asia/Kolkata","email":"hello@"}`, 422, CodeInvalidSetting, "email"},
 		{"an unknown field", `{"name":"A","timezone":"Asia/Kolkata","currency":"USD"}`, 400, CodeInvalidRequest, ""},
 	}
 	for _, tt := range refusals {
@@ -78,8 +83,13 @@ func TestVenueSettingsOverHTTP(t *testing.T) {
 	}
 	// A screen from before the FSSAI number does not send it, and leaves it
 	// alone; an empty one clears it.
-	if _, out, _ = call(http.MethodPut, "/api/v1/settings/venue", `{"name":"Blue Door","timezone":"Europe/London"}`, owner); out.Venue.FSSAI != "11223344556677" {
-		t.Errorf("a save without fssai changed it: %+v", out.Venue)
+	if _, out, _ = call(http.MethodPut, "/api/v1/settings/venue", `{"name":"Blue Door","timezone":"Europe/London"}`, owner); out.Venue.FSSAI != "11223344556677" ||
+		out.Venue.Address == "" || out.Venue.Phone == "" || out.Venue.Email == "" {
+		t.Errorf("a save without fssai or the address changed them: %+v", out.Venue)
+	}
+	if _, out, _ = call(http.MethodPut, "/api/v1/settings/venue", `{"name":"Blue Door","timezone":"Europe/London","address":"","phone":"","email":""}`, owner); out.Venue.Address != "" ||
+		out.Venue.Phone != "" || out.Venue.Email != "" || out.Venue.FSSAI == "" {
+		t.Errorf("empty address, phone and email did not clear just them: %+v", out.Venue)
 	}
 	if _, out, _ = call(http.MethodPut, "/api/v1/settings/venue", `{"name":"Blue Door","timezone":"Europe/London","fssai":""}`, owner); out.Venue.FSSAI != "" {
 		t.Errorf("an empty fssai did not clear it: %+v", out.Venue)

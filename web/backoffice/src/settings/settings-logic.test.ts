@@ -17,7 +17,16 @@ import {
   venueProblem,
 } from "./settings-logic";
 
-const venue = { name: "Cafe", legal_name: "Cafe Pvt Ltd", currency: "INR", timezone: "Asia/Kolkata", fssai: "" };
+const venue = {
+  name: "Cafe",
+  legal_name: "Cafe Pvt Ltd",
+  currency: "INR",
+  timezone: "Asia/Kolkata",
+  fssai: "",
+  address: "12, 100 Feet Road\nBengaluru 560038",
+  phone: "080 4123 4567",
+  email: "",
+};
 
 describe("the sections", () => {
   it("have distinct ids and paths under /settings", () => {
@@ -42,14 +51,35 @@ describe("the sections", () => {
 
 describe("the venue form", () => {
   it("is what the server holds", () => {
-    expect(venueFormFrom(venue)).toEqual({ name: "Cafe", legalName: "Cafe Pvt Ltd", timezone: "Asia/Kolkata", fssai: "" });
+    expect(venueFormFrom(venue)).toEqual({
+      name: "Cafe",
+      legalName: "Cafe Pvt Ltd",
+      timezone: "Asia/Kolkata",
+      fssai: "",
+      address: "12, 100 Feet Road\nBengaluru 560038",
+      phone: "080 4123 4567",
+      email: "",
+    });
   });
-  it("sends trimmed text in the server's field names", () => {
-    expect(toVenueInput({ name: "  Blue Door ", legalName: " Blue Door LLP ", timezone: " Europe/London ", fssai: " 112 2334 4556 677 " })).toEqual({
+  it("sends what the server keeps, in its field names", () => {
+    expect(
+      toVenueInput({
+        name: "  Blue Door ",
+        legalName: " Blue Door LLP ",
+        timezone: " Europe/London ",
+        fssai: " 112 2334 4556 677 ",
+        address: " 12,  100 Feet Road \r\n\r\n Bengaluru 560038\r\n",
+        phone: " +91  80 4123 4567 ",
+        email: " hello@bluedoor.in ",
+      }),
+    ).toEqual({
       name: "Blue Door",
       legal_name: "Blue Door LLP",
       timezone: "Europe/London",
       fssai: "11223344556677",
+      address: "12, 100 Feet Road\nBengaluru 560038",
+      phone: "+91 80 4123 4567",
+      email: "hello@bluedoor.in",
     });
   });
   it("is changed only by a real difference, not by stray spaces", () => {
@@ -63,6 +93,12 @@ describe("the venue form", () => {
     // The certificate's spaces are not a change.
     const licensed = { ...saved, fssai: "11223344556677" };
     expect(venueChanged({ ...licensed, fssai: "112 2334 4556 677" }, licensed)).toBe(false);
+    // Nor are a blank line or a doubled space the server would not keep.
+    expect(venueChanged({ ...saved, address: "12, 100 Feet Road\r\n\r\nBengaluru  560038\n" }, saved)).toBe(false);
+    expect(venueChanged({ ...saved, phone: " 080  4123 4567" }, saved)).toBe(false);
+    expect(venueChanged({ ...saved, address: "12, 100 Feet Road" }, saved)).toBe(true);
+    expect(venueChanged({ ...saved, phone: "" }, saved)).toBe(true);
+    expect(venueChanged({ ...saved, email: "hello@cafe.in" }, saved)).toBe(true);
   });
   it("asks for an FSSAI number of a venue in rupees, or one that has a number to clear", () => {
     expect(asksFSSAI(venue)).toBe(true);
@@ -103,8 +139,18 @@ describe("what is refused before asking the server", () => {
       expect(venueProblem({ ...ok, fssai: bad })).toEqual({ field: "fssai", message: FSSAI_WORDS });
     }
   });
-  it("reports the first problem, name before the rest", () => {
-    expect(venueProblem({ name: "", legalName: "a".repeat(MAX_LEGAL_NAME + 1), timezone: "", fssai: "1" })?.field).toBe("name");
+  it("refuses an address, a phone or an email under its own field, in the server's words", () => {
+    expect(venueProblem({ ...ok, address: "a\nb\nc\nd" })).toEqual({ field: "address", message: "Keep the address to 3 lines." });
+    expect(venueProblem({ ...ok, phone: "call us" })?.field).toBe("phone");
+    expect(venueProblem({ ...ok, email: "hello@" })?.field).toBe("email");
+    expect(venueProblem({ ...ok, address: "", phone: "", email: "" })).toBeNull();
+  });
+  it("reports the first problem, name before the rest, as the server does", () => {
+    const bad = { name: "", legalName: "a".repeat(MAX_LEGAL_NAME + 1), timezone: "", fssai: "1", address: "a\nb\nc\nd", phone: "x", email: "x" };
+    expect(venueProblem(bad)?.field).toBe("name");
+    expect(venueProblem({ ...ok, fssai: "1", address: "a\nb\nc\nd", phone: "x" })?.field).toBe("fssai");
+    expect(venueProblem({ ...ok, address: "a\nb\nc\nd", phone: "x", email: "x" })?.field).toBe("address");
+    expect(venueProblem({ ...ok, phone: "x", email: "x" })?.field).toBe("phone");
   });
 });
 

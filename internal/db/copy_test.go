@@ -267,13 +267,18 @@ func TestACopyThatCannotBeTakenStopsTheUpgrade(t *testing.T) {
 // lost, and where the copy from before it is. Tried again as it stands, it
 // names that copy still, and takes none of the data upgraded part of the
 // way; mended, it goes through and clears the word it left.
+//
+// It fails migration 00075 by name, not the newest, so a migration added
+// after it does not have to mend this test.
 func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), FileName)
 	top := newest(t)
-	old := atVersion(t, path, top-2, true)
-	// The newest migration adds this column: there already, it fails with
-	// "duplicate column name", as in the audit (EO-2).
+	// 00075 adds this column (ADR-600): there already, it fails with
+	// "duplicate column name", as in the audit (EO-2). The upgrade starts
+	// two before it, so one migration goes through first.
+	const fails = 75
+	old := atVersion(t, path, fails-2, true)
 	exec(t, old, "ALTER TABLE guest_rounds ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
 
 	d := openAs(t, path, "")
@@ -287,24 +292,28 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		t.Fatalf("copies %v, want the one from before", copies)
 	}
 	first := copies[0]
-	if want := (MigrationError{From: top - 2, Reached: top - 1, Failed: top, Newest: top, Copy: first, Err: failed.Err}); *failed != want {
+	if want := (MigrationError{From: fails - 2, Reached: fails - 1, Failed: fails, Newest: top, Copy: first, Err: failed.Err}); *failed != want {
 		t.Errorf("failed %+v, want %+v", *failed, want)
 	}
+	notApplied := num(fails) + " was not."
+	if fails < top {
+		notApplied = num(fails) + " and after were not."
+	}
 	says(t, err,
-		"db: the upgrade of this venue's data stopped at migration "+num(top)+" of "+num(top)+" (", "duplicate column name",
-		"migration "+num(top-1)+" was applied, and "+num(top)+" was not.",
+		"db: the upgrade of this venue's data stopped at migration "+num(fails)+" of "+num(top)+" (", "duplicate column name",
+		"migration "+num(fails-1)+" was applied, and "+notApplied,
 		"Each is applied whole or not at all, so the failed one left nothing, and no sale, bill or payment is lost.",
 		"This mez will not start on data upgraded part of the way.",
 		"run `mez go-back`: it puts back the copy taken before the upgrade, "+first+", and sets this data aside; then install the mez you had.")
-	if v, err := d.Version(ctx); err != nil || v != top-1 {
-		t.Errorf("the database after: version %d, %v; want %d, where it stopped", v, err, top-1)
+	if v, err := d.Version(ctx); err != nil || v != fails-1 {
+		t.Errorf("the database after: version %d, %v; want %d, where it stopped", v, err, fails-1)
 	}
 
 	// Started again, as a service set to restart does: the same copy, and
 	// no other.
 	for range 3 {
 		err = openAs(t, path, "").Migrate(ctx)
-		if !errors.As(err, &failed) || failed.Copy != first || failed.From != top-1 {
+		if !errors.As(err, &failed) || failed.Copy != first || failed.From != fails-1 {
 			t.Fatalf("tried again: %v (%+v); want it to name %s", err, failed, first)
 		}
 	}

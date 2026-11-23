@@ -585,6 +585,18 @@ export const maxGuestNote = 140;
 /** What the kitchen's printer spells besides ASCII 0x20 to 0x7E; anything else it prints as "?" (ADR-600). */
 export const printerSpells = "\t\u00a0\u00a3\u00a5\u00b7\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00ff\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u20ac\u20b9";
 
+/** The venue's address on paper: how many lines, and how long each, in characters (ADR-601). */
+export const maxAddressLines = 3;
+export const maxAddressLineChars = 48;
+
+/** The venue's phone number: how long as written, and how many digits it dials (ADR-601). */
+export const maxPhoneChars = 24;
+export const minPhoneDigits = 6;
+export const maxPhoneDigits = 15;
+
+/** The venue's email address: how long, in characters (ADR-601). */
+export const maxEmailChars = 80;
+
 export interface OrderOpened {
   channel: OrderChannel;
   currency: string;
@@ -734,6 +746,9 @@ export interface InvoiceSeller {
   registration?: string;
   state_code?: string;
   fssai?: string;
+  address?: string[];
+  phone?: string;
+  email?: string;
 }
 
 export interface InvoiceLine {
@@ -1300,6 +1315,9 @@ export interface GuestReceiptSellerResponse {
   registration?: string;
   tax_profile?: string;
   fssai?: string;
+  address?: string[];
+  phone?: string;
+  email?: string;
 }
 
 export interface GuestReceiptLineResponse {
@@ -2023,6 +2041,9 @@ export interface VenueDetailsRequest {
   legal_name: string;
   timezone: string;
   fssai?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
 }
 
 export interface VenueNameResponse {
@@ -2039,6 +2060,9 @@ export interface SettingsVenueResponse {
   currency: string;
   timezone: string;
   fssai: string;
+  address: string;
+  phone: string;
+  email: string;
 }
 
 export interface SettingEntryResponse {

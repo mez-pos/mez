@@ -3,6 +3,7 @@ package order
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 	"time"
 
@@ -47,7 +48,7 @@ func TestAReceiptIsTheInvoiceTheCounterIssued(t *testing.T) {
 	if got.InvoiceNo != issued.InvoiceNo || got.InvoiceNo == "" || !got.IssuedAt.Equal(issued.IssuedAt) || got.TimeZone != "Asia/Kolkata" || got.Bill != paid.PublicID {
 		t.Errorf("receipt %s issued %v in %q, want %s at %v", got.InvoiceNo, got.IssuedAt, got.TimeZone, issued.InvoiceNo, issued.IssuedAt)
 	}
-	if got.Seller != issued.Prices.Seller || got.Seller.Registration == "" {
+	if !reflect.DeepEqual(got.Seller, issued.Prices.Seller) || got.Seller.Registration == "" {
 		t.Errorf("seller = %+v", got.Seller)
 	}
 	if len(got.Lines) != 2 || got.Lines[0].Name != "Masala dosa" || got.Lines[1].Qty != 2 || got.Lines[1].Gross != inr(8000) {

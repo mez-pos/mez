@@ -1,10 +1,12 @@
-// The venue's own details: its name, its legal name, its FSSAI licence
-// number (a venue in rupees), its timezone, and the currency it trades in,
-// which is shown and never edited (backoffice-settings.md).
+// The venue's own details: its name, its legal name, where it is and how it
+// is reached (printed on every bill), its FSSAI licence number (a venue in
+// rupees), its timezone, and the currency it trades in, which is shown and
+// never edited (backoffice-settings.md).
 
 import { useMemo } from "react";
 import type { SettingsVenueResponse, VenueDetailsRequest } from "../../../shared/api-types";
 import { Field, inputClass } from "../FormFields";
+import { maxAddressLineChars, maxAddressLines } from "./contact-logic";
 import { SectionCard } from "./SectionCard";
 import { asksFSSAI, problemOf, timezoneNames, toVenueInput, venueChanged, venueFormFrom, venueProblem } from "./settings-logic";
 import { useSectionDraft } from "./use-section-draft";
@@ -70,6 +72,55 @@ export function VenueSection({ venue, onSave, onDirty }: VenueSectionProps) {
           />
         )}
       </Field>
+      <Field
+        label="Address"
+        hint={`Printed under the venue's name on every bill and invoice, as a tax invoice must show it. Up to ${maxAddressLines} lines of ${maxAddressLineChars} characters.`}
+        error={d.on("address")}
+      >
+        {(id, aria) => (
+          <textarea
+            id={id}
+            {...aria}
+            className={`${inputClass} min-h-28 py-3 field-sizing-content`}
+            rows={maxAddressLines}
+            value={form.address}
+            disabled={busy}
+            autoComplete="street-address"
+            onChange={(e) => d.update((f) => ({ ...f, address: e.target.value }))}
+          />
+        )}
+      </Field>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Field label="Phone" hint="Printed under the address. One number, as a guest would dial it." error={d.on("phone")}>
+          {(id, aria) => (
+            <input
+              id={id}
+              {...aria}
+              className={inputClass}
+              type="tel"
+              value={form.phone}
+              disabled={busy}
+              autoComplete="tel"
+              onChange={(e) => d.update((f) => ({ ...f, phone: e.target.value }))}
+            />
+          )}
+        </Field>
+        <Field label="Email" hint="Printed under the phone. Leave empty for none." error={d.on("email")}>
+          {(id, aria) => (
+            <input
+              id={id}
+              {...aria}
+              className={inputClass}
+              type="email"
+              value={form.email}
+              disabled={busy}
+              autoComplete="email"
+              spellCheck={false}
+              onChange={(e) => d.update((f) => ({ ...f, email: e.target.value }))}
+            />
+          )}
+        </Field>
+      </div>
       {asksFSSAI(venue) && (
         <Field
           label="FSSAI licence number"

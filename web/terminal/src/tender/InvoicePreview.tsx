@@ -3,6 +3,7 @@
 // Every figure is from the invoice's own snapshots, never today's bill.
 
 import type { IssuedInvoiceResponse, Money as Amount, PaymentMethod } from "../../../shared/api-types";
+import { sellerContact } from "../../../shared/seller-contact";
 import { Money } from "../../../shared/ui";
 import { declarationOf } from "../../../shared/tax-words";
 import { invoiceTitle } from "../../../shared/tax-words";
@@ -27,6 +28,12 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
           <>
             <p className="text-lg font-semibold">{seller.legal_name}</p>
             {seller.name !== seller.legal_name && <p className="text-sm text-fg-2">{seller.name}</p>}
+            {/* Where the venue is and how it is reached, as the invoice carried them (Phase 20 Task 28a). */}
+            {sellerContact(seller).map((line, i) => (
+              <p key={i} className="text-sm text-fg-2 wrap-break-word">
+                {line}
+              </p>
+            ))}
             {seller.registration && (
               <p className="mt-1 text-sm">
                 {registrationText(seller.tax_profile)} {seller.registration}

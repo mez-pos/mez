@@ -15,7 +15,6 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
-	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
@@ -92,16 +91,26 @@ type Venue struct {
 	// (Phase 19 Task 15a). It is a setting, kept beside the venue's own
 	// columns because the owner edits it with them.
 	FSSAI string `json:"fssai"`
+	// Address, Phone and Email are where the venue is and how it is
+	// reached (Phase 20 Task 28a), settings too, empty when not given: the
+	// address a line to a line.
+	Address string `json:"address"`
+	Phone   string `json:"phone"`
+	Email   string `json:"email"`
 }
 
-// Details is the part of a venue the owner edits here. A nil FSSAI leaves
-// the number as it is, so a client that does not know of it cannot wipe it;
-// an empty one clears it, and no bill prints one from then on.
+// Details is the part of a venue the owner edits here. A nil FSSAI,
+// address, phone or email leaves it as it is, so a client that does not
+// know of it cannot wipe it; an empty one clears it, and no bill prints one
+// from then on.
 type Details struct {
 	Name      string  `json:"name"`
 	LegalName string  `json:"legal_name"`
 	Timezone  string  `json:"timezone"`
 	FSSAI     *string `json:"fssai,omitempty"`
+	Address   *string `json:"address,omitempty"`
+	Phone     *string `json:"phone,omitempty"`
+	Email     *string `json:"email,omitempty"`
 }
 
 // Entry is one key: what it is set to, and what it is when it is not set.
@@ -139,7 +148,10 @@ func (s *Service) Read(ctx context.Context, venueID int64) (Overview, error) {
 	out := Overview{
 		Venue: Venue{
 			Name: v.Name, LegalName: v.LegalName, Currency: v.Currency, Timezone: v.Timezone,
-			FSSAI: stored[svcorder.SettingFSSAI],
+			FSSAI:   stored[svcorder.SettingFSSAI],
+			Address: stored[svcorder.SettingAddress],
+			Phone:   stored[svcorder.SettingPhone],
+			Email:   stored[svcorder.SettingEmail],
 		},
 		Entries: make([]Entry, len(keys)),
 	}
@@ -216,19 +228,53 @@ func (d Details) clean() (Details, error) {
 	if _, err := time.LoadLocation(d.Timezone); err != nil {
 		return d, &Invalid{"timezone", "That is not a timezone name. Use one like Asia/Kolkata or Europe/London."}
 	}
-	// Last, as the card checks it: the name before the rest.
-	if d.FSSAI != nil {
-		n := order.CleanFSSAI(*d.FSSAI)
-		if n != "" && !order.ValidFSSAI(n) {
-			return d, &Invalid{"fssai", fssaiWords}
+	// Last, as the card checks them: the name before the rest. Each is
+	// kept and checked as its key is, so the card and the generic write
+	// cannot keep one two ways.
+	for _, f := range []struct {
+		field, key string
+		value      **string
+	}{
+		{"fssai", svcorder.SettingFSSAI, &d.FSSAI},
+		{"address", svcorder.SettingAddress, &d.Address},
+		{"phone", svcorder.SettingPhone, &d.Phone},
+		{"email", svcorder.SettingEmail, &d.Email},
+	} {
+		kept, err := keptAs(f.field, f.key, *f.value)
+		if err != nil {
+			return d, err
 		}
-		d.FSSAI = &n
+		*f.value = kept
 	}
 	return d, nil
 }
 
-// UpdateDetails saves the venue's name, legal name, timezone and FSSAI
-// number, all or none. Everything else about the venue is left as it is.
+// keptAs is a card's field as its setting keeps it: trimmed, then its key's
+// Clean, then its key's Check, which refuses it under the card's field.
+// Nil stays nil, a field the card left alone; "" clears the key.
+func keptAs(field, name string, v *string) (*string, error) {
+	if v == nil {
+		return nil, nil
+	}
+	k, ok := find(name)
+	if !ok {
+		return nil, fmt.Errorf("settings: %s is not a key", name)
+	}
+	kept := strings.TrimSpace(*v)
+	if k.Clean != nil {
+		kept = k.Clean(kept)
+	}
+	if kept != "" {
+		if msg := k.Check(kept); msg != "" {
+			return nil, &Invalid{field, msg}
+		}
+	}
+	return &kept, nil
+}
+
+// UpdateDetails saves the venue's name, legal name, timezone, FSSAI number,
+// address, phone and email, all or none. Everything else about the venue is
+// left as it is.
 func (s *Service) UpdateDetails(ctx context.Context, venueID int64, in Details) error {
 	in, err := in.clean()
 	if err != nil {
@@ -250,10 +296,16 @@ func (s *Service) UpdateDetails(ctx context.Context, venueID int64, in Details) 
 		}); err != nil {
 			return fmt.Errorf("updating venue %d: %w", venueID, err)
 		}
-		if in.FSSAI == nil {
-			return nil
+		kept := make(map[string]string, 4)
+		for key, v := range map[string]*string{
+			svcorder.SettingFSSAI: in.FSSAI, svcorder.SettingAddress: in.Address,
+			svcorder.SettingPhone: in.Phone, svcorder.SettingEmail: in.Email,
+		} {
+			if v != nil {
+				kept[key] = *v
+			}
 		}
-		return saveKeys(ctx, q, venueID, map[string]string{svcorder.SettingFSSAI: *in.FSSAI}, s.clock.Now().UTC())
+		return saveKeys(ctx, q, venueID, kept, s.clock.Now().UTC())
 	})
 }
 

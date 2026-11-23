@@ -63,27 +63,28 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 27 - A note from the guest**, 2026-11-23 (ADR-600,
-EG-2 mended). A guest writes a note on a dish and one on the order, up
-to 140 characters of what the kitchen's printer prints, checked as it
-is typed from constants the server generates; they reach the ticket as
-a typed note does (`note.added` before its tickets) by every path a
-round takes, wait with a request (migration 00075), and the till reads
-them before it accepts. A change now counts only tickets sent before it,
-so a round's own ticket prints once. Walked in a lab: one ticket printed
-with both notes. Left (`KNOWN.md`): Hindi or an emoji is asked for in
-letters; a later round's order note prints CHANGED for earlier tickets.
-Before it, **Task 26**, the guest's search and the cart's tax
-(ADR-599), now in `HISTORY.md`.
+**Phase 20 Task 28a - The venue's address on every document**,
+2026-11-23 (ADR-601, the audit's address gap), the first of Task 28's
+three. Address (three lines of 48), phone and email are settings on the
+Venue card, kept and refused in the same words on the server and the
+screen (limits generated for it); the seller's snapshot carries them, so
+the bill, the invoice and the credit note print them under the names
+and above the GSTIN, at 48, 42 and 32 columns, and a reprint keeps the
+original's; the till's invoice and the guest's receipt show them. Marker
+migration 00076. Walked in a lab: refusal, save, preview, paper, both
+screens. Left (`KNOWN.md`): an address typed in the header lines prints
+twice until taken out. Before it, **Task 27**, a note from the guest
+(ADR-600), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 28a - The venue's address on every document**, the
-first of Task 28's three (split 2026-11-23): address, phone and email on
-the venue card, in the seller's snapshot, on paper and on the till's and
-the guest's screens. Then 28b (setup asks for it and makes the profile's
-tax class, ES-1) and 28c (the GSTIN's check digit, ES-2). The guest
-bundle is 57.6 KB of 60.
+**Phase 20 Task 28b - Setup asks for the address and makes the tax
+class (ES-1)**: the wizard's venue step and `mez setup` take the
+address, phone and email (the Venue card's rules, `contact-logic.ts`);
+under GST, VAT or US sales tax the starter menu makes the profile's
+usual class and the wizard says which (amends ADR-400); takes
+`NO-TAX-CLASS` out of `known.json`. Then 28c (the GSTIN's check digit,
+ES-2). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

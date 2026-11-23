@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -131,13 +132,21 @@ func TestAReceiptIsItsTablesOwn(t *testing.T) {
 // TestGuestReceiptNamesTheRegistration: the receipt carries the profile its
 // invoice was issued under, so the phone says "GSTIN" as the paper one does
 // (GST-15), and the venue's FSSAI number as the invoice carried it (Phase 19
-// Task 15a).
+// Task 15a), and where it is and how it is reached (Phase 20 Task 28a).
 func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	o := newOrderingWorld(t)
 	o.giveGST(t, "inclusive")
 	ctx := context.Background()
 	if err := o.db.WriteTx(ctx, func(q *gen.Queries) error {
-		return q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: svcorder.SettingFSSAI, Value: "11223344556677", UpdatedAt: seededAt})
+		for key, v := range map[string]string{
+			svcorder.SettingFSSAI: "11223344556677", svcorder.SettingAddress: "12, 100 Feet Road\nBengaluru 560038",
+			svcorder.SettingPhone: "080 4123 4567", svcorder.SettingEmail: "hello@bluedoor.in",
+		} {
+			if err := q.SetSetting(ctx, gen.SetSettingParams{VenueID: 1, Key: key, Value: v, UpdatedAt: seededAt}); err != nil {
+				return err
+			}
+		}
+		return nil
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -156,6 +165,9 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	}
 	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1Z5" || got.Seller.FSSAI != "11223344556677" {
 		t.Errorf("seller = %+v, want gst_in, its GSTIN and its FSSAI number", got.Seller)
+	}
+	if !slices.Equal(got.Seller.Address, []string{"12, 100 Feet Road", "Bengaluru 560038"}) || got.Seller.Phone != "080 4123 4567" || got.Seller.Email != "hello@bluedoor.in" {
+		t.Errorf("seller = %+v, want its address, phone and email", got.Seller)
 	}
 }
 
