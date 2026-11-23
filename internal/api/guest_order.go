@@ -35,8 +35,10 @@ type GuestOrders interface {
 	PlacePickup(ctx context.Context, meta svcorder.Meta, cmd svcorder.PlacePickup) (svcorder.Round, error)
 	TrackRound(ctx context.Context, venueID, tableID int64, publicID string) (svcorder.Round, error)
 	// QuoteRound prices a cart as placing it would, placing nothing
-	// (ADR-599); tableID 0 for an order to collect.
-	QuoteRound(ctx context.Context, venueID, tableID int64, picks []menu.Pick) (order.Rise, error)
+	// (ADR-599); tableID 0 for an order to collect. The table's bill is
+	// read only with the phone's session bound to it, or where guests pay
+	// first.
+	QuoteRound(ctx context.Context, venueID, tableID int64, picks []menu.Pick, session string) (order.Rise, error)
 	TaxAdded(ctx context.Context, venueID int64) (bool, error)
 	Receipt(ctx context.Context, venueID, tableID int64, bill string) (svcorder.Receipt, error)
 	// ReceiptByLink is the receipt an invoice's e-bill link opens, with no

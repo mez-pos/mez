@@ -76,7 +76,9 @@ each, how many, and the total.
   been still for 300 ms while it is shown, and the venue answers
   `dishes`, `discount`, `tax` and `total`: the cart priced on the table's
   open bill by the projection that will bill it, the figure a round paid
-  first is asked (ADR-225). Nothing is placed; it has a limit of its own,
+  first is asked (ADR-225). The bill is read only for a phone whose
+  session is bound to it, or where guests pay first; a phone with no
+  session has the cart priced as a bill of its own (ADR-262). Nothing is placed; it has a limit of its own,
   apart from the table's reads and its thirty changes a minute. Never
   from a cache: the question is the ids, the counts and the menu's sum
   for them, and a cart that comes back to what it was is asked again. An

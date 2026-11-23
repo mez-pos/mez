@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/mez-pos/mez/internal/domain/menu"
@@ -21,15 +22,24 @@ import (
 // with no ticket, or tableID 0 for an order to collect, is priced as a
 // ticket of its own, as PlacePickup asks.
 //
-// A bill paid in full and invoiced gives way to a new one when the round
-// is placed (rollSettledTicket, ADR-372), so the cart is priced as a ticket
-// of its own there. A bill on hold, or invoiced with something still owed,
-// takes no round, and the cart is refused as the round would be
-// (ErrTableBusy): a price is never shown for an order the table cannot take.
+// The bill is read only for a phone that may read it: one whose session is
+// bound to the ticket (ADR-262), or any phone where guests pay first, since
+// a round placed there is asked this same figure (holdRound). Any other
+// phone has the cart priced as a ticket of its own, whatever the bill
+// holds or how it stands: a sticker's code says nothing of the party's
+// bill. That price can be a discount or a paisa off what the bill will
+// add, never a figure from the bill.
+//
+// Where the bill is read: one paid in full and invoiced gives way to a new
+// one when the round is placed (rollSettledTicket, ADR-372), so the cart is
+// priced as a ticket of its own; one on hold, or invoiced with something
+// still owed, takes no round, and the cart is refused as the round would
+// be (ErrTableBusy): a price is never shown for an order the table cannot
+// take.
 //
 // What the cart cannot be ordered with is refused as placing it would be:
 // a dish gone or sold out, choices that no longer satisfy a group.
-func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks []menu.Pick) (order.Rise, error) {
+func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks []menu.Pick, session string) (order.Rise, error) {
 	if venueID < 1 || tableID < 0 {
 		return order.Rise{}, fmt.Errorf("%w: no venue, or a table of %d", ErrInvalidCommand, tableID)
 	}
@@ -49,15 +59,42 @@ func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks 
 	if err != nil {
 		return order.Rise{}, err
 	}
-	prior, err := s.quotedTicket(ctx, venueID, tableID, v.Taxes)
-	if err != nil {
+	var prior []order.Event
+	if readsBill, err := s.readsBill(ctx, v, tableID, session); err != nil {
 		return order.Rise{}, err
+	} else if readsBill {
+		if prior, err = s.quotedTicket(ctx, venueID, tableID, v.Taxes); err != nil {
+			return order.Rise{}, err
+		}
 	}
 	rise, err := order.RiseOf(prior, draft.lines, v.Taxes, v.Currency, tableID, at)
 	if err != nil {
 		return order.Rise{}, busy(fmt.Errorf("pricing a guest's cart at table %d: %w", tableID, err))
 	}
 	return rise, nil
+}
+
+// readsBill is whether a cart is priced on the table's bill for this phone:
+// where guests pay first, or with a session bound to the ticket open there.
+// A session that is not good, or none, is a phone that may not read it.
+func (s *Service) readsBill(ctx context.Context, v venue, tableID int64, session string) (bool, error) {
+	if tableID == 0 {
+		return false, nil
+	}
+	if s.paysFirst(v) {
+		return true, nil
+	}
+	if session == "" {
+		return false, nil
+	}
+	held, err := s.GuestSession(ctx, v.ID, tableID, session)
+	if errors.Is(err, ErrGuestSession) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return held.OrderID != 0, nil
 }
 
 // quotedTicket is the stream of the ticket a round at the table would join:

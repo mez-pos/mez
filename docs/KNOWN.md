@@ -182,8 +182,10 @@
     once placed, the order's screen still says the dishes "before tax"
     (the round's answer carries no tax), so a cart that said ₹294.00
     with tax is followed by ₹280.00 before tax; the menu's View cart bar
-    is the dishes too; the cart's tax is one row where the bill names
-    CGST and SGST. EB-1: the browser's Back drops a
+    is the dishes too; a phone not yet let onto the bill is priced as a
+    bill of its own, so its cart can be a discount or a paisa off; the
+    cart's tax is one row where the bill names CGST and SGST. EB-1: the
+    browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1: a GST venue is made with no tax class. ES-2: a GSTIN's

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/mez-pos/mez/internal/domain/money"
+	"github.com/mez-pos/mez/internal/domain/order"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -163,5 +164,33 @@ func TestACartAtABillOnHoldIsNotPriced(t *testing.T) {
 	rec := o.quote(fmt.Sprintf(`{"lines":[{"item_id":%d,"modifier_ids":[%d],"qty":1}]}`, o.white, o.oat))
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), string(CodeTableNotOrdering)) {
 		t.Errorf("status %d, body %s; want 409 %s", rec.Code, rec.Body, CodeTableNotOrdering)
+	}
+}
+
+// TestAStrangersCartSaysNothingOfTheBill: a phone with the table's code
+// and no session is priced as a bill of its own; the party's phone, bound
+// to the bill, is priced on it, its discount and all (ADR-262, ADR-599).
+func TestAStrangersCartSaysNothingOfTheBill(t *testing.T) {
+	o := newOrderingWorld(t)
+	seated := o.seat(t)
+	if rec := o.place("k1", 1); rec.Code != http.StatusCreated {
+		t.Fatalf("the party's first order: %d %s", rec.Code, rec.Body)
+	}
+	if _, err := o.orders.ApplyDiscount(context.Background(), svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}, seated.OrderID,
+		svcorder.ApplyDiscount{Scope: order.ScopeOrder, Kind: order.DiscountPercent, BasisPoints: 1000, Reason: "regular"}); err != nil {
+		t.Fatal(err)
+	}
+	cart := fmt.Sprintf(`{"lines":[{"item_id":%d,"modifier_ids":[%d],"qty":2}]}`, o.white, o.oat)
+
+	party := decodeQuote(t, o.quote(cart))
+	if party.Discount.Minor != 4400 || party.Total.Minor != 39600 {
+		t.Errorf("the party's phone: %+v, want 44.00 off and 396.00", party)
+	}
+	rec := send(o.handler, http.MethodPost, "/order/api/t/"+o.code+"/quote", cart, map[string]string{"Content-Type": "application/json"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("a phone with no session: %d %s", rec.Code, rec.Body)
+	}
+	if stranger := decodeQuote(t, rec); stranger.Discount.Minor != 0 || stranger.Total.Minor != 44000 {
+		t.Errorf("a phone with no session: %+v, want the cart alone, 440.00 and no discount", stranger)
 	}
 }
