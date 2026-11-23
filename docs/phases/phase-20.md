@@ -986,12 +986,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   class; a cut HSN is refused, not shortened.
   Split in three (2026-11-23): six fixes over three surfaces, and EB-4
   reaches staff as well as the menu (the sim's `STAFF-DUPNAME`).
-  - [ ] **29a - Back asks, a long name fits, an HSN is not cut (EB-1,
+  - [x] **29a - Back asks, a long name fits, an HSN is not cut (EB-1,
     EB-3, EB-8's HSN).** The browser's Back on a draft asks "Leave
     without saving?" as every other way out does; a category name of one
     long word wraps inside the rail instead of widening it; an HSN typed
     longer than 8 is refused in the server's words, not cut to a
     different code. Walked at 1366 and 1024.
+      Done 2026-11-23 (ADR-604): `holdBack` (a step of the guard's own,
+      taken out before a link moves and after a draft ends), the rail one
+      column with `wrap-anywhere`, `hsnProblem` and no maxlength. In a lab
+      at 1366 and 1024: Back asked, Keep editing kept 125, Leave went to
+      the dashboard; left by the sidebar, one Back was one page; sixty
+      letters with no space inside the rail; nine HSN digits refused
+      whole.
   - [ ] **29b - A new item chooses, and the list says (EB-7, EB-9).** A
     new item starts with no category, tax class or station chosen where
     there is more than one, and says so before it saves; the list shows

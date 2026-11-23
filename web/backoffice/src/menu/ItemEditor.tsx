@@ -102,7 +102,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
     setRefusals((n) => n + 1);
   };
   const save = async () => {
-    const built = toItemInput(form, menu.currency);
+    const built = toItemInput(form, menu.currency, menu.needs_hsn);
     if ("problem" in built) {
       refuse(built.problem);
       return;
@@ -249,8 +249,8 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                     className={cx(inputClass, "tabular-nums")}
                     value={form.hsn}
                     inputMode="numeric"
-                    maxLength={8}
                     autoComplete="off"
+                    // Never cut to 8: a code typed too long is refused whole, not shortened to another (EB-8).
                     onChange={(e) => set({ hsn: e.target.value })}
                   />
                 )}

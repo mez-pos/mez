@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 28c - A true GSTIN**, 2026-11-23 (ADR-603, ES-2
+mended); Task 28 is done. A new GSTIN is held to GST's mod-36 check
+digit where it is typed (the wizard, `mez setup`, the tax card), in
+one sentence on every side, never where a stored one is read, so no
+venue stops selling; the owner keeps a refused number with a box
+(`keep_gstin`, `-keep-gstin`) that an edit unticks, and the number a
+venue holds is not judged again. The tests' GSTINs are true
+(29ABCDE1234F1ZW). Walked: the audit's typo refused and kept in the
+wizard, the tax card the same.
+
 **Phase 20 Task 28b - Setup asks for the address and makes the tax
 class**, 2026-11-23 (ADR-602, ES-1 mended), the second of Task 28's
 three. A new venue starts with its profile's usual class: GST 5%, VAT

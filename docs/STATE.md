@@ -63,24 +63,23 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 28c - A true GSTIN**, 2026-11-23 (ADR-603, ES-2
-mended); Task 28 is done. A new GSTIN is held to GST's mod-36 check
-digit where it is typed (the wizard, `mez setup`, the tax card), in
-one sentence on every side, never where a stored one is read, so no
-venue stops selling; the owner keeps a refused number with a box
-(`keep_gstin`, `-keep-gstin`) that an edit unticks, and the number a
-venue holds is not judged again. The tests' GSTINs are true
-(29ABCDE1234F1ZW). Walked: the audit's typo refused and kept in the
-wizard, the tax card the same. Before it, **Task 28b**, the starter
-tax class and setup's address (ADR-602), now in `HISTORY.md`.
+**Phase 20 Task 29a - Back asks, a long name fits, an HSN is not
+cut**, 2026-11-23 (ADR-604, EB-1 and EB-3 mended, EB-8's HSN), the first
+of Task 29's three. The browser's Back on a back-office draft asks
+"Leave without saving?" (`holdBack`: a step of the guard's own at the
+page's address, never left behind); a category of one long word stays
+in its rail; an HSN typed too long is refused whole in the server's
+words. Walked at 1366 and 1024. Left: a jump of several pages back is
+not held. Before it, **Task 28c**, the GSTIN's check digit (ADR-603),
+now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 29a - Back asks, a long name fits, an HSN is not cut
-(EB-1, EB-3, EB-8's HSN)**, the first of Task 29's three (split
-2026-11-23). Then 29b (a new item chooses its category, tax class and
-station; the list shows station and tax class) and 29c (the same name
-twice, staff too, `STAFF-DUPNAME`). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29b - A new item chooses, and the list says (EB-7,
+EB-9)**: a new item starts with no category, tax class or station chosen
+where there is more than one, and says so before it saves; the list
+shows each item's station and tax class. Then 29c (the same name twice,
+staff too, `STAFF-DUPNAME`). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

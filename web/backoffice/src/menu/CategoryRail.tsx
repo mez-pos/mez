@@ -6,7 +6,8 @@
 //
 // The card is the sidebar width (`w-side`), 184px at its floor. The design's
 // round "+" beside the title does not fit there, so adding is the list's last
-// row, and a long name wraps rather than losing its end (TECH-17). Each row
+// row, and a long name wraps rather than losing its end (TECH-17), a name of
+// one long word too, inside a column held to the card (EB-3). Each row
 // is 44px with the chosen one in ink, as the till's categories are, and no
 // icon: the till's have none either (Phase 19 Task 18a1).
 
@@ -69,7 +70,8 @@ export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onPro
   return (
     <Card className="flex min-w-0 flex-col p-3 2xl:p-4">
       <h2 className="font-title text-xl">Categories</h2>
-      <ul aria-label="Categories" className="mt-3 grid gap-0.5">
+      {/* One column at the card's width: a grid's column otherwise grows to its longest word, and every row with it (EB-3). */}
+      <ul aria-label="Categories" className="mt-3 grid grid-cols-1 gap-0.5">
         {rows.map((r) => {
           const on = r.scope === scope;
           return (
@@ -80,7 +82,7 @@ export function CategoryRail({ menu, scope, onScope, api, onAdd, onRename, onPro
                 onClick={() => onScope(r.scope)}
                 className={cx(row, on ? "bg-accent font-semibold text-accent-fg" : "hover:bg-raised-high")}
               >
-                <span className={cx("min-w-0 flex-1 wrap-break-word", r.retired && !on && "text-fg-muted line-through")}>{r.name}</span>
+                <span className={cx("min-w-0 flex-1 wrap-anywhere", r.retired && !on && "text-fg-muted line-through")}>{r.name}</span>
                 {r.retired && <span className={cx("text-meta font-semibold uppercase", on ? "text-accent-fg" : "text-fg-muted")}>Retired</span>}
                 <span className={cx("tabular-nums", !on && "text-fg-muted")}>{r.count}</span>
               </button>

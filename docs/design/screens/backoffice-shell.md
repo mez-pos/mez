@@ -183,7 +183,13 @@ device paired as a back office.
   "Leave without saving?", "Your changes to Filter coffee are not saved.",
   **Keep editing** and **Leave** (ADR-387). A link or chord to the screen
   already open asks nothing. Closing or reloading the tab gets the browser's
-  own prompt.
+  own prompt. **The browser's Back** asks the same (EB-1, ADR-604): while a
+  draft is held the guard keeps a step of its own on the history, at the
+  page's address, so Back takes that step and asks; Keep editing stays,
+  Leave goes where Back was going, and a draft saved or discarded, or left
+  by a link, takes the step back out first, so the next Back is the page's
+  own. A jump of several pages back (a long press on Back) is not held: the
+  page has gone before the browser says so.
 
 ## Reference
 

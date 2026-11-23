@@ -49,7 +49,9 @@ below.
 - **Categories:** "Categories" at 20px. Then **All items**,
   **Popular**, and each category in order, with its count, each a 44px
   row with no icon, the chosen one in ink as the till's categories are
-  (ADR-474); a retired one says "Retired". A long name wraps to a second
+  (ADR-474); a retired one says "Retired". A name of one long word, which
+  once widened every row past the card (EB-3, ADR-604), breaks inside its
+  row, the column held to the card. A long name wraps to a second
   line rather than losing its end. The list's last row is **+ Add a
   category** in ink: at the
   sidebar's 184px the design's round **+** beside the title does not fit.
@@ -76,7 +78,9 @@ below.
   - **Item name**; **Category**; **Price, INR** ("As the order screen
     charges it, like 180 or 180.50."); **Tax class** ("Food, 5%"); **HSN or
     SAC code** ("Needed at this venue: every GST invoice line shows it. 4,
-    6 or 8 digits." on a venue that needs one, BO-28); **Description**, with
+    6 or 8 digits." on a venue that needs one, BO-28), as long as it is
+    typed: a code of the wrong length is refused whole in the server's
+    words, never cut to fit (EB-8, ADR-604); **Description**, with
     its length counted.
   - Two toggles, a segmented control with the chosen one in ink, 40px:
     **Choices** (the groups the item offers, in order, with

@@ -2,14 +2,14 @@
 // A form with unsaved changes says so with useDraftHeld; every way out of it
 // asks "Leave without saving?" first: the sidebar, a `g` chord and Sign out
 // (the shell's), another settings section or another menu item (a screen's
-// own, through useLeave). Closing or reloading the tab gets the browser's
-// own prompt. Leaving runs the move; the forms left behind unmount and let
-// their drafts go.
+// own, through useLeave), and the browser's own Back (EB-1, holdBack).
+// Closing or reloading the tab gets the browser's own prompt. Leaving runs
+// the move; the forms left behind unmount and let their drafts go.
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Button, Modal } from "../../../shared/ui";
-import { holdDraft, leaveText, noDrafts, opensElsewhere, type Drafts } from "./leave-logic";
+import { holdBack, holdDraft, isGuardStep, leaveText, noDrafts, opensElsewhere, type BackHold, type Drafts } from "./leave-logic";
 
 interface LeaveGuard {
   hold: (key: symbol, what: string | null) => void;
@@ -27,15 +27,36 @@ export function LeaveGuardProvider({ children }: { children: ReactNode }) {
     held.current = drafts;
   }, [drafts]);
 
+  // The Back held while a draft is open (EB-1), so a way out by a link takes its step out first.
+  const back = useRef<BackHold | null>(null);
   const hold = useCallback((key: symbol, what: string | null) => setDrafts((d) => holdDraft(d, key, what)), []);
   const leave = useCallback((go: () => void) => {
     if (held.current.size === 0) go();
-    else setAsking(() => go);
+    else setAsking(() => () => (back.current ? back.current.leaveBy(go) : go()));
   }, []);
   const [guard] = useState<LeaveGuard>(() => ({ hold, leave }));
 
   // The browser's own prompt when the tab is closed or reloaded on a draft.
   const any = drafts.size > 0;
+  // Its Back asks as every other way out does (EB-1).
+  useEffect(() => {
+    if (!any) return;
+    const held = holdBack(
+      window.history,
+      window,
+      () => window.location.href,
+      (leave) => setAsking(() => leave),
+    );
+    back.current = held;
+    return () => {
+      back.current = null;
+      held.release();
+    };
+  }, [any]);
+  // A step left by a reload on a draft, which the browser keeps: no longer the guard's.
+  useEffect(() => {
+    if (isGuardStep(window.history.state)) window.history.replaceState(null, "", window.location.href);
+  }, []);
   useEffect(() => {
     if (!any) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();

@@ -176,14 +176,33 @@ export function cleanShortcode(raw: string): string | null {
   return code.length <= MAX_SHORTCODE && /^[a-z0-9]+$/.test(code) && /[a-z]/.test(code) ? code : null;
 }
 
+/** What the owner is told of an HSN or SAC code that will not do: the server's words (menus.go). */
+export const hsnNeededWords = "Every item needs an HSN or SAC code of 4, 6 or 8 digits: invoices show it.";
+export const hsnShapeWords = "An HSN or SAC code is 4, 6 or 8 digits. It is not needed here; you can leave it empty.";
+
+/**
+ * What is wrong with an HSN or SAC code as typed, or null: 4, 6 or 8 digits,
+ * or none where the venue's invoices do not need one. Checked whole, never
+ * cut to fit: a ninth digit cut off left a different code that looked right
+ * (EB-8).
+ */
+export function hsnProblem(typed: string, needsHSN: boolean): string | null {
+  const hsn = typed.trim();
+  if (hsn === "") return needsHSN ? hsnNeededWords : null;
+  if (/^(\d{4}|\d{6}|\d{8})$/.test(hsn)) return null;
+  return needsHSN ? hsnNeededWords : hsnShapeWords;
+}
+
 /** The request for a form, or the problem that stops it being sent, the first field's first. */
-export function toItemInput(form: ItemForm, currency: string): { input: MenuItemInput } | { problem: Problem } {
+export function toItemInput(form: ItemForm, currency: string, needsHSN = false): { input: MenuItemInput } | { problem: Problem } {
   // In the server's words (menus.go): the browser's own bubble said it in its own (BO-25).
   if (form.name.trim() === "") return { problem: { field: "name", message: "Give it a name." } };
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
   const shortcode = cleanShortcode(form.shortcode);
   if (shortcode === null) return { problem: { field: "shortcode", message: shortcodeRule } };
+  const hsn = hsnProblem(form.hsn, needsHSN);
+  if (hsn !== null) return { problem: { field: "hsn", message: hsn } };
   return {
     input: {
       category_id: form.categoryId,

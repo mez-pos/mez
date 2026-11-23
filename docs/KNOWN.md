@@ -196,7 +196,11 @@
     request's notes stand in the order's history as the accepting member
     of staff's, as its lines do. EB-1: the
     browser's Back drops a
-    draft. EB-2: a cashier gets into the back office's dashboard. The rest
+    draft (mended, Task 29a, ADR-604: Back asks; a jump of several pages
+    back is not held, and Forward after a Save lands once on the same
+    page). EB-3 (a long category name) and EB-8's cut HSN are mended there
+    too; EB-8's dashboard words, search by shortcode or HSN and stacked
+    toasts are not. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with
     its profile's usual class (GST 5%, VAT 20%, Sales tax, No tax), named

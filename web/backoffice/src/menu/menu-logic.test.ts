@@ -22,6 +22,9 @@ import {
   unreadablePrice,
   viewFromSearch,
   viewWords,
+  hsnNeededWords,
+  hsnProblem,
+  hsnShapeWords,
 } from "./menu-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -235,6 +238,18 @@ describe("the item form", () => {
     const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
     expect(toItemInput({ ...base, shortcode: " FC " }, "INR")).toMatchObject({ input: { shortcode: "fc" } });
     expect(toItemInput({ ...base, shortcode: "  " }, "INR")).toMatchObject({ input: { shortcode: "" } });
+  });
+  it("refuses an HSN typed too long, whole, in the server's words, and never cuts it (EB-8)", () => {
+    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    // Nine digits: cut to eight it was another code that looked right.
+    expect(toItemInput({ ...base, hsn: "996331012" }, "INR", true)).toEqual({ problem: { field: "hsn", message: hsnNeededWords } });
+    expect(toItemInput({ ...base, hsn: "996331012" }, "INR")).toEqual({ problem: { field: "hsn", message: hsnShapeWords } });
+    expect(toItemInput({ ...base, hsn: "" }, "INR", true)).toEqual({ problem: { field: "hsn", message: hsnNeededWords } });
+    expect(toItemInput({ ...base, hsn: "" }, "INR")).toMatchObject({ input: { hsn: "" } });
+    for (const hsn of ["0901", "996331", "21011120", " 996331 "]) {
+      expect(toItemInput({ ...base, hsn }, "INR", true)).toMatchObject({ input: { hsn: hsn.trim() } });
+    }
+    for (const hsn of ["99633", "9963311", "99633A", "9963 31"]) expect(hsnProblem(hsn, false)).toBe(hsnShapeWords);
   });
   it("refuses a shortcode the server would, before sending anything", () => {
     const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
