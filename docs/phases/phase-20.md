@@ -984,6 +984,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   thing of the same name is warned of; a new item makes the owner choose
   its category, tax class and station; the list shows station and tax
   class; a cut HSN is refused, not shortened.
+  Split in three (2026-11-23): six fixes over three surfaces, and EB-4
+  reaches staff as well as the menu (the sim's `STAFF-DUPNAME`).
+  - [ ] **29a - Back asks, a long name fits, an HSN is not cut (EB-1,
+    EB-3, EB-8's HSN).** The browser's Back on a draft asks "Leave
+    without saving?" as every other way out does; a category name of one
+    long word wraps inside the rail instead of widening it; an HSN typed
+    longer than 8 is refused in the server's words, not cut to a
+    different code. Walked at 1366 and 1024.
+  - [ ] **29b - A new item chooses, and the list says (EB-7, EB-9).** A
+    new item starts with no category, tax class or station chosen where
+    there is more than one, and says so before it saves; the list shows
+    each item's station and tax class.
+  - [ ] **29c - The same name twice (EB-4).** A second category, item or
+    active staff member with a name already in use is warned of and
+    saved only when the owner says so; takes `STAFF-DUPNAME` out of
+    `known.json`.
 - [ ] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
   EO-8).** The back office's lock screen shows those it is for; the
   dashboard shows the shift; a PIN of one digit repeated or a run is

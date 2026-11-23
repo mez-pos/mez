@@ -76,13 +76,11 @@ tax class and setup's address (ADR-602), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to
-EB-9)**: Back asks before dropping a draft; a long category name is
-cut; a second thing of the same name is warned of; a new item makes the
-owner choose its category, tax class and station; the list shows
-station and tax class; a cut HSN is refused, not shortened. A new venue
-now starts with one tax class (ADR-602), so a new item's class has one
-to offer. The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29a - Back asks, a long name fits, an HSN is not cut
+(EB-1, EB-3, EB-8's HSN)**, the first of Task 29's three (split
+2026-11-23). Then 29b (a new item chooses its category, tax class and
+station; the list shows station and tax class) and 29c (the same name
+twice, staff too, `STAFF-DUPNAME`). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
