@@ -75,14 +75,12 @@ shift is open, or that the day is being closed. Walked in a lab at
 
 ## Next task
 
-**Phase 20 Task 25f - The kitchen's small ones: the board's (EK-9)**:
-the pick ring clear of the number and the timer; a bump bar's slot
-numbers readable and past 9; the stage chip kept on a waiting ticket at
-1366 and 1024; the chip row, the foot and the pass's dish line read at
-two metres; a recalled ticket's dishes as they were; a table's card
-with its order number. Walked at 1024, 1366 and 1920. `KNOWN.md` has
-two more for it from 25d2: Enter after Done today closes opens it again,
-and a station's Done today shows its last list on opening. **Two tasks
+**Phase 20 Task 25f1 - The kitchen's small ones: the pick and the
+keys' numbers (EK-9)**: the pick ring clear of the card's number and its
+timer; the key caps readable at two metres; a tenth slot on 0, the
+arrows beyond. Walked by key at 1024, 1366 and 1920. Task 25f is split
+in four (the card's words in 25f2, the recall in 25f3, Done today in
+25f4). **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

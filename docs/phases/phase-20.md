@@ -847,6 +847,27 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     the foot and the pass's dish line read at two metres; a recalled
     ticket's dishes as they were; a table's card with its order number.
     Walked at 1024, 1366 and 1920.
+    Split in four (2026-11-23): the keys, the card's words, the recall
+    (the order's replay, with its tests) and Done today (25d2 found two)
+    are each their own, and the card's words are held to the column's
+    height budget (ADR-506, ADR-585).
+    - [ ] **25f1 - The pick and the keys' numbers.** The pick ring clear of
+      the card's number and its timer; the key caps readable at two metres;
+      a tenth slot on 0 (a bump bar's 0 key), the arrows beyond. Walked by
+      key at 1024, 1366 and 1920.
+    - [ ] **25f2 - The card's words at two metres.** The stage kept on a
+      waiting ticket at 1366 and 1024; a table's card with its order
+      number, as its paper has; the chip row, the foot and the pass's dish
+      line read at two metres; two three-line tickets still to a column at
+      768. Walked at 1024, 1366 and 1920.
+    - [ ] **25f3 - A recalled ticket as new.** A ticket recalled comes back
+      New with its dishes not done, as it was sent, not New with a dish
+      DONE. The order's replay, with its tests. Walked.
+    - [ ] **25f4 - Done today, closed and opened again.** Enter after
+      either board's Done today closes is the board's, not the drawer
+      opened again (a bump bar's Bump); a station's Done today, opened
+      again, reads the day before it shows it, as the expo's does
+      (ADR-593). Walked by key.
 
 ### The guest
 
