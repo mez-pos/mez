@@ -88,19 +88,22 @@ type setupRequest struct {
 	LegalName string `json:"legal_name,omitempty"`
 	// Address, Phone and Email are where the venue is and how it is reached
 	// (ADR-602), each optional and kept as the Venue card keeps it.
-	Address         string          `json:"address,omitempty"`
-	Phone           string          `json:"phone,omitempty"`
-	Email           string          `json:"email,omitempty"`
-	Currency        string          `json:"currency"`
-	Timezone        string          `json:"timezone"`
-	FYStartMonth    int             `json:"fy_start_month"`
-	TaxProfile      string          `json:"tax_profile"`
-	TaxRegistration string          `json:"tax_registration,omitempty"`
-	TaxPricing      string          `json:"tax_pricing,omitempty"`
-	OwnerName       string          `json:"owner_name"`
-	OwnerPIN        string          `json:"owner_pin"`
-	DeviceName      string          `json:"device_name"`
-	DeviceKind      auth.DeviceKind `json:"device_kind"`
+	Address         string `json:"address,omitempty"`
+	Phone           string `json:"phone,omitempty"`
+	Email           string `json:"email,omitempty"`
+	Currency        string `json:"currency"`
+	Timezone        string `json:"timezone"`
+	FYStartMonth    int    `json:"fy_start_month"`
+	TaxProfile      string `json:"tax_profile"`
+	TaxRegistration string `json:"tax_registration,omitempty"`
+	TaxPricing      string `json:"tax_pricing,omitempty"`
+	// KeepGSTIN keeps a GSTIN whose check digit does not agree: the owner
+	// has said their certificate prints it so (ADR-603).
+	KeepGSTIN  bool            `json:"keep_gstin,omitempty"`
+	OwnerName  string          `json:"owner_name"`
+	OwnerPIN   string          `json:"owner_pin"`
+	DeviceName string          `json:"device_name"`
+	DeviceKind auth.DeviceKind `json:"device_kind"`
 	// Attempt names the tab's Create, the same on each try of it: a lost
 	// answer is given again to the attempt that made the venue, and not to
 	// another tab opened from the same setup link (SET-27). Optional.
@@ -218,7 +221,7 @@ func (s *Server) runSetup(w http.ResponseWriter, r *http.Request) {
 		VenueName: req.Name, LegalName: req.LegalName, Address: req.Address, Phone: req.Phone, Email: req.Email,
 		Currency: req.Currency, Timezone: req.Timezone,
 		FYStartMonth: req.FYStartMonth, TaxProfile: req.TaxProfile, TaxRegistration: req.TaxRegistration,
-		TaxPricing: req.TaxPricing, OwnerName: req.OwnerName, OwnerPIN: req.OwnerPIN,
+		TaxPricing: req.TaxPricing, KeepGSTIN: req.KeepGSTIN, OwnerName: req.OwnerName, OwnerPIN: req.OwnerPIN,
 		DeviceName: req.DeviceName, DeviceKind: req.DeviceKind,
 	}, firstrun.StarterMenu)
 	var invalid *firstrun.Invalid

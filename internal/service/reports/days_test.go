@@ -185,7 +185,7 @@ func TestAChangeToTheVenueLeavesTheStoredDays(t *testing.T) {
 	ctx := context.Background()
 	for name, change := range map[string]func(f fixture) error{
 		"taxes": func(f fixture) error {
-			if _, err := f.db.Writer().ExecContext(ctx, `UPDATE venues SET tax_profile = 'gst_in', tax_registration_id = '29ABCDE1234F1Z5' WHERE id = 1`); err != nil {
+			if _, err := f.db.Writer().ExecContext(ctx, `UPDATE venues SET tax_profile = 'gst_in', tax_registration_id = '29ABCDE1234F1ZW' WHERE id = 1`); err != nil {
 				return err
 			}
 			return f.db.WriteTx(ctx, func(q *gen.Queries) error {

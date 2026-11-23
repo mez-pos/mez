@@ -52,6 +52,8 @@ type setupOptions struct {
 	TaxProfile      string
 	TaxRegistration string
 	TaxPricing      string
+	// KeepGSTIN keeps a GSTIN whose check digit does not agree (ADR-603).
+	KeepGSTIN bool
 
 	OwnerName string
 	OwnerPIN  string
@@ -184,6 +186,7 @@ func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	set.StringVar(&o.TaxProfile, "tax-profile", "none", "none, gst_in, vat_uk or sales_tax_us")
 	set.StringVar(&o.TaxRegistration, "tax-registration", "", "GSTIN or VAT number, required by those profiles")
 	set.StringVar(&o.TaxPricing, "tax-pricing", "", "inclusive or exclusive (default: the profile's own)")
+	set.BoolVar(&o.KeepGSTIN, "keep-gstin", false, "keep a GSTIN whose check digit does not agree, when the certificate prints it so")
 	set.StringVar(&o.OwnerName, "owner", "Owner", "the owner's name")
 	set.StringVar(&o.OwnerPIN, "owner-pin", "", "the owner's PIN, 6 to 8 digits (default: MEZ_OWNER_PIN, or one is drawn and printed)")
 	set.StringVar(&o.DeviceName, "device-name", "Counter 1", "what the first device will be called")
@@ -226,7 +229,7 @@ func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, o setupO
 		VenueName: o.VenueName, LegalName: o.LegalName, Address: o.Address.String(), Phone: o.Phone, Email: o.Email,
 		Currency: o.Currency, Timezone: o.Timezone,
 		FYStartMonth: o.FYStartMonth, TaxProfile: o.TaxProfile, TaxRegistration: o.TaxRegistration,
-		TaxPricing: o.TaxPricing, OwnerName: o.OwnerName, OwnerPIN: res.OwnerPIN,
+		TaxPricing: o.TaxPricing, KeepGSTIN: o.KeepGSTIN, OwnerName: o.OwnerName, OwnerPIN: res.OwnerPIN,
 		DeviceName: o.DeviceName, DeviceKind: o.DeviceKind,
 	})
 	if err != nil {
@@ -293,6 +296,9 @@ var setupFlags = map[string]string{
 // setupError puts firstrun's refusals into this command's words.
 func setupError(err error) error {
 	var invalid *firstrun.Invalid
+	if errors.As(err, &invalid) && errors.Is(invalid, firstrun.ErrGSTINCheck) {
+		return fmt.Errorf("setup: %s If the certificate prints this one, add -keep-gstin", invalid.Message)
+	}
 	if errors.As(err, &invalid) {
 		if flag, ok := setupFlags[invalid.Field]; ok {
 			return fmt.Errorf("setup: %w: pass %s", err, flag)

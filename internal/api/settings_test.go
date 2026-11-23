@@ -155,9 +155,21 @@ func TestTaxSettingsOverHTTP(t *testing.T) {
 	}
 
 	status, out, _ = call(http.MethodPut, "/api/v1/settings/tax",
-		`{"profile":"gst_in","registration_id":"29abcde1234f1z5","pricing":"inclusive"}`)
-	if status != http.StatusOK || out.Profile != "gst_in" || out.RegistrationID != "29ABCDE1234F1Z5" || out.StateCode != "29" || !out.NeedsHSN || out.RatesByPlace {
+		`{"profile":"gst_in","registration_id":"29abcde1234f1zw","pricing":"inclusive"}`)
+	if status != http.StatusOK || out.Profile != "gst_in" || out.RegistrationID != "29ABCDE1234F1ZW" || out.StateCode != "29" || !out.NeedsHSN || out.RatesByPlace {
 		t.Fatalf("gst: %d %+v", status, out)
+	}
+	// A GSTIN with a character wrong is refused under its field, unless the
+	// owner keeps it (ES-2, ADR-603).
+	if status, _, apiErr := call(http.MethodPut, "/api/v1/settings/tax",
+		`{"profile":"gst_in","registration_id":"29ABCDE1234F1Z9","pricing":"inclusive"}`); status != http.StatusUnprocessableEntity ||
+		apiErr.Field != "registration_id" || !strings.Contains(apiErr.Message, "likely mistyped") {
+		t.Fatalf("a GSTIN typo: %d %+v", status, apiErr)
+	}
+	status, out, _ = call(http.MethodPut, "/api/v1/settings/tax",
+		`{"profile":"gst_in","registration_id":"29ABCDE1234F1Z9","pricing":"inclusive","keep_gstin":true}`)
+	if status != http.StatusOK || out.RegistrationID != "29ABCDE1234F1Z9" {
+		t.Fatalf("a GSTIN kept: %d %+v", status, out)
 	}
 	status, out, _ = call(http.MethodPut, "/api/v1/settings/tax",
 		`{"profile":"sales_tax_us","jurisdiction":[{"name":"CA","rate":7250}]}`)

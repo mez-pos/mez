@@ -31,7 +31,7 @@ func newService(t *testing.T) (*Service, *db.DB) {
 	err = d.WriteTx(ctx, func(q *gen.Queries) error {
 		_, err := q.CreateVenue(ctx, gen.CreateVenueParams{
 			PublicID: "ven_TEST0001", Name: "Cafe", LegalName: "Cafe Pvt Ltd", Currency: "INR", Timezone: "Asia/Kolkata",
-			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1Z5",
+			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1ZW",
 			CashRoundingStepMinor: 50, CreatedAt: now, UpdatedAt: now,
 		})
 		return err
@@ -136,7 +136,7 @@ func TestUpdateDetailsLeavesTheRestOfTheVenueAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v.TaxProfile != "gst_in" || v.TaxRegistrationID != "29ABCDE1234F1Z5" || v.CashRoundingStepMinor != 50 ||
+	if v.TaxProfile != "gst_in" || v.TaxRegistrationID != "29ABCDE1234F1ZW" || v.CashRoundingStepMinor != 50 ||
 		v.FinancialYearStartMonth != 4 || v.Currency != "INR" || !v.UpdatedAt.Equal(now) {
 		t.Fatalf("venue after a rename: %+v", v)
 	}
@@ -182,7 +182,7 @@ func TestSetChecksEveryValue(t *testing.T) {
 		{"fssai", "venue.fssai", "11223344556677", true},
 		{"fssai, as the licence groups it", "venue.fssai", "112 2334 4556 677", true},
 		{"fssai, short", "venue.fssai", "1122334455667", false},
-		{"fssai, a GSTIN", "venue.fssai", "29ABCDE1234F1Z5", false},
+		{"fssai, a GSTIN", "venue.fssai", "29ABCDE1234F1ZW", false},
 		{"an unknown key", "tax.prcing", "inclusive", false},
 	}
 	for _, tt := range tests {

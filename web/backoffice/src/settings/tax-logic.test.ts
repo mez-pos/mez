@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { TaxClassResponse, TaxSettingsResponse } from "../../../shared/api-types";
+import { GSTIN_CHECK_WORDS } from "../../../shared/gstin";
 import {
   PROFILES,
   classFormFrom,
@@ -16,6 +17,7 @@ import {
   showWithoutHSN,
   taxChanged,
   taxFormFrom,
+  offersKeepGSTIN,
   taxProblem,
   taxProblemOf,
   toClassInput,
@@ -25,7 +27,7 @@ import {
 
 const gst: TaxSettingsResponse = {
   profile: "gst_in",
-  registration_id: "29ABCDE1234F1Z5",
+  registration_id: "29ABCDE1234F1ZW",
   pricing: "inclusive",
   state_code: "29",
   jurisdiction: [],
@@ -86,6 +88,7 @@ describe("the tax form", () => {
     expect(taxFormFrom(sales)).toEqual({
       profile: "sales_tax_us",
       registrationId: "",
+      keepGSTIN: false,
       pricing: "exclusive",
       stateCode: "",
       jurisdiction: [
@@ -98,7 +101,7 @@ describe("the tax form", () => {
 
   it("sends only what its profile uses", () => {
     const f = taxFormFrom(gst);
-    expect(toTaxInput(f)).toEqual({ profile: "gst_in", registration_id: "29ABCDE1234F1Z5", pricing: "inclusive", state_code: "29", jurisdiction: [] });
+    expect(toTaxInput(f)).toEqual({ profile: "gst_in", registration_id: "29ABCDE1234F1ZW", pricing: "inclusive", state_code: "29", jurisdiction: [] });
     // Moving to none leaves nothing behind.
     expect(toTaxInput({ ...f, profile: "none" })).toEqual({ profile: "none", registration_id: "", pricing: "", state_code: "", jurisdiction: [] });
     // US sales tax is always exclusive, whatever the form held.
@@ -117,7 +120,7 @@ describe("the tax form", () => {
     // The composition scheme keeps the GSTIN and nothing else (ADR-401).
     expect(toTaxInput({ ...f, profile: "gst_in_composition", pricing: "exclusive" })).toEqual({
       profile: "gst_in_composition",
-      registration_id: "29ABCDE1234F1Z5",
+      registration_id: "29ABCDE1234F1ZW",
       pricing: "",
       state_code: "",
       jurisdiction: [],
@@ -131,7 +134,7 @@ describe("the tax form", () => {
   it("is changed only by what its profile uses", () => {
     const saved = taxFormFrom(gst);
     expect(taxChanged(saved, saved)).toBe(false);
-    expect(taxChanged({ ...saved, registrationId: "29 abcde1234f1z5" }, saved)).toBe(false); // spaces and case
+    expect(taxChanged({ ...saved, registrationId: "29 abcde1234f1zw" }, saved)).toBe(false); // spaces and case
     expect(taxChanged({ ...saved, jurisdiction: [{ name: "x", rate: "1" }] }, saved)).toBe(false); // GST ignores it
     expect(taxChanged({ ...saved, registrationId: "29ABCDE1234F1Z6" }, saved)).toBe(true);
     expect(taxChanged({ ...saved, pricing: "exclusive" }, saved)).toBe(true);
@@ -175,6 +178,27 @@ describe("the tax form", () => {
     it("does not ask a profile for what it ignores", () => {
       expect(taxProblem({ ...base, profile: "none", registrationId: "", jurisdiction: [{ name: "", rate: "x" }] })).toBeNull();
       expect(taxProblem({ ...taxFormFrom(sales), registrationId: "" })).toBeNull();
+    });
+    it("holds a new GSTIN to its check digit, unless the owner keeps it (ES-2, ADR-603)", () => {
+      const saved = base.registrationId;
+      const typo = { ...base, registrationId: "29abcde1234f1z9" };
+      expect(offersKeepGSTIN(typo, saved)).toBe(true);
+      expect(taxProblem(typo, saved)).toEqual({ field: "registration_id", message: GSTIN_CHECK_WORDS });
+      expect(taxProblem({ ...typo, keepGSTIN: true }, saved)).toBeNull();
+      expect(toTaxInput({ ...typo, keepGSTIN: true }, saved).keep_gstin).toBe(true);
+      expect("keep_gstin" in toTaxInput(typo, saved)).toBe(false);
+      // The composition scheme's GSTIN too; never a VAT number.
+      expect(offersKeepGSTIN({ ...typo, profile: "gst_in_composition" }, saved)).toBe(true);
+      expect(offersKeepGSTIN({ ...typo, profile: "vat_uk" }, saved)).toBe(false);
+      // A true one, and one of the wrong shape, which the server names.
+      expect(offersKeepGSTIN(base, "")).toBe(false);
+      expect(offersKeepGSTIN({ ...base, registrationId: "29ABC" }, saved)).toBe(false);
+    });
+    it("does not judge again the GSTIN the server holds, so a kept one saves the card's other fields", () => {
+      const kept = { ...base, registrationId: "29ABCDE1234F1Z9" };
+      expect(offersKeepGSTIN(kept, "29ABCDE1234F1Z9")).toBe(false);
+      expect(taxProblem({ ...kept, pricing: "exclusive" }, " 29abcde1234f1z9")).toBeNull();
+      expect("keep_gstin" in toTaxInput({ ...kept, keepGSTIN: true }, "29ABCDE1234F1Z9")).toBe(false);
     });
   });
 

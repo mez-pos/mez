@@ -63,7 +63,7 @@ func TestTheAddressOnEveryDocument(t *testing.T) {
 					t.Errorf("under the names: %q, want %q:\n%s", got, want, p.text())
 				}
 				next := p.lines[at+len(want)].text
-				if name != "under no tax" && next != "GSTIN 29ABCDE1234F1Z5" {
+				if name != "under no tax" && next != "GSTIN 29ABCDE1234F1ZW" {
 					t.Errorf("the registration is not under the email: %q follows it:\n%s", next, p.text())
 				}
 				if n := strings.Count(p.text(), "Indiranagar"); n != 1 {
@@ -115,7 +115,7 @@ func TestNoContactWithoutOne(t *testing.T) {
 			t.Errorf("%s with no phone prints a label:\n%s", name, p.text())
 		}
 		at := lineIndex(p, "Filter Coffee House")
-		if at < 0 || p.lines[at+1].text != "GSTIN 29ABCDE1234F1Z5" {
+		if at < 0 || p.lines[at+1].text != "GSTIN 29ABCDE1234F1ZW" {
 			t.Errorf("%s: the registration is not straight under the name:\n%s", name, p.text())
 		}
 	}

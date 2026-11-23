@@ -81,7 +81,7 @@ A venue that charges tax says so here, since an invoice cannot be issued
 without it:
 
 ```sh
-./mez setup -name "Filter Coffee House" -owner Priya   -tax-profile gst_in -tax-registration 29ABCDE1234F1Z5
+./mez setup -name "Filter Coffee House" -owner Priya   -tax-profile gst_in -tax-registration 29ABCDE1234F1ZW
 ```
 
 `./mez setup -h` lists the rest: currency, financial year, the legal name

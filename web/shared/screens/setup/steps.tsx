@@ -1,6 +1,9 @@
 // The wizard's three steps (setup-wizard.md). Each draws its fields from the
 // answers and reports a change; none of them holds anything or asks the server.
 
+import { useId } from "react";
+import { KEEP_GSTIN_HINT, KEEP_GSTIN_LABEL } from "../../gstin";
+import { Checkbox } from "../../ui/Checkbox";
 import { maxAddressLineChars, maxAddressLines } from "../../venue-contact";
 import { CardChoice, SelectField, TextAreaField, TextField } from "./fields";
 import {
@@ -8,6 +11,7 @@ import {
   maxOwnerPin,
   minOwnerPin,
   months,
+  offersKeepGSTIN,
   prefixLimit,
   pricingWords,
   profileOrder,
@@ -159,12 +163,21 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
           <TextField
             label={facts.registration.label}
             value={answers.taxRegistration}
-            onChange={(v) => onChange("taxRegistration", v)}
+            // A number kept is that number: an edit asks again (ADR-603).
+            onChange={(v) => {
+              onChange("taxRegistration", v);
+              onChange("keepGSTIN", false);
+            }}
             error={problems.tax_registration}
             hint={facts.registration.hint}
             className="uppercase"
             maxLength={40}
           />
+        </div>
+      )}
+      {offersKeepGSTIN(answers) && (
+        <div className="md:col-span-2">
+          <KeepGSTIN checked={answers.keepGSTIN} onChange={(keep) => onChange("keepGSTIN", keep)} />
         </div>
       )}
       {facts.pricingChoice && (
@@ -195,6 +208,20 @@ export function TaxesStep({ answers, problems, onChange, onProfile }: StepProps 
         autoCapitalize="characters"
         maxLength={8}
       />
+    </div>
+  );
+}
+
+/** The box that keeps a GSTIN its check digit refuses (ES-2, ADR-603): the whole row is the target, 48px. */
+function KeepGSTIN({ checked, onChange }: { checked: boolean; onChange: (keep: boolean) => void }) {
+  const id = useId();
+  return (
+    <div data-field={KEEP_GSTIN_LABEL} className="flex flex-col">
+      <label htmlFor={id} className="flex min-h-tap cursor-pointer items-center gap-3 text-base">
+        <Checkbox id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        {KEEP_GSTIN_LABEL}
+      </label>
+      <p className="ml-8 text-sm text-fg-3">{KEEP_GSTIN_HINT}</p>
     </div>
   );
 }

@@ -23,7 +23,7 @@ func newVenueParams() gen.CreateVenueParams {
 		Timezone:                "Asia/Kolkata",
 		FinancialYearStartMonth: 4,
 		TaxProfile:              "gst_in",
-		TaxRegistrationID:       "29ABCDE1234F1Z5",
+		TaxRegistrationID:       "29ABCDE1234F1ZW",
 		CashRoundingStepMinor:   50,
 		CreatedAt:               at,
 		UpdatedAt:               at,

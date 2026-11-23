@@ -89,7 +89,7 @@ func receipt() Receipt {
 		InvoiceNo: "INV/26-27/000042", IssuedAt: issued, OrderRef: "ord_7K2M9Q4X", Table: 4,
 		Prices: order.InvoicePrices{
 			Seller: order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in",
-				Registration: "29ABCDE1234F1Z5", StateCode: "29"},
+				Registration: "29ABCDE1234F1ZW", StateCode: "29"},
 			Lines: []order.InvoiceLine{
 				{LineID: 2, Name: "Filter coffee", Qty: 2, UnitPrice: inr(6000), HSN: "996331",
 					Modifiers: []order.Modifier{{Name: "Oat milk"}, {Name: "Extra hot"}},
@@ -118,7 +118,7 @@ func TestReceipt(t *testing.T) {
 			}
 			p := decode(t, data)
 			p.fits(t, paper)
-			p.has(t, "FCH Hospitality LLP", "Filter Coffee House", "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE",
+			p.has(t, "FCH Hospitality LLP", "Filter Coffee House", "GSTIN 29ABCDE1234F1ZW", "TAX INVOICE",
 				"INV/26-27/000042", "25/09/2026 13:05", "Place of supply  29", "Table 4  ord_7K2M9Q4X",
 				"Qty Item", "Rate", "Amount", "  2 Filter coffee", "60.00", "  Oat milk, Extra hot", "  HSN/SAC 996331",
 				"    Discount", "-100.00",
@@ -410,7 +410,7 @@ func TestTestPage(t *testing.T) {
 func creditNote() CreditNote {
 	return CreditNote{
 		CreditNo: "CN/26-27/000001", AgainstInvoiceNo: "INV/26-27/000042", IssuedAt: issued, OrderRef: "ord_7K2M9Q4X",
-		Seller: order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1Z5", StateCode: "29"},
+		Seller: order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1ZW", StateCode: "29"},
 		Reason: "one dosa was cold",
 		Lines: []order.CreditLine{
 			{LineID: 2, Name: "Masala dosa", Qty: 1, Taxable: inr(12000), Tax: inr(600), Amount: inr(12600)},
@@ -432,7 +432,7 @@ func TestCreditNote(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "CREDIT NOTE", "CN/26-27/000001", "Against invoice INV/26-27/000042", "GSTIN 29ABCDE1234F1Z5",
+		p.has(t, "CREDIT NOTE", "CN/26-27/000001", "Against invoice INV/26-27/000042", "GSTIN 29ABCDE1234F1ZW",
 			"Reason: one dosa was cold", "Qty Item", "Amount", "  1 Masala dosa", "126.00", "    Filter coffee (part)", "10.00",
 			"Taxable value", "CGST 2.5%", "3.24", "CREDIT", "Rs.136.00", "Refunded to Cash")
 		if p.kicks != 1 || len(p.cuts) != 1 || len(p.codes) != 1 || p.codes[0] != "barcode:CN/26-27/000001" {

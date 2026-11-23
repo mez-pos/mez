@@ -63,26 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 28b - Setup asks for the address and makes the tax
-class**, 2026-11-23 (ADR-602, ES-1 mended), the second of Task 28's
-three. A new venue starts with its profile's usual class: GST 5%, VAT
-20%, Sales tax (the place's rates), or No tax; the wizard's taxes step
-names it from a generated constant and `mez setup` prints it. The
-wizard's venue step and `mez setup` (`-address` once a line) take the
-address, phone and email by the Venue card's own rules. Under US sales
-tax a class reads "at the venue's rates". `NO-TAX-CLASS` is out of
-`known.json`. Walked: the first dish of a new venue saved with GST 5%.
-Before it, **Task 28a**, the address on every document (ADR-601), now
-in `HISTORY.md`.
+**Phase 20 Task 28c - A true GSTIN**, 2026-11-23 (ADR-603, ES-2
+mended); Task 28 is done. A new GSTIN is held to GST's mod-36 check
+digit where it is typed (the wizard, `mez setup`, the tax card), in
+one sentence on every side, never where a stored one is read, so no
+venue stops selling; the owner keeps a refused number with a box
+(`keep_gstin`, `-keep-gstin`) that an edit unticks, and the number a
+venue holds is not judged again. The tests' GSTINs are true
+(29ABCDE1234F1ZW). Walked: the audit's typo refused and kept in the
+wizard, the tax card the same. Before it, **Task 28b**, the starter
+tax class and setup's address (ADR-602), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 28c - A true GSTIN (ES-2)**, the last of Task 28's
-three: the mod-36 check digit in Go and the shared screen logic,
-refusing a typo in the wizard, `mez setup` and Settings' tax card in the
-same words, with a way to keep a refused number the owner must choose.
-Nearly every test is set up with 29ABCDE1234F1Z5, which the check
-refuses; 29ABCDE1234F1ZW passes. The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to
+EB-9)**: Back asks before dropping a draft; a long category name is
+cut; a second thing of the same name is warned of; a new item makes the
+owner choose its category, tax class and station; the list shows
+station and tax class; a cut HSN is refused, not shortened. A new venue
+now starts with one tax class (ADR-602), so a new item's class has one
+to offer. The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

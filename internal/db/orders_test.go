@@ -26,7 +26,7 @@ var untaxed = order.Taxes{}
 // gstCafe is a Bengaluru cafe pricing GST exclusive.
 func gstCafe() order.Taxes {
 	return order.Taxes{Profile: tax.GST{}, Venue: tax.VenueContext{
-		Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1Z5", StateCode: "29",
+		Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1ZW", StateCode: "29",
 	}}
 }
 

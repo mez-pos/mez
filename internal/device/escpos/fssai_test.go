@@ -43,7 +43,7 @@ func TestFSSAIOnEveryDocument(t *testing.T) {
 				}
 				p := decode(t, data)
 				p.fits(t, paper)
-				above := "GSTIN 29ABCDE1234F1Z5"
+				above := "GSTIN 29ABCDE1234F1ZW"
 				if name == "under no tax" {
 					above = "Filter Coffee House"
 				}

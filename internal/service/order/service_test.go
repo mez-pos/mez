@@ -87,7 +87,7 @@ func addVenue(t *testing.T, d *db.DB, publicID string, settings map[string]strin
 	err := d.WriteTx(ctx, func(q *gen.Queries) error {
 		v, err := q.CreateVenue(ctx, gen.CreateVenueParams{
 			PublicID: publicID, Name: "Filter Coffee House", Currency: "INR", Timezone: "Asia/Kolkata",
-			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1Z5",
+			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1ZW",
 			CashRoundingStepMinor: 1, CreatedAt: now, UpdatedAt: now,
 		})
 		if err != nil {
@@ -190,7 +190,7 @@ func TestAWholeSale(t *testing.T) {
 	}
 	issued := paid.Events[1].Payload.(order.InvoiceIssued)
 	if p := issued.Prices; p == nil || p.Total != inr(37800) || len(p.Lines) != 2 || p.Lines[0].Name != "Masala dosa" ||
-		p.Seller.Registration != "29ABCDE1234F1Z5" || p.Seller.StateCode != "29" || p.Seller.Name != "Filter Coffee House" {
+		p.Seller.Registration != "29ABCDE1234F1ZW" || p.Seller.StateCode != "29" || p.Seller.Name != "Filter Coffee House" {
 		t.Errorf("price snapshot = %+v", issued.Prices)
 	}
 	if issued.InvoiceNo != "INV/26-27/000001" || issued.Series != "INV" {
@@ -563,12 +563,12 @@ func TestVenueConfig(t *testing.T) {
 				t.Errorf("taxes %+v, series %+v", v.Taxes, v.Series)
 			}
 		}},
-		{"gst, inclusive by default", with("gst_in", "29ABCDE1234F1Z5"), map[string]string{SettingTaxStateCode: "29"}, false, func(t *testing.T, v venue) {
+		{"gst, inclusive by default", with("gst_in", "29ABCDE1234F1ZW"), map[string]string{SettingTaxStateCode: "29"}, false, func(t *testing.T, v venue) {
 			if _, ok := v.Taxes.Profile.(tax.GST); !ok || v.Taxes.Venue.Pricing != tax.Inclusive || v.Taxes.Venue.GSTIN == "" || v.Series.MaxLength != 16 {
 				t.Errorf("taxes %+v, series max %d", v.Taxes, v.Series.MaxLength)
 			}
 		}},
-		{"gst with no state", with("gst_in", "29ABCDE1234F1Z5"), nil, true, nil},
+		{"gst with no state", with("gst_in", "29ABCDE1234F1ZW"), nil, true, nil},
 		{"gst with no GSTIN", with("gst_in", ""), map[string]string{SettingTaxStateCode: "29"}, true, nil},
 		{"vat", with("vat_uk", "GB123456789"), nil, false, func(t *testing.T, v venue) {
 			if v.Taxes.Venue.VATNumber != "GB123456789" {

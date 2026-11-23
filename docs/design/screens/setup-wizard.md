@@ -127,7 +127,14 @@ The steps:
    shortly, "Enter the venue's GSTIN.", the way out being under it, and
    one of the wrong shape is told what is wrong with it: its length, a
    space or dash in it, or that it begins with its state's two digits,
-   such as 29 for Karnataka (`gstinProblem`, tested; SET-12);
+   such as 29 for Karnataka (`gstinProblem`, tested; SET-12); and one of
+   the right shape whose last character is not the check of the 14 before
+   it (ES-2, ADR-603) is refused in the tax card's words, "This GSTIN's last
+   character does not agree with the 14 before it, so one of them is likely
+   mistyped. Check it against your GST certificate.", with a box under the
+   field, **Keep it: my GST certificate prints this GSTIN** ("Only if the
+   certificate says so. A typo here prints on every invoice."), which keeps
+   it; an edit to the number unticks the box (`offersKeepGSTIN`, `gstin.ts`);
    prices include tax or tax is added, where the profile lets that be
    chosen, each said as a coffee where the tax and the currency go together
    (`pricingWords`, tested: "A ₹190.00 coffee at 5% GST is ₹199.50 on the

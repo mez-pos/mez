@@ -125,7 +125,7 @@ func TestThePreviewPrintsTheAddress(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := "Cafe\n12, 100 Feet Road\nBengaluru 560038\nPhone 080 4123 4567\nhello@cafe.in\nGSTIN 29ABCDE1234F1Z5\n"
+		want := "Cafe\n12, 100 Feet Road\nBengaluru 560038\nPhone 080 4123 4567\nhello@cafe.in\nGSTIN 29ABCDE1234F1ZW\n"
 		if text := previewText(p); !strings.Contains(text, want) {
 			t.Errorf("%dmm: the address is not under the name and above the GSTIN:\n%s", mm, text)
 		}

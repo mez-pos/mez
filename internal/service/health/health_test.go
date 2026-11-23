@@ -37,7 +37,7 @@ func addVenue(t *testing.T, d *db.DB, publicID string) int64 {
 	err := d.WriteTx(ctx, func(q *gen.Queries) error {
 		v, err := q.CreateVenue(ctx, gen.CreateVenueParams{
 			PublicID: publicID, Name: "Cafe", LegalName: "Cafe Pvt Ltd", Currency: "INR", Timezone: "Asia/Kolkata",
-			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1Z5",
+			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1ZW",
 			CashRoundingStepMinor: 50, CreatedAt: now, UpdatedAt: now,
 		})
 		id = v.ID

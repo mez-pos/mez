@@ -97,7 +97,7 @@ func TestThePreviewPrintsTheFSSAINumber(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if text := previewText(p); !strings.Contains(text, "GSTIN 29ABCDE1234F1Z5\nFSSAI 11223344556677\n") {
+		if text := previewText(p); !strings.Contains(text, "GSTIN 29ABCDE1234F1ZW\nFSSAI 11223344556677\n") {
 			t.Errorf("%dmm: the number is not under the GSTIN:\n%s", mm, text)
 		}
 	}

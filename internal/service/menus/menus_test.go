@@ -58,7 +58,7 @@ func newWorld(t *testing.T) *world {
 	err = d.WriteTx(ctx, func(q *gen.Queries) error {
 		for _, v := range []struct {
 			public, profile, reg string
-		}{{"ven_MENUS001", "none", ""}, {"ven_MENUS002", "gst_in", "29ABCDE1234F1Z5"}} {
+		}{{"ven_MENUS001", "none", ""}, {"ven_MENUS002", "gst_in", "29ABCDE1234F1ZW"}} {
 			if _, err := q.CreateVenue(ctx, gen.CreateVenueParams{
 				PublicID: v.public, Name: "Cafe", Currency: "INR", Timezone: "Asia/Kolkata", FinancialYearStartMonth: 4,
 				TaxProfile: v.profile, TaxRegistrationID: v.reg, CashRoundingStepMinor: 1, CreatedAt: now, UpdatedAt: now,

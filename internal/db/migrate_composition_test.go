@@ -35,7 +35,7 @@ func TestTheCompositionMigrationKeepsEveryRow(t *testing.T) {
 	exec(`INSERT INTO venues (id, public_id, name, legal_name, currency, timezone, financial_year_start_month,
 		tax_profile, tax_registration_id, cash_rounding_step_minor, created_at, updated_at)
 		VALUES (7, 'ven_TESTTEST', 'Corner Cafe', 'Corner Cafe LLP', 'INR', 'Asia/Kolkata', 4,
-		'gst_in', '29ABCDE1234F1Z5', 50, ?, ?)`, at, at)
+		'gst_in', '29ABCDE1234F1ZW', 50, ?, ?)`, at, at)
 	exec(`INSERT INTO settings (venue_id, key, value, updated_at) VALUES (7, 'tax.state_code', '29', ?)`, at)
 	exec(`INSERT INTO stations (venue_id, code, name, created_at, updated_at) VALUES (7, 'kitchen', 'Kitchen', ?, ?)`, at, at)
 

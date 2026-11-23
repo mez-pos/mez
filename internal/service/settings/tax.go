@@ -34,6 +34,11 @@ const (
 	Exclusive = string(tax.Exclusive)
 )
 
+// GSTINCheckWords is what the owner is told of a GSTIN whose last character
+// is not the check of the fourteen before it (ES-2, ADR-603). The tax card
+// and the setup wizard say the same, and offer to keep the number.
+const GSTINCheckWords = "This GSTIN's last character does not agree with the 14 before it, so one of them is likely mistyped. Check it against your GST certificate."
+
 // TaxInput is the tax profile as the owner sets it. What a profile does not
 // use is ignored and cleared, so switching profile leaves nothing behind.
 type TaxInput struct {
@@ -47,6 +52,10 @@ type TaxInput struct {
 	// Jurisdiction is US sales tax: each authority's rate where the sale
 	// happens, in thousandths of a percent.
 	Jurisdiction []tax.Component `json:"jurisdiction"`
+	// KeepGSTIN keeps a new GSTIN whose check digit does not agree: the
+	// owner has said it is as their certificate prints it (ADR-603). A
+	// GSTIN saved as it stands is not judged again.
+	KeepGSTIN bool `json:"keep_gstin,omitempty"`
 }
 
 // ItemRef names an item on the menu.
@@ -162,7 +171,7 @@ func cleanTax(in TaxInput, currency string) (TaxInput, map[string]string, error)
 		case !tax.ValidGSTIN(in.RegistrationID):
 			return in, nil, &Invalid{"registration_id", "A GSTIN is 15 letters and digits, beginning with the state's two digits."}
 		}
-		return TaxInput{Profile: ProfileComposition, RegistrationID: in.RegistrationID, Jurisdiction: []tax.Component{}}, keys, nil
+		return TaxInput{Profile: ProfileComposition, RegistrationID: in.RegistrationID, Jurisdiction: []tax.Component{}, KeepGSTIN: in.KeepGSTIN}, keys, nil
 	}
 
 	pricing := tax.Pricing(in.Pricing)
@@ -272,6 +281,12 @@ func (s *Service) UpdateTax(ctx context.Context, venueID int64, in TaxInput) err
 		// here re-prices nothing that is open; the profile itself is still
 		// held back while tickets are open (ADR-087), since the invoices
 		// still to be issued name it.
+		// A new GSTIN is held to its check digit unless the owner keeps it
+		// (ADR-603); the one stored is not judged again, so a number kept
+		// once never stops the card saving its other fields.
+		if tax.UnderGST(in.Profile) && in.RegistrationID != v.TaxRegistrationID && !in.KeepGSTIN && !tax.GSTINAgrees(in.RegistrationID) {
+			return &Invalid{"registration_id", GSTINCheckWords}
+		}
 		if v.TaxProfile != in.Profile {
 			open, err := q.UnsettledOrderCount(ctx, venueID)
 			if err != nil {

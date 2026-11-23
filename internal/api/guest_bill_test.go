@@ -38,7 +38,7 @@ func (o *orderingWorld) giveGST(t *testing.T, pricing string) {
 		if _, err := q.UpdateVenue(ctx, gen.UpdateVenueParams{
 			ID: 1, Name: "Filter Coffee House", LegalName: "Filter Coffee House",
 			Timezone: "Asia/Kolkata", FinancialYearStartMonth: 4,
-			TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1Z5",
+			TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1ZW",
 			CashRoundingStepMinor: 1, UpdatedAt: seededAt,
 		}); err != nil {
 			return err

@@ -11,7 +11,7 @@ import (
 // composition is a venue under the GST composition scheme (ADR-401): a
 // GSTIN, and no place of supply, since nothing is split.
 var composition = order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP",
-	TaxProfile: tax.CodeGSTComposition, Registration: "29ABCDE1234F1Z5"}
+	TaxProfile: tax.CodeGSTComposition, Registration: "29ABCDE1234F1ZW"}
 
 // TestABillOfSupply: a composition venue's bill is a bill of supply, with its
 // GSTIN and, under the title, the rule's words (CGST Rule 5(1)(g)); no tax
@@ -30,7 +30,7 @@ func TestABillOfSupply(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "GSTIN 29ABCDE1234F1Z5", "BILL OF SUPPLY", "INV/26-27/000042", "TOTAL", "Rs.240.00")
+		p.has(t, "GSTIN 29ABCDE1234F1ZW", "BILL OF SUPPLY", "INV/26-27/000042", "TOTAL", "Rs.240.00")
 		if !strings.Contains(flat(p), tax.CompositionDeclaration) {
 			t.Errorf("%d columns: no declaration in:\n%s", paper.Columns, p.text())
 		}
@@ -78,5 +78,5 @@ func TestABillOfSupply(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decode(t, data).has(t, "CREDIT NOTE", "GSTIN 29ABCDE1234F1Z5")
+	decode(t, data).has(t, "CREDIT NOTE", "GSTIN 29ABCDE1234F1ZW")
 }

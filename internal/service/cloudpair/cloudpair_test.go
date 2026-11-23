@@ -95,7 +95,7 @@ func newWorld(t *testing.T) *world {
 	err = d.WriteTx(ctx, func(q *gen.Queries) error {
 		_, err := q.CreateVenue(ctx, gen.CreateVenueParams{
 			PublicID: "ven_TEST0001", Name: "Corner Cafe", LegalName: "Corner Cafe Pvt Ltd", Currency: "INR", Timezone: "Asia/Kolkata",
-			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1Z5",
+			FinancialYearStartMonth: 4, TaxProfile: "gst_in", TaxRegistrationID: "29ABCDE1234F1ZW",
 			CashRoundingStepMinor: 50, CreatedAt: at, UpdatedAt: at,
 		})
 		return err

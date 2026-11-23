@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError, type ApiClient } from "../../api";
 import type { NumberingResponse, SetupResponse } from "../../api-types";
 import { WrongDeviceKind } from "../../auth/auth-store";
+import { GSTIN_CHECK_WORDS } from "../../gstin";
 import {
   allSteps,
   checkStep,
@@ -19,6 +20,7 @@ import {
   pricingWords,
   profiles,
   notStarted,
+  offersKeepGSTIN,
   starterClassWords,
   withoutPrefix,
   prefixLimit,
@@ -40,7 +42,7 @@ import {
 const filled: Answers = {
   ...startingAnswers("Asia/Kolkata"),
   name: "Filter Coffee House",
-  taxRegistration: "29ABCDE1234F1Z5",
+  taxRegistration: "29ABCDE1234F1ZW",
   ownerName: "Priya",
   pin: "246813",
   pinAgain: "246813",
@@ -127,19 +129,19 @@ describe("startingAnswers and guessProfile", () => {
 describe("withProfile", () => {
   // A GSTIN is never a VAT number: each profile's registration is its own, kept across a change (SET-29).
   it("puts a registration away on a change of profile, and brings it back", () => {
-    const gst = { ...startingAnswers("Asia/Kolkata"), taxRegistration: "29ABCDE1234F1Z5" };
+    const gst = { ...startingAnswers("Asia/Kolkata"), taxRegistration: "29ABCDE1234F1ZW" };
     const vat = withProfile(gst, "vat_uk", new Set());
     expect(vat.taxRegistration).toBe("");
     const typedVat = { ...vat, taxRegistration: "GB123456789" };
     const back = withProfile(typedVat, "gst_in", new Set());
-    expect(back.taxRegistration).toBe("29ABCDE1234F1Z5");
+    expect(back.taxRegistration).toBe("29ABCDE1234F1ZW");
     expect(withProfile(back, "vat_uk", new Set()).taxRegistration).toBe("GB123456789");
     // GST and its composition scheme ask the same GSTIN.
-    expect(withProfile(gst, "gst_in_composition", new Set()).taxRegistration).toBe("29ABCDE1234F1Z5");
+    expect(withProfile(gst, "gst_in_composition", new Set()).taxRegistration).toBe("29ABCDE1234F1ZW");
     // No tax asks none, and keeps the GSTIN for a way back.
     const none = withProfile(gst, "none", new Set());
     expect(none.taxRegistration).toBe("");
-    expect(withProfile(none, "gst_in", new Set()).taxRegistration).toBe("29ABCDE1234F1Z5");
+    expect(withProfile(none, "gst_in", new Set()).taxRegistration).toBe("29ABCDE1234F1ZW");
     // What is sent is the profile's own alone.
     expect(toRequest({ ...typedVat, currency: "GBP" }).tax_registration).toBe("GB123456789");
   });
@@ -193,7 +195,7 @@ describe("checkStep", () => {
     ["two phone numbers", "venue", { phone: "080 4123 4567 / 98450 12345" }, "phone"],
     ["an email with no domain", "venue", { email: "hello@" }, "email"],
     ["GST with its GSTIN", "taxes", {}, null],
-    ["GST with a GSTIN in small letters", "taxes", { taxRegistration: "29abcde1234f1z5" }, null],
+    ["GST with a GSTIN in small letters", "taxes", { taxRegistration: "29abcde1234f1zw" }, null],
     ["GST with no GSTIN", "taxes", { taxRegistration: "" }, "tax_registration"],
     ["GST with a short GSTIN", "taxes", { taxRegistration: "29ABC" }, "tax_registration"],
     ["GST with a GSTIN that names no state", "taxes", { taxRegistration: "ABABCDE1234F1Z5" }, "tax_registration"],
@@ -231,18 +233,36 @@ describe("checkStep", () => {
   it.each<[string, string, string | null]>([
     ["nothing", "", "Enter the venue's GSTIN."],
     ["too short", "29ABC", "A GSTIN is 15 characters, and this has 5."],
-    ["too long", "29ABCDE1234F1Z55", "A GSTIN is 15 characters, and this has 16."],
+    ["too long", "29ABCDE1234F1ZW5", "A GSTIN is 15 characters, and this has 16."],
     ["a space inside", "29ABCDE 1234F1Z", "A GSTIN is letters and digits only, with no spaces or dashes."],
     ["dashes", "29-ABCDE-1234F1Z5", "A GSTIN is letters and digits only, with no spaces or dashes."],
     ["no state first", "ABCDE1234F1Z529", "A GSTIN begins with its state's two digits, such as 29 for Karnataka."],
     ["one digit first", "2ABCDE1234F1Z5X", "A GSTIN begins with its state's two digits, such as 29 for Karnataka."],
-    ["the right shape", "29ABCDE1234F1Z5", null],
-    ["in small letters, with spaces round it", " 29abcde1234f1z5 ", null],
+    ["the right shape", "29ABCDE1234F1ZW", null],
+    ["in small letters, with spaces round it", " 29abcde1234f1zw ", null],
+    // Its check digit (ES-2, ADR-603): the audit's typo, and two characters swapped.
+    ["a character wrong", "29ABCDE1234F1Z9", GSTIN_CHECK_WORDS],
+    ["two characters swapped", "29ABCED1234F1ZW", GSTIN_CHECK_WORDS],
   ])("a GSTIN with %s", (_name, typed, says) => {
     expect(gstinProblem(typed)).toBe(says);
     for (const taxProfile of ["gst_in", "gst_in_composition"] as const) {
       expect(checkStep("taxes", { ...filled, taxProfile, taxRegistration: typed }, zones).tax_registration).toBe(says ?? undefined);
     }
+  });
+
+  it("keeps a GSTIN its check refuses only when the owner says so, and offers the box only then", () => {
+    const typo = { ...filled, taxRegistration: "29ABCDE1234F1Z9" };
+    expect(offersKeepGSTIN(typo)).toBe(true);
+    expect(checkStep("taxes", typo, zones).tax_registration).toBe(GSTIN_CHECK_WORDS);
+    expect(checkStep("taxes", { ...typo, keepGSTIN: true }, zones).tax_registration).toBeUndefined();
+    expect(gstinProblem("29ABCDE1234F1Z9", true)).toBeNull();
+    // Not for a true number, one of the wrong shape, or a profile that has no GSTIN.
+    expect(offersKeepGSTIN(filled)).toBe(false);
+    expect(offersKeepGSTIN({ ...filled, taxRegistration: "29ABC" })).toBe(false);
+    expect(offersKeepGSTIN({ ...typo, taxProfile: "vat_uk" })).toBe(false);
+    expect(offersKeepGSTIN({ ...typo, taxProfile: "gst_in_composition" })).toBe(true);
+    // The box keeps the wrong shape no better: that is said as before.
+    expect(gstinProblem("29ABC", true)).toBe("A GSTIN is 15 characters, and this has 5.");
   });
 
   // Shown in capitals, kept in them, and only as long as the venue's numbers can carry: GST's
@@ -269,7 +289,7 @@ describe("checkStep", () => {
     ["empty, which follows the series", "  ", "gst_in", 4, null],
   ])("an invoice prefix: %s", (_name, typed, taxProfile, fyStartMonth, says) => {
     expect(prefixProblem(typed, taxProfile, fyStartMonth)).toBe(says);
-    const answers = { ...filled, taxProfile, fyStartMonth, taxRegistration: "29ABCDE1234F1Z5", invoicePrefix: typed };
+    const answers = { ...filled, taxProfile, fyStartMonth, taxRegistration: "29ABCDE1234F1ZW", invoicePrefix: typed };
     expect(checkStep("taxes", answers, zones).invoice_prefix).toBe(says ?? undefined);
   });
 
@@ -319,7 +339,7 @@ describe("toRequest", () => {
       timezone: "Asia/Kolkata",
       fy_start_month: 4,
       tax_profile: "gst_in",
-      tax_registration: "29ABCDE1234F1Z5",
+      tax_registration: "29ABCDE1234F1ZW",
       tax_pricing: "inclusive",
       owner_name: "Priya",
       owner_pin: "246813",
@@ -335,6 +355,13 @@ describe("toRequest", () => {
     expect("address" in none || "phone" in none || "email" in none).toBe(false);
   });
 
+  it("sends keep_gstin only for a number its check refuses that the owner kept (ADR-603)", () => {
+    expect(toRequest({ ...filled, taxRegistration: "29ABCDE1234F1Z9", keepGSTIN: true }).keep_gstin).toBe(true);
+    expect("keep_gstin" in toRequest({ ...filled, taxRegistration: "29ABCDE1234F1Z9" })).toBe(false);
+    // A box left ticked from a number since mended is not sent.
+    expect("keep_gstin" in toRequest({ ...filled, keepGSTIN: true })).toBe(false);
+  });
+
   it("sends a legal name only when there is one", () => {
     expect(toRequest({ ...filled, legalName: "Filter Coffee House Pvt Ltd" }).legal_name).toBe("Filter Coffee House Pvt Ltd");
   });
@@ -347,7 +374,7 @@ describe("toRequest", () => {
   it("sends the composition scheme's GSTIN and no pricing: nothing is added to a price (ADR-401)", () => {
     const req = toRequest({ ...filled, taxProfile: "gst_in_composition", pricing: "exclusive" });
     expect(req.tax_profile).toBe("gst_in_composition");
-    expect(req.tax_registration).toBe("29ABCDE1234F1Z5");
+    expect(req.tax_registration).toBe("29ABCDE1234F1ZW");
     expect("tax_pricing" in req).toBe(false);
   });
 

@@ -40,6 +40,7 @@ import (
 	"github.com/mez-pos/mez/internal/service/people"
 	"github.com/mez-pos/mez/internal/service/printers"
 	"github.com/mez-pos/mez/internal/service/reports"
+	"github.com/mez-pos/mez/internal/service/settings"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
 	"github.com/mez-pos/mez/internal/service/stock"
 )
@@ -348,6 +349,11 @@ func generate() (*ts.Generator, error) {
 		return nil, err
 	}
 	if err := g.Raw("starterTaxClasses", starterTaxClasses(), nil); err != nil {
+		return nil, err
+	}
+	gstinWords := "/** What the owner is told of a GSTIN its check digit refuses: the server's words (ADR-603). */\n" +
+		"export const gstinCheckWords = " + strconv.Quote(settings.GSTINCheckWords) + ";\n"
+	if err := g.Raw("gstinCheckWords", gstinWords, nil); err != nil {
 		return nil, err
 	}
 	var arms string

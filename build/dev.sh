@@ -28,7 +28,7 @@ if [ ! -f "$DATA/mez.db" ]; then
 	# that fails would leave a file with no venue, which the next run would
 	# take for a finished one.
 	if ! "$BIN" setup -data-dir "$DATA" -name "Dev Cafe" -owner Priya -owner-pin 246813 \
-		-timezone Asia/Kolkata -tax-profile gst_in -tax-registration 29ABCDE1234F1Z5 \
+		-timezone Asia/Kolkata -tax-profile gst_in -tax-registration 29ABCDE1234F1ZW \
 		-demo-menu; then
 		rm -f "$DATA"/mez.db "$DATA"/mez.db-shm "$DATA"/mez.db-wal
 		exit 1

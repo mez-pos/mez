@@ -7,6 +7,7 @@ import { ApiError, type ApiClient } from "../../api";
 import { starterTaxClasses, type NumberingRequest, type NumberingResponse, type SetupRequest, type SetupResponse } from "../../api-types";
 import { formatWait } from "../../auth/format";
 import { formatMoney } from "../../money";
+import { GSTIN_CHECK_WORDS, gstinAgrees } from "../../gstin";
 import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
 
@@ -32,6 +33,11 @@ export interface Answers {
    * back the new profile's own, so a GSTIN is never a VAT number (SET-29).
    */
   readonly keptRegistrations: Readonly<Record<string, string>>;
+  /**
+   * Keep a GSTIN its check digit refuses: the owner has said their
+   * certificate prints it so (ES-2, ADR-603). Asked only of such a number.
+   */
+  readonly keepGSTIN: boolean;
   readonly pricing: Pricing;
   readonly fyStartMonth: number;
   readonly invoicePrefix: string;
@@ -322,6 +328,7 @@ export function startingAnswers(timezone: string): Answers {
     taxProfile,
     taxRegistration: "",
     keptRegistrations: {},
+    keepGSTIN: false,
     pricing: facts.pricing,
     fyStartMonth: facts.fyStartMonth ?? 1,
     invoicePrefix: defaultPrefix,
@@ -368,17 +375,26 @@ const gstinLength = 15;
 
 /**
  * What is wrong with a GSTIN as typed, in words that say what (SET-12), or
- * null for one of the right shape: fifteen letters and digits, the first two
- * the state's. The server judges it again (firstrun's validGSTIN).
+ * null for a true one: fifteen letters and digits, the first two the state's,
+ * and the last the check of the rest (ES-2, ADR-603), unless the owner keeps
+ * one the check refuses (`keep`). The server judges it again (firstrun).
  */
-export function gstinProblem(typed: string): string | null {
+export function gstinProblem(typed: string, keep = false): string | null {
   const at = typed.trim();
   // Short: the hint under it says where a venue not registered for GST goes (No tax).
   if (at === "") return "Enter the venue's GSTIN.";
   if (/[^0-9A-Za-z]/.test(at)) return "A GSTIN is letters and digits only, with no spaces or dashes.";
   if (at.length !== gstinLength) return `A GSTIN is ${gstinLength} characters, and this has ${at.length}.`;
   if (!/^[0-9]{2}/.test(at)) return "A GSTIN begins with its state's two digits, such as 29 for Karnataka.";
+  if (!keep && !gstinAgrees(at.toUpperCase())) return GSTIN_CHECK_WORDS;
   return null;
+}
+
+/** Whether to offer to keep the GSTIN as typed: one of the right shape that its check digit refuses. */
+export function offersKeepGSTIN(a: Pick<Answers, "taxProfile" | "taxRegistration">): boolean {
+  if (!underGST(a.taxProfile)) return false;
+  const at = a.taxRegistration.trim();
+  return gstinProblem(at, true) === null && !gstinAgrees(at.toUpperCase());
 }
 
 /** What is wrong with an invoice prefix under a profile and year, or null (SET-15). The server's checks, said before the venue is made. */
@@ -423,7 +439,7 @@ export function checkStep(step: StepKey, a: Answers, timezones: readonly string[
   if (step === "taxes") {
     const facts = profiles[a.taxProfile];
     const registration = a.taxRegistration.trim();
-    const gstin = underGST(a.taxProfile) ? gstinProblem(registration) : null;
+    const gstin = underGST(a.taxProfile) ? gstinProblem(registration, a.keepGSTIN) : null;
     if (gstin !== null) {
       problems.tax_registration = gstin;
     } else if (facts.registration?.required && registration === "") {
@@ -473,6 +489,8 @@ export function toRequest(a: Answers): SetupRequest {
     ...(registration !== "" ? { tax_registration: registration } : {}),
     // Sent only where it was a choice: otherwise the profile's own stands.
     ...(facts.pricingChoice ? { tax_pricing: a.pricing } : {}),
+    // Only for a number the check refuses, and only when the owner said so.
+    ...(a.keepGSTIN && offersKeepGSTIN(a) ? { keep_gstin: true } : {}),
     owner_name: a.ownerName.trim(),
     owner_pin: a.pin,
     device_name: a.deviceName.trim(),

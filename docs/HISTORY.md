@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 28b - Setup asks for the address and makes the tax
+class**, 2026-11-23 (ADR-602, ES-1 mended), the second of Task 28's
+three. A new venue starts with its profile's usual class: GST 5%, VAT
+20%, Sales tax (the place's rates), or No tax; the wizard's taxes step
+names it from a generated constant and `mez setup` prints it. The
+wizard's venue step and `mez setup` (`-address` once a line) take the
+address, phone and email by the Venue card's own rules. Under US sales
+tax a class reads "at the venue's rates". `NO-TAX-CLASS` is out of
+`known.json`. Walked: the first dish of a new venue saved with GST 5%.
+
 **Phase 20 Task 28a - The venue's address on every document**,
 2026-11-23 (ADR-601, the audit's address gap), the first of Task 28's
 three. Address (three lines of 48), phone and email are settings on the

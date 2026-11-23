@@ -6,7 +6,8 @@ import { Link } from "wouter";
 import type { TaxSettingsRequest, TaxSettingsResponse } from "../../../shared/api-types";
 import { Button } from "../../../shared/ui";
 import { buttonClass } from "../../../shared/ui/Button";
-import { Choice, Field, inputClass } from "../FormFields";
+import { KEEP_GSTIN_HINT, KEEP_GSTIN_LABEL } from "../../../shared/gstin";
+import { CheckField, Choice, Field, inputClass } from "../FormFields";
 import { SectionCard } from "./SectionCard";
 import {
   PRICINGS,
@@ -14,6 +15,7 @@ import {
   asksPricing,
   menuItemPath,
   namedItems,
+  offersKeepGSTIN,
   registrationLabel,
   showWithoutHSN,
   taxChanged,
@@ -44,8 +46,8 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
   const d = useSectionDraft({
     saved,
     changed: taxChanged,
-    check: taxProblem,
-    send: (form) => onSave(toTaxInput(form)).then(taxFormFrom),
+    check: (form) => taxProblem(form, saved.registrationId),
+    send: (form) => onSave(toTaxInput(form, saved.registrationId)).then(taxFormFrom),
     problemOf: taxProblemOf,
     onDirty,
   });
@@ -93,10 +95,14 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
               disabled={busy}
               autoComplete="off"
               spellCheck={false}
-              onChange={(e) => set({ registrationId: e.target.value })}
+              // A number kept is that number: an edit asks again (ADR-603).
+              onChange={(e) => set({ registrationId: e.target.value, keepGSTIN: false })}
             />
           )}
         </Field>
+      )}
+      {offersKeepGSTIN(form, saved.registrationId) && (
+        <CheckField label={KEEP_GSTIN_LABEL} hint={KEEP_GSTIN_HINT} checked={form.keepGSTIN} disabled={busy} onChange={(keepGSTIN) => set({ keepGSTIN })} />
       )}
       {form.profile === "gst_in" && (
         <Field label="Place of supply" hint="The two digit state code, like 29. Empty takes the first two digits of the GSTIN." error={d.on("state_code")}>

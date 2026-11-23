@@ -7,6 +7,7 @@
 import type { JurisdictionRate, TaxClassRequest, TaxClassResponse, TaxSettingsRequest, TaxSettingsResponse } from "../../../shared/api-types";
 import { registrationLabel } from "../../../shared/tax-words";
 import { problemWith, type Problem } from "./problem";
+import { GSTIN_CHECK_WORDS, gstinAgrees } from "../../../shared/gstin";
 
 /** Named in web/shared, where the guest's receipt reads it too (GST-15). */
 export { registrationLabel };
@@ -64,6 +65,8 @@ export interface JurisdictionRow {
 export interface TaxForm {
   profile: ProfileId;
   registrationId: string;
+  /** Keep a new GSTIN its check digit refuses: the owner says the certificate prints it (ES-2, ADR-603). */
+  keepGSTIN: boolean;
   pricing: Pricing;
   stateCode: string;
   jurisdiction: JurisdictionRow[];
@@ -75,6 +78,7 @@ export function taxFormFrom(t: TaxSettingsResponse): TaxForm {
   return {
     profile: profileIds.includes(t.profile) ? (t.profile as ProfileId) : "none",
     registrationId: t.registration_id,
+    keepGSTIN: false,
     pricing: t.pricing === "exclusive" ? "exclusive" : "inclusive",
     stateCode: t.state_code,
     jurisdiction: t.jurisdiction.map((j: JurisdictionRate) => ({ name: j.name, rate: percentInput(j.rate) })),
@@ -112,8 +116,19 @@ const taxFields: readonly TaxField[] = ["profile", "registration_id", "pricing",
 
 export const taxProblemOf = (err: unknown): Problem<TaxField> => problemWith(err, taxFields);
 
-/** What can be refused without asking the server, in the order the form reads. */
-export function taxProblem(f: TaxForm): Problem<TaxField> | null {
+/**
+ * Whether to offer to keep the GSTIN as typed (ADR-603): under GST or its
+ * composition scheme, a new number of a GSTIN's shape that its check digit
+ * refuses. The one saved is not judged again, as the server does not.
+ */
+export function offersKeepGSTIN(f: Pick<TaxForm, "profile" | "registrationId">, savedRegistration: string): boolean {
+  if (f.profile !== "gst_in" && f.profile !== "gst_in_composition") return false;
+  const r = normalRegistration(f.registrationId);
+  return r !== normalRegistration(savedRegistration) && /^[0-9]{2}[0-9A-Z]{13}$/.test(r) && !gstinAgrees(r);
+}
+
+/** What can be refused without asking the server, in the order the form reads. `savedRegistration` is the number the server holds. */
+export function taxProblem(f: TaxForm, savedRegistration = ""): Problem<TaxField> | null {
   const label = registrationLabel(f.profile);
   if (label && normalRegistration(f.registrationId) === "") {
     const where: Partial<Record<ProfileId, string>> = {
@@ -123,6 +138,7 @@ export function taxProblem(f: TaxForm): Problem<TaxField> | null {
     };
     return { field: "registration_id", message: `Enter the venue's ${label === "GSTIN" ? label : "VAT number"}: ${where[f.profile] ?? "receipts print it"}.` };
   }
+  if (offersKeepGSTIN(f, savedRegistration) && !f.keepGSTIN) return { field: "registration_id", message: GSTIN_CHECK_WORDS };
   if (f.profile === "sales_tax_us") {
     if (f.jurisdiction.length === 0) return { field: "jurisdiction", message: "Add the rate where the venue is, like CA at 7.25%." };
     if (f.jurisdiction.some((j) => j.name.trim() === "" || parsePercent(j.rate) === null)) {
@@ -133,8 +149,10 @@ export function taxProblem(f: TaxForm): Problem<TaxField> | null {
 }
 
 /** What Save sends. US sales tax has no inclusive pricing, and the server clears what a profile does not use. */
-export function toTaxInput(f: TaxForm): TaxSettingsRequest {
+export function toTaxInput(f: TaxForm, savedRegistration = ""): TaxSettingsRequest {
   return {
+    // Only for a new number its check refuses, and only when the owner said so (ADR-603).
+    ...(f.keepGSTIN && offersKeepGSTIN(f, savedRegistration) ? { keep_gstin: true } : {}),
     profile: f.profile,
     registration_id: registrationLabel(f.profile) ? f.registrationId.trim() : "",
     pricing: asksPricing(f.profile) ? f.pricing : "",

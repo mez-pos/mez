@@ -24,7 +24,7 @@ func (f fixed) Now() time.Time { return time.Time(f) }
 func answers() Answers {
 	return Answers{
 		VenueName: "Filter Coffee House", Currency: "INR", Timezone: "Asia/Kolkata", FYStartMonth: 4,
-		TaxProfile: TaxGSTIndia, TaxRegistration: "29ABCDE1234F1Z5",
+		TaxProfile: TaxGSTIndia, TaxRegistration: "29ABCDE1234F1ZW",
 		OwnerName: "Priya", OwnerPIN: "246813",
 		DeviceName: "Counter 1", DeviceKind: auth.KindTerminal,
 	}
@@ -92,7 +92,7 @@ func TestRunMakesAVenueThatCanSell(t *testing.T) {
 	if venue.PublicID != res.VenuePublicID || venue.Name != "Filter Coffee House" ||
 		venue.LegalName != "Filter Coffee House" || venue.Currency != "INR" || venue.Timezone != "Asia/Kolkata" ||
 		venue.FinancialYearStartMonth != 4 || venue.TaxProfile != TaxGSTIndia ||
-		venue.TaxRegistrationID != "29ABCDE1234F1Z5" || !venue.CreatedAt.Equal(at) {
+		venue.TaxRegistrationID != "29ABCDE1234F1ZW" || !venue.CreatedAt.Equal(at) {
 		t.Errorf("venue = %+v", venue)
 	}
 	// The GST state code comes from the GSTIN and is not asked for.
@@ -213,6 +213,10 @@ func TestCheckRefusals(t *testing.T) {
 		{"a GSTIN that does not begin with a state", func(a *Answers) { a.TaxRegistration = "ABABCDE1234F1Z5" }, "tax_registration", "GSTIN"},
 		{"a GSTIN of fifteen bytes that are not fifteen characters", func(a *Answers) { a.TaxRegistration = "é29ABCDE1234F1" }, "tax_registration", "GSTIN"},
 		{"a GSTIN with punctuation", func(a *Answers) { a.TaxRegistration = "29ABCDE-234F1Z5" }, "tax_registration", "GSTIN"},
+		// The check digit (ES-2, ADR-603), in the tax card's words, which the wizard shows.
+		{"a GSTIN with a character wrong", func(a *Answers) { a.TaxRegistration = "29ABCDE1234F1Z9" }, "tax_registration", "does not agree with the 14 before it"},
+		{"a GSTIN with two characters swapped", func(a *Answers) { a.TaxRegistration = "29ABCED1234F1ZW" }, "tax_registration", "likely mistyped"},
+		{"the composition scheme with a GSTIN typo", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxGSTComposition, "29ABCDE1234F1Z9" }, "tax_registration", "does not agree"},
 		{"a registration that goes on", func(a *Answers) { a.TaxProfile, a.TaxRegistration = TaxVATUK, strings.Repeat("9", 41) }, "tax_registration", "up to 40"},
 		{"a name that opens the drawer", func(a *Answers) { a.VenueName = "Cafe\x1bp\x00\x19" }, "name", "plain text"},
 		{"a name that is not text", func(a *Answers) { a.VenueName = "Cafe\xfa" }, "name", "plain text"},
@@ -280,15 +284,27 @@ func TestCheckTidies(t *testing.T) {
 
 	// A GSTIN typed in small letters is the same GSTIN.
 	gst := answers()
-	gst.TaxRegistration = "29abcde1234f1z5"
-	if got, err := Check(gst); err != nil || got.TaxRegistration != "29ABCDE1234F1Z5" {
+	gst.TaxRegistration = "29abcde1234f1zw"
+	if got, err := Check(gst); err != nil || got.TaxRegistration != "29ABCDE1234F1ZW" {
 		t.Errorf("GSTIN = %q, %v", got.TaxRegistration, err)
+	}
+	// A GSTIN its check refuses is kept when the owner says their
+	// certificate prints it so; under VAT no such check is made.
+	kept := answers()
+	kept.TaxRegistration, kept.KeepGSTIN = "29abcde1234f1z9", true
+	if got, err := Check(kept); err != nil || got.TaxRegistration != "29ABCDE1234F1Z9" {
+		t.Errorf("a kept GSTIN = %q, %v", got.TaxRegistration, err)
+	}
+	refused := answers()
+	refused.TaxRegistration = "29ABCDE1234F1Z9"
+	if _, err := Check(refused); !errors.Is(err, ErrGSTINCheck) {
+		t.Errorf("a GSTIN typo's refusal is %v, want ErrGSTINCheck under it", err)
 	}
 	// The composition scheme keeps the GSTIN, in capitals, and no pricing:
 	// nothing is added to a price (ADR-401).
 	comp := answers()
-	comp.TaxProfile, comp.TaxRegistration, comp.TaxPricing = TaxGSTComposition, "29abcde1234f1z5", PricingExclusive
-	if got, err := Check(comp); err != nil || got.TaxRegistration != "29ABCDE1234F1Z5" || got.TaxPricing != "" {
+	comp.TaxProfile, comp.TaxRegistration, comp.TaxPricing = TaxGSTComposition, "29abcde1234f1zw", PricingExclusive
+	if got, err := Check(comp); err != nil || got.TaxRegistration != "29ABCDE1234F1ZW" || got.TaxPricing != "" {
 		t.Errorf("composition = %q, pricing %q, %v", got.TaxRegistration, got.TaxPricing, err)
 	}
 	// Sixty characters is sixty characters, in any script.
@@ -450,8 +466,8 @@ func TestStarterTaxClassByProfile(t *testing.T) {
 		exempt                          bool
 	}{
 		{TaxNone, "", "INR", "No tax", 0, true},
-		{TaxGSTComposition, "29ABCDE1234F1Z5", "INR", "No tax", 0, true},
-		{TaxGSTIndia, "29ABCDE1234F1Z5", "INR", "GST 5%", 5000, false},
+		{TaxGSTComposition, "29ABCDE1234F1ZW", "INR", "No tax", 0, true},
+		{TaxGSTIndia, "29ABCDE1234F1ZW", "INR", "GST 5%", 5000, false},
 		{TaxVATUK, "GB123456789", "GBP", "VAT 20%", 20000, false},
 		{TaxSalesTaxUS, "", "USD", "Sales tax", 0, false},
 	}

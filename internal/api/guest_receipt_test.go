@@ -163,7 +163,7 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
 		t.Fatalf("the receipt: %d %s", rec.Code, rec.Body)
 	}
-	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1Z5" || got.Seller.FSSAI != "11223344556677" {
+	if got.Seller.TaxProfile != "gst_in" || got.Seller.Registration != "29ABCDE1234F1ZW" || got.Seller.FSSAI != "11223344556677" {
 		t.Errorf("seller = %+v, want gst_in, its GSTIN and its FSSAI number", got.Seller)
 	}
 	if !slices.Equal(got.Seller.Address, []string{"12, 100 Feet Road", "Bengaluru 560038"}) || got.Seller.Phone != "080 4123 4567" || got.Seller.Email != "hello@bluedoor.in" {

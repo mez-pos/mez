@@ -115,7 +115,7 @@ without it:
 
 ```sh
 mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
-          -tax-profile gst_in -tax-registration 29ABCDE1234F1Z5 \
+          -tax-profile gst_in -tax-registration 29ABCDE1234F1ZW \
           -device-kind back_office -device-name "Office"
 ```
 
@@ -132,7 +132,8 @@ mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
 | `-currency` | `INR` | ISO 4217: `INR`, `GBP`, `USD`, ... It cannot be changed later |
 | `-fy-start-month` | `4` | The month the financial year starts: 4 in India, 1 in most places |
 | `-tax-profile` | `none` | `none`, `gst_in`, `vat_uk` or `sales_tax_us` |
-| `-tax-registration` | empty | GSTIN or VAT number, required by those profiles |
+| `-tax-registration` | empty | GSTIN or VAT number, required by those profiles. A GSTIN is held to its check digit: one with a character wrong is refused |
+| `-keep-gstin` | off | Keeps a GSTIN its check digit refuses, when the certificate prints it so |
 | `-tax-pricing` | the profile's | `inclusive` or `exclusive` |
 | `-device-kind` | `terminal` | What the first pairing code pairs: `terminal`, `kitchen` or `back_office` |
 | `-device-name` | `Counter 1` | What that device is called |

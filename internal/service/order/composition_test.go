@@ -41,7 +41,7 @@ func TestACompositionVenueChargesNoTax(t *testing.T) {
 		t.Fatalf("no invoice issued: %+v", paid.Events)
 	}
 	seller := issued.Prices.Seller
-	if seller.TaxProfile != tax.CodeGSTComposition || seller.Registration != "29ABCDE1234F1Z5" || seller.StateCode != "" {
+	if seller.TaxProfile != tax.CodeGSTComposition || seller.Registration != "29ABCDE1234F1ZW" || seller.StateCode != "" {
 		t.Errorf("seller %+v: want the composition code, the GSTIN, no place of supply", seller)
 	}
 	if !issued.Prices.Tax.IsZero() || issued.Prices.Total != totals.Total {
@@ -60,7 +60,7 @@ func TestTheCompositionSchemeNeedsAGSTIN(t *testing.T) {
 	if _, err := venueFrom(row, map[string]string{}); !errors.Is(err, ErrVenueConfig) {
 		t.Errorf("no GSTIN: %v, want ErrVenueConfig", err)
 	}
-	row.TaxRegistrationID = "29ABCDE1234F1Z5"
+	row.TaxRegistrationID = "29ABCDE1234F1ZW"
 	v, err := venueFrom(row, map[string]string{SettingTaxStateCode: "29", SettingTaxPricing: "exclusive"})
 	if err != nil {
 		t.Fatalf("venueFrom: %v", err)
@@ -116,7 +116,7 @@ func TestABillIsNamedAsItWasTaxed(t *testing.T) {
 				t.Fatal("no invoice issued")
 			}
 			seller := prices.Seller
-			if seller.TaxProfile != tt.from || seller.StateCode != tt.state || seller.Registration != "29ABCDE1234F1Z5" {
+			if seller.TaxProfile != tt.from || seller.StateCode != tt.state || seller.Registration != "29ABCDE1234F1ZW" {
 				t.Errorf("seller %+v: want %s, place of supply %q, the GSTIN", seller, tt.from, tt.state)
 			}
 			if prices.Tax.IsZero() == tt.taxed {

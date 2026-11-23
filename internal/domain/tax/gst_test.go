@@ -11,7 +11,7 @@ func inr(minor int64) money.Amount { return money.Amount{Minor: minor, Currency:
 
 // bengaluru is a cafe in Karnataka (state 29) pricing exclusive of tax.
 func bengaluru(p Pricing) VenueContext {
-	return VenueContext{Currency: "INR", Pricing: p, GSTIN: "29ABCDE1234F1Z5", StateCode: "29"}
+	return VenueContext{Currency: "INR", Pricing: p, GSTIN: "29ABCDE1234F1ZW", StateCode: "29"}
 }
 
 func restaurant(id, minor int64) Line {
@@ -218,7 +218,7 @@ func TestGSTRefuses(t *testing.T) {
 		{"a negative amount", []Line{restaurant(1, -1)}, good, ErrInvalidLine},
 		{"an amount in dollars", []Line{{ID: 1, HSN: "996331", Amount: money.Amount{Minor: 1, Currency: "USD"}, Rate: 5000}}, good, ErrInvalidLine},
 		{"no GSTIN", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.GSTIN = "" }), ErrInvalidContext},
-		{"a lowercase GSTIN", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.GSTIN = "29abcde1234f1z5" }), ErrInvalidContext},
+		{"a lowercase GSTIN", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.GSTIN = "29abcde1234f1zw" }), ErrInvalidContext},
 		{"a GSTIN from another state", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.GSTIN = "27ABCDE1234F1Z5" }), ErrInvalidContext},
 		{"no state code", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.StateCode = "" }), ErrInvalidContext},
 		{"state 39", []Line{restaurant(1, 100)}, with(func(c *VenueContext) { c.StateCode = "39" }), ErrInvalidContext},

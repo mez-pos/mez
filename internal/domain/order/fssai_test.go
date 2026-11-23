@@ -21,7 +21,7 @@ func TestFSSAI(t *testing.T) {
 		{"fifteen digits", "112233445566778", "112233445566778", false},
 		{"a letter", "1122334455667A", "1122334455667A", false},
 		{"a hyphen", "11223-344556677", "11223-344556677", false},
-		{"a GSTIN", "29ABCDE1234F1Z5", "29ABCDE1234F1Z5", false},
+		{"a GSTIN", "29ABCDE1234F1ZW", "29ABCDE1234F1ZW", false},
 		{"Devanagari digits", "११२२३३४४५५६६७७", "११२२३३४४५५६६७७", false},
 	} {
 		t.Run(c.name, func(t *testing.T) {

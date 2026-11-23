@@ -63,7 +63,7 @@ func field(t *testing.T, out, label string) string {
 // signs in with the PIN it drew, and the code it printed pairs a device.
 func TestSetupMakesAVenueThatCanSell(t *testing.T) {
 	ctx := context.Background()
-	dir, args := setupArgs(t, "-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1Z5",
+	dir, args := setupArgs(t, "-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1ZW",
 		"-address", "12, MG  Road", "-address", " ", "-address", "Bengaluru 560001", "-phone", "080 4123 4567")
 	out := runSetupIn(t, args)
 
@@ -201,6 +201,7 @@ func TestSetupRefusals(t *testing.T) {
 		{"a tax profile that does not exist", []string{"-tax-profile", "gst_uae"}, "tax profile"},
 		{"GST with no GSTIN", []string{"-tax-profile", "gst_in"}, "GSTIN"},
 		{"GST with a GSTIN of the wrong length", []string{"-tax-profile", "gst_in", "-tax-registration", "29ABC"}, "GSTIN"},
+		{"GST with a GSTIN typo", []string{"-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1Z9"}, "Check it against your GST certificate. If the certificate prints this one, add -keep-gstin"},
 		{"VAT with no number", []string{"-tax-profile", "vat_uk"}, "VAT number"},
 		{"pricing that is neither", []string{"-tax-pricing", "sometimes"}, "inclusive or exclusive"},
 		{"a first device that is a guest", []string{"-device-kind", "guest"}, "cannot be a"},
@@ -229,6 +230,17 @@ func TestSetupRefusals(t *testing.T) {
 				t.Errorf("%d venues after a refused setup", len(venues))
 			}
 		})
+	}
+}
+
+// TestSetupKeepsAGSTINItIsToldTo (ADR-603): a GSTIN its check refuses is
+// kept with -keep-gstin, as the certificate prints it.
+func TestSetupKeepsAGSTINItIsToldTo(t *testing.T) {
+	dir, args := setupArgs(t, "-tax-profile", "gst_in", "-tax-registration", "29ABCDE1234F1Z9", "-keep-gstin")
+	runSetupIn(t, args)
+	venue, err := opened(t, dir).Queries().VenueByID(context.Background(), 1)
+	if err != nil || venue.TaxRegistrationID != "29ABCDE1234F1Z9" {
+		t.Errorf("GSTIN %q, %v; want the one kept", venue.TaxRegistrationID, err)
 	}
 }
 

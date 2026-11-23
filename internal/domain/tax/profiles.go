@@ -1,5 +1,7 @@
 package tax
 
+import "strings"
+
 // The codes a venue's tax profile is stored under (venues.tax_profile), and
 // what each is. They are the settings' words and the order's (ADR-374): an
 // order opened under one carries the code, and is projected under that
@@ -48,5 +50,48 @@ func RatesByPlace(code string) bool { return code == CodeSales }
 func UnderGST(code string) bool { return code == CodeGST || code == CodeGSTComposition }
 
 // ValidGSTIN reports whether s has a GSTIN's shape: 15 capital letters and
-// digits, the first two the state's digits.
+// digits, the first two the state's digits. It does not read the check
+// digit: a stored number is read with it on every sale, and one the owner
+// kept past the check (GSTINAgrees, ADR-603) must not stop the venue
+// selling.
 func ValidGSTIN(s string) bool { return validGSTIN(s) }
+
+// gstinAlphabet is the 36 characters a GSTIN is written in, in the order
+// its check digit counts them.
+const gstinAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+// gstinLength is how long a GSTIN is.
+const gstinLength = 15
+
+// GSTINCheckChar is the character that ends a GSTIN whose first fourteen are
+// first14: GST's mod-36 check. Each character's place in gstinAlphabet is
+// multiplied by 1 or 2 by turns, from the left; each product is summed as
+// its quotient and remainder by 36; the check is what brings the sum to a
+// multiple of 36. False when first14 is not fourteen of those characters.
+func GSTINCheckChar(first14 string) (byte, bool) {
+	if len(first14) != gstinLength-1 {
+		return 0, false
+	}
+	sum := 0
+	for i := 0; i < len(first14); i++ {
+		v := strings.IndexByte(gstinAlphabet, first14[i])
+		if v < 0 {
+			return 0, false
+		}
+		p := v * (1 + i%2)
+		sum += p/36 + p%36
+	}
+	return gstinAlphabet[(36-sum%36)%36], true
+}
+
+// GSTINAgrees reports whether s has a GSTIN's shape and its last character
+// is the check of the fourteen before it (ES-2, ADR-603). One that does not
+// is almost always a typo, which would print on every invoice; the owner
+// may still keep it, the check being refused by a box they tick.
+func GSTINAgrees(s string) bool {
+	if !validGSTIN(s) {
+		return false
+	}
+	c, ok := GSTINCheckChar(s[:gstinLength-1])
+	return ok && c == s[gstinLength-1]
+}

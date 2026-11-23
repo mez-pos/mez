@@ -64,7 +64,7 @@ func TestReceiptHeaderAndFooter(t *testing.T) {
 			p.has(t, "Unit 4, MG Road", "Tel 080 1234 5678", "Thank you. Come back soon!", "Wi-Fi: filtercoffee")
 			// The header sits under the registration and above the document's
 			// title; the footer is last, after the barcode's place.
-			order := []string{"GSTIN 29ABCDE1234F1Z5", "Unit 4, MG Road", "Tel 080 1234 5678", "TAX INVOICE", "TOTAL", "Thank you", "Wi-Fi"}
+			order := []string{"GSTIN 29ABCDE1234F1ZW", "Unit 4, MG Road", "Tel 080 1234 5678", "TAX INVOICE", "TOTAL", "Thank you", "Wi-Fi"}
 			last := -1
 			for _, s := range order {
 				i := strings.Index(text, s)
@@ -152,7 +152,7 @@ func TestNoTemplateRemovesWhatTheTaxProfileRequires(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decode(t, data).has(t, "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE", "No. INV/26-27/000042", "25/09/2026 13:05",
+	decode(t, data).has(t, "GSTIN 29ABCDE1234F1ZW", "TAX INVOICE", "No. INV/26-27/000042", "25/09/2026 13:05",
 		"Place of supply  29", "HSN/SAC 996331", "Taxable value", "CGST 2.5%", "SGST 2.5%", "TOTAL")
 }
 
@@ -173,7 +173,7 @@ func TestABillCarriesTheTemplateToo(t *testing.T) {
 func TestCreditNoteHeaderAndFooter(t *testing.T) {
 	c := CreditNote{
 		CreditNo: "CN/26-27/000001", AgainstInvoiceNo: "INV/26-27/000042", IssuedAt: issued, OrderRef: "ord_7K2M9Q4X",
-		Seller:  order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1Z5"},
+		Seller:  order.InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH Hospitality LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1ZW"},
 		Reason:  "one dosa was cold",
 		Lines:   []order.CreditLine{{LineID: 2, Name: "Masala dosa", Qty: 1, Taxable: inr(12000), Tax: inr(600), Amount: inr(12600)}},
 		Taxable: inr(12000), Tax: inr(600), Total: inr(12600),
@@ -190,7 +190,7 @@ func TestCreditNoteHeaderAndFooter(t *testing.T) {
 		p := decode(t, data)
 		p.fits(t, paper)
 		text := p.text()
-		p.has(t, "GSTIN 29ABCDE1234F1Z5", "Unit 4, MG Road", "CREDIT NOTE", "Sorry about the dosa.")
+		p.has(t, "GSTIN 29ABCDE1234F1ZW", "Unit 4, MG Road", "CREDIT NOTE", "Sorry about the dosa.")
 		if strings.Index(text, "Unit 4") < strings.Index(text, "GSTIN") || strings.Index(text, "Unit 4") > strings.Index(text, "CREDIT NOTE") ||
 			strings.Index(text, "Sorry") < strings.Index(text, "Refunded to Cash") {
 			t.Errorf("the header and footer are out of place:\n%s", text)

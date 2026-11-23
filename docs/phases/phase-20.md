@@ -921,7 +921,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### The back office and setup
 
-- [ ] **Task 28 - The venue's address, a tax class and a true GSTIN (ES-1,
+- [x] **Task 28 - The venue's address, a tax class and a true GSTIN (ES-1,
   ES-2, and the address gap).** Address lines, phone and email as fields
   in the wizard and in Settings, printed on invoices in the seller's block
   and carried in the invoice's snapshot; the wizard makes the profile's
@@ -965,11 +965,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       and 1024: two phone numbers refused under Phone; the line under
       each profile; the venue made with GST 5% and the address kept
       clean; the first dish saved with GST 5% already chosen.
-  - [ ] **28c - A true GSTIN (ES-2).** The mod-36 check digit, in Go and
+  - [x] **28c - A true GSTIN (ES-2).** The mod-36 check digit, in Go and
     in the shared screen logic, refusing a typo in the wizard, `mez
     setup` and Settings' tax card in the same words; a way to keep a
     number the check refuses, which the owner has to choose, so a typo is
     never kept by accident. The tests' GSTINs made true.
+      Done 2026-11-23 (ADR-603): `tax.GSTINAgrees` and `gstin.ts`,
+      checked where a GSTIN is typed (first run, the tax card), never
+      where one is read; `keep_gstin`, `-keep-gstin`, unticked by an
+      edit; the stored number not judged again. In a lab from an empty
+      data directory at 1366 and 1024: the audit's 29ABCDE1234F1Z9
+      refused under GSTIN, kept by the box, the venue made with it; on
+      the tax card the kept number saved a pricing change without the
+      box, a new typo refused with the box, a true one saved. Task 28
+      done.
 - [ ] **Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to EB-9).** Back
   asks before dropping a draft; a long category name is cut; a second
   thing of the same name is warned of; a new item makes the owner choose

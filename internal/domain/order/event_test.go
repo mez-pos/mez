@@ -56,7 +56,7 @@ func samplePayloads() []Payload {
 		PaymentVoided{PaymentID: 9, Reason: "double charge", AuthorisedBy: 3},
 		InvoiceIssued{InvoiceNo: "NF/2026-27/000123", Series: "NF", TaxSnapshot: json.RawMessage(`{"profile":"gst","cgst":1300}`)},
 		InvoiceIssued{InvoiceNo: "NF/2026-27/000124", Series: "NF", TaxSnapshot: json.RawMessage(`{}`), Prices: &InvoicePrices{
-			Seller: InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1Z5", StateCode: "29"},
+			Seller: InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1ZW", StateCode: "29"},
 			Lines: []InvoiceLine{{LineID: 2, Name: "Filter coffee", Qty: 2, UnitPrice: inr(4000), HSN: "996331",
 				Gross: inr(8000), Discount: inr(0), OrderDiscount: inr(0), Tax: inr(400), Due: inr(8400)}},
 			Gross: inr(8000), LineDiscounts: inr(0), OrderDiscounts: inr(0), Subtotal: inr(8000), Taxable: inr(8000), Tax: inr(400), Total: inr(8400),
@@ -78,7 +78,7 @@ func samplePayloads() []Payload {
 				Components: []tax.ComponentAmount{{Name: "CGST", Rate: 2500, Amount: inr(100)}, {Name: "SGST", Rate: 2500, Amount: inr(100)}}}},
 			Taxable: inr(4000), Tax: inr(200), Total: inr(4200),
 			Components: []tax.ComponentTotal{{Name: "CGST", Rate: 2500, Taxable: inr(4000), Amount: inr(100)}, {Name: "SGST", Rate: 2500, Taxable: inr(4000), Amount: inr(100)}},
-			Seller:     &InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1Z5"},
+			Seller:     &InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH LLP", TaxProfile: "gst_in", Registration: "29ABCDE1234F1ZW"},
 		},
 		RefundIssued{Amount: inr(22000), AgainstPaymentID: 9, Reason: "cold food"},
 		OrderClosed{ClosedBy: 11},

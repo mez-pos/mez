@@ -35,6 +35,12 @@ var (
 	// Saying so is better than implying nothing happened, because a second
 	// run will now refuse: `mez pair` at the machine makes the code.
 	ErrNoCode = errors.New("the venue was created but its first pairing code was not")
+
+	// ErrGSTINCheck is a GSTIN whose last character is not the check of
+	// the fourteen before it (ES-2, ADR-603): an *Invalid on
+	// tax_registration wraps it, so a caller can say how to keep the
+	// number when the owner's certificate prints it so.
+	ErrGSTINCheck = errors.New("the GSTIN's check digit does not agree")
 )
 
 // Invalid is an answer that cannot be used, and the field it is about. The
@@ -44,9 +50,14 @@ var (
 type Invalid struct {
 	Field   string
 	Message string
+	// Err, when set, is the refusal's kind: ErrGSTINCheck.
+	Err error
 }
 
 func (e *Invalid) Error() string { return e.Message }
+
+// Unwrap is the refusal's kind, so errors.Is finds ErrGSTINCheck.
+func (e *Invalid) Unwrap() error { return e.Err }
 
 // The tax profiles a venue can start with, and the two ways it quotes its
 // prices. They are the settings service's own, so that what first run
@@ -112,6 +123,10 @@ type Answers struct {
 	TaxRegistration string
 	// TaxPricing is inclusive, exclusive, or empty for the profile's own.
 	TaxPricing string
+	// KeepGSTIN keeps a GSTIN whose check digit does not agree (ADR-603):
+	// the owner has said it is as their certificate prints it. Otherwise
+	// such a number is refused as the typo it almost always is.
+	KeepGSTIN bool
 
 	OwnerName string
 	OwnerPIN  string
@@ -427,6 +442,11 @@ func Check(a Answers) (Answers, error) {
 	default:
 		return fail("tax_profile", "tax profile %q is not one of %s, %s, %s, %s, %s",
 			a.TaxProfile, TaxNone, TaxGSTIndia, TaxGSTComposition, TaxVATUK, TaxSalesTaxUS)
+	}
+	// Its shape held, its check digit (ES-2, ADR-603): a typo would print on
+	// every invoice. In the tax card's words, which the wizard shows.
+	if tax.UnderGST(a.TaxProfile) && !a.KeepGSTIN && !tax.GSTINAgrees(a.TaxRegistration) {
+		return Answers{}, &Invalid{Field: "tax_registration", Message: settings.GSTINCheckWords, Err: ErrGSTINCheck}
 	}
 	if a.TaxPricing != "" && a.TaxPricing != PricingInclusive && a.TaxPricing != PricingExclusive {
 		return fail("tax_pricing", "tax pricing %q is not %s or %s", a.TaxPricing, PricingInclusive, PricingExclusive)

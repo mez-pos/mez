@@ -606,6 +606,9 @@ export const starterTaxClasses: Readonly<Record<string, { readonly name: string;
   sales_tax_us: { name: "Sales tax", rate: 0, exempt: false },
 };
 
+/** What the owner is told of a GSTIN its check digit refuses: the server's words (ADR-603). */
+export const gstinCheckWords = "This GSTIN's last character does not agree with the 14 before it, so one of them is likely mistyped. Check it against your GST certificate.";
+
 export interface OrderOpened {
   channel: OrderChannel;
   currency: string;
@@ -1012,6 +1015,7 @@ export interface SetupRequest {
   tax_profile: string;
   tax_registration?: string;
   tax_pricing?: string;
+  keep_gstin?: boolean;
   owner_name: string;
   owner_pin: string;
   device_name: string;
@@ -2100,6 +2104,7 @@ export interface TaxSettingsRequest {
   pricing: string;
   state_code: string;
   jurisdiction: JurisdictionRate[];
+  keep_gstin?: boolean;
 }
 
 export interface TaxClassRequest {

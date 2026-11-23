@@ -86,7 +86,7 @@ func (b *bill) credit(lineID, qty, payment int64, no string) {
 }
 
 var gstCafe = order.Taxes{Profile: tax.GST{}, Venue: tax.VenueContext{
-	Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1Z5", StateCode: "29",
+	Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1ZW", StateCode: "29",
 }}
 
 // gstDay: invoice 1, 2 filter coffee at 60 (5%, SAC 996331) and a cake at

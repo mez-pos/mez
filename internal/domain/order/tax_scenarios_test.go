@@ -14,7 +14,7 @@ import (
 // gstCafe is a Bengaluru cafe (Karnataka, state 29).
 func gstCafe(p tax.Pricing) Taxes {
 	return Taxes{Profile: tax.GST{}, Venue: tax.VenueContext{
-		Currency: "INR", Pricing: p, GSTIN: "29ABCDE1234F1Z5", StateCode: "29",
+		Currency: "INR", Pricing: p, GSTIN: "29ABCDE1234F1ZW", StateCode: "29",
 	}}
 }
 

@@ -34,6 +34,9 @@ type taxSettingsRequest struct {
 	Pricing        string             `json:"pricing"`
 	StateCode      string             `json:"state_code"`
 	Jurisdiction   []jurisdictionRate `json:"jurisdiction"`
+	// KeepGSTIN keeps a new GSTIN whose check digit does not agree: the
+	// owner has said their certificate prints it so (ADR-603).
+	KeepGSTIN bool `json:"keep_gstin,omitempty"`
 }
 
 type taxClassRequest struct {
@@ -96,7 +99,7 @@ func (s *Server) updateTax(w http.ResponseWriter, r *http.Request) {
 	}
 	in := settings.TaxInput{
 		Profile: req.Profile, RegistrationID: req.RegistrationID, Pricing: req.Pricing, StateCode: req.StateCode,
-		Jurisdiction: make([]tax.Component, len(req.Jurisdiction)),
+		Jurisdiction: make([]tax.Component, len(req.Jurisdiction)), KeepGSTIN: req.KeepGSTIN,
 	}
 	for i, c := range req.Jurisdiction {
 		in.Jurisdiction[i] = tax.Component{Name: c.Name, Rate: c.Rate}

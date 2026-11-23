@@ -91,7 +91,9 @@ func validStateCode(s string) bool {
 
 // validGSTIN checks the shape of a GSTIN: 15 characters, uppercase letters
 // and digits, starting with the state code. The check digit is not verified
-// here; ADR-049 notes it.
+// here, where a stored number is read for every sale: a new one is held to
+// it where it is typed (GSTINAgrees, ADR-603), and one its owner kept past
+// the check must still sell.
 func validGSTIN(s string) bool {
 	if len(s) != 15 || !isDigits(s[:2]) {
 		return false

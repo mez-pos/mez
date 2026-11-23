@@ -135,7 +135,7 @@ describe("what is refused before asking the server", () => {
     expect(venueProblem({ ...ok, fssai: "  " })).toBeNull();
   });
   it("refuses an FSSAI number that is not 14 digits, in the server's words", () => {
-    for (const bad of ["1122334455667", "112233445566778", "1122334455667A", "29ABCDE1234F1Z5", "11223-344556677"]) {
+    for (const bad of ["1122334455667", "112233445566778", "1122334455667A", "29ABCDE1234F1ZW", "11223-344556677"]) {
       expect(venueProblem({ ...ok, fssai: bad })).toEqual({ field: "fssai", message: FSSAI_WORDS });
     }
   });

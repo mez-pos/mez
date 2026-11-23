@@ -187,7 +187,15 @@ classes save at once.
   composition scheme (India), VAT (UK), US sales tax. What it needs
   follows it:
   - GST and VAT: **Prices**, "Prices include tax" or "Tax is added on top".
-  - GST: **GSTIN** and **Place of supply**, the two digit state code.
+  - GST: **GSTIN** and **Place of supply**, the two digit state code. A new
+    GSTIN (here and under the composition scheme) is held to its check
+    digit (ES-2, ADR-603): one with a character wrong is refused under the
+    field, "This GSTIN's last character does not agree with the 14 before
+    it, so one of them is likely mistyped. Check it against your GST
+    certificate.", and a box under it, **Keep it: my GST certificate prints
+    this GSTIN**, keeps it; an edit unticks it. The GSTIN the venue holds
+    is never judged again, so a number kept once does not stop the card
+    saving its prices.
   - The GST composition scheme (SET-7, ADR-401): "No GST is added to a
     price. Every bill is a bill of supply: it shows the GSTIN and says
     "Composition taxable person, not eligible to collect tax on

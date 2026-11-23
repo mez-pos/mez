@@ -35,7 +35,7 @@ func TestPreviewReceiptUnderTheVenueAndTheDraft(t *testing.T) {
 		}
 		// The venue's own details (the fixture is a GST cafe), the real next
 		// number, the draft's lines and switches.
-		for _, want := range []string{"Cafe Pvt Ltd", "GSTIN 29ABCDE1234F1Z5", "TAX INVOICE", "INV/26-27/000001", "Unit 4, MG Road", "Thank you. Come back soon!", "CGST 2.5%"} {
+		for _, want := range []string{"Cafe Pvt Ltd", "GSTIN 29ABCDE1234F1ZW", "TAX INVOICE", "INV/26-27/000001", "Unit 4, MG Road", "Thank you. Come back soon!", "CGST 2.5%"} {
 			if !strings.Contains(text, want) {
 				t.Errorf("%dmm: no %q in\n%s", mm.paper, want, text)
 			}

@@ -22,7 +22,7 @@ import (
 // typed with a blank line as a textarea sends it.
 const setupBody = `{"name":"Filter Coffee House","address":"12, MG Road\r\n\r\nBengaluru 560001","phone":"080  4123 4567",
 	"currency":"INR","timezone":"Asia/Kolkata","fy_start_month":4,
-	"tax_profile":"gst_in","tax_registration":"29ABCDE1234F1Z5","owner_name":"Priya","owner_pin":"246813",
+	"tax_profile":"gst_in","tax_registration":"29ABCDE1234F1ZW","owner_name":"Priya","owner_pin":"246813",
 	"device_name":"Counter 1","device_kind":"terminal"}`
 
 // setupServer is the API over an empty database: no venue, no device, no
@@ -295,7 +295,8 @@ func TestSetupRefusals(t *testing.T) {
 		{"no name", atTheTill(), edit(`"Filter Coffee House"`, `"  "`), http.StatusUnprocessableEntity, CodeInvalidSetup, "name"},
 		{"a timezone that does not exist", atTheTill(), edit(`Asia/Kolkata`, `Mars/Olympus`), http.StatusUnprocessableEntity, CodeInvalidSetup, "timezone"},
 		{"a financial year starting in month 13", atTheTill(), edit(`"fy_start_month":4`, `"fy_start_month":13`), http.StatusUnprocessableEntity, CodeInvalidSetup, "fy_start_month"},
-		{"GST with a short GSTIN", atTheTill(), edit(`29ABCDE1234F1Z5`, `29ABC`), http.StatusUnprocessableEntity, CodeInvalidSetup, "tax_registration"},
+		{"GST with a short GSTIN", atTheTill(), edit(`29ABCDE1234F1ZW`, `29ABC`), http.StatusUnprocessableEntity, CodeInvalidSetup, "tax_registration"},
+		{"GST with a GSTIN typo", atTheTill(), edit(`29ABCDE1234F1ZW`, `29ABCDE1234F1Z9`), http.StatusUnprocessableEntity, CodeInvalidSetup, "tax_registration"},
 		{"an owner PIN of four digits", atTheTill(), edit(`246813`, `2468`), http.StatusUnprocessableEntity, CodeInvalidSetup, "owner_pin"},
 		{"two phone numbers", atTheTill(), edit(`"080  4123 4567"`, `"080 4123 4567 / 98450 12345"`), http.StatusUnprocessableEntity, CodeInvalidSetup, "phone"},
 		{"an address of four lines", atTheTill(), edit(`"12, MG Road\r\n\r\nBengaluru 560001"`, `"a\nb\nc\nd"`), http.StatusUnprocessableEntity, CodeInvalidSetup, "address"},
@@ -319,6 +320,20 @@ func TestSetupRefusals(t *testing.T) {
 				t.Errorf("the log carries the PIN:\n%s", logs)
 			}
 		})
+	}
+}
+
+// TestSetupKeepsAGSTINTheOwnerKept (ADR-603): over the wire, keep_gstin
+// keeps a GSTIN its check digit refuses, as the wizard sends it.
+func TestSetupKeepsAGSTINTheOwnerKept(t *testing.T) {
+	h, d, _ := setupServer(t, testConfig())
+	body := strings.Replace(setupBody, `"29ABCDE1234F1ZW"`, `"29ABCDE1234F1Z9","keep_gstin":true`, 1)
+	if rec := from(h, atTheTill(), http.MethodPost, "/api/v1/setup", body); rec.Code != http.StatusCreated {
+		t.Fatalf("setup with a kept GSTIN: %d %s", rec.Code, rec.Body)
+	}
+	venue, err := d.Queries().VenueByID(context.Background(), 1)
+	if err != nil || venue.TaxRegistrationID != "29ABCDE1234F1Z9" {
+		t.Errorf("GSTIN %q, %v; want the one kept", venue.TaxRegistrationID, err)
 	}
 }
 

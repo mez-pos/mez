@@ -37,6 +37,48 @@ func TestProfileByCode(t *testing.T) {
 	}
 }
 
+// TestGSTINAgrees (ES-2, ADR-603): a GSTIN's last character is GST's
+// mod-36 check of the fourteen before it. The audit's typo, 29ABCDE1234F1Z9,
+// fails it; its true form ends in W. A number of the wrong shape never
+// agrees, and the shape check alone still takes either.
+func TestGSTINAgrees(t *testing.T) {
+	tests := []struct {
+		gstin  string
+		agrees bool
+	}{
+		{"29ABCDE1234F1ZW", true},
+		{"29ABCDE1234F1Z9", false},
+		{"29ABCDE1234F1Z5", false},
+		{"27ABCDE1234F1Z0", true},
+		{"07ABCDE1234F1Z2", true},
+		{"29AABCU9603R1ZJ", true},
+		{"29AABCU9603R1ZX", false},
+		// A transposition, the commonest typo: two characters swapped.
+		{"29ABCED1234F1ZW", false},
+		{"29abcde1234f1zw", false},
+		{"29ABCDE1234F1Z", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.gstin, func(t *testing.T) {
+			if got := GSTINAgrees(tt.gstin); got != tt.agrees {
+				t.Errorf("GSTINAgrees(%q) = %v, want %v", tt.gstin, got, tt.agrees)
+			}
+		})
+	}
+	if !ValidGSTIN("29ABCDE1234F1Z9") {
+		t.Error("the shape check refuses a number only its check digit gets wrong: a kept one would stop the venue selling")
+	}
+	if c, ok := GSTINCheckChar("29ABCDE1234F1Z"); !ok || c != 'W' {
+		t.Errorf("GSTINCheckChar = %q, %v; want W", c, ok)
+	}
+	for _, bad := range []string{"29ABCDE1234F1", "29ABCDE1234F1z", "29ABCDE1234F1-"} {
+		if _, ok := GSTINCheckChar(bad); ok {
+			t.Errorf("GSTINCheckChar(%q) answered", bad)
+		}
+	}
+}
+
 func TestValidGSTIN(t *testing.T) {
 	for s, want := range map[string]bool{
 		"29AABCU9603R1ZX":  true,

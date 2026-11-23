@@ -18,7 +18,7 @@ func inr(minor int64) money.Amount { return money.Amount{Minor: minor, Currency:
 
 // gstCafe is a Bengaluru cafe pricing GST exclusive.
 var gstCafe = order.Taxes{Profile: tax.GST{}, Venue: tax.VenueContext{
-	Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1Z5", StateCode: "29",
+	Currency: "INR", Pricing: tax.Exclusive, GSTIN: "29ABCDE1234F1ZW", StateCode: "29",
 }}
 
 // bill builds one order's stream, event by event, each stamped with the

@@ -208,7 +208,10 @@
     US venue moved to GST or VAT would charge its Sales tax class at 0%,
     not exempt (the profile's warning does not say so; a venue in USD is
     unlikely to move, its currency being fixed).
-    ES-2: a GSTIN's check digit is not checked. ES-5, ES-6: no `mez version` or `mez help`;
+    ES-2 is mended (Task 28c, ADR-603): a new GSTIN is held to its check
+    digit in the wizard, `mez setup` and the tax card, and kept past it
+    only by the owner's box. **Left**: a number kept so is not marked as
+    kept; a VAT number's own check (mod 97) is not made. ES-5, ES-6: no `mez version` or `mez help`;
     `config.toml` refuses a Windows path as written.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task

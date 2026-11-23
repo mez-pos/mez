@@ -11,9 +11,10 @@ import (
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/tax"
 	"github.com/mez-pos/mez/internal/service/menus"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
-const gstin = "29ABCDE1234F1Z5"
+const gstin = "29ABCDE1234F1ZW"
 
 func TestCleanTax(t *testing.T) {
 	ca := []tax.Component{{Name: "CA", Rate: 6000}, {Name: "LA", Rate: 2250}}
@@ -73,7 +74,7 @@ func TestUpdateTaxSwitchesProfileAndClearsWhatItLeavesBehind(t *testing.T) {
 	}
 
 	// GST: the state code comes from the GSTIN when left out.
-	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29abcde1234f1z5", Pricing: "exclusive"}); err != nil {
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29abcde1234f1zw", Pricing: "exclusive"}); err != nil {
 		t.Fatal(err)
 	}
 	got := read()
@@ -156,6 +157,49 @@ func TestUpdateTaxRefusedKeepsEverything(t *testing.T) {
 	}
 }
 
+// TestANewGSTINIsHeldToItsCheckDigit (ES-2, ADR-603): a GSTIN typed with a
+// character wrong is refused under the field in words that say so, under GST
+// and its composition scheme alike, with nothing saved; the owner may keep it
+// by saying their certificate prints it so; and the number then stored is
+// not judged again, so the card saves its other fields without the box.
+func TestANewGSTINIsHeldToItsCheckDigit(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	const typo = "29ABCDE1234F1Z9" // the audit's: the true number ends in W
+	for _, profile := range []string{"gst_in", "gst_in_composition"} {
+		err := s.UpdateTax(ctx, 1, TaxInput{Profile: profile, RegistrationID: typo})
+		var inv *Invalid
+		if !errors.As(err, &inv) || inv.Field != "registration_id" || inv.Message != GSTINCheckWords {
+			t.Fatalf("%s with a typo: %v", profile, err)
+		}
+		if got, _ := s.Tax(ctx, 1); got.RegistrationID != gstin {
+			t.Fatalf("%s: a refused GSTIN was kept: %q", profile, got.RegistrationID)
+		}
+	}
+	// In small letters and with the certificate's spaces it is the same typo.
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: " 29abcde 1234f1z9 "}); err == nil {
+		t.Fatal("the typo in small letters was saved")
+	}
+
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: typo, KeepGSTIN: true}); err != nil {
+		t.Fatalf("kept by the owner: %v", err)
+	}
+	if got, _ := s.Tax(ctx, 1); got.RegistrationID != typo || got.StateCode != "29" {
+		t.Fatalf("kept as %q, state %q", got.RegistrationID, got.StateCode)
+	}
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: typo, Pricing: "exclusive"}); err != nil {
+		t.Fatalf("the stored number, saved again without the box: %v", err)
+	}
+	// The sale path reads the venue as it was kept: shape only, so it sells.
+	if _, err := svcorder.VenueTaxes(ctx, d.Queries(), 1); err != nil {
+		t.Fatalf("a venue with a kept GSTIN cannot sell: %v", err)
+	}
+	// And a true one saves without the box.
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29ABCDE1234F1ZW"}); err != nil {
+		t.Fatalf("a true GSTIN: %v", err)
+	}
+}
+
 // openTicket puts an order of the given status on the venue.
 func openTicket(t *testing.T, d *db.DB, status string) {
 	t.Helper()
@@ -183,7 +227,7 @@ func TestChangingProfileNeedsNoOpenTickets(t *testing.T) {
 	// Correcting the GSTIN under the same profile changes no total, and is
 	// not held back.
 	before, _ := s.Tax(ctx, 1)
-	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29ZZZZZ9999Z1Z9", Pricing: before.Pricing}); err != nil {
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29ZZZZZ9999Z1Z4", Pricing: before.Pricing}); err != nil {
 		t.Fatalf("a correction with a ticket open: %v", err)
 	}
 	// Whether prices include tax may change with tickets open: each order
@@ -193,7 +237,7 @@ func TestChangingProfileNeedsNoOpenTickets(t *testing.T) {
 	if before.Pricing == "exclusive" {
 		other = "inclusive"
 	}
-	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29ZZZZZ9999Z1Z9", Pricing: other}); err != nil {
+	if err := s.UpdateTax(ctx, 1, TaxInput{Profile: "gst_in", RegistrationID: "29ZZZZZ9999Z1Z4", Pricing: other}); err != nil {
 		t.Fatalf("a pricing change with a ticket open: %v", err)
 	}
 	if got, _ := s.Tax(ctx, 1); got.Pricing != other {
