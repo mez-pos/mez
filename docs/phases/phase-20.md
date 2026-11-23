@@ -860,11 +860,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       card and its chip row no taller (181.75 and 20.75 at 1366); 0 the
       tenth at 1366 and 1920, nothing at 1024 (nine to a page); a Late
       card's 2px edge in the ink; the expo's tenth on 0.
-    - [ ] **25f2 - The card's words at two metres.** The stage kept on a
+    - [x] **25f2 - The card's words at two metres.** The stage kept on a
       waiting ticket at 1366 and 1024; a table's card with its order
       number, as its paper has; the chip row, the foot and the pass's dish
       line read at two metres; two three-line tickets still to a column at
       768. Walked at 1024, 1366 and 1920.
+      Done 2026-11-23 (ADR-596): `stageGives`, the source truncated under
+      20rem, `sourceParts`' number, `chipRow` 17px at 20rem and wider, the
+      foot and `Switch size="lg"`, the dish line 20px, the strip's
+      scrollbar gone (1024's board 597px with plates on the pass, 582
+      before). Two reference tickets to every column at 1366 and 1024.
     - [ ] **25f3 - A recalled ticket as new.** A ticket recalled comes back
       New with its dishes not done, as it was sent, not New with a dish
       DONE. The order's replay, with its tests. Walked.

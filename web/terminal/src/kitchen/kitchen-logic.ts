@@ -331,9 +331,11 @@ export function sourceText(t: KitchenTicketResponse): string {
  */
 export function sourceParts(t: KitchenTicketResponse): { what: string; by: string | null } {
   const atTable = Boolean(t.table || t.table_id);
+  // A table's card is named by its table; its daily number comes first here, as its paper has both (EK-9).
+  const number = atTable ? orderNumberText(t.number) : null;
   const guests = atTable && t.covers > 0 ? `${t.covers} ${t.covers === 1 ? "guest" : "guests"}` : null;
   const leaves = t.service === "dine_in" ? (atTable || t.number <= 0 ? null : "Counter") : leavesAs[t.service];
-  return { what: [cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · "), by: t.sent_by || null };
+  return { what: [number, cameFrom[t.channel] ?? null, guests, leaves].filter(Boolean).join(" · "), by: t.sent_by || null };
 }
 
 /** "now", "2m", "1h 05m": how long ago, for a ticket on the pass. */

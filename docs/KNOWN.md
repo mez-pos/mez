@@ -140,11 +140,13 @@
     stream event says so); the expo's new orders do not land. EK-9 in
     part (Task 25f1, ADR-595): the pick is the card's edge in the ink and
     a ring inside it, clear of its name and timer; the key caps are solid
-    at 20px; 0 picks the tenth. **Broken, for 25f2 to 25f4:** the stage
-    dropped from a waiting ticket's chip at 1366 and 1024; no order number
-    on a table's card; the chip row, the foot and the pass's dish line
-    small for two metres (at 1920 a chip row with who and when is two
-    lines); a recalled ticket New with a dish DONE. EK-3 is mended (Task 24a, ADR-584; Task
+    at 20px; 0 picks the tenth. Task 25f2 (ADR-596): a waiting chip keeps
+    its stage, a table's card says its number, the chips 17px at 1920,
+    the foot 17px, the pass's dish line 20px, the strip with no scrollbar
+    (1024 holds two a column with plates on the pass). **Left**: the
+    chips stay 15px at 1366 and 1024 (no width); a keyed card's stage
+    gives way to its cap at 1366; a long source is cut short. **Broken,
+    for 25f3 and 25f4:** a recalled ticket New with a dish DONE. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

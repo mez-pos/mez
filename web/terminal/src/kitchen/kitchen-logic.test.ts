@@ -175,32 +175,41 @@ describe("the board", () => {
 
   it("says where a ticket came from, who it is for and how it leaves (Task 13a)", () => {
     const cases: readonly { name: string; t: KitchenTicketResponse; want: string }[] = [
-      { name: "a table", t: ticket({ table: "T4", table_id: 4 }), want: "2 guests" },
-      { name: "one guest", t: ticket({ table: "T4", table_id: 4, covers: 1 }), want: "1 guest" },
-      { name: "a table with no covers", t: ticket({ table: "T4", table_id: 4, covers: 0 }), want: "" },
+      { name: "a table", t: ticket({ table: "T4", table_id: 4 }), want: "#0142 · 2 guests" },
+      { name: "one guest", t: ticket({ table: "T4", table_id: 4, covers: 1 }), want: "#0142 · 1 guest" },
+      { name: "a table with no covers", t: ticket({ table: "T4", table_id: 4, covers: 0 }), want: "#0142" },
+      // A table's order from before numbers: its table names it, and nothing more is said.
+      { name: "a table from before numbers", t: ticket({ table: "T4", table_id: 4, covers: 0, number: 0 }), want: "" },
       // The name is "#0142" alone: "Counter" is said here, and covers at the counter are not.
       { name: "the counter", t: ticket(), want: "Counter" },
       { name: "a takeaway", t: ticket({ service: "takeaway", covers: 0 }), want: "Takeaway" },
       { name: "a delivery", t: ticket({ service: "delivery" }), want: "Delivery" },
-      { name: "a table packed to go", t: ticket({ table: "T4", table_id: 4, service: "takeaway" }), want: "2 guests · Takeaway" },
-      { name: "a guest's phone at a table", t: ticket({ table: "T4", table_id: 4, channel: "qr_table" }), want: "From a phone · 2 guests" },
+      { name: "a table packed to go", t: ticket({ table: "T4", table_id: 4, service: "takeaway" }), want: "#0142 · 2 guests · Takeaway" },
+      { name: "a guest's phone at a table", t: ticket({ table: "T4", table_id: 4, channel: "qr_table" }), want: "#0142 · From a phone · 2 guests" },
+      // The number first, then where it came from, who it is for and how it leaves: under 20rem the end is cut.
+      {
+        name: "a phone's order at a table, packed to go",
+        t: ticket({ table: "T4", table_id: 4, channel: "qr_table", service: "takeaway" }),
+        want: "#0142 · From a phone · 2 guests · Takeaway",
+      },
+      { name: "a table whose number is not a day's", t: ticket({ table: "T4", table_id: 4, number: -3 }), want: "2 guests" },
       { name: "a phone, to take away", t: ticket({ channel: "web", service: "takeaway" }), want: "From a phone · Takeaway" },
       { name: "a kiosk", t: ticket({ channel: "kiosk" }), want: "Kiosk · Counter" },
       // Named "Counter" already: not twice.
       { name: "a counter order from before numbers", t: ticket({ number: 0 }), want: "" },
       // Who sent it, last (Task 13b2); a guest's phone sent it, so no one.
-      { name: "sent by a waiter", t: ticket({ table: "T4", table_id: 4, sent_by: "Meera" }), want: "2 guests · Meera" },
+      { name: "sent by a waiter", t: ticket({ table: "T4", table_id: 4, sent_by: "Meera" }), want: "#0142 · 2 guests · Meera" },
       { name: "sent from the counter", t: ticket({ sent_by: "Priya" }), want: "Counter · Priya" },
     ];
     for (const c of cases) expect(sourceText(c.t), c.name).toBe(c.want);
   });
 
   it("keeps who sent a ticket apart, for a narrow band to drop first (KDS-27)", () => {
-    expect(sourceParts(ticket({ table: "T4", table_id: 4, sent_by: "Meera" }))).toEqual({ what: "2 guests", by: "Meera" });
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, sent_by: "Meera" }))).toEqual({ what: "#0142 · 2 guests", by: "Meera" });
     expect(sourceParts(ticket({ service: "takeaway", covers: 0, sent_by: "Priya" }))).toEqual({ what: "Takeaway", by: "Priya" });
     // A guest's phone sent it, so no one; and nothing at all for a table with no covers.
-    expect(sourceParts(ticket({ table: "T4", table_id: 4, channel: "qr_table" }))).toEqual({ what: "From a phone · 2 guests", by: null });
-    expect(sourceParts(ticket({ table: "T4", table_id: 4, covers: 0, sent_by: "" }))).toEqual({ what: "", by: null });
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, channel: "qr_table" }))).toEqual({ what: "#0142 · From a phone · 2 guests", by: null });
+    expect(sourceParts(ticket({ table: "T4", table_id: 4, covers: 0, sent_by: "", number: 0 }))).toEqual({ what: "", by: null });
   });
 
   it("says a dish's done that did not take, naming the dish and where it goes (ADR-449)", () => {

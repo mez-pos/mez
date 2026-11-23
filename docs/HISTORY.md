@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25f1 - The pick and the keys' numbers**, 2026-11-23
+(ADR-595, EK-9 in part). Task 25f is split in four. A picked card's
+edge and top rule are the ink with a 3px ink ring inside, clear of its
+name and timer (a change not yet seen keeps a mustard ring inside it);
+the key caps are solid ink at 20px on the row's own height; 0 picks the
+tenth. Both boards. Walked by key at 1024, 1366 and 1920.
+
 **Phase 20 Task 25e - A new ticket, and no shift**, 2026-11-23
 (ADR-594, EK-8 mended). A ticket new to a station's board lands: the
 mustard ring of a change not yet seen, held and faded in 3 s (opacity

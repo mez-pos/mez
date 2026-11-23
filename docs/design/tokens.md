@@ -172,7 +172,9 @@ name; a guest's phone asking to order is the mustard "Wants to order".
 first minute, New in solid mustard: KDS-1), the ticket's name and timer in
 `fg` on the card's own ground. The card's chips (the stage, DONE, VOID)
 are 15px bold capitals, a label's floor read from two metres, where a
-chip on paper is `text-meta`. Time escalates, as K1 and K2
+chip on paper is `text-meta`; on a band of 20rem and wider (1920) the
+chip row and its chips are 17px, where the board has the height (EK-9,
+ADR-596). Time escalates, as K1 and K2
 draw it: **Waiting** tints the band `warning` (the night band, or the paper
 tint), says WAITING in a solid mustard chip, and turns the timer mustard;
 **Late** changes the whole card, a red band, a 2px red edge all round, LATE
@@ -181,8 +183,11 @@ card's band is not tinted, so the tint itself says the time asks first.
 A Preparing card's bar towards late is a 4px line across the band's foot,
 mustard, then red once late. On a band under 20rem (the cards at 1024,
 1280 and 1366) the chip row keeps one line: who sent the ticket and when
-are dropped, and a Waiting or Late chip says WAITING or LATE alone, the
-bar and the button (Start or Ready) saying the stage (ADR-506). The card
+are dropped, a Waiting or Late chip says its stage too (WAITING · NEW;
+WAITING or LATE alone beside another chip, CHANGED or a course, and
+under 17rem beside a key's cap), and the rest of the source takes the
+room the chips leave and is cut short, never a second line (ADR-506;
+EK-9, ADR-596). The card
 pads 8px at its sides and 6 at its foot, not a card's 16, and its band 2
 above the name; its button is the kitchen's 48px tap, 4px under the
 dishes; an outlined chip (Late, a course, CHANGED once seen) draws its

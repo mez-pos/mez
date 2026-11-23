@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedRing, pickedEdge } from "./card-styles";
+import { changedRing, pickedEdge, stageGives } from "./card-styles";
 
 const classes = (s: string) => s.split(/\s+/).filter(Boolean);
 
@@ -14,6 +14,13 @@ describe("a picked card's edge (EK-9, ADR-595)", () => {
     for (const c of [...calm, ...late]) expect(c).not.toMatch(/^border-(line|t-rule|rule)/);
     // Its ring is at the edge, 3px, not 4px in, where it crossed the name and the timer.
     expect(calm).toEqual(expect.arrayContaining(["before:inset-0", "before:ring-3"]));
+  });
+
+  it("keeps a waiting card's stage but where the row has no room for it and the source (EK-9, ADR-596)", () => {
+    expect(stageGives(false, false)).toBeUndefined();
+    expect(stageGives(true, false)).toBe("@max-[20rem]:hidden");
+    expect(stageGives(true, true)).toBe("@max-[20rem]:hidden");
+    expect(stageGives(false, true)).toBe("@max-[17rem]:hidden");
   });
 
   it("leaves a change not yet seen its own ring, inside the pick's when both", () => {

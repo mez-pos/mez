@@ -160,7 +160,8 @@ const PassCard = memo(function PassCard({ ticket: t, busy, disabled, onRecall, o
         </h3>
         <ReadyFor readyAt={t.ready_at} className="text-lg" />
       </div>
-      <p className="mt-1 text-lg leading-snug text-fg-2">{voided ? "Voided: nothing to run." : passLines(t)}</p>
+      {/* What a runner takes, read from two metres: 20px in the ink (EK-9, ADR-596). */}
+      <p className="mt-1 text-xl leading-snug text-fg">{voided ? "Voided: nothing to run." : passLines(t)}</p>
       {/* An allergy is kept on the pass, with its dish (EK-2, ADR-581). */}
       <PassAllergies ticket={t} className="mt-1.5" />
       {(onRecall || serve) && (
@@ -223,11 +224,24 @@ export function PassStrip({ ready, busy, passMove, disabled, onRecall, onServe, 
         <h2 className="flex shrink-0 items-center gap-2 text-meta font-semibold uppercase text-fg-3">
           <ConciergeBellIcon aria-hidden="true" size={18} className="shrink-0" />
           On the pass
+          {/* How many, as the rail says it: with no scrollbar, the count says when some are out of view (EK-9).
+              The section's name says it to a screen reader already. */}
+          <span aria-hidden="true" className="text-base font-bold tabular-nums text-success">
+            {ready.length}
+          </span>
         </h2>
       )}
       {/* Relative: the buttons' words for a screen reader are placed from here, so those scrolled out of view
-          stay in the strip's scroll and do not widen the page. */}
-      <ul className="relative flex min-w-0 flex-1 gap-3 overflow-x-auto">
+          stay in the strip's scroll and do not widen the page. It scrolls with no scrollbar: a fuller pass took
+          a 15px bar under the strip from the board, which then held one ticket a column at 1024 (EK-9, ADR-596).
+          A finger, a wheel or a trackpad still moves it, and the count above says how many there are. */}
+      <ul
+        className="relative flex min-w-0 flex-1 gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // A mouse's wheel turns up and down: on the strip it moves it sideways, as its bar did.
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+        }}
+      >
         {ready.map((t) => {
           const id = ticketId(t);
           return (

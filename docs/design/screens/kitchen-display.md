@@ -101,7 +101,8 @@ type gets smaller.
   width (300px at 1366, 380 at 1920) beside the board: "On the pass" and the
   count in green, then a card for each: where it goes (the daily number
   large, "Counter ·" small), "Ready 2m" in green, what it holds on one line
-  ("2× Cappuccino · 1× Masala chai"), each dish with an allergy in the
+  ("2× Cappuccino · 1× Masala chai", 20px in the ink, read from two
+  metres: EK-9, ADR-596), each dish with an allergy in the
   allergy's box at the pass's size, "NUT ALLERGY · Masala Dosa" (ADR-581),
   and **Recall**, 48px, one tap, with
   Undo after (Task 14a2, ADR-450, in place of KDS-15's second tap). **A
@@ -119,12 +120,15 @@ type gets smaller.
   strip** above the foot, drawn when something is on the pass or the board
   has pages: "On the pass", then each ticket a 48px button, "#0036 Ready
   2m" (with a red **ALLERGY** mark before the time when a dish carries one,
+  and how many in its heading, "On the pass 3", since it scrolls with no
+  scrollbar: EK-9, ADR-596;
   ADR-581), that recalls it in one tap, with Undo after, and for five
   seconds after Ready is its Undo, mustard, "#0036 Undo" (ADR-587); and where no expo serves
   **Served** beside it (4px off, 12px to the next ticket), scrolling sideways rather than hide
   one; the pages at its right end.
 - **Foot, chrome, one row 56px (48px under `short:`, its buttons 48px)**
-  (K2, ADR-443), at 1024 as at 1920: **Change station**; then the kit's
+  (K2, ADR-443), at 1024 as at 1920, its words 17px, read from two metres
+  (EK-9, ADR-596; the switches' `size="lg"`): **Change station**; then the kit's
   switches in their `word` layout, each its name and its state as a word,
   On in green or Off quiet: **Sound On**, **Group by table Off**, **Skip
   preparing Off** (KDS-17), **Late reminder On** (Off and dimmed with sound off;
@@ -150,10 +154,10 @@ toast" does, "Chocolate brownie" and "Banana walnut cake" do not. 12 at
 1920 needs 306px a ticket, and `text-kitchen` there is 30px: the number is
 8, and the type stays (tokens.md). The 24b1 rush of sixteen such tickets
 and seven small ones was 4 pages at 1024 (7 before), and with courses held
-too since Task 24b2 (7 before it), 3 at 1366 (5) and 3 at 1920 (3). On a PC,
-a classic scrollbar under the pass strip's tickets takes 15px (582 at
-1024), where a tablet's takes none: there two such tickets do not share a
-column while the pass holds tickets.
+too since Task 24b2 (7 before it), 3 at 1366 (5) and 3 at 1920 (3). On a PC
+a classic scrollbar under a full pass strip took 15px (582 at 1024), and
+two such tickets did not share a column while the pass held tickets: the
+strip scrolls with no scrollbar since Task 25f2 (597, ADR-596).
 
 **A ticket card** (K1, K2; Task 13a, ADR-444) has a 4px rule along its top
 in its stage's colour (New mustard, Preparing blue), a 1px edge, and 10px
@@ -165,14 +169,17 @@ of padding at its sides:
   tabular, "7:42". At 1366 the pair holds one row on a 253px card up to a
   five-figure timer ("#0059 12:04"); a joined table's or an hour's timer
   wraps under the name.
-- **The chip row** under them, at 15px: the state in words, **NEW** (a
+- **The chip row** under them, at 15px (17px on a band of 20rem and wider,
+  1920; EK-9, ADR-596): the state in words, **NEW** (a
   mustard tint; solid for a minute after it arrived, KDS-1) or
   **PREPARING** (blue); a chip, outlined, for a later send of the order to
   this station (its course when a later one, "MAINS", or **ADD-ON**;
   KDS-12, ADR-392); **CHANGED** when the ticket was changed after it was
-  sent (below); then where it came from, who it is for, how it leaves and
-  who sent it ("From a phone · 3 guests", "Counter · Priya", "2 guests ·
-  Meera"; Task 13b2, ADR-446; nobody for a guest's phone), and when it was
+  sent (below); then a table's daily order number, as its paper has it,
+  where it came from, who it is for, how it leaves and who sent it
+  ("#0017 · From a phone · 3 guests", "Counter · Priya", "#0017 · 2
+  guests · Meera"; Task 13b2, ADR-446; EK-9, ADR-596; nobody for a guest's
+  phone), cut short under 20rem rather than wrapped, and when it was
   placed, "· 9:21 PM", where the band is 16rem or wider (not at 1366's
   253px card, where the timer says how long and the clock would take a
   second line). An outlined chip draws its line inside its box, so the

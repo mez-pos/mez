@@ -16,7 +16,7 @@ import type { ExpoOrderResponse } from "../../../shared/api-types";
 import { cx } from "../../../shared/ui/cx";
 import { stroke } from "../../../shared/ui/stroke";
 import { Dish, Note, Timer } from "./card-parts";
-import { action, band, chipShape, figures, frame, keyCap, pickedEdge } from "./card-styles";
+import { action, band, chipRow, chipShape, figures, frame, keyCap, pickedEdge } from "./card-styles";
 import { chipWord, expoStage, firstSent, servedLabel, stageWords, stationName, toneOf, upWord, type ExpoStage, type ExpoTone } from "./expo-logic";
 import { slotKey } from "./keys-logic";
 import { hasAllergy, sourceParts, ticketChip, whereParts, whereText } from "./kitchen-logic";
@@ -115,7 +115,7 @@ export const ExpoCard = memo(function ExpoCard({
           {/* The timer keeps Waiting's and Late's colour when all is up: the table has waited, and it shows. */}
           <Timer sentAt={sent} className={time === "calm" ? "" : looks[time].timer} />
         </div>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+        <p className={chipRow}>
           {/* Its key on a keyboard or a bump bar, a key cap before the chip, as a station's card has it (ADR-450). */}
           {slot && (
             <span aria-hidden="true" className={keyCap}>
@@ -123,7 +123,7 @@ export const ExpoCard = memo(function ExpoCard({
             </span>
           )}
           <span className={cx(chipShape, look.chip)}>{chipWord(o, time)}</span>
-          <span className="min-w-0">
+          <span className="min-w-0 @max-[20rem]:flex-1 @max-[20rem]:basis-0 @max-[20rem]:truncate">
             {source.what}
             {source.by && <span className="@max-[20rem]:hidden">{source.what ? ` · ${source.by}` : source.by}</span>}
           </span>

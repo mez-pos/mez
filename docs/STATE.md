@@ -63,24 +63,23 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25f1 - The pick and the keys' numbers**, 2026-11-23
-(ADR-595, EK-9 in part). Task 25f is split in four. A picked card's
-edge and top rule are the ink with a 3px ink ring inside, clear of its
-name and timer (a change not yet seen keeps a mustard ring inside it);
-the key caps are solid ink at 20px on the row's own height; 0 picks the
-tenth. Both boards. Walked by key at 1024, 1366 and 1920. Before it,
-**Task 25e**, a ticket seen to land and the empty board's words
-(ADR-594), now in `HISTORY.md`.
+**Phase 20 Task 25f2 - The card's words at two metres**, 2026-11-23
+(ADR-596, EK-9 in part). A waiting chip keeps its stage (WAITING · NEW;
+the time alone beside another chip, or a key's cap at 1366), the
+source cut short rather than wrapped; a table's card says its order
+number; the chips 17px at 1920 (15 below, no width); the foot's words
+17px; the pass's dish line 20px in the ink; the strip scrolls with no
+scrollbar, which had cost 1024 a column's second ticket. Two reference
+tickets a column at 1366 and 1024, walked. Before it, **Task 25f1**,
+the pick and the keys' numbers (ADR-595), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25f2 - The kitchen's small ones: the card's words at
-two metres (EK-9)**: the stage kept on a waiting ticket at 1366 and
-1024; a table's card with its order number, as its paper has; the chip
-row, the foot and the pass's dish line read at two metres; two
-three-line tickets still to a column at 768. Walked at 1024, 1366 and
-1920. At 1920 a card's chip row with who and when is already two lines
-(ADR-595). **Two tasks
+**Phase 20 Task 25f3 - The kitchen's small ones: a recalled ticket as
+new (EK-9)**: a ticket recalled comes back New with its dishes not
+done, as it was sent, not New with a dish DONE. The order's replay,
+with its tests (`internal/domain/order/kitchen.go`, `recall`). Walked.
+**Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

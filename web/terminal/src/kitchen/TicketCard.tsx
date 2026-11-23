@@ -39,7 +39,7 @@ import {
 import type { ChangeState } from "./seen-changes";
 import { useTimerTone } from "./use-timer-tone";
 import { Dish, Note, Timer } from "./card-parts";
-import { actionInRow, actionRow, band, changedRing, chipShape, figures, frame, keyCap, pickedEdge, undoInRow } from "./card-styles";
+import { actionInRow, actionRow, band, changedRing, chipRow, chipShape, figures, frame, keyCap, pickedEdge, stageGives, undoInRow } from "./card-styles";
 import { slotKey } from "./keys-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -210,7 +210,7 @@ export const TicketCard = memo(function TicketCard({
           <h3 className={cx("min-w-0 wrap-break-word", figures)}>{whereParts(t).main}</h3>
           <Timer sentAt={t.sent_at} className={look.timer} />
         </div>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2">
+        <p className={chipRow}>
           {/* Its key on a keyboard or a bump bar (ADR-450): a key cap, before the state. */}
           {slot && (
             <span aria-hidden="true" className={keyCap}>
@@ -220,7 +220,11 @@ export const TicketCard = memo(function TicketCard({
           {/* Waiting or Late, a band under 20rem says the time alone: the bar and the button say the stage (KDS-27). */}
           <span className={cx(chipShape, stateChip)}>
             {voided ? "Voided" : (words.time ?? words.stage)}
-            {!voided && words.time && <span className="@max-[20rem]:hidden"> · {words.stage}</span>}
+            {/* The stage after the time, "WAITING · NEW", at every width (EK-9, ADR-596). It gives way, the time
+                said alone as its row held before and the button saying the stage, where the row has no room for
+                it and the source too: under 20rem beside another chip (CHANGED, a course), and under 17rem (1366)
+                beside its key's cap, where WAITING · PREPARING and the cap would leave the source nothing. */}
+            {!voided && words.time && <span className={stageGives(Boolean(changed || chip), slot !== null)}> · {words.stage}</span>}
           </span>
           {changed === "unseen" && (
             // Flashing until it is seen; a tap on it, or on the card, is seeing it. Its own button for a keyboard.
@@ -246,7 +250,9 @@ export const TicketCard = memo(function TicketCard({
           {changed === "seen" && <span className={cx(chipShape, "text-highlight-text inset-ring inset-ring-highlight")}>Changed</span>}
           {/* A later course or add-on, so a table sent to twice does not look like the same ticket twice (KDS-12). */}
           {chip && <span className={cx(chipShape, "text-fg-2 inset-ring inset-ring-line-strong")}>{chip}</span>}
-          <span className="min-w-0">
+          {/* Under 20rem it takes the room the chips leave and is cut short, never a second line: a waiting
+              ticket keeps its stage, and the row its one line (EK-9, ADR-596). */}
+          <span className="min-w-0 @max-[20rem]:flex-1 @max-[20rem]:basis-0 @max-[20rem]:truncate">
             {source.what}
             {/* Who sent it and when it was placed, where the band has the room (20rem, wider than the
                 cards at 1024, 1280 and 1366): there the timer says how long, and the name and the clock

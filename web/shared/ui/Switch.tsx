@@ -20,10 +20,12 @@ export interface SwitchProps {
    * state as a word in its colour, no pill: where a row of them must fit.
    */
   layout?: "row" | "inline" | "word";
+  /** Its words' size: `lg` (17px) where it is read from a distance, as in the kitchen's foot (EK-9). */
+  size?: "base" | "lg";
   className?: string;
 }
 
-export function Switch({ label, on, onChange, disabled = false, layout = "inline", className }: SwitchProps) {
+export function Switch({ label, on, onChange, disabled = false, layout = "inline", size = "base", className }: SwitchProps) {
   return (
     <button
       type="button"
@@ -32,7 +34,8 @@ export function Switch({ label, on, onChange, disabled = false, layout = "inline
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cx(
-        "min-h-tap items-center rounded text-left text-base",
+        "min-h-tap items-center rounded text-left",
+        size === "lg" ? "text-lg" : "text-base",
         layout === "word" ? "gap-1.5 whitespace-nowrap font-semibold" : "gap-3",
         focusButton,
         layout === "row" ? "flex w-full" : "inline-flex",
@@ -44,7 +47,10 @@ export function Switch({ label, on, onChange, disabled = false, layout = "inline
       {layout === "word" ? (
         // The state is the word, in its colour; aria-checked says it to a screen reader.
         // As wide for On as for Off, so the switches beside it do not move when it is tapped.
-        <span aria-hidden="true" className={cx("inline-block w-7 font-semibold", on ? "text-success" : "text-fg-3", disabled && "opacity-50")}>
+        <span
+          aria-hidden="true"
+          className={cx("inline-block font-semibold", size === "lg" ? "w-8" : "w-7", on ? "text-success" : "text-fg-3", disabled && "opacity-50")}
+        >
           {on ? "On" : "Off"}
         </span>
       ) : (
@@ -61,7 +67,7 @@ export function Switch({ label, on, onChange, disabled = false, layout = "inline
             <span className={cx("size-6 rounded-round", on ? "bg-accent-fg" : "bg-raised ink:bg-fg-2")} />
           </span>
           {/* The word is for the eye; aria-checked says it to a screen reader. */}
-          <span aria-hidden="true" className="w-8 text-left text-base font-semibold text-fg-muted">
+          <span aria-hidden="true" className={cx("w-8 text-left font-semibold text-fg-muted", size === "lg" ? "text-lg" : "text-base")}>
             {on ? "On" : "Off"}
           </span>
         </>

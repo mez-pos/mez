@@ -47,7 +47,10 @@ interface BoardFootProps {
 }
 
 // The one shape every item in the foot has but its give: each keeps its width, but Lock (lockShape).
-const base = cx("inline-flex min-h-tap items-center gap-2 whitespace-nowrap rounded-button px-3 text-base font-semibold", focusButton);
+// 17px, read from two metres (EK-9, ADR-596): the row's height is its 48px taps', so its words grow in place. Under
+// 1280 each item pads 8px a side, not 12: at 1024 the words' 2px more took Change station armed 16px past the row,
+// and the padding gives back 48 (ADR-455's spare was 26).
+const base = cx("inline-flex min-h-tap items-center gap-2 whitespace-nowrap rounded-button px-2 text-lg font-semibold xl:px-3", focusButton);
 const shape = cx(base, "shrink-0");
 const plain = cx(shape, "hover:bg-raised-high");
 // Lock gives way when the row is full, its name cut and never the row (ADR-448): Change station armed at 1024
@@ -55,7 +58,7 @@ const plain = cx(shape, "hover:bg-raised-high");
 // shrink-0 from the shared shape beside its shrink would hold it.
 const lockShape = cx(base, "ml-auto min-w-0 shrink border border-line-strong hover:bg-raised-high");
 /** The toggles: the kit's switch, its state as a word (K2), "Sound On". */
-const toggle = "shrink-0 rounded-button px-3 hover:bg-raised-high";
+const toggle = "shrink-0 rounded-button px-2 hover:bg-raised-high xl:px-3";
 
 export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable = true, onDone }: BoardFootProps) {
   // Leaving the board for the choice of station takes a second tap: a wet
@@ -87,10 +90,11 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
           Done today
         </button>
       )}
-      <Switch layout="word" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
+      <Switch layout="word" size="lg" className={toggle} label="Sound" on={prefs.sound} onChange={(sound) => onPrefs({ ...prefs, sound })} />
       {groupable && (
         <Switch
           layout="word"
+          size="lg"
           className={toggle}
           label="Group by table"
           on={prefs.groupByTable}
@@ -100,13 +104,14 @@ export function BoardFoot({ prefs, onPrefs, onChangeStation, signedIn, groupable
       {/* Heard only with Sound on, so Off, and dimmed, with it off: the device keeps its own choice (ADR-448). */}
       <Switch
         layout="word"
+        size="lg"
         className={toggle}
         label="Late reminder"
         on={prefs.sound && prefs.lateReminder}
         disabled={!prefs.sound}
         onChange={(lateReminder) => onPrefs({ ...prefs, lateReminder })}
       />
-      <Switch layout="word" className={toggle} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
+      <Switch layout="word" size="lg" className={toggle} label="Night" on={prefs.night} onChange={(night) => onPrefs({ ...prefs, night })} />
       {signedIn && (
         // The one item that gives way at 1024: a long name is cut, never the row (ADR-448).
         <button type="button" onClick={signedIn.onLock} aria-label={`Lock, ${signedIn.name}`} className={lockShape}>

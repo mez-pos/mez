@@ -49,7 +49,23 @@ export const keyCap =
 
 // A chip's shape: 15px, bold, in capitals, on one line. An outlined chip draws its line inside its
 // box (`inset-ring`), where a border would add 2px: the chip row is one height whatever it holds.
-export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px text-base font-bold uppercase";
+// On a band of 20rem and wider (1920) it is 17px, as the row is (`chipRow`): there the board has the height,
+// and at 1366 and 1024 the row has no width for it (EK-9, ADR-596).
+export const chipShape = "shrink-0 whitespace-nowrap rounded-tight px-2 py-px text-base font-bold uppercase @min-[20rem]:text-lg";
+
+/**
+ * Where a waiting or late card's stage gives way in its chip (EK-9, ADR-596): the classes for the " · NEW" after
+ * WAITING. Beside another chip (CHANGED, a course) it goes under 20rem, as the row held before; beside the key's
+ * cap under 17rem (1366, where the cap and WAITING · PREPARING leave the source 12px). Undefined: it stays.
+ */
+export function stageGives(otherChip: boolean, keyCap: boolean): string | undefined {
+  if (otherChip) return "@max-[20rem]:hidden";
+  if (keyCap) return "@max-[17rem]:hidden";
+  return undefined;
+}
+
+// The card's chip row: its key, its chips and its source, 15px, and 17px on a band of 20rem and wider.
+export const chipRow = "mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight text-fg-2 @min-[20rem]:text-lg";
 
 // The card's one button (tokens.md): the screen's primary, full width, at the kitchen's 48px tap,
 // 4px under the dishes (EK-3, ADR-585; 56 and 6 before, which cost 1366 its second ticket when a
