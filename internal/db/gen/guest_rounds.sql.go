@@ -72,11 +72,11 @@ func (q *Queries) CountWaitingGuestRounds(ctx context.Context, arg CountWaitingG
 const createGuestRound = `-- name: CreateGuestRound :one
 
 INSERT INTO guest_rounds (public_id, venue_id, table_id, status, order_id, lines, subtotal_minor, currency,
-                          idempotency_key, fingerprint, created_at, prepay, due_minor, first_seq, session_id)
+                          idempotency_key, fingerprint, created_at, prepay, due_minor, first_seq, session_id, notes)
 VALUES (?1, ?2, nullif(CAST(?3 AS INTEGER), 0), ?4,
         ?5, ?6, ?7, ?8,
         ?9, ?10, ?11, ?12, ?13,
-        ?14, nullif(CAST(?15 AS INTEGER), 0))
+        ?14, nullif(CAST(?15 AS INTEGER), 0), ?16)
 RETURNING id
 `
 
@@ -96,13 +96,15 @@ type CreateGuestRoundParams struct {
 	DueMinor       sql.NullInt64
 	FirstSeq       sql.NullInt64
 	SessionID      int64
+	Notes          string
 }
 
 // A guest's rounds (ADR-210). Written only inside the transaction that
 // decides where a round goes; see internal/service/order.
 // table_id is 0 for an order to collect, which has no table (ADR-248): it is
 // stored as null, and read back as 0 by every query here. session_id is the
-// session it was placed with (ADR-262), and 0 for none.
+// session it was placed with (ADR-262), and 0 for none. notes is what the
+// guest wrote on it, ” for nothing (ADR-600).
 func (q *Queries) CreateGuestRound(ctx context.Context, arg CreateGuestRoundParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, createGuestRound,
 		arg.PublicID,
@@ -120,6 +122,7 @@ func (q *Queries) CreateGuestRound(ctx context.Context, arg CreateGuestRoundPara
 		arg.DueMinor,
 		arg.FirstSeq,
 		arg.SessionID,
+		arg.Notes,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -164,7 +167,7 @@ func (q *Queries) DecideGuestRound(ctx context.Context, arg DecideGuestRoundPara
 
 const guestRoundByKey = `-- name: GuestRoundByKey :one
 SELECT id, public_id, CAST(coalesce(table_id, 0) AS INTEGER) AS table_id, status, order_id, lines, subtotal_minor, currency,
-       fingerprint, prepay, due_minor, CAST(coalesce(pickup_code, '') AS TEXT) AS pickup_code
+       fingerprint, prepay, due_minor, CAST(coalesce(pickup_code, '') AS TEXT) AS pickup_code, notes
 FROM guest_rounds
 WHERE venue_id = ? AND idempotency_key = ?
 `
@@ -187,6 +190,7 @@ type GuestRoundByKeyRow struct {
 	Prepay        int64
 	DueMinor      sql.NullInt64
 	PickupCode    string
+	Notes         string
 }
 
 // The round a key was first sent with, as it stands now.
@@ -206,6 +210,7 @@ func (q *Queries) GuestRoundByKey(ctx context.Context, arg GuestRoundByKeyParams
 		&i.Prepay,
 		&i.DueMinor,
 		&i.PickupCode,
+		&i.Notes,
 	)
 	return i, err
 }
@@ -213,7 +218,8 @@ func (q *Queries) GuestRoundByKey(ctx context.Context, arg GuestRoundByKeyParams
 const guestRoundByPublicID = `-- name: GuestRoundByPublicID :one
 SELECT r.id, r.public_id, r.venue_id, CAST(coalesce(r.table_id, 0) AS INTEGER) AS table_id, r.status, r.order_id, r.lines, r.subtotal_minor, r.currency, r.created_at,
        r.prepay, r.due_minor, r.first_seq, CAST(coalesce(r.pickup_code, '') AS TEXT) AS pickup_code,
-       CAST(coalesce(o.public_id, '') AS TEXT) AS order_public_id, CAST(coalesce(r.session_id, 0) AS INTEGER) AS session_id
+       CAST(coalesce(o.public_id, '') AS TEXT) AS order_public_id, CAST(coalesce(r.session_id, 0) AS INTEGER) AS session_id,
+       r.notes
 FROM guest_rounds r
 LEFT JOIN orders o ON o.id = r.order_id
 WHERE r.public_id = ?
@@ -236,6 +242,7 @@ type GuestRoundByPublicIDRow struct {
 	PickupCode    string
 	OrderPublicID string
 	SessionID     int64
+	Notes         string
 }
 
 func (q *Queries) GuestRoundByPublicID(ctx context.Context, publicID string) (GuestRoundByPublicIDRow, error) {
@@ -258,6 +265,7 @@ func (q *Queries) GuestRoundByPublicID(ctx context.Context, publicID string) (Gu
 		&i.PickupCode,
 		&i.OrderPublicID,
 		&i.SessionID,
+		&i.Notes,
 	)
 	return i, err
 }
@@ -398,7 +406,7 @@ func (q *Queries) UnclosedOrderAtTable(ctx context.Context, arg UnclosedOrderAtT
 }
 
 const waitingGuestRounds = `-- name: WaitingGuestRounds :many
-SELECT r.id, r.public_id, t.id AS table_id, t.name AS table_name, r.lines, r.subtotal_minor, r.currency, r.created_at,
+SELECT r.id, r.public_id, t.id AS table_id, t.name AS table_name, r.lines, r.subtotal_minor, r.currency, r.created_at, r.notes,
        CAST(EXISTS (SELECT 1 FROM order_tables ot WHERE ot.table_id = r.table_id AND ot.closed_at IS NULL) AS INTEGER) AS joins_open_ticket
 FROM guest_rounds r
 JOIN tables t ON t.id = r.table_id
@@ -420,6 +428,7 @@ type WaitingGuestRoundsRow struct {
 	SubtotalMinor   int64
 	Currency        string
 	CreatedAt       time.Time
+	Notes           string
 	JoinsOpenTicket int64
 }
 
@@ -444,6 +453,7 @@ func (q *Queries) WaitingGuestRounds(ctx context.Context, arg WaitingGuestRounds
 			&i.SubtotalMinor,
 			&i.Currency,
 			&i.CreatedAt,
+			&i.Notes,
 			&i.JoinsOpenTicket,
 		); err != nil {
 			return nil, err

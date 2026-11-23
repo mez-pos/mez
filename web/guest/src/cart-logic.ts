@@ -1,6 +1,7 @@
 // The guest's cart (docs/design/screens/guest-cart.md), without React. It is
 // the phone's own until an order is placed: a list of dishes, the choices
-// made on each, and how many.
+// made on each, how many, and the guest's note for the kitchen on each, and
+// one on the order (ADR-600).
 //
 // A line keeps ids and a count and nothing else. Names and prices are read
 // from the menu each time the cart is shown, so a price that changed while
@@ -10,6 +11,7 @@
 import { allergyWords } from "../../shared/allergy";
 import type { GuestItemResponse, GuestMenuResponse, LineModifier, Money } from "../../shared/api-types";
 import { belowZero, firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
+import { noteOf } from "./note-logic";
 
 /** The most of one line. More than any table orders of one dish, and a bound on what a stored cart can claim. */
 export const MAX_QTY = 20;
@@ -22,28 +24,35 @@ export interface CartLine {
   /** The chosen modifiers' ids, in the menu's order. */
   readonly modifier_ids: readonly number[];
   readonly qty: number;
+  /** The guest's note for the kitchen on this dish (ADR-600); none when absent or empty. */
+  readonly note?: string;
 }
 
 export type Cart = readonly CartLine[];
 
 export const emptyCart: Cart = [];
 
-/** A line is one dish with one set of choices: the same again is more of it, not another line. */
-export function lineKey(line: Pick<CartLine, "item_id" | "modifier_ids">): string {
-  return `${line.item_id}:${line.modifier_ids.join(",")}`;
+/**
+ * A line is one dish with one set of choices and one note: the same again is more of it, not another line, and
+ * the same dish with another note is another, since the kitchen makes it another way.
+ */
+export function lineKey(line: Pick<CartLine, "item_id" | "modifier_ids" | "note">): string {
+  const key = `${line.item_id}:${line.modifier_ids.join(",")}`;
+  return line.note ? `${key}|${line.note}` : key;
 }
 
-/** Adds to the cart, onto the line with the same dish and choices if there is one. */
+/** Adds to the cart, onto the line with the same dish, choices and note if there is one. */
 export function addLine(cart: Cart, line: CartLine): Cart {
   const qty = clampQty(line.qty);
   if (qty === 0) return cart;
-  const key = lineKey(line);
+  const note = noteOf(line.note);
+  const key = lineKey({ ...line, note });
   const at = cart.findIndex((l) => lineKey(l) === key);
   if (at >= 0) {
     return cart.map((l, i) => (i === at ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l));
   }
   if (cart.length >= MAX_LINES) return cart;
-  return [...cart, { item_id: line.item_id, modifier_ids: [...line.modifier_ids], qty }];
+  return [...cart, { item_id: line.item_id, modifier_ids: [...line.modifier_ids], qty, ...(note ? { note } : {}) }];
 }
 
 export interface Added {
@@ -68,9 +77,10 @@ export function addAll(cart: Cart, lines: readonly CartLine[]): Added {
 }
 
 /**
- * The lines of an order as it was sent, for the cart: dish ids, choice ids
- * and counts, and nothing else. What the phone kept is not trusted, so
- * anything that is not a line is left out.
+ * The lines of an order as it was sent, for the cart: dish ids, choice ids,
+ * counts and each dish's note, which is how the guest had it; the order's own
+ * note is not carried over. What the phone kept is not trusted, so anything
+ * that is not a line is left out, and a note the kitchen could not take.
  */
 export function linesOfRequest(request: unknown): CartLine[] {
   if (typeof request !== "object" || request === null) return [];
@@ -79,9 +89,10 @@ export function linesOfRequest(request: unknown): CartLine[] {
   const out: CartLine[] = [];
   for (const entry of lines.slice(0, MAX_LINES)) {
     if (typeof entry !== "object" || entry === null) continue;
-    const { item_id, modifier_ids, qty } = entry as { item_id?: unknown; modifier_ids?: unknown; qty?: unknown };
+    const { item_id, modifier_ids, qty, note } = entry as { item_id?: unknown; modifier_ids?: unknown; qty?: unknown; note?: unknown };
     if (!isId(item_id) || !Array.isArray(modifier_ids) || !modifier_ids.every(isId) || !isId(qty)) continue;
-    out.push({ item_id, modifier_ids, qty });
+    const kept = noteOf(note);
+    out.push({ item_id, modifier_ids, qty, ...(kept ? { note: kept } : {}) });
   }
   return out;
 }
@@ -127,6 +138,8 @@ export interface PricedLine {
    */
   readonly allergies: readonly string[];
   readonly qty: number;
+  /** The guest's note for the kitchen on it, or "" (ADR-600). */
+  readonly note: string;
   readonly unit: Money;
   readonly total: Money;
 }
@@ -181,6 +194,7 @@ function price(look: MenuLookup, line: CartLine): PricedLine | null {
       .join(", "),
     allergies: modifiers.filter((m) => m.kind === "allergy").map((m) => allergyWords(m.name)),
     qty: line.qty,
+    note: line.note ?? "",
     unit,
     total: { currency: unit.currency, minor: unit.minor * line.qty },
   };
@@ -309,8 +323,13 @@ export function storageKey(code: string): string {
   return `mez.cart.${code}`;
 }
 
+/** Where the note on the order is kept beside the cart, for the same table. */
+export function noteStorageKey(code: string): string {
+  return `mez.cartnote.${code}`;
+}
+
 export function serialize(cart: Cart): string {
-  return JSON.stringify(cart.map((l) => ({ i: l.item_id, m: l.modifier_ids, q: l.qty })));
+  return JSON.stringify(cart.map((l) => ({ i: l.item_id, m: l.modifier_ids, q: l.qty, ...(l.note ? { n: l.note } : {}) })));
 }
 
 /**
@@ -330,9 +349,10 @@ export function parse(text: string | null): Cart {
   let cart: Cart = emptyCart;
   for (const entry of raw.slice(0, MAX_LINES)) {
     if (typeof entry !== "object" || entry === null) continue;
-    const { i, m, q } = entry as { i?: unknown; m?: unknown; q?: unknown };
+    const { i, m, q, n } = entry as { i?: unknown; m?: unknown; q?: unknown; n?: unknown };
     if (!isId(i) || !Array.isArray(m) || !m.every(isId) || typeof q !== "number") continue;
-    cart = addLine(cart, { item_id: i, modifier_ids: m, qty: q });
+    // addLine keeps a note only where the kitchen could take it.
+    cart = addLine(cart, { item_id: i, modifier_ids: m, qty: q, ...(typeof n === "string" ? { note: n } : {}) });
   }
   return cart;
 }

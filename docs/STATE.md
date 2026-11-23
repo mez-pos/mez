@@ -63,23 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 26 - The guest: search, the cart's total, a stale
-"closed"**, 2026-11-23 (ADR-599, EG-1 and EG-3 mended, EG-4 walked).
-Where the bill adds tax the cart asks the venue to price it
-(`POST .../quote`, `order.RiseOf` on the table's open bill, a limit of
-its own, asked once the cart is still) and shows Items, a discount on the bill, Tax and Total, Place
-order with the total; a search looks at the whole menu; the closed
-table's 30 s re-ask is a tested `askAgainIn`. Walked in a lab: the
-cart's figures were the bill's to the paisa, a discounted bill's too.
-Left (`KNOWN.md`): the order's screen after placing says the dishes
-before tax. Before it, **Task 25f4**, Done today's focus (ADR-598), now
-in `HISTORY.md`.
+**Phase 20 Task 27 - A note from the guest**, 2026-11-23 (ADR-600,
+EG-2 mended). A guest writes a note on a dish and one on the order, up
+to 140 characters of what the kitchen's printer prints, checked as it
+is typed from constants the server generates; they reach the ticket as
+a typed note does (`note.added` before its tickets) by every path a
+round takes, wait with a request (migration 00075), and the till reads
+them before it accepts. A change now counts only tickets sent before it,
+so a round's own ticket prints once. Walked in a lab: one ticket printed
+with both notes. Left (`KNOWN.md`): Hindi or an emoji is asked for in
+letters; a later round's order note prints CHANGED for earlier tickets.
+Before it, **Task 26**, the guest's search and the cart's tax
+(ADR-599), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 27 - A note from the guest (EG-2)**: a short note on a
-dish (and the order), to the kitchen ticket as a typed note goes; its
-length and characters limited, inside the 60 KB budget (56.5 KB now).
+**Phase 20 Task 28 - The venue's address, a tax class and a true GSTIN
+(ES-1, ES-2, and the address gap)**: address lines, phone and email as
+fields in the wizard and in Settings, printed in an invoice's seller's
+block and kept in its snapshot; the wizard makes the profile's usual tax
+class; the GSTIN's check digit checked in both, with a way to keep a
+number the check refuses. The guest bundle is 57.6 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

@@ -1,7 +1,7 @@
 // M03, a dish opened (docs/design/screens/guest-item.md): what it is, the
-// choices it comes with, how many, and Add. The rules for choosing are the
-// till's own (shared/modifier-selection.ts), so a guest can build nothing a
-// cashier could not.
+// choices it comes with, a note for the kitchen (ADR-600), how many, and Add.
+// The rules for choosing are the till's own (shared/modifier-selection.ts), so
+// a guest can build nothing a cashier could not.
 
 import { useState } from "react";
 import { allergyWords } from "../../shared/allergy";
@@ -28,6 +28,8 @@ import { Sheet } from "../../shared/ui/Sheet";
 import { AllergyGlyph } from "./AllergyMark";
 import { MAX_QTY, groupsFor, type CartLine } from "./cart-logic";
 import { photoUrl } from "./menu-logic";
+import { noteOf, noteProblem } from "./note-logic";
+import { NoteField } from "./NoteField";
 
 const dietWords = { veg: "Vegetarian", vegan: "Vegan", non_veg: "Non-vegetarian" } as const;
 
@@ -71,14 +73,18 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
   const [start] = useState(() => initialSelection(groups));
   const [selection, setSelection] = useState(start);
   const [qty, setQty] = useState(1);
+  const [note, setNote] = useState("");
 
   const modifiers = toModifiers(groups, selection);
   const unmet = firstUnmet(groups, selection);
   // A choice may take money off; choices that take the dish below nothing
   // cannot be ordered, and the sheet says so before the server does (ADR-546).
   const below = unmet === null && belowZero(item.price, modifiers);
+  // A note the kitchen could not take says why under it, and the dish waits for it (ADR-600).
+  const noteBad = noteProblem(note) !== null;
   const add = () => {
-    onAdd({ item_id: item.id, modifier_ids: modifiers.map((m) => m.modifier_id), qty });
+    const kept = noteOf(note);
+    onAdd({ item_id: item.id, modifier_ids: modifiers.map((m) => m.modifier_id), qty, ...(kept ? { note: kept } : {}) });
     onClose();
   };
 
@@ -95,12 +101,18 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
       )}
       <div className="flex min-w-0 items-center gap-3">
         <Qty value={qty} onChange={setQty} bounds={{ min: 1, max: MAX_QTY }} label={item.name} />
-        <Button variant="primary" className="min-w-0 flex-1" disabled={unmet !== null || below} onClick={add}>
+        <Button variant="primary" className="min-w-0 flex-1" disabled={unmet !== null || below || noteBad} onClick={add}>
           {/* "Add", as on the card: the cart's words, not the order's, and short
               enough to sit beside the count on a 360 phone. A group with a long
               name ends in an ellipsis rather than push the count off (GST-12, GST-13). */}
           <span className="min-w-0 truncate">
-            {unmet ? `Choose ${unmet.name.toLowerCase()}` : below ? "Choose others" : `Add · ${formatMoney(lineTotal(item.price, modifiers, qty))}`}
+            {unmet
+              ? `Choose ${unmet.name.toLowerCase()}`
+              : below
+                ? "Choose others"
+                : noteBad
+                  ? "Change the note"
+                  : `Add · ${formatMoney(lineTotal(item.price, modifiers, qty))}`}
           </span>
         </Button>
       </div>
@@ -109,7 +121,14 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
 
   return (
     // Held only where it can be added: with no Add, nothing chosen is lost by a tap.
-    <Sheet open onClose={onClose} title={item.name} footer={footer} holdsForm={notOrdering === null && holdsChoices(start, selection, qty)}>
+    // A note being written is held too: a stray tap above the sheet must not lose what was typed.
+    <Sheet
+      open
+      onClose={onClose}
+      title={item.name}
+      footer={footer}
+      holdsForm={notOrdering === null && (holdsChoices(start, selection, qty) || note.trim() !== "")}
+    >
       {item.photo && <img src={photoUrl(item.photo)} alt="" className="mb-4 aspect-4/3 w-full rounded bg-sunken object-cover" />}
       <p className="text-xl font-title">{formatMoney(item.price)}</p>
       {item.description && <p className="mt-1.5 text-base text-fg-2">{item.description}</p>}
@@ -124,6 +143,10 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
 
       {!item.sold_out &&
         groups.map((group) => <Choices key={group.id} group={group} selection={selection} onToggle={(id) => setSelection((s) => toggle(s, group, id))} />)}
+      {/* After the choices, as the till's dialog has its note: what no choice says, in the guest's words. */}
+      {!item.sold_out && notOrdering === null && (
+        <NoteField className="mt-6" label="A note for the kitchen" placeholder="Less spicy, no onions" value={note} onChange={setNote} />
+      )}
     </Sheet>
   );
 }

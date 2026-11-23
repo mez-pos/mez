@@ -154,7 +154,8 @@ type Querier interface {
 	// decides where a round goes; see internal/service/order.
 	// table_id is 0 for an order to collect, which has no table (ADR-248): it is
 	// stored as null, and read back as 0 by every query here. session_id is the
-	// session it was placed with (ADR-262), and 0 for none.
+	// session it was placed with (ADR-262), and 0 for none. notes is what the
+	// guest wrote on it, '' for nothing (ADR-600).
 	CreateGuestRound(ctx context.Context, arg CreateGuestRoundParams) (int64, error)
 	// A guest's phone's session for the sitting (ADR-262). internal/service/order
 	// issues, checks, binds and ends them; internal/service/tablecodes ends a

@@ -326,11 +326,14 @@ function OrderCard({ code, table, placed, number, lost, now, opens, onRefresh, o
                 {line.qty} × {line.name}
               </p>
               {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
+              {/* What the guest wrote, as the venue took it to the kitchen (ADR-600). */}
+              {line.note && <p className="mt-0.5 text-sm wrap-break-word text-fg-2">Note: {line.note}</p>}
             </div>
             <p className="shrink-0 text-base">{formatMoney(line.total)}</p>
           </li>
         ))}
       </ul>
+      {round.note && <p className="border-t border-line-soft px-5 py-3 text-sm wrap-break-word text-fg-2">Note for the order: {round.note}</p>}
 
       <div className="border-t border-line-soft px-5 py-4">
         <div className="flex items-baseline justify-between gap-3">

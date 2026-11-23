@@ -143,6 +143,7 @@ type GuestRound struct {
 	FirstSeq       sql.NullInt64
 	PickupCode     sql.NullString
 	SessionID      sql.NullInt64
+	Notes          string
 }
 
 type GuestSession struct {

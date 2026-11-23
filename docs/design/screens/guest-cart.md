@@ -23,10 +23,16 @@ each, how many, and the total.
   choices in words under it ("Large, Regular sugar"); an allergy not among
   them but under them, in a chip of the danger tint with the warning glyph
   and its words in bold, "Nut allergy", "Allergy: Peanuts" (EG-5,
-  ADR-583); the line's total, and
+  ADR-583); the guest's note on it, "Note: No onions" (ADR-600); the
+  line's total, and
   beside it "· ₹100.00 each" when there is more than one; and the count with
   − and + at the right.
 - **Add more dishes,** the card's last row, with a plus, back to the menu.
+- **A note for the order (optional),** one line under the card, "It's a
+  birthday, all at once" in it until something is typed (EG-2, ADR-600):
+  held to what the kitchen's printer prints, as the dish's note is, and
+  Place order reads "Change the note to order" and is off while it cannot
+  be taken. Shut while the order is being placed.
 - **The total,** a card. Where the prices hold the tax or the venue
   charges none: "Total (3 items)", the figure at the title's size and
   weight, and "Prices include any taxes." (GST-2, ADR-386). Where the bill
@@ -43,7 +49,8 @@ each, how many, and the total.
   never promises less than the bill. A screen reader is told each change
   with its labels, from a status kept in place under the card ("Tax
   ₹14.00. Total ₹294.00, with tax.").
-- "Allergies or a special request? Please tell a member of staff."
+- "An allergy? Please tell a member of staff as well.": a note reaches the
+  kitchen, and a person can say what is in a dish.
 - **Why it was not placed,** when it was not, in the danger tint.
 - **Place order · ₹530.00**, the primary button, 58px, full width, with
   the card's total: where tax is added, the total with it; while the venue
@@ -66,8 +73,13 @@ each, how many, and the total.
 ## Data
 
 - The cart is on the phone, in `localStorage` under `mez.cart.<code>`: for
-  each line the dish's id, the chosen choices' ids and a count. No names
-  and no prices.
+  each line the dish's id, the chosen choices' ids, a count and its note.
+  No names and no prices. The order's note is beside it, under
+  `mez.cartnote.<code>`, and goes with Clear, with the cart emptied a dish
+  at a time, and with the order placed.
+- Place order sends each line's `note` and the order's `note`, where there
+  is one (ADR-600); a note refused by the venue (`note_invalid`) is said in
+  its words. The price is asked without them.
 - Names and prices are read from the menu each time it is shown, so a
   price that changed while the phone was in a pocket is never shown as it
   was.
@@ -102,8 +114,8 @@ each, how many, and the total.
 | OK on a notice | Dismisses it | |
 | Place order | Sends the cart as ids and counts | The orders placed, and what the order took is out of the cart; refused, the cart stays and says why |
 
-The same dish with the same choices is one line, however many times it is
-added; with other choices it is another.
+The same dish with the same choices and note is one line, however many
+times it is added; with other choices, or another note, it is another.
 
 ## States
 
@@ -130,7 +142,8 @@ added; with other choices it is another.
   next (GST-26, ADR-510).
 - Money is integer minor units from the menu to the total, never a float.
 - What is in storage is not trusted: anything that is not a line is left
-  out, a count is held to 20 and a cart to 50 lines.
+  out, a count is held to 20 and a cart to 50 lines, and a note the
+  kitchen could not take is dropped, its line kept.
 - The guest's menu carries no tax rates and the phone works out no tax:
   the venue does, through its tax profile, and the cart shows its answer
   (ADR-599). Whether the bill adds tax is the venue's `tax_added`.
@@ -169,7 +182,8 @@ send it to the kitchen." (false for a phone whose order was accepted
 already, which goes straight to the kitchen, at a venue where guests pay
 first, and for an order to collect; the cart cannot tell which it is);
 "Prices include any taxes.", where G4 says "Prices include GST" (the
-guest is not told the venue's tax); and the diet marks. Not taken: "Add a
-note for the kitchen" (the kitchen has nowhere to read one) and "Nothing
+guest is not told the venue's tax); and the diet marks. Taken since: "Add
+a note for the kitchen", as a note on the order (ADR-600). Not taken:
+"Nothing
 is charged now: you pay at the end, here or at the counter" (false where
 guests pay first).

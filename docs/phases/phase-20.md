@@ -906,9 +906,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       ₹103.94 (Tax ₹4.94) and the bill rose by ₹103.94; three quick taps
       were one quote; a bill put on hold under a cart showed its note.
       56.5 KB of 60.
-- [ ] **Task 27 - A note from the guest (EG-2).** A short note on a dish
+- [x] **Task 27 - A note from the guest (EG-2).** A short note on a dish
   (and the order), to the kitchen ticket as a typed note goes. Length and
   characters limited; the budget holds.
+      Done 2026-11-23 (ADR-600): `lines[].note` and `note` on a round,
+      `note.added` before its tickets by all four paths, kept while it
+      waits (migration 00075); 140 characters of what the kitchen's
+      printer prints, checked on the phone from generated constants and on
+      the server; `TicketsChangedBy` counts tickets sent before the change.
+      In a lab at 390: an emoji refused as typed, the till's request
+      showing both notes, the board NEW with them, one ticket printed with
+      "NOTE:" and "ORDER NOTE:", the next round's ADD-ON and one CHANGED
+      for the ticket before it. 57.6 KB of 60.
 
 ### The back office and setup
 

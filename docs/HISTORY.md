@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 26 - The guest: search, the cart's total, a stale
+"closed"**, 2026-11-23 (ADR-599, EG-1 and EG-3 mended, EG-4 walked).
+Where the bill adds tax the cart asks the venue to price it
+(`POST .../quote`, `order.RiseOf` on the table's open bill, read only
+for the party's phone, a limit of its own, asked once the cart is
+still) and shows Items, a discount on the bill, Tax and Total, Place
+order with the total; a search looks at the whole menu; the closed
+table's 30 s re-ask is a tested `askAgainIn`. Walked in a lab: the
+cart's figures were the bill's to the paisa, a discounted bill's too.
+
 **Phase 20 Task 25f4 - Done today, closed and opened again**,
 2026-11-23 (ADR-598, EK-9 mended; Tasks 25f and 25 done). Done today
 (and Coming next's count) opened by a tap lets go of the focus first,

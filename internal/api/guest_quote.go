@@ -3,7 +3,6 @@ package api
 import (
 	"net/http"
 
-	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 )
@@ -67,11 +66,8 @@ func (s *Server) writeGuestQuote(w http.ResponseWriter, r *http.Request, venueID
 	if !s.decode(w, r, &req) {
 		return
 	}
-	picks := make([]menu.Pick, len(req.Lines))
-	for i, l := range req.Lines {
-		picks[i] = menu.Pick{ItemID: l.ItemID, ModifierIDs: l.ModifierIDs, Qty: l.Qty}
-	}
-	rise, err := s.guestOrders.QuoteRound(r.Context(), venueID, tableID, picks, session)
+	// A note changes nothing a cart costs, so it is not read.
+	rise, err := s.guestOrders.QuoteRound(r.Context(), venueID, tableID, req.picks(), session)
 	if err != nil {
 		s.writeGuestOrderError(w, r, err)
 		return

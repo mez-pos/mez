@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"unicode"
 
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -27,6 +29,9 @@ const (
 	CodeChoicesInvalid   ErrorCode = "choices_invalid"
 	CodeTableNotOrdering ErrorCode = "table_not_ordering"
 	CodeRequestsWaiting  ErrorCode = "requests_waiting"
+	// CodeNoteInvalid is a note the kitchen cannot take as written (ADR-600):
+	// too long, or with a character its printer cannot print.
+	CodeNoteInvalid ErrorCode = "note_invalid"
 )
 
 // GuestOrders is what the API needs to take a guest's order.
@@ -64,16 +69,44 @@ func WithGuestOrders(o GuestOrders) Option {
 }
 
 // guestOrderLineRequest is one line of the cart: a dish, the choices made on
-// it, and how many. No name and no price: those are the menu's.
+// it, and how many. No name and no price: those are the menu's. Note is the
+// guest's for the kitchen on this dish, or empty (ADR-600).
 type guestOrderLineRequest struct {
 	ItemID      int64   `json:"item_id"`
 	ModifierIDs []int64 `json:"modifier_ids"`
 	Qty         int64   `json:"qty"`
+	Note        string  `json:"note,omitempty"`
 }
 
-// guestOrderRequest is the body of POST /order/api/t/{code}/orders.
+// guestOrderRequest is the body of POST /order/api/t/{code}/orders, and of
+// an order to collect and a cart priced. Note is the guest's on the order,
+// or empty; a cart priced is priced without its notes.
 type guestOrderRequest struct {
 	Lines []guestOrderLineRequest `json:"lines"`
+	Note  string                  `json:"note,omitempty"`
+}
+
+// picks is the cart as the menu rings it up: ids and counts.
+func (req guestOrderRequest) picks() []menu.Pick {
+	out := make([]menu.Pick, len(req.Lines))
+	for i, l := range req.Lines {
+		out[i] = menu.Pick{ItemID: l.ItemID, ModifierIDs: l.ModifierIDs, Qty: l.Qty}
+	}
+	return out
+}
+
+// lineNotes is the note on each line, in their order, or nil where no line
+// has one, so a cart with none is the order it was before notes.
+func (req guestOrderRequest) lineNotes() []string {
+	out := make([]string, len(req.Lines))
+	some := false
+	for i, l := range req.Lines {
+		out[i], some = l.Note, some || l.Note != ""
+	}
+	if !some {
+		return nil
+	}
+	return out
 }
 
 // guestRoundLineResponse is one line as the server priced it.
@@ -84,6 +117,8 @@ type guestRoundLineResponse struct {
 	Choices []string `json:"choices"`
 	// Total is the dish and its choices, times how many, before tax.
 	Total money.Amount `json:"total"`
+	// Note is what the guest wrote on the dish for the kitchen (ADR-600).
+	Note string `json:"note,omitempty"`
 }
 
 // guestRoundResponse is a guest's order as it stands: waiting for staff to
@@ -92,6 +127,8 @@ type guestRoundResponse struct {
 	ID     string                   `json:"id"`
 	Status svcorder.RoundStatus     `json:"status"`
 	Lines  []guestRoundLineResponse `json:"lines"`
+	// Note is what the guest wrote on the order for the kitchen (ADR-600).
+	Note string `json:"note,omitempty"`
 	// Subtotal is before any taxes and charges, which are on the bill.
 	Subtotal money.Amount `json:"subtotal"`
 	// Due is what an unpaid round asks the guest to pay before it is sent:
@@ -138,9 +175,9 @@ func (s *Server) guestPlaceOrder(w http.ResponseWriter, r *http.Request) {
 	// The session is checked by the service, against the table as it finds
 	// it: with none, at a table with a ticket open, the order asks staff to
 	// let this phone join (ADR-262).
-	cmd := svcorder.PlaceRound{TableID: table.TableID, Picks: make([]menu.Pick, len(req.Lines)), Session: r.Header.Get(HeaderGuestSession)}
-	for i, l := range req.Lines {
-		cmd.Picks[i] = menu.Pick{ItemID: l.ItemID, ModifierIDs: l.ModifierIDs, Qty: l.Qty}
+	cmd := svcorder.PlaceRound{
+		TableID: table.TableID, Picks: req.picks(), LineNotes: req.lineNotes(), Note: req.Note,
+		Session: r.Header.Get(HeaderGuestSession),
 	}
 	// A guest is nobody: no actor and no device. The venue is the code's.
 	meta := svcorder.Meta{VenueID: table.VenueID, IdempotencyKey: r.Header.Get(HeaderIdempotencyKey)}
@@ -164,7 +201,7 @@ func (s *Server) guestPlaceOrder(w http.ResponseWriter, r *http.Request) {
 
 func toGuestRoundResponse(round svcorder.Round) (guestRoundResponse, error) {
 	out := guestRoundResponse{
-		ID: round.PublicID, Status: round.Status, Subtotal: round.Subtotal, Progress: round.Progress, Bill: round.Bill, BillPaid: round.BillPaid,
+		ID: round.PublicID, Status: round.Status, Note: round.Notes.Order, Subtotal: round.Subtotal, Progress: round.Progress, Bill: round.Bill, BillPaid: round.BillPaid,
 		PickupCode: round.PickupCode, Session: round.Session,
 		Lines: make([]guestRoundLineResponse, len(round.Lines)),
 	}
@@ -182,6 +219,9 @@ func toGuestRoundResponse(round svcorder.Round) (guestRoundResponse, error) {
 			choices[j] = m.Name
 		}
 		out.Lines[i] = guestRoundLineResponse{ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, Choices: choices, Total: total}
+		if i < len(round.Notes.Lines) {
+			out.Lines[i].Note = round.Notes.Lines[i]
+		}
 	}
 	return out, nil
 }
@@ -197,7 +237,10 @@ func (s *Server) writeGuestOrderError(w http.ResponseWriter, r *http.Request, er
 	if errors.As(err, &pick) && pick.Item != "" {
 		dish = pick.Item
 	}
+	var note *svcorder.NoteError
 	switch {
+	case errors.As(err, &note):
+		refuse(http.StatusBadRequest, CodeNoteInvalid, noteRefusal(note))
 	case errors.Is(err, svcorder.ErrGuestSession):
 		writeGuestSessionRequired(w, s)
 	case errors.Is(err, menu.ErrNoSuchItem), errors.Is(err, menu.ErrSoldOut):
@@ -225,4 +268,23 @@ func (s *Server) writeGuestOrderError(w http.ResponseWriter, r *http.Request, er
 		s.log.Error("a guest's order failed", "request_id", RequestID(r.Context()), "path", s.loggedPath(r), "error", err)
 		refuse(http.StatusInternalServerError, CodeInternal, "internal error")
 	}
+}
+
+// noteRefusal is a note refused, in words a guest can fix it by. The phone
+// checks the same rules as it is typed, so this is rarely seen.
+func noteRefusal(e *svcorder.NoteError) string {
+	on := "your order"
+	if e.Dish != "" {
+		on = e.Dish
+	}
+	if e.Char == 0 {
+		return fmt.Sprintf("Keep the note on %s to %d characters.", on, svcorder.MaxGuestNote)
+	}
+	// A character that shows is shown; one that does not (a second line, a
+	// space of no width) would be an empty pair of quotes.
+	what := "a character"
+	if unicode.IsGraphic(e.Char) && !unicode.IsSpace(e.Char) {
+		what = "“" + string(e.Char) + "”"
+	}
+	return fmt.Sprintf("The note on %s has %s, which the kitchen's printer cannot print. Use letters, numbers and punctuation.", on, what)
 }

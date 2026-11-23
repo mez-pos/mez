@@ -36,7 +36,15 @@ sits above it (GST-6).
     semibold, chosen or not, with "Allergy:" before a name that does not
     say it, and its name wraps whole; chosen, its row is the danger tint
     with a red edge. A removal reads as any choice: the guest's own words
-    (EG-5, ADR-583).
+    (EG-5, ADR-583);
+  - **A note for the kitchen (optional),** one line under the choices,
+    "Less spicy, no onions" in it until something is typed (EG-2,
+    ADR-600). It holds what the kitchen's printer prints: a character it
+    cannot ("no 🥜") is said under it, "The kitchen's printer cannot print
+    “🥜”. Use letters, numbers and punctuation.", and the button reads
+    "Change the note" and is off; over 140 characters, "Keep the note to
+    140 characters.". Not on a dish sold out, nor where the table takes no
+    orders.
 - **The foot,** which stays: how many (1 to 20), and **Add · ₹200.00**,
   the primary button, with the figure for the dish, its choices and the
   count. One line beside the count on a 360 phone, at twelve of a dish
@@ -56,8 +64,8 @@ its defaults. Nothing is sent.
 | A choice in a choose-one group | Swaps to it | Tapping the chosen one clears it only if the group is optional |
 | A choice in a choose-several group | Adds or removes it | When the group is full the others are dimmed until one is let go |
 | − and + | Changes how many | The button's figure follows |
-| Add | Adds the line to the cart and closes | Onto the line with the same dish and choices, if the cart has one |
-| Close, the scrim, Escape | Closes | Nothing is added. Once a choice or the count is changed from where the sheet opened, the scrim no longer closes it (GST-31, ADR-387's held form, ADR-513): a stray tap above it loses nothing. Close and Escape still do |
+| Add | Adds the line to the cart and closes | Onto the line with the same dish, choices and note, if the cart has one; another note is another line |
+| Close, the scrim, Escape | Closes | Nothing is added. Once a choice or the count is changed from where the sheet opened, or a note is written, the scrim no longer closes it (GST-31, ADR-387's held form, ADR-513): a stray tap above it loses nothing. Close and Escape still do |
 
 ## States
 
@@ -82,9 +90,6 @@ its defaults. Nothing is sent.
 190).
 
 **Left out:**
-- **Special instructions.** The kitchen has nowhere to read a guest's note
-  yet (ADR-213), and a field that goes nowhere is worse than none. The cart
-  says to tell a member of staff.
 - "Chef's Special", the star rating and the script line over the photo:
   the menu records none of them.
 - The cart icon on the button, and the drag handle.

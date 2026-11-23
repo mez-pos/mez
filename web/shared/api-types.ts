@@ -163,6 +163,7 @@ export type ErrorCode =
   | 'line_below_zero'
   | 'table_not_ordering'
   | 'requests_waiting'
+  | 'note_invalid'
   | 'request_not_found'
   | 'request_decided'
   | 'request_lapsed'
@@ -577,6 +578,12 @@ export const currencyExponents: Readonly<Record<string, number>> = {
 };
 
 export const defaultCurrencyExponent = 2;
+
+/** The longest note a guest may write on a dish or on the order, in characters (ADR-600). */
+export const maxGuestNote = 140;
+
+/** What the kitchen's printer spells besides ASCII 0x20 to 0x7E; anything else it prints as "?" (ADR-600). */
+export const printerSpells = "\t\u00a0\u00a3\u00a5\u00b7\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb\u00cc\u00cd\u00ce\u00cf\u00d1\u00d2\u00d3\u00d4\u00d5\u00d6\u00d7\u00d8\u00d9\u00da\u00db\u00dc\u00dd\u00df\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e6\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00ff\u0153\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u20ac\u20b9";
 
 export interface OrderOpened {
   channel: OrderChannel;
@@ -1154,12 +1161,14 @@ export interface ModifierResponse {
 
 export interface GuestOrderRequest {
   lines: GuestOrderLineRequest[];
+  note?: string;
 }
 
 export interface GuestOrderLineRequest {
   item_id: number;
   modifier_ids: number[];
   qty: number;
+  note?: string;
 }
 
 export interface GuestQuoteResponse {
@@ -1173,6 +1182,7 @@ export interface GuestRoundResponse {
   id: string;
   status: GuestRoundStatus;
   lines: GuestRoundLineResponse[];
+  note?: string;
   subtotal: Money;
   due?: Money;
   progress?: GuestRoundProgress;
@@ -1188,6 +1198,7 @@ export interface GuestRoundLineResponse {
   qty: number;
   choices: string[];
   total: Money;
+  note?: string;
 }
 
 export interface GuestBillResponse {
@@ -1535,6 +1546,7 @@ export interface GuestRequestResponse {
   table_name: string;
   placed_at: string;
   lines: GuestRoundLineResponse[];
+  note?: string;
   subtotal: Money;
   joins_open_ticket?: boolean;
 }

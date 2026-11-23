@@ -354,6 +354,10 @@ describe("statusWords", () => {
 });
 
 describe("refusalOf", () => {
+  it("says a note the kitchen cannot take in the venue's words, as one to change and not to try again (ADR-600)", () => {
+    const says = "Keep the note on Masala Dosa to 140 characters.";
+    expect(refusalOf(new ApiError("note_invalid", says, 400))).toEqual({ text: says, readMenu: false });
+  });
   it("uses the server's words where it wrote them for a guest, and reads the menu again when a dish moved", () => {
     expect(refusalOf(new ApiError("dish_unavailable", "Brownie is no longer available.", 409))).toEqual({
       text: "Brownie is no longer available.",

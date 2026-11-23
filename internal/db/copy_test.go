@@ -274,7 +274,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 	old := atVersion(t, path, top-2, true)
 	// The newest migration adds this column: there already, it fails with
 	// "duplicate column name", as in the audit (EO-2).
-	exec(t, old, "ALTER TABLE print_jobs ADD COLUMN head_end INTEGER")
+	exec(t, old, "ALTER TABLE guest_rounds ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
 
 	d := openAs(t, path, "")
 	err := d.Migrate(ctx)
@@ -312,7 +312,7 @@ func TestAFailedMigrationSaysWhatWasNotChanged(t *testing.T) {
 		t.Errorf("after trying again, copies %v; want only %s", got, first)
 	}
 
-	exec(t, d, "ALTER TABLE print_jobs DROP COLUMN head_end")
+	exec(t, d, "ALTER TABLE guest_rounds DROP COLUMN notes")
 	if err := openAs(t, path, "").Migrate(ctx); err != nil {
 		t.Fatalf("mended and tried again: %v", err)
 	}

@@ -6,7 +6,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/service/charges"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
@@ -235,10 +234,7 @@ func (s *Server) guestPlacePickup(w http.ResponseWriter, r *http.Request) {
 	if !s.decode(w, r, &req) {
 		return
 	}
-	cmd := svcorder.PlacePickup{Picks: make([]menu.Pick, len(req.Lines))}
-	for i, l := range req.Lines {
-		cmd.Picks[i] = menu.Pick{ItemID: l.ItemID, ModifierIDs: l.ModifierIDs, Qty: l.Qty}
-	}
+	cmd := svcorder.PlacePickup{Picks: req.picks(), LineNotes: req.lineNotes(), Note: req.Note}
 	meta := svcorder.Meta{VenueID: venue.VenueID, IdempotencyKey: r.Header.Get(HeaderIdempotencyKey)}
 	round, err := s.guestOrders.PlacePickup(r.Context(), meta, cmd)
 	switch {

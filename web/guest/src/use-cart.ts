@@ -1,5 +1,6 @@
 // The cart as the screens use it: kept on the phone by table code, held
-// against the menu each time the menu is read, and priced from it.
+// against the menu each time the menu is read, and priced from it. The
+// note on the order is kept beside it (ADR-600).
 
 import { useEffect, useMemo, useState } from "react";
 import type { GuestMenuResponse, Money } from "../../shared/api-types";
@@ -10,6 +11,7 @@ import {
   countOf,
   droppedText,
   emptyCart,
+  noteStorageKey,
   parse,
   reconcile,
   serialize,
@@ -21,6 +23,7 @@ import {
   type CartLine,
   type PricedLine,
 } from "./cart-logic";
+import { noteOf } from "./note-logic";
 
 export interface CartApi {
   /** Each line, priced from the menu as it is now. Empty until the menu has been read. */
@@ -37,6 +40,10 @@ export interface CartApi {
   setQty: (key: string, qty: number) => void;
   /** Takes out what an order took, and nothing added since (GST-26). */
   takeOut: (lines: readonly CartLine[]) => void;
+  /** The guest's note on the order for the kitchen, as typed (ADR-600). */
+  note: string;
+  setNote: (note: string) => void;
+  /** Empties the cart and its note. */
   clear: () => void;
 }
 
@@ -59,12 +66,38 @@ function write(key: string, cart: Cart): void {
   }
 }
 
+// Not trusted, as the cart's lines are not: a note the kitchen could not take is left out.
+function readNote(key: string): string {
+  try {
+    return noteOf(window.localStorage.getItem(key));
+  } catch {
+    return "";
+  }
+}
+
+function writeNote(key: string, note: string): void {
+  try {
+    if (note === "") window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, note);
+  } catch {
+    // As for the cart: it lasts as long as the page.
+  }
+}
+
 export function useCart(code: string, menu: GuestMenuResponse | undefined): CartApi {
   const key = storageKey(code);
+  const noteKey = noteStorageKey(code);
   const [cart, setCart] = useState<Cart>(() => read(key));
+  const [note, setNote] = useState(() => readNote(noteKey));
   const [notice, setNotice] = useState("");
 
   useEffect(() => write(key, cart), [key, cart]);
+  useEffect(() => writeNote(noteKey, note), [noteKey, note]);
+  // A cart emptied a dish at a time takes its note with it, as Clear does: the field is not shown with
+  // nothing to order, and a note left unseen would go with the next order unread.
+  useEffect(() => {
+    if (cart.length === 0 && note !== "") setNote("");
+  }, [cart, note]);
 
   const held = useMemo(() => (menu ? reconcile(cart, menu) : null), [cart, menu]);
 
@@ -93,6 +126,11 @@ export function useCart(code: string, menu: GuestMenuResponse | undefined): Cart
     },
     setQty: (lineKey, qty) => setCart((c) => setQty(c, lineKey, qty)),
     takeOut: (taken) => setCart((c) => takeOut(c, taken)),
-    clear: () => setCart(emptyCart),
+    note,
+    setNote,
+    clear: () => {
+      setCart(emptyCart);
+      setNote("");
+    },
   };
 }

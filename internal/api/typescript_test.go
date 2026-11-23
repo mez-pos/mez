@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/codegen/ts"
+	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/menu"
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -154,7 +156,7 @@ var errorCodes = []ErrorCode{
 	CodeTaxClassNotFound, CodeTaxClassNameTaken, CodeTaxClassInUse, CodeTicketsOpen,
 	CodeNumberingLocked, CodeNumberTaken, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired,
 	CodeTableCodeUnknown, CodeGuestSessionRequired,
-	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting,
+	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting, CodeNoteInvalid,
 	CodeRequestNotFound, CodeRequestDecided, CodeRequestLapsed, CodeNothingToPay, CodeNoticeNotFound, CodeGatewayUnavailable, CodeChargeNotFound, CodeChargeNotWaiting,
 	CodeNoPrinterSearch, CodeSetupLocked, CodeSetupNotHere, CodeNoVenue, CodeAlreadySetUp, CodeInvalidSetup, CodeSetupNoCode,
 	CodeRecoverPhoneInvalid, CodeRecoverPhoneRefused, CodeRecoverCodeInvalid, CodeRecoverCodeRefused, CodeRecoverSignedOut,
@@ -338,6 +340,9 @@ func generate() (*ts.Generator, error) {
 	if err := g.Raw("currencyExponents", currencyExponents(), nil); err != nil {
 		return nil, err
 	}
+	if err := g.Raw("guestNotes", guestNotes(), nil); err != nil {
+		return nil, err
+	}
 	var arms string
 	for _, e := range eventTypes {
 		if _, err := g.Add(e.Payload); err != nil {
@@ -464,6 +469,25 @@ func currencyExponents() string {
 	}
 	b.WriteString("};\n\n")
 	fmt.Fprintf(&b, "export const defaultCurrencyExponent = %d;\n", money.DefaultExponent)
+	return b.String()
+}
+
+// guestNotes is what a guest's note may hold (ADR-600) as TypeScript
+// constants: how long, and the characters past plain ASCII the kitchen's
+// printer spells, so the phone refuses as it is typed exactly what the
+// server would, and the two cannot drift.
+//
+// The characters are written as ASCII escapes, so the file shows each one's
+// code and none can be mistaken for another that looks the same (a dash, a
+// space of no break). Each is in the Basic Multilingual Plane, where Go's
+// \uXXXX is JavaScript's.
+func guestNotes() string {
+	spelled := strconv.QuoteToASCII(string(escpos.Spelled()))
+	var b strings.Builder
+	b.WriteString("/** The longest note a guest may write on a dish or on the order, in characters (ADR-600). */\n")
+	fmt.Fprintf(&b, "export const maxGuestNote = %d;\n\n", svcorder.MaxGuestNote)
+	b.WriteString("/** What the kitchen's printer spells besides ASCII 0x20 to 0x7E; anything else it prints as \"?\" (ADR-600). */\n")
+	fmt.Fprintf(&b, "export const printerSpells = %s;\n", spelled)
 	return b.String()
 }
 

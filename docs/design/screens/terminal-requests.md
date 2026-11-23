@@ -59,8 +59,11 @@ it.
     under it "Asks to join the table's open bill. Accept if it is with the
     party there." Accepting puts the lines on that ticket and lets the
     phone order straight through from then on; declining leaves it out.
-  - each line: the count, the dish, its choices in small print under it, and
-    what the line comes to
+  - each line: the count, the dish, its choices in small print under it,
+    the guest's note on it ("Note: No onions"), and what the line comes to
+  - the guest's note on the order, where there is one, in the note box the
+    table's view has (ADR-600): read before it is accepted, since accepting
+    sends it to the kitchen with the lines
   - "3 dishes, before tax" and the subtotal where the venue adds tax to its
     prices; "3 dishes" where they hold it or it charges none (TILL-18,
     ADR-386)

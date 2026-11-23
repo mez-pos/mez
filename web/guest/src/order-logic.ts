@@ -7,6 +7,7 @@ import { ApiError, isUnreachable } from "../../shared/api";
 import type { GuestOrderRequest, GuestRoundProgress, GuestRoundResponse, GuestRoundStatus, Money } from "../../shared/api-types";
 import { venueTime } from "../../shared/venue-clock";
 import type { PricedLine } from "./cart-logic";
+import { noteOf } from "./note-logic";
 
 /** How often a waiting order asks whether it has been answered. */
 export const ASK_AGAIN_MS = 8_000;
@@ -21,8 +22,22 @@ export const TRACK_READY_MS = 30_000;
 export const REMEMBER_MS = 3 * 60 * 60 * 1000;
 
 /** What the server is sent: ids and counts, never a name or a price. */
-export function toRequest(lines: readonly Pick<PricedLine, "item" | "modifiers" | "qty">[]): GuestOrderRequest {
-  return { lines: lines.map((l) => ({ item_id: l.item.id, modifier_ids: l.modifiers.map((m) => m.modifier_id), qty: l.qty })) };
+export function toRequest(lines: readonly (Pick<PricedLine, "item" | "modifiers" | "qty"> & { readonly note?: string })[], note = ""): GuestOrderRequest {
+  // A note only where there is one, so a cart with none is the order it was before notes, and its key with it.
+  const order = noteOf(note);
+  return {
+    lines: lines.map((l) => ({ ...toPick(l), ...(l.note ? { note: l.note } : {}) })),
+    ...(order ? { note: order } : {}),
+  };
+}
+
+/** The cart as the venue prices it: ids and counts, and never a note, which costs nothing (ADR-600). */
+export function toPricing(lines: readonly Pick<PricedLine, "item" | "modifiers" | "qty">[]): GuestOrderRequest {
+  return { lines: lines.map(toPick) };
+}
+
+function toPick(l: Pick<PricedLine, "item" | "modifiers" | "qty">): GuestOrderRequest["lines"][number] {
+  return { item_id: l.item.id, modifier_ids: l.modifiers.map((m) => m.modifier_id), qty: l.qty };
 }
 
 // The key. One is drawn for a cart the first time it is sent, and kept with
@@ -419,6 +434,9 @@ export function refusalOf(error: unknown): Refusal {
     case "pickup_code_unknown":
     case "pickup_off":
     case "guest_session_required":
+    // A note the kitchen cannot take (ADR-600): the phone checks it first, so this is a phone
+    // behind the venue's rule, and the venue's words say which note and why.
+    case "note_invalid":
       return { text: error.message, readMenu: false };
     case "idempotency_key_reused":
       return { text: "Your cart changed while the order was being placed. Check it and place the order again.", readMenu: false };

@@ -69,6 +69,9 @@ type guestRequestResponse struct {
 	TableName string                   `json:"table_name"`
 	PlacedAt  time.Time                `json:"placed_at"`
 	Lines     []guestRoundLineResponse `json:"lines"`
+	// Note is what the guest wrote on the order for the kitchen, read
+	// before it is accepted; each line carries its own (ADR-600).
+	Note string `json:"note,omitempty"`
 	// Subtotal is what the lines come to at the menu's prices: before tax
 	// where the venue adds it (the list's TaxAdded), and with the tax in it
 	// where the prices hold it. The ticket works the bill out once accepted.
@@ -118,7 +121,7 @@ func (s *Server) listGuestRequests(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Requests[i] = guestRequestResponse{
 			ID: req.PublicID, TableID: req.TableID, TableName: req.TableName, PlacedAt: req.PlacedAt,
-			Lines: round.Lines, Subtotal: round.Subtotal, JoinsOpenTicket: req.JoinsOpenTicket,
+			Lines: round.Lines, Note: round.Note, Subtotal: round.Subtotal, JoinsOpenTicket: req.JoinsOpenTicket,
 		}
 	}
 	notices, err := s.guestRequests.PaidNotices(r.Context(), Meta(r).VenueID)

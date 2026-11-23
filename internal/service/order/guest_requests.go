@@ -89,13 +89,13 @@ func (s *Service) WaitingRounds(ctx context.Context, venueID int64) ([]Request, 
 	}
 	out := make([]Request, len(rows))
 	for i, r := range rows {
-		lines, err := decodeLines(r.PublicID, r.Lines)
+		lines, notes, err := decodeRound(r.PublicID, r.Lines, r.Notes)
 		if err != nil {
 			return nil, err
 		}
 		out[i] = Request{
 			Round: Round{
-				PublicID: r.PublicID, Status: RoundWaiting, TableID: r.TableID, Lines: lines,
+				PublicID: r.PublicID, Status: RoundWaiting, TableID: r.TableID, Lines: lines, Notes: notes,
 				Subtotal: money.Amount{Minor: r.SubtotalMinor, Currency: r.Currency},
 			},
 			TableName: r.TableName, PlacedAt: r.CreatedAt.UTC(), JoinsOpenTicket: r.JoinsOpenTicket == 1,
@@ -140,7 +140,7 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string, h
 	if row.CreatedAt.Before(since) {
 		return Decision{}, fmt.Errorf("%w: %s", ErrRoundLapsed, publicID)
 	}
-	lines, err := decodeLines(row.PublicID, row.Lines)
+	lines, notes, err := decodeRound(row.PublicID, row.Lines, row.Notes)
 	if err != nil {
 		return Decision{}, err
 	}
@@ -182,7 +182,7 @@ func (s *Service) AcceptRound(ctx context.Context, meta Meta, publicID string, h
 			if err := tx.Queries().BumpFloorVersion(ctx, meta.VenueID); err != nil {
 				return nil, fmt.Errorf("accepting request %s: %w", publicID, err)
 			}
-			return roundPayloads(lines, tx.State.LastSeq+1), nil
+			return roundPayloads(lines, notes, tx.State.LastSeq+1), nil
 		})
 		switch {
 		case errors.Is(err, errTableChanged):
@@ -313,23 +313,28 @@ func (s *Service) round(ctx context.Context, venueID int64, publicID string) (ge
 }
 
 func decided(row gen.GuestRoundByPublicIDRow, replayed bool) (Decision, error) {
-	lines, err := decodeLines(row.PublicID, row.Lines)
+	lines, notes, err := decodeRound(row.PublicID, row.Lines, row.Notes)
 	if err != nil {
 		return Decision{}, err
 	}
 	return Decision{
 		Round: Round{
 			PublicID: row.PublicID, Status: RoundStatus(row.Status), TableID: row.TableID, OrderID: row.OrderID.Int64,
-			Lines: lines, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
+			Lines: lines, Notes: notes, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
 		},
 		OrderPublicID: row.OrderPublicID, Replayed: replayed,
 	}, nil
 }
 
-func decodeLines(publicID, encoded string) ([]order.LineAdded, error) {
+// decodeRound is a stored round's lines and what the guest wrote on them.
+func decodeRound(publicID, encoded, notes string) ([]order.LineAdded, RoundNotes, error) {
 	var lines []order.LineAdded
 	if err := json.Unmarshal([]byte(encoded), &lines); err != nil {
-		return nil, fmt.Errorf("decoding round %s: %w", publicID, err)
+		return nil, RoundNotes{}, fmt.Errorf("decoding round %s: %w", publicID, err)
 	}
-	return lines, nil
+	n, err := decodeNotes(publicID, notes, len(lines))
+	if err != nil {
+		return nil, RoundNotes{}, err
+	}
+	return lines, n, nil
 }

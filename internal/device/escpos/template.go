@@ -1,5 +1,7 @@
 package escpos
 
+import "slices"
+
 // What a venue may put on its customer documents beyond what its tax profile
 // requires (phase 10, Task 6f, ADR-135): a few lines under its name and a few
 // at the bottom, and whether three optional parts of a receipt print. The zero
@@ -46,6 +48,19 @@ func Unprintable(s string) (rune, bool) {
 		return r, true
 	}
 	return 0, false
+}
+
+// Spelled is every character beyond ASCII 0x20 to 0x7E that Printable
+// spells in ASCII rather than print as "?", in order: with those, what
+// Unprintable lets through. A screen that checks text for the printer as it
+// is typed is given this list (ADR-600), so the two cannot disagree.
+func Spelled() []rune {
+	out := make([]rune, 0, len(substitutes))
+	for r := range substitutes {
+		out = append(out, r)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // textLines lays each line out on its own, wrapped to w. Blank lines are

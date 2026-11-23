@@ -6,13 +6,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GuestOrderRequest, Money } from "../../shared/api-types";
-import { toRequest } from "./order-logic";
+import { toPricing } from "./order-logic";
 import { QUOTE_SETTLE_MS, quoteId, quoteStateOf, rereadsFor, type QuoteState } from "./quote-logic";
 import type { CartApi } from "./use-cart";
 import { menuKey, quoteCart, tableKey } from "./use-guest";
 
 export function useCartQuote(code: string, cart: Pick<CartApi, "lines"> & { readonly total: Money }, asked: boolean): QuoteState {
-  const request = toRequest(cart.lines);
+  // Ids and counts only: typing a note asks nothing again.
+  const request = toPricing(cart.lines);
   const id = quoteId(request, cart.total);
   const settled = useSettled<Asked>({ request, dishes: cart.total }, id, QUOTE_SETTLE_MS);
   const query = useQuery({

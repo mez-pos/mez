@@ -102,7 +102,7 @@ func TestTicketsChangedBy(t *testing.T) {
 			last := tt.after[len(tt.after)-1]
 			seq := int64(len(sent) + len(tt.after))
 			var got, marked []string
-			for _, tk := range s.TicketsChangedBy(last) {
+			for _, tk := range s.TicketsChangedBy(Event{Seq: seq, Payload: last}) {
 				got = append(got, tk.Station)
 			}
 			for _, tk := range s.Tickets {
@@ -118,8 +118,30 @@ func TestTicketsChangedBy(t *testing.T) {
 
 	// A change before the send changes no ticket: it goes out with it.
 	s := mustProject(t, opened(), kitchenItem("Masala dosa"), NoteAdded{Scope: ScopeOrder, Text: "birthday"})
-	if got := s.TicketsChangedBy(NoteAdded{Scope: ScopeOrder, Text: "birthday"}); len(got) != 0 {
+	if got := s.TicketsChangedBy(Event{Seq: 3, Payload: NoteAdded{Scope: ScopeOrder, Text: "birthday"}}); len(got) != 0 {
 		t.Errorf("a note before any send changed %d tickets", len(got))
+	}
+
+	// Nor one before the send in the same command, as a guest's round
+	// appends its notes (ADR-600): the order after it holds the ticket,
+	// which went out with the notes on it, and only the earlier ticket of
+	// the order is changed by the order's note.
+	round := []Payload{
+		opened(), kitchenItem("Idli vada"), TicketSent{Station: "kitchen", LineIDs: []int64{2}},
+		kitchenItem("Masala dosa"),
+		NoteAdded{Scope: ScopeLine, LineID: 4, Text: "no onions"},
+		NoteAdded{Scope: ScopeOrder, Text: "a birthday"},
+		TicketSent{Station: "kitchen", LineIDs: []int64{4}},
+	}
+	s = mustProject(t, round...)
+	if got := s.TicketsChangedBy(Event{Seq: 5, Payload: round[4]}); len(got) != 0 {
+		t.Errorf("a dish's note sent with its ticket changed %+v", got)
+	}
+	if got := s.TicketsChangedBy(Event{Seq: 6, Payload: round[5]}); len(got) != 1 || got[0].Seq != 3 {
+		t.Errorf("the order's note sent with a ticket changed %+v, want only the ticket at 3", got)
+	}
+	if s.Tickets[1].ChangedSeq != 0 || s.Tickets[0].ChangedSeq != 6 {
+		t.Errorf("the board marked %d and %d, want 6 and none", s.Tickets[0].ChangedSeq, s.Tickets[1].ChangedSeq)
 	}
 }
 
@@ -158,7 +180,7 @@ func TestTicketReprinted(t *testing.T) {
 	if !reflect.DeepEqual(before.Tickets, after.Tickets) || !reflect.DeepEqual(before.Lines, after.Lines) {
 		t.Errorf("a reprint changed the order:\n%+v\n%+v", before.Tickets, after.Tickets)
 	}
-	if got := after.TicketsChangedBy(TicketReprinted{TicketSeq: 3, Station: "kitchen"}); len(got) != 0 {
+	if got := after.TicketsChangedBy(Event{Seq: 4, Payload: TicketReprinted{TicketSeq: 3, Station: "kitchen"}}); len(got) != 0 {
 		t.Errorf("a reprint is a change to make: %+v", got)
 	}
 	for _, bad := range []TicketReprinted{{TicketSeq: 9, Station: "kitchen"}, {TicketSeq: 3, Station: "bar"}} {

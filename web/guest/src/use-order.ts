@@ -141,7 +141,7 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     busy.current = true;
     setPlacing(true);
     setError("");
-    const request = toRequest(cart.lines);
+    const request = toRequest(cart.lines, cart.note);
     const record = keyFor(parseKey(load(keyStorageKey(code))), request, drawKey);
     save(keyStorageKey(code), JSON.stringify(record));
     try {
@@ -156,6 +156,8 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
       // What the order took leaves the cart, and nothing else: a dish added
       // meanwhile, from the menu by the phone's own Back, stays (GST-26).
       cart.takeOut(request.lines);
+      // The note went with it: its field was shut while it was sent.
+      cart.setNote("");
       return true;
     } catch (err) {
       const refusal = refusalOf(err);

@@ -59,19 +59,24 @@ func stillToGo(voided func(int64) bool) func(Ticket) bool {
 	}
 }
 
-// TicketsChangedBy is the tickets already sent that p changes for the
-// kitchen, read against the order after p: a void or a note of one of
+// TicketsChangedBy is the tickets already sent that e changes for the
+// kitchen, read against the order after e: a void or a note of one of
 // their lines, the order's note, which changes them all, or a move, which
 // changes every one not yet served. None for any other payload, and none
 // for a change to lines not sent yet, which go out with their ticket.
-func (s State) TicketsChangedBy(p Payload) []Ticket {
-	touches := kitchenChange(p, s.lineVoided)
+//
+// Sent before e, that is: a guest's round appends its notes and then the
+// tickets they go out on in one command (ADR-600), and the order after it
+// holds those tickets too. A ticket sent after e carries it already, as the
+// board, which replays the events in order, says by not marking it.
+func (s State) TicketsChangedBy(e Event) []Ticket {
+	touches := kitchenChange(e.Payload, s.lineVoided)
 	if touches == nil {
 		return nil
 	}
 	var out []Ticket
 	for _, t := range s.Tickets {
-		if touches(t) {
+		if t.Seq < e.Seq && touches(t) {
 			out = append(out, t)
 		}
 	}

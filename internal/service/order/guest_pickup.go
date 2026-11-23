@@ -40,6 +40,10 @@ const MaxUnpaidPickups = 30
 // PlacePickup is a guest's order to collect: what they picked, and no table.
 type PlacePickup struct {
 	Picks []menu.Pick `json:"picks"`
+	// LineNotes and Note are what the guest wrote, as a round at a table
+	// carries them (ADR-600).
+	LineNotes []string `json:"line_notes,omitempty"`
+	Note      string   `json:"note,omitempty"`
 }
 
 // PlacePickup takes an order to collect and holds it until it is paid for.
@@ -83,7 +87,7 @@ func (s *Service) PlacePickup(ctx context.Context, meta Meta, cmd PlacePickup) (
 		return Round{}, fmt.Errorf("reading the menu for an order to collect: %w", err)
 	}
 	at := s.clock.Now().UTC()
-	draft, err := priceRound(m, v.Currency, PlaceRound{Picks: cmd.Picks}, at)
+	draft, err := priceRound(m, v.Currency, PlaceRound{Picks: cmd.Picks, LineNotes: cmd.LineNotes, Note: cmd.Note}, at)
 	if err != nil {
 		return Round{}, err
 	}
@@ -118,7 +122,7 @@ func (s *Service) PlacePickup(ctx context.Context, meta Meta, cmd PlacePickup) (
 		switch {
 		case err == nil:
 			s.log.Info("an order to collect is waiting to be paid for", "venue_id", meta.VenueID, "round", publicID, "due_minor", due.Minor)
-			return Round{PublicID: publicID, Status: RoundUnpaid, Lines: draft.lines, Subtotal: draft.subtotal, Due: due}, nil
+			return Round{PublicID: publicID, Status: RoundUnpaid, Lines: draft.lines, Notes: draft.notes, Subtotal: draft.subtotal, Due: due}, nil
 		case db.IsUniqueViolation(err):
 			// The same key twice at once, and the other won: this is its
 			// answer. Otherwise the public id collided, and another is drawn.
@@ -156,7 +160,7 @@ const pickupCodeDraws = 20
 // nobody's on staff.
 func (s *Service) sendPaidPickup(ctx context.Context, row gen.GuestRoundByPublicIDRow) (Round, error) {
 	publicID, venueID := row.PublicID, row.VenueID
-	lines, err := decodeLines(publicID, row.Lines)
+	lines, notes, err := decodeRound(publicID, row.Lines, row.Notes)
 	if err != nil {
 		return Round{}, err
 	}
@@ -186,7 +190,7 @@ func (s *Service) sendPaidPickup(ctx context.Context, row gen.GuestRoundByPublic
 		if n != 1 {
 			return nil, errRoundRaced
 		}
-		return roundPayloads(lines, first), nil
+		return roundPayloads(lines, notes, first), nil
 	})
 	if err != nil && !errors.Is(err, errRoundRaced) {
 		return Round{}, busy(err)

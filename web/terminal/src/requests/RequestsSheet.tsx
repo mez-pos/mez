@@ -1,8 +1,10 @@
 // Guests' requests (docs/design/screens/terminal-requests.md): each order a
 // phone placed at a table nobody has seated, or from a phone asking to join a
 // table's open bill (ADR-262), oldest first, with what it asks for and how
-// long it has waited, and Accept or Decline.
+// long it has waited, and Accept or Decline. What the guest wrote for the
+// kitchen is read here before it is accepted (ADR-600).
 
+import { StickyNoteIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ChargeResolution, GuestRequestResponse, LiveTableResponse, PaidNoticeResponse, UnappliedChargeResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, Money, Qty, Sheet, useToast } from "../../../shared/ui";
@@ -132,11 +134,22 @@ function RequestRow({ request, now, guests, tables }: RequestRowProps) {
             <span className="min-w-0">
               <span className="tabular-nums">{line.qty}</span> × {line.name}
               {choicesOf(line) && <span className="block text-sm text-fg-muted">{choicesOf(line)}</span>}
+              {line.note && <span className="block text-sm text-fg-2">Note: {line.note}</span>}
             </span>
             <Money amount={line.total} className="shrink-0" />
           </li>
         ))}
       </ul>
+      {/* The order's note as the table's view has it (TableOrderView): a box the eye stops at. */}
+      {request.note && (
+        <p className="my-2 flex items-start gap-2 rounded-card bg-highlight-tint px-3 py-2 text-sm text-fg">
+          <StickyNoteIcon aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
+          <span>
+            <span className="sr-only">Note for the order: </span>
+            {request.note}
+          </span>
+        </p>
+      )}
       <div className="mt-2 flex items-baseline justify-between gap-3 text-base font-semibold">
         <span>{dishesText(dishCount(request), guests.taxAdded)}</span>
         <Money amount={request.subtotal} />

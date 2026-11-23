@@ -184,7 +184,17 @@
     with tax is followed by ₹280.00 before tax; the menu's View cart bar
     is the dishes too; a phone not yet let onto the bill is priced as a
     bill of its own, so its cart can be a discount or a paisa off; the
-    cart's tax is one row where the bill names CGST and SGST. EB-1: the
+    cart's tax is one row where the bill names CGST and SGST.
+    EG-2 is mended (Task 27, ADR-600): a guest writes a note on a dish and
+    one on the order, read by the till before it accepts and printed and
+    shown with the ticket. **Left**: held to what the kitchen's printer
+    prints, so a guest who writes in Hindi, or an emoji, is asked to use
+    letters it has; a later round's note on the order prints CHANGED for
+    the table's earlier tickets, served ones too, as a waiter's does
+    (ADR-446); a dish's note in the cart cannot be changed but by taking
+    the dish out and adding it again (as its choices, EG-5); an accepted
+    request's notes stand in the order's history as the accepting member
+    of staff's, as its lines do. EB-1: the
     browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
@@ -194,7 +204,8 @@
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields; stock that warns or sells out at zero (EC-8); an
     egg mark; cash handed over and change on the receipt; service and
-    packing charge; a buyer's GSTIN; a guest's note; joining two occupied
+    packing charge; a buyer's GSTIN; a guest's note (since Task 27,
+    ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the
     service, Docker and Linux, anything over the internet, online payment,
@@ -2445,8 +2456,9 @@
   it carries `/p/<code>` is not checked), on a real phone, the ready and
   cancelled states, or with a screen reader. The phone remembers one order:
   ordering something else before collecting forgets the first one's code.
-  The cart still says "Please tell a member of staff" about allergies, to
-  someone who may not be in the venue yet.
+  The cart still says "Please tell a member of staff" about an allergy, to
+  someone who may not be in the venue yet; a note on the dish reaches the
+  kitchen (ADR-600).
 - **Ordering to collect over the guest API** (ADR-250): asked by tests and a
   mocked browser only, never in the real binary, through the relay, or with
   a real gateway. A guest who paid has no receipt on the phone: a

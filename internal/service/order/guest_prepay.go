@@ -78,7 +78,7 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 	if isPickup(row.TableID) {
 		return s.sendPaidPickup(ctx, row)
 	}
-	lines, err := decodeLines(row.PublicID, row.Lines)
+	lines, notes, err := decodeRound(row.PublicID, row.Lines, row.Notes)
 	if err != nil {
 		return Round{}, err
 	}
@@ -119,7 +119,7 @@ func (s *Service) SendPaidRound(ctx context.Context, venueID int64, publicID str
 			if err := seatSession(ctx, tx.Queries(), venueID, row.TableID, row.ID, row.SessionID, tx.OrderID, fresh, at); err != nil {
 				return nil, err
 			}
-			return roundPayloads(lines, tx.State.LastSeq+1), nil
+			return roundPayloads(lines, notes, tx.State.LastSeq+1), nil
 		})
 		switch {
 		case errors.Is(err, errTableChanged):
@@ -167,13 +167,13 @@ func (s *Service) inThisShift(ctx context.Context, venueID int64, placed time.Ti
 }
 
 func heldRoundOf(row gen.GuestRoundByPublicIDRow) (Round, error) {
-	lines, err := decodeLines(row.PublicID, row.Lines)
+	lines, notes, err := decodeRound(row.PublicID, row.Lines, row.Notes)
 	if err != nil {
 		return Round{}, err
 	}
 	return Round{
 		PublicID: row.PublicID, Status: statusOf(row.Status, row.Prepay), TableID: row.TableID, OrderID: row.OrderID.Int64,
-		Lines: lines, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
+		Lines: lines, Notes: notes, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
 		Due:        dueOf(row.Status, row.Prepay, row.DueMinor, row.Currency),
 		PickupCode: row.PickupCode,
 	}, nil

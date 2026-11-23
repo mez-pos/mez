@@ -115,7 +115,7 @@ func serviceWords(s order.ServiceType) string {
 // station working from its display is told there. One delta for a station
 // however many of the order's tickets it holds.
 func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]printq.Job, error) {
-	touched := in.State.TicketsChangedBy(e.Payload)
+	touched := in.State.TicketsChangedBy(e)
 	var stations []string
 	sentAt := map[string][]time.Time{}
 	for _, t := range touched {

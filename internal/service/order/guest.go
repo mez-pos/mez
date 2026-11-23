@@ -30,7 +30,9 @@ import (
 //     no event until staff accept it.
 //
 // The guest is nobody: actor 0 on device 0. What they send is ids and
-// counts; every name, price and tax fact is the menu's.
+// counts; every name, price and tax fact is the menu's. What they write is
+// a note on a dish or on the order, held to what the kitchen's printer
+// prints (ADR-600).
 
 var (
 	// ErrTableBusy means the table's ticket takes no more lines: its bill
@@ -90,6 +92,12 @@ const unpaidFor = 30 * time.Minute
 type PlaceRound struct {
 	TableID int64       `json:"table_id"`
 	Picks   []menu.Pick `json:"picks"`
+	// LineNotes is the guest's note on each pick, in their order, "" for a
+	// pick with none, or nil where none has one; Note is theirs on the
+	// order (ADR-600). Each is part of what a key is checked against: the
+	// same key with another note is another order.
+	LineNotes []string `json:"line_notes,omitempty"`
+	Note      string   `json:"note,omitempty"`
 	// Session is the token of the session the phone presented, or empty
 	// for none (ADR-262). It is who is asking, not what is asked, so it is
 	// no part of what a key is checked against.
@@ -105,6 +113,9 @@ type Round struct {
 	TableID  int64
 	OrderID  int64
 	Lines    []order.LineAdded
+	// Notes is what the guest wrote on it (ADR-600): on its lines, by
+	// their place, and on the order.
+	Notes    RoundNotes
 	Subtotal money.Amount
 	// Due is what an unpaid round asks the guest to pay: what its lines
 	// add to the table's bill, tax and all. Zero unless unpaid.
@@ -139,6 +150,10 @@ type roundDraft struct {
 	lines    []order.LineAdded
 	encoded  string
 	subtotal money.Amount
+	// notes is what the guest wrote, checked, and encodedNotes it as
+	// stored ('' for none).
+	notes        RoundNotes
+	encodedNotes string
 	// session is the phone's, checked, or zero for none. Kept on the round
 	// as sessionID, so the ticket its round joins can bind it.
 	session     GuestSession
@@ -211,7 +226,8 @@ func (s *Service) PlaceRound(ctx context.Context, meta Meta, cmd PlaceRound) (Ro
 	return Round{}, fmt.Errorf("placing a guest's round at table %d: it kept changing", cmd.TableID)
 }
 
-// priceRound rings every pick up from the menu and adds the round up.
+// priceRound rings every pick up from the menu and adds the round up, and
+// checks what the guest wrote on it.
 func priceRound(m menu.Menu, currency string, cmd PlaceRound, at time.Time) (roundDraft, error) {
 	draft := roundDraft{tableID: cmd.TableID, lines: make([]order.LineAdded, len(cmd.Picks))}
 	values := make([]money.Amount, len(cmd.Picks))
@@ -234,6 +250,12 @@ func priceRound(m menu.Menu, currency string, cmd PlaceRound, at time.Time) (rou
 		return roundDraft{}, fmt.Errorf("encoding a guest's round: %w", err)
 	}
 	draft.encoded = string(encoded)
+	if draft.notes, err = roundNotes(cmd.LineNotes, cmd.Note, draft.lines); err != nil {
+		return roundDraft{}, err
+	}
+	if draft.encodedNotes, err = encodeNotes(draft.notes); err != nil {
+		return roundDraft{}, err
+	}
 	return draft, nil
 }
 
@@ -250,7 +272,7 @@ func (s *Service) writeRound(ctx context.Context, meta Meta, v venue, draft roun
 	if err != nil {
 		return Round{}, fmt.Errorf("drawing a round id: %w", err)
 	}
-	round := Round{PublicID: publicID, TableID: draft.tableID, Lines: draft.lines, Subtotal: draft.subtotal}
+	round := Round{PublicID: publicID, TableID: draft.tableID, Lines: draft.lines, Notes: draft.notes, Subtotal: draft.subtotal}
 
 	orderID, err := s.ticketOf(ctx, s.db.Queries(), meta.VenueID, draft.tableID)
 	if err != nil && !isNoRows(err) {
@@ -394,7 +416,7 @@ func (s *Service) sendRound(ctx context.Context, meta Meta, orderID int64, draft
 		if err := saveRound(ctx, tx.Queries(), meta, draft, publicID, RoundSent, tx.OrderID, money.Amount{}, first, at); err != nil {
 			return nil, err
 		}
-		return roundPayloads(draft.lines, first), nil
+		return roundPayloads(draft.lines, draft.notes, first), nil
 	})
 	return busy(err)
 }
@@ -407,13 +429,16 @@ func busy(err error) error {
 	return err
 }
 
-// roundPayloads is what a round appends: its lines, then their tickets. The
-// first line's event is at seq first.
-func roundPayloads(lines []order.LineAdded, first int64) []order.Payload {
+// roundPayloads is what a round appends: its lines, the guest's notes on
+// them and on the order (ADR-600), then their tickets, which so go out with
+// the notes on them, as a waiter's typed before sending do. The first
+// line's event is at seq first.
+func roundPayloads(lines []order.LineAdded, notes RoundNotes, first int64) []order.Payload {
 	payloads := make([]order.Payload, 0, len(lines)+2)
 	for _, l := range lines {
 		payloads = append(payloads, l)
 	}
+	payloads = append(payloads, notePayloads(notes, first)...)
 	for _, t := range roundTickets(lines, first) {
 		payloads = append(payloads, t)
 	}
@@ -473,6 +498,7 @@ func saveRound(ctx context.Context, q *gen.Queries, meta Meta, draft roundDraft,
 		Prepay: prepay, DueMinor: sql.NullInt64{Int64: due.Minor, Valid: prepay == 1},
 		FirstSeq:  sql.NullInt64{Int64: first, Valid: first != 0},
 		SessionID: draft.session.ID,
+		Notes:     draft.encodedNotes,
 	})
 	if err != nil {
 		return fmt.Errorf("saving a guest's round: %w", err)
@@ -497,9 +523,13 @@ func (s *Service) priorRound(ctx context.Context, meta Meta, fp string) (*Round,
 	if err := json.Unmarshal([]byte(row.Lines), &lines); err != nil {
 		return nil, fmt.Errorf("decoding round %s: %w", row.PublicID, err)
 	}
+	notes, err := decodeNotes(row.PublicID, row.Notes, len(lines))
+	if err != nil {
+		return nil, err
+	}
 	return &Round{
 		PublicID: row.PublicID, Status: statusOf(row.Status, row.Prepay), TableID: row.TableID, OrderID: row.OrderID.Int64,
-		Lines: lines, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
+		Lines: lines, Notes: notes, Subtotal: money.Amount{Minor: row.SubtotalMinor, Currency: row.Currency},
 		Due: dueOf(row.Status, row.Prepay, row.DueMinor, row.Currency), Replayed: true,
 	}, nil
 }

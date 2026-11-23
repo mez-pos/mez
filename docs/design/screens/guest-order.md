@@ -96,7 +96,10 @@ next order went through is told (GST-25).
     problem with your payment. Your order has not been sent to the kitchen.
     Please show this to a member of staff."
 - **What was ordered,** in the card under a hairline: each line's count
-  and dish, its choices in small print, and what it comes to.
+  and dish, its choices in small print, the guest's note on it ("Note: No
+  onions"), and what it comes to; under the lines, "Note for the order:"
+  and the order's note, where there is one (ADR-600). The notes are as the
+  venue took them to the kitchen.
 - **The total,** under the next: "Total (3 items)", the figure, and
   "Before tax, which is added on the bill." where the venue adds tax ("Before
   tax, which was in what you paid." once its bill is paid), or "Prices

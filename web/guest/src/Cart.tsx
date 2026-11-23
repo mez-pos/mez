@@ -1,7 +1,8 @@
 // M04's cart and M11a (docs/design/screens/guest-cart.md): what the guest has
-// chosen, how many of each, what it comes to, and Place order. The list is
-// the phone's own until then; what is sent is ids and counts, and the venue
-// prices it (ADR-210, ADR-213).
+// chosen, how many of each, what it comes to, a note on the order for the
+// kitchen (ADR-600), and Place order. The list is the phone's own until then;
+// what is sent is ids, counts and notes, and the venue prices it (ADR-210,
+// ADR-213).
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { formatMoney } from "../../shared/money";
@@ -16,6 +17,8 @@ import { cartSum, placeLabel, sumSpoken, type CartSum, type QuoteState } from ".
 import type { CartApi } from "./use-cart";
 import type { OrderApi } from "./use-order";
 import { NotOrderingNote } from "./Landing";
+import { noteProblem } from "./note-logic";
+import { NoteField } from "./NoteField";
 
 interface CartProps {
   cart: CartApi;
@@ -41,6 +44,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
   const [armed, arm] = useArmed();
   const sum = cartSum(cart.total, taxAdded, quote, collect ? "pay" : "bill");
   const shownAt = useShownAt(cart.count > 0);
+  // A note on the order the kitchen could not take says why under it, and the order waits for it (ADR-600).
+  const noteBad = noteProblem(cart.note) !== null;
   const place = (e: MouseEvent<HTMLButtonElement>) => {
     // The tap that brought the cart up can be the first of a double tap, and its second lands here
     // before anyone has read the cart: it places nothing, and a tap after it places (GST-44). Timed by
@@ -106,6 +111,8 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
                       {line.options && <p className="mt-0.5 text-sm text-fg-2">{line.options}</p>}
                       {/* An allergy is not quiet words among the choices: it is the one the guest checks the venue has (EG-5, ADR-583). */}
                       <AllergyChips allergies={line.allergies} />
+                      {/* In the guest's words, as the till's table view says a line's note. */}
+                      {line.note && <p className="mt-0.5 text-sm wrap-break-word text-fg-2">Note: {line.note}</p>}
                       <p className="mt-1 text-base font-semibold">
                         {formatMoney(line.total)}
                         {line.qty > 1 && <span className="text-sm font-normal text-fg-3"> · {formatMoney(line.unit)} each</span>}
@@ -145,13 +152,23 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               </button>
             </div>
 
+            <NoteField
+              className="mt-4"
+              label="A note for the order"
+              placeholder="It's a birthday, all at once"
+              value={cart.note}
+              onChange={cart.setNote}
+              disabled={order.placing}
+            />
+
             <Summary sum={sum} count={cart.count} />
             {/* Kept in place whichever card is drawn, so each change is read out, with its labels. */}
             <p role="status" className="sr-only">
               {sumSpoken(sum)}
             </p>
 
-            <p className="mt-4 text-center text-sm text-fg-3">Allergies or a special request? Please tell a member of staff.</p>
+            {/* A note reaches the kitchen; an allergy is told to a person as well, who can say what is in a dish. */}
+            <p className="mt-4 text-center text-sm text-fg-3">An allergy? Please tell a member of staff as well.</p>
 
             {/* Once the table takes no orders, its note says why, and an older refusal is not left over it (GST-42). */}
             {order.error && notOrdering === null && (
@@ -165,10 +182,10 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               variant="primary"
               size="charge"
               className="mt-4 w-full"
-              disabled={order.placing || notOrdering !== null || sum.kind === "pricing"}
+              disabled={order.placing || notOrdering !== null || sum.kind === "pricing" || noteBad}
               onClick={place}
             >
-              {order.placing ? "Placing your order" : placeLabel(sum)}
+              {order.placing ? "Placing your order" : noteBad ? "Change the note to order" : placeLabel(sum)}
             </Button>
           </>
         )}
