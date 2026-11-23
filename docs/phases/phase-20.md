@@ -928,6 +928,31 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   usual tax class; the GSTIN's check digit is checked in the wizard and in
   Settings, with a way to keep a number the check refuses if the owner
   insists it is right.
+  Split in three (2026-11-23): the address alone touches every document
+  the venue prints or shows (as the FSSAI number did, ADR-456, about
+  twenty files), the wizard is a second surface for it and the tax class,
+  and the check digit refuses the number nearly every test is set up
+  with (29ABCDE1234F1Z5 fails it; 29ABCDE1234F1ZW passes).
+  - [ ] **28a - The venue's address on every document (the address
+    gap).** Address (up to three lines), phone and email as settings on
+    the back office's venue card, checked in the same words on the server
+    and the screen; `InvoiceSeller` carries them, so the bill, the invoice
+    and the credit note snapshot them at issue and a reprint prints what
+    the original did; printed in the seller's block at 48, 42 and 32
+    columns; the receipt preview, the till's on-screen invoice and the
+    guest's receipt show them. Seen on the stand-in printer and at 1366
+    and 1024.
+  - [ ] **28b - Setup asks for the address and makes the tax class
+    (ES-1).** The wizard's venue step and `mez setup` take the address,
+    phone and email; under GST, VAT or US sales tax the starter menu
+    makes the profile's usual class and the wizard says which, and where
+    to change it (amends ADR-400). Takes `NO-TAX-CLASS` out of
+    `known.json`. Walked from an empty data directory.
+  - [ ] **28c - A true GSTIN (ES-2).** The mod-36 check digit, in Go and
+    in the shared screen logic, refusing a typo in the wizard, `mez
+    setup` and Settings' tax card in the same words; a way to keep a
+    number the check refuses, which the owner has to choose, so a typo is
+    never kept by accident. The tests' GSTINs made true.
 - [ ] **Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to EB-9).** Back
   asks before dropping a draft; a long category name is cut; a second
   thing of the same name is warned of; a new item makes the owner choose

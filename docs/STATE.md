@@ -78,12 +78,12 @@ Before it, **Task 26**, the guest's search and the cart's tax
 
 ## Next task
 
-**Phase 20 Task 28 - The venue's address, a tax class and a true GSTIN
-(ES-1, ES-2, and the address gap)**: address lines, phone and email as
-fields in the wizard and in Settings, printed in an invoice's seller's
-block and kept in its snapshot; the wizard makes the profile's usual tax
-class; the GSTIN's check digit checked in both, with a way to keep a
-number the check refuses. The guest bundle is 57.6 KB of 60.
+**Phase 20 Task 28a - The venue's address on every document**, the
+first of Task 28's three (split 2026-11-23): address, phone and email on
+the venue card, in the seller's snapshot, on paper and on the till's and
+the guest's screens. Then 28b (setup asks for it and makes the profile's
+tax class, ES-1) and 28c (the GSTIN's check digit, ES-2). The guest
+bundle is 57.6 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
