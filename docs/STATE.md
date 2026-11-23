@@ -63,22 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25d2 - The expo's Done today**, 2026-11-23 (ADR-593,
-EK-6 mended; Task 25d done). The expo's foot opens a sheet of the
-orders served today, the newest Served first: each Served's time,
-stations and dishes, an allergy boxed, and "Still on the board:
-Kitchen" while the rest is made. Its own read (`GET
-/api/v1/kitchen/{station}/expo/done`, `ExpoServed` on the pass index,
-no migration), re-read on what changes it. Walked at 1366 and 1024 in a
-lab. Before it, **Task 25d1**, the expo's keys and chips (ADR-592), now
-in `HISTORY.md`.
+**Phase 20 Task 25e - A new ticket, and no shift**, 2026-11-23
+(ADR-594, EK-8 mended). A ticket new to a station's board lands: the
+mustard ring of a change not yet seen, held and faded in 3 s (opacity
+alone, so where motion is reduced too; nothing moves), once (not after
+a reload, nor a ticket back in New from the pass). Both boards' reads
+carry `shift` (`open`, `counted`, `none`), and an empty board says no
+shift is open, or that the day is being closed. Walked in a lab at
+1920 and 1366. Before it, **Task 25d2**, the expo's Done today
+(ADR-593), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 25e - The kitchen's small ones: a new ticket, and no
-shift (EK-8)**: a ticket that lands is seen to land (once, and still
-where motion is reduced), not only by a NEW chip; with no shift open the
-board says why nothing comes. Walked. **Two tasks
+**Phase 20 Task 25f - The kitchen's small ones: the board's (EK-9)**:
+the pick ring clear of the number and the timer; a bump bar's slot
+numbers readable and past 9; the stage chip kept on a waiting ticket at
+1366 and 1024; the chip row, the foot and the pass's dish line read at
+two metres; a recalled ticket's dishes as they were; a table's card
+with its order number. Walked at 1024, 1366 and 1920. `KNOWN.md` has
+two more for it from 25d2: Enter after Done today closes opens it again,
+and a station's Done today shows its last list on opening. **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

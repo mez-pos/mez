@@ -239,6 +239,9 @@ type Board struct {
 	// how many more there are behind them.
 	Coming     []ComingCourse
 	ComingMore int64
+	// Shift is whether the venue is taking orders: with none, nothing comes
+	// (EK-8, ADR-594).
+	Shift ShiftState
 }
 
 // ComingCourse is one course of an open order that a station has not been
@@ -315,6 +318,9 @@ func (s *Service) Board(ctx context.Context, venueID int64, station string) (Boa
 		Flow: set.Flow,
 	}
 	if out.Tables, out.Staff, err = names(ctx, q, venueID); err != nil {
+		return Board{}, err
+	}
+	if out.Shift, err = shiftStateOf(ctx, q, venueID); err != nil {
 		return Board{}, err
 	}
 	if out.Day.DayStats, err = s.stationDay(ctx, q, v, venueID, station); err != nil {

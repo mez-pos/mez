@@ -833,9 +833,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       · Bar and Served 12:12 PM · Kitchen and its nut allergy boxed; T6
       "Still on the board: Kitchen"; a Served elsewhere read into the open
       sheet in 14 ms.
-  - [ ] **25e - A new ticket, and no shift (EK-8).** A ticket that lands is
+  - [x] **25e - A new ticket, and no shift (EK-8).** A ticket that lands is
     seen to land (once, and still where motion is reduced), not only by a
     NEW chip; with no shift open the board says why nothing comes. Walked.
+    Done 2026-11-23 (ADR-594): `animate-land` on the card, `noteArrivals`'
+    `landed`, `ShiftState` on both boards, `emptyBoardText`. In a lab: the
+    frame full to 1.2 s and gone by 3.4 s, the card unmoved; no landing on
+    a reload or a recall; "No shift is open..." at 1920 and 1366, and "The
+    day is being closed..." on a station's board and the expo's.
   - [ ] **25f - The board's small ones (EK-9).** The pick ring clear of the
     number and the timer; a bump bar's slot numbers readable and past 9;
     the stage chip kept on a waiting ticket at 1366 and 1024; the chip row,

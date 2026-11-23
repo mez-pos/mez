@@ -64,7 +64,8 @@ func TestTheExpoBoardOverHTTP(t *testing.T) {
 		}
 	}
 
-	if b := expo(); len(b.Orders) != 0 || b.Orders == nil || b.More || len(b.Stations) != 2 || b.WarnAfterMinutes != 5 || b.LateAfterMinutes != 12 || b.RecallMinutes != 30 {
+	// The venue is taking orders: a shift is open (EK-8, ADR-594).
+	if b := expo(); len(b.Orders) != 0 || b.Orders == nil || b.More || len(b.Stations) != 2 || b.WarnAfterMinutes != 5 || b.LateAfterMinutes != 12 || b.RecallMinutes != 30 || b.Shift != "open" {
 		t.Errorf("an empty expo: %+v", b)
 	}
 

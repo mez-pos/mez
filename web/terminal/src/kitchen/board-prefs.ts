@@ -96,16 +96,31 @@ export function arrivals(seen: ReadonlySet<string> | null, fresh: readonly Kitch
 export interface Arrived {
   readonly seen: ReadonlySet<string> | null;
   readonly at: ReadonlyMap<string, number>;
+  /**
+   * When each ticket in New Orders first came to the board, for its landing (EK-8, ADR-594): one back from
+   * Preparing or the pass (an Undo, a Recall) was on the board at the last read, and does not land again.
+   */
+  readonly landed: ReadonlyMap<string, number>;
+  /** Every ticket on the board at the last read, in any column. */
+  readonly onBoard: ReadonlySet<string>;
 }
 
-export const noArrivals: Arrived = { seen: null, at: new Map() };
+export const noArrivals: Arrived = { seen: null, at: new Map(), landed: new Map(), onBoard: new Set() };
 
-/** The arrivals once New Orders reads `fresh` at `now`: the new ones noted, the ones gone from it dropped (KDS-1, ADR-391). */
-export function noteArrivals(prev: Arrived, fresh: readonly KitchenTicketResponse[], now: number): Arrived {
+/**
+ * The arrivals once New Orders reads `fresh` at `now`, the board holding `board` (every column): the new ones
+ * noted, the ones gone from it dropped (KDS-1, ADR-391). A new one that was not on the board at all lands
+ * (EK-8): one back in New Orders says New again, and does not land twice.
+ */
+export function noteArrivals(prev: Arrived, fresh: readonly KitchenTicketResponse[], now: number, board: readonly KitchenTicketResponse[] = fresh): Arrived {
   const ids = new Set(fresh.map(ticketId));
   const at = new Map([...prev.at].filter(([id]) => ids.has(id)));
-  for (const id of arrivals(prev.seen, fresh)) at.set(id, now);
-  return { seen: ids, at };
+  const landed = new Map([...prev.landed].filter(([id]) => ids.has(id)));
+  for (const id of arrivals(prev.seen, fresh)) {
+    at.set(id, now);
+    if (!prev.onBoard.has(id)) landed.set(id, now);
+  }
+  return { seen: ids, at, landed, onBoard: new Set(board.map(ticketId)) };
 }
 
 /** Each voided line on the board, by its order and line: a line's id is its order's own (KDS-13). */

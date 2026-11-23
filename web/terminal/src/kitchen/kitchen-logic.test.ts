@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { KitchenBoardResponse, KitchenTicketResponse } from "../../../shared/api-types";
+import preset from "../../../shared/tailwind.preset";
 import {
   agoText,
   allDay,
@@ -18,6 +19,9 @@ import {
   holdsTickets,
   comingRows,
   isNewTicket,
+  isLanding,
+  LAND_MS,
+  emptyBoardText,
   cardTone,
   lineFailure,
   voidWords,
@@ -71,6 +75,7 @@ const board = (tickets: KitchenTicketResponse[]): KitchenBoardResponse => ({
   late_after_minutes: 20,
   skip_preparing: false,
   ready_when_done: false,
+  shift: "open",
 });
 
 describe("timers", () => {
@@ -390,6 +395,26 @@ describe("a board to trust (ADR-391)", () => {
     expect(isNewTicket(undefined, 5_000)).toBe(false);
     expect(isNewTicket(1_000, 60_999)).toBe(true);
     expect(isNewTicket(1_000, 61_000)).toBe(false);
+  });
+
+  it("keeps a landing frame past its fade and the clock's step, never for one there at the first read (EK-8)", () => {
+    expect(isLanding(undefined, 5_000)).toBe(false);
+    expect(isLanding(1_000, 1_000)).toBe(true);
+    expect(isLanding(1_000, 5_499)).toBe(true);
+    expect(isLanding(1_000, 5_500)).toBe(false);
+    // A clock put back an hour: not landing for the hour.
+    expect(isLanding(1_000, 1_000 - 3_600_000)).toBe(false);
+    // The frame outlives its fade by the clock's one-second step, so it is never taken off half seen.
+    const fade = /land (\d+(?:\.\d+)?)(ms|s)/.exec(preset.theme.extend.animation.land);
+    const fadeMs = fade ? Number(fade[1]) * (fade[2] === "s" ? 1000 : 1) : NaN;
+    expect(LAND_MS).toBeGreaterThanOrEqual(fadeMs + 1000);
+  });
+
+  it("says why an empty board is empty when no orders can come (EK-8)", () => {
+    expect(emptyBoardText("open", "Nothing to make.")).toBe("Nothing to make.");
+    expect(emptyBoardText(undefined, "Nothing to make.")).toBe("Nothing to make.");
+    expect(emptyBoardText("none", "Nothing to make.")).toBe("No shift is open: no orders come until the till opens one.");
+    expect(emptyBoardText("counted", "Nothing to make.")).toBe("The day is being closed: the drawer is counted, and no more orders come.");
   });
 
   it("says a failed move in the kitchen's words, never the till's (KDS-14)", () => {

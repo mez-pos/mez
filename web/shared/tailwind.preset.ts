@@ -176,6 +176,14 @@ const preset = {
         tile: v("tile"),
         ticket: v("ticket"),
       },
+      // A ticket that lands (tokens.md, "A kitchen card"; EK-8, ADR-594): its mustard frame held, then faded,
+      // once. Opacity alone, so it plays where motion is reduced. Its length is LAND_MS's floor (kitchen-logic.ts).
+      keyframes: {
+        land: { "0%, 50%": { opacity: "1" }, "100%": { opacity: "0" } },
+      },
+      animation: {
+        land: "land 3s ease-in both",
+      },
     },
   },
 } satisfies Config;

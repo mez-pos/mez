@@ -291,7 +291,10 @@ in it moves, and the board's keys sleep while it is open.
   was sent; a line's `done`, ADR-449), `stats`, `coming`, `coming_more`,
   `recall_minutes`, `warn_after_minutes` and `late_after_minutes` (the
   station's, ADR-447; the order screen keeps the venue's late time), and
-  `skip_preparing` and `ready_when_done` (the station's flow, ADR-451). A kitchen device may read it, and
+  `skip_preparing` and `ready_when_done` (the station's flow, ADR-451),
+  and `shift`, whether the venue is taking orders: `open`, `counted` (the
+  drawer is counted, the day being closed) or `none` (EK-8, ADR-594; the
+  expo's board has it too). A kitchen device may read it, and
   so may a person with `kitchen.view` on any device.
 - The moves, each answering with the board: `POST
   /api/v1/kitchen/orders/{id}/tickets/{seq}/start`, `.../bump`,
@@ -387,7 +390,13 @@ muted ink, 5:1 on the card (KDS-9).
 
 A ticket that arrived in the last minute says **New** in solid mustard;
 when one is past the screen, the pager says so in mustard, "4 more · 1 new"
-(KDS-1).
+(KDS-1). As it arrives it is **seen to land**, once (EK-8, ADR-594): the
+4px mustard ring inside its edge, held a second and a half and faded by
+the third, where motion is reduced too (a fade, not a movement). A ticket
+there when the display first reads the board, after a reload, does not
+land, nor one back in New from Preparing or the pass (an Undo, a
+Recall), which says New again. One that lands on a page out of view
+lands unseen: the pager says "1 new".
 
 ## States
 
@@ -395,6 +404,13 @@ when one is past the screen, the pager says so in mustard, "4 more · 1 new"
 - **Loading:** "Loading the stations", then "Loading the tickets".
 - **Nothing to make:** "Nothing to make." **Nothing on the pass:** "The
   pass is clear." in the rail; the strip is not drawn.
+- **No orders can come** (EK-8, ADR-594): an empty board, a station's or
+  the expo's, says why. With no shift open, "No shift is open: no orders
+  come until the till opens one."; with the drawer counted, "The day is
+  being closed: the drawer is counted, and no more orders come." A
+  board with tickets on it says nothing of the shift: they are still to
+  finish. Read with the board, so it changes within the board's 20 s
+  re-read (no stream event says a shift opened).
 - **Nothing held back:** Coming next is not drawn (ADR-381).
 - **Error:** over the columns, in the kitchen's words, naming the ticket:
   "T4 has already moved on another screen.", "T4 did not move: no answer

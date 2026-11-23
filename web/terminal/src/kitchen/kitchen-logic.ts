@@ -4,7 +4,7 @@
 // the server's (ADR-090); this only reads it.
 
 import { ApiError } from "../../../shared/api";
-import type { KitchenBoardResponse, KitchenComingResponse, KitchenTicketResponse, StationResponse } from "../../../shared/api-types";
+import type { KitchenBoardResponse, KitchenComingResponse, KitchenTicketResponse, ShiftState, StationResponse } from "../../../shared/api-types";
 import { allergyWords } from "../../../shared/allergy";
 import { orderNumberText } from "../../../shared/order-number";
 
@@ -467,6 +467,33 @@ export const NEW_FOR_MS = 60_000;
 /** Whether a ticket that arrived at `arrivedAt` still says New. One there when the board was first read never does. */
 export function isNewTicket(arrivedAt: number | undefined, now: number): boolean {
   return arrivedAt !== undefined && now - arrivedAt < NEW_FOR_MS;
+}
+
+/**
+ * How long a ticket's landing frame stays on its card (EK-8, ADR-594): its fade (`animate-land`, 3 s in
+ * tailwind.preset.ts) and a second more, since the board's clock steps each second and the arrival is noted at
+ * its last step. Faded out, the frame waits unseen to be taken off; taken off early, it would vanish half seen.
+ */
+export const LAND_MS = 4500;
+
+/**
+ * Whether a ticket that came to the board at `landedAt` is landing: once, as it comes; one there at the first
+ * read never is. A clock put back does not hold a frame on.
+ */
+export function isLanding(landedAt: number | undefined, now: number): boolean {
+  if (landedAt === undefined) return false;
+  const age = now - landedAt;
+  return age >= 0 && age < LAND_MS;
+}
+
+/**
+ * What an empty board says (EK-8, ADR-594): `otherwise` while the venue takes orders, and why nothing
+ * comes while it does not, since a ticket is sent only in an open shift whose drawer is not counted.
+ */
+export function emptyBoardText(shift: ShiftState | undefined, otherwise: string): string {
+  if (shift === "none") return "No shift is open: no orders come until the till opens one.";
+  if (shift === "counted") return "The day is being closed: the drawer is counted, and no more orders come.";
+  return otherwise;
 }
 
 /** A move that did not go through, in the kitchen's words: where the ticket goes, and what to do (KDS-14, ADR-391). */

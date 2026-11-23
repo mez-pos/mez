@@ -168,6 +168,26 @@ describe("noteArrivals", () => {
     expect(fourth.at.size).toBe(0);
     expect(second.at.size).toBe(1);
   });
+
+  it("lands a ticket new to the board once: not one back from Preparing or the pass, but one brought back from off it (EK-8)", () => {
+    const first = noteArrivals(noArrivals, [t(1)], 1_000, [t(1), t(9)]);
+    expect(first.landed.size).toBe(0);
+    // 2 comes: it lands, and says New.
+    const second = noteArrivals(first, [t(1), t(2)], 2_000, [t(1), t(2), t(9)]);
+    expect([...second.landed]).toEqual([[ticketId(t(2)), 2_000]]);
+    // 2 started, then its Start undone: New again, and no second landing.
+    const started = noteArrivals(second, [t(1)], 3_000, [t(1), t(2), t(9)]);
+    const undone = noteArrivals(started, [t(1), t(2)], 4_000, [t(1), t(2), t(9)]);
+    expect(undone.at.get(ticketId(t(2)))).toBe(4_000);
+    expect(undone.landed.has(ticketId(t(2)))).toBe(false);
+    // 9, on the pass at the first read, recalled to New Orders: on the board already, so it does not land.
+    const recalled = noteArrivals(undone, [t(1), t(2), t(9)], 5_000, [t(1), t(2), t(9)]);
+    expect(recalled.landed.has(ticketId(t(9)))).toBe(false);
+    // 1 leaves the board altogether and is brought back: new to it, so it lands.
+    const gone = noteArrivals(recalled, [t(2), t(9)], 6_000, [t(2), t(9)]);
+    const back = noteArrivals(gone, [t(1), t(2), t(9)], 7_000, [t(1), t(2), t(9)]);
+    expect(back.landed.get(ticketId(t(1)))).toBe(7_000);
+  });
 });
 
 describe("newlyVoided (KDS-13)", () => {

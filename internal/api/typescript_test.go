@@ -286,6 +286,7 @@ func generate() (*ts.Generator, error) {
 		{"TableStatus", table.StatusFree, asStrings(table.Machine().States())},
 		{"TicketStatus", kitchen.TicketFired, asStrings(kitchen.Machine().States())},
 		{"StationKind", kitchen.StationPrep, asStrings(kitchen.StationKinds())},
+		{"ShiftState", svcorder.ShiftOpen, asStrings(svcorder.ShiftStates())},
 		{"ShiftStatus", shift.StatusOpen, asStrings(shift.Machine().States())},
 		{"ShiftEventType", svcshift.EventOpened, asStrings(svcshift.EventTypes())},
 		{"CashMovementKind", shift.CashIn, asStrings(shift.MovementKinds())},

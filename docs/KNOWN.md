@@ -131,7 +131,13 @@
     focus back on its button, so a bump bar's Enter opens it again until
     the glass is touched (seen in 25d2's walk). A station's Done today,
     opened again, shows its last list until its read lands (the expo's
-    reads afresh, ADR-593). EK-3 is mended (Task 24a, ADR-584; Task
+    reads afresh, ADR-593). EK-8 is mended (Task 25e, ADR-594): a
+    ticket new to a station's board lands, a mustard frame that fades in
+    3 s, where motion is reduced too, once; an empty board says no shift
+    is open, or that the day is being closed. **Left**: one that lands
+    on a page out of view lands unseen (the pager says "1 new"); the
+    empty board's words lag a shift opened or counted by up to 20 s (no
+    stream event says so); the expo's new orders do not land. EK-3 is mended (Task 24a, ADR-584; Task
     24b1, ADR-585; Task 24b2, ADR-586): from a rush's third page Back
     steps one page; the card's chrome is trimmed (its button the
     kitchen's 48px tap), so a three-line ticket with two choices is 289px

@@ -55,6 +55,17 @@ SELECT id FROM shifts
 WHERE venue_id = ? AND status = 'open'
   AND NOT EXISTS (SELECT 1 FROM drawer_counts WHERE drawer_counts.shift_id = shifts.id AND kind = 'closing');
 
+-- name: OpenShiftCounted :one
+-- Whether the venue's open shift has its closing count, in one statement,
+-- for a kitchen board that says why nothing comes (EK-8, ADR-594): no row
+-- is no shift open, 1 a shift being closed that takes nothing more
+-- (ADR-095), 0 one taking orders, as shiftFor's two reads decide it.
+SELECT CAST(EXISTS (
+    SELECT 1 FROM drawer_counts WHERE drawer_counts.shift_id = shifts.id AND kind = 'closing'
+) AS INTEGER) AS counted
+FROM shifts
+WHERE venue_id = ? AND status = 'open';
+
 -- name: ShiftOfOrderEvents :many
 -- Which shift each of an order's events was recorded in, by seq.
 SELECT seq, shift_id FROM order_events WHERE order_id = ? ORDER BY seq;

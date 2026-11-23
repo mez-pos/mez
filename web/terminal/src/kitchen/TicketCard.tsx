@@ -111,6 +111,8 @@ interface TicketCardProps {
   onAct: ((ticket: KitchenTicketResponse, stage: BoardStage) => void) | null;
   /** It arrived in the last minute: its New is solid, not a tint (KDS-1). */
   isNew?: boolean;
+  /** It is arriving now: seen to land, once, by a mustard frame that fades (EK-8, ADR-594). */
+  landing?: boolean;
   /** Its course, when a later one, or "Add-on" (KDS-12). */
   chip?: string | null;
   /** New tickets go straight to the pass: the button is Ready (KDS-17). */
@@ -149,6 +151,7 @@ export const TicketCard = memo(function TicketCard({
   disabled,
   onAct,
   isNew = false,
+  landing = false,
   chip = null,
   skipPreparing = false,
   changed = null,
@@ -197,6 +200,8 @@ export const TicketCard = memo(function TicketCard({
         // Picked by the keys: a ring in the ink, inset a little so a CHANGED frame and the pick both show; a choice is a ring, never an outline (ADR-403).
         selected &&
           "relative before:pointer-events-none before:absolute before:inset-1 before:rounded-[inherit] before:ring-4 before:ring-inset before:ring-fg",
+        // Landing, its frame is its last child, laid over it (EK-8, ADR-594).
+        landing && "relative",
       )}
     >
       {/* A query container for the chip row: the band, which never breaks, and not the card, which must. */}
@@ -302,6 +307,11 @@ export const TicketCard = memo(function TicketCard({
           </button>
         </ActionRow>
       )}
+      {/* Seen to land: the mustard ring a change not yet seen takes, held and then faded, once. Opacity alone, so
+          it plays where motion is reduced, and nothing moves: the board measures where its cards are (TicketFlow),
+          and a card moving as it lands would read as the board moving. A child of its own, laid over the band as
+          the card's last: the card's two rings, the pick's and a change's, are its pseudo-elements. */}
+      {landing && <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-land rounded-[inherit] ring-4 ring-inset ring-highlight" />}
     </article>
   );
 });

@@ -49,6 +49,9 @@ type ExpoBoard struct {
 	// is Waiting, then Late, this long after its first ticket was sent.
 	WarnAfter time.Duration
 	LateAfter time.Duration
+	// Shift is whether the venue is taking orders: with none, nothing comes
+	// (EK-8, ADR-594).
+	Shift ShiftState
 }
 
 // Expo reads the expo's board for an expo station. A ticket served is
@@ -79,6 +82,9 @@ func (s *Service) Expo(ctx context.Context, venueID int64, station string) (Expo
 	}
 	rows = rows[:min(len(rows), maxExpo)]
 	if out.Tables, out.Staff, err = names(ctx, q, venueID); err != nil {
+		return ExpoBoard{}, err
+	}
+	if out.Shift, err = shiftStateOf(ctx, q, venueID); err != nil {
 		return ExpoBoard{}, err
 	}
 	stations, err := q.EditorStations(ctx, venueID)

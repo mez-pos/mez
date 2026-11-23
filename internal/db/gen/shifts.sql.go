@@ -359,6 +359,25 @@ func (q *Queries) ExportsForShift(ctx context.Context, shiftID int64) ([]Exports
 	return items, nil
 }
 
+const openShiftCounted = `-- name: OpenShiftCounted :one
+SELECT CAST(EXISTS (
+    SELECT 1 FROM drawer_counts WHERE drawer_counts.shift_id = shifts.id AND kind = 'closing'
+) AS INTEGER) AS counted
+FROM shifts
+WHERE venue_id = ? AND status = 'open'
+`
+
+// Whether the venue's open shift has its closing count, in one statement,
+// for a kitchen board that says why nothing comes (EK-8, ADR-594): no row
+// is no shift open, 1 a shift being closed that takes nothing more
+// (ADR-095), 0 one taking orders, as shiftFor's two reads decide it.
+func (q *Queries) OpenShiftCounted(ctx context.Context, venueID int64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, openShiftCounted, venueID)
+	var counted int64
+	err := row.Scan(&counted)
+	return counted, err
+}
+
 const openShiftForVenue = `-- name: OpenShiftForVenue :one
 SELECT id, public_id, venue_id, status, trading_day, opened_by, opened_at, closed_by, closed_at
 FROM shifts

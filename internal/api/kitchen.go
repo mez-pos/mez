@@ -148,6 +148,10 @@ type kitchenBoardResponse struct {
 	// puts it on the pass.
 	SkipPreparing bool `json:"skip_preparing"`
 	ReadyWhenDone bool `json:"ready_when_done"`
+	// Shift is whether the venue is taking orders (EK-8, ADR-594): with no
+	// shift open, or its drawer counted, no ticket comes, and an empty board
+	// says so.
+	Shift svcorder.ShiftState `json:"shift"`
 }
 
 // expoOrderResponse is one order on the expo's board (ADR-453): its tickets
@@ -179,6 +183,8 @@ type expoBoardResponse struct {
 	RecallMinutes    int64 `json:"recall_minutes"`
 	WarnAfterMinutes int64 `json:"warn_after_minutes"`
 	LateAfterMinutes int64 `json:"late_after_minutes"`
+	// Shift is whether the venue is taking orders, as on a station's board.
+	Shift svcorder.ShiftState `json:"shift"`
 }
 
 // kitchenDoneResponse is a station's done drawer (ADR-455): its tickets made
@@ -296,6 +302,7 @@ func (s *Server) expoBoard(w http.ResponseWriter, r *http.Request) {
 		RecallMinutes:    int64(svcorder.RecallWindow / time.Minute),
 		WarnAfterMinutes: int64(board.WarnAfter / time.Minute),
 		LateAfterMinutes: int64(board.LateAfter / time.Minute),
+		Shift:            board.Shift,
 	}
 	for _, o := range board.Orders {
 		eo := expoOrderResponse{OrderID: o.PublicID, Tickets: make([]kitchenTicketResponse, 0, len(o.Tickets))}
@@ -404,6 +411,7 @@ func (s *Server) writeBoard(w http.ResponseWriter, r *http.Request, station stri
 		LateAfterMinutes: int64(board.LateAfter / time.Minute),
 		SkipPreparing:    board.Flow.SkipPreparing,
 		ReadyWhenDone:    board.Flow.ReadyWhenDone,
+		Shift:            board.Shift,
 	}
 	for _, bt := range board.Tickets {
 		out.Tickets = append(out.Tickets, kitchenTicket(bt, board.Tables, board.Staff))

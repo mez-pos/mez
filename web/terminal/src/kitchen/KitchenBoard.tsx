@@ -41,7 +41,9 @@ import {
   boardColumns,
   comingFolded,
   comingRows,
+  emptyBoardText,
   holdsTickets,
+  isLanding,
   isNewTicket,
   lastToPass,
   lineFailure,
@@ -108,7 +110,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
   const [noted, setNoted] = useState(fresh);
   if (fresh !== noted) {
     setNoted(fresh);
-    if (fresh) setArrived((a) => noteArrivals(a, fresh, now));
+    if (fresh) setArrived((a) => noteArrivals(a, fresh, now, board.data?.tickets ?? fresh));
   }
 
   // Since when the server has been silent: after ten seconds the board says it may be out of date (KDS-2).
@@ -189,6 +191,9 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
     return () => clearTimeout(timer);
   }, [shown]);
   const newIds = useMemo(() => new Set(cols.fresh.map(ticketId).filter((id) => isNewTicket(arrived.at.get(id), now))), [cols.fresh, arrived, now]);
+  // Those arriving now, seen to land once (EK-8, ADR-594): a reload's first read lands nothing, nor a ticket back
+  // in New Orders from elsewhere on the board.
+  const landingIds = useMemo(() => new Set(cols.fresh.map(ticketId).filter((id) => isLanding(arrived.landed.get(id), now))), [cols.fresh, arrived, now]);
   // The station's own times (ADR-447); a kitchen's until the board is read.
   const warnAfter = board.data?.warn_after_minutes ?? 8;
   const lateAfter = board.data?.late_after_minutes ?? 15;
@@ -594,7 +599,8 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
         <TicketFlow
           tickets={making}
           shown={shown}
-          empty={board.data ? "Nothing to make." : ""}
+          // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
+          empty={board.data ? emptyBoardText(board.data.shift, "Nothing to make.") : ""}
           onPaging={setPaging}
           onMoved={markMoved}
           render={(t) => {
@@ -613,6 +619,7 @@ export function KitchenBoard({ station, onChangeStation, signedIn }: KitchenBoar
                 slot={keyboard ? slots.indexOf(id) + 1 || null : null}
                 selected={selected === id}
                 isNew={newIds.has(id)}
+                landing={landingIds.has(id)}
                 chip={ticketChip(t, (n) => courseName(n))}
                 skipPreparing={skipPreparing}
                 changed={changeState(t, seen)}

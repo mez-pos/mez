@@ -301,6 +301,11 @@ export type StationKind =
   | 'prep'
   | 'expo';
 
+export type ShiftState =
+  | 'open'
+  | 'counted'
+  | 'none';
+
 export type ShiftStatus =
   | 'open'
   | 'closed';
@@ -3305,6 +3310,7 @@ export interface KitchenBoardResponse {
   late_after_minutes: number;
   skip_preparing: boolean;
   ready_when_done: boolean;
+  shift: ShiftState;
 }
 
 export interface ExpoOrderResponse {
@@ -3325,6 +3331,7 @@ export interface ExpoBoardResponse {
   recall_minutes: number;
   warn_after_minutes: number;
   late_after_minutes: number;
+  shift: ShiftState;
 }
 
 export interface KitchenDoneResponse {

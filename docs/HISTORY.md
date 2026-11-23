@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25d2 - The expo's Done today**, 2026-11-23 (ADR-593,
+EK-6 mended; Task 25d done). The expo's foot opens a sheet of the
+orders served today, the newest Served first: each Served's time,
+stations and dishes, an allergy boxed, and "Still on the board:
+Kitchen" while the rest is made. Its own read (`GET
+/api/v1/kitchen/{station}/expo/done`, `ExpoServed` on the pass index,
+no migration), re-read on what changes it. Walked at 1366 and 1024 in a
+lab.
+
 **Phase 20 Task 25d1 - The expo's keys and its chips**, 2026-11-23
 (ADR-592, EK-6 in part). Task 25d is split in two. The expo board takes
 a station's keys: 1 to 9 pick an order, the arrows step, Enter serves

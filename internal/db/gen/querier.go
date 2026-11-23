@@ -466,6 +466,11 @@ type Querier interface {
 	// What guests are paying of a ticket in shares, now: every share still open.
 	// A charge for the whole of what is left asks for the balance less this.
 	OpenSharesOnOrder(ctx context.Context, orderID sql.NullInt64) (int64, error)
+	// Whether the venue's open shift has its closing count, in one statement,
+	// for a kitchen board that says why nothing comes (EK-8, ADR-594): no row
+	// is no shift open, 1 a shift being closed that takes nothing more
+	// (ADR-095), 0 one taking orders, as shiftFor's two reads decide it.
+	OpenShiftCounted(ctx context.Context, venueID int64) (int64, error)
 	OpenShiftForVenue(ctx context.Context, venueID int64) (Shift, error)
 	// The shift an order event is recorded in, read inside the appending
 	// transaction so a close cannot slip between the read and the write. A

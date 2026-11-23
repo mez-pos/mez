@@ -27,7 +27,7 @@ import { ExpoCard } from "./ExpoCard";
 import { ExpoDoneDrawer } from "./ExpoDoneDrawer";
 import { expoKeyMove, lateOrders, leadOf, onPass, orderKey, passTickets, servedText, stationNames } from "./expo-logic";
 import { boardTakes, readKeyboard, SLOTS, writeKeyboard } from "./keys-logic";
-import { moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
+import { emptyBoardText, moveFailure, readFailure, tapHeld, whereText } from "./kitchen-logic";
 import { BoardPager, TicketFlow, type Paging } from "./TicketFlow";
 import { useChime, useLateReminder } from "./use-chime";
 import { useExpoBoard } from "./use-expo-board";
@@ -315,7 +315,8 @@ export function ExpoBoard({ station, onChangeStation, signedIn }: ExpoBoardProps
           keyOf={orderKey}
           tickets={leads}
           shown={shown}
-          empty={board.data ? "Nothing in the kitchen or on the pass." : ""}
+          // An empty board says why, when no orders can come: no shift is open, or the day is being closed (EK-8).
+          empty={board.data ? emptyBoardText(board.data.shift, "Nothing in the kitchen or on the pass.") : ""}
           onPaging={setPaging}
           onMoved={markMoved}
           render={(t) => {

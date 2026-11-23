@@ -189,7 +189,11 @@ dishes; an outlined chip (Late, a course, CHANGED once seen, a key's cap)
 draws its line inside its box (`inset-ring`), so the chip row is one
 height whatever it holds: its height budget (ADR-506, ADR-585). A ticket picked by the keys takes a 4px `fg` ring inset 4px,
 and a change not yet seen a 4px mustard ring inside the edge, so the two
-show at once. The pass names a ready ticket at `text-title` on its card
+show at once. On a station's board, a ticket that lands, as it comes
+and once, takes that mustard ring too, held for a second and a half and
+faded out by the third (`animate-land`, opacity alone, so it shows where
+motion is reduced; nothing moves, since the board measures where its
+cards are) (EK-8, ADR-594). The pass names a ready ticket at `text-title` on its card
 and `text-lg` on the strip below `xl`: the pass is 264px wide at 1366.
 
 ## Charts
