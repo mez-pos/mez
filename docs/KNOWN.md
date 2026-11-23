@@ -176,8 +176,14 @@
     them names alone; the rest of EG-5 (a cart line's choices cannot be
     changed, a line taken out has no undo, the words before the cafe
     opens) has no task yet.
-    EG-1: guest search looks
-    only inside the chosen category. EB-1: the browser's Back drops a
+    EG-1 and EG-3 are mended (Task 26, ADR-599): a guest's search looks
+    at the whole menu, and where the bill adds tax the cart shows it and
+    what will be owed, priced by the venue on the table's bill. **Left**:
+    once placed, the order's screen still says the dishes "before tax"
+    (the round's answer carries no tax), so a cart that said ₹294.00
+    with tax is followed by ₹280.00 before tax; the menu's View cart bar
+    is the dishes too; the cart's tax is one row where the bill names
+    CGST and SGST. EB-1: the browser's Back drops a
     draft. EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1: a GST venue is made with no tax class. ES-2: a GSTIN's
@@ -207,7 +213,9 @@
     range over a year fails raw, a timed PIN lock is unseen in Staff, the
     accountant's files, stock below zero. **Left out**: table codes
     printed without mez Cloud; a price that includes tax by item.
-    **Withdrawn or eased by it**: EG-4 and EB-11 are not faults; EC-4 and
+    **Withdrawn or eased by it**: EG-4 and EB-11 are not faults (EG-4
+    walked by Task 26: a phone loaded while closed asked again 30 s later
+    and offered Add, no reload); EC-4 and
     EC-5 were the API's only (P3), the till handling both; both mended by
     ADR-571.
 - **The tablet app's window** (ADR-535, out of phase; 2026-11-12): the

@@ -124,3 +124,107 @@ func TestAddingRefuses(t *testing.T) {
 		})
 	}
 }
+
+// TestRiseOf: what adding lines does to a bill, in its parts. The parts add
+// up to the rise, and the rise is Adding's, in every case.
+func TestRiseOf(t *testing.T) {
+	tea := []LineAdded{dish("Tea", 1, 3300)}
+	discounted := stream(opened(), dish("Dosa", 1, 12000),
+		DiscountApplied{Scope: ScopeOrder, Kind: DiscountPercent, BasisPoints: 1000, Reason: "regular"})
+	tests := []struct {
+		name  string
+		prior []Event
+		taxes Taxes
+		lines []LineAdded
+		want  [4]int64 // dishes, discount, tax, total
+	}{
+		{"an untaxed venue", nil, Taxes{}, []LineAdded{dish("Dosa", 2, 12000)}, [4]int64{24000, 0, 0, 24000}},
+		{"GST on top", nil, gstCafe(tax.Exclusive), []LineAdded{dish("Dosa", 2, 12000)}, [4]int64{24000, 0, 1200, 25200}},
+		{"GST in the price adds no tax", nil, gstCafe(tax.Inclusive), []LineAdded{dish("Dosa", 2, 12000)}, [4]int64{24000, 0, 0, 24000}},
+		// Two halves of 0.825, each rounded half to even (TestAddingToNoTicket).
+		{"a tea on a ticket of its own", nil, gstCafe(tax.Exclusive), tea, [4]int64{3300, 0, 164, 3464}},
+		// The same tea onto a bill with a tea on it: the bill's two teas are
+		// 1.65 a half, 3.30, where the first alone was 1.64, so the second
+		// adds 1.66. Priced alone it would say two paise less than the bill
+		// rises by: a cart is priced on the table's bill, never beside it.
+		{"a second tea on the bill", stream(opened(), tea[0]), gstCafe(tax.Exclusive), tea, [4]int64{3300, 0, 166, 3466}},
+		// 10% off the bill reaches the new lines too: 4.00 of the 40.00,
+		// and 5% on the 36.00 left.
+		{"a bill with a discount on it", discounted, gstCafe(tax.Exclusive), []LineAdded{dish("Coffee", 1, 4000)}, [4]int64{4000, 400, 180, 3780}},
+		{"a discount and prices with GST in them", discounted, gstCafe(tax.Inclusive), []LineAdded{dish("Coffee", 1, 4000)}, [4]int64{4000, 400, 0, 3600}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := RiseOf(tt.prior, tt.lines, tt.taxes, "INR", 4, addingAt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := Rise{Dishes: inr(tt.want[0]), Discount: inr(tt.want[1]), Tax: inr(tt.want[2]), Total: inr(tt.want[3])}
+			if got != want {
+				t.Errorf("rise = %+v, want %+v", got, want)
+			}
+			if sum := got.Dishes.Minor - got.Discount.Minor + got.Tax.Minor; sum != got.Total.Minor {
+				t.Errorf("the parts come to %d, the total is %d", sum, got.Total.Minor)
+			}
+			total, err := Adding(tt.prior, tt.lines, tt.taxes, "INR", 4, addingAt)
+			if err != nil || total != got.Total {
+				t.Errorf("Adding says %v (%v), RiseOf %v", total, err, got.Total)
+			}
+		})
+	}
+}
+
+// TestRiseOfRefuses as Adding does: the same projection says no.
+func TestRiseOfRefuses(t *testing.T) {
+	held := stream(opened(), OrderHeld{})
+	if _, err := RiseOf(held, []LineAdded{dish("Dosa", 1, 12000)}, Taxes{}, "INR", 4, addingAt); !errors.Is(err, ErrOrderHeld) {
+		t.Errorf("onto a ticket on hold: err = %v, want %v", err, ErrOrderHeld)
+	}
+	if _, err := RiseOf(nil, nil, Taxes{}, "INR", 4, addingAt); !errors.Is(err, ErrInvalidPayload) {
+		t.Errorf("nothing: err = %v, want %v", err, ErrInvalidPayload)
+	}
+}
+
+// TestRiseOfTaxIsTheBillsTax: where tax is added on top, the rise's Tax,
+// worked out as what is left of the rise, is the bill's own tax rise, so
+// nothing but tax is ever called tax.
+func TestRiseOfTaxIsTheBillsTax(t *testing.T) {
+	tea := dish("Tea", 1, 3300)
+	priors := map[string][]Event{
+		"no ticket":         nil,
+		"a tea on the bill": stream(opened(), tea),
+		"10% off the bill": stream(opened(), dish("Dosa", 1, 12000),
+			DiscountApplied{Scope: ScopeOrder, Kind: DiscountPercent, BasisPoints: 1000, Reason: "regular"}),
+	}
+	taxes := gstCafe(tax.Exclusive)
+	lines := []LineAdded{tea, dish("Coffee", 2, 4700)}
+	for name, prior := range priors {
+		t.Run(name, func(t *testing.T) {
+			got, err := RiseOf(prior, lines, taxes, "INR", 4, addingAt)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := int64(0)
+			if prior != nil {
+				was, err := Project(prior, taxes)
+				if err != nil {
+					t.Fatal(err)
+				}
+				before = was.Totals.Tax.Minor
+			} else {
+				prior = stream(opened())
+			}
+			payloads := make([]Payload, len(lines))
+			for i, l := range lines {
+				payloads[i] = l
+			}
+			after, err := Project(append(prior, numbered(int64(len(prior)), payloads...)...), taxes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := after.Totals.Tax.Minor - before; got.Tax.Minor != want {
+				t.Errorf("the rise says %d of tax, the bill's tax rose by %d", got.Tax.Minor, want)
+			}
+		})
+	}
+}

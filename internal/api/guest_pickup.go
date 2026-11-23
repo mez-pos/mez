@@ -18,6 +18,8 @@ import (
 //	GET  /order/api/p/{code}                        the venue, and whether it
 //	                                                takes orders to collect
 //	GET  /order/api/p/{code}/menu                   its menu
+//	POST /order/api/p/{code}/quote                  price a cart, placing
+//	                                                nothing (ADR-599)
 //	POST /order/api/p/{code}/orders                 place an order, which is
 //	                                                held until it is paid for
 //	GET  /order/api/p/{code}/orders/{round}         how it stands, and once it
@@ -63,6 +65,14 @@ var (
 	// leaves room for a dozen behind a shared one.
 	pickupReadByAddr = limit{requests: 300, per: time.Minute}
 
+	// pickupQuoteLimit is how often the venue's code may have a cart priced
+	// (ADR-599), counted apart from the reads so a queue pricing its carts
+	// never spends what tracking orders needs: thirty phones each asking
+	// a dozen times while they choose. pickupQuoteByAddr is one address's
+	// share, as for the reads.
+	pickupQuoteLimit  = limit{requests: 600, per: time.Minute}
+	pickupQuoteByAddr = limit{requests: 120, per: time.Minute}
+
 	// pickupWriteLimit is what the venue's code may change: place an order,
 	// start paying for one.
 	pickupWriteLimit = limit{requests: 120, per: time.Minute}
@@ -104,6 +114,7 @@ func (s *Server) mountPickup(handle func(pattern string, h http.HandlerFunc), ba
 	handle("GET "+base+"p/{code}", s.guestPickupVenue)
 	handle("GET "+base+"p/{code}/menu", s.guestPickupMenu)
 	handle("POST "+base+"p/{code}/orders", s.guestPlacePickup)
+	handle("POST "+base+"p/{code}/quote", countedAsQuote(s.guestQuotePickup))
 	handle("GET "+base+"p/{code}/orders/{round}", s.guestTrackPickup)
 	handle("POST "+base+"p/{code}/orders/{round}/charge", s.guestStartPickupCharge)
 	handle("GET "+base+"p/{code}/charge/{id}", s.guestPickupCharge)
@@ -137,6 +148,9 @@ func (s *Server) pickupVenueFor(w http.ResponseWriter, r *http.Request) (tableco
 	}
 	if info := infoFrom(r.Context()); info != nil {
 		info.venueID = venue.VenueID
+	}
+	if quoting(r) {
+		return venue, s.pickupAllow(w, r, venue.VenueID, "q", pickupQuoteByAddr, pickupQuoteLimit, "Too much is being asked at once. Wait a moment.")
 	}
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return venue, s.pickupAllow(w, r, venue.VenueID, "r", pickupReadByAddr, pickupReadLimit, "Too much is being asked at once. Wait a moment.")

@@ -8,6 +8,13 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 25f4 - Done today, closed and opened again**,
+2026-11-23 (ADR-598, EK-9 mended; Tasks 25f and 25 done). Done today
+(and Coming next's count) opened by a tap lets go of the focus first,
+so closed, Enter is the board's, not the sheet again; opened by a key,
+the focus comes back. A station's Done today reads the day each time
+it opens, as the expo's. Walked by key and tap at 1366, both boards.
+
 **Phase 20 Task 25f3 - A recalled ticket as new**, 2026-11-23
 (ADR-597, EK-9 in part). `ticket.recalled` takes `remake`: the
 kitchen's Recall (the pass's, Done today's, Backspace) clears the

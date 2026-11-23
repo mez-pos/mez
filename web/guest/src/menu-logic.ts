@@ -14,7 +14,7 @@ export const dietFilterWords: Readonly<Record<DietFilter, string>> = {
 };
 
 export interface MenuFilter {
-  /** A category's id, or null for every category. */
+  /** A category's id, or null for every category. Always null while there is a search (EG-1). */
   readonly category: number | null;
   readonly search: string;
   readonly diets: readonly DietFilter[];
@@ -71,6 +71,21 @@ export function offeredDietFilters(menu: Pick<GuestMenuResponse, "items">): Diet
   return (["veg", "vegan", "gluten_free"] as const).filter((diet) => menu.items.some((it) => suits(it, diet)));
 }
 
+/**
+ * A filter with a search typed. A search looks at the whole menu (EG-1): a
+ * guest under Tea and Coolers who types "dosa" is looking for the dosa, not
+ * told the menu has none. So the category is let go while there is one, and
+ * the chips say All; the diets stay, since they are what the guest eats.
+ */
+export function withSearch(filter: MenuFilter, search: string): MenuFilter {
+  return { ...filter, search, category: search.trim() === "" ? filter.category : null };
+}
+
+/** A filter with a category chosen: browsing again, so the search is let go and the field emptied with it. */
+export function withCategory(filter: MenuFilter, category: number | null): MenuFilter {
+  return { ...filter, category, search: "" };
+}
+
 /** A filter with one diet switched on or off. */
 export function toggleDiet(filter: MenuFilter, diet: DietFilter): MenuFilter {
   const diets = filter.diets.includes(diet) ? filter.diets.filter((d) => d !== diet) : [...filter.diets, diet];
@@ -107,6 +122,20 @@ export function notOrderingWords(why: string | undefined): string {
   return why === "settling"
     ? "This table's bill is being settled, so it cannot take another order. Ask a member of staff."
     : "Ordering is closed right now. You can look at the menu, and order from a member of staff.";
+}
+
+/** How often a table that takes no orders asks again, so the landing and the menu open when the venue does. */
+export const NOT_ORDERING_REFRESH_MS = 30_000;
+
+/**
+ * When the table's answer is asked for again by itself: every 30 seconds
+ * while it takes no orders, so a phone that loaded before the venue opened
+ * learns that it has with no reload (EG-4, withdrawn in the audit's second
+ * round for exactly this), and never while it does, when what changes it is
+ * an order refused, which asks again at once, or the phone coming back.
+ */
+export function askAgainIn(ordering: boolean | undefined): number | false {
+  return ordering === false ? NOT_ORDERING_REFRESH_MS : false;
 }
 
 /** "18 dishes", "1 dish". */

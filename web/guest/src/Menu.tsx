@@ -28,6 +28,8 @@ import {
   showsPhotoFrames,
   toggleDiet,
   visibleItems,
+  withCategory,
+  withSearch,
   type MenuFilter,
 } from "./menu-logic";
 
@@ -66,6 +68,12 @@ export function Menu({ table, menu, cart, onViewCart, strip, notOrdering = null,
     setFilter(noFilter);
     setSearchKey((k) => k + 1);
   };
+  // A category chosen is browsing again (EG-1): the search goes, and the field is given a new one, which also
+  // drops a report it had not made yet, so a word typed a moment before cannot take the category back.
+  const choose = (category: number | null) => {
+    setFilter((f) => withCategory(f, category));
+    setSearchKey((k) => k + 1);
+  };
 
   return (
     <div className={cx("mx-auto min-h-dvh w-full max-w-md bg-canvas text-fg", cart.count > 0 ? "pb-28" : "pb-10")}>
@@ -91,27 +99,17 @@ export function Menu({ table, menu, cart, onViewCart, strip, notOrdering = null,
         {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mt-3" />}
         <Notice text={cart.notice} onDismiss={cart.dismissNotice} />
 
-        <SearchField key={searchKey} className="mt-3" label="Search for dishes" onSearch={(search) => setFilter((f) => ({ ...f, search }))} />
+        {/* A search looks at the whole menu, and the chips say All while it does (EG-1). */}
+        <SearchField key={searchKey} className="mt-3" label="Search for dishes" onSearch={(search) => setFilter((f) => withSearch(f, search))} />
 
         {categories.length > 1 && (
           // The rows scroll sideways, which clips up and down too: room for the focus ring, given back below.
           <nav aria-label="Categories" className="-mx-4 mt-1.5 -mb-1.5 flex gap-2 overflow-x-auto px-4 py-1.5 scrollbar-none">
-            <button
-              type="button"
-              aria-pressed={filter.category === null}
-              className={chip(filter.category === null)}
-              onClick={() => setFilter((f) => ({ ...f, category: null }))}
-            >
+            <button type="button" aria-pressed={filter.category === null} className={chip(filter.category === null)} onClick={() => choose(null)}>
               All
             </button>
             {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={filter.category === c.id}
-                className={chip(filter.category === c.id)}
-                onClick={() => setFilter((f) => ({ ...f, category: c.id }))}
-              >
+              <button key={c.id} type="button" aria-pressed={filter.category === c.id} className={chip(filter.category === c.id)} onClick={() => choose(c.id)}>
                 {c.name}
               </button>
             ))}

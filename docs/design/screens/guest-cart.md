@@ -27,14 +27,27 @@ each, how many, and the total.
   beside it "· ₹100.00 each" when there is more than one; and the count with
   − and + at the right.
 - **Add more dishes,** the card's last row, with a plus, back to the menu.
-- **The total,** a card: "Total (3 items)", the figure at the title's size
-  and weight, and "Before tax, which is added on the bill." where the venue
-  adds tax to its prices (the landing's `tax_added`), or "Prices include any
-  taxes." where the prices hold it or the venue charges none (GST-2,
-  ADR-386).
+- **The total,** a card. Where the prices hold the tax or the venue
+  charges none: "Total (3 items)", the figure at the title's size and
+  weight, and "Prices include any taxes." (GST-2, ADR-386). Where the bill
+  adds tax (the landing's `tax_added`), the venue's own rows, as the
+  bill's summary has them (EG-3, ADR-599): "Items (3)", "Discount on the
+  bill" with a minus where the table's bill has one, "Tax", a hairline,
+  and "Total" at the title's size; under it "What this order adds to the
+  table's bill, with tax." (to collect: "What you pay for this order,
+  with tax."). They add up to the paisa. While the venue works it out the
+  tax and the total are dots in rows that do not move, the line under
+  them says "Working out the tax.", and the card is `aria-busy`. Where it
+  cannot be had (no answer, a dish refused), the card is the dishes and
+  "Before tax, which is added on the bill.", as before ADR-599, which
+  never promises less than the bill. A screen reader is told each change
+  with its labels, from a status kept in place under the card ("Tax
+  ₹14.00. Total ₹294.00, with tax.").
 - "Allergies or a special request? Please tell a member of staff."
 - **Why it was not placed,** when it was not, in the danger tint.
-- **Place order · ₹530.00**, the primary button, 58px, full width. While it
+- **Place order · ₹530.00**, the primary button, 58px, full width, with
+  the card's total: where tax is added, the total with it; while the venue
+  is still working it out, no figure, and off. While it
   is being sent it reads "Placing your order" and is off, Clear is hidden,
   and the steppers, **Add more dishes** and Back are shut, dimmed with the
   counts still shown: what is shown is what goes (GST-26, ADR-510). The
@@ -58,6 +71,21 @@ each, how many, and the total.
 - Names and prices are read from the menu each time it is shown, so a
   price that changed while the phone was in a pocket is never shown as it
   was.
+- Where the bill adds tax, the cart's ids and counts are sent to
+  `POST /order/api/t/{code}/quote` (`/p/` to collect) once the cart has
+  been still for 300 ms while it is shown, and the venue answers
+  `dishes`, `discount`, `tax` and `total`: the cart priced on the table's
+  open bill by the projection that will bill it, the figure a round paid
+  first is asked (ADR-225). Nothing is placed; it has a limit of its own,
+  apart from the table's reads and its thirty changes a minute. Never
+  from a cache: the question is the ids, the counts and the menu's sum
+  for them, and a cart that comes back to what it was is asked again. An
+  answer whose dishes are not the phone's own sum, or whose rows do not
+  add up, is not shown: the card says "before tax" and the menu is read
+  again; a refused dish reads the menu again too, and the cart takes it
+  out and says so. A bill on hold or being settled refuses the price as
+  it would the order (`table_not_ordering`): the table is read again and
+  the cart shows its note.
 - Where storage is refused (a private window) the cart lasts as long as
   the page.
 
@@ -90,8 +118,10 @@ added; with other choices it is another.
 
 ## Constraints
 
-- **The figure on Place order is the menu's arithmetic**, as the total is.
-  What the venue will bill is in its answer, on the next screen.
+- **The figure on Place order is the card's**: the venue's total where
+  tax is added, the menu's arithmetic where it is not. The order's screen
+  after it shows the round as the venue took it, the dishes before tax
+  (`KNOWN.md`).
 - What the order took leaves the cart only once the venue has it, and
   nothing else does: a dish added from the menu while it was being placed
   (by the phone's own Back, which the page cannot shut) stays, to be placed
@@ -99,9 +129,9 @@ added; with other choices it is another.
 - Money is integer minor units from the menu to the total, never a float.
 - What is in storage is not trusted: anything that is not a line is left
   out, a count is held to 20 and a cart to 50 lines.
-- The total is the dishes at the menu's prices. The guest's menu carries
-  no tax rates; the bill is the venue's to work out. Whether it adds tax is
-  the venue's `tax_added`, and the total says "before tax" only then.
+- The guest's menu carries no tax rates and the phone works out no tax:
+  the venue does, through its tax profile, and the cart shows its answer
+  (ADR-599). Whether the bill adds tax is the venue's `tax_added`.
 - A notice does not fade. A toast that fades is how someone finds out at
   the counter.
 
@@ -112,12 +142,13 @@ added; with other choices it is another.
 
 **Left out, for 4d and after:**
 - "Your order is secure", the tip, and paying at the table or the counter.
-- CGST and SGST in the summary: the tax is worked out when the order is.
+- CGST and SGST in the summary: the cart's tax is one row, "Tax"; the
+  bill names each.
 - The photo thumbnail on each line, and M11a's chef illustration.
 
 **Changed:**
-- The summary is one figure and a sentence about tax, where the design
-  itemises a bill.
+- Where tax is in the prices the summary is one figure and a sentence
+  about tax, where the design itemises a bill.
 - Clear is asked twice, on the button itself. The design asks nothing.
 - "Place Order" is "Place order": buttons are in sentence case (GST-13).
 - − at one removes the line; the design draws no way to remove a dish.

@@ -10,8 +10,9 @@ import { DietMark } from "../../shared/ui/DietMark";
 import { Qty } from "../../shared/ui/Qty";
 import { AllergyChips } from "./AllergyMark";
 import { BackButton } from "./BackButton";
-import { MAX_QTY, itemsText, tapPlaces, totalNote } from "./cart-logic";
+import { MAX_QTY, itemsText, tapPlaces } from "./cart-logic";
 import { Notice } from "./Notice";
+import { cartSum, placeLabel, sumSpoken, type CartSum, type QuoteState } from "./quote-logic";
 import type { CartApi } from "./use-cart";
 import type { OrderApi } from "./use-order";
 import { NotOrderingNote } from "./Landing";
@@ -28,14 +29,17 @@ interface CartProps {
   collect?: boolean;
   /** The bill adds tax to the menu's prices (the venue's tax_added, ADR-386). */
   taxAdded: boolean;
+  /** The venue's price for the cart where it adds tax (EG-3, ADR-599): the tax and what will be owed. */
+  quote: QuoteState;
   /** The order placed, over the head, sticking with it (GST-4). */
   strip?: ReactNode;
   /** Why the table takes no orders now, or null while it does (GST-16): the cart is kept, and not placed. */
   notOrdering?: string | null;
 }
 
-export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, taxAdded, strip, notOrdering = null }: CartProps) {
+export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, taxAdded, quote, strip, notOrdering = null }: CartProps) {
   const [armed, arm] = useArmed();
+  const sum = cartSum(cart.total, taxAdded, quote, collect ? "pay" : "bill");
   const shownAt = useShownAt(cart.count > 0);
   const place = (e: MouseEvent<HTMLButtonElement>) => {
     // The tap that brought the cart up can be the first of a double tap, and its second lands here
@@ -141,15 +145,11 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               </button>
             </div>
 
-            <section aria-label="Summary" className="mt-4 rounded-card border border-line bg-raised p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-lg font-semibold">
-                  Total <span className="text-sm font-normal text-fg-3">({itemsText(cart.count)})</span>
-                </h2>
-                <p className="text-title font-title">{formatMoney(cart.total)}</p>
-              </div>
-              <p className="mt-1 text-sm text-fg-3">{totalNote(taxAdded, collect ? "pay" : "bill")}</p>
-            </section>
+            <Summary sum={sum} count={cart.count} />
+            {/* Kept in place whichever card is drawn, so each change is read out, with its labels. */}
+            <p role="status" className="sr-only">
+              {sumSpoken(sum)}
+            </p>
 
             <p className="mt-4 text-center text-sm text-fg-3">Allergies or a special request? Please tell a member of staff.</p>
 
@@ -160,13 +160,79 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
               </p>
             )}
             {notOrdering !== null && <NotOrderingNote text={notOrdering} className="mt-4" />}
-            <Button variant="primary" size="charge" className="mt-4 w-full" disabled={order.placing || notOrdering !== null} onClick={place}>
-              {order.placing ? "Placing your order" : `Place order · ${formatMoney(cart.total)}`}
+            {/* Off while the venue prices the cart: a guest places an order at a figure they have seen (ADR-599). */}
+            <Button
+              variant="primary"
+              size="charge"
+              className="mt-4 w-full"
+              disabled={order.placing || notOrdering !== null || sum.kind === "pricing"}
+              onClick={place}
+            >
+              {order.placing ? "Placing your order" : placeLabel(sum)}
             </Button>
           </>
         )}
       </main>
     </div>
+  );
+}
+
+/**
+ * What the cart comes to. Where the bill adds no tax, or the venue's price
+ * could not be had, the dishes and a line saying where tax stands; where it
+ * adds tax, the venue's rows as the bill's summary has them, the dishes, any
+ * discount, the tax and the total, which add up (EG-3, ADR-599). While the
+ * venue works it out the figures it owes are dots, in rows that do not move.
+ */
+function Summary({ sum, count }: { sum: CartSum; count: number }) {
+  if (sum.kind === "dishes") {
+    return (
+      <section aria-label="Summary" className="mt-4 rounded-card border border-line bg-raised p-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-lg font-semibold">
+            Total <span className="text-sm font-normal text-fg-3">({itemsText(count)})</span>
+          </h2>
+          <p className="text-title font-title">{formatMoney(sum.total)}</p>
+        </div>
+        <p className="mt-1 text-sm text-fg-3">{sum.note}</p>
+      </section>
+    );
+  }
+  const priced = sum.kind === "priced" ? sum : null;
+  return (
+    <section aria-label="Summary" aria-busy={priced === null} className="mt-4 rounded-card border border-line bg-raised p-4">
+      <dl>
+        <div className="flex items-baseline justify-between gap-3 py-1 text-base">
+          <dt>Items ({count})</dt>
+          <dd>{formatMoney(sum.dishes)}</dd>
+        </div>
+        {priced?.discount && (
+          <div className="flex items-baseline justify-between gap-3 py-1 text-base">
+            <dt>Discount on the bill</dt>
+            <dd>−{formatMoney(priced.discount)}</dd>
+          </div>
+        )}
+        <div className="flex items-baseline justify-between gap-3 py-1 text-base">
+          <dt>Tax</dt>
+          <dd>{priced ? formatMoney(priced.tax) : <Pending />}</dd>
+        </div>
+        <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-3">
+          <dt className="text-lg font-semibold">Total</dt>
+          <dd className="text-title font-title">{priced ? formatMoney(priced.total) : <Pending />}</dd>
+        </div>
+      </dl>
+      <p className="mt-1 text-sm text-fg-3">{priced ? priced.note : "Working out the tax."}</p>
+    </section>
+  );
+}
+
+/** A figure on its way: dots for the eye, words for a screen reader. */
+function Pending() {
+  return (
+    <>
+      <span aria-hidden="true">…</span>
+      <span className="sr-only">Working it out</span>
+    </>
   );
 }
 

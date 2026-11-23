@@ -63,22 +63,24 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 25f4 - Done today, closed and opened again**,
-2026-11-23 (ADR-598, EK-9 mended; Tasks 25f and 25 done). Done today
-(and Coming next's count) opened by a tap lets go of the focus first,
-so closed, Enter is the board's, not the sheet again; opened by a key,
-the focus comes back. A station's Done today reads the day each time
-it opens, as the expo's. Walked by key and tap at 1366, both boards.
-Before it, **Task 25f3**, a recalled ticket made again (ADR-597), now in
-`HISTORY.md`.
+**Phase 20 Task 26 - The guest: search, the cart's total, a stale
+"closed"**, 2026-11-23 (ADR-599, EG-1 and EG-3 mended, EG-4 walked).
+Where the bill adds tax the cart asks the venue to price it
+(`POST .../quote`, `order.RiseOf` on the table's open bill, a limit of
+its own, asked once the cart is still) and shows Items, a discount on the bill, Tax and Total, Place
+order with the total; a search looks at the whole menu; the closed
+table's 30 s re-ask is a tested `askAgainIn`. Walked in a lab: the
+cart's figures were the bill's to the paisa, a discounted bill's too.
+Left (`KNOWN.md`): the order's screen after placing says the dishes
+before tax. Before it, **Task 25f4**, Done today's focus (ADR-598), now
+in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 26 - The guest: search, the cart's total, a stale
-"closed" (EG-1, EG-3, EG-4)**: search looks at the whole menu or says
-"in this category"; the cart shows tax and what will be owed when tax
-is added on top; the menu learns that ordering has opened without a
-reload. Inside the 60 KB budget. **Two tasks
+**Phase 20 Task 27 - A note from the guest (EG-2)**: a short note on a
+dish (and the order), to the kitchen ticket as a typed note goes; its
+length and characters limited, inside the 60 KB budget (56.5 KB now).
+**Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note

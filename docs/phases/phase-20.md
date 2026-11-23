@@ -890,11 +890,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### The guest
 
-- [ ] **Task 26 - Search, the cart's total, a stale "closed" (EG-1, EG-3,
+- [x] **Task 26 - Search, the cart's total, a stale "closed" (EG-1, EG-3,
   EG-4).** Search looks at the whole menu or says "in this category"; the
   cart shows tax and what will be owed when tax is added on top; the menu
   learns that ordering has opened without a reload. Inside the 60 KB
   budget.
+      Done 2026-11-23 (ADR-599): `POST .../quote` prices the cart on the
+      table's open bill by `order.RiseOf` (`Adding` is its total), with a
+      limit of its own, once the cart is still; the cart shows Items, a discount on the bill, Tax and
+      Total, and Place order the total. A search lets the category go.
+      EG-4's 30 s re-ask is `askAgainIn`, walked. In a lab at 390 and 360:
+      the closed T4 opened by itself 30 s after loading; "dosa" under Tea
+      and Coolers found Masala Dosa; carts of ₹294.00 and ₹63.00 were the
+      bill's ₹294.00 and ₹357.00; with 10% off the bill a cart said
+      ₹103.94 (Tax ₹4.94) and the bill rose by ₹103.94; three quick taps
+      were one quote; a bill put on hold under a cart showed its note.
+      56.5 KB of 60.
 - [ ] **Task 27 - A note from the guest (EG-2).** A short note on a dish
   (and the order), to the kitchen ticket as a typed note goes. Length and
   characters limited; the budget holds.

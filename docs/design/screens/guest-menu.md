@@ -24,7 +24,9 @@ One column, at most a phone and a half wide.
   and no dish has **+ Add**; a dish still opens, to read, its Add replaced
   by the same words. The menu opens by itself when the table's answer,
   read again every 30 seconds, says it orders.
-- **Search,** "Search for dishes".
+- **Search,** "Search for dishes". It looks at the whole menu, whatever
+  category was chosen (EG-1, ADR-599): while there is a search the
+  category is let go and **All** is the chosen chip.
 - **Categories,** a row of the kit's toggles (`pillClass`, 48px, the
   button's 10px corners) that scrolls sideways: **All**, then each
   category that has a dish in it. The chosen one is filled in ink. Left
@@ -79,9 +81,9 @@ One column, at most a phone and a half wide.
 
 | Action | Does | Then |
 |---|---|---|
-| A category | Narrows to it | The title is its name |
+| A category | Narrows to it, and empties the search: browsing again | The title is its name |
 | A diet | Switches it on or off | Dishes that are all of the chosen ones |
-| Typing in search | Narrows, 200 ms after the last key | Every word must be in the name or the description, in any order |
+| Typing in search | Searches the whole menu, 200 ms after the last key; the category goes back to All | Every word must be in the name or the description, in any order; the diets on still narrow |
 | Show everything | Clears the search, the category and the diets | The whole menu |
 | A card, above its button | Opens the dish | `guest-item.md` |
 | + Add, on a dish with no choices | Adds one to the cart | The cart's bar counts it, and the card says "1 in cart" |

@@ -358,7 +358,7 @@ func generate() (*ts.Generator, error) {
 		// A screen that failed to draw (ADR-402).
 		clientErrorRequest{},
 		// The guest's API.
-		guestTableResponse{}, guestPickupResponse{}, guestMenuResponse{}, guestOrderRequest{}, guestRoundResponse{}, guestBillResponse{}, guestPaidResponse{}, guestChargeResponse{}, guestShareRequest{}, guestReceiptResponse{}, resolveChargeRequest{}, tableCodesResponse{}, tableCodeQRResponse{}, tableCodeSheetResponse{}, pickupCodeQRResponse{},
+		guestTableResponse{}, guestPickupResponse{}, guestMenuResponse{}, guestOrderRequest{}, guestQuoteResponse{}, guestRoundResponse{}, guestBillResponse{}, guestPaidResponse{}, guestChargeResponse{}, guestShareRequest{}, guestReceiptResponse{}, resolveChargeRequest{}, tableCodesResponse{}, tableCodeQRResponse{}, tableCodeSheetResponse{}, pickupCodeQRResponse{},
 		paymentSettingsRequest{}, paymentSettingsResponse{},
 		tillSettingsRequest{}, tillSettingsResponse{},
 		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{}, backupRiskResponse{}, backupPlace{}, backupPlacesResponse{},

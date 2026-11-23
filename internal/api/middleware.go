@@ -39,6 +39,7 @@ const (
 	deviceKey
 	staffKey
 	infoKey
+	quotingKey
 )
 
 // requestInfo is what the layers below the access log learn about a request

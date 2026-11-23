@@ -1162,6 +1162,13 @@ export interface GuestOrderLineRequest {
   qty: number;
 }
 
+export interface GuestQuoteResponse {
+  dishes: Money;
+  discount: Money;
+  tax: Money;
+  total: Money;
+}
+
 export interface GuestRoundResponse {
   id: string;
   status: GuestRoundStatus;

@@ -65,6 +65,14 @@ var (
 	// minute, and this is three times that.
 	guestReadLimit = limit{requests: 600, per: time.Minute}
 
+	// guestQuoteLimit is how often one table's code may have a cart priced
+	// (ADR-599): a phone asks once its cart has been still for a moment,
+	// so a table of eight changing carts is well under it. Counted apart
+	// from the reads, so a cart being tapped never spends what tracking
+	// an order and reading the bill need, and from the changes, which it
+	// is not.
+	guestQuoteLimit = limit{requests: 240, per: time.Minute}
+
 	// guestWriteLimit is what one table's code may change: start a
 	// payment, give one up, say "I have paid", place an order. A table
 	// paying in eight shares with a few second thoughts is under it.
@@ -113,6 +121,7 @@ func (s *Server) mountGuests(mux *http.ServeMux) {
 	}
 	if s.guestOrders != nil {
 		handle("POST "+base+"t/{code}/orders", s.guestPlaceOrder)
+		handle("POST "+base+"t/{code}/quote", countedAsQuote(s.guestQuote))
 		handle("GET "+base+"t/{code}/orders/{round}", s.guestTrackOrder)
 		handle("GET "+base+"t/{code}/bill", s.guestBill)
 		handle("GET "+base+"t/{code}/receipts/{bill}", s.guestReceipt)
@@ -237,6 +246,12 @@ func (s *Server) guestTableFor(w http.ResponseWriter, r *http.Request) (tablecod
 	}
 	// Counted by the table and not by its code: a renewed code is the same
 	// table, and starts no new count.
+	if quoting(r) {
+		if !s.guestAllow(w, table, "q", guestQuoteLimit, "This table is asking too often. Wait a moment.") {
+			return tablecodes.Table{}, false
+		}
+		return table, true
+	}
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		if !s.guestAllow(w, table, "r", guestReadLimit, "This table is asking too often. Wait a moment.") {
 			return tablecodes.Table{}, false
@@ -247,6 +262,21 @@ func (s *Server) guestTableFor(w http.ResponseWriter, r *http.Request) (tablecod
 		return tablecodes.Table{}, false
 	}
 	return table, true
+}
+
+// countedAsQuote marks pricing a cart (guestQuote, ADR-599) for the guest
+// limits: a POST for its body that changes nothing, counted against its own
+// limit and not the one held close for what a code can change.
+func countedAsQuote(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		h(w, r.WithContext(context.WithValue(r.Context(), quotingKey, true)))
+	}
+}
+
+// quoting is whether a request is a route marked countedAsQuote.
+func quoting(r *http.Request) bool {
+	q, _ := r.Context().Value(quotingKey).(bool)
+	return q
 }
 
 // guestAllow counts one thing done by a table's code against a limit, and

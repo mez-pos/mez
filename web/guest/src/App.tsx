@@ -19,6 +19,7 @@ import { useCart } from "./use-cart";
 import { hasStartedCharge, hasStartedRoundCharge } from "./use-charge";
 import { enterCollect, useGuestMenu, useTable } from "./use-guest";
 import { useOrder } from "./use-order";
+import { useCartQuote } from "./use-quote";
 import { showReceipt, shownReceipt } from "./use-receipt";
 import { isLost, putsBack, stripOpensAt } from "./visit-logic";
 
@@ -43,6 +44,8 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
   const menu = useGuestMenu(code, table.data !== undefined);
   const cart = useCart(code, menu.data);
   const order = useOrder(code, cart);
+  // The venue's price for the cart, tax and all, while the cart is shown and only where the bill adds tax (EG-3).
+  const quote = useCartQuote(code, cart, view === "cart" && table.data?.venue.tax_added === true);
   // Back from a payment gateway's page, the address is the table's alone:
   // a guest who went to pay comes back to what they were paying for, the
   // order or the bill, and not the landing.
@@ -141,6 +144,7 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
           onBill={onBill}
           collect={collect}
           taxAdded={table.data.venue.tax_added}
+          quote={quote}
           notOrdering={notOrdering}
         />
       </>

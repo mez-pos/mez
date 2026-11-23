@@ -12,11 +12,13 @@ import type {
   GuestOrderRequest,
   GuestPaidResponse,
   GuestPickupResponse,
+  GuestQuoteResponse,
   GuestReceiptResponse,
   GuestRoundResponse,
   GuestShareRequest,
   GuestTableResponse,
 } from "../../shared/api-types";
+import { askAgainIn } from "./menu-logic";
 import { recoveryOf, needsSession, SESSION_HEADER, sessionOf, sessionStorageKey, tableCodeOfPath } from "./session-logic";
 import { newPhoneName, PHONE_STORAGE_KEY, phoneNameOf } from "./split-logic";
 
@@ -138,6 +140,16 @@ export function sendOrder(code: string, request: GuestOrderRequest, key: string)
 }
 
 /**
+ * The venue's price for a cart, as placing it would price it (EG-3,
+ * ADR-599): the tax its bill adds and what will be owed. It places nothing
+ * and needs no session: what is on the table's bill is not in the answer,
+ * only what this cart would add to it.
+ */
+export function quoteCart(code: string, request: GuestOrderRequest, signal: AbortSignal): Promise<GuestQuoteResponse> {
+  return api.post<GuestQuoteResponse>(`${base(code)}/quote`, request, { signal });
+}
+
+/**
  * How an order placed at this table stands, and once sent how far the
  * kitchen has come (ADR-238). Accepted with no session of the phone's own,
  * it hands one over (ADR-262), which is kept.
@@ -171,9 +183,6 @@ export interface Where extends GuestTableResponse {
   readonly ordering: boolean;
 }
 
-/** How often a table that takes no orders asks again, so the menu opens when the venue does. */
-export const NOT_ORDERING_REFRESH_MS = 30_000;
-
 /** The table's answer: read again when an order is refused because the table takes none now. */
 export function tableKey(code: string): readonly string[] {
   return ["guest", "table", code];
@@ -195,7 +204,7 @@ export function useTable(code: string): UseQueryResult<Where> {
     },
     // Closed, asked again now and then: the landing and the menu open by themselves when the venue does.
     // And asked again when the phone comes back, so a venue that closed meanwhile is told (GST-16).
-    refetchInterval: (query) => (query.state.data?.ordering === false ? NOT_ORDERING_REFRESH_MS : false),
+    refetchInterval: (query) => askAgainIn(query.state.data?.ordering),
     refetchOnWindowFocus: true,
     // Read again each time, not held as fresh for the app's 30 seconds: it is small, and it is what says the venue closed.
     staleTime: 0,

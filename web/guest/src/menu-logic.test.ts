@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../shared/api";
 import type { GuestItemResponse, GuestMenuResponse } from "../../shared/api-types";
 import {
+  NOT_ORDERING_REFRESH_MS,
+  askAgainIn,
   categoriesWithItems,
   countText,
   headingFor,
@@ -13,6 +15,8 @@ import {
   showsPhotoFrames,
   toggleDiet,
   visibleItems,
+  withCategory,
+  withSearch,
 } from "./menu-logic";
 
 const item = (id: number, name: string, patch: Partial<GuestItemResponse> = {}): GuestItemResponse => ({
@@ -90,6 +94,31 @@ describe("visibleItems", () => {
   });
 });
 
+describe("a search and a category (EG-1)", () => {
+  it("searches the whole menu from inside a category", () => {
+    const underCoffee = { ...noFilter, category: 1 };
+    const searching = withSearch(underCoffee, "dosa");
+    expect(searching).toEqual({ category: null, search: "dosa", diets: [] });
+    expect(names(visibleItems(menu, searching))).toEqual(["Masala dosa"]);
+  });
+
+  it("keeps the diets on through a search", () => {
+    expect(withSearch({ category: 2, search: "", diets: ["vegan"] }, "dosa")).toEqual({ category: null, search: "dosa", diets: ["vegan"] });
+  });
+
+  it("leaves the category alone for a search of nothing", () => {
+    expect(withSearch({ ...noFilter, category: 2 }, "")).toEqual({ ...noFilter, category: 2 });
+    expect(withSearch({ ...noFilter, category: 2 }, "   ").category).toBe(2);
+    expect(withSearch({ ...noFilter, category: 2 }, "  dosa ").category).toBeNull();
+  });
+
+  it("lets the search go when a category is chosen, so the two never narrow together", () => {
+    const searching = withSearch(noFilter, "dosa");
+    expect(withCategory(searching, 1)).toEqual({ category: 1, search: "", diets: [] });
+    expect(withCategory({ category: 1, search: "", diets: ["veg"] }, null)).toEqual({ category: null, search: "", diets: ["veg"] });
+  });
+});
+
 describe("what is offered", () => {
   it("offers only the categories with a dish in them", () => {
     expect(categoriesWithItems(menu).map((c) => c.name)).toEqual(["Coffee", "Plates"]);
@@ -127,6 +156,13 @@ describe("the words over the dishes", () => {
     expect(notOrderingWords("closed")).toContain("look at the menu");
     expect(notOrderingWords("settling")).toContain("bill is being settled");
     expect(notOrderingWords(undefined)).toBe(notOrderingWords("closed"));
+  });
+
+  it("asks the table again by itself only while it takes no orders, so the menu opens when the venue does (EG-4)", () => {
+    expect(askAgainIn(false)).toBe(NOT_ORDERING_REFRESH_MS);
+    expect(NOT_ORDERING_REFRESH_MS).toBe(30_000);
+    expect(askAgainIn(true)).toBe(false);
+    expect(askAgainIn(undefined)).toBe(false);
   });
 
   it("counts dishes in words", () => {
