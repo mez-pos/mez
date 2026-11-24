@@ -55,7 +55,7 @@ func TestRunTestPrint(t *testing.T) {
 		if err := runTestPrint([]string{"--test-print", "10.0.0.5", "-paper", "58", "-drawer"}, &out, at, rec.send); err != nil {
 			t.Fatal(err)
 		}
-		want, _ := escpos.TestPage(escpos.Paper58, at, buildInfo().Version, true)
+		want, _ := escpos.TestPage(escpos.Paper58, at, buildInfo().Version, escpos.DrawerKicked)
 		if rec.addr != "10.0.0.5" || !bytes.Equal(rec.data, want) {
 			t.Errorf("sent %d bytes to %q, want the 58mm page with the drawer", len(rec.data), rec.addr)
 		}
@@ -70,7 +70,7 @@ func TestRunTestPrint(t *testing.T) {
 		if err := runTestPrint([]string{"--test-print", "10.0.0.5", "-columns", "42"}, &out, at, rec.send); err != nil {
 			t.Fatal(err)
 		}
-		want, _ := escpos.TestPage(escpos.Paper80x42, at, buildInfo().Version, false)
+		want, _ := escpos.TestPage(escpos.Paper80x42, at, buildInfo().Version, escpos.DrawerOnFlag)
 		if !bytes.Equal(rec.data, want) || !strings.Contains(out.String(), "42 columns") {
 			t.Errorf("sent %d bytes, told %q: want the 42-column page", len(rec.data), out.String())
 		}
@@ -83,7 +83,7 @@ func TestRunTestPrint(t *testing.T) {
 			t.Fatal(err)
 		}
 		saved, err := os.ReadFile(path)
-		want, _ := escpos.TestPage(escpos.Paper80, at, buildInfo().Version, false)
+		want, _ := escpos.TestPage(escpos.Paper80, at, buildInfo().Version, escpos.DrawerOnFlag)
 		if err != nil || !bytes.Equal(saved, want) || rec.data != nil {
 			t.Errorf("saved %d bytes (%v), sent %d", len(saved), err, len(rec.data))
 		}

@@ -185,7 +185,7 @@ read: nothing changed here reaches the venue, and nothing is printed.
 %s
 Ctrl-C stops it and removes the copy.
 
-`, m.Venue().Name, localTime(m.AsOf()), addr, web.MountBackoffice, code, codeEnds.Local().Format("15:04"), known, stateDir, following)
+`, m.Venue().Name, localTime(m.AsOf()), addr, web.MountBackoffice, code, codeEnds.Local().Format(clockLayout), known, stateDir, following)
 
 	// Following stops before the copies are closed: it is what makes them.
 	followed := make(chan struct{})

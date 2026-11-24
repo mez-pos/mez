@@ -3,7 +3,6 @@ import type { LineResponse, OrderResponse, TenderResponse } from "../../../share
 import { unkeyed } from "../../../shared/ui/numpad-keys";
 import {
   anythingLeft,
-  closedText,
   commandIdentity,
   fullSelection,
   giveBackFrom,
@@ -112,9 +111,6 @@ describe("words", () => {
   it("says where and when", () => {
     expect(whereOf({ table_id: 4 })).toBe("Table 4");
     expect(whereOf({})).toBe("Counter");
-    const now = new Date(2026, 8, 25, 18, 0);
-    expect(closedText(new Date(2026, 8, 25, 13, 5).toISOString(), now)).toBe("13:05");
-    expect(closedText(new Date(2026, 8, 24, 21, 30).toISOString(), now)).toBe("24/09 21:30");
   });
 
   it("says a refund's reason as the till offered it", () => {

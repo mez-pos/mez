@@ -309,7 +309,7 @@ func localTime(at time.Time) string {
 	if at.IsZero() {
 		return "at a time not known"
 	}
-	return at.Local().Format("2 Jan 2006 15:04")
+	return at.Local().Format(dateTimeLayout)
 }
 
 // summarise opens the restored database the way the server will, brings

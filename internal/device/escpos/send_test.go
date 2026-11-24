@@ -30,7 +30,7 @@ func TestSend(t *testing.T) {
 		got <- data
 	}()
 
-	want, _ := TestPage(Paper80, time.Now(), "", false)
+	want, _ := TestPage(Paper80, time.Now(), "", DrawerOnFlag)
 	if err := Send(context.Background(), ln.Addr().String(), want); err != nil {
 		t.Fatalf("Send: %v", err)
 	}

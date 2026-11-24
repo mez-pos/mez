@@ -9,6 +9,7 @@
 // what the screen under it is showing.
 
 import type { ApiClient } from "./api";
+import { venueWhen } from "./venue-clock";
 
 /** internal/api's HeaderMirror: RFC 3339, UTC, or empty when the copy cannot say how old it is. */
 export const headerMirror = "X-Mez-Mirror";
@@ -90,30 +91,13 @@ export function venueOffline(mark: MirrorMark): boolean {
 }
 
 /**
- * What the bar says: "Mirror, as of 23:10", in the venue's zone, with the day
- * when it is not today there: "Mirror, as of 11 Oct, 23:10".
+ * What the bar says: "Mirror, as of 11:10 PM", in the venue's zone, with the
+ * day when it is not today there: "Mirror, as of 11 Oct, 11:10 PM". A zone
+ * the browser does not know is read as the device's own clock.
  */
 export function mirrorText(mark: MirrorMark, now: number, timezone: string | null): string {
   if (mark.asOf === null) return "Mirror";
-  const at = stamp(mark.asOf, timezone);
-  const today = stamp(now, timezone);
-  return at.day === today.day ? `Mirror, as of ${at.time}` : `Mirror, as of ${at.day}, ${at.time}`;
-}
-
-function stamp(ms: number, timezone: string | null): { day: string; time: string } {
-  const parts = partsOf(new Date(ms), timezone);
-  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
-  return { day: `${get("day")} ${get("month")}`, time: `${get("hour")}:${get("minute")}` };
-}
-
-function partsOf(at: Date, timezone: string | null): Intl.DateTimeFormatPart[] {
-  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
-  try {
-    return new Intl.DateTimeFormat("en-GB", timezone ? { ...options, timeZone: timezone } : options).formatToParts(at);
-  } catch {
-    // A zone this browser does not know: the device's own clock is better than none.
-    return new Intl.DateTimeFormat("en-GB", options).formatToParts(at);
-  }
+  return `Mirror, as of ${venueWhen(new Date(mark.asOf), new Date(now), timezone)}`;
 }
 
 /**

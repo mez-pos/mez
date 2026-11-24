@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/db"
@@ -89,6 +90,26 @@ func TestPairCanBeRunAgain(t *testing.T) {
 	second := field(t, runPairIn(t, "-data-dir", dir), "Pairing code")
 	if first == second {
 		t.Errorf("two runs made the same code %s", first)
+	}
+}
+
+// TestExpiryIsWrittenAsEveryScreenWritesATime (ES-4, ADR-617): the code
+// the back office says "runs out at 5:15 PM" was "expires 17:15 IST" here.
+func TestExpiryIsWrittenAsEveryScreenWritesATime(t *testing.T) {
+	kolkata, err := time.LoadLocation("Asia/Kolkata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for at, want := range map[time.Time]string{
+		time.Date(2026, 11, 24, 11, 45, 0, 0, time.UTC): "5:15 PM IST",
+		time.Date(2026, 11, 24, 18, 35, 0, 0, time.UTC): "12:05 AM IST",
+	} {
+		if got := expiryIn(auth.PairingCode{ExpiresAt: at}, kolkata); got != want {
+			t.Errorf("expiryIn(%v) = %q, want %q", at, got, want)
+		}
+	}
+	if got := localTime(time.Date(2026, 11, 24, 9, 5, 0, 0, time.Local)); got != "24 Nov 2026, 9:05 AM" {
+		t.Errorf("localTime = %q", got)
 	}
 }
 

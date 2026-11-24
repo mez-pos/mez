@@ -36,10 +36,14 @@ describe("registrationText", () => {
 });
 
 describe("issuedAtText", () => {
-  it("renders in the venue's time zone", () => {
-    expect(issuedAtText("2026-09-18T04:30:00Z", "Asia/Kolkata", "en-GB")).toBe("18/09/2026, 10:00");
+  // The slip is a picture of the receipt, so it says what the paper prints
+  // (escpos dateLayout, "02/01/2006 15:04"), whatever the browser's locale
+  // (ES-4, ADR-617): the 24-hour clock, as every printed slip has it.
+  it("renders in the venue's time zone, as the receipt prints it", () => {
+    expect(issuedAtText("2026-09-18T04:30:00Z", "Asia/Kolkata")).toBe("18/09/2026 10:00");
+    expect(issuedAtText("2026-09-18T18:40:00Z", "Asia/Kolkata")).toBe("19/09/2026 00:10");
   });
   it("falls back to the device's zone for a zone it does not know", () => {
-    expect(issuedAtText("2026-09-18T04:30:00Z", "Mars/Olympus", "en-GB")).toMatch(/^18\/09\/2026, \d\d:\d\d$/);
+    expect(issuedAtText("2026-09-18T04:30:00Z", "Mars/Olympus")).toMatch(/^1[78]\/09\/2026 \d\d:\d\d$/);
   });
 });

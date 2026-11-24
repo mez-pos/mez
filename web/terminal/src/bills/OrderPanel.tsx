@@ -123,7 +123,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           <div className="min-w-0">
             <h2 className="wrap-break-word font-title tracking-title text-xl 2xl:text-total">{invoice?.invoice_no ?? ticketName(order, timezone)}</h2>
             <p className="mt-1 text-sm text-fg-muted">
-              {whereText(order, names, pickupCode)} · {timeText(order.closed_at ?? order.opened_at, new Date())}
+              {whereText(order, names, pickupCode)} · {timeText(order.closed_at ?? order.opened_at, new Date(), timezone)}
             </p>
           </div>
           <StatusChip status={{ kind: "day", status: statusOf(order) }} className="shrink-0" />

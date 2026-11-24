@@ -6,10 +6,32 @@ import (
 	"time"
 )
 
+// TestDrawer is what a test page does with the cash drawer, and says of it,
+// by who asked for the page (ES-3).
+type TestDrawer int
+
+const (
+	// DrawerLeftShut is a test page from the back office or the setup
+	// wizard: it leaves the drawer shut and says when it opens. An owner in
+	// a browser was told to "add -drawer", a flag they have no way to pass.
+	DrawerLeftShut TestDrawer = iota
+	// DrawerOnFlag is `mez --test-print` without -drawer: the flag is the
+	// way to open it, and the person has a terminal to type it in.
+	DrawerOnFlag
+	// DrawerKicked is `mez --test-print -drawer`: the page opens it.
+	DrawerKicked
+)
+
+// testBarcode is the sample barcode: a first invoice's number as a new
+// venue's numbering writes it (series INV, "{prefix}/{fy:short}/{seq:06d}"),
+// which is what a receipt prints at its foot. It was "NF/...", the prefix of
+// the product mez was before (ES-3).
+const testBarcode = "INV/26-27/000001"
+
 // TestPage is what `mez --test-print` prints: everything a receipt
 // uses, so an owner can see before service that their printer does all of
 // it. A line that comes out wrong names the command that failed.
-func TestPage(p Paper, at time.Time, version string, kick bool) ([]byte, error) {
+func TestPage(p Paper, at time.Time, version string, drawer TestDrawer) ([]byte, error) {
 	w := p.Columns
 	b := New().Align(Center).Bold(true).Size(2, 2).Line("MEZ").Size(1, 1).Line("Printer test").Bold(false)
 	b.Line(at.Format("02/01/2006 15:04:05"))
@@ -53,19 +75,22 @@ func TestPage(p Paper, at time.Time, version string, kick bool) ([]byte, error) 
 	}
 
 	b.Line(rule('-', w))
-	para(b, "Barcode (Code 128): should scan as NF/26-27/000001", w)
-	b.Align(Center).Barcode("NF/26-27/000001", 60).Align(Left)
+	para(b, "Barcode (Code 128): should scan as "+testBarcode, w)
+	b.Align(Center).Barcode(testBarcode, 60).Align(Left)
 
 	b.Line(rule('-', w))
 	para(b, "QR code: should read the words "+testQR, w)
 	b.Align(Center).QR(testQR, 6, QRMedium).Feed(1).Align(Left)
 
 	b.Line(rule('-', w))
-	if kick {
+	switch drawer {
+	case DrawerKicked:
 		para(b, "Cash drawer: kicked. It should be open.", w)
 		b.KickDrawer(DrawerPin2, 2)
-	} else {
+	case DrawerOnFlag:
 		para(b, "Cash drawer: not kicked (add -drawer).", w)
+	default:
+		para(b, "Cash drawer: a test page leaves it shut. It opens when a sale is paid in cash.", w)
 	}
 	para(b, "Cut: this slip should be cut below.", w)
 	b.Feed(3)

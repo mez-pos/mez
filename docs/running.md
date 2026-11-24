@@ -69,7 +69,7 @@ that works for ten minutes:
   Venue       ven_7K3M9QX2
   Owner       stf_A1B2C3D4
   Owner PIN   418362   (drawn now: write it down, then change it in the back office)
-  Pairing code 6QG8-3BA9   (expires 09:44)
+  Pairing code 6QG8-3BA9   (expires 9:44 AM IST)
 ```
 
 Write the PIN down: it is shown here and never again. To choose one instead,
@@ -429,10 +429,14 @@ yours differs. The printer should print one slip with:
   is the default.
 - left, centre and right text, bold, underline, and large text
 - a barcode and a QR code. Scan both with a phone: the barcode reads
-  `NF/26-27/000001`, and the QR code reads `mez printer test OK`.
+  `INV/26-27/000001`, a first invoice's number as a receipt prints it, and
+  the QR code reads `mez printer test OK`.
 - a cut at the end
 
-Add `-drawer` to open the cash drawer plugged into the printer as well. If
+Add `-drawer` to open the cash drawer plugged into the printer as well. The
+test page sent from the back office's **Printers** page (or the setup
+wizard) leaves the drawer shut and says so: it opens when a sale is paid in
+cash. If
 nothing prints, the command tells you it could not connect: check that the
 printer is on, on the same network as this computer, and at that address.
 

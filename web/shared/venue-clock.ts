@@ -101,6 +101,24 @@ export function venueTime(at: string | Date, timezone: string | null): string {
   return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
 }
 
+/** An hour of the clock as a chart or a table labels it, on the twelve-hour clock: "1 PM", "12 AM". */
+export function clockHour(hour: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/**
+ * When something happened, as a list beside now says it: the time alone on
+ * the venue's day, "10:24 AM", and the day as well before it, "4 Oct, 9:05 PM".
+ * The day is the venue's, not the device's. Empty for what is not a time.
+ */
+export function venueWhen(at: string | Date, now: Date, timezone: string | null): string {
+  const day = venueDay(at, timezone);
+  if (!day) return "";
+  const time = venueTime(at, timezone);
+  return day === venueDay(now, timezone) ? time : `${dayShort(day)}, ${time}`;
+}
+
 /** The hour on the wall at the venue at an instant, 0 to 23; null for what is not a time. */
 export function venueHour(at: string | Date, timezone: string | null): number | null {
   const wall = wallClock(toDate(at), timezone);

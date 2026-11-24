@@ -39,6 +39,7 @@ import {
   type OrdersTab,
 } from "./orders-logic";
 import { useDayOrders, usePastBills } from "./use-bills";
+import { useVenueClock } from "../../../shared/use-venue";
 
 interface OrdersScreenProps {
   /** The order in the panel, from the path. */
@@ -66,6 +67,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
   // Bills from before today are found by their number alone.
   const past = usePastBills(query, query !== "");
   const now = new Date();
+  const { timezone } = useVenueClock();
   const queue = usePrintJobs();
   const [printOpen, setPrintOpen] = useState(false);
   const unprinted = trouble(queue.jobs);
@@ -161,7 +163,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                     key={o.id}
                     selected={o.id === selectedId}
                     number={orderNumber(o)}
-                    time={timeText(o.opened_at, now)}
+                    time={timeText(o.opened_at, now, timezone)}
                     table={tableText(o.table_id, names, o.pickup_code)}
                     type={o.pickup_code ? "To collect" : serviceLabels[o.service]}
                     items={itemsText(o.items)}
@@ -184,7 +186,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                         selected={b.id === selectedId}
                         // Another day's: its invoice, as daily numbers repeat day to day (ADR-431).
                         number={b.invoice_no || "–"}
-                        time={timeText(b.closed_at, now)}
+                        time={timeText(b.closed_at, now, timezone)}
                         table={tableText(b.table_id, names)}
                         type=""
                         items=""

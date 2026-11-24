@@ -93,14 +93,6 @@ export function whereOf(b: Pick<PastBillResponse, "table_id">): string {
   return b.table_id ? `Table ${b.table_id}` : "Counter";
 }
 
-/** When it closed, in the device's zone: "13:05" today, else "25/09 13:05". */
-export function closedText(iso: string, now: Date): string {
-  const at = new Date(iso);
-  const hm = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  if (at.toDateString() === now.toDateString()) return hm;
-  return `${at.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit" })} ${hm}`;
-}
-
 /** The fields that carry a manager's approval: who gave it and their PIN. */
 const approvalFields: ReadonlySet<string> = new Set(["authorised_by", "pin"]);
 

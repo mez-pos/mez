@@ -124,7 +124,7 @@ export const rulesProblemOf = (err: unknown): Problem<RulesField> => problemWith
 /** What can be refused without asking the server, in the order the form reads. */
 export function rulesProblem(f: RulesForm, perMajor: number): Problem<RulesField> | null {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.dayStart.trim())) {
-    return { field: "day_start", message: "Choose when the trading day starts, like 04:00." };
+    return { field: "day_start", message: "Choose when the trading day starts, like 4:00 AM." };
   }
   const hours = hoursProblem(f.hours);
   if (hours) return { field: "opening_hours", message: hours };

@@ -5,6 +5,7 @@
 import { PrinterIcon } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "../../../shared/ui";
+import { useVenueClock } from "../../../shared/use-venue";
 import { timeText } from "./orders-logic";
 import type { TicketChoice } from "./ticket-logic";
 import { cx } from "../../../shared/ui/cx";
@@ -23,6 +24,7 @@ export function ReprintTicketSheet({ choices, reprint, onPrinted, onClose }: Rep
   const [busy, setBusy] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const now = new Date();
+  const { timezone } = useVenueClock();
   const pick = (choice: TicketChoice) => {
     setBusy(choice.seq);
     setProblem(null);
@@ -54,7 +56,7 @@ export function ReprintTicketSheet({ choices, reprint, onPrinted, onClose }: Rep
               >
                 <span className="min-w-0">
                   <span className="block font-semibold">
-                    {c.station} · {timeText(c.at, now)}
+                    {c.station} · {timeText(c.at, now, timezone)}
                   </span>
                   <span className="block truncate text-sm text-fg-muted">{c.items}</span>
                 </span>

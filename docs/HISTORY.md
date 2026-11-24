@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 31d - An unusable data directory said plainly**,
+2026-11-24 (ADR-616, ES-8), the fourth of Task 31's five. One check,
+`dataDirProblem` (`cmd/mez/datadir.go`), before the lock or the
+database: a drive not there, a file at the path or above it, a folder
+this account may not make or write in (tried with a file made and
+removed), a write-protected disk, a `mez.db` that is a folder or marked
+read-only, each said as one plain line (`refusal`), exit 1, nothing
+touched, by the server, `setup`, `service install`, `pair`, `unlock`,
+`reset-pin`, `table-codes`, `restore` and `go-back` (those two judge the
+folder, not the database they replace). A read-only `mez.db` had started
+the server half way. Walked in a terminal on Windows, an ACL refusal
+with `icacls`; the tests also on Linux in WSL.
+
 **Phase 20 Task 31c - `mez setup` checks first and answers last**,
 2026-11-24 (ADR-615, ES-7), the third of Task 31's five. Every answer
 is judged (`planSetup`) before the data directory or the database is

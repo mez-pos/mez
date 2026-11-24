@@ -254,7 +254,7 @@ function Questions({ token, onBegin }: { token: string | null; onBegin: () => vo
         {after === "backup" && <BackupStep api={store.api} onDone={onward} />}
         {after === "cloud" && <CloudStep api={store.api} onDone={onward} />}
         {/* A new venue has no menu: the way on is to add one, and the till is the other (SET-6). */}
-        {after === "ready" && <ReadyStep api={store.api} onMenu={() => window.location.assign(menuAddress)} onTill={leave} />}
+        {after === "ready" && <ReadyStep api={store.api} timezone={answers.timezone} onMenu={() => window.location.assign(menuAddress)} onTill={leave} />}
       </SetupFrame>
     );
   }

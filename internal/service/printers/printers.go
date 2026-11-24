@@ -487,7 +487,9 @@ func (s *Service) TestPage(ctx context.Context, venueID, id int64) (int64, error
 		return 0, fmt.Errorf("%w: %s", ErrRetired, p.Name)
 	}
 	paper := printq.Route{PaperMM: p.PaperMm, Columns: p.LineColumns}.Paper()
-	page, err := escpos.TestPage(paper, s.clock.Now(), s.version, false)
+	// From a browser: the drawer is left shut, and the page says when it
+	// opens, not which flag would open it (ES-3).
+	page, err := escpos.TestPage(paper, s.clock.Now(), s.version, escpos.DrawerLeftShut)
 	if err != nil {
 		return 0, err
 	}

@@ -63,28 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 31d - An unusable data directory said plainly**,
-2026-11-24 (ADR-616, ES-8), the fourth of Task 31's five. One check,
-`dataDirProblem` (`cmd/mez/datadir.go`), before the lock or the
-database: a drive not there, a file at the path or above it, a folder
-this account may not make or write in (tried with a file made and
-removed), a write-protected disk, a `mez.db` that is a folder or marked
-read-only, each said as one plain line (`refusal`), exit 1, nothing
-touched, by the server, `setup`, `service install`, `pair`, `unlock`,
-`reset-pin`, `table-codes`, `restore` and `go-back` (those two judge the
-folder, not the database they replace). A read-only `mez.db` had started
-the server half way. Walked in a terminal on Windows, an ACL refusal
-with `icacls`; the tests also on Linux in WSL. Before it, **Task 31c**,
-`mez setup` (ADR-615), now in `HISTORY.md`.
+**Phase 20 Task 31e - The test page's words and one way of writing the
+time**, 2026-11-24 (ADR-617, ES-3, ES-4), the last of Task 31's five,
+so **Task 31 is done** (ADR-613 to ADR-617). Every screen and the
+command line write a clock time on the twelve-hour clock in the venue's
+zone (ADR-385's rule, through `venue-clock.ts`, with `clockHour` and
+`venueWhen`): the till's orders, bills, reprint sheet and history, the
+mirror's pill, the wizard's code expiry and backups, Sales' hours,
+`mez setup` and `mez pair`. Paper keeps the 24-hour clock, and the
+till's invoice slip, a picture of paper, says what the receipt prints.
+The test page from a browser says the drawer is left shut and when it
+opens (`escpos.TestDrawer`); its barcode is `INV/26-27/000001`. Walked
+in a lab and a terminal. Before it, **Task 31d**, the data directory
+(ADR-616), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31e - The test page's words and one way of writing the
-time (ES-3, ES-4)**, the last of Task 31's five: the printed test page
-says nothing of flags to an owner in a browser and its sample barcode is
-not the old prefix; every screen writes a clock time one way (an ADR
-says which). Then Task 32, stock that speaks (EC-8, EC-9). The guest
-bundle is 57.7 KB of 60.
+**Phase 20 Task 32 - Stock that speaks (EC-8, EC-9)**: at zero on hand
+the till shows the dish as running out, and the owner chooses per
+ingredient whether it goes sold out by itself; a cash-out over what the
+drawer should hold asks twice. Its two lines leave `known.json`
+(STOCK-NEGATIVE, CASH-OVERDRAW). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

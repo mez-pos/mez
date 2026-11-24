@@ -4,6 +4,7 @@
 
 import { ApiError, type ApiClient } from "../../api";
 import type { AddressAppResponse, AddressResponse, AddressesResponse, DeviceKind, NewCodeRequest, PairingCodeResponse } from "../../api-types";
+import { venueTime } from "../../venue-clock";
 import { notAnswering } from "./setup-logic";
 
 /** A kind of device that can be paired, in the owner's words. */
@@ -130,11 +131,15 @@ export async function makeCode(api: ApiClient, device: SecondDevice): Promise<Pa
   return api.post<PairingCodeResponse>("/api/v1/devices/codes", body);
 }
 
-/** When a code stops working, as a time of day on this computer's clock. */
-export function untilWords(expiresAt: string, locale?: string): string {
-  const at = new Date(expiresAt);
-  if (Number.isNaN(at.getTime())) return "for 10 minutes";
-  return `until ${at.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`;
+/**
+ * When a code stops working, as a time of day on the venue's clock, written
+ * as every screen writes one: "until 10:10 AM" (ES-4, ADR-617). It was this
+ * computer's locale, "until 0:00" where that has no AM or PM. With no zone,
+ * this computer's own.
+ */
+export function untilWords(expiresAt: string, timezone?: string): string {
+  const time = venueTime(expiresAt, timezone || null);
+  return time ? `until ${time}` : "for 10 minutes";
 }
 
 /** Why a code could not be made, in words for the owner. */

@@ -1131,7 +1131,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       open." beside Monday night's close, short ₹30.00 with the cashier's
       reason; Meera's shift open since 10:05 AM; counted and waiting to be
       closed; closed by Arjun, balanced, Z-report 2, the link to it.
-- [ ] **Task 31 - The command line (ES-3 to ES-8).** `mez version`, `mez
+- [x] **Task 31 - The command line (ES-3 to ES-8).** `mez version`, `mez
   help`, plain usage on a wrong flag, every command in `-h` with its
   defaults; `config.toml` takes a Windows path as written and a file with
   a BOM, or says exactly what to change; `mez setup` checks its flags
@@ -1223,10 +1223,21 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       opened as administrator.", the folder left empty; `pair` at an
       empty folder, "run "mez setup" first"; each exit 1. The tests
       also on Linux in WSL, as an ordinary user.
-  - [ ] **31e - The test page's words and one way of writing the time
+  - [x] **31e - The test page's words and one way of writing the time
     (ES-3, ES-4).** The printed test page says nothing of flags to an
     owner in a browser and its sample barcode is not the old prefix;
     every screen writes a clock time one way (an ADR says which).
+      Done 2026-11-24 (ADR-617): screens and the command line on the
+      twelve-hour clock in the venue's zone (`clockHour`, `venueWhen` in
+      `venue-clock.ts`), paper on the 24-hour one, the till's invoice
+      slip with it; `escpos.TestDrawer`, the barcode `INV/26-27/000001`.
+      In a lab from the sim's Monday: the back office's Test page
+      printed "Cash drawer: a test page leaves it shut. It opens when a
+      sale is paid in cash." and `INV/26-27/000001`; Sales' heatmap "8
+      AM" to "5 PM"; at the till, a Monday bill "16 Nov, 8:05 AM", its
+      panel and its history "8:05 AM", beside the bar's "9:03 AM". From
+      a terminal, `mez setup` and `mez pair` "expires 7:48 PM IST", and
+      `mez --test-print` still "(add -drawer)".
 - [ ] **Task 32 - Stock that speaks (EC-8, EC-9).** At zero on hand the
   till shows the dish as running out and the owner chooses per ingredient
   whether it goes sold out by itself; a cash-out over what the drawer

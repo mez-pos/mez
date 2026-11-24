@@ -197,9 +197,10 @@ describe("the heatmap", () => {
   it("words a weekday, an hour and a cell", () => {
     expect(weekdayName(1)).toBe("Monday");
     expect(weekdayName(7)).toBe("Sunday");
-    expect(hourText(4)).toBe("04:00");
-    expect(cellText(cell(5, 13, 3, 63000))).toMatch(/^Friday 13:00, 3 bills, .*630\.00$/);
-    expect(cellText(cell(7, 0, 1, 10000))).toMatch(/^Sunday 00:00, 1 bill, /);
+    // The twelve-hour clock, as the dashboard's chart and every screen (ES-4).
+    expect(hourText(4)).toBe("4 AM");
+    expect(cellText(cell(5, 13, 3, 63000))).toMatch(/^Friday 1 PM, 3 bills, .*630\.00$/);
+    expect(cellText(cell(7, 0, 1, 10000))).toMatch(/^Sunday 12 AM, 1 bill, /);
   });
 });
 

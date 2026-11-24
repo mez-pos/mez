@@ -14,7 +14,7 @@ import type {
   TenderResponse,
   TotalsResponse,
 } from "../../../shared/api-types";
-import { venueTime } from "../../../shared/venue-clock";
+import { venueTime, venueWhen } from "../../../shared/venue-clock";
 import { orderNumberText } from "../../../shared/order-number";
 import { serviceLabels } from "../register/rail-logic";
 import { methodNames } from "../tender/tender-logic";
@@ -170,14 +170,12 @@ export function filterOrders(orders: readonly DayOrderResponse[], tab: OrdersTab
 }
 
 /**
- * When an order was opened or a bill closed, in the device's zone: "10:24 am"
- * today, "4 Oct, 10:24 am" for a bill from before.
+ * When an order was opened or a bill closed, in the venue's zone and as
+ * every screen writes a time (ES-4, ADR-617): "10:24 AM" today, "4 Oct,
+ * 10:24 AM" for a bill from before. It was the tablet's zone, in lower case.
  */
-export function timeText(iso: string, now: Date): string {
-  const at = new Date(iso);
-  const time = at.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
-  if (at.toDateString() === now.toDateString()) return time;
-  return `${at.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}, ${time}`;
+export function timeText(iso: string, now: Date, timezone: string | null): string {
+  return venueWhen(iso, now, timezone);
 }
 
 /** "1 order today", "86 orders today". */

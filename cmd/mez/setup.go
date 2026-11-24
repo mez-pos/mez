@@ -444,7 +444,7 @@ func expiryIn(code auth.PairingCode, zone *time.Location) string {
 	if zone == nil {
 		zone = time.Local
 	}
-	return code.ExpiresAt.In(zone).Format("15:04 MST")
+	return code.ExpiresAt.In(zone).Format(clockLayout + " MST")
 }
 
 // openHint says where a paired device's app is, by the kind of device.

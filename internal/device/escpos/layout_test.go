@@ -375,7 +375,7 @@ func TestZReport(t *testing.T) {
 
 func TestTestPage(t *testing.T) {
 	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
-		data, err := TestPage(paper, issued, "v1.2.3", true)
+		data, err := TestPage(paper, issued, "v1.2.3", DrawerKicked)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -395,13 +395,43 @@ func TestTestPage(t *testing.T) {
 		if p.kicks != 1 || len(p.cuts) != 1 || len(p.codes) != 2 || p.codes[1] != "qr:"+testQR {
 			t.Errorf("kicks %d, cuts %v, codes %v", p.kicks, p.cuts, p.codes)
 		}
+		// ES-3: the sample is a first invoice's number as a new venue
+		// writes one, not the old product's prefix.
+		if p.codes[0] != "barcode:INV/26-27/000001" || strings.Contains(p.text(), "NF/") {
+			t.Errorf("%d columns: the barcode is %q:\n%s", paper.Columns, p.codes[0], p.text())
+		}
 		if len(ruler(paper.Columns)) != paper.Columns {
 			t.Errorf("ruler is %d wide", len(ruler(paper.Columns)))
 		}
 	}
-	data, _ := TestPage(Paper80, issued, "", false)
-	if p := decode(t, data); p.kicks != 0 {
-		t.Error("the drawer was kicked without -drawer")
+}
+
+// TestTestPageDrawer (ES-3): what the page says of the cash drawer, by who
+// asked for it. A browser's is not told of a flag it has no way to pass.
+func TestTestPageDrawer(t *testing.T) {
+	tests := []struct {
+		name   string
+		drawer TestDrawer
+		kicks  int
+		says   string
+		never  string
+	}{
+		{"from the back office or the wizard", DrawerLeftShut, 0, "Cash drawer: a test page leaves it shut. It opens when a sale is paid in cash.", "-drawer"},
+		{"from the command line, without -drawer", DrawerOnFlag, 0, "Cash drawer: not kicked (add -drawer).", "paid in cash"},
+		{"from the command line, with -drawer", DrawerKicked, 1, "Cash drawer: kicked. It should be open.", "-drawer"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data, err := TestPage(Paper80, issued, "", tt.drawer)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := decode(t, data)
+			text := strings.Join(strings.Fields(p.text()), " ")
+			if p.kicks != tt.kicks || !strings.Contains(text, tt.says) || strings.Contains(text, tt.never) {
+				t.Errorf("kicks %d, want %d; said:\n%s\nwant %q and never %q", p.kicks, tt.kicks, p.text(), tt.says, tt.never)
+			}
+		})
 	}
 }
 

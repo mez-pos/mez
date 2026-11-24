@@ -510,3 +510,16 @@ func TestRecoveryIsRateLimited(t *testing.T) {
 		t.Error("recovery shares its allowance with another route: limits are told apart by their shape")
 	}
 }
+
+// TestHeldMessageSaysTheTimeAsEveryScreenDoes (ES-4, ADR-617): the wizard
+// shows this sentence, and every screen writes a time on the twelve-hour
+// clock; it said "at 14:05". The zone is named, as `mez setup` names one:
+// this computer's clock is UTC under Docker, and the owner's is not.
+func TestHeldMessageSaysTheTimeAsEveryScreenDoes(t *testing.T) {
+	until := time.Date(2026, 11, 30, 14, 5, 0, 0, time.Local)
+	got := heldMessage(&cloud.Held{Reason: cloud.HoldEmailChanged, Until: until})
+	zone, _ := until.Zone()
+	if !strings.Contains(got, "until 30 November 2026 at 2:05 PM "+zone+", because") {
+		t.Errorf("heldMessage = %q", got)
+	}
+}

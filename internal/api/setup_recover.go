@@ -374,7 +374,7 @@ func heldMessage(err error) string {
 	}
 	switch {
 	case held.Reason == cloud.HoldEmailChanged && !held.Until.IsZero():
-		return "mez Cloud is holding this account's venues until " + held.Until.Local().Format("2 January 2006 at 15:04") +
+		return "mez Cloud is holding this account's venues until " + held.Until.Local().Format("2 January 2006 at 3:04 PM MST") +
 			", because its email address was set or changed in the last week. If you did not change it, write to mez Cloud's support from your old address."
 	case held.Reason == cloud.HoldNoEmail:
 		return "Your mez Cloud account has no email address, and a venue is handed over only after a link sent to one is opened. Add one in your mez Cloud account: a venue can be brought back a week after."

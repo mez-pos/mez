@@ -22,6 +22,7 @@ import type {
 } from "../../api-types";
 import { formatWait } from "../../auth/format";
 import { backOfficeAddress } from "../../cloud-pair";
+import { venueDateTime } from "../../venue-clock";
 import { notAnswering } from "./setup-logic";
 import { setupHeaders } from "./setup-token";
 
@@ -100,12 +101,11 @@ export function onlyChoice(venues: readonly RecoverVenue[]): string | null {
  * When a venue was last backed up, for its row. The time is this computer's:
  * there is no venue yet to say which zone is the venue's.
  */
-export function lastBackedUp(venue: RecoverVenue, locale?: string, timeZone?: string): string {
+export function lastBackedUp(venue: RecoverVenue, timeZone?: string): string {
   if (!venue.last_backup_at) return "No backup with mez Cloud. It cannot be brought back.";
-  const at = new Date(venue.last_backup_at);
-  if (Number.isNaN(at.getTime())) return "Backed up with mez Cloud.";
-  const when = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }).format(at);
-  return `Last backed up ${when}`;
+  // As every screen writes a time (ES-4, ADR-617): "12 Oct 2026, 9:32 PM".
+  const when = venueDateTime(venue.last_backup_at, timeZone || null);
+  return when ? `Last backed up ${when}` : "Backed up with mez Cloud.";
 }
 
 /** What the venue step says above the list, by what the account has. */

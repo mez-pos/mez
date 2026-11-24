@@ -9,10 +9,12 @@ import {
   lastDays,
   tradingDay,
   venueClock,
+  clockHour,
   venueDate,
   venueDateTime,
   venueHour,
   venueTime,
+  venueWhen,
   type VenueClock,
 } from "./venue-clock";
 
@@ -118,5 +120,33 @@ describe("venueDate, venueTime and venueDateTime", () => {
     expect(venueDate("not a time", "Asia/Kolkata")).toBe("");
     expect(venueDateTime("", "Asia/Kolkata")).toBe("");
     expect(venueDate("2026-10-01T12:00:00Z", "Mars/Olympus")).toMatch(/^\d{1,2} (Sep|Oct) 2026$/);
+  });
+});
+
+// ES-4: one way of writing a clock time, on every screen (ADR-385, ADR-617).
+describe("clockHour", () => {
+  it("is an hour of the clock on the twelve-hour clock", () => {
+    expect(clockHour(0)).toBe("12 AM");
+    expect(clockHour(4)).toBe("4 AM");
+    expect(clockHour(12)).toBe("12 PM");
+    expect(clockHour(13)).toBe("1 PM");
+    expect(clockHour(23)).toBe("11 PM");
+  });
+});
+
+describe("venueWhen", () => {
+  const now = at("2026-10-05T07:30:00Z"); // 1:00 PM, 5 Oct, in Kolkata
+  it("is the time alone on the venue's day, and the day before it as well", () => {
+    expect(venueWhen("2026-10-05T04:54:00Z", now, "Asia/Kolkata")).toBe("10:24 AM");
+    expect(venueWhen("2026-10-04T15:35:00Z", now, "Asia/Kolkata")).toBe("4 Oct, 9:05 PM");
+  });
+  it("reads the day at the venue, not on the device", () => {
+    // 11:50 PM on 4 Oct in Kolkata is 5 Oct in Tokyo, and 4 Oct in UTC.
+    const late = at("2026-10-04T18:20:00Z");
+    expect(venueWhen(late, at("2026-10-04T18:25:00Z"), "Asia/Kolkata")).toBe("11:50 PM");
+    expect(venueWhen(late, at("2026-10-04T18:40:00Z"), "Asia/Kolkata")).toBe("4 Oct, 11:50 PM");
+  });
+  it("is empty for what is not a time", () => {
+    expect(venueWhen("soon", now, "Asia/Kolkata")).toBe("");
   });
 });

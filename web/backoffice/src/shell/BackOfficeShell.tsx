@@ -6,7 +6,7 @@
 // rest and scrolls inside itself.
 //
 // On a mirror (ADR-329) the bar also says so, and as of when: "Mirror, as of
-// 23:10". Under 768px, where the bar has no room for it, it is a line of its
+// 11:10 PM". Under 768px, where the bar has no room for it, it is a line of its
 // own under the bar.
 //
 // The design's bar also draws a search and a bell. Nothing answers either, and
@@ -209,7 +209,7 @@ function useMirrorKeptUp() {
   }, [asOf, queryClient]);
 }
 
-/** "Mirror, as of 23:10", in the venue's zone; nothing when this is not a mirror. */
+/** "Mirror, as of 11:10 PM", in the venue's zone; nothing when this is not a mirror. */
 function MirrorNote({ className }: { className?: string }) {
   const mirror = useMirror();
   const venue = useVenue();

@@ -35,13 +35,15 @@ import { onePress } from "./one-press";
 
 interface ReadyStepProps {
   api: ApiClient;
+  /** The venue's zone, as it was just made: a code's expiry is said on its clock. */
+  timezone: string;
   /** On to the back office's menu: the way on for a venue with none. */
   onMenu: () => void;
   /** Straight to the till. */
   onTill: () => void;
 }
 
-export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
+export function ReadyStep({ api, timezone, onMenu, onTill }: ReadyStepProps) {
   const [found, setFound] = useState<AddressesResponse | null>(null);
   const [kind, setKind] = useState<string>(secondDevices[0]?.kind ?? "terminal");
   const [code, setCode] = useState<PairingCodeResponse | null>(null);
@@ -191,7 +193,7 @@ export function ReadyStep({ api, onMenu, onTill }: ReadyStepProps) {
                     <span className="sr-only">Pairing code {code.code.split("").join(" ")}</span>
                   </p>
                   <p role="status" className="text-sm text-fg-3">
-                    For one {device.one}. It works once, {untilWords(code.expires_at)}. More codes are made in the back office, under Devices.
+                    For one {device.one}. It works once, {untilWords(code.expires_at, timezone)}. More codes are made in the back office, under Devices.
                   </p>
                 </>
               )}

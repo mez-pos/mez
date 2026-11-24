@@ -124,7 +124,8 @@ One slip should come out and be cut, with:
   choices) that also fills one line;
 - left, centre and right text, bold, underline, and text at double height,
   double width and both;
-- a barcode that a phone reads as `NF/26-27/000001`;
+- a barcode that a phone reads as `INV/26-27/000001`, a first invoice's
+  number as a receipt prints it at its foot;
 - a QR code that a phone reads as `mez printer test OK`;
 - with `-drawer`, the drawer open.
 

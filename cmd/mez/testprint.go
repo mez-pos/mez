@@ -43,7 +43,11 @@ func runTestPrint(args []string, stdout io.Writer, now time.Time, send printTran
 	if err != nil {
 		return err
 	}
-	page, err := escpos.TestPage(opts.Paper, now, buildInfo().Version, opts.Drawer)
+	drawer := escpos.DrawerOnFlag
+	if opts.Drawer {
+		drawer = escpos.DrawerKicked
+	}
+	page, err := escpos.TestPage(opts.Paper, now, buildInfo().Version, drawer)
 	if err != nil {
 		return err
 	}

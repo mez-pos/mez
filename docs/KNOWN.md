@@ -300,7 +300,16 @@
     `mez.db` that is not a database ("file is not a database (26)") and
     a full disk are still SQLite's words; a refused start now makes and
     removes a check file in the directory; the advice names `-data-dir`
-    and `config.toml`, not where this directory was set.
+    and `config.toml`, not where this directory was set. ES-3 and ES-4
+    are mended (Task 31e, ADR-617): the test page from a browser says
+    the drawer is left shut and when it opens, `mez --test-print` keeps
+    "add -drawer", and its barcode is `INV/26-27/000001`; every screen
+    and the command line write a time on the twelve-hour clock in the
+    venue's zone, and paper keeps the 24-hour one, the till's invoice
+    slip with it. **Left**: whether a 58mm printer prints a 16-character
+    barcode at two dots a module (422 dots on a 384-dot line) was not
+    seen on paper, for the test page or a receipt; the till's Time
+    column wraps "16 Nov, 8:05 AM" at 1366, as it wrapped before.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
     28a, ADR-601; the wizard and `mez setup` ask for them since 28b,

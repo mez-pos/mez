@@ -5,6 +5,7 @@
 
 import type { Group } from "../../../shared/api-types";
 import { exponentOf } from "../../../shared/money";
+import { clockHour } from "../../../shared/venue-clock";
 
 export interface Change {
   direction: "up" | "down" | "same";
@@ -61,6 +62,5 @@ export function axisTicks(top: number): number[] {
 
 /** An hour of the clock as the chart labels it: "8 AM", "12 PM", "12 AM". */
 export function hourLabel(hour: number): string {
-  const h = hour % 12 === 0 ? 12 : hour % 12;
-  return `${h} ${hour < 12 ? "AM" : "PM"}`;
+  return clockHour(hour);
 }

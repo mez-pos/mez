@@ -151,8 +151,11 @@ describe("makeCode", () => {
 });
 
 describe("untilWords", () => {
-  it("is a time of day, or ten minutes when the server's time cannot be read", () => {
-    expect(untilWords("2026-10-07T04:40:00Z", "en-GB")).toMatch(/^until \d{1,2}:\d{2}$/);
+  it("is a time of day in the venue's zone, as every screen writes one, or ten minutes when the server's time cannot be read", () => {
+    // ES-4: it was "until 0:00" on a computer whose locale has no AM or PM.
+    expect(untilWords("2026-10-07T04:40:00Z", "Asia/Kolkata")).toBe("until 10:10 AM");
+    expect(untilWords("2026-10-07T18:40:00Z", "Asia/Kolkata")).toBe("until 12:10 AM");
+    expect(untilWords("2026-10-07T04:40:00Z")).toMatch(/^until \d{1,2}:\d{2} (AM|PM)$/);
     expect(untilWords("soon")).toBe("for 10 minutes");
   });
 });

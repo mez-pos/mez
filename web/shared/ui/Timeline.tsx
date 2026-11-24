@@ -2,6 +2,7 @@
 // shown, voids and refunds included: the history of an order is the order.
 
 import type { OrderEvent } from "../api-types";
+import { venueTime } from "../venue-clock";
 import { cx } from "./cx";
 import { Money } from "./Money";
 import type { ChipTone } from "./status";
@@ -26,7 +27,9 @@ const dots: Record<ChipTone, string> = {
 };
 
 export function Timeline({ events, staffName, deviceName, timeZone, className }: TimelineProps) {
-  const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", ...(timeZone ? { timeZone } : {}) });
+  // The venue's clock, as every screen writes a time (ES-4, ADR-617): it was
+  // the tablet's locale, on whichever clock that keeps.
+  const time = (at: string) => venueTime(at, timeZone ?? null);
   const entries = timelineEntries(events, staffName, deviceName);
 
   return (
@@ -34,7 +37,7 @@ export function Timeline({ events, staffName, deviceName, timeZone, className }:
       {entries.map((entry) => (
         <li key={entry.seq} className="grid grid-cols-[auto_auto_1fr_auto] items-baseline gap-x-3 border-b border-line-soft py-2.5 last:border-b-0">
           <time dateTime={entry.at} className="text-sm tabular-nums text-fg-muted">
-            {time.format(new Date(entry.at))}
+            {time(entry.at)}
           </time>
           <span aria-hidden="true" className={cx("size-2 self-start mt-2 rounded-round bg-current", dots[entry.tone])} />
           <div className="min-w-0">

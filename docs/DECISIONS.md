@@ -20406,3 +20406,63 @@ Seen: the tests (a file at the path and above it, for a command that makes and o
 A reviewer of its own found the probe's opens safe beside a running server on Windows, and a second start still told who holds the directory. Mended from it: a path through a file on Linux and macOS fell to "cannot be made: not a directory", the raw words again, and "made" for commands that make nothing; restore and go-back were refused a read-only database they replace; a check file whose removal failed was taken for a folder that cannot be written, and nothing swept one a killed process left; a folder that is there and may not be opened was told it may not be made; a share refused for permission was told to check the network; a test of a read-only file failed as root.
 Rejected: opening the database and asking SQLite whether it opened read-only (not in `database/sql`, and the folder's journal would still fail later); reading a folder's mode (an ACL is not in it); a check per command in its own words (nine places that drift); refusing a read-only database for go-back and restore (they replace it).
 Cost: the check runs at every start, a file made and removed in the data directory, which costs a few milliseconds on a local disk. A database the account may write in a folder it may not is refused for the folder, which is what fails first. A `mez.db` that is not a database at all (SQLite's "file is not a database (26)"), a full disk, and `go-back`'s and `restore`'s own refusals (no copy, a venue there) are not this check's, and still reach the owner as before.
+
+## ADR-617 - A clock time is written one way on a screen and another on paper; the test page speaks to whoever asked
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 31e (ES-3, ES-4). Carries ADR-385's rule to every screen.
+
+ADR-385 settled how a screen writes a time: the twelve-hour clock, "11:40 PM", in the venue's zone, through `web/shared/venue-clock.ts`. The audit found it kept by the back office and broken elsewhere (ES-4):
+- **The wizard's last step** said a code works "until 0:00": the computer's locale, which has no AM or PM.
+- **The till's orders, its bills found by number, a bill's panel and the reprint sheet** used the tablet's zone and en-IN's "10:24 am".
+- **An order's history** was in the tablet's locale.
+- **The mirror's pill** was "as of 23:10".
+- **The wizard's list of backups** was in the locale's own 24-hour form.
+- **Sales' heatmap** was "13:00", beside a dashboard chart that says "1 PM".
+- **The command line** printed "expires 17:15 IST" for the code the back office says "runs out at 5:15 PM".
+- **The server's "mez Cloud is holding this account's venues until ... at 15:04"** was shown in the wizard.
+
+And the test page (ES-3) told an owner in a browser "Cash drawer: not kicked (add -drawer)", a flag they have no way to pass, and its sample barcode read "NF/26-27/000001", the prefix of the product mez was before.
+
+Decided:
+  1. **Every screen writes a clock time on the twelve-hour clock, in the venue's zone**, through `venue-clock.ts`.
+     - Two helpers join it: `clockHour` ("1 PM"), for a chart's or a table's hours, and `venueWhen`, which is the time alone on the venue's day ("10:24 AM") and the day as well before it ("4 Oct, 9:05 PM").
+     - The till's orders and bills, the reprint sheet, the history timeline, the mirror's pill, the wizard's code expiry (on the zone just chosen), its backup times and Sales' hours use them.
+     - The dashboard's hours keep their words, now from `clockHour`. `closedText`, the bills' old 24-hour helper, used nowhere, is gone.
+  2. **The command line writes a time as a screen does**: `mez setup` and `mez pair` "expires 7:48 PM IST", `mez mirror`'s code, the backups `restore` lists, and the server's holding sentence ("at 2:05 PM IST", its zone named, as a computer under Docker is on UTC).
+  3. **Paper keeps the 24-hour clock**: a receipt's "24/11/2026 19:05", a kitchen ticket's "19:05", the Z-report and the test page.
+     - Paper is read at a glance at a counter and a pass, in large type on a line of 32 or 48 characters, where "19:05" says without AM or PM what "7:05 PM" takes seven characters to.
+     - An invoice's printed form is the accountant's to keep from one year to the next, not a screen's to restyle.
+     - **A picture of paper on a screen says what the paper says**: the till's invoice slip ("the shape of the 80mm receipt") reads "18/09/2026 10:00" in the venue's zone, as the receipt prints it. It was the browser's locale, which can say "9/18/26". The back office's previews already draw the paper itself.
+  4. **The test page speaks to whoever asked for it** (`escpos.TestDrawer`):
+     - From the back office or the wizard, it leaves the drawer shut and says "Cash drawer: a test page leaves it shut. It opens when a sale is paid in cash."
+     - `mez --test-print` keeps "(add -drawer)", where a flag is something the person can type.
+     - `-drawer` opens it.
+  5. **The sample barcode is a first invoice's number as a new venue writes it**, `INV/26-27/000001` (series INV, `{prefix}/{fy:short}/{seq:06d}`): the code a receipt prints at its foot, so the test page tries what a receipt will.
+Seen: the tests:
+- `clockHour` at midnight, noon and either side of it.
+- `venueWhen` on the venue's day, the day before, across midnight at the venue but not on the device, and not a time.
+- The till's `timeText`, the invoice slip as paper prints it, at midnight and in a zone the browser does not know.
+- The mirror's pill, now with midnight "12:00 AM".
+- `untilWords` at 10:10 AM and 12:10 AM in Kolkata, and on the device's clock.
+- `lastBackedUp` in two zones and the device's.
+- Sales' hours and a cell's words.
+- The test page's three drawers, and its barcode on three papers.
+- `expiryIn` and `localTime`.
+- The holding sentence.
+
+`make check`, every web test, `make sim` as known.
+
+In a lab from the sim's Monday, at the venue's 9:02 AM:
+- The back office's Test page printed "Cash drawer: a test page leaves it shut. It opens when a sale is paid in cash." and the barcode `INV/26-27/000001`.
+- Sales' heatmap read "8 AM" to "5 PM", "Busiest: Monday 5 PM".
+- On the till at 1366, a Monday bill found by number read "16 Nov, 8:05 AM", its panel "Takeaway · 16 Nov, 8:05 AM" and its history "8:05 AM" down the column, beside the status bar's "9:03 AM".
+
+From a fresh build in a terminal, `mez setup` and `mez pair` said "expires 7:48 PM IST", and `mez --test-print -save` still "(add -drawer)".
+A reviewer of its own found the zones, midnight and noon, the hooks and the drawers right, and the Go code's other 24-hour times all paper or files (the Tally export, the audit's CSV). Mended from it: the Rules card's hint, "a closing time before the opening time is the next morning: 5:00 PM to 2:00 AM" (it said "17:00 to 02:00"), and its "like 4:00 AM"; the holding sentence's zone named; two comments that quoted the pill as "23:10".
+Rejected:
+- **The 24-hour clock everywhere:** ADR-385 chose the twelve-hour one for screens, both status bars said it, and an owner here reads "7 PM".
+- **The device's locale:** two tablets set to en-US and en-GB would disagree at one counter.
+- **The twelve-hour clock on paper:** longer on a narrow line, and it changes a printed invoice's form under the venue's accountant.
+- **A drawer button on the test page in the browser:** a cash sale is the test a venue runs anyway.
+- **The 18-character `{fy}` number as the sample:** a new venue writes the short one.
+Cost: a screen and the paper beside it write one time two ways, on purpose. The till's Time column wraps "16 Nov, 8:05 AM" at 1366, as it wrapped "16 Nov, 8:05 am" before. Whether a 58mm printer prints a 16-character Code 128 at two dots a module (422 dots, against a 58mm line's 384) was not seen on paper; the test page now shows it as a receipt would.

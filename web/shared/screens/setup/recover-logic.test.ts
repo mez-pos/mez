@@ -138,8 +138,9 @@ describe("the account's venues", () => {
   });
 
   it("each say when they were last backed up, in the time this computer keeps", () => {
-    expect(lastBackedUp(backedUp, "en-GB", "Asia/Kolkata")).toBe("Last backed up 12 Oct 2026, 21:32");
-    expect(lastBackedUp(backedUp, "en-GB", "UTC")).toBe("Last backed up 12 Oct 2026, 16:02");
+    expect(lastBackedUp(backedUp, "Asia/Kolkata")).toBe("Last backed up 12 Oct 2026, 9:32 PM");
+    expect(lastBackedUp(backedUp, "UTC")).toBe("Last backed up 12 Oct 2026, 4:02 PM");
+    expect(lastBackedUp(backedUp)).toMatch(/^Last backed up 1[23] Oct 2026, \d{1,2}:\d\d (AM|PM)$/);
     expect(lastBackedUp(never)).toMatch(/No backup with mez Cloud/);
     expect(lastBackedUp({ ...backedUp, last_backup_at: "nonsense" })).toBe("Backed up with mez Cloud.");
   });

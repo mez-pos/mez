@@ -5,7 +5,7 @@
 import type { AuditAnalysisSheet, Group, ReportEvery, ReportSheet, SalesHour, SalesPoint } from "../../../shared/api-types";
 import { averageMoney, formatMoney } from "../../../shared/money";
 import type { Sort } from "../../../shared/ui/table-state";
-import { dayShort, lastDays, tradingDay, type VenueClock } from "../../../shared/venue-clock";
+import { clockHour, dayShort, lastDays, tradingDay, type VenueClock } from "../../../shared/venue-clock";
 
 export interface SalesRange {
   from: string;
@@ -134,9 +134,9 @@ export function weekdayName(weekday: number): string {
   return weekdayNames[weekday - 1] ?? `Day ${weekday}`;
 }
 
-/** An hour of the clock: "13:00". */
+/** An hour of the clock, as the dashboard's chart and every screen write one: "1 PM" (ES-4, ADR-617). */
 export function hourText(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00`;
+  return clockHour(hour);
 }
 
 export interface HeatRow {

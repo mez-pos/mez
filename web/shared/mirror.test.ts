@@ -92,21 +92,21 @@ describe("venueOffline", () => {
 describe("mirrorText", () => {
   const now = at("2026-10-12T18:00:00Z"); // 23:30 in Kolkata
 
-  it("says the time in the venue's zone, on the 24 hour clock", () => {
-    expect(mirrorText({ asOf: at("2026-10-12T17:40:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 23:10");
-    expect(mirrorText({ asOf: at("2026-10-12T03:35:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 09:05");
+  it("says the time in the venue's zone, on the twelve-hour clock as every screen does (ES-4)", () => {
+    expect(mirrorText({ asOf: at("2026-10-12T17:40:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 11:10 PM");
+    expect(mirrorText({ asOf: at("2026-10-12T03:35:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 9:05 AM");
   });
 
   it("says the day when it is not today at the venue", () => {
-    expect(mirrorText({ asOf: at("2026-10-11T17:40:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 11 Oct, 23:10");
+    expect(mirrorText({ asOf: at("2026-10-11T17:40:00Z"), heardAt: now }, now, "Asia/Kolkata")).toBe("Mirror, as of 11 Oct, 11:10 PM");
     // The same hour, read a day on: it is the venue's day that is meant.
     const next = at("2026-10-13T04:00:00Z");
-    expect(mirrorText({ asOf: at("2026-10-12T17:40:00Z"), heardAt: next }, next, "Asia/Kolkata")).toBe("Mirror, as of 12 Oct, 23:10");
+    expect(mirrorText({ asOf: at("2026-10-12T17:40:00Z"), heardAt: next }, next, "Asia/Kolkata")).toBe("Mirror, as of 12 Oct, 11:10 PM");
   });
 
-  it("is midnight as 00, not 24", () => {
+  it("is midnight as 12 AM, not 0:00", () => {
     const later = at("2026-10-12T19:00:00Z");
-    expect(mirrorText({ asOf: at("2026-10-12T18:30:00Z"), heardAt: later }, later, "Asia/Kolkata")).toBe("Mirror, as of 00:00");
+    expect(mirrorText({ asOf: at("2026-10-12T18:30:00Z"), heardAt: later }, later, "Asia/Kolkata")).toBe("Mirror, as of 12:00 AM");
   });
 
   it("says only that it is a mirror when the copy cannot say how old it is", () => {
@@ -115,8 +115,8 @@ describe("mirrorText", () => {
 
   it("falls back to the device's clock for no zone or one it does not know", () => {
     const mark = { asOf: at("2026-10-12T17:40:00Z"), heardAt: now };
-    expect(mirrorText(mark, now, null)).toMatch(/^Mirror, as of (\d{1,2} \w{3}, )?\d{2}:\d{2}$/);
-    expect(mirrorText(mark, now, "Mars/Olympus")).toMatch(/^Mirror, as of (\d{1,2} \w{3}, )?\d{2}:\d{2}$/);
+    expect(mirrorText(mark, now, null)).toMatch(/^Mirror, as of (\d{1,2} \w{3}, )?\d{1,2}:\d{2} (AM|PM)$/);
+    expect(mirrorText(mark, now, "Mars/Olympus")).toMatch(/^Mirror, as of (\d{1,2} \w{3}, )?\d{1,2}:\d{2} (AM|PM)$/);
   });
 });
 

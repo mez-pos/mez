@@ -114,13 +114,14 @@ describe("filterOrders", () => {
 });
 
 describe("timeText", () => {
-  // Built in the machine's own zone, so the test reads the same anywhere.
-  const now = new Date(2026, 9, 5, 13, 0);
+  // In the venue's zone, as every screen writes a time (ES-4, ADR-617),
+  // and not the tablet's own.
+  const now = new Date("2026-10-05T07:30:00Z"); // 1:00 PM in Kolkata
   it("is the time alone today", () => {
-    expect(timeText(new Date(2026, 9, 5, 10, 24).toISOString(), now).toLowerCase()).toBe("10:24 am");
+    expect(timeText("2026-10-05T04:54:00Z", now, "Asia/Kolkata")).toBe("10:24 AM");
   });
   it("names the day for a bill from before", () => {
-    expect(timeText(new Date(2026, 9, 4, 21, 5).toISOString(), now).toLowerCase()).toBe("4 oct, 9:05 pm");
+    expect(timeText("2026-10-04T15:35:00Z", now, "Asia/Kolkata")).toBe("4 Oct, 9:05 PM");
   });
 });
 

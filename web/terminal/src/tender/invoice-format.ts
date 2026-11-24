@@ -29,13 +29,34 @@ export function registrationText(taxProfile: string): string {
   return registrationLabel(taxProfile) === "GSTIN" ? "GSTIN" : "VAT No.";
 }
 
-/** When it was issued, in the venue's zone; the device's if the zone is unknown. */
-export function issuedAtText(iso: string, timeZone: string, locale?: string): string {
-  const options: Intl.DateTimeFormatOptions = { dateStyle: "short", timeStyle: "short", hourCycle: "h23" };
+/**
+ * When it was issued, in the venue's zone (the device's if the zone is
+ * unknown), as the receipt prints it: "18/09/2026 10:00" (escpos dateLayout).
+ * The slip is a picture of the paper, and paper keeps the 24-hour clock
+ * (ES-4, ADR-617); it was the browser's locale, which could say "9/18/26".
+ */
+export function issuedAtText(iso: string, timeZone: string): string {
   const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return "";
+  const parts = paperParts(at, timeZone);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
+}
+
+const paperOptions: Intl.DateTimeFormatOptions = {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+};
+
+function paperParts(at: Date, timeZone: string): Intl.DateTimeFormatPart[] {
   try {
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(at);
+    return new Intl.DateTimeFormat("en-GB", timeZone ? { ...paperOptions, timeZone } : paperOptions).formatToParts(at);
   } catch {
-    return new Intl.DateTimeFormat(locale, options).format(at);
+    // A zone this browser does not know: the device's own clock is better than none.
+    return new Intl.DateTimeFormat("en-GB", paperOptions).formatToParts(at);
   }
 }
