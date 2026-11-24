@@ -137,3 +137,16 @@ ON CONFLICT (shift_id) DO UPDATE SET
 SELECT shift_id, currency, taken_minor, voided_minor, refunded_minor, updated_at
 FROM shift_cash
 WHERE shift_id = ?;
+
+-- name: OpenShiftStanding :one
+-- The venue's open shift as the dashboard says it (EB-6, ADR-612): its
+-- day, who opened it and when, by the name they have now, and whether its
+-- drawer has had the closing count, so it takes nothing more and waits to
+-- be closed (ADR-095). No row is no shift open.
+SELECT s.trading_day, s.opened_by, s.opened_at,
+       CAST(COALESCE((SELECT name FROM staff WHERE staff.id = s.opened_by AND staff.venue_id = s.venue_id), '') AS TEXT) AS opened_by_name,
+       CAST(EXISTS (
+           SELECT 1 FROM drawer_counts WHERE drawer_counts.shift_id = s.id AND kind = 'closing'
+       ) AS INTEGER) AS counted
+FROM shifts s
+WHERE s.venue_id = ? AND s.status = 'open';

@@ -82,6 +82,36 @@ func (q *Queries) ItemCategoriesForVenue(ctx context.Context, venueID int64) ([]
 	return items, nil
 }
 
+const lastClosedZReport = `-- name: LastClosedZReport :one
+SELECT z.id, z.shift_id, z.body
+FROM z_reports z
+WHERE z.shift_id = (
+    SELECT s.id FROM shifts s
+    WHERE s.venue_id = ?1 AND s.status = 'closed'
+    ORDER BY s.id DESC
+    LIMIT 1
+)
+ORDER BY z.number DESC
+LIMIT 1
+`
+
+type LastClosedZReportRow struct {
+	ID      int64
+	ShiftID int64
+	Body    string
+}
+
+// The Z-report of the venue's last closed shift as it now stands, its
+// latest correction or the original, for the dashboard (EB-6, ADR-612).
+// A venue has one shift open at a time, so the one closed last is the
+// highest id closed.
+func (q *Queries) LastClosedZReport(ctx context.Context, venueID int64) (LastClosedZReportRow, error) {
+	row := q.db.QueryRowContext(ctx, lastClosedZReport, venueID)
+	var i LastClosedZReportRow
+	err := row.Scan(&i.ID, &i.ShiftID, &i.Body)
+	return i, err
+}
+
 const latestZReportForShift = `-- name: LatestZReportForShift :one
 SELECT id, venue_id, number, shift_id, corrects_id, reason, body, generated_by, generated_at
 FROM z_reports

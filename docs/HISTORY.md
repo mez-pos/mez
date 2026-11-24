@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 30d - The back office's door**, 2026-11-24 (ADR-611,
+EB-2), the fourth of Task 30's five. The back office's lock screen lists
+only those whose role opens a section of it
+(`GET /api/v1/staff?for=back_office`,
+`auth.PermissionSet.OpensBackOffice`, held to `nav-logic.ts` by a test);
+the till's lists everyone. A cashier who
+follows the till's link in, signed in, gets "The back office is for
+running the venue" with Back to the till, never the dashboard. Walked at
+1920, 1366 and 1024.
+
 **Phase 20 Task 30c - A device's lock cleared**, 2026-11-24 (ADR-610,
 EO-8), the third of Task 30's five. Twenty wrong PINs on a device lock
 it; Devices now shows it Locked, "Too many wrong PINs, 12 min left", and

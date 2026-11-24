@@ -1,8 +1,9 @@
 // The back office home (Phase 19 Tasks 17b and 17c1, B1): today so far
-// against the same weekday last week at this time. Four figures along the
-// top; sales by hour, today's bars beside last week's, over the dishes that
-// took the most and how guests paid, with the orders open right now; beside
-// them Needs attention, problems before praise.
+// against the same weekday last week at this time. Under the title the
+// shift, open or not and how the last one closed (Phase 20 Task 30e). Four
+// figures along the top; sales by hour, today's bars beside last week's,
+// over the dishes that took the most and how guests paid, with the orders
+// open right now; beside them Needs attention, problems before praise.
 //
 // Each card is for whoever may read what is in it: the figures and the
 // charts need reports.view, "Right now" order.open too, and each problem in
@@ -22,6 +23,7 @@ import { HourBars, HourKey } from "./HourBars";
 import { rightNowText } from "./needs-logic";
 import { NeedsAttention } from "./NeedsAttention";
 import { Panel, ReadState } from "./Panel";
+import { ShiftLines } from "./ShiftLines";
 import { figures, lastWeekday, weekdayOf } from "./today-logic";
 import { HowPaid, TopDishes } from "./TodayLists";
 import { useDayOrders, useToday } from "./use-dashboard";
@@ -48,6 +50,7 @@ export function Dashboard() {
       <header>
         <h1 className="font-title text-title leading-tight">Today</h1>
         <p className="mt-1 text-base text-fg-2">{t ? subtitle(t) : dateText(tradingDay(new Date(now), clock))}</p>
+        {t && <ShiftLines shift={t.shift} at={t.at} timezone={clock.timezone} />}
         {/* A read that failed after one that worked: the figures stay, and say how old they are. */}
         {t && today.isError && (
           <div role="status" className="mt-2 flex flex-wrap items-center gap-3">

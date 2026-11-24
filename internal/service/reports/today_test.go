@@ -117,3 +117,26 @@ func TestAfterMidnightIsStillTheNightBefore(t *testing.T) {
 		t.Errorf("%d bills today, %d last week (%s); want 3 and 3, 200.00", got.Sales.Bills, got.Before.Sales.Bills, got.Before.Sales.Total)
 	}
 }
+
+// Today carries the shift (EB-6, ADR-612): the fixture's one shift, Priya's,
+// open since nine on the 1st, and no close yet, said as null, not left out.
+func TestTodaySaysTheShift(t *testing.T) {
+	f := newFixture(t)
+	got, err := f.s.Today(context.Background(), 1, ist(8, 14, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := got.Shift.Open
+	if o == nil || o.OpenedByName != "Priya" || o.TradingDay != "2026-10-01" || !o.OpenedAt.Equal(ist(1, 9, 0)) || o.Counted {
+		t.Errorf("open = %+v, want Priya's of the 1st, since 9 AM", o)
+	}
+	raw, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"shift":{"open":{`, `"last":null`} {
+		if !strings.Contains(string(raw), field) {
+			t.Errorf("%s not in %s", field, raw)
+		}
+	}
+}

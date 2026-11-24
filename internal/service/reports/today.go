@@ -8,6 +8,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/report"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/zreport"
+	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
 
 // Today is today so far beside the same weekday last week at the same time
@@ -26,6 +27,10 @@ type Today struct {
 	// Hours are today's bills by the hour of the clock.
 	Hours  []report.Hour `json:"hours"`
 	Before WeekBefore    `json:"before"`
+	// Shift is whether a shift is open, who opened it and when, and how
+	// the last one closed (Phase 20 Task 30e, EB-6, ADR-612): what the
+	// owner opening the laptop asks before the figures.
+	Shift svcshift.Standing `json:"shift"`
 }
 
 // WeekBefore is the same weekday last week. Its Sales stop at At, the same
@@ -63,6 +68,10 @@ func (s *Service) Today(ctx context.Context, venueID int64, now time.Time) (Toda
 	if err != nil {
 		return Today{}, fmt.Errorf("reports: reading the first trading day: %w", err)
 	}
+	standing, err := svcshift.ReadStanding(ctx, q, venueID)
+	if err != nil {
+		return Today{}, fmt.Errorf("reports: %w", err)
+	}
 
 	rg := f.rangeOf(day, day, report.Day)
 	rg.Until = now
@@ -99,5 +108,6 @@ func (s *Service) Today(ctx context.Context, venueID int64, now time.Time) (Toda
 			Traded: first != "" && first <= before,
 			Sales:  then.Totals.Sales, Hours: all.Hours,
 		},
+		Shift: standing,
 	}, nil
 }

@@ -58,3 +58,19 @@ SELECT i.id AS item_id, c.id AS category_id, c.name AS category_name
 FROM items i
 JOIN categories c ON c.venue_id = i.venue_id AND c.id = i.category_id
 WHERE i.venue_id = ?;
+
+-- name: LastClosedZReport :one
+-- The Z-report of the venue's last closed shift as it now stands, its
+-- latest correction or the original, for the dashboard (EB-6, ADR-612).
+-- A venue has one shift open at a time, so the one closed last is the
+-- highest id closed.
+SELECT z.id, z.shift_id, z.body
+FROM z_reports z
+WHERE z.shift_id = (
+    SELECT s.id FROM shifts s
+    WHERE s.venue_id = sqlc.arg(venue_id) AND s.status = 'closed'
+    ORDER BY s.id DESC
+    LIMIT 1
+)
+ORDER BY z.number DESC
+LIMIT 1;

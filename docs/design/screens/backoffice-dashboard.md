@@ -24,6 +24,21 @@ what is in it, and a card nobody could fill is not drawn.
   beside: "Thu 5 Nov · compared with last Thursday at this time", or, where
   the venue was not yet trading on that day, "Thu 5 Nov · nothing to compare
   with until next Thursday" (ADR-471).
+- **The shift**, under the date (`reports.view`, it comes with the
+  figures; Phase 20 Task 30e, ADR-612), where B1 drew "trading since
+  8:02 AM": in ink, "Shift open since 9:02 AM, opened by Meera Iyer.", or
+  "No shift is open."; one whose drawer is counted adds ": its drawer is
+  counted, and it waits to be closed.", so an empty hour is not read as a
+  quiet one. Nothing of its cash: the count is blind (ADR-095). Under it,
+  once a shift has closed, the last close as its Z-report has it: "The
+  last shift closed at 11:38 PM yesterday, by Arjun Rao: ₹6,473.74
+  counted against ₹6,503.74 expected. Short ₹30.00, “a 30 rupee note
+  given as change by mistake”. Z-report 14", the difference in its
+  tone's ink (short danger, over warning, balanced success), the reason
+  where one was given, and the report's number a link to it. A time on
+  the venue's today is the time alone, yesterday's says "yesterday", an
+  earlier one its date ("9:02 AM on 21 Nov 2026"), so a shift left open
+  since Saturday does not read as since this morning.
 - **Four figures** (`reports.view`), four across from 1280px, two from 640px,
   each a card with what it is, the figure at the total's size, and a line
   under it. No icon circles.
@@ -105,7 +120,14 @@ stream of its own.
   up to the server's now (sales, payments by method, items, and each hour's
   bills, net sales and total), and `before`, the same weekday last week: its sales up to the same
   time of day by the venue's clock, its hours for the whole day, and
-  `traded`, whether the venue's first shift was on or before it.
+  `traded`, whether the venue's first shift was on or before it. And
+  `shift` (ADR-612): `open`, the shift open now (its trading day, who
+  opened it, by the name they have now, when, and `counted`), and `last`,
+  the shift closed last as its Z-report now stands, the latest correction
+  or the original (its number, who closed it as the report names them,
+  when, `expected`, `counted`, `variance` and `reason`); each null where
+  there is none. `GET /api/v1/shift` is not read: it is the till's
+  (`order.open`) and stays at the venue.
 - For Needs attention, each for whoever may read it and under the key its
   own screen reads: `GET /api/v1/printers` with each printer's
   `last_printed_at`, `last_failed_at`, `failure` and `given_up`
@@ -124,6 +146,7 @@ stream of its own.
 | Action | Does |
 |---|---|
 | View all (dishes) | Opens Sales reports |
+| Z-report 14 (the last close) | Opens that Z-report |
 | A row of Needs attention | Opens where it is fixed: Printers, Settings, Backup, Inventory, or the dish in Menu; a table waiting opens nothing |
 
 Nothing here changes anything.
@@ -165,8 +188,6 @@ Nothing here changes anything.
 `mez Back Office.dc.html`, B1 Dashboard. Left out, and why:
 
 - **The Today, This week and This month switch:** Sales reports has ranges.
-- **"trading since 8:02 AM":** the shift's opening is not in this read; the
-  chart shows when trade began.
 - **"6 devices online":** a device's last seen is written on its requests,
   not while it sits connected (ADR-472).
 - **"Both run out tomorrow at this rate" and who marked a dish sold out:**

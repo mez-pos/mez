@@ -243,8 +243,14 @@
     lists only those whose role opens a section of it, and a cashier who
     follows the till's link in, signed in, is told the till is theirs.
     **Left**: sign-in is not refused there (each section's route checks
-    its own permission, and the tile is not offered). The rest by ID in
-    the audit.
+    its own permission, and the tile is not offered).
+    EB-6 is mended (Task 30e, ADR-612): the dashboard says under its
+    title whether a shift is open, who opened it and when, or that none
+    is, and how the last one closed as its Z-report has it, with the way
+    to that report. **Left**: nothing of yesterday's figures beside the
+    close (the Z-report is a link away); the open shift's cash is never
+    shown there, by design (the count is blind, ADR-095). The rest by ID
+    in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with
     its profile's usual class (GST 5%, VAT 20%, Sales tax, No tax), named
     on the wizard's taxes step and by `mez setup`. **Left**: a cafe that
@@ -1029,6 +1035,16 @@
   seed did not make), more than three orders waiting and the summary row,
   a wait past an hour, an order with no table ("#0142"), and a real
   print-only kitchen (by design never timed).
+
+- **The dashboard's shift** (ADR-612, Phase 20 Task 30e; 2026-11-24).
+  Seen at 1920x1080, 1366x768 and 1024x768 by day, on the sim venue the
+  morning after its Monday: none open beside Monday night's close, short
+  ₹30.00 with the cashier's reason; Meera's shift open; its drawer counted
+  and waiting; closed balanced, said as "at 3:43 PM" and Z-report 2; the
+  link opened that report. **Not seen:** a phone, a shift left open from
+  an earlier day, "Over", a correction's "Z-report 16, correcting 14", a
+  reason ending in its own full stop (all tests only), the read through
+  the relay and on mez Cloud's mirror (the same route and service).
 
 - **The dashboard's figures** (ADR-471, Phase 19 Task 17b; 2026-11-05).
   Seen at 1366x768, 1440x900, 1024x768 and 390x844 by day, on a scratch

@@ -417,6 +417,41 @@ func (q *Queries) OpenShiftIDForVenue(ctx context.Context, venueID int64) (int64
 	return id, err
 }
 
+const openShiftStanding = `-- name: OpenShiftStanding :one
+SELECT s.trading_day, s.opened_by, s.opened_at,
+       CAST(COALESCE((SELECT name FROM staff WHERE staff.id = s.opened_by AND staff.venue_id = s.venue_id), '') AS TEXT) AS opened_by_name,
+       CAST(EXISTS (
+           SELECT 1 FROM drawer_counts WHERE drawer_counts.shift_id = s.id AND kind = 'closing'
+       ) AS INTEGER) AS counted
+FROM shifts s
+WHERE s.venue_id = ? AND s.status = 'open'
+`
+
+type OpenShiftStandingRow struct {
+	TradingDay   string
+	OpenedBy     int64
+	OpenedAt     time.Time
+	OpenedByName string
+	Counted      int64
+}
+
+// The venue's open shift as the dashboard says it (EB-6, ADR-612): its
+// day, who opened it and when, by the name they have now, and whether its
+// drawer has had the closing count, so it takes nothing more and waits to
+// be closed (ADR-095). No row is no shift open.
+func (q *Queries) OpenShiftStanding(ctx context.Context, venueID int64) (OpenShiftStandingRow, error) {
+	row := q.db.QueryRowContext(ctx, openShiftStanding, venueID)
+	var i OpenShiftStandingRow
+	err := row.Scan(
+		&i.TradingDay,
+		&i.OpenedBy,
+		&i.OpenedAt,
+		&i.OpenedByName,
+		&i.Counted,
+	)
+	return i, err
+}
+
 const orderEventsTouchingShift = `-- name: OrderEventsTouchingShift :many
 SELECT order_id, seq, type, payload, actor_id, device_id, at, shift_id
 FROM order_events

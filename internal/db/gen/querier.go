@@ -389,6 +389,11 @@ type Querier interface {
 	ItemsForHSN(ctx context.Context, venueID int64) ([]ItemsForHSNRow, error)
 	// Closing stock (Task 3d, ADR-114).
 	ItemsToCountAtClose(ctx context.Context, venueID int64) ([]ItemsToCountAtCloseRow, error)
+	// The Z-report of the venue's last closed shift as it now stands, its
+	// latest correction or the original, for the dashboard (EB-6, ADR-612).
+	// A venue has one shift open at a time, so the one closed last is the
+	// highest id closed.
+	LastClosedZReport(ctx context.Context, venueID int64) (LastClosedZReportRow, error)
 	// When a payment through a provider last landed on a bill at a venue.
 	LastPaidGatewayCharge(ctx context.Context, arg LastPaidGatewayChargeParams) (sql.NullTime, error)
 	//
@@ -494,6 +499,11 @@ type Querier interface {
 	// transaction so a close cannot slip between the read and the write. A
 	// shift whose drawer is counted takes nothing more (ADR-095).
 	OpenShiftIDForVenue(ctx context.Context, venueID int64) (int64, error)
+	// The venue's open shift as the dashboard says it (EB-6, ADR-612): its
+	// day, who opened it and when, by the name they have now, and whether its
+	// drawer has had the closing count, so it takes nothing more and waits to
+	// be closed (ADR-095). No row is no shift open.
+	OpenShiftStanding(ctx context.Context, venueID int64) (OpenShiftStandingRow, error)
 	OrderByID(ctx context.Context, id int64) (OrderByIDRow, error)
 	OrderByPublicID(ctx context.Context, publicID string) (OrderByPublicIDRow, error)
 	OrderEventsAfter(ctx context.Context, arg OrderEventsAfterParams) ([]OrderEventsAfterRow, error)

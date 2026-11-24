@@ -34,6 +34,7 @@ function report(over: Partial<TodayReport> = {}, before: Partial<TodayReport["be
     by_item: [],
     hours: [cell(12, 6, 400_000), cell(13, 8, 600_000)],
     before: { day: "2026-10-01", at: "2026-10-01T08:35:00Z", traded: true, sales: sales(1_689_000, 27), hours: [], ...before },
+    shift: { open: null, last: null },
     ...over,
   };
 }

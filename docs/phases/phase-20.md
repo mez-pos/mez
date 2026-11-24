@@ -458,7 +458,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     and each of the range tests' reports, built again from its orders in
     parts; the simulation's reports and a year's the same, byte for
     byte, before and after.
-  - [ ] **14c - Ranges through stored days.** `report_days` (a
+  - [x] **14c - Ranges through stored days.** `report_days` (a
     migration), a day summed from its orders, and a range read from the
     days that still hold plus the rest live, under ADR-563's rules (what
     a day was summed under, its orders at their last events). A test
@@ -979,7 +979,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the tax card the kept number saved a pricing change without the
       box, a new typo refused with the box, a true one saved. Task 28
       done.
-- [ ] **Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to EB-9).** Back
+- [x] **Task 29 - The menu editor (EB-1, EB-3, EB-4, EB-7 to EB-9).** Back
   asks before dropping a draft; a long category name is cut; a second
   thing of the same name is warned of; a new item makes the owner choose
   its category, tax class and station; the list shows station and tax
@@ -1036,7 +1036,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         refused, then kept; both Kabirs saved again unasked; Lakshmi
         renamed into Kabir's name asked. `STAFF-DUPNAME` is out of
         `known.json`.
-- [ ] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
+- [x] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
   EO-8).** The back office's lock screen shows those it is for; the
   dashboard shows the shift; a PIN of one digit repeated or a run is
   refused; `mez unlock` and the Staff page clear the timed lock and show
@@ -1118,10 +1118,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       nothing asked of the server but the device, the session and the
       venue; Back to the till went to the till. Priya on the office: the
       dashboard and every section as before.
-  - [ ] **30e - The dashboard shows the shift (EB-6).** The dashboard
+  - [x] **30e - The dashboard shows the shift (EB-6).** The dashboard
     says whether a shift is open, who opened it and when, or that none
     is; and how the last one closed (when, by whom, the cash counted
     against expected), as the Z-report has it.
+      Done 2026-11-24 (ADR-612): `shift` in `GET /api/v1/reports/today`
+      (`svcshift.ReadStanding`: the open shift's who and when and whether
+      it is counted, never its cash; the last close as its Z-report now
+      stands), said under the title where B1 drew "trading since 8:02 AM",
+      the report's number a link to it. In a lab on the sim venue the
+      morning after its Monday, at 1920, 1366 and 1024: "No shift is
+      open." beside Monday night's close, short ₹30.00 with the cashier's
+      reason; Meera's shift open since 10:05 AM; counted and waiting to be
+      closed; closed by Arjun, balanced, Z-report 2, the link to it.
 - [ ] **Task 31 - The command line (ES-3 to ES-8).** `mez version`, `mez
   help`, plain usage on a wrong flag, every command in `-h` with its
   defaults; `config.toml` takes a Windows path as written and a file with

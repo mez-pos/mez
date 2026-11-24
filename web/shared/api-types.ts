@@ -2993,6 +2993,7 @@ export interface TodayReport {
   by_item: Group[];
   hours: SalesHour[];
   before: WeekBeforeReport;
+  shift: ShiftStanding;
 }
 
 export interface WeekBeforeReport {
@@ -3001,6 +3002,32 @@ export interface WeekBeforeReport {
   traded: boolean;
   sales: Sales;
   hours: SalesHour[];
+}
+
+export interface ShiftStanding {
+  open: ShiftOpenNow | null;
+  last: ShiftLastClose | null;
+}
+
+export interface ShiftOpenNow {
+  trading_day: string;
+  opened_by: number;
+  opened_by_name: string;
+  opened_at: string;
+  counted: boolean;
+}
+
+export interface ShiftLastClose {
+  z_report: number;
+  corrects?: number;
+  trading_day: string;
+  closed_by: number;
+  closed_by_name: string;
+  closed_at: string;
+  expected: Money;
+  counted: Money;
+  variance: Money;
+  reason?: string;
 }
 
 export interface AreaSettings {

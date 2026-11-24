@@ -63,28 +63,29 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 30d - The back office's door**, 2026-11-24 (ADR-611,
-EB-2), the fourth of Task 30's five. The back office's lock screen lists
-only those whose role opens a section of it
-(`GET /api/v1/staff?for=back_office`,
-`auth.PermissionSet.OpensBackOffice`, held to `nav-logic.ts` by a test);
-the till's lists everyone. A cashier who
-follows the till's link in, signed in, gets "The back office is for
-running the venue" with Back to the till, never the dashboard. Walked at
-1920, 1366 and 1024. Before it, **Task 30c**, a device's lock (ADR-610),
-now in `HISTORY.md`.
+**Phase 20 Task 30e - The dashboard shows the shift**, 2026-11-24
+(ADR-612, EB-6), the last of Task 30's five, so **Task 30 is done**
+(ADR-608 to ADR-612). Under the dashboard's title: "Shift open since
+10:05 AM, opened by Meera Iyer." (or "No shift is open.", or counted and
+waiting to be closed), then the last close as its Z-report has it, who,
+when, counted against expected, the difference and the reason, the
+report's number a link to it. It rides on `GET /api/v1/reports/today`
+(`shift`, `svcshift.ReadStanding`), so it reads from away and on the
+mirror; the open shift's cash is never in it (the count is blind,
+ADR-095). Walked at 1920, 1366 and 1024. Task 29's and 14c's own lines
+are ticked too: their parts were all done. Before it, **Task 30d**, the
+back office's door (ADR-611), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 30e - The dashboard shows the shift (EB-6)**, the last
-of Task 30's five: the dashboard says whether a shift is open, who opened
-it and when, or that none is; and how the last one closed (when, by whom,
-the cash counted against expected), as the Z-report has it. The
-dashboard reads `GET /api/v1/reports/today` (reports.view, which may be
-read from away); `GET /api/v1/shift` needs order.open, a till's, and
-stays at the venue, so the shift belongs in the today report or a
-reports route of its own, not that one. The guest bundle is 57.7 KB of
-60.
+**Phase 20 Task 31 - The command line (ES-3 to ES-8)**: `mez version`,
+`mez help`, plain usage on a wrong flag, every command in `-h` with its
+defaults; `config.toml` takes a Windows path as written and a file with
+a BOM, or says exactly what to change; `mez setup` checks its flags
+first and prints its answer last; the test page's words; one way of
+writing the time. Six findings over every command and the config
+reader: likely a split first (read ES-3 to ES-8 in the audit). The
+guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
