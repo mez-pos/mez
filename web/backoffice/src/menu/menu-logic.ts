@@ -3,8 +3,9 @@
 // the request the server checks.
 
 import { ApiError } from "../../../shared/api";
-import type { Diet, EditorCourse, EditorItem, EditorTaxClass, MenuEditor, MenuItemInput, Money } from "../../../shared/api-types";
+import type { Diet, EditorCategory, EditorCourse, EditorItem, EditorTaxClass, MenuEditor, MenuItemInput, Money } from "../../../shared/api-types";
 import { amountInputText, parseAmount } from "../../../shared/money";
+import { nameClash } from "../../../shared/same-name";
 
 /** The items of one category, in their order. */
 export function itemsOf(menu: MenuEditor, categoryId: number): EditorItem[] {
@@ -227,10 +228,54 @@ export const chooseCategoryWords = "Choose the category it is listed under.";
 export const chooseTaxClassWords = "Choose its tax class: it decides the tax on every bill it is on.";
 export const chooseStationWords = "Choose where it is made: its tickets go there.";
 
+/** The words of a category name in use, as the server says them (menus/names.go). */
+export function categoryInUseWords(name: string): string {
+  return `There is already a category called ${name}. On the till the two would read the same.`;
+}
+
+/** The words of an item name in use, naming the other's category, as the server says them (menus/names.go). */
+export function itemInUseWords(category: string, name: string): string {
+  return `${category} already has an item called ${name}. Tickets and bills print the name alone, so the two would read the same.`;
+}
+
+/**
+ * The words for a category name another in use has; null when it is free
+ * (EB-4, ADR-606). self is the category being renamed, null for a new one.
+ */
+export function categoryNameInUse(categories: readonly EditorCategory[], self: number | null, name: string): string | null {
+  const other = nameClash(categories, self, name);
+  return other ? categoryInUseWords(other.name) : null;
+}
+
+/**
+ * The words for an item name another item in use has, in any category: a
+ * ticket and a bill print the name alone (EB-4, ADR-606). Null when it is
+ * free. self is the item being edited, null for a new one.
+ */
+export function itemNameInUse(menu: Pick<MenuEditor, "categories" | "items">, self: number | null, name: string): string | null {
+  const other = nameClash(menu.items, self, name);
+  if (!other) return null;
+  return itemInUseWords(menu.categories.find((c) => c.id === other.category_id)?.name ?? "Another category", other.name);
+}
+
+/** A name in use as the form knows it: the words when it is, and whether the owner keeps both (ADR-606). */
+export interface NameAsked {
+  inUse: string | null;
+  kept: boolean;
+}
+
+const nothingAsked: NameAsked = { inUse: null, kept: false };
+
 /** The request for a form, or the problem that stops it being sent, the first field's first. */
-export function toItemInput(form: ItemForm, currency: string, needsHSN = false): { input: MenuItemInput } | { problem: Problem } {
+export function toItemInput(
+  form: ItemForm,
+  currency: string,
+  needsHSN = false,
+  asked: NameAsked = nothingAsked,
+): { input: MenuItemInput } | { problem: Problem } {
   // In the server's words (menus.go): the browser's own bubble said it in its own (BO-25).
   if (form.name.trim() === "") return { problem: { field: "name", message: "Give it a name." } };
+  if (asked.inUse !== null && !asked.kept) return { problem: { field: "name", message: asked.inUse } };
   if (form.categoryId === 0) return { problem: { field: "category_id", message: chooseCategoryWords } };
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
@@ -255,6 +300,8 @@ export function toItemInput(form: ItemForm, currency: string, needsHSN = false):
       gluten_free: form.glutenFree,
       popular: form.popular,
       shortcode,
+      // Only an answer the owner gave: nothing asked, nothing sent.
+      ...(asked.kept && asked.inUse !== null ? { same_name: true } : {}),
     },
   };
 }

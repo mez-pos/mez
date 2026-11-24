@@ -41,6 +41,10 @@ var (
 	// ErrShortcodeTaken is a shortcode another item on the menu has. It comes
 	// wrapped with an Invalid that names that item.
 	ErrShortcodeTaken = errors.New("another item has that shortcode")
+	// ErrNameInUse is a category or item name that reads as one another in
+	// use has, sent without the owner's word to keep both (ADR-606). It
+	// comes wrapped with an Invalid that names the other.
+	ErrNameInUse = errors.New("another in use has that name")
 )
 
 // Invalid is an edit that cannot be saved, and the field it is about.
@@ -105,6 +109,9 @@ func New(o Options) (*Service, error) {
 // CategoryInput is a category as the editor sends it.
 type CategoryInput struct {
 	Name string `json:"name"`
+	// SameName is the owner's word that this category may have a name
+	// another in use has (ADR-606). Asked for, never kept.
+	SameName bool `json:"same_name,omitempty"`
 }
 
 // ItemInput is an item as the editor sends it. The ids are the venue's
@@ -127,6 +134,11 @@ type ItemInput struct {
 	// Shortcode is typed in the till's search to ring it up (Phase 19 Task
 	// 8). Kept lowercase; "" is none, and clears one the item had.
 	Shortcode string `json:"shortcode"`
+
+	// SameName is the owner's word that this item may have a name another
+	// in use has (ADR-606). Asked for, never kept: unlike the fields above,
+	// leaving it out clears nothing.
+	SameName bool `json:"same_name,omitempty"`
 }
 
 // CreateCategory adds a category at the end of the list.
@@ -138,6 +150,9 @@ func (s *Service) CreateCategory(ctx context.Context, venueID int64, in Category
 	now := s.now()
 	var id int64
 	err = s.edit(ctx, venueID, func(q *gen.Queries) error {
+		if err := categoryNameFree(ctx, q, venueID, 0, name, in.SameName); err != nil {
+			return err
+		}
 		next, err := q.NextCategorySort(ctx, venueID)
 		if err != nil {
 			return fmt.Errorf("menus: next category place: %w", err)
@@ -157,6 +172,9 @@ func (s *Service) RenameCategory(ctx context.Context, venueID, id int64, in Cate
 		return err
 	}
 	return s.edit(ctx, venueID, func(q *gen.Queries) error {
+		if err := categoryNameFree(ctx, q, venueID, id, name, in.SameName); err != nil {
+			return err
+		}
 		n, err := q.RenameCategory(ctx, gen.RenameCategoryParams{Name: name, Now: s.now(), VenueID: venueID, ID: id})
 		return oneRow(n, err, ErrCategoryNotFound)
 	})
@@ -194,6 +212,9 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 		if err != nil {
 			return err
 		}
+		if err := itemNameFree(ctx, q, venueID, 0, item.Name, in.SameName); err != nil {
+			return err
+		}
 		if err := shortcodeFree(ctx, q, venueID, 0, item.Shortcode); err != nil {
 			return err
 		}
@@ -228,6 +249,9 @@ func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInpu
 		}
 		item, err := s.checkItem(ctx, q, venueID, in)
 		if err != nil {
+			return err
+		}
+		if err := itemNameFree(ctx, q, venueID, id, item.Name, in.SameName); err != nil {
 			return err
 		}
 		if err := shortcodeFree(ctx, q, venueID, id, item.Shortcode); err != nil {

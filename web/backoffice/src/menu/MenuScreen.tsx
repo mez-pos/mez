@@ -32,7 +32,7 @@ import { SpreadsheetMenu } from "./SpreadsheetMenu";
 import { ItemEditor } from "./ItemEditor";
 import { ItemList } from "./ItemList";
 import type { PhotoChange } from "./ItemPhotoField";
-import { itemFormFrom, itemFromSearch, newItemForm, problemOf, savedWithout, viewFromSearch, viewWords, type MenuView } from "./menu-logic";
+import { categoryNameInUse, itemFormFrom, itemFromSearch, newItemForm, problemOf, savedWithout, viewFromSearch, viewWords, type MenuView } from "./menu-logic";
 import { SetupView } from "./SetupView";
 import { useMenuEditor, type MenuEditorApi } from "./use-menu-editor";
 import { useRetireItem } from "./use-retire-item";
@@ -364,8 +364,9 @@ function EditingModal({ menu, editing, api, onCategory, onClose }: EditingModalP
         <CategoryFormModal
           title="Add a category"
           initial=""
-          onSave={async (name) => {
-            onCategory(await api.createCategory(name));
+          inUse={(name) => categoryNameInUse(menu.categories, null, name)}
+          onSave={async (name, sameName) => {
+            onCategory(await api.createCategory(name, sameName));
             toast("Saved.", { tone: "success" });
           }}
           onClose={onClose}
@@ -376,8 +377,9 @@ function EditingModal({ menu, editing, api, onCategory, onClose }: EditingModalP
         <CategoryFormModal
           title={`Rename ${editing.name}`}
           initial={editing.name}
-          onSave={async (name) => {
-            await api.renameCategory(editing.id, name);
+          inUse={(name) => categoryNameInUse(menu.categories, editing.id, name)}
+          onSave={async (name, sameName) => {
+            await api.renameCategory(editing.id, name, sameName);
             toast("Saved.", { tone: "success" });
           }}
           onClose={onClose}

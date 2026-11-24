@@ -414,6 +414,44 @@ func (q *Queries) CategoryIDs(ctx context.Context, venueID int64) ([]int64, erro
 	return items, nil
 }
 
+const categoryNames = `-- name: CategoryNames :many
+SELECT id, name, active
+FROM categories
+WHERE venue_id = ?
+ORDER BY sort_order, id
+`
+
+type CategoryNamesRow struct {
+	ID     int64
+	Name   string
+	Active bool
+}
+
+// Every category's name, retired ones too: what a new name is held against,
+// in the venue's order so a refusal names the first (ADR-606).
+func (q *Queries) CategoryNames(ctx context.Context, venueID int64) ([]CategoryNamesRow, error) {
+	rows, err := q.db.QueryContext(ctx, categoryNames, venueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []CategoryNamesRow{}
+	for rows.Next() {
+		var i CategoryNamesRow
+		if err := rows.Scan(&i.ID, &i.Name, &i.Active); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const courseForEdit = `-- name: CourseForEdit :one
 SELECT id, active
 FROM courses
@@ -1164,6 +1202,51 @@ func (q *Queries) ItemModifierGroupsForVenue(ctx context.Context, venueID int64)
 	for rows.Next() {
 		var i ItemModifierGroupsForVenueRow
 		if err := rows.Scan(&i.ItemID, &i.GroupID, &i.SortOrder); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const itemNames = `-- name: ItemNames :many
+SELECT i.id, i.name, i.active, c.name AS category_name
+FROM items i
+JOIN categories c ON c.id = i.category_id
+WHERE i.venue_id = ?
+ORDER BY c.sort_order, c.id, i.sort_order, i.id
+`
+
+type ItemNamesRow struct {
+	ID           int64
+	Name         string
+	Active       bool
+	CategoryName string
+}
+
+// Every item's name and its category's, retired ones too: what a new name is
+// held against, in the menu's order so a refusal names the first (ADR-606).
+func (q *Queries) ItemNames(ctx context.Context, venueID int64) ([]ItemNamesRow, error) {
+	rows, err := q.db.QueryContext(ctx, itemNames, venueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ItemNamesRow{}
+	for rows.Next() {
+		var i ItemNamesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Active,
+			&i.CategoryName,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

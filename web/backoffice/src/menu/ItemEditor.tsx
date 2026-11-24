@@ -11,7 +11,9 @@
 // Stock screen). "Delete item" is Retire: an item with sales is never deleted.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ApiError } from "../../../shared/api";
 import type { EditorItem, MenuEditor, MenuItemInput } from "../../../shared/api-types";
+import { SAME_NAME_HINT, SAME_NAME_LABEL } from "../../../shared/same-name";
 import type { MenuItemState } from "../../../shared/ui/status";
 import { Button, Card, Money, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -31,6 +33,7 @@ import {
   courseText,
   dietOptions,
   formChanged,
+  itemNameInUse,
   MAX_SHORTCODE,
   priceChange,
   problemOf,
@@ -79,6 +82,12 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
   const [groups, setGroups] = useState<number[]>(item?.modifier_groups ?? []);
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
   const [problem, setProblem] = useState<Problem | null>(null);
+  // A name another item in use has is asked about (EB-4, ADR-606): as typed,
+  // from the menu this screen holds, or when the server says so, the menu here
+  // being behind. keepName is the owner's answer; any edit of the name asks again.
+  const [keepName, setKeepName] = useState(false);
+  const [serverInUse, setServerInUse] = useState<string | null>(null);
+  const inUse = itemNameInUse(menu, item?.id ?? null, form.name) ?? serverInUse;
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState<Tab>("choices");
   // Each refusal, counted, so the next render shows it: brought clear of the
@@ -94,6 +103,10 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
   const set = (patch: Partial<ItemForm>) => {
     setForm((f) => ({ ...f, ...patch }));
     setProblem(null);
+    if ("name" in patch) {
+      setKeepName(false);
+      setServerInUse(null);
+    }
   };
   const refuse = (p: Problem) => {
     setProblem(p);
@@ -102,7 +115,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
     setRefusals((n) => n + 1);
   };
   const save = async () => {
-    const built = toItemInput(form, menu.currency, menu.needs_hsn);
+    const built = toItemInput(form, menu.currency, menu.needs_hsn, { inUse, kept: keepName });
     if ("problem" in built) {
       refuse(built.problem);
       return;
@@ -112,7 +125,12 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
       await onSave(built.input, groups, photo);
       // What was asked of the photo is done: the saved one is now the one to keep.
       setPhoto({ kind: "keep" });
+      // Saved: its own name now, which is never asked about; what the server
+      // said before the save is not the menu's word any more.
+      setKeepName(false);
+      setServerInUse(null);
     } catch (err) {
+      if (err instanceof ApiError && err.code === "name_in_use") setServerInUse(err.message);
       refuse(problemOf(err));
     } finally {
       setSaving(false);
@@ -175,11 +193,28 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
           )}
 
           <fieldset disabled={readOnly} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
-            <Field label="Item name" error={on("name")}>
-              {(id, aria) => (
-                <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} />
+            {/* The box under the name it is about, in the name's own cell of the grid. */}
+            <div className="flex min-w-0 flex-col gap-2">
+              {/* Why the box is there, as the name is typed; once refused, the refusal says it. */}
+              <Field label="Item name" hint={inUse !== null && on("name") === null ? inUse : undefined} error={on("name")}>
+                {(id, aria) => (
+                  <input id={id} {...aria} className={inputClass} value={form.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} />
+                )}
+              </Field>
+              {inUse !== null && (
+                <CheckField
+                  label={SAME_NAME_LABEL}
+                  hint={SAME_NAME_HINT}
+                  checked={keepName}
+                  disabled={waiting}
+                  onChange={(keep) => {
+                    setKeepName(keep);
+                    // Answered: the refusal that asked it has had its answer.
+                    if (problem?.field === "name") setProblem(null);
+                  }}
+                />
               )}
-            </Field>
+            </div>
             <Field label="Category" error={on("category_id")}>
               {(id, aria) => (
                 <Select id={id} {...aria} value={form.categoryId} choose="Choose a category" onChange={(categoryId) => set({ categoryId })}>

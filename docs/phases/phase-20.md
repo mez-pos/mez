@@ -1015,11 +1015,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     `known.json`.
     Split in two (2026-11-24): the rule is one, but it reaches two
     services and three forms on two screens.
-    - [ ] **29c1 - The menu's names.** A category, or an item anywhere on
+    - [x] **29c1 - The menu's names.** A category, or an item anywhere on
       the menu, given a name another in use has is refused unless the
       owner keeps both (`same_name`); the category form and the item
       editor offer the box as the name is typed. The rule that says two
       names read as one is shared, for 29c2.
+        Done 2026-11-24 (ADR-606): `internal/domain/names` and
+        `web/shared/same-name.ts`, 409 `name_in_use`, **Keep both with
+        this name** under the name with the reason as it is typed. In a
+        lab at 1366 and 1024: COFFEE and espresso refused, then kept;
+        each Espresso saved again unasked; a rename into Cappuccino
+        asked.
     - [ ] **29c2 - The staff's names.** A second active person of a name
       in use, the same way, on the People screen; takes `STAFF-DUPNAME`
       out of `known.json` (the sim posts a second "Kabir Khan" and

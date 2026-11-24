@@ -59,7 +59,13 @@ below.
   Under the list, for the category chosen: **Rename**, **Move up**, **Move
   down**, and **Retire** (danger, asked first with its count of items) or
   **Bring back**. The card's padding is 12px under
-  1536px, 16px from there.
+  1536px, 16px from there. **Add a category** and **Rename** ask the name
+  in a form of its own: a name another category in use has, whatever its
+  case and spacing, is said under it as it is typed ("There is already a
+  category called Coffee. On the till the two would read the same.") with
+  **Keep both with this name** ("Only if your staff can tell the two
+  apart another way."); Save without it is refused in those words. A
+  retired category's name is free (EB-4, ADR-606).
 - **Menu items (68):** the title with its count, and a select for the
   order: **Menu order**, **A–Z**, **Price**. Each row is one button, 44px:
   the photo at 36px where there is one (and its room, empty, where other
@@ -78,7 +84,11 @@ below.
   and **Retire item** in danger (or **Bring back**). Retiring is not asked:
   the toast says "Retired Filter coffee. It is off every order screen." with
   **Undo** for 8 seconds (BO-6, ADR-387).
-  - **Item name**; **Category**; **Price, INR** ("As the order screen
+  - **Item name** (a name another item in use has, anywhere on the menu,
+    is said under it as it is typed, naming the other's category, with
+    **Keep both with this name** under it; Save without it is refused, and
+    an item kept so is not asked again when it is next saved, EB-4,
+    ADR-606); **Category**; **Price, INR** ("As the order screen
     charges it, like 180 or 180.50."); **Tax class** ("Food, 5%"); **HSN or
     SAC code** ("Needed at this venue: every GST invoice line shows it. 4,
     6 or 8 digits." on a venue that needs one, BO-28), as long as it is

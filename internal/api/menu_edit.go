@@ -72,6 +72,10 @@ const (
 	// CodeShortcodeTaken is a shortcode another item on the menu has; the
 	// message names it and the field is shortcode.
 	CodeShortcodeTaken ErrorCode = "shortcode_taken"
+	// CodeNameInUse is a name that reads as one another in use has, sent
+	// without same_name (ADR-606); the message names the other and the
+	// field is name.
+	CodeNameInUse ErrorCode = "name_in_use"
 )
 
 type (
@@ -357,6 +361,8 @@ func (s *Server) writeMenuEditError(w http.ResponseWriter, r *http.Request, err 
 	switch {
 	case errors.Is(err, menus.ErrShortcodeTaken) && errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusConflict, CodeShortcodeTaken, invalid.Message, invalid.Field)
+	case errors.Is(err, menus.ErrNameInUse) && errors.As(err, &invalid):
+		writeFieldError(w, s.log, http.StatusConflict, CodeNameInUse, invalid.Message, invalid.Field)
 	case errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeInvalidMenu, invalid.Message, invalid.Field)
 	case errors.Is(err, menus.ErrCategoryNotFound):

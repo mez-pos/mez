@@ -82,6 +82,10 @@ type Querier interface {
 	// an id from another venue matches nothing.
 	CategoryForEdit(ctx context.Context, arg CategoryForEditParams) (CategoryForEditRow, error)
 	CategoryIDs(ctx context.Context, venueID int64) ([]int64, error)
+	//
+	// Every category's name, retired ones too: what a new name is held against,
+	// in the venue's order so a refusal names the first (ADR-606).
+	CategoryNames(ctx context.Context, venueID int64) ([]CategoryNamesRow, error)
 	// The phone has presented a session it was handed: the clear copy goes.
 	ClaimGuestSession(ctx context.Context, id int64) error
 	// Moves a job the worker picked to printing, and counts the attempt. It
@@ -357,6 +361,10 @@ type Querier interface {
 	ItemForEdit(ctx context.Context, arg ItemForEditParams) (ItemForEditRow, error)
 	ItemIDsInCategory(ctx context.Context, arg ItemIDsInCategoryParams) ([]int64, error)
 	ItemModifierGroupsForVenue(ctx context.Context, venueID int64) ([]ItemModifierGroupsForVenueRow, error)
+	//
+	// Every item's name and its category's, retired ones too: what a new name is
+	// held against, in the menu's order so a refusal names the first (ADR-606).
+	ItemNames(ctx context.Context, venueID int64) ([]ItemNamesRow, error)
 	// Recipes (Task 3b, ADR-112).
 	ItemRecipesForVenue(ctx context.Context, venueID int64) ([]ItemRecipesForVenueRow, error)
 	// Whether an item's station and course are both in service.

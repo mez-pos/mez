@@ -24,7 +24,7 @@ function isGoSpace(ch: string): boolean {
 }
 
 /** The words of text between its spaces, as Go's strings.Fields gives them. */
-function fields(text: string): string[] {
+export function fields(text: string): string[] {
   const out: string[] = [];
   let word = "";
   for (const ch of text) {

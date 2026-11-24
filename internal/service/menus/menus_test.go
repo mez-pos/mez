@@ -324,7 +324,8 @@ func TestGSTNeedsAnHSNOnEveryItem(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.hsn, func(t *testing.T) {
-			_, err := w.s.CreateItem(ctx, gst, w.item(gst, cat, "Thali", 25000, tt.hsn))
+			// A name of its own: a second Thali would be asked about (ADR-606).
+			_, err := w.s.CreateItem(ctx, gst, w.item(gst, cat, "Thali "+tt.hsn, 25000, tt.hsn))
 			if got := fieldOf(err); got != tt.field || (tt.field == "" && err != nil) {
 				t.Errorf("err = %v, want field %q", err, tt.field)
 			}

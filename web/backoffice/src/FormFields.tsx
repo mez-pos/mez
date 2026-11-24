@@ -34,7 +34,7 @@ export function Field({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   error: string | null;
   children: (id: string, aria: FieldAria) => ReactNode;
 }) {
@@ -116,10 +116,21 @@ export function CheckField({
   return (
     <div className="flex flex-col">
       <label htmlFor={id} className="flex min-h-tap cursor-pointer items-center gap-3 text-base">
-        <Checkbox id={id} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+        <Checkbox
+          id={id}
+          checked={checked}
+          disabled={disabled}
+          // What it is for is heard with the box, not only seen under it.
+          {...(hint ? { "aria-describedby": `${id}-hint` } : {})}
+          onChange={(e) => onChange(e.target.checked)}
+        />
         {label}
       </label>
-      {hint && <p className="ml-9 text-sm text-fg-muted">{hint}</p>}
+      {hint && (
+        <p id={`${id}-hint`} className="ml-9 text-sm text-fg-muted">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

@@ -115,6 +115,7 @@ export type ErrorCode =
   | 'modifier_group_not_found'
   | 'photo_not_found'
   | 'shortcode_taken'
+  | 'name_in_use'
   | 'menu_import_refused'
   | 'menu_prices_refused'
   | 'menu_prices_stale'
@@ -2256,6 +2257,7 @@ export interface ReceiptPreviewLine {
 
 export interface MenuCategoryInput {
   name: string;
+  same_name?: boolean;
 }
 
 export interface MenuItemInput {
@@ -2271,6 +2273,7 @@ export interface MenuItemInput {
   gluten_free: boolean;
   popular: boolean;
   shortcode: string;
+  same_name?: boolean;
 }
 
 export interface MenuOrderRequest {

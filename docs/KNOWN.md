@@ -205,6 +205,13 @@
     than one, and the list says each item's station and class. **Left**:
     with every category, class or station retired, the select says "None
     set up yet" while the refusal still says to choose.
+    EB-4's menu half is mended (Task 29c1, ADR-606): a category or item
+    given a name another in use has is asked about and kept only at the
+    owner's word. **Left**: Bring back of a retired category or item whose
+    name another has taken since is not asked (Bring back carries no
+    answer), nor is the menu import; the hint that appears as the name is
+    typed is heard with the field, not announced as it appears. Staff are
+    29c2.
     EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with

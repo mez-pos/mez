@@ -163,6 +163,25 @@ SELECT id, category_id, sort_order, active, shortcode
 FROM items
 WHERE venue_id = ? AND id = ?;
 
+-- name: CategoryNames :many
+--
+-- Every category's name, retired ones too: what a new name is held against,
+-- in the venue's order so a refusal names the first (ADR-606).
+SELECT id, name, active
+FROM categories
+WHERE venue_id = ?
+ORDER BY sort_order, id;
+
+-- name: ItemNames :many
+--
+-- Every item's name and its category's, retired ones too: what a new name is
+-- held against, in the menu's order so a refusal names the first (ADR-606).
+SELECT i.id, i.name, i.active, c.name AS category_name
+FROM items i
+JOIN categories c ON c.id = i.category_id
+WHERE i.venue_id = ?
+ORDER BY c.sort_order, c.id, i.sort_order, i.id;
+
 -- name: ItemWithShortcode :one
 --
 -- The item not retired that answers to a shortcode, other than the one being

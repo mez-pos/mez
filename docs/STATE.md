@@ -63,24 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 29b - A new item chooses, and the list says**,
-2026-11-23 (ADR-605, EB-7 and EB-9 mended), the second of Task 29's
-three. A new item's category, tax class and station start unchosen
-wherever there is more than one ("Choose a ..."), Save refuses until
-each is chosen, and the station's refusal opens its tab; one alone is
-taken, the category in view kept. Each row of the list says where the
-item is made and how it is taxed, "Kitchen · Food, 5%", on one line.
-Walked at 1366, 1280 and 1024. Before it, **Task 29a**, Back on a draft
-(ADR-604), now in `HISTORY.md`.
+**Phase 20 Task 29c1 - The menu's names**, 2026-11-24 (ADR-606, EB-4's
+menu half), the first of 29c's two. A category, or an item anywhere on
+the menu, given a name another in use has (whatever its case and
+spacing; a retired one's is free) is 409 `name_in_use` naming the other,
+unless sent with `same_name`; the category form and the item editor say
+why under the name as it is typed and offer **Keep both with this
+name**. An item kept so is not asked again. The rule is
+`internal/domain/names`, mirrored in `web/shared/same-name.ts`, ready
+for staff. Walked at 1366 and 1024. Before it, **Task 29b**, a new item
+chooses (ADR-605), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 29c1 - The menu's names (EB-4)**, the first of 29c's
-two (split 2026-11-24): a category, or an item anywhere on the menu,
-given a name another in use has is refused unless the owner keeps both;
-the category form and the item editor offer the box as the name is
-typed. Then 29c2, the same for staff, which takes `STAFF-DUPNAME` out
-of `known.json`. The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29c2 - The staff's names (EB-4)**, the last of 29c's
+two: a second active person of a name in use, held to ADR-606's rule
+(`names.Clash` over the venue's staff, 409 `name_in_use`, `same_name`),
+the People screen's add and edit forms offering **Keep both with this
+name**; takes `STAFF-DUPNAME` out of `known.json` (the sim posts a
+second "Kabir Khan" and expects no 201). The guest bundle is 57.7 KB
+of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

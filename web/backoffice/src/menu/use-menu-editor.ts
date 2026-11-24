@@ -30,8 +30,9 @@ export interface MenuEditorApi {
   loading: boolean;
   error: unknown;
   refetch: () => void;
-  createCategory: (name: string) => Promise<number>;
-  renameCategory: (id: number, name: string) => Promise<void>;
+  /** sameName is the owner's word to keep a name another category in use has (ADR-606). */
+  createCategory: (name: string, sameName?: boolean) => Promise<number>;
+  renameCategory: (id: number, name: string, sameName?: boolean) => Promise<void>;
   setCategoryActive: (id: number, active: boolean) => Promise<void>;
   orderCategories: (ids: number[]) => Promise<void>;
   createItem: (input: MenuItemInput) => Promise<number>;
@@ -104,7 +105,7 @@ export function useMenuEditor(): MenuEditorApi {
     }
   };
   const to = (moveTo: number): RetireInput => ({ move_to: moveTo });
-  const name = (n: string): MenuCategoryInput => ({ name: n });
+  const name = (n: string, sameName = false): MenuCategoryInput => (sameName ? { name: n, same_name: true } : { name: n });
   const order = (ids: number[]): MenuOrderRequest => ({ ids });
 
   return {
@@ -112,8 +113,8 @@ export function useMenuEditor(): MenuEditorApi {
     loading: query.isPending,
     error: query.error,
     refetch: () => void query.refetch(),
-    createCategory: (n) => edit(() => store.api.post<MenuEditResponse>("/api/v1/menu/categories", name(n))),
-    renameCategory: (id, n) => done(edit(() => store.api.put<MenuEditResponse>(`/api/v1/menu/categories/${id}`, name(n)))),
+    createCategory: (n, same) => edit(() => store.api.post<MenuEditResponse>("/api/v1/menu/categories", name(n, same))),
+    renameCategory: (id, n, same) => done(edit(() => store.api.put<MenuEditResponse>(`/api/v1/menu/categories/${id}`, name(n, same)))),
     setCategoryActive: (id, active) => done(edit(() => store.api.post<MenuEditResponse>(`/api/v1/menu/categories/${id}/${active ? "restore" : "retire"}`))),
     orderCategories: (ids) => done(edit(() => store.api.put<MenuEditResponse>("/api/v1/menu/categories/order", order(ids)))),
     createItem: (input) => edit(() => store.api.post<MenuEditResponse>("/api/v1/menu/items", input)),

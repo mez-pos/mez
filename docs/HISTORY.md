@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 29b - A new item chooses, and the list says**,
+2026-11-23 (ADR-605, EB-7 and EB-9 mended), the second of Task 29's
+three. A new item's category, tax class and station start unchosen
+wherever there is more than one ("Choose a ..."), Save refuses until
+each is chosen, and the station's refusal opens its tab; one alone is
+taken, the category in view kept. Each row of the list says where the
+item is made and how it is taxed, "Kitchen · Food, 5%", on one line.
+Walked at 1366, 1280 and 1024.
+
 **Phase 20 Task 29a - Back asks, a long name fits, an HSN is not
 cut**, 2026-11-23 (ADR-604, EB-1 and EB-3 mended, EB-8's HSN), the first
 of Task 29's three. The browser's Back on a back-office draft asks

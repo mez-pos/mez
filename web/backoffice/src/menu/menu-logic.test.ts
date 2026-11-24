@@ -29,6 +29,9 @@ import {
   hsnNeededWords,
   hsnProblem,
   hsnShapeWords,
+  categoryNameInUse,
+  itemInUseWords,
+  itemNameInUse,
 } from "./menu-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -195,6 +198,40 @@ describe("the item form", () => {
     expect(toItemInput({ ...unchosen, categoryId: 10, taxClassId: 1, stationId: 2 }, "INR")).toMatchObject({
       input: { category_id: 10, tax_class_id: 1, station_id: 2 },
     });
+  });
+  it("finds an item's name in use anywhere on the menu, and says where (EB-4)", () => {
+    const latte = itemInUseWords("Coffee", "Latte");
+    expect(latte).toBe("Coffee already has an item called Latte. Tickets and bills print the name alone, so the two would read the same.");
+    expect(itemNameInUse(menu, null, " LATTE ")).toBe(latte);
+    // Renamed to another's name; kept as its own; free; a retired one's is free.
+    expect(itemNameInUse(menu, 101, "latte")).toBe(latte);
+    expect(itemNameInUse(menu, 100, "Latte")).toBeNull();
+    expect(itemNameInUse(menu, null, "Cortado")).toBeNull();
+    const retired = { ...menu, items: [item(100, 10, "Latte", 18000, { active: false })] };
+    expect(itemNameInUse(retired, null, "Latte")).toBeNull();
+    // An item in a retired category is in use still: bringing the category back would make two.
+    expect(itemNameInUse(menu, null, "Dosa")).toBe(itemInUseWords("Breakfast", "Dosa"));
+  });
+  it("finds a category's name in use (EB-4)", () => {
+    const coffee = "There is already a category called Coffee. On the till the two would read the same.";
+    expect(categoryNameInUse(menu.categories, null, "coffee")).toBe(coffee);
+    expect(categoryNameInUse(menu.categories, 10, "COFFEE")).toBeNull();
+    expect(categoryNameInUse(menu.categories, 11, "Coffee")).toBe(coffee);
+    // Breakfast is retired: its name is free.
+    expect(categoryNameInUse(menu.categories, null, "Breakfast")).toBeNull();
+  });
+  it("refuses a name in use until the owner keeps both, and then says so (EB-4)", () => {
+    const form = { ...itemFormFrom(menu.items[1]!), name: "Latte" };
+    const inUse = itemNameInUse(menu, 101, form.name);
+    expect(toItemInput(form, "INR", false, { inUse, kept: false })).toEqual({ problem: { field: "name", message: inUse } });
+    // Asked right after the name, before the fields below it.
+    expect(toItemInput({ ...form, categoryId: 0 }, "INR", false, { inUse, kept: false })).toEqual({ problem: { field: "name", message: inUse } });
+    expect(toItemInput(form, "INR", false, { inUse, kept: true })).toMatchObject({ input: { name: "Latte", same_name: true } });
+    // Nothing asked, nothing sent: not even a yes left over from a clash that has gone.
+    const free = toItemInput({ ...form, name: "Cortado" }, "INR");
+    expect("input" in free && "same_name" in free.input).toBe(false);
+    const gone = toItemInput({ ...form, name: "Cortado" }, "INR", false, { inUse: null, kept: true });
+    expect("input" in gone && "same_name" in gone.input).toBe(false);
   });
   it("names where an item is made and how it is taxed, for its row (EB-9)", () => {
     expect(itemPlaceText(menu, { station_id: 2, tax_class_id: 1 })).toBe("Kitchen · Food, 5%");
