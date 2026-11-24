@@ -75,11 +75,12 @@ Walked at 1366, 1280 and 1024. Before it, **Task 29a**, Back on a draft
 
 ## Next task
 
-**Phase 20 Task 29c - The same name twice (EB-4)**, the last of Task
-29's three: a second category, item or active staff member with a name
-already in use is warned of and saved only when the owner says so;
-takes `STAFF-DUPNAME` out of `known.json` (the sim posts a second "Kabir
-Khan" and expects no 201). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29c1 - The menu's names (EB-4)**, the first of 29c's
+two (split 2026-11-24): a category, or an item anywhere on the menu,
+given a name another in use has is refused unless the owner keeps both;
+the category form and the item editor offer the box as the name is
+typed. Then 29c2, the same for staff, which takes `STAFF-DUPNAME` out
+of `known.json`. The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

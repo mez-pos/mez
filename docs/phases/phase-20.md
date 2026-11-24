@@ -1013,6 +1013,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     active staff member with a name already in use is warned of and
     saved only when the owner says so; takes `STAFF-DUPNAME` out of
     `known.json`.
+    Split in two (2026-11-24): the rule is one, but it reaches two
+    services and three forms on two screens.
+    - [ ] **29c1 - The menu's names.** A category, or an item anywhere on
+      the menu, given a name another in use has is refused unless the
+      owner keeps both (`same_name`); the category form and the item
+      editor offer the box as the name is typed. The rule that says two
+      names read as one is shared, for 29c2.
+    - [ ] **29c2 - The staff's names.** A second active person of a name
+      in use, the same way, on the People screen; takes `STAFF-DUPNAME`
+      out of `known.json` (the sim posts a second "Kabir Khan" and
+      expects no 201).
 - [ ] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
   EO-8).** The back office's lock screen shows those it is for; the
   dashboard shows the shift; a PIN of one digit repeated or a run is
