@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 30c - A device's lock cleared**, 2026-11-24 (ADR-610,
+EO-8), the third of Task 30's five. Twenty wrong PINs on a device lock
+it; Devices now shows it Locked, "Too many wrong PINs, 12 min left", and
+offers Unlock (at the venue only, never from away); `mez unlock -device`
+clears it at the machine, and `mez unlock` alone lists who and what is
+locked, with the ids. Migration 00077 (`devices.lock_cleared_at`): an
+older build refuses this database. Walked at 1920, 1366 and 1024, and
+the command on a running lab.
+
 **Phase 20 Task 30b - The timed lock seen and cleared**, 2026-11-24
 (ADR-609, EO-6 and EB-15), the second of Task 30's five. `mez unlock`
 clears the 15-minute lock as well as the hard one and says which, with

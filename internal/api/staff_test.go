@@ -204,6 +204,36 @@ func TestSignInOverHTTP(t *testing.T) {
 	}
 }
 
+// TestTheBackOfficesLockScreenListsItsOwn (EB-2): asked for the back
+// office, the list is the people whose role opens a section of it, Priya
+// and not Asha; the till's list is everyone, on the same device.
+func TestTheBackOfficesLockScreenListsItsOwn(t *testing.T) {
+	w := newTill(t)
+	names := func(path string) []string {
+		t.Helper()
+		rec := send(w.handler, http.MethodGet, path, "", w.asDevice())
+		var list staffListResponse
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &list) != nil {
+			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body)
+		}
+		out := make([]string, len(list.Staff))
+		for i, s := range list.Staff {
+			out[i] = s.Name
+		}
+		return out
+	}
+	if got := strings.Join(names("/api/v1/staff"), ","); got != "Asha,Priya" {
+		t.Errorf("the till's list = %s, want everyone", got)
+	}
+	if got := strings.Join(names("/api/v1/staff?for=back_office"), ","); got != "Priya" {
+		t.Errorf("the back office's list = %s, want only who can open a section of it", got)
+	}
+	rec := send(w.handler, http.MethodGet, "/api/v1/staff?for=kitchen", "", w.asDevice())
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "back_office") {
+		t.Errorf("a list for anything else: %d %s, want 400 naming what it takes", rec.Code, rec.Body)
+	}
+}
+
 func TestSignInRefusals(t *testing.T) {
 	w := newTill(t)
 

@@ -1101,11 +1101,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       The till locked the same way: `mez unlock` listed "dev_N0F269X7 Lab
       pc 15 more minutes (a device)", `-device` cleared it, again was
       "not locked", the list then empty, and Meera signed in on it.
-  - [ ] **30d - The back office's door (EB-2).** The back office's lock
+  - [x] **30d - The back office's door (EB-2).** The back office's lock
     screen shows only the people whose role opens a section of it; a
     cashier who reaches it signed in is told the till is theirs, not
     shown a dashboard that says nothing needs attention. The till's lock
     screen still shows everyone.
+      Done 2026-11-24 (ADR-611): `auth.PermissionSet.OpensBackOffice`
+      (the six permissions the back office's sections need, held to
+      `nav-logic.ts` by a test), `GET /api/v1/staff?for=back_office`
+      under a key of its own, `opensBackOffice` in the shell. In a lab on
+      the sim venue: the office's lock screen showed Arjun and Priya at
+      1920 and 1366, the till's all seven; Meera signed in on the till
+      and opened `/backoffice/` in the same tab: "The back office is for
+      running the venue ... Your work is on the till." with Back to the
+      till and Sign out, at 1366 and 1024, no sections, no dashboard, and
+      nothing asked of the server but the device, the session and the
+      venue; Back to the till went to the till. Priya on the office: the
+      dashboard and every section as before.
   - [ ] **30e - The dashboard shows the shift (EB-6).** The dashboard
     says whether a shift is open, who opened it and when, or that none
     is; and how the last one closed (when, by whom, the cash counted

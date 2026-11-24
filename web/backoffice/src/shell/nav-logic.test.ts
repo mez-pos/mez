@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { Permission } from "../../../shared/api-types";
-import { CHORD_WINDOW_MS, NAV, canOpen, chord, section, sectionForPath, tillPath, visibleNav, type KeyInput } from "./nav-logic";
+import {
+  CHORD_WINDOW_MS,
+  NAV,
+  canOpen,
+  chord,
+  notTheirsText,
+  opensBackOffice,
+  section,
+  sectionForPath,
+  tillPath,
+  visibleNav,
+  type KeyInput,
+} from "./nav-logic";
 
 const owner: Permission[] = ["menu.edit", "staff.manage", "reports.view", "settings.edit", "device.manage", "stock.manage"];
 const manager: Permission[] = ["staff.manage", "reports.view", "shift.manage"];
@@ -111,6 +123,25 @@ describe("chord", () => {
       expect(run(tt.keys, tt.held)).toEqual(tt.want);
     });
   }
+});
+
+describe("opensBackOffice (EB-2)", () => {
+  it("is a section to open besides the dashboard, which needs nothing and shows a cashier nothing", () => {
+    expect(opensBackOffice(owner)).toBe(true);
+    expect(opensBackOffice(manager)).toBe(true);
+    expect(opensBackOffice(["reports.view"])).toBe(true);
+    expect(opensBackOffice(cashier)).toBe(false);
+    expect(opensBackOffice(["kitchen.view", "kitchen.work", "shift.manage"])).toBe(false);
+    expect(opensBackOffice([])).toBe(false);
+  });
+  it("tells someone it opens nothing for where their work is: the till they came from, or a till", () => {
+    expect(notTheirsText("Meera", true)).toBe(
+      "Meera, nothing here is yours to open: the back office is the menu, stock, staff, reports and settings. Your work is on the till.",
+    );
+    expect(notTheirsText("Meera", false)).toBe(
+      "Meera, nothing here is yours to open: the back office is the menu, stock, staff, reports and settings. Sign in on a till instead.",
+    );
+  });
 });
 
 describe("tillPath", () => {

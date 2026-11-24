@@ -71,7 +71,7 @@ export function App() {
               <PairScreen app="backoffice" />
             </Route>
             <Route path="/lock">
-              <LockScreen />
+              <LockScreen backOffice />
             </Route>
             <Route>
               <BackOfficeShell>

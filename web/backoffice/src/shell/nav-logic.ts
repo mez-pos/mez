@@ -152,6 +152,23 @@ export function canOpen(s: Section, held: readonly Permission[]): boolean {
   return s.needs === null || held.includes(s.needs);
 }
 
+/**
+ * Whether these permissions open any section but the dashboard (EB-2,
+ * ADR-611). The dashboard needs nothing, and with nothing behind it a cashier
+ * read "Nothing needs attention" while the owner's showed two things: the
+ * back office is for those who can open something in it. The server keeps
+ * the same list (internal/auth/backoffice.go) for its lock screen.
+ */
+export function opensBackOffice(held: readonly Permission[]): boolean {
+  return ALL.some((s) => s.needs !== null && canOpen(s, held));
+}
+
+/** What the back office says to someone signed in whose role opens nothing in it: where their work is instead. */
+export function notTheirsText(name: string, onTill: boolean): string {
+  const instead = onTill ? "Your work is on the till." : "Sign in on a till instead.";
+  return `${name}, nothing here is yours to open: the back office is the menu, stock, staff, reports and settings. ${instead}`;
+}
+
 /** The navigation as this staff member sees it: no entry they cannot open, no empty group. */
 export function visibleNav(held: readonly Permission[]): NavGroup[] {
   return NAV.map((g) => ({ label: g.label, sections: g.sections.filter((s) => canOpen(s, held)) })).filter((g) => g.sections.length > 0);

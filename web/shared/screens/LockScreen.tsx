@@ -23,7 +23,12 @@ const maxPin = 8;
 /** What a key pressed before a name says (TILL-22). */
 const chooseFirst = "Tap your name first.";
 
-export function LockScreen() {
+export interface LockScreenProps {
+  /** The back office's: only those whose role opens a section of it are listed (EB-2). */
+  backOffice?: boolean;
+}
+
+export function LockScreen({ backOffice = false }: LockScreenProps = {}) {
   const status = useAuth();
   const store = useAuthStore();
   // The person chosen, by id: the list is read afresh, and someone removed or
@@ -41,7 +46,7 @@ export function LockScreen() {
   // Read afresh every time the lock screen shows: it is where someone is
   // about to sign in, and the back office may have just added, renamed or
   // deactivated them (ADR-115). A cached list hid a new person until reload.
-  const staff = useStaffList({ refetchOnMount: "always" });
+  const staff = useStaffList({ refetchOnMount: "always", backOffice });
 
   const people = staff.data;
   const selected = useMemo(() => people?.find((p) => p.id === selectedId) ?? null, [people, selectedId]);
@@ -168,7 +173,7 @@ export function LockScreen() {
             {notice}
           </p>
         )}
-        <StaffPicker query={staff} selected={selected} page={page} onChoose={choose} onPage={setPage} />
+        <StaffPicker query={staff} selected={selected} page={page} onChoose={choose} onPage={setPage} backOffice={backOffice} />
         <p className="sr-only" aria-live="polite">
           {selected ? `${selected.name} is chosen. Enter your PIN.` : "Choose your profile."}
         </p>
@@ -204,13 +209,15 @@ export function LockScreen() {
 
 interface StaffPickerProps {
   query: UseQueryResult<StaffResponse[]>;
+  /** The back office's list: its empty line says why nobody is on it. */
+  backOffice: boolean;
   selected: StaffResponse | null;
   page: number;
   onChoose: (member: StaffResponse) => void;
   onPage: (page: number) => void;
 }
 
-function StaffPicker({ query, selected, page, onChoose, onPage }: StaffPickerProps) {
+function StaffPicker({ query, selected, page, onChoose, onPage, backOffice }: StaffPickerProps) {
   if (query.isPending) return <p className="mt-8 text-base text-fg-3">Loading staff&hellip;</p>;
   if (query.isError) {
     return (
@@ -221,7 +228,11 @@ function StaffPicker({ query, selected, page, onChoose, onPage }: StaffPickerPro
     );
   }
   if (query.data.length === 0) {
-    return <EmptyState icon={<InboxIcon />} line="Nobody can sign in here yet. Add staff in the back office." className="mt-8 items-start px-0 text-left" />;
+    // On the back office's, someone works here but no role opens any of it (EB-2).
+    const line = backOffice
+      ? "Nobody here can open the back office: no role holds a permission any of it needs."
+      : "Nobody can sign in here yet. Add staff in the back office.";
+    return <EmptyState icon={<InboxIcon />} line={line} className="mt-8 items-start px-0 text-left" />;
   }
   return <ProfileTiles people={query.data} selectedId={selected?.id ?? null} page={page} onChoose={onChoose} onPage={onPage} />;
 }

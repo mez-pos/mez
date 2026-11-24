@@ -239,8 +239,12 @@
     whether it shows is judged by the browser's clock, as on Staff
     (Devices does read the list again on its own, so a new lock shows
     within its refresh).
-    EB-2: a cashier gets into the back office's dashboard. The rest
-    by ID in the audit.
+    EB-2 is mended (Task 30d, ADR-611): the back office's lock screen
+    lists only those whose role opens a section of it, and a cashier who
+    follows the till's link in, signed in, is told the till is theirs.
+    **Left**: sign-in is not refused there (each section's route checks
+    its own permission, and the tile is not offered). The rest by ID in
+    the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with
     its profile's usual class (GST 5%, VAT 20%, Sales tax, No tax), named
     on the wizard's taxes step and by `mez setup`. **Left**: a cafe that

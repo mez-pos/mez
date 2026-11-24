@@ -21,7 +21,7 @@ import { useAuth, useAuthStore } from "../../../shared/auth/use-auth";
 import { askMirror, mirrorAskEveryMs, mirrorText } from "../../../shared/mirror";
 import { ConnectionWord } from "../../../shared/shell/ConnectionWord";
 import { ProfileMenu } from "../../../shared/shell/ProfileMenu";
-import { Logo } from "../../../shared/ui";
+import { Button, Card, Logo } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { useClock } from "../../../shared/use-clock";
 import { useMirror } from "../../../shared/use-mirror";
@@ -29,7 +29,7 @@ import { useAway, useRealtimeNotices } from "../../../shared/use-realtime";
 import { useVenue, useVenueClock } from "../../../shared/use-venue";
 import { barClock } from "../../../shared/venue-text";
 import { LeaveGuardProvider, useLeave } from "./leave-guard";
-import { chord, sectionForPath, tillPath, type ChordState } from "./nav-logic";
+import { chord, notTheirsText, opensBackOffice, sectionForPath, tillPath, type ChordState } from "./nav-logic";
 import { SectionNav, sectionNavId } from "./SectionNav";
 import { focusButton } from "../../../shared/ui/focus";
 
@@ -122,13 +122,43 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <MirrorNote className="flex shrink-0 justify-center border-b px-3 py-1.5 md:hidden" />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
-        <SectionNav current={sectionForPath(path)} held={auth.permissions} open={navOpen} onClose={closeNav} keysShown={keysShown} onToggleKeys={toggleKeys} />
-        {/* Positioned, so anything absolute in a screen (every sr-only label) scrolls
-            and clips with it. Left to the page, one below the fold makes the whole
-            page scroll, bar and navigation with it. */}
-        <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 short:pt-4 xl:p-6">{children}</main>
-      </div>
+      {opensBackOffice(auth.permissions) ? (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col md:flex-row">
+          <SectionNav
+            current={sectionForPath(path)}
+            held={auth.permissions}
+            open={navOpen}
+            onClose={closeNav}
+            keysShown={keysShown}
+            onToggleKeys={toggleKeys}
+          />
+          {/* Positioned, so anything absolute in a screen (every sr-only label) scrolls
+              and clips with it. Left to the page, one below the fold makes the whole
+              page scroll, bar and navigation with it. */}
+          <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 short:pt-4 xl:p-6">{children}</main>
+        </div>
+      ) : (
+        // Signed in with a role that opens nothing here (EB-2, ADR-611): a cashier
+        // who followed the till's link, or a session from before the lock screen
+        // listed only its own. No sections and no dashboard, whose "Nothing needs
+        // attention" would be untrue: where their work is instead.
+        <main className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto p-4 md:items-center xl:p-6">
+          <Card padding="lg" className="max-w-prose">
+            <h1 className="font-title text-title leading-tight">The back office is for running the venue</h1>
+            <p className="mt-2 text-base text-fg-2">{notTheirsText(auth.staff.name, till !== null)}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {till && (
+                <Button variant="primary" onClick={() => window.location.assign(till)}>
+                  Back to the till
+                </Button>
+              )}
+              <Button variant={till ? "secondary" : "primary"} onClick={() => void store.signOut()}>
+                Sign out
+              </Button>
+            </div>
+          </Card>
+        </main>
+      )}
     </div>
   );
 }

@@ -150,19 +150,59 @@ func toStaffResponse(s auth.Staff) staffResponse {
 	return staffResponse{ID: s.PublicID, Name: s.Name, Role: s.RoleName}
 }
 
-// listStaff is who can sign in here, for the terminal's name tiles.
+// staffForBackOffice is what `for` takes: the back office's lock screen
+// asks for its own list (EB-2, ADR-611).
+const staffForBackOffice = "back_office"
+
+// listStaff is who can sign in here, for the terminal's name tiles. Asked
+// `?for=back_office`, it is only those whose role opens a section of the
+// back office, for its lock screen: the back office opens on a till too,
+// from the till's own link, so the device's kind cannot say which list.
 func (s *Server) listStaff(w http.ResponseWriter, r *http.Request) {
 	dev, _ := DeviceFrom(r.Context())
+	purpose := r.URL.Query().Get("for")
+	if purpose != "" && purpose != staffForBackOffice {
+		writeError(w, s.log, http.StatusBadRequest, CodeInvalidRequest, "for is back_office, or nothing for everyone who works here")
+		return
+	}
 	staff, err := s.staff.ActiveStaff(r.Context(), dev.VenueID)
 	if err != nil {
 		s.internalError(w, r, "listing staff failed", err)
 		return
+	}
+	if purpose == staffForBackOffice {
+		if staff, err = s.backOfficeStaff(r.Context(), staff); err != nil {
+			s.internalError(w, r, "reading roles for the back office's list failed", err)
+			return
+		}
 	}
 	out := make([]staffResponse, len(staff))
 	for i, member := range staff {
 		out[i] = toStaffResponse(member)
 	}
 	writeJSON(w, s.log, http.StatusOK, staffListResponse{Staff: out})
+}
+
+// backOfficeStaff keeps the people whose role opens a section of the back
+// office (auth.PermissionSet.OpensBackOffice), reading each role once.
+func (s *Server) backOfficeStaff(ctx context.Context, staff []auth.Staff) ([]auth.Staff, error) {
+	opens := map[int64]bool{}
+	out := make([]auth.Staff, 0, len(staff))
+	for _, member := range staff {
+		yes, seen := opens[member.RoleID]
+		if !seen {
+			set, err := s.staff.Permissions(ctx, member.RoleID)
+			if err != nil {
+				return nil, fmt.Errorf("reading the permissions of role %d: %w", member.RoleID, err)
+			}
+			yes = set.OpensBackOffice()
+			opens[member.RoleID] = yes
+		}
+		if yes {
+			out = append(out, member)
+		}
+	}
+	return out, nil
 }
 
 // signIn opens a staff session on this device.
