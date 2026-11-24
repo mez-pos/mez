@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 29a - Back asks, a long name fits, an HSN is not
+cut**, 2026-11-23 (ADR-604, EB-1 and EB-3 mended, EB-8's HSN), the first
+of Task 29's three. The browser's Back on a back-office draft asks
+"Leave without saving?" (`holdBack`: a step of the guard's own at the
+page's address, never left behind); a category of one long word stays
+in its rail; an HSN typed too long is refused whole in the server's
+words. Walked at 1366 and 1024. Left: a jump of several pages back is
+not held.
+
 **Phase 20 Task 28c - A true GSTIN**, 2026-11-23 (ADR-603, ES-2
 mended); Task 28 is done. A new GSTIN is held to GST's mod-36 check
 digit where it is typed (the wizard, `mez setup`, the tax card), in

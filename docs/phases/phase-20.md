@@ -999,10 +999,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the dashboard; left by the sidebar, one Back was one page; sixty
       letters with no space inside the rail; nine HSN digits refused
       whole.
-  - [ ] **29b - A new item chooses, and the list says (EB-7, EB-9).** A
+  - [x] **29b - A new item chooses, and the list says (EB-7, EB-9).** A
     new item starts with no category, tax class or station chosen where
     there is more than one, and says so before it saves; the list shows
     each item's station and tax class.
+      Done 2026-11-23 (ADR-605): `newItemForm` takes only the one in
+      service, a "Choose a ..." line in each select, three refusals, the
+      station's opening its tab; `itemPlaceText` on each row's second
+      line, never wrapped. In a lab at 1366: a hot chocolate from All
+      items refused three times, then saved at Bar, Food 5%; rows 44px at
+      1024 and 1280.
   - [ ] **29c - The same name twice (EB-4).** A second category, item or
     active staff member with a name already in use is warned of and
     saved only when the owner says so; takes `STAFF-DUPNAME` out of

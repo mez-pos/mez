@@ -42,7 +42,7 @@ type Editing =
   { kind: "add-category" } | { kind: "rename-category"; id: number; name: string } | { kind: "add-group" } | { kind: "edit-group"; group: EditorGroup };
 
 /** What the editor has open: a saved item, a new one in a category, or nothing. */
-type Open = { kind: "item"; id: number } | { kind: "new"; categoryId: number; nth: number } | null;
+type Open = { kind: "item"; id: number } | { kind: "new"; categoryId: number | null; nth: number } | null;
 
 /** Does what the item form asked for its photo, after the item is saved. */
 function applyPhoto(api: MenuEditorApi, id: number, change: PhotoChange): Promise<void> {
@@ -91,7 +91,8 @@ export function MenuScreen() {
   const scope = menu ? validScope(menu, filter.scope) : filter.scope;
   const shown: ListFilter = { ...filter, scope };
   const item = menu && open?.kind === "item" ? (menu.items.find((i) => i.id === open.id) ?? null) : null;
-  const newIn = menu && open?.kind === "new" ? (menu.categories.find((c) => c.id === open.categoryId) ?? menu.categories[0] ?? null) : null;
+  // A new item is opened where the menu has a category for it; which, the owner may still choose.
+  const newIn = menu && open?.kind === "new" && menu.categories.length > 0 ? { categoryId: open.categoryId } : null;
 
   const pick = (patch: Partial<ListFilter>) => {
     setFilter((f) => ({ ...f, ...patch }));
@@ -119,14 +120,13 @@ export function MenuScreen() {
       .finally(() => setBusy(false));
   };
   const addItem = (m: MenuEditor) => {
-    // In the category shown, or the first active one from All items or Popular.
-    const into = typeof scope === "number" ? scope : (m.categories.find((c) => c.active)?.id ?? m.categories[0]?.id);
-    if (into === undefined) {
+    if (m.categories.length === 0) {
       setEditing({ kind: "add-category" });
       return;
     }
+    // In the category shown; from All items or Popular, one the owner chooses (EB-7).
     made.current += 1;
-    setOpen({ kind: "new", categoryId: into, nth: made.current });
+    setOpen({ kind: "new", categoryId: typeof scope === "number" ? scope : null, nth: made.current });
     setProblem(null);
   };
 
@@ -289,7 +289,7 @@ export function MenuScreen() {
                 item={null}
                 state={null}
                 soldOutUntil={null}
-                initial={newItemForm(menu, newIn.id)}
+                initial={newItemForm(menu, newIn.categoryId)}
                 busy={busy}
                 onCancel={() => setOpen(null)}
                 onSoldOut={() => undefined}

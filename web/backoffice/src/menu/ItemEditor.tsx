@@ -182,7 +182,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
             </Field>
             <Field label="Category" error={on("category_id")}>
               {(id, aria) => (
-                <Select id={id} {...aria} value={form.categoryId} onChange={(categoryId) => set({ categoryId })}>
+                <Select id={id} {...aria} value={form.categoryId} choose="Choose a category" onChange={(categoryId) => set({ categoryId })}>
                   {choices(menu.categories, form.categoryId).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.active ? c.name : `${c.name} (retired)`}
@@ -206,7 +206,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
             </Field>
             <Field label="Tax class" error={on("tax_class_id")}>
               {(id, aria) => (
-                <Select id={id} {...aria} value={form.taxClassId} onChange={(taxClassId) => set({ taxClassId })}>
+                <Select id={id} {...aria} value={form.taxClassId} choose="Choose a tax class" onChange={(taxClassId) => set({ taxClassId })}>
                   {menu.tax_classes
                     .filter((t) => t.active || t.id === form.taxClassId)
                     .map((t) => (
@@ -315,7 +315,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
           <fieldset disabled={readOnly} hidden={tab !== "kitchen"} className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
             <Field label="Made at" hint="Stations are set up under Stations and courses." error={on("station_id")}>
               {(id, aria) => (
-                <Select id={id} {...aria} value={form.stationId} onChange={(stationId) => set({ stationId })}>
+                <Select id={id} {...aria} value={form.stationId} choose="Choose a station" onChange={(stationId) => set({ stationId })}>
                   {choices(madeAt(menu.stations), form.stationId).map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.active ? s.name : `${s.name} (retired)`}
@@ -384,11 +384,33 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
   );
 }
 
-/** A native select of ids. With nothing to choose it says so, and sends 0 for the server to refuse. */
-function Select({ id, value, onChange, children, ...aria }: { id: string; value: number; onChange: (v: number) => void; children: ReactNode[] } & FieldAria) {
+/**
+ * A native select of ids. With nothing to choose it says so, and sends 0 for
+ * the server to refuse. With nothing chosen yet (a new item, EB-7), it shows
+ * `choose` until something is, never the first row as if it were picked.
+ */
+function Select({
+  id,
+  value,
+  onChange,
+  children,
+  choose,
+  ...aria
+}: { id: string; value: number; onChange: (v: number) => void; children: ReactNode[]; choose?: string } & FieldAria) {
   return (
     <select id={id} {...aria} className={inputClass} value={value} onChange={(e) => onChange(Number(e.target.value))}>
-      {children.length === 0 ? <option value={0}>None set up yet</option> : children}
+      {children.length === 0 ? (
+        <option value={0}>None set up yet</option>
+      ) : (
+        <>
+          {value === 0 && choose && (
+            <option value={0} disabled>
+              {choose}
+            </option>
+          )}
+          {children}
+        </>
+      )}
     </select>
   );
 }

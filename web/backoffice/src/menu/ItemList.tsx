@@ -1,5 +1,6 @@
 // The menu items card of the menu editor (D18): each item with its photo or a
-// plain tile, its name and price, where it stands, and "..." for what can be
+// plain tile, its name and price, where it stands, where it is made and how
+// it is taxed (EB-9), and "..." for what can be
 // done to it without opening it. The row itself opens it in the editor. A row
 // is 44px: the name at 15px, the price and a state under it at 13px (Phase 19
 // Task 18a1). The open one is on the selected ground: the category beside it
@@ -15,7 +16,7 @@ import { useOnMirror } from "../../../shared/use-mirror";
 import { inputClass } from "../FormFields";
 import { RowMenu } from "../RowMenu";
 import { canReorder, emptyLine, itemState, listItems, listTitle, orderOptions, type ListFilter, type Order } from "./browse-logic";
-import { itemsOf, moved, problemOf } from "./menu-logic";
+import { itemPlaceText, itemsOf, moved, problemOf } from "./menu-logic";
 import type { MenuEditorApi } from "./use-menu-editor";
 import { useRetireItem } from "./use-retire-item";
 import { focusButton } from "../../../shared/ui/focus";
@@ -99,10 +100,17 @@ export function ItemList({ menu, filter, onOrder, openId, onOpen, api, onProblem
                   <span className="min-w-0 flex-1">
                     <span className={cx("block truncate text-base font-semibold leading-tight", state === "retired" && "text-fg-muted")}>{item.name}</span>
                     {/* The price and where it stands share the second line, so the name has the whole of the first. */}
-                    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 leading-tight">
-                      <Money amount={item.price} tone={state === "retired" ? "muted" : "default"} className="text-sm" />
+                    {/* One line, never wrapped, so the row stays 44px: the price and any state whole, then
+                        its station and tax class, cut to what is left (EB-9). */}
+                    <span className="flex min-w-0 items-center gap-x-2.5 leading-tight">
+                      <Money amount={item.price} tone={state === "retired" ? "muted" : "default"} className="shrink-0 text-sm" />
                       {/* On sale is every item's state: only what differs is said (BO-16). */}
-                      {state !== "active" && <StatusChip status={{ kind: "menu", status: state }} size="row" />}
+                      {state !== "active" && (
+                        <span className="shrink-0">
+                          <StatusChip status={{ kind: "menu", status: state }} size="row" />
+                        </span>
+                      )}
+                      <span className="min-w-0 truncate text-sm text-fg-muted">{itemPlaceText(menu, item)}</span>
                     </span>
                   </span>
                 </button>

@@ -64,7 +64,10 @@ below.
   order: **Menu order**, **A–Z**, **Price**. Each row is one button, 44px:
   the photo at 36px where there is one (and its room, empty, where other
   rows have one), the name at 15px over the price at 13px, and a chip only
-  where the item is **Sold out** or **Retired** (BO-16, ADR-404). The open
+  where the item is **Sold out** or **Retired** (BO-16, ADR-404), then,
+  muted and cut to fit, where it is made and how it is taxed, "Kitchen ·
+  Food, 5%" (EB-9, ADR-605), so a dish at the wrong station or rate is
+  seen down the list. The open
   one is on the selected ground: the category beside it is the list's
   choice in ink (ADR-474). Its 32px **...** (ADR-476) holds
   **Sold out today** or **Back on sale**, **Retire** or **Bring back**, and
@@ -353,7 +356,7 @@ item.
 |---|---|---|
 | A category | Shows its items | The search is a look through every category |
 | A row | Opens it in the editor | |
-| Add new item | Opens an empty editor, in the category chosen | The first station, course and tax class are chosen |
+| Add new item | Opens an empty editor, in the category in view | Category (from All items or Popular), tax class and station start unchosen where there is more than one, each select reading "Choose a ...", and Save refuses until each is chosen ("Choose its tax class: it decides the tax on every bill it is on."), a station's refusal opening Kitchen and tax; one alone in service is taken; the course starts at the first (EB-7, ADR-605) |
 | Save changes | Saves the item, then its choices and photo | A toast: "Saved.", or "Saved. Orders already open keep their prices." when the price changed |
 | Sold out today, Back on sale | Marks it until the trading day turns | Every order screen learns at once |
 | Retire, Bring back (an item) | No confirm: it is one click back | |
@@ -401,8 +404,8 @@ the tax settings link items still without an HSN code this way.
   (BO-2, ADR-387); the save bar says "Unsaved changes" while there is one.
   Cancel drops the edit: it is the way to. An item changed on
   another screen while it is open is saved over.
-- The list no longer shows an item's tax class, station, course or HSN:
-  they are in the editor.
+- The list shows an item's station and tax class on its second line
+  (EB-9, ADR-605); its course and HSN are in the editor.
 
 ## On a mirror
 

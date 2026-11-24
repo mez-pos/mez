@@ -68,6 +68,22 @@ export function taxClassText(t: EditorTaxClass, ratesByPlace = false): string {
   return t.name.toLowerCase().includes(rate) ? t.name : `${t.name}, ${rate}`;
 }
 
+/**
+ * Where an item is made and how it is taxed, for its row in the list (EB-9):
+ * "Kitchen · Food, 5%", so a dish at the wrong station or rate is seen down
+ * the list rather than one item at a time.
+ */
+export function itemPlaceText(
+  menu: Pick<MenuEditor, "stations" | "tax_classes" | "rates_by_place">,
+  item: Pick<EditorItem, "station_id" | "tax_class_id">,
+): string {
+  // A retired one is said so, as the editor says it: the wrong station EB-9 is about.
+  const retired = (r: { active: boolean }) => (r.active ? "" : " (retired)");
+  const station = menu.stations.find((s) => s.id === item.station_id);
+  const cls = menu.tax_classes.find((t) => t.id === item.tax_class_id);
+  return [station && station.name + retired(station), cls && taxClassText(cls, menu.rates_by_place) + retired(cls)].filter(Boolean).join(" · ");
+}
+
 /** "1 Mains". */
 export function courseText(c: EditorCourse): string {
   return `${c.number} ${c.name}`;
@@ -114,15 +130,28 @@ export const dietOptions: readonly { value: Diet; label: string }[] = [
   { value: "vegan", label: "Vegan" },
 ];
 
-/** A new item's form: in the given category, with the first station, course and tax class chosen. */
-export function newItemForm(menu: MenuEditor, categoryId: number): ItemForm {
+/** The one row in service, where there is exactly one: there is nothing to ask. 0 where there are more, or none. */
+function onlyOne(rows: readonly { id: number; active: boolean }[]): number {
+  const live = rows.filter((r) => r.active);
+  return live.length === 1 ? live[0]!.id : 0;
+}
+
+/**
+ * A new item's form (EB-7): its category, tax class and station are the
+ * owner's to choose wherever there is more than one, so none is guessed (a
+ * hot chocolate once went to the Kitchen at Food 5% by being first). A
+ * category the owner had in view when they pressed Add (`categoryId`) is
+ * chosen; one alone in service is taken, as there is nothing to ask. The
+ * course starts at the first in service: most dishes are its.
+ */
+export function newItemForm(menu: MenuEditor, categoryId: number | null): ItemForm {
   return {
     name: "",
-    categoryId,
+    categoryId: categoryId ?? onlyOne(menu.categories),
     price: "",
     hsn: "",
-    taxClassId: menu.tax_classes.find((t) => t.active)?.id ?? 0,
-    stationId: madeAt(menu.stations).find((s) => s.active)?.id ?? 0,
+    taxClassId: onlyOne(menu.tax_classes),
+    stationId: onlyOne(madeAt(menu.stations)),
     courseId: menu.courses.find((c) => c.active)?.id ?? 0,
     description: "",
     diet: "",
@@ -193,16 +222,25 @@ export function hsnProblem(typed: string, needsHSN: boolean): string | null {
   return needsHSN ? hsnNeededWords : hsnShapeWords;
 }
 
+/** What a new item is told until each is chosen (EB-7). */
+export const chooseCategoryWords = "Choose the category it is listed under.";
+export const chooseTaxClassWords = "Choose its tax class: it decides the tax on every bill it is on.";
+export const chooseStationWords = "Choose where it is made: its tickets go there.";
+
 /** The request for a form, or the problem that stops it being sent, the first field's first. */
 export function toItemInput(form: ItemForm, currency: string, needsHSN = false): { input: MenuItemInput } | { problem: Problem } {
   // In the server's words (menus.go): the browser's own bubble said it in its own (BO-25).
   if (form.name.trim() === "") return { problem: { field: "name", message: "Give it a name." } };
+  if (form.categoryId === 0) return { problem: { field: "category_id", message: chooseCategoryWords } };
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
+  if (form.taxClassId === 0) return { problem: { field: "tax_class_id", message: chooseTaxClassWords } };
   const shortcode = cleanShortcode(form.shortcode);
   if (shortcode === null) return { problem: { field: "shortcode", message: shortcodeRule } };
   const hsn = hsnProblem(form.hsn, needsHSN);
   if (hsn !== null) return { problem: { field: "hsn", message: hsn } };
+  // On the Kitchen and tax tab, which a refusal opens.
+  if (form.stationId === 0) return { problem: { field: "station_id", message: chooseStationWords } };
   return {
     input: {
       category_id: form.categoryId,

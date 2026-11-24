@@ -200,7 +200,12 @@
     back is not held, and Forward after a Save lands once on the same
     page). EB-3 (a long category name) and EB-8's cut HSN are mended there
     too; EB-8's dashboard words, search by shortcode or HSN and stacked
-    toasts are not. EB-2: a cashier gets into the back office's dashboard. The rest
+    toasts are not. EB-7 and EB-9 are mended (Task 29b, ADR-605): a new
+    item's category, tax class and station are chosen where there is more
+    than one, and the list says each item's station and class. **Left**:
+    with every category, class or station retired, the select says "None
+    set up yet" while the refusal still says to choose.
+    EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with
     its profile's usual class (GST 5%, VAT 20%, Sales tax, No tax), named

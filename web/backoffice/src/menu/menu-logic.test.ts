@@ -12,6 +12,10 @@ import {
   itemsOf,
   moved,
   newItemForm,
+  chooseCategoryWords,
+  chooseStationWords,
+  chooseTaxClassWords,
+  itemPlaceText,
   priceChange,
   problemOf,
   savedWithout,
@@ -135,13 +139,13 @@ describe("choices", () => {
 });
 
 describe("the item form", () => {
-  it("starts a new item in the category, with the first usable choices", () => {
+  it("starts a new item in the category in view, its tax class unchosen where there are two, the one station taken (EB-7)", () => {
     expect(newItemForm(menu, 11)).toEqual({
       name: "",
       categoryId: 11,
       price: "",
       hsn: "",
-      taxClassId: 1,
+      taxClassId: 0,
       stationId: 2,
       courseId: 1,
       description: "",
@@ -166,8 +170,39 @@ describe("the item form", () => {
   it("starts with nothing chosen on an empty menu, for the server to refuse", () => {
     const empty = { ...menu, stations: [], courses: [], tax_classes: [] };
     expect(newItemForm(empty, 10)).toMatchObject({ taxClassId: 0, stationId: 0, courseId: 0 });
+  });
+  it("takes the one in service, where only one is: there is nothing to ask", () => {
     const firstRetired = { ...menu, tax_classes: [{ ...menu.tax_classes[0]!, active: false }, menu.tax_classes[1]!] };
     expect(newItemForm(firstRetired, 10).taxClassId).toBe(2);
+    // From All items: the one category in service; with two, none, for the owner to choose.
+    expect(newItemForm(menu, null).categoryId).toBe(10);
+    const two = { ...menu, categories: [...menu.categories, { id: 12, name: "Tea", active: true }] };
+    expect(newItemForm(two, null).categoryId).toBe(0);
+    const twoStations = { ...menu, stations: menu.stations.map((st) => ({ ...st, active: true })) };
+    expect(newItemForm(twoStations, 10).stationId).toBe(0);
+    // The pass makes nothing: beside it, the one prep station is the one taken.
+    const withPass = { ...menu, stations: [...menu.stations, { ...menu.stations[1]!, id: 3, code: "pass", name: "Pass", kind: "expo" as const }] };
+    expect(newItemForm(withPass, 10).stationId).toBe(2);
+    // A category in view is kept, a retired one too: the server says what it says of that.
+    expect(newItemForm(menu, 11).categoryId).toBe(11);
+  });
+  it("refuses a new item until its category, tax class and station are chosen, field by field (EB-7)", () => {
+    const named = { ...newItemForm(menu, null), name: "Hot chocolate", price: "170" };
+    const unchosen = { ...named, categoryId: 0, taxClassId: 0, stationId: 0 };
+    expect(toItemInput(unchosen, "INR")).toEqual({ problem: { field: "category_id", message: chooseCategoryWords } });
+    expect(toItemInput({ ...unchosen, categoryId: 10 }, "INR")).toEqual({ problem: { field: "tax_class_id", message: chooseTaxClassWords } });
+    expect(toItemInput({ ...unchosen, categoryId: 10, taxClassId: 1 }, "INR")).toEqual({ problem: { field: "station_id", message: chooseStationWords } });
+    expect(toItemInput({ ...unchosen, categoryId: 10, taxClassId: 1, stationId: 2 }, "INR")).toMatchObject({
+      input: { category_id: 10, tax_class_id: 1, station_id: 2 },
+    });
+  });
+  it("names where an item is made and how it is taxed, for its row (EB-9)", () => {
+    expect(itemPlaceText(menu, { station_id: 2, tax_class_id: 1 })).toBe("Kitchen · Food, 5%");
+    // Bar is retired in this menu, and Old rate is: each said so, as the editor says it.
+    expect(itemPlaceText(menu, { station_id: 1, tax_class_id: 2 })).toBe("Bar (retired) · Water, exempt");
+    expect(itemPlaceText(menu, { station_id: 2, tax_class_id: 3 })).toBe("Kitchen · Old rate, 12% (retired)");
+    expect(itemPlaceText({ ...menu, rates_by_place: true }, { station_id: 2, tax_class_id: 1 })).toBe("Kitchen · Food, at the venue's rates");
+    expect(itemPlaceText(menu, { station_id: 99, tax_class_id: 1 })).toBe("Food, 5%");
   });
   it("reads an item into the form and back unchanged", () => {
     const latte = menu.items[0]!;
@@ -199,7 +234,7 @@ describe("the item form", () => {
     });
   });
   it("trims the description and sends a blank one as none", () => {
-    const base = { ...newItemForm(menu, 10), name: "Chai", price: "60" };
+    const base = { ...newItemForm(menu, 10), taxClassId: 1, name: "Chai", price: "60" };
     expect(toItemInput({ ...base, description: "  Spiced, in milk.  " }, "INR")).toMatchObject({ input: { description: "Spiced, in milk." } });
     expect(toItemInput({ ...base, description: "   " }, "INR")).toMatchObject({ input: { description: "" } });
   });
@@ -219,7 +254,7 @@ describe("the item form", () => {
     expect(problemOf(new ApiError("invalid_menu", "Too long.", 422, "description"))).toMatchObject({ field: "description" });
   });
   it("trims the name and the HSN", () => {
-    const form = { ...newItemForm(menu, 10), name: "  Chai ", price: "60", hsn: " 996331 " };
+    const form = { ...newItemForm(menu, 10), taxClassId: 1, name: "  Chai ", price: "60", hsn: " 996331 " };
     expect(toItemInput(form, "INR")).toMatchObject({ input: { name: "Chai", hsn: "996331", price: inr(6000) } });
   });
   it("refuses an item with no name in the server's words, not the browser's (BO-25)", () => {
@@ -235,12 +270,12 @@ describe("the item form", () => {
   it("carries the shortcode in and out, lowercase and trimmed", () => {
     const coffee = item(6, 10, "Filter coffee", 6000, { shortcode: "fc" });
     expect(itemFormFrom(coffee).shortcode).toBe("fc");
-    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    const base = { ...newItemForm(menu, 10), taxClassId: 1, name: "Filter coffee", price: "60" };
     expect(toItemInput({ ...base, shortcode: " FC " }, "INR")).toMatchObject({ input: { shortcode: "fc" } });
     expect(toItemInput({ ...base, shortcode: "  " }, "INR")).toMatchObject({ input: { shortcode: "" } });
   });
   it("refuses an HSN typed too long, whole, in the server's words, and never cuts it (EB-8)", () => {
-    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    const base = { ...newItemForm(menu, 10), taxClassId: 1, name: "Filter coffee", price: "60" };
     // Nine digits: cut to eight it was another code that looked right.
     expect(toItemInput({ ...base, hsn: "996331012" }, "INR", true)).toEqual({ problem: { field: "hsn", message: hsnNeededWords } });
     expect(toItemInput({ ...base, hsn: "996331012" }, "INR")).toEqual({ problem: { field: "hsn", message: hsnShapeWords } });
@@ -252,7 +287,7 @@ describe("the item form", () => {
     for (const hsn of ["99633", "9963311", "99633A", "9963 31"]) expect(hsnProblem(hsn, false)).toBe(hsnShapeWords);
   });
   it("refuses a shortcode the server would, before sending anything", () => {
-    const base = { ...newItemForm(menu, 10), name: "Filter coffee", price: "60" };
+    const base = { ...newItemForm(menu, 10), taxClassId: 1, name: "Filter coffee", price: "60" };
     for (const shortcode of ["12", "f-c", "abcdefghi"]) {
       expect(toItemInput({ ...base, shortcode }, "INR")).toEqual({ problem: { field: "shortcode", message: shortcodeRule } });
     }

@@ -63,23 +63,23 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 29a - Back asks, a long name fits, an HSN is not
-cut**, 2026-11-23 (ADR-604, EB-1 and EB-3 mended, EB-8's HSN), the first
-of Task 29's three. The browser's Back on a back-office draft asks
-"Leave without saving?" (`holdBack`: a step of the guard's own at the
-page's address, never left behind); a category of one long word stays
-in its rail; an HSN typed too long is refused whole in the server's
-words. Walked at 1366 and 1024. Left: a jump of several pages back is
-not held. Before it, **Task 28c**, the GSTIN's check digit (ADR-603),
-now in `HISTORY.md`.
+**Phase 20 Task 29b - A new item chooses, and the list says**,
+2026-11-23 (ADR-605, EB-7 and EB-9 mended), the second of Task 29's
+three. A new item's category, tax class and station start unchosen
+wherever there is more than one ("Choose a ..."), Save refuses until
+each is chosen, and the station's refusal opens its tab; one alone is
+taken, the category in view kept. Each row of the list says where the
+item is made and how it is taxed, "Kitchen · Food, 5%", on one line.
+Walked at 1366, 1280 and 1024. Before it, **Task 29a**, Back on a draft
+(ADR-604), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 29b - A new item chooses, and the list says (EB-7,
-EB-9)**: a new item starts with no category, tax class or station chosen
-where there is more than one, and says so before it saves; the list
-shows each item's station and tax class. Then 29c (the same name twice,
-staff too, `STAFF-DUPNAME`). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 29c - The same name twice (EB-4)**, the last of Task
+29's three: a second category, item or active staff member with a name
+already in use is warned of and saved only when the owner says so;
+takes `STAFF-DUPNAME` out of `known.json` (the sim posts a second "Kabir
+Khan" and expects no 201). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
