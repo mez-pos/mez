@@ -157,6 +157,21 @@ func TestResetPINListsWhoThereIs(t *testing.T) {
 	}
 }
 
+// TestResetPINSetsNoWeakPIN: the PIN this command sets is drawn, and the
+// guard that holds it to any role's length holds it to the weak-PIN rule
+// too (EB-10), so a draw that slipped past drawPIN is never stored.
+func TestResetPINSetsNoWeakPIN(t *testing.T) {
+	dir, args := setupArgs(t)
+	out := runSetupIn(t, args)
+	d := opened(t, dir)
+	for _, pin := range []string{"123456", "999999"} {
+		_, err := resetStaffPIN(context.Background(), d, field(t, out, "Owner"), pin, time.Now())
+		if err == nil || !strings.Contains(err.Error(), "the first PIN anyone tries") {
+			t.Errorf("resetStaffPIN(%s) = %v, want it refused as weak", pin, err)
+		}
+	}
+}
+
 func TestResetPINRefusals(t *testing.T) {
 	ctx := context.Background()
 	dir, args := setupArgs(t, "-demo-menu")

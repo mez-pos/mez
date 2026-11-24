@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { Permission, Person, Role } from "../../../shared/api-types";
+import { weakPinMessage } from "../../../shared/pin-rule";
 import {
   appliesText,
   cloudEditNote,
@@ -60,11 +61,22 @@ describe("mayGive", () => {
 describe("pinProblem", () => {
   it("wants 4 to 8 digits, typed the same twice", () => {
     expect(pinProblem("1357", "1357")).toBeNull();
-    expect(pinProblem("12345678", "12345678")).toBeNull();
+    expect(pinProblem("13572468", "13572468")).toBeNull();
     expect(pinProblem("123", "123")).toMatchObject({ field: "pin" });
     expect(pinProblem("123456789", "123456789")).toMatchObject({ field: "pin" });
     expect(pinProblem("12a4", "12a4")).toMatchObject({ field: "pin" });
     expect(pinProblem("1357", "1375")).toMatchObject({ field: "again" });
+  });
+
+  it("refuses one digit repeated or a run, in the server's words (EB-10)", () => {
+    for (const pin of ["0000", "1234", "9876", "12345678", "7890"]) {
+      expect(pinProblem(pin, pin)).toEqual({ field: "pin", message: weakPinMessage });
+    }
+    expect(pinProblem("987654", "987654", 6)).toEqual({ field: "pin", message: weakPinMessage });
+    // Too short for the role is said first: the longer PIN is the one asked for.
+    expect(pinProblem("1234", "1234", 6)).toMatchObject({ field: "pin", message: expect.stringContaining("6 to 8 digits") });
+    // A weak PIN is the PIN's problem, before whether it was typed twice the same.
+    expect(pinProblem("1111", "2222")).toEqual({ field: "pin", message: weakPinMessage });
   });
 });
 

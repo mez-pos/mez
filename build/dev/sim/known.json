@@ -1,9 +1,6 @@
 {
   "about": "What the simulation finds that the audit of 2026-11-16 already has (docs/e2e-audit-2026-11-16.md, ADR-537): the stage that raises it, the simulation's id, the audit's ID and the Phase 20 task that clears it. make sim fails on a finding not here and on one here that no longer shows: the task that clears a finding takes its line out (Task 1c, ADR-540). says, when given, is words the finding's text must hold, so another refusal under the same id is not taken for this one.",
   "findings": [
-    { "stage": "venue", "id": "PIN-WEAK", "audit": "EB-10", "task": "30",
-      "what": "a PIN of 0000 is accepted for a cashier" },
-
     { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",
       "what": "an error meant for a person carries the server's insides" },
     { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32",

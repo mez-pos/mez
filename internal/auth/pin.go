@@ -55,6 +55,11 @@ var (
 	ErrPINTooShortForRole = fmt.Errorf("a PIN for a role that manages staff, devices or settings is %d to %d digits",
 		MinPowerfulPINLength, MaxPINLength)
 
+	// ErrPINWeak means a PIN of the right form and length that is one digit
+	// repeated or a run (EB-10): the first ones tried at a till by someone
+	// who does not work there, which the lockouts would let through first.
+	ErrPINWeak = errors.New("one digit repeated, or a run such as 1234, is the first PIN anyone tries: choose another")
+
 	// errHashFormat means a stored hash this package cannot read.
 	errHashFormat = errors.New("auth: stored PIN hash is not an argon2id hash")
 )
@@ -84,8 +89,10 @@ func MinPINLengthFor(role PermissionSet) int {
 
 // CheckPINFor checks a PIN for someone holding a role: its form first
 // (ErrPINFormat), then its length against what the role can do
-// (ErrPINTooShortForRole). A hash says nothing of a PIN's length, so this
-// is checked where a PIN is set and nowhere else.
+// (ErrPINTooShortForRole), then whether it is one anyone would try
+// (ErrPINWeak). A hash says nothing of a PIN's length or its digits, so
+// this is checked where a PIN is set and nowhere else: a PIN set before a
+// rule signs in as it did.
 func CheckPINFor(pin string, role PermissionSet) error {
 	if err := checkPIN(pin); err != nil {
 		return err
@@ -93,7 +100,37 @@ func CheckPINFor(pin string, role PermissionSet) error {
 	if len(pin) < MinPINLengthFor(role) {
 		return ErrPINTooShortForRole
 	}
+	if WeakPIN(pin) {
+		return ErrPINWeak
+	}
 	return nil
+}
+
+// WeakPIN reports whether a PIN of digits is one digit repeated (0000) or a
+// run up or down (1234, 98765). The 0 counts as coming after the 9, as on a
+// keyboard's top row, so 7890 is a run too. Each step between two digits is
+// the same, and is none, one up or one down. web/shared/pin-rule.ts is the
+// same rule, for a form to say so as the PIN is typed.
+func WeakPIN(pin string) bool {
+	if len(pin) < 2 {
+		return false
+	}
+	step := digitStep(pin[0], pin[1])
+	if step != 0 && step != 1 && step != 9 {
+		return false
+	}
+	for i := 2; i < len(pin); i++ {
+		if digitStep(pin[i-1], pin[i]) != step {
+			return false
+		}
+	}
+	return true
+}
+
+// digitStep is how far b is above a, counted round the ten digits: 1 for
+// one up, 9 for one down.
+func digitStep(a, b byte) int {
+	return (int(b) - int(a) + 10) % 10
 }
 
 // HashPIN hashes a PIN for staff.pin_hash, as a PHC string:

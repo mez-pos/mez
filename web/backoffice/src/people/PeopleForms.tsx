@@ -6,6 +6,7 @@ import { roleText } from "../../../shared/auth/format";
 import { useState, type ReactNode } from "react";
 import { ApiError } from "../../../shared/api";
 import type { Permission, Person, PersonInput, Role, RoleInput } from "../../../shared/api-types";
+import { weakPinAsTyped } from "../../../shared/pin-rule";
 import { SAME_NAME_HINT, SAME_NAME_LABEL } from "../../../shared/same-name";
 import { CheckField, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
@@ -105,7 +106,8 @@ function PinFields({
   const props = { type: "password", inputMode: "numeric" as const, autoComplete: "new-password", maxLength: 8, className: `${inputClass} tabular-nums` };
   return (
     <>
-      <Field label="PIN" hint={pinHint(min)} error={on("pin")}>
+      {/* A PIN anyone would try is said as it is typed (EB-10): no Save can take it. */}
+      <Field label="PIN" hint={pinHint(min)} error={on("pin") ?? weakPinAsTyped(pin, min)}>
         {(id, aria) => <input id={id} {...aria} {...props} value={pin} onChange={(e) => onChange({ pin: e.target.value })} />}
       </Field>
       <Field label="The PIN again" error={on("again")}>

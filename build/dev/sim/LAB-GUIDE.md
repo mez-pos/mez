@@ -141,7 +141,7 @@ clock made movable (ADR-538).
 |---|---|---|
 | Priya Nair | owner (everything) | 482913 |
 | Arjun Mehta | manager (no settings, no devices) | 271828 |
-| Meera Iyer | cashier | 4321 |
+| Meera Iyer | cashier | 4231 |
 | Kabir Khan | waiter | 2580 |
 | Lakshmi Rao | waiter | 1357 |
 | Dev Anand | kitchen | 8642 |

@@ -63,26 +63,30 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 29c2 - The staff's names**, 2026-11-24 (ADR-607, EB-4's
-staff half), the last of 29c's two, so 29c is done. A person added or
-renamed with the name of another active person (whatever its case and
-spacing; a deactivated one's is free) is 409 `name_in_use` naming them,
-unless sent with `same_name`; Add a person and Edit say why under the
-name as it is typed and offer **Keep both with this name**.
-`STAFF-DUPNAME` is out of `known.json`. Walked at 1366 and 1024. Before
-it, **Task 29c1**, the menu's names (ADR-606), now in `HISTORY.md`.
+**Phase 20 Task 30a - A weak PIN is refused**, 2026-11-24 (ADR-608,
+EB-10), the first of Task 30's five. A PIN of one digit repeated or a
+run up or down (0 after 9, so 7890 is one) is refused where a PIN is
+set: Add a person, New PIN, the wizard's owner, `mez setup -owner-pin`;
+`mez setup`, the demo and `mez reset-pin` draw again round one. A PIN
+set before still signs in. The forms say why under the PIN once it is
+as long as the role's shortest (`web/shared/pin-rule.ts`). `PIN-WEAK` is out of
+`known.json`; the sim's Meera is 4231 (was 4321, a run). Walked at 1366
+and 1024. Before it, **Task 29c2**, the staff's names (ADR-607), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 30a - A weak PIN is refused (EB-10)**, the first of
-Task 30's five (split 2026-11-24): a PIN of one digit repeated or a run
-up or down is refused wherever a PIN is set (the wizard, Add a person,
-Reset PIN, `mez resetpin`), the forms saying why as it is typed from
-one shared rule; a PIN already set still signs in. About forty files of
-tests and scripts set 0000 or 1234 and change with it. Takes `PIN-WEAK`
-out of `known.json`. Then 30b (the timed lock seen and cleared), 30c (a
-device's lock cleared), 30d (the back office's door), 30e (the
-dashboard's shift). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 30b - The timed lock seen and cleared (EO-6, EB-15)**,
+the second of Task 30's five: `mez unlock` clears the 15-minute lock as
+well as the hard one and says which it cleared ("not locked" only when
+neither holds); People shows a person locked for now, with the minutes
+left, and offers Unlock as for the hard lock; `running.md` says what the
+command clears. The timed lock is not stored: it is counted from
+`sign_in_attempts` since the latest `staff_lockouts.cleared_at`
+(`auth.strikes`), and the back office's `ClearLock` already clears it
+that way; `cmd/mez/unlock.go` checks only `staff.locked_at`. Then 30c (a
+device's lock), 30d (the back office's door), 30e (the dashboard's
+shift). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

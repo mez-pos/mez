@@ -232,7 +232,7 @@ func TestNobodyHandsOutMoreThanTheyHold(t *testing.T) {
 		{"making a cashier an owner", f.s.UpdateStaff(ctx, f.cafe.id, meera, asha, StaffInput{Name: "Asha", RoleID: f.cafe.roles["owner"]})},
 		{"renaming the owner", f.s.UpdateStaff(ctx, f.cafe.id, meera, priya, StaffInput{Name: "P", RoleID: f.cafe.roles["owner"]})},
 		{"deactivating the owner", f.s.SetStaffActive(ctx, f.cafe.id, meera, priya, false)},
-		{"resetting the owner's PIN", f.s.ResetPIN(ctx, f.cafe.id, meera, priya, "0000")},
+		{"resetting the owner's PIN", f.s.ResetPIN(ctx, f.cafe.id, meera, priya, "4826")},
 		{"a role with settings", ignore2(f.s.AddRole(ctx, f.cafe.id, meera, RoleInput{Name: "Shift lead", Permissions: []auth.Permission{auth.PermSettingsEdit}}))},
 		{"editing the owner role", f.s.UpdateRole(ctx, f.cafe.id, meera, f.cafe.roles["owner"], RoleInput{Name: "owner", Permissions: nil})},
 		{"giving the cashier role more", f.s.UpdateRole(ctx, f.cafe.id, meera, f.cafe.roles["cashier"], RoleInput{Name: "cashier", Permissions: []auth.Permission{auth.PermDeviceManage}})},
@@ -373,7 +373,7 @@ func TestAResetPINSignsThePersonOut(t *testing.T) {
 	if err := w.QueryRowContext(ctx, `SELECT pin_hash FROM staff WHERE id = ?`, asha.id).Scan(&hash); err != nil || hash == "x" || hash[:9] != "$argon2id" {
 		t.Errorf("stored hash = %q, %v", hash, err)
 	}
-	if err := f.s.ResetPIN(ctx, f.cafe.id, asha.id, asha.publicID, "1234"); err != nil {
+	if err := f.s.ResetPIN(ctx, f.cafe.id, asha.id, asha.publicID, "4826"); err != nil {
 		t.Errorf("changing your own PIN: %v", err)
 	}
 }
@@ -432,21 +432,21 @@ func TestAPINIsResetOnlyFromAbove(t *testing.T) {
 	ctx := context.Background()
 	owner := f.cafe.people["Priya"].id
 	meera := f.cafe.people["Meera"]
-	other, err := f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Rohan", RoleID: f.cafe.roles["manager"], PIN: "567890"})
+	other, err := f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Rohan", RoleID: f.cafe.roles["manager"], PIN: "567893"})
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, other, "111111"); !errors.Is(err, ErrPeerPIN) {
+	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, other, "135792"); !errors.Is(err, ErrPeerPIN) {
 		t.Errorf("a manager resetting a manager's PIN: err = %v, want ErrPeerPIN", err)
 	}
-	if err := f.s.ResetPIN(ctx, f.cafe.id, owner, other, "222222"); err != nil {
+	if err := f.s.ResetPIN(ctx, f.cafe.id, owner, other, "246802"); err != nil {
 		t.Errorf("the owner resetting a manager's PIN: %v", err)
 	}
-	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, meera.publicID, "333333"); err != nil {
+	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, meera.publicID, "357913"); err != nil {
 		t.Errorf("a manager changing their own PIN: %v", err)
 	}
-	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, f.cafe.people["Asha"].publicID, "4444"); err != nil {
+	if err := f.s.ResetPIN(ctx, f.cafe.id, meera.id, f.cafe.people["Asha"].publicID, "4826"); err != nil {
 		t.Errorf("a manager resetting a cashier's PIN: %v", err)
 	}
 }
@@ -505,6 +505,14 @@ func TestPINLengthFollowsTheRole(t *testing.T) {
 		{"a manager's own to five", f.s.ResetPIN(ctx, f.cafe.id, meera.id, meera.publicID, "24680"), tooShort},
 		{"a reset of a manager's to six", f.s.ResetPIN(ctx, f.cafe.id, owner, meera.publicID, "246802"), ""},
 		{"a reset of a cashier's to four", f.s.ResetPIN(ctx, f.cafe.id, meera.id, f.cafe.people["Asha"].publicID, "2468"), ""},
+		// One digit repeated or a run, at an add and at a reset, whatever the
+		// role (EB-10); a manager's four-digit run is too short first.
+		{"a cashier with 0000", ignore(f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Kiran", RoleID: f.cafe.roles["cashier"], PIN: "0000"})), weakPINMessage},
+		{"a cashier with 1234", ignore(f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Kiran", RoleID: f.cafe.roles["cashier"], PIN: "1234"})), weakPINMessage},
+		{"a manager with 987654", ignore(f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Zoya", RoleID: f.cafe.roles["manager"], PIN: "987654"})), weakPINMessage},
+		{"a manager with 1234", ignore(f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Zoya", RoleID: f.cafe.roles["manager"], PIN: "1234"})), tooShort},
+		{"a reset of a cashier's to 1111", f.s.ResetPIN(ctx, f.cafe.id, meera.id, f.cafe.people["Asha"].publicID, "1111"), weakPINMessage},
+		{"a manager's own to 567890", f.s.ResetPIN(ctx, f.cafe.id, meera.id, meera.publicID, "567890"), weakPINMessage},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

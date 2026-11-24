@@ -31,7 +31,8 @@ export async function configure({ printers, quiet = false }) {
 
   const want = [
     ["arjun", "Arjun Mehta", "manager", "271828"],
-    ["meera", "Meera Iyer", "cashier", "4321"],
+    // The audit's venue gave Meera 4321, a run, refused since EB-10 (ADR-608).
+    ["meera", "Meera Iyer", "cashier", "4231"],
     ["kabir", "Kabir Khan", "waiter", "2580"],
     ["lakshmi", "Lakshmi Rao", "waiter", "1357"],
     ["dev", "Dev Anand", "kitchen", "8642"],

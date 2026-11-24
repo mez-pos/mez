@@ -507,6 +507,10 @@ func cleanRole(in RoleInput) (string, auth.PermissionSet, error) {
 	return name, set, nil
 }
 
+// weakPINMessage is the refusal of a PIN anyone would try (EB-10), in the
+// words web/shared/pin-rule.ts says it in as the PIN is typed.
+const weakPINMessage = "One digit repeated, or a run such as 1234, is the first PIN anyone tries. Choose another."
+
 // pinHash checks a PIN's form and hashes it, before any transaction: the
 // hash is the slow part. Its length against the role is checked inside the
 // transaction, by checkPINFor, where the role is read.
@@ -528,13 +532,16 @@ func pinFitsRole(ctx context.Context, q *gen.Queries, venueID, roleID int64, pin
 }
 
 // checkPINFor checks a PIN is long enough for what a role can do (ADR-260):
-// six digits for one that manages staff, devices or settings.
+// six digits for one that manages staff, devices or settings; and that it
+// is not one digit repeated or a run (EB-10).
 func checkPINFor(pin string, role auth.PermissionSet) error {
 	err := auth.CheckPINFor(pin, role)
 	switch {
 	case errors.Is(err, auth.ErrPINTooShortForRole):
 		return &Invalid{Field: "pin", Message: fmt.Sprintf(
 			"A PIN for a role that manages staff, devices or settings is %d to %d digits.", auth.MinPowerfulPINLength, auth.MaxPINLength)}
+	case errors.Is(err, auth.ErrPINWeak):
+		return &Invalid{Field: "pin", Message: weakPINMessage}
 	case errors.Is(err, auth.ErrPINFormat):
 		return &Invalid{Field: "pin", Message: fmt.Sprintf("A PIN is %d to %d digits.", auth.MinPINLength, auth.MaxPINLength)}
 	}

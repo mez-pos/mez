@@ -307,18 +307,44 @@ func setupError(err error) error {
 	return fmt.Errorf("setup: %w", err)
 }
 
+// drawTries is how many PINs drawPINWith draws before it gives up on a
+// source that gives only weak ones. About one six-digit draw in 33,000 is
+// weak, so a real source never comes near it.
+const drawTries = 8
+
 // drawPIN draws a PIN from crypto/rand. Every digit is equally likely, and
 // the leading one may be zero: a PIN is typed, not read as a number.
 func drawPIN() (string, error) {
-	var b strings.Builder
-	for range generatedPINDigits {
-		n, err := rand.Int(rand.Reader, big.NewInt(10))
-		if err != nil {
-			return "", fmt.Errorf("drawing a PIN: %w", err)
+	return drawPINWith(randomDigit)
+}
+
+// drawPINWith draws generatedPINDigits digits from digit, and draws again
+// while they are one digit repeated or a run (EB-10): the server refuses
+// such a PIN wherever one is set, the owner's included.
+func drawPINWith(digit func() (int64, error)) (string, error) {
+	for range drawTries {
+		var b strings.Builder
+		for range generatedPINDigits {
+			n, err := digit()
+			if err != nil {
+				return "", fmt.Errorf("drawing a PIN: %w", err)
+			}
+			fmt.Fprintf(&b, "%d", n)
 		}
-		fmt.Fprintf(&b, "%d", n.Int64())
+		if pin := b.String(); !auth.WeakPIN(pin) {
+			return pin, nil
+		}
 	}
-	return b.String(), nil
+	return "", fmt.Errorf("drawing a PIN: %d draws in a row were weak: the random source is broken", drawTries)
+}
+
+// randomDigit is one digit from crypto/rand, each equally likely.
+func randomDigit() (int64, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(10))
+	if err != nil {
+		return 0, err
+	}
+	return n.Int64(), nil
 }
 
 // writeSetupSummary prints what an operator needs to carry to the till. It

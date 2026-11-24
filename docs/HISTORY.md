@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 29c2 - The staff's names**, 2026-11-24 (ADR-607, EB-4's
+staff half), the last of 29c's two, so 29c is done. A person added or
+renamed with the name of another active person (whatever its case and
+spacing; a deactivated one's is free) is 409 `name_in_use` naming them,
+unless sent with `same_name`; Add a person and Edit say why under the
+name as it is typed and offer **Keep both with this name**.
+`STAFF-DUPNAME` is out of `known.json`. Walked at 1366 and 1024.
+
 **Phase 20 Task 29c1 - The menu's names**, 2026-11-24 (ADR-606, EB-4's
 menu half), the first of 29c's two. A category, or an item anywhere on
 the menu, given a name another in use has (whatever its case and

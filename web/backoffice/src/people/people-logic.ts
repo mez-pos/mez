@@ -6,6 +6,7 @@
 import { ApiError } from "../../../shared/api";
 import { roleText } from "../../../shared/auth/format";
 import type { Permission, Person, PersonInput, Role, RoleInput } from "../../../shared/api-types";
+import { weakPin, weakPinMessage } from "../../../shared/pin-rule";
 import { nameClash, nothingAsked, type NameAsked } from "../../../shared/same-name";
 import type { StaffState } from "../../../shared/ui/status";
 import { dateText } from "../devices/devices-logic";
@@ -86,6 +87,7 @@ export function pinHint(min: number): string {
 export function pinProblem(pin: string, again: string, min = 4): Problem | null {
   if (!/^\d{4,8}$/.test(pin)) return { field: "pin", message: "A PIN is 4 to 8 digits." };
   if (pin.length < min) return { field: "pin", message: `A PIN for a role that manages staff, devices or settings is ${min} to 8 digits.` };
+  if (weakPin(pin)) return { field: "pin", message: weakPinMessage };
   if (pin !== again) return { field: "again", message: "The two PINs are not the same." };
   return null;
 }

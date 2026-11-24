@@ -177,9 +177,13 @@ func resetStaffPIN(ctx context.Context, database *db.DB, publicID, pin string, n
 			return fmt.Errorf("reset-pin: %s no longer works here: bring them back under Staff first", row.Name)
 		}
 		// Long enough for any role, whatever theirs is (ADR-260): the role is
-		// not read, so a PIN drawn here can never be too short for it.
+		// not read, so a PIN drawn here can never be too short for it. Nor
+		// one anyone would try (EB-10), as everywhere a PIN is set.
 		if len(pin) < auth.MinPowerfulPINLength {
 			return fmt.Errorf("reset-pin: a PIN set here is %d digits or more", auth.MinPowerfulPINLength)
+		}
+		if auth.WeakPIN(pin) {
+			return fmt.Errorf("reset-pin: %w", auth.ErrPINWeak)
 		}
 
 		at := now.UTC()

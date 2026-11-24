@@ -54,13 +54,13 @@ func TestPeopleOverHTTP(t *testing.T) {
 		t.Fatalf("people = %+v", all)
 	}
 
-	body := `{"name":"Meera","role_id":` + itoa(roleID(t, all, "manager")) + `,"pin":"111111"}`
+	body := `{"name":"Meera","role_id":` + itoa(roleID(t, all, "manager")) + `,"pin":"135792"}`
 	rec := send(w.handler, http.MethodPost, "/api/v1/people/staff", body, owner)
 	var added staffAddedResponse
 	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &added) != nil || added.ID == "" {
 		t.Fatalf("add: %d %s", rec.Code, rec.Body)
 	}
-	manager := w.asStaff(w.signInAs(t, added.ID, "111111").Token)
+	manager := w.asStaff(w.signInAs(t, added.ID, "135792").Token)
 
 	// Within a manager's own: a cashier's PIN. Asha is signed in, and a new
 	// PIN signs her out.
@@ -80,10 +80,10 @@ func TestPeopleOverHTTP(t *testing.T) {
 		code                     ErrorCode
 		field                    string
 	}{
-		{"a manager resets the owner's PIN", http.MethodPut, "/api/v1/people/staff/stf_PRIYA001/pin", `{"pin":"0000"}`, manager, http.StatusForbidden, CodeBeyondYou, ""},
-		{"a manager adds an owner", http.MethodPost, "/api/v1/people/staff", `{"name":"X","role_id":` + itoa(roleID(t, all, "owner")) + `,"pin":"1234"}`, manager, http.StatusForbidden, CodeBeyondYou, ""},
+		{"a manager resets the owner's PIN", http.MethodPut, "/api/v1/people/staff/stf_PRIYA001/pin", `{"pin":"4826"}`, manager, http.StatusForbidden, CodeBeyondYou, ""},
+		{"a manager adds an owner", http.MethodPost, "/api/v1/people/staff", `{"name":"X","role_id":` + itoa(roleID(t, all, "owner")) + `,"pin":"4826"}`, manager, http.StatusForbidden, CodeBeyondYou, ""},
 		{"a PIN of letters", http.MethodPut, "/api/v1/people/staff/stf_ASHA0001/pin", `{"pin":"abcd"}`, owner, http.StatusUnprocessableEntity, CodeInvalidPerson, "pin"},
-		{"a person who is not here", http.MethodPut, "/api/v1/people/staff/stf_NOBODY01/pin", `{"pin":"1234"}`, owner, http.StatusNotFound, CodeStaffNotFound, ""},
+		{"a person who is not here", http.MethodPut, "/api/v1/people/staff/stf_NOBODY01/pin", `{"pin":"4826"}`, owner, http.StatusNotFound, CodeStaffNotFound, ""},
 		{"the owner deactivates herself", http.MethodPost, "/api/v1/people/staff/stf_PRIYA001/deactivate", "", owner, http.StatusUnprocessableEntity, CodeInvalidPerson, "active"},
 		{"a role name taken", http.MethodPost, "/api/v1/people/roles", `{"name":"cashier","permissions":[]}`, owner, http.StatusConflict, CodeRoleNameTaken, "name"},
 		{"deleting a role people hold", http.MethodDelete, "/api/v1/people/roles/" + itoa(roleID(t, all, "cashier")), "", owner, http.StatusConflict, CodeRoleInUse, ""},
@@ -125,7 +125,7 @@ func TestPeopleOverHTTP(t *testing.T) {
 	if rec := send(w.handler, http.MethodPost, "/api/v1/people/staff/"+added.ID+"/reactivate", "", owner); rec.Code != http.StatusOK {
 		t.Fatalf("reactivate: %d %s", rec.Code, rec.Body)
 	}
-	w.signInAs(t, added.ID, "111111")
+	w.signInAs(t, added.ID, "135792")
 }
 
 func itoa(n int64) string {

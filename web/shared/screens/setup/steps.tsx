@@ -3,6 +3,7 @@
 
 import { useId } from "react";
 import { KEEP_GSTIN_HINT, KEEP_GSTIN_LABEL } from "../../gstin";
+import { weakPinAsTyped } from "../../pin-rule";
 import { Checkbox } from "../../ui/Checkbox";
 import { maxAddressLineChars, maxAddressLines } from "../../venue-contact";
 import { CardChoice, SelectField, TextAreaField, TextField } from "./fields";
@@ -248,7 +249,8 @@ export function YouStep({ answers, problems, onChange }: StepProps) {
         autoComplete="new-password"
         value={answers.pin}
         onChange={(v) => onChange("pin", digits(v))}
-        error={problems.owner_pin}
+        // A PIN anyone would try is said as it is typed (EB-10): Next can never take it.
+        error={problems.owner_pin ?? weakPinAsTyped(answers.pin, minOwnerPin) ?? undefined}
         hint={`${minOwnerPin} to ${maxOwnerPin} digits. You sign in with it at every till.`}
         className="tracking-widest"
       />

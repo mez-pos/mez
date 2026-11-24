@@ -122,9 +122,11 @@ func TestAnApprovalIsCheckedWhenItIsGiven(t *testing.T) {
 	if out.ApprovedBy.ID != "stf_PRIYA001" || out.ApprovedBy.Name != "Priya" {
 		t.Errorf("approved by %+v, want Priya", out.ApprovedBy)
 	}
+	// The PIN as a value, quoted: its four digits bare turn up in a random
+	// request id or a timestamp's fraction every few hundred runs.
 	logged := w.log.String()
 	if !strings.Contains(logged, "an approval was checked") || !strings.Contains(logged, "tip.approve") ||
-		strings.Contains(logged, "2468") || strings.Contains(rec.Body.String(), "2468") {
+		strings.Contains(logged, `"2468"`) || strings.Contains(logged, `"pin"`) || strings.Contains(rec.Body.String(), "2468") {
 		t.Errorf("the log does not say what was checked, or carries the PIN:\n%s", logged)
 	}
 }

@@ -236,6 +236,8 @@ func TestCheckRefusals(t *testing.T) {
 		{"no PIN", func(a *Answers) { a.OwnerPIN = "" }, "owner_pin", "PIN"},
 		{"a PIN with a letter", func(a *Answers) { a.OwnerPIN = "12a456" }, "owner_pin", "PIN"},
 		{"a PIN of four digits", func(a *Answers) { a.OwnerPIN = "1234" }, "owner_pin", "6 to 8 digits"},
+		{"a PIN that is a run", func(a *Answers) { a.OwnerPIN = "456789" }, "owner_pin", "the first PIN anyone tries"},
+		{"a PIN of one digit", func(a *Answers) { a.OwnerPIN = "88888888" }, "owner_pin", "the first PIN anyone tries"},
 		{"a PIN of nine digits", func(a *Answers) { a.OwnerPIN = "123456789" }, "owner_pin", "PIN"},
 		{"a first device that is a guest", func(a *Answers) { a.DeviceKind = auth.KindGuest }, "device_kind", "cannot be a"},
 		{"a first device of no kind", func(a *Answers) { a.DeviceKind = "" }, "device_kind", "cannot be a"},

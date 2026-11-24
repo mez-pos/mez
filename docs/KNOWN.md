@@ -212,6 +212,15 @@
     taken since is not asked (Bring back carries no answer), nor is the
     menu import; the hint that appears as the name is typed is heard with
     the field, not announced as it appears.
+    EB-10 is mended (Task 30a, ADR-608): a PIN of one digit repeated or
+    a run is refused where a PIN is set, and said under the PIN as it is
+    typed. **Left**: a PIN set before the rule is not judged again, and
+    nothing tells the owner whose PIN is weak (a hash cannot say); 2580
+    (a keypad's column), 1212 and a year such as 1990 are taken; two
+    people may share one PIN (EB-18), so one can sign in as the other,
+    and refusing it would tell whoever sets a PIN that someone has it:
+    not decided; the wizard's error sits above its hint, the back
+    office's below.
     EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with

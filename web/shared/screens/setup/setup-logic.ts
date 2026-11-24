@@ -7,6 +7,7 @@ import { ApiError, type ApiClient } from "../../api";
 import { starterTaxClasses, type NumberingRequest, type NumberingResponse, type SetupRequest, type SetupResponse } from "../../api-types";
 import { formatWait } from "../../auth/format";
 import { formatMoney } from "../../money";
+import { weakPin, weakPinMessage } from "../../pin-rule";
 import { GSTIN_CHECK_WORDS, gstinAgrees } from "../../gstin";
 import { addressProblem, cleanAddress, cleanEmail, cleanPhone, emailProblem, phoneProblem } from "../../venue-contact";
 import { setupHeaders } from "./setup-token";
@@ -453,6 +454,7 @@ export function checkStep(step: StepKey, a: Answers, timezones: readonly string[
     if (a.ownerName.trim() === "") problems.owner_name = "Enter your name.";
     if (!/^\d*$/.test(a.pin)) problems.owner_pin = "A PIN is digits only.";
     else if (a.pin.length < minOwnerPin || a.pin.length > maxOwnerPin) problems.owner_pin = `Choose a PIN of ${minOwnerPin} to ${maxOwnerPin} digits.`;
+    else if (weakPin(a.pin)) problems.owner_pin = weakPinMessage;
     else if (a.pinAgain !== a.pin) problems.pin_again = "The two PINs are not the same.";
   }
   return problems;

@@ -126,3 +126,62 @@ func TestPINLengthByRole(t *testing.T) {
 		t.Error("MinPINLengthFor does not follow the role")
 	}
 }
+
+// TestWeakPIN is the PINs tried first at a till (EB-10): one digit over and
+// over, or a run up or down, the keypad's 0 coming after its 9.
+func TestWeakPIN(t *testing.T) {
+	weak := []string{
+		"0000", "1111", "999999", "00000000",
+		"1234", "123456", "12345678", "3456", "0123",
+		"4321", "987654", "98765432", "6543",
+		"7890", "567890", "8901", "0987", "109876",
+	}
+	for _, pin := range weak {
+		if !WeakPIN(pin) {
+			t.Errorf("WeakPIN(%q) = false, want true", pin)
+		}
+	}
+	strong := []string{
+		"2468", "1235", "1243", "1122", "1212", "0001", "1000",
+		"2580", "13579", "246813", "482913", "98765431", "1233", "9899",
+	}
+	for _, pin := range strong {
+		if WeakPIN(pin) {
+			t.Errorf("WeakPIN(%q) = true, want false", pin)
+		}
+	}
+}
+
+// TestCheckPINForRefusesAWeakPIN is the rule where a PIN is set: its form,
+// then its length for the role, then whether it is one anyone would try.
+func TestCheckPINForRefusesAWeakPIN(t *testing.T) {
+	cashier := PermissionSet{PermOrderOpen: {}}
+	manager := PermissionSet{PermStaffManage: {}}
+	tests := []struct {
+		pin  string
+		role PermissionSet
+		want error
+	}{
+		{"0000", cashier, ErrPINWeak},
+		{"1234", cashier, ErrPINWeak},
+		{"9876", cashier, ErrPINWeak},
+		{"2468", cashier, nil},
+		{"123456", manager, ErrPINWeak},
+		{"111111", manager, ErrPINWeak},
+		{"246813", manager, nil},
+		// Too short for the role is said first: four digits of a run for a
+		// manager is two things wrong, and the longer PIN is the one asked for.
+		{"1234", manager, ErrPINTooShortForRole},
+		{"12a4", cashier, ErrPINFormat},
+	}
+	for _, tt := range tests {
+		err := CheckPINFor(tt.pin, tt.role)
+		if !errors.Is(err, tt.want) || (tt.want == nil && err != nil) {
+			t.Errorf("CheckPINFor(%q) = %v, want %v", tt.pin, err, tt.want)
+		}
+	}
+	// A weak PIN still hashes: one set before the rule signs in as it did.
+	if _, err := HashPIN("0000"); err != nil {
+		t.Errorf("HashPIN(0000): %v, want a hash: the rule is where a PIN is set, not in the hash", err)
+	}
+}

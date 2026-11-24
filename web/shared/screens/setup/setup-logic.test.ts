@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from "../../api";
 import type { NumberingResponse, SetupResponse } from "../../api-types";
 import { WrongDeviceKind } from "../../auth/auth-store";
 import { GSTIN_CHECK_WORDS } from "../../gstin";
+import { weakPinMessage } from "../../pin-rule";
 import {
   allSteps,
   checkStep,
@@ -212,6 +213,8 @@ describe("checkStep", () => {
     ["a PIN of nine digits", "you", { pin: "246813579", pinAgain: "246813579" }, "owner_pin"],
     ["a PIN with a letter", "you", { pin: "24681a", pinAgain: "24681a" }, "owner_pin"],
     ["a PIN typed differently the second time", "you", { pinAgain: "246814" }, "pin_again"],
+    ["a PIN that is a run", "you", { pin: "345678", pinAgain: "345678" }, "owner_pin"],
+    ["a PIN of one digit", "you", { pin: "999999", pinAgain: "999999" }, "owner_pin"],
   ])("%s", (_name, step, change, field) => {
     const problems = checkStep(step, { ...filled, ...change }, zones);
     expect(Object.keys(problems)).toEqual(field ? [field] : []);
@@ -221,6 +224,12 @@ describe("checkStep", () => {
   // not registered for it gets out only by choosing No tax: each registration's
   // hint, always under its field, says so; the refusal is short, so a screen
   // reader does not hear the way out twice.
+  // The owner's PIN is held to the rule every PIN is (EB-10), in the server's words.
+  it("refuses an owner's PIN of one digit or a run, after its length", () => {
+    expect(checkStep("you", { ...filled, pin: "345678", pinAgain: "345678" }, zones).owner_pin).toBe(weakPinMessage);
+    expect(checkStep("you", { ...filled, pin: "1234", pinAgain: "1234" }, zones).owner_pin).toBe("Choose a PIN of 6 to 8 digits.");
+  });
+
   it("points a venue that is not registered to No tax, in the hint", () => {
     for (const p of ["gst_in", "gst_in_composition", "vat_uk"] as const) expect(profiles[p].registration?.hint).toMatch(/Choose No tax above\.$/);
     expect(checkStep("taxes", { ...filled, taxRegistration: "" }, zones).tax_registration).toBe("Enter the venue's GSTIN.");

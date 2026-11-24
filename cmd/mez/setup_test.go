@@ -188,6 +188,31 @@ func TestSetupPINs(t *testing.T) {
 	})
 }
 
+// TestADrawnPINIsNeverWeak: a draw of one digit repeated or a run is
+// drawn again, since the server would refuse it as the owner's or anyone's
+// (EB-10), and a source that gives nothing else is an error, not a loop.
+func TestADrawnPINIsNeverWeak(t *testing.T) {
+	from := func(digits string) func() (int64, error) {
+		i := 0
+		return func() (int64, error) {
+			d := digits[i%len(digits)]
+			i++
+			return int64(d - '0'), nil
+		}
+	}
+	pin, err := drawPINWith(from("111111" + "123456" + "246813"))
+	if err != nil || pin != "246813" {
+		t.Errorf("drawPINWith = %q, %v; want 246813, the first that is not weak", pin, err)
+	}
+	if pin, err := drawPINWith(from("0")); err == nil {
+		t.Errorf("drawPINWith of only zeros = %q, want an error", pin)
+	}
+	broken := errors.New("no entropy")
+	if pin, err := drawPINWith(func() (int64, error) { return 0, broken }); !errors.Is(err, broken) || pin != "" {
+		t.Errorf("drawPINWith of a failing source = %q, %v; want its error", pin, err)
+	}
+}
+
 func TestSetupRefusals(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -210,6 +235,8 @@ func TestSetupRefusals(t *testing.T) {
 		{"a PIN with letters in it", []string{"-owner-pin", "12a4"}, "PIN"},
 		{"a PIN too short", []string{"-owner-pin", "123"}, "PIN"},
 		{"an owner PIN of four digits", []string{"-owner-pin", "1234"}, "6 to 8 digits"},
+		{"an owner PIN that is a run", []string{"-owner-pin", "123456"}, "the first PIN anyone tries"},
+		{"an owner PIN of one digit", []string{"-owner-pin", "000000"}, "the first PIN anyone tries"},
 		{"an argument that is not a flag", []string{"today"}, "unexpected argument"},
 		{"the rupee demo menu in pounds", []string{"-currency", "GBP", "-demo-menu"}, "demo menu is priced in INR"},
 	}

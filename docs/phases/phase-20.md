@@ -1045,13 +1045,26 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   and its own screen (the lock screen, the dashboard, People, Devices)
   or the command line, and the PIN rule reaches every place a PIN is
   set and about forty files of tests and scripts that set 0000 or 1234.
-  - [ ] **30a - A weak PIN is refused (EB-10, EB-18's weak PINs).** A
+  - [x] **30a - A weak PIN is refused (EB-10, EB-18's weak PINs).** A
     PIN of one digit repeated (0000, 111111) or a run up or down (1234,
     98765) is refused wherever a PIN is set: the wizard's owner, Add a
     person, Reset PIN, `mez resetpin`, in the server's words, and the
     forms say why as it is typed from one shared rule. A PIN already set
     is not judged again and still signs in. The tests' and the sim's own
     weak PINs change with it; takes `PIN-WEAK` out of `known.json`.
+      Done 2026-11-24 (ADR-608): `auth.WeakPIN` in `CheckPINFor` after
+      the role's length, not in `HashPIN`; `drawPINWith` draws again;
+      `web/shared/pin-rule.ts`, said under the PIN once it is as long as
+      the role's shortest. Fewer changed than feared: the tests' weak
+      PINs are mostly wrong PINs typed at sign-in, which the rule never
+      sees; eight set one, and the sim's Meera (4321). In labs at 1366
+      and 1024: Add a person said why at 1234 and stopped at 12347, Save
+      of 0000 sent nothing, 0000, 9876 and 567890 sent past the form
+      were 422 in the same words, 2580 saved; New PIN for Meera refused
+      9876 and took 4826; Arjun's (a manager's) 1234 said nothing as
+      typed and was told six digits on Save, 123456 said why at its
+      sixth digit; the wizard's owner the same, 123456 and 777777
+      refused before Create the venue.
   - [ ] **30b - The timed lock seen and cleared (EO-6, EB-15).** `mez
     unlock` clears the 15-minute lock as well as the hard one, says which
     it cleared, and says "not locked" only when neither holds; People
