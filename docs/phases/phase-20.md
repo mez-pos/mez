@@ -1041,6 +1041,38 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   dashboard shows the shift; a PIN of one digit repeated or a run is
   refused; `mez unlock` and the Staff page clear the timed lock and show
   it; a device's lock can be cleared by the owner.
+  Split in five (2026-11-24): five findings, each its own server change
+  and its own screen (the lock screen, the dashboard, People, Devices)
+  or the command line, and the PIN rule reaches every place a PIN is
+  set and about forty files of tests and scripts that set 0000 or 1234.
+  - [ ] **30a - A weak PIN is refused (EB-10, EB-18's weak PINs).** A
+    PIN of one digit repeated (0000, 111111) or a run up or down (1234,
+    98765) is refused wherever a PIN is set: the wizard's owner, Add a
+    person, Reset PIN, `mez resetpin`, in the server's words, and the
+    forms say why as it is typed from one shared rule. A PIN already set
+    is not judged again and still signs in. The tests' and the sim's own
+    weak PINs change with it; takes `PIN-WEAK` out of `known.json`.
+  - [ ] **30b - The timed lock seen and cleared (EO-6, EB-15).** `mez
+    unlock` clears the 15-minute lock as well as the hard one, says which
+    it cleared, and says "not locked" only when neither holds; People
+    shows a person locked for now, with the minutes left, and offers
+    Unlock as it does for the hard lock; `running.md` says what the
+    command clears.
+  - [ ] **30c - A device's lock cleared (EO-8).** A device locked by
+    twenty wrong PINs shows as locked on Devices, with the minutes left,
+    and someone who can manage devices clears it there, or `mez unlock`
+    does at the machine; the wrong PINs before the clear no longer count.
+    That any paired till can lock a named person everywhere stays by
+    design (ADR-260): the person's own unlock is 30b's.
+  - [ ] **30d - The back office's door (EB-2).** The back office's lock
+    screen shows only the people whose role opens a section of it; a
+    cashier who reaches it signed in is told the till is theirs, not
+    shown a dashboard that says nothing needs attention. The till's lock
+    screen still shows everyone.
+  - [ ] **30e - The dashboard shows the shift (EB-6).** The dashboard
+    says whether a shift is open, who opened it and when, or that none
+    is; and how the last one closed (when, by whom, the cash counted
+    against expected), as the Z-report has it.
 - [ ] **Task 31 - The command line (ES-3 to ES-8).** `mez version`, `mez
   help`, plain usage on a wrong flag, every command in `-h` with its
   defaults; `config.toml` takes a Windows path as written and a file with

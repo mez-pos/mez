@@ -74,14 +74,15 @@ it, **Task 29c1**, the menu's names (ADR-606), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10,
-EO-6, EO-8)**: the back office's lock screen shows only those it is for;
-the dashboard shows the shift; a PIN of one digit repeated or a run is
-refused (takes `PIN-WEAK` out of `known.json`); `mez unlock` and the
-Staff page clear the timed lock and show it; a device's lock can be
-cleared by the owner. Five findings on three screens and the command
-line: split it first if it will not fit one session. The guest bundle is
-57.7 KB of 60.
+**Phase 20 Task 30a - A weak PIN is refused (EB-10)**, the first of
+Task 30's five (split 2026-11-24): a PIN of one digit repeated or a run
+up or down is refused wherever a PIN is set (the wizard, Add a person,
+Reset PIN, `mez resetpin`), the forms saying why as it is typed from
+one shared rule; a PIN already set still signs in. About forty files of
+tests and scripts set 0000 or 1234 and change with it. Takes `PIN-WEAK`
+out of `known.json`. Then 30b (the timed lock seen and cleared), 30c (a
+device's lock cleared), 30d (the back office's door), 30e (the
+dashboard's shift). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
