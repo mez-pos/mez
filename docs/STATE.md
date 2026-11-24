@@ -78,14 +78,16 @@ back office's door (ADR-611), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31 - The command line (ES-3 to ES-8)**: `mez version`,
-`mez help`, plain usage on a wrong flag, every command in `-h` with its
-defaults; `config.toml` takes a Windows path as written and a file with
-a BOM, or says exactly what to change; `mez setup` checks its flags
-first and prints its answer last; the test page's words; one way of
-writing the time. Six findings over every command and the config
-reader: likely a split first (read ES-3 to ES-8 in the audit). The
-guest bundle is 57.7 KB of 60.
+**Phase 20 Task 31a - The commands answer plainly (ES-5)**, the first
+of Task 31's five (split 2026-11-24): `mez version` and `mez help`;
+`-h` lists every command (`unlock`, `reset-pin` and `open` among them)
+and every flag's default; a mistyped flag or word says which, then the
+short usage, as plain lines, not one escaped log line; each command's
+own `-h` and wrong flag the same. Then 31b (`config.toml` as an owner
+writes it, ES-6), 31c (`mez setup` checks first and answers last,
+ES-7), 31d (an unusable data directory, ES-8), 31e (the test page's
+words and one way of writing the time, ES-3, ES-4). The guest bundle
+is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

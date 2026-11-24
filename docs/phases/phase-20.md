@@ -1137,6 +1137,38 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   a BOM, or says exactly what to change; `mez setup` checks its flags
   first and prints its answer last; the test page's words; one way of
   writing the time.
+  Split in five (2026-11-24): six findings over every command, the
+  config reader, the data directory's opening, the printed test page and
+  the times on three apps; each part is its own place in the code and
+  its own walk, in a terminal or a browser.
+  - [ ] **31a - The commands answer plainly (ES-5).** `mez version` (and
+    `-version`) says the build, its commit and date; `mez help` (and
+    `-h`) lists every command, `unlock`, `reset-pin` and `open` among
+    them, and every server flag with its default; a mistyped flag or an
+    unknown word says which, then the short usage, as plain lines and
+    not one escaped log line; a command's own `-h` and wrong flag the
+    same, its defaults shown.
+  - [ ] **31b - `config.toml` as an owner writes it (ES-6).** A Windows
+    path as typed (`data_dir = "D:\mez-data"`) is read as written, and
+    so is a single-quoted string; a file saved with a BOM, or as UTF-16,
+    is read or refused saying how to save it; a refusal names the line
+    and what to write instead. `running.md` says how the file is
+    written.
+  - [ ] **31c - `mez setup` checks first and answers last (ES-7).** Its
+    flags are checked before the data directory or the database is made;
+    the migrations are not listed above the pairing code; `mez
+    setup-link` prints the port the server is given; `-demo-menu` in a
+    currency other than INR is made or refused in plain words; the demo
+    staff's PINs are called what they are (drawn, printed once).
+  - [ ] **31d - An unusable data directory said plainly (ES-8).** A
+    missing drive, a path that is a file, a folder or `mez.db` that
+    cannot be written: the server and every command that opens the
+    database say what is wrong with the directory and what to do, not
+    the OS's or SQLite's words.
+  - [ ] **31e - The test page's words and one way of writing the time
+    (ES-3, ES-4).** The printed test page says nothing of flags to an
+    owner in a browser and its sample barcode is not the old prefix;
+    every screen writes a clock time one way (an ADR says which).
 - [ ] **Task 32 - Stock that speaks (EC-8, EC-9).** At zero on hand the
   till shows the dish as running out and the owner chooses per ingredient
   whether it goes sold out by itself; a cash-out over what the drawer
