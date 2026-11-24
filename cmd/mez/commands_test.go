@@ -196,6 +196,34 @@ func TestExitCode(t *testing.T) {
 			stderr: []string{"mez: there is no command \"versoin\". Did you mean mez version?\n", "Usage: mez [flags], or mez COMMAND [flags]. Run \"mez help\" for the commands and the flags.\n"},
 		},
 		{name: "a failure", err: errors.New("pair: no venue"), code: 1, wantLogged: true},
+		// ES-6: config.toml refused is said as it is, its path and its
+		// advice with single backslashes, not escaped inside a log line.
+		{
+			name:   "config.toml refused at a line",
+			err:    &config.FileError{Path: `C:\mez\config.toml`, Line: 2, Err: errors.New(`data_dir: leave the last backslash off ("D:\mez")`)},
+			code:   1,
+			stderr: []string{"mez: C:\\mez\\config.toml, line 2: data_dir: leave the last backslash off (\"D:\\mez\").\n"},
+		},
+		// The command's own words before it stay: an owner is told it was
+		// the install that was refused.
+		{
+			name:   "config.toml refused under a command",
+			err:    fmt.Errorf("service install: the server would not start with these settings: %w", &config.FileError{Path: `C:\mez\config.toml`, Line: 1, Err: errors.New("it is not UTF-8 text")}),
+			code:   1,
+			stderr: []string{"mez: service install: the server would not start with these settings: C:\\mez\\config.toml, line 1: it is not UTF-8 text.\n"},
+		},
+		{
+			name:   "config.toml refused whole, its reason already stopped",
+			err:    &config.FileError{Path: `D:\other.toml`, Err: errors.New("The system cannot find the path specified.")},
+			code:   1,
+			stderr: []string{"mez: D:\\other.toml: The system cannot find the path specified.\n"},
+		},
+		{
+			name:   "a reason that asks",
+			err:    &config.FileError{Path: `D:\big.toml`, Err: errors.New("is it the right file?")},
+			code:   1,
+			stderr: []string{"mez: D:\\big.toml: is it the right file?\n"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 31a - The commands answer plainly**, 2026-11-24
+(ADR-613, ES-5), the first of Task 31's five. `mez version` (and
+`-version`) and `mez help` (and `-h`), every command listed from the one
+table main dispatches from and every server flag with its default; a
+mistyped flag or word is two plain lines on stderr with the one
+probably meant, exit 2, in every command (`parseCommandFlags`). Walked
+in a terminal.
+
 **Phase 20 Task 30e - The dashboard shows the shift**, 2026-11-24
 (ADR-612, EB-6), the last of Task 30's five, so Task 30 is done
 (ADR-608 to ADR-612). Under the dashboard's title: "Shift open since

@@ -338,16 +338,37 @@ func serverUsageError(err *config.FlagError, args []string) *usageError {
 // and the error logged, as it always was, for a failure.
 func exitCode(err error, stderr io.Writer, logFailure func(error)) int {
 	var usage *usageError
+	var file *config.FileError
 	switch {
 	case err == nil, errors.Is(err, flag.ErrHelp):
 		return 0
 	case errors.As(err, &usage):
 		usage.write(stderr)
 		return 2
+	case errors.As(err, &file):
+		// Said as it is: in a log line its advice on a path would come
+		// out with every backslash doubled (ES-6). What the command said
+		// before it stays, so an install refused says it was the install.
+		where := file.Path
+		if file.Line > 0 {
+			where = fmt.Sprintf("%s, line %d", file.Path, file.Line)
+		}
+		before := strings.TrimSuffix(err.Error(), file.Error())
+		fmt.Fprintf(stderr, "mez: %s%s: %s\n", before, where, sentence(file.Err.Error()))
+		return 1
 	default:
 		logFailure(err)
 		return 1
 	}
+}
+
+// sentence ends s with a full stop, unless it ends in one already, or in a
+// question.
+func sentence(s string) string {
+	if strings.HasSuffix(s, ".") || strings.HasSuffix(s, "?") || strings.HasSuffix(s, "!") {
+		return s
+	}
+	return s + "."
 }
 
 // closest is the name word was most likely meant to be, or "" when none is

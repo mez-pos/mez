@@ -63,32 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 31a - The commands answer plainly**, 2026-11-24
-(ADR-613, ES-5), the first of Task 31's five. `mez version` (and
-`-version`) says the build, its commit and date and the Go it was built
-with; `mez help` (and `-h`) lists every command from the one table main
-dispatches from, then every server flag with its default as this
-machine has it (`C:\ProgramData\mez`, not doubled backslashes). A
-mistyped flag or word is two plain lines on stderr, with the one
-probably meant ("there is no flag -listen-adr. Did you mean
--listen-addr?"), exit 2, never a log line with the usage inside; every
-command's own wrong flag and `-h` the same (`parseCommandFlags`). A
-command's failure is still logged, as before (31c and 31d reword the
-ones they own). Walked in a terminal. Before it, **Task 30e**, the
-dashboard's shift (ADR-612), now in `HISTORY.md`.
+**Phase 20 Task 31b - `config.toml` as an owner writes it**,
+2026-11-24 (ADR-614, ES-6), the second of Task 31's five. A Windows
+path is read as typed: in double quotes only `\"` and `\\` are escapes,
+so `"D:\mez-data"` and `"D:\temp\new"` are those folders, and TOML's
+`"C:\\ProgramData\\mez"` still reads as one backslash; single quotes are
+TOML's literal strings; a BOM is dropped and UTF-16 with its mark (what
+Windows PowerShell 5's `Out-File` writes) decoded. A path ending in a
+backslash, a network path in double quotes, a key spelt as its flag or
+variable, a file in another encoding: each refused with its line and
+what to write, as one plain line (`config.FileError`), never inside a
+log line where every backslash came out doubled. `running.md` has
+"Writing `config.toml`". Walked with files Windows PowerShell 5 wrote.
+Before it, **Task 31a**, the commands' answers (ADR-613), now in
+`HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31b - `config.toml` as an owner writes it (ES-6)**,
-the second of Task 31's five: `data_dir = "D:\mez-data"` read as
-written (today "bad string: invalid syntax", and `"D:\temp\new"` holds a
-TAB and a newline), single quotes taken, a BOM or UTF-16 file read or
-refused saying how to save it, each refusal naming the line and what to
-write instead; `running.md` says how the file is written
-(`internal/config/toml.go`, ADR-018 keeps it hand-written). Then 31c
-(`mez setup` checks first and answers last, ES-7), 31d (an unusable data
-directory, ES-8), 31e (the test page's words and one way of writing the
-time, ES-3, ES-4). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 31c - `mez setup` checks first and answers last
+(ES-7)**, the third of Task 31's five: its flags checked before the data
+directory or the database is made; the 71 "migration applied" lines not
+above the pairing code it exists to show; `mez setup-link` the port the
+server is given, not 7777 always; `-demo-menu` in a currency other than
+INR made or refused in plain words; the demo staff's PINs called what
+they are (drawn, printed once), in `setup -h` and the docs. Then 31d (an
+unusable data directory, ES-8), 31e (the test page's words and one way
+of writing the time, ES-3, ES-4). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

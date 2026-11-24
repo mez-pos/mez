@@ -434,21 +434,63 @@ func readFile(path string, explicit bool) (map[string]string, error) {
 		if errors.Is(err, fs.ErrNotExist) && !explicit {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("reading config %s: %w", path, err)
+		// The OS's own words carry the path again; the FileError has it.
+		var pathErr *fs.PathError
+		if errors.As(err, &pathErr) {
+			err = pathErr.Err
+		}
+		return nil, &FileError{Path: path, Err: err}
 	}
 	defer f.Close()
 
-	values, err := parseTOML(f)
+	settings, err := readSettings(f)
 	if err != nil {
-		return nil, fmt.Errorf("reading config %s: %w", path, err)
-	}
-	for k := range values {
-		if !known(k) {
-			return nil, fmt.Errorf("reading config %s: unknown key %q (known keys: %s)",
-				path, k, strings.Join(keys, ", "))
+		var atLine *lineError
+		if errors.As(err, &atLine) {
+			return nil, &FileError{Path: path, Line: atLine.line, Err: atLine.err}
 		}
+		return nil, &FileError{Path: path, Err: err}
+	}
+	values := make(map[string]string, len(settings))
+	for _, s := range settings {
+		if !known(s.key) {
+			return nil, &FileError{Path: path, Line: s.line, Err: errors.New(unknownKey(s.key))}
+		}
+		values[s.key] = s.value
 	}
 	return values, nil
+}
+
+// FileError is config.toml refused: the file, the line where there is one,
+// and what is wrong there, which says what to write instead. The
+// entrypoint prints it as it is, not inside a log line, where a quote
+// would be \" and every backslash in a path doubled: the opposite of the
+// advice for writing one (ES-6).
+type FileError struct {
+	Path string
+	// Line is the file's line, from 1, or 0 for the whole file.
+	Line int
+	Err  error
+}
+
+func (e *FileError) Error() string {
+	if e.Line > 0 {
+		return fmt.Sprintf("reading config %s: line %d: %v", e.Path, e.Line, e.Err)
+	}
+	return fmt.Sprintf("reading config %s: %v", e.Path, e.Err)
+}
+
+func (e *FileError) Unwrap() error { return e.Err }
+
+// unknownKey says what is wrong with a key mez does not have: written the
+// way its flag (data-dir) or its variable (MEZ_DATA_DIR) is, or in
+// capitals, it is told the file's own spelling; otherwise the list.
+func unknownKey(k string) string {
+	spelt := keyName(strings.TrimPrefix(strings.ToLower(k), strings.ToLower(envPrefix)))
+	if known(spelt) {
+		return fmt.Sprintf("unknown key %q: in the file it is %s", k, spelt)
+	}
+	return fmt.Sprintf("unknown key %q (known keys: %s)", k, strings.Join(keys, ", "))
 }
 
 // fromEnv collects the MEZ_* variables that are actually set.

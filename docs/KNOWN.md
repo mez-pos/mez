@@ -271,8 +271,15 @@
     still a log line, `time=... level=ERROR`, until 31c and 31d word the
     ones they own; `mez --test-print -h` takes `-h` for the printer's
     address (`mez help test-print` is its help); a subcommand's string
-    default is quoted, as Go prints it (`(default "terminal")`). ES-6:
-    `config.toml` refuses a Windows path as written (Task 31b).
+    default is quoted, as Go prints it (`(default "terminal")`). ES-6 is
+    mended (Task 31b, ADR-614): a Windows path in `config.toml` is read
+    as typed, single quotes taken, a BOM or UTF-16 read, and a refusal
+    said in one plain line with its line and what to write. **Left**: a
+    network path in double quotes is refused, not read (single quotes
+    are its way); `\u` escapes and the TAB of TOML's `\t` are not read
+    (no setting holds one), so a file another TOML tool wrote with them
+    reads differently; UTF-16 with no byte order mark is refused, not
+    guessed.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
     28a, ADR-601; the wizard and `mez setup` ask for them since 28b,

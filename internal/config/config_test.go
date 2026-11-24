@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf16"
 
 	"github.com/mez-pos/mez/internal/cloud"
 )
@@ -379,6 +381,67 @@ func TestParseTOML(t *testing.T) {
 			input: "a = true\nb = 42",
 			want:  map[string]string{"a": "true", "b": "42"},
 		},
+		// ES-6: a Windows path as an owner types it.
+		{
+			name:  "a Windows path in double quotes, as typed",
+			input: `data_dir = "D:\mez-data"`,
+			want:  map[string]string{"data_dir": `D:\mez-data`},
+		},
+		{
+			name:  "a backslash before t or n is not a TAB or a newline",
+			input: `data_dir = "D:\temp\new"`,
+			want:  map[string]string{"data_dir": `D:\temp\new`},
+		},
+		{
+			name:  "a path written with its backslashes doubled, as TOML has them",
+			input: `data_dir = "C:\\ProgramData\\mez"`,
+			want:  map[string]string{"data_dir": `C:\ProgramData\mez`},
+		},
+		{
+			name:  "a path ending in a doubled backslash",
+			input: `data_dir = "D:\mez\\"`,
+			want:  map[string]string{"data_dir": `D:\mez\`},
+		},
+		{
+			name:  "a network path with its backslashes doubled",
+			input: `data_dir = "\\\\nas\\mez"`,
+			want:  map[string]string{"data_dir": `\\nas\mez`},
+		},
+		{
+			name:  "single quotes, read exactly",
+			input: `data_dir = 'D:\temp\new' # literal`,
+			want:  map[string]string{"data_dir": `D:\temp\new`},
+		},
+		{
+			name:  "a network path in single quotes",
+			input: `data_dir = '\\nas\mez'`,
+			want:  map[string]string{"data_dir": `\\nas\mez`},
+		},
+		{
+			name:  "a bare Windows path",
+			input: `data_dir = D:\mez-data`,
+			want:  map[string]string{"data_dir": `D:\mez-data`},
+		},
+		{
+			name:  "lines ended the Windows way",
+			input: "log_level = \"warn\"\r\ndata_dir = 'D:\\mez'\r\n",
+			want:  map[string]string{"log_level": "warn", "data_dir": `D:\mez`},
+		},
+		{
+			name:  "a UTF-8 file with a BOM, as Notepad may save it",
+			input: "\ufefflog_level = \"warn\"\n",
+			want:  map[string]string{"log_level": "warn"},
+		},
+		{
+			name:  "UTF-16, little-endian, as PowerShell 5 saves it",
+			input: utf16Text("log_level = \"warn\"\r\ndata_dir = \"D:\\mez\"\r\n", false),
+			want:  map[string]string{"log_level": "warn", "data_dir": `D:\mez`},
+		},
+		{
+			name:  "UTF-16, big-endian",
+			input: utf16Text("venue_id = \"café\"\n", true),
+			want:  map[string]string{"venue_id": "café"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -403,12 +466,26 @@ func TestParseTOMLRejects(t *testing.T) {
 		input string
 		want  string
 	}{
-		{"single quotes", `venue_id = 'blr-01'`, "single-quoted"},
-		{"unterminated string", `venue_id = "blr-01`, "unterminated string"},
+		{"unterminated string", `venue_id = "blr-01`, `the value has no closing "`},
+		{"unterminated single quotes", `venue_id = 'blr-01`, "the value has no closing '"},
 		{"text after a string", `venue_id = "a" b`, "unexpected text after value"},
+		{"text after single quotes", `venue_id = 'a' b`, "unexpected text after value"},
 		{"inline table", `venue_id = {a = 1}`, "arrays and inline tables"},
 		{"key with a space", `venue id = "x"`, "only letters, digits"},
 		{"empty key", `= "x"`, "empty key"},
+		{"a table", "[server]", "take the [server] line out"},
+		{"a table with a comment", "[server] # the box", "take the [server] line out"},
+		{"a network path ending in a backslash", `data_dir = "\\nas\mez\"`, `write it in single quotes, '\\nas\mez\'`},
+		{"a UTF-8 file with a NUL in it", "\ufeffvenue_id = \"a\x00b\"", "NUL"},
+		{"a multi-line string", `venue_id = """a`, "one line"},
+		{"a multi-line literal", `venue_id = '''a`, "one line"},
+		// The backslash before the closing quote keeps it in the value, as
+		// TOML has it; the owner is told so, and how to write it.
+		{"a path ending in a backslash", `data_dir = "D:\mez\"`, `leave the last backslash off ("D:\mez") or use single quotes`},
+		// A network path in double quotes, its first two backslashes read as
+		// one, would name a folder on this drive's root: refused, not read.
+		{"a network path in double quotes", `data_dir = "\\nas\mez"`, `write it in single quotes, '\\nas\mez'`},
+		{"text not UTF-8", "venue_id = \"caf\xe9\"", "not UTF-8"},
 	}
 
 	for _, tt := range tests {
@@ -425,6 +502,143 @@ func TestParseTOMLRejects(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestParseTOMLRefusesAnEncoding: a file that is not text mez can read is
+// refused saying how to save it, not read as one long key.
+func TestParseTOMLRefusesAnEncoding(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{"UTF-16 with no mark", "l\x00o\x00g\x00_\x00l\x00"},
+		{"UTF-16 cut short", "\xff\xfel\x00o"},
+		{"UTF-32, little-endian", "\xff\xfe\x00\x00l\x00\x00\x00"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := parseTOML(strings.NewReader(tt.input))
+			if err == nil || !strings.Contains(err.Error(), "save it as UTF-8") {
+				t.Errorf("error = %v, want it to say how to save the file", err)
+			}
+		})
+	}
+}
+
+// TestParseTOMLMessages: what a refusal says is advice, so it is checked
+// whole where it could mislead.
+func TestParseTOMLMessages(t *testing.T) {
+	tests := []struct {
+		name, input, want, not string
+	}{
+		// The quote kept by a backslash is not the last one on the line
+		// here, so there is no trailing backslash to take off.
+		{"an escaped quote mid-value", `venue_id = "say \"hi`, `the value has no closing "`, "last backslash"},
+		{"a trailing backslash before a comment", `data_dir = "D:\mez\" # mine`, `leave the last backslash off ("D:\mez") or use single quotes ('D:\mez\')`, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := parseTOML(strings.NewReader(tt.input))
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("error = %v, want %q", err, tt.want)
+			}
+			if tt.not != "" && strings.Contains(err.Error(), tt.not) {
+				t.Errorf("error = %v, should not say %q", err, tt.not)
+			}
+		})
+	}
+	// A line as long as the file may be is read, not refused as too long.
+	long := "venue_id = \"" + strings.Repeat("a", maxFileSize-20) + "\"\n"
+	if got, err := parseTOML(strings.NewReader(long)); err != nil || len(got["venue_id"]) != maxFileSize-20 {
+		t.Errorf("a long line: %v", err)
+	}
+}
+
+// TestAMissingConfigFileSaysSoOnce: -config naming no file says the path
+// once and the reason, not the OS's sentence with the path in it again.
+func TestAMissingConfigFileSaysSoOnce(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "nowhere", FileName)
+	_, err := load([]string{"-config", path}, lookupFrom(nil), t.TempDir(), "windows")
+	var fileErr *FileError
+	if !errors.As(err, &fileErr) || fileErr.Path != path || fileErr.Line != 0 {
+		t.Fatalf("err = %v, want a FileError for %s", err, path)
+	}
+	if strings.Contains(fileErr.Err.Error(), path) {
+		t.Errorf("the reason repeats the path: %q", fileErr.Err)
+	}
+}
+
+// TestUnknownKeySaysTheRightName: a key written the way the flag or the
+// environment spells it is told the file's spelling, with its line.
+func TestUnknownKeySaysTheRightName(t *testing.T) {
+	tests := []struct {
+		name, line, want string
+	}{
+		{"the flag's spelling", `data-dir = "D:\mez"`, `line 2: unknown key "data-dir": in the file it is data_dir`},
+		{"the environment's spelling", `MEZ_DATA_DIR = "D:\mez"`, `line 2: unknown key "MEZ_DATA_DIR": in the file it is data_dir`},
+		{"in capitals", `Log_Level = "warn"`, `line 2: unknown key "Log_Level": in the file it is log_level`},
+		{"a key mez has not", `colour = "blue"`, `line 2: unknown key "colour" (known keys: `},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeConfig(t, dir, "# mez\n"+tt.line+"\n")
+			_, err := load(nil, lookupFrom(nil), dir, "windows")
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("error = %v, want it to say %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestAWindowsFileLoads is ES-6 end to end: the file as Notepad and as
+// PowerShell 5 save it, with the path written as the owner would.
+func TestAWindowsFileLoads(t *testing.T) {
+	dataDir := filepath.Join(t.TempDir(), "mez data")
+	text := "# the cafe\r\ndata_dir = \"" + dataDir + "\"\r\nlog_level = 'warn'\r\n"
+	for name, contents := range map[string]string{
+		"UTF-8 with a BOM": "\ufeff" + text,
+		"UTF-16 LE":        utf16Text(text, false),
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeConfig(t, dir, contents)
+			cfg, err := load(nil, lookupFrom(nil), dir, "windows")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.DataDir != mustAbs(t, dataDir) || cfg.LogLevel != slog.LevelWarn {
+				t.Errorf("data dir %q, level %v; want %q and warn", cfg.DataDir, cfg.LogLevel, dataDir)
+			}
+		})
+	}
+}
+
+// parseTOML is readSettings as a map, as the tests want it.
+func parseTOML(r io.Reader) (map[string]string, error) {
+	settings, err := readSettings(r)
+	if err != nil {
+		return nil, err
+	}
+	values := make(map[string]string, len(settings))
+	for _, s := range settings {
+		values[s.key] = s.value
+	}
+	return values, nil
+}
+
+// utf16Text is s saved as UTF-16 with its byte order mark.
+func utf16Text(s string, bigEndian bool) string {
+	units := utf16.Encode([]rune("\ufeff" + s))
+	out := make([]byte, 0, 2*len(units))
+	for _, u := range units {
+		if bigEndian {
+			out = append(out, byte(u>>8), byte(u))
+		} else {
+			out = append(out, byte(u), byte(u>>8))
+		}
+	}
+	return string(out)
 }
 
 // TestEveryKeyIsReachable guards the three transforms - file key, environment

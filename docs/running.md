@@ -332,9 +332,46 @@ Notes on a few of them:
 
 Run `./mez -h` for the same list from the binary itself.
 
-`config.toml` is a flat list of `key = value`. Comments start with `#`. Sections,
-arrays and single quotes are not supported and are rejected with a line number
-rather than ignored.
+### Writing `config.toml`
+
+`config.toml` is a flat list of `key = value`, one to a line, in a text file
+beside `mez.exe`. A comment starts with `#`. The key is the setting's name as
+the table above has it, with underscores: `data_dir`, not the flag's
+`data-dir` or the environment's `MEZ_DATA_DIR`.
+
+A value can be bare, in double quotes or in single quotes. A Windows path is
+read as you type it, so these four are the same folder:
+
+```toml
+data_dir = "D:\mez-data"
+data_dir = 'D:\mez-data'
+data_dir = D:\mez-data
+data_dir = D:/mez-data
+```
+
+In double quotes two things are special, as they are in TOML: `\"` is a quote
+inside the value and `\\` is one backslash, so a path written with its
+backslashes doubled (`"C:\\ProgramData\\mez"`) is read the same. Nothing
+else after a backslash is: `"D:\temp\new"` is that folder, not a tab and a
+new line. Two places need care, and mez says which when it meets them:
+
+- A path that ends in a backslash: in double quotes the last `\"` is a quote,
+  so leave the backslash off (`"D:\mez-data"`) or use single quotes.
+- A network path, `\\nas\mez`: in double quotes its first `\\` would be one
+  backslash, so write it in single quotes, `'\\nas\mez'`.
+
+Save it as plain text. Notepad's UTF-8, with or without a byte order mark,
+is read, and so is the UTF-16 that Windows PowerShell 5's `Out-File` and `>`
+write. A file in another encoding (Notepad's "ANSI" with an accented letter
+in it, say) is refused, with how to save it.
+
+Sections (`[server]`), arrays, a value over several lines, a key given twice
+and a key mez does not have are refused, never ignored: mez does not start,
+and says the file, the line and what to write instead, as in
+
+```
+mez: C:\Program Files\mez\config.toml, line 2: unknown key "data-dir": in the file it is data_dir.
+```
 
 ## Checking that it works
 
@@ -453,9 +490,14 @@ give one of them a port of its own (`-listen-addr :7778`).
 server cannot write to `data_dir`. Either grant it access or point it somewhere
 it can write, with `-data-dir`.
 
-**`unknown key "..."` on startup.** A typo in `config.toml`. The message lists
-the keys the server knows. It refuses to start rather than ignore the line,
-because a setting that is silently dropped is a change you believe you made.
+**`mez: ...config.toml, line N: ...` on startup.** Something in `config.toml`
+mez cannot read, on that line. The message says what to write instead: the
+file's spelling of a key written as a flag or a variable, how to write a path
+that ends in a backslash or is on the network, how to save the file. A key it
+does not know at all lists the keys it does. It refuses to start rather than
+ignore the line, because a setting that is silently dropped is a change you
+believe you made. How the file is written is under [Writing
+`config.toml`](#writing-configtoml).
 
 **`this venue's data was upgraded by mez v0.3.0, and this mez (v0.2.1) is
 older`.** An older mez was started on data a newer one has already

@@ -1161,12 +1161,25 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       space, `-demo-menu true`, `service install -listen-adr` each in
       two lines; `pair -h` its flags with their defaults, exit 0. A
       command's own failure is still a log line (31c, 31d).
-  - [ ] **31b - `config.toml` as an owner writes it (ES-6).** A Windows
+  - [x] **31b - `config.toml` as an owner writes it (ES-6).** A Windows
     path as typed (`data_dir = "D:\mez-data"`) is read as written, and
     so is a single-quoted string; a file saved with a BOM, or as UTF-16,
     is read or refused saying how to save it; a refusal names the line
     and what to write instead. `running.md` says how the file is
     written.
+      Done 2026-11-24 (ADR-614): `internal/config/toml.go`, in double
+      quotes only `\"` and `\\` escapes, single quotes TOML's literal
+      strings, a BOM dropped and UTF-16 with its mark decoded;
+      `config.FileError` printed as one plain line by `cmd/mez`. On a
+      fresh build, with `config.toml` beside it: the file Windows
+      PowerShell 5's `Out-File` wrote (UTF-16, `FF FE`), `data_dir` in
+      double quotes with `\temp\new` in it, read as that folder; the same
+      in single quotes with a BOM; `"D:\mez\"` refused "leave the last
+      backslash off ("D:\mez") or use single quotes", from `mez pair`,
+      from the server and from `service install` alike; `"\\nas\mez"`
+      pointed at `'\\nas\mez'`; `MEZ_DATA_DIR =` told "in the file it is
+      data_dir"; an ANSI file with é told how to save it, each with the
+      file and its line, single backslashes, exit 1.
   - [ ] **31c - `mez setup` checks first and answers last (ES-7).** Its
     flags are checked before the data directory or the database is made;
     the migrations are not listed above the pairing code; `mez
