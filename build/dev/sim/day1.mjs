@@ -607,10 +607,21 @@ export async function monday() {
     expectStatus(r, 200, null, "CASH-OUT", "P1", "cash out"); if (r.status === 200) L.cashOut += 50000;
     r = await meera.post(`/api/v1/shift/${shiftId}/cash`, { kind: "cash_in", amount: INR(100000), reason: "change from the bank", override: override("arjun") });
     expectStatus(r, 200, null, "CASH-IN", "P1", "cash in"); if (r.status === 200) L.cashIn += 100000;
-    r = await meera.post(`/api/v1/shift/${shiftId}/cash`, { kind: "cash_out", amount: INR(99999900), reason: "more than the drawer holds", override: override("arjun") });
-    note(`cash out of 9,99,999 with about 4,000 in the drawer: ${r.status} ${r.code || "accepted"}`);
+    // A cash-out over what the drawer should hold asks twice (EC-9, ADR-621): refused, naming no
+    // figure (the close is counted blind, ADR-095), then taken when sent again as meant, and put back.
+    const huge = { kind: "cash_out", amount: INR(99999900), reason: "more than the drawer holds", override: override("arjun") };
+    r = await meera.post(`/api/v1/shift/${shiftId}/cash`, huge);
+    note(`cash out of 9,99,999 with about 4,000 in the drawer: ${r.status} ${r.code || "accepted"} "${r.json?.error?.message || ""}"`);
     if (r.status === 200) { L.cashOut += 99999900; finding("CASH-OVERDRAW", "P2", "a cash-out far larger than the drawer can hold is accepted without a word: expected cash goes hugely negative");
       const back = await meera.post(`/api/v1/shift/${shiftId}/cash`, { kind: "cash_in", amount: INR(99999900), reason: "undo the test payout", override: override("arjun") }); if (back.status === 200) L.cashIn += 99999900; }
+    else {
+      expectStatus(r, 409, "over_drawer", "CASH-OVERDRAW", "P2", "a cash-out far over the drawer, asked once");
+      if (/\d/.test(r.json?.error?.message || "")) finding("CASH-OVERDRAW", "P1", `the refusal names a figure before the blind count: "${r.json.error.message}"`);
+      const meant = await meera.post(`/api/v1/shift/${shiftId}/cash`, { ...huge, over_drawer: true });
+      expectStatus(meant, 200, null, "CASH-OVERDRAW", "P2", "the same cash-out sent again as meant");
+      if (meant.status === 200) { L.cashOut += 99999900;
+        const back = await meera.post(`/api/v1/shift/${shiftId}/cash`, { kind: "cash_in", amount: INR(99999900), reason: "undo the test payout", override: override("arjun") }); if (back.status === 200) L.cashIn += 99999900; }
+    }
     r = await meera.post(`/api/v1/shift/${shiftId}/cash`, { kind: "cash_out", amount: INR(1000), reason: "", override: override("arjun") });
     expectStatus(r, 422, "invalid_cash_movement", "CASH-REASON", "P2", "a payout with no reason");
     // received stock while trading

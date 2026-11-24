@@ -67,6 +67,30 @@ func (m Movement) Validate(currency string) error {
 	return nil
 }
 
+// ErrOverDrawer refuses a cash-out larger than what the drawer should hold
+// (ADR-621), until it is asked for again as meant. It names no figure:
+// what the drawer should hold is not shown before the blind count
+// (ADR-095).
+var ErrOverDrawer = errors.New("more than the drawer should hold")
+
+// CheckDrawer refuses a cash-out larger than expected, what the drawer
+// should hold as it is taken: the float, the cash moved so far and the
+// shift's cash sales. Taking out exactly what it should hold empties it
+// (a drop to the safe at the end of the night) and is allowed; cash in is
+// never over.
+func CheckDrawer(m Movement, expected money.Amount) error {
+	if m.Kind != CashOut {
+		return nil
+	}
+	if m.Amount.Currency != expected.Currency {
+		return fmt.Errorf("%w: taken out in %q, the drawer holds %q", ErrInvalidMovement, m.Amount.Currency, expected.Currency)
+	}
+	if m.Amount.Minor > expected.Minor {
+		return ErrOverDrawer
+	}
+	return nil
+}
+
 // Signed is the movement's effect on the drawer: positive in, negative out.
 func (m Movement) Signed() (money.Amount, error) {
 	if m.Kind == CashOut {

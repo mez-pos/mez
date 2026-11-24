@@ -225,6 +225,9 @@ Close sequence, in order, each step recorded:
 
 1. **Blind drawer count** — staff enter counted cash *before* the system shows
    expected. Non-negotiable; a visible expected figure defeats the control.
+   So a cash-out over what the drawer should hold is refused saying only
+   that it is over, never by how much, and taken when it is sent again as
+   meant (ADR-621).
 2. Variance computed and stored, over/short, with a reason field.
 3. Card batch reconciled against recorded tenders.
 4. Wastage and closing stock posted.

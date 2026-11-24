@@ -192,3 +192,35 @@ func equal(a, b []int64) bool {
 	}
 	return true
 }
+
+// ADR-621: a cash-out over what the drawer should hold is refused, naming no figure (ADR-095).
+func TestCheckDrawer(t *testing.T) {
+	out := func(minor int64) Movement {
+		return Movement{Kind: CashOut, Amount: inr(minor), Reason: "milk", AuthorisedBy: 2}
+	}
+	tests := []struct {
+		name     string
+		m        Movement
+		expected money.Amount
+		want     error
+	}{
+		{"well within", out(12050), inr(400000), nil},
+		{"exactly what it should hold: emptied", out(400000), inr(400000), nil},
+		{"a paisa over", out(400001), inr(400000), ErrOverDrawer},
+		{"far over (EC-9)", out(99999900), inr(400000), ErrOverDrawer},
+		{"a drawer already below nothing: any cash-out", out(1), inr(-500), ErrOverDrawer},
+		{"a drawer at nothing: any cash-out", out(1), inr(0), ErrOverDrawer},
+		{"cash in is never over", Movement{Kind: CashIn, Amount: inr(99999900), Reason: "float", AuthorisedBy: 2}, inr(0), nil},
+		{"another currency", Movement{Kind: CashOut, Amount: money.Amount{Minor: 100, Currency: "USD"}, Reason: "x", AuthorisedBy: 2}, inr(400000), ErrInvalidMovement},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := CheckDrawer(tt.m, tt.expected)
+			// The refusal is a fixed error naming no figure; that no answer carries one is the
+			// service's test and the API's (count_test.go, shifts_drawer_test.go).
+			if !errors.Is(err, tt.want) || (tt.want == nil && err != nil) {
+				t.Fatalf("err = %v, want %v", err, tt.want)
+			}
+		})
+	}
+}

@@ -63,26 +63,24 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 32c - The owner chooses**, 2026-11-24 (ADR-620, EC-8),
-the third of Task 32's four. The stock item's form has "Sold out when
-none is left", saying what it does, what the ingredient is used in, and,
-with none left, what saving it does at once. Under an ingredient with
-none left the stock table names what it holds up, "Sold out: Chocolate
-Brownie" (only for one set to sell out), "Still selling: Masala
-Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich", from the
-recipes by id and the till's menu; every stock write reads the menu
-again. Walked in a lab from the sim's days at 1920, 1366,
-1024 and on a phone. Before it, **Task 32b**, the till that says it
-(ADR-619), now in `HISTORY.md`.
+**Phase 20 Task 32d - A cash-out over the drawer asks twice**,
+2026-11-24 (ADR-621, EC-9), the last of Task 32's four, so **Task 32 is
+done** (ADR-618 to ADR-621). A cash-out over what the drawer should hold
+(the close's own figure: float, cash in and out, cash sales) is refused,
+409 `over_drawer`, "That is more than the drawer should hold. Check the
+amount, and confirm it if it is meant.", nothing written, and taken when
+sent again with `over_drawer: true`. It names no figure, against the
+task's words: the close is counted blind (`02-domain.md`, ADR-095).
+CASH-OVERDRAW left `known.json`; `make sim` as known. The till's screen
+that asks it is Task 45's. Before it, **Task 32c**, the owner's switch
+(ADR-620), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 32d - A cash-out over the drawer asks twice (EC-9)**: a
-cash-out over what the drawer should hold is refused, saying what it
-should hold, until it is sent again saying it is meant; CASH-OVERDRAW
-leaves `known.json` (its line names "32d"). The till's screen for cash
-in and out, which will ask it, is Task 45's (ET-19): this is the
-server's refusal and its words. The last of Task 32's four.
+**Phase 20 Task 33 - Egg**, as a fourth diet mark, by shape as the
+others: an ADR first (the section asks one of each task), then the
+build. The first of "What a cafe asks for next" (Tasks 33 to 40); the
+second round's audit fixes are Tasks 42 to 47.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

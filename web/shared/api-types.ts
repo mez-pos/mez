@@ -102,6 +102,7 @@ export type ErrorCode =
   | 'drawer_counted'
   | 'variance_unexplained'
   | 'already_explained'
+  | 'over_drawer'
   | 'z_report_not_found'
   | 'shift_still_open'
   | 'already_pooled'
@@ -3132,6 +3133,7 @@ export interface CashRequest {
   amount: MoneyInput;
   reason: string;
   override: Override;
+  over_drawer?: boolean;
 }
 
 export interface ReasonRequest {

@@ -33,6 +33,7 @@ var (
 	ErrShiftNotFound        = errors.New("no such shift at this venue")
 	ErrShiftClosed          = errors.New("the shift is closed")
 	ErrIdempotencyKeyReused = errors.New("idempotency key already used for a different request")
+	ErrOverDrawer           = shift.ErrOverDrawer
 	ErrVenueConfig          = errors.New("the venue is not configured for shifts")
 )
 
@@ -208,8 +209,20 @@ func createShift(ctx context.Context, q *gen.Queries, meta Meta, day string, now
 
 // MoveCash records cash put into or taken out of an open shift's drawer.
 // The movement names the manager who authorised it; checking that they can
-// is the API's (Task 1b), as it is for a void.
+// is the API's (Task 1b), as it is for a void. A cash-out over what the
+// drawer should hold is refused (ErrOverDrawer, ADR-621), naming no figure
+// (ADR-095), until it is asked for again as meant: MoveCashOverDrawer.
 func (s *Service) MoveCash(ctx context.Context, meta Meta, shiftID int64, m shift.Movement) (Shift, error) {
+	return s.moveCash(ctx, meta, shiftID, m, false)
+}
+
+// MoveCashOverDrawer is MoveCash for a cash-out its sender has been told is
+// over what the drawer should hold, and means (ADR-621): the second ask.
+func (s *Service) MoveCashOverDrawer(ctx context.Context, meta Meta, shiftID int64, m shift.Movement) (Shift, error) {
+	return s.moveCash(ctx, meta, shiftID, m, true)
+}
+
+func (s *Service) moveCash(ctx context.Context, meta Meta, shiftID int64, m shift.Movement, overDrawer bool) (Shift, error) {
 	if err := meta.validate(); err != nil {
 		return Shift{}, err
 	}
@@ -238,6 +251,16 @@ func (s *Service) MoveCash(ctx context.Context, meta Meta, shiftID int64, m shif
 			return fmt.Errorf("%w: %s", ErrDrawerCounted, row.PublicID)
 		case !errors.Is(err, ErrNotCounted):
 			return err
+		}
+		// Read in the transaction that writes it, so two payouts at once cannot each find the drawer full.
+		if m.Kind == shift.CashOut && !overDrawer {
+			drawer, err := load(ctx, q, row, v.currency)
+			if err != nil {
+				return err
+			}
+			if err := shift.CheckDrawer(m, drawer.Expected); err != nil {
+				return err
+			}
 		}
 		return appendEvent(ctx, q, row.ID, meta, e, now)
 	})

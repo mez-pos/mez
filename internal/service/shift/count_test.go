@@ -3,6 +3,7 @@ package shift
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
@@ -263,4 +264,56 @@ func TestTheCountCannotBeRewritten(t *testing.T) {
 			}
 		})
 	}
+}
+
+// ADR-621 (EC-9): a cash-out over what the drawer should hold, sales and
+// all, is refused and nothing written, naming no figure (ADR-095), until it
+// is asked for again as meant.
+func TestACashOutOverTheDrawerAsksTwice(t *testing.T) {
+	f := newFixture(t)
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 200000)))
+	w.sale(45000, cash(45000, 5000)) // 500 into the drawer, tip and all
+	must(f.svc.MoveCash(ctx, cashier, open.ID, movement(t, shift.CashIn, 10000, "coins from the safe")))
+	before := must(f.svc.ByID(ctx, 1, open.ID))
+	if before.Expected != inr(260000) {
+		t.Fatalf("the drawer should hold %s, want 2,600.00", before.Expected)
+	}
+
+	_, err := f.svc.MoveCash(ctx, cashier, open.ID, movement(t, shift.CashOut, 260001, "to the safe"))
+	if !errors.Is(err, ErrOverDrawer) {
+		t.Fatalf("a paisa over the drawer: err = %v, want ErrOverDrawer", err)
+	}
+	if strings.Contains(err.Error(), "2600") || strings.Contains(err.Error(), "260000") {
+		t.Errorf("the refusal names what the drawer should hold: %q", err)
+	}
+	if got := must(f.svc.ByID(ctx, 1, open.ID)); len(got.Events) != len(before.Events) {
+		t.Errorf("a refused cash-out was written: %d events, want %d", len(got.Events), len(before.Events))
+	}
+
+	// Exactly what it should hold empties it: the drop to the safe at night.
+	emptied := must(f.svc.MoveCash(ctx, cashier, open.ID, movement(t, shift.CashOut, 260000, "to the safe")))
+	if emptied.Expected != inr(0) {
+		t.Errorf("emptied, the drawer should hold %s, want nothing", emptied.Expected)
+	}
+	if _, err := f.svc.MoveCash(ctx, cashier, open.ID, movement(t, shift.CashOut, 100, "change for a note")); !errors.Is(err, ErrOverDrawer) {
+		t.Errorf("a cash-out from an empty drawer: err = %v, want ErrOverDrawer", err)
+	}
+
+	// Asked again, as meant: taken, and the drawer goes below nothing, as the count will show.
+	meant := movement(t, shift.CashOut, 100, "change for a note")
+	key := cashier
+	key.IdempotencyKey = "over-1"
+	taken := must(f.svc.MoveCashOverDrawer(ctx, key, open.ID, meant))
+	if taken.Expected != inr(-100) {
+		t.Errorf("after the meant cash-out the drawer should hold %s, want -1.00", taken.Expected)
+	}
+	// The same request retried is answered as it was, not asked again.
+	again := must(f.svc.MoveCash(ctx, key, open.ID, meant))
+	if len(again.Events) != len(taken.Events) {
+		t.Errorf("a retried meant cash-out was written twice or refused: %d events, want %d", len(again.Events), len(taken.Events))
+	}
+
+	// Cash in is never over.
+	must(f.svc.MoveCash(ctx, cashier, open.ID, movement(t, shift.CashIn, 99999900, "the float topped up")))
 }

@@ -19,6 +19,7 @@ type Shifts interface {
 	Current(ctx context.Context, venueID int64) (svcshift.Shift, error)
 	Open(ctx context.Context, meta svcshift.Meta, float shift.Count) (svcshift.Shift, error)
 	MoveCash(ctx context.Context, meta svcshift.Meta, shiftID int64, m shift.Movement) (svcshift.Shift, error)
+	MoveCashOverDrawer(ctx context.Context, meta svcshift.Meta, shiftID int64, m shift.Movement) (svcshift.Shift, error)
 	Close(ctx context.Context, meta svcshift.Meta, shiftID int64) (svcshift.Shift, error)
 	Count(ctx context.Context, meta svcshift.Meta, shiftID int64, counted shift.Count) (svcshift.Shift, error)
 	ExplainVariance(ctx context.Context, meta svcshift.Meta, shiftID int64, reason string) (svcshift.Shift, error)
@@ -65,6 +66,9 @@ const (
 	CodeDrawerCounted       ErrorCode = "drawer_counted"
 	CodeVarianceUnexplained ErrorCode = "variance_unexplained"
 	CodeAlreadyExplained    ErrorCode = "already_explained"
+
+	// A cash-out over what the drawer should hold, until sent again as meant (ADR-621).
+	CodeOverDrawer ErrorCode = "over_drawer"
 )
 
 // countRequest is cash counted in the drawer: the float at open, the
@@ -90,7 +94,16 @@ type cashRequest struct {
 	Amount   amount             `json:"amount"`
 	Reason   string             `json:"reason"`
 	Override Override           `json:"override"`
+	// OverDrawer is the second ask (ADR-621): a cash-out refused as over
+	// what the drawer should hold (409 over_drawer), sent again because it
+	// is meant. Off, the refusal stands.
+	OverDrawer bool `json:"over_drawer,omitempty"`
 }
+
+// overDrawerText is the refusal of a cash-out over what the drawer should
+// hold. It names no figure: what the drawer should hold is not shown before
+// the blind count (ADR-095), to the cashier at the till least of all.
+const overDrawerText = "That is more than the drawer should hold. Check the amount, and confirm it if it is meant."
 
 type shiftEventResponse struct {
 	ID           int64              `json:"id"`
@@ -326,9 +339,17 @@ func (s *Server) moveCash(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	sh, err := s.shifts.MoveCash(r.Context(), shiftMeta(r), id, shift.Movement{
+	move := s.shifts.MoveCash
+	if req.OverDrawer {
+		move = s.shifts.MoveCashOverDrawer
+	}
+	sh, err := move(r.Context(), shiftMeta(r), id, shift.Movement{
 		Kind: req.Kind, Amount: toMoney(req.Amount), Reason: req.Reason, AuthorisedBy: by.ID,
 	})
+	if errors.Is(err, svcshift.ErrOverDrawer) {
+		writeError(w, s.log, http.StatusConflict, CodeOverDrawer, overDrawerText)
+		return
+	}
 	if err != nil {
 		s.writeShiftError(w, r, err)
 		return

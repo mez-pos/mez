@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 32c - The owner chooses**, 2026-11-24 (ADR-620, EC-8),
+the third of Task 32's four. The stock item's form has "Sold out when
+none is left", saying what it does, what the ingredient is used in, and,
+with none left, what saving it does at once. Under an ingredient with
+none left the stock table names what it holds up, "Sold out: Chocolate
+Brownie" (only for one set to sell out), "Still selling: Masala
+Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich", from the
+recipes by id and the till's menu; every stock write reads the menu
+again. Walked in a lab from the sim's days at 1920, 1366,
+1024 and on a phone.
+
 **Phase 20 Task 32b - The till says it**, 2026-11-24 (ADR-619, EC-8),
 the second of Task 32's four. A dish whose stock the ledger has at none
 (its own recipe's, or a default choice's) says "None left: Bread slices"

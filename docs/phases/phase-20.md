@@ -1238,7 +1238,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       panel and its history "8:05 AM", beside the bar's "9:03 AM". From
       a terminal, `mez setup` and `mez pair` "expires 7:48 PM IST", and
       `mez --test-print` still "(add -drawer)".
-- [ ] **Task 32 - Stock that speaks (EC-8, EC-9).** At zero on hand the
+- [x] **Task 32 - Stock that speaks (EC-8, EC-9).** At zero on hand the
   till shows the dish as running out and the owner chooses per ingredient
   whether it goes sold out by itself; a cash-out over what the drawer
   should hold asks twice.
@@ -1295,11 +1295,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the stream's read. Walked in a lab from the sim's days at 1920,
       1366, 1024 and on a phone at 390; the brownie turned on and off from
       its form, and the till's menu following.
-  - [ ] **32d - A cash-out over the drawer asks twice (EC-9).** A cash-out
+  - [x] **32d - A cash-out over the drawer asks twice (EC-9).** A cash-out
     over what the drawer should hold is refused, saying what it should
     hold, until it is sent again saying it is meant; CASH-OVERDRAW leaves
     `known.json`. The till's screen for cash in and out, which will ask
     it, is Task 45's (ET-19).
+      Done 2026-11-24 (ADR-621), but saying no figure: the close is
+      counted blind (`02-domain.md`, ADR-095), and the refusal reaches the
+      till the cashier counts at. 409 `over_drawer`, "That is more than
+      the drawer should hold. Check the amount, and confirm it if it is
+      meant.", nothing written; `over_drawer: true` takes it; exactly the
+      drawer is taken at once; cash in never asks. In `make sim`, Monday's
+      S16 refused, taken as meant and put back; CASH-OVERDRAW is out of
+      `known.json`. **Task 32 is done** (ADR-618 to ADR-621).
 
 ### What a cafe asks for next (each an ADR, then the build)
 
@@ -1343,7 +1351,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 45 - The close of day on the till (ET-18, ET-19, ET-22).** A
   last question before the close that names every open table, joined ones
   and paid-not-closed ones too; cash in and cash out as a screen, with the
-  approval sheet; the reconcile card shows how expected was reached (float,
+  approval sheet (a cash-out over the drawer is 409 `over_drawer`: the
+  screen says the server's words and offers to confirm, sending it again
+  with `over_drawer`, ADR-621); the reconcile card shows how expected was reached (float,
   in, out, cash sales, cash tips); the screen's words and the paper's
   agree.
 - [ ] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's

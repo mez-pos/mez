@@ -20587,3 +20587,30 @@ Rejected:
 Cost:
 - **Beside the wastage card at 1366 the ingredient's column is 160px**: "Still selling: ..." for bread slices takes five lines there, one at 1920.
 - **"Saving sells them out at once"** speaks of all it is used in, which is so; a dish sold out by hand already is said among them.
+
+## ADR-621 - A cash-out over what the drawer should hold asks twice, and says no figure
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 32d (EC-9). Beside ADR-095 (the blind count, which this keeps) and ADR-378 (the drawer's running figures, which it reads).
+
+The audit paid out ₹9,99,999 from a drawer holding about ₹4,000 with a manager's override and no word (EC-9): what the drawer should hold went far below nothing, and only the close's count would show it.
+
+Decided:
+  1. **A cash-out larger than what the drawer should hold is refused** (`shift.CheckDrawer`): 409 `over_drawer`, "That is more than the drawer should hold. Check the amount, and confirm it if it is meant." Nothing is written. What it should hold is the close's own figure as the cash-out is asked for: the float, the cash moved in and out so far, and the shift's cash sales (ADR-095's expected), read in the transaction that would write it, so two payouts at once cannot each find the drawer full.
+  2. **Sent again with `over_drawer: true` it is taken** (`MoveCashOverDrawer`), with the same manager's override as any cash-out; the drawer goes below nothing, as the count will show. A retry of a cash-out already taken is answered as it was, never asked again.
+  3. **Exactly what the drawer should hold is taken at once:** emptying it, a drop to the safe at night, is not over. Cash in is never asked.
+  4. **The refusal names no figure.** The task as split (685b02c7) said "saying what it should hold"; `02-domain.md` makes the blind count non-negotiable ("a visible expected figure defeats the control"), and ADR-095's test fails on the figure in an uncounted shift. The words go to the till the cashier who counts the drawer is standing at, a manager's PIN on it or not. Only the yes or no is told.
+  5. **Not recorded on the movement.** The cash-out is written as any other, with who authorised it; that it was over shows at the count. No column for it.
+  6. **The till's screen for cash in and out, which asks it, is Task 45's** (ET-19): on 409 `over_drawer` it says the words and offers to confirm, sending the same movement again with `over_drawer`.
+
+Seen: the tests (`CheckDrawer`: within, exactly, a paisa over, EC-9's far over, a drawer at nothing and below it, cash in, another currency; the words name no figure. The service: a float of ₹2,000, a cash sale with its tip and cash in to ₹2,600, a paisa over refused and nothing written, ₹2,600 taken to empty it, ₹1 more refused, then taken as meant to -₹1, its retry answered, cash in of ₹9,99,999 taken. Over HTTP: 409 `over_drawer` in those words, none of "1100", "1,100" or "expected" in the answer, nothing written; the drawer emptied; the meant cash-out taken twice as one). `make check`; `make sim` as known, CASH-OVERDRAW out of `known.json`: Monday's S16 was refused, "409 over_drawer "That is more than the drawer should hold. Check the amount, and confirm it if it is meant."", taken when sent again as meant, and put back.
+
+Rejected:
+- **Saying what the drawer should hold, as the task's words had it:** the blind count is the control (`02-domain.md`, ADR-095).
+- **Saying it only to a manager:** the answer goes to the device that asked, the till, where the cashier stands; the manager's PIN on a payout is entered there too.
+- **A ceiling the owner sets for any cash-out:** a drop to the safe is as large as the night, and no number fits every venue; the drawer is the measure the audit asked for.
+- **Refusing outright, with no second ask:** a drawer the till thinks empty may not be (a cash sale not rung, cash brought in unrecorded); the manager at the drawer can see it.
+
+Cost:
+- **The yes or no can be walked down.** A refused cash-out writes nothing, so cash-outs sent smaller and smaller narrow the figure from above for nothing but a manager's PIN on each; the floor is learnt only from one that is taken, which is written with the manager who allowed it and takes that cash out of the drawer. A reviewer of its own raised it; it cannot be closed while there is a check at all, and the PIN on every try is the brake.
+- **One more read in a cash-out's transaction:** the shift as the close reads it, from its running figures (ADR-378).
+- **Until Task 45 the till has no screen for cash in and out**: the refusal is the API's, met by the simulation and by any client that pays out.
