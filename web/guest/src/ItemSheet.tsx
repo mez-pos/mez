@@ -24,6 +24,7 @@ import {
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
+import { dietLooks } from "../../shared/ui/diet-mark";
 import { focusButton } from "../../shared/ui/focus";
 import { radioGroup } from "../../shared/ui/radio-group";
 import { Qty } from "../../shared/ui/Qty";
@@ -33,8 +34,6 @@ import { MAX_QTY, groupsFor, type CartLine } from "./cart-logic";
 import { photoUrl } from "./menu-logic";
 import { noteOf, noteProblem } from "./note-logic";
 import { NoteField } from "./NoteField";
-
-const dietWords = { veg: "Vegetarian", vegan: "Vegan", non_veg: "Non-vegetarian" } as const;
 
 /** A tag's shape (tokens.md, Shape: chips and tags are 8px); its ground is given apart. */
 const tagShape = "shrink-0 rounded-tight px-2 py-1";
@@ -138,7 +137,7 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
       {/* Words, each the same quiet tag: the diet mark on the card is the coloured one (tokens.md, Icons). */}
       {(item.diet || item.gluten_free || item.popular) && (
         <p className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-fg-2">
-          {item.diet && <span className={tag}>{dietWords[item.diet]}</span>}
+          {item.diet && <span className={tag}>{dietLooks[item.diet].word}</span>}
           {item.gluten_free && <span className={tag}>Gluten free</span>}
           {item.popular && <span className={tag}>Popular</span>}
         </p>

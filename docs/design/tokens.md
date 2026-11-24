@@ -551,8 +551,10 @@ on a 24px grid (ADR-405); 18px in a button, 20px in navigation. A label
 beside the icon, always, except where the word is universal and sits in
 the accessible name (close, a stepper's minus and plus). Never filled,
 except status dots and the diet mark: a square with a dot for veg and
-vegan, a square with a triangle for non-veg, as FSSAI marks them, so shape
-tells them apart as well as colour (ADR-389).
+vegan, a square with a triangle for non-veg, as FSSAI marks them, and the
+non-veg square with a ring (a dot drawn as an outline) for egg, which FSSAI
+counts non-veg (ADR-623), so shape tells them apart as well as colour
+(ADR-389).
 
 ## From the old roles
 

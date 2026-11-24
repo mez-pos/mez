@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 32d - A cash-out over the drawer asks twice**,
+2026-11-24 (ADR-621, ADR-622, EC-9), the last of Task 32's four, so
+**Task 32 is done** (ADR-618 to ADR-622). A cash-out over what the drawer
+should hold (the close's own figure: float, cash in and out, cash sales)
+is refused, 409 `over_drawer`, "That is more than the drawer should hold.
+Check the amount, and confirm it if it is meant.", nothing written, and
+taken when sent again with `over_drawer: true`; each refusal is a warning
+in the server's log (ADR-622). It names no figure, against the task's
+words: the close is counted blind (`02-domain.md`, ADR-095).
+CASH-OVERDRAW left `known.json`. The till's screen that asks it is Task
+45's.
+
 **Phase 20 Task 32c - The owner chooses**, 2026-11-24 (ADR-620, EC-8),
 the third of Task 32's four. The stock item's form has "Sold out when
 none is left", saying what it does, what the ingredient is used in, and,

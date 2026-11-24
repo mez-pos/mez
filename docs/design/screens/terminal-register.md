@@ -46,10 +46,11 @@ menu is T04's: name-and-price tiles, one target each.
     search ("Search the menu", at every width: it stood over the categories
     until they folded), **Veg only**, and **Diet**. Veg only is the filter an
     Indian cafe uses, so it is one toggle, in ink while on, and it takes a
-    vegan dish too: it wears the same green mark. The four filters, **Veg**,
-    **Non-veg**, **Vegan** and **Gluten free**, wait behind Diet, which opens
-    them under it (a tap elsewhere closes them) and speaks for the three
-    beside Veg: "Diet", "Diet: Vegan", "Diet: 2 on", in ink while any of
+    vegan dish too: it wears the same green mark. It never takes a dish
+    marked egg (ADR-623). The five filters, **Veg**, **Non-veg**, **Egg**,
+    **Vegan** and **Gluten free**, wait behind Diet, which opens them under
+    it (a tap elsewhere closes them) and speaks for the four beside Veg:
+    "Diet", "Diet: Egg", "Diet: 2 on", in ink while any of
     them is on. Veg's state is its toggle's, so the two never say the same
     thing side by side.
   - **The tiles**, `repeat(auto-fill, minmax(var(--tile), 1fr))` (the
@@ -327,8 +328,8 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Enter on a shortcode | Rings that many up, as a tap would (the dialog if a choice is open, at that quantity) | `line.added` | The field empties and keeps the cursor, for the next code. Sold out, by hand or by its stock: "Not added: Filter coffee is sold out." |
 | Digits on a keyboard, nothing focused | How many the next dish rings up, 1 to 99; Backspace takes one off, Escape or its × drops it | | "3 ×  Tap a dish" in ink at the menu's foot, over the tiles |
 | A tap (or Enter, or a hold) with a quantity typed | Rings up that many, or opens the dialog at that many | `line.added` | The quantity goes |
-| Veg only | Toggles the Veg filter: veg and vegan dishes | | In ink while on |
-| Diet, then a filter | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
+| Veg only | Toggles the Veg filter: veg and vegan dishes, never egg | | In ink while on |
+| Diet, then a filter | Toggles it. Veg, Non-veg, Egg and Vegan add up (egg is in neither Veg nor Non-veg: a guest who eats it is Veg and Egg); Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
 | Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices; the same dish again raises its line while the kitchen has not had it and its choices, course, note and discount are the same (ADR-574) | `order.opened` (first item), `line.added`, or `line.qty_changed` | The line appears faint, then settles, or its quantity goes up, and the rail scrolls to it; the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), or one of them is sold out by its stock ("Pick milk", ADR-619), the dialog opens instead |
 | Hold a tile 400 ms (right-click, or the menu key or Shift+F10) | Opens the item dialog, defaults chosen, for a choice, a quantity or a note | | Adds nothing until Add to order. A finger that drifts 10px is scrolling, not holding (ADR-430) |
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |

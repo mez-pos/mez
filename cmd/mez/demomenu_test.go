@@ -38,7 +38,7 @@ func TestDemoMenuCardsLookFinished(t *testing.T) {
 			glutenFree++
 		}
 	}
-	if marks[menu.DietVeg] == 0 || marks[menu.DietNonVeg] == 0 || marks[menu.DietVegan] == 0 {
+	if marks[menu.DietVeg] == 0 || marks[menu.DietNonVeg] == 0 || marks[menu.DietEgg] == 0 || marks[menu.DietVegan] == 0 {
 		t.Errorf("the demo should show every mark: %v", marks)
 	}
 	if popular < 3 || popular > len(m.Items)/2 {

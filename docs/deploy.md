@@ -1382,6 +1382,12 @@ again.
    - **Docker:** change the image's version (or `git pull` and build), then
      `docker compose up -d`.
 3. Check `/api/v1/health` reports the new `version` and `"db": "ok"`.
+4. Load every screen that was open again: the till, the waiters'
+   tablets, the kitchen's displays and the back office (a browser's
+   reload; in the mez app on a tablet, close it and open it again). A
+   screen open across the upgrade runs the release it was loaded with
+   until then, and draws what the new one added as the old one did: a
+   dish marked egg (ADR-623) as a plain veg dot, for one.
 
 Paired devices stay paired across an upgrade.
 

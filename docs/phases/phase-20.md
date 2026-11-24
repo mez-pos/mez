@@ -1311,7 +1311,12 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 
 ### What a cafe asks for next (each an ADR, then the build)
 
-- [ ] **Task 33 - Egg**, as a fourth diet mark, by shape as the others.
+- [x] **Task 33 - Egg**, as a fourth diet mark, by shape as the others.
+    Done 2026-11-25 (ADR-623): `egg`, the non-veg square in its brick
+    with a ring inside, "Contains egg"; migration 00079 swaps the column
+    under the wider CHECK. Veg and Vegan never take it; the till's Diet
+    adds Egg as a fifth filter; the guest's chips stay; the back office,
+    the import and the export, the demo and the sim's venue have it.
 - [ ] **Task 34 - Cash handed over and change on the receipt.** The event
   carries what was tendered; old payments have none and print as now.
 - [ ] **Task 35 - Service charge and packing charge.** ADR first: taxed how,

@@ -46,7 +46,7 @@ func demoMenu() db.MenuSpec {
 		return it
 	}
 	const (
-		veg, vegan, nonVeg = menu.DietVeg, menu.DietVegan, menu.DietNonVeg
+		veg, vegan, egg, nonVeg = menu.DietVeg, menu.DietVegan, menu.DietEgg, menu.DietNonVeg
 	)
 	return db.MenuSpec{
 		Stations: []db.StationSpec{{Code: bar, Name: "Bar"}, {Code: kitchen, Name: "Kitchen"}},
@@ -105,13 +105,14 @@ func demoMenu() db.MenuSpec {
 				dish(item("Idli vada", 110, kitchen, 1, "Add on", "Leave out"), "Soft idlis and a crisp vada, with sambar and chutney.", veg, true, true),
 				coded("md", dish(item("Masala dosa", 140, kitchen, 1, "Add on", "Leave out"), "A crisp rice crepe around spiced potato.", veg, true, true)),
 				dish(item("Upma", 90, kitchen, 1, "Add on"), "Roasted semolina with mustard, curry leaf and cashew.", veg, false, false),
-				dish(item("Egg bhurji toast", 180, kitchen, 1), "Spiced scrambled eggs on buttered toast.", nonVeg, false, false),
+				dish(item("Egg bhurji toast", 180, kitchen, 1), "Spiced scrambled eggs on buttered toast.", egg, false, false),
+				dish(item("Chicken sandwich", 240, kitchen, 1, "Bread"), "Pulled tandoori chicken, onion and mint mayo.", nonVeg, false, false),
 				coded("at", dish(item("Avocado toast", 320, kitchen, 1, "Bread"), "Smashed avocado, chilli and lime on your choice of bread.", vegan, false, false)),
 			}},
 			{Name: "Cakes", Items: []db.ItemSpec{
 				dish(item("Chocolate brownie", 150, kitchen, 2, "Ice cream"), "Dense, warm and not too sweet.", veg, false, true),
 				dish(item("Banana walnut cake", 170, kitchen, 2), "Ripe banana, toasted walnut, a spiced crumb.", veg, false, false),
-				dish(item("Lemon tart", 190, kitchen, 2), "Sharp lemon curd in a buttery shell.", veg, false, false),
+				dish(item("Lemon tart", 190, kitchen, 2), "Sharp lemon curd in a buttery shell.", egg, false, false),
 			}},
 		},
 	}

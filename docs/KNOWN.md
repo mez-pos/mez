@@ -10,6 +10,19 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Egg, a fourth mark** (ADR-623, Phase 20 Task 33; 2026-11-25). Seen
+  in a lab at 1366 and 1024 (the till's tiles, Veg only, Diet with Egg),
+  on a phone at 390 (the menu, the Veg chip, the dish's sheet) and in the
+  back office at 1920 (the form, a save reaching the till); not on a real
+  tablet or phone. What it leaves is under the audit's "Left out, and asked for".
+  **Broken, waiting:** BO-57 (P3) saving a menu item aborts a read of the
+  editor (`failed GET /api/v1/menu/editor net::ERR_ABORTED` in the
+  browser's log; seen on a veg save as on an egg one): the save's read and
+  the stream's notice each invalidate `menuEditorKey`
+  (`use-menu-editor.ts`), and one cancels the other; nothing on screen
+  shows it. ADR-620 cured the same in the stock page with `cancelRefetch:
+  false`.
+
 - **The end-to-end audit of 2026-11-16** (ADR-537,
   `docs/e2e-audit-2026-11-16.md`; fixes are Phase 20). **Broken, not
   mended**, each with its evidence and cause in the audit under its ID:
@@ -334,7 +347,12 @@
     with none left holds up and whether it still sells. **Left:** a venue
     that never received stock sees every dish with a recipe named as run
     out, which is what its ledger says); an
-    egg mark; cash handed over and change on the receipt; service and
+    egg mark (since Task 33, ADR-623; **left**, a venue's dishes keep the
+    mark they had, an egg cake marked veg or non-veg, until the owner sets
+    it; a screen left open across the upgrade draws an egg dish as the old
+    release did, a green dot, until it is loaded again, since no screen
+    loads itself again on a new release: `deploy.md`'s Upgrading says to);
+    cash handed over and change on the receipt; service and
     packing charge; a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.

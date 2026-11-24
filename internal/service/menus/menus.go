@@ -479,7 +479,7 @@ func cleanCard(in *ItemInput) error {
 	case strings.ContainsFunc(in.Description, isLineBreak):
 		return &Invalid{"description", "The description is one line: take out the line breaks."}
 	case !in.Diet.Valid():
-		return &Invalid{"diet", "Choose veg, non-veg, vegan, or no mark."}
+		return &Invalid{"diet", "Choose veg, non-veg, egg, vegan, or no mark."}
 	}
 	return nil
 }

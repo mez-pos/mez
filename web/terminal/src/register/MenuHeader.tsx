@@ -1,10 +1,10 @@
 // The head of the menu (T04, ADR-430): what is showing and how many, the
 // search, and the dietary filters, on one row so the tiles keep the height
 // (TILL-3). Veg or not is the filter an Indian cafe uses, so it is one toggle,
-// Veg only; the four (Veg, Non-veg, Vegan, Gluten free) wait behind the Diet
-// button beside it, which says what is on and opens them under it. The search
-// stands here at every width: the category list folds above the tiles below
-// `xl`, and the search went with it from over the categories.
+// Veg only; the five (Veg, Non-veg, Egg, Vegan, Gluten free) wait behind the
+// Diet button beside it, which says what is on and opens them under it. The
+// search stands here at every width: the category list folds above the tiles
+// below `xl`, and the search went with it from over the categories.
 
 import { ChevronDownIcon, ListFilterIcon } from "lucide-react";
 import type { ReactNode } from "react";

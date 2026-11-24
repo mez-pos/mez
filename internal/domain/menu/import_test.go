@@ -115,7 +115,7 @@ func TestReadImportProblems(t *testing.T) {
 		{"a malformed HSN", "Coffee,Latte,180,GST 5%,21,Kitchen,Drinks,,,,", "HSN", "4, 6 or 8 digits"},
 		{"description too long", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks," + strings.Repeat("d", MaxDescriptionLength+1) + ",,,", "Description", "140 characters"},
 		{"description over two lines", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks,\"hot\nmilky\",,,", "Description", "one line"},
-		{"unknown mark", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks,,halal,,", "Diet", "veg, non-veg or vegan"},
+		{"unknown mark", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks,,halal,,", "Diet", "veg, non-veg, egg or vegan"},
 		{"gluten free is yes or no", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks,,,maybe,", "Gluten free", "yes or no"},
 		{"popular is yes or no", "Coffee,Latte,180,GST 5%,2106,Kitchen,Drinks,,,,sometimes", "Popular", "yes or no"},
 	}
@@ -317,6 +317,8 @@ func TestReadImportMarks(t *testing.T) {
 		{"", DietNone}, {"none", DietNone}, {"veg", DietVeg}, {"Vegetarian", DietVeg},
 		{"non-veg", DietNonVeg}, {"Non Veg", DietNonVeg}, {"non_veg", DietNonVeg}, {"NONVEG", DietNonVeg},
 		{"vegan", DietVegan},
+		// Egg as it is typed on Indian menus (ADR-623).
+		{"egg", DietEgg}, {"Egg", DietEgg}, {"Contains egg", DietEgg}, {"eggetarian", DietEgg}, {"Eggitarian", DietEgg},
 	}
 	for _, tt := range tests {
 		t.Run(tt.cell, func(t *testing.T) {

@@ -71,6 +71,8 @@ func exportDiet(d Diet) string {
 		return "veg"
 	case DietNonVeg:
 		return "non-veg"
+	case DietEgg:
+		return "egg"
 	case DietVegan:
 		return "vegan"
 	}

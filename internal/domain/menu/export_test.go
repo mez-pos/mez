@@ -29,11 +29,13 @@ func TestExportRows(t *testing.T) {
 		},
 		{Category: "Coffee", Name: "Mocha", Price: inr(12050), TaxClass: "GST 5%", Station: "Kitchen", Course: "Drinks", Diet: DietNonVeg},
 		{Category: "Coffee", Name: "Water", Price: inr(0), Diet: DietVegan, Active: true},
+		{Category: "Coffee", Name: "Egg sandwich", Price: inr(9000), Diet: DietEgg, Active: true},
 	})
 	want := [][]string{
 		{"Coffee", "Flat white", "180.00", "GST 5%", "2106", "Coffee bar", "Drinks", "Double shot", "veg", "yes", "yes", "Size; Milk", "Active"},
 		{"Coffee", "Mocha", "120.50", "GST 5%", "", "Kitchen", "Drinks", "", "non-veg", "no", "no", "", "Retired"},
 		{"Coffee", "Water", "0.00", "", "", "", "", "", "vegan", "no", "no", "", "Active"},
+		{"Coffee", "Egg sandwich", "90.00", "", "", "", "", "", "egg", "no", "no", "", "Active"},
 	}
 	for i := range want {
 		if !slices.Equal(rows[i], want[i]) {

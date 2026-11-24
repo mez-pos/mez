@@ -77,8 +77,10 @@ type Category struct {
 	Name string
 }
 
-// Diet is the mark on an item's card: a vegetarian dot, a non-vegetarian one,
-// or vegan. DietNone is no mark, which is what an item has until someone says
+// Diet is the mark on an item's card: vegetarian, non-vegetarian, egg (no
+// meat or fish, but egg: ADR-623) or vegan. A dish is one of them: one with
+// meat and egg is non-veg, and a vegan dish is a vegetarian one marked so.
+// DietNone is no mark, which is what an item has until someone says
 // (ADR-147). Gluten free is a flag of its own, not a fifth mark.
 type Diet string
 
@@ -87,13 +89,14 @@ const (
 	DietNone   Diet = ""
 	DietVeg    Diet = "veg"
 	DietNonVeg Diet = "non_veg"
+	DietEgg    Diet = "egg"
 	DietVegan  Diet = "vegan"
 )
 
 // Valid reports whether d is one of the marks, or none.
 func (d Diet) Valid() bool {
 	switch d {
-	case DietNone, DietVeg, DietNonVeg, DietVegan:
+	case DietNone, DietVeg, DietNonVeg, DietEgg, DietVegan:
 		return true
 	}
 	return false

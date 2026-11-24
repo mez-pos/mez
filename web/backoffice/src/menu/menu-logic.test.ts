@@ -280,13 +280,14 @@ describe("the item form", () => {
       ["", "No mark"],
       ["veg", "Veg"],
       ["non_veg", "Non-veg"],
+      ["egg", "Egg"],
       ["vegan", "Vegan"],
     ]);
   });
   it("shows the server's refusal of a mark or a description under its field", () => {
-    expect(problemOf(new ApiError("invalid_menu", "Choose veg, non-veg, vegan, or no mark.", 422, "diet"))).toEqual({
+    expect(problemOf(new ApiError("invalid_menu", "Choose veg, non-veg, egg, vegan, or no mark.", 422, "diet"))).toEqual({
       field: "diet",
-      message: "Choose veg, non-veg, vegan, or no mark.",
+      message: "Choose veg, non-veg, egg, vegan, or no mark.",
     });
     expect(problemOf(new ApiError("invalid_menu", "Too long.", 422, "description"))).toMatchObject({ field: "description" });
   });

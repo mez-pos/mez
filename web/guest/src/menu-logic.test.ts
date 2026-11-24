@@ -81,6 +81,16 @@ describe("visibleItems", () => {
     expect(names(visibleItems(menu, { ...noFilter, diets: ["veg"] }))).not.toContain("Egg bhurji");
   });
 
+  it("never counts a dish marked egg as vegetarian or vegan (ADR-623)", () => {
+    const tart = item(6, "Lemon tart", { diet: "egg" });
+    const withEgg = { ...menu, items: [item(1, "Filter coffee", { diet: "veg" }), tart] };
+    expect(names(visibleItems(withEgg, noFilter))).toEqual(["Filter coffee", "Lemon tart"]);
+    expect(names(visibleItems(withEgg, { ...noFilter, diets: ["veg"] }))).toEqual(["Filter coffee"]);
+    expect(visibleItems(withEgg, { ...noFilter, diets: ["vegan"] })).toEqual([]);
+    // A menu of egg dishes alone offers no Veg chip to narrow by.
+    expect(offeredDietFilters({ items: [tart] })).toEqual([]);
+  });
+
   it("narrows by every filter together", () => {
     expect(names(visibleItems(menu, { ...noFilter, diets: ["veg", "gluten_free"] }))).toEqual(["Masala dosa"]);
     expect(names(visibleItems(menu, { category: 1, search: "flat", diets: ["vegan"] }))).toEqual(["Oat flat white"]);

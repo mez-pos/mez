@@ -52,6 +52,34 @@ func TestItemCardFieldsAreSavedAndRead(t *testing.T) {
 	}
 }
 
+// TestEveryMarkIsSavedAndRead: each of the four marks, egg among them
+// (ADR-623), is saved by the editor and read the same by the editor and the
+// till.
+func TestEveryMarkIsSavedAndRead(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	cat := w.category(t, plain, "Food")
+	for _, mark := range []menu.Diet{menu.DietVeg, menu.DietNonVeg, menu.DietEgg, menu.DietVegan} {
+		t.Run(string(mark), func(t *testing.T) {
+			in := w.item(plain, cat, "Dish "+string(mark), 12000, "")
+			in.Diet = mark
+			id := w.create(t, plain, in)
+			if got := findItem(w.editor(t, plain), id).Diet; got != mark {
+				t.Errorf("the editor reads %q", got)
+			}
+			till, err := w.d.Menu(ctx, plain)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, it := range till.Items {
+				if it.ID == id && it.Diet != mark {
+					t.Errorf("the till reads %q", it.Diet)
+				}
+			}
+		})
+	}
+}
+
 func TestItemCardFieldsAreChecked(t *testing.T) {
 	w := newWorld(t)
 	ctx := context.Background()

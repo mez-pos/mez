@@ -271,7 +271,7 @@ func generate() (*ts.Generator, error) {
 			string(order.ModifierChoice), string(order.ModifierRemoval), string(order.ModifierAllergy),
 		}},
 		{"Diet", menu.DietVeg, []string{
-			string(menu.DietNone), string(menu.DietVeg), string(menu.DietNonVeg), string(menu.DietVegan),
+			string(menu.DietNone), string(menu.DietVeg), string(menu.DietNonVeg), string(menu.DietEgg), string(menu.DietVegan),
 		}},
 		{"ServiceType", order.ServiceDineIn, []string{
 			string(order.ServiceDineIn), string(order.ServiceTakeaway), string(order.ServiceDelivery),

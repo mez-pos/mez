@@ -22,7 +22,7 @@ func TestItemCardFieldsReadBack(t *testing.T) {
 		Categories: []CategorySpec{{Name: "Food", Items: []ItemSpec{
 			{Name: "Masala dosa", Price: 14000, TaxClass: "Food", Station: "kitchen", Course: 1,
 				Description: "Crisp rice crepe, spiced potato.", Diet: menu.DietVeg, GlutenFree: true, Popular: true},
-			{Name: "Egg toast", Price: 18000, TaxClass: "Food", Station: "kitchen", Course: 1, Diet: menu.DietNonVeg},
+			{Name: "Egg toast", Price: 18000, TaxClass: "Food", Station: "kitchen", Course: 1, Diet: menu.DietEgg},
 			{Name: "Plain", Price: 100, TaxClass: "Food", Station: "kitchen", Course: 1},
 		}}},
 	}
@@ -37,7 +37,7 @@ func TestItemCardFieldsReadBack(t *testing.T) {
 	if dosa.Description != "Crisp rice crepe, spiced potato." || dosa.Diet != menu.DietVeg || !dosa.GlutenFree || !dosa.Popular {
 		t.Errorf("dosa = %+v", dosa)
 	}
-	if egg.Diet != menu.DietNonVeg || egg.Description != "" || egg.GlutenFree || egg.Popular {
+	if egg.Diet != menu.DietEgg || egg.Description != "" || egg.GlutenFree || egg.Popular {
 		t.Errorf("egg toast = %+v", egg)
 	}
 	if plain.Description != "" || plain.Diet != menu.DietNone || plain.GlutenFree || plain.Popular {
@@ -55,6 +55,7 @@ func TestItemCardFieldsAreConstrained(t *testing.T) {
 	}
 	tests := []struct{ name, set string }{
 		{"a mark that does not exist", `diet = 'keto'`},
+		{"egg as the import reads it, not as stored", `diet = 'Egg'`},
 		{"a description past 140 characters", `description = '` + strings.Repeat("a", 141) + `'`},
 		{"gluten free that is neither", `gluten_free = 2`},
 		{"popular that is neither", `popular = 2`},
@@ -65,6 +66,12 @@ func TestItemCardFieldsAreConstrained(t *testing.T) {
 				t.Error("the table accepted it")
 			}
 		})
+	}
+	// Each mark is allowed, egg among them (ADR-623).
+	for _, mark := range []menu.Diet{menu.DietVeg, menu.DietNonVeg, menu.DietEgg, menu.DietVegan, menu.DietNone} {
+		if _, err := d.Writer().ExecContext(ctx, `UPDATE items SET diet = ? WHERE id = 1`, string(mark)); err != nil {
+			t.Errorf("the mark %q was refused: %v", mark, err)
+		}
 	}
 	// The limits themselves are allowed.
 	if _, err := d.Writer().ExecContext(ctx,

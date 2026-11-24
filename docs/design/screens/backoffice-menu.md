@@ -101,7 +101,8 @@ below.
     (**Made at**, a station; **Course**).
   - Beside the fields from 1700px wide, in a column the sidebar width
     (`w-side`), or under them below that: the **photo** (a preview,
-    **Choose a photo**, **Remove**) and **Tags** (the diet mark on the card,
+    **Choose a photo**, **Remove**) and **Tags** (the diet mark on the card:
+    **No mark**, **Veg**, **Non-veg**, **Egg** or **Vegan**, ADR-623;
     **Gluten free**, **Popular**).
   - **Where the photo shows** (ADR-474), from `till_photos` in the editor's
     answer, the venue's Show photos on the till (ADR-430): on, "The till

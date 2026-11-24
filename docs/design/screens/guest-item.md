@@ -21,7 +21,8 @@ sits above it (GST-6).
   - its price at 20px in the title's weight;
   - its description, in full;
   - quiet tags (sunken, 8px corners), each only when true:
-    **Vegetarian**, **Vegan** or **Non-vegetarian**; **Gluten free**;
+    **Vegetarian**, **Vegan**, **Contains egg** or **Non-vegetarian**;
+    **Gluten free**;
     **Popular**. The diet mark on the menu's card is the coloured one;
   - **each group of choices,** in the dish's order: its name in semibold,
     and at the right, in a tag, what it asks for ("Required", "Optional",

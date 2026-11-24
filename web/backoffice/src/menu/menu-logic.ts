@@ -115,7 +115,7 @@ export interface ItemForm {
   courseId: number;
   /** One line on the item's card; optional. */
   description: string;
-  /** The mark on the card: none, veg, non-veg or vegan. */
+  /** The mark on the card: none, veg, non-veg, egg or vegan. */
   diet: Diet;
   glutenFree: boolean;
   popular: boolean;
@@ -128,6 +128,7 @@ export const dietOptions: readonly { value: Diet; label: string }[] = [
   { value: "", label: "No mark" },
   { value: "veg", label: "Veg" },
   { value: "non_veg", label: "Non-veg" },
+  { value: "egg", label: "Egg" },
   { value: "vegan", label: "Vegan" },
 ];
 

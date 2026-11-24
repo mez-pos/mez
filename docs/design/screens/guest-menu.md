@@ -91,8 +91,10 @@ One column, at most a phone and a half wide.
 | View cart | The cart | `guest-cart.md` |
 
 Sold-out dishes are listed last, in the menu's order otherwise: a guest reads
-from the top, and the top should be what they can have. Veg includes vegan. A
-dish that does not say what it is is in no diet's list.
+from the top, and the top should be what they can have. Veg includes vegan,
+and never a dish marked egg; there is no Egg chip, the chips narrowing
+together, and the mark on the card says it (ADR-623). A dish that does not
+say what it is is in no diet's list.
 
 ## States
 

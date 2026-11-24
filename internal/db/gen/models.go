@@ -207,10 +207,10 @@ type Item struct {
 	SoldOutUntil sql.NullTime
 	Photo        string
 	Description  string
-	Diet         string
 	GlutenFree   bool
 	Popular      bool
 	Shortcode    string
+	Diet         string
 }
 
 type ItemModifierGroup struct {

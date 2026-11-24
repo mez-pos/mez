@@ -435,10 +435,12 @@ func importDiet(cell string, problem reporter) Diet {
 		return DietVeg
 	case "nonveg", "nonvegetarian":
 		return DietNonVeg
+	case "egg", "containsegg", "eggetarian", "eggitarian":
+		return DietEgg
 	case "vegan":
 		return DietVegan
 	}
-	problem(ColDiet, fmt.Sprintf("%q is not a mark. Type veg, non-veg or vegan, or leave it empty.", cell))
+	problem(ColDiet, fmt.Sprintf("%q is not a mark. Type veg, non-veg, egg or vegan, or leave it empty.", cell))
 	return DietNone
 }
 

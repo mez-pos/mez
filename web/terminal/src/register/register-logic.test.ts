@@ -230,11 +230,12 @@ describe("filterItems", () => {
     item(3, "Tofu bowl", { diet: "vegan", gluten_free: true }),
     item(4, "Plain toast"),
     item(5, "Veg rice", { diet: "veg", gluten_free: true }),
+    item(6, "Egg bhurji", { diet: "egg" }),
   ];
   const names = (f: Partial<typeof noDietFilter>) => filterItems(menu, { ...noDietFilter, ...f }).map((i) => i.name);
 
   it("shows everything with nothing on", () => {
-    expect(names({})).toHaveLength(5);
+    expect(names({})).toHaveLength(6);
     expect(dietFilterActive(noDietFilter)).toBe(false);
   });
   it("counts a vegan dish as veg, as its green mark does (Veg only, ADR-430)", () => {
@@ -246,26 +247,35 @@ describe("filterItems", () => {
     expect(names({ vegan: true, nonVeg: true })).toEqual(["Chicken", "Tofu bowl"]);
     expect(names({ nonVeg: true })).toEqual(["Chicken"]);
   });
+  it("keeps egg a diet of its own: never Veg, never Non-veg, added up like them (ADR-623)", () => {
+    expect(names({ egg: true })).toEqual(["Egg bhurji"]);
+    expect(names({ veg: true })).not.toContain("Egg bhurji");
+    expect(names({ vegan: true })).not.toContain("Egg bhurji");
+    expect(names({ veg: true, egg: true })).toEqual(["Paneer", "Tofu bowl", "Veg rice", "Egg bhurji"]);
+    expect(names({ egg: true, glutenFree: true })).toEqual([]);
+    expect(dietFilterActive({ ...noDietFilter, egg: true })).toBe(true);
+  });
   it("narrows by gluten free", () => {
     expect(names({ glutenFree: true })).toEqual(["Tofu bowl", "Veg rice"]);
     expect(names({ glutenFree: true, veg: true })).toEqual(["Tofu bowl", "Veg rice"]);
     expect(names({ glutenFree: true, nonVeg: true })).toEqual([]);
   });
   it("leaves an item with no diet out of any diet filter, but not out of none", () => {
-    expect(names({ veg: true, nonVeg: true, vegan: true })).not.toContain("Plain toast");
+    expect(names({ veg: true, nonVeg: true, egg: true, vegan: true })).not.toContain("Plain toast");
     expect(dietFilterActive({ ...noDietFilter, glutenFree: true })).toBe(true);
   });
 });
 
 describe("dietSummary", () => {
-  // Veg only says its own state beside the Diet button, which speaks for the other three.
+  // Veg only says its own state beside the Diet button, which speaks for the other four.
   const cases: [string, Partial<typeof noDietFilter>, string, boolean][] = [
     ["nothing on", {}, "Diet", false],
     ["Veg alone, which its toggle shows", { veg: true }, "Diet", false],
     ["one of the others", { vegan: true }, "Diet: Vegan", true],
     ["gluten free beside Veg", { veg: true, glutenFree: true }, "Diet: Gluten free", true],
+    ["egg", { egg: true }, "Diet: Egg", true],
     ["two of the others", { nonVeg: true, vegan: true }, "Diet: 2 on", true],
-    ["all four", { veg: true, nonVeg: true, vegan: true, glutenFree: true }, "Diet: 3 on", true],
+    ["all five", { veg: true, nonVeg: true, egg: true, vegan: true, glutenFree: true }, "Diet: 4 on", true],
   ];
   it.each(cases)("%s", (_name, f, want, on) => {
     const filter = { ...noDietFilter, ...f };
@@ -322,6 +332,11 @@ describe("the words on a dish tile", () => {
       "what the tile says beside the price, and how many are on the order",
       [{ name: "Club sandwich", diet: "non_veg", gluten_free: false }, "₹320.00", { pick: "Pick bread", inOrder: 2, soldOut: false }],
       "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2 on the order",
+    ],
+    [
+      "egg, in the words its mark says (ADR-623)",
+      [{ name: "Lemon tart", diet: "egg", gluten_free: false }, "₹190.00", { pick: null, inOrder: 0, soldOut: false }],
+      "Lemon tart, ₹190.00, contains egg",
     ],
     ["sold out says so and nothing else", [coffee, "₹60.00", { pick: null, inOrder: 1, soldOut: true }], "Filter coffee, sold out"],
     [

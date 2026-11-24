@@ -227,6 +227,7 @@ export type Diet =
   | ''
   | 'veg'
   | 'non_veg'
+  | 'egg'
   | 'vegan';
 
 export type ServiceType =

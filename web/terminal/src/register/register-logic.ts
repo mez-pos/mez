@@ -12,6 +12,7 @@ import type {
   Money,
 } from "../../../shared/api-types";
 import { belowZero, canPick, lineModifier } from "../../../shared/modifier-selection";
+import { dietLooks } from "../../../shared/ui/diet-mark";
 import { joinNames } from "../shift/open-shift-logic";
 
 /** Lowercase, accents stripped: "Café" and "cafe" are the same word. */
@@ -206,7 +207,7 @@ export interface TileState {
  */
 export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten_free">, price: string, tile: TileState): string {
   if (tile.soldOut) return `${item.name}, sold out`;
-  const diet = item.diet === "veg" ? "vegetarian" : item.diet === "non_veg" ? "non-vegetarian" : item.diet === "vegan" ? "vegan" : null;
+  const diet = item.diet ? dietLooks[item.diet].word.toLowerCase() : null;
   const marks = [
     price,
     diet,
@@ -223,18 +224,19 @@ export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten
 export interface DietFilter {
   readonly veg: boolean;
   readonly nonVeg: boolean;
+  readonly egg: boolean;
   readonly vegan: boolean;
   readonly glutenFree: boolean;
 }
 
-export const noDietFilter: DietFilter = { veg: false, nonVeg: false, vegan: false, glutenFree: false };
+export const noDietFilter: DietFilter = { veg: false, nonVeg: false, egg: false, vegan: false, glutenFree: false };
 
 export function dietFilterActive(f: DietFilter): boolean {
-  return f.veg || f.nonVeg || f.vegan || f.glutenFree;
+  return f.veg || f.nonVeg || f.egg || f.vegan || f.glutenFree;
 }
 
-/** Each filter's word, in the order the pills stand. */
-export const dietLabels: Readonly<Record<keyof DietFilter, string>> = { veg: "Veg", nonVeg: "Non-veg", vegan: "Vegan", glutenFree: "Gluten free" };
+/** Each filter's word, in the order the pills stand: egg beside non-veg, whose ink its mark shares. */
+export const dietLabels: Readonly<Record<keyof DietFilter, string>> = { veg: "Veg", nonVeg: "Non-veg", egg: "Egg", vegan: "Vegan", glutenFree: "Gluten free" };
 
 /** The filters on besides Veg, whose toggle stands beside the Diet button and says its own state. */
 function beyondVeg(f: DietFilter): (keyof DietFilter)[] {
@@ -247,7 +249,7 @@ export function dietBeyondVeg(f: DietFilter): boolean {
 }
 
 /**
- * What the Diet button beside Veg only says, with the four filters behind
+ * What the Diet button beside Veg only says, with the five filters behind
  * it: "Diet" when the others are off, the filter's word with one, how many
  * with more. Veg is left to its toggle, so the two never say the same thing
  * in ink side by side (ADR-430).
@@ -260,18 +262,20 @@ export function dietSummary(f: DietFilter): string {
 }
 
 /**
- * The items a filter lets through. Veg, Non-veg and Vegan add up; Gluten free
- * narrows whatever they leave. Nothing on shows all. Veg takes a vegan dish
- * too: it wears the same green mark, and "Veg only" hiding it would tell a
- * cashier the kitchen has less for a vegetarian than it has (ADR-430).
+ * The items a filter lets through. Veg, Non-veg, Egg and Vegan add up; Gluten
+ * free narrows whatever they leave. Nothing on shows all. Veg takes a vegan
+ * dish too: it wears the same green mark, and "Veg only" hiding it would tell
+ * a cashier the kitchen has less for a vegetarian than it has (ADR-430). Egg
+ * is neither Veg nor Non-veg: a vegetarian is never shown it, and a guest who
+ * eats egg asks for Veg and Egg (ADR-623).
  */
 export function filterItems(items: readonly MenuItemResponse[], f: DietFilter): MenuItemResponse[] {
-  const diets = f.veg || f.nonVeg || f.vegan;
+  const diets = f.veg || f.nonVeg || f.egg || f.vegan;
   return items.filter((item) => {
     if (f.glutenFree && !item.gluten_free) return false;
     if (!diets) return true;
     const veg = item.diet === "veg" || item.diet === "vegan";
-    return (f.veg && veg) || (f.nonVeg && item.diet === "non_veg") || (f.vegan && item.diet === "vegan");
+    return (f.veg && veg) || (f.nonVeg && item.diet === "non_veg") || (f.egg && item.diet === "egg") || (f.vegan && item.diet === "vegan");
   });
 }
 
