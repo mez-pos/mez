@@ -180,7 +180,7 @@ func (e *usageError) Error() string {
 
 // write is the two lines: what is wrong, then the short usage.
 func (e *usageError) write(out io.Writer) {
-	fmt.Fprintf(out, "%s: %s.", e.command, e.problem)
+	fmt.Fprintf(out, "%s: %s", e.command, sentence(e.problem))
 	if e.suggest != "" {
 		fmt.Fprintf(out, " Did you mean %s?", e.suggest)
 	}
@@ -204,6 +204,26 @@ func (e *usageError) write(out io.Writer) {
 	}
 	fmt.Fprintf(out, "Usage: %s. Run %s for %s.\n", usage, quoted(help), what)
 }
+
+// refusal is a command declining what it was asked, for a reason the person
+// at the terminal can act on: the venue is made already, say. It is not a
+// typo, so no usage follows it, and not a failure to log, with its words
+// escaped inside a line about something else: main says it as one plain
+// line and exits 1.
+type refusal struct {
+	// command is how it was called: "mez setup".
+	command string
+	// reason is what stands in the way and what to do, as a sentence.
+	reason string
+	// err is what it is, for errors.Is: ErrAlreadySetUp.
+	err error
+}
+
+func (e *refusal) Error() string {
+	return strings.TrimPrefix(e.command+": ", "mez ") + e.reason
+}
+
+func (e *refusal) Unwrap() error { return e.err }
 
 // parseCommandFlags parses a command's flags, as every command does first.
 // -h prints the command's usage, defaults and all, and returns flag.ErrHelp;
@@ -335,9 +355,10 @@ func serverUsageError(err *config.FlagError, args []string) *usageError {
 
 // exitCode is what main does with what a command or the server returned:
 // nothing to say for success or for -h, two plain lines for a usage error,
-// and the error logged, as it always was, for a failure.
+// one for a refusal, and the error logged, as it always was, for a failure.
 func exitCode(err error, stderr io.Writer, logFailure func(error)) int {
 	var usage *usageError
+	var refused *refusal
 	var file *config.FileError
 	switch {
 	case err == nil, errors.Is(err, flag.ErrHelp):
@@ -345,6 +366,9 @@ func exitCode(err error, stderr io.Writer, logFailure func(error)) int {
 	case errors.As(err, &usage):
 		usage.write(stderr)
 		return 2
+	case errors.As(err, &refused):
+		fmt.Fprintf(stderr, "%s: %s\n", refused.command, sentence(refused.reason))
+		return 1
 	case errors.As(err, &file):
 		// Said as it is: in a log line its advice on a path would come
 		// out with every backslash doubled (ES-6). What the command said

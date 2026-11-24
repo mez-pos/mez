@@ -446,7 +446,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	}
 	if setupNeeded {
 		log.Info("this machine has no venue yet: the setup wizard is open to whoever holds the setup token", "hint", "run `mez setup-link` for the address")
-		announceSetupLink(opts.stdout, cfg, setupToken)
+		announceSetupLink(opts.stdout, listener.Addr().String(), cfg.DataDir, setupToken)
 	}
 
 	// The print queue sends whatever is waiting, including what a crash left

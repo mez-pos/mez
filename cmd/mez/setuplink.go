@@ -5,9 +5,11 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 
 	"github.com/mez-pos/mez/internal/config"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/logging"
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
@@ -37,7 +39,11 @@ func runSetupLink(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	base, err := localURL(cfg.ListenAddr)
+	addr, err := serverAddr(cfg)
+	if err != nil {
+		return fmt.Errorf("setup-link: %w", err)
+	}
+	base, err := localURL(addr)
 	if err != nil {
 		return fmt.Errorf("setup-link: %w", err)
 	}
@@ -51,6 +57,27 @@ func runSetupLink(args []string, stdout io.Writer) error {
 		fmt.Fprintln(stdout, firstrun.SetupLink(base, token))
 	}
 	return nil
+}
+
+// serverAddr is where the server for cfg's data directory serves: the
+// address a running one wrote in the directory's lock, which is the port it
+// was given by flag as well, or, with none running, the one config.toml and
+// the environment give. This command takes no -listen-addr of its own, and
+// printed 7777 for a server started on 8080 (ES-7).
+func serverAddr(cfg config.Config) (string, error) {
+	addr, err := dirlock.Address(cfg.DataDir)
+	switch {
+	case errors.Is(err, fs.ErrPermission):
+		// An account that may not read the lock, a member of the
+		// service's group on Linux, is told the settings' port, as it was
+		// before the lock was read; the token's own read says the rest.
+		return cfg.ListenAddr, nil
+	case err != nil:
+		return "", err
+	case addr == "":
+		return cfg.ListenAddr, nil
+	}
+	return addr, nil
 }
 
 // localURL is where a browser on this machine opens a server listening on
@@ -71,15 +98,16 @@ func localURL(listenAddr string) (string, error) {
 // where to set the venue up. Only a terminal: under a service there is
 // nobody reading, and written to a file or a container's log the token
 // would be kept where the data directory's permissions do not reach.
-func announceSetupLink(stdout io.Writer, cfg config.Config, token *firstrun.Token) {
+// listening is the address the server bound, its port as it is.
+func announceSetupLink(stdout io.Writer, listening, dataDir string, token *firstrun.Token) {
 	if !logging.IsTerminal(stdout) {
 		return
 	}
-	base, err := localURL(cfg.ListenAddr)
+	base, err := localURL(listening)
 	if err != nil {
 		return
 	}
-	value, err := firstrun.ReadToken(cfg.DataDir)
+	value, err := firstrun.ReadToken(dataDir)
 	if err != nil || !token.Valid(value) {
 		return
 	}

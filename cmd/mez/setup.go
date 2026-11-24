@@ -116,9 +116,18 @@ func runSetup(args []string, stdout io.Writer) error {
 	if opts.Timezone == "" {
 		opts.Timezone = cfg.Timezone.String()
 	}
+	// Every answer is judged before anything is made, so that a refused
+	// setup leaves no data directory and no database behind (ES-7).
+	plan, err := planSetup(opts)
+	if err != nil {
+		return err
+	}
 
 	ctx := context.Background()
-	log := logging.Bootstrap()
+	// Warnings only: on a new database the migrations alone are seventy
+	// lines, and the pairing code below them is what this command is for
+	// (ES-7).
+	log := logging.Command()
 	// A sim build's moved clock, if it has one (ADR-538).
 	now, err := openClock(log, "")
 	if err != nil {
@@ -148,7 +157,7 @@ func runSetup(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	res, err := setUp(ctx, database, devices, opts, now.Now())
+	res, err := setUp(ctx, database, devices, plan, now.Now())
 	if err != nil {
 		return err
 	}
@@ -171,7 +180,7 @@ func (a *addressLines) Set(line string) error {
 // parseSetupFlags reads the command line for setup.
 func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	var o setupOptions
-	set := flag.NewFlagSet("mez setup", flag.ContinueOnError)
+	set := flag.NewFlagSet(setupCommand, flag.ContinueOnError)
 	set.SetOutput(out)
 
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
@@ -191,7 +200,7 @@ func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	set.StringVar(&o.OwnerPIN, "owner-pin", "", "the owner's PIN, 6 to 8 digits (default: MEZ_OWNER_PIN, or one is drawn and printed)")
 	set.StringVar(&o.DeviceName, "device-name", "Counter 1", "what the first device will be called")
 	kind := set.String("device-kind", string(auth.KindTerminal), "terminal, kitchen or back_office")
-	set.BoolVar(&o.DemoMenu, "demo-menu", false, "make this a demo cafe: a menu priced in rupees, twelve tables and a person for each role (public PINs: never for a real venue)")
+	set.BoolVar(&o.DemoMenu, "demo-menu", false, "make this a demo cafe, never a venue that sells: a menu priced in rupees (so -currency INR), twelve tables, and a person for each role with a PIN drawn now and printed once")
 
 	if err := parseCommandFlags(set, args); err != nil {
 		return setupOptions{}, err
@@ -210,44 +219,73 @@ func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	return o, nil
 }
 
-// setUp makes the venue through firstrun, the one place a venue is made
-// (ADR-266), adding what only this command has: a PIN drawn when none was
-// given, and the demo cafe.
-func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, o setupOptions, now time.Time) (setupResult, error) {
-	res := setupResult{Device: o.DeviceKind, OwnerPIN: o.OwnerPIN}
-	if res.OwnerPIN == "" {
-		pin, err := drawPIN()
+// setupCommand is how this command is called, in what it says.
+const setupCommand = "mez setup"
+
+// setupPlan is setup's answers judged, before anything is made.
+type setupPlan struct {
+	// answers are firstrun's, as Check gave them back.
+	answers firstrun.Answers
+	// pinDrawn is an owner's PIN this command drew, for the summary.
+	pinDrawn bool
+	demo     bool
+	// zone is the venue's clock, which the code's expiry is read on.
+	zone *time.Location
+}
+
+// planSetup judges every answer, drawing the owner's PIN when none was
+// given, and touches nothing on disk: a refusal here leaves no data
+// directory and no database behind for the next try to find (ES-7).
+func planSetup(o setupOptions) (setupPlan, error) {
+	plan := setupPlan{demo: o.DemoMenu}
+	pin := o.OwnerPIN
+	if pin == "" {
+		drawn, err := drawPIN()
 		if err != nil {
-			return setupResult{}, fmt.Errorf("setup: %w", err)
+			return setupPlan{}, fmt.Errorf("setup: %w", err)
 		}
-		res.OwnerPIN, res.PINGenerated = pin, true
+		pin, plan.pinDrawn = drawn, true
 	}
 	answers, err := firstrun.Check(firstrun.Answers{
 		VenueName: o.VenueName, LegalName: o.LegalName, Address: o.Address.String(), Phone: o.Phone, Email: o.Email,
 		Currency: o.Currency, Timezone: o.Timezone,
 		FYStartMonth: o.FYStartMonth, TaxProfile: o.TaxProfile, TaxRegistration: o.TaxRegistration,
-		TaxPricing: o.TaxPricing, KeepGSTIN: o.KeepGSTIN, OwnerName: o.OwnerName, OwnerPIN: res.OwnerPIN,
+		TaxPricing: o.TaxPricing, KeepGSTIN: o.KeepGSTIN, OwnerName: o.OwnerName, OwnerPIN: pin,
 		DeviceName: o.DeviceName, DeviceKind: o.DeviceKind,
 	})
 	if err != nil {
-		return setupResult{}, setupError(err)
+		return setupPlan{}, setupError(err, "")
 	}
+	// The demo cafe is a South Indian one, its prices in paise: in another
+	// currency they would be nonsense, and a second menu priced in pounds
+	// is not worth keeping for a demo (ES-7).
 	if o.DemoMenu && answers.Currency != demoMenuCurrency {
-		return setupResult{}, fmt.Errorf("setup: the demo menu is priced in %s, and this venue is in %s: leave out -demo-menu", demoMenuCurrency, answers.Currency)
+		return setupPlan{}, &usageError{command: setupCommand,
+			problem: fmt.Sprintf("the demo cafe is priced in rupees: leave out -currency %s, or leave out -demo-menu", answers.Currency)}
 	}
 	// Check has already loaded it, so this cannot fail.
-	if res.Zone, err = time.LoadLocation(answers.Timezone); err != nil {
-		return setupResult{}, fmt.Errorf("setup: %w", err)
+	if plan.zone, err = time.LoadLocation(answers.Timezone); err != nil {
+		return setupPlan{}, fmt.Errorf("setup: %w", err)
 	}
+	plan.answers = answers
+	return plan, nil
+}
+
+// setUp makes the venue planSetup judged through firstrun, the one place a
+// venue is made (ADR-266), adding what only this command has: a PIN drawn
+// when none was given, and the demo cafe.
+func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, plan setupPlan, now time.Time) (setupResult, error) {
+	answers := plan.answers
+	res := setupResult{Device: answers.DeviceKind, OwnerPIN: answers.OwnerPIN, PINGenerated: plan.pinDrawn, Zone: plan.zone}
 
 	// A venue starts with a station, a course and its profile's tax class,
 	// as the wizard's does; the demo cafe's menu brings its own (ADR-400,
 	// ADR-602).
 	var extra firstrun.Extra = firstrun.StarterMenu
-	if class, ok := firstrun.StarterTaxClass(answers.TaxProfile); ok && !o.DemoMenu {
+	if class, ok := firstrun.StarterTaxClass(answers.TaxProfile); ok && !plan.demo {
 		res.TaxClass = class.Name
 	}
-	if o.DemoMenu {
+	if plan.demo {
 		extra = func(ctx context.Context, q *gen.Queries, venueID int64, roles map[string]int64, now time.Time) error {
 			spec := demoMenu()
 			if _, err := db.WriteMenu(ctx, q, venueID, spec, now); err != nil {
@@ -269,7 +307,7 @@ func setUp(ctx context.Context, database *db.DB, devices *auth.Devices, o setupO
 	}
 	made, err := first.Run(ctx, answers, extra)
 	if err != nil {
-		return setupResult{}, setupError(err)
+		return setupResult{}, setupError(err, database.Path())
 	}
 	res.VenuePublicID, res.OwnerPublicID, res.Code = made.VenuePublicID, made.OwnerPublicID, made.Code
 	return res, nil
@@ -283,25 +321,45 @@ func (c fixedClock) Now() time.Time { return time.Time(c) }
 // setupFlags names the flag behind each answer firstrun can refuse, so a
 // refusal at a terminal says what to type.
 var setupFlags = map[string]string{
-	"name": "-name", "address": "-address, once for each line", "phone": "-phone", "email": "-email",
+	"name": "-name", "legal_name": "-legal-name", "address": "-address, once for each line", "phone": "-phone", "email": "-email",
 	"currency": "-currency", "timezone": "-timezone (or set MEZ_TIMEZONE)",
 	"fy_start_month": "-fy-start-month", "tax_profile": "-tax-profile", "tax_registration": "-tax-registration",
 	"tax_pricing": "-tax-pricing", "owner_name": "-owner", "owner_pin": "-owner-pin",
 	"device_name": "-device-name", "device_kind": "-device-kind",
 }
 
-// setupError puts firstrun's refusals into this command's words.
-func setupError(err error) error {
+// setupError puts firstrun's refusals into this command's words (ES-7): an
+// answer refused is the flag to fix, said as a usage error is; a venue made
+// already, or made with no code, the way on from there, as a refusal. dbPath
+// is the database, once there is one.
+func setupError(err error, dbPath string) error {
 	var invalid *firstrun.Invalid
-	if errors.As(err, &invalid) && errors.Is(invalid, firstrun.ErrGSTINCheck) {
-		return fmt.Errorf("setup: %s If the certificate prints this one, add -keep-gstin", invalid.Message)
-	}
-	if errors.As(err, &invalid) {
-		if flag, ok := setupFlags[invalid.Field]; ok {
-			return fmt.Errorf("setup: %w: pass %s", err, flag)
-		}
+	switch {
+	case errors.As(err, &invalid) && errors.Is(invalid, firstrun.ErrGSTINCheck):
+		return &usageError{command: setupCommand, problem: invalid.Message + " If the certificate prints this one, add -keep-gstin"}
+	case errors.As(err, &invalid):
+		return &usageError{command: setupCommand, problem: withFlag(invalid.Message, setupFlags[invalid.Field])}
+	case errors.Is(err, firstrun.ErrAlreadySetUp):
+		return &refusal{command: setupCommand, err: err,
+			reason: fmt.Sprintf(`this machine has its venue already, in %s, and setup makes one only once: run "mez pair" at this machine for a pairing code`, dbPath)}
+	case errors.Is(err, firstrun.ErrNoCode):
+		return &refusal{command: setupCommand, err: err,
+			reason: fmt.Sprintf(`%v: run "mez pair" at this machine for one`, err)}
 	}
 	return fmt.Errorf("setup: %w", err)
+}
+
+// withFlag adds the flag to give to a refusal of an answer: after a colon,
+// or as a second sentence when the refusal is one already ("Keep the
+// address to 3 lines."), which the shared settings' words are.
+func withFlag(message, flag string) string {
+	switch {
+	case flag == "":
+		return message
+	case strings.HasSuffix(message, "."):
+		return message + " Pass " + flag
+	}
+	return message + ": pass " + flag
 }
 
 // drawTries is how many PINs drawPINWith draws before it gives up on a

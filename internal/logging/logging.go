@@ -153,3 +153,17 @@ func Bootstrap() *slog.Logger {
 		ReplaceAttr: utcTime,
 	}))
 }
+
+// Command is the logger for a command at a terminal whose answer is what the
+// person came for: Bootstrap's lines, warnings and errors only. `mez setup`
+// on a new database printed seventy lines of "migration applied" above the
+// pairing code it exists to show (ES-7); nothing at that level is news to
+// someone setting up, and anything wrong still is.
+func Command() *slog.Logger { return commandLogger(os.Stderr) }
+
+func commandLogger(w io.Writer) *slog.Logger {
+	return slog.New(slog.NewTextHandler(w, &slog.HandlerOptions{
+		Level:       slog.LevelWarn,
+		ReplaceAttr: utcTime,
+	}))
+}

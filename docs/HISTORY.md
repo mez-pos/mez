@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 31b - `config.toml` as an owner writes it**,
+2026-11-24 (ADR-614, ES-6), the second of Task 31's five. A Windows
+path is read as typed: in double quotes only `\"` and `\\` are escapes,
+so `"D:\mez-data"` and `"D:\temp\new"` are those folders, and TOML's
+`"C:\\ProgramData\\mez"` still reads as one backslash; single quotes are
+TOML's literal strings; a BOM is dropped and UTF-16 with its mark (what
+Windows PowerShell 5's `Out-File` writes) decoded. A path ending in a
+backslash, a network path in double quotes, a key spelt as its flag or
+variable, a file in another encoding: each refused with its line and
+what to write, as one plain line (`config.FileError`), never inside a
+log line where every backslash came out doubled. `running.md` has
+"Writing `config.toml`". Walked with files Windows PowerShell 5 wrote.
+
 **Phase 20 Task 31a - The commands answer plainly**, 2026-11-24
 (ADR-613, ES-5), the first of Task 31's five. `mez version` (and
 `-version`) and `mez help` (and `-h`), every command listed from the one

@@ -8,8 +8,9 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/mez-pos/mez/internal/config"
+	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/service/firstrun"
 )
 
@@ -60,6 +61,43 @@ func TestSetupLink(t *testing.T) {
 		}
 	})
 
+	// ES-7: the port a running server was given, by flag as well, as its
+	// lock says it, and the settings' once it has stopped.
+	t.Run("the port the server serves on", func(t *testing.T) {
+		dir := t.TempDir()
+		held, err := dirlock.Take(dir, dirlock.Holder{}, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer held.Release()
+		if err := held.Serving("[::]:8123"); err != nil {
+			t.Fatal(err)
+		}
+		link := func() string {
+			t.Helper()
+			var out strings.Builder
+			if err := runSetupLink([]string{"-data-dir", dir}, &out); err != nil {
+				t.Fatalf("setup-link: %v", err)
+			}
+			return out.String()
+		}
+		if got := link(); got != "http://localhost:8123\n" {
+			t.Errorf("a venue's server on 8123: printed %q", got)
+		}
+		if _, err := firstrun.OpenToken(dir, true); err != nil {
+			t.Fatal(err)
+		}
+		if got := link(); !strings.HasPrefix(got, "http://localhost:8123/setup#token=") {
+			t.Errorf("a server on 8123 waiting for its venue: printed %q", got)
+		}
+		if err := held.Release(); err != nil {
+			t.Fatal(err)
+		}
+		if got := link(); !linkShape.MatchString(got) {
+			t.Errorf("the server stopped: printed %q, want the settings' port", got)
+		}
+	})
+
 	t.Run("refusals", func(t *testing.T) {
 		if err := runSetupLink([]string{"now"}, &strings.Builder{}); err == nil || !strings.Contains(err.Error(), "unexpected argument") {
 			t.Errorf("an argument: %v", err)
@@ -98,15 +136,13 @@ func TestSetupLinkIsNotAnnouncedToAFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg := config.Config{ListenAddr: ":7777", DataDir: dir}
-
 	var buf strings.Builder
-	announceSetupLink(&buf, cfg, token)
+	announceSetupLink(&buf, "[::]:7777", dir, token)
 	file, err := os.Create(filepath.Join(t.TempDir(), "server.log"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	announceSetupLink(file, cfg, token)
+	announceSetupLink(file, "[::]:7777", dir, token)
 	_ = file.Close()
 	written, _ := os.ReadFile(file.Name())
 	if buf.Len() != 0 || len(written) != 0 {

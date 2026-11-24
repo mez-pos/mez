@@ -63,32 +63,30 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 31b - `config.toml` as an owner writes it**,
-2026-11-24 (ADR-614, ES-6), the second of Task 31's five. A Windows
-path is read as typed: in double quotes only `\"` and `\\` are escapes,
-so `"D:\mez-data"` and `"D:\temp\new"` are those folders, and TOML's
-`"C:\\ProgramData\\mez"` still reads as one backslash; single quotes are
-TOML's literal strings; a BOM is dropped and UTF-16 with its mark (what
-Windows PowerShell 5's `Out-File` writes) decoded. A path ending in a
-backslash, a network path in double quotes, a key spelt as its flag or
-variable, a file in another encoding: each refused with its line and
-what to write, as one plain line (`config.FileError`), never inside a
-log line where every backslash came out doubled. `running.md` has
-"Writing `config.toml`". Walked with files Windows PowerShell 5 wrote.
-Before it, **Task 31a**, the commands' answers (ADR-613), now in
-`HISTORY.md`.
+**Phase 20 Task 31c - `mez setup` checks first and answers last**,
+2026-11-24 (ADR-615, ES-7), the third of Task 31's five. Every answer
+is judged (`planSetup`) before the data directory or the database is
+made, so a refusal leaves nothing behind; setup logs warnings only
+(`logging.Command`), so its summary stands alone; an answer refused is
+two plain lines naming the flag, exit 2, and a venue there already one
+line with the database and `mez pair` (`refusal`, exit 1, for 31d to
+use too). `-demo-menu` in another currency is refused first, in words;
+the demo PINs are called drawn and printed once. `mez setup-link` prints
+the port the server serves on, read from the data directory's lock
+without taking it (`dirlock.Address`). Walked in a terminal, with a
+server on 8123. ADR-614's examples had lost a backslash each in 31b's
+commit (`\\` printed as `\`); mended. Before it, **Task 31b**,
+`config.toml` (ADR-614), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31c - `mez setup` checks first and answers last
-(ES-7)**, the third of Task 31's five: its flags checked before the data
-directory or the database is made; the 71 "migration applied" lines not
-above the pairing code it exists to show; `mez setup-link` the port the
-server is given, not 7777 always; `-demo-menu` in a currency other than
-INR made or refused in plain words; the demo staff's PINs called what
-they are (drawn, printed once), in `setup -h` and the docs. Then 31d (an
-unusable data directory, ES-8), 31e (the test page's words and one way
-of writing the time, ES-3, ES-4). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 31d - An unusable data directory said plainly
+(ES-8)**, the fourth of Task 31's five: a missing drive, a path that is
+a file, a folder or `mez.db` that cannot be written, said by the server
+and every command that opens the database as what is wrong and what to
+do, not the OS's or SQLite's words; `refusal` (31c) is the way to say
+it. Then 31e (the test page's words and one way of writing the time,
+ES-3, ES-4). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

@@ -137,7 +137,7 @@ mez setup -name "Filter Coffee House" -owner Priya -timezone Asia/Kolkata \
 | `-tax-pricing` | the profile's | `inclusive` or `exclusive` |
 | `-device-kind` | `terminal` | What the first pairing code pairs: `terminal`, `kitchen` or `back_office` |
 | `-device-name` | `Counter 1` | What that device is called |
-| `-demo-menu` | off | Makes a demo cafe: an 18-item menu priced in rupees, twelve tables, and a manager, cashier, waiter and cook with public PINs. Never for a venue that sells |
+| `-demo-menu` | off | Makes a demo cafe: an 18-item menu priced in rupees (so `-currency INR`, the default), twelve tables, and a manager, cashier, waiter and cook, each with a PIN drawn at random and printed once. Never for a venue that sells |
 | `-data-dir` | the platform default | Where the database goes |
 
 It prints the owner's PIN (only once), the tax class the menu starts with

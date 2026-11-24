@@ -326,3 +326,22 @@ func TestAFailingStdoutDoesNotStopTheFile(t *testing.T) {
 		})
 	}
 }
+
+// TestACommandSaysOnlyWhatIsWrong (ES-7): `mez setup` on a new database
+// printed seventy lines of "migration applied" above the pairing code it
+// exists to show. A command's logger keeps the warnings and the errors.
+func TestACommandSaysOnlyWhatIsWrong(t *testing.T) {
+	var buf bytes.Buffer
+	log := commandLogger(&buf)
+	log.Info("migration applied", "version", 1)
+	if buf.Len() != 0 {
+		t.Errorf("an info line was said: %q", buf.String())
+	}
+	log.Warn("could not restrict the data directory", "dir", `D:\mez`)
+	if !strings.Contains(buf.String(), "level=WARN") || !strings.Contains(buf.String(), "could not restrict") {
+		t.Errorf("the warning was not said: %q", buf.String())
+	}
+	if Command() == nil {
+		t.Fatal("Command returned nil")
+	}
+}

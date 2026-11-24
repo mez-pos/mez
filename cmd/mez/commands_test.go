@@ -195,7 +195,21 @@ func TestExitCode(t *testing.T) {
 			code:   2,
 			stderr: []string{"mez: there is no command \"versoin\". Did you mean mez version?\n", "Usage: mez [flags], or mez COMMAND [flags]. Run \"mez help\" for the commands and the flags.\n"},
 		},
+		{
+			name:   "a problem that is a sentence already",
+			err:    &usageError{command: "mez setup", problem: "the GSTIN does not agree. If it is right, add -keep-gstin."},
+			code:   2,
+			stderr: []string{"mez setup: the GSTIN does not agree. If it is right, add -keep-gstin.\n", "Usage: mez setup [flags]. Run \"mez setup -h\" for its flags.\n"},
+		},
 		{name: "a failure", err: errors.New("pair: no venue"), code: 1, wantLogged: true},
+		// ES-7: a command declining, for a reason the person can act on,
+		// is one plain line, its path as typed, and exit 1.
+		{
+			name:   "a refusal",
+			err:    fmt.Errorf("wrapped: %w", &refusal{command: "mez setup", reason: `this machine has its venue already, in D:\mez\mez.db: run "mez pair" at this machine for a code`, err: ErrAlreadySetUp}),
+			code:   1,
+			stderr: []string{"mez setup: this machine has its venue already, in D:\\mez\\mez.db: run \"mez pair\" at this machine for a code.\n"},
+		},
 		// ES-6: config.toml refused is said as it is, its path and its
 		// advice with single backslashes, not escaped inside a log line.
 		{

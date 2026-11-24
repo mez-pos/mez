@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -152,6 +154,15 @@ func TestSetupRefusesToRunTwice(t *testing.T) {
 	if !errors.Is(err, ErrAlreadySetUp) {
 		t.Fatalf("second run: err = %v, want ErrAlreadySetUp", err)
 	}
+	// Said as one plain line that names the database and the way on, not
+	// logged as a failure (ES-7).
+	var stderr strings.Builder
+	code := exitCode(err, &stderr, func(err error) { t.Errorf("logged: %v", err) })
+	said := stderr.String()
+	if code != 1 || strings.Count(said, "\n") != 1 || !strings.HasPrefix(said, "mez setup: this machine has its venue already, in ") ||
+		!strings.Contains(said, filepath.Join(dir, db.FileName)) || !strings.Contains(said, `run "mez pair" at this machine`) {
+		t.Errorf("exit %d, said %q", code, said)
+	}
 
 	// And nothing was added by the attempt.
 	d := opened(t, dir)
@@ -230,19 +241,24 @@ func TestSetupRefusals(t *testing.T) {
 		{"VAT with no number", []string{"-tax-profile", "vat_uk"}, "VAT number"},
 		{"pricing that is neither", []string{"-tax-pricing", "sometimes"}, "inclusive or exclusive"},
 		{"a first device that is a guest", []string{"-device-kind", "guest"}, "cannot be a"},
-		{"an address of four lines", []string{"-address", "a", "-address", "b", "-address", "c", "-address", "d"}, "pass -address, once for each line"},
-		{"two phone numbers", []string{"-phone", "080 4123 4567 / 98450 12345"}, "pass -phone"},
+		// A refusal that is a sentence already takes its flag as a second
+		// one, not "lines.: pass" (ES-7).
+		{"an address of four lines", []string{"-address", "a", "-address", "b", "-address", "c", "-address", "d"}, "Keep the address to 3 lines. Pass -address, once for each line"},
+		{"two phone numbers", []string{"-phone", "080 4123 4567 / 98450 12345"}, "Pass -phone"},
+		{"a legal name too long", []string{"-legal-name", strings.Repeat("A", 300)}, "120 characters of plain text: pass -legal-name"},
 		{"a PIN with letters in it", []string{"-owner-pin", "12a4"}, "PIN"},
 		{"a PIN too short", []string{"-owner-pin", "123"}, "PIN"},
 		{"an owner PIN of four digits", []string{"-owner-pin", "1234"}, "6 to 8 digits"},
 		{"an owner PIN that is a run", []string{"-owner-pin", "123456"}, "the first PIN anyone tries"},
 		{"an owner PIN of one digit", []string{"-owner-pin", "000000"}, "the first PIN anyone tries"},
 		{"an argument that is not a flag", []string{"today"}, "unexpected argument"},
-		{"the rupee demo menu in pounds", []string{"-currency", "GBP", "-demo-menu"}, "demo menu is priced in INR"},
+		{"the rupee demo menu in pounds", []string{"-currency", "gbp", "-demo-menu"}, "the demo cafe is priced in rupees: leave out -currency GBP, or leave out -demo-menu"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			dir, args := setupArgs(t, tt.extra...)
+			// A data directory that is not there yet, as on a new machine.
+			dir := filepath.Join(t.TempDir(), "mez")
+			args := append([]string{"-data-dir", dir, "-name", "Filter Coffee House", "-owner", "Priya", "-timezone", "Asia/Kolkata"}, tt.extra...)
 			err := runSetup(args, &strings.Builder{})
 			if err == nil {
 				t.Fatal("setup accepted it")
@@ -250,13 +266,33 @@ func TestSetupRefusals(t *testing.T) {
 			if !strings.Contains(err.Error(), tt.says) {
 				t.Errorf("error = %v, want one mentioning %q", err, tt.says)
 			}
-			// A refused setup leaves nothing behind to refuse a second run.
-			d := opened(t, dir)
-			venues, err := d.Queries().ListVenues(context.Background())
-			if err == nil && len(venues) != 0 {
-				t.Errorf("%d venues after a refused setup", len(venues))
+			// What was typed is wrong, so it is said as a usage error is:
+			// two plain lines and exit 2, not a failure logged (ES-7).
+			var usage *usageError
+			if !errors.As(err, &usage) {
+				t.Errorf("error = %#v, want a *usageError", err)
+			}
+			// Judged before anything is made: no data directory, and no
+			// database for a second run to find (ES-7).
+			if _, err := os.Stat(dir); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("a refused setup made the data directory (%v)", err)
 			}
 		})
+	}
+}
+
+// TestSetupSaysARefusalPlainly (ES-7): a refusal of an answer is the
+// person's to fix, so it is two lines that say which flag, with nothing
+// made, and exit 2.
+func TestSetupSaysARefusalPlainly(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "mez")
+	err := runSetup([]string{"-data-dir", dir, "-owner", "Priya", "-timezone", "Asia/Kolkata"}, &strings.Builder{})
+	var stderr strings.Builder
+	code := exitCode(err, &stderr, func(err error) { t.Errorf("logged: %v", err) })
+	want := "mez setup: the venue needs a name: pass -name.\n" +
+		"Usage: mez setup [flags]. Run \"mez setup -h\" for its flags.\n"
+	if code != 2 || stderr.String() != want {
+		t.Errorf("exit %d, said:\n%s\nwant exit 2 and:\n%s", code, stderr.String(), want)
 	}
 }
 

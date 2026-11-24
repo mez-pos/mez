@@ -185,6 +185,37 @@ func lockError(path string, err error) error {
 // lock a moment ago, or could not write.
 var errNoRecord = errors.New("it has not written who it is")
 
+// errNotRecord is a lock's file that holds something other than a record:
+// read as it was being written, or written by something else.
+var errNotRecord = errors.New("what it wrote is not a record")
+
+// Address is where the server holding dir serves, as it wrote in the lock
+// once its port was bound, the port it was given by flag included. It is
+// "" when no server has said: none has started here, one stopped and
+// cleared its record, one has not bound its port yet, or the holder is a
+// command. It reads the record without taking the lock, so that asking
+// never refuses a server starting at that moment. A server killed outright
+// leaves its record, and the address is where it served last, which is
+// where it is started again.
+func Address(dir string) (string, error) {
+	f, err := os.OpenFile(filepath.Join(dir, FileName), os.O_RDONLY|noFollow, 0)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("dirlock: reading where the server serves: %w", err)
+	}
+	defer func() { _ = f.Close() }()
+	h, err := readRecord(f)
+	switch {
+	case errors.Is(err, errNoRecord), errors.Is(err, errNotRecord):
+		return "", nil
+	case err != nil:
+		return "", fmt.Errorf("dirlock: reading where the server serves: %w", err)
+	}
+	return h.Address, nil
+}
+
 // readRecord is who holds the lock, as it wrote itself there.
 func readRecord(f *os.File) (*Holder, error) {
 	buf := make([]byte, recordLimit)
@@ -197,8 +228,7 @@ func readRecord(f *os.File) (*Holder, error) {
 	}
 	var h Holder
 	if err := json.Unmarshal(buf[:n], &h); err != nil {
-		// Read as it was being written, or written by something else.
-		return nil, fmt.Errorf("what it wrote is not a record: %w", err)
+		return nil, fmt.Errorf("%w: %w", errNotRecord, err)
 	}
 	return &h, nil
 }

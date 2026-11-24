@@ -268,8 +268,8 @@
     (Task 31a, ADR-613): `mez version`, `mez help`, every command and
     flag's default in `-h`, a mistyped flag or word said in two lines.
     **Left**: a command's own failure (no venue, a refused value) is
-    still a log line, `time=... level=ERROR`, until 31c and 31d word the
-    ones they own; `mez --test-print -h` takes `-h` for the printer's
+    still a log line, `time=... level=ERROR`, but for `mez setup`'s
+    (31c), until 31d words the data directory's; `mez --test-print -h` takes `-h` for the printer's
     address (`mez help test-print` is its help); a subcommand's string
     default is quoted, as Go prints it (`(default "terminal")`). ES-6 is
     mended (Task 31b, ADR-614): a Windows path in `config.toml` is read
@@ -279,7 +279,18 @@
     are its way); `\u` escapes and the TAB of TOML's `\t` are not read
     (no setting holds one), so a file another TOML tool wrote with them
     reads differently; UTF-16 with no byte order mark is refused, not
-    guessed.
+    guessed. ES-7 is mended (Task 31c, ADR-615): `mez setup` judges every
+    flag before it makes the data directory or the database, says a
+    refusal in two lines (or one, for a venue there already) and prints
+    nothing above its summary but a warning; `-demo-menu` in another
+    currency is refused first, in words; the demo PINs are called drawn
+    and printed once; `mez setup-link` prints the port the server serves
+    on, as its lock says. **Left**: on a machine set up already, a flag
+    missing is said before the venue being there; `pair`, `unlock`,
+    `reset-pin` and `table-codes` still print two info lines above their
+    answer; a server killed outright and started by hand on another port
+    is named at its old one until it has bound; the summary's "Pairing
+    code" runs one column past the others.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
     28a, ADR-601; the wizard and `mez setup` ask for them since 28b,

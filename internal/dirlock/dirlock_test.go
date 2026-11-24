@@ -432,3 +432,73 @@ func TestAHardLinkIsNotTaken(t *testing.T) {
 		t.Errorf("the file the hard link names now says %q", raw)
 	}
 }
+
+// TestAddress (ES-7): where the server holding a directory serves, for
+// `mez setup-link` to print the port it was given by flag, read without
+// taking the lock, so asking never refuses a server starting just then.
+func TestAddress(t *testing.T) {
+	addressOf := func(t *testing.T, dir string) string {
+		t.Helper()
+		addr, err := Address(dir)
+		if err != nil {
+			t.Fatalf("Address: %v", err)
+		}
+		return addr
+	}
+
+	t.Run("no server has started here", func(t *testing.T) {
+		if got := addressOf(t, t.TempDir()); got != "" {
+			t.Errorf("Address = %q, want none", got)
+		}
+	})
+
+	t.Run("a server serving, then stopped", func(t *testing.T) {
+		dir := t.TempDir()
+		l, err := Take(dir, Holder{Release: "v0.3.0"}, t0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer l.Release()
+		if got := addressOf(t, dir); got != "" {
+			t.Errorf("before its port is bound: Address = %q, want none", got)
+		}
+		if err := l.Serving("[::]:8123"); err != nil {
+			t.Fatal(err)
+		}
+		if got := addressOf(t, dir); got != "[::]:8123" {
+			t.Errorf("serving: Address = %q, want [::]:8123", got)
+		}
+		// Asking did not take the lock: the server still holds it, and a
+		// second start is still refused.
+		if _, err := Take(dir, Holder{}, t0); !errors.Is(err, ErrHeld) {
+			t.Errorf("a second start after asking: %v, want ErrHeld", err)
+		}
+		if err := l.Release(); err != nil {
+			t.Fatal(err)
+		}
+		if got := addressOf(t, dir); got != "" {
+			t.Errorf("stopped: Address = %q, want none", got)
+		}
+	})
+
+	t.Run("a server killed outright left where it served", func(t *testing.T) {
+		dir := t.TempDir()
+		rec := `{"pid":4242,"started":"2026-11-17T16:00:00Z","address":"0.0.0.0:9000"}`
+		if err := os.WriteFile(filepath.Join(dir, FileName), []byte(rec), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := addressOf(t, dir); got != "0.0.0.0:9000" {
+			t.Errorf("Address = %q, want the address it served at last", got)
+		}
+	})
+
+	t.Run("a file that is not a record says nothing", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, FileName), []byte(`{"pid":`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := addressOf(t, dir); got != "" {
+			t.Errorf("Address = %q, want none", got)
+		}
+	})
+}

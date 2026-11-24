@@ -85,8 +85,11 @@ without it:
 ```
 
 `./mez setup -h` lists the rest: currency, financial year, the legal name
-for invoices, and what the first device is called. Running it a second time on
-the same database refuses: one machine serves one venue.
+for invoices, and what the first device is called. Every answer is checked
+before anything is made, so a refusal ("the venue needs a name: pass
+-name") leaves no data directory and no database behind: fix the flag and
+run it again. Running it a second time on the same database refuses: one
+machine serves one venue, and `mez pair` makes a further code.
 
 Pair the back office first, with `-device-kind back_office`: the back office's
 **Devices** screen is where every other device's pairing code is made. A
@@ -148,8 +151,11 @@ data directory can do this, which is the same trust `mez pair` and
 
 `-demo-menu` makes the venue a demo cafe for trying it out: a menu, twelve
 tables in two areas, and a person for each role (a manager, a cashier, a
-waiter and a kitchen cook) with PINs that `setup` prints. Those PINs are public, so never
-use `-demo-menu` on a venue that sells.
+waiter and a kitchen cook), each with a PIN drawn at random and printed
+once, as the owner's is. Its menu is priced in rupees, so it takes
+`-currency INR`, the default; with another currency `setup` refuses it
+and says which to leave out. The menu and the people are a demo's, so
+never use `-demo-menu` on a venue that sells.
 [`deploy.md`](deploy.md#first-run-on-any-platform) lists every flag.
 
 ## Starting it
@@ -550,7 +556,7 @@ its reason in the log.
 | Command | What it does |
 |---|---|
 | `mez setup` | Makes the venue, its owner and a first pairing code, once ([above](#setting-up-once)) |
-| `mez setup-link` | Prints the address of the setup wizard, with its token, while there is no venue; with one, the till's address |
+| `mez setup-link` | Prints the address of the setup wizard, with its token, while there is no venue; with one, the till's address. Its port is the one the server serves on, given by flag or not: the last one a server wrote in the data directory's lock, or the settings' when none has run |
 | `mez pair` | Makes a pairing code for one more device |
 | `mez unlock` | Lists who and what is locked by wrong PINs now, with their ids; with `-staff stf_...`, clears a person's lock (the fifteen-minute one or the one that stays until cleared) and says which; with `-device dev_...`, a device's |
 | `mez reset-pin` | Lists who works at the venue with their ids; with `-staff stf_...`, gives that person a new PIN, shown once, and clears their lock |

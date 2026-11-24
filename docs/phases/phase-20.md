@@ -1180,12 +1180,27 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       pointed at `'\\nas\mez'`; `MEZ_DATA_DIR =` told "in the file it is
       data_dir"; an ANSI file with é told how to save it, each with the
       file and its line, single backslashes, exit 1.
-  - [ ] **31c - `mez setup` checks first and answers last (ES-7).** Its
+  - [x] **31c - `mez setup` checks first and answers last (ES-7).** Its
     flags are checked before the data directory or the database is made;
     the migrations are not listed above the pairing code; `mez
     setup-link` prints the port the server is given; `-demo-menu` in a
     currency other than INR is made or refused in plain words; the demo
     staff's PINs are called what they are (drawn, printed once).
+      Done 2026-11-24 (ADR-615): `planSetup` judges every answer before
+      anything is made; `logging.Command`, warnings only; an answer
+      refused a `usageError`, a venue there already a `refusal` (one
+      plain line, exit 1); `dirlock.Address`, the lock's record read
+      without taking it, for `setup-link`. On a fresh build in a
+      terminal: no `-name` into a directory not there yet, "mez setup:
+      the venue needs a name: pass -name." and the usage, exit 2,
+      nothing made; `-currency gbp -demo-menu`, "the demo cafe is priced
+      in rupees: leave out -currency GBP, or leave out -demo-menu"; a
+      demo setup, its summary alone; the same again, "this machine has
+      its venue already, in ...\mez.db ... run "mez pair" at this
+      machine", exit 1; `setup-link` beside a server on
+      `-listen-addr 127.0.0.1:8123`, `http://localhost:8123/setup#token=`;
+      with no server ever run there, 7777; after the server was killed,
+      8123 still, where it served last.
   - [ ] **31d - An unusable data directory said plainly (ES-8).** A
     missing drive, a path that is a file, a folder or `mez.db` that
     cannot be written: the server and every command that opens the
