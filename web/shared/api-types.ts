@@ -1071,6 +1071,7 @@ export interface DeviceRecordResponse {
   revoked_at?: string;
   this: boolean;
   cloud: boolean;
+  locked_until?: string;
 }
 
 export interface WaitingCodeResponse {

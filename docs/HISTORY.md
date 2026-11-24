@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 30b - The timed lock seen and cleared**, 2026-11-24
+(ADR-609, EO-6 and EB-15), the second of Task 30's five. `mez unlock`
+clears the 15-minute lock as well as the hard one and says which, with
+the minutes left; "not locked" only when neither holds, in its own words.
+People shows a person under the timed lock as Locked, "Too many wrong
+PINs, 12 min left", counting down, and offers Unlock, whose confirm says
+what it does for each lock. Both read and clear through
+`internal/auth/locks.go` (`StaffLockLeft`, `ClearStaffLock`), as sign-in
+reads it. Walked at 1920, 1366 and 1024, and `mez unlock` on a running
+lab.
+
 **Phase 20 Task 30a - A weak PIN is refused**, 2026-11-24 (ADR-608,
 EB-10), the first of Task 30's five. A PIN of one digit repeated or a
 run up or down (0 after 9, so 7890 is one) is refused where a PIN is

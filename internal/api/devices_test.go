@@ -225,6 +225,9 @@ func (brokenDevices) Rename(context.Context, int64, string, string, int64) error
 func (brokenDevices) RevokeByPublicID(context.Context, int64, string, int64, int64) error {
 	return errDiskGone
 }
+func (brokenDevices) ClearLockByPublicID(context.Context, int64, string, int64) error {
+	return errDiskGone
+}
 
 func TestAuthFailuresThatAreNotTheClientsFault(t *testing.T) {
 	h := newTestServer(t, testConfig(), WithDevices(brokenDevices{})).Handler()

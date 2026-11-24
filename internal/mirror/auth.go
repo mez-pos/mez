@@ -153,6 +153,12 @@ func (a *Auth) RevokeByPublicID(context.Context, int64, string, int64, int64) er
 	return ErrReadOnly
 }
 
+// ClearLockByPublicID is refused: a mirror signs nobody in, so it has no
+// device's wrong PINs of its own, and it changes nothing of the venue's.
+func (a *Auth) ClearLockByPublicID(context.Context, int64, string, int64) error {
+	return ErrReadOnly
+}
+
 // ActiveStaff, WithPermission and Permissions are read from the copy.
 
 func (a *Auth) ActiveStaff(ctx context.Context, venueID int64) ([]auth.Staff, error) {

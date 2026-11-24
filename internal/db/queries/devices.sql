@@ -37,6 +37,27 @@ UPDATE devices
 SET last_seen_at = ?
 WHERE id = ?;
 
+-- name: DeviceLockCleared :one
+-- When a device's lock was last cleared (ADR-610): its wrong PINs before
+-- this no longer count. NULL when it never has been.
+SELECT lock_cleared_at
+FROM devices
+WHERE id = ?;
+
+-- name: ClearDeviceLock :execrows
+-- A device's lock cleared now, by someone who manages devices or at the
+-- machine: the wrong PINs typed on it before now count toward nothing.
+UPDATE devices
+SET lock_cleared_at = sqlc.arg(cleared_at)
+WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
+
+-- name: DeviceForUnlock :one
+-- A device by its id alone, for `mez unlock` at the machine, which knows no
+-- venue: the id is unique across the database.
+SELECT id, public_id, venue_id, name, kind, revoked_at
+FROM devices
+WHERE public_id = ?;
+
 -- name: RevokeDevice :execrows
 -- Revoked rather than deleted, and the token hash kept, so a revoked token is
 -- recognised and refused as revoked rather than as unknown.

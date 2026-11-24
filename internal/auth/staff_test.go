@@ -18,6 +18,7 @@ import (
 // venue 2.
 type staffWorld struct {
 	auth  *StaffAuth
+	devs  *Devices
 	db    *db.DB
 	clock *clock
 	till  Device // venue 1
@@ -31,7 +32,7 @@ type staffWorld struct {
 func newStaffWorld(t *testing.T) *staffWorld {
 	t.Helper()
 	devs, d, c := newDevices(t)
-	w := &staffWorld{db: d, clock: c}
+	w := &staffWorld{db: d, clock: c, devs: devs}
 	w.till = pair(t, devs, 1).Device
 	w.bar = pair(t, devs, 1).Device
 	w.other = pair(t, devs, 2).Device

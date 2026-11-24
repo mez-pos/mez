@@ -1082,12 +1082,25 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the till (201). Kabir locked the same way, the lab's own binary on
       its data while it served: "Cleared: the 15-minute lock after 5
       wrong PINs, with 15 minutes of it left"; again, "not locked".
-  - [ ] **30c - A device's lock cleared (EO-8).** A device locked by
+  - [x] **30c - A device's lock cleared (EO-8).** A device locked by
     twenty wrong PINs shows as locked on Devices, with the minutes left,
     and someone who can manage devices clears it there, or `mez unlock`
     does at the machine; the wrong PINs before the clear no longer count.
     That any paired till can lock a named person everywhere stays by
     design (ADR-260): the person's own unlock is 30b's.
+      Done 2026-11-24 (ADR-610): migration 00077
+      (`devices.lock_cleared_at`), `DeviceLockLeft` and `ClearDeviceLock`
+      in `locks.go`, `POST /api/v1/devices/{id}/unlock` (device.manage,
+      never from away), a Locked chip and Unlock on Devices, `mez unlock
+      -device` and `mez unlock` alone listing what is locked. In a lab on
+      the sim venue: twenty guesses on the waiter's tablet, then Kabir's
+      right PIN on it 429; at 1920 Devices said "8 in service, 1 locked",
+      the tablet Locked, "Too many wrong PINs, 15 min left", Unlock first
+      in its menu; at 1366 and 1024 "14 min left"; the confirm at 1024,
+      Unlock toasted, the row In service, Kabir signed in on it (201).
+      The till locked the same way: `mez unlock` listed "dev_N0F269X7 Lab
+      pc 15 more minutes (a device)", `-device` cleared it, again was
+      "not locked", the list then empty, and Meera signed in on it.
   - [ ] **30d - The back office's door (EB-2).** The back office's lock
     screen shows only the people whose role opens a section of it; a
     cashier who reaches it signed in is told the till is theirs, not

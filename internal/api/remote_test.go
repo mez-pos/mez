@@ -74,6 +74,10 @@ var staysAtTheVenue = []string{
 	// The tablet app's version (ADR-421): a tablet installs on the venue's
 	// network, and its package, which is not under /api, is refused too.
 	"GET /api/v1/app",
+	// A till locked by wrong PINs cleared (ADR-610): by someone in the room,
+	// as a person's lock is (remote.go), or it is no lock against a guesser
+	// outside it.
+	"POST /api/v1/devices/{id}/unlock",
 	// Letting a tablet out of mez (ADR-419): a manager standing at it.
 	"GET /api/v1/devices/me/way-out",
 	"POST /api/v1/devices/me/way-out",

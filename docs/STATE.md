@@ -63,31 +63,30 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 30b - The timed lock seen and cleared**, 2026-11-24
-(ADR-609, EO-6 and EB-15), the second of Task 30's five. `mez unlock`
-clears the 15-minute lock as well as the hard one and says which, with
-the minutes left; "not locked" only when neither holds, in its own words.
-People shows a person under the timed lock as Locked, "Too many wrong
-PINs, 12 min left", counting down, and offers Unlock, whose confirm says
-what it does for each lock. Both read and clear through
-`internal/auth/locks.go` (`StaffLockLeft`, `ClearStaffLock`), as sign-in
-reads it. Walked at 1920, 1366 and 1024, and `mez unlock` on a running
-lab. Before it, **Task 30a**, the weak PIN (ADR-608), now in
-`HISTORY.md`.
+**Phase 20 Task 30c - A device's lock cleared**, 2026-11-24 (ADR-610,
+EO-8), the third of Task 30's five. Twenty wrong PINs on a device lock
+it; Devices now shows it Locked, "Too many wrong PINs, 12 min left", and
+offers Unlock (at the venue only, never from away); `mez unlock -device`
+clears it at the machine, and `mez unlock` alone lists who and what is
+locked, with the ids. Migration 00077 (`devices.lock_cleared_at`): an
+older build refuses this database. Walked at 1920, 1366 and 1024, and
+the command on a running lab. Before it, **Task 30b**, the timed lock
+(ADR-609), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 30c - A device's lock cleared (EO-8)**, the third of
-Task 30's five: a device locked by twenty wrong PINs shows as locked on
-Devices, with the minutes left, and someone who can manage devices clears
-it there, or `mez unlock` does at the machine; the wrong PINs before the
-clear no longer count. The device lock is counted in `locked()`
-(`internal/auth/staff.go`) from `RecentDeviceFailures` with
-`DefaultDeviceLockout`, and nothing records a clear: it needs one (a
-migration), read the way `strikes` reads `staff_lockouts.cleared_at`;
-`DeviceLockLeft` belongs beside `StaffLockLeft` in `locks.go`. Then 30d
-(the back office's door), 30e (the dashboard's shift). The guest bundle
-is 57.7 KB of 60.
+**Phase 20 Task 30d - The back office's door (EB-2)**, the fourth of
+Task 30's five: the back office's lock screen shows only the people whose
+role opens a section of it; a cashier who reaches it signed in is told the
+till is theirs, not shown a dashboard that says nothing needs attention;
+the till's lock screen still shows everyone. Both lock screens are
+`web/shared/screens/LockScreen.tsx` on `GET /api/v1/staff` (`listStaff`,
+`internal/api/staff.go`, which knows the asking device's kind). Which
+permission opens which section is only in the client
+(`web/backoffice/src/shell/nav-logic.ts`: menu.edit, stock.manage,
+staff.manage, reports.view, settings.edit, device.manage; the dashboard
+needs none). Then 30e (the dashboard's shift). The guest bundle is 57.7
+KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

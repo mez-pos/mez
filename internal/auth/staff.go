@@ -507,21 +507,18 @@ func (a *StaffAuth) findStaff(ctx context.Context, venueID int64, ref string) (g
 // window is the venue's: from away there is none to wait out, only the hard
 // lock, which is on the staff row and is read by verify.
 func (a *StaffAuth) locked(ctx context.Context, dev Device, staffID int64, known bool, via string, now time.Time) (*LockedError, error) {
-	q := a.db.Queries()
-	failures, err := q.RecentDeviceFailures(ctx, gen.RecentDeviceFailuresParams{
-		DeviceID: dev.ID, Limit: int64(a.deviceLockout.MaxFailures),
-	})
+	wait, err := DeviceLockLeft(ctx, a.db.Queries(), dev.ID, a.deviceLockout, now)
 	if err != nil {
-		return nil, fmt.Errorf("auth: reading sign-in attempts: %w", err)
+		return nil, err
 	}
-	if wait := lockRemaining(failures, a.deviceLockout, now); wait > 0 {
+	if wait > 0 {
 		return &LockedError{Scope: "device", RetryAfter: wait}, nil
 	}
 	if !known || via == viaRelay {
 		return nil, nil
 	}
 
-	wait, err := a.staffLock(ctx, staffID, now)
+	wait, err = a.staffLock(ctx, staffID, now)
 	if err != nil {
 		return nil, err
 	}

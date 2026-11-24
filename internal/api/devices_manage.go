@@ -34,6 +34,9 @@ type deviceRecordResponse struct {
 	This       bool            `json:"this"`
 	// Cloud is the device mez Cloud signs the owner in on (ADR-323).
 	Cloud bool `json:"cloud"`
+	// LockedUntil is when the lock twenty wrong PINs on it set lifts by
+	// itself (ADR-610); absent when there is none.
+	LockedUntil *time.Time `json:"locked_until,omitempty"`
 }
 
 // waitingCodeResponse is a pairing code made and not yet used: a device on its
@@ -68,6 +71,9 @@ func (s *Server) mountDeviceManagement(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/devices", s.methodNotAllowed)
 	handle("POST /api/v1/devices/{id}/rename", s.renameDevice)
 	handle("POST /api/v1/devices/{id}/revoke", s.revokeDevice)
+	// A device locked by wrong PINs, cleared (ADR-610). Never from away: a
+	// guesser outside the room is what the lock is against (remote_test.go).
+	handle("POST /api/v1/devices/{id}/unlock", s.unlockDevice)
 	if s.addresses != nil {
 		handle("GET /api/v1/devices/addresses", s.serverAddresses)
 	}
@@ -299,7 +305,7 @@ func (s *Server) listDevices(w http.ResponseWriter, r *http.Request) {
 	for i, d := range roster.Devices {
 		out.Devices[i] = deviceRecordResponse{
 			ID: d.PublicID, Name: d.Name, Kind: d.Kind, PairedAt: d.PairedAt, LastSeenAt: d.LastSeenAt, RevokedAt: d.RevokedAt,
-			This: d.ID == dev.ID, Cloud: d.Cloud,
+			This: d.ID == dev.ID, Cloud: d.Cloud, LockedUntil: d.LockedUntil,
 		}
 	}
 	for i, c := range roster.Waiting {
@@ -328,6 +334,18 @@ func (s *Server) revokeDevice(w http.ResponseWriter, r *http.Request) {
 	dev, _ := DeviceFrom(r.Context())
 	session, _ := SessionFrom(r.Context())
 	if err := s.devices.RevokeByPublicID(r.Context(), dev.VenueID, r.PathValue("id"), dev.ID, session.Staff.ID); err != nil {
+		s.writeDeviceError(w, r, err)
+		return
+	}
+	s.listDevices(w, r)
+}
+
+// unlockDevice clears a device's lock (ADR-610) and answers with the list
+// as it now stands. A device not locked is no error: it is safe to retry.
+func (s *Server) unlockDevice(w http.ResponseWriter, r *http.Request) {
+	dev, _ := DeviceFrom(r.Context())
+	session, _ := SessionFrom(r.Context())
+	if err := s.devices.ClearLockByPublicID(r.Context(), dev.VenueID, r.PathValue("id"), session.Staff.ID); err != nil {
 		s.writeDeviceError(w, r, err)
 		return
 	}

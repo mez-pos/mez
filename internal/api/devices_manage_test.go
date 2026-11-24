@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
 )
@@ -139,6 +141,62 @@ func TestAPairingCodeRefusalNamesItsField(t *testing.T) {
 	}
 }
 
+// TestADeviceLockOverHTTP (EO-8): twenty wrong PINs on a second till lock
+// it; the list says until when, nobody signs in on it, and the owner's
+// Unlock from the counter lifts it at once.
+func TestADeviceLockOverHTTP(t *testing.T) {
+	w := newTill(t)
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+	tillToken, tillID := w.pairAnother(t, "Till 2", auth.KindTerminal)
+	lockedUntil := func(id string) *time.Time {
+		t.Helper()
+		for _, d := range w.deviceList(t, owner).Devices {
+			if d.ID == id {
+				return d.LockedUntil
+			}
+		}
+		t.Fatalf("no device %s", id)
+		return nil
+	}
+
+	before := time.Now()
+	for i := range auth.DefaultDeviceLockout.MaxFailures {
+		body := fmt.Sprintf(`{"staff_id":"stf_GUESS%03d","pin":"9753"}`, i)
+		if rec := send(w.handler, http.MethodPost, "/api/v1/sessions", body, bearerOf(tillToken)); rec.Code != http.StatusUnauthorized {
+			t.Fatalf("guess %d: %d %s", i, rec.Code, rec.Body)
+		}
+	}
+	until := lockedUntil(tillID)
+	if lo, hi := before.Add(auth.DefaultDeviceLockout.Window), time.Now().Add(auth.DefaultDeviceLockout.Window); until == nil || until.Before(lo.Add(-time.Second)) || until.After(hi) {
+		t.Fatalf("Till 2 locked until %v, want about fifteen minutes from now", until)
+	}
+	for _, d := range w.deviceList(t, owner).Devices {
+		if d.This && d.LockedUntil != nil {
+			t.Errorf("the counter, never guessed on: locked until %v", d.LockedUntil)
+		}
+	}
+	if rec := send(w.handler, http.MethodPost, "/api/v1/sessions", `{"staff_id":"stf_PRIYA001","pin":"2468"}`, bearerOf(tillToken)); rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("the owner's right PIN on the locked till: %d %s, want 429", rec.Code, rec.Body)
+	}
+
+	if rec := send(w.handler, http.MethodPost, "/api/v1/devices/dev_NOBODY01/unlock", "", owner); rec.Code != http.StatusNotFound {
+		t.Errorf("unlock of no device: %d %s", rec.Code, rec.Body)
+	}
+	rec := send(w.handler, http.MethodPost, "/api/v1/devices/"+tillID+"/unlock", "", owner)
+	var list deviceListResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &list) != nil {
+		t.Fatalf("unlock: %d %s", rec.Code, rec.Body)
+	}
+	for _, d := range list.Devices {
+		if d.LockedUntil != nil {
+			t.Errorf("after Unlock, the answer: %s locked until %v", d.Name, d.LockedUntil)
+		}
+	}
+	if rec := send(w.handler, http.MethodPost, "/api/v1/sessions", `{"staff_id":"stf_PRIYA001","pin":"2468"}`, bearerOf(tillToken)); rec.Code != http.StatusCreated {
+		t.Errorf("the owner's right PIN on the cleared till: %d %s", rec.Code, rec.Body)
+	}
+}
+
 func TestDeviceManagementNeedsDeviceManage(t *testing.T) {
 	w := newTill(t)
 	cashier := w.asStaff(w.signIn(t, "2468").Token)
@@ -147,6 +205,7 @@ func TestDeviceManagementNeedsDeviceManage(t *testing.T) {
 		{http.MethodGet, "/api/v1/devices", ""},
 		{http.MethodPost, "/api/v1/devices/" + kitchenID + "/rename", `{"name":"x"}`},
 		{http.MethodPost, "/api/v1/devices/" + kitchenID + "/revoke", ""},
+		{http.MethodPost, "/api/v1/devices/" + kitchenID + "/unlock", ""},
 	} {
 		if rec := send(w.handler, r.method, r.path, r.body, cashier); rec.Code != http.StatusForbidden {
 			t.Errorf("a cashier %s %s: %d", r.method, r.path, rec.Code)

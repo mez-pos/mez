@@ -92,6 +92,9 @@ type Querier interface {
 	// matches only from the state the worker saw, so two claims of one job
 	// cannot both succeed.
 	ClaimPrintJob(ctx context.Context, arg ClaimPrintJobParams) (int64, error)
+	// A device's lock cleared now, by someone who manages devices or at the
+	// machine: the wrong PINs typed on it before now count toward nothing.
+	ClearDeviceLock(ctx context.Context, arg ClearDeviceLockParams) (int64, error)
 	ClearItemRecipe(ctx context.Context, arg ClearItemRecipeParams) error
 	ClearModifierRecipe(ctx context.Context, arg ClearModifierRecipeParams) error
 	ClearReceiptPrinter(ctx context.Context, arg ClearReceiptPrinterParams) error
@@ -112,7 +115,7 @@ type Querier interface {
 	ClosingCountsInRange(ctx context.Context, arg ClosingCountsInRangeParams) ([]ClosingCountsInRangeRow, error)
 	// The cloud's device (ADR-323): what the sessions of the cloud's owner
 	// belong to. It has no token, so DeviceByTokenHash never finds it.
-	CloudDeviceForVenue(ctx context.Context, venueID int64) (Device, error)
+	CloudDeviceForVenue(ctx context.Context, venueID int64) (CloudDeviceForVenueRow, error)
 	// The cloud's device, found by a session opened on it (ADR-324): it has no
 	// token of its own. Only a session of the cloud's owner on the cloud's
 	// device that has not ended, with neither revoked nor deactivated. Whether
@@ -229,9 +232,15 @@ type Querier interface {
 	// (KDS-43, ADR-533).
 	DeleteStationTicket(ctx context.Context, arg DeleteStationTicketParams) error
 	DetachItemGroups(ctx context.Context, arg DetachItemGroupsParams) error
-	DeviceByID(ctx context.Context, id int64) (Device, error)
+	DeviceByID(ctx context.Context, id int64) (DeviceByIDRow, error)
 	DeviceByPublicID(ctx context.Context, arg DeviceByPublicIDParams) (DeviceByPublicIDRow, error)
-	DeviceByTokenHash(ctx context.Context, tokenHash string) (Device, error)
+	DeviceByTokenHash(ctx context.Context, tokenHash string) (DeviceByTokenHashRow, error)
+	// A device by its id alone, for `mez unlock` at the machine, which knows no
+	// venue: the id is unique across the database.
+	DeviceForUnlock(ctx context.Context, publicID string) (DeviceForUnlockRow, error)
+	// When a device's lock was last cleared (ADR-610): its wrong PINs before
+	// this no longer count. NULL when it never has been.
+	DeviceLockCleared(ctx context.Context, id int64) (sql.NullTime, error)
 	//
 	// Every device ever paired at the venue, revoked included, for the same
 	// reason: history names the till an event came from.

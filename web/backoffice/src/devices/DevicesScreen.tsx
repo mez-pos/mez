@@ -12,14 +12,18 @@ import type { DeviceRecordResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
 import { Panel } from "../dashboard/Panel";
-import { PairModal, RenameModal, RevokeModal } from "./DeviceModals";
+import { PairModal, RenameModal, RevokeModal, UnlockModal } from "./DeviceModals";
 import { DeviceTable } from "./DeviceTable";
 import { RemoteCard } from "./RemoteCard";
 import { TunnelCard } from "./TunnelCard";
 import { actionProblemOf, devicesSummary, kindWords, listed, revokedToast, runsOutText, split } from "./devices-logic";
 import { useDevices } from "./use-devices";
 
-type Editing = { kind: "pair" } | { kind: "rename"; device: DeviceRecordResponse } | { kind: "revoke"; device: DeviceRecordResponse };
+type Editing =
+  | { kind: "pair" }
+  | { kind: "rename"; device: DeviceRecordResponse }
+  | { kind: "revoke"; device: DeviceRecordResponse }
+  | { kind: "unlock"; device: DeviceRecordResponse };
 
 export function DevicesScreen() {
   const away = useAway();
@@ -72,6 +76,7 @@ export function DevicesScreen() {
               now={now}
               onRename={(device) => setEditing({ kind: "rename", device })}
               onRevoke={(device) => setEditing({ kind: "revoke", device })}
+              onUnlock={(device) => setEditing({ kind: "unlock", device })}
             />
             {!mirror && split(data.devices).inService.length <= 1 && (
               <p className="text-base text-fg-muted">Pair a terminal, a kitchen display or another back office to start.</p>
@@ -101,6 +106,16 @@ export function DevicesScreen() {
           onRename={async (name) => {
             await api.rename(editing.device.id, name);
             toast("Saved.", { tone: "success" });
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {editing?.kind === "unlock" && (
+        <UnlockModal
+          device={editing.device}
+          onUnlock={async () => {
+            await api.unlock(editing.device.id);
+            toast(`${editing.device.name} is unlocked.`, { tone: "success" });
           }}
           onClose={() => setEditing(null)}
         />

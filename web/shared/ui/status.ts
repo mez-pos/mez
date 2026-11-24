@@ -138,12 +138,14 @@ export const staffStates: Readonly<Record<StaffState, ChipSpec>> = {
 };
 
 // A paired device on the back office's list. Quiet is one not heard from
-// for a day: a till in a drawer, or one that is off. Revoked is for good.
-export type DeviceState = "in_service" | "quiet" | "revoked";
+// for a day: a till in a drawer, or one that is off. Locked is one too many
+// wrong PINs were typed on, for a while (ADR-610). Revoked is for good.
+export type DeviceState = "in_service" | "quiet" | "locked" | "revoked";
 
 export const deviceStates: Readonly<Record<DeviceState, ChipSpec>> = {
   in_service: { tone: "success", word: "In service" },
   quiet: { tone: "warning", word: "Quiet" },
+  locked: { tone: "danger", word: "Locked" },
   revoked: { tone: "neutral", word: "Revoked" },
 };
 

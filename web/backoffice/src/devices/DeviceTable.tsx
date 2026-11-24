@@ -1,6 +1,6 @@
 // The paired devices as a table: each with its kind, when it was paired and
-// last heard from, and a chip for where it stands. Rename and revoke are
-// under the row's "...". A revoked device stays on the list, with nothing
+// last heard from, and a chip for where it stands. Unlock (while wrong PINs
+// hold it), rename and revoke are under the row's "...". A revoked device stays on the list, with nothing
 // left to do to it. The back office's table (44px rows, 13px cells), with no
 // icon beside a name: the kind is said in words under it (Phase 19 Task 18b2).
 
@@ -14,7 +14,7 @@ import { useOnMirror } from "../../../shared/use-mirror";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
 import { RowMenu } from "../RowMenu";
-import { dateText, deviceActions, heardText, kindText, lastSeenText, revokedText, stateOf, type DeviceAction } from "./devices-logic";
+import { dateText, deviceActions, deviceLockNote, heardText, kindText, lastSeenText, revokedText, stateOf, type DeviceAction } from "./devices-logic";
 
 interface DeviceTableProps {
   /** In the order shown: in service, then revoked. */
@@ -22,6 +22,8 @@ interface DeviceTableProps {
   now: Date;
   onRename: (device: DeviceRecordResponse) => void;
   onRevoke: (device: DeviceRecordResponse) => void;
+  /** A device locked by wrong PINs (ADR-610). */
+  onUnlock: (device: DeviceRecordResponse) => void;
 }
 
 // The table runs to the card's edge, its first and last columns 16px in, as DataTable's do.
@@ -37,9 +39,9 @@ const narrow = "@min-[44rem]:hidden";
 // On a narrow card a chip's column and the "..." take what they need and the name the rest.
 const snug = "@max-[44rem]:w-px";
 // A Record over the actions, so one added in the logic fails the build until it has a label.
-const actionLabels: Record<DeviceAction, string> = { rename: "Rename", revoke: "Revoke" };
+const actionLabels: Record<DeviceAction, string> = { unlock: "Unlock", rename: "Rename", revoke: "Revoke" };
 
-export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTableProps) {
+export function DeviceTable({ devices, now, onRename, onRevoke, onUnlock }: DeviceTableProps) {
   const { timezone } = useVenueClock();
   // From away a device can be unpaired, a lost phone say, and not renamed (ADR-308).
   const away = useAway();
@@ -70,7 +72,9 @@ export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTablePro
           <tbody>
             {devices.map((d, row) => {
               const revoked = d.revoked_at !== undefined;
-              const actions = deviceActions(d, away, mirror);
+              const actions = deviceActions(d, away, now, mirror);
+              const lock = deviceLockNote(d, now);
+              const run = { unlock: onUnlock, rename: onRename, revoke: onRevoke } satisfies Record<DeviceAction, (device: DeviceRecordResponse) => void>;
               return (
                 <tr key={d.id} className={rowClass}>
                   <td className={cx(cellClass, edge, "leading-tight @max-[44rem]:wrap-anywhere")}>
@@ -95,6 +99,8 @@ export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTablePro
                   <td className={cx(cellClass, edge, wide, "text-fg-2")}>{lastSeenText(d, now, timezone)}</td>
                   <td className={cx(cellClass, edge)}>
                     <StatusChip status={{ kind: "device", status: stateOf(d, now) }} />
+                    {/* Why it is locked and for how long, under the chip, as a person's is on Staff (ADR-610). */}
+                    {lock && <span className="mt-1 block text-fg-muted">{lock}</span>}
                   </td>
                   {/* Every row is 44px at least (rowClass), with its menu or without. */}
                   <td className={cx(cellClass, edge)}>
@@ -104,7 +110,7 @@ export function DeviceTable({ devices, now, onRename, onRevoke }: DeviceTablePro
                           name={d.name}
                           disabled={false}
                           up={row >= 3 && row >= devices.length - 2}
-                          actions={actions.map((action) => ({ label: actionLabels[action], run: () => (action === "rename" ? onRename(d) : onRevoke(d)) }))}
+                          actions={actions.map((action) => ({ label: actionLabels[action], run: () => run[action](d) }))}
                         />
                       </span>
                     )}

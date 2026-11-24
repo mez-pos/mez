@@ -4,6 +4,7 @@
 import { useState } from "react";
 import type { DeviceKind, DeviceRecordResponse, PairingCodeResponse, PairingPlaceResponse } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
+import { useClock } from "../../../shared/use-clock";
 import { useVenueClock } from "../../../shared/use-venue";
 import { Choice, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
@@ -12,6 +13,7 @@ import {
   PAIRABLE,
   actionProblemOf,
   appOffer,
+  deviceUnlockWords,
   nameProblem,
   pairProblemOf,
   pairingPlaces,
@@ -357,6 +359,53 @@ export function RevokeModal({ device, onRevoke, onClose }: RevokeModalProps) {
       }
     >
       <p className="text-base">{words.body}</p>
+      {error && (
+        <p role="alert" className="mt-3 text-base text-danger">
+          {error}
+        </p>
+      )}
+    </Modal>
+  );
+}
+
+interface UnlockModalProps {
+  device: DeviceRecordResponse;
+  onUnlock: () => Promise<void>;
+  onClose: () => void;
+}
+
+/** Clearing the lock wrong PINs set on a device (ADR-610): what it does, said first. */
+export function UnlockModal({ device, onUnlock, onClose }: UnlockModalProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // The minutes left count down while the confirm is open.
+  const now = new Date(useClock(30_000));
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await onUnlock();
+      onClose();
+    } catch (err) {
+      setError(actionProblemOf(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Unlock ${device.name}?`}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" disabled={busy} onClick={() => void confirm()}>
+            {busy ? "Unlocking" : "Unlock"}
+          </Button>
+        </>
+      }
+    >
+      <p className="text-base">{deviceUnlockWords(device, now)}</p>
       {error && (
         <p role="alert" className="mt-3 text-base text-danger">
           {error}

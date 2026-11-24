@@ -229,6 +229,16 @@
     browser's clock, as every "ago" on the back office is, so a laptop
     minutes fast hides a lock that holds (`mez unlock` still clears it);
     the till's own refusal says "locked for a few minutes", not how many.
+    EO-8 is mended (Task 30c, ADR-610): Devices shows a device locked by
+    twenty wrong PINs, with its minutes left, and Unlock clears it at the
+    venue; `mez unlock -device` at the machine, and `mez unlock` alone
+    lists what is locked. **Left**: any paired till can still lock a
+    named person, the owner included, on every device by five wrong PINs
+    (by design, ADR-260; Unlock and `mez unlock` clear it); the device's
+    Unlock is not offered from away, by design, as a person's is not;
+    whether it shows is judged by the browser's clock, as on Staff
+    (Devices does read the list again on its own, so a new lock shows
+    within its refresh).
     EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with

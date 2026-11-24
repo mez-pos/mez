@@ -8,6 +8,9 @@ import {
   actionProblemOf,
   appOffer,
   deviceActions,
+  deviceLockMinutes,
+  deviceLockNote,
+  deviceUnlockWords,
   kindText,
   revokeWords,
   revokedToast,
@@ -178,6 +181,43 @@ describe("the line under the title", () => {
   });
 });
 
+describe("a device locked by wrong PINs (EO-8, ADR-610)", () => {
+  const until = (ms: number) => new Date(now.getTime() + ms).toISOString();
+  const locked = device({ name: "Till 2", locked_until: until(12 * MIN) });
+
+  it("counts the minutes left, rounded up, and none once it has passed", () => {
+    expect(deviceLockMinutes(device(), now)).toBe(0);
+    expect(deviceLockMinutes(locked, now)).toBe(12);
+    expect(deviceLockMinutes(device({ locked_until: until(20_000) }), now)).toBe(1);
+    expect(deviceLockMinutes(device({ locked_until: until(-MIN) }), now)).toBe(0);
+  });
+  it("is Locked in its chip while it lasts, after a revoke", () => {
+    expect(stateOf(locked, now)).toBe("locked");
+    expect(stateOf(device({ locked_until: until(-MIN) }), now)).toBe("in_service");
+    expect(stateOf({ ...locked, revoked_at: ago(HOUR) }, now)).toBe("revoked");
+  });
+  it("says why and how long is left, under the chip", () => {
+    expect(deviceLockNote(locked, now)).toBe("Too many wrong PINs, 12 min left");
+    expect(deviceLockNote(device(), now)).toBeNull();
+  });
+  it("is still in service in the summary, and counted as locked", () => {
+    expect(devicesSummary([device(), locked], now)).toBe("2 in service, 1 locked");
+  });
+  it("offers Unlock first while it lasts, and never from away or on a mirror", () => {
+    expect(deviceActions(locked, false, now)).toEqual(["unlock", "rename", "revoke"]);
+    expect(deviceActions({ ...locked, this: true }, false, now)).toEqual(["unlock", "rename"]);
+    expect(deviceActions(locked, true, now)).toEqual(["revoke"]);
+    expect(deviceActions(locked, false, now, true)).toEqual([]);
+    expect(deviceActions(device({ locked_until: until(-MIN) }), false, now)).toEqual(["rename", "revoke"]);
+  });
+  it("says in the confirm what Unlock does, and when it has run out", () => {
+    expect(deviceUnlockWords(locked, now)).toBe(
+      "PINs were typed wrong on it too many times, so nobody can sign in on it for another 12 min. Unlocked, anyone can sign in on it now. If it was not your staff typing, someone was guessing: see who is at it.",
+    );
+    expect(deviceUnlockWords(device({ locked_until: until(-MIN) }), now)).toBe("Its lock has run out: anyone can sign in on it now.");
+  });
+});
+
 describe("the device mez Cloud signs the owner in on (ADR-323)", () => {
   const cloud = device({ id: "dev_CLOUD001", name: "mez Cloud", kind: "back_office", cloud: true });
 
@@ -188,25 +228,25 @@ describe("the device mez Cloud signs the owner in on (ADR-323)", () => {
   });
 
   it("can be revoked and not renamed", () => {
-    expect(deviceActions(cloud, false)).toEqual(["revoke"]);
-    expect(deviceActions(cloud, true)).toEqual(["revoke"]);
+    expect(deviceActions(cloud, false, now)).toEqual(["revoke"]);
+    expect(deviceActions(cloud, true, now)).toEqual(["revoke"]);
     // Opened from mez Cloud, it is the device in use: nothing is offered.
-    expect(deviceActions({ ...cloud, this: true }, true)).toEqual([]);
-    expect(deviceActions({ ...cloud, revoked_at: ago(HOUR) }, false)).toEqual([]);
+    expect(deviceActions({ ...cloud, this: true }, true, now)).toEqual([]);
+    expect(deviceActions({ ...cloud, revoked_at: ago(HOUR) }, false, now)).toEqual([]);
   });
 
   it("offers nothing on a mirror, which changes nothing", () => {
-    expect(deviceActions(cloud, true, true)).toEqual([]);
-    expect(deviceActions(device(), true, true)).toEqual([]);
-    expect(deviceActions(device(), false, true)).toEqual([]);
+    expect(deviceActions(cloud, true, now, true)).toEqual([]);
+    expect(deviceActions(device(), true, now, true)).toEqual([]);
+    expect(deviceActions(device(), false, now, true)).toEqual([]);
   });
 
   it("leaves every other device's menu as it was", () => {
-    expect(deviceActions(device(), false)).toEqual(["rename", "revoke"]);
-    expect(deviceActions(device(), true)).toEqual(["revoke"]);
-    expect(deviceActions(device({ this: true }), false)).toEqual(["rename"]);
-    expect(deviceActions(device({ this: true }), true)).toEqual([]);
-    expect(deviceActions(device({ revoked_at: ago(HOUR) }), false)).toEqual([]);
+    expect(deviceActions(device(), false, now)).toEqual(["rename", "revoke"]);
+    expect(deviceActions(device(), true, now)).toEqual(["revoke"]);
+    expect(deviceActions(device({ this: true }), false, now)).toEqual(["rename"]);
+    expect(deviceActions(device({ this: true }), true, now)).toEqual([]);
+    expect(deviceActions(device({ revoked_at: ago(HOUR) }), false, now)).toEqual([]);
   });
 
   it("says what revoking it shuts, and what it does not", () => {

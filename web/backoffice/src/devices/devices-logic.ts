@@ -71,19 +71,44 @@ export function listed(devices: readonly DeviceRecordResponse[]): DeviceRecordRe
   return [...inService, ...revoked];
 }
 
-/** Where a device stands, for its chip: revoked, quiet for a day, or in service. */
-export function stateOf(d: Pick<DeviceRecordResponse, "last_seen_at" | "revoked_at">, now: Date): DeviceState {
+const MINUTE_MS = 60 * 1000;
+
+/** Whole minutes left of the lock twenty wrong PINs on it set, rounded up; 0 when there is none, or it has passed (ADR-610). */
+export function deviceLockMinutes(d: Pick<DeviceRecordResponse, "locked_until">, now: Date): number {
+  if (!d.locked_until) return 0;
+  const ms = Date.parse(d.locked_until) - now.getTime();
+  return ms > 0 ? Math.ceil(ms / MINUTE_MS) : 0;
+}
+
+/** Under a locked device's chip: why, and how long is left. Null for one not locked. */
+export function deviceLockNote(d: Pick<DeviceRecordResponse, "locked_until">, now: Date): string | null {
+  const left = deviceLockMinutes(d, now);
+  return left > 0 ? `Too many wrong PINs, ${left} min left` : null;
+}
+
+/** What Unlock does, in its confirm, or that the lock has run out while it was open. */
+export function deviceUnlockWords(d: Pick<DeviceRecordResponse, "locked_until">, now: Date): string {
+  const left = deviceLockMinutes(d, now);
+  if (left === 0) return "Its lock has run out: anyone can sign in on it now.";
+  return `PINs were typed wrong on it too many times, so nobody can sign in on it for another ${left} min. Unlocked, anyone can sign in on it now. If it was not your staff typing, someone was guessing: see who is at it.`;
+}
+
+/** Where a device stands, for its chip: revoked, locked by wrong PINs, quiet for a day, or in service. */
+export function stateOf(d: Pick<DeviceRecordResponse, "last_seen_at" | "revoked_at" | "locked_until">, now: Date): DeviceState {
   if (d.revoked_at) return "revoked";
+  if (deviceLockMinutes(d, now) > 0) return "locked";
   return isStale(d, now) ? "quiet" : "in_service";
 }
 
-/** The line under the title: "4 in service", with how many are quiet and how many revoked when any are. */
-export function devicesSummary(devices: readonly Pick<DeviceRecordResponse, "last_seen_at" | "revoked_at">[], now: Date): string {
+/** The line under the title: "4 in service", with how many are locked, quiet and revoked when any are. */
+export function devicesSummary(devices: readonly Pick<DeviceRecordResponse, "last_seen_at" | "revoked_at" | "locked_until">[], now: Date): string {
   const count = (state: DeviceState) => devices.filter((d) => stateOf(d, now) === state).length;
   const quiet = count("quiet");
+  const locked = count("locked");
   const revoked = count("revoked");
   return [
-    `${count("in_service") + quiet} in service`,
+    `${count("in_service") + quiet + locked} in service`,
+    ...(locked > 0 ? [`${locked} locked`] : []),
     ...(quiet > 0 ? [`${quiet} quiet for a day or more`] : []),
     ...(revoked > 0 ? [`${revoked} revoked`] : []),
   ].join(", ");
@@ -182,17 +207,28 @@ export function kindText(d: Pick<DeviceRecordResponse, "kind" | "cloud">): strin
 }
 
 /** What a row's menu can offer, in the order shown. */
-export type DeviceAction = "rename" | "revoke";
+export type DeviceAction = "unlock" | "rename" | "revoke";
 
 /**
- * A row's menu: none for a revoked device. No Revoke on the device in use;
- * no Rename from away (ADR-308), and none for mez Cloud's, which is known
- * by its name on this screen and in the guide. None at all on a mirror, which
- * changes nothing (ADR-330).
+ * A row's menu: none for a revoked device. Unlock first while wrong PINs
+ * hold it locked (ADR-610), and never from away: a guesser outside the room
+ * is what the lock is against, and the server refuses it there. No Revoke
+ * on the device in use; no Rename from away (ADR-308), and none for mez
+ * Cloud's, which is known by its name on this screen and in the guide.
+ * None at all on a mirror, which changes nothing (ADR-330).
  */
-export function deviceActions(d: Pick<DeviceRecordResponse, "revoked_at" | "this" | "cloud">, away: boolean, mirror = false): DeviceAction[] {
+export function deviceActions(
+  d: Pick<DeviceRecordResponse, "revoked_at" | "this" | "cloud" | "locked_until">,
+  away: boolean,
+  now: Date,
+  mirror = false,
+): DeviceAction[] {
   if (d.revoked_at || mirror) return [];
-  return [...(away || d.cloud ? [] : (["rename"] as const)), ...(d.this ? [] : (["revoke"] as const))];
+  return [
+    ...(!away && deviceLockMinutes(d, now) > 0 ? (["unlock"] as const) : []),
+    ...(away || d.cloud ? [] : (["rename"] as const)),
+    ...(d.this ? [] : (["revoke"] as const)),
+  ];
 }
 
 /** What revoking a device does, said before it is done, and the word on the button. */

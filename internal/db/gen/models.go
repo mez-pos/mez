@@ -58,17 +58,18 @@ type CreditNote struct {
 }
 
 type Device struct {
-	ID         int64
-	PublicID   string
-	VenueID    int64
-	Name       string
-	Kind       string
-	TokenHash  string
-	PairedAt   sql.NullTime
-	LastSeenAt sql.NullTime
-	RevokedAt  sql.NullTime
-	CreatedAt  time.Time
-	Cloud      bool
+	ID            int64
+	PublicID      string
+	VenueID       int64
+	Name          string
+	Kind          string
+	TokenHash     string
+	PairedAt      sql.NullTime
+	LastSeenAt    sql.NullTime
+	RevokedAt     sql.NullTime
+	CreatedAt     time.Time
+	Cloud         bool
+	LockClearedAt sql.NullTime
 }
 
 type DrawerCount struct {

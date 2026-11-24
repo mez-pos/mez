@@ -486,6 +486,9 @@ func (workingDevices) Rename(context.Context, int64, string, string, int64) erro
 func (workingDevices) RevokeByPublicID(context.Context, int64, string, int64, int64) error {
 	return errors.New("not used")
 }
+func (workingDevices) ClearLockByPublicID(context.Context, int64, string, int64) error {
+	return errors.New("not used")
+}
 
 func TestStaffFailuresThatAreNotTheClientsFault(t *testing.T) {
 	h := newTestServer(t, testConfig(), WithDevices(workingDevices{}), WithStaff(brokenStaff{})).Handler()

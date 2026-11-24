@@ -2,11 +2,101 @@ package auth
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db/gen"
 )
+
+// TestADeviceLockIsReadAndCleared (EO-8): twenty wrong PINs on a till,
+// whoever's, lock the till; the roster says until when, and a clear lifts
+// it at once, the wrong PINs before it counting toward nothing.
+func TestADeviceLockIsReadAndCleared(t *testing.T) {
+	w := newStaffWorld(t)
+	ctx := context.Background()
+	p := DefaultDeviceLockout
+	left := func(deviceID int64) time.Duration {
+		t.Helper()
+		d, err := DeviceLockLeft(ctx, w.db.Queries(), deviceID, p, w.clock.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	lockedUntil := func(deviceID int64) *time.Time {
+		t.Helper()
+		roster, err := w.devs.Roster(ctx, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range roster.Devices {
+			if r.ID == deviceID {
+				return r.LockedUntil
+			}
+		}
+		t.Fatalf("device %d is not on the roster", deviceID)
+		return nil
+	}
+	guess := func(n int) {
+		t.Helper()
+		for i := range n {
+			w.clock.advance(time.Second)
+			// Names nobody has: the till's count, and no person's.
+			if _, err := w.auth.SignIn(ctx, w.till, fmt.Sprintf("stf_GUESS%03d", i), "0000"); err == nil {
+				t.Fatal("a guess signed in")
+			}
+		}
+	}
+
+	guess(p.MaxFailures)
+	firstFailure := start.Add(time.Second)
+	want := firstFailure.Add(p.Window).Sub(w.clock.now())
+	if got := left(w.till.ID); got != want {
+		t.Errorf("the till: %v left, want %v", got, want)
+	}
+	if got := lockedUntil(w.till.ID); got == nil || !got.Equal(firstFailure.Add(p.Window)) || got.Location() != time.UTC {
+		t.Errorf("the roster: the till locked until %v, want %v in UTC", got, firstFailure.Add(p.Window))
+	}
+	if got := lockedUntil(w.bar.ID); got != nil || left(w.bar.ID) != 0 {
+		t.Errorf("the bar, never guessed on: locked until %v", got)
+	}
+	var locked *LockedError
+	if _, err := w.auth.SignIn(ctx, w.till, "stf_RAVI0001", "1357"); !errors.As(err, &locked) || locked.Scope != "device" {
+		t.Fatalf("Ravi on the locked till: err = %v, want the device's lock", err)
+	}
+
+	w.clock.advance(time.Second)
+	err := w.db.WriteTx(ctx, func(q *gen.Queries) error {
+		return ClearDeviceLock(ctx, q, 1, w.till.ID, w.clock.now())
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := left(w.till.ID); got != 0 {
+		t.Errorf("after a clear: %v left, want none", got)
+	}
+	if got := lockedUntil(w.till.ID); got != nil {
+		t.Errorf("after a clear, the roster: locked until %v", got)
+	}
+	w.clock.advance(time.Second)
+	if _, err := w.auth.SignIn(ctx, w.till, "stf_RAVI0001", "1357"); err != nil {
+		t.Errorf("Ravi on the cleared till: %v", err)
+	}
+	// Nineteen more are no lock: the count starts again from the clear.
+	guess(p.MaxFailures - 1)
+	if got := left(w.till.ID); got != 0 {
+		t.Errorf("nineteen wrong PINs after a clear: %v left", got)
+	}
+	// Another venue's device is not this venue's to clear.
+	err = w.db.WriteTx(ctx, func(q *gen.Queries) error {
+		return ClearDeviceLock(ctx, q, 1, w.other.ID, w.clock.now())
+	})
+	if !errors.Is(err, ErrDeviceNotFound) {
+		t.Errorf("clearing another venue's device: err = %v, want ErrDeviceNotFound", err)
+	}
+}
 
 // TestAStaffLockIsReadAndCleared (EO-6, EB-15): the lock five wrong PINs
 // set is read from outside a sign-in as the sign-in reads it, and a clear

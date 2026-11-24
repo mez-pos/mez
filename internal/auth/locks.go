@@ -16,6 +16,11 @@ import (
 // staff.locked_at. StaffLockLeft reads the first the way a sign-in does, for
 // the screens and the command line that show it (EO-6, EB-15), and
 // ClearStaffLock lifts both, as every way of unlocking someone does.
+//
+// A device has one: its latest wrong PINs, whoever's, since it was last
+// cleared (devices.lock_cleared_at, ADR-610). A success does not reset it,
+// as one person signing in says nothing of the guesses at another's name.
+// DeviceLockLeft and ClearDeviceLock are its two.
 
 // StaffLockLeft is how long a person's timed lock at the venue has left
 // under a policy: zero when there is none. It reads and records nothing,
@@ -94,12 +99,54 @@ func strikes(ctx context.Context, q *gen.Queries, staffID int64, via string, lim
 	if err != nil {
 		return nil, fmt.Errorf("auth: reading when a lock was cleared: %w", err)
 	}
-	var after []time.Time
-	for _, at := range since {
-		if !at.After(cleared.Time) {
+	return after(since, cleared.Time), nil
+}
+
+// after is the times, newest first, that came after a clear.
+func after(times []time.Time, cleared time.Time) []time.Time {
+	var out []time.Time
+	for _, at := range times {
+		if !at.After(cleared) {
 			break
 		}
-		after = append(after, at)
+		out = append(out, at)
 	}
-	return after, nil
+	return out
+}
+
+// DeviceLockLeft is how long a device's own lock has left under a policy:
+// zero when there is none. It reads and records nothing.
+func DeviceLockLeft(ctx context.Context, q *gen.Queries, deviceID int64, p LockoutPolicy, now time.Time) (time.Duration, error) {
+	failures, err := q.RecentDeviceFailures(ctx, gen.RecentDeviceFailuresParams{DeviceID: deviceID, Limit: int64(p.MaxFailures)})
+	if err != nil {
+		return 0, fmt.Errorf("auth: reading sign-in attempts: %w", err)
+	}
+	if len(failures) < p.MaxFailures {
+		return 0, nil
+	}
+	// Read only when there may be a lock to lift, as strikes does.
+	cleared, err := q.DeviceLockCleared(ctx, deviceID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return 0, fmt.Errorf("auth: reading when a device's lock was cleared: %w", err)
+	}
+	if cleared.Valid {
+		failures = after(failures, cleared.Time)
+	}
+	return lockRemaining(failures, p, now), nil
+}
+
+// ClearDeviceLock clears a device's lock now: the wrong PINs typed on it
+// before now count toward nothing. A device of another venue is
+// ErrDeviceNotFound. Run it inside the caller's transaction.
+func ClearDeviceLock(ctx context.Context, q *gen.Queries, venueID, deviceID int64, now time.Time) error {
+	n, err := q.ClearDeviceLock(ctx, gen.ClearDeviceLockParams{
+		ClearedAt: sql.NullTime{Time: now.UTC(), Valid: true}, VenueID: venueID, ID: deviceID,
+	})
+	if err != nil {
+		return fmt.Errorf("auth: clearing a device's lock: %w", err)
+	}
+	if n != 1 {
+		return fmt.Errorf("%w: %d", ErrDeviceNotFound, deviceID)
+	}
+	return nil
 }

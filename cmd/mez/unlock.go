@@ -18,13 +18,19 @@ import (
 	"github.com/mez-pos/mez/internal/logging"
 )
 
-// ErrNotLocked is `mez unlock` asked to clear a lock that is not there.
+// ErrNotLocked is `mez unlock` asked to clear a person's lock that is not there.
 var ErrNotLocked = errors.New("that person is not locked")
+
+// ErrDeviceNotLocked is `mez unlock` asked to clear a device's lock that is
+// not there.
+var ErrDeviceNotLocked = errors.New("that device is not locked")
 
 // unlockOptions is everything `mez unlock` takes.
 type unlockOptions struct {
 	DataDir string
 	Staff   string
+	// Device is a device's id, dev_..., to clear its lock instead (ADR-610).
+	Device string
 }
 
 // runUnlock is `mez unlock`: a person's lock cleared at the machine itself.
@@ -35,8 +41,9 @@ type unlockOptions struct {
 // that way, the owner included, and if every person who could clear a lock
 // is locked there is no screen left to do it from. Being sat at the machine
 // is the trust `mez pair` relies on, so the same door is open here, and no
-// more of it: this clears one person's lock, either kind (EO-6), and
-// changes nothing else.
+// more of it: this clears one person's lock, either kind (EO-6), or one
+// device's (`-device`, EO-8), and changes nothing else. With neither it
+// lists what is locked, with the ids to clear it by (unlock_device.go).
 func runUnlock(args []string, stdout io.Writer) error {
 	opts, err := parseUnlockFlags(args, stdout)
 	if err != nil {
@@ -79,11 +86,23 @@ func runUnlock(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	done, err := unlockStaff(ctx, database, opts.Staff, now.Now())
-	if err != nil {
-		return err
+	switch {
+	case opts.Device != "":
+		done, err := unlockDevice(ctx, database, opts.Device, now.Now())
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(stdout, "  %s (%s) is unlocked: PINs can be typed on it again.\n  Cleared: %s.\n", done.Name, opts.Device, done.what())
+	case opts.Staff != "":
+		done, err := unlockStaff(ctx, database, opts.Staff, now.Now())
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(stdout, "  %s (%s) is unlocked and can sign in again.\n  Cleared: %s.\n", done.Name, opts.Staff, done.what())
+	default:
+		// Listing is the first step and not a mistake: it changes nothing.
+		return writeLocked(ctx, stdout, database, now.Now())
 	}
-	fmt.Fprintf(stdout, "  %s (%s) is unlocked and can sign in again.\n  Cleared: %s.\n", done.Name, opts.Staff, done.what())
 	return nil
 }
 
@@ -93,15 +112,16 @@ func parseUnlockFlags(args []string, out io.Writer) (unlockOptions, error) {
 	set := flag.NewFlagSet("mez unlock", flag.ContinueOnError)
 	set.SetOutput(out)
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
-	set.StringVar(&o.Staff, "staff", "", "the person's id as the back office shows it, stf_... (required)")
+	set.StringVar(&o.Staff, "staff", "", "a person's id, stf_..., to clear their lock (with neither, what is locked is listed)")
+	set.StringVar(&o.Device, "device", "", "a device's id, dev_..., to clear the lock wrong PINs set on it")
 	if err := set.Parse(args); err != nil {
 		return unlockOptions{}, err
 	}
 	if set.NArg() > 0 {
 		return unlockOptions{}, fmt.Errorf("unlock: unexpected argument %q", set.Arg(0))
 	}
-	if o.Staff == "" {
-		return unlockOptions{}, errors.New("unlock: -staff is required: the person's id, stf_..., from the People screen or the log")
+	if o.Staff != "" && o.Device != "" {
+		return unlockOptions{}, errors.New("unlock: give -staff or -device, not both: one lock at a time")
 	}
 	return o, nil
 }

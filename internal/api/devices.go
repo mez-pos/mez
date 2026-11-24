@@ -19,6 +19,7 @@ type Devices interface {
 	Roster(ctx context.Context, venueID int64) (auth.Roster, error)
 	Rename(ctx context.Context, venueID int64, publicID, name string, by int64) error
 	RevokeByPublicID(ctx context.Context, venueID int64, publicID string, actingID, by int64) error
+	ClearLockByPublicID(ctx context.Context, venueID int64, publicID string, by int64) error
 }
 
 // WithDevices turns on device authentication and the pairing endpoint.

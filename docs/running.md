@@ -114,9 +114,18 @@ shows, and says which lock it cleared:
 ./mez unlock -staff stf_A1B2C3D4
 ```
 
-It says the person is not locked only when neither lock holds. A till
-locked by twenty wrong PINs, whoever's, is the till's own lock, not a
-person's: it lifts by itself after fifteen minutes.
+It says the person is not locked only when neither lock holds.
+
+Twenty wrong PINs on one till, whoever's, lock the till itself for fifteen
+minutes: nobody signs in on it. **Devices** shows it as Locked, with the
+minutes left, and **Unlock** in its menu clears it (at the venue only, not
+from away); so does `mez unlock -device` at the machine. Run `mez unlock`
+alone to see who and what is locked now, with the ids to clear each by:
+
+```sh
+./mez unlock
+./mez unlock -device dev_A1B2C3D4
+```
 
 A forgotten PIN is reset on the **Staff** screen by someone who holds more
 than the person does: a manager resets a waiter's, an owner a manager's, and
@@ -497,7 +506,7 @@ is what they trust; each takes `-h`.
 | `mez setup` | Makes the venue, its owner and a first pairing code, once ([above](#setting-up-once)) |
 | `mez setup-link` | Prints the address of the setup wizard, with its token, while there is no venue; with one, the till's address |
 | `mez pair` | Makes a pairing code for one more device |
-| `mez unlock -staff stf_...` | Clears a person's lock after wrong PINs, the fifteen-minute one or the one that stays until cleared, and says which |
+| `mez unlock` | Lists who and what is locked by wrong PINs now, with their ids; with `-staff stf_...`, clears a person's lock (the fifteen-minute one or the one that stays until cleared) and says which; with `-device dev_...`, a device's |
 | `mez reset-pin` | Lists who works at the venue with their ids; with `-staff stf_...`, gives that person a new PIN, shown once, and clears their lock |
 | `mez table-codes` | Lists every table with the code a guest's phone scans, making any that are missing. The back office's Floor plan prints them |
 | `mez restore` | Brings a venue back from its backup into an empty data directory ([`deploy.md`](deploy.md#getting-a-venue-back)) |

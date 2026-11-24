@@ -11,6 +11,28 @@ import (
 	"time"
 )
 
+const clearDeviceLock = `-- name: ClearDeviceLock :execrows
+UPDATE devices
+SET lock_cleared_at = ?1
+WHERE venue_id = ?2 AND id = ?3
+`
+
+type ClearDeviceLockParams struct {
+	ClearedAt sql.NullTime
+	VenueID   int64
+	ID        int64
+}
+
+// A device's lock cleared now, by someone who manages devices or at the
+// machine: the wrong PINs typed on it before now count toward nothing.
+func (q *Queries) ClearDeviceLock(ctx context.Context, arg ClearDeviceLockParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, clearDeviceLock, arg.ClearedAt, arg.VenueID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const cloudDeviceForVenue = `-- name: CloudDeviceForVenue :one
 
 SELECT id, public_id, venue_id, name, kind, token_hash, paired_at, last_seen_at, revoked_at, created_at, cloud
@@ -18,11 +40,25 @@ FROM devices
 WHERE venue_id = ? AND cloud = 1 AND revoked_at IS NULL
 `
 
+type CloudDeviceForVenueRow struct {
+	ID         int64
+	PublicID   string
+	VenueID    int64
+	Name       string
+	Kind       string
+	TokenHash  string
+	PairedAt   sql.NullTime
+	LastSeenAt sql.NullTime
+	RevokedAt  sql.NullTime
+	CreatedAt  time.Time
+	Cloud      bool
+}
+
 // The cloud's device (ADR-323): what the sessions of the cloud's owner
 // belong to. It has no token, so DeviceByTokenHash never finds it.
-func (q *Queries) CloudDeviceForVenue(ctx context.Context, venueID int64) (Device, error) {
+func (q *Queries) CloudDeviceForVenue(ctx context.Context, venueID int64) (CloudDeviceForVenueRow, error) {
 	row := q.db.QueryRowContext(ctx, cloudDeviceForVenue, venueID)
-	var i Device
+	var i CloudDeviceForVenueRow
 	err := row.Scan(
 		&i.ID,
 		&i.PublicID,
@@ -134,9 +170,23 @@ FROM devices
 WHERE id = ?
 `
 
-func (q *Queries) DeviceByID(ctx context.Context, id int64) (Device, error) {
+type DeviceByIDRow struct {
+	ID         int64
+	PublicID   string
+	VenueID    int64
+	Name       string
+	Kind       string
+	TokenHash  string
+	PairedAt   sql.NullTime
+	LastSeenAt sql.NullTime
+	RevokedAt  sql.NullTime
+	CreatedAt  time.Time
+	Cloud      bool
+}
+
+func (q *Queries) DeviceByID(ctx context.Context, id int64) (DeviceByIDRow, error) {
 	row := q.db.QueryRowContext(ctx, deviceByID, id)
-	var i Device
+	var i DeviceByIDRow
 	err := row.Scan(
 		&i.ID,
 		&i.PublicID,
@@ -197,9 +247,23 @@ FROM devices
 WHERE token_hash = ? AND token_hash != ''
 `
 
-func (q *Queries) DeviceByTokenHash(ctx context.Context, tokenHash string) (Device, error) {
+type DeviceByTokenHashRow struct {
+	ID         int64
+	PublicID   string
+	VenueID    int64
+	Name       string
+	Kind       string
+	TokenHash  string
+	PairedAt   sql.NullTime
+	LastSeenAt sql.NullTime
+	RevokedAt  sql.NullTime
+	CreatedAt  time.Time
+	Cloud      bool
+}
+
+func (q *Queries) DeviceByTokenHash(ctx context.Context, tokenHash string) (DeviceByTokenHashRow, error) {
 	row := q.db.QueryRowContext(ctx, deviceByTokenHash, tokenHash)
-	var i Device
+	var i DeviceByTokenHashRow
 	err := row.Scan(
 		&i.ID,
 		&i.PublicID,
@@ -214,6 +278,52 @@ func (q *Queries) DeviceByTokenHash(ctx context.Context, tokenHash string) (Devi
 		&i.Cloud,
 	)
 	return i, err
+}
+
+const deviceForUnlock = `-- name: DeviceForUnlock :one
+SELECT id, public_id, venue_id, name, kind, revoked_at
+FROM devices
+WHERE public_id = ?
+`
+
+type DeviceForUnlockRow struct {
+	ID        int64
+	PublicID  string
+	VenueID   int64
+	Name      string
+	Kind      string
+	RevokedAt sql.NullTime
+}
+
+// A device by its id alone, for `mez unlock` at the machine, which knows no
+// venue: the id is unique across the database.
+func (q *Queries) DeviceForUnlock(ctx context.Context, publicID string) (DeviceForUnlockRow, error) {
+	row := q.db.QueryRowContext(ctx, deviceForUnlock, publicID)
+	var i DeviceForUnlockRow
+	err := row.Scan(
+		&i.ID,
+		&i.PublicID,
+		&i.VenueID,
+		&i.Name,
+		&i.Kind,
+		&i.RevokedAt,
+	)
+	return i, err
+}
+
+const deviceLockCleared = `-- name: DeviceLockCleared :one
+SELECT lock_cleared_at
+FROM devices
+WHERE id = ?
+`
+
+// When a device's lock was last cleared (ADR-610): its wrong PINs before
+// this no longer count. NULL when it never has been.
+func (q *Queries) DeviceLockCleared(ctx context.Context, id int64) (sql.NullTime, error) {
+	row := q.db.QueryRowContext(ctx, deviceLockCleared, id)
+	var lock_cleared_at sql.NullTime
+	err := row.Scan(&lock_cleared_at)
+	return lock_cleared_at, err
 }
 
 const deviceNamesForVenue = `-- name: DeviceNamesForVenue :many

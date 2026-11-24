@@ -56,6 +56,11 @@ type Record struct {
 	// Cloud is the device mez Cloud signs the owner in on (ADR-323). It has
 	// no token: revoking it is how the cloud's sign-in is shut.
 	Cloud bool
+	// LockedUntil is when the lock twenty wrong PINs on it set lifts by
+	// itself (EO-8, ADR-610): until then nobody signs in on it, and Unlock
+	// lifts it now. Nil when there is none, and for a revoked device or
+	// the cloud's, which take no PIN.
+	LockedUntil *time.Time
 }
 
 // Waiting is a pairing code made and not yet used: a device on its way. The
@@ -92,11 +97,23 @@ func (d *Devices) Roster(ctx context.Context, venueID int64) (Roster, error) {
 	if err != nil {
 		return Roster{}, fmt.Errorf("auth: listing the pairing codes of venue %d: %w", venueID, err)
 	}
+	now := d.now()
 	out := Roster{Devices: make([]Record, len(rows)), Waiting: make([]Waiting, len(open))}
 	for i, r := range rows {
 		out.Devices[i] = Record{
 			Device:   Device{ID: r.ID, PublicID: r.PublicID, VenueID: venueID, Name: r.Name, Kind: DeviceKind(r.Kind)},
 			PairedAt: r.PairedAt.Time.UTC(), LastSeenAt: timePtr(r.LastSeenAt), RevokedAt: timePtr(r.RevokedAt), Cloud: r.Cloud,
+		}
+		if r.RevokedAt.Valid || r.Cloud {
+			continue
+		}
+		left, err := DeviceLockLeft(ctx, q, r.ID, DefaultDeviceLockout, now)
+		if err != nil {
+			return Roster{}, err
+		}
+		if left > 0 {
+			until := now.Add(left).UTC()
+			out.Devices[i].LockedUntil = &until
 		}
 	}
 	for i, c := range open {
@@ -181,5 +198,24 @@ func (d *Devices) RevokeByPublicID(ctx context.Context, venueID int64, publicID 
 	if d.onRevoke != nil {
 		d.onRevoke(venueID, deviceID)
 	}
+	return nil
+}
+
+// ClearLockByPublicID clears the lock twenty wrong PINs set on a device of
+// the venue (ADR-610), by the id the API shows: the wrong PINs typed on it
+// before now count toward nothing. A device not locked is no error, and a
+// revoked one may be cleared too, to no effect.
+func (d *Devices) ClearLockByPublicID(ctx context.Context, venueID int64, publicID string, by int64) error {
+	err := d.db.WriteTx(ctx, func(q *gen.Queries) error {
+		row, err := byPublicID(ctx, q, venueID, publicID)
+		if err != nil {
+			return err
+		}
+		return ClearDeviceLock(ctx, q, venueID, row.ID, d.now())
+	})
+	if err != nil {
+		return err
+	}
+	d.log.Info("device lock cleared by staff", "venue_id", venueID, "device", publicID, "actor_id", by)
 	return nil
 }

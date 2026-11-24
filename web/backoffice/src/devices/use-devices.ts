@@ -23,6 +23,8 @@ export interface DevicesApi {
   pair: (input: NewCodeRequest) => Promise<PairingCodeResponse>;
   rename: (id: string, name: string) => Promise<void>;
   revoke: (id: string) => Promise<void>;
+  /** Clears the lock wrong PINs set on a device (ADR-610). */
+  unlock: (id: string) => Promise<void>;
 }
 
 export function useDevices(): DevicesApi {
@@ -52,5 +54,6 @@ export function useDevices(): DevicesApi {
     rename: (id, name) =>
       store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/rename`, { name } satisfies RenameDeviceRequest).then(keep),
     revoke: (id) => store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/revoke`).then(keep),
+    unlock: (id) => store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/unlock`).then(keep),
   };
 }
