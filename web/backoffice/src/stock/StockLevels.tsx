@@ -5,6 +5,10 @@
 // office's table (44px rows, 13px cells), with no box icon on each row and
 // the bar in its state's colour (Phase 19 Task 18a2).
 //
+// Under an ingredient with none left, what it is holding up on the menu
+// and whether each still sells (ADR-620); under one with some left that the
+// owner has set to sell out, that it will.
+//
 // The design's Supplier column is not drawn: suppliers and purchase orders
 // are out of v1.
 
@@ -27,6 +31,8 @@ interface StockLevelsProps {
   /** Adds an ingredient: the empty card's next step (BO-15). Left out on a mirror. */
   onAdd?: (() => void) | undefined;
   onAction: (item: StockItem, action: RowAction) => void;
+  /** What an ingredient with none left holds up, as lines ("Sold out: Brownie"); empty while the menu is read. */
+  heldUp?: (item: StockItem) => readonly string[];
   /** Stock is read and not moved: a row's menu is its history alone. */
   readOnly?: boolean;
 }
@@ -46,7 +52,9 @@ const narrow = "@min-[40rem]:hidden";
 // On a narrow card a chip's column and the "..." take what they need and the name the rest.
 const snug = "@max-[40rem]:w-px";
 
-export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = false }: StockLevelsProps) {
+const noLines = (): readonly string[] => [];
+
+export function StockLevels({ rows, allRetired, onAction, onAdd, heldUp = noLines, readOnly = false }: StockLevelsProps) {
   if (rows.length === 0) {
     return (
       <Card>
@@ -98,9 +106,11 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
             {rows.map((it, row) => {
               const level = levelOf(it);
               const percent = levelPercent(it);
+              const held = it.active ? heldUp(it) : [];
               return (
                 <tr key={it.id} className={rowClass}>
-                  <td className={cx(cellClass, edge, "leading-tight @max-[40rem]:wrap-anywhere")}>
+                  {/* A floor on a wide card, so what an ingredient holds up (ADR-620) wraps in a few lines, not seven, beside the wastage card at 1366. */}
+                  <td className={cx(cellClass, edge, "leading-tight @min-[40rem]:min-w-40 @max-[40rem]:wrap-anywhere")}>
                     <span className={cx("block font-semibold", !it.active && "text-fg-muted")}>{it.name}</span>
                     {/* The three figures a wide card gives columns; the bar waits for one, since the chip says what it does. */}
                     <span className={cx("block tabular-nums text-fg-2", narrow)}>
@@ -114,12 +124,20 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
                         </>
                       )}
                     </span>
+                    {/* What it holds up first, the switch's work; with some left, the switch alone, quiet as the close's count. */}
+                    {held.map((line) => (
+                      <span key={line} className="block text-fg-2">
+                        {line}
+                      </span>
+                    ))}
                     {it.active && it.count_at_close && <span className="block text-fg-muted">Counted at the close</span>}
+                    {it.active && it.sold_out_at_zero && held.length === 0 && <span className="block text-fg-muted">Sold out when none is left</span>}
                   </td>
-                  <td className={cx(cellClass, edge, wide, numericClass, "font-semibold", it.on_hand < 0 && "text-danger")}>
+                  {/* An amount and its unit never part: beside a long line of what an ingredient holds up, "2,000 ml" broke at 1024. */}
+                  <td className={cx(cellClass, edge, wide, numericClass, "whitespace-nowrap font-semibold", it.on_hand < 0 && "text-danger")}>
                     {formatQty(it.on_hand, it.unit)}
                   </td>
-                  <td className={cx(cellClass, edge, wide, numericClass, "text-fg-2")}>
+                  <td className={cx(cellClass, edge, wide, numericClass, "whitespace-nowrap text-fg-2")}>
                     {it.low_level === 0 ? <span className="text-fg-muted">Not set</span> : formatQty(it.low_level, it.unit)}
                   </td>
                   <td className={cx(cellClass, edge, wide, numericClass, "whitespace-nowrap text-fg-2")}>
@@ -131,7 +149,7 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, readOnly = fals
                       </>
                     )}
                   </td>
-                  <td className={cx(cellClass, edge, wide, "w-40")}>
+                  <td className={cx(cellClass, edge, wide, "w-32 2xl:w-40")}>
                     {it.active && percent !== null && (
                       <span aria-hidden="true" className="block h-2 overflow-hidden rounded-tight bg-sunken">
                         <span className={cx("block h-full", fills[level])} style={{ width: `${percent}%` }} />

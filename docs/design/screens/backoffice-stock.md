@@ -37,9 +37,9 @@ wastage card sits under the table.
 
 | Column | Shows |
 |---|---|
-| Ingredient | the name; "Counted at the close" under it when it is |
-| In stock | tabular, in its unit: "4,750 g", "12 each"; below zero in danger |
-| Low at | its level; "Not set" muted when it has none |
+| Ingredient | the name; with none left, what it holds up on the menu and whether each still sells, "Sold out: Chocolate Brownie" (only when it is set to sell out: one not set holds nothing up), "Still selling: Masala Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich" (each only when there is one, four named at most, "A, B, C and 2 more" past that; ADR-620); "Counted at the close" when it is; with some left, "Sold out when none is left" when it is set. Never narrower than 160px on a wide card |
+| In stock | tabular, in its unit: "4,750 g", "12 each"; below zero in danger; never broken from its unit |
+| Low at | its level; "Not set" muted when it has none; never broken from its unit |
 | Unit cost | what a kilogram, a litre or one of it costs: `Money` then "/ kg", "/ l" or "/ each"; "Not set" muted |
 | Stock level | a bar for how full it is, against three times its low level, in the colour of the state beside it: green Healthy, mustard Low, an empty track for Out (ADR-476) |
 | Status | a chip: **Healthy**, **Low** (at or under its level), **Out** (none left); "Retired" muted for a retired one |
@@ -71,8 +71,17 @@ On a card narrower than 40rem (640px, a phone or an upright tablet) the table is
   ("Shown as low at or under this. Empty for never."); **Cost of a litre,
   in INR** ("What you pay for it. It values a count that comes up short or
   over. Empty for not known."); **Count at close** ("Counted, blind, on the
-  terminal as each shift closes."); and on an existing one **Correct**, and
-  **Retire** or **Bring back**.
+  terminal as each shift closes."); **Sold out when none is left** ("While
+  the ledger has none, what is made with it is sold out on the tills and
+  the guest's phone, until stock is received or counted. Off, it still
+  sells, and the till says none is left.", ADR-618), and under it on an
+  existing one what it is used in, "Used in Masala Chai and Regular
+  milk." (four named at most), or "Nothing on the menu is made with it yet:
+  give a dish a recipe with it, under Recipes."; with none left, what
+  saving the change does at once, "None is left now, so saving sells them
+  out at once." or "... puts back on sale what it held up." (ADR-620);
+  nothing of the menu while it is still being read; and on an
+  existing one **Correct**, and **Retire** or **Bring back**.
 - **History:** the ingredient's movements, newest first: when, what
   (Received, Wasted: spilled, Counted 4,700 g, Sold, Corrected), the change
   with its sign, who, and the note. **Show older** loads the next page.
@@ -165,7 +174,12 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
 - `GET /api/v1/reports/wastage?from=&to=`, twice, for the week and the week
   before (`reports.view`).
 - The writes of ADR-111 and ADR-112; each reads the stock again, the moved
-  ingredient's history, and the recipes on a recipe save.
+  ingredient's history, the recipes on a recipe save, and the menu, which
+  a write can sell out or bring back (joining a read the stream began,
+  ADR-620).
+- What an ingredient is used in is the recipes' (by its id); whether each
+  dish or choice sells is the till's menu's: sold out by hand or by its
+  stock (ADR-618).
 - A sale takes stock through the recipes; a sold movement keeps its dish,
   so a dish can be costed (ADR-189).
 

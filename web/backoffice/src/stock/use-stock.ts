@@ -16,6 +16,7 @@ import type {
   StockRecorded,
 } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
+import { menuQueryKey } from "../../../shared/menu";
 
 export const stockKey = ["stock"] as const;
 export const recipesKey = ["stock-recipes"] as const;
@@ -55,12 +56,19 @@ export function useStock(): StockApi {
   });
 
   // Reads again whether the write landed or not: a refusal can mean the
-  // screen's copy is behind.
+  // screen's copy is behind. The menu too: a movement, an edit or a recipe
+  // can sell a dish out or bring it back (ADR-618), and the table says
+  // which (ADR-620). The stream says so as well, often first: its read,
+  // begun after the write, is joined rather than cancelled, and the
+  // server's ETag makes an unchanged one a 304.
   const after = async <T>(p: Promise<T>, also: readonly unknown[][] = []): Promise<T> => {
     try {
       return await p;
     } finally {
-      await Promise.all([stockKey, ...also].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all([
+        ...[stockKey, ...also].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        queryClient.invalidateQueries({ queryKey: menuQueryKey }, { cancelRefetch: false }),
+      ]);
     }
   };
 

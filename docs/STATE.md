@@ -63,32 +63,26 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 32b - The till says it**, 2026-11-24 (ADR-619, EC-8),
-the second of Task 32's four. A dish whose stock the ledger has at none
-(its own recipe's, or a default choice's) says "None left: Bread slices"
-under its name in mustard and still rings; the search's hint says it, or
-that the dish is sold out. Sold out by its stock is sold out
-(`isSoldOut`): the tile hatched, Enter refused, the open-shift notice. A
-default choice sold out makes a tap open the dialog ("Pick milk"); in the
-dialog and on the guest's sheet a choice sold out by its stock keeps its
-row, struck, the "Sold out" chip where its price was, and cannot be
-picked (`canPick`), a line being changed keeping its own
-(`choicesForLine`); the guest's cart takes out a line made with one.
-Walked in a lab from the sim's days at the venue's sizes and on phones
-at 390 and 360. Before it, **Task 32a**, the menu that knows (ADR-618),
-now in `HISTORY.md`.
+**Phase 20 Task 32c - The owner chooses**, 2026-11-24 (ADR-620, EC-8),
+the third of Task 32's four. The stock item's form has "Sold out when
+none is left", saying what it does, what the ingredient is used in, and,
+with none left, what saving it does at once. Under an ingredient with
+none left the stock table names what it holds up, "Sold out: Chocolate
+Brownie" (only for one set to sell out), "Still selling: Masala
+Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich", from the
+recipes by id and the till's menu; every stock write reads the menu
+again. Walked in a lab from the sim's days at 1920, 1366,
+1024 and on a phone. Before it, **Task 32b**, the till that says it
+(ADR-619), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 32c - The owner chooses**: the stock item's form in the
-back office gets "Sold out when none is left", saying what it does (the
-form carries `soldOutAtZero` already, with no control; a `PUT` replaces
-the whole item, ADR-618); the stock page names the dishes an item that
-has run out is holding up, and whether they still sell (the till's menu
-has `run_out` on each dish and choice). Walked at the venue's sizes in a
-lab: the sim's days leave seven items at none (`build/dev/sim/README.md`,
-"Hand walks"). Then 32d (a cash-out over the drawer asks twice,
-CASH-OVERDRAW, its `known.json` line "32d").
+**Phase 20 Task 32d - A cash-out over the drawer asks twice (EC-9)**: a
+cash-out over what the drawer should hold is refused, saying what it
+should hold, until it is sent again saying it is meant; CASH-OVERDRAW
+leaves `known.json` (its line names "32d"). The till's screen for cash
+in and out, which will ask it, is Task 45's (ET-19): this is the
+server's refusal and its words. The last of Task 32's four.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

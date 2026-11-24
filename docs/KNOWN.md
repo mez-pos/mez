@@ -325,12 +325,12 @@
     out refused at the ring and shown sold out on the guest's phone; the
     till says it since Task 32b, ADR-619, "None left: Bread slices" under a
     dish's name and on a choice, and a dish or a choice sold out by its
-    stock hatched as one sold out by hand, on the guest's sheet struck.
-    **Left** until 32c: the owner's switch is set over the API alone,
-    though an edit in the back office keeps it, and the stock page does
-    not name the dishes an item is holding up; and a venue that never
-    received stock sees every dish with a recipe named as run out, which
-    is what its ledger says); an
+    stock hatched as one sold out by hand, on the guest's sheet struck;
+    the owner sets it in the stock item's form since Task 32c, ADR-620,
+    told what it does, and the stock page names what each ingredient
+    with none left holds up and whether it still sells. **Left:** a venue
+    that never received stock sees every dish with a recipe named as run
+    out, which is what its ledger says); an
     egg mark; cash handed over and change on the receipt; service and
     packing charge; a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied

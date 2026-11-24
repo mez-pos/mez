@@ -20555,3 +20555,35 @@ Cost:
 - **A long list is cut on a tile** ("None left: Bean bags 25..." at 186px upright); the label and the dialog have every name.
 - **A tile with something run out is a line taller** where its name takes two lines, and its row with it.
 - **The guest is told the dish "is no longer available"** when only the choice is: the notice's words for a choice the menu dropped, read as "not as you chose it".
+
+## ADR-620 - The owner turns "Sold out when none is left" on in the stock form, told what it will do; the stock page names what each ingredient with none left holds up
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 32c (EC-8). Follows ADR-618 (the switch, on the server) and ADR-619 (the till says it); beside ADR-111 (the ledger) and ADR-112 (recipes).
+
+Since 32a the switch was set over the API alone, the back office's form carrying it through an edit with no control; and the stock page said an ingredient was Out without saying what that stopped.
+
+Decided:
+  1. **The switch is a box in the stock item's form**, under Count at close and drawn as it is: "Sold out when none is left", and what it does: "While the ledger has none, what is made with it is sold out on the tills and the guest's phone, until stock is received or counted. Off, it still sells, and the till says none is left."
+  2. **Under it, on an ingredient that exists, the menu it touches** (`switchLines`): "Used in Masala Chai and Regular milk." (four named), or "Nothing on the menu is made with it yet: give a dish a recipe with it, under Recipes."; and, with none left, what saving the change does at once, "None is left now, so saving sells them out at once." or "... saving puts back on sale what it held up." A box ticked and saved is not a setting for later when it acts the moment it lands. While the recipes or the menu are still being read it says nothing of the menu: "nothing is made with it" would be a guess.
+  3. **The stock table names, under an ingredient with none left, what it holds up** (`heldUpLines`): "Sold out: Chocolate Brownie" and "Still selling: Masala Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich", each only when there is one, three named (a fourth named rather than "and 1 more"), what it holds up before "Counted at the close". With some left, a quiet "Sold out when none is left" says the switch is set.
+     - **What uses it is the recipes'**, by the ingredient's id (`madeWith`): the dishes whose own recipe takes it, in the menu's order, then the choices, each once; one the menu no longer has is left out. Not the menu's `run_out` names, which two ingredients could share.
+     - **Whether each sells is the till's menu's**, as the till sees it: a dish sold out by hand or by its stock, a choice by its stock.
+     - **An ingredient not set to sell out holds nothing up**, so its row says only what still sells: a dish made with it that is sold out by hand, or by another ingredient, is not laid at its door. One set to sell out says what is sold out too.
+     - The words first, as on the till (ADR-619): no verb has to agree with a dish's name.
+  4. **Every stock write reads the menu again**, beside the stock: a movement, an edit or a recipe can sell a dish out or bring it back. The stream says so too, often first; the write's read joins one already begun (`cancelRefetch: false`) rather than cancelling it, which the walk caught as an aborted request.
+  5. **An amount and its unit never part** in In stock and Low at: beside a long line of what an ingredient holds up, "2,000 ml" broke over two lines at 1024. **The ingredient's column has a floor of 160px** on a wide card, the bar's column 128px under 1536 wide (160 from there): at 1366, beside the wastage card, bread slices' line took seven lines in a column of about 100px; 176px ran the table 3px past its card.
+
+Seen: the tests (`madeWith`: dishes then choices, each once across two groups, a retired dish left out, a choice that sells, a dish sold out by hand until its time; `listText`, one past the room named; `heldUpLines`: some left, none made, set to sell out with all sold out and with both, not set with all selling, with a dish sold out otherwise left out, and with only those, nothing; `switchLines`: an ingredient being added, the menu not yet read, made into nothing, what it is used in, on and off with none left, left on). `make check`, 4,179 web tests.
+
+Walked in a lab made from the simulation's days (seven ingredients at none), the owner in the back office: at 1920 the six out with recipes each named what they hold up ("Still selling: Masala Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich"), Banana, whose dish is retired, nothing. Brownie's form said "Used in Chocolate Brownie." and, ticked, "None is left now, so saving sells them out at once."; saved, its row read "Sold out: Chocolate Brownie" and the till's menu had the brownie sold out by its stock; unticked, "... puts back on sale what it held up.", and the row "Still selling: Chocolate Brownie". At 1366 and 1024 (after the fixes in 5) and on a phone at 390, where the lines sit under the figures and Bread slices' form said "Used in Masala Omelette, Paneer Tikka Sandwich and Chicken Club Sandwich."; no table clipped, no request aborted.
+
+A reviewer of its own found the form saying "Nothing on the menu is made with it yet" while the menu was still being read, and a row laying at an ingredient's door a dish sold out by hand; both mended (2, 3), and "and 1 more" given its name. Left as they are: the time a dish sold out by hand comes back is read when the stock, the recipes or the menu change, not on a clock; after a write the stock and the menu land apart, so a row can say the old state for the moment between; the box's name is its whole label, as Count at close's is.
+
+Rejected:
+- **The menu's `run_out` names to find what an ingredient holds up:** names, not ids; the recipes are on the page already.
+- **A column for it:** an empty cell on every ingredient with some left, and the narrow card has no room for one.
+- **A switch that takes effect at the next run-out only:** the server's rule is the ledger's state (ADR-618); the form says what it does instead.
+
+Cost:
+- **Beside the wastage card at 1366 the ingredient's column is 160px**: "Still selling: ..." for bread slices takes five lines there, one at 1920.
+- **"Saving sells them out at once"** speaks of all it is used in, which is so; a dish sold out by hand already is said among them.

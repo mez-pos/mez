@@ -1283,10 +1283,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       its own (`choicesForLine`); the guest's cart takes such a line out.
       Walked in a lab from the sim's days at 1024, 1366, 1920 and 800x1280
       upright, and phones at 390 and 360; the guest's bundle 57.8 KB.
-  - [ ] **32c - The owner chooses.** The stock item's form in the back
+  - [x] **32c - The owner chooses.** The stock item's form in the back
     office has "Sold out when none is left", saying what it does; the
     stock page names the dishes an item that has run out is holding up,
     and whether they still sell. Walked at the venue's sizes.
+      Done 2026-11-24 (ADR-620): the box in the form with what it does,
+      what the ingredient is used in, and what saving it does at once
+      with none left; "Sold out: Chocolate Brownie" and "Still selling:
+      ..." under an ingredient with none left, from the recipes by id and
+      the till's menu; every stock write reads the menu again, joining
+      the stream's read. Walked in a lab from the sim's days at 1920,
+      1366, 1024 and on a phone at 390; the brownie turned on and off from
+      its form, and the till's menu following.
   - [ ] **32d - A cash-out over the drawer asks twice (EC-9).** A cash-out
     over what the drawer should hold is refused, saying what it should
     hold, until it is sent again saying it is meant; CASH-OVERDRAW leaves

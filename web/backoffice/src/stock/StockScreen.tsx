@@ -8,7 +8,7 @@
 // inventory. Recipes are a view of their own here (rebuild.md, rule 4).
 
 import { ClipboardListIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { StockItem, StockRecorded } from "../../../shared/api-types";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { formatDelta, formatQty } from "../../../shared/stock-qty";
@@ -18,6 +18,7 @@ import { useMenu } from "../../../shared/use-menu";
 import { useOnMirror } from "../../../shared/use-mirror";
 import { CheckField } from "../FormFields";
 import { usePermissions } from "../shell/BackOfficeShell";
+import { heldUpLines, madeWith, type MadeWith } from "./held-up-logic";
 import { HistoryModal } from "./HistoryModal";
 import { ItemsImportModal } from "./ItemsImportModal";
 import { retiredCount, summary, summaryText, tableRows } from "./levels-logic";
@@ -59,6 +60,13 @@ export function StockScreen() {
   const [importing, setImporting] = useState(false);
   const items = api.items.data?.items;
   const hasActive = items?.some((it) => it.active) ?? false;
+  // What the menu makes with each ingredient, and whether each sells (ADR-620): null until both are read.
+  const recipes = api.recipes.data;
+  const made = useMemo(() => {
+    if (!items || !recipes || !menu.data) return null;
+    const now = new Date();
+    return new Map(items.map((it) => [it.id, madeWith(it.id, recipes, menu.data, now)] as const));
+  }, [items, recipes, menu.data]);
   // The week's wastage is a report: without reports.view the card is not drawn.
   const canReport = held.includes("reports.view");
 
@@ -110,6 +118,7 @@ export function StockScreen() {
               rows={tableRows(items, showRetired)}
               allRetired={items.length > 0 && !hasActive}
               readOnly={mirror}
+              heldUp={(it) => heldUpLines(it, made?.get(it.id) ?? [])}
               onAdd={() => setOpen({ kind: "add" })}
               onAction={(item, action) => setOpen(action.kind === "move" ? { kind: "move", item, move: action.move } : { kind: action.kind, item })}
             />
@@ -136,7 +145,15 @@ export function StockScreen() {
       {importing && view === "levels" && <ItemsImportModal api={api} onClose={() => setImporting(false)} />}
       {importing && view === "recipes" && <RecipesImportModal api={api} onClose={() => setImporting(false)} />}
       {open && api.items.data && (
-        <Opened open={open} items={api.items.data.items} currency={api.items.data.currency} api={api} onOpen={setOpen} onClose={() => setOpen(null)} />
+        <Opened
+          open={open}
+          items={api.items.data.items}
+          currency={api.items.data.currency}
+          made={made}
+          api={api}
+          onOpen={setOpen}
+          onClose={() => setOpen(null)}
+        />
       )}
     </div>
   );
@@ -147,12 +164,14 @@ interface OpenedProps {
   items: readonly StockItem[];
   /** The venue currency, which stock is costed in. */
   currency: string;
+  /** What the menu makes with each ingredient, by its id (ADR-620); null while the menu or the recipes are read. */
+  made: ReadonlyMap<number, readonly MadeWith[]> | null;
   api: StockApi;
   onOpen: (o: Open) => void;
   onClose: () => void;
 }
 
-function Opened({ open, items, currency, api, onOpen, onClose }: OpenedProps) {
+function Opened({ open, items, currency, made, api, onOpen, onClose }: OpenedProps) {
   const toast = useToast();
   switch (open.kind) {
     case "add":
@@ -160,6 +179,7 @@ function Opened({ open, items, currency, api, onOpen, onClose }: OpenedProps) {
         <StockItemModal
           item={null}
           currency={currency}
+          made={[]}
           onSave={async (input) => {
             await api.createItem(input);
             toast(`Added ${input.name}.`, { tone: "success" });
@@ -174,6 +194,7 @@ function Opened({ open, items, currency, api, onOpen, onClose }: OpenedProps) {
         <StockItemModal
           item={open.item}
           currency={currency}
+          made={made ? (made.get(open.item.id) ?? []) : null}
           onSave={async (input) => {
             await api.updateItem(open.item.id, input);
             toast("Saved.", { tone: "success" });

@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 32b - The till says it**, 2026-11-24 (ADR-619, EC-8),
+the second of Task 32's four. A dish whose stock the ledger has at none
+(its own recipe's, or a default choice's) says "None left: Bread slices"
+under its name in mustard and still rings; the search's hint says it, or
+that the dish is sold out. Sold out by its stock is sold out
+(`isSoldOut`): the tile hatched, Enter refused, the open-shift notice. A
+default choice sold out makes a tap open the dialog ("Pick milk"); in the
+dialog and on the guest's sheet a choice sold out by its stock keeps its
+row, struck, the "Sold out" chip where its price was, and cannot be
+picked (`canPick`), a line being changed keeping its own
+(`choicesForLine`); the guest's cart takes out a line made with one.
+Walked in a lab from the sim's days at the venue's sizes and on phones
+at 390 and 360.
+
 **Phase 20 Task 32a - The menu knows what has run out**, 2026-11-24
 (ADR-618, EC-8), the first of Task 32's four. On hand is kept beside the
 ledger (`stock_items.on_hand`, a trigger, migration 00078), so the menu
