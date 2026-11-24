@@ -128,6 +128,21 @@ type Item struct {
 	// "fc" in "2 fc", or empty for none (Phase 19 Task 8). Lowercase, and no
 	// other item on the menu has it.
 	Shortcode string
+	// RunOut is the stock the dish's own recipe uses that has none left
+	// (ADR-618), by name, in name order; nil when none has. The dish still
+	// sells, unless it is SoldOutByStock.
+	RunOut []string
+	// SoldOutByStock is a dish that cannot be rung up until its stock is
+	// back (ADR-618): one it runs out of is set to sell it out, or a group
+	// it needs has fewer choices left on sale than must be picked. Unlike
+	// SoldOutUntil it ends when the ledger says so, not at a time.
+	SoldOutByStock bool
+}
+
+// SoldOut reports whether the dish cannot be rung up at now: sold out by
+// hand until a time still to come (ADR-109), or by its stock (ADR-618).
+func (it Item) SoldOut(now time.Time) bool {
+	return it.SoldOutByStock || (it.SoldOutUntil != nil && now.Before(*it.SoldOutUntil))
 }
 
 // ModifierGroup is a set of choices with bounds on how many to pick.
@@ -148,4 +163,10 @@ type Modifier struct {
 	Price     money.Amount
 	IsDefault bool
 	Kind      order.ModifierKind
+	// RunOut and SoldOutByStock are an Item's (ADR-618), for the choice's
+	// own recipe: the stock it uses that has none left, and whether one of
+	// them is set to sell the choice out. A choice sold out by its stock
+	// cannot be picked; the dish is still sold with another.
+	RunOut         []string
+	SoldOutByStock bool
 }

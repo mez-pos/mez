@@ -16,9 +16,10 @@ import (
 // ErrVenueNotFound is a menu asked for a venue that does not exist.
 var ErrVenueNotFound = errors.New("db: venue not found")
 
-// MenuVersion is the venue's menu version, for a cheap "has it changed".
+// MenuVersion is the version of the menu the tills sell from, for a cheap
+// "has it changed": its edits and what has run out (ADR-618).
 func (d *DB) MenuVersion(ctx context.Context, venueID int64) (int64, error) {
-	v, err := d.Queries().MenuVersion(ctx, venueID)
+	v, err := d.Queries().SoldMenuVersion(ctx, venueID)
 	if err != nil {
 		return 0, fmt.Errorf("db: menu version of venue %d: %w", venueID, err)
 	}
@@ -73,7 +74,9 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 	if err != nil {
 		return menu.Menu{}, fmt.Errorf("db: venue %d: %w", venueID, err)
 	}
-	version, err := q.MenuVersion(ctx, venueID)
+	// The version of the menu as sold, edits and stock together (ADR-618):
+	// what has run out is read below, in the same snapshot.
+	version, err := q.SoldMenuVersion(ctx, venueID)
 	if err != nil {
 		return menu.Menu{}, fmt.Errorf("db: menu version of venue %d: %w", venueID, err)
 	}
@@ -85,6 +88,11 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 	if err != nil {
 		return menu.Menu{}, err
 	}
+	short, err := shortages(ctx, q, venueID)
+	if err != nil {
+		return menu.Menu{}, err
+	}
+	m = m.WithStock(short)
 	if m.TillPhotos, err = tillPhotos(ctx, q, venueID); err != nil {
 		return menu.Menu{}, err
 	}
@@ -95,6 +103,28 @@ func readMenu(ctx context.Context, q *gen.Queries, venueID int64) (menu.Menu, er
 		return menu.Menu{}, err
 	}
 	return m, nil
+}
+
+// shortages is what has run out, by the dish and the choice whose own
+// recipe uses it (ADR-618): two reads of the recipes against the on hand
+// the ledger's trigger keeps, so the menu read on every ring sums nothing.
+func shortages(ctx context.Context, q *gen.Queries, venueID int64) (menu.Shortages, error) {
+	items, err := q.RunOutForItems(ctx, venueID)
+	if err != nil {
+		return menu.Shortages{}, fmt.Errorf("db: what the dishes of venue %d have run out of: %w", venueID, err)
+	}
+	mods, err := q.RunOutForModifiers(ctx, venueID)
+	if err != nil {
+		return menu.Shortages{}, fmt.Errorf("db: what the choices of venue %d have run out of: %w", venueID, err)
+	}
+	out := menu.Shortages{Items: map[int64][]menu.RunOut{}, Modifiers: map[int64][]menu.RunOut{}}
+	for _, r := range items {
+		out.Items[r.ItemID] = append(out.Items[r.ItemID], menu.RunOut{Name: r.Name, SellsOut: r.SoldOutAtZero})
+	}
+	for _, r := range mods {
+		out.Modifiers[r.ModifierID] = append(out.Modifiers[r.ModifierID], menu.RunOut{Name: r.Name, SellsOut: r.SoldOutAtZero})
+	}
+	return out, nil
 }
 
 // tillAfterPayment reads what the till does after a payment (Phase 19 Task

@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 31e - The test page's words and one way of writing the
+time**, 2026-11-24 (ADR-617, ES-3, ES-4), the last of Task 31's five,
+so **Task 31 is done** (ADR-613 to ADR-617). Every screen and the
+command line write a clock time on the twelve-hour clock in the venue's
+zone (ADR-385's rule, through `venue-clock.ts`, with `clockHour` and
+`venueWhen`): the till's orders, bills, reprint sheet and history, the
+mirror's pill, the wizard's code expiry and backups, Sales' hours,
+`mez setup` and `mez pair`. Paper keeps the 24-hour clock, and the
+till's invoice slip, a picture of paper, says what the receipt prints.
+The test page from a browser says the drawer is left shut and when it
+opens (`escpos.TestDrawer`); its barcode is `INV/26-27/000001`. Walked
+in a lab and a terminal.
+
 **Phase 20 Task 31d - An unusable data directory said plainly**,
 2026-11-24 (ADR-616, ES-8), the fourth of Task 31's five. One check,
 `dataDirProblem` (`cmd/mez/datadir.go`), before the lock or the

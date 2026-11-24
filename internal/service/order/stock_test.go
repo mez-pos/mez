@@ -84,7 +84,7 @@ func newPantry(t *testing.T) pantry {
 	}
 	k.m = Meta{VenueID: 1, ActorID: k.staffID, DeviceID: 3}
 
-	st, err := svcstock.New(d, nil)
+	st, err := svcstock.New(d, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

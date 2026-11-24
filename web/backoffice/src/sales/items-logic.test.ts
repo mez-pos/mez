@@ -177,6 +177,8 @@ describe("stockHealth", () => {
     count_at_close: false,
     low,
     cost: inr(0),
+    sold_out_at_zero: false,
+    none_left: active && on_hand <= 0,
   });
 
   it("counts what is healthy, low and out among the active items", () => {

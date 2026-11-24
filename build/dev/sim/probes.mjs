@@ -2,7 +2,8 @@
 // an exact half rupee, one order from many hands at once (24 lines and 8
 // payments at the same instant, two closes), a bill of 120 lines, a bill that
 // comes to nothing, credit notes on bills rounded in cash (EC-1, ADR-544),
-// and the shift counted and closed from two tills at once.
+// a dish and a choice sold out by their stock (EC-8, ADR-618), and the
+// shift counted and closed from two tills at once.
 // sim.mjs runs it on the venue after the days; alone, on a venue whose days
 // have run:
 //
@@ -11,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { state, save, Actor, INR, finding, findings, eq, assert, expectStatus, scenario, override, setClock, sleep, ROOT, options } from "./lib.mjs";
-import { Till, Kitchen, audit, item, M } from "./pos.mjs";
+import { Till, Kitchen, audit, item, mods, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
 // A ledger that keeps nothing: the probes hold each answer to itself, not a
@@ -172,6 +173,57 @@ export async function probes() {
     note("credited in part, then the rest: " + rows.join(" | "));
     if (parts.length) finding("CN-ROUNDED", "P1", `a part credit note is refused on a bill rounded in cash (${parts.join("; ")}): its refund is not its own total (EC-1, ADR-544)`);
     if (rests.length) finding("CN-ROUNDED-FULL", "P1", `the whole of a bill rounded down in cash cannot be credited: the rest reaches past what was paid and is refused, credit_over_paid (${rests.join("; ")}); what was paid goes back by amount, and the round-off stays on the invoice until the accountant's answer (Task 2b, ADR-544)`);
+  });
+
+  await scenario("stock that has run out (EC-8)", async () => {
+    // The owner sets brownies and almond milk to sell out when none is left
+    // (ADR-618), both counted at none: the till then refuses the dish, and
+    // the choice by name while the dish sells with another, until stock
+    // comes in; the menu's version moves when it does. Both are set back
+    // after, so nothing later is held up by them.
+    const priya = await new Actor("priya", "office").signIn();
+    const stockOf = async (n) => (await priya.get("/api/v1/stock")).json.items.find((s) => s.name === n);
+    const choose = (s, on) => priya.put(`/api/v1/stock/items/${s.id}`, { name: s.name, unit: s.unit, low_level: s.low_level, count_at_close: s.count_at_close, cost: s.cost, sold_out_at_zero: on });
+    const tillMenu = async () => (await meera.get("/api/v1/menu")).json;
+    const dish = (m, n) => m.items.find((i) => i.name === n);
+    const choice = (m, n) => m.modifier_groups.flatMap((g) => g.modifiers).find((x) => x.name === n);
+    const size = { modifier_id: state.menu.groups["Size"].mods["Regular"].id };
+    const line = (o, n, choices = []) => meera.post(`/api/v1/orders/${o.id}/lines`, { item_id: item(n).id, qty: 1, course: item(n).course, modifiers: mods(choices) });
+    const brownie = await stockOf("Brownie"), almond = await stockOf("Almond milk");
+    try {
+      for (const s of [brownie, almond]) {
+        const c = await priya.post(`/api/v1/stock/items/${s.id}/movements`, { kind: "counted", qty: 0 });
+        const r = await choose(s, true);
+        if (c.status !== 201 || r.status !== 200) finding("STOCK-RUNOUT", "P2", `${s.name} counted at none (${c.status} ${c.code || ""}) and set to sell out when none is left (${r.status} ${r.code || ""} ${r.json?.error?.message || ""})`);
+      }
+      let m = await tillMenu();
+      const before = m.version, cake = dish(m, "Chocolate Brownie"), nut = choice(m, "Almond milk");
+      note(`brownies and almond milk at none, set to sell out: the till's brownie ${JSON.stringify(cake?.run_out)} sold out ${cake?.sold_out_by_stock}, its almond milk ${JSON.stringify(nut?.run_out)} sold out ${nut?.sold_out_by_stock}, menu ${before}`);
+      if (!cake?.sold_out_by_stock || !cake.run_out?.includes("Brownie") || !nut?.sold_out_by_stock) finding("STOCK-RUNOUT", "P2", `the till's menu does not say the brownie and the almond milk are sold out by their stock: ${JSON.stringify(cake)} ${JSON.stringify(nut)}`);
+      let o = await till.open();
+      let r = await line(o, "Chocolate Brownie");
+      note(`a brownie rung: ${r.status} ${r.code || ""} "${r.json?.error?.message || ""}"`);
+      if (r.status !== 409 || r.code !== "dish_unavailable") finding("STOCK-RUNOUT", "P2", `a brownie with none left, set to sell out, is not refused: ${r.status} ${r.code || ""}`);
+      r = await line(o, "Cappuccino", ["Almond milk", size]);
+      note(`a cappuccino with almond milk rung: ${r.status} ${r.code || ""} "${r.json?.error?.message || ""}"`);
+      if (r.status !== 409 || r.code !== "choices_invalid" || !(r.json?.error?.message || "").includes("Almond milk has run out")) finding("STOCK-RUNOUT", "P2", `a cappuccino with almond milk, none left and set to sell out, is not refused by its choice's name: ${r.status} ${r.code || ""} "${r.json?.error?.message || ""}"`);
+      r = await line(o, "Cappuccino", ["Regular milk", size]);
+      if (r.status !== 200) finding("STOCK-RUNOUT", "P2", `a cappuccino with regular milk is refused while only the almond milk is out: ${r.status} ${r.code || ""}`);
+      const rec = await priya.post(`/api/v1/stock/items/${brownie.id}/movements`, { kind: "received", qty: 10000 });
+      m = await tillMenu();
+      const back = dish(m, "Chocolate Brownie");
+      note(`ten brownies received (${rec.status}): the till's brownie ${JSON.stringify(back?.run_out)} sold out ${back?.sold_out_by_stock}, menu ${before} -> ${m.version}`);
+      if (rec.status !== 201 || back?.sold_out_by_stock || back?.run_out || m.version === before) finding("STOCK-RUNOUT", "P2", `ten brownies received, and the till's menu still has it sold out or its version stood: ${JSON.stringify(back)}, ${before} -> ${m.version}`);
+      r = await line(o, "Chocolate Brownie");
+      if (r.status !== 200) finding("STOCK-RUNOUT", "P2", `a brownie rung once ten came in: ${r.status} ${r.code || ""}`);
+      o = await till.get(o);
+      await till.pay(o, "cash", M(o.totals.cash_due));
+    } finally {
+      for (const s of [brownie, almond]) {
+        const r = await choose(s, false);
+        if (r.status !== 200) finding("STOCK-RUNOUT", "P2", `${s.name} could not be set back to sell on at none: ${r.status} ${r.code || ""}`);
+      }
+    }
   });
 
   await scenario("the shift, from two tills at once", async () => {

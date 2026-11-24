@@ -20466,3 +20466,60 @@ Rejected:
 - **A drawer button on the test page in the browser:** a cash sale is the test a venue runs anyway.
 - **The 18-character `{fy}` number as the sample:** a new venue writes the short one.
 Cost: a screen and the paper beside it write one time two ways, on purpose. The till's Time column wraps "16 Nov, 8:05 AM" at 1366, as it wrapped "16 Nov, 8:05 am" before. Whether a 58mm printer prints a 16-character Code 128 at two dots a module (422 dots, against a 58mm line's 384) was not seen on paper; the test page now shows it as a receipt would.
+
+## ADR-618 - What has run out is on the menu, from a total the database keeps; the owner chooses, by ingredient, whether it sells out
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 32a (EC-8). Amends ADR-111 (on hand never stored); beside ADR-109 (sold out by hand until the next trading day) and ADR-112 (recipes, and stock that goes with the close).
+
+After the simulation's three days, almond milk stood at -2,400 ml, banana at -12, bread at -12, brownie at -5. A dish whose ingredient had run out went on selling, and nothing told the till, marked the dish sold out or said it to the owner past a LOW mark on the stock page (EC-8). On hand was the sum of an item's ledger (ADR-111), read only by the back office: no screen that sells knew it.
+
+Decided:
+  1. **None left is on hand at nothing or below** (`stock.NoneLeft`), for an item in use. A retired item marks nothing.
+  2. **The menu every till and the guest's phone read names it.** Each dish and each choice whose own recipe uses a stock item with none left carries its name (`run_out`, in name order). The dish still sells:
+     - the ledger is not the shelf: a delivery not entered, a count not taken;
+     - the cashier, who can see the shelf, is the one to say.
+  3. **The owner chooses, by ingredient, whether it sells out by itself** (`sold_out_at_zero` on the stock item, off for every item until chosen). While one with it on has none left:
+     - every dish whose recipe uses it is sold out (`sold_out_by_stock`), refused at the ring as a dish sold out by hand is (409 `dish_unavailable`), and shown sold out on the guest's phone;
+     - every choice whose recipe uses it is sold out too, refused by its own name, "Almond milk has run out, so it cannot go on Cappuccino. Choose another." (409 `choices_invalid`, the code both apps already read the menu again on), while the dish sells with another choice;
+     - a dish whose required group has fewer choices left on sale than must be picked is sold out as well: no line of it could be rung.
+     - It comes back by itself when stock is received, counted or corrected above zero, not at the next trading day as a dish sold out by hand does: the ledger put it out, so the ledger brings it back.
+     - A line already on a bill keeps its dish and the choices it has (`menu.ForLine`), as a dish sold out by hand does since ADR-109: a line of almond milk can still change its size. A choice it does not have yet is held to its mark.
+  4. **On hand is kept beside the ledger**: `stock_items.on_hand`, added to by a trigger (`stock_movements_on_hand`) on every movement written, and set from the ledger by the migration that adds it (00078).
+     - The ledger stays the history, append-only as before; `on_hand` is its sum kept as it is written, as an index is kept.
+     - ADR-111 summed every movement of an item on each read. The menu is now read on every ring, and after a year of a cafe's sales that is a few hundred thousand rows a read, inside the read pool a till's every tap waits on.
+     - The stock page, a movement's "on hand after" and the closing count read the column too, so one number is shown everywhere.
+     - `StockLedgerDrift` and `dbcheck.mjs` hold it to the ledger's sum: a test after every kind of movement, the simulation after every run.
+  5. **The menu as sold has its own version** beside the menu as edited: `menu_versions.stock`, moved (`BumpStockVersion`) in the same transaction as
+     - a movement that takes an item to none left or brings it back (`stock.Turned`): one by hand, a closing count, or a close's sale, in the close's own transaction, which tells the screens once it commits;
+     - any edit to a stock item (its name, its choice, retired or brought back) or to a recipe, by hand or by import.
+     - The tills' version (`SoldMenuVersion`: the ETag, the stream's welcome and `menu_changed`) is the two added. Each only grows, so the sum moves when either does.
+     - The editor's version, which a price import checks between its preview and its apply (`MenuVersion`), is the menu's edits alone: a brownie selling out during service does not refuse the owner's new prices.
+     - The stock service tells the stream at once (`events.Notify`) after a movement or an edit that moved it, so a till reads the menu again within the second, not at the next ping.
+  6. **The guest's phone is told whether a choice can be had, not what ran out**: `sold_out_by_stock` on its choices, and no `run_out`, the names of the venue's stock being the kitchen's business.
+  7. **The back office's item form carries the owner's choice through an edit** before it has a switch for it (Task 32c), so renaming an item does not turn it off.
+
+Seen: the tests:
+- `NoneLeft` and `Turned` on either side of zero, at a thousandth, sold past the last and received short of it.
+- `WithStock`: names in order, a choice that sells out and one that is only short, a required group with every choice sold out and an optional one, the menu handed in left as it was.
+- The ring: a dish and a choice sold out by their stock refused (the choice and its dish named), one only short rung; `ForLine` letting a line keep a choice that has run out and refusing a new one; `Item.SoldOut` by hand, by stock, and both.
+- Migration 00078: the items there come through with on hand as their ledger's sum (-5 brownies, 3,750 ml of milk, 0 ice), the choice off, the menu as sold at the menu's version; a movement after added by the trigger; a non-integer on hand and a choice of 2 refused; down and the ledger whole.
+- The service: the menu read naming beans and cocoa on a latte, milk on dairy; set to sell out, dairy sold out and the latte not (its milk group is optional); milk received, dairy back; cocoa retired, nothing marked. The menu as sold moving, and the screens told, for a delivery from nothing, waste to nothing, a correction across zero each way, and not for a delivery with some left, a count that finds what the ledger says or a correction still below; moving for an item edited, a recipe edited and an item retired; the menu as edited never. A close selling the last latte's beans moving it and the one before not; the reopened bill's void putting them back moving it again; a closing count finding ice.
+- Over HTTP: the till's dosa sold out by its stock (409, "Masala dosa is sold out."), its oat refused ("Oat has run out, so it cannot go on Filter coffee. Choose another."), dairy short of milk rung; a coconut line given sambar as well, a sambar line refused coconut; the guest's phone refused oat by name, its menu with the dosa sold out and no names on its choices.
+
+`make check`, 4,114 web tests, `make sim` as known. In the simulation, after three days seven items had none left (almond milk -2,400 ml, banana, bean bags, bottled water, bread, brownie, croissants) and the till's menu named them on all eight of its dishes and choices that use them; the retired banana's dish was not on it. The probe counted brownies and almond milk at none and set both to sell out: the till refused a brownie ("Chocolate Brownie is sold out.") and a cappuccino with almond milk by name, rang one with regular milk, and, ten brownies received, rang a brownie, the menu at version 63 from 62. Both were set back after.
+
+A reviewer of its own found every writer of the ledger, a stock item and a recipe moving the menu as sold, the crossing read inside each transaction, the migration's order and the price import's version sound. Mended from it: the guest's refusal of a choice guarded against a refusal with no dish. Left as they are: a `PUT` of a stock item replaces the whole of it, as `count_at_close` always has, so a client that leaves `sold_out_at_zero` out turns it off (the generated types make it required); three tests compare the till's version with the editor's, true while their menus hold no stock.
+
+Rejected:
+- **Summing the ledger on each menu read:** a few hundred thousand rows a ring after a year.
+- **Storing only a "none left" flag:** each write would still sum the item's ledger to know it, inside the one writer's transaction a close holds.
+- **Marking the dish sold out until the next trading day, as by hand (ADR-109):** a delivery at noon would not bring it back, and a count at close would not either.
+- **Sold out at zero for every item, or for none:** a cafe that does not count its milk would stop selling coffee; one that counts its brownies wants them gone at the last. It is the owner's, item by item.
+- **Moving the menu's own version:** a sale would refuse a price import whose preview the owner had just read.
+- **A new error code for a choice that has run out:** `choices_invalid` already makes both apps read the menu again, and its words say which choice.
+
+Cost:
+- **Two numbers for one quantity.** A movement written with the trigger dropped (a hand edit of the database) leaves them apart until the migration's sum is run again; `dbcheck.mjs` says so after a simulation, and nothing says so at a venue.
+- **Every till reads the menu again** each time an ingredient runs out or comes back, and on every stock or recipe edit: a few times a day, the menu's own size each time.
+- **A venue that never received stock** but has recipes sees every dish with a recipe named as run out once 32b shows it: that is what its ledger says.
+- **Until 32b the till does not show any of it**: a refusal is its only word, and a guest's choice that has run out is refused when the order is placed rather than greyed on the sheet. Until 32c the owner's switch is set over the API alone.

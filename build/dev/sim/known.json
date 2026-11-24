@@ -3,13 +3,11 @@
   "findings": [
     { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",
       "what": "an error meant for a person carries the server's insides" },
-    { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32",
+    { "stage": "monday", "id": "CASH-OVERDRAW", "audit": "EC-9", "task": "32d",
       "what": "a cash-out far larger than the drawer holds is accepted" },
 
     { "stage": "days", "id": "TIP-WEIGHT-ZERO", "audit": "EC-15", "task": null, "why": "P3, given no task in Phase 20",
       "what": "a tip rule by role weight refuses a weight of 0, and does not say to leave the role out" },
-    { "stage": "days", "id": "STOCK-NEGATIVE", "audit": "EC-8", "task": "32",
-      "what": "stock goes below zero with no word at the till" },
 
     { "stage": "probes", "id": "CN-ROUNDED-FULL", "audit": "EC-1", "task": "2b", "says": "credit_over_paid",
       "what": "the whole of a bill rounded down in cash cannot be credited; what was paid goes back by amount" }

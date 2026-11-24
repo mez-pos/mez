@@ -508,7 +508,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		return err
 	}
 
-	stockBook, err := svcstock.New(database, venueClock)
+	stockBook, err := svcstock.New(database, venueClock, events.Notify)
 	if err != nil {
 		return err
 	}

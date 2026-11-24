@@ -33,8 +33,13 @@ var (
 	// ErrNoSuchItem is a dish the menu does not have: never there, or taken
 	// off since the phone read it.
 	ErrNoSuchItem = errors.New("the menu has no such item")
-	// ErrSoldOut is a dish that cannot be ordered until its next trading day.
+	// ErrSoldOut is a dish that cannot be ordered: sold out by hand until its
+	// next trading day (ADR-109), or by its stock until that is back
+	// (ADR-618).
 	ErrSoldOut = errors.New("the item is sold out")
+	// ErrChoiceSoldOut is a choice sold out by its stock (ADR-618): the dish
+	// can still be had with another.
+	ErrChoiceSoldOut = errors.New("the choice has run out")
 	// ErrChoices is choices that do not fit the dish: one it does not offer,
 	// one given twice, or a group left short of or over its bounds.
 	ErrChoices = errors.New("the choices do not fit the item")
@@ -46,10 +51,12 @@ var (
 )
 
 // PickError is a pick that was refused, and the dish it was for. Item is
-// empty when the menu has no such dish.
+// empty when the menu has no such dish. Choice is the choice that refused
+// it, for a choice that has run out.
 type PickError struct {
 	ItemID int64
 	Item   string
+	Choice string
 	Err    error
 }
 
@@ -111,7 +118,7 @@ func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 	if p.Qty < 1 || p.Qty > MaxPickQty {
 		return refuse(ErrPickQty)
 	}
-	if item.SoldOutUntil != nil && now.Before(*item.SoldOutUntil) {
+	if item.SoldOut(now) {
 		return refuse(ErrSoldOut)
 	}
 
@@ -132,6 +139,9 @@ func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 		for _, mod := range group.Modifiers {
 			if !asked[mod.ID] {
 				continue
+			}
+			if mod.SoldOutByStock {
+				return order.LineAdded{}, &PickError{ItemID: item.ID, Item: item.Name, Choice: mod.Name, Err: ErrChoiceSoldOut}
 			}
 			chosen++
 			delete(asked, mod.ID)

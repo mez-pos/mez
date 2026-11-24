@@ -134,3 +134,49 @@ func TestIsLow(t *testing.T) {
 		})
 	}
 }
+
+func TestNoneLeft(t *testing.T) {
+	tests := []struct {
+		name   string
+		onHand Qty
+		want   bool
+	}{
+		{"some left", 1, false},
+		{"one whole unit", PerUnit, false},
+		{"nothing", 0, true},
+		{"a thousandth below", -1, true},
+		{"sold more than came in", -12 * PerUnit, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := NoneLeft(tt.onHand); got != tt.want {
+				t.Errorf("NoneLeft(%d) = %v", tt.onHand, got)
+			}
+		})
+	}
+}
+
+func TestTurned(t *testing.T) {
+	tests := []struct {
+		name          string
+		before, after Qty
+		want          bool
+	}{
+		{"the last one sold", PerUnit, 0, true},
+		{"sold past the last", 500, -500, true},
+		{"received from nothing", 0, 12 * PerUnit, true},
+		{"received, still short", -5 * PerUnit, -2 * PerUnit, false},
+		{"received from below to some", -5 * PerUnit, PerUnit, true},
+		{"counted back to nothing", -3 * PerUnit, 0, false},
+		{"sold, some still left", 3 * PerUnit, 2 * PerUnit, false},
+		{"sold below, already out", 0, -PerUnit, false},
+		{"no change", 0, 0, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := Turned(tt.before, tt.after); got != tt.want {
+				t.Errorf("Turned(%d, %d) = %v", tt.before, tt.after, got)
+			}
+		})
+	}
+}

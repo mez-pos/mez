@@ -47,9 +47,10 @@ func (s *Service) Recipes(ctx context.Context, venueID int64) (RecipeBook, error
 }
 
 // SetItemRecipe replaces a menu item's recipe; an empty one clears it. It
-// changes what later closes take, not what earlier sales took.
+// changes what later closes take, not what earlier sales took, and what the
+// dish has run out of on the menu as sold (ADR-618).
 func (s *Service) SetItemRecipe(ctx context.Context, venueID, itemID int64, parts []RecipePart) error {
-	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
+	return s.recipeEdit(ctx, venueID, func(q *gen.Queries) error {
 		if _, err := q.MenuItemForRecipe(ctx, gen.MenuItemForRecipeParams{VenueID: venueID, ID: itemID}); errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("%w: %d", ErrMenuItemNotFound, itemID)
 		} else if err != nil {
@@ -74,7 +75,7 @@ func (s *Service) SetItemRecipe(ctx context.Context, venueID, itemID int64, part
 
 // SetModifierRecipe replaces a modifier's recipe; an empty one clears it.
 func (s *Service) SetModifierRecipe(ctx context.Context, venueID, modifierID int64, parts []RecipePart) error {
-	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
+	return s.recipeEdit(ctx, venueID, func(q *gen.Queries) error {
 		if _, err := q.ModifierForRecipe(ctx, gen.ModifierForRecipeParams{VenueID: venueID, ID: modifierID}); errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("%w: %d", ErrModifierNotFound, modifierID)
 		} else if err != nil {
@@ -95,6 +96,22 @@ func (s *Service) SetModifierRecipe(ctx context.Context, venueID, modifierID int
 		}
 		return nil
 	})
+}
+
+// recipeEdit runs a write to the venue's recipes and moves the menu as
+// sold with it (ADR-618): which dishes and choices have run out of
+// something turns on their recipes.
+func (s *Service) recipeEdit(ctx context.Context, venueID int64, fn func(q *gen.Queries) error) error {
+	err := s.db.WriteTx(ctx, func(q *gen.Queries) error {
+		if err := fn(q); err != nil {
+			return err
+		}
+		return bumpRunOut(ctx, q, venueID)
+	})
+	if err == nil {
+		s.notify(venueID)
+	}
+	return err
 }
 
 // checkParts checks a recipe's rules, and that every stock item it names
@@ -138,7 +155,8 @@ type Sale struct {
 // the order closes, so the stock goes with the close or not at all
 // (ADR-112). It reads the recipes as they are now. Closing again with the
 // same lines writes nothing; a line voided after a reopen is put back. Each
-// movement keeps the dish its stock went into (ADR-189).
+// movement keeps the dish its stock went into (ADR-189). A close that takes
+// an item to none left, or brings one back, moves the menu as sold.
 func DeductSale(ctx context.Context, q *gen.Queries, sale Sale) error {
 	recipes, err := readRecipes(ctx, q, sale.VenueID)
 	if err != nil {
@@ -163,6 +181,16 @@ func DeductSale(ctx context.Context, q *gen.Queries, sale Sale) error {
 	if err != nil {
 		return err
 	}
+	ids := make([]int64, len(deltas))
+	change := make(map[int64]stock.Qty, len(deltas))
+	for i, d := range deltas {
+		ids[i] = d.StockItemID
+		change[d.StockItemID] += d.Delta
+	}
+	before, err := onHandOf(ctx, q, sale.VenueID, ids)
+	if err != nil {
+		return err
+	}
 	for _, d := range deltas {
 		if _, err := q.InsertStockMovement(ctx, gen.InsertStockMovementParams{
 			VenueID: sale.VenueID, StockItemID: d.StockItemID, Kind: string(stock.Sold), Delta: int64(d.Delta),
@@ -170,6 +198,12 @@ func DeductSale(ctx context.Context, q *gen.Queries, sale Sale) error {
 		}); err != nil {
 			return fmt.Errorf("stock: recording what order %d used of %d: %w", sale.OrderID, d.StockItemID, err)
 		}
+	}
+	// The close that sells the last of something, or puts a voided line's
+	// stock back, moves the menu as sold in its own transaction; the order
+	// service tells the screens once it commits (ADR-618).
+	if anyTurned(before, change) {
+		return bumpRunOut(ctx, q, sale.VenueID)
 	}
 	return nil
 }

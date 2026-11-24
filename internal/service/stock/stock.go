@@ -42,17 +42,21 @@ func (systemClock) Now() time.Time { return time.Now() }
 type Service struct {
 	db    *db.DB
 	clock Clock
+	// onChange is told of a venue whose menu as sold has moved, after the
+	// write commits: an item went to none left or came back (ADR-618).
+	onChange func(venueID int64)
 }
 
-// New returns a Service.
-func New(d *db.DB, clock Clock) (*Service, error) {
+// New returns a Service. onChange may be nil: the realtime stream then
+// finds the menu's new version at its next ping instead of at once.
+func New(d *db.DB, clock Clock, onChange func(venueID int64)) (*Service, error) {
 	if d == nil {
 		return nil, errors.New("stock: a database is required")
 	}
 	if clock == nil {
 		clock = systemClock{}
 	}
-	return &Service{db: d, clock: clock}, nil
+	return &Service{db: d, clock: clock, onChange: onChange}, nil
 }
 
 // ItemInput is a stock item as the back office sends it.
@@ -65,6 +69,9 @@ type ItemInput struct {
 	// Cost is what a kilogram, a litre or one of it costs, by its unit, in
 	// the venue's currency (ADR-124). Zero, or left out, is "not known".
 	Cost money.Amount `json:"cost"`
+	// SoldOutAtZero sells out the dishes and choices whose recipes use it
+	// while none of it is left (ADR-618). Left out, it is off.
+	SoldOutAtZero bool `json:"sold_out_at_zero"`
 }
 
 // Item is a stock item with what is on hand.
@@ -81,6 +88,11 @@ type Item struct {
 	Low bool `json:"low"`
 	// Cost is what a kilogram, a litre or one of it costs; zero is not known.
 	Cost money.Amount `json:"cost"`
+	// SoldOutAtZero: while none is left, what uses it is sold out (ADR-618).
+	SoldOutAtZero bool `json:"sold_out_at_zero"`
+	// NoneLeft is on hand at nothing or below (stock.NoneLeft), for an item
+	// in use: the dishes and choices whose recipes use it say so.
+	NoneLeft bool `json:"none_left"`
 }
 
 // Currency is the currency the venue's stock is costed in: its own.
@@ -132,7 +144,8 @@ func (s *Service) Items(ctx context.Context, venueID int64) ([]Item, error) {
 		out[i] = Item{
 			ID: r.ID, Name: r.Name, Unit: stock.Unit(r.Unit), LowLevel: level, Active: r.Active,
 			OnHand: onHand, Low: r.Active && stock.IsLow(onHand, level), CountAtClose: r.CountAtClose,
-			Cost: money.Amount{Minor: r.Cost, Currency: currency},
+			Cost: money.Amount{Minor: r.Cost, Currency: currency}, SoldOutAtZero: r.SoldOutAtZero,
+			NoneLeft: r.Active && stock.NoneLeft(onHand),
 		}
 	}
 	return out, nil
@@ -153,24 +166,27 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 		}
 		id, err = q.CreateStockItem(ctx, gen.CreateStockItemParams{
 			VenueID: venueID, Name: d.Name, Unit: string(d.Unit), LowLevel: int64(d.LowLevel), CountAtClose: in.CountAtClose,
-			Cost: cost, CreatedAt: now, UpdatedAt: now,
+			Cost: cost, SoldOutAtZero: in.SoldOutAtZero, CreatedAt: now, UpdatedAt: now,
 		})
+		// No recipe uses it yet, so the menu as sold has not moved.
 		return err
 	})
 	return id, nameTaken(err)
 }
 
-// UpdateItem changes a stock item's name, unit, low-stock level or cost. A
+// UpdateItem changes a stock item's name, unit, low-stock level, cost or
+// whether it sells out what uses it. A
 // new cost is for movements from now on: those already written keep the
 // cost they were written at (ADR-124). The unit
 // cannot change once anything is recorded against it: 500 of it would mean
-// grams in one row and millilitres in the next.
+// grams in one row and millilitres in the next. Its name and its choice are
+// on the menu as sold while none is left (ADR-618), so that version moves.
 func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInput) error {
 	d, err := clean(in)
 	if err != nil {
 		return err
 	}
-	return nameTaken(s.db.WriteTx(ctx, func(q *gen.Queries) error {
+	err = nameTaken(s.db.WriteTx(ctx, func(q *gen.Queries) error {
 		current, err := item(ctx, q, venueID, id)
 		if err != nil {
 			return err
@@ -190,18 +206,33 @@ func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInpu
 		}
 		n, err := q.UpdateStockItem(ctx, gen.UpdateStockItemParams{
 			Name: d.Name, Unit: string(d.Unit), LowLevel: int64(d.LowLevel), CountAtClose: in.CountAtClose,
-			Cost: cost, Now: s.now(), VenueID: venueID, ID: id,
+			Cost: cost, SoldOutAtZero: in.SoldOutAtZero, Now: s.now(), VenueID: venueID, ID: id,
 		})
-		return oneRow(n, err)
+		if err := oneRow(n, err); err != nil {
+			return err
+		}
+		return bumpRunOut(ctx, q, venueID)
 	}))
+	if err == nil {
+		s.notify(venueID)
+	}
+	return err
 }
 
 // SetItemActive retires a stock item or brings it back. Its history stays.
+// A retired item marks nothing on the menu (ADR-618), so that version moves.
 func (s *Service) SetItemActive(ctx context.Context, venueID, id int64, active bool) error {
-	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
+	err := s.db.WriteTx(ctx, func(q *gen.Queries) error {
 		n, err := q.SetStockItemActive(ctx, gen.SetStockItemActiveParams{Active: active, Now: s.now(), VenueID: venueID, ID: id})
-		return oneRow(n, err)
+		if err := oneRow(n, err); err != nil {
+			return err
+		}
+		return bumpRunOut(ctx, q, venueID)
 	})
+	if err == nil {
+		s.notify(venueID)
+	}
+	return err
 }
 
 // MovementInput is a movement entered by hand: see stock.MovementDraft for
@@ -222,9 +253,12 @@ type Recorded struct {
 
 // Record writes a movement by hand for the staff member staffID. On hand is
 // read in the same transaction, so a count's delta is against the ledger as
-// it stands, and two counts at once cannot both use a stale figure.
+// it stands, and two counts at once cannot both use a stale figure. One
+// that takes the item to none left, or brings it back, moves the menu as
+// sold (ADR-618).
 func (s *Service) Record(ctx context.Context, venueID, staffID, itemID int64, in MovementInput) (Recorded, error) {
 	var out Recorded
+	turned := false
 	err := s.db.WriteTx(ctx, func(q *gen.Queries) error {
 		it, err := item(ctx, q, venueID, itemID)
 		if err != nil {
@@ -257,8 +291,14 @@ func (s *Service) Record(ctx context.Context, venueID, staffID, itemID int64, in
 			return fmt.Errorf("stock: recording a movement of %d: %w", itemID, err)
 		}
 		out = Recorded{ID: id, Delta: delta, OnHand: stock.Qty(onHand) + delta}
+		if turned = stock.Turned(stock.Qty(onHand), out.OnHand); turned {
+			return bumpRunOut(ctx, q, venueID)
+		}
 		return nil
 	})
+	if err == nil && turned {
+		s.notify(venueID)
+	}
 	return out, err
 }
 

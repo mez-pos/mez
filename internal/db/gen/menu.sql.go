@@ -357,6 +357,21 @@ func (q *Queries) BumpMenuVersion(ctx context.Context, venueID int64) (int64, er
 	return version, err
 }
 
+const bumpStockVersion = `-- name: BumpStockVersion :exec
+INSERT INTO menu_versions (venue_id, version, stock)
+VALUES (?, 1, 1)
+ON CONFLICT (venue_id) DO UPDATE
+SET stock = menu_versions.stock + 1
+`
+
+// What has run out has changed (ADR-618): an item went to none left or came
+// back, or a stock item or a recipe was edited. The menu's own version
+// stays: a price import's preview still holds.
+func (q *Queries) BumpStockVersion(ctx context.Context, venueID int64) error {
+	_, err := q.db.ExecContext(ctx, bumpStockVersion, venueID)
+	return err
+}
+
 const categoryForEdit = `-- name: CategoryForEdit :one
 
 SELECT id, active
@@ -2045,6 +2060,22 @@ func (q *Queries) SetTaxClassActive(ctx context.Context, arg SetTaxClassActivePa
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const soldMenuVersion = `-- name: SoldMenuVersion :one
+SELECT CAST(COALESCE(
+    (SELECT version + stock FROM menu_versions WHERE venue_id = ?1), 1
+) AS INTEGER) AS version
+`
+
+// The menu the tills and the guest's phone sell from (ADR-618): the menu's
+// edits and the changes to what has run out, added. Each only grows, so the
+// sum moves when either does. A venue with no row is at 1.
+func (q *Queries) SoldMenuVersion(ctx context.Context, venueID int64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, soldMenuVersion, venueID)
+	var version int64
+	err := row.Scan(&version)
+	return version, err
 }
 
 const stationForEdit = `-- name: StationForEdit :one

@@ -73,6 +73,11 @@ type Querier interface {
 	BumpMenuVersion(ctx context.Context, venueID int64) (int64, error)
 	// Moves the venue's print version on, in the transaction that changed a job.
 	BumpPrintVersion(ctx context.Context, venueID int64) error
+	//
+	// What has run out has changed (ADR-618): an item went to none left or came
+	// back, or a stock item or a recipe was edited. The menu's own version
+	// stays: a price import's preview still holds.
+	BumpStockVersion(ctx context.Context, venueID int64) error
 	// A person's cancel: a job that has not printed, waiting, failing or given
 	// up on, is let go, with who let it go (ADR-508). It can still be retried
 	// while it is listed.
@@ -199,8 +204,9 @@ type Querier interface {
 	CreateStaffSession(ctx context.Context, arg CreateStaffSessionParams) (int64, error)
 	CreateStation(ctx context.Context, arg CreateStationParams) (int64, error)
 	// Stock (phase 10, Task 3a, ADR-111). Every query is scoped by venue_id: an
-	// id from another venue matches nothing. On hand is always the sum of the
-	// ledger, never a stored number.
+	// id from another venue matches nothing. On hand is the sum of the ledger,
+	// kept in stock_items.on_hand by a trigger as each movement is written
+	// (ADR-618), and read from there.
 	CreateStockItem(ctx context.Context, arg CreateStockItemParams) (int64, error)
 	CreateTable(ctx context.Context, arg CreateTableParams) (int64, error)
 	CreateTableCode(ctx context.Context, arg CreateTableCodeParams) error
@@ -658,6 +664,14 @@ type Querier interface {
 	RoleByID(ctx context.Context, id int64) (Role, error)
 	RoleForEdit(ctx context.Context, arg RoleForEditParams) (RoleForEditRow, error)
 	RolesForVenue(ctx context.Context, venueID int64) ([]Role, error)
+	//
+	// The stock each dish's own recipe uses that has none left (ADR-618), and
+	// whether the owner set it to sell the dish out. A retired item marks
+	// nothing.
+	RunOutForItems(ctx context.Context, venueID int64) ([]RunOutForItemsRow, error)
+	//
+	// The same for each choice's recipe.
+	RunOutForModifiers(ctx context.Context, venueID int64) ([]RunOutForModifiersRow, error)
 	SaveIdempotencyKey(ctx context.Context, arg SaveIdempotencyKeyParams) error
 	SaveOrderSnapshot(ctx context.Context, arg SaveOrderSnapshotParams) error
 	SchemaReleaseAt(ctx context.Context, version int64) (string, error)
@@ -740,6 +754,11 @@ type Querier interface {
 	// the dish it went into (0 for stock taken before the dish was kept,
 	// ADR-189), as a positive amount.
 	SoldForOrder(ctx context.Context, arg SoldForOrderParams) ([]SoldForOrderRow, error)
+	//
+	// The menu the tills and the guest's phone sell from (ADR-618): the menu's
+	// edits and the changes to what has run out, added. Each only grows, so the
+	// sum moves when either does. A venue with no row is at 1.
+	SoldMenuVersion(ctx context.Context, venueID int64) (int64, error)
 	// Assertions mez Cloud signed, spent here (ADR-323).
 	// One row changed is an assertion seen for the first time; none is one that
 	// has been spent already.
@@ -806,11 +825,17 @@ type Querier interface {
 	//
 	// Every item, retired ones too, with what the ledger says is on hand.
 	StockItemsWithOnHand(ctx context.Context, venueID int64) ([]StockItemsWithOnHandRow, error)
+	//
+	// Every item whose kept on hand is not the sum of its ledger: none, unless
+	// something wrote one without the other (ADR-618).
+	StockLedgerDrift(ctx context.Context, venueID int64) ([]StockLedgerDriftRow, error)
 	StockMovementCount(ctx context.Context, arg StockMovementCountParams) (int64, error)
 	//
 	// Newest first, a page at a time: before_id is the last id of the page
 	// before, or 0 for the first page.
 	StockMovementsForItem(ctx context.Context, arg StockMovementsForItemParams) ([]StockMovementsForItemRow, error)
+	//
+	// An item of another venue, or none, has nothing on hand.
 	StockOnHand(ctx context.Context, arg StockOnHandParams) (int64, error)
 	// A printer retired: what still waits for it goes dead at once, in plain
 	// view, where the worker would have put it at its next try. A person's

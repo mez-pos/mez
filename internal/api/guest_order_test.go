@@ -192,6 +192,20 @@ func TestGuestOrderRefusals(t *testing.T) {
 			}
 		}, func(o *orderingWorld) *httptest.ResponseRecorder { return o.place("k", 1) },
 			http.StatusConflict, CodeLineBelowZero, "The choices for Flat white take it below nothing"},
+		// The oat milk has none left and is set to sell out what uses it
+		// (ADR-618): the choice is refused, by name, and the dish is not.
+		{"a choice that has run out", func(t *testing.T, o *orderingWorld) {
+			for _, stmt := range []string{
+				`INSERT INTO stock_items (id, venue_id, name, unit, sold_out_at_zero, created_at, updated_at)
+				 VALUES (50, 1, 'Oat milk', 'ml', 1, '2026-11-24 04:00:00+00:00', '2026-11-24 04:00:00+00:00')`,
+				fmt.Sprintf(`INSERT INTO modifier_recipes (venue_id, modifier_id, stock_item_id, qty) VALUES (1, %d, 50, 200000)`, o.oat),
+			} {
+				if _, err := o.db.Writer().ExecContext(context.Background(), stmt); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}, func(o *orderingWorld) *httptest.ResponseRecorder { return o.place("k", 1) },
+			http.StatusConflict, CodeChoicesInvalid, "Oat has run out. Take Flat white out of your cart and add it again with another choice."},
 		{"a ticket on hold", func(t *testing.T, o *orderingWorld) {
 			if _, err := o.orders.Hold(context.Background(), svcorder.Meta{VenueID: 1, ActorID: 1, DeviceID: 1}, o.seat(t).OrderID); err != nil {
 				t.Fatal(err)

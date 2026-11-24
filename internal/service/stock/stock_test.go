@@ -59,7 +59,7 @@ func newFixture(t *testing.T) fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := New(d, clock{})
+	s, err := New(d, clock{}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,7 +283,7 @@ func TestItemsAreChecked(t *testing.T) {
 }
 
 func TestNewNeedsADatabase(t *testing.T) {
-	if _, err := New(nil, nil); err == nil {
+	if _, err := New(nil, nil, nil); err == nil {
 		t.Error("New with no database must fail")
 	}
 }

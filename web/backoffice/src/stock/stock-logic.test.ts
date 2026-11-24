@@ -28,6 +28,8 @@ const beans: StockItem = {
   low: false,
   count_at_close: true,
   cost: { minor: 125000, currency: "INR" },
+  sold_out_at_zero: true,
+  none_left: false,
 };
 const milk: StockItem = {
   id: 2,
@@ -39,6 +41,8 @@ const milk: StockItem = {
   low: false,
   count_at_close: false,
   cost: { minor: 0, currency: "INR" },
+  sold_out_at_zero: false,
+  none_left: true,
 };
 
 describe("toMovementInput", () => {
@@ -82,15 +86,26 @@ describe("movementText", () => {
 describe("the item form", () => {
   it("reads an item in and back out", () => {
     const form = itemFormFrom(beans);
-    expect(form).toEqual({ name: "Beans", unit: "g", low: "2000", countAtClose: true, cost: "1250.00" });
+    expect(form).toEqual({ name: "Beans", unit: "g", low: "2000", countAtClose: true, cost: "1250.00", soldOutAtZero: true });
     expect(toItemInput(form, "INR")).toEqual({
-      input: { name: "Beans", unit: "g", low_level: 2_000_000, count_at_close: true, cost: { minor: 125000, currency: "INR" } },
+      input: {
+        name: "Beans",
+        unit: "g",
+        low_level: 2_000_000,
+        count_at_close: true,
+        cost: { minor: 125000, currency: "INR" },
+        sold_out_at_zero: true,
+      },
     });
+  });
+  it("keeps the owner's sold out at zero through an edit, and a new item starts with it off", () => {
+    expect(toItemInput({ ...itemFormFrom(beans), name: "Coffee beans" }, "INR")).toMatchObject({ input: { sold_out_at_zero: true } });
+    expect(toItemInput({ ...emptyItemForm(), name: "Ice" }, "INR")).toMatchObject({ input: { sold_out_at_zero: false } });
   });
   it("treats an empty low level as none, and trims the name", () => {
     expect(itemFormFrom(milk).low).toBe("");
     expect(toItemInput({ ...emptyItemForm(), name: " Ice " }, "INR")).toEqual({
-      input: { name: "Ice", unit: "g", low_level: 0, count_at_close: false, cost: { minor: 0, currency: "INR" } },
+      input: { name: "Ice", unit: "g", low_level: 0, count_at_close: false, cost: { minor: 0, currency: "INR" }, sold_out_at_zero: false },
     });
   });
   it("refuses a low level it cannot read", () => {

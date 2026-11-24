@@ -416,14 +416,16 @@ func (s *Server) priceLine(w http.ResponseWriter, r *http.Request, req addLineRe
 // priceChoices rings the choices a line is to have, for the item already on
 // it, and answers them with the menu's names and prices. A dish that sold
 // out since it was rung is on the bill already, so its choices can still
-// change; one taken off the menu cannot, and has to be voided instead.
+// change, and so can a line whose choice has since run out (ADR-618); a new
+// choice that has run out cannot be put on it. One taken off the menu
+// cannot change, and has to be voided instead.
 func (s *Server) priceChoices(r *http.Request, orderID, lineID int64, to []order.Modifier) ([]order.Modifier, error) {
 	venueID := Meta(r).VenueID
 	current, err := s.orders.Order(r.Context(), venueID, orderID)
 	if err != nil {
 		return nil, err
 	}
-	itemID, ok := lineItem(current.State, lineID)
+	line, ok := lineOf(current.State, lineID)
 	if !ok {
 		return nil, fmt.Errorf("line %d: %w", lineID, order.ErrLineNotFound)
 	}
@@ -433,31 +435,18 @@ func (s *Server) priceChoices(r *http.Request, orderID, lineID int64, to []order
 	}
 	// The choices only: the line keeps the price it was rung at, and the
 	// projection holds it to that, not the menu's now (ADR-546).
-	return onSale(m, itemID).RingChoices(menu.Pick{ItemID: itemID, ModifierIDs: modifierIDs(to), Qty: 1}, s.now())
+	return m.ForLine(line.ItemID, modifierIDs(line.Modifiers)).RingChoices(
+		menu.Pick{ItemID: line.ItemID, ModifierIDs: modifierIDs(to), Qty: 1}, s.now())
 }
 
-// lineItem is the menu item a line was rung from.
-func lineItem(st order.State, lineID int64) (int64, bool) {
+// lineOf is a line on the order, by its id.
+func lineOf(st order.State, lineID int64) (order.Line, bool) {
 	for _, l := range st.Lines {
 		if l.ID == lineID {
-			return l.ItemID, true
+			return l, true
 		}
 	}
-	return 0, false
-}
-
-// onSale is the menu with one item on sale, whatever its sold-out mark. The
-// menu handed in is not changed.
-func onSale(m menu.Menu, itemID int64) menu.Menu {
-	items := make([]menu.Item, len(m.Items))
-	for i, it := range m.Items {
-		if it.ID == itemID {
-			it.SoldOutUntil = nil
-		}
-		items[i] = it
-	}
-	m.Items = items
-	return m
+	return order.Line{}, false
 }
 
 // modifierIDs are the ids of the choices a till sent. Their names and
@@ -489,6 +478,10 @@ func (s *Server) writePickError(w http.ResponseWriter, r *http.Request, err erro
 	case errors.Is(err, menu.ErrSoldOut):
 		writeFieldError(w, s.log, http.StatusConflict, CodeDishUnavailable,
 			item+" is sold out. Reload the menu to see what is on sale.", "item_id")
+	case errors.Is(err, menu.ErrChoiceSoldOut):
+		// The dish is on sale with another choice (ADR-618).
+		writeFieldError(w, s.log, http.StatusConflict, CodeChoicesInvalid,
+			pick.Choice+" has run out, so it cannot go on "+item+". Choose another.", field)
 	case errors.Is(err, menu.ErrChoices):
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeChoicesInvalid,
 			"The choices for "+item+" do not match the menu. Reload the menu and choose again.", field)

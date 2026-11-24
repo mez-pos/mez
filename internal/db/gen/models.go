@@ -230,6 +230,7 @@ type ItemRecipe struct {
 type MenuVersion struct {
 	VenueID int64
 	Version int64
+	Stock   int64
 }
 
 type Modifier struct {
@@ -532,16 +533,18 @@ type StockDishSale struct {
 }
 
 type StockItem struct {
-	ID           int64
-	VenueID      int64
-	Name         string
-	Unit         string
-	LowLevel     int64
-	Active       bool
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
-	CountAtClose bool
-	Cost         int64
+	ID            int64
+	VenueID       int64
+	Name          string
+	Unit          string
+	LowLevel      int64
+	Active        bool
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+	CountAtClose  bool
+	Cost          int64
+	OnHand        int64
+	SoldOutAtZero bool
 }
 
 type StockMovement struct {

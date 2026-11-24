@@ -13,6 +13,8 @@ const item = (name: string, on_hand: number, low_level: number, over: Partial<St
   low: low_level > 0 && on_hand <= low_level,
   count_at_close: false,
   cost: { minor: 0, currency: "INR" },
+  sold_out_at_zero: false,
+  none_left: on_hand <= 0,
   ...over,
 });
 

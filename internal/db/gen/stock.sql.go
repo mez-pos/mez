@@ -200,25 +200,27 @@ func (q *Queries) ClosingCountsInRange(ctx context.Context, arg ClosingCountsInR
 
 const createStockItem = `-- name: CreateStockItem :one
 
-INSERT INTO stock_items (venue_id, name, unit, low_level, count_at_close, cost, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO stock_items (venue_id, name, unit, low_level, count_at_close, cost, sold_out_at_zero, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type CreateStockItemParams struct {
-	VenueID      int64
-	Name         string
-	Unit         string
-	LowLevel     int64
-	CountAtClose bool
-	Cost         int64
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	VenueID       int64
+	Name          string
+	Unit          string
+	LowLevel      int64
+	CountAtClose  bool
+	Cost          int64
+	SoldOutAtZero bool
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
 }
 
 // Stock (phase 10, Task 3a, ADR-111). Every query is scoped by venue_id: an
-// id from another venue matches nothing. On hand is always the sum of the
-// ledger, never a stored number.
+// id from another venue matches nothing. On hand is the sum of the ledger,
+// kept in stock_items.on_hand by a trigger as each movement is written
+// (ADR-618), and read from there.
 func (q *Queries) CreateStockItem(ctx context.Context, arg CreateStockItemParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, createStockItem,
 		arg.VenueID,
@@ -227,6 +229,7 @@ func (q *Queries) CreateStockItem(ctx context.Context, arg CreateStockItemParams
 		arg.LowLevel,
 		arg.CountAtClose,
 		arg.Cost,
+		arg.SoldOutAtZero,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -576,6 +579,84 @@ func (q *Queries) ModifierRecipesForVenue(ctx context.Context, venueID int64) ([
 	return items, nil
 }
 
+const runOutForItems = `-- name: RunOutForItems :many
+SELECT r.item_id, s.name, s.sold_out_at_zero
+FROM item_recipes r
+JOIN stock_items s ON s.venue_id = r.venue_id AND s.id = r.stock_item_id
+WHERE r.venue_id = ? AND s.active = 1 AND s.on_hand <= 0
+ORDER BY r.item_id, s.name COLLATE NOCASE, s.id
+`
+
+type RunOutForItemsRow struct {
+	ItemID        int64
+	Name          string
+	SoldOutAtZero bool
+}
+
+// The stock each dish's own recipe uses that has none left (ADR-618), and
+// whether the owner set it to sell the dish out. A retired item marks
+// nothing.
+func (q *Queries) RunOutForItems(ctx context.Context, venueID int64) ([]RunOutForItemsRow, error) {
+	rows, err := q.db.QueryContext(ctx, runOutForItems, venueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []RunOutForItemsRow{}
+	for rows.Next() {
+		var i RunOutForItemsRow
+		if err := rows.Scan(&i.ItemID, &i.Name, &i.SoldOutAtZero); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const runOutForModifiers = `-- name: RunOutForModifiers :many
+SELECT r.modifier_id, s.name, s.sold_out_at_zero
+FROM modifier_recipes r
+JOIN stock_items s ON s.venue_id = r.venue_id AND s.id = r.stock_item_id
+WHERE r.venue_id = ? AND s.active = 1 AND s.on_hand <= 0
+ORDER BY r.modifier_id, s.name COLLATE NOCASE, s.id
+`
+
+type RunOutForModifiersRow struct {
+	ModifierID    int64
+	Name          string
+	SoldOutAtZero bool
+}
+
+// The same for each choice's recipe.
+func (q *Queries) RunOutForModifiers(ctx context.Context, venueID int64) ([]RunOutForModifiersRow, error) {
+	rows, err := q.db.QueryContext(ctx, runOutForModifiers, venueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []RunOutForModifiersRow{}
+	for rows.Next() {
+		var i RunOutForModifiersRow
+		if err := rows.Scan(&i.ModifierID, &i.Name, &i.SoldOutAtZero); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setStockItemActive = `-- name: SetStockItemActive :execrows
 UPDATE stock_items
 SET active = ?1, updated_at = ?2
@@ -728,24 +809,22 @@ func (q *Queries) StockItemForEdit(ctx context.Context, arg StockItemForEditPara
 
 const stockItemsWithOnHand = `-- name: StockItemsWithOnHand :many
 SELECT
-    i.id, i.name, i.unit, i.low_level, i.active, i.count_at_close, i.cost,
-    CAST(COALESCE(SUM(m.delta), 0) AS INTEGER) AS on_hand
+    i.id, i.name, i.unit, i.low_level, i.active, i.count_at_close, i.cost, i.sold_out_at_zero, i.on_hand
 FROM stock_items i
-LEFT JOIN stock_movements m ON m.venue_id = i.venue_id AND m.stock_item_id = i.id
 WHERE i.venue_id = ?
-GROUP BY i.id
 ORDER BY i.name COLLATE NOCASE, i.id
 `
 
 type StockItemsWithOnHandRow struct {
-	ID           int64
-	Name         string
-	Unit         string
-	LowLevel     int64
-	Active       bool
-	CountAtClose bool
-	Cost         int64
-	OnHand       int64
+	ID            int64
+	Name          string
+	Unit          string
+	LowLevel      int64
+	Active        bool
+	CountAtClose  bool
+	Cost          int64
+	SoldOutAtZero bool
+	OnHand        int64
 }
 
 // Every item, retired ones too, with what the ledger says is on hand.
@@ -766,8 +845,50 @@ func (q *Queries) StockItemsWithOnHand(ctx context.Context, venueID int64) ([]St
 			&i.Active,
 			&i.CountAtClose,
 			&i.Cost,
+			&i.SoldOutAtZero,
 			&i.OnHand,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const stockLedgerDrift = `-- name: StockLedgerDrift :many
+SELECT i.id, i.on_hand, CAST(COALESCE(SUM(m.delta), 0) AS INTEGER) AS ledger
+FROM stock_items i
+LEFT JOIN stock_movements m ON m.venue_id = i.venue_id AND m.stock_item_id = i.id
+WHERE i.venue_id = ?
+GROUP BY i.id
+HAVING i.on_hand != COALESCE(SUM(m.delta), 0)
+ORDER BY i.id
+`
+
+type StockLedgerDriftRow struct {
+	ID     int64
+	OnHand int64
+	Ledger int64
+}
+
+// Every item whose kept on hand is not the sum of its ledger: none, unless
+// something wrote one without the other (ADR-618).
+func (q *Queries) StockLedgerDrift(ctx context.Context, venueID int64) ([]StockLedgerDriftRow, error) {
+	rows, err := q.db.QueryContext(ctx, stockLedgerDrift, venueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []StockLedgerDriftRow{}
+	for rows.Next() {
+		var i StockLedgerDriftRow
+		if err := rows.Scan(&i.ID, &i.OnHand, &i.Ledger); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -875,9 +996,9 @@ func (q *Queries) StockMovementsForItem(ctx context.Context, arg StockMovementsF
 }
 
 const stockOnHand = `-- name: StockOnHand :one
-SELECT CAST(COALESCE(SUM(delta), 0) AS INTEGER) AS on_hand
-FROM stock_movements
-WHERE venue_id = ? AND stock_item_id = ?
+SELECT CAST(COALESCE(
+    (SELECT on_hand FROM stock_items WHERE venue_id = ?1 AND id = ?2), 0
+) AS INTEGER) AS on_hand
 `
 
 type StockOnHandParams struct {
@@ -885,6 +1006,7 @@ type StockOnHandParams struct {
 	StockItemID int64
 }
 
+// An item of another venue, or none, has nothing on hand.
 func (q *Queries) StockOnHand(ctx context.Context, arg StockOnHandParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, stockOnHand, arg.VenueID, arg.StockItemID)
 	var on_hand int64
@@ -895,19 +1017,21 @@ func (q *Queries) StockOnHand(ctx context.Context, arg StockOnHandParams) (int64
 const updateStockItem = `-- name: UpdateStockItem :execrows
 UPDATE stock_items
 SET name = ?1, unit = ?2, low_level = ?3,
-    count_at_close = ?4, cost = ?5, updated_at = ?6
-WHERE venue_id = ?7 AND id = ?8
+    count_at_close = ?4, cost = ?5,
+    sold_out_at_zero = ?6, updated_at = ?7
+WHERE venue_id = ?8 AND id = ?9
 `
 
 type UpdateStockItemParams struct {
-	Name         string
-	Unit         string
-	LowLevel     int64
-	CountAtClose bool
-	Cost         int64
-	Now          time.Time
-	VenueID      int64
-	ID           int64
+	Name          string
+	Unit          string
+	LowLevel      int64
+	CountAtClose  bool
+	Cost          int64
+	SoldOutAtZero bool
+	Now           time.Time
+	VenueID       int64
+	ID            int64
 }
 
 func (q *Queries) UpdateStockItem(ctx context.Context, arg UpdateStockItemParams) (int64, error) {
@@ -917,6 +1041,7 @@ func (q *Queries) UpdateStockItem(ctx context.Context, arg UpdateStockItemParams
 		arg.LowLevel,
 		arg.CountAtClose,
 		arg.Cost,
+		arg.SoldOutAtZero,
 		arg.Now,
 		arg.VenueID,
 		arg.ID,

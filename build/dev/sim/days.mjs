@@ -438,8 +438,26 @@ export async function daysAfter() {
   await scenario("stock after three days", async () => {
     const stock = (await A.arjun.get("/api/v1/stock")).json;
     note("stock: " + stock.items.map((s) => `${s.name} ${s.on_hand / 1000}${s.unit === "each" ? "" : s.unit}${s.low ? " LOW" : ""}`).join(", "));
-    const neg = stock.items.filter((s) => s.on_hand < 0);
-    if (neg.length) finding("STOCK-NEGATIVE", "P2", `stock goes below zero with no word at the till (${neg.map((s) => `${s.name} ${s.on_hand / 1000}`).join(", ")}): a dish with a recipe keeps selling when its ingredient has run out, and nothing marks it sold out or warns`);
+    // What has run out is on the menu every till reads (EC-8, ADR-618): each
+    // dish and choice on sale whose own recipe uses an item with none left
+    // names it. Stock below zero is the ledger's to explain; silence at the
+    // till is the finding.
+    const out = stock.items.filter((s) => s.active && s.on_hand <= 0);
+    const misread = stock.items.filter((s) => s.none_left !== (s.active && s.on_hand <= 0));
+    if (misread.length) finding("STOCK-NEGATIVE", "P2", `the stock page's "none left" is not what is on hand: ${misread.map((s) => `${s.name} ${s.on_hand / 1000} none_left ${s.none_left}`).join(", ")}`);
+    const recipes = (await A.arjun.get("/api/v1/stock/recipes")).json;
+    const menu = (await A.arjun.get("/api/v1/menu")).json;
+    const choices = menu.modifier_groups.flatMap((g) => g.modifiers);
+    const said = [], unsaid = [];
+    for (const s of out) {
+      const uses = (rs, list) => rs.filter((r) => r.parts.some((p) => p.stock_item_id === s.id)).map((r) => list.find((x) => x.id === r.id)).filter(Boolean);
+      for (const x of [...uses(recipes.items, menu.items), ...uses(recipes.modifiers, choices)]) {
+        ((x.run_out || []).includes(s.name) ? said : unsaid).push(`${x.name} (${s.name})`);
+      }
+    }
+    note(`run out after three days: ${out.map((s) => `${s.name} ${s.on_hand / 1000}`).join(", ") || "nothing"}; the till's menu names it on ${said.join(", ") || "nothing"}`);
+    if (unsaid.length) finding("STOCK-NEGATIVE", "P2", `stock has run out with no word at the till: the menu the till reads does not name it on ${unsaid.join(", ")}`);
+    if (!said.length) finding("STOCK-NEGATIVE", "P2", `nothing on sale ran out in three days to show the till's word (${out.map((s) => s.name).join(", ") || "nothing out"}): the days have changed, and EC-8 goes unchecked`);
     const mv = (await A.arjun.get(`/api/v1/stock/items/${state.stock.Milk}/movements?limit=5`)).json;
     note("milk's last movements: " + mv.movements.map((m) => `${m.kind} ${m.delta / 1000}`).join(", "));
   });

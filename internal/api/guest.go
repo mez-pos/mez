@@ -206,8 +206,9 @@ type guestItemResponse struct {
 	Name           string       `json:"name"`
 	Price          money.Amount `json:"price"`
 	ModifierGroups []int64      `json:"modifier_groups"`
-	// SoldOut is true while the item cannot be ordered. The guest is not
-	// told until when: that is the kitchen's guess, not a promise.
+	// SoldOut is true while the item cannot be ordered: sold out by hand, or
+	// by its stock (ADR-618). The guest is not told until when: that is the
+	// kitchen's guess, not a promise.
 	SoldOut bool `json:"sold_out,omitempty"`
 	// Photo is a stored photo's name, served at /order/api/photos/{name}.
 	Photo       string    `json:"photo,omitempty"`
@@ -434,15 +435,33 @@ func toGuestMenuResponse(m menu.Menu, now time.Time) guestMenuResponse {
 	out := guestMenuResponse{
 		Version: whole.Version, Currency: whole.Currency,
 		Categories:     whole.Categories,
-		ModifierGroups: whole.ModifierGroups,
+		ModifierGroups: guestGroups(whole.ModifierGroups),
 		Items:          make([]guestItemResponse, len(whole.Items)),
 	}
 	for i, it := range whole.Items {
 		out.Items[i] = guestItemResponse{
 			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: it.Price, ModifierGroups: it.ModifierGroups,
-			SoldOut: it.SoldOutUntil != nil && now.Before(*it.SoldOutUntil),
+			SoldOut: it.SoldOutByStock || (it.SoldOutUntil != nil && now.Before(*it.SoldOutUntil)),
 			Photo:   it.Photo, Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,
 		}
+	}
+	return out
+}
+
+// guestGroups are the choices as a guest is shown them: whether one is sold
+// out by its stock, and not the names of the venue's stock it ran out of
+// (ADR-618), which are the kitchen's business. The groups handed in are not
+// changed.
+func guestGroups(groups []modifierGroupResponse) []modifierGroupResponse {
+	out := make([]modifierGroupResponse, len(groups))
+	for i, g := range groups {
+		mods := make([]modifierResponse, len(g.Modifiers))
+		for j, md := range g.Modifiers {
+			md.RunOut = nil
+			mods[j] = md
+		}
+		g.Modifiers = mods
+		out[i] = g
 	}
 	return out
 }

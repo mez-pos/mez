@@ -151,6 +151,14 @@ type menuItemResponse struct {
 	// in "2 fc" (Phase 19 Task 8): lowercase, one item's at the venue, and
 	// always sent, "" for none.
 	Shortcode string `json:"shortcode"`
+	// RunOut names the stock the dish's own recipe uses that has none left
+	// (ADR-618), in name order; left out when none has. The dish still
+	// sells, unless SoldOutByStock.
+	RunOut []string `json:"run_out,omitempty"`
+	// SoldOutByStock is a dish the register will not ring up until its
+	// stock is back: one it ran out of is set to sell it out, or a group it
+	// needs has too few choices left (ADR-618). No time ends it.
+	SoldOutByStock bool `json:"sold_out_by_stock,omitempty"`
 }
 
 // modifierGroupResponse is a group of choices. A group with min_select
@@ -171,6 +179,11 @@ type modifierResponse struct {
 	Price     money.Amount       `json:"price"`
 	IsDefault bool               `json:"is_default"`
 	Kind      order.ModifierKind `json:"kind"`
+	// RunOut and SoldOutByStock are an item's, for the choice's own recipe
+	// (ADR-618): a choice sold out by its stock cannot be picked, and the
+	// dish is still sold with another.
+	RunOut         []string `json:"run_out,omitempty"`
+	SoldOutByStock bool     `json:"sold_out_by_stock,omitempty"`
 }
 
 func toMenuResponse(m menu.Menu) menuResponse {
@@ -214,13 +227,16 @@ func toMenuResponse(m menu.Menu) menuResponse {
 			Station: it.Station, Course: it.Course, TaxRate: it.TaxRate, HSN: it.HSN,
 			TaxExempt: it.TaxExempt, ModifierGroups: groups, SoldOutUntil: it.SoldOutUntil, Photo: it.Photo,
 			Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,
-			Shortcode: it.Shortcode,
+			Shortcode: it.Shortcode, RunOut: it.RunOut, SoldOutByStock: it.SoldOutByStock,
 		}
 	}
 	for i, g := range m.Groups {
 		mods := make([]modifierResponse, len(g.Modifiers))
 		for j, md := range g.Modifiers {
-			mods[j] = modifierResponse{ID: md.ID, Name: md.Name, Price: md.Price, IsDefault: md.IsDefault, Kind: md.Kind}
+			mods[j] = modifierResponse{
+				ID: md.ID, Name: md.Name, Price: md.Price, IsDefault: md.IsDefault, Kind: md.Kind,
+				RunOut: md.RunOut, SoldOutByStock: md.SoldOutByStock,
+			}
 		}
 		out.ModifierGroups[i] = modifierGroupResponse{
 			ID: g.ID, Name: g.Name, MinSelect: g.MinSelect, MaxSelect: g.MaxSelect, Modifiers: mods,

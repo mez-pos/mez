@@ -16,7 +16,7 @@ import (
 func newStockTill(t *testing.T) (*till, map[string]string) {
 	t.Helper()
 	w := newTill(t)
-	svc, err := stock.New(w.db, nil)
+	svc, err := stock.New(w.db, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

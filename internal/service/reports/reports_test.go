@@ -308,7 +308,7 @@ func TestItemsWithTheirCostAndMargin(t *testing.T) {
 	}, *f.now); err != nil {
 		t.Fatal(err)
 	}
-	st, err := svcstock.New(f.db, nil)
+	st, err := svcstock.New(f.db, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

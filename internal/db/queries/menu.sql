@@ -21,6 +21,25 @@ ON CONFLICT (venue_id) DO UPDATE
 SET version = menu_versions.version + 1
 RETURNING version;
 
+-- name: SoldMenuVersion :one
+--
+-- The menu the tills and the guest's phone sell from (ADR-618): the menu's
+-- edits and the changes to what has run out, added. Each only grows, so the
+-- sum moves when either does. A venue with no row is at 1.
+SELECT CAST(COALESCE(
+    (SELECT version + stock FROM menu_versions WHERE venue_id = sqlc.arg(venue_id)), 1
+) AS INTEGER) AS version;
+
+-- name: BumpStockVersion :exec
+--
+-- What has run out has changed (ADR-618): an item went to none left or came
+-- back, or a stock item or a recipe was edited. The menu's own version
+-- stays: a price import's preview still holds.
+INSERT INTO menu_versions (venue_id, version, stock)
+VALUES (?, 1, 1)
+ON CONFLICT (venue_id) DO UPDATE
+SET stock = menu_versions.stock + 1;
+
 -- name: ActiveStations :many
 SELECT id, code, name, sort_order, kind
 FROM stations

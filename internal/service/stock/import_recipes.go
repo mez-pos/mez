@@ -97,7 +97,8 @@ func (s *Service) ImportRecipes(ctx context.Context, venueID int64, data []byte)
 				}
 			}
 		}
-		return nil
+		// What the dishes have run out of turns on their recipes (ADR-618).
+		return bumpRunOut(ctx, q, venueID)
 	})
 	switch {
 	case errors.Is(err, errNothingToImport):
@@ -107,6 +108,7 @@ func (s *Service) ImportRecipes(ctx context.Context, venueID int64, data []byte)
 	case err != nil:
 		return RecipesImport{}, err
 	}
+	s.notify(venueID)
 	out.Imported = true
 	return out, nil
 }

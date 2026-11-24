@@ -638,7 +638,7 @@ func server(database *db.DB, s *source, venue gen.Venue, photosDir string, info 
 	if err != nil {
 		return nil, err
 	}
-	stockBook, err := svcstock.New(database, nil)
+	stockBook, err := svcstock.New(database, nil, nil)
 	if err != nil {
 		return nil, err
 	}

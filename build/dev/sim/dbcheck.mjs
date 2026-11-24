@@ -153,6 +153,14 @@ export function checkFile(file) {
     if (onlyRows.length) bad("DB-ROWS", "P0", `numbers with a row and no event that issued them: ${some(onlyRows)}`);
     if (twice.length) bad("DB-ROWS", "P0", `numbers issued by more than one event: ${some(twice)}`);
 
+    // On hand is kept beside the stock ledger since 00078 (ADR-618), added
+    // to by a trigger on each movement: it is the ledger's sum, or the
+    // till's word on what has run out is wrong.
+    if (version >= 78) {
+      const drift = all("SELECT i.id, i.name, i.on_hand, coalesce(sum(m.delta), 0) AS ledger FROM stock_items i LEFT JOIN stock_movements m ON m.venue_id = i.venue_id AND m.stock_item_id = i.id GROUP BY i.id HAVING i.on_hand != ledger");
+      if (drift.length) bad("DB-STOCK-ON-HAND", "P1", `${drift.length} stock items whose kept on hand is not their ledger's sum, the first ${drift[0].name} (${drift[0].on_hand} kept, ${drift[0].ledger} in the ledger)`);
+    }
+
     const counts = {};
     for (const t of COUNTED) counts[t] = Number(all(`SELECT count(*) AS n FROM ${t}`)[0].n);
     const ids = { order_events: all("SELECT id FROM order_events").map((r) => Number(r.id)), print_jobs: all("SELECT id FROM print_jobs").map((r) => Number(r.id)) };

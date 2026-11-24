@@ -245,6 +245,8 @@ func (s *Server) writeGuestOrderError(w http.ResponseWriter, r *http.Request, er
 		writeGuestSessionRequired(w, s)
 	case errors.Is(err, menu.ErrNoSuchItem), errors.Is(err, menu.ErrSoldOut):
 		refuse(http.StatusConflict, CodeDishUnavailable, dish+" is no longer available. Take it out of your cart to order the rest.")
+	case errors.Is(err, menu.ErrChoiceSoldOut) && pick != nil:
+		refuse(http.StatusConflict, CodeChoicesInvalid, pick.Choice+" has run out. Take "+dish+" out of your cart and add it again with another choice.")
 	case errors.Is(err, menu.ErrChoices):
 		refuse(http.StatusConflict, CodeChoicesInvalid, "The choices for "+dish+" have changed. Take it out of your cart and add it again.")
 	case errors.Is(err, menu.ErrBelowZero):

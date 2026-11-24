@@ -85,6 +85,11 @@ export interface ItemForm {
   countAtClose: boolean;
   /** What a kilogram, a litre or one of it costs, as typed; empty for not known (ADR-124). */
   cost: string;
+  /**
+   * While none is left, what uses it is sold out (ADR-618). Carried through an edit as the
+   * item has it, so changing a name does not turn it off.
+   */
+  soldOutAtZero: boolean;
 }
 
 /** What a cost is quoted for, by the item's unit: in full for the form, short for a table. */
@@ -95,7 +100,7 @@ export const costMeasures: Readonly<Record<StockUnit, { full: string; short: str
 };
 
 export function emptyItemForm(): ItemForm {
-  return { name: "", unit: "g", low: "", countAtClose: false, cost: "" };
+  return { name: "", unit: "g", low: "", countAtClose: false, cost: "", soldOutAtZero: false };
 }
 
 export function itemFormFrom(it: StockItem): ItemForm {
@@ -105,6 +110,7 @@ export function itemFormFrom(it: StockItem): ItemForm {
     low: it.low_level === 0 ? "" : qtyInputText(it.low_level),
     countAtClose: it.count_at_close,
     cost: it.cost.minor === 0 ? "" : amountInputText(it.cost),
+    soldOutAtZero: it.sold_out_at_zero,
   };
 }
 
@@ -114,7 +120,16 @@ export function toItemInput(form: ItemForm, currency: string): { input: StockIte
   if (low === null) return { problem: { field: "low_level", message: unreadable } };
   const cost = form.cost.trim() === "" ? 0 : parseAmount(form.cost, currency);
   if (cost === null) return { problem: { field: "cost", message: "Type a cost like 60 or 1250.50." } };
-  return { input: { name: form.name.trim(), unit: form.unit, low_level: low, count_at_close: form.countAtClose, cost: { minor: cost, currency } } };
+  return {
+    input: {
+      name: form.name.trim(),
+      unit: form.unit,
+      low_level: low,
+      count_at_close: form.countAtClose,
+      cost: { minor: cost, currency },
+      sold_out_at_zero: form.soldOutAtZero,
+    },
+  };
 }
 
 /** What a recipe takes, in words: "Beans 18 g, Milk 200 ml"; empty for none. */

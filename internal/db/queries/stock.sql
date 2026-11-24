@@ -1,16 +1,18 @@
 -- Stock (phase 10, Task 3a, ADR-111). Every query is scoped by venue_id: an
--- id from another venue matches nothing. On hand is always the sum of the
--- ledger, never a stored number.
+-- id from another venue matches nothing. On hand is the sum of the ledger,
+-- kept in stock_items.on_hand by a trigger as each movement is written
+-- (ADR-618), and read from there.
 
 -- name: CreateStockItem :one
-INSERT INTO stock_items (venue_id, name, unit, low_level, count_at_close, cost, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO stock_items (venue_id, name, unit, low_level, count_at_close, cost, sold_out_at_zero, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: UpdateStockItem :execrows
 UPDATE stock_items
 SET name = sqlc.arg(name), unit = sqlc.arg(unit), low_level = sqlc.arg(low_level),
-    count_at_close = sqlc.arg(count_at_close), cost = sqlc.arg(cost), updated_at = sqlc.arg(now)
+    count_at_close = sqlc.arg(count_at_close), cost = sqlc.arg(cost),
+    sold_out_at_zero = sqlc.arg(sold_out_at_zero), updated_at = sqlc.arg(now)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: SetStockItemActive :execrows
@@ -27,18 +29,49 @@ WHERE venue_id = ? AND id = ?;
 --
 -- Every item, retired ones too, with what the ledger says is on hand.
 SELECT
-    i.id, i.name, i.unit, i.low_level, i.active, i.count_at_close, i.cost,
-    CAST(COALESCE(SUM(m.delta), 0) AS INTEGER) AS on_hand
+    i.id, i.name, i.unit, i.low_level, i.active, i.count_at_close, i.cost, i.sold_out_at_zero, i.on_hand
+FROM stock_items i
+WHERE i.venue_id = ?
+ORDER BY i.name COLLATE NOCASE, i.id;
+
+-- name: StockOnHand :one
+--
+-- An item of another venue, or none, has nothing on hand.
+SELECT CAST(COALESCE(
+    (SELECT on_hand FROM stock_items WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(stock_item_id)), 0
+) AS INTEGER) AS on_hand;
+
+-- name: StockLedgerDrift :many
+--
+-- Every item whose kept on hand is not the sum of its ledger: none, unless
+-- something wrote one without the other (ADR-618).
+SELECT i.id, i.on_hand, CAST(COALESCE(SUM(m.delta), 0) AS INTEGER) AS ledger
 FROM stock_items i
 LEFT JOIN stock_movements m ON m.venue_id = i.venue_id AND m.stock_item_id = i.id
 WHERE i.venue_id = ?
 GROUP BY i.id
-ORDER BY i.name COLLATE NOCASE, i.id;
+HAVING i.on_hand != COALESCE(SUM(m.delta), 0)
+ORDER BY i.id;
 
--- name: StockOnHand :one
-SELECT CAST(COALESCE(SUM(delta), 0) AS INTEGER) AS on_hand
-FROM stock_movements
-WHERE venue_id = ? AND stock_item_id = ?;
+-- name: RunOutForItems :many
+--
+-- The stock each dish's own recipe uses that has none left (ADR-618), and
+-- whether the owner set it to sell the dish out. A retired item marks
+-- nothing.
+SELECT r.item_id, s.name, s.sold_out_at_zero
+FROM item_recipes r
+JOIN stock_items s ON s.venue_id = r.venue_id AND s.id = r.stock_item_id
+WHERE r.venue_id = ? AND s.active = 1 AND s.on_hand <= 0
+ORDER BY r.item_id, s.name COLLATE NOCASE, s.id;
+
+-- name: RunOutForModifiers :many
+--
+-- The same for each choice's recipe.
+SELECT r.modifier_id, s.name, s.sold_out_at_zero
+FROM modifier_recipes r
+JOIN stock_items s ON s.venue_id = r.venue_id AND s.id = r.stock_item_id
+WHERE r.venue_id = ? AND s.active = 1 AND s.on_hand <= 0
+ORDER BY r.modifier_id, s.name COLLATE NOCASE, s.id;
 
 -- name: StockMovementCount :one
 SELECT COUNT(*) AS n

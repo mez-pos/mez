@@ -72,7 +72,7 @@
     (Task 6b, ADR-550). EC-7, cash on an
     exact 50 paise rounding to the even rupee, is mended (Task 5,
     ADR-548): half up unless the venue chooses. EC-9: a cash-out of any
-    size is taken.
+    size is taken (Task 32d).
   - **The till.** ET-1 and ET-8 are mended (Task 16, ADR-570): an
     approval is checked at Approve, before a card is keyed with its tip,
     and the sheet lists only those who may give it, nobody chosen, its
@@ -319,7 +319,16 @@
     takes it out, as the sim venue does; one phone number; an address in
     Hindi is asked for in letters the printer has; not walked on a real
     printer or on an iPad, whose Safari does not grow the address box);
-    stock that warns or sells out at zero (EC-8); an
+    stock that warns or sells out at zero (EC-8: the server knows since
+    Task 32a, ADR-618, every dish and choice on the till's menu naming the
+    stock of its recipe that has none left, and one the owner sets to sell
+    out refused at the ring and shown sold out on the guest's phone.
+    **Left** until 32b: the till does not show it, so a refusal is the
+    till's only word, and a guest's choice that has run out is refused when
+    the order is placed, not greyed; until 32c: the owner's switch is set
+    over the API alone, though an edit in the back office keeps it; and a
+    venue that never received stock sees every dish with a recipe as run
+    out, which is what its ledger says); an
     egg mark; cash handed over and change on the receipt; service and
     packing charge; a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied

@@ -68,7 +68,9 @@ func (s *Service) ClosingCount(ctx context.Context, venueID, shiftID int64) (Clo
 // moved since the till read it is refused whole.
 func (s *Service) RecordClosingCount(ctx context.Context, venueID, staffID, shiftID int64, counts []ClosingCountInput) (ClosingSheet, error) {
 	var out ClosingSheet
+	turned := false
 	err := s.db.WriteTx(ctx, func(q *gen.Queries) error {
+		turned = false
 		sh, err := shiftOf(ctx, q, venueID, shiftID)
 		if err != nil {
 			return err
@@ -117,10 +119,21 @@ func (s *Service) RecordClosingCount(ctx context.Context, venueID, staffID, shif
 			}); err != nil {
 				return fmt.Errorf("stock: recording the closing count of %d: %w", c.StockItemID, err)
 			}
+			// A count that finds some of what the ledger had run out of, or
+			// none of what it thought was there, moves the menu (ADR-618).
+			turned = turned || stock.Turned(stock.Qty(onHand), stock.Qty(onHand)+delta)
+		}
+		if turned {
+			if err := bumpRunOut(ctx, q, venueID); err != nil {
+				return err
+			}
 		}
 		out, err = sheet(ctx, q, venueID, shiftID)
 		return err
 	})
+	if err == nil && turned {
+		s.notify(venueID)
+	}
 	return out, err
 }
 

@@ -23,7 +23,7 @@ func (f fixture) wasteAt(t *testing.T, id int64, qty stock.Qty, reason stock.Was
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := New(f.d, clockAt(when))
+	s, err := New(f.d, clockAt(when), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

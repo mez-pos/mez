@@ -182,3 +182,14 @@ func validReason(r WasteReason) bool { return slices.Contains(WasteReasons(), r)
 func IsLow(onHand, lowLevel Qty) bool {
 	return lowLevel > 0 && onHand <= lowLevel
 }
+
+// NoneLeft reports whether on hand is nothing or less: the item has run
+// out, and the dishes and choices whose recipes use it say so (ADR-618).
+// Below zero is none left too: more was sold than the ledger was told came
+// in, and the shelf may hold anything, but the ledger cannot say it does.
+func NoneLeft(onHand Qty) bool { return onHand <= 0 }
+
+// Turned reports whether a movement from before to after took an item to
+// none left or brought it back: what changes the menu the tills sell from.
+// One that leaves it on the same side changes nothing there.
+func Turned(before, after Qty) bool { return NoneLeft(before) != NoneLeft(after) }

@@ -1247,7 +1247,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   work (on hand is a sum over the whole ledger, too slow to take on every
   ring); the till, the back office and the drawer are each their own app
   and their own walk.
-  - [ ] **32a - The menu knows what has run out (EC-8).** An ADR first. A
+  - [x] **32a - The menu knows what has run out (EC-8).** An ADR first. A
     stock item with none left (on hand at or below zero) is named on
     every dish and choice whose recipe uses it, in the menu every till
     and the guest's phone read; one the owner has set to sell out by
@@ -1257,6 +1257,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     a total the database keeps beside the ledger, not summed on each
     ring. The simulation's check asks the menu, and STOCK-NEGATIVE leaves
     `known.json`.
+      Done 2026-11-24 (ADR-618): migration 00078, `stock_items.on_hand`
+      kept by a trigger on the ledger, `sold_out_at_zero`, and
+      `menu_versions.stock`; `menu.WithStock` and `menu.ForLine`,
+      `run_out` and `sold_out_by_stock` on the till's dishes and choices,
+      `ErrChoiceSoldOut` said by the choice's name; the tills on
+      `SoldMenuVersion`, the editor and a price import on the menu's own.
+      In `make sim`: seven items with none left after three days, named
+      on all eight dishes and choices that use them; the probe's brownie
+      refused, a cappuccino with almond milk refused by name and one with
+      regular milk rung, ten brownies received and the brownie rung, the
+      menu 62 to 63. Not walked in a browser: the till shows none of it
+      until 32b.
   - [ ] **32b - The till says it.** A dish whose stock has run out says so
     on its tile and in the search, and still rings; one sold out by its
     stock reads as sold out does; a choice the same in the item sheet,

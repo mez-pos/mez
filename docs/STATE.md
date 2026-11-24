@@ -63,31 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 31e - The test page's words and one way of writing the
-time**, 2026-11-24 (ADR-617, ES-3, ES-4), the last of Task 31's five,
-so **Task 31 is done** (ADR-613 to ADR-617). Every screen and the
-command line write a clock time on the twelve-hour clock in the venue's
-zone (ADR-385's rule, through `venue-clock.ts`, with `clockHour` and
-`venueWhen`): the till's orders, bills, reprint sheet and history, the
-mirror's pill, the wizard's code expiry and backups, Sales' hours,
-`mez setup` and `mez pair`. Paper keeps the 24-hour clock, and the
-till's invoice slip, a picture of paper, says what the receipt prints.
-The test page from a browser says the drawer is left shut and when it
-opens (`escpos.TestDrawer`); its barcode is `INV/26-27/000001`. Walked
-in a lab and a terminal. Before it, **Task 31d**, the data directory
-(ADR-616), now in `HISTORY.md`.
+**Phase 20 Task 32a - The menu knows what has run out**, 2026-11-24
+(ADR-618, EC-8), the first of Task 32's four. On hand is kept beside the
+ledger (`stock_items.on_hand`, a trigger, migration 00078), so the menu
+read on every ring sums nothing. Each dish and choice names the stock of
+its own recipe that has none left (`run_out`); an ingredient the owner
+sets to `sold_out_at_zero` makes them sold out (`sold_out_by_stock`),
+refused at the ring (a choice by its own name) and on the guest's phone,
+until the ledger brings it back. The tills read `SoldMenuVersion`, moved
+when one runs out or comes back and on any stock or recipe edit; the
+editor and a price import keep the menu's own. STOCK-NEGATIVE left
+`known.json`; seen in `make sim` and its probe, not in a browser (the
+till shows none of it yet). Before it, **Task 31e**, one way of writing
+the time (ADR-617), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 32a - The menu knows what has run out (EC-8)**, the
-first of Task 32's four (split 2026-11-24): an ADR, a total on hand the
-database keeps beside the ledger, every dish and choice naming the stock
-of its recipe that has none left, a per-ingredient "sold out when none is
-left" that the ring refuses, and the menu's version moved when one runs
-out or comes back. STOCK-NEGATIVE leaves `known.json`. Then 32b (the
-till says it), 32c (the owner's switch in the back office) and 32d (a
-cash-out over the drawer asks twice, CASH-OVERDRAW). The guest bundle is
-57.7 KB of 60.
+**Phase 20 Task 32b - The till says it**: a dish whose stock has run out
+says so on its tile and in the search and still rings, one sold out by
+its stock reads as sold out does, a choice the same in the item sheet,
+and on the guest's phone (its choices carry `sold_out_by_stock`; the
+bundle is 57.7 KB of 60). Walked at the venue's sizes in a lab: the
+sim's days leave seven items at none (`build/dev/sim/README.md`, "Hand
+walks"). Then 32c (the owner's switch in the back office: the form
+carries `soldOutAtZero` already, with no control) and 32d (a cash-out
+over the drawer asks twice, CASH-OVERDRAW, its `known.json` line now
+"32d").
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

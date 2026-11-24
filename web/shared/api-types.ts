@@ -1190,6 +1190,8 @@ export interface ModifierResponse {
   price: Money;
   is_default: boolean;
   kind: ModifierKind;
+  run_out?: string[];
+  sold_out_by_stock?: boolean;
 }
 
 export interface GuestOrderRequest {
@@ -2509,6 +2511,7 @@ export interface StockItemInput {
   low_level: number;
   count_at_close: boolean;
   cost: Money;
+  sold_out_at_zero: boolean;
 }
 
 export interface StockMovementInput {
@@ -2528,6 +2531,8 @@ export interface StockItem {
   count_at_close: boolean;
   low: boolean;
   cost: Money;
+  sold_out_at_zero: boolean;
+  none_left: boolean;
 }
 
 export interface StockItemsResponse {
@@ -3567,6 +3572,8 @@ export interface MenuItemResponse {
   gluten_free?: boolean;
   popular?: boolean;
   shortcode: string;
+  run_out?: string[];
+  sold_out_by_stock?: boolean;
 }
 
 export interface MenuResponse {
