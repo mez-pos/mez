@@ -79,11 +79,15 @@ in a lab and a terminal. Before it, **Task 31d**, the data directory
 
 ## Next task
 
-**Phase 20 Task 32 - Stock that speaks (EC-8, EC-9)**: at zero on hand
-the till shows the dish as running out, and the owner chooses per
-ingredient whether it goes sold out by itself; a cash-out over what the
-drawer should hold asks twice. Its two lines leave `known.json`
-(STOCK-NEGATIVE, CASH-OVERDRAW). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 32a - The menu knows what has run out (EC-8)**, the
+first of Task 32's four (split 2026-11-24): an ADR, a total on hand the
+database keeps beside the ledger, every dish and choice naming the stock
+of its recipe that has none left, a per-ingredient "sold out when none is
+left" that the ring refuses, and the menu's version moved when one runs
+out or comes back. STOCK-NEGATIVE leaves `known.json`. Then 32b (the
+till says it), 32c (the owner's switch in the back office) and 32d (a
+cash-out over the drawer asks twice, CASH-OVERDRAW). The guest bundle is
+57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

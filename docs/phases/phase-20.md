@@ -1242,6 +1242,35 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   till shows the dish as running out and the owner chooses per ingredient
   whether it goes sold out by itself; a cash-out over what the drawer
   should hold asks twice.
+  Split in four (2026-11-24): what has run out is the server's to know
+  before any screen can say it, and the server's knowing is most of the
+  work (on hand is a sum over the whole ledger, too slow to take on every
+  ring); the till, the back office and the drawer are each their own app
+  and their own walk.
+  - [ ] **32a - The menu knows what has run out (EC-8).** An ADR first. A
+    stock item with none left (on hand at or below zero) is named on
+    every dish and choice whose recipe uses it, in the menu every till
+    and the guest's phone read; one the owner has set to sell out by
+    itself makes those dishes and choices sold out, refused at the ring,
+    until stock is received or counted. The menu's version moves when one
+    runs out or comes back, so every screen is told. On hand is read from
+    a total the database keeps beside the ledger, not summed on each
+    ring. The simulation's check asks the menu, and STOCK-NEGATIVE leaves
+    `known.json`.
+  - [ ] **32b - The till says it.** A dish whose stock has run out says so
+    on its tile and in the search, and still rings; one sold out by its
+    stock reads as sold out does; a choice the same in the item sheet,
+    and on the guest's phone (the bundle under 60 KB). Walked at the
+    venue's sizes.
+  - [ ] **32c - The owner chooses.** The stock item's form in the back
+    office has "Sold out when none is left", saying what it does; the
+    stock page names the dishes an item that has run out is holding up,
+    and whether they still sell. Walked at the venue's sizes.
+  - [ ] **32d - A cash-out over the drawer asks twice (EC-9).** A cash-out
+    over what the drawer should hold is refused, saying what it should
+    hold, until it is sent again saying it is meant; CASH-OVERDRAW leaves
+    `known.json`. The till's screen for cash in and out, which will ask
+    it, is Task 45's (ET-19).
 
 ### What a cafe asks for next (each an ADR, then the build)
 
