@@ -1065,12 +1065,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       typed and was told six digits on Save, 123456 said why at its
       sixth digit; the wizard's owner the same, 123456 and 777777
       refused before Create the venue.
-  - [ ] **30b - The timed lock seen and cleared (EO-6, EB-15).** `mez
+  - [x] **30b - The timed lock seen and cleared (EO-6, EB-15).** `mez
     unlock` clears the 15-minute lock as well as the hard one, says which
     it cleared, and says "not locked" only when neither holds; People
     shows a person locked for now, with the minutes left, and offers
     Unlock as it does for the hard lock; `running.md` says what the
     command clears.
+      Done 2026-11-24 (ADR-609): `internal/auth/locks.go`
+      (`StaffLockLeft`, `ClearStaffLock`, `strikes` moved there), read by
+      sign-in, People's `locked_until` and `mez unlock`. In a lab on the
+      sim venue: five wrong PINs for Meera on the till, then the right one
+      429; at 1920 Staff said Locked, "Too many wrong PINs, 15 min left",
+      Unlock first in her menu; the clock moved five minutes, at 1366 "10
+      min left"; at 1024 the confirm said she "cannot sign in for another
+      9 min", Unlock toasted, the row went Active and her PIN signed in on
+      the till (201). Kabir locked the same way, the lab's own binary on
+      its data while it served: "Cleared: the 15-minute lock after 5
+      wrong PINs, with 15 minutes of it left"; again, "not locked".
   - [ ] **30c - A device's lock cleared (EO-8).** A device locked by
     twenty wrong PINs shows as locked on Devices, with the minutes left,
     and someone who can manage devices clears it there, or `mez unlock`

@@ -96,6 +96,11 @@ type Person struct {
 	// they cannot sign in until someone who can manage staff clears it.
 	// Null when there is none.
 	LockedAt *time.Time `json:"locked_at"`
+	// LockedUntil is when the lock five wrong PINs set lifts by itself
+	// (EB-15): until then they cannot sign in at the venue, and Unlock lifts
+	// it now. Null when there is none, and under a hard lock, which holds
+	// until it is cleared whatever this says.
+	LockedUntil *time.Time `json:"locked_until"`
 	// Cloud is the person mez Cloud signs in as (ADR-323): the account's
 	// owner, who has no PIN and cannot be given one.
 	Cloud bool `json:"cloud"`
@@ -128,19 +133,44 @@ type RoleInput struct {
 
 // People is everyone who works or worked here: the active first, by name.
 func (s *Service) People(ctx context.Context, venueID int64) ([]Person, error) {
-	rows, err := s.db.Queries().StaffForVenue(ctx, venueID)
+	q := s.db.Queries()
+	rows, err := q.StaffForVenue(ctx, venueID)
 	if err != nil {
 		return nil, fmt.Errorf("people: reading staff: %w", err)
 	}
+	now := s.clock.Now()
 	out := make([]Person, len(rows))
 	for i, r := range rows {
 		out[i] = Person{ID: r.PublicID, Name: r.Name, RoleID: r.RoleID, RoleName: r.RoleName, Active: r.Active, Since: r.CreatedAt.UTC(), Cloud: r.Cloud}
 		if r.LockedAt.Valid {
 			at := r.LockedAt.Time.UTC()
 			out[i].LockedAt = &at
+			continue
 		}
+		if !r.Active || r.Cloud {
+			continue
+		}
+		until, err := lockedUntil(ctx, q, r.ID, now)
+		if err != nil {
+			return nil, err
+		}
+		out[i].LockedUntil = until
 	}
 	return out, nil
+}
+
+// lockedUntil is when a person's timed lock lifts, read as a sign-in reads
+// it (auth.StaffLockLeft, the policy the server signs in by), or nil.
+func lockedUntil(ctx context.Context, q *gen.Queries, staffID int64, now time.Time) (*time.Time, error) {
+	left, err := auth.StaffLockLeft(ctx, q, staffID, auth.DefaultStaffLockout, now)
+	if err != nil {
+		return nil, fmt.Errorf("people: reading a lock: %w", err)
+	}
+	if left <= 0 {
+		return nil, nil
+	}
+	until := now.Add(left).UTC()
+	return &until, nil
 }
 
 // Roles is every role, by name, with what it grants in the canonical order.
@@ -310,8 +340,9 @@ func (s *Service) ResetPIN(ctx context.Context, venueID, actorID int64, staffID,
 	})
 }
 
-// ClearLock lifts a person's hard lock (ADR-260): the right PIN signs them
-// in again at once, and the lockouts before it no longer count. It needs
+// ClearLock lifts a person's hard lock (ADR-260), or the timed lock five
+// wrong PINs set (EB-15): the right PIN signs them in again at once, and
+// the wrong ones before it no longer count. It needs
 // staff.manage, which the API's route checks too, and the person's role
 // within what the one clearing holds. Nobody clears their own: a lock on
 // you is what someone else must look at. Clearing a person who is not
@@ -328,12 +359,10 @@ func (s *Service) ClearLock(ctx context.Context, venueID, actorID int64, staffID
 		if target.ID == actorID {
 			return &Invalid{Field: "locked", Message: "You can't clear your own lock. Ask someone else who can manage staff."}
 		}
-		n, err := q.ClearStaffHardLock(ctx, gen.ClearStaffHardLockParams{Now: now, VenueID: venueID, ID: target.ID})
-		if err := oneRow(n, err, ErrStaffNotFound); err != nil {
-			return err
-		}
-		if err := q.ClearStaffLockouts(ctx, gen.ClearStaffLockoutsParams{Now: sql.NullTime{Time: now, Valid: true}, StaffID: target.ID}); err != nil {
-			return fmt.Errorf("people: clearing the lockouts of %s: %w", staffID, err)
+		// The hard lock and the timed one alike (EB-15): one clear, as
+		// `mez unlock` makes.
+		if err := auth.ClearStaffLock(ctx, q, venueID, target.ID, now); err != nil {
+			return fmt.Errorf("people: clearing the lock of %s: %w", staffID, err)
 		}
 		return nil
 	})

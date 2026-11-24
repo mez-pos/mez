@@ -35,6 +35,7 @@ import {
   staffActions,
   staffRows,
   staffStateOf,
+  unlockWords,
   type StaffAction,
 } from "./people-logic";
 import { RolePanel } from "./RolePanel";
@@ -235,7 +236,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
             {staff.map((p, row) => {
               const shown = p.role_id === roleId;
               const lock = lockedNote(p, now, timezone);
-              const actions = staffActions(p, me, readOnly);
+              const actions = staffActions(p, me, now, readOnly);
               return (
                 // The person whose role is shown on the selected ground: the role's pill is the panel's choice in ink.
                 <tr key={p.id} className={cx(rowClass, shown && "bg-selected")}>
@@ -273,7 +274,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
                   </td>
                   <td className={cx(cellClass, edge, wide, "text-fg-2")}>{roleText(p.role_name)}</td>
                   <td className={cx(cellClass, edge)}>
-                    <StatusChip status={{ kind: "staff", status: staffStateOf(p) }} />
+                    <StatusChip status={{ kind: "staff", status: staffStateOf(p, now) }} />
                     {lock && <span className="mt-1 hidden text-fg-muted @min-[34rem]:block">{lock}</span>}
                   </td>
                   <td className={cx(cellClass, edge)}>
@@ -403,6 +404,8 @@ function DeactivateConfirm({ person, api, onClose }: { person: Person; api: Peop
 function UnlockConfirm({ person, api, onClose }: { person: Person; api: PeopleApi; onClose: () => void }) {
   const toast = useToast();
   const [problem, setProblem] = useState<string | null>(null);
+  // The minutes left of a timed lock count down while the confirm is open (EB-15).
+  const now = new Date(useClock(30_000));
   return (
     <Confirm
       open
@@ -419,10 +422,7 @@ function UnlockConfirm({ person, api, onClose }: { person: Person; api: PeopleAp
           .catch((err: unknown) => setProblem(problemOf(err).message));
       }}
     >
-      <p className="text-base">
-        Their PIN was typed wrong too many times, so they were signed out and cannot sign in. Unlocked, they are back on the sign-in screen with the PIN they
-        have. If it was not them typing, give them a new PIN as well.
-      </p>
+      <p className="text-base">{unlockWords(person, now)}</p>
       {problem && (
         <p role="alert" className="mt-3 text-base text-danger">
           {problem}

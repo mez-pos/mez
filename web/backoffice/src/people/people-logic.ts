@@ -248,24 +248,55 @@ export function chosenRole(roles: readonly Role[], wanted: number | null): Role 
   return roles.find((r) => r.id === wanted) ?? roles[0] ?? null;
 }
 
-/** A person's chip: deactivated first, then a hard lock (ADR-260), else active. */
-export function staffStateOf(p: Pick<Person, "active" | "locked_at">): StaffState {
+/** A person's two locks: the hard one (ADR-260) and the one five wrong PINs set, which lifts by itself (EB-15). */
+type Locks = Pick<Person, "locked_at" | "locked_until">;
+
+const MINUTE_MS = 60 * 1000;
+
+/** Whole minutes left of the lock five wrong PINs set, rounded up; 0 when there is none, or it has passed (EB-15). */
+export function timedLockMinutes(p: Pick<Person, "locked_until">, now: Date): number {
+  if (!p.locked_until) return 0;
+  const ms = Date.parse(p.locked_until) - now.getTime();
+  return ms > 0 ? Math.ceil(ms / MINUTE_MS) : 0;
+}
+
+/** Whether either lock holds now. */
+function lockedNow(p: Locks, now: Date): boolean {
+  return p.locked_at !== null || timedLockMinutes(p, now) > 0;
+}
+
+/** A person's chip: deactivated first, then either lock while it holds, else active. */
+export function staffStateOf(p: Pick<Person, "active"> & Locks, now: Date): StaffState {
   if (!p.active) return "off";
-  return p.locked_at ? "locked" : "active";
+  return lockedNow(p, now) ? "locked" : "active";
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Under a locked person's chip: why, and when. Null for someone not locked. */
-export function lockedNote(p: Pick<Person, "locked_at">, now: Date, timezone: string | null): string | null {
-  if (!p.locked_at) return null;
-  const when = now.getTime() - Date.parse(p.locked_at) >= DAY_MS ? `on ${dateText(p.locked_at, timezone)}` : agoText(p.locked_at, now, timezone);
-  return `Too many wrong PINs, ${when}`;
+/** Under a locked person's chip: why, and when it fell or how long is left. Null for someone not locked. */
+export function lockedNote(p: Locks, now: Date, timezone: string | null): string | null {
+  if (p.locked_at) {
+    const when = now.getTime() - Date.parse(p.locked_at) >= DAY_MS ? `on ${dateText(p.locked_at, timezone)}` : agoText(p.locked_at, now, timezone);
+    return `Too many wrong PINs, ${when}`;
+  }
+  const left = timedLockMinutes(p, now);
+  return left > 0 ? `Too many wrong PINs, ${left} min left` : null;
 }
 
-/** Whether a row offers Unlock: someone locked, and not you. The server checks you may reach them. */
-export function mayUnlock(p: Pick<Person, "id" | "locked_at">, me: string): boolean {
-  return p.locked_at !== null && p.id !== me;
+/** Whether a row offers Unlock: someone locked, either way, and not you. The server checks you may reach them. */
+export function mayUnlock(p: Pick<Person, "id"> & Locks, me: string, now: Date): boolean {
+  return lockedNow(p, now) && p.id !== me;
+}
+
+/** What Unlock does, in its confirm: a hard lock signed them out; the timed one only keeps them from signing in. */
+export function unlockWords(p: Locks, now: Date): string {
+  const after = "If it was not them typing, give them a new PIN as well.";
+  if (p.locked_at) {
+    return `Their PIN was typed wrong too many times, so they were signed out and cannot sign in. Unlocked, they are back on the sign-in screen with the PIN they have. ${after}`;
+  }
+  const left = timedLockMinutes(p, now);
+  if (left === 0) return "Their lock has run out: they can sign in now with the PIN they have.";
+  return `Their PIN was typed wrong too many times, so they cannot sign in for another ${left} min. Unlocked, they can sign in now with the PIN they have. ${after}`;
 }
 
 /** What a row's menu can offer, in the order shown. */
@@ -277,10 +308,10 @@ export type StaffAction = "unlock" | "edit" | "pin" | "deactivate" | "bring-back
  * is not offered.
  * None on a mirror, which changes nobody (ADR-330).
  */
-export function staffActions(p: Pick<Person, "id" | "active" | "locked_at" | "cloud">, me: string, mirror = false): StaffAction[] {
+export function staffActions(p: Pick<Person, "id" | "active" | "cloud"> & Locks, me: string, now: Date, mirror = false): StaffAction[] {
   if (mirror) return [];
   return [
-    ...(mayUnlock(p, me) ? (["unlock"] as const) : []),
+    ...(mayUnlock(p, me, now) ? (["unlock"] as const) : []),
     "edit",
     ...(p.active && !p.cloud ? (["pin"] as const) : []),
     ...(p.active && p.id !== me ? (["deactivate"] as const) : []),

@@ -533,52 +533,7 @@ func (a *StaffAuth) locked(ctx context.Context, dev Device, staffID int64, known
 
 // staffLock is how long a staff member's own lock at the venue has left.
 func (a *StaffAuth) staffLock(ctx context.Context, staffID int64, now time.Time) (time.Duration, error) {
-	since, err := a.strikes(ctx, staffID, viaVenue, a.staffLockout.MaxFailures)
-	if err != nil {
-		return 0, err
-	}
-	return lockRemaining(since, a.staffLockout, now), nil
-}
-
-// strikes is a staff member's wrong PINs that still count, newest first, of
-// those that arrived one way, looking at their latest limit attempts. A
-// success resets the count, and so does a manager clearing a hard lock: only
-// wrong PINs since the later of the two are returned. Fewer than limit can
-// lock nothing, so they are returned without asking when a lock was cleared.
-func (a *StaffAuth) strikes(ctx context.Context, staffID int64, via string, limit int) ([]time.Time, error) {
-	q := a.db.Queries()
-	verdicts, err := q.RecentStaffVerdicts(ctx, gen.RecentStaffVerdictsParams{
-		StaffID: sql.NullInt64{Int64: staffID, Valid: true}, Via: via, Limit: int64(limit),
-	})
-	if err != nil {
-		return nil, fmt.Errorf("auth: reading sign-in attempts: %w", err)
-	}
-	var since []time.Time
-	for _, v := range verdicts {
-		if v.Outcome == outcomeSuccess {
-			break
-		}
-		since = append(since, v.At)
-	}
-	if len(since) < limit {
-		return since, nil
-	}
-	// Read only when there may be a lock to lift: almost every attempt has none.
-	cleared, err := q.LastStaffLockClear(ctx, staffID)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !cleared.Valid) {
-		return since, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("auth: reading when a lock was cleared: %w", err)
-	}
-	var after []time.Time
-	for _, at := range since {
-		if !at.After(cleared.Time) {
-			break
-		}
-		after = append(after, at)
-	}
-	return after, nil
+	return StaffLockLeft(ctx, a.db.Queries(), staffID, a.staffLockout, now)
 }
 
 // countRemoteStrike runs after a wrong PIN through the relay for someone who
@@ -586,7 +541,7 @@ func (a *StaffAuth) strikes(ctx context.Context, staffID int64, via string, limi
 // and ends their sessions, in one transaction. It is recorded as a lockout
 // too, so that clearing the lock wipes these strikes as it does the venue's.
 func (a *StaffAuth) countRemoteStrike(ctx context.Context, dev Device, row gen.Staff, now time.Time) error {
-	since, err := a.strikes(ctx, row.ID, viaRelay, RemoteMaxFailures)
+	since, err := strikes(ctx, a.db.Queries(), row.ID, viaRelay, RemoteMaxFailures)
 	if err != nil || len(since) < RemoteMaxFailures {
 		return err
 	}

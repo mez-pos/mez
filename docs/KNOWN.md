@@ -221,6 +221,14 @@
     and refusing it would tell whoever sets a PIN that someone has it:
     not decided; the wizard's error sits above its hint, the back
     office's below.
+    EO-6 and EB-15 are mended (Task 30b, ADR-609): Staff shows the
+    fifteen-minute lock with its minutes left and Unlock clears it, and
+    `mez unlock` clears either lock and says which. **Left**: a lock that
+    falls while Staff is open shows when the list is next fetched (it
+    does not refetch on focus); whether it shows is judged by the
+    browser's clock, as every "ago" on the back office is, so a laptop
+    minutes fast hides a lock that holds (`mez unlock` still clears it);
+    the till's own refusal says "locked for a few minutes", not how many.
     EB-2: a cashier gets into the back office's dashboard. The rest
     by ID in the audit.
   - **Setup.** ES-1 is mended (Task 28b, ADR-602): a new venue starts with

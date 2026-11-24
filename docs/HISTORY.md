@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 30a - A weak PIN is refused**, 2026-11-24 (ADR-608,
+EB-10), the first of Task 30's five. A PIN of one digit repeated or a
+run up or down (0 after 9, so 7890 is one) is refused where a PIN is
+set: Add a person, New PIN, the wizard's owner, `mez setup -owner-pin`;
+`mez setup`, the demo and `mez reset-pin` draw again round one. A PIN
+set before still signs in. The forms say why under the PIN once it is
+as long as the role's shortest (`web/shared/pin-rule.ts`). `PIN-WEAK` is
+out of `known.json`; the sim's Meera is 4231 (was 4321, a run). Walked
+at 1366 and 1024.
+
 **Phase 20 Task 29c2 - The staff's names**, 2026-11-24 (ADR-607, EB-4's
 staff half), the last of 29c's two, so 29c is done. A person added or
 renamed with the name of another active person (whatever its case and

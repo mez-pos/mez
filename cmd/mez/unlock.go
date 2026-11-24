@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
@@ -26,14 +27,16 @@ type unlockOptions struct {
 	Staff   string
 }
 
-// runUnlock is `mez unlock`: a hard lock cleared at the machine itself.
+// runUnlock is `mez unlock`: a person's lock cleared at the machine itself.
 //
-// A PIN that keeps failing locks the person until someone with staff.manage
-// clears it in the back office (ADR-260). Anyone at a till can lock a named
-// colleague that way, the owner included, and if every person who could
-// clear a lock is locked there is no screen left to do it from. Being sat at
-// the machine is the trust `mez pair` relies on, so the same door is open
-// here, and no more of it: this clears one lock and changes nothing else.
+// Five wrong PINs lock a person for fifteen minutes, and the third such
+// lockout in a day locks them until someone with staff.manage clears it in
+// the back office (ADR-260). Anyone at a till can lock a named colleague
+// that way, the owner included, and if every person who could clear a lock
+// is locked there is no screen left to do it from. Being sat at the machine
+// is the trust `mez pair` relies on, so the same door is open here, and no
+// more of it: this clears one person's lock, either kind (EO-6), and
+// changes nothing else.
 func runUnlock(args []string, stdout io.Writer) error {
 	opts, err := parseUnlockFlags(args, stdout)
 	if err != nil {
@@ -76,11 +79,11 @@ func runUnlock(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	name, err := unlockStaff(ctx, database, opts.Staff, now.Now())
+	done, err := unlockStaff(ctx, database, opts.Staff, now.Now())
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(stdout, "  %s (%s) is unlocked and can sign in again.\n", name, opts.Staff)
+	fmt.Fprintf(stdout, "  %s (%s) is unlocked and can sign in again.\n  Cleared: %s.\n", done.Name, opts.Staff, done.what())
 	return nil
 }
 
@@ -103,31 +106,80 @@ func parseUnlockFlags(args []string, out io.Writer) (unlockOptions, error) {
 	return o, nil
 }
 
-// unlockStaff clears one person's hard lock and the lockouts that led to
-// it, in one transaction, and answers their name. The sessions ended when
-// the lock was set stay ended: the person signs in afresh.
-func unlockStaff(ctx context.Context, database *db.DB, publicID string, now time.Time) (string, error) {
-	var name string
+// unlocked is what `mez unlock` cleared, for its answer.
+type unlocked struct {
+	Name string
+	// HardReason is why the lock that stays until cleared fell, when there
+	// was one: it is said rather than the timed lock under it.
+	HardReason string
+	// Left is what was left of the timed lock, when there was no hard one.
+	Left time.Duration
+}
+
+// what says which lock was cleared.
+func (u unlocked) what() string {
+	if u.HardReason != "" {
+		return fmt.Sprintf("the lock that stays until someone clears it (%s)", u.HardReason)
+	}
+	p := auth.DefaultStaffLockout
+	return fmt.Sprintf("the %d-minute lock after %d wrong PINs, with %s of it left", int(p.Window/time.Minute), p.MaxFailures, minutesText(u.Left))
+}
+
+// minutesText is a wait in whole minutes, rounded up: a lock with seconds
+// left still has a minute to wait out.
+func minutesText(d time.Duration) string {
+	n := int((d + time.Minute - 1) / time.Minute)
+	if n == 1 {
+		return "1 minute"
+	}
+	return fmt.Sprintf("%d minutes", n)
+}
+
+// unlockStaff clears one person's lock in one transaction, the hard one or
+// the timed one five wrong PINs set (EO-6), as the back office's Unlock
+// does (auth.ClearStaffLock), and says which. A person under neither is
+// ErrNotLocked. The sessions a hard lock ended stay ended: the person signs
+// in afresh.
+//
+// A refusal meant for the person at the machine (nobody of that id, nobody
+// locked) leaves the transaction as nothing written and is returned after
+// it, so it is said in its own words and not the database's.
+func unlockStaff(ctx context.Context, database *db.DB, publicID string, now time.Time) (unlocked, error) {
+	var done unlocked
+	var refused error
 	err := database.WriteTx(ctx, func(q *gen.Queries) error {
 		row, err := q.StaffByPublicID(ctx, publicID)
 		if errors.Is(err, sql.ErrNoRows) {
-			return fmt.Errorf("unlock: no person has the id %q", publicID)
+			refused = fmt.Errorf("unlock: no person has the id %q", publicID)
+			return nil
 		}
 		if err != nil {
 			return fmt.Errorf("unlock: reading %s: %w", publicID, err)
 		}
-		name = row.Name
-		if !row.LockedAt.Valid {
-			return fmt.Errorf("%w: %s", ErrNotLocked, row.Name)
+		done = unlocked{Name: row.Name}
+		if row.LockedAt.Valid {
+			done.HardReason = row.LockedReason
+			if done.HardReason == "" {
+				done.HardReason = auth.HardLockReason
+			}
+		} else {
+			left, err := auth.StaffLockLeft(ctx, q, row.ID, auth.DefaultStaffLockout, now)
+			if err != nil {
+				return fmt.Errorf("unlock: reading %s's lock: %w", publicID, err)
+			}
+			if left <= 0 {
+				refused = fmt.Errorf("unlock: %w: %s can sign in", ErrNotLocked, row.Name)
+				return nil
+			}
+			done.Left = left
 		}
-		at := now.UTC()
-		if _, err := q.ClearStaffHardLock(ctx, gen.ClearStaffHardLockParams{Now: at, VenueID: row.VenueID, ID: row.ID}); err != nil {
+		if err := auth.ClearStaffLock(ctx, q, row.VenueID, row.ID, now); err != nil {
 			return fmt.Errorf("unlock: clearing %s's lock: %w", publicID, err)
-		}
-		if err := q.ClearStaffLockouts(ctx, gen.ClearStaffLockoutsParams{Now: sql.NullTime{Time: at, Valid: true}, StaffID: row.ID}); err != nil {
-			return fmt.Errorf("unlock: clearing %s's lockouts: %w", publicID, err)
 		}
 		return nil
 	})
-	return name, err
+	if err == nil {
+		err = refused
+	}
+	return done, err
 }

@@ -102,14 +102,21 @@ the machine, with no sign-in:
 optional. Run it as often as needed; each code lasts ten minutes and pairs one
 device. It takes `-data-dir` as the server does, and works while the server runs.
 
-A PIN that keeps failing locks the person until someone who manages staff
-clears it on the **Staff** screen (ADR-260). If every such person is locked,
-`mez unlock` clears one at the machine, with no sign-in, by the id the Staff
-screen shows:
+Five wrong PINs for one person lock them out for fifteen minutes; the third
+time in a day, they stay locked until someone who manages staff clears it
+(ADR-260). The **Staff** screen shows either lock, with the minutes left of
+the first, and **Unlock** in the person's menu clears either. If every
+person who could is locked, or nobody is at the back office, `mez unlock`
+clears one at the machine, with no sign-in, by the id the Staff screen
+shows, and says which lock it cleared:
 
 ```sh
 ./mez unlock -staff stf_A1B2C3D4
 ```
+
+It says the person is not locked only when neither lock holds. A till
+locked by twenty wrong PINs, whoever's, is the till's own lock, not a
+person's: it lifts by itself after fifteen minutes.
 
 A forgotten PIN is reset on the **Staff** screen by someone who holds more
 than the person does: a manager resets a waiter's, an owner a manager's, and
@@ -490,7 +497,7 @@ is what they trust; each takes `-h`.
 | `mez setup` | Makes the venue, its owner and a first pairing code, once ([above](#setting-up-once)) |
 | `mez setup-link` | Prints the address of the setup wizard, with its token, while there is no venue; with one, the till's address |
 | `mez pair` | Makes a pairing code for one more device |
-| `mez unlock -staff stf_...` | Clears the lock on a person whose PIN kept failing |
+| `mez unlock -staff stf_...` | Clears a person's lock after wrong PINs, the fifteen-minute one or the one that stays until cleared, and says which |
 | `mez reset-pin` | Lists who works at the venue with their ids; with `-staff stf_...`, gives that person a new PIN, shown once, and clears their lock |
 | `mez table-codes` | Lists every table with the code a guest's phone scans, making any that are missing. The back office's Floor plan prints them |
 | `mez restore` | Brings a venue back from its backup into an empty data directory ([`deploy.md`](deploy.md#getting-a-venue-back)) |

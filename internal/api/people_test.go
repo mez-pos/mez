@@ -44,6 +44,51 @@ func roleID(t *testing.T, p peopleResponse, name string) int64 {
 	return 0
 }
 
+// TestATimedLockOverHTTP (EB-15): five wrong PINs at the till lock Asha for
+// a while; the People list says until when, the owner's Unlock lifts it,
+// and her right PIN signs her in at once.
+func TestATimedLockOverHTTP(t *testing.T) {
+	w, owner := newPeopleTill(t)
+	asha := func() people.Person {
+		t.Helper()
+		for _, p := range w.people(t, owner).Staff {
+			if p.ID == "stf_ASHA0001" {
+				return p
+			}
+		}
+		t.Fatal("no Asha")
+		return people.Person{}
+	}
+	if p := asha(); p.LockedUntil != nil {
+		t.Fatalf("before any wrong PIN: locked until %v", p.LockedUntil)
+	}
+	before := time.Now()
+	for range auth.DefaultStaffLockout.MaxFailures {
+		rec := send(w.handler, http.MethodPost, "/api/v1/sessions", `{"staff_id":"stf_ASHA0001","pin":"9753"}`, w.asDevice())
+		if rec.Code != http.StatusUnauthorized {
+			t.Fatalf("a wrong PIN: %d %s", rec.Code, rec.Body)
+		}
+	}
+	p := asha()
+	if p.LockedUntil == nil || p.LockedAt != nil {
+		t.Fatalf("after five wrong PINs: %+v, want a timed lock and no hard one", p)
+	}
+	if lo, hi := before.Add(auth.DefaultStaffLockout.Window), time.Now().Add(auth.DefaultStaffLockout.Window); p.LockedUntil.Before(lo.Add(-time.Second)) || p.LockedUntil.After(hi) {
+		t.Errorf("locked until %v, want about fifteen minutes from now", p.LockedUntil)
+	}
+	if rec := send(w.handler, http.MethodPost, "/api/v1/sessions", `{"staff_id":"stf_ASHA0001","pin":"2468"}`, w.asDevice()); rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("the right PIN while the list says locked: %d %s, want 429", rec.Code, rec.Body)
+	}
+
+	if rec := send(w.handler, http.MethodPost, "/api/v1/people/staff/stf_ASHA0001/unlock", "", owner); rec.Code != http.StatusOK {
+		t.Fatalf("unlock: %d %s", rec.Code, rec.Body)
+	}
+	if p := asha(); p.LockedUntil != nil {
+		t.Errorf("after Unlock: locked until %v", p.LockedUntil)
+	}
+	w.signInAs(t, "stf_ASHA0001", "2468")
+}
+
 // TestPeopleOverHTTP: the owner adds a manager, who signs in with the PIN
 // given and can manage cashiers but not the owner; a new PIN signs the
 // cashier out at once.

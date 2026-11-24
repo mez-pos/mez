@@ -2757,6 +2757,7 @@ export interface Person {
   active: boolean;
   since: string;
   locked_at: string | null;
+  locked_until: string | null;
   cloud: boolean;
 }
 

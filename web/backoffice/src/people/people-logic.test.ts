@@ -16,6 +16,8 @@ import {
   pinHint,
   roleChangePinHint,
   staffStateOf,
+  timedLockMinutes,
+  unlockWords,
   peopleSummary,
   roleChanged,
   staffRows,
@@ -105,7 +107,19 @@ describe("the staff form", () => {
     expect(toPersonInput({ ...newStaffForm(), name: "   ", roleId: 3 }, false)).toEqual({ problems: [{ field: "name", message: "Give a name." }] });
   });
   it("reads a person in", () => {
-    expect(staffFormFrom({ id: "stf_1", name: "Asha", role_id: 3, role_name: "cashier", active: true, since: "x", locked_at: null, cloud: false })).toEqual({
+    expect(
+      staffFormFrom({
+        id: "stf_1",
+        name: "Asha",
+        role_id: 3,
+        role_name: "cashier",
+        active: true,
+        since: "x",
+        locked_at: null,
+        locked_until: null,
+        cloud: false,
+      }),
+    ).toEqual({
       name: "Asha",
       roleId: 3,
       pin: "",
@@ -160,6 +174,7 @@ describe("a name in use (EB-4, ADR-607)", () => {
     active,
     since: "2026-09-01T00:00:00Z",
     locked_at: null,
+    locked_until: null,
     cloud: false,
   });
   const staff = [person("stf_a", "Kabir Khan"), person("stf_b", "Asha"), person("stf_c", "Old Sam", false)];
@@ -199,6 +214,7 @@ describe("the staff and roles screen", () => {
     active,
     since: "2026-09-01T00:00:00Z",
     locked_at: null,
+    locked_until: null,
     cloud: false,
   });
   const staff = [person("a", "Priya", 1), person("b", "Kabir", 2), person("c", "Rohan", 2), person("d", "Old Sam", 2, false)];
@@ -274,14 +290,24 @@ describe("a PIN long enough for the role (ADR-260)", () => {
 
 describe("a hard lock (ADR-260)", () => {
   const now = new Date("2026-10-03T10:00:00Z");
-  const base: Person = { id: "a", name: "Asha", role_id: 3, role_name: "cashier", active: true, since: "2026-09-01T00:00:00Z", locked_at: null, cloud: false };
+  const base: Person = {
+    id: "a",
+    name: "Asha",
+    role_id: 3,
+    role_name: "cashier",
+    active: true,
+    since: "2026-09-01T00:00:00Z",
+    locked_at: null,
+    locked_until: null,
+    cloud: false,
+  };
   const locked = (at: string, extra: Partial<Person> = {}): Person => ({ ...base, locked_at: at, ...extra });
 
   it("puts the lock in the state chip, after a deactivation", () => {
-    expect(staffStateOf(base)).toBe("active");
-    expect(staffStateOf(locked("2026-10-03T09:48:00Z"))).toBe("locked");
-    expect(staffStateOf(locked("2026-10-03T09:48:00Z", { active: false }))).toBe("off");
-    expect(staffStateOf({ ...base, active: false })).toBe("off");
+    expect(staffStateOf(base, now)).toBe("active");
+    expect(staffStateOf(locked("2026-10-03T09:48:00Z"), now)).toBe("locked");
+    expect(staffStateOf(locked("2026-10-03T09:48:00Z", { active: false }), now)).toBe("off");
+    expect(staffStateOf({ ...base, active: false }, now)).toBe("off");
   });
   it("says why and when", () => {
     expect(lockedNote(base, now, "Asia/Kolkata")).toBeNull();
@@ -291,10 +317,60 @@ describe("a hard lock (ADR-260)", () => {
     expect(lockedNote(locked("2026-10-01T12:00:00Z"), now, "Asia/Kolkata")).toBe("Too many wrong PINs, on 1 Oct 2026");
   });
   it("offers Unlock for someone else who is locked", () => {
-    expect(mayUnlock(locked("2026-10-03T09:48:00Z"), "b")).toBe(true);
-    expect(mayUnlock(locked("2026-10-03T09:48:00Z"), "a")).toBe(false);
-    expect(mayUnlock(base, "b")).toBe(false);
-    expect(mayUnlock(locked("2026-10-03T09:48:00Z", { active: false }), "b")).toBe(true);
+    expect(mayUnlock(locked("2026-10-03T09:48:00Z"), "b", now)).toBe(true);
+    expect(mayUnlock(locked("2026-10-03T09:48:00Z"), "a", now)).toBe(false);
+    expect(mayUnlock(base, "b", now)).toBe(false);
+    expect(mayUnlock(locked("2026-10-03T09:48:00Z", { active: false }), "b", now)).toBe(true);
+  });
+});
+
+describe("the lock five wrong PINs set (EB-15)", () => {
+  const now = new Date("2026-10-03T10:00:00Z");
+  const base: Person = {
+    id: "a",
+    name: "Asha",
+    role_id: 3,
+    role_name: "cashier",
+    active: true,
+    since: "2026-09-01T00:00:00Z",
+    locked_at: null,
+    locked_until: null,
+    cloud: false,
+  };
+  const until = (at: string, extra: Partial<Person> = {}): Person => ({ ...base, locked_until: at, ...extra });
+
+  it("counts the minutes left, rounded up, and none once it has passed", () => {
+    expect(timedLockMinutes(base, now)).toBe(0);
+    expect(timedLockMinutes(until("2026-10-03T10:12:00Z"), now)).toBe(12);
+    expect(timedLockMinutes(until("2026-10-03T10:11:01Z"), now)).toBe(12);
+    expect(timedLockMinutes(until("2026-10-03T10:00:20Z"), now)).toBe(1);
+    expect(timedLockMinutes(until("2026-10-03T10:00:00Z"), now)).toBe(0);
+    expect(timedLockMinutes(until("2026-10-03T09:58:00Z"), now)).toBe(0);
+  });
+  it("is a lock in the chip while it lasts, and not after", () => {
+    expect(staffStateOf(until("2026-10-03T10:12:00Z"), now)).toBe("locked");
+    expect(staffStateOf(until("2026-10-03T09:58:00Z"), now)).toBe("active");
+    expect(staffStateOf(until("2026-10-03T10:12:00Z", { active: false }), now)).toBe("off");
+  });
+  it("says why and how long is left, in the screen's own short units", () => {
+    expect(lockedNote(until("2026-10-03T10:12:00Z"), now, "Asia/Kolkata")).toBe("Too many wrong PINs, 12 min left");
+    expect(lockedNote(until("2026-10-03T10:00:20Z"), now, "Asia/Kolkata")).toBe("Too many wrong PINs, 1 min left");
+    expect(lockedNote(until("2026-10-03T09:58:00Z"), now, "Asia/Kolkata")).toBeNull();
+  });
+  it("offers Unlock while it lasts, for someone else", () => {
+    expect(mayUnlock(until("2026-10-03T10:12:00Z"), "b", now)).toBe(true);
+    expect(mayUnlock(until("2026-10-03T10:12:00Z"), "a", now)).toBe(false);
+    expect(mayUnlock(until("2026-10-03T09:58:00Z"), "b", now)).toBe(false);
+    expect(staffActions(until("2026-10-03T10:12:00Z"), "b", now)).toEqual(["unlock", "edit", "pin", "deactivate"]);
+  });
+  it("says in the confirm what Unlock does to each lock", () => {
+    expect(unlockWords(until("2026-10-03T10:12:00Z"), now)).toBe(
+      "Their PIN was typed wrong too many times, so they cannot sign in for another 12 min. Unlocked, they can sign in now with the PIN they have. If it was not them typing, give them a new PIN as well.",
+    );
+    expect(unlockWords({ ...base, locked_at: "2026-10-03T09:48:00Z" }, now)).toMatch(
+      /^Their PIN was typed wrong too many times, so they were signed out and cannot sign in\./,
+    );
+    expect(unlockWords(until("2026-10-03T09:58:00Z"), now)).toBe("Their lock has run out: they can sign in now with the PIN they have.");
   });
 });
 
@@ -307,9 +383,11 @@ describe("the person mez Cloud signs in as (ADR-323)", () => {
     active: true,
     since: "2026-09-01T00:00:00Z",
     locked_at: null,
+    locked_until: null,
     cloud: false,
   };
   const account: Person = { ...priya, id: "stf_2", name: "Priya Menon", since: "2026-10-12T06:17:21Z", cloud: true };
+  const now = new Date("2026-10-13T10:00:00Z");
 
   it("is said to be that, under the name", () => {
     expect(sinceText(account, "Asia/Kolkata")).toBe("Signs in from mez Cloud · Since 12 Oct 2026");
@@ -319,20 +397,20 @@ describe("the person mez Cloud signs in as (ADR-323)", () => {
   });
 
   it("is offered no new PIN: they have none, and the server gives none", () => {
-    expect(staffActions(account, priya.id)).toEqual(["edit", "deactivate"]);
-    expect(staffActions({ ...account, active: false }, priya.id)).toEqual(["edit", "bring-back"]);
+    expect(staffActions(account, priya.id, now)).toEqual(["edit", "deactivate"]);
+    expect(staffActions({ ...account, active: false }, priya.id, now)).toEqual(["edit", "bring-back"]);
     // A mirror changes nobody: there is nothing to offer.
-    expect(staffActions(account, priya.id, true)).toEqual([]);
-    expect(staffActions({ ...account, active: false }, priya.id, true)).toEqual([]);
+    expect(staffActions(account, priya.id, now, true)).toEqual([]);
+    expect(staffActions({ ...account, active: false }, priya.id, now, true)).toEqual([]);
     // Opened from mez Cloud, the row is your own: no Deactivate either.
-    expect(staffActions(account, account.id)).toEqual(["edit"]);
+    expect(staffActions(account, account.id, now)).toEqual(["edit"]);
   });
 
   it("leaves everyone else's menu as it was", () => {
-    expect(staffActions(priya, "stf_9")).toEqual(["edit", "pin", "deactivate"]);
-    expect(staffActions(priya, priya.id)).toEqual(["edit", "pin"]);
-    expect(staffActions({ ...priya, locked_at: "2026-10-03T09:00:00Z" }, "stf_9")).toEqual(["unlock", "edit", "pin", "deactivate"]);
-    expect(staffActions({ ...priya, active: false }, "stf_9")).toEqual(["edit", "bring-back"]);
+    expect(staffActions(priya, "stf_9", now)).toEqual(["edit", "pin", "deactivate"]);
+    expect(staffActions(priya, priya.id, now)).toEqual(["edit", "pin"]);
+    expect(staffActions({ ...priya, locked_at: "2026-10-03T09:00:00Z" }, "stf_9", now)).toEqual(["unlock", "edit", "pin", "deactivate"]);
+    expect(staffActions({ ...priya, active: false }, "stf_9", now)).toEqual(["edit", "bring-back"]);
   });
 
   it("says what deactivating them shuts, before it is done", () => {

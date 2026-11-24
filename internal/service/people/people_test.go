@@ -547,6 +547,80 @@ func hardLock(t *testing.T, f fixture, staffID int64, at time.Time) {
 	}
 }
 
+// wrongPINs records n wrong PINs for a person at the venue's till, a minute
+// apart and ending at last, and the lockout the fifth records, as a sign-in
+// does (internal/auth).
+func wrongPINs(t *testing.T, f fixture, v venue, staffID int64, n int, last time.Time) {
+	t.Helper()
+	ctx := context.Background()
+	w := f.d.Writer()
+	var device int64
+	err := w.QueryRowContext(ctx, `SELECT id FROM devices WHERE venue_id = ? AND public_id = 'dev_TILL0001'`, v.id).Scan(&device)
+	if errors.Is(err, sql.ErrNoRows) {
+		err = w.QueryRowContext(ctx, `INSERT INTO devices (public_id, venue_id, name, kind, created_at) VALUES ('dev_TILL0001', ?, 'Till', 'terminal', ?) RETURNING id`,
+			v.id, now).Scan(&device)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range n {
+		at := last.Add(time.Duration(i-n+1) * time.Minute).UTC()
+		if _, err := w.ExecContext(ctx, `INSERT INTO sign_in_attempts (venue_id, device_id, staff_id, staff_ref, at, outcome, via) VALUES (?, ?, ?, 'stf_X', ?, 'invalid_pin', '')`,
+			v.id, device, staffID, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n >= auth.DefaultStaffLockout.MaxFailures {
+		if err := f.d.WriteTx(ctx, func(q *gen.Queries) error {
+			return q.RecordStaffLockout(ctx, gen.RecordStaffLockoutParams{VenueID: v.id, StaffID: staffID, At: last.UTC()})
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestATimedLockShowsAndClears (EB-15): five wrong PINs lock a person for a
+// while, and People says until when, as the sign-in would let them back;
+// Unlock lifts it there and then, as it lifts the hard lock.
+func TestATimedLockShowsAndClears(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	owner := f.cafe.people["Priya"].id
+	asha := f.cafe.people["Asha"]
+	meera := f.cafe.people["Meera"]
+
+	wrongPINs(t, f, f.cafe, asha.id, auth.DefaultStaffLockout.MaxFailures, now)
+	until := now.Add(-4 * time.Minute).Add(auth.DefaultStaffLockout.Window)
+	p := f.person(t, f.cafe, asha.publicID)
+	if p.LockedUntil == nil || !p.LockedUntil.Equal(until) || p.LockedUntil.Location() != time.UTC || p.LockedAt != nil {
+		t.Fatalf("five wrong PINs: %+v, want locked until %v in UTC, and no hard lock", p, until)
+	}
+	// Four are no lock; nor are five whose window has passed.
+	wrongPINs(t, f, f.cafe, meera.id, auth.DefaultStaffLockout.MaxFailures-1, now)
+	if p := f.person(t, f.cafe, meera.publicID); p.LockedUntil != nil {
+		t.Errorf("four wrong PINs: locked until %v", p.LockedUntil)
+	}
+	kiran, err := f.s.AddStaff(ctx, f.cafe.id, owner, StaffInput{Name: "Kiran", RoleID: f.cafe.roles["cashier"], PIN: "1357"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kiranID int64
+	if err := f.d.Writer().QueryRowContext(ctx, `SELECT id FROM staff WHERE public_id = ?`, kiran).Scan(&kiranID); err != nil {
+		t.Fatal(err)
+	}
+	wrongPINs(t, f, f.cafe, kiranID, auth.DefaultStaffLockout.MaxFailures, now.Add(-auth.DefaultStaffLockout.Window))
+	if p := f.person(t, f.cafe, kiran); p.LockedUntil != nil {
+		t.Errorf("a lock whose window has passed: locked until %v", p.LockedUntil)
+	}
+
+	if err := f.s.ClearLock(ctx, f.cafe.id, owner, asha.publicID); err != nil {
+		t.Fatalf("the owner clears Asha's timed lock: %v", err)
+	}
+	if p := f.person(t, f.cafe, asha.publicID); p.LockedUntil != nil || p.LockedAt != nil {
+		t.Errorf("after the clear: %+v", p)
+	}
+}
+
 // TestClearingALock: a hard lock shows on the person, and only someone who
 // can manage staff, and reaches them, clears it; nobody clears their own.
 func TestClearingALock(t *testing.T) {
