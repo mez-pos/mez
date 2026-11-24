@@ -74,6 +74,8 @@
     ADR-548): half up unless the venue chooses. EC-9 is mended (Task 32d,
     ADR-621): a cash-out over what the drawer should hold asks twice,
     naming no figure; until Task 45 the till has no screen that asks it.
+    **Left:** a refusal is a line in the server's log (ADR-622), not on
+    the audit trail, so a run of them is seen only by whoever reads it.
   - **The till.** ET-1 and ET-8 are mended (Task 16, ADR-570): an
     approval is checked at Approve, before a card is keyed with its tip,
     and the sheet lists only those who may give it, nobody chosen, its

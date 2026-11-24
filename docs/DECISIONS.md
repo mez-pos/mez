@@ -20614,3 +20614,15 @@ Cost:
 - **The yes or no can be walked down.** A refused cash-out writes nothing, so cash-outs sent smaller and smaller narrow the figure from above for nothing but a manager's PIN on each; the floor is learnt only from one that is taken, which is written with the manager who allowed it and takes that cash out of the drawer. A reviewer of its own raised it; it cannot be closed while there is a check at all, and the PIN on every try is the brake.
 - **One more read in a cash-out's transaction:** the shift as the close reads it, from its running figures (ADR-378).
 - **Until Task 45 the till has no screen for cash in and out**: the refusal is the API's, met by the simulation and by any client that pays out.
+
+## ADR-622 - A refused cash-out over the drawer goes in the server's log
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 32d, after its commit. Amends ADR-621's cost "the yes or no can be walked down".
+
+An automated security review of 6f036fc1 found what ADR-621 had written as a cost: a refused cash-out writes nothing, so cash-outs sent smaller and smaller can narrow what the drawer should hold, before the blind count, and leave no trace.
+
+Decided: **each refusal is a warning in the server's log** (`"a cash-out over what the drawer should hold was refused"`), with the venue, the shift, who asked, from which device, the manager whose PIN allowed it, and the amount asked; never what the drawer should hold. A run of them is there to be seen, by the owner or whoever reads the log after a short drawer. Seen: the HTTP test reads the line from the log and finds no figure of the drawer's in it.
+
+Rejected for now: **a refused cash-out on the audit trail.** The trail is the order events, read where they are (ADR-117); a refusal is no event, so it would take a new shift event, a migration and a place on the owner's screens: a task of its own, best beside Task 45, whose screen for cash in and out is the one that asks. **A lockout after so many refusals:** a manager at a busy drawer who mistypes twice is not a thief.
+
+Cost: the log is read by few, and only on the venue's computer; a probe is seen after the fact, not stopped.

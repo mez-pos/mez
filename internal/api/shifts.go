@@ -105,6 +105,9 @@ type cashRequest struct {
 // the blind count (ADR-095), to the cashier at the till least of all.
 const overDrawerText = "That is more than the drawer should hold. Check the amount, and confirm it if it is meant."
 
+// overDrawerLogged is the server log's line for that refusal (ADR-622).
+const overDrawerLogged = "a cash-out over what the drawer should hold was refused"
+
 type shiftEventResponse struct {
 	ID           int64              `json:"id"`
 	Type         svcshift.EventType `json:"type"`
@@ -347,6 +350,11 @@ func (s *Server) moveCash(w http.ResponseWriter, r *http.Request) {
 		Kind: req.Kind, Amount: toMoney(req.Amount), Reason: req.Reason, AuthorisedBy: by.ID,
 	})
 	if errors.Is(err, svcshift.ErrOverDrawer) {
+		// Nothing is written, so the refusal goes on the record here (ADR-622): who asked, the
+		// manager who allowed it and how much, never what the drawer should hold.
+		meta := Meta(r)
+		s.log.Warn(overDrawerLogged, "venue_id", meta.VenueID, "shift_id", id, "actor_id", meta.ActorID, "device_id", meta.DeviceID,
+			"authorised_by", by.ID, "amount_minor", req.Amount.Minor, "currency", req.Amount.Currency)
 		writeError(w, s.log, http.StatusConflict, CodeOverDrawer, overDrawerText)
 		return
 	}
