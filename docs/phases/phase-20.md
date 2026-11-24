@@ -1201,11 +1201,28 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `-listen-addr 127.0.0.1:8123`, `http://localhost:8123/setup#token=`;
       with no server ever run there, 7777; after the server was killed,
       8123 still, where it served last.
-  - [ ] **31d - An unusable data directory said plainly (ES-8).** A
+  - [x] **31d - An unusable data directory said plainly (ES-8).** A
     missing drive, a path that is a file, a folder or `mez.db` that
     cannot be written: the server and every command that opens the
     database say what is wrong with the directory and what to do, not
     the OS's or SQLite's words.
+      Done 2026-11-24 (ADR-616): `dataDirProblem` in
+      `cmd/mez/datadir.go`, run before the lock or the database by the
+      server and nine commands, said as a `refusal`. On a fresh build in
+      a terminal: the server at `Q:\mez`, "there is no drive Q: on this
+      computer for the data directory, Q:\mez: plug the drive in, or
+      give mez another folder with -data-dir, or data_dir in
+      config.toml."; at a file, "is a file, not a folder: move the
+      file"; through one, the file named; at a read-only `mez.db`, the
+      server, `pair`, `unlock` and `table-codes` "marked read-only, and
+      mez must write it: clear Read-only in the file's Properties, then
+      try again." (the server had started half way and stopped at
+      "attempt to write a readonly database (8)"); the server and
+      `setup` at a folder `icacls` denied this account, "this account
+      may not write in the data directory ... run this from a terminal
+      opened as administrator.", the folder left empty; `pair` at an
+      empty folder, "run "mez setup" first"; each exit 1. The tests
+      also on Linux in WSL, as an ordinary user.
   - [ ] **31e - The test page's words and one way of writing the time
     (ES-3, ES-4).** The printed test page says nothing of flags to an
     owner in a browser and its sample barcode is not the old prefix;

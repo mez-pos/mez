@@ -19,8 +19,8 @@ func holdDataDirFor(args []string, opts runOptions) (*dirlock.Lock, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
-		return nil, fmt.Errorf("creating data directory %s: %w", cfg.DataDir, err)
+	if err := readyDataDir("mez", cfg.DataDir); err != nil {
+		return nil, err
 	}
 	return holdDataDir(cfg.DataDir, opts)
 }

@@ -267,9 +267,10 @@
     kept; a VAT number's own check (mod 97) is not made. ES-5 is mended
     (Task 31a, ADR-613): `mez version`, `mez help`, every command and
     flag's default in `-h`, a mistyped flag or word said in two lines.
-    **Left**: a command's own failure (no venue, a refused value) is
-    still a log line, `time=... level=ERROR`, but for `mez setup`'s
-    (31c), until 31d words the data directory's; `mez --test-print -h` takes `-h` for the printer's
+    **Left**: a command's own failure is still a log line, `time=...
+    level=ERROR`, but for `mez setup`'s (31c) and the data directory's
+    and "no database" (31d): `go-back`'s "no copy", `restore`'s "a venue
+    there", a code that cannot be made; `mez --test-print -h` takes `-h` for the printer's
     address (`mez help test-print` is its help); a subcommand's string
     default is quoted, as Go prints it (`(default "terminal")`). ES-6 is
     mended (Task 31b, ADR-614): a Windows path in `config.toml` is read
@@ -290,7 +291,16 @@
     `reset-pin` and `table-codes` still print two info lines above their
     answer; a server killed outright and started by hand on another port
     is named at its old one until it has bound; the summary's "Pairing
-    code" runs one column past the others.
+    code" runs one column past the others. ES-8 is mended (Task 31d,
+    ADR-616): a drive not there, a file at the path or above it, a
+    folder this account may not make or write in, a write-protected
+    disk, a `mez.db` that is a folder or read-only, and a folder with no
+    database, each said in one line by the server and every command
+    that opens the venue, before anything is touched. **Left**: a
+    `mez.db` that is not a database ("file is not a database (26)") and
+    a full disk are still SQLite's words; a refused start now makes and
+    removes a check file in the directory; the advice names `-data-dir`
+    and `config.toml`, not where this directory was set.
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
     28a, ADR-601; the wizard and `mez setup` ask for them since 28b,

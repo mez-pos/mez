@@ -7,8 +7,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
@@ -58,12 +56,9 @@ func runUnlock(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(cfg.DataDir, db.FileName)
-	if _, err := os.Stat(path); err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("unlock: there is no database at %s: run `mez setup` first, or pass -data-dir", path)
-		}
-		return fmt.Errorf("unlock: %w", err)
+	path, err := venueDatabase("mez unlock", cfg.DataDir)
+	if err != nil {
+		return err
 	}
 
 	ctx := context.Background()

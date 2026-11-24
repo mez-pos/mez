@@ -92,5 +92,6 @@ func ownLikeDir(f *os.File, dir os.FileInfo) error {
 	return err
 }
 
-// permissionHint is what to do about a lock this account cannot open.
-const permissionHint = "It is another account's: the one mez runs as (run this as it: sudo -u mez ...), or root's, if a mez was run with sudo (give it back: sudo chown mez:mez on it)"
+// PermissionHint is what to do about a lock, or a data directory, this
+// account cannot open or write.
+const PermissionHint = "It is another account's: the one mez runs as (run this as it: sudo -u mez ...), or root's, if a mez was run with sudo (give it back: sudo chown mez:mez on it)"

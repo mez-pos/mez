@@ -6,8 +6,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/mez-pos/mez/internal/auth"
@@ -67,15 +65,9 @@ func runPair(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	// db.Open creates a file that is not there, and a mistyped -data-dir
-	// should be told so rather than given an empty database and a venue
-	// error that sends the operator looking elsewhere.
-	path := filepath.Join(cfg.DataDir, db.FileName)
-	if _, err := os.Stat(path); err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("pair: there is no database at %s: run `mez setup` first, or pass -data-dir", path)
-		}
-		return fmt.Errorf("pair: %w", err)
+	path, err := venueDatabase("mez pair", cfg.DataDir)
+	if err != nil {
+		return err
 	}
 
 	ctx := context.Background()

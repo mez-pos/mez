@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 31c - `mez setup` checks first and answers last**,
+2026-11-24 (ADR-615, ES-7), the third of Task 31's five. Every answer
+is judged (`planSetup`) before the data directory or the database is
+made, so a refusal leaves nothing behind; setup logs warnings only
+(`logging.Command`), so its summary stands alone; an answer refused is
+two plain lines naming the flag, exit 2, and a venue there already one
+line with the database and `mez pair` (`refusal`, exit 1, for 31d to
+use too). `-demo-menu` in another currency is refused first, in words;
+the demo PINs are called drawn and printed once. `mez setup-link` prints
+the port the server serves on, read from the data directory's lock
+without taking it (`dirlock.Address`). Walked in a terminal, with a
+server on 8123. ADR-614's examples had lost a backslash each in 31b's
+commit (`\\` printed as `\`); mended.
+
 **Phase 20 Task 31b - `config.toml` as an owner writes it**,
 2026-11-24 (ADR-614, ES-6), the second of Task 31's five. A Windows
 path is read as typed: in double quotes only `\"` and `\\` are escapes,

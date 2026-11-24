@@ -61,5 +61,6 @@ func links(f *os.File) (uint64, error) {
 // ACL.
 func ownLikeDir(*os.File, os.FileInfo) error { return nil }
 
-// permissionHint is what to do about a lock this account cannot open.
-const permissionHint = "The data directory is the Windows service's and its administrators': run this from a terminal opened as administrator"
+// PermissionHint is what to do about a lock, or a data directory, this
+// account cannot open or write.
+const PermissionHint = "The data directory is the Windows service's and its administrators': run this from a terminal opened as administrator"

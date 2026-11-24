@@ -184,10 +184,11 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 	}
 
 	// The log directory is created by logging.Setup; this is the parent that
-	// the database and the backups also want, and failing here names the
-	// path rather than letting the database open fail less clearly.
-	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
-		return fmt.Errorf("creating data directory %s: %w", cfg.DataDir, err)
+	// the database and the backups also want, and a directory that cannot
+	// be used is said here, in words, rather than by the database's open or
+	// its first write half way through the start (ES-8).
+	if err := readyDataDir("mez", cfg.DataDir); err != nil {
+		return err
 	}
 	// One server to a data directory (ADR-556), held before anything in it
 	// is touched, so that a start refused changes nothing: not the log, not

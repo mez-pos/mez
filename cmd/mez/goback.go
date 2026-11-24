@@ -57,6 +57,12 @@ Stop mez first; then install the release you had.
 	if list {
 		return listCopies(stdout, dbPath)
 	}
+	// A copy is put back by renames in the data directory: a folder that
+	// cannot be written is said before one is chosen (ES-8). The database
+	// there is replaced, so its being read-only is not refused.
+	if err := replaceableDataDir("mez go-back", cfg.DataDir, false); err != nil {
+		return err
+	}
 
 	chosen, err := restore.ChooseCopy(dbPath, named)
 	if err != nil {

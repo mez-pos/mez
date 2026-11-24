@@ -2,12 +2,9 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/db"
@@ -39,12 +36,9 @@ func runTableCodes(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(cfg.DataDir, db.FileName)
-	if _, err := os.Stat(path); err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("table-codes: there is no database at %s: run `mez setup` first, or pass -data-dir", path)
-		}
-		return fmt.Errorf("table-codes: %w", err)
+	path, err := venueDatabase("mez table-codes", cfg.DataDir)
+	if err != nil {
+		return err
 	}
 
 	ctx := context.Background()

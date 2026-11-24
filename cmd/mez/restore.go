@@ -82,6 +82,11 @@ func runRestore(args []string, stdout io.Writer) error {
 	if err := from.Validate(cfg.DataDir); err != nil {
 		return fmt.Errorf("restore: -data-dir %s: %w", cfg.DataDir, err)
 	}
+	// Said before a backup is read, which can take minutes: a directory
+	// that cannot be used will not take what it brings back (ES-8).
+	if err := replaceableDataDir("mez restore", cfg.DataDir, false); err != nil {
+		return err
+	}
 	dbPath := filepath.Join(cfg.DataDir, db.FileName)
 	empty, err := restore.EmptyInstall(ctx, dbPath)
 	if err != nil {
@@ -93,8 +98,8 @@ func runRestore(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
-		return fmt.Errorf("restore: creating data directory %s: %w", cfg.DataDir, err)
+	if err := replaceableDataDir("mez restore", cfg.DataDir, true); err != nil {
+		return err
 	}
 	// Held while the venue is written in, so that no server starts on a
 	// database half restored, or makes an empty one where it is going;

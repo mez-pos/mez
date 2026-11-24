@@ -127,7 +127,7 @@ func Take(dir string, h Holder, now time.Time) (*Lock, error) {
 func openError(path string, err error) error {
 	switch {
 	case errors.Is(err, fs.ErrPermission):
-		return fmt.Errorf("dirlock: this account cannot open %s (%w). %s", path, err, permissionHint)
+		return fmt.Errorf("dirlock: this account cannot open %s (%w). %s", path, err, PermissionHint)
 	case isLink(err):
 		return fmt.Errorf("dirlock: %s is a link, and mez does not follow one to lock it (%w). Nothing is changed. Remove the link, and start this again", path, err)
 	default:

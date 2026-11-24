@@ -492,9 +492,20 @@ mez on this same data, stop it before starting this one, and do not move
 this one to another port. If it is another venue's mez, or another program,
 give one of them a port of its own (`-listen-addr :7778`).
 
-**`creating data directory ...: permission denied`.** The account running the
-server cannot write to `data_dir`. Either grant it access or point it somewhere
-it can write, with `-data-dir`.
+**`mez: the data directory ...` or `the venue's database ...` on startup.**
+The folder mez keeps the venue in cannot be used, and the words say why and
+what to do: there is no drive by that letter (a USB stick taken out, a letter
+mistyped), or the network folder cannot be reached; a file stands where the
+folder should be, or above it; this account may not make or write in the
+folder, which on Windows means a terminal opened as administrator, as the
+data directory is the service's and its administrators'; the disk is
+write-protected; `mez.db` is a folder; or `mez.db` is marked read-only
+(clear **Read-only** in the file's **Properties**). The server and every
+command that opens the venue (`setup`, `pair`, `unlock`, `reset-pin`,
+`table-codes`, `restore`, `go-back`, `service install`) check the folder
+before anything else and say this in one line; nothing is made, held or
+changed. To keep the venue somewhere else, give mez another folder with
+`-data-dir`, or `data_dir` in `config.toml`.
 
 **`mez: ...config.toml, line N: ...` on startup.** Something in `config.toml`
 mez cannot read, on that line. The message says what to write instead: the

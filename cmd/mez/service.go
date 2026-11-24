@@ -264,8 +264,8 @@ func controlService(action string, svc serviceControl, stdout io.Writer) error {
 // restriction names the service's own account (ADR-264), so this is what
 // lets it in to a directory an administrator made.
 func grantService(dataDir string) error {
-	if err := os.MkdirAll(dataDir, 0o750); err != nil {
-		return fmt.Errorf("creating data directory %s: %w", dataDir, err)
+	if err := readyDataDir("mez service install", dataDir); err != nil {
+		return err
 	}
 	if err := fsperm.Restrict(dataDir); err != nil {
 		return err

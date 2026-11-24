@@ -136,8 +136,8 @@ func runSetup(args []string, stdout io.Writer) error {
 	// Made here rather than by db.Open so that it is restricted before the
 	// database is in it (ADR-259): the venue's data is for the account
 	// running setup and the administrators, not every user on the computer.
-	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
-		return fmt.Errorf("creating data directory %s: %w", cfg.DataDir, err)
+	if err := readyDataDir(setupCommand, cfg.DataDir); err != nil {
+		return err
 	}
 	restrict(log, "data directory", cfg.DataDir)
 	database, err := db.Open(ctx, db.Options{Path: filepath.Join(cfg.DataDir, db.FileName), Log: log, Release: buildInfo().Version})

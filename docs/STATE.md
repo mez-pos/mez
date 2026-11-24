@@ -63,30 +63,28 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 31c - `mez setup` checks first and answers last**,
-2026-11-24 (ADR-615, ES-7), the third of Task 31's five. Every answer
-is judged (`planSetup`) before the data directory or the database is
-made, so a refusal leaves nothing behind; setup logs warnings only
-(`logging.Command`), so its summary stands alone; an answer refused is
-two plain lines naming the flag, exit 2, and a venue there already one
-line with the database and `mez pair` (`refusal`, exit 1, for 31d to
-use too). `-demo-menu` in another currency is refused first, in words;
-the demo PINs are called drawn and printed once. `mez setup-link` prints
-the port the server serves on, read from the data directory's lock
-without taking it (`dirlock.Address`). Walked in a terminal, with a
-server on 8123. ADR-614's examples had lost a backslash each in 31b's
-commit (`\\` printed as `\`); mended. Before it, **Task 31b**,
-`config.toml` (ADR-614), now in `HISTORY.md`.
+**Phase 20 Task 31d - An unusable data directory said plainly**,
+2026-11-24 (ADR-616, ES-8), the fourth of Task 31's five. One check,
+`dataDirProblem` (`cmd/mez/datadir.go`), before the lock or the
+database: a drive not there, a file at the path or above it, a folder
+this account may not make or write in (tried with a file made and
+removed), a write-protected disk, a `mez.db` that is a folder or marked
+read-only, each said as one plain line (`refusal`), exit 1, nothing
+touched, by the server, `setup`, `service install`, `pair`, `unlock`,
+`reset-pin`, `table-codes`, `restore` and `go-back` (those two judge the
+folder, not the database they replace). A read-only `mez.db` had started
+the server half way. Walked in a terminal on Windows, an ACL refusal
+with `icacls`; the tests also on Linux in WSL. Before it, **Task 31c**,
+`mez setup` (ADR-615), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31d - An unusable data directory said plainly
-(ES-8)**, the fourth of Task 31's five: a missing drive, a path that is
-a file, a folder or `mez.db` that cannot be written, said by the server
-and every command that opens the database as what is wrong and what to
-do, not the OS's or SQLite's words; `refusal` (31c) is the way to say
-it. Then 31e (the test page's words and one way of writing the time,
-ES-3, ES-4). The guest bundle is 57.7 KB of 60.
+**Phase 20 Task 31e - The test page's words and one way of writing the
+time (ES-3, ES-4)**, the last of Task 31's five: the printed test page
+says nothing of flags to an owner in a browser and its sample barcode is
+not the old prefix; every screen writes a clock time one way (an ADR
+says which). Then Task 32, stock that speaks (EC-8, EC-9). The guest
+bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

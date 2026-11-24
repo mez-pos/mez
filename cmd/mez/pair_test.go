@@ -106,7 +106,7 @@ func TestPairRefusals(t *testing.T) {
 	t.Run("no database leaves none behind", func(t *testing.T) {
 		dir := t.TempDir()
 		err := runPair([]string{"-data-dir", dir}, &strings.Builder{})
-		if err == nil || !strings.Contains(err.Error(), "run `mez setup` first") {
+		if err == nil || !strings.Contains(err.Error(), `run "mez setup" first`) {
 			t.Fatalf("err = %v", err)
 		}
 		if _, statErr := os.Stat(filepath.Join(dir, db.FileName)); !errors.Is(statErr, os.ErrNotExist) {
