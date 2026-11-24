@@ -76,7 +76,14 @@ table the rest; under 1280px the roles sit under the table.
   6-digit PIN." Save on a form left empty flags every field it needs at
   once, each under its field ("Give a name.", "Choose their role.", "A PIN
   is 4 to 8 digits."), not the role alone, and the focus goes to the first
-  (BO-25).
+  (BO-25). A name another active person has, whatever its case and
+  spacing, says why under the name as it is typed ("There is already
+  someone called Kabir Khan. On the sign-in screen and in the reports the
+  two would read the same.") with **Keep both with this name** under it
+  ("Only if your staff can tell the two apart another way."); Save
+  without it is refused in those words, and an edit of the name unticks
+  it. A deactivated person's name is free; someone saved again under
+  their own name is not asked (EB-4, ADR-607).
 - **New PIN:** the PIN twice, with the length the person's role needs, and
   "They will be signed out of every terminal and back office now."
 - **Add a role:** Name, and the permissions as on the panel.

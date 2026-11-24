@@ -6,6 +6,7 @@
 import { ApiError } from "../../../shared/api";
 import { roleText } from "../../../shared/auth/format";
 import type { Permission, Person, PersonInput, Role, RoleInput } from "../../../shared/api-types";
+import { nameClash, nothingAsked, type NameAsked } from "../../../shared/same-name";
 import type { StaffState } from "../../../shared/ui/status";
 import { dateText } from "../devices/devices-logic";
 import { agoText } from "../printers/printers-logic";
@@ -121,23 +122,49 @@ export function staffFormFrom(p: Person): StaffForm {
   return { name: p.name, roleId: p.role_id, pin: "", again: "" };
 }
 
+/** The words of a person's name in use, as the server says them (people/names.go). */
+export function staffInUseWords(name: string): string {
+  return `There is already someone called ${name}. On the sign-in screen and in the reports the two would read the same.`;
+}
+
+/**
+ * The words for a name another active person has; null when it is free
+ * (EB-4, ADR-607). self is the person being edited, null for a new one.
+ */
+export function staffNameInUse(staff: readonly Person[], self: string | null, name: string): string | null {
+  const other = nameClash(staff, self, name);
+  return other ? staffInUseWords(other.name) : null;
+}
+
 /**
  * The request for a person's form, a PIN only when adding, long enough for
  * the role chosen; or every field that stops it being sent,
  * each with its words: an empty Add a person is told of its name, its role
  * and its PIN at once, not of the role alone (BO-25). The name's words are
- * the server's.
+ * the server's. A name in use is sent only once the owner keeps both, and
+ * the yes only while it is in use (ADR-607).
  */
-export function toPersonInput(form: StaffForm, adding: boolean, roles: readonly Role[] = []): { input: PersonInput } | { problems: Problem[] } {
-  const base: PersonInput = { name: form.name.trim(), role_id: form.roleId };
+export function toPersonInput(
+  form: StaffForm,
+  adding: boolean,
+  roles: readonly Role[] = [],
+  asked: NameAsked = nothingAsked,
+): { input: PersonInput } | { problems: Problem[] } {
+  const name = form.name.trim();
+  const keep = asked.inUse !== null && asked.kept;
+  const base: PersonInput = keep ? { name, role_id: form.roleId, same_name: true } : { name, role_id: form.roleId };
   const pin = adding ? pinProblem(form.pin, form.again, minPinLengthOf(roles, form.roleId)) : null;
-  const problems = [
-    base.name === "" ? { field: "name", message: "Give a name." } : null,
-    form.roleId === 0 ? { field: "role_id", message: "Choose their role." } : null,
-    pin,
-  ].filter((p): p is Problem => p !== null);
+  const problems = [nameProblem(name, asked), form.roleId === 0 ? { field: "role_id", message: "Choose their role." } : null, pin].filter(
+    (p): p is Problem => p !== null,
+  );
   if (problems.length > 0) return { problems };
   return adding ? { input: { ...base, pin: form.pin } } : { input: base };
+}
+
+function nameProblem(name: string, asked: NameAsked): Problem | null {
+  if (name === "") return { field: "name", message: "Give a name." };
+  if (asked.inUse !== null && !asked.kept) return { field: "name", message: asked.inUse };
+  return null;
 }
 
 export interface RoleForm {

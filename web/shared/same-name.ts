@@ -10,9 +10,9 @@ export function sameName(a: string, b: string): boolean {
   return fields(a).join(" ").toLowerCase() === fields(b).join(" ").toLowerCase();
 }
 
-/** A thing with a name: a category, an item or a person. A retired one's name is free. */
+/** A thing with a name: a category, an item or a person (whose id is a string). A retired one's name is free. */
 export interface NamedRow {
-  id: number;
+  id: number | string;
   name: string;
   active: boolean;
 }
@@ -23,10 +23,19 @@ export interface NamedRow {
  * saved name already reads as name is never asked about: the owner said yes
  * to the pair once.
  */
-export function nameClash<T extends NamedRow>(rows: readonly T[], self: number | null, name: string): T | null {
+export function nameClash<T extends NamedRow>(rows: readonly T[], self: T["id"] | null, name: string): T | null {
   if (self !== null && rows.some((r) => r.id === self && sameName(r.name, name))) return null;
   return rows.find((r) => r.active && r.id !== self && sameName(r.name, name)) ?? null;
 }
+
+/** A name in use as a form knows it: the words when it is, and whether the owner keeps both. */
+export interface NameAsked {
+  inUse: string | null;
+  kept: boolean;
+}
+
+/** A form that has asked nothing. */
+export const nothingAsked: NameAsked = { inUse: null, kept: false };
 
 /** The box that keeps a name another has, and what it is for. */
 export const SAME_NAME_LABEL = "Keep both with this name";

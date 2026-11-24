@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 29c1 - The menu's names**, 2026-11-24 (ADR-606, EB-4's
+menu half), the first of 29c's two. A category, or an item anywhere on
+the menu, given a name another in use has (whatever its case and
+spacing; a retired one's is free) is 409 `name_in_use` naming the other,
+unless sent with `same_name`; the category form and the item editor say
+why under the name as it is typed and offer **Keep both with this
+name**. An item kept so is not asked again. The rule is
+`internal/domain/names`, mirrored in `web/shared/same-name.ts`, ready
+for staff. Walked at 1366 and 1024.
+
 **Phase 20 Task 29b - A new item chooses, and the list says**,
 2026-11-23 (ADR-605, EB-7 and EB-9 mended), the second of Task 29's
 three. A new item's category, tax class and station start unchosen

@@ -63,26 +63,25 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 29c1 - The menu's names**, 2026-11-24 (ADR-606, EB-4's
-menu half), the first of 29c's two. A category, or an item anywhere on
-the menu, given a name another in use has (whatever its case and
-spacing; a retired one's is free) is 409 `name_in_use` naming the other,
-unless sent with `same_name`; the category form and the item editor say
-why under the name as it is typed and offer **Keep both with this
-name**. An item kept so is not asked again. The rule is
-`internal/domain/names`, mirrored in `web/shared/same-name.ts`, ready
-for staff. Walked at 1366 and 1024. Before it, **Task 29b**, a new item
-chooses (ADR-605), now in `HISTORY.md`.
+**Phase 20 Task 29c2 - The staff's names**, 2026-11-24 (ADR-607, EB-4's
+staff half), the last of 29c's two, so 29c is done. A person added or
+renamed with the name of another active person (whatever its case and
+spacing; a deactivated one's is free) is 409 `name_in_use` naming them,
+unless sent with `same_name`; Add a person and Edit say why under the
+name as it is typed and offer **Keep both with this name**.
+`STAFF-DUPNAME` is out of `known.json`. Walked at 1366 and 1024. Before
+it, **Task 29c1**, the menu's names (ADR-606), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 29c2 - The staff's names (EB-4)**, the last of 29c's
-two: a second active person of a name in use, held to ADR-606's rule
-(`names.Clash` over the venue's staff, 409 `name_in_use`, `same_name`),
-the People screen's add and edit forms offering **Keep both with this
-name**; takes `STAFF-DUPNAME` out of `known.json` (the sim posts a
-second "Kabir Khan" and expects no 201). The guest bundle is 57.7 KB
-of 60.
+**Phase 20 Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10,
+EO-6, EO-8)**: the back office's lock screen shows only those it is for;
+the dashboard shows the shift; a PIN of one digit repeated or a run is
+refused (takes `PIN-WEAK` out of `known.json`); `mez unlock` and the
+Staff page clear the timed lock and show it; a device's lock can be
+cleared by the owner. Five findings on three screens and the command
+line: split it first if it will not fit one session. The guest bundle is
+57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

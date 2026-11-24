@@ -144,7 +144,7 @@ export function PeopleScreen() {
           )}
         </div>
       )}
-      {data && open && <Opened open={open} roles={data.roles} api={api} onRole={chooseRole} onClose={() => setOpen(null)} />}
+      {data && open && <Opened open={open} staff={data.staff} roles={data.roles} api={api} onRole={chooseRole} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -300,6 +300,7 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
 
 interface OpenedProps {
   open: Open;
+  staff: readonly Person[];
   roles: readonly Role[];
   api: PeopleApi;
   /** Shows a role just made. */
@@ -307,7 +308,7 @@ interface OpenedProps {
   onClose: () => void;
 }
 
-function Opened({ open, roles, api, onRole, onClose }: OpenedProps) {
+function Opened({ open, staff, roles, api, onRole, onClose }: OpenedProps) {
   const held = usePermissions();
   const toast = useToast();
   switch (open.kind) {
@@ -315,6 +316,7 @@ function Opened({ open, roles, api, onRole, onClose }: OpenedProps) {
       return (
         <StaffModal
           person={null}
+          staff={staff}
           roles={roles}
           held={held}
           onSave={async (input) => {
@@ -328,6 +330,7 @@ function Opened({ open, roles, api, onRole, onClose }: OpenedProps) {
       return (
         <StaffModal
           person={open.person}
+          staff={staff}
           roles={roles}
           held={held}
           onSave={async (input) => {

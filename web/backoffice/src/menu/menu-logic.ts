@@ -5,7 +5,7 @@
 import { ApiError } from "../../../shared/api";
 import type { Diet, EditorCategory, EditorCourse, EditorItem, EditorTaxClass, MenuEditor, MenuItemInput, Money } from "../../../shared/api-types";
 import { amountInputText, parseAmount } from "../../../shared/money";
-import { nameClash } from "../../../shared/same-name";
+import { nameClash, nothingAsked, type NameAsked } from "../../../shared/same-name";
 
 /** The items of one category, in their order. */
 export function itemsOf(menu: MenuEditor, categoryId: number): EditorItem[] {
@@ -257,14 +257,6 @@ export function itemNameInUse(menu: Pick<MenuEditor, "categories" | "items">, se
   if (!other) return null;
   return itemInUseWords(menu.categories.find((c) => c.id === other.category_id)?.name ?? "Another category", other.name);
 }
-
-/** A name in use as the form knows it: the words when it is, and whether the owner keeps both (ADR-606). */
-export interface NameAsked {
-  inUse: string | null;
-  kept: boolean;
-}
-
-const nothingAsked: NameAsked = { inUse: null, kept: false };
 
 /** The request for a form, or the problem that stops it being sent, the first field's first. */
 export function toItemInput(

@@ -210,6 +210,8 @@ func (s *Server) writePeopleError(w http.ResponseWriter, r *http.Request, err er
 	switch {
 	case errors.Is(err, people.ErrRoleNameTaken) && errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusConflict, CodeRoleNameTaken, invalid.Message, invalid.Field)
+	case errors.Is(err, people.ErrNameInUse) && errors.As(err, &invalid):
+		writeFieldError(w, s.log, http.StatusConflict, CodeNameInUse, invalid.Message, invalid.Field)
 	case errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusUnprocessableEntity, CodeInvalidPerson, invalid.Message, invalid.Field)
 	case errors.Is(err, people.ErrStaffNotFound):

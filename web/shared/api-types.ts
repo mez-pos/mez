@@ -2737,6 +2737,7 @@ export interface PersonInput {
   name: string;
   role_id: number;
   pin?: string;
+  same_name?: boolean;
 }
 
 export interface RoleInput {

@@ -25,6 +25,8 @@ import {
   problemOf,
   roleFormFrom,
   staffFormFrom,
+  staffInUseWords,
+  staffNameInUse,
   toggled,
   toPersonInput,
   toRoleInput,
@@ -134,6 +136,45 @@ describe("problemOf", () => {
     expect(problemOf(new ApiError("beyond_your_permissions", "Beyond.", 403))).toEqual({ field: null, message: "Beyond." });
     expect(problemOf(new ApiError("forbidden", "x", 403, "staff.manage")).message).toMatch(/manage staff/);
     expect(problemOf(new Error("boom")).message).toBe("Something went wrong. Try again.");
+  });
+});
+
+describe("a name in use (EB-4, ADR-607)", () => {
+  const person = (id: string, name: string, active = true): Person => ({
+    id,
+    name,
+    role_id: 3,
+    role_name: "cashier",
+    active,
+    since: "2026-09-01T00:00:00Z",
+    locked_at: null,
+    cloud: false,
+  });
+  const staff = [person("stf_a", "Kabir Khan"), person("stf_b", "Asha"), person("stf_c", "Old Sam", false)];
+  const words = "There is already someone called Kabir Khan. On the sign-in screen and in the reports the two would read the same.";
+
+  it("says so in the server's words, whatever the case and spaces", () => {
+    expect(staffInUseWords("Kabir Khan")).toBe(words);
+    expect(staffNameInUse(staff, null, "  kabir   KHAN ")).toBe(words);
+    expect(staffNameInUse(staff, null, "Kabir")).toBeNull();
+  });
+  it("frees a deactivated person's name, and asks nothing of one saved under their own", () => {
+    expect(staffNameInUse(staff, null, "old sam")).toBeNull();
+    expect(staffNameInUse(staff, "stf_a", "Kabir Khan")).toBeNull();
+    expect(staffNameInUse(staff, "stf_b", "kabir khan")).toBe(words);
+  });
+  it("refuses a name in use until the owner keeps both, and sends the yes only then", () => {
+    const form = { ...newStaffForm(), roleId: 3, name: "Kabir Khan", pin: "1357", again: "1357" };
+    expect(toPersonInput(form, true, roles, { inUse: words, kept: false })).toEqual({ problems: [{ field: "name", message: words }] });
+    expect(toPersonInput(form, true, roles, { inUse: words, kept: true })).toEqual({
+      input: { name: "Kabir Khan", role_id: 3, same_name: true, pin: "1357" },
+    });
+    // A yes once the clash has gone is not sent.
+    expect(toPersonInput(form, false, roles, { inUse: null, kept: true })).toEqual({ input: { name: "Kabir Khan", role_id: 3 } });
+    // An empty name is told it has none, not that it is in use.
+    expect(toPersonInput({ ...form, name: " " }, false, roles, { inUse: words, kept: false })).toEqual({
+      problems: [{ field: "name", message: "Give a name." }],
+    });
   });
 });
 

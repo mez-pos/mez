@@ -3,8 +3,6 @@
   "findings": [
     { "stage": "venue", "id": "PIN-WEAK", "audit": "EB-10", "task": "30",
       "what": "a PIN of 0000 is accepted for a cashier" },
-    { "stage": "venue", "id": "STAFF-DUPNAME", "audit": "EB-4", "task": "29c2",
-      "what": "two active staff may share one name" },
 
     { "stage": "monday", "id": "ERR-WORDS", "audit": "EC-12", "task": null, "why": "P3, given no task in Phase 20",
       "what": "an error meant for a person carries the server's insides" },

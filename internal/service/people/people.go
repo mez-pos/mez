@@ -43,6 +43,9 @@ var (
 	// ErrLastManager is a change that would leave nobody active who can
 	// manage staff.
 	ErrLastManager = errors.New("nobody would be left who can manage staff")
+	// ErrNameInUse is a name another active person has, sent without the
+	// owner's word to keep both (EB-4, ADR-607).
+	ErrNameInUse = errors.New("someone in use has that name")
 )
 
 // Invalid is an input that cannot be saved, and the field it is about.
@@ -107,11 +110,14 @@ type Role struct {
 }
 
 // StaffInput is a person as the back office sends them. PIN is needed to
-// add someone, and ignored on an edit: a PIN has its own reset.
+// add someone, and ignored on an edit: a PIN has its own reset. SameName is
+// the owner's word to keep a name another active person has (ADR-607); it
+// is asked for and never stored.
 type StaffInput struct {
-	Name   string `json:"name"`
-	RoleID int64  `json:"role_id"`
-	PIN    string `json:"pin,omitempty"`
+	Name     string `json:"name"`
+	RoleID   int64  `json:"role_id"`
+	PIN      string `json:"pin,omitempty"`
+	SameName bool   `json:"same_name,omitempty"`
 }
 
 // RoleInput is a role as the back office sends it.
@@ -178,6 +184,9 @@ func (s *Service) AddStaff(ctx context.Context, venueID, actorID int64, in Staff
 		if err := pinFitsRole(ctx, q, venueID, in.RoleID, in.PIN); err != nil {
 			return err
 		}
+		if err := staffNameFree(ctx, q, venueID, 0, name, in.SameName); err != nil {
+			return err
+		}
 		// Public ids are random; the unique index decides, and a clash
 		// draws again (ADR-034).
 		for range 3 {
@@ -213,6 +222,9 @@ func (s *Service) UpdateStaff(ctx context.Context, venueID, actorID int64, staff
 			return err
 		}
 		if err := mayGiveRole(ctx, q, venueID, in.RoleID, mine); err != nil {
+			return err
+		}
+		if err := staffNameFree(ctx, q, venueID, target.ID, name, in.SameName); err != nil {
 			return err
 		}
 		n, err := q.UpdateStaff(ctx, gen.UpdateStaffParams{Name: name, RoleID: in.RoleID, Now: now, VenueID: venueID, ID: target.ID})

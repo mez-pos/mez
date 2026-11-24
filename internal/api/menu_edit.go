@@ -73,8 +73,9 @@ const (
 	// message names it and the field is shortcode.
 	CodeShortcodeTaken ErrorCode = "shortcode_taken"
 	// CodeNameInUse is a name that reads as one another in use has, sent
-	// without same_name (ADR-606); the message names the other and the
-	// field is name.
+	// without same_name (ADR-606): a category's, an item's, or a person's
+	// (ADR-607, people.go). The message names the other and the field is
+	// name.
 	CodeNameInUse ErrorCode = "name_in_use"
 )
 

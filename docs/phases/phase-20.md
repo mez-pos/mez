@@ -1009,7 +1009,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       line, never wrapped. In a lab at 1366: a hot chocolate from All
       items refused three times, then saved at Bar, Food 5%; rows 44px at
       1024 and 1280.
-  - [ ] **29c - The same name twice (EB-4).** A second category, item or
+  - [x] **29c - The same name twice (EB-4).** A second category, item or
     active staff member with a name already in use is warned of and
     saved only when the owner says so; takes `STAFF-DUPNAME` out of
     `known.json`.
@@ -1026,10 +1026,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         lab at 1366 and 1024: COFFEE and espresso refused, then kept;
         each Espresso saved again unasked; a rename into Cappuccino
         asked.
-    - [ ] **29c2 - The staff's names.** A second active person of a name
+    - [x] **29c2 - The staff's names.** A second active person of a name
       in use, the same way, on the People screen; takes `STAFF-DUPNAME`
       out of `known.json` (the sim posts a second "Kabir Khan" and
       expects no 201).
+        Done 2026-11-24 (ADR-607): `staffNameFree` in the save's
+        transaction, 409 `name_in_use`, **Keep both with this name** on
+        Add a person and Edit. In a lab at 1366 and 1024: " kabir KHAN "
+        refused, then kept; both Kabirs saved again unasked; Lakshmi
+        renamed into Kabir's name asked. `STAFF-DUPNAME` is out of
+        `known.json`.
 - [ ] **Task 30 - Who gets in, and who is locked (EB-2, EB-6, EB-10, EO-6,
   EO-8).** The back office's lock screen shows those it is for; the
   dashboard shows the shift; a PIN of one digit repeated or a run is

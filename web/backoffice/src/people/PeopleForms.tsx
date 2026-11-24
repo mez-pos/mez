@@ -4,8 +4,10 @@
 
 import { roleText } from "../../../shared/auth/format";
 import { useState, type ReactNode } from "react";
+import { ApiError } from "../../../shared/api";
 import type { Permission, Person, PersonInput, Role, RoleInput } from "../../../shared/api-types";
-import { Field, inputClass } from "../FormFields";
+import { SAME_NAME_HINT, SAME_NAME_LABEL } from "../../../shared/same-name";
+import { CheckField, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import {
   mayGive,
@@ -20,6 +22,7 @@ import {
   roleChangePinHint,
   roleFormFrom,
   staffFormFrom,
+  staffNameInUse,
   toggled,
   toPersonInput,
   toRoleInput,
@@ -114,37 +117,71 @@ function PinFields({
 
 interface StaffModalProps {
   person: Person | null;
+  /** Everyone, so a name another active person has is asked about as it is typed (ADR-607). */
+  staff: readonly Person[];
   roles: readonly Role[];
   held: readonly Permission[];
   onSave: (input: PersonInput) => Promise<void>;
   onClose: () => void;
 }
 
-export function StaffModal({ person, roles, held, onSave, onClose }: StaffModalProps) {
+export function StaffModal({ person, staff, roles, held, onSave, onClose }: StaffModalProps) {
   const [form, setForm] = useState<StaffForm>(person ? staffFormFrom(person) : newStaffForm());
   const s = useSave(onClose);
   const cloudNote = cloudEditNote(person);
+  // A name in use is asked about as it is typed, or when the server says so,
+  // this screen's list being behind (ADR-607). Any edit of the name asks again.
+  const [keepName, setKeepName] = useState(false);
+  const [serverInUse, setServerInUse] = useState<string | null>(null);
+  const inUse = staffNameInUse(staff, person?.id ?? null, form.name) ?? serverInUse;
   const set = (patch: Partial<StaffForm>) => {
     setForm((f) => ({ ...f, ...patch }));
+    if (patch.name !== undefined) {
+      setKeepName(false);
+      setServerInUse(null);
+    }
     s.clear();
   };
   const submit = () => {
-    const built = toPersonInput(form, person === null, roles);
+    const built = toPersonInput(form, person === null, roles, { inUse, kept: keepName });
     if ("problems" in built) {
       s.refuse(...built.problems);
       return;
     }
-    void s.save(() => onSave(built.input));
+    void s.save(async () => {
+      try {
+        await onSave(built.input);
+      } catch (err) {
+        if (err instanceof ApiError && err.code === "name_in_use") setServerInUse(err.message);
+        throw err;
+      }
+    });
   };
 
   return (
     <Frame title={person ? `Edit ${person.name}` : "Add a person"} busy={s.busy} onSave={submit} onClose={onClose} saving={s}>
       {cloudNote && <p className="text-base text-fg-2">{cloudNote}</p>}
-      <Field label="Name" error={s.on("name")}>
-        {(id, aria) => (
-          <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} data-autofocus onChange={(e) => set({ name: e.target.value })} />
+      <div className="flex flex-col gap-2">
+        {/* Why the box is there, as the name is typed; once refused, the refusal says it. */}
+        <Field label="Name" hint={inUse !== null && s.on("name") === null ? inUse : undefined} error={s.on("name")}>
+          {(id, aria) => (
+            <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} data-autofocus onChange={(e) => set({ name: e.target.value })} />
+          )}
+        </Field>
+        {inUse !== null && (
+          <CheckField
+            label={SAME_NAME_LABEL}
+            hint={SAME_NAME_HINT}
+            checked={keepName}
+            disabled={s.busy}
+            onChange={(keep) => {
+              setKeepName(keep);
+              // Answered: the refusal that asked it has had its answer.
+              s.clear();
+            }}
+          />
         )}
-      </Field>
+      </div>
       <Field label="Role" error={s.on("role_id")}>
         {(id, aria) => (
           <select id={id} {...aria} className={inputClass} value={form.roleId} onChange={(e) => set({ roleId: Number(e.target.value) })}>
