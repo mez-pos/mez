@@ -101,14 +101,12 @@ func openCommand(args []string, stdout io.Writer, env openEnv) error {
 	set.BoolVar(&fullscreen, "fullscreen", false, "open the till full screen, with no window buttons (Alt+F4 closes it)")
 	set.DurationVar(&wait, "wait", openWait, "how long to wait for a started server to answer")
 	set.StringVar(&configPath, "config", "", "path to "+config.FileName+" (default: beside the binary)")
-	if err := set.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprint(stdout, openUsage)
-		}
-		return err
+	set.Usage = func() {
+		fmt.Fprint(stdout, openUsage+"\n")
+		set.PrintDefaults()
 	}
-	if set.NArg() > 0 {
-		return fmt.Errorf("open: unexpected argument %q", set.Arg(0))
+	if err := parseCommandFlags(set, args); err != nil {
+		return err
 	}
 	var shared []string
 	if configPath != "" {

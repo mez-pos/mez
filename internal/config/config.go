@@ -272,12 +272,74 @@ func LoadArgs(args []string) (Config, error) {
 // so that an unknown flag comes back as an error instead of being printed from
 // inside a library. That capture also swallows the usage text on -h, so the
 // entrypoint asks for it here and prints it.
+//
+// Each flag's default is said beside it, as this machine would have it. The
+// flags are registered with no default of their own, so that one not given
+// does not cover the file or the environment, and the flag package's
+// PrintDefaults would say none (ES-5); it would also quote a Windows path
+// with every backslash doubled, which is the opposite of how to type one.
 func Usage() string {
+	return usageWith(defaults(os.LookupEnv, runtime.GOOS))
+}
+
+func usageWith(def map[string]string) string {
 	var out strings.Builder
 	set, _, _ := newFlagSet(&out)
-	set.PrintDefaults()
+	set.VisitAll(func(f *flag.Flag) {
+		kind, text := flag.UnquoteUsage(f)
+		if kind != "" {
+			kind = " " + kind
+		}
+		fmt.Fprintf(&out, "  -%s%s\n    \t%s", f.Name, kind, text)
+		if v := defaultShown(keyName(f.Name), def); v != "" {
+			fmt.Fprintf(&out, " (default %s)", v)
+		}
+		out.WriteString("\n")
+	})
 	return out.String()
 }
+
+// defaultShown is a setting's default in the words -h uses: the timezone's
+// "Local" is this computer's own zone, and an empty default is none.
+func defaultShown(key string, def map[string]string) string {
+	v := def[key]
+	if key == keyTimezone && v == "Local" {
+		return "this computer's own"
+	}
+	return v
+}
+
+// FlagNames is every flag the server takes, without its dash, for the
+// entrypoint to guess which one a misspelt flag meant.
+func FlagNames() []string {
+	var out strings.Builder
+	set, _, _ := newFlagSet(&out)
+	var names []string
+	set.VisitAll(func(f *flag.Flag) { names = append(names, f.Name) })
+	return names
+}
+
+// FlagError is a command line the server cannot read: a flag it does not
+// have, one without its value or with a value of the wrong kind, or a word
+// left over where a flag should be. It is a typo, not a failure: the
+// entrypoint says which in a line and points at -h, rather than logging it
+// with the whole usage inside (ES-5).
+type FlagError struct {
+	// Err is the flag package's complaint, or nil when the trouble is a word
+	// left over after the flags.
+	Err error
+	// Rest is what the flags left over, a word that is not a flag first.
+	Rest []string
+}
+
+func (e *FlagError) Error() string {
+	if e.Err != nil {
+		return "parsing flags: " + e.Err.Error()
+	}
+	return fmt.Sprintf("parsing flags: unexpected argument %q", e.Rest[0])
+}
+
+func (e *FlagError) Unwrap() error { return e.Err }
 
 // load is the testable core of Load. Nothing below it reads process state, so
 // precedence can be exercised without mutating the environment.
@@ -407,14 +469,17 @@ func parseFlags(args []string) (map[string]string, string, error) {
 	var out strings.Builder
 	set, dest, path := newFlagSet(&out)
 
+	// What the flag package printed (the whole usage, after any mistake) is
+	// not passed on: the entrypoint prints -h's text itself, and says a
+	// mistake in a line.
 	if err := set.Parse(args); err != nil {
-		if msg := strings.TrimSpace(out.String()); msg != "" {
-			return nil, "", fmt.Errorf("parsing flags: %w\n%s", err, msg)
+		if errors.Is(err, flag.ErrHelp) {
+			return nil, "", fmt.Errorf("parsing flags: %w", err)
 		}
-		return nil, "", fmt.Errorf("parsing flags: %w", err)
+		return nil, "", &FlagError{Err: err}
 	}
 	if set.NArg() > 0 {
-		return nil, "", fmt.Errorf("parsing flags: unexpected argument %q", set.Arg(0))
+		return nil, "", &FlagError{Rest: set.Args()}
 	}
 
 	values := make(map[string]string)

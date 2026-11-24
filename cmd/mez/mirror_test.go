@@ -606,7 +606,7 @@ func TestMirrorRefuses(t *testing.T) {
 		{"following backwards", []string{"-from", empty, "-follow", "-1m"}, "at the least"},
 		{"a key of the cloud's that is not one", []string{"-from", empty, "-cloud-key", "bm90IGEga2V5"}, "not mez Cloud's public key"},
 		// A mirror writes nowhere but a directory of its own.
-		{"a data directory", []string{"-from", empty, "-data-dir", empty}, "flag provided but not defined"},
+		{"a data directory", []string{"-from", empty, "-data-dir", empty}, "there is no flag -data-dir"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

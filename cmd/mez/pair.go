@@ -120,11 +120,8 @@ func parsePairFlags(args []string, out io.Writer) (pairOptions, error) {
 	set.StringVar(&o.DeviceName, "device-name", "", "what the device will be called (default: by its kind)")
 	kind := set.String("device-kind", string(auth.KindTerminal), "terminal, kitchen or back_office")
 
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return pairOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return pairOptions{}, fmt.Errorf("pair: unexpected argument %q", set.Arg(0))
 	}
 	o.DeviceKind = auth.DeviceKind(*kind)
 	fallback, known := defaultDeviceNames[o.DeviceKind]

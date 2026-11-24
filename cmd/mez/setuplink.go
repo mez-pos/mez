@@ -26,11 +26,8 @@ func runSetupLink(args []string, stdout io.Writer) error {
 	set := flag.NewFlagSet("mez setup-link", flag.ContinueOnError)
 	set.SetOutput(stdout)
 	set.StringVar(&dataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return err
-	}
-	if set.NArg() > 0 {
-		return fmt.Errorf("setup-link: unexpected argument %q", set.Arg(0))
 	}
 	var shared []string
 	if dataDir != "" {

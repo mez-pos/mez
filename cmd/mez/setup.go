@@ -193,11 +193,8 @@ func parseSetupFlags(args []string, out io.Writer) (setupOptions, error) {
 	kind := set.String("device-kind", string(auth.KindTerminal), "terminal, kitchen or back_office")
 	set.BoolVar(&o.DemoMenu, "demo-menu", false, "make this a demo cafe: a menu priced in rupees, twelve tables and a person for each role (public PINs: never for a real venue)")
 
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return setupOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return setupOptions{}, fmt.Errorf("setup: unexpected argument %q", set.Arg(0))
 	}
 	// A PIN on the command line is in the shell's history and in the process
 	// list while setup runs. The environment is neither, so it is offered

@@ -110,11 +110,8 @@ func parseResetPINFlags(args []string, out io.Writer) (resetPINOptions, error) {
 	set.SetOutput(out)
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
 	set.StringVar(&o.Staff, "staff", "", "the person's id, stf_...; leave it out to list everyone's")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return resetPINOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return resetPINOptions{}, fmt.Errorf("reset-pin: unexpected argument %q", set.Arg(0))
 	}
 	return o, nil
 }

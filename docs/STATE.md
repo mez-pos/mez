@@ -63,31 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 30e - The dashboard shows the shift**, 2026-11-24
-(ADR-612, EB-6), the last of Task 30's five, so **Task 30 is done**
-(ADR-608 to ADR-612). Under the dashboard's title: "Shift open since
-10:05 AM, opened by Meera Iyer." (or "No shift is open.", or counted and
-waiting to be closed), then the last close as its Z-report has it, who,
-when, counted against expected, the difference and the reason, the
-report's number a link to it. It rides on `GET /api/v1/reports/today`
-(`shift`, `svcshift.ReadStanding`), so it reads from away and on the
-mirror; the open shift's cash is never in it (the count is blind,
-ADR-095). Walked at 1920, 1366 and 1024. Task 29's and 14c's own lines
-are ticked too: their parts were all done. Before it, **Task 30d**, the
-back office's door (ADR-611), now in `HISTORY.md`.
+**Phase 20 Task 31a - The commands answer plainly**, 2026-11-24
+(ADR-613, ES-5), the first of Task 31's five. `mez version` (and
+`-version`) says the build, its commit and date and the Go it was built
+with; `mez help` (and `-h`) lists every command from the one table main
+dispatches from, then every server flag with its default as this
+machine has it (`C:\ProgramData\mez`, not doubled backslashes). A
+mistyped flag or word is two plain lines on stderr, with the one
+probably meant ("there is no flag -listen-adr. Did you mean
+-listen-addr?"), exit 2, never a log line with the usage inside; every
+command's own wrong flag and `-h` the same (`parseCommandFlags`). A
+command's failure is still logged, as before (31c and 31d reword the
+ones they own). Walked in a terminal. Before it, **Task 30e**, the
+dashboard's shift (ADR-612), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 31a - The commands answer plainly (ES-5)**, the first
-of Task 31's five (split 2026-11-24): `mez version` and `mez help`;
-`-h` lists every command (`unlock`, `reset-pin` and `open` among them)
-and every flag's default; a mistyped flag or word says which, then the
-short usage, as plain lines, not one escaped log line; each command's
-own `-h` and wrong flag the same. Then 31b (`config.toml` as an owner
-writes it, ES-6), 31c (`mez setup` checks first and answers last,
-ES-7), 31d (an unusable data directory, ES-8), 31e (the test page's
-words and one way of writing the time, ES-3, ES-4). The guest bundle
-is 57.7 KB of 60.
+**Phase 20 Task 31b - `config.toml` as an owner writes it (ES-6)**,
+the second of Task 31's five: `data_dir = "D:\mez-data"` read as
+written (today "bad string: invalid syntax", and `"D:\temp\new"` holds a
+TAB and a newline), single quotes taken, a BOM or UTF-16 file read or
+refused saying how to save it, each refusal naming the line and what to
+write instead; `running.md` says how the file is written
+(`internal/config/toml.go`, ADR-018 keeps it hand-written). Then 31c
+(`mez setup` checks first and answers last, ES-7), 31d (an unusable data
+directory, ES-8), 31e (the test page's words and one way of writing the
+time, ES-3, ES-4). The guest bundle is 57.7 KB of 60.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

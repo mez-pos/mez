@@ -27,11 +27,8 @@ func runTableCodes(args []string, stdout io.Writer) error {
 	set := flag.NewFlagSet("mez table-codes", flag.ContinueOnError)
 	set.SetOutput(stdout)
 	dataDir := set.String("data-dir", "", "directory holding the database (default: as the server resolves it)")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return err
-	}
-	if set.NArg() > 0 {
-		return fmt.Errorf("table-codes: unexpected argument %q", set.Arg(0))
 	}
 
 	var shared []string

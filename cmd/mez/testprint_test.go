@@ -106,7 +106,7 @@ func TestRunTestPrint(t *testing.T) {
 		{"a paper width no printer has", []string{"--test-print", "10.0.0.5", "-paper", "76"}, "80 or 58"},
 		{"58mm at 42 characters", []string{"--test-print", "10.0.0.5", "-paper", "58", "-columns", "42"}, "48 or 42 on 80mm"},
 		{"a stray argument", []string{"--test-print", "10.0.0.5", "extra"}, "unexpected argument"},
-		{"an unknown flag", []string{"--test-print", "10.0.0.5", "-colour"}, "not defined"},
+		{"an unknown flag", []string{"--test-print", "10.0.0.5", "-colour"}, "there is no flag -colour"},
 	}
 	for _, tt := range refusals {
 		t.Run(tt.name, func(t *testing.T) {

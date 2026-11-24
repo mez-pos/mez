@@ -93,20 +93,17 @@ func main() {
 	// The subcommands are read before the flags: each takes its own, and
 	// the server's parser refuses a positional argument.
 	if len(os.Args) > 1 {
-		commands := map[string]func([]string, io.Writer) error{"setup": runSetup, "setup-link": runSetupLink, "pair": runPair, "table-codes": runTableCodes, "unlock": runUnlock, "reset-pin": runResetPIN, "restore": runRestore, "go-back": runGoBack, "mirror": runMirror, "service": runService, "open": runOpen}
-		if command, ok := commands[os.Args[1]]; ok {
-			if os.Args[1] == "open" {
+		name := os.Args[1]
+		if isVersionFlag(name) {
+			name = "version"
+		}
+		if c, ok := findCommand(name); ok {
+			if name == "open" {
 				// From a shortcut there is nobody at the console it was
 				// given, and a black box over the till is not wanted.
 				hideOwnConsole()
 			}
-			if err := command(os.Args[2:], os.Stdout); err != nil {
-				if errors.Is(err, flag.ErrHelp) {
-					return
-				}
-				logging.Bootstrap().Error(os.Args[1]+" failed", "error", err)
-				os.Exit(1)
-			}
+			exit(exitCode(c.run(os.Args[2:], os.Stdout), os.Stderr, failed(name+" failed")))
 			return
 		}
 	}
@@ -114,13 +111,7 @@ func main() {
 	// A printer test, before the server's flags: it needs no venue, no
 	// database and no server, so an owner can run it on day one.
 	if isTestPrint(os.Args[1:]) {
-		if err := runTestPrint(os.Args[1:], os.Stdout, time.Now(), escpos.Send); err != nil {
-			if errors.Is(err, flag.ErrHelp) {
-				return
-			}
-			logging.Bootstrap().Error("test print failed", "error", err)
-			os.Exit(1)
-		}
+		exit(exitCode(runTestPrint(os.Args[1:], os.Stdout, time.Now(), escpos.Send), os.Stderr, failed("test print failed")))
 		return
 	}
 
@@ -138,28 +129,34 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := runUntilStopped(ctx, os.Args[1:], runOptions{stdout: os.Stdout})
 	stop()
-	if err != nil {
-		// -h is a question, not a failure. The flag package's own output is
-		// captured so that a bad flag comes back as an error rather than being
-		// printed from inside a library, which means the usage text has to be
-		// asked for and printed here. This is the one place the server writes
-		// to stdout without going through slog: it is an answer to the
-		// operator, not a log line.
-		if errors.Is(err, flag.ErrHelp) {
-			fmt.Fprintf(os.Stdout, "mez %s\n\nUsage:\n%s\nSubcommands:\n  setup\tcreate the venue, its owner and the first pairing code\n"+
-				"  setup-link\tprint the address that opens the setup wizard on this machine\n"+
-				"  pair\tmake another pairing code at this machine (-device-kind, -device-name)\n"+
-				"  table-codes\tlist each table's code for guest ordering, making any that are missing\n"+
-				"  restore\tbring a venue back from its backup, into a data directory with no venue in it (-from, -list)\n"+
-				"  go-back\tput back the copy of the venue's database from before an upgrade (-list, -copy)\n"+
-				"  mirror\topen the back office over a copy of a venue's backup, to read (-from, -listen-addr)\n"+
-				"  service\trun as a Windows service: install, uninstall, start, stop, status\n"+
-				"  --test-print ADDRESS\tprint a test page on a receipt printer (-paper 58, -drawer, -save FILE)\n",
-				buildInfo().Version, config.Usage())
-			return
-		}
-		logging.Bootstrap().Error("startup failed", "error", err)
-		os.Exit(1)
+	// -h is a question, not a failure. The flag package's own output is
+	// captured so that a bad flag comes back as an error rather than being
+	// printed from inside a library, which means the usage text has to be
+	// asked for and printed here. This and a mistyped flag are the places
+	// the server writes without going through slog: each is an answer to
+	// the operator, not a log line.
+	if errors.Is(err, flag.ErrHelp) {
+		writeHelp(os.Stdout)
+		return
+	}
+	var flagErr *config.FlagError
+	if errors.As(err, &flagErr) {
+		err = serverUsageError(flagErr, os.Args[1:])
+	}
+	exit(exitCode(err, os.Stderr, failed("startup failed")))
+}
+
+// failed logs a command's failure, as every failure always was: the log is
+// where an owner's helper looks, and it is the server's own words.
+func failed(msg string) func(error) {
+	return func(err error) { logging.Bootstrap().Error(msg, "error", err) }
+}
+
+// exit ends the process with code, unless it is 0, when main returns as
+// it would have.
+func exit(code int) {
+	if code != 0 {
+		os.Exit(code)
 	}
 }
 

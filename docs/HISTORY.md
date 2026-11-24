@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 30e - The dashboard shows the shift**, 2026-11-24
+(ADR-612, EB-6), the last of Task 30's five, so Task 30 is done
+(ADR-608 to ADR-612). Under the dashboard's title: "Shift open since
+10:05 AM, opened by Meera Iyer." (or "No shift is open.", or counted and
+waiting to be closed), then the last close as its Z-report has it, the
+report's number a link to it. It rides on `GET /api/v1/reports/today`
+(`shift`, `svcshift.ReadStanding`), so it reads from away and on the
+mirror; the open shift's cash is never in it (ADR-095). Walked at 1920,
+1366 and 1024.
+
 **Phase 20 Task 30d - The back office's door**, 2026-11-24 (ADR-611,
 EB-2), the fourth of Task 30's five. The back office's lock screen lists
 only those whose role opens a section of it

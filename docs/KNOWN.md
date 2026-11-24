@@ -264,8 +264,15 @@
     ES-2 is mended (Task 28c, ADR-603): a new GSTIN is held to its check
     digit in the wizard, `mez setup` and the tax card, and kept past it
     only by the owner's box. **Left**: a number kept so is not marked as
-    kept; a VAT number's own check (mod 97) is not made. ES-5, ES-6: no `mez version` or `mez help`;
-    `config.toml` refuses a Windows path as written.
+    kept; a VAT number's own check (mod 97) is not made. ES-5 is mended
+    (Task 31a, ADR-613): `mez version`, `mez help`, every command and
+    flag's default in `-h`, a mistyped flag or word said in two lines.
+    **Left**: a command's own failure (no venue, a refused value) is
+    still a log line, `time=... level=ERROR`, until 31c and 31d word the
+    ones they own; `mez --test-print -h` takes `-h` for the printer's
+    address (`mez help test-print` is its help); a subcommand's string
+    default is quoted, as Go prints it (`(default "terminal")`). ES-6:
+    `config.toml` refuses a Windows path as written (Task 31b).
   - **Left out, and asked for** (the audit's "gaps"): the venue's address
     and phone as fields (on the Venue card and every document since Task
     28a, ADR-601; the wizard and `mez setup` ask for them since 28b,

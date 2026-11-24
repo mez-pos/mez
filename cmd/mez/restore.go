@@ -381,11 +381,8 @@ with no venue in it. Stop mez first if it is running on that directory.
 	set.StringVar(&o.Bucket.AccessKeyID, "access-key-id", "", "the bucket's access key id; the secret is read from "+restoreSecretEnv)
 	set.StringVar(&o.Generation, "generation", "", "restore this backup and not the newest, by its name from -list")
 	set.BoolVar(&o.List, "list", false, "list the backups at the destination and restore nothing")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return restoreOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return restoreOptions{}, fmt.Errorf("restore: unexpected argument %q", set.Arg(0))
 	}
 	return o, nil
 }

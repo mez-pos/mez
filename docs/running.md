@@ -499,7 +499,11 @@ frontends. Build them (`make build-web`) and rebuild with `make build`, or use
 ## Every command
 
 `mez` alone starts the server. The rest are run at the machine itself, which
-is what they trust; each takes `-h`.
+is what they trust; each takes `-h`, and `mez help COMMAND` is the same. A
+flag or a word mez does not know is said in two lines, with the one probably
+meant (`there is no flag -listen-adr. Did you mean -listen-addr?`), and mez
+exits with 2; `-h` and `help` exit with 0, and a command that fails with 1,
+its reason in the log.
 
 | Command | What it does |
 |---|---|
@@ -510,10 +514,13 @@ is what they trust; each takes `-h`.
 | `mez reset-pin` | Lists who works at the venue with their ids; with `-staff stf_...`, gives that person a new PIN, shown once, and clears their lock |
 | `mez table-codes` | Lists every table with the code a guest's phone scans, making any that are missing. The back office's Floor plan prints them |
 | `mez restore` | Brings a venue back from its backup into an empty data directory ([`deploy.md`](deploy.md#getting-a-venue-back)) |
+| `mez go-back` | Puts back the copy of the database taken before an upgrade, so the release before it runs again; `-list` names the copies |
 | `mez mirror` | Opens the back office over a copy of a venue's backup, to read, with the venue off ([`deploy.md`](deploy.md#reading-a-backup-without-restoring-it)) |
 | `mez service install`, `uninstall`, `start`, `stop`, `status` | The Windows service ([`deploy.md`](deploy.md#windows)) |
+| `mez open` | Opens the till in a window of its own, starting the service if the server is not answering; what the desktop shortcut runs |
 | `mez --test-print ADDRESS` | Prints a test page, with no venue needed ([above](#testing-your-receipt-printer)) |
-| `mez -h` | Says which build this is, on its first line, and lists the server's flags |
+| `mez version` | Says which build this is, its commit and date, and the Go it was built with (`-version` too) |
+| `mez help`, `mez -h` | Lists every command, then the server's flags, each with its default |
 
 ## What is known to be missing
 

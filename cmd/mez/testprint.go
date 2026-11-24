@@ -74,11 +74,14 @@ func parseTestPrintFlags(args []string, out io.Writer) (testPrintOptions, error)
 	columns := set.Int("columns", 0, "characters to a line: 48 or 42 on 80mm, 32 on 58mm (default: the paper's usual)")
 	set.BoolVar(&o.Drawer, "drawer", false, "also kick the cash drawer wired to the printer")
 	set.StringVar(&o.Save, "save", "", "write the page's bytes to this file instead of sending them")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
+		// Its own -h cannot be asked for as `mez --test-print -h`: the -h
+		// would be taken for the printer's address.
+		var usage *usageError
+		if errors.As(err, &usage) {
+			usage.usage, usage.help = "mez --test-print ADDRESS [flags]", "mez help test-print"
+		}
 		return o, err
-	}
-	if set.NArg() > 0 {
-		return o, fmt.Errorf("test-print: unexpected argument %q", set.Arg(0))
 	}
 	if *width != 80 && *width != 58 {
 		return o, fmt.Errorf("test-print: paper is 80 or 58, not %d", *width)

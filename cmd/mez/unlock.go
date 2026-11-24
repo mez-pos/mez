@@ -114,11 +114,8 @@ func parseUnlockFlags(args []string, out io.Writer) (unlockOptions, error) {
 	set.StringVar(&o.DataDir, "data-dir", "", "directory holding the database (default: as the server resolves it)")
 	set.StringVar(&o.Staff, "staff", "", "a person's id, stf_..., to clear their lock (with neither, what is locked is listed)")
 	set.StringVar(&o.Device, "device", "", "a device's id, dev_..., to clear the lock wrong PINs set on it")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return unlockOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return unlockOptions{}, fmt.Errorf("unlock: unexpected argument %q", set.Arg(0))
 	}
 	if o.Staff != "" && o.Device != "" {
 		return unlockOptions{}, errors.New("unlock: give -staff or -device, not both: one lock at a time")

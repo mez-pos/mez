@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/fsperm"
 	"github.com/mez-pos/mez/internal/winsvc"
 )
@@ -202,6 +203,42 @@ func TestServiceInstallRefusesWhatTheServerWould(t *testing.T) {
 	}
 	if len(ctl.calls) != 0 {
 		t.Errorf("the manager was asked %v, want nothing", ctl.calls)
+	}
+}
+
+// TestServiceInstallSaysAMistypedFlag: a server flag misspelt after
+// install is the same two lines as one given to mez itself, not a log
+// line saying the service would not start.
+func TestServiceInstallSaysAMistypedFlag(t *testing.T) {
+	ctl := &fakeControl{}
+	env := fakeEnv(t, ctl, nil)
+	env.check = func(args []string) (string, error) {
+		cfg, err := config.LoadArgs(args)
+		return cfg.DataDir, err
+	}
+	tests := []struct {
+		name    string
+		args    []string
+		problem string
+		suggest string
+	}{
+		{"a flag misspelt", []string{"install", "-listen-adr", ":80"}, "there is no flag -listen-adr", "-listen-addr"},
+		{"a word over", []string{"install", "-listen-addr", ":80", "now"}, `unexpected argument "now": it takes only the server's flags`, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := serviceCommand(tt.args, &strings.Builder{}, env)
+			var usage *usageError
+			if !errors.As(err, &usage) {
+				t.Fatalf("err = %v, want a usage error", err)
+			}
+			if usage.command != "mez service install" || usage.problem != tt.problem || usage.suggest != tt.suggest {
+				t.Errorf("got %q %q (suggest %q)", usage.command, usage.problem, usage.suggest)
+			}
+			if len(ctl.calls) != 0 {
+				t.Errorf("the manager was asked %v, want nothing", ctl.calls)
+			}
+		})
 	}
 }
 

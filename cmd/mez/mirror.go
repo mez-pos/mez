@@ -237,11 +237,8 @@ written. Nothing can be changed in it, and the venue does not need to be on.
 	set.DurationVar(&o.Follow, "follow", mirrorFollowEvery, "how often, while it is being used, to look at the backup for something newer; 0 for never")
 	cloudKey := set.String("cloud-key", "", "mez Cloud's public key, as `public_key` in the venue's cloud.json has it: lets the account's owner in on mez Cloud's word, with no PIN")
 	set.StringVar(&o.StateDir, "state-dir", "", "where to remember the browsers paired to this mirror and the locks wrong PINs set (default: mez/mirror in your configuration directory)")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return mirrorOptions{}, err
-	}
-	if set.NArg() > 0 {
-		return mirrorOptions{}, fmt.Errorf("mirror: unexpected argument %q", set.Arg(0))
 	}
 	if o.Follow < 0 || (o.Follow > 0 && o.Follow < mirrorFollowFloor) {
 		return mirrorOptions{}, fmt.Errorf("mirror: -follow %s: %s at the least, or 0 for never", o.Follow, mirrorFollowFloor)

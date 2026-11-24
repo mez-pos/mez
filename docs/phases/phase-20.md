@@ -1141,13 +1141,26 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   config reader, the data directory's opening, the printed test page and
   the times on three apps; each part is its own place in the code and
   its own walk, in a terminal or a browser.
-  - [ ] **31a - The commands answer plainly (ES-5).** `mez version` (and
+  - [x] **31a - The commands answer plainly (ES-5).** `mez version` (and
     `-version`) says the build, its commit and date; `mez help` (and
     `-h`) lists every command, `unlock`, `reset-pin` and `open` among
     them, and every server flag with its default; a mistyped flag or an
     unknown word says which, then the short usage, as plain lines and
     not one escaped log line; a command's own `-h` and wrong flag the
     same, its defaults shown.
+      Done 2026-11-24 (ADR-613): `cmd/mez/commands.go`, one table main
+      dispatches from and help prints; `parseCommandFlags` in every
+      command; `config.FlagError` and `config.Usage` saying each default
+      as this machine has it. In a terminal on a fresh build: `mez
+      version` and `-version` said the build, commit and Go; `mez help`
+      and `-h` all thirteen commands and `--test-print`, then the flags,
+      `(default C:\ProgramData\mez)`, `(default :7777)`; `mez versoin`
+      "there is no command "versoin". Did you mean mez version?" and the
+      short usage, exit 2; `-listen-adr` guessed `-listen-addr`; `setup
+      -nmae` guessed `-name`; a command after the flags, a path with a
+      space, `-demo-menu true`, `service install -listen-adr` each in
+      two lines; `pair -h` its flags with their defaults, exit 0. A
+      command's own failure is still a log line (31c, 31d).
   - [ ] **31b - `config.toml` as an owner writes it (ES-6).** A Windows
     path as typed (`data_dir = "D:\mez-data"`) is read as written, and
     so is a single-quoted string; a file saved with a BOM, or as UTF-16,

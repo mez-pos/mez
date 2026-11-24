@@ -41,11 +41,8 @@ Stop mez first; then install the release you had.
 	set.StringVar(&dataDir, "data-dir", "", "the venue's data directory (default: as the server resolves it)")
 	set.StringVar(&named, "copy", "", "put back this copy, by its name from -list (default: the one before the last upgrade)")
 	set.BoolVar(&list, "list", false, "list the copies and put none back")
-	if err := set.Parse(args); err != nil {
+	if err := parseCommandFlags(set, args); err != nil {
 		return err
-	}
-	if set.NArg() > 0 {
-		return fmt.Errorf("go-back: unexpected argument %q", set.Arg(0))
 	}
 
 	var shared []string

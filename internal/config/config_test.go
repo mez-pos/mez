@@ -7,9 +7,12 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/mez-pos/mez/internal/cloud"
 )
 
 // TestLoadPrecedence is the point of this package. Four layers, and the one an
@@ -582,6 +585,77 @@ func TestUsageDocumentsEverySetting(t *testing.T) {
 	}
 	if !strings.Contains(text, "-config") {
 		t.Error("usage does not mention -config, the flag that points at the file")
+	}
+}
+
+// TestUsageSaysEachDefault is ES-5's "and every default": the flags are
+// registered with none, so -h once said none. A Windows path is said as it
+// is typed, not with its backslashes doubled.
+func TestUsageSaysEachDefault(t *testing.T) {
+	text := usageWith(defaults(lookupFrom(map[string]string{"PROGRAMDATA": `C:\ProgramData`}), "windows"))
+	for _, want := range []string{
+		"-listen-addr string\n    \taddress to listen on",
+		"(default :7777)",
+		`(default C:\ProgramData\mez)`,
+		"(default info)",
+		"(default auto)",
+		"(default 30s)",
+		"(default false)",
+		"(default this computer's own)",
+		"(default " + cloud.DefaultURL + ")",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("usage does not say %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, `\\`) {
+		t.Errorf("usage doubles a backslash:\n%s", text)
+	}
+	// A setting whose default is empty says no default at all.
+	for line := range strings.SplitSeq(text, "\n") {
+		if strings.Contains(line, "(default )") {
+			t.Errorf("an empty default is said: %q", line)
+		}
+	}
+}
+
+// TestFlagError: a command line the server cannot read comes back typed,
+// with the flag package's complaint or the word left over, and nothing of
+// the usage inside it.
+func TestFlagError(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+		err  string
+		rest []string
+	}{
+		{"no such flag", []string{"-port", "8080"}, "flag provided but not defined: -port", nil},
+		{"no value", []string{"-data-dir"}, "flag needs an argument: -data-dir", nil},
+		{"a word left over", []string{"-log-level", "debug", "version", "-x"}, "", []string{"version", "-x"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := load(tt.args, lookupFrom(nil), t.TempDir(), "linux")
+			var flagErr *FlagError
+			if !errors.As(err, &flagErr) {
+				t.Fatalf("load(%q) = %v, want a FlagError", tt.args, err)
+			}
+			if tt.err != "" && (flagErr.Err == nil || flagErr.Err.Error() != tt.err) {
+				t.Errorf("Err = %v, want %q", flagErr.Err, tt.err)
+			}
+			if !slices.Equal(flagErr.Rest, tt.rest) {
+				t.Errorf("Rest = %q, want %q", flagErr.Rest, tt.rest)
+			}
+			if strings.Contains(err.Error(), "Usage") || strings.Contains(err.Error(), "\n") {
+				t.Errorf("the error carries the usage: %q", err.Error())
+			}
+		})
+	}
+	if _, err := load([]string{"-h"}, lookupFrom(nil), t.TempDir(), "linux"); !errors.Is(err, flag.ErrHelp) {
+		t.Errorf("-h = %v, want flag.ErrHelp", err)
+	}
+	if names := FlagNames(); !slices.Contains(names, "data-dir") || !slices.Contains(names, "config") {
+		t.Errorf("FlagNames = %q", names)
 	}
 }
 

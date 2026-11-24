@@ -210,7 +210,7 @@ func TestResetPINRefusals(t *testing.T) {
 		{"a stray argument", []string{"-data-dir", dir, "-staff", gone, "now"}, "unexpected argument"},
 		{"no database there", []string{"-data-dir", t.TempDir(), "-staff", gone}, "there is no database"},
 		// A PIN is drawn, never given: it would be in the shell's history.
-		{"a PIN on the command line", []string{"-data-dir", dir, "-staff", gone, "-pin", "123456"}, "flag provided but not defined"},
+		{"a PIN on the command line", []string{"-data-dir", dir, "-staff", gone, "-pin", "123456"}, "there is no flag -pin"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

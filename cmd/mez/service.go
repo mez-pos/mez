@@ -95,12 +95,15 @@ func runService(args []string, stdout io.Writer) error {
 // serviceCommand is runService with the machine handed in.
 func serviceCommand(args []string, stdout io.Writer, env serviceEnv) error {
 	if len(args) == 0 {
-		return errors.New("service: say what to do: install, uninstall, start, stop or status (mez service -h)")
+		return serviceUsageError("say what to do")
 	}
 	action, rest := args[0], args[1:]
-	if action == "-h" || action == "--help" || action == "help" {
+	if action == "-h" || action == "-help" || action == "--help" || action == "help" {
 		fmt.Fprint(stdout, serviceUsage)
 		return flag.ErrHelp
+	}
+	if !isServiceAction(action) {
+		return serviceUsageError(fmt.Sprintf("unknown action %q", action))
 	}
 	// On Linux the unit file in docs/deploy.md is the service, with the
 	// account and the hardening written into it. One the library generated
@@ -114,18 +117,41 @@ func serviceCommand(args []string, stdout io.Writer, env serviceEnv) error {
 		return env.serve(rest)
 	case "install":
 		return installService(rest, stdout, env)
-	case "uninstall", "start", "stop", "status":
+	default:
 		if len(rest) > 0 {
-			return fmt.Errorf("service %s: unexpected argument %q", action, rest[0])
+			return &usageError{command: "mez service " + action, problem: fmt.Sprintf("unexpected argument %q: it takes nothing after it", rest[0]), help: "mez service -h"}
 		}
 		svc, err := env.control(winsvc.Options{})
 		if err != nil {
 			return err
 		}
 		return controlService(action, svc, stdout)
-	default:
-		return fmt.Errorf("service: unknown action %q: install, uninstall, start, stop or status", action)
 	}
+}
+
+// isServiceAction is what `mez service` does; "run" is the Service Control
+// Manager's, and not offered.
+func isServiceAction(action string) bool {
+	switch action {
+	case "install", "uninstall", "start", "stop", "status", "run":
+		return true
+	}
+	return false
+}
+
+func serviceUsageError(problem string) error {
+	return &usageError{command: "mez service", problem: problem, usage: "mez service install, uninstall, start, stop or status"}
+}
+
+// installUsageError is a server flag mistyped after install: the same words
+// as one given to mez itself, under install's name.
+func installUsageError(err *config.FlagError, server []string) error {
+	usage := serverUsageError(err, server)
+	if len(err.Rest) > 0 {
+		usage.problem, usage.suggest = "unexpected argument "+quoted(err.Rest[0])+": it takes only the server's flags", ""
+	}
+	usage.command, usage.usage, usage.help = "mez service install", "mez service install [-user ACCOUNT] [server flags]", "mez service -h"
+	return usage
 }
 
 // installService registers the service to start with the flags given.
@@ -141,6 +167,10 @@ func installService(args []string, stdout io.Writer, env serviceEnv) error {
 		if errors.Is(err, flag.ErrHelp) {
 			fmt.Fprint(stdout, serviceUsage)
 			return err
+		}
+		var flagErr *config.FlagError
+		if errors.As(err, &flagErr) {
+			return installUsageError(flagErr, server)
 		}
 		return fmt.Errorf("service install: the server would not start with these settings: %w", err)
 	}
@@ -276,7 +306,7 @@ func installArgs(args []string, cwd string) (user string, server []string, err e
 		}
 		if !hasValue {
 			if i+1 >= len(args) {
-				return "", nil, fmt.Errorf("service install: -%s needs a value", name)
+				return "", nil, &usageError{command: "mez service install", problem: "-" + name + " needs a value after it", usage: "mez service install [-user ACCOUNT] [server flags]", help: "mez service -h"}
 			}
 			i++
 			value = args[i]
