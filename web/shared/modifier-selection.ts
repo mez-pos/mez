@@ -9,24 +9,38 @@ import type { LineModifier, Money, ModifierGroupResponse, ModifierResponse } fro
 export type Selection = ReadonlyMap<number, readonly number[]>;
 
 /**
+ * Whether a choice can be picked: not sold out by its stock (ADR-618), which
+ * the server refuses by the choice's name. A line being changed has its own
+ * choices on sale whatever their stock, as the server's `menu.ForLine` has
+ * them; the till marks them so before its dialog opens.
+ */
+export function canPick(m: Pick<ModifierResponse, "sold_out_by_stock">): boolean {
+  return m.sold_out_by_stock !== true;
+}
+
+/**
  * Where the sheet starts: the line's current modifiers when editing, each
  * group's defaults for a new line. A modifier the menu no longer offers is
- * dropped, so the sheet can only show what can be chosen.
+ * dropped, so the sheet can only show what can be chosen; a default sold
+ * out by its stock is not chosen, so the sheet asks for another.
  */
 export function initialSelection(groups: readonly ModifierGroupResponse[], current?: readonly LineModifier[]): Selection {
   const had = current ? new Set(current.map((m) => m.modifier_id)) : null;
-  return new Map(groups.map((g) => [g.id, g.modifiers.filter((m) => (had ? had.has(m.id) : m.is_default)).map((m) => m.id)]));
+  return new Map(groups.map((g) => [g.id, g.modifiers.filter((m) => (had ? had.has(m.id) : m.is_default && canPick(m))).map((m) => m.id)]));
 }
 
 /**
  * Taps a modifier. A pick-one group swaps to it; tapping the chosen one
  * clears it only when the group is optional. A pick-several group adds or
  * removes it, and refuses a new one when full rather than dropping another
- * the person chose on purpose.
+ * the person chose on purpose. One sold out by its stock is not taken; one
+ * already chosen can still be let go.
  */
 export function toggle(selection: Selection, group: ModifierGroupResponse, modifierId: number): Selection {
   const chosen = selection.get(group.id) ?? [];
   const on = chosen.includes(modifierId);
+  const choice = group.modifiers.find((m) => m.id === modifierId);
+  if (!on && choice !== undefined && !canPick(choice)) return selection;
   let next: readonly number[];
   if (group.max_select === 1) {
     if (on) next = group.min_select >= 1 ? chosen : [];

@@ -125,7 +125,8 @@ times it is added; with other choices, or another note, it is another.
   phone has a bill to read (GST-41, ADR-515).
 - **A dish can no longer be ordered:** each time the menu is read the cart
   is held against it. A line is taken out when its dish is gone or sold
-  out, a choice it was made with is gone, or its choices no longer satisfy
+  out, a choice it was made with is gone or sold out by its stock (ADR-619),
+  or its choices no longer satisfy
   a group. The guest is told, on the menu and on the cart, in a notice
   that stays until dismissed: "Chocolate brownie is no longer available
   and was taken out of your cart."

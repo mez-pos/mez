@@ -182,7 +182,9 @@ orders"), so it is not hidden (TILL-9, ADR-393). T04 drew it as a "4 open"
 button of its own; beside the number, a table's name and the "..." it left
 the name about 65px even on the widest rail, 400px at 1920 (ADR-432). A dish tile is announced as
 it reads, name first: "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2
-on the order" (TILL-14); a sold-out one, "Latte, sold out".
+on the order" (TILL-14); one whose stock has run out says so after its
+marks, "..., none left: Bread slices, 2 on the order" (ADR-619); a sold-out
+one, by hand or by its stock, "Latte, sold out".
 
 ### Upright, below 900px
 
@@ -229,7 +231,13 @@ venue shows them, ADR-430).
   not (a stop sign; the warning glyph, bold, and "Allergy:" before a name
   that does not say it), and chosen its row is the danger tint with a red
   edge. Its name is never cut, where a plain choice stops at two lines
-  (ET-13, ADR-582).
+  (ET-13, ADR-582). A choice sold out by its stock (ADR-618) is hatched as
+  a sold-out tile is, its name struck, and the "Sold out" chip where its
+  price was; it cannot be picked, and a default that is sold out starts
+  unchosen. A line being changed keeps the choices it has whatever their
+  stock, as the server does. A choice whose stock has run out but sells
+  says "None left: Oat milk" under its price in mustard (ADR-619), as the
+  head does after the description for the dish's own.
 - **Course**, a segmented control on one row with its label, for a new line
   on a menu with more than one course.
 - **Quick notes:** the venue's chips (Settings, On the till; four by default:
@@ -315,13 +323,13 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Tap a category (the list or the strip) | Shows its items; empties the search | | Below `xl` the chosen one scrolls into view |
 | Type in search | Finds items in every category whose name has a word starting with each word typed, ignoring case and accents; one word also finds a dish whose shortcode starts with it | | "Search results"; no category shows chosen |
 | `/` on a keyboard, nothing focused | Puts the cursor in the search | | The empty field shows `/` where there is a pointer |
-| Type a shortcode, with a quantity or not ("2 fc", "2fc", "2 x fc", "fc") | Shows that one dish, whatever the diet filter | | "Enter adds 2 × Filter coffee" over it |
-| Enter on a shortcode | Rings that many up, as a tap would (the dialog if a choice is open, at that quantity) | `line.added` | The field empties and keeps the cursor, for the next code. Sold out: "Not added: Filter coffee is sold out." |
+| Type a shortcode, with a quantity or not ("2 fc", "2fc", "2 x fc", "fc") | Shows that one dish, whatever the diet filter | | "Enter adds 2 × Filter coffee" over it, and what has run out after it, "· None left: Milk"; a dish sold out, "Filter coffee is sold out" (ADR-619) |
+| Enter on a shortcode | Rings that many up, as a tap would (the dialog if a choice is open, at that quantity) | `line.added` | The field empties and keeps the cursor, for the next code. Sold out, by hand or by its stock: "Not added: Filter coffee is sold out." |
 | Digits on a keyboard, nothing focused | How many the next dish rings up, 1 to 99; Backspace takes one off, Escape or its × drops it | | "3 ×  Tap a dish" in ink at the menu's foot, over the tiles |
 | A tap (or Enter, or a hold) with a quantity typed | Rings up that many, or opens the dialog at that many | `line.added` | The quantity goes |
 | Veg only | Toggles the Veg filter: veg and vegan dishes | | In ink while on |
 | Diet, then a filter | Toggles it. Veg, Non-veg and Vegan add up; Gluten free narrows what they leave | | The list stays open while they are tapped; Diet says what is on besides Veg |
-| Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices; the same dish again raises its line while the kitchen has not had it and its choices, course, note and discount are the same (ADR-574) | `order.opened` (first item), `line.added`, or `line.qty_changed` | The line appears faint, then settles, or its quantity goes up, and the rail scrolls to it; the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), the dialog opens instead |
+| Tap a tile (Enter or Space on a keyboard) | Adds one with its default choices; the same dish again raises its line while the kitchen has not had it and its choices, course, note and discount are the same (ADR-574) | `order.opened` (first item), `line.added`, or `line.qty_changed` | The line appears faint, then settles, or its quantity goes up, and the rail scrolls to it; the tile's badge counts it. If the defaults leave a choice open ("Pick bread"), or one of them is sold out by its stock ("Pick milk", ADR-619), the dialog opens instead |
 | Hold a tile 400 ms (right-click, or the menu key or Shift+F10) | Opens the item dialog, defaults chosen, for a choice, a quantity or a note | | Adds nothing until Add to order. A finger that drifts 10px is scrolling, not holding (ADR-430) |
 | Tap a choice | One-of groups swap; an optional one-of clears on a second tap; a full group refuses another | | The button's price moves |
 | Add to order | Adds the line with its choices, quantity and course, then its note | `line.added`, `note.added` | The modal closes |
@@ -369,7 +377,17 @@ made takes three: the tile, the choice, Add to order.
   and no count badge: it cannot be tapped or held. Never a fade: every word
   keeps full contrast (TECH-13, ADR-390). A screen reader hears "Latte, sold
   out". The clock is checked once a minute, so it comes back when the
-  trading day turns.
+  trading day turns. A dish sold out by its stock (ADR-618) reads the same;
+  it comes back when stock is received or counted, the menu read again on
+  the stream's word.
+- **Run out** (ADR-618, ADR-619): a dish whose plain order uses stock the
+  ledger says has none left (its own recipe, or a default choice's) says
+  "None left: Bread slices" under its name, in mustard semibold, one line
+  cut with an ellipsis (the label has every name), and still rings up: the
+  ledger is not the shelf, and the cashier can look. The price keeps the
+  tile's foot, so a row's prices line up. A tile that also asks for a pick
+  because its default is sold out says both: "None left: Milk" and "Pick
+  milk".
 - **A line moved on while its modal is open:** saving is shut, with why:
   "This has gone to the kitchen. Void it and add it again."
 - **Pay is shut:** "Nothing to pay yet.", "Resume this order to pay it.",

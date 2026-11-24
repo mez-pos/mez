@@ -8,7 +8,10 @@
 // when a choice is open), and a hold of 400 ms opens the dialog, where
 // ADR-154 drew a second target, the round "+". A sold-out dish keeps its
 // place, hatched, its name struck and the word beside its price, and cannot
-// be rung up (ADR-109): staff can tell a guest it is gone.
+// be rung up (ADR-109): staff can tell a guest it is gone. Sold out by its
+// stock reads the same (ADR-618). A dish whose stock the ledger says has run
+// out names it under its name, in mustard, and still rings up: the ledger is
+// not the shelf, and the cashier can look.
 //
 // Photos are the venue's choice ("Show photos on the till", off): when on,
 // a dish that has one wears it as a 64px band, and a dish that has none is
@@ -22,7 +25,8 @@ import { cx } from "../../../shared/ui/cx";
 import { DietMark } from "../../../shared/ui/DietMark";
 import { focusButton } from "../../../shared/ui/focus";
 import { SlidersHorizontalIcon } from "lucide-react";
-import { cardLabel, holdsChoices, pickText, type TileTap } from "./register-logic";
+import { hatched } from "./hatched";
+import { cardLabel, holdsChoices, pickText, runOutText, tileRunOut, type TileTap } from "./register-logic";
 import { usePress } from "./use-press";
 
 interface ItemGridProps {
@@ -49,6 +53,7 @@ export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: 
           item={item}
           pick={pickText(groupsFor(item))}
           holds={holdsChoices(groupsFor(item))}
+          runOut={runOutText(tileRunOut(item, groupsFor(item)))}
           count={inOrder.get(item.id) ?? 0}
           gone={soldOut(item)}
           photo={photos ? item.photo : undefined}
@@ -64,6 +69,8 @@ interface TileProps {
   pick: string | null;
   /** Choices a tap does not ask for, opened by a hold. */
   holds: boolean;
+  /** "None left: Bread slices" (ADR-618), or null. */
+  runOut: string | null;
   count: number;
   gone: boolean;
   /** The photo to draw, when the venue shows them and the dish has one. */
@@ -71,11 +78,7 @@ interface TileProps {
   onTap: (item: MenuItemResponse, tap: TileTap) => void;
 }
 
-// Sold out is stripes of the tile's two grounds, every word on it at full
-// contrast (TECH-13, ADR-390): the quiet ink holds 4.5:1 on both.
-const hatched = "bg-[repeating-linear-gradient(135deg,var(--raised)_0_8px,var(--sunken)_8px_16px)]";
-
-function Tile({ item, pick, holds, count, gone, photo, onTap }: TileProps) {
+function Tile({ item, pick, holds, runOut, count, gone, photo, onTap }: TileProps) {
   const press = usePress(
     () => onTap(item, "tap"),
     () => onTap(item, "hold"),
@@ -86,7 +89,7 @@ function Tile({ item, pick, holds, count, gone, photo, onTap }: TileProps) {
       <button
         type="button"
         disabled={gone}
-        aria-label={cardLabel(item, formatMoney(item.price), { pick, holds, inOrder: count, soldOut: gone })}
+        aria-label={cardLabel(item, formatMoney(item.price), { pick, holds, runOut, inOrder: count, soldOut: gone })}
         // Shift+Enter opens the dialog, as a hold does (use-press.ts).
         aria-keyshortcuts={gone ? undefined : "Shift+Enter"}
         {...(gone ? {} : press)}
@@ -110,14 +113,21 @@ function Tile({ item, pick, holds, count, gone, photo, onTap }: TileProps) {
         )}
         {/* At the tile's foot: in a row where a neighbour has a photo, names and prices still line up. */}
         <span className="mt-auto flex min-h-24 flex-col justify-between gap-2 p-3">
-          <span className="flex items-start gap-2">
-            <DietMark diet={item.diet} className="mt-0.5" />
-            <span className={cx("line-clamp-2 text-base font-semibold leading-tight", gone ? "text-fg-3 line-through" : "text-fg")}>{item.name}</span>
-            {holds && !pick && !gone && (
-              // Choices behind a hold (a right click, Shift+Enter): a mark, quiet, so the name still leads; the label says it.
-              <SlidersHorizontalIcon aria-hidden="true" size={15} className="ml-auto mt-0.5 shrink-0 text-fg-3">
-                <title>Hold for choices</title>
-              </SlidersHorizontalIcon>
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="flex items-start gap-2">
+              <DietMark diet={item.diet} className="mt-0.5" />
+              <span className={cx("line-clamp-2 text-base font-semibold leading-tight", gone ? "text-fg-3 line-through" : "text-fg")}>{item.name}</span>
+              {holds && !pick && !gone && (
+                // Choices behind a hold (a right click, Shift+Enter): a mark, quiet, so the name still leads; the label says it.
+                <SlidersHorizontalIcon aria-hidden="true" size={15} className="ml-auto mt-0.5 shrink-0 text-fg-3">
+                  <title>Hold for choices</title>
+                </SlidersHorizontalIcon>
+              )}
+            </span>
+            {runOut && !gone && (
+              // Under the name, so the price keeps the foot and a row's prices still line up. Mustard asks the
+              // cashier to look at the shelf (tokens.md); the label has every name where a long list is cut.
+              <span className="truncate text-sm font-semibold text-highlight-text">{runOut}</span>
             )}
           </span>
           <span className="flex min-w-0 items-center gap-2">

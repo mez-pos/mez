@@ -10,7 +10,7 @@
 
 import { allergyWords } from "../../shared/allergy";
 import type { GuestItemResponse, GuestMenuResponse, LineModifier, Money } from "../../shared/api-types";
-import { belowZero, firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
+import { belowZero, canPick, firstUnmet, initialSelection, toModifiers, unitPrice } from "../../shared/modifier-selection";
 import { noteOf } from "./note-logic";
 
 /** The most of one line. More than any table orders of one dish, and a bound on what a stored cart can claim. */
@@ -165,14 +165,15 @@ export function groupsFor(menu: GuestMenuResponse, item: GuestItemResponse): Gue
 
 /**
  * Prices one line from the menu, or says it can no longer be ordered: the
- * dish is gone or sold out, a choice it was made with is gone, or its
- * choices no longer satisfy a group (a group became required since).
+ * dish is gone or sold out, a choice it was made with is gone or sold out by
+ * its stock (ADR-618), or its choices no longer satisfy a group (a group
+ * became required since).
  */
 function price(look: MenuLookup, line: CartLine): PricedLine | null {
   const item = look.item(line.item_id);
   if (!item || item.sold_out) return null;
   const groups = look.groupsOf(item);
-  const offered = new Set(groups.flatMap((g) => g.modifiers.map((m) => m.id)));
+  const offered = new Set(groups.flatMap((g) => g.modifiers.filter(canPick).map((m) => m.id)));
   if (!line.modifier_ids.every((id) => offered.has(id))) return null;
 
   const chosen = line.modifier_ids.map((id) => ({ modifier_id: id, name: "", price: item.price }));

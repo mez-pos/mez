@@ -72,7 +72,14 @@ its defaults. Nothing is sent.
 - **A required group unmet:** the button is disabled and says what is
   missing: "Choose size".
 - **Sold out,** including a dish that sells out while its sheet is open:
-  no choices, no count, and "Sold out for now" where the button was.
+  no choices, no count, and "Sold out for now" where the button was. A dish
+  sold out by its stock (ADR-618) is the same `sold_out`.
+- **A choice sold out by its stock** (ADR-618, ADR-619): its row stays in
+  its place on the sunken ground, its name struck, "Sold out" in the
+  warning chip's colours where its price was, never a fade (TECH-13); a tap
+  takes nothing, and a default that is sold out starts unchosen, so a
+  required group asks ("Choose milk"). What ran out is the kitchen's
+  business: the phone never names the stock.
 
 ## Constraints
 

@@ -80,6 +80,16 @@ describe("byShortcode and quickMatch", () => {
   it("says what Enter will do", () => {
     expect(quickHint({ qty: 2, item: items[0]! })).toBe("Enter adds 2 × Filter coffee");
   });
+
+  // ADR-618: a dish whose stock has run out still rings; one sold out does not, and the hint does not offer it.
+  const states: [string, { soldOut: boolean; runOut: string | null }, string][] = [
+    ["nothing to say", { soldOut: false, runOut: null }, "Enter adds 2 × Filter coffee"],
+    ["what has run out, after what Enter does", { soldOut: false, runOut: "None left: Beans" }, "Enter adds 2 × Filter coffee · None left: Beans"],
+    ["sold out, whatever has run out", { soldOut: true, runOut: "None left: Beans" }, "Filter coffee is sold out"],
+  ];
+  it.each(states)("%s", (_name, state, want) => {
+    expect(quickHint({ qty: 2, item: items[0]! }, state)).toBe(want);
+  });
 });
 
 describe("nextTypedQty", () => {

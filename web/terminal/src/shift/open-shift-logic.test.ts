@@ -42,6 +42,13 @@ describe("soldOutNames", () => {
   it("is empty for an empty menu", () => {
     expect(soldOutNames([], now)).toEqual([]);
   });
+  it("names one sold out by its stock too, in menu order (ADR-618)", () => {
+    expect(soldOutNames([...items, { name: "Almond Latte", sold_out_by_stock: true }, { name: "Oat Latte", sold_out_by_stock: false }], now)).toEqual([
+      "French Fries",
+      "Brownie",
+      "Almond Latte",
+    ]);
+  });
 });
 
 describe("soldOutNotice", () => {

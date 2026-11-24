@@ -9,13 +9,16 @@
 // nothing to scroll. Its defaults are chosen for a new line; a line being
 // changed shows its own choices and quantity. The button stays shut until
 // every required group is met, and says which is not (ADR-153), and while
-// the choices take the dish below nothing, and says that (ADR-546).
+// the choices take the dish below nothing, and says that (ADR-546). A
+// choice sold out by its stock is hatched with the word, as a sold-out tile
+// is, and cannot be picked; one whose stock has only run out says so in
+// mustard and can (ADR-618), as the dish says its own under its name.
 
 import { BanIcon, CheckIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { allergyWords } from "../../../shared/allergy";
 import type { CourseResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
-import { Button, CloseIcon, Money, Qty } from "../../../shared/ui";
+import { Button, CloseIcon, Money, Qty, StatusChip } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { radioGroup } from "../../../shared/ui/radio-group";
 import { useDialog } from "../../../shared/ui/use-dialog";
@@ -23,6 +26,7 @@ import { DietMark } from "../../../shared/ui/DietMark";
 import {
   belowZero,
   belowZeroText,
+  canPick,
   firstUnmet,
   groupState,
   initialSelection,
@@ -35,6 +39,8 @@ import { stroke } from "../../../shared/ui/stroke";
 import { fieldClass } from "../../../shared/ui/field";
 import { fitTyped, groupChip, livePicks, noteText, togglePick, typingRoom, type ChipTone, type GroupChip } from "./item-logic";
 import { focusButton } from "../../../shared/ui/focus";
+import { hatched } from "./hatched";
+import { runOutText } from "./register-logic";
 
 /** What the dialog hands back: the line as the person wants it. */
 export interface ItemChoice {
@@ -81,6 +87,8 @@ const tileOn = "border-accent bg-selected text-accent-text";
 // A removal or an allergy chosen (ET-13, ADR-582): the danger tint and its edge, as the line will be marked.
 const tileOnAlert = "border-danger bg-danger-tint text-danger";
 const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
+// Sold out by its stock (ADR-618): the sold-out tile's stripes, no hover, every word at full contrast.
+const tileGone = cx("cursor-not-allowed border-line text-fg-3", hatched);
 
 export function ItemModal({ item, groups, courses, quickNotes, line, startQty, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
   const ref = useDialog(true, onClose);
@@ -104,6 +112,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
   const live = livePicks(picked, quickNotes);
   const room = typingRoom(live);
   const typedToFit = fitTyped(typed, room);
+  const runOut = runOutText(item.run_out);
 
   return (
     <dialog
@@ -118,6 +127,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
             {item.name}
           </h2>
           {item.description && <p className="min-w-0 truncate text-sm text-fg-muted">{item.description}</p>}
+          {runOut && <p className="min-w-0 shrink-0 truncate text-sm font-semibold text-highlight-text">{runOut}</p>}
         </div>
         <Money amount={item.price} className="shrink-0 text-xl font-semibold" />
         <button
@@ -236,7 +246,10 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
       <div role={single ? "radiogroup" : "group"} aria-label={group.name} {...(single ? radioGroup : {})} className="mt-2 grid grid-cols-3 gap-2">
         {group.modifiers.map((m) => {
           const on = picked.includes(m.id);
-          const full = !on && !single && state.full;
+          // Sold out by its stock, and not one this line has (`choicesForLine`): not to be picked.
+          const gone = !on && !canPick(m);
+          const full = !on && !gone && !single && state.full;
+          const runOut = gone ? null : runOutText(m.run_out);
           // A removal or an allergy, by its kind (ADR-445): its glyph and red words, chosen or not, so it does
           // not read as any other choice (ET-13, ADR-582); an allergy says Allergy once.
           const alert = m.kind === "removal" || m.kind === "allergy" ? m.kind : null;
@@ -247,9 +260,9 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
               type="button"
               role={single ? "radio" : "checkbox"}
               aria-checked={on}
-              aria-disabled={full}
+              aria-disabled={full || gone}
               onClick={() => onTap(m.id)}
-              className={cx(tile, "gap-2.5 rounded-button px-3", on ? (alert ? tileOnAlert : tileOn) : tileOff, full && "opacity-40")}
+              className={cx(tile, "gap-2.5 rounded-button px-3", on ? (alert ? tileOnAlert : tileOn) : gone ? tileGone : tileOff, full && "opacity-40")}
             >
               <span
                 aria-hidden="true"
@@ -270,19 +283,26 @@ function GroupPicker({ group, picked, state, chip, onTap }: GroupPickerProps) {
                     on && "font-semibold",
                     alert && "font-semibold text-danger",
                     alert === "allergy" && "font-bold",
+                    gone && "line-through",
                   )}
                 >
                   {alert && <AlertIcon aria-hidden="true" size={16} strokeWidth={stroke.bold} className="mr-1 inline-block align-[-2px]" />}
                   {alert === "removal" && <span className="sr-only">Removal: </span>}
                   {alert === "allergy" ? allergyWords(m.name) : m.name}
                 </span>
-                {m.price.minor !== 0 && (
-                  <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted")}>
-                    {/* One that takes off prints its own minus (ADR-546): "−₹20.00". */}
-                    {m.price.minor > 0 && "+"}
-                    <Money amount={m.price} />
-                  </span>
+                {gone ? (
+                  // The word in place of its price, as a sold-out tile has it beside its own: it is what a cashier tells the guest.
+                  <StatusChip status={{ kind: "menu", status: "sold_out" }} className="mt-1 self-start px-1.5 py-0.5" />
+                ) : (
+                  m.price.minor !== 0 && (
+                    <span className={cx("flex items-baseline text-sm", on ? "text-accent-text" : "text-fg-muted")}>
+                      {/* One that takes off prints its own minus (ADR-546): "−₹20.00". */}
+                      {m.price.minor > 0 && "+"}
+                      <Money amount={m.price} />
+                    </span>
+                  )
                 )}
+                {runOut && <span className="text-sm font-semibold text-highlight-text">{runOut}</span>}
               </span>
             </button>
           );

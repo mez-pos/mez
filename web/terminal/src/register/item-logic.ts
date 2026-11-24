@@ -2,8 +2,8 @@
 // component so it can be tested: each group's chip, and the kitchen note from
 // the quick-note chips and what was typed.
 
-import type { ModifierGroupResponse } from "../../../shared/api-types";
-import { groupState, type Selection } from "../../../shared/modifier-selection";
+import type { LineModifier, ModifierGroupResponse, ModifierResponse } from "../../../shared/api-types";
+import { canPick, groupState, type Selection } from "../../../shared/modifier-selection";
 
 /** A note for the kitchen is at most this long, chips and typing together. */
 export const noteLength = 200;
@@ -33,6 +33,20 @@ export function groupChip(group: ModifierGroupResponse, selection: Selection): G
   }
   const rule = max >= group.modifiers.length ? "any" : `up to ${max}`;
   return { text: `Optional · ${rule}`, tone: count > 0 ? "success" : "neutral" };
+}
+
+/**
+ * The groups a line being changed chooses from (ADR-618): the choices it has
+ * are on sale for it whatever their stock, as the server's `menu.ForLine`
+ * has them, so a line of almond milk can change its size and keep its milk,
+ * or let the milk go and take it back. Any other choice is held to its mark.
+ * What has run out is still said on them. A new line takes the groups as
+ * they are.
+ */
+export function choicesForLine(groups: readonly ModifierGroupResponse[], has: readonly LineModifier[] | undefined): readonly ModifierGroupResponse[] {
+  const kept = new Set((has ?? []).map((m) => m.modifier_id));
+  const held = (m: ModifierResponse) => kept.has(m.id) && !canPick(m);
+  return groups.map((g) => (g.modifiers.some(held) ? { ...g, modifiers: g.modifiers.map((m) => (held(m) ? { ...m, sold_out_by_stock: false } : m)) } : g));
 }
 
 /** Taps a quick note on or off; the picked ones stay in the venue's order. */

@@ -3,6 +3,7 @@ import type { ModifierGroupResponse } from "./api-types";
 import {
   belowZero,
   belowZeroText,
+  canPick,
   firstUnmet,
   groupHint,
   groupState,
@@ -111,6 +112,45 @@ describe("toggle", () => {
   it("never changes the selection it was given", () => {
     toggle(start, milk, 12);
     expect(pick(start, milk)).toEqual([10]);
+  });
+});
+
+// ADR-618: a choice sold out by its stock is refused by the server by its name; a sheet never builds one.
+describe("a choice sold out by its stock", () => {
+  const out = (g: ModifierGroupResponse, ids: number[]): ModifierGroupResponse => ({
+    ...g,
+    modifiers: g.modifiers.map((m) => (ids.includes(m.id) ? { ...m, sold_out_by_stock: true } : m)),
+  });
+  const noDairy = out(milk, [10]);
+  const noShot = out(extras, [20]);
+
+  it("is not taken as a default for a new line, so the group asks", () => {
+    const s = initialSelection([noDairy, extras]);
+    expect(pick(s, noDairy)).toEqual([]);
+    expect(firstUnmet([noDairy, extras], s)).toBe(noDairy);
+  });
+
+  it("stays on a line being changed that has it", () => {
+    const s = initialSelection([noDairy], [{ modifier_id: 10, name: "Dairy", price: inr(0) }]);
+    expect(pick(s, noDairy)).toEqual([10]);
+  });
+
+  const tests: { name: string; group: ModifierGroupResponse; from: Selection; tap: number; want: number[] }[] = [
+    { name: "a pick-one group keeps what it has", group: noDairy, from: new Map([[1, [11]]]), tap: 10, want: [11] },
+    { name: "a pick-one group with nothing yet stays empty", group: noDairy, from: new Map([[1, []]]), tap: 10, want: [] },
+    { name: "a pick-several group does not add it", group: noShot, from: new Map([[2, [21]]]), tap: 20, want: [21] },
+    { name: "one chosen can be let go", group: noShot, from: new Map([[2, [20, 21]]]), tap: 20, want: [21] },
+    { name: "another in its group is taken as before", group: noDairy, from: new Map([[1, [11]]]), tap: 12, want: [12] },
+  ];
+  for (const tt of tests) {
+    it(tt.name, () => {
+      expect(pick(toggle(tt.from, tt.group, tt.tap), tt.group)).toEqual(tt.want);
+    });
+  }
+
+  it("can be picked when the menu says nothing of its stock", () => {
+    expect(canPick(milk.modifiers[0]!)).toBe(true);
+    expect(canPick(noDairy.modifiers[0]!)).toBe(false);
   });
 });
 

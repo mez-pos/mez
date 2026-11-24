@@ -64,9 +64,25 @@ export function quickMatch(items: readonly MenuItemResponse[], query: string): Q
   return null;
 }
 
-/** What Enter will do, in the search's hint: "Enter adds 2 × Filter coffee". */
-export function quickHint(match: QuickMatch): string {
-  return `Enter adds ${match.qty} × ${match.item.name}`;
+/** What the hint knows of the dish a code names, besides its name. */
+export interface QuickState {
+  /** Sold out by hand or by its stock: Enter will not add it. */
+  readonly soldOut: boolean;
+  /** "None left: Beans" (ADR-618), or null. */
+  readonly runOut: string | null;
+}
+
+/**
+ * What Enter will do, in the search's hint: "Enter adds 2 × Filter coffee",
+ * and what has run out after it, "· None left: Beans", since it still
+ * rings. A dish sold out, by hand or by its stock, reads "Chocolate brownie
+ * is sold out", which is what Enter then says: the hint never offers what
+ * Enter will refuse.
+ */
+export function quickHint(match: QuickMatch, state: QuickState = { soldOut: false, runOut: null }): string {
+  if (state.soldOut) return `${match.item.name} is sold out`;
+  const adds = `Enter adds ${match.qty} × ${match.item.name}`;
+  return state.runOut ? `${adds} · ${state.runOut}` : adds;
 }
 
 /**

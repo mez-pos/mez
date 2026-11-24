@@ -38,6 +38,7 @@ import { TillFoot } from "./TillFoot";
 import { HistorySheet } from "./HistorySheet";
 import { ItemGrid } from "./ItemGrid";
 import { ItemModal, type ItemChoice } from "./ItemModal";
+import { choicesForLine } from "./item-logic";
 import { MenuHeader } from "./MenuHeader";
 import { sameModifiers } from "../../../shared/modifier-selection";
 import { OrderRail } from "./OrderRail";
@@ -52,8 +53,10 @@ import {
   itemsForView,
   noDietFilter,
   ringsUpWith,
+  runOutText,
   searchItems,
   sidebarEntries,
+  tileRunOut,
   type DietFilter,
   type MenuView,
   type TileTap,
@@ -261,7 +264,12 @@ export function OrderScreen() {
           >
             {/* Always in the page, so a screen reader hears what Enter will do as the code is typed. */}
             <p role="status" className={match ? "mb-3 text-sm font-semibold text-fg-2" : "sr-only"}>
-              {match ? quickHint(match) : ""}
+              {match
+                ? quickHint(match, {
+                    soldOut: isSoldOut(match.item, new Date(now)),
+                    runOut: runOutText(tileRunOut(match.item, index?.groupsFor(match.item) ?? [])),
+                  })
+                : ""}
             </p>
             <ItemGrid
               items={shown}
@@ -361,7 +369,8 @@ export function OrderScreen() {
         <ItemModal
           key={sheet.kind === "edit" ? `line-${sheet.line.id}` : `item-${sheet.item.id}`}
           item={sheet.item}
-          groups={index.groupsFor(sheet.item)}
+          // A line being changed keeps the choices it has, whatever their stock, as the server does (ADR-618).
+          groups={sheet.kind === "edit" ? choicesForLine(index.groupsFor(sheet.item), sheet.line.modifiers) : index.groupsFor(sheet.item)}
           courses={index.menu.courses}
           quickNotes={index.menu.till_quick_notes}
           startQty={sheet.kind === "add" ? sheet.qty : undefined}

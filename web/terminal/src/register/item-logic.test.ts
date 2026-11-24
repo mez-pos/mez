@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ModifierGroupResponse } from "../../../shared/api-types";
 import type { Selection } from "../../../shared/modifier-selection";
-import { fitTyped, groupChip, livePicks, noteLength, noteText, togglePick, typingRoom } from "./item-logic";
+import { choicesForLine, fitTyped, groupChip, livePicks, noteLength, noteText, togglePick, typingRoom } from "./item-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const mod = (id: number, name: string) => ({ id, name, price: inr(0), is_default: false, kind: "choice" as const });
@@ -77,5 +77,42 @@ describe("quick notes", () => {
     const room = typingRoom(chips);
     expect(noteText(chips, "x".repeat(room)).length).toBe(noteLength);
     expect(typingRoom(["y".repeat(noteLength)])).toBe(0);
+  });
+});
+
+// ADR-618, as the server's menu.ForLine: a line keeps the choices it has, whatever their stock.
+describe("choicesForLine", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const milk: ModifierGroupResponse = {
+    id: 1,
+    name: "Milk",
+    min_select: 1,
+    max_select: 1,
+    modifiers: [
+      { id: 10, name: "Dairy", price: inr(0), is_default: true, kind: "choice" },
+      { id: 11, name: "Almond", price: inr(5000), is_default: false, kind: "choice", run_out: ["Almond milk"], sold_out_by_stock: true },
+      { id: 12, name: "Oat", price: inr(5000), is_default: false, kind: "choice", run_out: ["Oat milk"], sold_out_by_stock: true },
+    ],
+  };
+  const line = (...ids: number[]) => ids.map((id) => ({ modifier_id: id, name: "", price: inr(0) }));
+  const soldOut = (groups: readonly ModifierGroupResponse[]) => groups.flatMap((g) => g.modifiers.filter((m) => m.sold_out_by_stock).map((m) => m.id));
+
+  const cases: [string, ReturnType<typeof line> | undefined, number[]][] = [
+    ["a new line: as the menu has them", undefined, [11, 12]],
+    ["a line with none of them", line(10), [11, 12]],
+    ["a line with almond: almond on sale for it, oat not", line(11), [12]],
+  ];
+  it.each(cases)("%s", (_name, has, want) => {
+    expect(soldOut(choicesForLine([milk], has))).toEqual(want);
+  });
+
+  it("still says what has run out, and leaves the menu it was given as it was", () => {
+    const out = choicesForLine([milk], line(11));
+    expect(out[0]!.modifiers[1]!.run_out).toEqual(["Almond milk"]);
+    expect(milk.modifiers[1]!.sold_out_by_stock).toBe(true);
+  });
+
+  it("hands back a group with nothing held as it was", () => {
+    expect(choicesForLine([milk], line(10))[0]).toBe(milk);
   });
 });

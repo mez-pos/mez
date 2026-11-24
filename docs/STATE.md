@@ -63,32 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 32a - The menu knows what has run out**, 2026-11-24
-(ADR-618, EC-8), the first of Task 32's four. On hand is kept beside the
-ledger (`stock_items.on_hand`, a trigger, migration 00078), so the menu
-read on every ring sums nothing. Each dish and choice names the stock of
-its own recipe that has none left (`run_out`); an ingredient the owner
-sets to `sold_out_at_zero` makes them sold out (`sold_out_by_stock`),
-refused at the ring (a choice by its own name) and on the guest's phone,
-until the ledger brings it back. The tills read `SoldMenuVersion`, moved
-when one runs out or comes back and on any stock or recipe edit; the
-editor and a price import keep the menu's own. STOCK-NEGATIVE left
-`known.json`; seen in `make sim` and its probe, not in a browser (the
-till shows none of it yet). Before it, **Task 31e**, one way of writing
-the time (ADR-617), now in `HISTORY.md`.
+**Phase 20 Task 32b - The till says it**, 2026-11-24 (ADR-619, EC-8),
+the second of Task 32's four. A dish whose stock the ledger has at none
+(its own recipe's, or a default choice's) says "None left: Bread slices"
+under its name in mustard and still rings; the search's hint says it, or
+that the dish is sold out. Sold out by its stock is sold out
+(`isSoldOut`): the tile hatched, Enter refused, the open-shift notice. A
+default choice sold out makes a tap open the dialog ("Pick milk"); in the
+dialog and on the guest's sheet a choice sold out by its stock keeps its
+row, struck, the "Sold out" chip where its price was, and cannot be
+picked (`canPick`), a line being changed keeping its own
+(`choicesForLine`); the guest's cart takes out a line made with one.
+Walked in a lab from the sim's days at the venue's sizes and on phones
+at 390 and 360. Before it, **Task 32a**, the menu that knows (ADR-618),
+now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 32b - The till says it**: a dish whose stock has run out
-says so on its tile and in the search and still rings, one sold out by
-its stock reads as sold out does, a choice the same in the item sheet,
-and on the guest's phone (its choices carry `sold_out_by_stock`; the
-bundle is 57.7 KB of 60). Walked at the venue's sizes in a lab: the
-sim's days leave seven items at none (`build/dev/sim/README.md`, "Hand
-walks"). Then 32c (the owner's switch in the back office: the form
-carries `soldOutAtZero` already, with no control) and 32d (a cash-out
-over the drawer asks twice, CASH-OVERDRAW, its `known.json` line now
-"32d").
+**Phase 20 Task 32c - The owner chooses**: the stock item's form in the
+back office gets "Sold out when none is left", saying what it does (the
+form carries `soldOutAtZero` already, with no control; a `PUT` replaces
+the whole item, ADR-618); the stock page names the dishes an item that
+has run out is holding up, and whether they still sell (the till's menu
+has `run_out` on each dish and choice). Walked at the venue's sizes in a
+lab: the sim's days leave seven items at none (`build/dev/sim/README.md`,
+"Hand walks"). Then 32d (a cash-out over the drawer asks twice,
+CASH-OVERDRAW, its `known.json` line "32d").
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill

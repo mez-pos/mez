@@ -20523,3 +20523,35 @@ Cost:
 - **Every till reads the menu again** each time an ingredient runs out or comes back, and on every stock or recipe edit: a few times a day, the menu's own size each time.
 - **A venue that never received stock** but has recipes sees every dish with a recipe named as run out once 32b shows it: that is what its ledger says.
 - **Until 32b the till does not show any of it**: a refusal is its only word, and a guest's choice that has run out is refused when the order is placed rather than greyed on the sheet. Until 32c the owner's switch is set over the API alone.
+
+## ADR-619 - The till says what has run out in mustard and still rings it; what is sold out by its stock reads as sold out, a choice too
+
+**Status:** accepted, 2026-11-24. Phase 20 Task 32b (EC-8). Follows ADR-618 (the menu knows what has run out); beside ADR-109 (sold out by hand), ADR-390 (sold out at full contrast), ADR-430 (one target a tile) and ADR-436 (a code in the search).
+
+32a put `run_out` and `sold_out_by_stock` on the menu the tills and the guest's phone read, and no screen read them: a cashier rang a brownie the ledger had at -5 with nothing on its tile, and learned that a dish set to sell out had done so from the refusal alone.
+
+Decided:
+  1. **Sold out by its stock is sold out** to everything that asks `isSoldOut`: the tile (hatched, struck, the chip), Enter on a code ("Not added: ... is sold out."), the open-shift notice. It has no time to wait for: the menu read again, on the stream's word, brings it back.
+  2. **What has run out is said, and the dish rings.** A tile names the stock its plain order uses that has none left, its own recipe's and its default choices' (`tileRunOut`), under its name: "None left: Bread slices", in mustard (`highlight-text`) semibold, one line cut with an ellipsis; its label says it after the marks. The price keeps the tile's foot, so a row's prices still line up.
+     - "None left:" first and the names after: a stock item's name is one thing or many ("Milk", "Bread slices"), so no verb has to agree with it, and a list cut on a narrow tile loses a name, never what it says.
+     - Mustard, as tokens.md has it ask for a look: the cashier checks the shelf. Not a chip, which reads as a state beside Sold out.
+  3. **A default choice sold out by its stock makes a tap open the dialog** ("Pick milk" on the tile), in a required group or an optional one (`tapDefaults`): ringing the rest would leave out what the plain order has, and say nothing. In the dialog it starts unchosen.
+  4. **A choice sold out by its stock keeps its row** in the till's dialog and on the guest's sheet: its name struck, the "Sold out" chip where its price was (hatched on the till, the sunken ground on the phone, never a fade), and a tap takes nothing (`canPick`, in `modifier-selection.ts`, which both use). One only short says "None left: Oat milk" on the till; on the phone, nothing (ADR-618, 6).
+  5. **A line being changed keeps its own choices** whatever their stock (`choicesForLine`, as the server's `menu.ForLine`): it can let its almond milk go and take it back.
+  6. **The search's hint never offers what Enter will refuse:** "Chocolate Brownie is sold out" in place of "Enter adds", and "Enter adds 1 × Hot Chocolate · None left: Milk" for one that rings.
+  7. **The guest's cart takes out a line made with a choice now sold out by its stock** and names its dish, as for a choice the menu no longer offers, before the server refuses the order by the choice's name.
+
+Seen: the tests (`isSoldOut` by stock and by hand; `canPick`, a sold-out default unchosen for a new line and kept on a line that has it, a tap refused in a pick-one and a pick-several group and a chosen one let go; `tapDefaults` in a required and an optional group, "Pick milk", a sold-out choice that is not a default no matter; `tileRunOut` in name order, each once; "None left:" for one, a name that is many, two and three; the label; the hint's three cases; `choicesForLine`; the open-shift notice; the cart's line taken out and its neighbour kept). `make check`, 4,153 web tests, the guest's bundle 57.8 KB of 60.
+
+Walked in a lab made from the simulation's days (seven items at none), brownies, almond and regular milk set to sell out, oat counted at none and left on sale. The till at 1366, 1024, 1920 and 800x1280 upright: the seven dishes and the coffees named ("None left: Milk" over "Pick milk"), Masala Chai and the brownie hatched and sold out, two Chicken Club Sandwiches short of bread rung; "hc" read "Enter adds 1 × Hot Chocolate · None left: Milk" and Enter opened the dialog with regular milk hatched, "Choose milk to carry on."; a forced tap on it took nothing; almond rung, then set to sell out, the line's Modify showed it chosen and on sale, let it go for oat, took it back and saved two (the server took it, ₹440.00). The phone at 390 and 360: the brownie's card sold out, Hot Chocolate's sheet with two milks struck and "Choose milk", oat taken, "Add · ₹210.00"; a cart line of oat taken out, "Hot Chocolate is no longer available and was taken out of your cart.", with regular milk on sale.
+
+Rejected:
+- **"Bread has run out"**, the first build's words: walked, it read "Bread slices has run out".
+- **Ringing a tap with the defaults left after a sold-out one is dropped:** a latte goes to the kitchen without the milk the plain order has, and nobody is told.
+- **Hiding a choice sold out by its stock:** the rows move under a cashier's thumb, and a guest who asks for almond milk is not told it is gone.
+- **A chip for what has run out:** a chip is a state; this asks for a look, and the dish sells.
+
+Cost:
+- **A long list is cut on a tile** ("None left: Bean bags 25..." at 186px upright); the label and the dialog have every name.
+- **A tile with something run out is a line taller** where its name takes two lines, and its row with it.
+- **The guest is told the dish "is no longer available"** when only the choice is: the notice's words for a choice the menu dropped, read as "not as you chose it".

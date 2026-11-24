@@ -1,8 +1,18 @@
 // What the register decides without React: which items a search finds, and
 // what ringing an item up sends (docs/design/screens/terminal-register.md).
 
-import type { AddLine, CategoryResponse, LineModifier, LineResponse, MenuItemResponse, ModifierGroupResponse, Money } from "../../../shared/api-types";
-import { belowZero, lineModifier } from "../../../shared/modifier-selection";
+import type {
+  AddLine,
+  CategoryResponse,
+  LineModifier,
+  LineResponse,
+  MenuItemResponse,
+  ModifierGroupResponse,
+  ModifierResponse,
+  Money,
+} from "../../../shared/api-types";
+import { belowZero, canPick, lineModifier } from "../../../shared/modifier-selection";
+import { joinNames } from "../shift/open-shift-logic";
 
 /** Lowercase, accents stripped: "Café" and "cafe" are the same word. */
 export function fold(text: string): string {
@@ -33,15 +43,27 @@ export function searchItems(items: readonly MenuItemResponse[], query: string): 
 }
 
 /**
+ * A group's defaults as a tap rings them, or null for a group somebody has
+ * to choose in: its defaults do not meet its bounds, or one of them is sold
+ * out by its stock (ADR-618), where ringing the rest would quietly leave out
+ * what the plain order has.
+ */
+function tapDefaults(group: ModifierGroupResponse): ModifierResponse[] | null {
+  const defaults = group.modifiers.filter((m) => m.is_default);
+  if (defaults.length < group.min_select || defaults.length > group.max_select) return null;
+  return defaults.every(canPick) ? defaults : null;
+}
+
+/**
  * The modifiers an item rings up with when nobody chooses: each group's
- * defaults. Null when the defaults do not satisfy a group's bounds, which
- * means somebody has to choose, in the item modal.
+ * defaults. Null when a group's defaults cannot be rung as they are
+ * (`tapDefaults`), which means somebody has to choose, in the item modal.
  */
 export function defaultModifiers(groups: readonly ModifierGroupResponse[]): LineModifier[] | null {
   const chosen: LineModifier[] = [];
   for (const group of groups) {
-    const defaults = group.modifiers.filter((m) => m.is_default);
-    if (defaults.length < group.min_select || defaults.length > group.max_select) return null;
+    const defaults = tapDefaults(group);
+    if (defaults === null) return null;
     for (const m of defaults) chosen.push(lineModifier(m));
   }
   return chosen;
@@ -66,10 +88,7 @@ export function ringsUpWith(groups: readonly ModifierGroupResponse[], tap: TileT
 
 /** The groups whose defaults leave a choice open, so a tap cannot ring the dish up as it is. */
 function openGroups(groups: readonly ModifierGroupResponse[]): ModifierGroupResponse[] {
-  return groups.filter((g) => {
-    const defaults = g.modifiers.filter((m) => m.is_default).length;
-    return defaults < g.min_select || defaults > g.max_select;
-  });
+  return groups.filter((g) => tapDefaults(g) === null);
 }
 
 /**
@@ -139,12 +158,39 @@ export function addLineFor(item: MenuItemResponse, modifiers: readonly LineModif
   };
 }
 
+/**
+ * The stock a dish's plain order uses that has none left (ADR-618): its own
+ * recipe's, and its default choices', in name order, each once. A default
+ * sold out by its stock is here too: it is why the tile asks for a pick.
+ */
+export function tileRunOut(item: Pick<MenuItemResponse, "run_out">, groups: readonly ModifierGroupResponse[]): string[] {
+  const names = new Set(item.run_out ?? []);
+  for (const g of groups) for (const m of g.modifiers) if (m.is_default) for (const n of m.run_out ?? []) names.add(n);
+  return [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+/**
+ * What a tile or a choice says of the stock it uses that has none left
+ * (ADR-618): "None left: Bread slices", "None left: Milk and Eggs". The
+ * names are the venue's stock items as the owner wrote them, one or many
+ * ("Bread slices"), so no verb has to agree with them; the words come
+ * first, so a long list cut on a narrow tile loses a name, never what it
+ * says. It still rings up: the ledger is not the shelf, and the cashier can
+ * see the shelf. Null when nothing has run out.
+ */
+export function runOutText(names: readonly string[] | undefined): string | null {
+  if (!names || names.length === 0) return null;
+  return `None left: ${joinNames(names)}`;
+}
+
 /** What a tile shows beside its name and price, for its label. */
 export interface TileState {
   /** "Pick bread", or null when a tap rings the dish up. */
   readonly pick: string | null;
   /** Choices a tap does not ask for, opened by a hold (ADR-575). */
   readonly holds?: boolean;
+  /** "None left: Bread slices", or null (`runOutText`). */
+  readonly runOut?: string | null;
   /** How many the order in front holds. */
   readonly inOrder: number;
   readonly soldOut: boolean;
@@ -155,7 +201,8 @@ export interface TileState {
  * the order it shows it: the name first, then the price and its marks,
  * "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2 on the order",
  * where reading it out once began with "Popular Vegetarian" (TILL-14,
- * ADR-393). Sold out says so and nothing else.
+ * ADR-393), and what has run out under the name, "none left: Bread slices".
+ * Sold out says so and nothing else, by hand or by its stock alike.
  */
 export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten_free">, price: string, tile: TileState): string {
   if (tile.soldOut) return `${item.name}, sold out`;
@@ -166,6 +213,7 @@ export function cardLabel(item: Pick<MenuItemResponse, "name" | "diet" | "gluten
     item.gluten_free ? "gluten free" : null,
     tile.pick?.toLowerCase() ?? null,
     tile.holds && !tile.pick ? "hold for choices" : null,
+    tile.runOut ? midSentence(tile.runOut) : null,
     tile.inOrder > 0 ? `${tile.inOrder} on the order` : null,
   ];
   return [item.name, ...marks].filter(Boolean).join(", ");

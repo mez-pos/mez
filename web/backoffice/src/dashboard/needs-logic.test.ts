@@ -46,7 +46,20 @@ const failing = { last_printed_at: "2026-11-05T13:20:00Z", last_failed_at: "2026
 const printed = { last_printed_at: "2026-11-05T13:50:00Z", last_failed_at: "2026-11-05T13:44:00Z" };
 
 function stock(id: number, name: string, onHand: number, low: boolean, over: Partial<StockItem> = {}): StockItem {
-  return { id, name, unit: "g", low_level: 1000, active: true, on_hand: onHand, count_at_close: false, low, cost: inr(0), sold_out_at_zero: false, none_left: onHand <= 0, ...over };
+  return {
+    id,
+    name,
+    unit: "g",
+    low_level: 1000,
+    active: true,
+    on_hand: onHand,
+    count_at_close: false,
+    low,
+    cost: inr(0),
+    sold_out_at_zero: false,
+    none_left: onHand <= 0,
+    ...over,
+  };
 }
 
 describe("whenText", () => {

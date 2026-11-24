@@ -55,8 +55,8 @@ export function setFaceCount(tally: Tally, face: number, text: string): Tally {
   return { ...tally, [face]: count };
 }
 
-/** The names of the items sold out at `now`, in menu order. */
-export function soldOutNames(items: readonly { name: string; sold_out_until?: string }[], now: Date): string[] {
+/** The names of the items sold out at `now`, by hand or by their stock (ADR-618), in menu order. */
+export function soldOutNames(items: readonly { name: string; sold_out_until?: string; sold_out_by_stock?: boolean }[], now: Date): string[] {
   return items.filter((item) => isSoldOut(item, now)).map((item) => item.name);
 }
 

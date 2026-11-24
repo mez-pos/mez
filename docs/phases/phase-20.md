@@ -1269,11 +1269,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       regular milk rung, ten brownies received and the brownie rung, the
       menu 62 to 63. Not walked in a browser: the till shows none of it
       until 32b.
-  - [ ] **32b - The till says it.** A dish whose stock has run out says so
+  - [x] **32b - The till says it.** A dish whose stock has run out says so
     on its tile and in the search, and still rings; one sold out by its
     stock reads as sold out does; a choice the same in the item sheet,
     and on the guest's phone (the bundle under 60 KB). Walked at the
     venue's sizes.
+      Done 2026-11-24 (ADR-619): "None left: Bread slices" under a dish's
+      name in mustard, for its own recipe and its default choices, and in
+      the search's hint; sold out by its stock is `isSoldOut`; a default
+      sold out makes a tap open the dialog ("Pick milk"); a choice sold out
+      by its stock hatched with the chip in the dialog and struck on the
+      guest's sheet, never picked (`canPick`), a line being changed keeping
+      its own (`choicesForLine`); the guest's cart takes such a line out.
+      Walked in a lab from the sim's days at 1024, 1366, 1920 and 800x1280
+      upright, and phones at 390 and 360; the guest's bundle 57.8 KB.
   - [ ] **32c - The owner chooses.** The stock item's form in the back
     office has "Sold out when none is left", saying what it does; the
     stock page names the dishes an item that has run out is holding up,

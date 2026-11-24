@@ -1,7 +1,9 @@
 // M03, a dish opened (docs/design/screens/guest-item.md): what it is, the
 // choices it comes with, a note for the kitchen (ADR-600), how many, and Add.
 // The rules for choosing are the till's own (shared/modifier-selection.ts), so
-// a guest can build nothing a cashier could not.
+// a guest can build nothing a cashier could not: a choice sold out by its
+// stock (ADR-618) keeps its row, struck, "Sold out" where its price was, and
+// cannot be picked. What ran out is the kitchen's business, never said here.
 
 import { useState } from "react";
 import { allergyWords } from "../../shared/allergy";
@@ -9,6 +11,7 @@ import type { GuestItemResponse, GuestMenuResponse, ModifierGroupResponse, Money
 import {
   belowZero,
   belowZeroText,
+  canPick,
   firstUnmet,
   groupHint,
   groupState,
@@ -176,8 +179,10 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
       <div role={one ? "radiogroup" : "group"} aria-label={group.name} {...(one ? radioGroup : {})} className="mt-2 flex flex-col gap-2">
         {group.modifiers.map((m) => {
           const on = chosen.includes(m.id);
+          // Sold out by its stock: a word and the sunken ground, as a sold-out card is, never a fade (TECH-13).
+          const gone = !on && !canPick(m);
           // A full pick-several group takes no more until one is let go.
-          const blocked = !on && !one && state.full;
+          const blocked = !on && !gone && !one && state.full;
           // An allergy, by its kind (ADR-445): the warning glyph and red words, chosen or not, Allergy said
           // once; chosen, the danger tint in place of the selected ground (EG-5, ADR-583). A removal is the
           // guest's own words, and reads as any choice.
@@ -189,13 +194,20 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
               role={one ? "radio" : "checkbox"}
               aria-checked={on}
               disabled={blocked}
+              aria-disabled={gone || undefined}
               onClick={() => onToggle(m.id)}
               // Chosen as the till's choices are: an ink edge on the selected ground (ItemModal.tsx), an allergy's
               // the danger tint with a red edge.
               className={cx(
                 "flex min-h-tap items-center gap-3 rounded border px-4 py-2 text-left text-base disabled:opacity-50",
                 focusButton,
-                on ? (allergy ? "border-danger bg-danger-tint font-semibold" : "border-accent bg-selected font-semibold") : "border-line-strong bg-raised",
+                on
+                  ? allergy
+                    ? "border-danger bg-danger-tint font-semibold"
+                    : "border-accent bg-selected font-semibold"
+                  : gone
+                    ? "border-line bg-sunken text-fg-3"
+                    : "border-line-strong bg-raised",
               )}
             >
               <span
@@ -208,11 +220,15 @@ function Choices({ group, selection, onToggle }: ChoicesProps) {
               >
                 {on && <span className={cx("bg-accent-fg", one ? "size-2 rounded-round" : "size-2.5 rounded-[2px]")} />}
               </span>
-              <span className={cx("min-w-0 flex-1 wrap-break-word", allergy && "font-semibold text-danger")}>
+              <span className={cx("min-w-0 flex-1 wrap-break-word", allergy && "font-semibold text-danger", gone && "line-through")}>
                 {allergy && <AllergyGlyph className="mr-1.5 inline-block size-4 align-[-2px]" />}
                 {allergy ? allergyWords(m.name) : m.name}
               </span>
-              <span className="shrink-0 font-semibold text-fg-2">{deltaText(m.price)}</span>
+              {gone ? (
+                <span className={cx(tagShape, "bg-chip-warning-bg text-sm font-semibold text-chip-warning-fg")}>Sold out</span>
+              ) : (
+                <span className="shrink-0 font-semibold text-fg-2">{deltaText(m.price)}</span>
+              )}
             </button>
           );
         })}

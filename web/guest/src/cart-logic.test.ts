@@ -246,6 +246,18 @@ describe("reconcile", () => {
     expect(got.lines).toHaveLength(1);
   });
 
+  // ADR-618: the server would refuse the order by the choice's name; the cart says so first, as for a sold-out dish.
+  it("takes out a line whose choice sold out by its stock, and keeps one with another", () => {
+    const noOat = {
+      ...menu,
+      modifier_groups: menu.modifier_groups.map((g) => ({ ...g, modifiers: g.modifiers.map((m) => (m.id === 101 ? { ...m, sold_out_by_stock: true } : m)) })),
+    };
+    const dairy = { item_id: 1, modifier_ids: [100], qty: 1 };
+    const got = reconcile([flatWhiteOat, dairy], noOat);
+    expect(got.dropped).toEqual(["Flat white"]);
+    expect(got.cart).toEqual([dairy]);
+  });
+
   // A choice may take money off; a menu change that took the dish below
   // nothing takes the line out, as a choice no longer offered does (ADR-546).
   it("takes out a line whose choices a menu change took below nothing", () => {

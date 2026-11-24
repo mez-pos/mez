@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 32a - The menu knows what has run out**, 2026-11-24
+(ADR-618, EC-8), the first of Task 32's four. On hand is kept beside the
+ledger (`stock_items.on_hand`, a trigger, migration 00078), so the menu
+read on every ring sums nothing. Each dish and choice names the stock of
+its own recipe that has none left (`run_out`); an ingredient the owner
+sets to `sold_out_at_zero` makes them sold out (`sold_out_by_stock`),
+refused at the ring (a choice by its own name) and on the guest's phone,
+until the ledger brings it back. The tills read `SoldMenuVersion`, moved
+when one runs out or comes back and on any stock or recipe edit; the
+editor and a price import keep the menu's own. STOCK-NEGATIVE left
+`known.json`; seen in `make sim` and its probe, not in a browser (the
+till shows none of it yet).
+
 **Phase 20 Task 31e - The test page's words and one way of writing the
 time**, 2026-11-24 (ADR-617, ES-3, ES-4), the last of Task 31's five,
 so **Task 31 is done** (ADR-613 to ADR-617). Every screen and the

@@ -322,13 +322,15 @@
     stock that warns or sells out at zero (EC-8: the server knows since
     Task 32a, ADR-618, every dish and choice on the till's menu naming the
     stock of its recipe that has none left, and one the owner sets to sell
-    out refused at the ring and shown sold out on the guest's phone.
-    **Left** until 32b: the till does not show it, so a refusal is the
-    till's only word, and a guest's choice that has run out is refused when
-    the order is placed, not greyed; until 32c: the owner's switch is set
-    over the API alone, though an edit in the back office keeps it; and a
-    venue that never received stock sees every dish with a recipe as run
-    out, which is what its ledger says); an
+    out refused at the ring and shown sold out on the guest's phone; the
+    till says it since Task 32b, ADR-619, "None left: Bread slices" under a
+    dish's name and on a choice, and a dish or a choice sold out by its
+    stock hatched as one sold out by hand, on the guest's sheet struck.
+    **Left** until 32c: the owner's switch is set over the API alone,
+    though an edit in the back office keeps it, and the stock page does
+    not name the dishes an item is holding up; and a venue that never
+    received stock sees every dish with a recipe named as run out, which
+    is what its ledger says); an
     egg mark; cash handed over and change on the receipt; service and
     packing charge; a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied

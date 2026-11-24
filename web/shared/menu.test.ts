@@ -86,6 +86,19 @@ describe("isSoldOut", () => {
       expect(isSoldOut(tt.until === undefined ? {} : { sold_out_until: tt.until }, now)).toBe(tt.want);
     });
   }
+
+  // ADR-618: the ledger put it out, so no clock brings it back; the menu read again does.
+  const byStock: { name: string; item: { sold_out_until?: string; sold_out_by_stock?: boolean }; want: boolean }[] = [
+    { name: "sold out by its stock", item: { sold_out_by_stock: true }, want: true },
+    { name: "by its stock, and by hand until a time passed", item: { sold_out_by_stock: true, sold_out_until: "2026-09-30T11:00:00Z" }, want: true },
+    { name: "by hand, its stock fine", item: { sold_out_by_stock: false, sold_out_until: "2026-09-30T22:30:00Z" }, want: true },
+    { name: "neither", item: { sold_out_by_stock: false }, want: false },
+  ];
+  for (const tt of byStock) {
+    it(tt.name, () => {
+      expect(isSoldOut(tt.item, now)).toBe(tt.want);
+    });
+  }
 });
 
 describe("photoUrl", () => {

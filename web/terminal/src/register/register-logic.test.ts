@@ -16,8 +16,10 @@ import {
   pickText,
   popularItems,
   ringsUpWith,
+  runOutText,
   searchItems,
   sidebarEntries,
+  tileRunOut,
 } from "./register-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -322,8 +324,89 @@ describe("the words on a dish tile", () => {
       "Club sandwich, ₹320.00, non-vegetarian, pick bread, 2 on the order",
     ],
     ["sold out says so and nothing else", [coffee, "₹60.00", { pick: null, inOrder: 1, soldOut: true }], "Filter coffee, sold out"],
+    [
+      "what has run out, after the marks and before the count (ADR-618)",
+      [
+        { name: "Club sandwich", diet: "non_veg", gluten_free: false },
+        "₹320.00",
+        { pick: null, runOut: "None left: Bread slices", inOrder: 1, soldOut: false },
+      ],
+      "Club sandwich, ₹320.00, non-vegetarian, none left: Bread slices, 1 on the order",
+    ],
+    [
+      "sold out by its stock says sold out and nothing else",
+      [coffee, "₹60.00", { pick: null, runOut: "None left: Beans", inOrder: 0, soldOut: true }],
+      "Filter coffee, sold out",
+    ],
   ];
   it.each(cases)("%s", (_name, args, want) => {
     expect(cardLabel(...args)).toBe(want);
+  });
+});
+
+// ADR-618: what the ledger says has none left is said, and the dish still rings.
+describe("runOutText", () => {
+  const cases: [string, string[] | undefined, string | null][] = [
+    ["nothing said", undefined, null],
+    ["nothing run out", [], null],
+    ["one", ["Milk"], "None left: Milk"],
+    ["one whose name is many: no verb to agree with it", ["Bread slices"], "None left: Bread slices"],
+    ["two", ["Bread slices", "Eggs"], "None left: Bread slices and Eggs"],
+    ["three", ["Beans", "Cocoa", "Milk"], "None left: Beans, Cocoa and Milk"],
+  ];
+  it.each(cases)("%s", (_name, names, want) => {
+    expect(runOutText(names)).toBe(want);
+  });
+});
+
+describe("tileRunOut", () => {
+  const short = (g: ModifierGroupResponse, runOut: Record<number, string[]>, soldOut: number[] = []): ModifierGroupResponse => ({
+    ...g,
+    modifiers: g.modifiers.map((m) => ({
+      ...m,
+      ...(runOut[m.id] ? { run_out: runOut[m.id] } : {}),
+      ...(soldOut.includes(m.id) ? { sold_out_by_stock: true } : {}),
+    })),
+  });
+  const cases: [string, Partial<MenuItemResponse>, ModifierGroupResponse[], string[]][] = [
+    ["nothing", {}, [], []],
+    ["the dish's own", { run_out: ["Bread"] }, [], ["Bread"]],
+    ["a default choice's, which a tap rings", {}, [short(group(1, 1, [true, false]), { 10: ["Milk"] })], ["Milk"]],
+    ["not a choice a tap leaves out", {}, [short(group(1, 1, [true, false]), { 11: ["Oat milk"] })], []],
+    [
+      "the dish's and its defaults', in name order, each once",
+      { run_out: ["Milk", "Beans"] },
+      [short(group(0, 3, [true, true, false]), { 10: ["Milk"], 11: ["cocoa", "Beans"] })],
+      ["Beans", "cocoa", "Milk"],
+    ],
+    ["a default sold out by its stock: why the tile asks", {}, [short(group(1, 1, [true, false]), { 10: ["Almond milk"] }, [10])], ["Almond milk"]],
+  ];
+  it.each(cases)("%s", (_name, extra, groups, want) => {
+    expect(tileRunOut(item(1, "Latte", extra), groups)).toEqual(want);
+  });
+});
+
+// ADR-618: the server refuses a choice sold out by its stock by its name, so a tap never rings one.
+describe("a default sold out by its stock", () => {
+  const soldOut = (g: ModifierGroupResponse, ids: number[]): ModifierGroupResponse => ({
+    ...g,
+    name: "Milk",
+    modifiers: g.modifiers.map((m) => (ids.includes(m.id) ? { ...m, sold_out_by_stock: true } : m)),
+  });
+  const cases: [string, ModifierGroupResponse][] = [
+    ["a required group's: somebody has to choose another", soldOut(group(1, 1, [true, false]), [10])],
+    ["an optional group's: ringing the rest would leave it out unsaid", soldOut(group(0, 2, [true, false]), [10])],
+  ];
+  it.each(cases)("%s", (_name, g) => {
+    expect(defaultModifiers([g])).toBeNull();
+    expect(ringsUpWith([g], "tap", inr(18000))).toBeNull();
+    expect(pickText([g])).toBe("Pick milk");
+    expect(holdsChoices([g])).toBe(false);
+  });
+
+  it("is no matter when it is not a default", () => {
+    const g = soldOut(group(1, 1, [true, false]), [11]);
+    expect(defaultModifiers([g])).toEqual([{ modifier_id: 10, name: "m0", price: inr(0) }]);
+    expect(pickText([g])).toBeNull();
   });
 });
