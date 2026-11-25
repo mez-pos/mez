@@ -28,7 +28,7 @@ the order steps aside and the guests take the width (ADR-439).
   order's id; then, scrolling, the lines that are not voided, each with its
   choices, "×2" and what it comes to, and **Add discount** and **Add order
   note** under them until the bill is paid or invoiced. Under those, always,
-  **who the bill is to** (Phase 20 Task 36d1, ADR-638): **Add buyer
+  **who the bill is to** (Phase 20 Task 36d1, ADR-638; `BuyerRow`, the waiter's too): **Add buyer
   details** while nobody is named; once someone is, a row of the button's
   shape with "Billed to" over the name in semibold, whole, and the number
   after the order's word for it ("GSTIN 27AAACB1234C1ZF"), and **Change**

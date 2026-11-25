@@ -37,6 +37,8 @@ import { ConfirmSend } from "../register/ConfirmSend";
 import { HistorySheet } from "../register/HistorySheet";
 import { NoteSheet } from "../register/NoteSheet";
 import { failureOf, firedWords, wordsOf } from "../register/order-messages";
+import { BuyerRow } from "../register/BuyerRow";
+import { BuyerSheet } from "../register/BuyerSheet";
 import { OrderTotals } from "../register/OrderTotals";
 import { billBlock, courseNamer, serviceLabels } from "../register/rail-logic";
 import { sendPlan } from "../register/send-logic";
@@ -66,13 +68,13 @@ interface TableDetailOrderProps {
 }
 
 export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving, onGuestsLeft }: TableDetailOrderProps) {
-  const { order, loading, error, refetch, send, fire, addNote, printBill } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer } = useTableOrder(orderId);
   const { ticket } = useTerminal();
   const menu = useMenu();
   const venue = useVenue();
   const toast = useToast();
   const now = useClock(30_000);
-  const [sheet, setSheet] = useState<"note" | "history" | "send" | MoveMode | null>(null);
+  const [sheet, setSheet] = useState<"note" | "history" | "send" | "buyer" | MoveMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const bill = usePrintBill({ printBill }, (err: unknown) => toast(`Couldn't print the bill: ${wordsOf(err)}`, { tone: "warning" }));
@@ -166,6 +168,8 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
             <section aria-label="Totals" className="rounded-card border border-line bg-raised p-4 shadow-card">
               <OrderTotals order={order} currency={order.currency} fold />
             </section>
+            {/* Who the bill is to (ADR-639): named at the table, before the bill is printed or paid. */}
+            {order.lines.some((l) => l.status !== "voided") && <BuyerRow order={order} busy={busy} onBuyer={() => setSheet("buyer")} />}
           </div>
 
           <div className="flex shrink-0 flex-col gap-2.5">
@@ -216,6 +220,7 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
       </div>
 
       {sheet === "note" && <NoteSheet onSave={(text) => addNote({ scope: "order", text }).then(() => setSheet(null))} onClose={() => setSheet(null)} />}
+      {sheet === "buyer" && <BuyerSheet order={order} onSave={setBuyer} onRemove={clearBuyer} onClose={() => setSheet(null)} />}
       {sheet === "history" && <HistorySheet orderId={order.id} number={order.number} onClose={() => setSheet(null)} />}
       {(sheet === "transfer" || sheet === "merge") && (
         <MoveTable floor={floor} party={table} title={title} order={order} startIn={sheet} act={act} onMoving={onMoving} onClose={() => setSheet(null)} />

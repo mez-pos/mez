@@ -4,7 +4,7 @@
 // and the cache only moves forward (ADR-074).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AddNote, CommandResponse, OrderResponse } from "../../../shared/api-types";
+import type { AddNote, Buyer, CommandResponse, OrderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { failureOf } from "../register/order-messages";
@@ -25,6 +25,10 @@ export interface TableOrder {
   addNote: (note: AddNote) => Promise<void>;
   /** Prints the bill before payment (ADR-434). Rejects with the words to show. */
   printBill: () => Promise<void>;
+  /** Names who the bill is to, or replaces who it named (ADR-633). Rejects as the rest, the server's refusal its cause. */
+  setBuyer: (buyer: Buyer) => Promise<void>;
+  /** Takes the buyer off the bill. */
+  clearBuyer: () => Promise<void>;
 }
 
 export function useTableOrder(orderId: string): TableOrder {
@@ -71,5 +75,8 @@ export function useTableOrder(orderId: string): TableOrder {
     fire: (course) => post(`/courses/${course}/fire`),
     addNote: (note) => post("/notes", note),
     printBill: () => post("/bill"),
+    // A new key each time, as every command here: no kept key can replay an earlier buyer (use-ticket's withoutLost).
+    setBuyer: (buyer) => post("/buyer", buyer),
+    clearBuyer: () => post("/buyer/remove"),
   };
 }

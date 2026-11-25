@@ -21115,3 +21115,30 @@ Cost:
 - The waiter's bill has no way in until 36d2; a waiter names a buyer from the order's "...".
 - Every paid bill's summary carries Add buyer details, which there can only explain (5).
 - While a card payment waits on its machine the row still opens the sheet, as Add discount still opens its own.
+
+## ADR-639 - "Bill to" for a waiter: the same sheet from the waiter's bill and from a table's own screen, behind one row
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 36d2, the second of 36d's two parts, which finishes 36d. Builds ADR-633, 8, on ADR-638 (the sheet, its logic and the pay screen's row). With it every screen that settles a bill can name its buyer.
+
+Decided:
+  1. **One row, `BuyerRow`, on every screen that settles a bill.** The pay screen's row (ADR-638, 7) is its own component now: **Add buyer details** while nobody is named, then "Billed to" over the name and the number, with **Change** until the invoice. The pay screen's summary, the waiter's bill and a table's own screen draw the same one, and each opens the same sheet. What it is called for someone who hears the screen is `billedToLabel`, tested.
+  2. **On the waiter's bill, in the left column**, ruled off between what was had and what it comes to: the left is the bill, and who it is to belongs with it. The lines above it scroll, so the row takes its height from them and the totals, the amount and the button stay where they were at 1024x768. The right column is the money and is not touched. The row is shut while a payment is on its way or its answer is out, as the way back is.
+  3. **On a table's own screen, under the totals** in the right column, once anything is on the order: a guest who wants a GST bill usually says so when asking for the bill, at the table, before it is printed, and the bill printed before payment then shows the buyer to check (ADR-633, 5). Not in the head beside Note and History, which wraps at 1024 with a third button.
+  4. **The sheet is the till's, unchanged** (`BuyerSheet`): it takes an order and two commands and knows nothing of a ticket. The waiter's bill gives it the order in front's commands (`use-ticket.ts`); a table's screen gives it `use-table-order.ts`'s new `setBuyer` and `clearBuyer`, which reject as the rest of that hook's commands do, in the till's words with the server's refusal as the cause, so a refusal still lands under its box.
+  5. **A table's commands send a new key each time and keep none.** So nothing there can replay an earlier buyer over a later one (ADR-638, 11, is about the keys `use-ticket.ts` keeps). A buyer named twice because an answer was lost is the same buyer named twice.
+  6. **On the waiter's bill a name past two lines is cut at two** (`short`): the row takes its height from the dishes, which a waiter reads back to the table, and a name of a hundred letters took four lines of them. The sheet has the name whole, and so has what the row is called. On the pay screen and a table's screen, where the row is in a column that scrolls, the name is whole.
+  7. **What the row is called holds the words it shows**, in the order that reads: "Billed to Acme Foods Pvt Ltd, GSTIN 27AAACB1234C1ZF. Change". ADR-638's "Change who the bill is to: ..." left out "Billed to", so the row did not answer to its own words when spoken.
+  8. **A saved order's words name no button**: "This order is saved. Take it up again first, then name the buyer." The till brings one back by Resume and a waiter's table by Add to the order; ADR-638's "Resume it" was the till's alone.
+  9. **Naming a buyer moves no money and no share.** A split's shares, a tip being keyed and a payment begun are as they were: the row and the sheet read and write only who the bill is to.
+
+Seen: the logic's tests (what the row is called, the saved order's words). In a lab on a Monday venue, on the waiter's tablet at 1024x768 with a coarse pointer, tapped through the browser's touch events, the letters from a keyboard: a table's own screen with Add buyer details under its totals; the sheet rising from the foot across the width, opening on Name; a number one character off refused under its box with the cursor there; saved, the row naming the buyer with "GSTIN" and its number on one line; Take payment, and the waiter's bill with the row between the dishes and the totals and the payment button still in view; the sheet from that row holding the buyer, an address added; paid by UPI, the row with no Change under "Paid in full", and the sheet's words for an invoiced bill with who it is to, the address too; a second table's bill with nobody named, then a name of 79 characters, cut at two lines in the row and whole in the sheet, nothing past the column's edge. A second reader of the diff found nothing critical or high; from its list came 6, 7 and 8, and a table whose every line is voided showing no row. Its point that Add buyer details can only explain on an invoiced bill is ADR-638, 5's choice and stands. `make check`, the web's tests, `make build-web`.
+
+Rejected:
+- **A button in the waiter's bill's head**, beside Print the bill: once a buyer is named it must say who, and a name does not fit a button in a head.
+- **The buyer asked on the waiter's home, at the table's tile**: nobody knows at seating that the guest will want a GST bill (ADR-633, Rejected).
+- **A second, smaller sheet for the tablet**: the till's rises from the foot under a coarse pointer already.
+
+Cost:
+- A table's screen is one row taller in its right column; with food at the pass, the totals and the row, that part scrolls sooner on a 768 screen.
+- The waiter's bill shows fewer lines of what was had before it scrolls: about two fewer with Add buyer details, three or four with a buyer named.
+- Tapped through the browser's touch events in a lab, with a keyboard for the letters. Not typed on a tablet's own keyboard, which rises over the lower part of the screen where the sheet is.

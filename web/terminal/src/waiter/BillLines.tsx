@@ -1,12 +1,14 @@
 // The left of the waiter's bill (W5, Phase 19 Task 19c, ADR-489): what was
 // had, line by line, the bill folded into its items and the tax in it, what
 // is paid and still owed, and, where it is not that, what this payment
-// collects with its tip, said once, apart from the bill. Every figure is the
-// server's but the tip being keyed.
+// collects with its tip, said once, apart from the bill. Between the lines
+// and the totals, who the bill is to (ADR-639). Every figure is the server's
+// but the tip being keyed.
 
 import type { Money as Amount, OrderResponse } from "../../../shared/api-types";
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
+import { BuyerRow } from "../register/BuyerRow";
 import { OrderTotals } from "../register/OrderTotals";
 
 interface BillLinesProps {
@@ -19,9 +21,13 @@ interface BillLinesProps {
   from: string | null;
   /** The split is being worked out again: the figure is the last one until it comes. */
   working: boolean;
+  /** A payment is on its way, or its answer is out: "Bill to" is not opened over it. */
+  busy: boolean;
+  /** Opens "Bill to": who the bill is to (ADR-639). */
+  onBuyer: () => void;
 }
 
-export function BillLines({ order, collect, tip, from, working }: BillLinesProps) {
+export function BillLines({ order, collect, tip, from, working, busy, onBuyer }: BillLinesProps) {
   const lines = order.lines.filter((l) => l.status !== "voided");
   const shown = collect !== null && (tip.minor > 0 || from !== null);
   return (
@@ -35,6 +41,10 @@ export function BillLines({ order, collect, tip, from, working }: BillLinesProps
           </li>
         ))}
       </ul>
+      {/* Who the bill is to, between what was had and what it comes to: asked while it can still be put right. */}
+      <div className="border-t border-line px-4 py-3">
+        <BuyerRow order={order} busy={busy} onBuyer={onBuyer} short />
+      </div>
       <div className="flex flex-col gap-1.5 border-t border-line px-4 py-3">
         {/* The bill, what is paid of it and what is still owed: the till's own. */}
         <OrderTotals order={order} currency={order.currency} fold />

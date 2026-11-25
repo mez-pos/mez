@@ -8,6 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36d1 - A buyer on a bill: the sheet and the till**, done
+2026-11-25 (ADR-638), the first of 36d's two parts. **A cashier can name
+a buyer.** "Bill to" (`register/BuyerSheet.tsx`, `buyer-logic.ts`, a
+panel of `TicketPanels`): a name, the number under the order's word for
+one (no box where it sends none), an address; **Bill to this buyer**,
+then **Save the change** and **Take the buyer off**. Nothing is checked
+on the screen: each refusal is the server's words under its box, the
+cursor put there. An invoiced, saved or closed bill has no boxes and
+says why. Opened from the order's "..." (**Bill to a buyer**, then
+**Change the buyer**; the waiter's order screen is the same screen) and
+from the pay screen's summary (**Add buyer details**, then a **Billed
+to** row, kept on the paid screen). The sheet follows a buyer named on
+another screen, or says so over what is typed. A buyer command that
+lands lets go of the lost-answer keys of the others (`withoutLost`).
+Walked in a lab at 1366 and 1024 by mouse and keyboard. **Not typed on
+a tablet's own keyboard** (`KNOWN.md`). Two tests fail now and then,
+neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36c2 - A buyer on a bill: the screens**, done 2026-11-25
 (ADR-637), which finishes 36c. Every place mez shows a bill shows who it
 is to: the till's invoice (`InvoicePreview`: a block between the heading

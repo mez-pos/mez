@@ -45,8 +45,14 @@ A head, then two columns; the items scroll.
   - **At the pass**, a green card while food of the order waits there:
     "Ready since 7:48 PM · 2 dishes" (the live floor's `at_pass`, ADR-487).
     It is the kitchen's to clear (ADR-180); the card says it.
-  - The totals, folded: "7 items · incl. GST ₹59.05" and the total. These
-    two scroll if they must; what follows never does.
+  - The totals, folded: "7 items · incl. GST ₹59.05" and the total.
+  - **Who the bill is to** (Phase 20 Task 36d2, ADR-639; `BuyerRow`),
+    once anything is on the order: **Add buyer details**, or a row of the
+    button's shape, "Billed to" over the name in semibold and the number
+    after the order's word for it, **Change** on the label's line. It
+    opens **Bill to** (`terminal-register.md`, Sheets), which rises from
+    the foot on the tablet. These three scroll if they must; what follows
+    never does.
   - Why Print or Take payment is shut, when one is ("Resume this order to
     print its bill.", "Wait for every item to be added."); then four equals:
     **Print bill** (the till's rules, ADR-434), **Take payment** (or **Close
@@ -78,7 +84,8 @@ button says "Join" before a table is chosen, as its tab does.
   stream.
 - `GET /api/v1/menu` for the courses' names; `GET /api/v1/venue` for the
   zone; the venue's late minutes from the open ticket.
-- The order's `.../send`, its course's fire, `.../notes` and `.../bill`.
+- The order's `.../send`, its course's fire, `.../notes` and `.../bill`,
+  and `.../buyer` and `.../buyer/remove` for who the bill is to.
 - Move: `POST /api/v1/orders/{id}/table` `{from, to}`. Join and let go:
   `.../tables/join` and `.../tables/part`, one request for each table, in
   turn.
@@ -90,6 +97,7 @@ button says "Join" before a table is chosen, as its tab does.
 | Back | The tables | | |
 | Note | The order's note sheet | `note.added` | A box at the head of the items |
 | History | The order's history sheet | | |
+| Add buyer details, or the Billed to row | Opens **Bill to** | `buyer.set`, `buyer.cleared` | The row names the buyer, or is Add buyer details again |
 | Fire dessert | Fires that course | `course.fired` | The course says With the kitchen |
 | Send to kitchen | Opens Confirm and send | `ticket.sent` on sending | The courses say With the kitchen |
 | Print bill | Prints the bill | `bill.printed` | "The bill is on its way to the printer.", or why not |

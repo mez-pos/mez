@@ -1559,7 +1559,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         characters with three address lines of 48, a name alone, nobody
         and an open bill. The row wraps so "GSTIN" stays with its
         number (found at 1024). **Not seen on a real tablet or phone.**
-  - [ ] **36d - The till and the waiter.** ADR-633, 8: the "Bill to"
+  - [x] **36d - The till and the waiter.** ADR-633, 8: the "Bill to"
     sheet from the order's "..." and from the Pay screen's summary, the
     waiter's bill the same; who the bill is to shown once set, changed
     or taken off by the same sheet; the server's refusals in its words,
@@ -1567,7 +1567,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     it, credit it in full and ring it again." Read
     `design/screens/` for the pay screen first. Walked at the venue's
     sizes in a lab. Split in two (2026-11-25): the sheet and the till,
-    then the waiter's bill.
+    then the waiter's bill. Done 2026-11-25 (ADR-638, ADR-639).
     - [x] **36d1 - The sheet and the till.** "Bill to" (`BuyerSheet`,
       `buyer-logic.ts`), opened from the order screen's "..." and from
       the pay screen's summary.
@@ -1584,7 +1584,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         waiter's order has the row under "..." already. Walked in a
         lab at 1366 and 1024. **Not typed on a real tablet's own
         keyboard.**
-    - [ ] **36d2 - The waiter's bill.** The same sheet from the
+    - [x] **36d2 - The waiter's bill.** The same sheet from the
       waiter's bill (`waiter/WaiterBill.tsx`, T05) and from a table's
       order on the floor (`waiter/TableDetailOrder.tsx`, whose commands
       are `floor/use-table-order.ts`: it needs `setBuyer` and
@@ -1592,6 +1592,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the invoiced words. Read `waiter-bill.md` and `waiter-table.md`
       first. Walked on the lab's tablet at 1024x768, by touch (the
       sheet rises from the foot there).
+        Done 2026-11-25 (ADR-639): the pay screen's row is `BuyerRow`,
+        drawn too on the waiter's bill (the left column, between the
+        dishes and the totals; shut while a payment is out; a name past
+        two lines cut there) and on a table's own screen (under the
+        totals, once anything is on the order); each opens the till's
+        sheet unchanged. `use-table-order.ts` has `setBuyer` and
+        `clearBuyer`. The row is called by the words it shows, and a
+        saved order's words name no button. Walked on a lab's tablet
+        by touch events. **Not typed on a tablet's own keyboard.**
+        **36d is done: every screen that settles a bill can name its
+        buyer.**
   - [ ] **36e - The files, the simulation and the words.** ADR-633, 9
     and 10: the register's two columns last, by the profile's label, on
     an invoice's rows and its credit note's; the sales file's "Buyer"

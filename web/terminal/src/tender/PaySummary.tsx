@@ -10,15 +10,14 @@
 // way back, where the order is, and its count and total on a button that
 // opens the lines, the discount and the note, and the totals under it.
 
-import { ArrowLeftIcon, Building2Icon, ChevronDownIcon, FileTextIcon, TagIcon, UsersIcon, UtensilsIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronDownIcon, FileTextIcon, TagIcon, UsersIcon, UtensilsIcon } from "lucide-react";
 import { useId, useState } from "react";
 import type { OrderResponse, TenderResponse } from "../../../shared/api-types";
-import { buyerRegistration } from "../../../shared/buyer-lines";
 import { Button, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { useVenueClock } from "../../../shared/use-venue";
 import { ticketName } from "../bills/orders-logic";
-import { buyerAccess } from "../register/buyer-logic";
+import { BuyerRow } from "../register/BuyerRow";
 import { OrderTotals } from "../register/OrderTotals";
 import { guestsText, itemsText, serviceLabels } from "../register/rail-logic";
 import { methodNames } from "./tender-logic";
@@ -188,50 +187,6 @@ function Changes({ order, busy, onDiscount, onNote, onBuyer }: Pick<PaySummaryPr
       )}
       <BuyerRow order={order} busy={busy} onBuyer={onBuyer} />
     </div>
-  );
-}
-
-/**
- * Who the bill is to: the way to name a buyer, and once one is named, who,
- * with the number under the order's word for it. Both open "Bill to".
- */
-function BuyerRow({ order, busy, onBuyer }: Pick<PaySummaryProps, "order" | "busy" | "onBuyer">) {
-  const buyer = order.buyer;
-  if (!buyer) {
-    return (
-      <Button disabled={busy} onClick={onBuyer} className="w-full justify-start">
-        <Building2Icon aria-hidden="true" size={17} />
-        Add buyer details
-      </Button>
-    );
-  }
-  const number = buyerRegistration(buyer, order.buyer_registration_label);
-  const edits = buyerAccess(order) === "edit";
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={onBuyer}
-      // Heard as what it does, then who: the row's words in reading order would say "Billed to Change Acme".
-      aria-label={`${edits ? "Change who the bill is to" : "Who the bill is to"}: ${buyer.name}${number ? `, ${number}` : ""}`}
-      className={cx(
-        "flex min-h-tap w-full items-start gap-2.5 rounded-button border border-line-strong bg-raised px-4 py-2.5 text-left hover:bg-raised-high disabled:opacity-40",
-        focusButton,
-      )}
-    >
-      <Building2Icon aria-hidden="true" size={17} className="mt-1 shrink-0" />
-      <span className="min-w-0 flex-1">
-        {/* "Change" shares the label's line, so the name and the number have the row's width:
-            beside them, in a 320px rail, it parted "GSTIN" from its number. */}
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-sm text-fg-muted">Billed to</span>
-          {/* Until the invoice, the same sheet changes the buyer or takes them off. */}
-          {edits && <span className="shrink-0 text-sm font-semibold">Change</span>}
-        </span>
-        <span className="block text-base font-semibold wrap-break-word">{buyer.name}</span>
-        {number && <span className="block text-sm text-fg-2">{number}</span>}
-      </span>
-    </button>
   );
 }
 

@@ -310,8 +310,8 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   buyer** has no boxes: "This bill is invoiced. To name a buyer on it,
   credit it in full and ring it again." (with a buyer named: "...To
   change who it is to, credit it in full and ring it again.", and under
-  it who the bill is to, with the address), "This order is saved. Resume
-  it to name a buyer on it.", or "This bill is closed. A buyer is named
+  it who the bill is to, with the address), "This order is saved. Take it
+  up again first, then name the buyer.", or "This bill is closed. A buyer is named
   before a bill is paid."; and **Close**.
 - **Orders:** every order not closed, oldest first: where it is, a Held or
   Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8; "Opened 3 Apr, 9:40 PM" for one opened before today, ADR-577), its item count, its balance (the total until paid in part, ADR-577), and how long it has run; a

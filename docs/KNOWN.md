@@ -20,11 +20,13 @@
 - **A buyer on a bill** (ADR-633 to ADR-637, Phase 20 Task 36, in
   parts; 2026-11-25). Built so far: the fold, the server, the paper and
   the screens that show a bill, and since 36d1 (ADR-638) the till's
-  "Bill to" sheet, from the order's "..." and the pay screen's summary.
-  **The waiter's bill has no way in yet** (36d2: a waiter names a buyer
-  from the order's "..."); the tax register and the sales file do not
-  carry one (36e). **The sheet was typed in with a PC's keyboard in a
-  lab, never on a tablet's own**: there its boxes raise the device's
+  "Bill to" sheet, from the order's "..." and the pay screen's summary,
+  and since 36d2 (ADR-639) from the waiter's bill and a table's own
+  screen. The tax register and the sales file do not carry a buyer
+  (36e). On the waiter's bill a name past two lines is cut there (whole
+  in the sheet). **The sheet was typed in with a PC's keyboard in a
+  lab (on the waiter's tablet too, tapped by touch events), never on a
+  tablet's own**: there its boxes raise the device's
   keyboard over the lower part of the screen, as the note's box does,
   and whether Save stays in reach under it is unseen. A wrong number is
   refused only after Save (nothing is checked on the screen), and every

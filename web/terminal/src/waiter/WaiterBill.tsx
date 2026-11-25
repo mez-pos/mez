@@ -58,6 +58,7 @@ import { TipApprovalSheet } from "../tender/TipApprovalSheet";
 import { loadUnsettled, unsettledHold, type Kept } from "../tender/unsettled-store";
 import { closeBlock, eachShare, shareName, shareRows, splitIsShut, tablePays, type PaidShares } from "./bill-logic";
 import { BillCollect, PayTiles } from "./BillCollect";
+import { BuyerSheet } from "../register/BuyerSheet";
 import { BillLines } from "./BillLines";
 import { BillShares } from "./BillShares";
 import { backFromOrder } from "./table-logic";
@@ -145,6 +146,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const [checking, setChecking] = useState(() => held !== null);
   const [change, setChange] = useState<number | null>(null);
   const [reprinting, setReprinting] = useState(false);
+  const [buying, setBuying] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
   const ceiling = useVenue()?.tips_max_percent ?? null;
   // Which payment the server asked a manager for: it holds while the method, amount and tip do.
@@ -395,7 +397,15 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
       </header>
 
       <div className="flex min-h-0 flex-1 gap-4">
-        <BillLines order={order} collect={due > 0 && share ? share.amount : null} tip={money(due > 0 ? tip : 0)} from={from} working={settling} />
+        <BillLines
+          order={order}
+          collect={due > 0 && share ? share.amount : null}
+          tip={money(due > 0 ? tip : 0)}
+          from={from}
+          working={settling}
+          busy={busy || unsettled !== null}
+          onBuyer={() => setBuying(true)}
+        />
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto">
           {due > 0 && (
@@ -569,6 +579,7 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
           onClose={() => setReprinting(false)}
         />
       )}
+      {buying && <BuyerSheet order={order} onSave={ticket.setBuyer} onRemove={ticket.clearBuyer} onClose={() => setBuying(false)} />}
       {askingWaits && <WaitsAtClose lines={waits} onSend={() => close(true)} onCancel={() => setAskingWaits(false)} />}
     </div>
   );

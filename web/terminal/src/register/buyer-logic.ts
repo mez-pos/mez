@@ -93,10 +93,20 @@ export function accessWords(access: BuyerAccess, named = false): string | null {
     case "invoiced":
       return named ? "This bill is invoiced. To change who it is to, credit it in full and ring it again." : invoicedWords;
     case "held":
-      return "This order is saved. Resume it to name a buyer on it.";
+      // Neither "Resume" nor "Add to the order": the till and a waiter's table bring a saved order back by different buttons.
+      return "This order is saved. Take it up again first, then name the buyer.";
     case "closed":
       return "This bill is closed. A buyer is named before a bill is paid.";
   }
+}
+
+/**
+ * What the Billed to row is called for someone who hears the screen, or
+ * speaks to it: the words it shows, in the order that reads, "Change" last.
+ * The row's own order would be "Billed to Change Acme".
+ */
+export function billedToLabel(buyer: Pick<Buyer, "name">, number: string | null, edits: boolean): string {
+  return `Billed to ${buyer.name}${number ? `, ${number}` : ""}${edits ? ". Change" : ""}`;
 }
 
 export type BuyerField = "name" | "registration" | "address";

@@ -25,7 +25,15 @@ view for a bill nobody shares.
   INVOICE", no number, ADR-434; shut by the till's rules, `billBlock`), and
   **Print receipt** in its place once there is one.
 - **The left, the rail's width** (`BillLines.tsx`): what was had, a line
-  each (the count, the name, its amount), scrolling; under it the till's
+  each (the count, the name, its amount), scrolling; under it, ruled off,
+  **who the bill is to** (Phase 20 Task 36d2, ADR-639; `BuyerRow`): **Add
+  buyer details**, or "Billed to" over the name in semibold and the number
+  after the order's word for it, with **Change** until the invoice (a
+  name past two lines is cut at two here, so the dishes keep their
+  room; the sheet has it whole); it
+  opens **Bill to** (`terminal-register.md`, Sheets) and stays, with no
+  Change, on a paid bill, where the sheet says why the bill takes no
+  buyer. Under that the till's
   folded totals (the bill with the tax in it, what is paid, what is still
   owed). Only where it is not the balance already, with a tip or for one
   guest's share: **Tip, apart from the bill** and **To collect** at the
@@ -81,6 +89,8 @@ view for a bill nobody shares.
   cash received (ADR-624) and `Idempotency-Key` rules as the payment screen.
   A share is paid whole, in one payment.
 - `POST .../close`; a reprint with its approval.
+- `POST .../buyer` and `.../buyer/remove`, the order in front's own
+  commands (`use-ticket.ts`), as on the payment screen.
 
 ## Interactions
 
@@ -97,6 +107,7 @@ view for a bill nobody shares.
 | The last share | The settling payment issues the invoice | `invoice.issued` | Paid in full |
 | Print the bill | Queues the bill on the receipt printer, another copy each tap; shut while one is out | `bill.printed` | A toast, "The bill is on its way to the printer."; with no receipt printer, why not, and nothing recorded |
 | Print receipt | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints |
+| Add buyer details, or the Billed to row | Opens **Bill to**; shut while a payment is on its way or its answer is out | `buyer.set`, `buyer.cleared` | The row names the buyer; the totals and the shares do not move |
 | Close table | Closes the order | `order.closed` | A toast, "Table T4 closed"; the tables, where T4 is To Clear |
 | Change the split | Lets go of the settled shares | | Split equally over what is left |
 | The way back | The table's screen, or the tables | | |

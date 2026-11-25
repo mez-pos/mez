@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
-import { accessWords, buyerAccess, buyerFailure, buyerOf, draftChanged, draftOf, invoicedWords, noBuyer, sameBuyer } from "./buyer-logic";
+import { accessWords, billedToLabel, buyerAccess, buyerFailure, buyerOf, draftChanged, draftOf, invoicedWords, noBuyer, sameBuyer } from "./buyer-logic";
 import { failureOf } from "./order-messages";
 
 const acme = { name: "Acme Foods Pvt Ltd", registration: "27AAACB1234C1ZF", address: ["14 MG Road", "Pune 411001"] };
@@ -25,7 +25,7 @@ describe("buyerAccess", () => {
     expect(accessWords("invoiced")).toBe(invoicedWords);
     expect(accessWords("invoiced", true)).toBe("This bill is invoiced. To change who it is to, credit it in full and ring it again.");
     expect(accessWords("edit", true)).toBeNull();
-    expect(accessWords("held")).toMatch(/Resume it/);
+    expect(accessWords("held")).toBe("This order is saved. Take it up again first, then name the buyer.");
     expect(accessWords("closed")).toMatch(/closed/);
   });
 });
@@ -161,5 +161,21 @@ describe("buyerFailure", () => {
       field: null,
       text: "Not sent: the server can't be reached.",
     });
+  });
+});
+
+describe("billedToLabel", () => {
+  it("is the row's own words in the order that reads: who, their number, then Change", () => {
+    expect(billedToLabel(acme, "GSTIN 27AAACB1234C1ZF", true)).toBe("Billed to Acme Foods Pvt Ltd, GSTIN 27AAACB1234C1ZF. Change");
+    expect(billedToLabel({ name: "Priya Raman" }, null, true)).toBe("Billed to Priya Raman. Change");
+  });
+
+  it("does not offer a change on a bill that takes none", () => {
+    expect(billedToLabel(acme, "GSTIN 27AAACB1234C1ZF", false)).toBe("Billed to Acme Foods Pvt Ltd, GSTIN 27AAACB1234C1ZF");
+  });
+
+  it("holds every word the row shows, so it answers to them when spoken", () => {
+    const label = billedToLabel(acme, "GSTIN 27AAACB1234C1ZF", true);
+    for (const shown of ["Billed to", "Acme Foods Pvt Ltd", "GSTIN 27AAACB1234C1ZF", "Change"]) expect(label).toContain(shown);
   });
 });
