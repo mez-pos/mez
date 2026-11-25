@@ -21,6 +21,8 @@ import {
   savedWithout,
   rateText,
   shortcodeRule,
+  takeawayPrice,
+  unreadablePacking,
   taxClassText,
   toItemInput,
   unreadablePrice,
@@ -147,6 +149,7 @@ describe("the item form", () => {
       name: "",
       categoryId: 11,
       price: "",
+      packing: "",
       hsn: "",
       taxClassId: 0,
       stationId: 2,
@@ -476,5 +479,58 @@ describe("the view a link asks for", () => {
   });
   it("has words for each view", () => {
     expect(viewWords).toEqual({ items: "Items", choices: "Choices", setup: "Stations and courses" });
+  });
+});
+
+describe("a dish's packing (ADR-627)", () => {
+  const dish = item(5, 10, "Cold coffee", 12000);
+  const form = itemFormFrom(dish);
+
+  it("starts empty, and shows what a dish has", () => {
+    expect(newItemForm(menu, 10).packing).toBe("");
+    expect(form.packing).toBe("");
+    expect(itemFormFrom({ ...dish, packing: inr(1000) }).packing).toBe("10.00");
+    // None, as the server may say it: an amount of nothing is an empty box, not "0.00".
+    expect(itemFormFrom({ ...dish, packing: inr(0) }).packing).toBe("");
+  });
+
+  it.each([
+    ["10", 1000],
+    [" 10.50 ", 1050],
+    ["0.5", 50],
+  ])("sends %j as the dish's packing", (typed, minor) => {
+    expect(toItemInput({ ...form, packing: typed }, "INR")).toMatchObject({ input: { packing: { minor, currency: "INR" } } });
+  });
+
+  it.each([[""], ["  "], ["0"], ["0.00"]])("sends none for %j: a save without it clears it", (typed) => {
+    const built = toItemInput({ ...form, packing: typed }, "INR");
+    expect("input" in built && !("packing" in built.input)).toBe(true);
+  });
+
+  it.each([["1o"], ["-10"], ["10.555"], ["ten"]])("refuses %j on its own field, before it is sent", (typed) => {
+    expect(toItemInput({ ...form, packing: typed }, "INR")).toEqual({ problem: { field: "packing", message: unreadablePacking } });
+  });
+
+  it("is a change only where the server would keep something else", () => {
+    const packed = { ...form, packing: "10.00" };
+    expect(formChanged(form, { ...form, packing: "0" }, "INR")).toBe(false);
+    expect(formChanged(form, { ...form, packing: " " }, "INR")).toBe(false);
+    expect(formChanged(packed, { ...packed, packing: "10" }, "INR")).toBe(false);
+    expect(formChanged(form, packed, "INR")).toBe(true);
+    expect(formChanged(packed, { ...packed, packing: "" }, "INR")).toBe(true);
+    expect(formChanged(packed, { ...packed, packing: "1o" }, "INR")).toBe(true);
+  });
+
+  it("says the price to take away, where there is one to say", () => {
+    expect(takeawayPrice({ ...form, price: "120", packing: "10" }, "INR")).toEqual({ eatIn: inr(12000), packing: inr(1000), takeaway: inr(13000) });
+    expect(takeawayPrice({ ...form, price: "120", packing: "" }, "INR")).toBeNull();
+    expect(takeawayPrice({ ...form, price: "120", packing: "0" }, "INR")).toBeNull();
+    expect(takeawayPrice({ ...form, price: "120", packing: "1o" }, "INR")).toBeNull();
+    expect(takeawayPrice({ ...form, price: "", packing: "10" }, "INR")).toBeNull();
+  });
+
+  it("puts the server's refusal under the packing box", () => {
+    const words = "Give a packing price of zero or more, or leave it empty.";
+    expect(problemOf(new ApiError("invalid_menu", words, 422, "packing"))).toEqual({ field: "packing", message: words });
   });
 });

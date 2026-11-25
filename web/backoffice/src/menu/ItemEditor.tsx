@@ -36,6 +36,7 @@ import {
   itemNameInUse,
   MAX_SHORTCODE,
   priceChange,
+  takeawayPrice,
   problemOf,
   taxClassText,
   toItemInput,
@@ -138,6 +139,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
   };
   const on = (field: Problem["field"]) => (problem?.field === field ? problem.message : null);
   const change = priceChange(item, form.price);
+  const away = takeawayPrice(form, menu.currency);
   const waiting = busy || saving;
   const unsaved = formChanged(initial, form, menu.currency) || groupsChanged(item, groups) || photo.kind !== "keep";
   // Another item, a new one, another view or another screen asks before this is lost (BO-2, ADR-387).
@@ -239,6 +241,23 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                 />
               )}
             </Field>
+            <Field
+              label={`Packing to take away, ${menu.currency}`}
+              hint="Added to this dish's price on takeaway and delivery orders, for each one sold. Leave it empty for a dish sold at its printed MRP."
+              error={on("packing")}
+            >
+              {(id, aria) => (
+                <input
+                  id={id}
+                  {...aria}
+                  className={cx(inputClass, "tabular-nums")}
+                  value={form.packing}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  onChange={(e) => set({ packing: e.target.value })}
+                />
+              )}
+            </Field>
             <Field label="Tax class" error={on("tax_class_id")}>
               {(id, aria) => (
                 <Select id={id} {...aria} value={form.taxClassId} choose="Choose a tax class" onChange={(taxClassId) => set({ taxClassId })}>
@@ -292,6 +311,12 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
               </Field>
             )}
           </fieldset>
+          {away && (
+            <p role="status" className="mt-4 rounded border border-line bg-sunken px-3 py-2.5 text-sm text-fg-2">
+              To take away or deliver, each one is <Money amount={away.takeaway} />: <Money amount={away.eatIn} /> and <Money amount={away.packing} /> packing,
+              shown as one price. Eating in stays <Money amount={away.eatIn} />.
+            </p>
+          )}
           {change && (
             <p role="status" className="mt-4 rounded border border-line bg-sunken px-3 py-2.5 text-sm text-fg-2">
               Orders already open keep <Money amount={change.was} />. Lines rung up after you save are <Money amount={change.now} />.

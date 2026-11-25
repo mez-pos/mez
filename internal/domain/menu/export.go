@@ -26,9 +26,11 @@ var ExportColumns = append(append([]string{}, ImportColumns...), ColStatus)
 // ExportItem is an item as the export writes it: what it names by name, as
 // a row of the import names them.
 type ExportItem struct {
-	Category    string
-	Name        string
-	Price       money.Amount
+	Category string
+	Name     string
+	Price    money.Amount
+	// Packing is the dish's packing for one; nothing where it has none.
+	Packing     money.Amount
 	TaxClass    string
 	HSN         string
 	Station     string
@@ -49,7 +51,7 @@ func ExportRows(items []ExportItem) [][]string {
 	rows := make([][]string, len(items))
 	for i, it := range items {
 		rows[i] = []string{
-			it.Category, it.Name, exportPrice(it.Price), it.TaxClass, it.HSN, it.Station, it.Course,
+			it.Category, it.Name, exportPrice(it.Price), exportPacking(it.Packing), it.TaxClass, it.HSN, it.Station, it.Course,
 			it.Description, exportDiet(it.Diet), yesNo(it.GlutenFree), yesNo(it.Popular),
 			strings.Join(it.Choices, ChoicesSeparator+" "), exportStatus(it.Active),
 		}
@@ -62,6 +64,15 @@ func ExportRows(items []ExportItem) [][]string {
 // with the code taken off, so no digit is worked out here.
 func exportPrice(a money.Amount) string {
 	return strings.TrimSuffix(a.String(), " "+a.Currency)
+}
+
+// exportPacking is a packing as the import reads one: empty for none, as an
+// owner would leave it, and as exportPrice writes an amount.
+func exportPacking(a money.Amount) string {
+	if a.Minor <= 0 {
+		return ""
+	}
+	return exportPrice(a)
 }
 
 // exportDiet is a mark as an owner would type it, which importDiet reads.

@@ -20811,3 +20811,26 @@ Cost:
 - Until 35b2b the back office's form does not send `packing`, so a save there clears one set through the API. Nothing else sets one.
 - Until 35b3 the till shows a takeaway's dish at the menu's price on its tile and the takeaway price on its line and total; until 35b4 the guest's cart to collect shows the dishes alone and is asked for the takeaway sum. **A venue should set no packing until 35b is whole.**
 - Two tests failed once in a full run and pass alone, neither this change's: `TestResetPINListsWhoThereIs` (a random staff id that held four digits read as a PIN) and the backup's `TestStatus` (timing). In `KNOWN.md`.
+
+## ADR-629 - The owner sets a dish's packing: the form, the import and the export
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b2b. Builds ADR-628, 4 (the save that carries it): the back office's ways to set it.
+
+Decided:
+  1. **The dish's form has "Packing to take away, INR"**, beside the price, an amount as the price is typed, empty for none. Under it: "Added to this dish's price on takeaway and delivery orders, for each one sold. Leave it empty for a dish sold at its printed MRP." (a pre-packaged good may not be sold over its MRP, ADR-626's sources.) With a price and a packing that read, a note under the fields says what they make: "To take away or deliver, each one is ₹70.00: ₹60.00 and ₹10.00 packing, shown as one price. Eating in stays ₹60.00."
+  2. **Empty and zero are both none.** The form sends `packing` only above zero, a dish with none opens with an empty box (never "0.00"), and "0" against an empty box is no unsaved change. What cannot be read ("1o", a third decimal, a minus) is refused under the box before anything is sent: "Type a packing price like 10 or 10.50, or leave it empty." The server's own refusal lands under the same box.
+  3. **The menu's sheet has a Packing column, after Price.** The import reads it as it reads a price, an empty cell being none; the template's first example has 10 and its second leaves it empty; the export writes a dish's packing, and an empty cell where it has none, so a file goes out and back in unchanged. The import reads a file by its headings, so a file from before, with no such column, reads as it did, and the column may be anywhere. A cell that cannot be read is a problem on Packing, in the price's words.
+  4. **Change prices does not change a packing.** That sheet changes prices alone (ADR-295); a dish's packing is changed in its form.
+
+Seen: the tests: the form's logic (what a dish opens with; what is sent, and what is left out; the four refusals; the unsaved-change rule; the price to take away and where it says nothing; the server's refusal on its field); the import's readings (a packing, paise, an empty cell, a zero, a file from before, the column last, letters and a minus on their column), the export's cells, a packed menu out and back in, the service keeping an imported packing and writing it out again, the template's and the export's headings over HTTP. `make check`; `make build-web`, 4,205 tests then, the guest unchanged at 57.9 KB. A lab from the sim's Monday, the back office at 1920, 1366, 1024 and a phone at 390: Masala Chai's form with the box beside the price (under it on the phone), "1o" refused under the box with `aria-invalid`, 10 giving the note, no sideways scroll at any size; saved. Then over the API: the editor and the till's menu answering 10.00, Espresso none; two to take away 140.00 and 7.00 tax, 147.00, the line's `packing` 10.00 beside a unit price of 60.00; two at a table 120.00, 126.00, no `packing`; the receipt printer's paper "2 Masala Chai 70.00 140.00"; the export's row "Masala Chai,60.00,10.00,..." and Espresso's cell empty; the template as decided. The save logged an aborted read of the editor: BO-57, known.
+
+Rejected:
+- **The column last, after Choices**: nothing reads the menu's sheet by place (the import goes by headings, unlike the accountant's files of ADR-482), and an owner filling it in reads packing with the price.
+- **A switch, "This dish has packing", before the amount**: an empty box says the same with one field.
+- **The price to take away typed in place of the packing** (130 beside 120): two prices that must agree with a third figure the server keeps; the note shows the sum.
+- **Packing in the import's preview**: its rows show a name and a price; a column there is the till's and the guest's question (35b3, 35b4).
+
+Cost:
+- The import's preview does not show a row's packing: it is in the file and on the dish after.
+- An old export with rows added by hand in the old order still reads, by its own headings; a row pasted under the new headings in the old order would put its tax class in Packing and be refused there.
+- The form's note is under the fields, below the fold on a short screen until scrolled.

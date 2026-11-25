@@ -17,9 +17,12 @@ import (
 // The columns, by the names the template gives them. A header is matched
 // without regard to case, spaces, hyphens or underscores.
 const (
-	ColCategory    = "Category"
-	ColName        = "Name"
-	ColPrice       = "Price"
+	ColCategory = "Category"
+	ColName     = "Name"
+	ColPrice    = "Price"
+	// ColPacking is what the dish's packing costs, for one, added to its
+	// price on takeaway and delivery (ADR-627). Empty for none.
+	ColPacking     = "Packing"
 	ColTaxClass    = "Tax class"
 	ColHSN         = "HSN"
 	ColStation     = "Station"
@@ -36,7 +39,7 @@ const (
 // ImportColumns is every column, in the template's order. The first three
 // must be in the file; a file may leave any of the others out.
 var ImportColumns = []string{
-	ColCategory, ColName, ColPrice, ColTaxClass, ColHSN, ColStation, ColCourse,
+	ColCategory, ColName, ColPrice, ColPacking, ColTaxClass, ColHSN, ColStation, ColCourse,
 	ColDescription, ColDiet, ColGlutenFree, ColPopular, ColChoices,
 }
 
@@ -92,7 +95,9 @@ type ImportRow struct {
 	CategoryID int64
 	Name       string
 	// Price is in minor units of the venue's currency.
-	Price       int64
+	Price int64
+	// Packing is the dish's packing for one, in minor units; 0 is none.
+	Packing     int64
 	HSN         string
 	TaxClassID  int64
 	StationID   int64
@@ -265,6 +270,7 @@ func (r *importReader) read(row int, cells map[string]string) {
 	}
 
 	out.Price = importPrice(cells[ColPrice], r.venue.Currency, problem)
+	out.Packing = importPacking(cells[ColPacking], r.venue.Currency, problem)
 	out.TaxClassID = importChoice(ColTaxClass, "tax class", cells[ColTaxClass], r.venue.TaxClasses, problem)
 	out.HSN = importHSN(cells[ColHSN], r.venue.NeedsHSN, problem)
 	out.StationID = importChoice(ColStation, "station", cells[ColStation], r.venue.Stations, problem)
@@ -350,6 +356,25 @@ func importPrice(cell, currency string, problem reporter) int64 {
 		problem(ColPrice, wrong)
 	case minor < 0:
 		problem(ColPrice, "Give a price of zero or more.")
+	default:
+		return minor
+	}
+	return 0
+}
+
+// importPacking reads a packing cell as minor units, as importPrice reads a
+// price. An empty cell is none, which a price's may not be: most dishes
+// have no packing, and a file from before has no such column.
+func importPacking(cell, currency string, problem reporter) int64 {
+	if cell == "" {
+		return 0
+	}
+	minor, wrong := sheet.Money(cell, currency, "packing price")
+	switch {
+	case wrong != "":
+		problem(ColPacking, wrong)
+	case minor < 0:
+		problem(ColPacking, "Give a packing price of zero or more, or leave it empty.")
 	default:
 		return minor
 	}

@@ -1358,7 +1358,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         price; seating a takeaway takes it off, refused once invoiced
         where it would change the bill; projection 15, no marker (nothing
         writes it yet). Nothing reaches a bill until 35b2.
-    - [ ] **35b2 - The dish's packing, and the ring.** Split in two
+    - [x] **35b2 - The dish's packing, and the ring.** Split in two
       (2026-11-25): the server, and the owner's ways to set it.
       - [x] **35b2a - The server.** The dish's column, the ring, the
         invoice's line, the receipt's rate, the API.
@@ -1371,7 +1371,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           known. A counter takeaway closes as it is paid, so a seating
           after its invoice is `order_closed` over HTTP; the domain's
           refusal is tested there.
-      - [ ] **35b2b - The owner sets it.** The back office's dish form:
+      - [x] **35b2b - The owner sets it.** The back office's dish form:
         "Packing, to take away", an amount, saying what it does ("Added
         to this dish's price on takeaway and delivery orders, for each
         one sold. Leave it empty for a dish sold at its printed MRP.")
@@ -1380,6 +1380,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         too), put so a sheet from before still reads. **Until this is
         built a save in the back office clears a dish's packing**
         (ADR-628, Cost). Walked at the venue's sizes.
+          Done 2026-11-25 (ADR-629): "Packing to take away, INR" beside
+          the price, empty and zero both none, a note saying the price
+          to take away, its own refusal under the box; the sheet's
+          Packing column after Price, read by its heading so a file
+          from before still reads, the template and the export with
+          it. Walked in a lab from the sim's Monday at 1920, 1366, 1024
+          and a phone at 390; then two Masala Chai to take away 147.00
+          with "70.00" on the paper, and 126.00 at a table. **35b2 is
+          done.**
     - [ ] **35b3 - The till and the waiter show the price to take
       away.** A takeaway or delivery order's tiles, search, item sheet
       and lines show the takeaway price; seating one shows the menu's

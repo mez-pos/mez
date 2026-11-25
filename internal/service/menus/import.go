@@ -233,7 +233,7 @@ func (s *Service) writeImport(ctx context.Context, q *gen.Queries, venueID int64
 			CreatedAt: now, UpdatedAt: now,
 			Description: row.Description, Diet: string(row.Diet), GlutenFree: row.GlutenFree, Popular: row.Popular,
 			// A file names no shortcode: one is given in the editor.
-			Shortcode: "",
+			Shortcode: "", Packing: row.Packing,
 		})
 		if err != nil {
 			return fmt.Errorf("menus: importing row %d (%s): %w", row.Row, row.Name, err)

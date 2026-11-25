@@ -389,11 +389,14 @@
     ADR-624); a service charge (**never in India**, ADR-625, 1: none may
     be added by default; the tip is the voluntary one) and a packing
     charge (a takeaway price, ADR-627: the projection prices it since
-    Task 35b1 and the ring writes a dish's since 35b2a, ADR-628, **but
-    no screen sets or shows it**, 35b2b to 35b5: a save in the back
-    office clears one set through the API, the till's tile shows the
-    menu's price, the guest's cart to collect the dishes alone; a venue
-    sets none and rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
+    Task 35b1, the ring writes a dish's since 35b2a, ADR-628, and the
+    owner sets it in the dish's form and the menu's sheet since 35b2b,
+    ADR-629, **but the till and the guest's phone do not show it**, 35b3
+    to 35b5: the till's tile shows the menu's price and its line the
+    takeaway price, the guest's cart to collect the dishes alone, the
+    Z-report no packing; the import's preview does not show a row's
+    packing; Change prices does not change one; a venue sets none and
+    rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

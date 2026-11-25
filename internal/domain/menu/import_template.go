@@ -39,9 +39,10 @@ func ImportTemplate(v ImportVenue) [][]string {
 	if money.Exponent(v.Currency) == 0 {
 		second = "80"
 	}
+	// One example with a packing and one without: the cell may be left empty.
 	return [][]string{
-		{category, sheet.ExamplePrefix + " Masala dosa", "120", taxClass, hsn, station, course, "Crisp rice crepe with spiced potato", "veg", "yes", "yes", choices},
-		{category, sheet.ExamplePrefix + " Filter coffee", second, taxClass, hsn, station, course, "", "", "no", "no", ""},
+		{category, sheet.ExamplePrefix + " Masala dosa", "120", "10", taxClass, hsn, station, course, "Crisp rice crepe with spiced potato", "veg", "yes", "yes", choices},
+		{category, sheet.ExamplePrefix + " Filter coffee", second, "", taxClass, hsn, station, course, "", "", "no", "no", ""},
 	}
 }
 

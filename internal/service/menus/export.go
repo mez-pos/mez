@@ -55,7 +55,7 @@ func (s *Service) ExportMenu(ctx context.Context, venueID int64) ([][]string, er
 			}
 		}
 		out[i] = menu.ExportItem{
-			Category: categories[it.CategoryID], Name: it.Name, Price: it.Price,
+			Category: categories[it.CategoryID], Name: it.Name, Price: it.Price, Packing: it.Packing,
 			TaxClass: taxClasses[it.TaxClassID], HSN: it.HSN, Station: stations[it.StationID], Course: courses[it.CourseID],
 			Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular, Choices: choices, Active: it.Active,
 		}

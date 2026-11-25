@@ -218,7 +218,7 @@ func TestTheExportWithChoicesGoesBackIn(t *testing.T) {
 	if !strings.Contains(file, "Size; Milk") {
 		t.Fatalf("the export does not name the groups: %s", file)
 	}
-	file += "Coffee,Cortado,170,GST 5%,2106,Kitchen,Drinks,,,,,Milk; Size,Active\r\n"
+	file += "Coffee,Cortado,170,,GST 5%,2106,Kitchen,Drinks,,,,,Milk; Size,Active\r\n"
 	plan := ReadImport([]byte(file), v)
 	if len(plan.Problems) != 0 || len(plan.Skipped) != 1 || len(plan.Rows) != 1 || !reflect.DeepEqual(plan.Rows[0].Groups, []int64{41, 40}) {
 		t.Errorf("rows %+v, skipped %+v, problems %+v", plan.Rows, plan.Skipped, plan.Problems)

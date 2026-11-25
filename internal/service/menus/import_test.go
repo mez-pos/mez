@@ -305,3 +305,29 @@ func TestImportLeavesTheTemplatesExamplesOut(t *testing.T) {
 		t.Errorf("an example reached the menu: %+v %+v", e.Categories, e.Items)
 	}
 }
+
+// TestImportMenuKeepsADishsPacking: a file's Packing column lands on the
+// dish as its price does, and a dish whose cell is empty has none (ADR-627).
+func TestImportMenuKeepsADishsPacking(t *testing.T) {
+	w := newWorld(t)
+	w.category(t, plain, "Coffee")
+	out := w.importMenu(t, plain, "Category,Name,Price,Packing\r\nCoffee,Iced latte,190,12.50\r\nCoffee,Babyccino,60,\r\n")
+	if !out.Imported || len(out.ToAdd) != 2 {
+		t.Fatalf("import: %+v", out)
+	}
+	e := w.editor(t, plain)
+	if len(e.Items) != 2 {
+		t.Fatalf("items: %+v", e.Items)
+	}
+	if latte := e.Items[0]; latte.Name != "Iced latte" || latte.Price.Minor != 19000 || latte.Packing.Minor != 1250 || latte.Packing.Currency != latte.Price.Currency {
+		t.Errorf("iced latte: price %+v, packing %+v", latte.Price, latte.Packing)
+	}
+	if baby := e.Items[1]; baby.Packing.Minor != 0 {
+		t.Errorf("babyccino: packing %+v, want none", baby.Packing)
+	}
+	// And out again, as it went in.
+	rows := w.export(t, plain)
+	if len(rows) != 2 || rows[0][3] != "12.50" || rows[1][3] != "" {
+		t.Errorf("exported: %q", rows)
+	}
+}

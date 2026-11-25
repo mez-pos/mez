@@ -171,7 +171,7 @@ func TestMenuImportTemplateOverHTTP(t *testing.T) {
 		t.Errorf("file: %q as %q", file.Filename, file.ContentType)
 	}
 	first, _, _ := strings.Cut(file.Text, "\r\n")
-	if first != byteOrderMark+"Category,Name,Price,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices" {
+	if first != byteOrderMark+"Category,Name,Price,Packing,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices" {
 		t.Errorf("first line: %q", first)
 	}
 	// As it comes its rows are the template's examples: left out, and counted.
@@ -214,10 +214,10 @@ func TestMenuExportOverHTTP(t *testing.T) {
 		t.Errorf("file: %q as %q", file.Filename, file.ContentType)
 	}
 	lines := strings.Split(strings.TrimSuffix(file.Text, "\r\n"), "\r\n")
-	if len(lines) != 4 || lines[0] != byteOrderMark+"Category,Name,Price,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices,Status" {
+	if len(lines) != 4 || lines[0] != byteOrderMark+"Category,Name,Price,Packing,Tax class,HSN,Station,Course,Description,Diet,Gluten free,Popular,Choices,Status" {
 		t.Fatalf("lines: %q", lines)
 	}
-	if lines[2] != "Food,Idli,80.50,Food,,Kitchen,Mains,,veg,no,no,,Active" {
+	if lines[2] != "Food,Idli,80.50,,Food,,Kitchen,Mains,,veg,no,no,,Active" {
 		t.Errorf("the second item: %q", lines[2])
 	}
 

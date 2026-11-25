@@ -533,8 +533,13 @@ func TestImportTemplateShowsEveryColumn(t *testing.T) {
 			t.Errorf("the first example leaves %s empty", ImportColumns[i])
 		}
 	}
-	if rows[1][7] != "" || rows[1][8] != "" {
+	// By name: a column added to the sheet moves the others.
+	at := func(col string) string { return rows[1][slices.Index(ImportColumns, col)] }
+	if at(ColDescription) != "" || at(ColDiet) != "" || at(ColPacking) != "" {
 		t.Errorf("the second example fills the optional cells: %q", rows[1])
+	}
+	if got := rows[0][slices.Index(ImportColumns, ColPacking)]; got != "10" {
+		t.Errorf("the first example's packing is %q, want 10", got)
 	}
 }
 

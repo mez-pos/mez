@@ -89,7 +89,14 @@ below.
     **Keep both with this name** under it; Save without it is refused, and
     an item kept so is not asked again when it is next saved, EB-4,
     ADR-606); **Category**; **Price, INR** ("As the order screen
-    charges it, like 180 or 180.50."); **Tax class** ("Food, 5%"); **HSN or
+    charges it, like 180 or 180.50."); **Packing to take away, INR**
+    (ADR-629: empty for none, "Added to this dish's price on takeaway and
+    delivery orders, for each one sold. Leave it empty for a dish sold at
+    its printed MRP."; with a price and a packing that read, a note under
+    the fields, "To take away or deliver, each one is ₹70.00: ₹60.00 and
+    ₹10.00 packing, shown as one price. Eating in stays ₹60.00."; what
+    cannot be read is refused under the box, "Type a packing price like 10
+    or 10.50, or leave it empty."); **Tax class** ("Food, 5%"); **HSN or
     SAC code** ("Needed at this venue: every GST invoice line shows it. 4,
     6 or 8 digits." on a venue that needs one, BO-28), as long as it is
     typed: a code of the wrong length is refused whole in the server's
@@ -216,7 +223,9 @@ ones included, in menu order.
   download. A failure is a toast, "Couldn't download the file: ...".
 - The file has the import's columns and **Status**, so it opens in a
   spreadsheet, and with rows added it can be given to **Import**, which
-  adds the new rows and leaves the rest alone.
+  adds the new rows and leaves the rest alone. **Packing** is after
+  Price in both (ADR-629): a dish's packing to take away, empty for none.
+  A file from before, with no such column, still reads.
 - It is off only while the menu is loading. A menu with no items exports
   its headings.
 

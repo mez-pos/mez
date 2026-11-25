@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/mez-pos/mez/internal/domain/menu"
+	"github.com/mez-pos/mez/internal/domain/money"
 )
 
 func (w *world) export(t *testing.T, venue int64) [][]string {
@@ -26,6 +27,8 @@ func TestExportMenuWritesEveryItemInMenuOrder(t *testing.T) {
 	// Made out of order, so the file's order is the menu's and not the ids'.
 	tart := w.item(plain, bakes, "Lemon tart", 15000, "1905")
 	tart.Description, tart.Diet, tart.GlutenFree, tart.Popular = "Sharp", menu.DietVeg, true, true
+	// A packing goes out beside its price; a dish with none leaves the cell empty (ADR-627).
+	tart.Packing = money.Amount{Minor: 1250, Currency: tart.Price.Currency}
 	w.create(t, plain, tart)
 	w.create(t, plain, w.item(plain, coffee, "Flat white", 18000, ""))
 	retired := w.create(t, plain, w.item(plain, coffee, "Mocha", 20050, ""))
@@ -36,9 +39,9 @@ func TestExportMenuWritesEveryItemInMenuOrder(t *testing.T) {
 
 	rows := w.export(t, plain)
 	want := [][]string{
-		{"Coffee", "Flat white", "180.00", "Food 5%", "", "Kitchen", "Mains", "", "", "no", "no", "", "Active"},
-		{"Coffee", "Mocha", "200.50", "Food 5%", "", "Kitchen", "Mains", "", "", "no", "no", "", "Retired"},
-		{"Bakes", "Lemon tart", "150.00", "Food 5%", "1905", "Kitchen", "Mains", "Sharp", "veg", "yes", "yes", "", "Active"},
+		{"Coffee", "Flat white", "180.00", "", "Food 5%", "", "Kitchen", "Mains", "", "", "no", "no", "", "Active"},
+		{"Coffee", "Mocha", "200.50", "", "Food 5%", "", "Kitchen", "Mains", "", "", "no", "no", "", "Retired"},
+		{"Bakes", "Lemon tart", "150.00", "12.50", "Food 5%", "1905", "Kitchen", "Mains", "Sharp", "veg", "yes", "yes", "", "Active"},
 	}
 	if len(rows) != len(want) {
 		t.Fatalf("got %d rows, want %d: %q", len(rows), len(want), rows)

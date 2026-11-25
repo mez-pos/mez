@@ -109,6 +109,8 @@ export interface ItemForm {
   categoryId: number;
   /** As typed, in major units: "180.50". */
   price: string;
+  /** The dish's packing for one, as typed, in major units; empty for none (ADR-627). */
+  packing: string;
   hsn: string;
   taxClassId: number;
   stationId: number;
@@ -151,6 +153,7 @@ export function newItemForm(menu: MenuEditor, categoryId: number | null): ItemFo
     name: "",
     categoryId: categoryId ?? onlyOne(menu.categories),
     price: "",
+    packing: "",
     hsn: "",
     taxClassId: onlyOne(menu.tax_classes),
     stationId: onlyOne(madeAt(menu.stations)),
@@ -168,6 +171,8 @@ export function itemFormFrom(item: EditorItem): ItemForm {
     name: item.name,
     categoryId: item.category_id,
     price: amountInputText(item.price),
+    // None is an empty box, never "0.00": there is nothing to read there.
+    packing: item.packing && item.packing.minor > 0 ? amountInputText(item.packing) : "",
     hsn: item.hsn,
     taxClassId: item.tax_class_id,
     stationId: item.station_id,
@@ -180,7 +185,8 @@ export function itemFormFrom(item: EditorItem): ItemForm {
   };
 }
 
-export type ItemField = "name" | "category_id" | "price" | "hsn" | "tax_class_id" | "station_id" | "course_id" | "photo" | "description" | "diet" | "shortcode";
+export type ItemField =
+  "name" | "category_id" | "price" | "packing" | "hsn" | "tax_class_id" | "station_id" | "course_id" | "photo" | "description" | "diet" | "shortcode";
 
 /** A refusal as the form shows it: under its field, or over the form. */
 export interface Problem {
@@ -189,6 +195,30 @@ export interface Problem {
 }
 
 export const unreadablePrice = "Type a price like 180 or 180.50.";
+
+/** The packing box's own refusal: it may be left empty, which a price may not. */
+export const unreadablePacking = "Type a packing price like 10 or 10.50, or leave it empty.";
+
+/**
+ * A dish's packing as typed: 0 for none (an empty box, or nothing typed as a
+ * number), the minor units for an amount, null for what cannot be read.
+ */
+function packingMinor(typed: string, currency: string): number | null {
+  return typed.trim() === "" ? 0 : parseAmount(typed, currency);
+}
+
+/**
+ * What the form's price and packing make to take away, for the note under
+ * them: the price eating in, the packing, and the two together, which is
+ * what a takeaway or a delivery is charged for one (ADR-627). Null where
+ * there is no packing, or either box cannot be read yet.
+ */
+export function takeawayPrice(form: Pick<ItemForm, "price" | "packing">, currency: string): { eatIn: Money; packing: Money; takeaway: Money } | null {
+  const price = parseAmount(form.price, currency);
+  const packing = packingMinor(form.packing, currency);
+  if (price === null || packing === null || packing === 0) return null;
+  return { eatIn: { minor: price, currency }, packing: { minor: packing, currency }, takeaway: { minor: price + packing, currency } };
+}
 
 /** The longest shortcode the server keeps (menu.MaxShortcodeLength). */
 export const MAX_SHORTCODE = 8;
@@ -272,6 +302,8 @@ export function toItemInput(
   if (form.categoryId === 0) return { problem: { field: "category_id", message: chooseCategoryWords } };
   const minor = parseAmount(form.price, currency);
   if (minor === null) return { problem: { field: "price", message: unreadablePrice } };
+  const packing = packingMinor(form.packing, currency);
+  if (packing === null) return { problem: { field: "packing", message: unreadablePacking } };
   if (form.taxClassId === 0) return { problem: { field: "tax_class_id", message: chooseTaxClassWords } };
   const shortcode = cleanShortcode(form.shortcode);
   if (shortcode === null) return { problem: { field: "shortcode", message: shortcodeRule } };
@@ -284,6 +316,8 @@ export function toItemInput(
       category_id: form.categoryId,
       name: form.name.trim(),
       price: { minor, currency },
+      // A save is the whole dish: with none sent, the dish has none (ADR-628).
+      ...(packing > 0 ? { packing: { minor: packing, currency } } : {}),
       hsn: form.hsn.trim(),
       tax_class_id: form.taxClassId,
       station_id: form.stationId,
@@ -321,6 +355,8 @@ export function formChanged(saved: ItemForm, typed: ItemForm, currency: string):
   const kept = (key: keyof ItemForm, value: ItemForm[keyof ItemForm]) => {
     if (typeof value !== "string") return value;
     if (key === "price") return parseAmount(value, currency) ?? value.trim();
+    // An empty box and a zero are both none.
+    if (key === "packing") return packingMinor(value, currency) ?? value.trim();
     return key === "shortcode" ? value.trim().toLowerCase() : value.trim();
   };
   return (Object.keys(saved) as (keyof ItemForm)[]).some((key) => kept(key, saved[key]) !== kept(key, typed[key]));
@@ -330,6 +366,7 @@ const itemFields: readonly string[] = [
   "name",
   "category_id",
   "price",
+  "packing",
   "hsn",
   "tax_class_id",
   "station_id",
