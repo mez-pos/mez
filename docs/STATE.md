@@ -76,7 +76,12 @@ on every document after the discounts, taxed as its dish, its own line
 on the Z-report and a column last in the sales file; six questions for
 the accountant (ADR-625, 7). Task 35 is split: 35b, the build, waits on
 the answers; 35c, a blank tip line on the bill before payment, on the
-owner's word. Before it, **Task 34**, the cash handed over (ADR-624),
+owner's word. **Researched from the sources the same day (ADR-626):**
+packing is in its dish's value by statute (CGST Act s.15(2)(c)); a
+packing line is the shape most open to a consumer complaint, so a
+**takeaway price is proposed in its place, the owner's choice before
+35b**; the tip stands (ITC v. CIT, 2016); and the accountant's files
+carry no tips (BO-58, `KNOWN.md`). Before it, **Task 34**, the cash handed over (ADR-624),
 now in `HISTORY.md`.
 
 ## Next task

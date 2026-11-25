@@ -1341,7 +1341,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       delivery only, carried on `line.added` as the menu had it, a line
       of its own on every document after the discounts, taxed as its
       dish; six questions for the accountant (ADR-625, 7). Nothing built.
-  - [ ] **35b - The packing charge, at the accountant's word.** ADR-625,
+      Researched the same day (ADR-626): packing is in its dish's value
+      by statute (CGST Act s.15(2)(c)); a line under the dishes is the
+      shape most open to a consumer complaint, so **a takeaway price is
+      proposed in its place, the owner's to choose** (ADR-626, 2); the
+      tip stands; the files carry no tips (BO-58).
+  - [ ] **35b - The packing charge, at the accountant's word.** **First
+    the owner's choice** (ADR-626, 2): packing folded into a takeaway
+    price (recommended; then no line under the dishes, "Of which packing"
+    on the Z-report, booked with its dish) or a line of its own (as
+    below, shown on the menu before ordering). ADR-625,
     2 to 6, with 7's answers: the dish's field (the form, the import and
     the export), `packing` on `line.added`, the projection's figure and
     its tax lines, the bill, receipt, invoice, e-bill, till foot and the

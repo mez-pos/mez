@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The accountant's files carry no tips** (BO-58, P2; ADR-626, 4; found
+  2026-11-25 by the research for Task 35, not walked). A card or UPI tip
+  reaches the venue's bank with the bill, and the Tally voucher debits
+  Card for the bill alone: the bank shows 550 where the file says 500,
+  and nothing in the file says the 50 is held for staff. The Z-report
+  counts tips apart; the sales file and the Tally file do not carry
+  them. Proposed, for the accountant with ADR-625, 7 (f): a "Tips held
+  for staff" ledger credited for card and UPI tips, and a Tips column
+  last in the sales file. No task yet.
 - **The cash handed over and the change on the receipt** (ADR-624, Phase
   20 Task 34; 2026-11-25). Seen in a lab at 1366 (₹500 keyed for ₹273.00:
   the foot, the request, the slip, the panel and the receipt printer's
