@@ -26,6 +26,7 @@ import {
   type JurisdictionRow,
   type TaxForm,
 } from "./tax-logic";
+import { eInvoiceWords } from "./einvoice-words";
 import { useSectionDraft } from "./use-section-draft";
 import { compositionDeclaration } from "../../../shared/tax-words";
 
@@ -54,6 +55,7 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
   const { form, busy } = d;
   const set = (patch: Partial<TaxForm>) => d.update((f) => ({ ...f, ...patch }));
   const registration = registrationLabel(form.profile);
+  const eInvoice = eInvoiceWords(form.profile);
 
   return (
     <SectionCard
@@ -103,6 +105,12 @@ export function TaxProfileCard({ tax, onSave, onDirty }: TaxProfileCardProps) {
       )}
       {offersKeepGSTIN(form, saved.registrationId) && (
         <CheckField label={KEEP_GSTIN_LABEL} hint={KEEP_GSTIN_HINT} checked={form.keepGSTIN} disabled={busy} onChange={(keepGSTIN) => set({ keepGSTIN })} />
+      )}
+      {/* Where the owner keeps the GSTIN: mez issues no e-invoices, and who must mind that (ADR-633, 10). */}
+      {eInvoice && (
+        <p className="text-sm text-fg-2">
+          <span className="font-semibold text-fg">{eInvoice.lead}</span> {eInvoice.rest}
+        </p>
       )}
       {form.profile === "gst_in" && (
         <Field label="Place of supply" hint="The two digit state code, like 29. Empty takes the first two digits of the GSTIN." error={d.on("state_code")}>

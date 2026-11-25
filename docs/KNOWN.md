@@ -23,9 +23,15 @@
   "Bill to" sheet, from the order's "..." and the pay screen's summary,
   and since 36d2 (ADR-639) from the waiter's bill and a table's own
   screen, and since 36e1 (ADR-640) the tax register and the sales file
-  say who each invoice and credit note was to. **`make sim` rings no
-  bill to a buyer yet, and the tax card and `deploy.md` do not yet say
-  that mez issues no e-invoices** (36e2). A shift's files are headed by
+  say who each invoice and credit note was to. Since 36e2 (ADR-641)
+  `make sim` rings a bill to a registered buyer on Monday, credits part
+  of it and reads its three papers and both files, and the back
+  office's tax card and `deploy.md` say that mez issues no e-invoices.
+  **Only words stop a business under e-invoicing typing a buyer's
+  GSTIN** (no switch, ADR-633, 10), and the words name a limit, 5 crore
+  rupees, that was read from secondary sources in November 2026 and
+  will date. **36f, the till remembering a buyer, is not built** and is
+  the owner's to strike. A shift's files are headed by
   the venue's profile as it is at the close: a GSTIN on a ticket opened
   under GST and invoiced after the venue moved to VAT is under "Buyer
   VAT No.", and after a move to no tax under "Buyer registration", a
@@ -440,7 +446,9 @@
     the import's preview does not show a row's packing; Change prices
     does not change one; the demo menu has none, ADR-632, 8; the
     close-of-day summary sent to mez Cloud does not carry it; the
-    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN; a guest's note (since Task 27,
+    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN (since Task 36, ADR-633 to ADR-641; **left**, the till
+    remembering a buyer, 36f, the owner's to strike, and the accountant's
+    eight questions, ADR-633, 12); a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

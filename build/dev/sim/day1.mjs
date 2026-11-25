@@ -7,19 +7,32 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow, csvRows } from "./lib.mjs";
+import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow, csvRows, gstin } from "./lib.mjs";
 import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, setPacking, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
 // receiptFor is the receipt an invoice printed, as the stand-in receipt
 // printer kept it, once it has: null if none came in a few seconds.
 async function receiptFor(invoiceNo) {
+  return paperWith((text) => text.includes(invoiceNo));
+}
+
+// billFor is the bill an order printed before its payment: it has no
+// number of its own, and names its order by the day's number ("#0057").
+async function billFor(orderNumber) {
+  const name = `#${String(orderNumber).padStart(4, "0")}`;
+  return paperWith((text) => text.includes("NOT A TAX INVOICE") && text.split("\n").some((l) => l.trim() === name));
+}
+
+// paperWith is the newest paper the stand-in receipt printer kept that
+// is the one asked for: null if none came in a few seconds.
+async function paperWith(is) {
   const dir = path.join(ROOT, "prints", "receipt");
   for (let i = 0; i < 40; i++) {
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".txt")).sort().reverse() : [];
     for (const f of files) {
       const text = fs.readFileSync(path.join(dir, f), "utf8");
-      if (text.includes(invoiceNo)) return text;
+      if (is(text)) return text;
     }
     await sleep(200);
   }
@@ -46,6 +59,7 @@ export async function monday() {
   { const ed = (await priya.get("/api/v1/menu/editor")).json; const b = ed.stations.find((x) => x.code === "bar"); state.barSkipFromUI = b.skip_preparing; if (!b.skip_preparing) await priya.put(`/api/v1/menu/stations/${b.id}`, { code: "bar", name: "Bar", skip_preparing: true, ready_when_done: false }); }
   let shiftId;
   let packedInvoice = ""; // S23's, for the day's files
+  let buyerInvoice = "", buyerCredit = ""; // S24's, for the day's files
   const everyone = [meera, arjun, priya, kabir, lakshmi, dev, anna];
   async function signInAgain() { for (const a of everyone) await a.signIn(); }
 
@@ -813,7 +827,7 @@ export async function monday() {
     await kds.makeAll(); await bar.makeAll({ start: false });
   });
 
-  // The day's last sales, so no order or invoice number before them moves.
+  // Late among the day's sales, so no order or invoice number before them moves; S24 comes after, for the same reason.
   await scenario("S23 counter: a chai given 10 of packing, two to take away at 70, card", async () => {
     await advance(60);
     const chai = item("Masala Chai");
@@ -844,6 +858,69 @@ export async function monday() {
     eq(M(after.totals.total), 6300, "PACKING", "P1", "with its packing taken off, a chai to take away is 63.00");
     after = await till.pay(after, "card", 6300);
     audit(after, "S23 after paid");
+  });
+
+  await scenario("S24 counter: a bill to a registered buyer, on its paper; one chai credited", async () => {
+    await advance(60);
+    // A buyer registered in Maharashtra, at a venue in Karnataka (ADR-633): the tax is the venue's whoever it is.
+    const number = gstin("27AAACB1234C1Z"), ours = gstin("29ABCDE1234F1Z");
+    const acme = { name: "Acme Foods, Pune", registration: number, address: ["14 MG Road", "Pune 411001"] };
+    let o = await till.open();
+    ({ order: o } = await till.add(o, "Masala Chai", 2));
+    audit(o, "S24");
+    const before = M(o.totals.total);
+    eq(o.buyer_registration_label, "GSTIN", "BUYER", "P1", "the order says what a buyer's number is called here");
+    const buyer = `/api/v1/orders/${o.id}/buyer`;
+    let r = await meera.post(buyer, { name: acme.name, registration: number.slice(0, -1) + (number.endsWith("X") ? "Y" : "X") });
+    expectStatus(r, 422, "buyer_registration_invalid", "BUYER", "P1", "a buyer's GSTIN one character off");
+    eq(r.json?.error?.field, "registration", "BUYER", "P2", "the refusal names the box it is about");
+    r = await meera.post(buyer, { name: "Saffron Lane Hospitality LLP", registration: ours });
+    expectStatus(r, 422, "buyer_is_seller", "BUYER", "P1", "the venue's own GSTIN as a buyer's");
+    r = await meera.post(`${buyer}/remove`); expectStatus(r, 409, "no_buyer", "BUYER", "P2", "taking a buyer off a bill to nobody");
+    // As a cashier keys it: spaces round the name, the number in small letters and groups.
+    r = await meera.post(buyer, { name: `  ${acme.name} `, registration: ` ${number.slice(0, 2)} ${number.slice(2, 7).toLowerCase()} ${number.slice(7)} `, address: [acme.address.join("\n"), ""] });
+    if (expectStatus(r, 200, null, "BUYER", "P0", "naming a registered buyer on an open bill")) {
+      o = r.json.order;
+      eq(JSON.stringify(o.buyer), JSON.stringify(acme), "BUYER", "P1", "the buyer is kept clean: the name trimmed, the number whole and in capitals, the address a line to a line");
+      eq(M(o.totals.total), before, "BUYER", "P0", "naming a buyer moves no money");
+      assert((o.tax?.components ?? []).every((c) => !/IGST/i.test(c.name)), "BUYER", "P0", "a buyer in another State is charged CGST and SGST at the venue, never IGST");
+      audit(o, "S24 named");
+    }
+    // The bill before payment says who it is to, while it can still be put right.
+    r = await meera.post(`/api/v1/orders/${o.id}/bill`); expectStatus(r, 200, null, "BUYER", "P1", "the bill before payment");
+    const onPaper = (paper, what) => {
+      const text = (paper ?? "").split("\n").map((l) => l.trim().replace(/\s+/g, " ")).join("\n");
+      assert(text.includes(`Billed to ${acme.name}`), "BUYER", "P1", `${what} says who it is billed to`);
+      assert(text.includes(`\nGSTIN ${number}\n`), "BUYER", "P1", `${what} has the buyer's GSTIN whole on a line of its own`);
+      assert(acme.address.every((l) => text.includes(`\n${l}\n`)), "BUYER", "P2", `${what} has the buyer's address, a line to a line`);
+      assert(text.includes(ours), "BUYER", "P1", `${what} still has the venue's own GSTIN`);
+      return text;
+    };
+    const bill = await billFor(o.number);
+    assert(bill !== null, "BUYER", "P1", "the bill before payment came out of the receipt printer");
+    onPaper(bill, "the bill before payment");
+    o = await till.pay(o, "card", before);
+    audit(o, "S24 paid");
+    eq(o.status, "closed", "COUNTER-CLOSE", "P0", "closed");
+    buyerInvoice = o.invoices[0].invoice_no;
+    eq(JSON.stringify(o.invoices[0].buyer), JSON.stringify(acme), "BUYER", "P0", "the invoice names the buyer the bill named");
+    onPaper(await receiptFor(buyerInvoice), "the receipt");
+    // The invoice says who it was issued to: nobody else goes on it, and nobody comes off. A counter sale
+    // is closed by its payment, and that is the refusal; a table's bill, paid and still open, is refused
+    // as invoiced (the server's own tests hold that).
+    r = await meera.post(buyer, { name: "Someone Else" }); expectStatus(r, 409, "order_closed", "BUYER", "P0", "a buyer named after the bill is paid");
+    r = await meera.post(`${buyer}/remove`); expectStatus(r, 409, "order_closed", "BUYER", "P0", "a buyer taken off after the bill is paid");
+    // One chai was cold: the credit note is to who its invoice was to.
+    const cn = await till.creditNote(o, "arjun", { lines: [{ line_id: o.lines[0].id, qty: 1 }] }, ["card"], "one was cold");
+    if (cn.failed) finding("BUYER", "P0", `a credit note on a bill to a buyer: ${cn.failed.status} ${JSON.stringify(cn.failed.json)}`);
+    else {
+      const note1 = cn.order.credits.at(-1);
+      buyerCredit = note1.credit_no;
+      eq(JSON.stringify(note1.buyer), JSON.stringify(acme), "BUYER", "P0", "the credit note names who its invoice named");
+      onPaper(await receiptFor(buyerCredit), "the credit note");
+      audit(cn.order, "S24 credited");
+    }
+    note(`S24: invoice ${buyerInvoice}, credit note ${buyerCredit}, to ${acme.name} ${number}`);
   });
 
   await scenario("a session is twelve hours long", async () => {
@@ -941,7 +1018,25 @@ export async function monday() {
         assert(packed.length === 1 && packed[0][head.indexOf("Number")] === packedInvoice && packed[0][at] === "20.00", "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
       }
       if (f.kind === "tally") assert(!/acking/.test(file.text), "PACKING", "P1", "the Tally file books packing with its dish, under no ledger of its own");
+      // S24's buyer is in the register and the day's sales, on its invoice's rows and its credit note's and on
+      // no other document's, under the venue's word for the number, last (ADR-640). The Tally file names no party.
+      if ((f.kind === "sales" || f.kind === "tax_register") && buyerInvoice && buyerCredit) {
+        const rows = csvRows(file.text), head = rows[0];
+        const no = head.indexOf(f.kind === "sales" ? "Number" : "Invoice No."), who = head.indexOf(f.kind === "sales" ? "Buyer" : "Buyer name"), reg = head.indexOf("Buyer GSTIN");
+        assert(no >= 0 && who >= 0 && reg >= 0 && Math.min(who, reg) === head.length - 2, "BUYER-FILES", "P1", `the ${f.kind} file's last two columns are the buyer's (${head.slice(-3).join(", ")})`);
+        const named = rows.slice(1).filter((r) => r[who] !== "" || r[reg] !== "");
+        const ofS24 = rows.slice(1).filter((r) => r[no] === buyerInvoice || r[no] === buyerCredit);
+        note(`${f.kind}: ${named.length} rows name a buyer, ${ofS24.length} are S24's`);
+        assert(ofS24.some((r) => r[no] === buyerInvoice) && ofS24.some((r) => r[no] === buyerCredit), "BUYER-FILES", "P1", `the ${f.kind} file has S24's invoice and its credit note`);
+        assert(named.length === ofS24.length && ofS24.every((r) => r[who] === "Acme Foods, Pune" && r[reg] === gstin("27AAACB1234C1Z")), "BUYER-FILES", "P0", `the ${f.kind} file names the buyer on every row of S24's invoice and credit note, and on no other`);
+        assert(rows.every((r) => r.length === head.length), "BUYER-FILES", "P1", `every row of the ${f.kind} file is as long as its heading`);
+      }
+      if (f.kind === "tally") assert(!/Acme|27AAACB/.test(file.text), "BUYER-FILES", "P1", "the Tally file names no buyer");
     }
+    // Each file was there to be read: a kind gone missing would otherwise pass every check on it.
+    const kinds = (ex.json.files || []).map((f) => f.kind);
+    assert(["tax_register", "tally", "sales"].every((k) => kinds.includes(k)), "EXPORTS", "P1", `the shift has its three files (${kinds.join(", ")})`);
+    assert(buyerInvoice !== "" && buyerCredit !== "", "BUYER-FILES", "P1", "S24 left an invoice and a credit note for the files to be held to");
     const zr = (await arjun.get("/api/v1/z-reports/1")).json;
     eq(zr?.report?.packing?.count, 1, "PACKING", "P1", "the Z-report says one bill had packing");
     eq(M(zr?.report?.packing?.amount), 2000, "PACKING", "P1", "and 20.00 of it in the gross");

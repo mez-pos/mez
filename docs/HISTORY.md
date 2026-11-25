@@ -8,6 +8,22 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36e1 - A buyer on a bill: the files**, done 2026-11-25
+(ADR-640), the first of 36e's two parts. **A closed shift's files say
+who each invoice and credit note was to**, from the document's own event
+(`export.document.Buyer`). The tax register, where it is kept by invoice,
+ends "Buyer GSTIN", "Buyer name" on every row of the document; the day's
+sales ends "Packing", "Buyer", "Buyer GSTIN". The number's column is
+headed by the tax package's word for the venue's profile
+(`export.Input.TaxProfile`, the code, from the shift service): "Buyer
+VAT No." under VAT, none under no tax unless a document in the shift
+carries a number, when it is "Buyer registration". A US register, kept
+by authority, gains nothing. The Tally file names no party. A typed
+name is text to a spreadsheet. The simulation reads the sales file by
+heading now (`csvRows` in `build/dev/sim/lib.mjs`); `make sim` is as
+known. **Files of shifts closed before are not rewritten.** Two tests
+fail now and then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36d2 - A buyer on a bill: the waiter's bill**, done
 2026-11-25 (ADR-639), which finishes 36d. **Every screen that settles a
 bill can name its buyer.** The pay screen's row is its own component,

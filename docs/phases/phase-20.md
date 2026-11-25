@@ -1603,7 +1603,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         by touch events. **Not typed on a tablet's own keyboard.**
         **36d is done: every screen that settles a bill can name its
         buyer.**
-  - [ ] **36e - The files, the simulation and the words.** ADR-633, 9
+  - [x] **36e - The files, the simulation and the words.** ADR-633, 9
     and 10: the register's two columns last, by the profile's label, on
     an invoice's rows and its credit note's; the sales file's "Buyer"
     and "Buyer GSTIN" after Packing; the Tally file as it is. `make
@@ -1611,7 +1611,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     reads the paper and both files. The tax card's words on
     e-invoicing, `deploy.md`, and the audit's line out of `KNOWN.md`.
     Split in two (2026-11-25): the files, then the simulation and the
-    words.
+    words. Done 2026-11-25 (ADR-640, ADR-641).
     - [x] **36e1 - The files.** The buyer on each document the export
       reads, the register's two columns and the sales file's two.
         Done 2026-11-25 (ADR-640): `export.Input.TaxProfile` (the
@@ -1628,7 +1628,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         never a formula. The Tally file names no party, tested. The
         simulation's check of the sales file reads by heading now
         (`csvRows` in `lib.mjs`); `make sim` is as known.
-    - [ ] **36e2 - The simulation and the words.** `make sim`: a Monday
+    - [x] **36e2 - The simulation and the words.** `make sim`: a Monday
       scenario, **last among the sales** (it moves Tuesday's first
       invoice number in `days.mjs`), that names a registered buyer on a
       bill through the API, pays it, credits part of it, and reads the
@@ -1640,6 +1640,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `e2e-audit-2026-11-16.md` reads "no buyer's GSTIN" among other
       things: mark that part done there, and take it out of `KNOWN.md`
       if a line there says it.
+        Done 2026-11-25 (ADR-641): Monday's S24, a counter sale named
+        to a registered buyer through the API after a number one
+        character off and the venue's own are refused; the bill before
+        payment, the receipt and the credit note read from the
+        stand-in printer, each with "Billed to", the GSTIN whole on its
+        line and the address; after the payment the bill is closed and
+        takes no buyer; at the close the register and the sales file
+        name the buyer on that invoice's rows and its credit note's and
+        on no other, and the Tally file names nobody. Monday issues 53
+        invoices now, so Tuesday's first is 54. The tax card says,
+        under GST alone, that mez issues no e-invoices
+        (`einvoice-words.ts`), and `deploy.md` says it. EB-16's line
+        on the buyer's GSTIN is marked done in the audit. **36e is
+        done.**
   - [ ] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
     to strike). A `buyers` table by GSTIN, written as an invoice to a
     registered buyer is issued; the sheet offers those whose GSTIN or

@@ -195,7 +195,16 @@ classes save at once.
     certificate.", and a box under it, **Keep it: my GST certificate prints
     this GSTIN**, keeps it; an edit unticks it. The GSTIN the venue holds
     is never judged again, so a number kept once does not stop the card
-    saving its prices.
+    saving its prices. Between the GSTIN and the place of supply, small,
+    under GST alone (Phase 20 Task 36e2, ADR-641; `einvoice-words.ts`):
+    "**mez does not issue e-invoices.** If your business is under
+    e-invoicing (its turnover has passed the limit the Government sets, 5
+    crore rupees in any year since 2017-18, as of November 2026), do not
+    put a buyer's GSTIN on a mez bill: an invoice to a registered buyer
+    then needs an Invoice Reference Number from the GST portal, and
+    without one it is not a tax invoice. A bill with a buyer's name
+    alone, or to nobody, is as it always was. Your accountant knows
+    whether this is you." Words, no switch.
   - The GST composition scheme (SET-7, ADR-401): "No GST is added to a
     price. Every bill is a bill of supply: it shows the GSTIN and says
     "Composition taxable person, not eligible to collect tax on

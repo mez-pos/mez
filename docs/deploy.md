@@ -146,6 +146,20 @@ others in the back office, Settings, Tax and numbering), and a pairing code
 that lasts ten minutes. Running it again on the same database is refused: one data directory
 is one venue.
 
+**mez does not issue e-invoices.** A bill may name its buyer and the
+buyer's GSTIN (**Bill to**, on the till and the waiter's tablet), which
+makes it an invoice to a registered buyer, listed with that GSTIN in the
+shift's tax register. A business under e-invoicing (its turnover has
+passed the limit the Government sets: 5 crore rupees in any year since
+2017-18, as of November 2026) must issue such an invoice with an Invoice
+Reference Number from the GST portal, got over the internet at the moment
+of issue. mez gets none, and works with no internet, so **a business under
+e-invoicing must not put a buyer's GSTIN on a mez bill**: without the
+number it is not a tax invoice. A bill with a buyer's name alone, or to
+nobody, is not affected. There is no switch for this: mez cannot know a
+business's turnover. The back office says the same under Settings, Tax
+profile. Ask your accountant whether it applies to you.
+
 `mez pair` makes another pairing code at the machine, any time after setup,
 with `-device-kind` (`terminal`, `kitchen` or `back_office`), `-device-name`
 (default Counter, Kitchen or Back office, by kind) and `-data-dir` as above. In Docker:
