@@ -1328,6 +1328,36 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
 - [ ] **Task 35 - Service charge and packing charge.** ADR first: taxed how,
   shown where, in the Z-report and the files as what. The accountant's
   word before the build.
+  Split in three (2026-11-25): the ADR and its questions; the packing
+  charge at the accountant's word; a tip line on the bill if the owner
+  wants one. In India there is no service charge to build: one may not be
+  added by default (ADR-625, 1).
+  - [x] **35a - The ADR.** ADR-625, with the accountant's questions.
+      Done 2026-11-25 (ADR-625): no service charge under India's
+      profiles, under any name, the tip being the voluntary payment the
+      CCPA's guidelines of 4 July 2022 and the Delhi High Court (28 March
+      2025; the appeals admitted 19 November 2026, no interim relief)
+      allow; a packing charge by the dish, per unit, on takeaway and
+      delivery only, carried on `line.added` as the menu had it, a line
+      of its own on every document after the discounts, taxed as its
+      dish; six questions for the accountant (ADR-625, 7). Nothing built.
+  - [ ] **35b - The packing charge, at the accountant's word.** ADR-625,
+    2 to 6, with 7's answers: the dish's field (the form, the import and
+    the export), `packing` on `line.added`, the projection's figure and
+    its tax lines, the bill, receipt, invoice, e-bill, till foot and the
+    guest's cart to collect (the bundle under 60 KB), a credit by units
+    taking its packing back, the Z-report's line, the sales file's column
+    put last, the register's rows and the Tally ledger as answered.
+    Domain tests: takeaway, seated, voided, comped, discounted,
+    inclusive, composition, a credit by units and by amount, a stream
+    from before. `make sim` rings a takeaway with packing and reads it
+    off the paper and the files. Walked at the venue's sizes. Likely more
+    than one session: split it when it is picked up.
+  - [ ] **35c - A tip line on the bill before payment, if the owner
+    wants it.** ADR-625, 8: a blank "Tip (voluntary): ______" under the
+    total on the bill handed over before payment, off by default, named
+    "Tip" or "Staff contribution (voluntary)", never a figure filled in.
+    The owner's word first.
 - [ ] **Task 36 - A buyer's name and GSTIN on a bill.**
 - [ ] **Task 37 - Joining two occupied tables; changing covers.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**

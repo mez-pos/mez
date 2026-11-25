@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 34 - The cash handed over and the change on the
+receipt**, 2026-11-25 (ADR-624). `payment.tendered` carries `received`,
+the notes handed over, cash only and at least the amount and the tip;
+the change is worked out from them, never stored, and moves no total.
+The till and the waiter's bill send what was keyed; the API answers each
+tender with `received` and `change`; the receipt prints "Cash received"
+and "Change" under a payment that gave change, and the slip on the paid
+screen the same. Exact cash, card, UPI and every payment from before
+print as they did. The notes are left out of a payment's idempotency
+fingerprint, so a retry with the notes keyed again is never a second
+payment. `make sim`'s S2 pays ₹85 with a ₹100 note and reads ₹15 change
+off the paper (CASH-RECEIVED). TILL-54, aborted reads on the till, found
+on the walk and not this task's, is in `KNOWN.md`.
+
 **Phase 20 Task 33 - Egg**, 2026-11-25 (ADR-623), the first of "What a
 cafe asks for next". Egg is a fourth diet mark, `egg` (migration 00079
 widens the CHECK by swapping the column; no dish's mark changes): the

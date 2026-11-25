@@ -39,6 +39,15 @@ refused with `ErrTipNeedsApproval` unless a manager holding `tip.approve`
 let it through (ADR-261). The service enforces it, since the projection does
 not know the venue's rules; the approver is `authorised_by` on the event.
 
+### No service charge in India
+
+Under India's profiles mez adds nothing to a bill for service, under that
+name or another, and has no setting that would (ADR-625, 1): the CCPA's
+guidelines of 4 July 2022 bar a service charge added by default, and the
+Delhi High Court upheld them on 28 March 2025. The voluntary payment is the
+tip, above. A packing charge on takeaway is a charge for goods, not
+service: proposed by the dish, it waits on the accountant (Task 35b).
+
 ### The split-payment invariant
 
 The sum of all tenders must equal the order total exactly. When a three-way

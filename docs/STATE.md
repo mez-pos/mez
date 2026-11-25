@@ -63,36 +63,44 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 34 - The cash handed over and the change on the
-receipt**, 2026-11-25 (ADR-624). `payment.tendered` carries `received`,
-the notes handed over, cash only and at least the amount and the tip;
-the change is worked out from them, never stored, and moves no total.
-The till and the waiter's bill send what was keyed; the API answers each
-tender with `received` and `change`; the receipt prints "Cash received"
-and "Change" under a payment that gave change, and the slip on the paid
-screen the same. Exact cash, card, UPI and every payment from before
-print as they did. `make sim`'s S2 pays ₹85 with a ₹100 note and reads
-₹15 change off the paper (CASH-RECEIVED). TILL-54, aborted reads on the
-till, found on the walk and not this task's, is in `KNOWN.md`. Before
-it, **Task 33**, egg (ADR-623), now in `HISTORY.md`.
+**Phase 20 Task 35a - The ADR for service charge and packing
+charge**, 2026-11-25 (ADR-625). Nothing built. **No service charge in
+India, under any name**: the CCPA's guidelines of 4 July 2022 bar one
+added by default, the Delhi High Court upheld them on 28 March 2025, and
+the Division Bench admitted the appeals on 19 November 2026 with no
+interim relief; the voluntary payment the judgment allows is the tip,
+which mez has (ADR-625, 1, accepted, and in `02-domain.md`'s Money).
+Proposed: **a packing charge by the dish**, per unit, on takeaway and
+delivery only, carried on `line.added` as the menu had it, its own line
+on every document after the discounts, taxed as its dish, its own line
+on the Z-report and a column last in the sales file; six questions for
+the accountant (ADR-625, 7). Task 35 is split: 35b, the build, waits on
+the answers; 35c, a blank tip line on the bill before payment, on the
+owner's word. Before it, **Task 34**, the cash handed over (ADR-624),
+now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 35 - Service charge and packing charge.** Its ADR
-first: taxed how, shown where, in the Z-report and the files as what;
-**the accountant's word before the build**, so the ADR's questions go
-to the owner to forward. Tasks 33 to 40 are "What a cafe asks for
-next" (33 and 34 done); the second round's audit fixes are Tasks 42 to
+**Phase 20 Task 36 - A buyer's name and GSTIN on a bill.** Its ADR
+first (the section is "each an ADR, then the build"): what a tax
+invoice to a registered buyer must carry, where the till takes it, and
+the register's B2B rows. Tasks 33 to 40 are "What a cafe asks for next"
+(33, 34 and 35a done); the second round's audit fixes are Tasks 42 to
 47.
-**Two tasks
+**Three tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
-(recommended) or leaves it with the venue; and Task 7b (ADR-551, 4),
+(recommended) or leaves it with the venue; Task 7b (ADR-551, 4),
 whether an invoice's "Taxable value" may carry an exempt line's value
 (recommended: the taxed value only, the exempt value on a line of its
-own). Until then the till refunds a bill rounded down by amount, what
-each payment has left, and the invoice prints as it does. A fix
+own); and Task 35b (ADR-625, 7), six questions on the packing charge:
+taxed as its dish (recommended) or apart, its rows in the register and
+its Tally ledger, lawful as charged, discounts on it, and the tip as
+mez books it. **The owner's word** on Task 35c (ADR-625, 8), the blank
+tip line. Until then the till refunds a bill rounded down by amount, what
+each payment has left, the invoice prints as it does, and a venue rings
+packing as a dish. A fix
 is proved the way the fault was found:
 `make sim` and its known list (the task that clears a finding takes its
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").
