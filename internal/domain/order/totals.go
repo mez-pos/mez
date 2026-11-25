@@ -53,6 +53,12 @@ func (p *projector) lineFigures() error {
 				unit, err = unit.Add(m.Price)
 			}
 		}
+		l.PackingCharged = p.zero()
+		if err == nil && p.packs() && l.Packing.Minor > 0 {
+			if unit, err = unit.Add(l.Packing); err == nil {
+				l.PackingCharged, err = l.Packing.Times(l.Qty)
+			}
+		}
 		if err != nil {
 			return fmt.Errorf("pricing line %d: %w", l.ID, err)
 		}
@@ -100,17 +106,24 @@ func (p *projector) lineFigures() error {
 	return nil
 }
 
+// packs reports whether the order's food leaves the venue, so a line's
+// packing is in its price (ADR-627): takeaway and delivery, never dine-in.
+func (p *projector) packs() bool {
+	return p.s.Service != ServiceDineIn
+}
+
 // orderFigures sums the lines, applies order discounts, and settles the
 // balance against the tenders and refunds.
 func (p *projector) orderFigures() (Totals, error) {
 	var sum summer
 	t := Totals{}
 	z := p.zero()
-	t.Gross, t.LineDiscounts, t.Voided, t.Comped = z, z, z, z
+	t.Gross, t.LineDiscounts, t.Voided, t.Comped, t.Packing = z, z, z, z, z
 	for _, l := range p.s.Lines {
 		switch l.Status {
 		case LineStatusActive:
 			t.Gross = sum.add(t.Gross, l.Gross)
+			t.Packing = sum.add(t.Packing, l.PackingCharged)
 			t.LineDiscounts = sum.add(t.LineDiscounts, l.Discount)
 		case LineStatusVoided:
 			t.Voided = sum.add(t.Voided, l.Gross)

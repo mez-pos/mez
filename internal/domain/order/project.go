@@ -280,6 +280,13 @@ func (p *projector) addLine(e Event, pl LineAdded) error {
 	if err := checkNotBelowZero(e.Seq, pl.UnitPrice, pl.Modifiers); err != nil {
 		return err
 	}
+	packing := p.zero()
+	if !pl.Packing.IsZero() {
+		if err := p.checkPrice("packing", pl.Packing); err != nil {
+			return err
+		}
+		packing = pl.Packing
+	}
 	p.s.Lines = append(p.s.Lines, Line{
 		ID:          e.Seq,
 		ItemID:      pl.ItemID,
@@ -292,6 +299,7 @@ func (p *projector) addLine(e Event, pl LineAdded) error {
 		TaxRate:     pl.TaxRate,
 		HSN:         pl.HSN,
 		TaxExempt:   pl.TaxExempt,
+		Packing:     packing,
 		Status:      LineStatusActive,
 		CourseFired: slices.Contains(p.s.FiredCourses, pl.Course),
 	})

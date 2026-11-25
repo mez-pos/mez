@@ -63,8 +63,19 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 35a - The ADR for service charge and packing
-charge**, 2026-11-25 (ADR-625). Nothing built. **No service charge in
+**Phase 20 Task 35b1 - Packing in the projection, as a takeaway
+price**, 2026-11-25 (ADR-627). The owner chose the takeaway price
+(ADR-626, 2): no line under the dishes. `line.added` carries `packing`,
+the dish's packing for one; while the order is takeaway or delivery it
+is in the line's price, so discounts, tax (the dish's own rate), a
+void's worth and a credit read one price; `Totals.Packing` is a memo
+inside the gross. Seating a takeaway takes it off, refused once invoiced
+where it would change the bill. Projection 15, no marker migration.
+**Nothing writes `packing` yet, so no bill has it**: 35b2 does. Before
+it, the same day:
+
+**Task 35a - The ADR for service charge and packing
+charge** (ADR-625). Nothing built. **No service charge in
 India, under any name**: the CCPA's guidelines of 4 July 2022 bar one
 added by default, the Delhi High Court upheld them on 28 March 2025, and
 the Division Bench admitted the appeals on 19 November 2026 with no
@@ -86,26 +97,29 @@ now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 36 - A buyer's name and GSTIN on a bill.** Its ADR
-first (the section is "each an ADR, then the build"): what a tax
-invoice to a registered buyer must carry, where the till takes it, and
-the register's B2B rows. Tasks 33 to 40 are "What a cafe asks for next"
-(33, 34 and 35a done); the second round's audit fixes are Tasks 42 to
+**Phase 20 Task 35b2 - The dish's packing, and the ring.** A migration
+for the dish's packing (**a migration, not a setting: it is the marker
+an older mez is refused by**, ADR-627, 7), the back office's form, the
+import and the export, the ring writing `packing`, the invoice's
+`prices` and the receipt's rate; then 35b3 (the till), 35b4 (the
+guest), 35b5 (the Z-report, the files, `make sim`). After them Task 36,
+a buyer's name and GSTIN on a bill, its ADR first. Tasks 33 to 40 are
+"What a cafe asks for next" (33, 34, 35a and 35b1 done); the second round's audit fixes are Tasks 42 to
 47.
-**Three tasks
+**Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
 rounded in cash books its round-off back on the credit note
 (recommended) or leaves it with the venue; Task 7b (ADR-551, 4),
 whether an invoice's "Taxable value" may carry an exempt line's value
 (recommended: the taxed value only, the exempt value on a line of its
-own); and Task 35b (ADR-625, 7), six questions on the packing charge:
-taxed as its dish (recommended) or apart, its rows in the register and
-its Tally ledger, lawful as charged, discounts on it, and the tip as
-mez books it. **The owner's word** on Task 35c (ADR-625, 8), the blank
+own); and, **to confirm after the build, the owner having chosen to
+build on the statute** (ADR-626, 5): that packing is taxed as its dish,
+that a takeaway price is one they would defend, and the tip as mez
+books it, with BO-58's ledger. **The owner's word** on Task 35c (ADR-625, 8), the blank
 tip line. Until then the till refunds a bill rounded down by amount, what
-each payment has left, the invoice prints as it does, and a venue rings
-packing as a dish. A fix
+each payment has left, the invoice prints as it does, and, until 35b
+is whole, a venue rings packing as a dish. A fix
 is proved the way the fault was found:
 `make sim` and its known list (the task that clears a finding takes its
 line out), a lab for a screen (`build/dev/sim/README.md`, "Hand walks").

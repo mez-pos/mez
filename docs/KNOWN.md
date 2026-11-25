@@ -381,8 +381,9 @@
     cash handed over and change on the receipt (since Task 34,
     ADR-624); a service charge (**never in India**, ADR-625, 1: none may
     be added by default; the tip is the voluntary one) and a packing
-    charge (ADR-625, its build Task 35b waiting on the accountant: a
-    venue rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
+    charge (a takeaway price, ADR-627: the projection prices it since
+    Task 35b1, and **nothing writes it yet**, 35b2 to 35b5; a venue
+    rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

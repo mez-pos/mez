@@ -192,6 +192,12 @@ type LineAdded struct {
 	TaxRate   tax.Rate `json:"tax_rate"`             // GST and VAT; US sales tax takes the venue's jurisdiction
 	HSN       string   `json:"hsn,omitempty"`        // GST: the item's HSN or SAC code
 	TaxExempt bool     `json:"tax_exempt,omitempty"` // no tax, whatever the rate
+
+	// Packing is what the dish's packing costs, for one, as the menu had it
+	// when the line was added (ADR-627): carried whatever the service, and
+	// in the price only while the order is takeaway or delivery. None on a
+	// dish with none, and on every line from before.
+	Packing money.Amount `json:"packing,omitzero"`
 }
 
 // LineQtyChanged changes a line's quantity. From is recorded so the timeline

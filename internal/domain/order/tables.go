@@ -78,6 +78,14 @@ func (p *projector) changeTable(pl OrderTableChanged) error {
 	if p.s.Service == ServiceDelivery {
 		return ErrServiceNoTable
 	}
+	// Eating in takes the packing out of the price, which an invoice has
+	// already said: refused as any change to an invoiced bill is (ADR-627).
+	// A bill with no packing in it is seated as ever.
+	if p.invoiced && p.packs() && slices.ContainsFunc(p.s.Lines, func(l Line) bool {
+		return l.Status == LineStatusActive && l.Packing.Minor > 0
+	}) {
+		return fmt.Errorf("%w: seating it would take the packing out of its prices", ErrOrderInvoiced)
+	}
 	p.s.Service = ServiceDineIn
 	p.s.TableID = pl.To
 	return nil

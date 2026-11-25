@@ -20759,3 +20759,30 @@ Cost:
 - Under 2 a guest's bill no longer says what was packing; the menu's two prices do.
 - A takeaway price shows a dish at two prices on the till and the guest's phone: more to draw than a line under the bill.
 - Until BO-58 is built, a venue's bank and its Tally file differ by its card and UPI tips.
+
+## ADR-627 - Packing is a takeaway price: the owner's choice, and the projection that prices it
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b1. The owner chose ADR-626, 2 on 2026-11-25: packing folded into a takeaway price, not a line under the dishes, built on the statute (ADR-626, 1) with the accountant to confirm after. Supersedes ADR-625, 4 (the line of its own) and its 5's tax line of its own; ADR-625, 2 and 3 stand. Task 35b is split in five; this is its first, the projection.
+
+Decided:
+  1. **`line.added` carries `packing`**, what the dish's packing costs for one, as the menu had it when the line was added: a money amount, left out when there is none (`omitzero`), so a line with none, and every stored line, is the bytes it was. Carried whatever the service. Refused below zero or in another currency, 422 in the projection's words.
+  2. **Food that leaves is priced with it.** While the order's service is takeaway or delivery, a line's price for one is its unit price, its choices and its packing: `Line.Gross` has it, and so do the discounts, the tax, the dues, a void's and a comp's worth and a credit by units, all of which read the line's own figures. Dine-in never has it. `Line.UnitPrice` stays the menu's price, `Line.Packing` the packing for one, and `Line.PackingCharged` what of it is in the gross (quantity times packing, nothing on dine-in).
+  3. **`Totals.Packing` is a memo**: how much of the bill's gross is packing, its active lines' as priced, before discounts. It is inside the gross and is added to nothing. It is what the Z-report's "Of which packing" will sum (35b5). The API answers it in the order's totals, absent when none.
+  4. **Its tax is its dish's.** The tax engine is given each line's value with the packing in it, at the line's rate and code: no tax line of its own. 5% on top of two cold coffees at 120 with 10 packing each is 13.00 on 260.00; priced inclusive, the 260.00 holds its tax.
+  5. **A discount takes its share of the whole price**, a takeaway price being a price. ADR-625, 7 (e) is closed by that.
+  6. **A takeaway that sits down eats at the menu's price**: seating makes it dine-in (ADR-146) and its packing leaves its prices. **Once invoiced, that seating is refused** (`ErrOrderInvoiced`, as any change to an invoiced bill): the invoice has said the prices. Only where it would change the bill: an invoiced takeaway with no packing in it is seated as before, so no stored stream is refused. Nothing else changes an order's service.
+  7. **The projection's version moves to 15**, for the new fields. No marker migration: this build writes no packed line, since nothing gives a dish a packing until its column, and that migration (35b2) is what an older mez is refused by (`decided`, ADR-552, 2). 35b2 must add it as a migration, not a setting.
+  8. **The split of 35b:** 35b1, this; 35b2, the dish's field (migration, the back office's form, the import and the export), the ring writing `packing`, the API's price check, the invoice's `prices` and the receipt's rate; 35b3, the till and the waiter showing the price to take away; 35b4, the guest's phone to collect, under 60 KB; 35b5, the Z-report's "Of which packing", the sales file's last column, `make sim` ringing one, and the walk.
+
+Seen: the tests (`packing_test.go`): the price by each service, an order from before service was written; a line with none as ever; seating taking it off, and the line still knowing it; the seating of an invoiced takeaway refused with packing, taken with none, taken where the packed line was voided, refused after a reopen; a third rung, a void, a comp, two dishes with one packed, a choice on top; a void worth its takeaway price; a line and an order discount; 5% on top, 5% inside and 18%, with no tax line of its own; the two refusals and their words; a stored line read back with none and written with no key; a credit of one of two giving its packing and tax back, and its refund settling; a change after the seating priced eating in; a credit by amount; a packed order resumed from a snapshot at every event the order projected whole, and the seating still refused on one resumed after its invoice. The order package's other tests unchanged. `make check`. A review of the change read every reader of a line's price: the credit plan, the split by item, the guest's bill and the audit read the line's own figures, nothing but a seating changes an order's service, and the refusal reaches the till as 409 `order_invoiced`. It found two readers for the parts to come: the receipt's rate (35b2), and the till's `sameLine`, which joins a ring to a line of the same dish, price and choices and would join one rung after the dish's packing changed (35b2 answers a line's packing, 35b3 matches on it).
+
+Rejected:
+- **The unit price in the state made the takeaway price**: every reader would be right by accident, and `line.modified`'s floor (a choice may not take a line below zero) would count the packing as price to give away.
+- **A tax line of its own for packing** (ADR-625, 5): with no line on the bill there is nothing for it to book apart; the line's `PackingCharged` and the bill's memo keep the figure for a report.
+- **Freezing the service at the invoice** in place of refusing the seating: a second notion of service, where one refusal does.
+- **A marker migration now**: it would refuse an older mez over a field no order can yet carry.
+
+Cost:
+- A guest who pays for a takeaway and then sits cannot be seated on that order: a new ticket, as for anything after an invoice.
+- Until 35b2 nothing writes `packing`: the rule is built and tested, and no bill has it.
+- A reader that prices a line from its unit price and choices alone is wrong for a packed takeaway line: the receipt's rate prints none where its figures do not multiply out (35b2 gives it the packing).

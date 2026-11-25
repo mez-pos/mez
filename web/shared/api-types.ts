@@ -653,6 +653,7 @@ export interface LineAdded {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  packing?: Money;
 }
 
 export interface LineModifier {
@@ -1671,6 +1672,7 @@ export interface AddLine {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  packing?: Money;
 }
 
 export interface ChangeQtyRequest {
@@ -1860,6 +1862,7 @@ export interface TotalsResponse {
   tips: Money;
   voided: Money;
   comped: Money;
+  packing?: Money;
 }
 
 export interface TaxResponse {

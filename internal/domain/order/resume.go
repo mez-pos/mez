@@ -33,7 +33,13 @@ import (
 // folds as it did; the bump is for an older build on the same database,
 // which reads a remake as a plain recall and would store a snapshot with a
 // dish still done that this build would trust.
-const ProjectionVersion = 14
+//
+// 15: Line.Packing and PackingCharged, Totals.Packing: a line's packing is
+// in its price on a takeaway or a delivery (Phase 20 Task 35b1, ADR-627).
+// Every line before has none and folds to the same money; the bump is for
+// the new fields, and for an older build on the same database, which would
+// price a packed line without its packing and store that.
+const ProjectionVersion = 15
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same

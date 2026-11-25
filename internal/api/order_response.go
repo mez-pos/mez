@@ -171,6 +171,9 @@ type totalsResponse struct {
 	Tips     money.Amount `json:"tips"`
 	Voided   money.Amount `json:"voided"`
 	Comped   money.Amount `json:"comped"`
+	// Packing is how much of Gross is packing on a takeaway or delivery
+	// (ADR-627): a memo, inside the prices already. Absent when none.
+	Packing money.Amount `json:"packing,omitzero"`
 }
 
 // taxResponse is the rate-wise summary a receipt prints. It is absent for an

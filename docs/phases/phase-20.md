@@ -1346,22 +1346,44 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       shape most open to a consumer complaint, so **a takeaway price is
       proposed in its place, the owner's to choose** (ADR-626, 2); the
       tip stands; the files carry no tips (BO-58).
-  - [ ] **35b - The packing charge, at the accountant's word.** **First
-    the owner's choice** (ADR-626, 2): packing folded into a takeaway
-    price (recommended; then no line under the dishes, "Of which packing"
-    on the Z-report, booked with its dish) or a line of its own (as
-    below, shown on the menu before ordering). ADR-625,
-    2 to 6, with 7's answers: the dish's field (the form, the import and
-    the export), `packing` on `line.added`, the projection's figure and
-    its tax lines, the bill, receipt, invoice, e-bill, till foot and the
-    guest's cart to collect (the bundle under 60 KB), a credit by units
-    taking its packing back, the Z-report's line, the sales file's column
-    put last, the register's rows and the Tally ledger as answered.
-    Domain tests: takeaway, seated, voided, comped, discounted,
-    inclusive, composition, a credit by units and by amount, a stream
-    from before. `make sim` rings a takeaway with packing and reads it
-    off the paper and the files. Walked at the venue's sizes. Likely more
-    than one session: split it when it is picked up.
+  - [ ] **35b - Packing, as a takeaway price.** The owner chose it on
+    2026-11-25 (ADR-626, 2; ADR-627): the dish's packing folded into the
+    price to take away, no line under the dishes, built on the statute
+    with the accountant to confirm after. Split in five (ADR-627, 8):
+    - [x] **35b1 - The projection.** `packing` on `line.added`, in a
+      line's price while the order is takeaway or delivery.
+        Done 2026-11-25 (ADR-627): `Line.Packing` and `PackingCharged`,
+        `Totals.Packing` a memo inside the gross; discounts, tax (the
+        dish's own), a void's worth and a credit by units read the one
+        price; seating a takeaway takes it off, refused once invoiced
+        where it would change the bill; projection 15, no marker (nothing
+        writes it yet). Nothing reaches a bill until 35b2.
+    - [ ] **35b2 - The dish's packing, and the ring.** A migration for
+      the dish's packing (**a migration, not a setting: it is the marker
+      an older mez is refused by**, ADR-627, 7), sqlc, the menu's item,
+      the back office's form ("Packing, to take away", saying what it
+      does and to leave it empty for a dish sold at its printed MRP), the
+      import and the export; the ring writes `packing` on every line; the
+      API's check of the price a till sent; the invoice's and the bill's
+      `prices` carry a line's packing and the receipt's rate has it (it
+      prints no rate today where the figures do not multiply out); the
+      order's lines answer their packing, for 35b3. Service and API
+      tests, a refused seating as 409 `order_invoiced`; the paper at
+      three widths.
+    - [ ] **35b3 - The till and the waiter show the price to take
+      away.** A takeaway or delivery order's tiles, search, item sheet
+      and lines show the takeaway price; seating one shows the menu's
+      again; the slip on the paid screen. `sameLine` tells lines of one
+      dish apart by their packing, so a ring after the menu's packing
+      changed is a line of its own. Walked at the venue's sizes.
+    - [ ] **35b4 - The guest's phone, to collect.** The menu and the cart
+      of an order to collect show the price to take away, never a table's
+      menu; the e-bill. The bundle under 60 KB (57.9 today).
+    - [ ] **35b5 - The Z-report and the files.** "Of which packing" on
+      the Z-report (`zreport.SumsVersion` moves), the sales file's column
+      put last, the Tally file as it is (with its dish); `make sim` rings
+      a takeaway with packing and reads the paper and the files; the demo
+      menu has one; `KNOWN.md`'s entry.
   - [ ] **35c - A tip line on the bill before payment, if the owner
     wants it.** ADR-625, 8: a blank "Tip (voluntary): ______" under the
     total on the bill handed over before payment, off by default, named

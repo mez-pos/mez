@@ -45,8 +45,18 @@ Under India's profiles mez adds nothing to a bill for service, under that
 name or another, and has no setting that would (ADR-625, 1): the CCPA's
 guidelines of 4 July 2022 bar a service charge added by default, and the
 Delhi High Court upheld them on 28 March 2025. The voluntary payment is the
-tip, above. A packing charge on takeaway is a charge for goods, not
-service: proposed by the dish, it waits on the accountant (Task 35b).
+tip, above.
+
+### Packing is a takeaway price
+
+A dish may carry what its packing costs, for one, and a line keeps it as
+the menu had it (ADR-627). While the order is takeaway or delivery the
+line is priced with it, as one price: discounts, tax (the dish's own rate
+and code, CGST Act s.15(2)(c)), a void's worth and a credit all read it.
+Dine-in never has it, and no line is added under the dishes for it.
+`Totals.Packing` says how much of the gross it is, a memo added to
+nothing. Seating a takeaway takes it out of the prices, so that seating
+is refused once the bill is invoiced.
 
 ### The split-payment invariant
 
@@ -73,7 +83,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | Type | Payload |
 |---|---|
 | `order.opened` | channel, service (dine_in, takeaway, delivery), table, covers, opened_by, taxes: how the venue was taxed as it opened, which the order is projected under for good (ADR-374); number and trading_day: its daily number (ADR-431) |
-| `line.added` | item_id, qty, unit_price, modifiers[] (each modifier_id, name, price, and kind for a removal or an allergy, ADR-445), course, station |
+| `line.added` | item_id, qty, unit_price, modifiers[] (each modifier_id, name, price, and kind for a removal or an allergy, ADR-445), course, station; packing: the dish's packing for one as the menu had it, in the line's price only while the order is takeaway or delivery (ADR-627); none on a dish with none or a line from before |
 | `line.qty_changed` | line_id, from, to: only before the line reaches the kitchen |
 | `line.modified` | line_id, from[], to[]: modifiers, only before the line reaches the kitchen |
 | `line.voided` | line_id, reason_code, authorised_by, station (the line's, when it had been sent; ADR-392) |

@@ -78,9 +78,10 @@ type State struct {
 	// against.
 	BillsPrinted int64
 
-	// Invoiced is true once an invoice has been issued for the current
-	// settlement, and false again after a reopen. It is what refuses a
-	// second invoice.issued, and what Resume needs to carry a projection on.
+	// Invoiced is true once an invoice has been issued, and stays true
+	// through a reopen, which corrects payments and never what was sold. It
+	// is what refuses a second invoice.issued and any change to the bill,
+	// and what Resume needs to carry a projection on.
 	Invoiced bool
 
 	// Taxes is how the order is taxed, as its order.opened recorded
@@ -136,6 +137,12 @@ type Line struct {
 	TaxRate   tax.Rate
 	HSN       string
 	TaxExempt bool
+	// Packing is the dish's packing for one, as the line was added, whatever
+	// the service (ADR-627). PackingCharged is what of it is in Gross: Qty
+	// times Packing while the order is takeaway or delivery, nothing while
+	// it is dine-in. UnitPrice never has it.
+	Packing        money.Amount
+	PackingCharged money.Amount
 
 	Status       LineStatus
 	ReasonCode   string // why it was voided or comped
@@ -147,8 +154,9 @@ type Line struct {
 	Done   bool
 	DoneAt time.Time
 
-	// Gross is Qty × (UnitPrice + every modifier's Price), whatever the
-	// line's status, so a void or comp can report what it was worth.
+	// Gross is Qty × (UnitPrice + every modifier's Price, and Packing on
+	// food that leaves), whatever the line's status, so a void or comp can
+	// report what it was worth.
 	Gross money.Amount
 	// Discount is the sum of the line's own discounts. Zero unless active.
 	Discount money.Amount
@@ -295,6 +303,8 @@ type Invoice struct {
 //	               the guest
 //	Tips           tips on tenders that are not voided, never in Paid
 //	Voided, Comped the Gross of voided and comped lines, for reporting
+//	Packing        the packing inside Gross: the active lines' packing as
+//	               priced, before any discount. A memo, added to nothing
 type Totals struct {
 	Gross          money.Amount
 	LineDiscounts  money.Amount
@@ -319,4 +329,8 @@ type Totals struct {
 	Tips     money.Amount
 	Voided   money.Amount
 	Comped   money.Amount
+	// Packing is how much of Gross is packing (ADR-627): what a takeaway or
+	// delivery order's active lines carry, as priced, before discounts. It
+	// is inside Gross already and is added to nothing.
+	Packing money.Amount
 }
