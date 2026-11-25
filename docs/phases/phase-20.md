@@ -1705,6 +1705,77 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         on the tablet by touch. **Not typed on a tablet's own
         keyboard.**
 - [ ] **Task 37 - Joining two occupied tables; changing covers.**
+  Split in seven (2026-11-25, ADR-644): the ADR; the guests; then the
+  join in the domain, the server, the kitchen, the screens, and the
+  simulation with the words. Each part reads ADR-644 first: it is the
+  specification, and its numbers are named below. **The owner may strike
+  three things before 37c** (ADR-644, "The owner's to strike": a discount,
+  a payment or a buyer refuses a join and is not carried; no way back; no
+  manager asked): ask at the start of 37c if nothing was said.
+  - [x] **37a - The ADR.** What joining two parties means, where guests
+    are changed, what each touches, and this split.
+      Done 2026-11-25 (ADR-644): one bill, by carrying one order's
+      dishes, tickets, tables, guests and notes onto the other's in one
+      transaction, the order they came from ending with no bill; guests
+      by `order.covers_changed`, until the invoice. Nothing built.
+  - [ ] **37b - The guests** (ADR-644, 1 to 4). `order.covers_changed`
+    `{from, to}` in `internal/domain/order` with its table of tests (a
+    stale `from`, nothing and below, the same count, on hold, invoiced,
+    closed, part paid); a marker migration and `ProjectionVersion`
+    (ADR-552, with its line in the `decided` table); `POST
+    /api/v1/orders/{id}/covers` under `order.edit`, its refusals' codes
+    and the till's words for them; the event in `eventTypes` and the
+    timeline's words; `make generate`. Then the sheet, "Guests at Table
+    T4", from **Guests** under More actions on the floor's panel and in
+    the waiter's table head; logic and tests beside `floor-logic.ts`.
+    The Z-report's comment on its guests reworded, and a test that a
+    count changed before the invoice is the one it reports.
+    `02-domain.md` (the event, and "Service type", which says there is no
+    such event), `terminal-floor.md`, `waiter-table.md`. Walked in a lab
+    at 1366 and 1024 and on the tablet by touch. If the server and the
+    two screens are more than a session, split there: the server first.
+  - [ ] **37c - The join in the domain** (ADR-644, 6 to 10, 12).
+    `order.joined_into`, `order.took_in`, `line.carried`,
+    `ticket.carried`; the moved line (no void, no sale, no stock); the
+    order that goes closed by its own event and refusing a reopen; what
+    each order checks of its own story (9 and 10, less what only the
+    server can see: the other order's taxes and buyer, an online payment
+    on its way). Table-driven, adversarial: totals of the joined bill
+    against the two apart to the paisa under inclusive and exclusive
+    tax, a comped dish carried and counted once, a voided dish left
+    behind, a ticket in each state, a carried line that names no
+    `order.took_in`, every refusal. `zreport` and `stock` tests that a
+    joined order is no bill, no sale and no stock, and the joined bill is
+    each once. `02-domain.md`.
+  - [ ] **37d - The join in the server** (ADR-644, 7, 9, 13, 15). One
+    transaction over two orders in `internal/db` (both streams or
+    neither, a seq conflict on either retried whole), with the
+    `order_tables` and `station_tickets` indexes right for both; the
+    command, building the bill's events from the order that goes; the
+    refusals only the server sees; `POST /api/v1/orders/{id}/join`, its
+    codes, `order_joined` on an event sent to the order that went; the
+    guest's sessions and an open paid notice moved in the transaction;
+    the day's list ("Joined to #0142"); the stream telling both orders'
+    screens and the stations. Tests against a temp file database, no
+    mocks, a failure injected between the two appends leaving nothing.
+  - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
+    board under the bill's number with its times and its dishes made
+    kept, CHANGED while still to go; the MOVED slip; nothing printed or
+    fired twice; Done today and the day's ticket figures counting it
+    once. `terminal-kitchen.md` if a word changes.
+  - [ ] **37f - The screens** (ADR-644, 14). Join on the floor and in
+    the waiter's sheet takes a table with one order: the question, the
+    refusals' words, a till or tablet holding the order that went
+    brought to the bill; the timeline's words for the four events; the
+    bills list. `terminal-floor.md`, `waiter-table.md`. Walked in a lab
+    with two tills and a kitchen board, at 1366 and 1024 and on the
+    tablet by touch.
+  - [ ] **37g - The simulation and the words.** A join in `make sim`
+    (two tables with food in the kitchen, joined, a void after, paid
+    once: the invoice, the Z-report's bills and guests, the stock and the
+    files checked), with a refused one; `dbcheck.mjs` holding a joined
+    order to no invoice and its lines to the bill; the audit's line
+    marked done; `deploy.md` or the venue's guide where Join is told.
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
   paired and from nowhere when it is not; `deploy.md` says where to look.

@@ -63,37 +63,37 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 36f2 - The till remembers a buyer: the sheet offers
-them**, done 2026-11-25 (ADR-643), which finishes 36f and **Task 36, a
-buyer's name and GSTIN on a bill** (ADR-633 to ADR-643). "Bill to" asks
-`GET /api/v1/buyers?q=` as a name or a number is typed (two characters
-on, a quarter second after the typing pauses) and lists who it is given
-under that box, "Invoiced before": a tap fills the three boxes, puts the
-cursor on the sheet's button and names nobody until it is pressed. Every
-answer is held to what the box says now, and a tap that took away
-something typed offers to put it back. Whoever keeps the venue's
-settings may **Forget** a row, asked in the row first. Offline or
-refused there is no list and no word of it. `register/buyer-offers.ts`,
-`use-buyers.ts`; the sheet's four callers are unchanged. Walked in a lab
-at 1366 and 1024 and on the tablet by touch events. **Not typed on a
-tablet's own keyboard** (`KNOWN.md`). Two tests fail now and then,
-neither this task's (`KNOWN.md`).
+**Phase 20 Task 37a - Joining two occupied tables and changing covers:
+the ADR**, done 2026-11-25 (ADR-644), the first of Task 37's seven
+parts. **Nothing is built.** Decided: two parties become **one bill**
+by carrying one order's dishes, kitchen tickets, tables, guests and
+notes onto the other's, in one transaction over both orders
+(`order.joined_into` on the order that goes, which ends with no bill;
+`order.took_in`, `line.carried` and `ticket.carried` on the bill that
+stays); an order with anything paid, a discount, a buyer of its own,
+on hold or invoiced is refused in words that say what to do; the
+kitchen is told as a move tells it; no way back but a split at
+payment. Guests are changed by `order.covers_changed` `{from, to}`
+until the invoice, from the floor's More actions and the waiter's
+table head. What the code already gives a join (the Z-report counts
+at the invoice, stock at the close, `appendOnce` takes a transaction)
+is in the ADR's Context. Docs only: `DECISIONS.md`, the phase file.
 
 ## Next task
 
-**Phase 20 Task 37 - Joining two occupied tables; changing covers**
-(the phase file has one line for it; `e2e-audit-2026-11-16.md` has the
-finding it clears: find it there first). Today Join takes only free
-tables to a party (`waiter-table.md`, Move and Join; `floor` in
-`02-domain.md`), and the number of guests is set at seating and never
-changed. **An ADR first**: what joining two parties that each have an
-order means (one bill or two; whose order the lines go to; what an
-order that is part paid, invoiced or on hold allows; the kitchen's
-tickets already sent), and where covers are changed and what they
-touch (the Z-report's covers, a split by guests). It is very likely
-more than one session: write the ADR, split the build in the phase
-file, and stop there if the session is spent. Read `02-domain.md`,
-`03-conventions.md`, `waiter-table.md` and `terminal-floor.md`.
+**Phase 20 Task 37b - The guests** (ADR-644, 1 to 4; the phase file
+has the list). `order.covers_changed` in the domain with its tests, a
+marker migration and `ProjectionVersion` (ADR-552), `POST
+/api/v1/orders/{id}/covers`, then the "Guests at Table T4" sheet from
+the floor's More actions and the waiter's table head. Read ADR-644
+first, then `02-domain.md`, `03-conventions.md`, `tokens.md`,
+`terminal-floor.md` and `waiter-table.md`. If the server and the two
+screens are more than a session, split there, the server first.
+**Before 37c, the owner may strike three things** (ADR-644, "The
+owner's to strike"): that a discount, a payment or a buyer on the
+order that goes refuses the join and is not carried; that a join has
+no way back; that no manager is asked. Built as written unless struck:
+ask at the start of 37c if nothing was said.
 **For the accountant, from Task 36, to confirm**: ADR-633, 12's eight
 questions, (a) the address left empty, (c) a buyer asked for after the
 invoice and (f) whether the business is under e-invoicing first; and
@@ -444,4 +444,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b next)

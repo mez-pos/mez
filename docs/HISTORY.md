@@ -8,6 +8,22 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36f2 - The till remembers a buyer: the sheet offers
+them**, done 2026-11-25 (ADR-643), which finishes 36f and **Task 36, a
+buyer's name and GSTIN on a bill** (ADR-633 to ADR-643). "Bill to" asks
+`GET /api/v1/buyers?q=` as a name or a number is typed (two characters
+on, a quarter second after the typing pauses) and lists who it is given
+under that box, "Invoiced before": a tap fills the three boxes, puts the
+cursor on the sheet's button and names nobody until it is pressed. Every
+answer is held to what the box says now, and a tap that took away
+something typed offers to put it back. Whoever keeps the venue's
+settings may **Forget** a row, asked in the row first. Offline or
+refused there is no list and no word of it. `register/buyer-offers.ts`,
+`use-buyers.ts`; the sheet's four callers are unchanged. Walked in a lab
+at 1366 and 1024 and on the tablet by touch events. **Not typed on a
+tablet's own keyboard** (`KNOWN.md`). Two tests fail now and then,
+neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36f1 - The till remembers a buyer: the table and the
 server**, done 2026-11-25 (ADR-642), the first of 36f's two parts, built
 on the owner's word. Migration 00082, `buyers`: one row to a
