@@ -114,7 +114,7 @@ func (s *Server) listGuestRequests(w http.ResponseWriter, r *http.Request) {
 	}
 	out := guestRequestsResponse{Requests: make([]guestRequestResponse, len(waiting))}
 	for i, req := range waiting {
-		round, err := toGuestRoundResponse(req.Round)
+		round, err := toGuestRoundResponse(req.Round, false)
 		if err != nil {
 			s.writeOrderError(w, r, err)
 			return

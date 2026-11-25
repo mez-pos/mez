@@ -63,8 +63,16 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 35b3 - The till shows the price to take away**,
-2026-11-25 (ADR-630). A tile and the item sheet show what one will be
+**Phase 20 Task 35b4 - An order to collect is shown at the price to
+take away**, 2026-11-25 (ADR-631), by the server alone: the menu to
+collect answers each dish with its packing in its price, and a round to
+collect adds up the same, so the phone's code and its 57.9 KB are
+untouched; a table's menu and round are the menu's prices. **Not walked
+on a phone**: a lab has no payment gateway, and orders to collect need
+one. Before it, the same day:
+
+**Task 35b3 - The till shows the price to take away**
+(ADR-630). A tile and the item sheet show what one will be
 rung at on the order in front, the dish's price with its packing on a
 takeaway or a delivery, by the order's service or what the next will
 open as; a ring after the menu's packing changed is a line of its own
@@ -125,15 +133,15 @@ now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 35b4 - The guest's phone, to collect.** The menu and
-the cart of an order to collect show the price to take away, never a
-table's menu; the e-bill. The guest is asked the right sum already
-(`order.Adding`); the cart's subtotal and line totals are the dishes
-alone (`menu.LineValue`, `priceRound`). The bundle is 57.9 KB of 60.
-Then 35b5 (the Z-report's "Of which packing", the sales file's column,
-`make sim` ringing one, the demo menu). After them Task 36,
+**Phase 20 Task 35b5 - Packing on the Z-report and in the files.**
+"Of which packing" on the Z-report (`zreport.SumsVersion` moves, the
+stored days with it), the sales file's Packing column put last, the
+Tally file as it is (packing is booked with its dish); `make sim` rings
+a takeaway with packing and reads the paper and the files; the demo
+menu has a dish with one; `KNOWN.md`'s entry. It is the last of 35b:
+after it a venue may set a packing. After them Task 36,
 a buyer's name and GSTIN on a bill, its ADR first. Tasks 33 to 40 are
-"What a cafe asks for next" (33, 34, 35a and 35b1 to 35b3 done); the second round's audit fixes are Tasks 42 to
+"What a cafe asks for next" (33, 34, 35a and 35b1 to 35b4 done); the second round's audit fixes are Tasks 42 to
 47.
 **Two tasks
 wait on the owner's accountant**: Task 2b

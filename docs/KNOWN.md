@@ -392,9 +392,12 @@
     Task 35b1, the ring writes a dish's since 35b2a, ADR-628, and the
     owner sets it in the dish's form and the menu's sheet since 35b2b,
     ADR-629, and the till shows the price to take away since 35b3,
-    ADR-630, **but the guest's phone and the reports do not**, 35b4 and
-    35b5: the guest's cart to collect shows the dishes alone, the
-    Z-report no packing; the order's history lists a takeaway's line at
+    ADR-630, and an order to collect is shown at it since 35b4,
+    ADR-631 (**not walked on a phone**: a lab has no payment gateway; a
+    choice that takes off more than the dish and less than the dish with
+    its packing is offered by the sheet to collect and refused by the
+    server), **but the reports do not say it**, 35b5: the Z-report and
+    the sales file name no packing; the order's history lists a takeaway's line at
     the dish's unit price, the rail and the bill at the charge; the
     till's sheet for a line being changed was not walked with packing; the import's preview does not show a row's
     packing; Change prices does not change one; a venue sets none and

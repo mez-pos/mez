@@ -20855,3 +20855,25 @@ Rejected:
 Cost:
 - The order's history lists a line as it was added, at the dish's unit price: "2 x Masala Chai 60.00" on a takeaway that charged 70.00 each. The rail and the bill say the charge.
 - A screen open across the upgrade shows the menu's price on a takeaway's tiles until it is loaded again (`deploy.md`, Upgrading); its lines and totals are the server's and right.
+
+## ADR-631 - An order to collect is shown at the price to take away, by the server alone
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b4. Builds ADR-627 (the takeaway price) and ADR-628, 7 (a guest's order to collect was asked the right sum already, its cart the dishes alone).
+
+Decided:
+  1. **The menu of an order to collect answers each dish at its price to take away**, its packing in its `price`, as one figure (`GET /order/api/p/{code}/menu`). A table's menu (`/order/api/t/{code}/menu`) answers the menu's own prices. Neither names a packing: a guest is shown a price, which is what ADR-626, 2 chose a takeaway price for.
+  2. **The phone changes by nothing.** It shows and adds up the prices it is given, so its menu, its dish sheet and its cart are right with no new code, and the bundle stays where it was, 57.9 KB of 60. A phone that knew of packing would spend bytes to add two figures the server can add.
+  3. **A round to collect adds up at the same prices**: its subtotal as it is placed and stored, and each line's total as it is answered, placed, read again or answered again by its key (`menu.LineValueAway`: the dish, its choices and its packing, times how many). A table's round adds up at the menu's prices, as before. What a guest is asked to pay, and the cart's quote, were the projection's figures already (`order.Adding`, `RiseOf`), a ticket with no table opening as a takeaway: now the cart, the quote and the charge are one sum.
+  4. **The e-bill and the table's bill need nothing**: they answer each line's amount as the order has it.
+
+Seen: the tests: a dish at 180.00 with 10.00 packing answering 190.00 on the menu to collect and 180.00 on a table's, neither body naming a packing; two with oat at 40.00 quoted 460.00 of dishes and to pay; the round's subtotal, its line's total and its due 460.00 as placed, read again and placed again with its key; the charge started for 460.00; the same cart at a table 440.00 on the round, its line and its quote; `LineValueAway` with a packing and with none. `make check`. **Not walked on a phone**: a venue takes orders to collect only with a payment gateway, a lab has none (the gateway's stand-in is the tests'), and the phone's code is unchanged; what it would show is each figure the tests read.
+
+Rejected:
+- **`packing` on the guest's menu, added on the phone where the order is to collect**: bytes in a bundle with 2.1 KB left, and a second place that must agree with the server on when packing counts.
+- **One menu for both, at the menu's price, with the packing added in the cart** ("Packing 20.00" under the dishes): the line under the dishes that ADR-626, 2 chose against, on the screen where a guest is most likely to object to it.
+- **Storing a round's packing apart from its subtotal**: nothing reads it; the order it becomes carries each line's.
+
+Cost:
+- A choice that takes money off is held to the dish and its choices on the server (ADR-546) and to the price to take away on the phone's sheet, which is the dish with its packing: a choice worth more than the dish and less than the dish with its packing is offered by the sheet to collect and refused by the server, in its words. No menu has one.
+- A phone with a menu to collect open across a change of a dish's packing shows the old price until it reads the menu again; its quote and what it is asked to pay are the server's and current, as with any price change.
+- Not seen on a phone (above).

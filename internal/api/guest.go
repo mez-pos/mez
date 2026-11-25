@@ -412,12 +412,17 @@ func (s *Server) guestMenu(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.writeGuestMenu(w, r, table.VenueID)
+	s.writeGuestMenu(w, r, table.VenueID, false)
 }
 
 // writeGuestMenu answers a venue's menu as a guest reads it, whichever code
 // led to the venue.
-func (s *Server) writeGuestMenu(w http.ResponseWriter, r *http.Request, venueID int64) {
+//
+// away is the menu of an order that leaves the venue, to collect: each dish
+// at its price to take away, its packing in it, as one price (ADR-631). The
+// phone shows and adds up what it is given, so it needs to know nothing of
+// packing, and a table's menu is the menu's own prices.
+func (s *Server) writeGuestMenu(w http.ResponseWriter, r *http.Request, venueID int64, away bool) {
 	m, err := s.menus.Menu(r.Context(), venueID)
 	if err != nil {
 		s.internalError(w, r, "reading the menu for a guest failed", err, "venue_id", venueID)
@@ -427,10 +432,10 @@ func (s *Server) writeGuestMenu(w http.ResponseWriter, r *http.Request, venueID 
 	// clock, so the same version can read differently an hour apart. The
 	// phone asks each time, and it is one small answer.
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, s.log, http.StatusOK, toGuestMenuResponse(m, s.now()))
+	writeJSON(w, s.log, http.StatusOK, toGuestMenuResponse(m, s.now(), away))
 }
 
-func toGuestMenuResponse(m menu.Menu, now time.Time) guestMenuResponse {
+func toGuestMenuResponse(m menu.Menu, now time.Time, away bool) guestMenuResponse {
 	whole := toMenuResponse(m)
 	out := guestMenuResponse{
 		Version: whole.Version, Currency: whole.Currency,
@@ -439,8 +444,12 @@ func toGuestMenuResponse(m menu.Menu, now time.Time) guestMenuResponse {
 		Items:          make([]guestItemResponse, len(whole.Items)),
 	}
 	for i, it := range whole.Items {
+		price := it.Price
+		if away && it.Packing.Minor > 0 && it.Packing.Currency == price.Currency {
+			price.Minor += it.Packing.Minor
+		}
 		out.Items[i] = guestItemResponse{
-			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: it.Price, ModifierGroups: it.ModifierGroups,
+			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: price, ModifierGroups: it.ModifierGroups,
 			SoldOut: it.SoldOutByStock || (it.SoldOutUntil != nil && now.Before(*it.SoldOutUntil)),
 			Photo:   it.Photo, Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,
 		}

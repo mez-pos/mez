@@ -186,7 +186,7 @@ func (s *Server) guestPlaceOrder(w http.ResponseWriter, r *http.Request) {
 		s.writeGuestOrderError(w, r, err)
 		return
 	}
-	resp, err := toGuestRoundResponse(round)
+	resp, err := toGuestRoundResponse(round, false)
 	if err != nil {
 		s.internalError(w, r, "encoding a guest's order failed", err, "round", round.PublicID)
 		return
@@ -199,7 +199,14 @@ func (s *Server) guestPlaceOrder(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, s.log, status, resp)
 }
 
-func toGuestRoundResponse(round svcorder.Round) (guestRoundResponse, error) {
+// toGuestRoundResponse renders a round. away is one that leaves the venue,
+// an order to collect: each line's total is at its price to take away, its
+// packing in it, as its subtotal was added up (ADR-631).
+func toGuestRoundResponse(round svcorder.Round, away bool) (guestRoundResponse, error) {
+	value := menu.LineValue
+	if away {
+		value = menu.LineValueAway
+	}
 	out := guestRoundResponse{
 		ID: round.PublicID, Status: round.Status, Note: round.Notes.Order, Subtotal: round.Subtotal, Progress: round.Progress, Bill: round.Bill, BillPaid: round.BillPaid,
 		PickupCode: round.PickupCode, Session: round.Session,
@@ -210,7 +217,7 @@ func toGuestRoundResponse(round svcorder.Round) (guestRoundResponse, error) {
 		out.Due = &due
 	}
 	for i, l := range round.Lines {
-		total, err := menu.LineValue(l)
+		total, err := value(l)
 		if err != nil {
 			return guestRoundResponse{}, err
 		}

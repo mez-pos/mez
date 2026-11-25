@@ -131,7 +131,7 @@ func TestTheMenuOnTheWireSaysWhatHasRunOut(t *testing.T) {
 		t.Errorf("the till's oat: %+v", oat)
 	}
 
-	guest := toGuestMenuResponse(whole, time.Now())
+	guest := toGuestMenuResponse(whole, time.Now(), false)
 	for _, it := range guest.Items {
 		if want := it.ID == dosaID || it.ID == vadaID; it.SoldOut != want {
 			t.Errorf("the guest's %s sold out %v, want %v", it.Name, it.SoldOut, want)

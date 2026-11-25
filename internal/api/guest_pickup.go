@@ -217,7 +217,7 @@ func (s *Server) guestPickupMenu(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.writeGuestMenu(w, r, venue.VenueID)
+	s.writeGuestMenu(w, r, venue.VenueID, true)
 }
 
 func (s *Server) guestPlacePickup(w http.ResponseWriter, r *http.Request) {
@@ -250,7 +250,7 @@ func (s *Server) guestPlacePickup(w http.ResponseWriter, r *http.Request) {
 		s.writeGuestOrderError(w, r, err)
 		return
 	}
-	resp, err := toGuestRoundResponse(round)
+	resp, err := toGuestRoundResponse(round, true)
 	if err != nil {
 		s.internalError(w, r, "encoding an order to collect failed", err, "round", round.PublicID)
 		return
@@ -284,7 +284,7 @@ func (s *Server) guestTrackPickup(w http.ResponseWriter, r *http.Request) {
 	// Its ticket is not said: a receipt is asked for by a table's code
 	// (ADR-240), and there is none to ask by.
 	round.Bill = ""
-	resp, err := toGuestRoundResponse(round)
+	resp, err := toGuestRoundResponse(round, true)
 	if err != nil {
 		s.internalError(w, r, "encoding an order to collect failed", err, "round", round.PublicID)
 		return

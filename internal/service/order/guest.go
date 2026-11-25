@@ -190,7 +190,7 @@ func (s *Service) PlaceRound(ctx context.Context, meta Meta, cmd PlaceRound) (Ro
 	if err != nil {
 		return Round{}, fmt.Errorf("reading the menu for a guest's round: %w", err)
 	}
-	draft, err := priceRound(m, v.Currency, cmd, s.clock.Now().UTC())
+	draft, err := priceRound(m, v.Currency, cmd, s.clock.Now().UTC(), false)
 	if err != nil {
 		return Round{}, err
 	}
@@ -227,8 +227,15 @@ func (s *Service) PlaceRound(ctx context.Context, meta Meta, cmd PlaceRound) (Ro
 }
 
 // priceRound rings every pick up from the menu and adds the round up, and
-// checks what the guest wrote on it.
-func priceRound(m menu.Menu, currency string, cmd PlaceRound, at time.Time) (roundDraft, error) {
+// checks what the guest wrote on it. away is a round that leaves the venue,
+// an order to collect: it adds up at each dish's price to take away, its
+// packing in it, as the ticket it becomes will (ADR-631). A table's round
+// adds up at the menu's prices.
+func priceRound(m menu.Menu, currency string, cmd PlaceRound, at time.Time, away bool) (roundDraft, error) {
+	value := menu.LineValue
+	if away {
+		value = menu.LineValueAway
+	}
 	draft := roundDraft{tableID: cmd.TableID, lines: make([]order.LineAdded, len(cmd.Picks))}
 	values := make([]money.Amount, len(cmd.Picks))
 	for i, p := range cmd.Picks {
@@ -236,7 +243,7 @@ func priceRound(m menu.Menu, currency string, cmd PlaceRound, at time.Time) (rou
 		if err != nil {
 			return roundDraft{}, err
 		}
-		if values[i], err = menu.LineValue(line); err != nil {
+		if values[i], err = value(line); err != nil {
 			return roundDraft{}, fmt.Errorf("pricing %s: %w", line.Name, err)
 		}
 		draft.lines[i] = line

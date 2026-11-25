@@ -34,7 +34,7 @@ func (s *Server) guestTrackOrder(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, "tracking a guest's order failed", err, "venue_id", table.VenueID)
 		return
 	}
-	resp, err := toGuestRoundResponse(round)
+	resp, err := toGuestRoundResponse(round, false)
 	if err != nil {
 		s.internalError(w, r, "encoding a guest's order failed", err, "round", round.PublicID)
 		return

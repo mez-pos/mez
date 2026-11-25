@@ -253,7 +253,7 @@ func TestGuestMenuSaysSoldOutByTheClock(t *testing.T) {
 		{ID: 4, Name: "Back this very second", Price: price, SoldOutUntil: at(0)},
 		{ID: 5, Name: "With what the card shows", Price: price, Photo: "abc.jpg", Description: "Slow and dark.", Diet: menu.Diet("veg"), GlutenFree: true, Popular: true},
 	}}
-	got := toGuestMenuResponse(m, now)
+	got := toGuestMenuResponse(m, now, false)
 
 	want := []bool{false, true, false, false, false}
 	for i, it := range got.Items {

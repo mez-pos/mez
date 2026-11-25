@@ -55,7 +55,8 @@ func (s *Service) QuoteRound(ctx context.Context, venueID, tableID int64, picks 
 		return order.Rise{}, fmt.Errorf("reading the menu to price a guest's cart: %w", err)
 	}
 	at := s.clock.Now().UTC()
-	draft, err := priceRound(m, v.Currency, PlaceRound{TableID: tableID, Picks: picks}, at)
+	// The quote's figures are the projection's, below: this only rings the picks.
+	draft, err := priceRound(m, v.Currency, PlaceRound{TableID: tableID, Picks: picks}, at, tableID == 0)
 	if err != nil {
 		return order.Rise{}, err
 	}

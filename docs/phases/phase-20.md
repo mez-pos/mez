@@ -1403,9 +1403,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         Dine-in and 70.00 with Takeaway on one tile, a ring after the
         packing changed a line of its own, Cold Brew Large 255.00 from
         its sheet. Not walked: the sheet for a line being changed.
-    - [ ] **35b4 - The guest's phone, to collect.** The menu and the cart
+    - [x] **35b4 - The guest's phone, to collect.** The menu and the cart
       of an order to collect show the price to take away, never a table's
       menu; the e-bill. The bundle under 60 KB (57.9 today).
+        Done 2026-11-25 (ADR-631), by the server alone: the menu to
+        collect answers each dish with its packing in its price, a
+        round to collect adds up the same (`LineValueAway`), and the
+        phone's code and its 57.9 KB are untouched; a table's menu and
+        round are the menu's prices. The quote and what is asked were
+        right already. **Not walked on a phone**: a lab has no payment
+        gateway, and a venue takes orders to collect only with one.
     - [ ] **35b5 - The Z-report and the files.** "Of which packing" on
       the Z-report (`zreport.SumsVersion` moves), the sales file's column
       put last, the Tally file as it is (with its dish); `make sim` rings

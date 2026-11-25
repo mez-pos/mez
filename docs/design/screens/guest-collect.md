@@ -56,6 +56,10 @@ Each screen is as its own spec draws it, with these differences.
   The menu, the order, its charge and how each stands are asked under the
   same `/order/api/p/{code}`, at the paths the table's routes have, but for
   the charge, which has no bill: `GET .../charge/{id}`.
+- **The prices are the prices to take away** (ADR-631): this menu answers
+  each dish with its packing in its price, and the round's subtotal and
+  lines add up the same, so the phone shows and adds what it is given and
+  knows nothing of packing. A table's menu is the menu's own prices.
 - **Which API a code is asked under** is said once, when the page opens
   (`enterCollect`), from the letter in the path. A page has one code for its
   life, and a pickup code is never the same string as a table's.

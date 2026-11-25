@@ -495,3 +495,75 @@ func TestTheTillsListSaysWhatIsToCollect(t *testing.T) {
 		t.Errorf("the list as sent: %s, %v", body, err)
 	}
 }
+
+// TestAnOrderToCollectIsAtThePriceToTakeAway: an order to collect leaves the
+// venue, so its menu, its cart and what it is asked to pay are at each dish's
+// price with its packing, as one price (ADR-627, ADR-631). A table's menu and
+// a table's round are at the menu's price, the same dish and the same phone.
+func TestAnOrderToCollectIsAtThePriceToTakeAway(t *testing.T) {
+	p := newPickupWorld(t, "https://cafe.example")
+	if _, err := p.db.Writer().ExecContext(context.Background(), `UPDATE items SET packing = 1000 WHERE id = ?`, p.white); err != nil {
+		t.Fatal(err)
+	}
+	priceOn := func(rec *httptest.ResponseRecorder) int64 {
+		t.Helper()
+		var m guestMenuResponse
+		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil || rec.Code != http.StatusOK || len(m.Items) != 1 {
+			t.Fatalf("the menu: %d %s", rec.Code, rec.Body)
+		}
+		if strings.Contains(rec.Body.String(), "packing") {
+			t.Errorf("a guest's menu names one price, and no packing: %s", rec.Body)
+		}
+		return m.Items[0].Price.Minor
+	}
+	if got := priceOn(p.get(p.base + "/menu")); got != 19000 {
+		t.Errorf("to collect, the flat white is %d, want 19000: 180.00 and 10.00 packing", got)
+	}
+	if got := priceOn(p.phoneSend(http.MethodGet, "/order/api/t/"+p.code+"/menu", "", nil)); got != 18000 {
+		t.Errorf("at a table, the flat white is %d, want 18000", got)
+	}
+
+	// 2 x (180.00 + 40.00 + 10.00).
+	json2 := map[string]string{"Content-Type": "application/json"}
+	rec := send(p.handler, http.MethodPost, p.base+"/quote", p.cart(2), json2)
+	var quote guestQuoteResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &quote); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("the quote: %d %s", rec.Code, rec.Body)
+	}
+	if quote.Dishes.Minor != 46000 || quote.Total.Minor != 46000 {
+		t.Errorf("quote = %+v, want 460.00 of dishes and to pay", quote)
+	}
+
+	placed := p.collect("c1", 2)
+	if placed.Code != http.StatusCreated {
+		t.Fatalf("placing: %d %s", placed.Code, placed.Body)
+	}
+	round := decodeRound(t, placed)
+	check := func(what string, got guestRoundResponse) {
+		t.Helper()
+		if got.Subtotal.Minor != 46000 || len(got.Lines) != 1 || got.Lines[0].Total.Minor != 46000 || got.Due == nil || got.Due.Minor != 46000 {
+			t.Errorf("%s: subtotal %+v, lines %+v, due %+v; want 460.00 each", what, got.Subtotal, got.Lines, got.Due)
+		}
+	}
+	check("as placed", round)
+	check("read again", decodeRound(t, p.get(p.base+"/orders/"+round.ID)))
+	check("placed again with its key", decodeRound(t, p.collect("c1", 2)))
+
+	started := p.post(p.base + "/orders/" + round.ID + "/charge")
+	if started.Code != http.StatusCreated || decodeCharge(t, started).Amount.Minor != 46000 {
+		t.Errorf("the charge: %d %s, want 460.00", started.Code, started.Body)
+	}
+
+	// The same dish at a table: the menu's price, on the round and its lines.
+	atTable := p.place("k1", 2)
+	if atTable.Code != http.StatusCreated {
+		t.Fatalf("at a table: %d %s", atTable.Code, atTable.Body)
+	}
+	if got := decodeRound(t, atTable); got.Subtotal.Minor != 44000 || got.Lines[0].Total.Minor != 44000 {
+		t.Errorf("at a table: subtotal %+v, line %+v; want 440.00", got.Subtotal, got.Lines[0].Total)
+	}
+	tableQuote := p.quote(p.cart(2))
+	if err := json.Unmarshal(tableQuote.Body.Bytes(), &quote); err != nil || tableQuote.Code != http.StatusOK || quote.Dishes.Minor != 44000 {
+		t.Errorf("a table's quote: %d %s, want 440.00 of dishes", tableQuote.Code, tableQuote.Body)
+	}
+}

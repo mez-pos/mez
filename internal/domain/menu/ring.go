@@ -172,6 +172,22 @@ func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 	return line, nil
 }
 
+// LineValueAway is LineValue for food that leaves the venue: the dish, its
+// choices and its packing, times how many, which is what a takeaway or a
+// delivery prices the line at (ADR-627). It is for a line not yet on an
+// order, to show a guest; an order's own figure is the projection's.
+func LineValueAway(l order.LineAdded) (money.Amount, error) {
+	value, err := LineValue(l)
+	if err != nil || l.Packing.Minor <= 0 {
+		return value, err
+	}
+	packing, err := l.Packing.Times(l.Qty)
+	if err != nil {
+		return money.Amount{}, err
+	}
+	return value.Add(packing)
+}
+
 // LineValue is what a line comes to before discounts and tax: the dish and
 // its choices, times how many.
 func LineValue(l order.LineAdded) (money.Amount, error) {

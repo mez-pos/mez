@@ -268,3 +268,28 @@ func TestRingCopiesTheDishsPacking(t *testing.T) {
 		t.Errorf("a dish with a packing of zero rings %+v, %v", zero.Packing, err)
 	}
 }
+
+// TestLineValueAway: food that leaves is valued with its packing, for each
+// one; a line with none is valued as LineValue values it (ADR-631).
+func TestLineValueAway(t *testing.T) {
+	m := cafe()
+	m.Items[0].Packing = inr(1000)
+	// Two flat whites at 180.00 with oat at 40.00, 10.00 each to pack.
+	packed, err := m.Ring(Pick{ItemID: 1, ModifierIDs: []int64{101}, Qty: 2}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := LineValue(packed); err != nil || v != inr(44000) {
+		t.Errorf("LineValue = %+v, %v, want 440.00", v, err)
+	}
+	if v, err := LineValueAway(packed); err != nil || v != inr(46000) {
+		t.Errorf("LineValueAway = %+v, %v, want 460.00", v, err)
+	}
+	plain, err := cafe().Ring(Pick{ItemID: 1, ModifierIDs: []int64{101}, Qty: 2}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := LineValueAway(plain); err != nil || v != inr(44000) {
+		t.Errorf("with no packing, LineValueAway = %+v, %v, want 440.00", v, err)
+	}
+}

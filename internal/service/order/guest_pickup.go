@@ -87,7 +87,7 @@ func (s *Service) PlacePickup(ctx context.Context, meta Meta, cmd PlacePickup) (
 		return Round{}, fmt.Errorf("reading the menu for an order to collect: %w", err)
 	}
 	at := s.clock.Now().UTC()
-	draft, err := priceRound(m, v.Currency, PlaceRound{Picks: cmd.Picks, LineNotes: cmd.LineNotes, Note: cmd.Note}, at)
+	draft, err := priceRound(m, v.Currency, PlaceRound{Picks: cmd.Picks, LineNotes: cmd.LineNotes, Note: cmd.Note}, at, true)
 	if err != nil {
 		return Round{}, err
 	}
