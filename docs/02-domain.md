@@ -110,6 +110,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `order.table_changed` | from, to: the ticket moves to another table; from is where the till saw it |
 | `order.tables_joined` | tables[]: one party spread over more tables, still one order and one bill |
 | `order.tables_parted` | tables[]: joined tables let go again |
+| `order.covers_changed` | from, to: the guests counted again after the order opened; from is the count the till saw, to from one to 9,999; not on hold, after a close or once invoiced, a reopen included (ADR-644) |
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
 | `ticket.recalled` | ticket_seq, station, remake: back in the kitchen as new; with remake (a recall from the pass, Phase 20 Task 25f3, ADR-597) its dishes are to make again, without it (a Ready undone, and every recall before remake) as they were |
 | `ticket.served` | ticket_seq, station, served: taken from the pass to the guest (collected), or back on the pass (served false, an event of its own); only from the pass, and back only to it; allowed after a close and on hold (ADR-452) |
@@ -311,10 +312,13 @@ the three. It is a field of `order.opened`, always written by the service.
 - Seating a takeaway (`order.table_changed` from 0) makes it dine-in, so the
   service never disagrees with the table. A delivery cannot be seated
   (`ErrServiceNoTable`).
-- Guests are `covers` on the same event. There is no event to change them
-  after the order opens. A table opened by accepting a guest's request
-  opens with the count staff give as they accept (EC-11, ADR-579); one
-  opened by a round paid first has none, nobody being there to ask.
+- Guests are `covers` on the same event. A table opened by accepting a
+  guest's request opens with the count staff give as they accept (EC-11,
+  ADR-579); one opened by a round paid first has none, nobody being there
+  to ask. `order.covers_changed` counts them again (ADR-644): a friend
+  who arrives, a count keyed wrong, a table opened with none. It moves no
+  money and tells the kitchen nothing. The Z-report reads the guests as
+  the bill is invoiced, so the count is fixed from then on.
 - One party at a table (EC-10, ADR-578): an order opens at a table only
   where no order is open, its own or one it is joined to (`table_taken`).
   `another_party` opens a second at a table with its own party, on purpose;

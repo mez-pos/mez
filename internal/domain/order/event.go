@@ -44,6 +44,8 @@ const (
 	TypeOrderTableChanged Type = "order.table_changed"
 	TypeTablesJoined      Type = "order.tables_joined"
 	TypeTablesParted      Type = "order.tables_parted"
+	// How many guests it has, counted again after it opened (ADR-644).
+	TypeOrderCoversChanged Type = "order.covers_changed"
 
 	// A ticket at its station (ADR-090).
 	TypeTicketBumped   Type = "ticket.bumped"
@@ -99,6 +101,8 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeOrderTableChanged: decodeAs[OrderTableChanged],
 	TypeTablesJoined:      decodeAs[TablesJoined],
 	TypeTablesParted:      decodeAs[TablesParted],
+
+	TypeOrderCoversChanged: decodeAs[CoversChanged],
 
 	TypeTicketBumped:    decodeAs[TicketBumped],
 	TypeTicketRecalled:  decodeAs[TicketRecalled],

@@ -245,6 +245,21 @@ describe("timelineEntries: where the party sits", () => {
     expect(joined).toMatchObject({ title: "Joined tables 8, 9 and 10" });
     expect(parted).toMatchObject({ title: "Let go table 9" });
   });
+
+  it("words the guests counted again, and a table counted for the first time (ADR-644)", () => {
+    const [, more, fewer, first] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "order.covers_changed", payload: { from: 2, to: 5 } },
+        { ...base, seq: 3, type: "order.covers_changed", payload: { from: 5, to: 1 } },
+        { ...base, seq: 4, type: "order.covers_changed", payload: { from: 0, to: 3 } },
+      ],
+      (id) => names[id],
+    );
+    expect(more).toMatchObject({ title: "Guests: 2 → 5", tone: "neutral", amount: null });
+    expect(fewer).toMatchObject({ title: "Guests: 5 → 1" });
+    expect(first).toMatchObject({ title: "Guests counted: 3" });
+  });
 });
 
 describe("timelineEntries: the pass", () => {

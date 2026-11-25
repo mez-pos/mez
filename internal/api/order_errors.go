@@ -67,6 +67,9 @@ const (
 	CodeNoTable        ErrorCode = "no_table"
 	// A delivery is not seated at a table (ADR-146).
 	CodeServiceNoTable ErrorCode = "service_no_table"
+	// The guests were counted on another screen since this one was drawn
+	// (ADR-644).
+	CodeCoversMismatch ErrorCode = "covers_mismatch"
 
 	// The kitchen display (ADR-090).
 	CodeTicketNotFound ErrorCode = "ticket_not_found"
@@ -132,6 +135,7 @@ var orderErrors = []struct {
 	{order.ErrTableNotJoined, http.StatusConflict, CodeTableNotJoined},
 	{order.ErrNoTable, http.StatusConflict, CodeNoTable},
 	{order.ErrServiceNoTable, http.StatusConflict, CodeServiceNoTable},
+	{order.ErrCoversMismatch, http.StatusConflict, CodeCoversMismatch},
 	{order.ErrLineNotFound, http.StatusConflict, CodeLineNotFound},
 	{order.ErrLineNotActive, http.StatusConflict, CodeLineNotActive},
 	{order.ErrPaymentNotFound, http.StatusConflict, CodePaymentNotFound},

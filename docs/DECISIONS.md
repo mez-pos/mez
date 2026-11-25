@@ -21328,3 +21328,31 @@ Cost:
 - The guests cannot be corrected once the bill is invoiced, and the order screen does not offer it.
 
 The build, in the phase file: 37b the guests (the event, the route, the two sheets); 37c the join in the domain; 37d the join in the server; 37e the kitchen; 37f the screens; 37g the simulation and the words.
+
+## ADR-645 - The guests counted again, on the server: `order.covers_changed`, its route, and a marker with the projection's version left alone
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 37b1, the first of 37b's two parts (the server, then the sheets). Builds ADR-644, 1, 2 and 4; narrows its 17.
+
+Decided:
+  1. **Built as ADR-644 says.** `order.covers_changed` `{from, to}` (`internal/domain/order/covers.go`): `from` must be the order's count (`ErrCoversMismatch`), `to` from one to 9,999 and not `from` (`ErrInvalidPayload`); refused on hold and after a close by the projection's own gates, and once invoiced, a reopen included, in its handler (`ErrOrderInvoiced`), since it is not a change to the bill and `changesBill` is not where it belongs. An invoiced order is told so before a stale count is: the bigger reason first. `POST /api/v1/orders/{id}/covers` under `order.edit`, a command whose body is its event's, idempotent under its key as the others are; `covers_mismatch`, 409, with the till's words, "The guests were counted on another screen. Look at the number again."
+  2. **A marker migration, and `ProjectionVersion` not moved** (00083; ADR-644, 17, said both would move with the first event). The version names the rules the fold goes by and the State's shape, so that a snapshot taken under other rules is thrown away; this event adds no field and changes no rule for the events before it, so every snapshot on disk is still right, and a bump would rebuild them all for nothing. What an older mez must not do is open the database: it does not know the event and stops at it, the table then neither added to nor paid. The migration is what refuses it (ADR-552), and it is needed whether the version moves or not. The version moves with 37c, whose moved lines and carried tickets are new State.
+  3. **Needs a shift**, as a move does (`shift.NeedsShift`): it is part of running a table, not the kitchen's or a reprint's.
+  4. **Nothing for the kitchen**: not in `kitchenChange` (no ticket flagged CHANGED, no slip) and not in `ReachesItsStations`. A board showing a ticket's guests reads the new count at its next read; a ticket sent after prints it.
+  5. **The Z-report is not changed, and now says what it always did**: it reads a bill's guests from the order as its invoice was issued (`sale`), so a count put right before the invoice is the one reported, whichever shift it was put right in, and its comment no longer says "as counted when each was opened".
+  6. **The history's words**: "Guests: 2 → 5", and "Guests counted: 3" for a table that had no count (`timeline-entries.ts`), in the screens' word and not the "covers" `order.opened`'s line uses.
+  7. **A count stops at 9,999** (`order.MaxCovers`), which ADR-644 did not say. No party is that large; the bound is there because a shift's guests and a table's are plain sums, and one count near what an int64 holds, sent by a script or a slip, would turn a Z-report's guests negative. Decided now and not later because a bound added once such an event is on disk would make that order unreadable. `order.opened` keeps no bound (ADR-579, Cost), so `from` may be over it: a count opened too large can be brought down.
+
+Seen: the domain's table (a friend arriving, one leaving, twice over, a table opened with none, a counter sale, part paid, a payment taken back, brought back from being put aside; a stale count, nobody, fewer than nobody, the same, nothing said, put aside, invoiced, closed, reopened with its invoice standing, before the order opens); no money, status or ticket moved by a count, and nothing for the printer or the stations; a projection carried on from a snapshot; the Z-report's guests in seven cases (nobody counted again, before the bill, twice, a table opened with none, counted in one shift and invoiced in the next, counted and not invoiced, two bills); the service (once under its key, the refusals, invoiced by a payment in full); over HTTP with the floor mounted (the tile's count before and after, a retry under its key, eleven refusals with their codes, an invoiced bill and a closed one, nobody signed in, a cook's role). The web's tests, 4,276. `make check`, `make build-web`.
+
+A second reader of the diff found no defect and nothing critical or high. Taken from it: the refusals tested through a snapshot too (invoiced, reopened with its invoice, put aside, closed: what refuses each is in the State a snapshot keeps, and nothing checked that for a count); part paid and put aside in the service's test; an invoiced bill, a closed one and a role without `order.edit` over HTTP; and 7, the bound. It read every place that lists or switches on event types (the shift's map, the printer's plan, the hub's topics, the audit's list, the exports, the mirror, the expo's drawer, the simulation's database check) and found the new one rightly absent from each. Left for 37b2: the till's words for `order_invoiced` say "Close it and start a new order", which is no answer to a count; the sheet does not offer one there, and has its own words if the server says so.
+
+Rejected:
+- **`ProjectionVersion` 17 now**: 2.
+- **The event in `changesBill`**, to get the invoiced refusal for nothing: it would say a count changes what the guest owes, to every reader of that list.
+- **No upper bound, as on Seat's open** (ADR-579, Cost), which this entry first chose: 7.
+- **A bound on `order.opened` too**: orders on disk may already be over any bound chosen, and the fold must still read them.
+- **The expo's drawer read again on a count** (`expoDoneEvents`): it names parties by table, and a count renames nobody.
+
+Cost:
+- A database a count has been written to is refused by every mez before this one, as after any marker.
+- No screen offers it until 37b2; until then the route is there and nothing calls it.

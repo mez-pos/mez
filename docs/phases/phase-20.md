@@ -1734,6 +1734,40 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     such event), `terminal-floor.md`, `waiter-table.md`. Walked in a lab
     at 1366 and 1024 and on the tablet by touch. If the server and the
     two screens are more than a session, split there: the server first.
+    Split in two (2026-11-25): the server, then the sheets.
+    - [x] **37b1 - The event, the route and the words.**
+        Done 2026-11-25 (ADR-645): `order.covers_changed` `{from, to}`
+        (`internal/domain/order/covers.go`), refused from a stale
+        count, to nobody, over 9,999, to the same, on hold, invoiced
+        (a reopen included) and closed; part paid it is taken. `POST
+        /api/v1/orders/{id}/covers` under `order.edit`, `covers_mismatch`
+        (409) with the till's words; the history says "Guests: 2 → 5",
+        or "Guests counted: 3" for a table opened with none. The floor
+        reads the new count at once, and the Z-report the count as the
+        bill was invoiced (a test, no change). Marker migration 00083;
+        `ProjectionVersion` stays 16, the State's shape being the same
+        (ADR-645, 2). **No screen changes the guests yet.**
+    - [ ] **37b2 - The sheets** (ADR-644, 3). "Guests at Table T4": the
+      stepper Seat uses (`Qty`, 1 to 99, starting at the order's count,
+      or at the table's seats for an order with none) and **Save**,
+      sending `{from, to}` with `from` the count the sheet opened on.
+      From **Guests** under More actions on the till's floor panel
+      (`floor/TableActions.tsx`, `TablePanel.tsx`) and from **Guests**
+      in the waiter's table head beside Note and History
+      (`waiter/TableDetailOrder.tsx`); offered where the server takes
+      it (an order open or part paid; not saved, not invoiced). On
+      `covers_mismatch` the sheet says the till's words, reads the
+      order again and shows the new count; on `order_invoiced` its
+      own words ("This bill is invoiced: its guests are counted."),
+      not the register's "Close it and start a new order". Logic and its tests beside
+      `floor-logic.ts`. Read `tokens.md`, `terminal-floor.md` and
+      `waiter-table.md` first, and write both screens' docs. Walked in
+      a lab at 1366 and 1024 and on the tablet by touch: a count
+      changed, the tile, the panel and the waiter's head following; two
+      screens changing one table, the second refused and put right; a
+      table opened by a phone with no count, counted. A step in `make
+      sim`'s Monday (a table counted again before its bill, and the
+      Z-report's guests agreeing) goes here or in 37g.
   - [ ] **37c - The join in the domain** (ADR-644, 6 to 10, 12).
     `order.joined_into`, `order.took_in`, `line.carried`,
     `ticket.carried`; the moved line (no void, no sale, no stock); the

@@ -105,6 +105,9 @@ function describe(event: OrderEvent, ctx: Context): Described {
       return { title: `Joined ${tablesText(event.payload.tables)}` };
     case "order.tables_parted":
       return { title: `Let go ${tablesText(event.payload.tables)}` };
+    // The guests counted again, or for the first time at a table opened with none (ADR-644).
+    case "order.covers_changed":
+      return { title: event.payload.from ? `Guests: ${event.payload.from} → ${event.payload.to}` : `Guests counted: ${event.payload.to}` };
     case "ticket.started":
       return { title: `Started at the ${event.payload.station}` };
     case "ticket.bumped":

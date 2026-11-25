@@ -26,6 +26,8 @@ const words: Partial<Record<ErrorCode, string>> = {
   // A choice may take money off; the line may not come below zero (EC-3, ADR-546).
   line_below_zero: "These choices take the dish below nothing. Choose others.",
   qty_mismatch: "This line was changed on another screen. Look again and retry.",
+  // The guests counted at another till or tablet since this screen looked (ADR-644).
+  covers_mismatch: "The guests were counted on another screen. Look at the number again.",
   line_in_kitchen: "This has gone to the kitchen. Void it and add it again.",
   needs_approval: "This needs a manager now. Use Void.",
   tip_needs_approval: "A tip this large needs a manager's approval.",

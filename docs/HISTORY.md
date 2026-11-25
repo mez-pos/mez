@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37a - Joining two occupied tables and changing covers:
+the ADR**, done 2026-11-25 (ADR-644), the first of Task 37's seven
+parts. Nothing built. Decided: two parties become **one bill** by
+carrying one order's dishes, kitchen tickets, tables, guests and notes
+onto the other's, in one transaction over both orders
+(`order.joined_into` on the order that goes, which ends with no bill;
+`order.took_in`, `line.carried` and `ticket.carried` on the bill that
+stays); an order with anything paid, a discount, a buyer of its own,
+on hold or invoiced is refused in words that say what to do; the
+kitchen is told as a move tells it; no way back but a split at
+payment. Guests are changed by `order.covers_changed` `{from, to}`
+until the invoice. What the code already gives a join (the Z-report
+counts at the invoice, stock at the close, `appendOnce` takes a
+transaction) is in the ADR's Context. Docs only.
+
 **Phase 20 Task 36f2 - The till remembers a buyer: the sheet offers
 them**, done 2026-11-25 (ADR-643), which finishes 36f and **Task 36, a
 buyer's name and GSTIN on a bill** (ADR-633 to ADR-643). "Bill to" asks

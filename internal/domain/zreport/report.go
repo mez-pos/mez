@@ -83,8 +83,9 @@ type Sales struct {
 	Total     money.Amount `json:"total"`
 	// NetOfCredits is Total less the credit notes issued in the shift.
 	NetOfCredits money.Amount `json:"net_of_credits"`
-	// Covers is the guests on those bills, as counted when each was opened
-	// or seated. A takeaway or a party nobody counted adds none.
+	// Covers is the guests on those bills, as each was counted when its
+	// invoice was issued: at seating, or again since (order.covers_changed,
+	// ADR-644). A takeaway or a party nobody counted adds none.
 	Covers int64 `json:"covers"`
 }
 

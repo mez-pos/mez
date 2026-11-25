@@ -403,6 +403,8 @@ var scenarios = []struct {
 			TablesJoined{Tables: []int64{8, 9}},
 			item("Thali", 2, 30000), // 5
 			TablesParted{Tables: []int64{9}},
+			// Two friends came with the second round (ADR-644).
+			CoversChanged{From: 6, To: 8},
 			pay(PaymentCash, 120000),
 			closed,
 		},
@@ -411,6 +413,9 @@ var scenarios = []struct {
 		check: func(t *testing.T, s State) {
 			if s.TableID != 7 || len(s.Joined) != 1 || s.Joined[0] != 8 {
 				t.Errorf("tables = %d + %v, want 7 + [8]", s.TableID, s.Joined)
+			}
+			if s.Covers != 8 {
+				t.Errorf("covers = %d, want the 8 it closed with", s.Covers)
 			}
 		},
 	},

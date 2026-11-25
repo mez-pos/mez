@@ -69,6 +69,16 @@ func (s *Service) PartTables(ctx context.Context, meta Meta, orderID int64, cmd 
 	return s.run(ctx, meta, orderID, "part_tables", cmd, one(order.TablesParted(cmd)))
 }
 
+// ChangeCovers counts an order's guests again (Phase 20 Task 37b, ADR-644):
+// From is the count the screen saw, To the count now. The projection checks
+// both, and refuses an order on hold, invoiced or closed.
+type ChangeCovers order.CoversChanged
+
+// ChangeCovers changes how many guests an order has.
+func (s *Service) ChangeCovers(ctx context.Context, meta Meta, orderID int64, cmd ChangeCovers) (Result, error) {
+	return s.run(ctx, meta, orderID, "change_covers", cmd, one(order.CoversChanged(cmd)))
+}
+
 // tableFree refuses a table to move or join a party to unless it is in
 // service at the venue and free: no order at it, and cleared since the last
 // one closed. It runs in the command's own transaction, so two tills cannot

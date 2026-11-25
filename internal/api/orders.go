@@ -40,6 +40,7 @@ type Orders interface {
 	MoveTable(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.MoveTable) (svcorder.Result, error)
 	JoinTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinTables) (svcorder.Result, error)
 	PartTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.PartTables) (svcorder.Result, error)
+	ChangeCovers(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ChangeCovers) (svcorder.Result, error)
 	Resume(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 
 	Open(ctx context.Context, meta svcorder.Meta, cmd svcorder.OpenOrder) (svcorder.Result, error)
@@ -144,6 +145,8 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	post("/api/v1/orders/{id}/table", auth.PermOrderEdit, s.moveTable)
 	post("/api/v1/orders/{id}/tables/join", auth.PermOrderEdit, s.joinTables)
 	post("/api/v1/orders/{id}/tables/part", auth.PermOrderEdit, s.partTables)
+	// How many guests it has, counted again (ADR-644).
+	post("/api/v1/orders/{id}/covers", auth.PermOrderEdit, s.changeCovers)
 	post("/api/v1/orders/{id}/resume", auth.PermOrderEdit, s.resumeOrder)
 	post("/api/v1/orders/{id}/courses/{course}/fire", auth.PermOrderEdit, s.fireCourse)
 	post("/api/v1/orders/{id}/tickets", auth.PermOrderEdit, s.sendTicket)
@@ -635,6 +638,16 @@ func (s *Server) joinTables(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) partTables(w http.ResponseWriter, r *http.Request) {
 	bodyCommand(s, w, r, s.orders.PartTables)
+}
+
+// changeCoversRequest is the count the screen saw and the count now.
+type changeCoversRequest = svcorder.ChangeCovers
+
+// changeCovers counts an order's guests again (ADR-644).
+//
+//	POST /api/v1/orders/{id}/covers
+func (s *Server) changeCovers(w http.ResponseWriter, r *http.Request) {
+	bodyCommand(s, w, r, s.orders.ChangeCovers)
 }
 
 func (s *Server) sendOrder(w http.ResponseWriter, r *http.Request) {

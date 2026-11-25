@@ -114,6 +114,7 @@ var eventTypes = []struct {
 	{order.TypeOrderTableChanged, order.OrderTableChanged{}, "OrderTableChanged"},
 	{order.TypeTablesJoined, order.TablesJoined{}, "TablesJoined"},
 	{order.TypeTablesParted, order.TablesParted{}, "TablesParted"},
+	{order.TypeOrderCoversChanged, order.CoversChanged{}, "CoversChanged"},
 	{order.TypeTicketBumped, order.TicketBumped{}, "TicketBumped"},
 	{order.TypeTicketRecalled, order.TicketRecalled{}, "TicketRecalled"},
 	{order.TypeTicketStarted, order.TicketStarted{}, "TicketStarted"},
@@ -144,7 +145,7 @@ var errorCodes = []ErrorCode{
 	CodeNotInvoiced, CodeOverCredit, CodeRefundsMismatch, CodeCreditOverPaid,
 	CodeAreaNotFound, CodeAreaRetired, CodeAreaInUse, CodeTableNotFound, CodeCellTaken, CodeFloorNameTaken, CodeInvalidFloor,
 	CodeTableOccupied, CodeTableNotEmpty,
-	CodeTableTaken, CodeTableMoved, CodeTableAlreadyAt, CodeTableNotJoined, CodeNoTable, CodeServiceNoTable,
+	CodeTableTaken, CodeTableMoved, CodeTableAlreadyAt, CodeTableNotJoined, CodeNoTable, CodeServiceNoTable, CodeCoversMismatch,
 	CodeTicketNotFound,
 	CodeNoOpenShift, CodeShiftOpen, CodeShiftClosed, CodeShiftUnknown, CodeInvalidCount, CodeInvalidCash,
 	CodeAlreadyCounted, CodeNotCounted, CodeDrawerCounted, CodeVarianceUnexplained, CodeAlreadyExplained, CodeOverDrawer,
@@ -435,7 +436,7 @@ func generate() (*ts.Generator, error) {
 		// The floor plan.
 		areaRequest{}, tableRequest{}, gridResponse{}, areaResponse{}, tableResponse{}, floorResponse{},
 		liveTableResponse{}, liveFloorResponse{},
-		moveTableRequest{}, joinTablesRequest{}, partTablesRequest{},
+		moveTableRequest{}, joinTablesRequest{}, partTablesRequest{}, changeCoversRequest{},
 		// The shift.
 		shift.Denomination{}, countRequest{}, cashRequest{}, reasonRequest{}, shiftEventResponse{},
 		reconciliationResponse{}, varianceReasonResponse{}, shiftResponse{}, currentShiftResponse{}, tableTipsResponse{}, myShiftResponse{},

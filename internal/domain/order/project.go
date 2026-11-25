@@ -160,6 +160,8 @@ func (p *projector) apply(e Event) error {
 		return p.joinTables(pl)
 	case TablesParted:
 		return p.partTables(pl)
+	case CoversChanged:
+		return p.changeCovers(pl)
 	case TicketStarted:
 		return p.start(e, pl)
 	case TicketBumped:

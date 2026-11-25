@@ -97,6 +97,7 @@ export type ErrorCode =
   | 'table_not_joined'
   | 'no_table'
   | 'service_no_table'
+  | 'covers_mismatch'
   | 'ticket_not_found'
   | 'no_open_shift'
   | 'shift_open'
@@ -536,6 +537,7 @@ export type OrderEventType =
   | 'order.table_changed'
   | 'order.tables_joined'
   | 'order.tables_parted'
+  | 'order.covers_changed'
   | 'ticket.bumped'
   | 'ticket.recalled'
   | 'ticket.started'
@@ -897,6 +899,11 @@ export interface TablesParted {
   tables: number[];
 }
 
+export interface CoversChanged {
+  from: number;
+  to: number;
+}
+
 export interface TicketBumped {
   ticket_seq: number;
   station: string;
@@ -970,6 +977,7 @@ export type OrderEvent =
   | OrderEventOf<'order.table_changed', OrderTableChanged>
   | OrderEventOf<'order.tables_joined', TablesJoined>
   | OrderEventOf<'order.tables_parted', TablesParted>
+  | OrderEventOf<'order.covers_changed', CoversChanged>
   | OrderEventOf<'ticket.bumped', TicketBumped>
   | OrderEventOf<'ticket.recalled', TicketRecalled>
   | OrderEventOf<'ticket.started', TicketStarted>
@@ -3164,6 +3172,11 @@ export interface JoinTables {
 
 export interface PartTables {
   tables: number[];
+}
+
+export interface ChangeCovers {
+  from: number;
+  to: number;
 }
 
 export interface Denomination {

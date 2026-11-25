@@ -37,6 +37,7 @@ func samplePayloads() []Payload {
 		OrderTableChanged{From: 4, To: 7},
 		TablesJoined{Tables: []int64{8, 9}},
 		TablesParted{Tables: []int64{9}},
+		CoversChanged{From: 3, To: 5},
 		TicketBumped{TicketSeq: 7, Station: "kitchen"},
 		TicketRecalled{TicketSeq: 7, Station: "kitchen"},
 		TicketRecalled{TicketSeq: 7, Station: "kitchen", Remake: true},
@@ -144,8 +145,9 @@ func TestSamplesCoverEveryType(t *testing.T) {
 	// since a receipt prints when asked (Phase 19 Task 9b), 30 since a dish is
 	// done ahead of its ticket (ADR-449), 31 since a ticket is served (ADR-452),
 	// 32 since a ticket is printed again (ADR-467), 34 since a bill names its
-	// buyer and may take them off again (ADR-633).
-	if got, want := len(Types()), 34; got != want {
+	// buyer and may take them off again (ADR-633), 35 since the guests are
+	// counted again (ADR-644).
+	if got, want := len(Types()), 35; got != want {
 		t.Errorf("Types() has %d types, docs/02-domain.md lists %d", got, want)
 	}
 }
