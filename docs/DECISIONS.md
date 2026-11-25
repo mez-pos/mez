@@ -20834,3 +20834,24 @@ Cost:
 - The import's preview does not show a row's packing: it is in the file and on the dish after.
 - An old export with rows added by hand in the old order still reads, by its own headings; a row pasted under the new headings in the old order would put its tax class in Packing and be refused there.
 - The form's note is under the fields, below the fold on a short screen until scrolled.
+
+## ADR-630 - The till shows the price to take away
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b3. Builds ADR-627 (the takeaway price) and ADR-628, 5 and 6 (the menu's and a line's `packing`). The waiter's order screen is the till's, so this is both.
+
+Decided:
+  1. **A tile shows what one will be rung at on the order in front**: the dish's price, with its packing where the order is a takeaway or a delivery (`priceToRing`), in its figure and in its spoken label. Dine-in shows the menu's price. The service is the order's, or what the next one will open as (`serviceOf`), so choosing Takeaway on an order not yet begun reprices the tiles, and a takeaway that is seated shows the menu's again. No second price on a tile, no mark: a tile carries a name and a price (`tokens.md`), and the price is the one that will be charged.
+  2. **The item sheet's price and its total have the packing**: the dish's on a takeaway or a delivery, and for a line being changed the packing that line was rung with, as it keeps its unit price. The floor that keeps a choice from taking a line below nothing is still the dish and its choices alone: packing is not price to give away (ADR-627, Rejected).
+  3. **A ring after the menu's packing changed is a line of its own.** The command a tap makes says the dish's packing on an order that prices it, and `sameLine` joins a tap to a line only where the packing in their prices is the same: "2 x Masala Chai 140.00" rung at 10 packing and "1 x Masala Chai 80.00" rung at 20 stand as two lines. The server reads the packing from its own menu, never the command's (ADR-628, 3): the command's is the till's own, for this.
+  4. **The rail, the bill and the slip need nothing**: they show a line's gross, which the server works out.
+
+Seen: the tests (`packsFood`; `priceToRing` and `packingOf` for a dish with a packing, with none and with zero; the command carrying it only where the order prices it; `sameLine` joining at the same packing, parting at another, at none against some, in another currency, and joining a table's as ever). `make build-web`, 4,212 tests, the guest unchanged at 57.9 KB; `make check`. A lab from the sim's Monday with the new build, the till at 1366 and 1024: Masala Chai (60.00, 10.00 packing) reading 60.00 with Dine-in chosen and 70.00 with Takeaway, Cold Brew (210.00, 15.00) 210.00 and 225.00, Espresso 120.00 either way; two taps on a takeaway "2 x Masala Chai 140.00"; the packing changed to 20.00 in the back office, the tile 80.00 without a reload and the next tap "1 x Masala Chai 80.00" beside the first; Cold Brew's sheet 225.00, with Large 255.00, rung at 255.00, and raised to two 510.00; no sideways scroll at 1024. The walk logged the aborted reads of TILL-54, known. Not walked: the sheet for a line being changed (its packing is the line's own, typed and tested through the same sum), and a seating from the till (the projection's and the API's tests).
+
+Rejected:
+- **Two prices on a tile** ("120 · 130 to go"): a tile has room for one, and only one will be charged.
+- **A mark on a tile whose price has packing in it**: the order's heading already says Takeaway, and the price is the price.
+- **Leaving the tiles at the menu's price and showing the packing on the rail**: the cashier would quote one price and ring another.
+
+Cost:
+- The order's history lists a line as it was added, at the dish's unit price: "2 x Masala Chai 60.00" on a takeaway that charged 70.00 each. The rail and the bill say the charge.
+- A screen open across the upgrade shows the menu's price on a takeaway's tiles until it is loaded again (`deploy.md`, Upgrading); its lines and totals are the server's and right.

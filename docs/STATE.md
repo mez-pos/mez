@@ -63,8 +63,15 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 35b2b - The owner sets a dish's packing**,
-2026-11-25 (ADR-629). The back office's dish form has "Packing to take
+**Phase 20 Task 35b3 - The till shows the price to take away**,
+2026-11-25 (ADR-630). A tile and the item sheet show what one will be
+rung at on the order in front, the dish's price with its packing on a
+takeaway or a delivery, by the order's service or what the next will
+open as; a ring after the menu's packing changed is a line of its own
+(`sameLine` matches on packing). The waiter's order screen is the
+till's. Walked in a lab at 1366 and 1024. Before it, the same day:
+
+**Task 35b2b - The owner sets a dish's packing** (ADR-629). The back office's dish form has "Packing to take
 away, INR" beside the price (empty and zero both none, a note saying the
 price to take away, its own refusal under the box), and the menu's
 sheet a Packing column after Price, in the import, the template and the
@@ -118,16 +125,15 @@ now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 35b3 - The till and the waiter show the price to
-take away.** A takeaway or delivery order's tiles, search, item sheet
-and lines show the dish's price with its packing (the till's menu and
-an order's line answer `packing`, ADR-628); seating one shows the
-menu's again; `sameLine` tells lines of one dish apart by their packing.
-Then 35b4 (the guest's cart to collect, which is asked the right sum
-already and shows the dishes alone), 35b5 (the Z-report, the files,
-`make sim`, the demo menu). After them Task 36,
+**Phase 20 Task 35b4 - The guest's phone, to collect.** The menu and
+the cart of an order to collect show the price to take away, never a
+table's menu; the e-bill. The guest is asked the right sum already
+(`order.Adding`); the cart's subtotal and line totals are the dishes
+alone (`menu.LineValue`, `priceRound`). The bundle is 57.9 KB of 60.
+Then 35b5 (the Z-report's "Of which packing", the sales file's column,
+`make sim` ringing one, the demo menu). After them Task 36,
 a buyer's name and GSTIN on a bill, its ADR first. Tasks 33 to 40 are
-"What a cafe asks for next" (33, 34, 35a, 35b1 and 35b2 done); the second round's audit fixes are Tasks 42 to
+"What a cafe asks for next" (33, 34, 35a and 35b1 to 35b3 done); the second round's audit fixes are Tasks 42 to
 47.
 **Two tasks
 wait on the owner's accountant**: Task 2b

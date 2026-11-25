@@ -10,6 +10,7 @@ import type {
   ModifierGroupResponse,
   ModifierResponse,
   Money,
+  ServiceType,
 } from "../../../shared/api-types";
 import { belowZero, canPick, lineModifier } from "../../../shared/modifier-selection";
 import { dietLooks } from "../../../shared/ui/diet-mark";
@@ -141,10 +142,37 @@ export function inOrderCounts(
 }
 
 /**
+ * Whether an order served this way is rung at the price to take away: its
+ * food leaves, so a dish's packing is in its price (ADR-627). Never dine-in.
+ * The server prices the line; this is so the till shows what it will.
+ */
+export function packsFood(service: ServiceType): boolean {
+  return service !== "dine_in";
+}
+
+/** The packing in one of the dish's price on such an order, in minor units: the dish's where the food leaves, nothing eating in. */
+export function packingOf(item: Pick<MenuItemResponse, "packing">, packs: boolean): number {
+  return packs ? Math.max(item.packing?.minor ?? 0, 0) : 0;
+}
+
+/** What one of the dish is rung at before its choices: its price, with its packing where the food leaves. */
+export function priceToRing(item: Pick<MenuItemResponse, "price" | "packing">, packs: boolean): Money {
+  return { minor: item.price.minor + packingOf(item, packs), currency: item.price.currency };
+}
+
+/**
  * The AddLine command for an item, with its snapshot facts copied: one of it
  * on its own course, unless the item modal chose how many and which course.
+ * `packs` is whether the order is rung at the price to take away: the
+ * command then says the dish's packing, which the server reads from its own
+ * menu and the till uses to tell this ring from a line rung at another.
  */
-export function addLineFor(item: MenuItemResponse, modifiers: readonly LineModifier[], chosen: { qty?: number; course?: number } = {}): AddLine {
+export function addLineFor(
+  item: MenuItemResponse,
+  modifiers: readonly LineModifier[],
+  chosen: { qty?: number; course?: number; packs?: boolean } = {},
+): AddLine {
+  const packing = packingOf(item, chosen.packs === true);
   return {
     item_id: item.id,
     name: item.name,
@@ -156,6 +184,7 @@ export function addLineFor(item: MenuItemResponse, modifiers: readonly LineModif
     tax_rate: item.tax_rate,
     ...(item.hsn ? { hsn: item.hsn } : {}),
     ...(item.tax_exempt ? { tax_exempt: true } : {}),
+    ...(packing > 0 ? { packing: { minor: packing, currency: item.price.currency } } : {}),
   };
 }
 

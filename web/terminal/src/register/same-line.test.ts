@@ -98,3 +98,29 @@ describe("sameLine", () => {
     expect(sameLine([bare], none, tap({ course: 0, modifiers: [] }))?.id).toBe(2);
   });
 });
+
+describe("the same dish and its packing (ADR-627)", () => {
+  // A takeaway's line answers the packing in its price; a table's answers none.
+  const packed = line(1, { modifiers: [], unit_price: inr(12000), packing: inr(1000), gross: inr(13000), due: inr(13000) });
+  const eatIn = line(1, { modifiers: [], unit_price: inr(12000), gross: inr(12000), due: inr(12000) });
+  const ring = (extra: Partial<AddLine> = {}) => tap({ modifiers: [], unit_price: inr(12000), ...extra });
+
+  it("raises a takeaway's line rung at the same packing", () => {
+    expect(sameLine([packed], none, ring({ packing: inr(1000) }))?.id).toBe(1);
+  });
+
+  it("rings a line of its own once the menu's packing has changed", () => {
+    expect(sameLine([packed], none, ring({ packing: inr(2000) }))).toBeNull();
+    // The dish lost its packing, or gained one, since the line was rung.
+    expect(sameLine([packed], none, ring())).toBeNull();
+    expect(sameLine([line(1, { modifiers: [], unit_price: inr(12000) })], none, ring({ packing: inr(1000) }))).toBeNull();
+  });
+
+  it("raises a table's line as ever: neither has a packing in its price", () => {
+    expect(sameLine([eatIn], none, ring())?.id).toBe(1);
+  });
+
+  it("does not join a packing in another currency", () => {
+    expect(sameLine([packed], none, ring({ packing: { minor: 1000, currency: "USD" } }))).toBeNull();
+  });
+});

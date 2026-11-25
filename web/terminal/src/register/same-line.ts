@@ -14,9 +14,16 @@ function choicesKey(modifiers: readonly LineModifier[] | undefined): string {
     .join("|");
 }
 
+/** The packing in a unit's price, as one comparable value: none is nothing in any currency. */
+function packingKey(packing: { readonly minor: number; readonly currency: string } | undefined): string {
+  return packing && packing.minor > 0 ? `${packing.minor}:${packing.currency}` : "";
+}
+
 /**
  * The last line on the order a tap of command's dish raises: active, not
- * sent and its course not fired, the same dish at the same price with the
+ * sent and its course not fired, the same dish at the same price, with the
+ * same packing in it (ADR-627: a takeaway rung before the menu's packing
+ * changed keeps its own, so a ring after it is a line of its own), the
  * same choices and course, with no note, discount or credit of its own. Null
  * when there is none, and the tap rings up a line of its own.
  */
@@ -32,6 +39,7 @@ export function sameLine(lines: readonly LineResponse[], notes: readonly NoteRes
       l.item_id === command.item_id &&
       l.unit_price.minor === command.unit_price.minor &&
       l.unit_price.currency === command.unit_price.currency &&
+      packingKey(l.packing) === packingKey(command.packing) &&
       (l.course ?? 0) === (command.course ?? 0) &&
       l.discount.minor === 0 &&
       l.credited_qty === 0 &&

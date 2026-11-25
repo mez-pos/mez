@@ -62,6 +62,12 @@ interface ItemModalProps {
   line?: LineResponse | undefined;
   /** How many a new line starts at: a quantity typed before the tap (ADR-436). */
   startQty?: number | undefined;
+  /**
+   * The packing in one's price, in minor units (ADR-627): the dish's on a
+   * takeaway or a delivery, the line's own for a line being changed, 0
+   * eating in. Shown in the price and the total; never part of the floor.
+   */
+  packing?: number;
   /** Why the last attempt was refused, from the server. */
   error?: string | null;
   /** Why saving cannot work now, seen before trying: the line moved on. */
@@ -90,7 +96,20 @@ const tileOff = "border-line bg-raised text-fg hover:bg-raised-high";
 // Sold out by its stock (ADR-618): the sold-out tile's stripes, no hover, every word at full contrast.
 const tileGone = cx("cursor-not-allowed border-line text-fg-3", hatched);
 
-export function ItemModal({ item, groups, courses, quickNotes, line, startQty, error, blocked, busy = false, onConfirm, onClose }: ItemModalProps) {
+export function ItemModal({
+  item,
+  groups,
+  courses,
+  quickNotes,
+  line,
+  startQty,
+  packing = 0,
+  error,
+  blocked,
+  busy = false,
+  onConfirm,
+  onClose,
+}: ItemModalProps) {
   const ref = useDialog(true, onClose);
   const titleId = useId();
   const editing = line !== undefined;
@@ -105,7 +124,9 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
   // A line being changed keeps the price it was rung at, whatever the menu's
   // is now: its figure and its floor are worked from that, as the server does (ADR-546).
   const unit = line?.unit_price ?? item.price;
+  // The floor is the dish and its choices: packing is not price to give away.
   const below = belowZero(unit, chosen);
+  const rung = { minor: unit.minor + packing, currency: unit.currency };
   const shut = unmet !== null || below || busy || Boolean(blocked);
   // A chip tapped after a long note leaves less room: the note is cut to fit, never sent over.
   // Only the chips the venue still has (a rename in Settings can land while this is open).
@@ -129,7 +150,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
           {item.description && <p className="min-w-0 truncate text-sm text-fg-muted">{item.description}</p>}
           {runOut && <p className="min-w-0 shrink-0 truncate text-sm font-semibold text-highlight-text">{runOut}</p>}
         </div>
-        <Money amount={item.price} className="shrink-0 text-xl font-semibold" />
+        <Money amount={rung} className="shrink-0 text-xl font-semibold" />
         <button
           type="button"
           aria-label="Close"
@@ -214,7 +235,7 @@ export function ItemModal({ item, groups, courses, quickNotes, line, startQty, e
             {!editing && <PlusIcon aria-hidden="true" size={19} strokeWidth={stroke.bold} />}
             <span>{editing ? "Save changes" : "Add to order"}</span>
             <span aria-hidden="true">·</span>
-            <Money amount={lineTotal(unit, chosen, qty)} />
+            <Money amount={lineTotal(rung, chosen, qty)} />
           </Button>
         </div>
       </div>

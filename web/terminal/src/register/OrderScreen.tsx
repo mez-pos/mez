@@ -44,9 +44,11 @@ import { sameModifiers } from "../../../shared/modifier-selection";
 import { OrderRail } from "./OrderRail";
 import { ErrorBoundary } from "../../../shared/ui/ErrorBoundary";
 import { useFreshRetry } from "../../../shared/use-fresh-retry";
-import { courseNamer } from "./rail-logic";
+import { courseNamer, serviceOf } from "./rail-logic";
 import {
   addLineFor,
+  packingOf,
+  packsFood,
   dietFilterActive,
   filterItems,
   inOrderCounts,
@@ -130,6 +132,9 @@ export function OrderScreen() {
   const filtering = dietFilterActive(diet);
   const title = searching ? "Search results" : (entries.find((e) => e.view === view)?.label ?? "All items");
 
+  // A takeaway or a delivery is rung at the price to take away: the tiles, the sheet and the command say it (ADR-627).
+  const packs = packsFood(serviceOf(ticket.order, ticket.opening));
+
   // How many of each dish the order holds, for the badge on its tile.
   const inOrder = useMemo(() => inOrderCounts(ticket.order?.lines, ticket.pending), [ticket.order?.lines, ticket.pending]);
 
@@ -140,7 +145,7 @@ export function OrderScreen() {
       setSheet({ kind: "add", item, qty, error: null, busy: false });
       return;
     }
-    const command = addLineFor(item, modifiers, { qty });
+    const command = addLineFor(item, modifiers, { qty, packs });
     // The same dish again raises its line while the kitchen has not had it (ET-5, ADR-574).
     const same = ticket.order ? sameLine(ticket.order.lines, ticket.order.notes, command) : null;
     if (same) ticket.ringAgain(same.id, qty).catch(fail("Not added"));
@@ -185,7 +190,7 @@ export function OrderScreen() {
       .filter((n) => n.scope === "line" && n.line_id === line.id)
       .map((n) => n.text)
       .join("; ");
-    ticket.ringUp(addLineFor(item, line.modifiers ?? [], { qty: line.qty, course: line.course ?? item.course }), note);
+    ticket.ringUp(addLineFor(item, line.modifiers ?? [], { qty: line.qty, course: line.course ?? item.course, packs }), note);
   };
 
   /** The menu item behind a line the kitchen has not seen, if it has choices. */
@@ -197,7 +202,7 @@ export function OrderScreen() {
 
   const confirm = async (state: SheetState, choice: ItemChoice) => {
     if (state.kind === "add") {
-      ticket.ringUp(addLineFor(state.item, choice.modifiers, { qty: choice.qty, course: choice.course }), choice.note);
+      ticket.ringUp(addLineFor(state.item, choice.modifiers, { qty: choice.qty, course: choice.course, packs }), choice.note);
       setSheet(null);
       return;
     }
@@ -278,6 +283,7 @@ export function OrderScreen() {
               soldOut={(item) => isSoldOut(item, new Date(now))}
               inOrder={inOrder}
               photos={index?.menu.till_photos === true}
+              packs={packs}
             />
           </MenuBody>
           {!waiter && (
@@ -375,6 +381,8 @@ export function OrderScreen() {
           quickNotes={index.menu.till_quick_notes}
           startQty={sheet.kind === "add" ? sheet.qty : undefined}
           line={sheet.kind === "edit" ? sheet.line : undefined}
+          // A line being changed keeps the packing it was rung with, as it keeps its price.
+          packing={sheet.kind === "edit" ? (sheet.line.packing?.minor ?? 0) : packingOf(sheet.item, packs)}
           error={sheet.error}
           blocked={sheet.kind === "edit" && !sheet.busy ? movedOn(sheet.line, ticket.order?.lines) : null}
           busy={sheet.busy}

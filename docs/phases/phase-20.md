@@ -1389,12 +1389,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           and a phone at 390; then two Masala Chai to take away 147.00
           with "70.00" on the paper, and 126.00 at a table. **35b2 is
           done.**
-    - [ ] **35b3 - The till and the waiter show the price to take
+    - [x] **35b3 - The till and the waiter show the price to take
       away.** A takeaway or delivery order's tiles, search, item sheet
       and lines show the takeaway price; seating one shows the menu's
       again; the slip on the paid screen. `sameLine` tells lines of one
       dish apart by their packing, so a ring after the menu's packing
       changed is a line of its own. Walked at the venue's sizes.
+        Done 2026-11-25 (ADR-630): a tile and the item sheet show what
+        one will be rung at on the order in front (`priceToRing`), by
+        the order's service or what the next will open as; the command
+        says the dish's packing where the order prices it and `sameLine`
+        matches on it. Walked in a lab at 1366 and 1024: 60.00 with
+        Dine-in and 70.00 with Takeaway on one tile, a ring after the
+        packing changed a line of its own, Cold Brew Large 255.00 from
+        its sheet. Not walked: the sheet for a line being changed.
     - [ ] **35b4 - The guest's phone, to collect.** The menu and the cart
       of an order to collect show the price to take away, never a table's
       menu; the e-bill. The bundle under 60 KB (57.9 today).

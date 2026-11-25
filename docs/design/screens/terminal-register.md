@@ -57,6 +57,8 @@ menu is T04's: name-and-price tiles, one target each.
     `--tile` floor, 184px), gap 8px (12px from `2xl`): three across at 1024,
     four at 1366, six at 1920. A tile is 96px: the diet mark (a dot or a
     triangle, ADR-389) and the name, two lines at most, at the top; the price
+    (what one will be rung at on the order in front: the dish's, with its
+    packing on a takeaway or a delivery, ADR-630)
     at the foot with the dish's shortcode beside it in a quiet tag ("FC",
     only when the menu gives it one, ADR-436) and "GF" for a gluten-free
     dish, and at the right,
@@ -219,7 +221,8 @@ The item dialog (T05, Phase 19 Task 7, ADR-435): across the middle, up to
 venue shows them, ADR-430).
 
 - **The head, one line:** the diet mark, the name at 20px, the description
-  in quiet 13px cut to the line, the price, and Close. No Popular pill: the
+  in quiet 13px cut to the line, the price (with its packing on a
+  takeaway or a delivery, as the total is, ADR-630), and Close. No Popular pill: the
   dialog is for ringing a dish up, not choosing one.
 - **Each group of choices** is a row: its name, then a chip in the meta caps
   that says what it asks, "Required · pick 1", "Required · pick 1 to 3",

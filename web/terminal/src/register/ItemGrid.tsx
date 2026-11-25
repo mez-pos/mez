@@ -17,7 +17,7 @@
 // a dish that has one wears it as a 64px band, and a dish that has none is
 // a plain tile, never an empty icon.
 
-import type { MenuItemResponse, ModifierGroupResponse } from "../../../shared/api-types";
+import type { MenuItemResponse, ModifierGroupResponse, Money as Amount } from "../../../shared/api-types";
 import { photoUrl } from "../../../shared/menu";
 import { formatMoney } from "../../../shared/money";
 import { Money, StatusChip } from "../../../shared/ui";
@@ -26,7 +26,7 @@ import { DietMark } from "../../../shared/ui/DietMark";
 import { focusButton } from "../../../shared/ui/focus";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { hatched } from "./hatched";
-import { cardLabel, holdsChoices, pickText, runOutText, tileRunOut, type TileTap } from "./register-logic";
+import { cardLabel, holdsChoices, pickText, priceToRing, runOutText, tileRunOut, type TileTap } from "./register-logic";
 import { usePress } from "./use-press";
 
 interface ItemGridProps {
@@ -38,19 +38,22 @@ interface ItemGridProps {
   inOrder: ReadonlyMap<number, number>;
   /** The venue's "Show photos on the till". */
   photos: boolean;
+  /** The order in front is a takeaway or a delivery: a tile shows the price to take away (ADR-627). */
+  packs: boolean;
 }
 
 // The grid is auto-fill on the tile's floor (`--tile`, 184px; tokens.md,
 // "Layout"): three across at 1024 with the categories folded above it, four
 // at 1366, six at 1920. Never a fixed count of columns.
 
-export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: ItemGridProps) {
+export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos, packs }: ItemGridProps) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(var(--tile),1fr))] gap-2 2xl:gap-3">
       {items.map((item) => (
         <Tile
           key={item.id}
           item={item}
+          price={priceToRing(item, packs)}
           pick={pickText(groupsFor(item))}
           holds={holdsChoices(groupsFor(item))}
           runOut={runOutText(tileRunOut(item, groupsFor(item)))}
@@ -66,6 +69,8 @@ export function ItemGrid({ items, groupsFor, onTap, soldOut, inOrder, photos }: 
 
 interface TileProps {
   item: MenuItemResponse;
+  /** What one is rung at on the order in front: the dish's price, with its packing on food that leaves. */
+  price: Amount;
   pick: string | null;
   /** Choices a tap does not ask for, opened by a hold. */
   holds: boolean;
@@ -78,7 +83,7 @@ interface TileProps {
   onTap: (item: MenuItemResponse, tap: TileTap) => void;
 }
 
-function Tile({ item, pick, holds, runOut, count, gone, photo, onTap }: TileProps) {
+function Tile({ item, price, pick, holds, runOut, count, gone, photo, onTap }: TileProps) {
   const press = usePress(
     () => onTap(item, "tap"),
     () => onTap(item, "hold"),
@@ -89,7 +94,7 @@ function Tile({ item, pick, holds, runOut, count, gone, photo, onTap }: TileProp
       <button
         type="button"
         disabled={gone}
-        aria-label={cardLabel(item, formatMoney(item.price), { pick, holds, runOut, inOrder: count, soldOut: gone })}
+        aria-label={cardLabel(item, formatMoney(price), { pick, holds, runOut, inOrder: count, soldOut: gone })}
         // Shift+Enter opens the dialog, as a hold does (use-press.ts).
         aria-keyshortcuts={gone ? undefined : "Shift+Enter"}
         {...(gone ? {} : press)}
@@ -131,7 +136,7 @@ function Tile({ item, pick, holds, runOut, count, gone, photo, onTap }: TileProp
             )}
           </span>
           <span className="flex min-w-0 items-center gap-2">
-            <Money amount={item.price} className={cx("shrink-0 text-base font-semibold", gone ? "text-fg-3" : "text-fg")} />
+            <Money amount={price} className={cx("shrink-0 text-base font-semibold", gone ? "text-fg-3" : "text-fg")} />
             {item.shortcode !== "" && !gone && !pick && (
               // Typed in the search to ring it up ("2 fc", ADR-436); quiet, so the price still leads. Not beside
               // "Pick bread": at 1366 the tag cut it to "Pick bre...", and that is the word a tap needs.

@@ -13,7 +13,10 @@ import {
   inOrderCounts,
   itemsForView,
   noDietFilter,
+  packingOf,
+  packsFood,
   pickText,
+  priceToRing,
   popularItems,
   ringsUpWith,
   runOutText,
@@ -423,5 +426,36 @@ describe("a default sold out by its stock", () => {
     const g = soldOut(group(1, 1, [true, false]), [11]);
     expect(defaultModifiers([g])).toEqual([{ modifier_id: 10, name: "m0", price: inr(0) }]);
     expect(pickText([g])).toBeNull();
+  });
+});
+
+describe("the price to take away (ADR-627)", () => {
+  const coffee = item(1, "Cold coffee", { price: inr(12000), packing: inr(1000) });
+  const tea = item(2, "Tea", { price: inr(4000) });
+
+  it("is rung on food that leaves, never eating in", () => {
+    expect(packsFood("takeaway")).toBe(true);
+    expect(packsFood("delivery")).toBe(true);
+    expect(packsFood("dine_in")).toBe(false);
+  });
+
+  it("is the dish's price with its packing, on a tile and in the sheet", () => {
+    expect(priceToRing(coffee, true)).toEqual(inr(13000));
+    expect(priceToRing(coffee, false)).toEqual(inr(12000));
+    // A dish with none is its price either way.
+    expect(priceToRing(tea, true)).toEqual(inr(4000));
+    expect(packingOf(coffee, true)).toBe(1000);
+    expect(packingOf(coffee, false)).toBe(0);
+    expect(packingOf(tea, true)).toBe(0);
+    expect(packingOf({ ...tea, packing: inr(0) }, true)).toBe(0);
+  });
+
+  it("goes on the command only where the order prices it, the unit price the menu's", () => {
+    const away = addLineFor(coffee, [], { packs: true });
+    expect(away.unit_price).toEqual(inr(12000));
+    expect(away.packing).toEqual(inr(1000));
+    expect("packing" in addLineFor(coffee, [], { packs: false })).toBe(false);
+    expect("packing" in addLineFor(coffee, [])).toBe(false);
+    expect("packing" in addLineFor(tea, [], { packs: true })).toBe(false);
   });
 });

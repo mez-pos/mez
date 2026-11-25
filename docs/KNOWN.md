@@ -391,10 +391,12 @@
     charge (a takeaway price, ADR-627: the projection prices it since
     Task 35b1, the ring writes a dish's since 35b2a, ADR-628, and the
     owner sets it in the dish's form and the menu's sheet since 35b2b,
-    ADR-629, **but the till and the guest's phone do not show it**, 35b3
-    to 35b5: the till's tile shows the menu's price and its line the
-    takeaway price, the guest's cart to collect the dishes alone, the
-    Z-report no packing; the import's preview does not show a row's
+    ADR-629, and the till shows the price to take away since 35b3,
+    ADR-630, **but the guest's phone and the reports do not**, 35b4 and
+    35b5: the guest's cart to collect shows the dishes alone, the
+    Z-report no packing; the order's history lists a takeaway's line at
+    the dish's unit price, the rail and the bill at the charge; the
+    till's sheet for a line being changed was not walked with packing; the import's preview does not show a row's
     packing; Change prices does not change one; a venue sets none and
     rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
