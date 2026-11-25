@@ -79,27 +79,35 @@ func CheckBuyer(b Buyer, profile, sellers string) error {
 func (b Buyer) checkWords() error {
 	switch {
 	case b.Name == "":
-		return fmt.Errorf("%w: it has no name", ErrInvalidBuyer)
+		return wrongPart(ErrBuyerName, "is missing")
 	case utf8.RuneCountInString(b.Name) > MaxBuyerNameChars:
-		return fmt.Errorf("%w: the name is longer than %d characters", ErrInvalidBuyer, MaxBuyerNameChars)
+		return wrongPart(ErrBuyerName, "is longer than %d characters", MaxBuyerNameChars)
 	case !keptClean(b.Name):
-		return fmt.Errorf("%w: the name is not one line of plain text", ErrInvalidBuyer)
+		return wrongPart(ErrBuyerName, "is not one line of plain text")
 	case !strings.ContainsFunc(b.Name, letterOrNumber):
-		return fmt.Errorf("%w: the name has no letter or number in it", ErrInvalidBuyer)
+		return wrongPart(ErrBuyerName, "has no letter or number in it")
 	case len(b.Address) > MaxAddressLines:
-		return fmt.Errorf("%w: the address is more than %d lines", ErrInvalidBuyer, MaxAddressLines)
+		return wrongPart(ErrBuyerAddress, "is more than %d lines", MaxAddressLines)
 	case len(b.Registration) > tax.MaxBuyerRegistrationChars || strings.ContainsFunc(b.Registration, notCapitalOrDigit):
-		return fmt.Errorf("%w: the registration is not at most %d capital letters and digits", ErrInvalidBuyer, tax.MaxBuyerRegistrationChars)
+		return wrongPart(tax.ErrBuyerRegistration, "(%q is not at most %d capital letters and digits)", b.Registration, tax.MaxBuyerRegistrationChars)
 	}
 	for i, l := range b.Address {
 		switch {
 		case l == "" || !keptClean(l):
-			return fmt.Errorf("%w: line %d of the address is not a line of plain text", ErrInvalidBuyer, i+1)
+			return wrongPart(ErrBuyerAddress, "has a line, %d, that is not plain text", i+1)
 		case utf8.RuneCountInString(l) > MaxAddressLineChars:
-			return fmt.Errorf("%w: line %d of the address is longer than %d characters", ErrInvalidBuyer, i+1, MaxAddressLineChars)
+			return wrongPart(ErrBuyerAddress, "has a line, %d, longer than %d characters", i+1, MaxAddressLineChars)
 		}
 	}
 	return nil
+}
+
+// wrongPart is ErrInvalidBuyer naming the part at fault, which errors.Is
+// finds too: ErrBuyerName, ErrBuyerAddress, or the tax package's
+// ErrBuyerRegistration for a registration that is not even letters and
+// digits. The part's own words start the sentence what finishes.
+func wrongPart(part error, what string, args ...any) error {
+	return fmt.Errorf("%w: %w %s", ErrInvalidBuyer, part, fmt.Sprintf(what, args...))
 }
 
 // keptClean reports whether s is text as cleanWords leaves it, with
@@ -133,10 +141,10 @@ func notCapitalOrDigit(r rune) bool {
 	return !(r >= '0' && r <= '9') && !(r >= 'A' && r <= 'Z')
 }
 
-// clone is a copy that aliases nothing of b. An address of no lines is
+// Clone is a copy that aliases nothing of b. An address of no lines is
 // nil in it however it was written, so a State folded from events and one
 // read back from a snapshot, which leaves an empty address out, are equal.
-func (b *Buyer) clone() *Buyer {
+func (b *Buyer) Clone() *Buyer {
 	if b == nil {
 		return nil
 	}
@@ -157,9 +165,9 @@ func sameBuyer(a, b *Buyer) bool {
 	return a.Name == b.Name && a.Registration == b.Registration && slices.Equal(a.Address, b.Address)
 }
 
-// registration is the venue's own tax registration as the order opened:
+// Registration is the venue's own tax registration as the order opened:
 // its GSTIN, or its VAT number.
-func (s *TaxSnapshot) registration() string {
+func (s *TaxSnapshot) Registration() string {
 	if s.GSTIN != "" {
 		return s.GSTIN
 	}
@@ -177,10 +185,10 @@ func (p *projector) setBuyer(pl BuyerSet) error {
 		if err := b.checkWords(); err != nil {
 			return err
 		}
-	} else if err := CheckBuyer(b, p.s.Taxes.Profile, p.s.Taxes.registration()); err != nil {
+	} else if err := CheckBuyer(b, p.s.Taxes.Profile, p.s.Taxes.Registration()); err != nil {
 		return err
 	}
-	p.s.Buyer = b.clone()
+	p.s.Buyer = b.Clone()
 	return nil
 }
 

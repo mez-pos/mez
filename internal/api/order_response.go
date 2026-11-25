@@ -49,6 +49,15 @@ type orderResponse struct {
 
 	Totals totalsResponse `json:"totals"`
 	Tax    *taxResponse   `json:"tax,omitempty"`
+
+	// Buyer is who the bill is to (ADR-633): absent while nobody is named.
+	Buyer *order.Buyer `json:"buyer,omitempty"`
+	// BuyerRegistrationLabel is what a buyer's tax registration is called
+	// on this order, by the profile it opened under: "GSTIN", "VAT No.".
+	// Absent where a buyer has none, so a screen asks for a name and an
+	// address alone; and on an order from before it carried its taxes
+	// (ADR-374), whose number the server still holds to the venue's.
+	BuyerRegistrationLabel string `json:"buyer_registration_label,omitempty"`
 }
 
 // lineResponse is one line of the bill. The money fields are what the line
@@ -139,6 +148,9 @@ type invoiceResponse struct {
 	// payment, or once asked for at a venue that prints one only when asked
 	// (Phase 19 Task 9b). False, the paid panel offers Print receipt.
 	ReceiptPrinted bool `json:"receipt_printed"`
+	// Buyer is who the invoice was issued to (ADR-633); absent for one to
+	// nobody named.
+	Buyer *order.Buyer `json:"buyer,omitempty"`
 }
 
 type discountResponse struct {
@@ -216,7 +228,10 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 		ID: res.PublicID, Number: s.Number, Status: s.Status, Channel: s.Channel, Currency: s.Currency, Service: s.Service,
 		TableID: s.TableID, Joined: s.Joined, Covers: s.Covers, OpenedBy: s.OpenedBy, OpenedAt: s.OpenedAt.UTC(),
 		UpdatedAt: s.UpdatedAt.UTC(), LastSeq: s.LastSeq, Reopens: s.Reopens, Invoiced: s.Invoiced,
-		Totals: totalsResponse(s.Totals),
+		Totals: totalsResponse(s.Totals), Buyer: s.Buyer.Clone(),
+	}
+	if s.Taxes != nil {
+		out.BuyerRegistrationLabel = tax.BuyerRegistrationLabel(s.Taxes.Profile)
 	}
 	if !s.ClosedAt.IsZero() {
 		closed := s.ClosedAt.UTC()
@@ -252,14 +267,17 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 		}
 	}
 	out.Tenders = toTenderResponses(s.Tenders)
-	out.Credits = toCreditResponses(s.Credits)
+	out.Credits = toCreditResponses(s.Credits, s.Invoices)
 	out.Refunds = make([]refundResponse, len(s.Refunds))
 	for i, r := range s.Refunds {
 		out.Refunds[i] = refundResponse{Seq: r.Seq, Amount: r.Amount, AgainstPaymentID: r.AgainstPaymentID, Reason: r.Reason}
 	}
 	out.Invoices = make([]invoiceResponse, len(s.Invoices))
 	for i, in := range s.Invoices {
-		out.Invoices[i] = invoiceResponse{Seq: in.Seq, InvoiceNo: in.InvoiceNo, Series: in.Series, Reprints: in.Reprints, ReceiptPrinted: in.ReceiptPrinted}
+		out.Invoices[i] = invoiceResponse{
+			Seq: in.Seq, InvoiceNo: in.InvoiceNo, Series: in.Series, Reprints: in.Reprints, ReceiptPrinted: in.ReceiptPrinted,
+			Buyer: in.Buyer.Clone(),
+		}
 	}
 	// A discount removed (ADR-373) is history, which the timeline shows;
 	// the order as it stands has no such discount.

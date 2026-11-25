@@ -52,6 +52,9 @@ type Orders interface {
 	ApplyDiscount(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ApplyDiscount) (svcorder.Result, error)
 	RemoveDiscount(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.RemoveDiscount) (svcorder.Result, error)
 	AddNote(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.AddNote) (svcorder.Result, error)
+	// Who the bill is to (ADR-633).
+	SetBuyer(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.SetBuyer) (svcorder.Result, error)
+	ClearBuyer(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	FireCourse(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.FireCourse) (svcorder.Result, error)
 	Send(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	// The kitchen display's commands and read (ADR-090).
@@ -125,6 +128,10 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	post("/api/v1/orders/{id}/lines/{line}/remove", auth.PermOrderEdit, s.removeLine)
 	post("/api/v1/orders/{id}/notes", auth.PermOrderEdit, s.addNote)
 	post("/api/v1/orders/{id}/hold", auth.PermOrderEdit, s.holdOrder)
+	// Who the bill is to, named or taken off again (ADR-633): no money
+	// moves, so whoever works the order may, as they may note it.
+	post("/api/v1/orders/{id}/buyer", auth.PermOrderEdit, s.setBuyer)
+	post("/api/v1/orders/{id}/buyer/remove", auth.PermOrderEdit, s.clearBuyer)
 	// Where the party sits (ADR-088).
 	post("/api/v1/orders/{id}/table", auth.PermOrderEdit, s.moveTable)
 	post("/api/v1/orders/{id}/tables/join", auth.PermOrderEdit, s.joinTables)
@@ -585,6 +592,23 @@ func (s *Server) removeDiscount(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) addNote(w http.ResponseWriter, r *http.Request) {
 	bodyCommand(s, w, r, s.orders.AddNote)
+}
+
+// setBuyer names who the bill is to, as typed: the service makes it clean
+// and holds it to the order's tax profile (ADR-633).
+//
+//	POST /api/v1/orders/{id}/buyer  {"name", "registration", "address": []}
+func (s *Server) setBuyer(w http.ResponseWriter, r *http.Request) {
+	bodyCommand(s, w, r, s.orders.SetBuyer)
+}
+
+// clearBuyer takes the buyer off the bill again.
+//
+//	POST /api/v1/orders/{id}/buyer/remove
+func (s *Server) clearBuyer(w http.ResponseWriter, r *http.Request) {
+	s.command(w, r, func(orderID int64, meta svcorder.Meta) (svcorder.Result, error) {
+		return s.orders.ClearBuyer(r.Context(), meta, orderID)
+	})
 }
 
 type (

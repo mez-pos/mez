@@ -36,6 +36,13 @@ export type ErrorCode =
   | 'tip_needs_approval'
   | 'order_held'
   | 'order_not_held'
+  | 'buyer_name_invalid'
+  | 'buyer_address_invalid'
+  | 'buyer_registration_invalid'
+  | 'buyer_registration_not_taken'
+  | 'buyer_is_seller'
+  | 'invalid_buyer'
+  | 'no_buyer'
   | 'payment_not_captured'
   | 'order_closed'
   | 'order_not_closed'
@@ -1856,6 +1863,7 @@ export interface InvoiceResponse {
   series: string;
   reprints: number;
   receipt_printed: boolean;
+  buyer?: Buyer;
 }
 
 export interface DiscountResponse {
@@ -1924,6 +1932,8 @@ export interface OrderResponse {
   discounts: DiscountResponse[];
   totals: TotalsResponse;
   tax?: TaxResponse;
+  buyer?: Buyer;
+  buyer_registration_label?: string;
 }
 
 export interface CreditResponse {
@@ -1934,6 +1944,7 @@ export interface CreditResponse {
   taxable: Money;
   tax: Money;
   total: Money;
+  buyer?: Buyer;
 }
 
 export interface CommandResponse {

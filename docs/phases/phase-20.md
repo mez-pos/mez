@@ -1448,9 +1448,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       whoever the buyer is (IGST Act s.12 (4)); two columns last in the
       tax register and in the sales file; no e-invoices, said on the
       tax card; eight questions for the accountant. Nothing built.
-  - [ ] **36b - The domain and the server.** ADR-633, 2 to 5. Split in
+  - [x] **36b - The domain and the server.** ADR-633, 2 to 5. Split in
     two (2026-11-25), the domain first and the server second, as this
-    list allowed.
+    list allowed. Done 2026-11-25 (ADR-634, ADR-635).
     - [x] **36b1 - The domain.** The tax package's word on a buyer's
       registration by profile code; `buyer.set` and `buyer.cleared`,
       `State.Buyer`, the fold's refusals; the buyer on the three
@@ -1472,7 +1472,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         server. The order's timeline has words for both events.
         **Nothing writes either event yet**, so no marker: 36b2
         brings it.
-    - [ ] **36b2 - The server.** The service's `SetBuyer` and
+    - [x] **36b2 - The server.** The service's `SetBuyer` and
       `ClearBuyer` (clean with `order.CleanBuyer`, then
       `order.CheckBuyer` against the seller as the order is taxed,
       `sellerAsTaxed`, so an order from before ADR-374 is held to the
@@ -1492,8 +1492,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the service against a temp database (set, replace, clear, the
       refusals, an invoice and a credit note that carry it, a replay
       of one key), `httptest` for the routes and each error shape.
+        Done 2026-11-25 (ADR-635): as listed, but two POSTs,
+        `/api/v1/orders/{id}/buyer` and `/buyer/remove`, as every
+        order command is, not PUT and DELETE, and the number held to
+        the seller's registration the order opened under, the fold's
+        own, not `sellerAsTaxed`'s (ADR-635, 1); migration 00081 the
+        marker; seven codes, each wrong part of a buyer its own
+        (`buyer_name_invalid`, `buyer_address_invalid`,
+        `buyer_registration_invalid`, `buyer_registration_not_taken`,
+        `buyer_is_seller`, `invalid_buyer`, `no_buyer`), the fold's
+        refusal naming the part (`ErrBuyerName`, `ErrBuyerAddress`);
+        `buyer_registration_label` on the order's response by its own
+        profile, absent where a buyer has no number; a credit note's
+        buyer answered from its invoice. **36b is done: an order can
+        name its buyer over the API.**
   - [ ] **36c - The paper and the previews.** ADR-633, 6: "Billed to",
-    the name, the GSTIN on a line of its own, the address, under the
+    the name, the GSTIN on a line of its own (its label the tax
+    package's, by the document's own profile), the address, under the
     number and the place of supply on the receipt, the bill and the
     credit note at 58mm and 80mm, a reprint from the snapshot; the
     till's invoice preview, the e-bill, the back office's order page.

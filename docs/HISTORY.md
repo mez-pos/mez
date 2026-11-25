@@ -8,6 +8,26 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36b1 - A buyer on a bill: the domain**, done 2026-11-25
+(ADR-634), the first of 36b's two parts. **Nothing writes the events
+yet**: no order can have a buyer until 36b2. The tax package says by
+profile code what a buyer's registration is called and whether one
+agrees (`tax/buyer.go`): a GSTIN's check digit and State, never the
+venue's own, no way past; a VAT number 4 to 15 capital letters and
+digits; none under US sales tax and no tax. `order.Buyer` is the one
+type on the event, the state, the price snapshot and the credit note;
+`CleanBuyer` makes one from what was typed and `CheckBuyer` is the one
+check, the fold's and the server's. `buyer.set` and `buyer.cleared` are
+refused on hold, after a close and once invoiced, a reopen included.
+`invoice.issued` and `bill.printed` are refused where their snapshot's
+buyer is not the order's; `Invoice.Buyer` keeps it, and a credit note
+must name that and no other. Projection 16, **no marker yet**
+(`decided[16]` is 80). The order's timeline has words for both events
+(its `describe` would have thrown on a type it did not know). An order
+from before it carried its taxes (ADR-374) has only its buyer's words
+held by the fold: the number is the server's to hold there. Two tests
+fail now and then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36a - The ADR for a buyer's name and GSTIN on a bill**,
 done 2026-11-25 (ADR-633). Nothing built. A bill may name its buyer: a
 name, a GSTIN held to its check digit with no way past, an address that

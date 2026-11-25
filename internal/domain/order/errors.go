@@ -152,6 +152,14 @@ var (
 	// agrees is the tax package's to say, in its own errors.
 	ErrInvalidBuyer = errors.New("the buyer cannot be put on a bill as given")
 
+	// ErrBuyerName and ErrBuyerAddress say which of a buyer's words
+	// ErrInvalidBuyer is about, so a screen can put the refusal under the
+	// right box; an error that is one of them is ErrInvalidBuyer too. Each
+	// starts a sentence the refusal finishes ("the buyer's name is
+	// missing").
+	ErrBuyerName    = errors.New("the buyer's name")
+	ErrBuyerAddress = errors.New("the buyer's address")
+
 	// ErrNoBuyer means buyer.cleared arrived for a bill that names nobody.
 	ErrNoBuyer = errors.New("the bill names no buyer")
 

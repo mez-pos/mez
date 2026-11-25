@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/mez-pos/mez/internal/device/printq"
@@ -10,43 +11,53 @@ import (
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/payment"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // The order error codes. A client switches on these, so they change only
 // with the API version.
 const (
-	CodeOrderNotFound        ErrorCode = "order_not_found"
-	CodeLineNotFound         ErrorCode = "line_not_found"
-	CodeLineNotActive        ErrorCode = "line_not_active"
-	CodePaymentNotFound      ErrorCode = "payment_not_found"
-	CodePaymentNotCaptured   ErrorCode = "payment_not_captured"
-	CodeOrderClosed          ErrorCode = "order_closed"
-	CodeOrderNotClosed       ErrorCode = "order_not_closed"
-	CodeQtyMismatch          ErrorCode = "qty_mismatch"
-	CodeModifiersMismatch    ErrorCode = "modifiers_mismatch"
-	CodeLineBelowZero        ErrorCode = "line_below_zero"
-	CodeLineInKitchen        ErrorCode = "line_in_kitchen"
-	CodeNeedsApproval        ErrorCode = "needs_approval"
-	CodeTipNeedsApproval     ErrorCode = "tip_needs_approval"
-	CodeOrderHeld            ErrorCode = "order_held"
-	CodeOrderNotHeld         ErrorCode = "order_not_held"
-	CodeBalanceDue           ErrorCode = "balance_due"
-	CodeOverTender           ErrorCode = "over_tender"
-	CodeOverRefund           ErrorCode = "over_refund"
-	CodeDiscountTooLarge     ErrorCode = "discount_too_large"
-	CodeAlreadyInvoiced      ErrorCode = "already_invoiced"
-	CodeCourseAlreadyFired   ErrorCode = "course_already_fired"
-	CodeNothingToSend        ErrorCode = "nothing_to_send"
-	CodeLinesWaiting         ErrorCode = "lines_waiting"
-	CodeNothingToBill        ErrorCode = "nothing_to_bill"
-	CodeReceiptPrinted       ErrorCode = "receipt_printed"
-	CodeReceiptNotPrinted    ErrorCode = "receipt_not_printed"
-	CodeInvalidTransition    ErrorCode = "invalid_transition"
-	CodeInvalidPayload       ErrorCode = "invalid_payload"
-	CodeCurrencyMismatch     ErrorCode = "currency_mismatch"
-	CodeIdempotencyKeyReused ErrorCode = "idempotency_key_reused"
-	CodeVenueNotConfigured   ErrorCode = "venue_not_configured"
+	CodeOrderNotFound      ErrorCode = "order_not_found"
+	CodeLineNotFound       ErrorCode = "line_not_found"
+	CodeLineNotActive      ErrorCode = "line_not_active"
+	CodePaymentNotFound    ErrorCode = "payment_not_found"
+	CodePaymentNotCaptured ErrorCode = "payment_not_captured"
+	CodeOrderClosed        ErrorCode = "order_closed"
+	CodeOrderNotClosed     ErrorCode = "order_not_closed"
+	CodeQtyMismatch        ErrorCode = "qty_mismatch"
+	CodeModifiersMismatch  ErrorCode = "modifiers_mismatch"
+	CodeLineBelowZero      ErrorCode = "line_below_zero"
+	CodeLineInKitchen      ErrorCode = "line_in_kitchen"
+	CodeNeedsApproval      ErrorCode = "needs_approval"
+	CodeTipNeedsApproval   ErrorCode = "tip_needs_approval"
+	CodeOrderHeld          ErrorCode = "order_held"
+	// Who the bill is to (ADR-633): each thing wrong with a buyer is a
+	// code of its own, so the till's sheet puts it under the right box.
+	CodeBuyerNameInvalid          ErrorCode = "buyer_name_invalid"
+	CodeBuyerAddressInvalid       ErrorCode = "buyer_address_invalid"
+	CodeBuyerRegistrationInvalid  ErrorCode = "buyer_registration_invalid"
+	CodeBuyerRegistrationNotTaken ErrorCode = "buyer_registration_not_taken"
+	CodeBuyerIsSeller             ErrorCode = "buyer_is_seller"
+	CodeInvalidBuyer              ErrorCode = "invalid_buyer"
+	CodeNoBuyer                   ErrorCode = "no_buyer"
+	CodeOrderNotHeld              ErrorCode = "order_not_held"
+	CodeBalanceDue                ErrorCode = "balance_due"
+	CodeOverTender                ErrorCode = "over_tender"
+	CodeOverRefund                ErrorCode = "over_refund"
+	CodeDiscountTooLarge          ErrorCode = "discount_too_large"
+	CodeAlreadyInvoiced           ErrorCode = "already_invoiced"
+	CodeCourseAlreadyFired        ErrorCode = "course_already_fired"
+	CodeNothingToSend             ErrorCode = "nothing_to_send"
+	CodeLinesWaiting              ErrorCode = "lines_waiting"
+	CodeNothingToBill             ErrorCode = "nothing_to_bill"
+	CodeReceiptPrinted            ErrorCode = "receipt_printed"
+	CodeReceiptNotPrinted         ErrorCode = "receipt_not_printed"
+	CodeInvalidTransition         ErrorCode = "invalid_transition"
+	CodeInvalidPayload            ErrorCode = "invalid_payload"
+	CodeCurrencyMismatch          ErrorCode = "currency_mismatch"
+	CodeIdempotencyKeyReused      ErrorCode = "idempotency_key_reused"
+	CodeVenueNotConfigured        ErrorCode = "venue_not_configured"
 
 	// Where the party sits (ADR-088).
 	CodeTableTaken     ErrorCode = "table_taken"
@@ -138,6 +149,15 @@ var orderErrors = []struct {
 	{order.ErrLineBelowZero, http.StatusUnprocessableEntity, CodeLineBelowZero},
 	{order.ErrLineInKitchen, http.StatusConflict, CodeLineInKitchen},
 	{order.ErrOrderHeld, http.StatusConflict, CodeOrderHeld},
+	// A buyer that cannot go on a bill (ADR-633). The part at fault before
+	// ErrInvalidBuyer, which a wrong name or address is too.
+	{tax.ErrBuyerIsSeller, http.StatusUnprocessableEntity, CodeBuyerIsSeller},
+	{tax.ErrNoBuyerRegistration, http.StatusUnprocessableEntity, CodeBuyerRegistrationNotTaken},
+	{tax.ErrBuyerRegistration, http.StatusUnprocessableEntity, CodeBuyerRegistrationInvalid},
+	{order.ErrBuyerName, http.StatusUnprocessableEntity, CodeBuyerNameInvalid},
+	{order.ErrBuyerAddress, http.StatusUnprocessableEntity, CodeBuyerAddressInvalid},
+	{order.ErrInvalidBuyer, http.StatusUnprocessableEntity, CodeInvalidBuyer},
+	{order.ErrNoBuyer, http.StatusConflict, CodeNoBuyer},
 	{order.ErrOrderNotHeld, http.StatusConflict, CodeOrderNotHeld},
 	{order.ErrBalanceDue, http.StatusConflict, CodeBalanceDue},
 	{order.ErrOverTender, http.StatusConflict, CodeOverTender},
@@ -173,6 +193,14 @@ var orderErrorWords = map[ErrorCode]struct{ message, field string }{
 	// The receipt asked for on the paid panel printed already (Phase 19 Task 9b).
 	CodeReceiptPrinted:    {"This receipt has printed. Print a copy instead.", ""},
 	CodeReceiptNotPrinted: {"This receipt has not printed yet. Print it, not a copy.", ""},
+	// A buyer that cannot go on a bill (ADR-633), each under its own box.
+	CodeBuyerNameInvalid: {
+		fmt.Sprintf("Give the buyer's name: up to %d characters, on one line.", order.MaxBuyerNameChars), "name"},
+	CodeBuyerAddressInvalid: {
+		fmt.Sprintf("The address is up to %d lines of %d characters.", order.MaxAddressLines, order.MaxAddressLineChars), "address"},
+	CodeBuyerRegistrationInvalid:  {"That number does not look right. Check it with the buyer and key it again.", "registration"},
+	CodeBuyerRegistrationNotTaken: {"A buyer has no tax number at this venue. Give a name, and an address if they want one.", "registration"},
+	CodeBuyerIsSeller:             {"That is this venue's own number, not the buyer's.", "registration"},
 }
 
 // writeOrderError answers a refusal from the order path.

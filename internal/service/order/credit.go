@@ -60,22 +60,24 @@ func (s *Service) Credit(ctx context.Context, meta Meta, orderID int64, cmd Issu
 		if strings.TrimSpace(cmd.Reason) == "" {
 			return nil, fmt.Errorf("%w: a refund needs a reason", ErrInvalidCommand)
 		}
-		against := tx.State.Invoices[len(tx.State.Invoices)-1].InvoiceNo
+		against := tx.State.Invoices[len(tx.State.Invoices)-1]
 		issued, err := invoice.Issue(ctx, tx.Invoices(), v.Credits, tx.VenueID, at, v.Location)
 		if err != nil {
 			return nil, err
 		}
-		if err := tx.RecordCreditNote(ctx, issued, against, p.Total.Minor, at); err != nil {
+		if err := tx.RecordCreditNote(ctx, issued, against.InvoiceNo, p.Total.Minor, at); err != nil {
 			return nil, err
 		}
 		// Under the scheme the bill was taxed under, as its invoice names it
 		// (ADR-401), not the venue's now.
 		seller := sellerAsTaxed(v.Seller, tx.State.Taxes)
 		payloads := []order.Payload{order.CreditNoteIssued{
-			CreditNo: issued.InvoiceNo, Series: v.Credits.Code, AgainstInvoiceNo: against,
+			CreditNo: issued.InvoiceNo, Series: v.Credits.Code, AgainstInvoiceNo: against.InvoiceNo,
 			Reason: cmd.Reason, AuthorisedBy: cmd.AuthorisedBy,
 			Lines: p.Lines, Taxable: p.Taxable, Tax: p.Tax, Total: p.Total, Components: p.Components, Seller: &seller,
 			BillRounding: &p.Rounding,
+			// To whom its invoice was issued, from the invoice (ADR-633, 5).
+			Buyer: against.Buyer.Clone(),
 		}}
 		for _, r := range cmd.Refunds {
 			payloads = append(payloads, order.RefundIssued{Amount: r.Amount, AgainstPaymentID: r.PaymentID, Reason: cmd.Reason, AuthorisedBy: cmd.AuthorisedBy})

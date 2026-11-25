@@ -475,6 +475,48 @@ func TestCleanBuyer(t *testing.T) {
 	}
 }
 
+// TestABuyersRefusalSaysWhichPartIsWrong (Phase 20 Task 36b2): each refusal
+// of a buyer's words is ErrInvalidBuyer and also names its part, so a
+// screen can put the words under the right box without reading them.
+func TestABuyersRefusalSaysWhichPartIsWrong(t *testing.T) {
+	good := gstinOf("27AAACB1234C1Z")
+	parts := []error{ErrBuyerName, ErrBuyerAddress, tax.ErrBuyerRegistration}
+	tests := []struct {
+		name string
+		b    Buyer
+		part error
+	}{
+		{"no name", Buyer{Registration: good}, ErrBuyerName},
+		{"a name too long", Buyer{Name: strings.Repeat("a", MaxBuyerNameChars+1)}, ErrBuyerName},
+		{"a name over two lines", Buyer{Name: "Acme\nFoods"}, ErrBuyerName},
+		{"a name of punctuation", Buyer{Name: "..."}, ErrBuyerName},
+		{"four address lines", Buyer{Name: "Acme", Address: []string{"a", "b", "c", "d"}}, ErrBuyerAddress},
+		{"an address line too long", Buyer{Name: "Acme", Address: []string{strings.Repeat("a", MaxAddressLineChars+1)}}, ErrBuyerAddress},
+		{"an address line with a tab", Buyer{Name: "Acme", Address: []string{"14\tMG Road"}}, ErrBuyerAddress},
+		{"a registration with a hyphen", Buyer{Name: "Acme", Registration: "27-AAACB1234C1"}, tax.ErrBuyerRegistration},
+		{"a registration too long", Buyer{Name: "Acme", Registration: good + "5"}, tax.ErrBuyerRegistration},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := CheckBuyer(tt.b, tax.CodeGST, gst.Venue.GSTIN)
+			if !errors.Is(err, ErrInvalidBuyer) {
+				t.Fatalf("CheckBuyer = %v, want ErrInvalidBuyer", err)
+			}
+			for _, p := range parts {
+				if got, want := errors.Is(err, p), p == tt.part; got != want {
+					t.Errorf("errors.Is(%v, %v) = %v, want %v", err, p, got, want)
+				}
+			}
+		})
+	}
+	// A registration that fails its profile's own check is the tax
+	// package's refusal alone: its words are not wrong, its number is.
+	slip := good[:5] + "X" + good[6:]
+	if err := CheckBuyer(Buyer{Name: "Acme", Registration: slip}, tax.CodeGST, gst.Venue.GSTIN); !errors.Is(err, tax.ErrBuyerRegistration) || errors.Is(err, ErrInvalidBuyer) {
+		t.Errorf("a GSTIN one character off: %v, want the tax package's refusal and not ErrInvalidBuyer", err)
+	}
+}
+
 // TestCheckBuyer is the one check the projection and the service share: the
 // words, then the registration by the profile's code.
 func TestCheckBuyer(t *testing.T) {

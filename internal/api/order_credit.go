@@ -51,6 +51,9 @@ type creditResponse struct {
 	Taxable          money.Amount `json:"taxable"`
 	Tax              money.Amount `json:"tax"`
 	Total            money.Amount `json:"total"`
+	// Buyer is who the credit note is to: who its invoice was issued to
+	// (ADR-633, 5). Absent where the invoice named nobody.
+	Buyer *order.Buyer `json:"buyer,omitempty"`
 }
 
 func (s *Server) previewCredit(w http.ResponseWriter, r *http.Request) {
@@ -92,12 +95,20 @@ func (s *Server) issueCredit(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func toCreditResponses(credits []order.Credit) []creditResponse {
+// toCreditResponses is the order's credit notes, each naming the buyer of
+// the invoice it is against: the fold takes a credit note only where it
+// names exactly that buyer (ADR-634, 7), so the invoice's is the note's.
+func toCreditResponses(credits []order.Credit, invoices []order.Invoice) []creditResponse {
 	out := make([]creditResponse, len(credits))
 	for i, c := range credits {
 		out[i] = creditResponse{
 			Seq: c.Seq, CreditNo: c.CreditNo, AgainstInvoiceNo: c.AgainstInvoiceNo, Reason: c.Reason,
 			Taxable: c.Taxable, Tax: c.Tax, Total: c.Total,
+		}
+		for _, in := range invoices {
+			if in.InvoiceNo == c.AgainstInvoiceNo {
+				out[i].Buyer = in.Buyer.Clone()
+			}
 		}
 	}
 	return out

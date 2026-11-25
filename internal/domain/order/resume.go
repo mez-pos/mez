@@ -115,9 +115,9 @@ func (s State) clone() State {
 	c.Refunds = slices.Clone(s.Refunds)
 	c.Invoices = slices.Clone(s.Invoices)
 	for i := range c.Invoices {
-		c.Invoices[i].Buyer = s.Invoices[i].Buyer.clone()
+		c.Invoices[i].Buyer = s.Invoices[i].Buyer.Clone()
 	}
-	c.Buyer = s.Buyer.clone()
+	c.Buyer = s.Buyer.Clone()
 	c.Credits = slices.Clone(s.Credits)
 	for i := range c.Credits {
 		c.Credits[i].Lines = cloneCreditLines(s.Credits[i].Lines)

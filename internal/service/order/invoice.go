@@ -20,13 +20,15 @@ import (
 var ErrInvoiceNotIssued = errors.New("no such invoice on this order")
 
 // pricesOf is the price snapshot for an invoice issued now: the venue as it
-// is, and every active line as billed. Voided and comped lines are left
-// out; they are on the timeline, not on the bill.
+// is, every active line as billed, and who the bill is to, where the order
+// names a buyer (ADR-633). Voided and comped lines are left out; they are
+// on the timeline, not on the bill.
 func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 	p := &order.InvoicePrices{
 		Seller: sellerAsTaxed(seller, st.Taxes), Lines: []order.InvoiceLine{},
 		Gross: st.Totals.Gross, LineDiscounts: st.Totals.LineDiscounts, OrderDiscounts: st.Totals.OrderDiscounts,
 		Subtotal: st.Totals.Subtotal, Taxable: st.Totals.Taxable, Tax: st.Totals.Tax, Total: st.Totals.Total,
+		Buyer: st.Buyer.Clone(),
 	}
 	// A bill already settled in rounded cash says so, whichever command
 	// issues its invoice (ADR-482); unrounded, the snapshot keeps a zero

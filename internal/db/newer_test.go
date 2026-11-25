@@ -328,9 +328,9 @@ var decided = map[int]int64{
 	// refused by.
 	15: 80,
 	// ADR-633's buyer: an older mez does not know buyer.set or buyer.cleared and cannot open an order that has
-	// one. Nothing writes either yet (Phase 20 Task 36b1 is the fold alone): the server that first does, 36b2,
-	// brings the marker migration and moves this to it. Until then no order an older mez meets has one.
-	16: 80,
+	// one, and would reprint an invoice to a registered buyer without the buyer. 00081 is the marker, added with
+	// the server that first writes either (Phase 20 Task 36b2, ADR-635).
+	16: 81,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

@@ -121,7 +121,7 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	// is refused too: it would drop them, and its credit notes after it.
 	var buyer *Buyer
 	if pl.Prices != nil {
-		buyer = pl.Prices.Buyer.clone()
+		buyer = pl.Prices.Buyer.Clone()
 	}
 	if !sameBuyer(buyer, p.s.Buyer) {
 		return invalid("the invoice's buyer is not the order's")
