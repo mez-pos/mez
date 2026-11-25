@@ -1317,8 +1317,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     under the wider CHECK. Veg and Vegan never take it; the till's Diet
     adds Egg as a fifth filter; the guest's chips stay; the back office,
     the import and the export, the demo and the sim's venue have it.
-- [ ] **Task 34 - Cash handed over and change on the receipt.** The event
+- [x] **Task 34 - Cash handed over and change on the receipt.** The event
   carries what was tendered; old payments have none and print as now.
+    Done 2026-11-25 (ADR-624): `received` on `payment.tendered`, cash
+    only, at least the amount and the tip; the change worked out, never
+    stored, moving no total. The till and the waiter's bill send it; the
+    receipt and the slip print "Cash received" and "Change" under a
+    payment that gave change; exact cash and every older payment print as
+    before. `make sim`'s S2 reads ₹15 change off its paper.
 - [ ] **Task 35 - Service charge and packing charge.** ADR first: taxed how,
   shown where, in the Z-report and the files as what. The accountant's
   word before the build.

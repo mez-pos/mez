@@ -139,11 +139,17 @@ export interface TenderPlan {
   change: number;
   /** What the guest pays in all: for a card, what the card machine is keyed with. */
   charge: number;
+  /**
+   * Cash: the notes handed over, whole, which the server keeps and the
+   * receipt prints with the change (ADR-624). Zero for card and UPI, and
+   * when the plan is refused.
+   */
+  received: number;
   /** Why this cannot be sent yet, in the till's words; null when it can. */
   problem: string | null;
 }
 
-const refused = (problem: string): TenderPlan => ({ amount: 0, change: 0, charge: 0, problem });
+const refused = (problem: string): TenderPlan => ({ amount: 0, change: 0, charge: 0, received: 0, problem });
 
 export function planTender({ method, entered, tip, due, whole = false }: TenderInput): TenderPlan {
   if (due <= 0) return refused("Nothing is owed on this order.");
@@ -155,11 +161,11 @@ export function planTender({ method, entered, tip, due, whole = false }: TenderI
     const amount = Math.min(available, due);
     if (amount <= 0) return refused("Enter the cash handed over.");
     if (whole && amount < due) return refused("A share is paid in one go: take at least the share.");
-    return { amount, change: available - amount, charge: amount, problem: null };
+    return { amount, change: available - amount, charge: amount, received: entered, problem: null };
   }
   const amount = whole ? due : Math.min(entered, due);
   if (amount <= 0) return refused("Enter the amount.");
-  return { amount, change: 0, charge: amount + tip, problem: null };
+  return { amount, change: 0, charge: amount + tip, received: 0, problem: null };
 }
 
 export interface Attempt {
@@ -178,6 +184,12 @@ export function attemptKey(last: Attempt | null, body: TenderRequest, newKey: ()
   return { key: newKey(), body };
 }
 
+/**
+ * The notes handed over are not what makes a payment the one it is, here or
+ * in the server's fingerprint (ADR-624): a retry with them keyed again
+ * otherwise keeps its key, so a payment recorded unseen is replayed, never
+ * taken a second time.
+ */
 function sameTender(a: TenderRequest, b: TenderRequest): boolean {
   return (
     a.method === b.method &&

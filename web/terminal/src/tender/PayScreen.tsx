@@ -226,7 +226,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const cashRounding = cash && !share && order.totals.cash_due.minor > 0 ? order.totals.cash_due.minor - due : 0;
   const amountShown = entered === null || (whole && !cash) ? target : cash ? entered : Math.min(entered, target);
   const plan = stale
-    ? { amount: 0, change: 0, charge: 0, problem: "Split the bill again before taking payment." }
+    ? { amount: 0, change: 0, charge: 0, received: 0, problem: "Split the bill again before taking payment." }
     : planTender({ method, entered: amountShown, tip, due: target, whole });
   const money = (minor: number): Amount => ({ minor, currency });
   const collect = collectOf(plan, target, tip);
@@ -346,6 +346,8 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
       method,
       amount: money(planned.amount),
       tip: money(tip),
+      // The notes handed over, for the receipt's change (ADR-624).
+      ...(planned.received > 0 ? { received: money(planned.received) } : {}),
       ...(!cash && ref ? { reference: ref } : {}),
       ...(override ?? {}),
     };

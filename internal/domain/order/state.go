@@ -234,9 +234,24 @@ type Tender struct {
 	// AuthorisedBy approved its tip over the venue's ceiling (ADR-261); zero
 	// when the tip needed nobody.
 	AuthorisedBy int64
-	Status       PaymentStatus
-	Refunded     money.Amount // refunded against it so far
-	VoidReason   string
+	// Received is the cash handed over (ADR-624); zero when the payment
+	// does not say, which a card, UPI or an older payment never does.
+	Received   money.Amount
+	Status     PaymentStatus
+	Refunded   money.Amount // refunded against it so far
+	VoidReason string
+}
+
+// Change is the cash handed back on a payment: what was handed over, less
+// what it paid of the bill and its tip (ADR-624). Zero when nothing was
+// handed back, and when the payment does not say what was handed over.
+// The projection took Received only at Amount and Tip or more, so it is
+// never below zero.
+func (t Tender) Change() money.Amount {
+	if t.Received.IsZero() {
+		return money.Amount{Currency: t.Amount.Currency}
+	}
+	return money.Amount{Minor: t.Received.Minor - t.Amount.Minor - t.Tip.Minor, Currency: t.Amount.Currency}
 }
 
 // Refund is money given back against a tender.

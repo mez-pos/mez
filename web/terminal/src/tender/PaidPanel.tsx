@@ -85,7 +85,7 @@ export function PaidPanel(props: PaidPanelProps) {
 
       <dl className="mt-4 grid gap-1.5 border-t border-line pt-3 text-base short:mt-3">
         {cashIn > 0 && (
-          // What cash paid of the bill: the server keeps that, not the notes handed over.
+          // What cash paid of the bill, not the notes handed over: those print on the receipt with their change (ADR-624).
           <Row label="Cash">
             <Money amount={money(cashIn)} />
           </Row>

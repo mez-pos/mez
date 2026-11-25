@@ -297,6 +297,14 @@ type TicketSent struct {
 // Tip is separate from Amount and never folded into it: Amount settles the
 // bill, Tip is owed to staff. A tender with no tip carries a zero Tip in the
 // order's currency.
+//
+// Received is the cash the guest handed over, whole (ADR-624): at least
+// Amount and Tip, the rest being the change, which is never stored but
+// worked out from the three. Only cash has it. Absent on a card or UPI
+// payment, on every payment from before it, and from a till that did not
+// say, and then nothing is known of the notes: such a payment prints as
+// it always did. It moves no total, the drawer's included: what stays in
+// the drawer is Amount and Tip, whatever was handed over.
 type PaymentTendered struct {
 	Method     PaymentMethod `json:"method"`
 	Amount     money.Amount  `json:"amount"`
@@ -306,7 +314,8 @@ type PaymentTendered struct {
 	// AuthorisedBy is the manager who let through a tip over the venue's
 	// ceiling (ADR-261); absent when the tip needed nobody. The service
 	// enforces the ceiling: the projection does not know the venue's rules.
-	AuthorisedBy int64 `json:"authorised_by,omitempty"`
+	AuthorisedBy int64        `json:"authorised_by,omitempty"`
+	Received     money.Amount `json:"received,omitzero"`
 }
 
 // PaymentVoided cancels a tender before the order closed, such as a card

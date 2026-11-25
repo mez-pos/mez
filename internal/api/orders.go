@@ -188,6 +188,9 @@ type tenderRequest struct {
 	Reference    string              `json:"reference,omitempty"`
 	AuthorisedBy string              `json:"authorised_by,omitempty"`
 	PIN          string              `json:"pin,omitempty"`
+	// Received is the cash handed over, for cash only (ADR-624): at least
+	// the amount and the tip. A till from before sends none.
+	Received money.Amount `json:"received,omitzero"`
 }
 
 type changeQtyRequest struct {
@@ -630,7 +633,7 @@ func (s *Server) tenderPayment(w http.ResponseWriter, r *http.Request) {
 		if !s.decode(w, r, &req) {
 			return svcorder.Result{}, errAnswered
 		}
-		cmd := svcorder.TenderPayment{Method: req.Method, Amount: req.Amount, Tip: req.Tip, Reference: req.Reference}
+		cmd := svcorder.TenderPayment{Method: req.Method, Amount: req.Amount, Tip: req.Tip, Reference: req.Reference, Received: req.Received}
 		if req.AuthorisedBy != "" || req.PIN != "" {
 			by, ok := s.authorise(w, r, Override{AuthorisedBy: req.AuthorisedBy, PIN: req.PIN}, auth.PermTipApprove)
 			if !ok {

@@ -249,6 +249,8 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
       method,
       amount: money(plan.amount),
       tip: money(tip),
+      // The notes handed over, for the receipt's change (ADR-624).
+      ...(plan.received > 0 ? { received: money(plan.received) } : {}),
       ...(!cash && ref ? { reference: ref } : {}),
       ...(override ?? {}),
     };

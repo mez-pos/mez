@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 33 - Egg**, 2026-11-25 (ADR-623), the first of "What a
+cafe asks for next". Egg is a fourth diet mark, `egg` (migration 00079
+widens the CHECK by swapping the column; no dish's mark changes): the
+non-veg square in its brick with a ring inside, "Contains egg", told
+from veg's dot and non-veg's triangle by shape. Veg and Vegan never
+take an egg dish, on the till or the guest's menu; the till's Diet has
+Egg as a fifth filter that adds up (a guest who eats egg is Veg and
+Egg); the guest's chips stay as they were. The back office offers it,
+the import reads "egg", "contains egg" and "eggetarian", the demo
+marks its bhurji toast and lemon tart egg and gains a chicken sandwich,
+the sim's omelette, brownie and tiramisu are egg.
+
 **Phase 20 Task 32d - A cash-out over the drawer asks twice**,
 2026-11-24 (ADR-621, ADR-622, EC-9), the last of Task 32's four, so
 **Task 32 is done** (ADR-618 to ADR-622). A cash-out over what the drawer

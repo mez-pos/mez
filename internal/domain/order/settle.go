@@ -31,6 +31,9 @@ func (p *projector) tender(e Event, pl PaymentTendered) error {
 	if pl.Amount.Minor > due.Minor {
 		return fmt.Errorf("%w: tendered %d, balance due %d", ErrOverTender, pl.Amount.Minor, due.Minor)
 	}
+	if err := p.checkReceived(pl); err != nil {
+		return err
+	}
 	p.s.Tenders = append(p.s.Tenders, Tender{
 		ID:           e.Seq,
 		Method:       pl.Method,
@@ -39,9 +42,36 @@ func (p *projector) tender(e Event, pl PaymentTendered) error {
 		Reference:    pl.Reference,
 		TenderedBy:   pl.TenderedBy,
 		AuthorisedBy: pl.AuthorisedBy,
+		Received:     pl.Received,
 		Status:       PaymentStatusCaptured,
 		Refunded:     p.zero(),
 	})
+	return nil
+}
+
+// checkReceived refuses a figure for the cash handed over that could not
+// have been (ADR-624): on a card or UPI payment, which hands nothing over;
+// in another currency; or less than what the payment paid of the bill and
+// its tip, the tip coming out of the cash handed over as the bill does.
+// None at all is a payment that does not say, and is taken as ever. There
+// is no most: a 2,000 note for a 20 rupee tea is an ordinary sale.
+func (p *projector) checkReceived(pl PaymentTendered) error {
+	if pl.Received.IsZero() {
+		return nil
+	}
+	if pl.Method != PaymentCash {
+		return invalid("a %s payment hands no cash over", pl.Method)
+	}
+	if err := p.checkPositive("the cash received", pl.Received); err != nil {
+		return err
+	}
+	owed, err := pl.Amount.Add(pl.Tip)
+	if err != nil {
+		return invalid("the payment and its tip: %v", err)
+	}
+	if pl.Received.Minor < owed.Minor {
+		return invalid("the cash received %d is less than the payment and its tip, %d", pl.Received.Minor, owed.Minor)
+	}
 	return nil
 }
 

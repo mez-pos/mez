@@ -10,6 +10,23 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The cash handed over and the change on the receipt** (ADR-624, Phase
+  20 Task 34; 2026-11-25). Seen in a lab at 1366 (₹500 keyed for ₹273.00:
+  the foot, the request, the slip, the panel and the receipt printer's
+  paper) and on `make sim`'s paper; the waiter's bill sends the same, by
+  the same tested sum, and was not walked; not on a real printer. Left
+  out: the e-bill does not show the notes (the ADR's Rejected). A screen
+  open across the upgrade sends none until it is loaded again.
+  **Broken, waiting:** TILL-54 (P3) adding a line or paying on the till
+  aborts reads of the order list, the order and the print queue
+  (`failed GET /api/v1/orders net::ERR_ABORTED` and the like in the
+  browser's log): the command's answer and the stream's notice each
+  invalidate `openTicketsKey` (`use-ticket.ts`, lines 200 and 251), and
+  one read cancels the other; the order's own read and the print queue's
+  abort alike, not traced. Nothing on screen shows it, and it was there
+  before Task 34 (it shows on adding lines). BO-57's pattern; ADR-620's
+  `cancelRefetch: false` is the likely cure for both.
+
 - **Egg, a fourth mark** (ADR-623, Phase 20 Task 33; 2026-11-25). Seen
   in a lab at 1366 and 1024 (the till's tiles, Veg only, Diet with Egg),
   on a phone at 390 (the menu, the Veg chip, the dish's sheet) and in the

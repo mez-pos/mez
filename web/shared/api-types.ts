@@ -725,6 +725,7 @@ export interface PaymentTendered {
   reference?: string;
   tendered_by: number;
   authorised_by?: number;
+  received?: Money;
 }
 
 export interface PaymentVoided {
@@ -1723,6 +1724,7 @@ export interface TenderRequest {
   reference?: string;
   authorised_by?: string;
   pin?: string;
+  received?: Money;
 }
 
 export interface VoidPaymentRequest {
@@ -1812,6 +1814,8 @@ export interface TenderResponse {
   status: PaymentStatus;
   refunded: Money;
   void_reason?: string;
+  received?: Money;
+  change?: Money;
 }
 
 export interface RefundResponse {

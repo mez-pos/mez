@@ -95,6 +95,20 @@ type TenderPayment struct {
 	Tip          money.Amount        `json:"tip"`
 	Reference    string              `json:"reference,omitempty"`
 	AuthorisedBy int64               `json:"authorised_by,omitempty"`
+	// Received is the cash handed over, for cash only (ADR-624). It is not
+	// part of the payment's fingerprint (paymentIdentity).
+	Received money.Amount `json:"received,omitzero"`
+}
+
+// paymentIdentity is what makes a payment the one it is, for its
+// idempotency key: everything but the notes handed over (ADR-624). A
+// retry of a payment whose answer was lost, sent with the notes keyed
+// again otherwise, is the same payment: replayed as recorded if it was,
+// never taken a second time. Without them it marshals as a payment did
+// before Received, so a key from then keeps its fingerprint.
+func (c TenderPayment) paymentIdentity() TenderPayment {
+	c.Received = money.Amount{}
+	return c
 }
 
 // ErrTipNeedsApproval means a tip is over the venue's ceiling, a percent of
@@ -409,7 +423,7 @@ func waiting(s order.State, station string) []int64 {
 // sale always reaches the kitchen, a dessert in a later course too, and
 // never reads "open" because nobody tapped New Order.
 func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, cmd TenderPayment) (Result, error) {
-	return s.run(ctx, meta, orderID, "tender_payment", cmd, func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
+	return s.run(ctx, meta, orderID, "tender_payment", cmd.paymentIdentity(), func(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) ([]order.Payload, error) {
 		tip := cmd.Tip
 		if tip == (money.Amount{}) {
 			tip = money.Amount{Currency: v.Currency}
@@ -419,7 +433,7 @@ func (s *Service) TenderPayment(ctx context.Context, meta Meta, orderID int64, c
 		}
 		tendered := order.PaymentTendered{
 			Method: cmd.Method, Amount: cmd.Amount, Tip: tip, Reference: cmd.Reference, TenderedBy: meta.ActorID,
-			AuthorisedBy: cmd.AuthorisedBy,
+			AuthorisedBy: cmd.AuthorisedBy, Received: cmd.Received,
 		}
 		if !settles(tx.State, cmd.Method, cmd.Amount) {
 			if paysAgain(tx.State, cmd.Method, cmd.Amount) {

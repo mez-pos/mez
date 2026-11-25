@@ -77,9 +77,9 @@ view for a bill nobody shares.
 - `POST /api/v1/orders/{id}/split`: an equal split is the server's live
   answer, asked again as the guests are counted, until a payment begins.
   From then its shares are settled: what is left would divide differently.
-- `POST /api/v1/orders/{id}/payments`, with the same amount, tip, reference
-  and `Idempotency-Key` rules as the payment screen. A share is paid whole,
-  in one payment.
+- `POST /api/v1/orders/{id}/payments`, with the same amount, tip, reference,
+  cash received (ADR-624) and `Idempotency-Key` rules as the payment screen.
+  A share is paid whole, in one payment.
 - `POST .../close`; a reprint with its approval.
 
 ## Interactions

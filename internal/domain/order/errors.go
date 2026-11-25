@@ -121,8 +121,8 @@ var (
 	ErrLineBelowZero = errors.New("the choices take the line below zero")
 
 	// ErrOverTender means a tender is larger than the balance due. Change
-	// given for cash is not part of the order, so a tender records only what
-	// settles the bill.
+	// given for cash is no part of the bill, so a tender's amount is only
+	// what settles it; the cash handed over is its Received (ADR-624).
 	ErrOverTender = errors.New("tender exceeds the balance due")
 
 	// ErrOverRefund means a refund is larger than what the payment has left

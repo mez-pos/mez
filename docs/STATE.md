@@ -63,27 +63,27 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 33 - Egg**, 2026-11-25 (ADR-623), the first of "What a
-cafe asks for next". Egg is a fourth diet mark, `egg` (migration 00079
-widens the CHECK by swapping the column; no dish's mark changes): the
-non-veg square in its brick with a ring inside, "Contains egg", told
-from veg's dot and non-veg's triangle by shape. Veg and Vegan never
-take an egg dish, on the till or the guest's menu; the till's Diet has
-Egg as a fifth filter that adds up (a guest who eats egg is Veg and
-Egg); the guest's chips stay as they were. The back office offers it,
-the import reads "egg", "contains egg" and "eggetarian", the demo
-marks its bhurji toast and lemon tart egg and gains a chicken sandwich,
-the sim's omelette, brownie and tiramisu are egg. Before it, **Task
-32d**, the cash-out over the drawer (ADR-621, ADR-622), now in
-`HISTORY.md`.
+**Phase 20 Task 34 - The cash handed over and the change on the
+receipt**, 2026-11-25 (ADR-624). `payment.tendered` carries `received`,
+the notes handed over, cash only and at least the amount and the tip;
+the change is worked out from them, never stored, and moves no total.
+The till and the waiter's bill send what was keyed; the API answers each
+tender with `received` and `change`; the receipt prints "Cash received"
+and "Change" under a payment that gave change, and the slip on the paid
+screen the same. Exact cash, card, UPI and every payment from before
+print as they did. `make sim`'s S2 pays ₹85 with a ₹100 note and reads
+₹15 change off the paper (CASH-RECEIVED). TILL-54, aborted reads on the
+till, found on the walk and not this task's, is in `KNOWN.md`. Before
+it, **Task 33**, egg (ADR-623), now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 34 - Cash handed over and change on the receipt.** The
-payment event carries what was tendered; old payments have none and
-print as now. An ADR first, as the section asks of each task, then the
-build. Tasks 33 to 40 are "What a cafe asks for next"; the second
-round's audit fixes are Tasks 42 to 47.
+**Phase 20 Task 35 - Service charge and packing charge.** Its ADR
+first: taxed how, shown where, in the Z-report and the files as what;
+**the accountant's word before the build**, so the ADR's questions go
+to the owner to forward. Tasks 33 to 40 are "What a cafe asks for
+next" (33 and 34 done); the second round's audit fixes are Tasks 42 to
+47.
 **Two tasks
 wait on the owner's accountant**: Task 2b
 (ADR-544, 4, has the questions to forward), whether the whole of a bill
@@ -420,4 +420,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 next)

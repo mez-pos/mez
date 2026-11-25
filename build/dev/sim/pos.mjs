@@ -356,8 +356,9 @@ export class Till {
   }
   async send(o) { return (await this.a.must("POST", `/api/v1/orders/${o.id}/send`)).order; }
   async get(o) { return (await this.a.must("GET", `/api/v1/orders/${o.id || o}`)); }
-  async pay(o, method, amount, { tip = 0, by, reference } = {}) {
-    const body = { method, amount: money(amount) }; if (tip) body.tip = money(tip); if (reference) body.reference = reference; if (by) Object.assign(body, override(by));
+  // received is the cash handed over (ADR-624); none says nothing of the notes, as a till from before.
+  async pay(o, method, amount, { tip = 0, by, reference, received } = {}) {
+    const body = { method, amount: money(amount) }; if (tip) body.tip = money(tip); if (reference) body.reference = reference; if (received) body.received = money(received); if (by) Object.assign(body, override(by));
     const r = await this.a.must("POST", `/api/v1/orders/${o.id}/payments`, body);
     this.L.payment(method, amount, tip);
     if (by && tip) this.L.addTipApproved(tip);

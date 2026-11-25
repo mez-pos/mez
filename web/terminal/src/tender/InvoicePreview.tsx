@@ -2,14 +2,12 @@
 // the ink screen, the shape of the 80mm receipt the print queue will send.
 // Every figure is from the invoice's own snapshots, never today's bill.
 
-import type { IssuedInvoiceResponse, Money as Amount, PaymentMethod } from "../../../shared/api-types";
+import type { IssuedInvoiceResponse, Money as Amount } from "../../../shared/api-types";
 import { sellerContact } from "../../../shared/seller-contact";
 import { Money } from "../../../shared/ui";
 import { declarationOf } from "../../../shared/tax-words";
 import { invoiceTitle } from "../../../shared/tax-words";
-import { issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
-
-const methodWords: Record<PaymentMethod, string> = { cash: "Cash", card: "Card", upi: "UPI", other: "Other" };
+import { issuedAtText, paymentRows, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 const negate = (a: Amount): Amount => ({ ...a, minor: -a.minor });
 
@@ -109,8 +107,9 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
         <div className="mt-3 border-t border-dashed border-line pt-2 text-sm">
           {payments.map((t) => (
             <div key={t.id}>
-              <Row label={`Paid · ${methodWords[t.method]}${t.reference ? ` · ${t.reference}` : ""}`} amount={t.amount} />
-              {t.tip.minor > 0 && <Row label="Tip, apart from the bill" amount={t.tip} />}
+              {paymentRows(t).map((row) => (
+                <Row key={row.label} label={row.label} amount={row.amount} />
+              ))}
             </div>
           ))}
         </div>

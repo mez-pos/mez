@@ -168,8 +168,9 @@ columns scroll above the foot.
   rule's line, "Composition taxable person, not eligible to collect tax on
   supplies", under it: ADR-401), when and where; each line with its choices and HSN; the taxable
   value, each tax, "Round off" when the bill was settled with cash rounding
-  (ADR-459), the total as paid; the payments and tips; how many times it has
-  been reprinted. Under it, what became of the receipt, from the print
+  (ADR-459), the total as paid; the payments and tips, and under a cash
+  payment that gave change "Cash received" and "Change", as the paper
+  prints them (ADR-624); how many times it has been reprinted. Under it, what became of the receipt, from the print
   queue: "The receipt printed on Counter.", "...is printing on Counter.",
   "...has not printed yet: Counter did not answer. It tries again by
   itself.", or, in danger, "No receipt printed: this venue has no receipt
@@ -180,9 +181,10 @@ columns scroll above the foot.
   paid) in the success ink with a tick; the amount paid at display size;
   **Call #0028**, the daily number at `text-number`, the largest thing
   after the amount, the number the guest is called by (none for an order
-  from before numbers); then rows: **Cash** (what cash paid of the bill:
-  the server keeps that, not the notes handed over), **Change** in green
-  when cash is owed back, **Tips, apart from the bill**, and **Invoice**
+  from before numbers); then rows: **Cash** (what cash paid of the bill,
+  not the notes handed over, which the receipt prints with their change),
+  **Change** in green when cash is owed back from the payment made on this
+  screen (not one taken elsewhere, whose change was given there), **Tips, apart from the bill**, and **Invoice**
   with its number. A table's lines the kitchen has not seen, as a warning
   with **Send now** (TILL-1). **The receipt:** when the venue prints only
   on asking and the original has not printed, **No receipt** shown chosen
@@ -232,15 +234,22 @@ At 900px and wider nothing changes.
 - The order is the one in front (`useTicket()`), key `["order", id]`, redrawn
   from every command's answer and from the stream. What is owed is
   `totals.balance_due`; payments are `tenders` not voided.
-- `POST /api/v1/orders/{id}/payments` `{method, amount, tip, reference?}`,
-  through the order's queue.
+- `POST /api/v1/orders/{id}/payments` `{method, amount, tip, reference?,
+  received?}`, through the order's queue.
   - **amount** settles the bill and is never more than the balance. For cash
     it is the lesser of the balance and what was handed over less the tip;
     the rest is change.
   - **tip** is its own field and never part of the amount.
+  - **received**, for cash only, is what was handed over, whole: at least
+    the amount and the tip (ADR-624). The server keeps it on the payment,
+    and answers each tender with `received` and `change`; the receipt and
+    the slip print both under a payment that gave change. Card and UPI send
+    none, nor did a till from before, and such a payment prints as ever.
   - **Idempotency-Key:** one per payment. A retry of the one that failed
     sends the same key; changing the method, an amount, the tip or the
-    reference makes a new payment with a new key (`attemptKey`).
+    reference makes a new payment with a new key (`attemptKey`); the cash
+    handed over does not, here or in the server's fingerprint, so a retry
+    with the notes keyed again is never a second payment (ADR-624).
 - `POST /api/v1/orders/{id}/split` `{kind, ways, amounts, items}` answers the
   total and one share per payer, each with `lines`: the lines it covers and
   what it pays of each (`{line_id, amount}`, summing to the share; empty

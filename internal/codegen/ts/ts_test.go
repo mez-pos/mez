@@ -22,6 +22,7 @@ type sample struct {
 	Fine      bool             `json:"fine"`
 	When      time.Time        `json:"when"`
 	Maybe     *inner           `json:"maybe,omitempty"`
+	OrZero    inner            `json:"or_zero,omitzero"`
 	OrNothing *inner           `json:"or_nothing"`
 	Many      []inner          `json:"many"`
 	ByName    map[string]int64 `json:"by_name"`
@@ -66,6 +67,7 @@ func TestFieldsAndTypes(t *testing.T) {
 		"fine: boolean;",
 		"when: string;",
 		"maybe?: Inner;",
+		"or_zero?: Inner;",
 		"or_nothing: Inner | null;",
 		"many: Inner[];",
 		"by_name: Record<string, number>;",

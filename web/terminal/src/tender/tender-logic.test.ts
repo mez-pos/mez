@@ -55,62 +55,82 @@ describe("quickShown", () => {
 
 describe("planTender", () => {
   const cases: [string, Parameters<typeof planTender>[0], ReturnType<typeof planTender>][] = [
-    ["cash, exact", { method: "cash", entered: 45000, tip: 0, due: 45000 }, { amount: 45000, change: 0, charge: 45000, problem: null }],
-    ["cash, a ₹500 note for ₹450", { method: "cash", entered: 50000, tip: 0, due: 45000 }, { amount: 45000, change: 5000, charge: 45000, problem: null }],
+    ["cash, exact", { method: "cash", entered: 45000, tip: 0, due: 45000 }, { amount: 45000, change: 0, charge: 45000, received: 45000, problem: null }],
+    [
+      "cash, a ₹500 note for ₹450",
+      { method: "cash", entered: 50000, tip: 0, due: 45000 },
+      { amount: 45000, change: 5000, charge: 45000, received: 50000, problem: null },
+    ],
     [
       "cash, a tip comes out of the change, never into the amount",
       { method: "cash", entered: 50000, tip: 2000, due: 45000 },
-      { amount: 45000, change: 3000, charge: 45000, problem: null },
+      { amount: 45000, change: 3000, charge: 45000, received: 50000, problem: null },
     ],
     [
       "cash, less than the balance is a part payment",
       { method: "cash", entered: 20000, tip: 0, due: 45000 },
-      { amount: 20000, change: 0, charge: 20000, problem: null },
+      { amount: 20000, change: 0, charge: 20000, received: 20000, problem: null },
     ],
     [
       "cash, the tip eats into a part payment",
       { method: "cash", entered: 20000, tip: 5000, due: 45000 },
-      { amount: 15000, change: 0, charge: 15000, problem: null },
+      { amount: 15000, change: 0, charge: 15000, received: 20000, problem: null },
     ],
     [
       "cash, a tip larger than the cash",
       { method: "cash", entered: 1000, tip: 2000, due: 45000 },
-      { amount: 0, change: 0, charge: 0, problem: "The tip is more than the cash handed over." },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "The tip is more than the cash handed over." },
     ],
     [
       "cash, the whole of it tip",
       { method: "cash", entered: 2000, tip: 2000, due: 45000 },
-      { amount: 0, change: 0, charge: 0, problem: "Enter the cash handed over." },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "Enter the cash handed over." },
     ],
-    ["cash, nothing entered", { method: "cash", entered: 0, tip: 0, due: 45000 }, { amount: 0, change: 0, charge: 0, problem: "Enter the cash handed over." }],
+    [
+      "cash, nothing entered",
+      { method: "cash", entered: 0, tip: 0, due: 45000 },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "Enter the cash handed over." },
+    ],
     [
       "card, the balance with a tip: the card is charged both, the amount is the bill",
       { method: "card", entered: 45000, tip: 4500, due: 45000 },
-      { amount: 45000, change: 0, charge: 49500, problem: null },
+      { amount: 45000, change: 0, charge: 49500, received: 0, problem: null },
     ],
-    ["UPI, part of the balance", { method: "upi", entered: 15000, tip: 0, due: 45000 }, { amount: 15000, change: 0, charge: 15000, problem: null }],
+    [
+      "UPI, part of the balance",
+      { method: "upi", entered: 15000, tip: 0, due: 45000 },
+      { amount: 15000, change: 0, charge: 15000, received: 0, problem: null },
+    ],
     [
       "card, more than the balance (it moved on another till)",
       { method: "card", entered: 45000, tip: 0, due: 30000 },
-      { amount: 30000, change: 0, charge: 30000, problem: null },
+      { amount: 30000, change: 0, charge: 30000, received: 0, problem: null },
     ],
-    ["card, nothing entered", { method: "card", entered: 0, tip: 0, due: 45000 }, { amount: 0, change: 0, charge: 0, problem: "Enter the amount." }],
+    [
+      "card, nothing entered",
+      { method: "card", entered: 0, tip: 0, due: 45000 },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "Enter the amount." },
+    ],
     [
       "a share in cash: more than the share, change back",
       { method: "cash", entered: 50000, tip: 0, due: 35100, whole: true },
-      { amount: 35100, change: 14900, charge: 35100, problem: null },
+      { amount: 35100, change: 14900, charge: 35100, received: 50000, problem: null },
     ],
     [
       "a share in cash: less than the share is refused, not a part payment",
       { method: "cash", entered: 20000, tip: 0, due: 35100, whole: true },
-      { amount: 0, change: 0, charge: 0, problem: "A share is paid in one go: take at least the share." },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "A share is paid in one go: take at least the share." },
     ],
     [
       "a share by card takes exactly the share, whatever was keyed",
       { method: "card", entered: 100, tip: 500, due: 35100, whole: true },
-      { amount: 35100, change: 0, charge: 35600, problem: null },
+      { amount: 35100, change: 0, charge: 35600, received: 0, problem: null },
     ],
-    ["nothing owed", { method: "cash", entered: 50000, tip: 0, due: 0 }, { amount: 0, change: 0, charge: 0, problem: "Nothing is owed on this order." }],
+    [
+      "nothing owed",
+      { method: "cash", entered: 50000, tip: 0, due: 0 },
+      { amount: 0, change: 0, charge: 0, received: 0, problem: "Nothing is owed on this order." },
+    ],
   ];
   it.each(cases)("%s", (_name, input, want) => {
     expect(planTender(input)).toEqual(want);
@@ -136,6 +156,12 @@ describe("attemptKey", () => {
   it("a changed reference is a new one", () => {
     const last = { key: "a", body: { ...body(100), method: "card" as const, reference: "1" } };
     expect(attemptKey(last, { ...body(100), method: "card", reference: "2" }, () => "b").key).toBe("b");
+  });
+  it("other notes handed over are the same payment, so a lost answer is never paid twice (ADR-624)", () => {
+    const last = { key: "a", body: { ...body(100), received: inr(500) } };
+    expect(attemptKey(last, { ...body(100), received: inr(500) }, () => "b").key).toBe("a");
+    expect(attemptKey(last, { ...body(100), received: inr(1000) }, () => "b").key).toBe("a");
+    expect(attemptKey(last, { ...body(200), received: inr(1000) }, () => "b").key).toBe("b");
   });
 });
 

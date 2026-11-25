@@ -74,7 +74,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `note.added` | scope, text |
 | `course.fired` | course number |
 | `ticket.sent` | station, line_ids[] |
-| `payment.tendered` | method, amount, tip, reference, tendered_by, authorised_by: who let through a tip over the venue's ceiling (ADR-261) |
+| `payment.tendered` | method, amount, tip, reference, tendered_by, authorised_by: who let through a tip over the venue's ceiling (ADR-261); received: the cash handed over, whole, cash only and at least amount and tip, the change being what it leaves, never stored (ADR-624); none on a card or UPI payment or one from before, which prints as it always did |
 | `payment.voided` | payment_id, reason, authorised_by |
 | `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue), no_receipt: the venue prints a receipt only when asked, so none printed with the payment (Phase 19 Task 9b) |
 | `bill.printed` | prices (the seller, each active line, the totals: an invoice's snapshot), tax_snapshot: the bill handed to the guest before payment, "BILL - NOT A TAX INVOICE", with no number (ADR-434, ADR-078); not once invoiced, on hold or after close |

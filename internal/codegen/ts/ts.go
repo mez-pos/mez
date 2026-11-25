@@ -194,8 +194,10 @@ func (g *Generator) fieldsOf(t reflect.Type) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s.%s: %w", t.Name(), f.Name, err)
 		}
+		// omitzero leaves the key out as omitempty does, for a zero struct
+		// too (a money.Amount of nothing), so either makes the field optional.
 		optional := ""
-		if strings.Contains(opts, "omitempty") {
+		if strings.Contains(opts, "omitempty") || strings.Contains(opts, "omitzero") {
 			optional = "?"
 		}
 		if f.Type.Kind() == reflect.Pointer && optional == "" {

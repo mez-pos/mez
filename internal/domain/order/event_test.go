@@ -52,7 +52,7 @@ func samplePayloads() []Payload {
 		NoteAdded{Scope: ScopeLine, LineID: 2, Text: "extra hot"},
 		CourseFired{Course: 2},
 		TicketSent{Station: "kitchen", LineIDs: []int64{2, 5, 6}},
-		PaymentTendered{Method: PaymentCard, Amount: inr(52000), Tip: inr(5000), Reference: "AUTH 0042", TenderedBy: 11},
+		PaymentTendered{Method: PaymentCash, Amount: inr(52000), Tip: inr(5000), Reference: "R-0042", TenderedBy: 11, AuthorisedBy: 7, Received: inr(60000)},
 		PaymentVoided{PaymentID: 9, Reason: "double charge", AuthorisedBy: 3},
 		InvoiceIssued{InvoiceNo: "NF/2026-27/000123", Series: "NF", TaxSnapshot: json.RawMessage(`{"profile":"gst","cgst":1300}`)},
 		InvoiceIssued{InvoiceNo: "NF/2026-27/000124", Series: "NF", TaxSnapshot: json.RawMessage(`{}`), Prices: &InvoicePrices{

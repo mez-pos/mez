@@ -2,8 +2,36 @@
 // sum the slip shows that the server's figures leave to it: the total as
 // paid. Money goes through <Money>.
 
-import type { InvoicePrices, Money } from "../../../shared/api-types";
+import type { InvoicePrices, Money, PaymentMethod, TenderResponse } from "../../../shared/api-types";
 import { registrationLabel } from "../../../shared/tax-words";
+
+const methodWords: Record<PaymentMethod, string> = { cash: "Cash", card: "Card", upi: "UPI", other: "Other" };
+
+/** One row under the slip's total: what it is, and its figure. */
+export interface SlipRow {
+  label: string;
+  amount: Money;
+}
+
+/**
+ * The rows a payment prints under the total, as the paper prints them
+ * (escpos receipt.go): what it paid, its tip, and where cash gave change,
+ * the notes handed over and the change, both the server's (ADR-624).
+ * Exact cash, and a payment that does not say what was handed over, print
+ * the payment and its tip only, as every slip did before.
+ */
+export function paymentRows(t: Pick<TenderResponse, "method" | "reference" | "amount" | "tip" | "received" | "change">): SlipRow[] {
+  const paid: SlipRow = { label: `Paid · ${methodWords[t.method]}${t.reference ? ` · ${t.reference}` : ""}`, amount: t.amount };
+  const tip: SlipRow[] = t.tip.minor > 0 ? [{ label: "Tip, apart from the bill", amount: t.tip }] : [];
+  const notes: SlipRow[] =
+    t.received && t.change && t.change.minor > 0
+      ? [
+          { label: "Cash received", amount: t.received },
+          { label: "Change", amount: t.change },
+        ]
+      : [];
+  return [paid, ...tip, ...notes];
+}
 
 /**
  * The total as the bill was settled: the invoice's total with its cash

@@ -112,6 +112,12 @@ type tenderResponse struct {
 	Status     order.PaymentStatus `json:"status"`
 	Refunded   money.Amount        `json:"refunded"`
 	VoidReason string              `json:"void_reason,omitempty"`
+	// Received is the cash handed over and Change what it left after the
+	// payment and its tip (ADR-624): the receipt's figures. Neither is sent
+	// for a payment that does not say, and Change is not sent when none
+	// was given.
+	Received money.Amount `json:"received,omitzero"`
+	Change   money.Amount `json:"change,omitzero"`
 }
 
 type refundResponse struct {
@@ -271,6 +277,7 @@ func toTenderResponses(tenders []order.Tender) []tenderResponse {
 		out[i] = tenderResponse{
 			ID: t.ID, Method: t.Method, Amount: t.Amount, Tip: t.Tip, Reference: t.Reference,
 			Status: t.Status, Refunded: t.Refunded, VoidReason: t.VoidReason,
+			Received: t.Received, Change: t.Change(),
 		}
 	}
 	return out

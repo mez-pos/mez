@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issuedAtText, rateText, registrationText, roundedTotal } from "./invoice-format";
+import { issuedAtText, paymentRows, rateText, registrationText, roundedTotal } from "./invoice-format";
 
 describe("roundedTotal", () => {
   const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -45,5 +45,29 @@ describe("issuedAtText", () => {
   });
   it("falls back to the device's zone for a zone it does not know", () => {
     expect(issuedAtText("2026-09-18T04:30:00Z", "Mars/Olympus")).toMatch(/^1[78]\/09\/2026 \d\d:\d\d$/);
+  });
+});
+
+describe("paymentRows", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const rows = (t: Parameters<typeof paymentRows>[0]) => paymentRows(t).map((r) => [r.label, r.amount.minor]);
+  const cash = { method: "cash" as const, amount: inr(8500), tip: inr(0) };
+  it("is the payment alone for exact cash and for a payment that does not say what was handed over", () => {
+    expect(rows(cash)).toEqual([["Paid · Cash", 8500]]);
+    expect(rows({ ...cash, received: inr(8500) })).toEqual([["Paid · Cash", 8500]]);
+  });
+  it("adds the notes and the change where cash gave change, after the tip, as the paper does (ADR-624)", () => {
+    expect(rows({ ...cash, tip: inr(1000), received: inr(10000), change: inr(500) })).toEqual([
+      ["Paid · Cash", 8500],
+      ["Tip, apart from the bill", 1000],
+      ["Cash received", 10000],
+      ["Change", 500],
+    ]);
+  });
+  it("names a card's reference, and a card has no notes", () => {
+    expect(rows({ method: "card", reference: "4417", amount: inr(8500), tip: inr(500) })).toEqual([
+      ["Paid · Card · 4417", 8500],
+      ["Tip, apart from the bill", 500],
+    ]);
   });
 });

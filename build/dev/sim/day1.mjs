@@ -11,6 +11,21 @@ import { state, save, http, Actor, INR, finding, findings, assert, eq, expectSta
 import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
+// receiptFor is the receipt an invoice printed, as the stand-in receipt
+// printer kept it, once it has: null if none came in a few seconds.
+async function receiptFor(invoiceNo) {
+  const dir = path.join(ROOT, "prints", "receipt");
+  for (let i = 0; i < 40; i++) {
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".txt")).sort().reverse() : [];
+    for (const f of files) {
+      const text = fs.readFileSync(path.join(dir, f), "utf8");
+      if (text.includes(invoiceNo)) return text;
+    }
+    await sleep(200);
+  }
+  return null;
+}
+
 export async function monday() {
   if (state.shift1) throw new Error(`Monday has already run on ${ROOT}: a day runs once on a venue (the clock does not go back). Make a new one, or copy the folder before Monday`);
   const seenBefore = findings.length, askedBefore = log.length;
@@ -87,10 +102,18 @@ export async function monday() {
     // 80.50 at 5%: 4.025 tax. CGST 2.0125 -> 2.01, SGST 2.01: 4.02. total 84.52 -> cash 85 (or 84.52 -> 85)
     eq(M(o.totals.total), 8452, "CALC-S2", "P0", "filter coffee total");
     eq(M(o.totals.cash_due), 8500, "ROUND-S2", "P0", "cash due rounds to the rupee");
-    o = await till.pay(o, "cash", 8500);
+    // A 100 note for the 85 (ADR-624): the payment keeps the notes, and the receipt says them and the change.
+    o = await till.pay(o, "cash", 8500, { received: 10000 });
     audit(o, "S2 paid");
     eq(M(o.totals.rounding), 48, "ROUND-S2", "P0", "rounding recorded");
     eq(o.status, "closed", "COUNTER-CLOSE", "P0", "closed");
+    const handed = o.tenders.at(-1);
+    eq(M(handed.received), 10000, "CASH-RECEIVED", "P2", "the payment keeps the 100 handed over");
+    eq(M(handed.change), 1500, "CASH-RECEIVED", "P2", "and the 15 it left");
+    const paper = await receiptFor(o.invoices[0].invoice_no);
+    const said = (paper ?? "").split("\n").filter((l) => /Cash received|Change/.test(l)).map((l) => l.trim().replace(/\s+/g, " "));
+    note(`S2 on paper: ${said.join(" / ") || "no notes or change"}`);
+    assert(said.includes("Cash received 100.00") && said.includes("Change 15.00"), "CASH-RECEIVED", "P2", "the receipt says the 100 handed over and the 15 back");
   });
 
   await scenario("S3 counter: two large oat lattes with an extra shot, card, a tip under the ceiling", async () => {

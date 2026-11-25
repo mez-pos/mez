@@ -180,6 +180,14 @@ func (r Receipt) payments(b *Builder, w int) {
 		if !t.Tip.IsZero() {
 			total(b, "  Tip, apart from the bill", t.Tip, w)
 		}
+		// The notes handed over and what they left (ADR-624), under the
+		// payment they paid, so the paper answers "I gave you a 500". Only
+		// where change was given: exact cash, and a payment that does not
+		// say what was handed over, print as they always did.
+		if change := t.Change(); change.Minor > 0 {
+			total(b, "  Cash received", t.Received, w)
+			total(b, "  Change", change, w)
+		}
 	}
 	// A part-paid table's bill says what is left: the TOTAL above is the
 	// whole order (ADR-434).
