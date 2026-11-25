@@ -21052,3 +21052,31 @@ Cost:
 - A bill to a registered buyer is three to seven lines longer.
 - A name in any script but Latin is unreadable on the paper (5).
 - Not printed on a real printer: what is seen is the bytes queued for one, read back.
+
+## ADR-637 - The buyer on the screens that show a bill: the till's invoice, the Orders panel and the e-bill, each told the word for the number
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 36c2, the second of 36c's two parts: the screens. Builds ADR-633, 5 and 6, on ADR-635 (the order's response carries its buyer and the label) and ADR-636 (the paper). With it every place mez shows a bill shows who it is to; no screen asks for a buyer yet (36d).
+
+Decided:
+  1. **The word for a buyer's number comes with the document.** `buyer_registration_label` on the invoice read (`GET /api/v1/orders/{id}/invoices/{seq}`) and on the guest's receipt (both routes), beside `buyer`: `tax.BuyerRegistrationLabel` by the profile of the seller on the document's own snapshot (`buyerLabelOn`), the word the paper prints (ADR-636, 6). Sent only where the document names a number, so a label never arrives without one. A venue that changes profile later still reads its old invoices as issued. The order's own label (ADR-635) is by the profile the order opened under and is sent whether or not a buyer is named, since the till's sheet needs it to know what to ask; the two are the same word for every order that carries its taxes.
+  2. **The back office has no page for one order, so the third screen is the till's Orders panel.** The task's list said "the back office's order page"; there is none: the back office has the day's lists, the reports and the audit trail, and a bill is found again on the till's Orders screen (`terminal-past-bills.md`), which is where a manager stands when a guest comes back about one. The panel says **Billed to**, the name whole and the number under its word, from the order itself (`order.buyer`), before the invoice and after; the address is on the invoice, one tap away under More. A page for one order in the back office is not this task's and is no task yet.
+  3. **The till's invoice** (`InvoicePreview`, on the paid panel and under Orders, More, Invoice): a block between the heading and the lines, ruled off from both, "Billed to" as a small label, the name in semibold, then the number under its word and the address a line to a line, set left as the paper sets them. From `prices.buyer` of the invoice read.
+  4. **The guest's e-bill**: a third row in the invoice's card, under the number and the date: "Billed to", and at the right the name, the number under its word and the address, small. The whole of what the invoice names, the address too: the e-bill is the copy a buyer keeps for their books, and a tax invoice to a registered buyer carries their address (Rule 46 (d)). It is what the paper in the buyer's hand already says, to whoever holds the bill's link or sat at its table.
+  5. **A row that parts before its number does.** On the panel and on the phone the value sits beside "Billed to" where both fit on one line and under it, still at the right, where they do not (`flex-wrap`): at 1024 the panel is 272px and "GSTIN 27AAACB1234C1ZF" beside the label broke after "GSTIN". The number is never broken, and its word stays on its line.
+  6. **One small module both bundles share**, `web/shared/buyer-lines.ts`: the number after the word it was sent with (the number alone where none was sent, never a word of its own), then the address's lines. 0.1 KB of the guest's bundle: 58.0 KB of 60.
+
+Seen: the tests (the receipt names its invoice's buyer by the table's code and by its link, a copy and not the snapshot's own lines; the label for a registered buyer, a name alone, a name where no tax is charged and nobody, and absent from the JSON where there is no number; the word by profile, table-driven; the label still "GSTIN" on the invoice read and on the receipt after the venue moved to VAT; the shared module). In a lab on a Monday venue, the buyer set over the API: at 1366x768 and 1024x768 the Orders panel and the invoice for a registered buyer with an address, a name of 100 characters with three address lines of 48, a name with an address and no number, a bill to nobody (no row, no block) and an open bill with a buyer; on a phone at 390 and 320 wide the e-bill for the same four. Nothing ran past its box, and the number sat whole on one line in each. The first look at 1024 found 5's break; a second reader of the diff found no defect and asked for the test of the profile change, the phone's row made to wrap as the panel's does, and a plain block in place of a labelled region on the slip, all three made. `make check`, the web's tests and `make build-web`.
+
+Rejected:
+- **A screen working the word out from the profile's code**, as the seller's line on the slip still does (`registrationText`): two lists of profiles to keep in step, one of them in the guest's bundle. The buyer's word is the server's from its first day; the seller's is as it was.
+- **The address left off the e-bill** to keep a person's address off a page reached by a link: the same address is on the paper handed over at the table, and a buyer's accounts want the document whole. A guest who gives a home address for a bill in their own name has it on the e-bill for its 45 days; said in Cost.
+- **The address on the Orders panel**: up to three more lines above the items on a 768 screen, for something read once in a long while.
+- **The name cut short with an ellipsis on the panel**, as the panel's other facts are: it is there to be checked against what the guest says.
+- **A page for one order in the back office**, built here to have somewhere to show a buyer: a new screen, not a preview.
+
+Cost:
+- A buyer's name and address are readable on the e-bill by whoever has its link, or the table's code and the bill's id, for 45 days, as the rest of the invoice is.
+- A credit note's buyer is on its paper and in the API and on no screen: no screen shows a credit note as a document.
+- An order from before it carried its taxes (ADR-374) sends no label, so its panel shows the number with no word before it; its invoice and e-bill have the word, from the invoice's seller.
+- The guest's bundle has 2.0 KB left.
+- Walked in a lab's headless browsers, not on the venue's tablet or a real phone.

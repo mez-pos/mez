@@ -1349,6 +1349,8 @@ export interface GuestReceiptResponse {
   issued_at: string;
   time_zone: string;
   seller: GuestReceiptSellerResponse;
+  buyer?: Buyer;
+  buyer_registration_label?: string;
   lines: GuestReceiptLineResponse[];
   items: Money;
   discounts: Money;
@@ -2012,6 +2014,7 @@ export interface IssuedInvoiceResponse {
   time_zone: string;
   tax?: TaxResponse;
   prices?: InvoicePrices;
+  buyer_registration_label?: string;
   reprints: number;
   tenders: TenderResponse[];
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -168,6 +169,129 @@ func TestGuestReceiptNamesTheRegistration(t *testing.T) {
 	}
 	if !slices.Equal(got.Seller.Address, []string{"12, 100 Feet Road", "Bengaluru 560038"}) || got.Seller.Phone != "080 4123 4567" || got.Seller.Email != "hello@bluedoor.in" {
 		t.Errorf("seller = %+v, want its address, phone and email", got.Seller)
+	}
+}
+
+// TestGuestReceiptNamesItsBuyer (Phase 20 Task 36c2, ADR-633, 5 and 6): the
+// e-bill names who its invoice named, and says what their number is called,
+// by the profile the invoice was issued under, so the phone works no word
+// out. A buyer with no number has no word sent, and a receipt to nobody
+// says nothing of a buyer at all.
+func TestGuestReceiptNamesItsBuyer(t *testing.T) {
+	registered := svcorder.SetBuyer{Name: "Acme Foods Pvt Ltd", Registration: buyerGSTIN(t), Address: []string{"14 MG Road", "Pune 411001"}}
+	tests := []struct {
+		name  string
+		gst   bool
+		buyer *svcorder.SetBuyer
+		label string
+	}{
+		{"a registered buyer at a GST venue", true, &registered, "GSTIN"},
+		{"a name alone at a GST venue", true, &svcorder.SetBuyer{Name: "Priya Nair"}, ""},
+		{"a name and an address where no tax is charged", false, &svcorder.SetBuyer{Name: "Priya Nair", Address: []string{"14 MG Road"}}, ""},
+		{"nobody", true, nil, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			o := newOrderingWorld(t)
+			ctx := context.Background()
+			if tt.gst {
+				o.giveGST(t, "inclusive")
+			}
+			seated := o.seat(t)
+			decodeRound(t, o.place("k1", 1))
+			if tt.buyer != nil {
+				if _, err := o.orders.SetBuyer(ctx, counterStaff, seated.OrderID, *tt.buyer); err != nil {
+					t.Fatal(err)
+				}
+			}
+			bill, _ := o.bill(t)
+			paid, err := o.orders.TenderPayment(ctx, counterStaff, seated.OrderID, svcorder.TenderPayment{Method: order.PaymentCash, Amount: bill.BalanceDue})
+			if err != nil {
+				t.Fatal(err)
+			}
+			link, err := o.orders.EBillLink(ctx, 1, paid.State.Invoices[0].InvoiceNo)
+			if err != nil || link == "" {
+				t.Fatalf("the link: %q, %v", link, err)
+			}
+			byCode, byLink := o.receipt(o.code, bill.Bill), o.phoneSend(http.MethodGet, "/order/api/r/"+link, "", nil)
+			for way, rec := range map[string]*httptest.ResponseRecorder{"by the table's code": byCode, "by its link": byLink} {
+				var got guestReceiptResponse
+				if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+					t.Fatalf("%s: %d %s", way, rec.Code, rec.Body)
+				}
+				body := rec.Body.String()
+				if tt.buyer == nil {
+					if got.Buyer != nil || strings.Contains(body, "buyer") {
+						t.Errorf("%s: a receipt to nobody says %s", way, body)
+					}
+					continue
+				}
+				if want := order.Buyer(*tt.buyer); got.Buyer == nil || !reflect.DeepEqual(*got.Buyer, want) {
+					t.Errorf("%s: buyer %+v, want %+v", way, got.Buyer, want)
+				}
+				if got.BuyerRegistrationLabel != tt.label || strings.Contains(body, "buyer_registration_label") != (tt.label != "") {
+					t.Errorf("%s: the number is called %q, want %q: %s", way, got.BuyerRegistrationLabel, tt.label, body)
+				}
+			}
+		})
+	}
+}
+
+// TestABuyersNumberKeepsTheWordItsInvoiceWasIssuedUnder: the word is the
+// document's, by the profile on its own snapshot. A venue that has since
+// moved to another profile still reads its old invoice, on the till and on
+// the phone, as it was issued: a GSTIN is never renamed a VAT number.
+func TestABuyersNumberKeepsTheWordItsInvoiceWasIssuedUnder(t *testing.T) {
+	o := newOrderingWorld(t)
+	ctx := context.Background()
+	o.giveGST(t, "inclusive")
+	seated := o.seat(t)
+	decodeRound(t, o.place("k1", 1))
+	if _, err := o.orders.SetBuyer(ctx, counterStaff, seated.OrderID, svcorder.SetBuyer{Name: "Acme Foods Pvt Ltd", Registration: buyerGSTIN(t)}); err != nil {
+		t.Fatal(err)
+	}
+	bill, _ := o.bill(t)
+	if _, err := o.orders.TenderPayment(ctx, counterStaff, seated.OrderID, svcorder.TenderPayment{Method: order.PaymentCash, Amount: bill.BalanceDue}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := o.db.Writer().ExecContext(ctx, `UPDATE venues SET tax_profile = 'vat_uk', tax_registration_id = 'GB123456789' WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+
+	rec := o.receipt(o.code, bill.Bill)
+	var got guestReceiptResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+		t.Fatalf("the receipt: %d %s", rec.Code, rec.Body)
+	}
+	if got.BuyerRegistrationLabel != "GSTIN" || got.Seller.TaxProfile != "gst_in" {
+		t.Errorf("the receipt calls the number %q under %q, want GSTIN under gst_in, as issued", got.BuyerRegistrationLabel, got.Seller.TaxProfile)
+	}
+}
+
+// TestWhatADocumentCallsItsBuyersNumber: the tax package's word, by the
+// profile the seller was under on the document, and no word where the
+// document names no number.
+func TestWhatADocumentCallsItsBuyersNumber(t *testing.T) {
+	numbered, named := &order.Buyer{Name: "Acme", Registration: "27AAACB1234C1ZF"}, &order.Buyer{Name: "Acme"}
+	tests := []struct {
+		name    string
+		buyer   *order.Buyer
+		profile string
+		want    string
+	}{
+		{"GST", numbered, "gst_in", "GSTIN"},
+		{"the composition scheme", numbered, "gst_in_composition", "GSTIN"},
+		{"VAT", numbered, "vat_uk", "VAT No."},
+		{"a profile with no word for it", numbered, "none", ""},
+		{"a buyer with no number", named, "gst_in", ""},
+		{"nobody", nil, "gst_in", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := buyerLabelOn(tt.buyer, tt.profile); got != tt.want {
+				t.Errorf("buyerLabelOn(%+v, %q) = %q, want %q", tt.buyer, tt.profile, got, tt.want)
+			}
+		})
 	}
 }
 

@@ -72,7 +72,13 @@ type guestReceiptResponse struct {
 	IssuedAt time.Time                  `json:"issued_at"`
 	TimeZone string                     `json:"time_zone"`
 	Seller   guestReceiptSellerResponse `json:"seller"`
-	Lines    []guestReceiptLineResponse `json:"lines"`
+	// Buyer is who the invoice was issued to, as it named them (ADR-633):
+	// absent for an invoice to nobody. BuyerRegistrationLabel is what their
+	// number is called on it ("GSTIN", "VAT No."), absent where they have
+	// none: the phone works no word out (Phase 20 Task 36c2).
+	Buyer                  *order.Buyer               `json:"buyer,omitempty"`
+	BuyerRegistrationLabel string                     `json:"buyer_registration_label,omitempty"`
+	Lines                  []guestReceiptLineResponse `json:"lines"`
 	// Items, Discounts, Taxes, TaxIncluded and Total read as on the bill:
 	// Rounding is its cash rounding (zero for none), and Total the total
 	// as paid, with it, as the printed receipt's TOTAL (Phase 19 Task 15c).
@@ -143,6 +149,7 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 			Name: rc.Seller.Name, LegalName: rc.Seller.LegalName, Registration: rc.Seller.Registration, TaxProfile: rc.Seller.TaxProfile,
 			FSSAI: rc.Seller.FSSAI, Address: rc.Seller.Address, Phone: rc.Seller.Phone, Email: rc.Seller.Email,
 		},
+		Buyer: rc.Buyer.Clone(), BuyerRegistrationLabel: buyerLabelOn(rc.Buyer, rc.Seller.TaxProfile),
 		Lines: make([]guestReceiptLineResponse, len(rc.Lines)), Taxes: make([]guestBillTaxResponse, len(rc.Taxes)),
 		Items: rc.Items, Discounts: rc.Discounts, Taxable: rc.Taxable, TaxIncluded: rc.TaxIncluded, Rounding: rc.Rounding, Total: rc.Total,
 		Payments: make([]guestReceiptPaymentResponse, len(rc.Payments)),

@@ -6,6 +6,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { GuestReceiptResponse, GuestTableResponse } from "../../shared/api-types";
+import { buyerLines } from "../../shared/buyer-lines";
 import { formatMoney } from "../../shared/money";
 import { Button } from "../../shared/ui/Button";
 import { cx } from "../../shared/ui/cx";
@@ -96,7 +97,7 @@ function ReceiptScreen({ query, problem, onBack, place }: ReceiptScreenProps) {
 /** issuedFor is whose it is in the words under it: a table's, or a bill opened by its link (ADR-460). */
 function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFor: "your table" | "your bill" }) {
   const issued = issuedText(receipt);
-  const { seller } = receipt;
+  const { seller, buyer } = receipt;
   // Named as the paper names it: a tax invoice at a GST venue (GST-27), a bill of supply under the composition scheme.
   const document = invoiceTitle(seller.tax_profile ?? "");
   const declaration = declarationOf(seller.tax_profile ?? "");
@@ -130,6 +131,21 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
             <div className="flex items-baseline justify-between gap-3 py-1 text-base">
               <dt>Issued</dt>
               <dd className="text-right">{issued}</dd>
+            </div>
+          )}
+          {/* Who the invoice is to, as it named them; the number under the venue's word for it, beside
+              the label where both fit and under it where they do not, so the two never part (ADR-637). */}
+          {buyer && (
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 py-1 text-base">
+              <dt className="shrink-0">Billed to</dt>
+              <dd className="ml-auto min-w-0 text-right wrap-break-word">
+                {buyer.name}
+                {buyerLines(buyer, receipt.buyer_registration_label).map((line, i) => (
+                  <span key={i} className="block text-sm text-fg-2">
+                    {line}
+                  </span>
+                ))}
+              </dd>
             </div>
           )}
         </dl>

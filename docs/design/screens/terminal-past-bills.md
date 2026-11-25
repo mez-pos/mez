@@ -74,6 +74,14 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     face, and what the kitchen has done.
   - Order (its id, once there is an invoice), Guests, and **Payment**, the ways it
     was paid ("Cash + Card"), or "Not paid yet".
+  - **Billed to**, where the order names a buyer (Phase 20 Task 36c2,
+    ADR-637): the name in bold, whole, never cut short, and small under
+    it the buyer's number after the word the order sends for it ("GSTIN
+    27AAACB1234C1ZF"). Beside the label where both fit on one line
+    (1366); under it, still at the right, where they do not (the 272px
+    panel at 1024, or a long name), so the word is never parted from its
+    number. The address is on the invoice, under More. Shown before the
+    invoice too: it is who the bill will be to.
   - **Items:** each with its quantity, name, choices, "Voided" or "On the
     house", "1 refunded" in danger, and what it comes to.
   - Subtotal, a row for each tax, Total, **Round off** where cash was

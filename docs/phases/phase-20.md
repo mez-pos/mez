@@ -1506,14 +1506,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         profile, absent where a buyer has no number; a credit note's
         buyer answered from its invoice. **36b is done: an order can
         name its buyer over the API.**
-  - [ ] **36c - The paper and the previews.** ADR-633, 6: "Billed to",
+  - [x] **36c - The paper and the previews.** ADR-633, 6: "Billed to",
     the name, the GSTIN on a line of its own (its label the tax
     package's, by the document's own profile), the address, under the
     number and the place of supply on the receipt, the bill and the
     credit note at 58mm and 80mm, a reprint from the snapshot; the
     till's invoice preview, the e-bill, the back office's order page.
     A document from before prints as it did. Never on a kitchen ticket.
-    Split in two (2026-11-25): the paper, then the screens.
+    Split in two (2026-11-25): the paper, then the screens. Done
+    2026-11-25 (ADR-636, ADR-637).
     - [x] **36c1 - The paper.** The receipt, the bill before payment,
       the credit note and a duplicate.
         Done 2026-11-25 (ADR-636): `billedTo` at the foot of the
@@ -1528,7 +1529,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         A name the printer has no letters for prints as "?" marks
         (`KNOWN.md`). The kitchen's ticket has no buyer, tested.
         **Not printed on a real printer.**
-    - [ ] **36c2 - The screens.** The buyer on the till's invoice
+    - [x] **36c2 - The screens.** The buyer on the till's invoice
       preview (`web/terminal/src/tender/InvoicePreview.tsx`, from the
       invoice read's `prices.buyer`), the guest's e-bill (the
       service's `Receipt` in `guest_receipt.go`, the API's
@@ -1543,6 +1544,21 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       screens' own files first. Walked in a lab at the venue's sizes
       (1366, 1024, a phone at 390 for the e-bill), the buyer set over
       the API, since no screen asks yet.
+        Done 2026-11-25 (ADR-637): `buyer_registration_label` on the
+        invoice read and on the guest's receipt, by the profile on the
+        document's own snapshot, sent only with a number (`buyerLabelOn`);
+        the receipt's `buyer` a copy of its invoice's. The till's
+        invoice has the block between its heading and its lines; the
+        e-bill a third row in the invoice's card, the address too.
+        **The back office has no page for one order: the third screen
+        is the till's Orders panel**, "Billed to" with the name and the
+        number, from the order, the address left to the invoice.
+        `web/shared/buyer-lines.ts` is shared by both bundles; the
+        guest's is 58.0 KB of 60. Walked in a lab at 1366 and 1024 and
+        on a phone at 390 and 320: a registered buyer, a name of 100
+        characters with three address lines of 48, a name alone, nobody
+        and an open bill. The row wraps so "GSTIN" stays with its
+        number (found at 1024). **Not seen on a real tablet or phone.**
   - [ ] **36d - The till and the waiter.** ADR-633, 8: the "Bill to"
     sheet from the order's "..." and from the Pay screen's summary, the
     waiter's bill the same; who the bill is to shown once set, changed

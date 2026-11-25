@@ -39,7 +39,10 @@ type Receipt struct {
 	IssuedAt  time.Time
 	TimeZone  string
 	Seller    order.InvoiceSeller
-	Lines     []order.InvoiceLine
+	// Buyer is who the invoice was issued to (ADR-633), a copy of its
+	// snapshot's; nil for an invoice to nobody.
+	Buyer *order.Buyer
+	Lines []order.InvoiceLine
 	// Items is what the lines come to, as priced; Discounts everything
 	// taken off them.
 	Items     money.Amount
@@ -164,7 +167,7 @@ func (s *Service) receiptOf(ctx context.Context, venueID int64, res Result, seq 
 	}
 	out := Receipt{
 		Bill: res.PublicID, InvoiceNo: inv.InvoiceNo, IssuedAt: inv.IssuedAt, TimeZone: inv.TimeZone,
-		Seller: inv.Prices.Seller, Lines: inv.Prices.Lines,
+		Seller: inv.Prices.Seller, Buyer: inv.Prices.Buyer.Clone(), Lines: inv.Prices.Lines,
 		Items: inv.Prices.Gross, Discounts: discounts, Taxable: inv.Prices.Taxable,
 		Taxes: inv.Tax.Components, TaxIncluded: inv.Tax.Pricing == tax.Inclusive,
 		Rounding: rounding, Total: total,

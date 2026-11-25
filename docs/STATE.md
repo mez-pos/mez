@@ -63,40 +63,44 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 36c1 - A buyer on a bill: the paper**, done 2026-11-25
-(ADR-636), the first of 36c's two parts. `billedTo` prints at the foot
-of a document's heading, under the table and order and above the items:
-"Billed to" and the name, wrapped at its spaces; the registration whole
-on a line of its own under the seller's profile's word ("GSTIN", "VAT
-No."); the address a line to a line. On the receipt, the one printed on
-asking and a duplicate (from `invoice.issued`), the bill before payment
-(from `bill.printed`) and the credit note (from its own event,
-`escpos.CreditNote.Buyer`). A document to nobody prints as it did, and
-the kitchen's ticket never names a buyer. Held to the paper at 32, 42
-and 48 columns. **A name in a script the printer has no letters for
-prints as "?" marks** (`KNOWN.md`). **Not printed on a real printer**:
-the bytes queued are read back. **A buyer is still set only over the
-API**: no screen asks (36d) or shows one (36c2). Two tests fail now and
-then, neither this task's (`KNOWN.md`).
+**Phase 20 Task 36c2 - A buyer on a bill: the screens**, done 2026-11-25
+(ADR-637), which finishes 36c. Every place mez shows a bill shows who it
+is to: the till's invoice (`InvoicePreview`: a block between the heading
+and the lines), the Orders screen's panel (**Billed to**, the name and
+the number; the address is on the invoice) and the guest's e-bill (a
+third row in the invoice's card, the address too). The word for the
+number comes with the document: `buyer_registration_label` on the
+invoice read and on the guest's receipt, by the profile on the
+document's own snapshot, sent only with a number. **The back office has
+no page for one order, so the list's third screen was built as the
+till's Orders panel** (ADR-637, 2). Walked in a lab at 1366, 1024 and a
+phone at 390 and 320, the buyer set over the API; the first look found
+"GSTIN" parted from its number on the 1024 panel, fixed (the row
+wraps). The guest's bundle is 58.0 KB of 60. **Not seen on a real
+tablet or phone. A buyer is still set only over the API** (36d). Two
+tests fail now and then, neither this task's (`KNOWN.md`).
 
 ## Next task
 
-**Phase 20 Task 36c2 - A buyer on a bill: the screens** (ADR-633, 6;
-the phase file has its list). The till's invoice preview
-(`web/terminal/src/tender/InvoicePreview.tsx`, the invoice read's
-`prices.buyer`), the guest's e-bill (`service/order/guest_receipt.go`,
-the API's `guestReceiptResponse`, the guest's page: **the bundle has
-2.1 KB left of its 60**, so measure with `make build-web`) and the back
-office's order page: "Billed to", the name, the registration under its
-label, the address, from the document's own snapshot, nothing where
-none is named. **The label comes from the server with the document**
-(`tax.BuyerRegistrationLabel` by the seller's profile on it), as the
-order has `buyer_registration_label`. Read `design/tokens.md` and each
-screen's own file first. Walked in a lab at 1366 and 1024, and a phone
-at 390 for the e-bill, **the buyer set over the API** (`POST
-/api/v1/orders/{id}/buyer`), since no screen asks yet. Then 36d (the
-till and the waiter), 36e (the files, `make sim`, the words) and 36f
-(the till remembers a buyer, **the owner's to strike**, ADR-633, 11).
+**Phase 20 Task 36d - A buyer on a bill: the till and the waiter**
+(ADR-633, 8; the phase file has its list). The "Bill to" sheet: the
+name, the number under the order's `buyer_registration_label` (no box
+where the order sends none) and the address, opened from the order's
+"..." and from the Pay screen's summary beside the discount and the
+note, and the waiter's bill the same; who the bill is to shown once
+set, changed or taken off by the same sheet (`POST
+/api/v1/orders/{id}/buyer` and `/buyer/remove`); each refusal under its
+box in the server's words (`buyer_name_invalid`, `buyer_address_invalid`
+with its 3 lines of 48, `buyer_registration_invalid`, `buyer_is_seller`,
+`buyer_registration_not_taken`), and after the invoice "This bill is
+invoiced. To name a buyer on it, credit it in full and ring it again."
+`web/shared/buyer-lines.ts` says a buyer's lines. Read
+`design/tokens.md`, `terminal-tender.md` and `waiter-bill.md` first.
+**It may be more than one session** (a sheet, two screens on the till,
+the waiter's): split it if so. Walked in a lab at 1366 and 1024 (a
+Monday venue is kept at `D:\tmp\m36c2-monday`, made by this build).
+Then 36e (the files, `make sim`, the words) and 36f (the till remembers
+a buyer, **the owner's to strike**, ADR-633, 11).
 **For the accountant, to confirm after the build**: ADR-633, 12's eight
 questions, (a) the address left empty, (c) a buyer asked for after the
 invoice and (f) whether the business is under e-invoicing first.
@@ -445,4 +449,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c split in two, 36c1 done, ADR-636; 36c2 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d next)

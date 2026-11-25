@@ -67,6 +67,9 @@ func TestAReceiptIsTheInvoiceTheCounterIssued(t *testing.T) {
 	if !got.Credited.IsZero() || !got.Refunded.IsZero() {
 		t.Errorf("credited %v, refunded %v", got.Credited, got.Refunded)
 	}
+	if got.Buyer != nil {
+		t.Errorf("a receipt to nobody names %+v", got.Buyer)
+	}
 
 	t.Run("it is the same once the bill is closed", func(t *testing.T) {
 		must(t)(s.Close(ctx, cashier(""), paid.OrderID))
@@ -75,6 +78,47 @@ func TestAReceiptIsTheInvoiceTheCounterIssued(t *testing.T) {
 			t.Errorf("after the close: %+v, %v", closed, err)
 		}
 	})
+}
+
+// TestAReceiptNamesTheBuyerItsInvoiceNamed (Phase 20 Task 36c2, ADR-633, 5):
+// the e-bill is the invoice, so it is to whoever the invoice is to, read
+// from the invoice's own snapshot, by the table's code and by its link; and
+// what it gives out is a copy, never the snapshot's own lines.
+func TestAReceiptNamesTheBuyerItsInvoiceNamed(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	want := acme(t)
+	opened := open(t, s)
+	must(t)(s.AddLine(ctx, cashier(""), opened.OrderID, dosa(2)))
+	named := must(t)(s.SetBuyer(ctx, cashier(""), opened.OrderID, acmeTyped(t)))
+	paid := must(t)(s.TenderPayment(ctx, cashier(""), opened.OrderID, TenderPayment{Method: order.PaymentCard, Amount: named.State.Totals.BalanceDue}))
+
+	got, err := s.Receipt(ctx, 1, 4, paid.PublicID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Buyer == nil || !reflect.DeepEqual(*got.Buyer, want) {
+		t.Fatalf("the receipt's buyer = %+v, want the invoice's, %+v", got.Buyer, want)
+	}
+	if got.Seller.TaxProfile != "gst_in" {
+		t.Errorf("the receipt's seller is under %q, which is what names the buyer's number", got.Seller.TaxProfile)
+	}
+
+	link, err := s.EBillLink(ctx, 1, paid.State.Invoices[0].InvoiceNo)
+	if err != nil || link == "" {
+		t.Fatalf("the link: %q, %v", link, err)
+	}
+	byLink, err := s.ReceiptByLink(ctx, link)
+	if err != nil || byLink.Buyer == nil || !reflect.DeepEqual(*byLink.Buyer, want) {
+		t.Errorf("by its link: buyer %+v, %v; want %+v", byLink.Buyer, err, want)
+	}
+
+	// Written over by a caller, the next read is as the invoice has it.
+	got.Buyer.Name, got.Buyer.Address[0] = "Someone else", "Elsewhere"
+	again, err := s.Receipt(ctx, 1, 4, paid.PublicID)
+	if err != nil || again.Buyer == nil || !reflect.DeepEqual(*again.Buyer, want) {
+		t.Errorf("read again: buyer %+v, %v; want %+v", again.Buyer, err, want)
+	}
 }
 
 // TestAReceiptLeavesOutAVoidedPayment: a payment taken by mistake and voided

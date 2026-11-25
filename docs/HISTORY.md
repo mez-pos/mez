@@ -8,6 +8,22 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36c1 - A buyer on a bill: the paper**, done 2026-11-25
+(ADR-636), the first of 36c's two parts. `billedTo` prints at the foot
+of a document's heading, under the table and order and above the items:
+"Billed to" and the name, wrapped at its spaces; the registration whole
+on a line of its own under the seller's profile's word ("GSTIN", "VAT
+No."); the address a line to a line. On the receipt, the one printed on
+asking and a duplicate (from `invoice.issued`), the bill before payment
+(from `bill.printed`) and the credit note (from its own event,
+`escpos.CreditNote.Buyer`). A document to nobody prints as it did, and
+the kitchen's ticket never names a buyer. Held to the paper at 32, 42
+and 48 columns. **A name in a script the printer has no letters for
+prints as "?" marks** (`KNOWN.md`). **Not printed on a real printer**:
+the bytes queued are read back. **A buyer is still set only over the
+API**: no screen asks (36d) or shows one (36c2). Two tests fail now and
+then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36b2 - A buyer on a bill: the server**, done 2026-11-25
 (ADR-635), which finishes 36b. **An order can name its buyer over the
 API; no screen asks for one yet (36d) and no paper prints one (36c).**

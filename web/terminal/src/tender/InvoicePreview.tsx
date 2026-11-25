@@ -3,6 +3,7 @@
 // Every figure is from the invoice's own snapshots, never today's bill.
 
 import type { IssuedInvoiceResponse, Money as Amount } from "../../../shared/api-types";
+import { buyerLines } from "../../../shared/buyer-lines";
 import { sellerContact } from "../../../shared/seller-contact";
 import { Money } from "../../../shared/ui";
 import { declarationOf } from "../../../shared/tax-words";
@@ -56,6 +57,19 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
 
       {p ? (
         <>
+          {/* Who it is billed to, as the invoice named them, between the heading and the lines as
+              the paper has it; the number under the word the server sent for it (ADR-633, 6). */}
+          {p.buyer && (
+            <div className="mt-4 border-t border-dashed border-line pt-2 text-sm">
+              <p className="text-meta font-semibold uppercase text-fg-muted">Billed to</p>
+              <p className="font-semibold wrap-break-word">{p.buyer.name}</p>
+              {buyerLines(p.buyer, invoice.buyer_registration_label).map((line, i) => (
+                <p key={i} className="text-fg-2 wrap-break-word">
+                  {line}
+                </p>
+              ))}
+            </div>
+          )}
           <ol className="mt-4 border-t border-dashed border-line pt-2">
             {p.lines.map((l) => (
               <li key={l.line_id} className="py-1.5">

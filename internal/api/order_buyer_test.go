@@ -89,6 +89,11 @@ func TestABuyerOverHTTP(t *testing.T) {
 	if inv.Prices.Seller.StateCode != "29" {
 		t.Errorf("place of supply %q, want the venue's whoever the buyer is", inv.Prices.Seller.StateCode)
 	}
+	// The preview is told what the number is called (36c2): no screen
+	// works a word out from a profile's code.
+	if inv.BuyerRegistrationLabel != "GSTIN" {
+		t.Errorf("the invoice read calls its buyer's number %q, want GSTIN", inv.BuyerRegistrationLabel)
+	}
 
 	// Once invoiced the bill takes no buyer and gives none up.
 	for _, c := range []struct{ path, body string }{{path + "/buyer", `{"name":"Priya Nair"}`}, {path + "/buyer/remove", ``}} {
@@ -114,6 +119,17 @@ func TestABuyerOverHTTP(t *testing.T) {
 	}
 	if note == nil || note.Buyer == nil || note.Buyer.Registration != gstin {
 		t.Errorf("the credit note's event names %+v", note)
+	}
+
+	// The venue has since moved to another profile: the invoice still calls
+	// its buyer's number what it was issued as, by its own snapshot.
+	if _, err := r.db.Writer().ExecContext(context.Background(), `UPDATE venues SET tax_profile = 'vat_uk', tax_registration_id = 'GB123456789' WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	rec = send(r.handler, http.MethodGet, fmt.Sprintf("%s/invoices/%d", path, paid.Order.Invoices[0].Seq), "", r.asStaff(r.staffToken))
+	var later issuedInvoiceResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &later) != nil || later.BuyerRegistrationLabel != "GSTIN" {
+		t.Errorf("read after the venue changed profile: %d, the number is called %q, want GSTIN: %s", rec.Code, later.BuyerRegistrationLabel, rec.Body)
 	}
 }
 

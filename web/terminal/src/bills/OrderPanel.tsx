@@ -16,6 +16,7 @@
 import { PrinterIcon, RotateCcwIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { GuestRoundProgress, Money as Amount, OrderResponse, TenderResponse } from "../../../shared/api-types";
+import { buyerRegistration } from "../../../shared/buyer-lines";
 import { Button, Money, StatusChip, useToast } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { orderNumberText } from "../../../shared/order-number";
@@ -91,6 +92,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
   const canVoid = voidableTenders(order.tenders);
   const totals = order.totals;
   const payment = paymentText(order.tenders);
+  const billedNumber = order.buyer ? buyerRegistration(order.buyer, order.buyer_registration_label) : null;
   // An order to collect that is paid and still out: the counter calls its
   // code and hands it over, which closes its ticket and frees the code.
   const collecting = pickupCode !== undefined && pickupCode !== "" && !closed;
@@ -153,6 +155,19 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           {invoice && order.number > 0 && <Fact label="Order">{orderNumberText(order.number)}</Fact>}
           {order.covers > 0 && <Fact label="Guests">{order.covers}</Fact>}
           <Fact label="Payment">{payment ?? "Not paid yet"}</Fact>
+          {/* Who the bill is to (ADR-633): the name whole, never cut short, and the number under the
+              server's word for it. Beside the label where both fit on a line, under it where they
+              do not (a 1024 panel), so the word is never parted from its number. The address is
+              on the invoice, under More. */}
+          {order.buyer && (
+            <div className="flex flex-wrap justify-between gap-x-3">
+              <dt className="shrink-0 text-fg-2">Billed to</dt>
+              <dd className="ml-auto min-w-0 text-right">
+                <span className="block font-bold wrap-break-word">{order.buyer.name}</span>
+                {billedNumber && <span className="block text-sm text-fg-muted">{billedNumber}</span>}
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div aria-hidden="true" className="my-5 h-px bg-line short:my-4" />

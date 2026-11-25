@@ -17,12 +17,17 @@
   a row ("stf_C7921X5N"). The backup's `TestStatus`, "a destination that
   goes away while nothing is being sold": failing where ok was wanted,
   after 11 seconds; three runs alone passed in one. No task.
-- **A buyer on a bill** (ADR-633 to ADR-636, Phase 20 Task 36, in
-  parts; 2026-11-25). Built so far: the fold, the server and the paper.
-  **No screen asks for a buyer yet** (36d), so one is set only through
-  the API; the till's invoice preview, the e-bill and the back office's
-  order page do not show one (36c2); the tax register and the sales
-  file do not carry one (36e). **Not seen on a real printer**: the
+- **A buyer on a bill** (ADR-633 to ADR-637, Phase 20 Task 36, in
+  parts; 2026-11-25). Built so far: the fold, the server, the paper and
+  the screens that show a bill. **No screen asks for a buyer yet**
+  (36d), so one is set only through the API; the tax register and the
+  sales file do not carry one (36e). The till's invoice, the Orders
+  screen's panel and the guest's e-bill show who a bill is to (36c2,
+  walked in a lab at 1366, 1024 and a 390 phone, not on a real tablet
+  or phone); **the back office shows no single order, so it shows no
+  buyer** (ADR-637, 2), **a credit note's buyer is on its paper and in
+  the API and on no screen**, and the order screen and the pay screen
+  say nothing of a buyer until 36d. **Not seen on a real printer**: the
   receipt, the bill before payment, the credit note and the duplicate
   are read back from the bytes queued for it, at 32, 42 and 48 columns.
   **A buyer's name in a script the receipt printer has no letters for**
@@ -32,7 +37,9 @@
   GSTIN under it prints whole and the screens will show the name as
   typed. No task: it is `escpos.Printable`'s, for every name on paper. An order left open since
   before 2026-11-02 has no `buyer_registration_label`, so a till's
-  sheet would ask it for no number (ADR-635, Cost). The accountant has
+  sheet would ask it for no number (ADR-635, Cost), and the Orders
+  panel shows a number it was given over the API with no word before
+  it, where its invoice and e-bill say "GSTIN" (ADR-637, Cost). The accountant has
   yet to confirm ADR-633, 12's eight questions.
 - **The accountant's files carry no tips** (BO-58, P2; ADR-626, 4; found
   2026-11-25 by the research for Task 35, not walked). A card or UPI tip

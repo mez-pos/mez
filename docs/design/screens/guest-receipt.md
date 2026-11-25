@@ -35,7 +35,12 @@ not a second working-out of the bill.
   2026 · 1:17 PM". The document is named as the paper and the till's
   preview name it (`invoiceTitle`, GST-27, ADR-512): "Tax invoice" at a
   GST venue, "Bill of supply" under the composition scheme, "VAT receipt"
-  under VAT, "Invoice" under no tax profile.
+  under VAT, "Invoice" under no tax profile. A third row where the
+  invoice names its buyer (Phase 20 Task 36c2, ADR-633, ADR-637):
+  "Billed to" and, at the right, the name, then small under it the
+  buyer's number after the venue's word for it ("GSTIN
+  27AAACB1234C1ZF", whole on a line of its own) and the address a line
+  to a line. No row for an invoice to nobody.
 - **The lines,** a card: each line's count and dish, its choices in small
   print, and what it comes to. Only what was charged: a dish given away or
   voided is on no invoice.
@@ -89,6 +94,11 @@ not a second working-out of the bill.
   rows and words. `taxable` is the snapshot's taxable value (GST-27,
   ADR-512); a receipt from a server before it has none, and the row is
   not drawn.
+- `buyer` (a name, a registration, an address) is the invoice's own, from
+  its snapshot, and `buyer_registration_label` what the number is called
+  on it, sent only with a number: the phone draws the word it is sent
+  and works none out (ADR-637). The phone never asks for a buyer
+  (ADR-633, Rejected).
 
 ## Interactions
 
@@ -122,8 +132,9 @@ not a second working-out of the bill.
   reference, no member of staff, no line or table id.
 - Money is integer minor units, and a rate is words from an integer.
 - The invoice number is shown whole and may wrap; it is never shortened.
-- The guest's bundle is 53.8 KB gzipped of 60 (Phase 19 Task 23b3a), and
-  that is what reaches a phone: the server sends it gzipped (GST-28, ADR-512).
+- The guest's bundle is 58.0 KB gzipped of 60 (Phase 20 Task 36c2; the
+  buyer's row cost 0.1), and that is what reaches a phone: the server
+  sends it gzipped (GST-28, ADR-512).
 
 ## Reference
 

@@ -166,7 +166,12 @@ columns scroll above the foot.
   the invoice carried them (ADR-601), and registration, "Tax invoice" and
   its number ("Bill of supply" under the GST composition scheme, with the
   rule's line, "Composition taxable person, not eligible to collect tax on
-  supplies", under it: ADR-401), when and where; each line with its choices and HSN; the taxable
+  supplies", under it: ADR-401), when and where; where the invoice names
+  its buyer, between the heading and the lines and ruled off from both,
+  "Billed to" as a label, the name in semibold, the buyer's
+  number after the word the server sent for it ("GSTIN 27AAACB1234C1ZF")
+  and the address a line to a line, set left as the paper prints them
+  (Phase 20 Task 36c2, ADR-637); each line with its choices and HSN; the taxable
   value, each tax, "Round off" when the bill was settled with cash rounding
   (ADR-459), the total as paid; the payments and tips, and under a cash
   payment that gave change "Cash received" and "Change", as the paper

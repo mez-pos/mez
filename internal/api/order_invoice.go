@@ -8,6 +8,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/qr"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -41,8 +42,25 @@ type issuedInvoiceResponse struct {
 	TimeZone  string               `json:"time_zone"`
 	Tax       *taxResponse         `json:"tax,omitempty"`
 	Prices    *order.InvoicePrices `json:"prices,omitempty"`
-	Reprints  int                  `json:"reprints"`
-	Tenders   []tenderResponse     `json:"tenders"`
+	// BuyerRegistrationLabel is what the number of the buyer in Prices is
+	// called on this invoice ("GSTIN", "VAT No."), by the profile it was
+	// issued under; absent where it names no buyer's number (Phase 20
+	// Task 36c2).
+	BuyerRegistrationLabel string           `json:"buyer_registration_label,omitempty"`
+	Reprints               int              `json:"reprints"`
+	Tenders                []tenderResponse `json:"tenders"`
+}
+
+// buyerLabelOn is what a document calls its buyer's tax registration: the
+// tax package's word for the profile its seller was under when it was
+// issued, as the paper prints it (ADR-636). No word where the document
+// names no buyer or the buyer has no number, so a screen draws the label
+// it is sent and never works one out from a profile's code.
+func buyerLabelOn(buyer *order.Buyer, sellerProfile string) string {
+	if buyer == nil || buyer.Registration == "" {
+		return ""
+	}
+	return tax.BuyerRegistrationLabel(sellerProfile)
 }
 
 // reprintRequest names nothing but why and who allowed it: the invoice is
@@ -67,11 +85,15 @@ func (s *Server) readInvoice(w http.ResponseWriter, r *http.Request) {
 		s.writeOrderError(w, r, err)
 		return
 	}
-	writeJSON(w, s.log, http.StatusOK, issuedInvoiceResponse{
+	out := issuedInvoiceResponse{
 		Seq: inv.Seq, InvoiceNo: inv.InvoiceNo, Series: inv.Series, IssuedAt: inv.IssuedAt,
 		TimeZone: inv.TimeZone, Tax: toTaxResponse(inv.Tax), Prices: inv.Prices,
 		Reprints: inv.Reprints, Tenders: toTenderResponses(inv.Tenders),
-	})
+	}
+	if inv.Prices != nil {
+		out.BuyerRegistrationLabel = buyerLabelOn(inv.Prices.Buyer, inv.Prices.Seller.TaxProfile)
+	}
+	writeJSON(w, s.log, http.StatusOK, out)
 }
 
 // readEBill answers an invoice's e-bill, its address and its QR, for Send
