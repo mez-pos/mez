@@ -264,13 +264,13 @@ func entryOf(r gen.AuditEventsRow, st order.State, staff people) (Entry, error) 
 	if p.ReasonCode != "" {
 		e.Reason = p.ReasonCode
 	}
+	// A dish comped on an order that then joined another's bill is on that
+	// bill now; what was comped, and what it was worth, is still said here.
 	line := func(id int64) {
-		for _, l := range st.Lines {
-			if l.ID == id {
-				e.Item, e.Qty = l.Name, l.Qty
-				gross := l.Gross
-				e.Amount = &gross
-			}
+		if l, ok := st.LineEver(id); ok {
+			e.Item, e.Qty = l.Name, l.Qty
+			gross := l.Gross
+			e.Amount = &gross
 		}
 	}
 

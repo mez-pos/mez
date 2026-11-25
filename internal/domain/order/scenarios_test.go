@@ -420,6 +420,61 @@ var scenarios = []struct {
 		},
 	},
 	{
+		// ADR-644: friends at T7 push their table up to T4's. Their order,
+		// #0143, joins T4's bill and ends: nothing sold on it, nothing owed.
+		name: "a party joins the next table's bill, and its own order ends",
+		payloads: []Payload{
+			OrderOpened{Channel: ChannelCounter, Currency: "INR", TableID: 7, Covers: 2, OpenedBy: 11},
+			item("Filter coffee", 2, 6000),                  // 2
+			item("Cortado", 1, 20000),                       // 3: rung up by mistake
+			TicketSent{Station: "bar", LineIDs: []int64{2}}, // 4
+			void(3),
+			OrderJoinedInto{Order: "ord_STAYS001", Number: 142},
+			NoteAdded{Scope: ScopeOrder, Text: "with table 4 now"},
+		},
+		want:   figures{voided: 20000},
+		status: StatusClosed,
+		check: func(t *testing.T, s State) {
+			if s.JoinedInto == nil || s.JoinedInto.Number != 142 || len(s.Moved) != 1 || len(s.Tickets) != 0 {
+				t.Errorf("joined into %+v, moved %+v, %d tickets", s.JoinedInto, s.Moved, len(s.Tickets))
+			}
+			if len(s.Lines) != 1 || s.Lines[0].Status != LineStatusVoided {
+				t.Errorf("lines left = %+v, want the voided cortado alone", s.Lines)
+			}
+		},
+	},
+	{
+		// The other side of it: T4's bill takes #0143 in, its coffees with
+		// the ticket already at the bar, T7 and its two guests, and is paid
+		// once.
+		name: "a bill takes the next table's order in, and is paid once",
+		payloads: []Payload{
+			OrderOpened{Channel: ChannelCounter, Currency: "INR", TableID: 4, Covers: 2, OpenedBy: 11},
+			item("Masala chai", 2, 4000), // 2: 80.00
+			OrderTookIn{Order: "ord_GOES0001", Number: 143},
+			LineCarried{LineAdded: item("Filter coffee", 2, 6000), FromOrder: "ord_GOES0001", FromLine: 2},                                                     // 4: 120.00
+			TicketCarried{Station: "bar", LineIDs: []int64{4}, FromOrder: "ord_GOES0001", FromSeq: 4, SentAt: testAt, SentBy: 11, Status: kitchen.TicketFired}, // 5
+			TablesJoined{Tables: []int64{7}},
+			CoversChanged{From: 2, To: 4},
+			TicketBumped{TicketSeq: 5, Station: "bar"},
+			pay(PaymentCash, 20000),
+			closed,
+		},
+		want:   figures{gross: 20000, total: 20000, paid: 20000},
+		status: StatusClosed,
+		check: func(t *testing.T, s State) {
+			if s.Covers != 4 || len(s.Joined) != 1 || s.Joined[0] != 7 {
+				t.Errorf("covers %d, joined %v; want 4 guests over T4 and T7", s.Covers, s.Joined)
+			}
+			if len(s.TookIn) != 1 || s.Lines[1].CarriedFrom.Order != "ord_GOES0001" || !s.Lines[1].Sent {
+				t.Errorf("took in %+v, the carried line %+v", s.TookIn, s.Lines[1])
+			}
+			if s.Tickets[0].Status != kitchen.TicketReady {
+				t.Errorf("the carried ticket is %s, want ready: the bar bumped it on this bill", s.Tickets[0].Status)
+			}
+		},
+	},
+	{
 		name: "paid at the counter, the coffee bumped after, recalled, bumped again",
 		payloads: []Payload{
 			opened(),

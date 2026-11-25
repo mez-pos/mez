@@ -187,6 +187,11 @@ func (p *projector) reopen(pl OrderReopened) error {
 	if !p.closed {
 		return ErrOrderNotClosed
 	}
+	// A reopen corrects a bill's payments, and an order that joined
+	// another's bill is no bill (ADR-644, 6).
+	if p.s.JoinedInto != nil {
+		return fmt.Errorf("%w: it cannot be reopened, its dishes are on %s", ErrOrderJoined, p.s.JoinedInto.Order)
+	}
 	if err := needReason(pl.Reason, pl.AuthorisedBy); err != nil {
 		return err
 	}

@@ -73,11 +73,16 @@ func (p *projector) lineFigures() error {
 		if d.Scope != ScopeLine {
 			continue
 		}
+		d.Value = p.zero()
 		l, err := p.line(d.LineID)
 		if err != nil {
+			// Its line left when the order joined another's bill (ADR-647):
+			// the discount is the order's history, and takes nothing off.
+			if _, moved := p.s.LineEver(d.LineID); moved {
+				continue
+			}
 			return err
 		}
-		d.Value = p.zero()
 		if l.Status != LineStatusActive || d.Removed {
 			continue
 		}

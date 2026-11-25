@@ -45,7 +45,12 @@ import (
 // 36b1, ADR-633). Every order before names nobody and folds as it did; the
 // bump is for the new fields. An older build does not know the two events
 // at all: it stops at one (ErrUnknownEventType) and never folds past it.
-const ProjectionVersion = 16
+//
+// 17: State.JoinedInto, Moved and TookIn, and Line.CarriedFrom: two parties
+// become one bill (Phase 20 Task 37c, ADR-644, ADR-647). Every order before
+// has none and folds as it did; the bump is for the new fields. An older
+// build does not know the four events at all and stops at one.
+const ProjectionVersion = 17
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same
@@ -105,6 +110,15 @@ func (s State) clone() State {
 		}
 	}
 	c.Joined = slices.Clone(s.Joined)
+	c.Moved = slices.Clone(s.Moved)
+	for i := range c.Moved {
+		c.Moved[i].Modifiers = slices.Clone(s.Moved[i].Modifiers)
+	}
+	c.TookIn = slices.Clone(s.TookIn)
+	if s.JoinedInto != nil {
+		into := *s.JoinedInto
+		c.JoinedInto = &into
+	}
 	c.Notes = slices.Clone(s.Notes)
 	c.FiredCourses = slices.Clone(s.FiredCourses)
 	c.Tickets = slices.Clone(s.Tickets)

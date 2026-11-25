@@ -47,6 +47,14 @@ const (
 	// How many guests it has, counted again after it opened (ADR-644).
 	TypeOrderCoversChanged Type = "order.covers_changed"
 
+	// Two parties become one bill (ADR-644, ADR-647): the order that goes
+	// joins another's bill and ends; the bill that stays takes it in, and
+	// its dishes and tickets are carried onto it.
+	TypeOrderJoinedInto Type = "order.joined_into"
+	TypeOrderTookIn     Type = "order.took_in"
+	TypeLineCarried     Type = "line.carried"
+	TypeTicketCarried   Type = "ticket.carried"
+
 	// A ticket at its station (ADR-090).
 	TypeTicketBumped   Type = "ticket.bumped"
 	TypeTicketRecalled Type = "ticket.recalled"
@@ -103,6 +111,11 @@ var decoders = map[Type]func(json.RawMessage) (Payload, error){
 	TypeTablesParted:      decodeAs[TablesParted],
 
 	TypeOrderCoversChanged: decodeAs[CoversChanged],
+
+	TypeOrderJoinedInto: decodeAs[OrderJoinedInto],
+	TypeOrderTookIn:     decodeAs[OrderTookIn],
+	TypeLineCarried:     decodeAs[LineCarried],
+	TypeTicketCarried:   decodeAs[TicketCarried],
 
 	TypeTicketBumped:    decodeAs[TicketBumped],
 	TypeTicketRecalled:  decodeAs[TicketRecalled],

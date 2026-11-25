@@ -178,12 +178,11 @@ func eventOf(r db.StreamEvent, kind Kind, st order.State, staff people, tables m
 	if p.ReasonCode != "" {
 		e.Reason = p.ReasonCode
 	}
+	// As the audit's: a dish that has since gone to another bill is still named.
 	line := func(id int64) {
-		for _, l := range st.Lines {
-			if l.ID == id {
-				e.Item, e.Qty = l.Name, l.Qty
-				e.Amount = l.Gross.Minor
-			}
+		if l, ok := st.LineEver(id); ok {
+			e.Item, e.Qty = l.Name, l.Qty
+			e.Amount = l.Gross.Minor
 		}
 	}
 	seq := r.Event.Seq

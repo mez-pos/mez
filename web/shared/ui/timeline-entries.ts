@@ -7,7 +7,8 @@
 // Line and payment ids are the seq of the event that created them, so names
 // come from the events themselves, read in order; nothing else is fetched.
 
-import type { DiscountApplied, Money, OrderChannel, OrderEvent, PaymentMethod } from "../api-types";
+import type { DiscountApplied, Money, OrderChannel, OrderEvent, PaymentMethod, TicketStatus } from "../api-types";
+import { orderNumberText } from "../order-number";
 import type { ChipTone } from "./status";
 
 export interface TimelineEntry {
@@ -45,14 +46,25 @@ const methods: Record<PaymentMethod, string> = {
   other: "Other",
 };
 
+/** Where a ticket carried from another order stood as it came (ADR-644): the kitchen's words, as the board says them. */
+const carriedAs: Record<TicketStatus, string> = {
+  queued: "Waiting for its course",
+  fired: "Sent",
+  in_progress: "Started",
+  ready: "Ready",
+  collected: "Served",
+};
+
 interface Context {
   readonly lines: Map<number, string>;
   readonly payments: Map<number, { method: PaymentMethod; amount: Money }>;
+  /** The orders this bill took in, by id: each one's daily number, 0 for an order from before numbers. */
+  readonly tookIn: Map<string, number>;
   readonly staff: StaffName;
 }
 
 export function timelineEntries(events: readonly OrderEvent[], staff: StaffName = () => undefined, device: DeviceName = () => undefined): TimelineEntry[] {
-  const ctx: Context = { lines: new Map(), payments: new Map(), staff };
+  const ctx: Context = { lines: new Map(), payments: new Map(), tookIn: new Map(), staff };
   return events.map((event) => {
     remember(ctx, event);
     const { authorisedBy, ...described } = describe(event, ctx);
@@ -70,7 +82,8 @@ export function timelineEntries(events: readonly OrderEvent[], staff: StaffName 
 }
 
 function remember(ctx: Context, event: OrderEvent): void {
-  if (event.type === "line.added") ctx.lines.set(event.seq, event.payload.name);
+  if (event.type === "line.added" || event.type === "line.carried") ctx.lines.set(event.seq, event.payload.name);
+  if (event.type === "order.took_in") ctx.tookIn.set(event.payload.order, event.payload.number ?? 0);
   if (event.type === "payment.tendered") ctx.payments.set(event.seq, { method: event.payload.method, amount: event.payload.amount });
 }
 
@@ -78,6 +91,8 @@ type Described = Partial<Omit<TimelineEntry, "seq" | "at" | "by" | "title">> & {
 
 function describe(event: OrderEvent, ctx: Context): Described {
   const line = (id: number) => ctx.lines.get(id) ?? `line ${id}`;
+  // The order a dish or a ticket was carried from, as people call it: "#0143", or nothing where it has no number.
+  const from = (order: string) => orderNumberText(ctx.tookIn.get(order) ?? 0);
   switch (event.type) {
     case "order.opened": {
       const p = event.payload;
@@ -108,6 +123,30 @@ function describe(event: OrderEvent, ctx: Context): Described {
     // The guests counted again, or for the first time at a table opened with none (ADR-644).
     case "order.covers_changed":
       return { title: event.payload.from ? `Guests: ${event.payload.from} → ${event.payload.to}` : `Guests counted: ${event.payload.to}` };
+    // Two parties, one bill (ADR-644): the order that goes says where; the bill that stays says what came.
+    case "order.joined_into": {
+      const bill = orderNumberText(event.payload.number ?? 0);
+      return { title: bill ? `Joined bill ${bill}` : "Joined another table's bill", detail: "Its dishes are on that bill now. This order is over." };
+    }
+    case "order.took_in": {
+      const order = orderNumberText(event.payload.number ?? 0);
+      return { title: order ? `Took in order ${order}` : "Took in another table's order" };
+    }
+    case "line.carried": {
+      const p = event.payload;
+      const order = from(p.from_order);
+      const parts = [
+        p.modifiers.map((m) => m.name).join(", "),
+        order ? `from ${order}` : "from another table's order",
+        p.comp ? `comped there: ${humanise(p.comp.reason_code) ?? "no reason given"}` : "",
+      ];
+      const carried = { title: `${p.qty} × ${p.name}`, detail: parts.filter(Boolean).join(" · "), amount: p.unit_price };
+      return p.comp ? { ...carried, authorisedBy: p.comp.authorised_by } : carried;
+    }
+    case "ticket.carried": {
+      const order = from(event.payload.from_order);
+      return { title: `The ${event.payload.station}'s ticket came with ${order || "the order"}`, detail: carriedAs[event.payload.status] };
+    }
     case "ticket.started":
       return { title: `Started at the ${event.payload.station}` };
     case "ticket.bumped":

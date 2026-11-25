@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/tax"
 )
@@ -38,6 +39,27 @@ func samplePayloads() []Payload {
 		TablesJoined{Tables: []int64{8, 9}},
 		TablesParted{Tables: []int64{9}},
 		CoversChanged{From: 3, To: 5},
+		OrderJoinedInto{Order: "ord_7K3M9QX2", Number: 142},
+		OrderTookIn{Order: "ord_4HTB2WNC", Number: 143},
+		LineCarried{
+			LineAdded: LineAdded{
+				ItemID: 42, Name: "Cold brew", Qty: 2, UnitPrice: inr(22000),
+				Modifiers: []Modifier{{ModifierID: 7, Name: "Oat milk", Price: inr(4000)}},
+				Course:    1, Station: "bar", TaxRate: 5000, HSN: "996331", TaxExempt: true, Packing: inr(1000),
+			},
+			FromOrder: "ord_4HTB2WNC", FromLine: 6,
+			Comp:   &CarriedComp{ReasonCode: "birthday", AuthorisedBy: 3},
+			DoneAt: time.Date(2026, 11, 25, 13, 5, 0, 0, time.UTC),
+		},
+		LineCarried{LineAdded: LineAdded{ItemID: 7, Name: "Idli", Qty: 1, UnitPrice: inr(9000), Modifiers: []Modifier{}, Station: "kitchen"}, FromOrder: "ord_4HTB2WNC", FromLine: 2},
+		TicketCarried{
+			Station: "bar", LineIDs: []int64{9, 10}, FromOrder: "ord_4HTB2WNC", FromSeq: 4, SentBy: 12, Status: kitchen.TicketCollected,
+			SentAt:    time.Date(2026, 11, 25, 13, 0, 0, 0, time.UTC),
+			StartedAt: time.Date(2026, 11, 25, 13, 2, 0, 0, time.UTC),
+			ReadyAt:   time.Date(2026, 11, 25, 13, 6, 0, 0, time.UTC),
+			ServedAt:  time.Date(2026, 11, 25, 13, 8, 0, 0, time.UTC),
+		},
+		TicketCarried{Station: "kitchen", LineIDs: []int64{11}, FromOrder: "ord_4HTB2WNC", FromSeq: 7, Status: kitchen.TicketFired, SentAt: time.Date(2026, 11, 25, 13, 0, 0, 0, time.UTC)},
 		TicketBumped{TicketSeq: 7, Station: "kitchen"},
 		TicketRecalled{TicketSeq: 7, Station: "kitchen"},
 		TicketRecalled{TicketSeq: 7, Station: "kitchen", Remake: true},
@@ -146,8 +168,8 @@ func TestSamplesCoverEveryType(t *testing.T) {
 	// done ahead of its ticket (ADR-449), 31 since a ticket is served (ADR-452),
 	// 32 since a ticket is printed again (ADR-467), 34 since a bill names its
 	// buyer and may take them off again (ADR-633), 35 since the guests are
-	// counted again (ADR-644).
-	if got, want := len(Types()), 35; got != want {
+	// counted again (ADR-644), 39 since two parties become one bill (ADR-647).
+	if got, want := len(Types()), 39; got != want {
 		t.Errorf("Types() has %d types, docs/02-domain.md lists %d", got, want)
 	}
 }

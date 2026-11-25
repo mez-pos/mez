@@ -36,7 +36,12 @@ func TestWhichEventsNeedAShift(t *testing.T) {
 		// The guests counted again (ADR-644): part of running a table, as a
 		// move is.
 		order.TypeOrderCoversChanged: true,
-		order.TypeBillPrinted:        true,
+		// Two parties become one bill (ADR-644): the floor's work, in service.
+		order.TypeOrderJoinedInto: true,
+		order.TypeOrderTookIn:     true,
+		order.TypeLineCarried:     true,
+		order.TypeTicketCarried:   true,
+		order.TypeBillPrinted:     true,
 		// Who the bill is to (ADR-633): part of taking a bill, as a note is.
 		order.TypeBuyerSet:         true,
 		order.TypeBuyerCleared:     true,

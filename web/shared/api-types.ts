@@ -538,6 +538,10 @@ export type OrderEventType =
   | 'order.tables_joined'
   | 'order.tables_parted'
   | 'order.covers_changed'
+  | 'order.joined_into'
+  | 'order.took_in'
+  | 'line.carried'
+  | 'ticket.carried'
   | 'ticket.bumped'
   | 'ticket.recalled'
   | 'ticket.started'
@@ -904,6 +908,52 @@ export interface CoversChanged {
   to: number;
 }
 
+export interface OrderJoinedInto {
+  order: string;
+  number?: number;
+}
+
+export interface OrderTookIn {
+  order: string;
+  number?: number;
+}
+
+export interface LineCarried {
+  item_id: number;
+  name: string;
+  qty: number;
+  unit_price: Money;
+  modifiers: LineModifier[];
+  course: number;
+  station: string;
+  tax_rate: number;
+  hsn?: string;
+  tax_exempt?: boolean;
+  packing?: Money;
+  from_order: string;
+  from_line: number;
+  comp?: CarriedComp;
+  done_at?: string;
+}
+
+export interface CarriedComp {
+  reason_code: string;
+  authorised_by: number;
+}
+
+export interface TicketCarried {
+  station: string;
+  line_ids: number[];
+  from_order: string;
+  from_seq: number;
+  sent_at: string;
+  sent_by?: number;
+  status: TicketStatus;
+  started_at?: string;
+  ready_at?: string;
+  served_at?: string;
+}
+
 export interface TicketBumped {
   ticket_seq: number;
   station: string;
@@ -978,6 +1028,10 @@ export type OrderEvent =
   | OrderEventOf<'order.tables_joined', TablesJoined>
   | OrderEventOf<'order.tables_parted', TablesParted>
   | OrderEventOf<'order.covers_changed', CoversChanged>
+  | OrderEventOf<'order.joined_into', OrderJoinedInto>
+  | OrderEventOf<'order.took_in', OrderTookIn>
+  | OrderEventOf<'line.carried', LineCarried>
+  | OrderEventOf<'ticket.carried', TicketCarried>
   | OrderEventOf<'ticket.bumped', TicketBumped>
   | OrderEventOf<'ticket.recalled', TicketRecalled>
   | OrderEventOf<'ticket.started', TicketStarted>

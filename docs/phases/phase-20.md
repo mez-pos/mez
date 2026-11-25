@@ -1777,7 +1777,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         a lab at 1366 and 1024 and on the tablet by touch, two screens
         on one table among the walks. **The step in `make sim` is
         37g's. 37b is done.**
-  - [ ] **37c - The join in the domain** (ADR-644, 6 to 10, 12).
+  - [x] **37c - The join in the domain** (ADR-644, 6 to 10, 12).
     `order.joined_into`, `order.took_in`, `line.carried`,
     `ticket.carried`; the moved line (no void, no sale, no stock); the
     order that goes closed by its own event and refusing a reopen; what
@@ -1790,6 +1790,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     `order.took_in`, every refusal. `zreport` and `stock` tests that a
     joined order is no bill, no sale and no stock, and the joined bill is
     each once. `02-domain.md`.
+        Done 2026-11-26 (ADR-647): `order.joined_into`, `order.took_in`,
+        `line.carried`, `ticket.carried` (`internal/domain/order/join.go`).
+        **A dish carried off leaves the order's lines** (`State.Moved`
+        keeps what left); it is not a third status, which twenty
+        readers of "not voided" would each have had wrong. The order
+        that goes is closed by its event and never reopened
+        (`ErrOrderJoined`, which is also closed). `State.LineEver`
+        finds a line an order has or had, for the audit's lists. A carried dish prices
+        as the same dish rung up, tested under three tax regimes.
+        `ProjectionVersion` 17, marker migration 00084. The owner's
+        three choices built as recommended, none struck. **Nothing
+        writes these events yet.**
   - [ ] **37d - The join in the server** (ADR-644, 7, 9, 13, 15). One
     transaction over two orders in `internal/db` (both streams or
     neither, a seq conflict on either retried whole), with the
@@ -1801,9 +1813,38 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     the day's list ("Joined to #0142"); the stream telling both orders'
     screens and the stations. Tests against a temp file database, no
     mocks, a failure injected between the two appends leaving nothing.
+    **From 37c's review, each a defect the day a join is written if it
+    is missed** (ADR-647): (a) `syncTickets` (`internal/db/orders.go`)
+    upserts the tickets an order has and never deletes one that left
+    its State, so the order that goes would stay on the expo, in the
+    waiting lists and in a station's day figures, counted again as the
+    carried ticket: delete the rows in `prev.Tickets` and not in
+    `next.Tickets`; (b) `ErrOrderJoined` is also `ErrOrderClosed`, and
+    four places test for closed and carry on as if the thing were
+    done: `closeAs` (`service/order/commands.go`), the charges'
+    settle (`service/charges/charges.go`), the guest's paths
+    (`service/order/guest.go`) and the split (`split.go`): test for
+    joined first, and put its row before `ErrOrderClosed`'s in
+    `orderErrors`; (c) `DayStatusOf` reads a joined order as voided:
+    test `JoinedInto` first; the order's response carries none of
+    `JoinedInto`, `Moved`, `TookIn` or a line's `CarriedFrom`; (d) the
+    hub's `stationOf` names no station for `ticket.carried`, and
+    `ReachesItsStations` should take `order.joined_into`, so the
+    boards that held its tickets are told they left; (e) neither fold
+    refuses a bill taking itself in, or an order already joined, or A
+    into B while B goes into A: the command's to refuse; (f) write a
+    `ticket.carried` for every ticket holding a carried line, a dish
+    marked made among them: a dish carried as made with no ticket
+    would be sent again; (g) the join needs a shift open, as every
+    one of its events does. A carried dish not yet sent waits for the
+    bill's own course to be fired (ADR-644, 6): say so in the
+    question 37f asks, or send what waits on the order that goes
+    first.
   - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
     board under the bill's number with its times and its dishes made
-    kept, CHANGED while still to go; the MOVED slip; nothing printed or
+    kept, CHANGED while still to go; the MOVED slip (`TicketsChangedBy`
+    asks for tickets sent before the event, and a carried ticket is
+    made by its event: it needs its own case); nothing printed or
     fired twice; Done today and the day's ticket figures counting it
     once. `terminal-kitchen.md` if a word changes.
   - [ ] **37f - The screens** (ADR-644, 14). Join on the floor and in

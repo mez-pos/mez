@@ -107,6 +107,20 @@ type State struct {
 	Invoices     []Invoice // every invoice issued; a bill has one (ADR-083)
 	Credits      []Credit  // credit notes against the invoice, in order
 
+	// JoinedInto is the bill this order's dishes went to when it joined
+	// another party's (ADR-644, 6): nil for every other order. An order
+	// that has it is closed, owes nothing and has no bill of its own.
+	JoinedInto *JoinRef
+	// Moved is the lines that left with that join, each as it stood then:
+	// what it was, what it was worth here, whether it was comped and by
+	// whom. They are not on this order: nothing sells, makes or stocks from
+	// them, and no total counts them. Lines holds only what was voided
+	// here before. LineEver finds either.
+	Moved []Line
+	// TookIn is the orders this bill has taken in, in the order it took
+	// them: each one's dishes are among its Lines, marked CarriedFrom.
+	TookIn []JoinRef
+
 	// Buyer is who the bill is to (ADR-633): nil while nobody is named.
 	// Set and cleared by its own events until the invoice, which keeps it;
 	// from then on it is the invoice's, and does not change.
@@ -148,6 +162,10 @@ type Line struct {
 	// it is dine-in. UnitPrice never has it.
 	Packing        money.Amount
 	PackingCharged money.Amount
+
+	// CarriedFrom is the order and line this line was carried from when the
+	// bill took that order in (ADR-644); zero for a line rung up here.
+	CarriedFrom CarriedFrom
 
 	Status       LineStatus
 	ReasonCode   string // why it was voided or comped

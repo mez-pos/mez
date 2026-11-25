@@ -331,6 +331,11 @@ var decided = map[int]int64{
 	// one, and would reprint an invoice to a registered buyer without the buyer. 00081 is the marker, added with
 	// the server that first writes either (Phase 20 Task 36b2, ADR-635).
 	16: 81,
+	// ADR-644's join: an older mez does not know order.joined_into, order.took_in, line.carried or ticket.carried.
+	// It would stop at a bill that took another in, the table neither added to nor paid, and read an order that
+	// joined another's bill as open with nothing on it. 00084 is the marker, added with the events themselves
+	// (Phase 20 Task 37c, ADR-647): no server writes one before 37d.
+	17: 84,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

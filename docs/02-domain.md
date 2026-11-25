@@ -111,6 +111,10 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `order.tables_joined` | tables[]: one party spread over more tables, still one order and one bill |
 | `order.tables_parted` | tables[]: joined tables let go again |
 | `order.covers_changed` | from, to: the guests counted again after the order opened; from is the count the till saw, to from one to 9,999; not on hold, after a close or once invoiced, a reopen included (ADR-644) |
+| `order.joined_into` | order, number: the bill this order's dishes went to (its public id and daily number). Every line not voided leaves the order, with the tickets it is on, and the order is closed by this event, owing nothing, with no bill; only at a table, not on hold, not invoiced, with no payment standing and no discount in force (ADR-644, ADR-647) |
+| `order.took_in` | order, number: the order this bill takes in; at a table, each order once, not once invoiced |
+| `line.carried` | what `line.added` holds, as the dish was rung up, and from_order, from_line; comp (reason_code, authorised_by) for a dish comped where it came from; done_at for one its station marked made. Only from an order taken in, each line once, not once invoiced |
+| `ticket.carried` | station, line_ids (the bill's carried lines from from_order, none yet on a ticket), from_order, from_seq, sent_at, sent_by, status (fired, in_progress, ready, collected), started_at, ready_at, served_at: a ticket where it stood, nothing sent or printed. Its times are those its state has and no others (fired: none; in_progress: started; ready: ready, and started if it was; collected: ready and served); their order is not judged. One not yet served is marked changed |
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
 | `ticket.recalled` | ticket_seq, station, remake: back in the kitchen as new; with remake (a recall from the pass, Phase 20 Task 25f3, ADR-597) its dishes are to make again, without it (a Ready undone, and every recall before remake) as they were |
 | `ticket.served` | ticket_seq, station, served: taken from the pass to the guest (collected), or back on the pass (served false, an event of its own); only from the pass, and back only to it; allowed after a close and on hold (ADR-452) |
@@ -324,9 +328,49 @@ the three. It is a field of `order.opened`, always written by the service.
   `another_party` opens a second at a table with its own party, on purpose;
   at a table joined to a party's bill, never: part it first.
 
+## Two parties, one bill
+
+Two tables that become one party become one bill (ADR-644, ADR-647): the
+dishes of one order are carried onto the other's, and the order they came
+from ends. Nothing is voided and nothing is rung up again.
+
+- **The order that goes** says `order.joined_into`. Every line of it not
+  voided leaves its lines, with the tickets it is on; `State.Moved` keeps
+  each as it stood (what it was worth here, whether it was comped and by
+  whom), and `State.LineEver` finds a line the order has or had, which is
+  what a reader of its history asks. A dish voided there before stays with
+  its void, and so do its notes and a discount taken off, worth nothing.
+  The event closes it: it owes nothing, has no invoice and
+  is no bill, and it is never reopened. Anything else sent to it is
+  refused as joined (`ErrOrderJoined`, which is also closed), with the
+  bill it went to.
+- **The bill that stays** says `order.took_in`, then `line.carried` for
+  each dish, held to everything a line rung up is held to and at the price
+  it was rung up at, and `ticket.carried` for each ticket, where it stood.
+  A carried line is the bill's line (its id the seq of its event) and
+  keeps where it came from (`Line.CarriedFrom`). A dish carried onto a bill
+  prices exactly as that dish rung up on it, so the bill is taxed and
+  rounded once: it can differ from the two bills apart by a paisa for
+  each part of the tax (two under GST within a State).
+- **What may go**: an order at a table, open, not on hold, not invoiced,
+  with no payment standing and no discount in force. Money taken is
+  against the bill it was taken on, and a discount was given over one
+  party's dishes: each is undone first, or that bill is finished on its
+  own. The taxes the two opened under and their buyers are compared by the
+  service, which sees both.
+- **Counted once**: the sale, its guests and its stock are the bill's that
+  stays, at its invoice and its close. A void or a comp made before the
+  join is counted where it was made; a comp carried is the same comp, with
+  no second event.
+- The tables, the guests and the notes follow by the events they always
+  had (`order.tables_joined`, `order.covers_changed`, `note.added`), in
+  the one transaction that writes both streams.
+
 ## States
 
 **Order:** open → (held) → open → settling → closed → (reopened) → closed
+(and open → closed for good by `order.joined_into`: an order that joined
+another's bill)
 (a counter sale with no table goes settling → closed in the one
 transaction of its settling payment, which also sends every line still
 unsent, every course: ADR-383, ADR-509; a later course goes as its own

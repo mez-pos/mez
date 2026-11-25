@@ -262,6 +262,88 @@ describe("timelineEntries: where the party sits", () => {
   });
 });
 
+describe("timelineEntries: two parties, one bill (ADR-644)", () => {
+  const dish = { item_id: 9, name: "Filter coffee", qty: 2, unit_price: inr(6_000), modifiers: [], course: 1, station: "bar", tax_rate: 500 };
+
+  it("says where an order's dishes went, by the bill's number", () => {
+    const [, joined, old] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "order.joined_into", payload: { order: "ord_STAYS001", number: 142 } },
+        { ...base, seq: 3, type: "order.joined_into", payload: { order: "ord_STAYS001" } },
+      ],
+      (id) => names[id],
+    );
+    expect(joined).toMatchObject({ title: "Joined bill #0142", detail: "Its dishes are on that bill now. This order is over.", tone: "neutral", amount: null });
+    // A bill from before orders had numbers is not called "#0000".
+    expect(old).toMatchObject({ title: "Joined another table's bill" });
+  });
+
+  it("says what a bill took in: the order, each dish at its price, and its ticket where it stood", () => {
+    const [, took, carried, comped, sent, served] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "order.took_in", payload: { order: "ord_GOES0001", number: 143 } },
+        {
+          ...base,
+          seq: 3,
+          type: "line.carried",
+          payload: { ...dish, modifiers: [{ modifier_id: 1, name: "Less sugar", price: inr(0) }], from_order: "ord_GOES0001", from_line: 2 },
+        },
+        {
+          ...base,
+          seq: 4,
+          type: "line.carried",
+          payload: { ...dish, name: "Brownie", qty: 1, from_order: "ord_GOES0001", from_line: 3, comp: { reason_code: "birthday", authorised_by: 2 } },
+        },
+        {
+          ...base,
+          seq: 5,
+          type: "ticket.carried",
+          payload: { station: "bar", line_ids: [3], from_order: "ord_GOES0001", from_seq: 4, sent_at: at, status: "in_progress" },
+        },
+        {
+          ...base,
+          seq: 6,
+          type: "ticket.carried",
+          payload: { station: "kitchen", line_ids: [4], from_order: "ord_GOES0001", from_seq: 5, sent_at: at, status: "collected", served_at: at },
+        },
+      ],
+      (id) => names[id],
+    );
+    expect(took).toMatchObject({ title: "Took in order #0143", detail: null });
+    expect(carried).toMatchObject({ title: "2 × Filter coffee", detail: "Less sugar · from #0143", amount: inr(6_000), tone: "neutral" });
+    expect(comped).toMatchObject({ title: "1 × Brownie", detail: "from #0143 · comped there: Birthday" });
+    expect(comped?.by).toContain(names[2]);
+    expect(sent).toMatchObject({ title: "The bar's ticket came with #0143", detail: "Started" });
+    expect(served).toMatchObject({ title: "The kitchen's ticket came with #0143", detail: "Served" });
+  });
+
+  it("names a carried dish in what happens to it after", () => {
+    const [, , , voided] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "order.took_in", payload: { order: "ord_GOES0001" } },
+        { ...base, seq: 3, type: "line.carried", payload: { ...dish, from_order: "ord_GOES0001", from_line: 2 } },
+        { ...base, seq: 4, type: "line.voided", payload: { line_id: 3, reason_code: "wrong_item", authorised_by: 1 } },
+      ],
+      (id) => names[id],
+    );
+    expect(voided?.title).toContain("Filter coffee");
+    // With no number to call the order by, the dish says only that it came from another order.
+    const [, took, carried] = timelineEntries(
+      [
+        events[0]!,
+        { ...base, seq: 2, type: "order.took_in", payload: { order: "ord_GOES0001" } },
+        { ...base, seq: 3, type: "line.carried", payload: { ...dish, from_order: "ord_GOES0001", from_line: 2 } },
+      ],
+      (id) => names[id],
+    );
+    expect(took).toMatchObject({ title: "Took in another table's order" });
+    expect(carried).toMatchObject({ detail: "from another table's order" });
+  });
+});
+
 describe("timelineEntries: the pass", () => {
   it("words a bump and a recall", () => {
     const [, bumped, recalled] = timelineEntries(

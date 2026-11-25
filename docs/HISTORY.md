@@ -8,6 +8,20 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37b2 - The guests counted again: the sheets**, done
+2026-11-26 (ADR-646), which finishes 37b. "Guests at Table T4"
+(`floor/GuestsSheet.tsx`, `guests-logic.ts`): what the order has, the
+stepper Seat uses and **Save**, sending `{from, to}` to 37b1's route.
+On the till it is **Change guests** under More actions on the floor's
+panel (not "Guests": "Guests left" is the next row); on the waiter's
+table, **Guests** in the head. Drawn only for an order open or part
+paid. A count made on another screen while it is open is taken and
+said in mustard; a refusal is red, the order read again; the sheet
+stays while its Save is on its way and shuts if the order stops taking
+a count. What it holds and when is tested in `guests-logic.ts`. Walked
+in a lab at 1366 and 1024 and on the tablet by touch events. Not on a
+tablet in a hand; no step in `make sim` yet (`KNOWN.md`; 37g's).
+
 **Phase 20 Task 37b1 - The guests counted again: the event, the route
 and the words**, done 2026-11-25 (ADR-645), the first of 37b's two
 parts. `order.covers_changed` `{from, to}`

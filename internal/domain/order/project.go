@@ -55,7 +55,7 @@ type projector struct {
 	closed   bool
 	reopened bool // reopened since the last close
 	held     bool // parked by order.held, until order.resumed
-	invoiced bool // an invoice issued since the order was last opened or reopened
+	invoiced bool // an invoice has been issued; a reopen does not undo it (ADR-083)
 }
 
 // step checks and applies one event, then brings the totals up to date so
@@ -74,6 +74,11 @@ func (p *projector) step(wantSeq int64, e Event) error {
 		return ErrNotOpened
 	}
 	if p.closed && !afterClose(e.Type) && !kitchenEvent(e.Type) {
+		// An order that joined another's bill says so, and where it went:
+		// what was asked belongs there (ADR-644, 13).
+		if p.s.JoinedInto != nil {
+			return refusedAsJoined(*p.s.JoinedInto)
+		}
 		return ErrOrderClosed
 	}
 	if p.held && e.Type != TypeOrderResumed && e.Type != TypeNoteAdded && e.Type != TypeInvoiceReprinted && !kitchenEvent(e.Type) {
@@ -162,6 +167,14 @@ func (p *projector) apply(e Event) error {
 		return p.partTables(pl)
 	case CoversChanged:
 		return p.changeCovers(pl)
+	case OrderJoinedInto:
+		return p.joinInto(e, pl)
+	case OrderTookIn:
+		return p.takeIn(pl)
+	case LineCarried:
+		return p.carryLine(e, pl)
+	case TicketCarried:
+		return p.carryTicket(e, pl)
 	case TicketStarted:
 		return p.start(e, pl)
 	case TicketBumped:
@@ -587,7 +600,9 @@ func needReason(reason string, authorisedBy int64) error {
 func changesBill(t Type) bool {
 	switch t {
 	case TypeLineAdded, TypeLineQtyChanged, TypeLineModified, TypeLineVoided, TypeLineComped, TypeDiscountApplied, TypeDiscountRemoved,
-		TypeBuyerSet, TypeBuyerCleared:
+		TypeBuyerSet, TypeBuyerCleared,
+		// Another order's dishes on the bill are dishes on the bill (ADR-644, 10).
+		TypeOrderTookIn, TypeLineCarried:
 		return true
 	}
 	return false
