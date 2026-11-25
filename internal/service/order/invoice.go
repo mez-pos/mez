@@ -40,7 +40,8 @@ func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 		}
 		p.Lines = append(p.Lines, order.InvoiceLine{
 			LineID: l.ID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice, Modifiers: l.Modifiers, HSN: l.HSN,
-			Gross: l.Gross, Discount: l.Discount, OrderDiscount: l.OrderDiscount, Tax: l.Tax, Due: l.Due,
+			Packing: l.PackingEach(),
+			Gross:   l.Gross, Discount: l.Discount, OrderDiscount: l.OrderDiscount, Tax: l.Tax, Due: l.Due,
 		})
 	}
 	return p

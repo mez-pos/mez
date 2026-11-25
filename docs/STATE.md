@@ -63,8 +63,19 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 35b1 - Packing in the projection, as a takeaway
-price**, 2026-11-25 (ADR-627). The owner chose the takeaway price
+**Phase 20 Task 35b2a - A dish keeps its packing, and the ring
+writes it**, 2026-11-25 (ADR-628). Migration 00080 (`items.packing`,
+also the marker an older mez is refused by); the ring copies a dish's
+packing onto every line, unset where it has none; the owner's save
+carries `packing` over the API and a save without it clears it; the
+till's menu and an order's line answer `packing`; the invoice's line and
+the receipt's rate have it. `make sim` as known. **No screen sets or
+shows it yet, and a venue should set none until 35b is whole.** Two
+tests failed once in a full run and pass alone, neither this change's
+(`KNOWN.md`). Before it, the same day:
+
+**Task 35b1 - Packing in the projection, as a takeaway
+price** (ADR-627). The owner chose the takeaway price
 (ADR-626, 2): no line under the dishes. `line.added` carries `packing`,
 the dish's packing for one; while the order is takeaway or delivery it
 is in the line's price, so discounts, tax (the dish's own rate), a
@@ -97,14 +108,16 @@ now in `HISTORY.md`.
 
 ## Next task
 
-**Phase 20 Task 35b2 - The dish's packing, and the ring.** A migration
-for the dish's packing (**a migration, not a setting: it is the marker
-an older mez is refused by**, ADR-627, 7), the back office's form, the
-import and the export, the ring writing `packing`, the invoice's
-`prices` and the receipt's rate; then 35b3 (the till), 35b4 (the
-guest), 35b5 (the Z-report, the files, `make sim`). After them Task 36,
+**Phase 20 Task 35b2b - The owner sets a dish's packing.** The back
+office's dish form ("Packing, to take away", saying what it does and
+showing the price to take away), the menu's import and export. Until it
+is built a save in the back office clears a dish's packing (ADR-628).
+Then 35b3 (the till: the price to take away on tiles and lines, and
+`sameLine` matching on packing), 35b4 (the guest's cart to collect,
+which is asked the right sum already and shows the dishes alone), 35b5
+(the Z-report, the files, `make sim`). After them Task 36,
 a buyer's name and GSTIN on a bill, its ADR first. Tasks 33 to 40 are
-"What a cafe asks for next" (33, 34, 35a and 35b1 done); the second round's audit fixes are Tasks 42 to
+"What a cafe asks for next" (33, 34, 35a, 35b1 and 35b2a done); the second round's audit fixes are Tasks 42 to
 47.
 **Two tasks
 wait on the owner's accountant**: Task 2b

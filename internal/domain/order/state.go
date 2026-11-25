@@ -175,6 +175,17 @@ type Line struct {
 	Due money.Amount
 }
 
+// PackingEach is the packing in the line's price for one, as the bill
+// stands: the line's packing on a takeaway or a delivery, nothing on
+// dine-in (ADR-627). A unit is rung at UnitPrice, its choices and this.
+// With none it is unset, which is what an invoice's line reads back as.
+func (l Line) PackingEach() money.Amount {
+	if l.PackingCharged.Minor > 0 {
+		return l.Packing
+	}
+	return money.Amount{}
+}
+
 // Discount is a discount as applied, with the value it currently takes off.
 // A percentage discount's Value follows the line or order it applies to, so a
 // quantity change after a 10% discount keeps it at 10%.

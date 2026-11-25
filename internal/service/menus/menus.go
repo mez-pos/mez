@@ -124,6 +124,9 @@ type ItemInput struct {
 	TaxClassID int64        `json:"tax_class_id"`
 	StationID  int64        `json:"station_id"`
 	CourseID   int64        `json:"course_id"`
+	// Packing is what the dish's packing costs, for one (ADR-627). A save is
+	// the whole item: left out, or zero, the dish has none.
+	Packing money.Amount `json:"packing,omitzero"`
 
 	// What the card shows (ADR-147). A save is the whole item, so a field
 	// left out is cleared.
@@ -228,11 +231,28 @@ func (s *Service) CreateItem(ctx context.Context, venueID int64, in ItemInput) (
 			TaxClassID: item.TaxClassID, StationID: item.StationID, CourseID: item.CourseID, SortOrder: next,
 			CreatedAt: now, UpdatedAt: now,
 			Description: item.Description, Diet: string(item.Diet), GlutenFree: item.GlutenFree, Popular: item.Popular,
-			Shortcode: item.Shortcode,
+			Shortcode: item.Shortcode, Packing: item.Packing.Minor,
 		})
 		return err
 	})
 	return id, err
+}
+
+// cleanPacking is a dish's packing as it is kept: none (left out, or zero)
+// or an amount above zero in the venue's currency.
+func cleanPacking(a money.Amount, currency string) (money.Amount, error) {
+	none := money.Amount{Currency: currency}
+	if a.IsZero() {
+		return none, nil
+	}
+	if a.Currency != currency {
+		return none, &Invalid{"packing", fmt.Sprintf("Prices at this venue are in %s.", currency)}
+	}
+	packing, err := money.New(a.Minor, a.Currency)
+	if err != nil || packing.Minor < 0 {
+		return none, &Invalid{"packing", "Give a packing price of zero or more, or leave it empty."}
+	}
+	return packing, nil
 }
 
 // UpdateItem changes an item. The next line rung up copies the change;
@@ -268,7 +288,7 @@ func (s *Service) UpdateItem(ctx context.Context, venueID, id int64, in ItemInpu
 			TaxClassID: item.TaxClassID, StationID: item.StationID, CourseID: item.CourseID, SortOrder: sort,
 			Now: s.now(), VenueID: venueID, ID: id,
 			Description: item.Description, Diet: string(item.Diet), GlutenFree: item.GlutenFree, Popular: item.Popular,
-			Shortcode: item.Shortcode,
+			Shortcode: item.Shortcode, Packing: item.Packing.Minor,
 		})
 		return oneRow(n, err, ErrItemNotFound)
 	})
@@ -434,6 +454,9 @@ func (s *Service) checkItem(ctx context.Context, q *gen.Queries, venueID int64, 
 		return ItemInput{}, &Invalid{"price", "Give a price of zero or more."}
 	}
 	in.Price = price
+	if in.Packing, err = cleanPacking(in.Packing, venue.Currency); err != nil {
+		return ItemInput{}, err
+	}
 	if err := cleanCard(&in); err != nil {
 		return ItemInput{}, err
 	}

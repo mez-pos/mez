@@ -433,11 +433,15 @@ type InvoiceSeller struct {
 
 // InvoiceLine is one active line of the bill as it was invoiced.
 type InvoiceLine struct {
-	LineID        int64        `json:"line_id"`
-	Name          string       `json:"name"`
-	Qty           int64        `json:"qty"`
-	UnitPrice     money.Amount `json:"unit_price"`
-	Modifiers     []Modifier   `json:"modifiers,omitempty"`
+	LineID    int64        `json:"line_id"`
+	Name      string       `json:"name"`
+	Qty       int64        `json:"qty"`
+	UnitPrice money.Amount `json:"unit_price"`
+	Modifiers []Modifier   `json:"modifiers,omitempty"`
+	// Packing is the packing in the line's price, for one: on a takeaway or
+	// a delivery whose dish has one (ADR-627). A unit was sold at UnitPrice,
+	// its choices and this. None on dine-in and on every invoice before.
+	Packing       money.Amount `json:"packing,omitzero"`
 	HSN           string       `json:"hsn,omitempty"`
 	Gross         money.Amount `json:"gross"`
 	Discount      money.Amount `json:"discount"`

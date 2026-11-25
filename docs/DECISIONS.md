@@ -20786,3 +20786,28 @@ Cost:
 - A guest who pays for a takeaway and then sits cannot be seated on that order: a new ticket, as for anything after an invoice.
 - Until 35b2 nothing writes `packing`: the rule is built and tested, and no bill has it.
 - A reader that prices a line from its unit price and choices alone is wrong for a packed takeaway line: the receipt's rate prints none where its figures do not multiply out (35b2 gives it the packing).
+
+## ADR-628 - A dish keeps its packing, and the ring writes it: the server's part
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b2a. Builds ADR-627, 8's second part, split in two: this is the server (the dish's column, the ring, the invoice's line, the receipt's rate, the API); 35b2b is the owner's ways to set it (the back office's form, the import and the export).
+
+Decided:
+  1. **`items.packing`**, migration 00080: the dish's packing for one, in minor units, nothing by default, never below zero. It is also the marker an older mez is refused by (ADR-627, 7): `decided[15]` is 80.
+  2. **The menu's dish carries it, and the ring copies it onto the line**, whatever the order's service: the order prices it or does not (ADR-627, 2). A dish with none leaves the line's unset, not zero in the venue's currency: a stored line reads back unset, and a line must be the same before and after it is written (a guest's round answered again is compared with its first answer).
+  3. **The till cannot say it.** A line is rung from the menu by its dish and its choices, as its price is: a `packing` a till sends is not read.
+  4. **The owner's save carries it**: `packing` on an item's create and update, an amount in the venue's currency, zero or more. A save is the whole dish (ADR-147), so one that leaves it out clears it, as it clears a description. Refused 422 `invalid_menu` on `packing`: "Give a packing price of zero or more, or leave it empty.", and the currency's words. The editor answers it, left out when none.
+  5. **The till's menu answers a dish's `packing`**, absent when none, for 35b3's price to take away.
+  6. **An order's line answers `packing`**, the packing in its price for one as the bill stands: the line's on a takeaway or a delivery, absent on dine-in, so a reader adds what it is given and never asks the service. The invoice's and the printed bill's `prices` carry the same on each line, and the receipt's rate adds it: two cold coffees to go print "2 x Cold Coffee 130.00 260.00". A line whose figures do not multiply out still prints no rate.
+  7. **A guest's order to collect is asked for the right sum already**: what it is asked to pay is the projection's figure for a ticket of its own (`order.Adding`), which opens as takeaway. Its cart's subtotal and line totals are the dishes alone until 35b4.
+
+Seen: the tests: the ring copying a dish's packing and leaving none unset; the receipt's rate with packing, with a choice on top, and none where the currencies differ; over HTTP, a takeaway rung at 130.00 for one with 20.00 of packing in 260.00, 13.00 of tax and 273.00 to pay, its `line.added` carrying 10.00 beside a unit price of 120.00, and its settling payment's invoice line the same; the same dish at a table 240.00 with no `packing` in the order's answer; a takeaway seated back at 240.00; a dish with none answering no `packing` anywhere; a till's own `packing` ignored; the menu's answer; the owner's save, a save without it clearing it, the two refusals on its field, and a line rung from the stored menu. `make check`. `make sim` as known, its three, on migration 80.
+
+Rejected:
+- **A setting, or a table of its own, for the packing**: it is a fact of the dish, read with it on every ring, and the column is the marker (1).
+- **Zero in the venue's currency on a line with none**: it writes no key and reads back unset, and the two then differ (2). Found by the round's replay test.
+- **The line's answer carrying the packing on dine-in too**: every reader would have to know the order's service to know whether to add it.
+
+Cost:
+- Until 35b2b the back office's form does not send `packing`, so a save there clears one set through the API. Nothing else sets one.
+- Until 35b3 the till shows a takeaway's dish at the menu's price on its tile and the takeaway price on its line and total; until 35b4 the guest's cart to collect shows the dishes alone and is asked for the takeaway sum. **A venue should set no packing until 35b is whole.**
+- Two tests failed once in a full run and pass alone, neither this change's: `TestResetPINListsWhoThereIs` (a random staff id that held four digits read as a PIN) and the backup's `TestStatus` (timing). In `KNOWN.md`.

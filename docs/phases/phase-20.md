@@ -1358,18 +1358,28 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         price; seating a takeaway takes it off, refused once invoiced
         where it would change the bill; projection 15, no marker (nothing
         writes it yet). Nothing reaches a bill until 35b2.
-    - [ ] **35b2 - The dish's packing, and the ring.** A migration for
-      the dish's packing (**a migration, not a setting: it is the marker
-      an older mez is refused by**, ADR-627, 7), sqlc, the menu's item,
-      the back office's form ("Packing, to take away", saying what it
-      does and to leave it empty for a dish sold at its printed MRP), the
-      import and the export; the ring writes `packing` on every line; the
-      API's check of the price a till sent; the invoice's and the bill's
-      `prices` carry a line's packing and the receipt's rate has it (it
-      prints no rate today where the figures do not multiply out); the
-      order's lines answer their packing, for 35b3. Service and API
-      tests, a refused seating as 409 `order_invoiced`; the paper at
-      three widths.
+    - [ ] **35b2 - The dish's packing, and the ring.** Split in two
+      (2026-11-25): the server, and the owner's ways to set it.
+      - [x] **35b2a - The server.** The dish's column, the ring, the
+        invoice's line, the receipt's rate, the API.
+          Done 2026-11-25 (ADR-628): migration 00080, `items.packing`,
+          also the marker (`decided[15]` is 80); the ring copies it onto
+          every line, unset where the dish has none; a till cannot say
+          it; the owner's save carries it and a save without it clears
+          it; the till's menu and an order's line answer `packing`; the
+          invoice's line and the receipt's rate have it. `make sim` as
+          known. A counter takeaway closes as it is paid, so a seating
+          after its invoice is `order_closed` over HTTP; the domain's
+          refusal is tested there.
+      - [ ] **35b2b - The owner sets it.** The back office's dish form:
+        "Packing, to take away", an amount, saying what it does ("Added
+        to this dish's price on takeaway and delivery orders, for each
+        one sold. Leave it empty for a dish sold at its printed MRP.")
+        and showing the price to take away it makes; the menu's import
+        reads a Packing column and the export writes it (the template
+        too), put so a sheet from before still reads. **Until this is
+        built a save in the back office clears a dish's packing**
+        (ADR-628, Cost). Walked at the venue's sizes.
     - [ ] **35b3 - The till and the waiter show the price to take
       away.** A takeaway or delivery order's tiles, search, item sheet
       and lines show the takeaway price; seating one shows the menu's

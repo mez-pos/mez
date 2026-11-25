@@ -157,11 +157,19 @@ func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 		return refuse(ErrChoices)
 	}
 
-	return order.LineAdded{
+	line := order.LineAdded{
 		ItemID: item.ID, Name: item.Name, Qty: p.Qty, UnitPrice: item.Price, Modifiers: modifiers,
 		Course: item.Course, Station: item.Station,
 		TaxRate: item.TaxRate, HSN: item.HSN, TaxExempt: item.TaxExempt,
-	}, nil
+	}
+	// The dish's packing, whatever the order's service: the order prices it
+	// or does not (ADR-627). A dish with none leaves the line's unset, as a
+	// stored line reads back, so a line is the same before and after it is
+	// written.
+	if item.Packing.Minor > 0 {
+		line.Packing = item.Packing
+	}
+	return line, nil
 }
 
 // LineValue is what a line comes to before discounts and tax: the dish and

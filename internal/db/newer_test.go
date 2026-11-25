@@ -323,10 +323,10 @@ var decided = map[int]int64{
 	// screen, no money and no rule; not worth refusing a step back to it, so no marker. 14 makes this build fold
 	// again an order an older one snapshotted meanwhile.
 	14: 74,
-	// ADR-627's packing: an older mez would price a packed takeaway line without its packing. This build writes
-	// none: nothing sets a line's packing until the dish has one, and the migration that gives the dish its
-	// column (Task 35b2) is what an older mez is refused by. So no marker here; 15 makes this build fold again.
-	15: 79,
+	// ADR-627's packing: an older mez would price a packed takeaway line without its packing. No line has one
+	// until its dish does, and the migration that gives the dish its column, 00080, is what an older mez is
+	// refused by.
+	15: 80,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

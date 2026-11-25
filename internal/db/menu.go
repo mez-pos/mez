@@ -293,8 +293,12 @@ func assembleItem(currency string, row gen.ActiveItemsRow, station string,
 	if err != nil {
 		return menu.Item{}, fmt.Errorf("db: price of item %d: %w", row.ID, err)
 	}
+	packing, err := money.New(row.Packing, currency)
+	if err != nil {
+		return menu.Item{}, fmt.Errorf("db: packing of item %d: %w", row.ID, err)
+	}
 	return menu.Item{
-		ID: row.ID, CategoryID: row.CategoryID, Name: row.Name, Price: price, HSN: row.Hsn,
+		ID: row.ID, CategoryID: row.CategoryID, Name: row.Name, Price: price, Packing: packing, HSN: row.Hsn,
 		TaxRate: tax.Rate(class.Rate), TaxExempt: class.Exempt, Station: station, Course: course,
 		Description: row.Description, Diet: menu.Diet(row.Diet), GlutenFree: row.GlutenFree, Popular: row.Popular,
 		Shortcode: row.Shortcode,

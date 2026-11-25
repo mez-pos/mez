@@ -113,6 +113,9 @@ type Item struct {
 	StationID  int64        `json:"station_id"`
 	CourseID   int64        `json:"course_id"`
 	Active     bool         `json:"active"`
+	// Packing is what its packing costs, for one, added to its price on a
+	// takeaway or a delivery (ADR-627). Left out when it has none.
+	Packing money.Amount `json:"packing,omitzero"`
 	// ModifierGroups are the ids of the groups it offers, in the order its
 	// choice sheet shows them, retired groups included.
 	ModifierGroups []int64 `json:"modifier_groups"`
@@ -184,6 +187,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 		out.Items[i] = Item{
 			ID: r.ID, CategoryID: r.CategoryID, Name: r.Name,
 			Price: money.Amount{Minor: r.Price, Currency: venue.Currency}, HSN: r.Hsn,
+			Packing:    money.Amount{Minor: r.Packing, Currency: venue.Currency},
 			TaxClassID: r.TaxClassID, StationID: r.StationID, CourseID: r.CourseID, Active: r.Active,
 			ModifierGroups: linked, Photo: r.Photo,
 			Description: r.Description, Diet: menu.Diet(r.Diet), GlutenFree: r.GlutenFree, Popular: r.Popular,

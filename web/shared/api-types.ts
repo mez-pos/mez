@@ -774,6 +774,7 @@ export interface InvoiceLine {
   qty: number;
   unit_price: Money;
   modifiers?: LineModifier[];
+  packing?: Money;
   hsn?: string;
   gross: Money;
   discount: Money;
@@ -1774,6 +1775,7 @@ export interface LineResponse {
   qty: number;
   unit_price: Money;
   modifiers?: LineModifier[];
+  packing?: Money;
   course?: number;
   station?: string;
   status: LineStatus;
@@ -2280,6 +2282,7 @@ export interface MenuItemInput {
   tax_class_id: number;
   station_id: number;
   course_id: number;
+  packing?: Money;
   description: string;
   diet: Diet;
   gluten_free: boolean;
@@ -2353,6 +2356,7 @@ export interface EditorItem {
   station_id: number;
   course_id: number;
   active: boolean;
+  packing?: Money;
   modifier_groups: number[];
   sold_out_until?: string;
   photo?: string;
@@ -3575,6 +3579,7 @@ export interface MenuItemResponse {
   hsn?: string;
   tax_exempt?: boolean;
   modifier_groups: number[];
+  packing?: Money;
   sold_out_until?: string;
   photo?: string;
   description?: string;

@@ -64,7 +64,7 @@ const activeItems = `-- name: ActiveItems :many
 SELECT
     i.id, i.category_id, i.name, i.price, i.hsn,
     i.tax_class_id, i.station_id, i.course_id, i.sort_order, i.sold_out_until, i.photo,
-    i.description, i.diet, i.gluten_free, i.popular, i.shortcode
+    i.description, i.diet, i.gluten_free, i.popular, i.shortcode, i.packing
 FROM items i
 JOIN categories c ON c.venue_id = i.venue_id AND c.id = i.category_id
 WHERE i.venue_id = ? AND i.active = 1 AND c.active = 1
@@ -88,6 +88,7 @@ type ActiveItemsRow struct {
 	GlutenFree   bool
 	Popular      bool
 	Shortcode    string
+	Packing      int64
 }
 
 // An item in a retired category is not on sale either: retiring
@@ -118,6 +119,7 @@ func (q *Queries) ActiveItems(ctx context.Context, venueID int64) ([]ActiveItems
 			&i.GlutenFree,
 			&i.Popular,
 			&i.Shortcode,
+			&i.Packing,
 		); err != nil {
 			return nil, err
 		}
@@ -614,8 +616,8 @@ const createItem = `-- name: CreateItem :one
 INSERT INTO items (
     venue_id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, created_at, updated_at,
-    description, diet, gluten_free, popular, shortcode
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    description, diet, gluten_free, popular, shortcode, packing
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
@@ -636,6 +638,7 @@ type CreateItemParams struct {
 	GlutenFree  bool
 	Popular     bool
 	Shortcode   string
+	Packing     int64
 }
 
 func (q *Queries) CreateItem(ctx context.Context, arg CreateItemParams) (int64, error) {
@@ -656,6 +659,7 @@ func (q *Queries) CreateItem(ctx context.Context, arg CreateItemParams) (int64, 
 		arg.GlutenFree,
 		arg.Popular,
 		arg.Shortcode,
+		arg.Packing,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -897,7 +901,7 @@ const editorItems = `-- name: EditorItems :many
 SELECT
     id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, active, sold_out_until, photo,
-    description, diet, gluten_free, popular, shortcode
+    description, diet, gluten_free, popular, shortcode, packing
 FROM items
 WHERE venue_id = ?
 ORDER BY category_id, sort_order, id
@@ -921,6 +925,7 @@ type EditorItemsRow struct {
 	GlutenFree   bool
 	Popular      bool
 	Shortcode    string
+	Packing      int64
 }
 
 func (q *Queries) EditorItems(ctx context.Context, venueID int64) ([]EditorItemsRow, error) {
@@ -950,6 +955,7 @@ func (q *Queries) EditorItems(ctx context.Context, venueID int64) ([]EditorItems
 			&i.GlutenFree,
 			&i.Popular,
 			&i.Shortcode,
+			&i.Packing,
 		); err != nil {
 			return nil, err
 		}
@@ -2314,8 +2320,8 @@ SET category_id = ?1, name = ?2, price = ?3,
     hsn = ?4, tax_class_id = ?5, station_id = ?6,
     course_id = ?7, sort_order = ?8, updated_at = ?9,
     description = ?10, diet = ?11, gluten_free = ?12,
-    popular = ?13, shortcode = ?14
-WHERE venue_id = ?15 AND id = ?16
+    popular = ?13, shortcode = ?14, packing = ?15
+WHERE venue_id = ?16 AND id = ?17
 `
 
 type UpdateItemParams struct {
@@ -2333,6 +2339,7 @@ type UpdateItemParams struct {
 	GlutenFree  bool
 	Popular     bool
 	Shortcode   string
+	Packing     int64
 	VenueID     int64
 	ID          int64
 }
@@ -2356,6 +2363,7 @@ func (q *Queries) UpdateItem(ctx context.Context, arg UpdateItemParams) (int64, 
 		arg.GlutenFree,
 		arg.Popular,
 		arg.Shortcode,
+		arg.Packing,
 		arg.VenueID,
 		arg.ID,
 	)

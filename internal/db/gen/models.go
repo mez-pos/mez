@@ -211,6 +211,7 @@ type Item struct {
 	Popular      bool
 	Shortcode    string
 	Diet         string
+	Packing      int64
 }
 
 type ItemModifierGroup struct {

@@ -136,6 +136,9 @@ type menuItemResponse struct {
 	HSN            string       `json:"hsn,omitempty"`
 	TaxExempt      bool         `json:"tax_exempt,omitempty"`
 	ModifierGroups []int64      `json:"modifier_groups"`
+	// Packing is what its packing costs, for one: in its price on a
+	// takeaway or a delivery, never dine-in (ADR-627). Absent when none.
+	Packing money.Amount `json:"packing,omitzero"`
 	// SoldOutUntil is set while the item is sold out: until then the
 	// register shows it sold out and will not ring it up (ADR-109).
 	SoldOutUntil *time.Time `json:"sold_out_until,omitempty"`
@@ -223,7 +226,7 @@ func toMenuResponse(m menu.Menu) menuResponse {
 			groups = []int64{}
 		}
 		out.Items[i] = menuItemResponse{
-			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: it.Price,
+			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: it.Price, Packing: it.Packing,
 			Station: it.Station, Course: it.Course, TaxRate: it.TaxRate, HSN: it.HSN,
 			TaxExempt: it.TaxExempt, ModifierGroups: groups, SoldOutUntil: it.SoldOutUntil, Photo: it.Photo,
 			Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,

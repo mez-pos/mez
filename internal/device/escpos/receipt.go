@@ -252,7 +252,8 @@ func (r Receipt) items() []item {
 	return out
 }
 
-// rateOf is a line's price for one, its choices' prices in it, as the line
+// rateOf is a line's price for one, its choices' prices in it, and its
+// packing on food that left (ADR-627), as the line
 // was priced: so the quantity times the rate is the amount beside it. It is
 // read from the snapshot's own figures; one whose figures do not multiply
 // out to its amount prints no rate rather than one that does not add up.
@@ -264,6 +265,12 @@ func rateOf(l order.InvoiceLine) string {
 		}
 		var err error
 		if unit, err = unit.Add(m.Price); err != nil {
+			return ""
+		}
+	}
+	if !l.Packing.IsZero() {
+		var err error
+		if unit, err = unit.Add(l.Packing); err != nil {
 			return ""
 		}
 	}

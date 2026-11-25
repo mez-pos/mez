@@ -10,6 +10,13 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Two tests that fail now and then** (seen 2026-11-25, Task 35b2a, one
+  full `make check`; each passes alone, and neither was that task's).
+  `TestResetPINListsWhoThereIs` (`cmd/mez`): it checks the list prints
+  nothing like a PIN, and a staff id drawn at random held four digits in
+  a row ("stf_C7921X5N"). The backup's `TestStatus`, "a destination that
+  goes away while nothing is being sold": failing where ok was wanted,
+  after 11 seconds; three runs alone passed in one. No task.
 - **The accountant's files carry no tips** (BO-58, P2; ADR-626, 4; found
   2026-11-25 by the research for Task 35, not walked). A card or UPI tip
   reaches the venue's bank with the bill, and the Tally voucher debits
@@ -382,8 +389,11 @@
     ADR-624); a service charge (**never in India**, ADR-625, 1: none may
     be added by default; the tip is the voluntary one) and a packing
     charge (a takeaway price, ADR-627: the projection prices it since
-    Task 35b1, and **nothing writes it yet**, 35b2 to 35b5; a venue
-    rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
+    Task 35b1 and the ring writes a dish's since 35b2a, ADR-628, **but
+    no screen sets or shows it**, 35b2b to 35b5: a save in the back
+    office clears one set through the API, the till's tile shows the
+    menu's price, the guest's cart to collect the dishes alone; a venue
+    sets none and rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

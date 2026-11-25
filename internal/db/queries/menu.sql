@@ -71,7 +71,7 @@ ORDER BY sort_order, id;
 SELECT
     i.id, i.category_id, i.name, i.price, i.hsn,
     i.tax_class_id, i.station_id, i.course_id, i.sort_order, i.sold_out_until, i.photo,
-    i.description, i.diet, i.gluten_free, i.popular, i.shortcode
+    i.description, i.diet, i.gluten_free, i.popular, i.shortcode, i.packing
 FROM items i
 JOIN categories c ON c.venue_id = i.venue_id AND c.id = i.category_id
 WHERE i.venue_id = ? AND i.active = 1 AND c.active = 1
@@ -119,8 +119,8 @@ RETURNING id;
 INSERT INTO items (
     venue_id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, created_at, updated_at,
-    description, diet, gluten_free, popular, shortcode
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    description, diet, gluten_free, popular, shortcode, packing
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateModifierGroup :one
@@ -163,7 +163,7 @@ ORDER BY sort_order, id;
 SELECT
     id, category_id, name, price, hsn,
     tax_class_id, station_id, course_id, sort_order, active, sold_out_until, photo,
-    description, diet, gluten_free, popular, shortcode
+    description, diet, gluten_free, popular, shortcode, packing
 FROM items
 WHERE venue_id = ?
 ORDER BY category_id, sort_order, id;
@@ -274,7 +274,7 @@ SET category_id = sqlc.arg(category_id), name = sqlc.arg(name), price = sqlc.arg
     hsn = sqlc.arg(hsn), tax_class_id = sqlc.arg(tax_class_id), station_id = sqlc.arg(station_id),
     course_id = sqlc.arg(course_id), sort_order = sqlc.arg(sort_order), updated_at = sqlc.arg(now),
     description = sqlc.arg(description), diet = sqlc.arg(diet), gluten_free = sqlc.arg(gluten_free),
-    popular = sqlc.arg(popular), shortcode = sqlc.arg(shortcode)
+    popular = sqlc.arg(popular), shortcode = sqlc.arg(shortcode), packing = sqlc.arg(packing)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: SetItemActive :execrows

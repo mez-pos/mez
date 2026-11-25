@@ -61,8 +61,11 @@ type lineResponse struct {
 	Qty       int64            `json:"qty"`
 	UnitPrice money.Amount     `json:"unit_price"`
 	Modifiers []order.Modifier `json:"modifiers,omitempty"`
-	Course    int64            `json:"course,omitempty"`
-	Station   string           `json:"station,omitempty"`
+	// Packing is the packing in the line's price, for one: on a takeaway or
+	// a delivery whose dish has one (ADR-627). Absent on dine-in.
+	Packing money.Amount `json:"packing,omitzero"`
+	Course  int64        `json:"course,omitempty"`
+	Station string       `json:"station,omitempty"`
 
 	Status       order.LineStatus `json:"status"`
 	ReasonCode   string           `json:"reason_code,omitempty"`
@@ -224,7 +227,7 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 	for i, l := range s.Lines {
 		out.Lines[i] = lineResponse{
 			ID: l.ID, ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice,
-			Modifiers: l.Modifiers, Course: l.Course, Station: l.Station,
+			Modifiers: l.Modifiers, Packing: l.PackingEach(), Course: l.Course, Station: l.Station,
 			Status: l.Status, ReasonCode: l.ReasonCode, AuthorisedBy: l.AuthorisedBy,
 			CourseFired: l.CourseFired, Sent: l.Sent, Done: l.Done,
 			Gross: l.Gross, Discount: l.Discount, Tax: l.Tax, Due: l.Due,

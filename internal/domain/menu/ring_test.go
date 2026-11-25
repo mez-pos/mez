@@ -235,3 +235,36 @@ func TestLineValueRefusesOverflow(t *testing.T) {
 		t.Errorf("err = %v, want an overflow", err)
 	}
 }
+
+// TestRingCopiesTheDishsPacking: a line carries its dish's packing as the
+// menu has it, whatever it is rung onto: the order prices it or does not
+// (ADR-627). A dish with none rings a line with none, which writes no key.
+func TestRingCopiesTheDishsPacking(t *testing.T) {
+	m := cafe()
+	m.Items[1].Packing = inr(1000)
+	got, err := m.Ring(Pick{ItemID: 2, Qty: 3}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Packing != inr(1000) || got.UnitPrice != inr(12000) {
+		t.Errorf("packing %+v, unit price %+v; want 10.00 beside 120.00", got.Packing, got.UnitPrice)
+	}
+	// What a line comes to before it is on an order is the dish and its
+	// choices: the order adds the packing where the food leaves.
+	if v, err := LineValue(got); err != nil || v != inr(36000) {
+		t.Errorf("LineValue = %+v, %v", v, err)
+	}
+
+	plain, err := cafe().Ring(Pick{ItemID: 2, Qty: 1}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Unset, not zero in the venue's currency: what a stored line reads back as.
+	if plain.Packing != (money.Amount{}) {
+		t.Errorf("a dish with no packing rings %+v", plain.Packing)
+	}
+	m.Items[1].Packing = inr(0)
+	if zero, err := m.Ring(Pick{ItemID: 2, Qty: 1}, ringAt); err != nil || zero.Packing != (money.Amount{}) {
+		t.Errorf("a dish with a packing of zero rings %+v, %v", zero.Packing, err)
+	}
+}
