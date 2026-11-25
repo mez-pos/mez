@@ -20877,3 +20877,30 @@ Cost:
 - A choice that takes money off is held to the dish and its choices on the server (ADR-546) and to the price to take away on the phone's sheet, which is the dish with its packing: a choice worth more than the dish and less than the dish with its packing is offered by the sheet to collect and refused by the server, in its words. No menu has one.
 - A phone with a menu to collect open across a change of a dish's packing shows the old price until it reads the menu again; its quote and what it is asked to pay are the server's and current, as with any price change.
 - Not seen on a phone (above).
+
+## ADR-632 - The Z-report says how much of its sales was packing, and the day's sales file the same
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 35b5, the last of 35b: with it a venue may set a dish's packing. Builds ADR-627 (`Totals.Packing`, a memo inside the gross), ADR-482 and ADR-550 (the sales file's columns, each new one last), ADR-563 and ADR-564 (the report's sums, stored by day). Corrects ADR-625's Cost, written for a packing line: the dishes' rows have their packing in them and add up to the sales as ever.
+
+Decided:
+  1. **`Report.Packing`, a tally**: how much of the sales' gross was packing, the invoiced bills' `Totals.Packing` as priced, before any discount, and how many bills had any. It is inside the gross, every dish's row, and every heading already: it is added to nothing, and a credit note takes nothing off it, as none does off the gross. A report issued before has none.
+  2. **`SumsVersion` is 2**: `Sums.Packing` adds as a tally does. A day stored under 1 is summed again, by the rule the version exists for.
+  3. **Said under Gross, only where there was any**: the Z-report's paper, "Of which packing (12)   240.00", at 58mm and 80mm; the back office's report, "Of which packing x12", quiet, and its slip; an X-report the same. A day with none prints and shows no such line.
+  4. **The range report's summary file has it as its last row**, "Of gross sales, packing", with its count: last, after the rows a sheet may read by place.
+  5. **The day's sales file has a Packing column, last**, after Round off: an invoice's packing where it had any, empty otherwise, and on a credit note and a move. The payment columns and Total add up as before.
+  6. **The Tally file is as it was.** Packing is booked with its dish, under "Sales @ 5%" and its tax, as the statute values it (ADR-626, 1); no ledger of its own. The tax register the same: its rows are by HSN and rate, and the packing is in its dish's value.
+  7. **`make sim` rings one**, Monday's S23, the day's last sales so no number before it moves: the owner gives Masala Chai 10.00 of packing, two to take away come to 147.00 with 20.00 of packing, the paper reads "2 Masala Chai 70.00 140.00" and names no packing, the packing is taken off and one more is 63.00. The simulation's own count prices a line's packing for itself from the order's service (`audit`'s `packing`), its ledger sums what that found, and the Z-report, the sales file ("20.00" on S23's invoice alone) and the Tally file (no packing) are held to it. Monday issues 52 invoices now, so Tuesday's first is 53.
+  8. **The demo menu has no dish with packing**, against the phase's list. A counter sale with no table is a takeaway, so the first sale someone rings in a demo would be at a price over the menu's with nothing on the screen saying why. An owner who sets a packing knows it is there. The owner's to add if wanted.
+
+Seen: the tests: a day of a packed takeaway, the same dishes at a table and a takeaway with none (one bill, 20.00; the gross and the dish's row with it in; the rows adding up to the gross), a day with none and an empty shift at zero, a discounted bill's packing as priced, every one held to the sums split, stored and added (`holdSums`); the paper at both widths with the line between Gross and Discounts and none on a day without; the range file's last row; the sales file's last two columns, an invoice with 20.00, its credit note and a plain invoice empty, the Tally file naming none; the screen's `packingSold`. `make check`; `make build-web`, 4,214 tests, the guest unchanged at 57.9 KB. `make sim` as known, its three, with S23 and every check of 7 holding. A lab from that Monday, the back office at 1366 and 390: Z-report 1, 52 bills, Gross 14,772.00, "Of which packing x1 20.00" under it and "Of which packing (1) 20.00" on its slip, no sideways scroll.
+
+Rejected:
+- **Packing net of discounts and credits**: a second sum that agrees with nothing on the report; the gross is as priced, and its packing with it.
+- **A ledger for packing in the Tally file**: with no line on the bill there is no document that says it apart, and the statute values it with its dish. The sales file's column is where an accountant who wants the figure finds it.
+- **A row for packing among the dishes** ("Packing, 12, 240.00"): it would be counted twice, being in each dish's row.
+- **The packing column beside Gross in the sales file**: a sheet that reads the columns by place would find Discounts where Packing now was (ADR-482).
+
+Cost:
+- The close-of-day summary sent to mez Cloud does not carry packing.
+- A report issued before this build never says packing, and none was sold then.
+- The demo shows nothing of packing (8).

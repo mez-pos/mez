@@ -582,3 +582,40 @@ func TestZReportOpenOrdersCarried(t *testing.T) {
 		})
 	}
 }
+
+// TestZReportSaysThePacking: a day that sold food at its price to take away
+// prints how much of the gross was packing, under Gross, at each width; a
+// day with none prints no such line (ADR-632).
+func TestZReportSaysThePacking(t *testing.T) {
+	z := ZReport{
+		Final: true, Number: 7, Venue: "Filter Coffee House", From: issued.Add(-8 * time.Hour), To: issued,
+		Orders: 14, Gross: inr(820000), Discounts: inr(0), Taxable: inr(820000), Total: inr(861000),
+		Packing: ZCount{Count: 12, Amount: inr(24000)}, CashExpected: inr(0),
+	}
+	for _, paper := range []Paper{Paper58, Paper80} {
+		data, err := z.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := decode(t, data)
+		p.has(t, "Gross", "8,200.00", "Of which packing (12)", "240.00")
+		text := p.text()
+		if strings.Index(text, "Of which packing") < strings.Index(text, "Gross") || strings.Index(text, "Of which packing") > strings.Index(text, "Discounts") {
+			t.Errorf("at %d columns the packing is not between Gross and Discounts:\n%s", paper.Columns, text)
+		}
+		for _, line := range strings.Split(text, "\n") {
+			if len([]rune(line)) > paper.Columns {
+				t.Errorf("at %d columns a line is %d wide: %q", paper.Columns, len([]rune(line)), line)
+			}
+		}
+	}
+
+	z.Packing = ZCount{}
+	data, err := z.Layout(Paper80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(decode(t, data).text(), "packing") {
+		t.Error("a day with no packing prints a packing line")
+	}
+}

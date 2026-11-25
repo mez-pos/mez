@@ -35,7 +35,9 @@ the report.
   right, the way back, **Print a copy**, and in the back office **Tips**.
 - A correction carries a warning band: "Corrects Z-report 11." and its
   reason.
-- **Sales:** Bills, Gross, Discounts (with their count), Net, Taxable value,
+- **Sales:** Bills, Gross, under it "Of which packing" with the count of
+  bills that had any, quiet, only where a bill did (ADR-632: it is inside
+  Gross, and added to nothing), Discounts (with their count), Net, Taxable value,
   Tax, then **Total**; with credit notes, "Less credit notes" and **Net
   sales**. Invoices issued, and "First to last" with the two numbers.
   Then **Open orders carried** (ADR-384): the orders still open when the
@@ -69,7 +71,7 @@ trading day with the close, "5 Oct 2026 · closed 11:38 PM"; a close after
 midnight says its own date, "7 Nov 2026 · closed 8 Nov, 12:15 AM" (BO-38),
 then four blocks between dashed rules, in Geist with tabular figures:
 
-- Gross sales, Discounts, Net, each tax, **Total**, Tips collected.
+- Gross sales, "Of which packing (n)" where a bill had any, Discounts, Net, each tax, **Total**, Tips collected.
 - Each payment method and what it took.
 - Orders, Covers (where the report has them), Avg. order, Refunds and Voids
   as "2 · ₹556.00", and Open orders carried as "2 · ₹250.00 to pay".

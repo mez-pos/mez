@@ -40,7 +40,13 @@ type Report struct {
 	ByService []Group `json:"by_service"`
 	ByStaff   []Group `json:"by_staff"` // by who opened the bill
 
-	Discounts   Tally        `json:"discounts"`    // on the bills invoiced
+	Discounts Tally `json:"discounts"` // on the bills invoiced
+	// Packing is how much of the sales' gross was packing: what takeaway
+	// and delivery bills had in their dishes' prices, as priced, before any
+	// discount, and how many bills had any (ADR-632). It is inside Gross
+	// and every row already, and is added to nothing. A report issued
+	// before it was counted has none.
+	Packing     Tally        `json:"packing"`
 	Comps       Tally        `json:"comps"`        // lines given away, at their gross
 	Voids       Tally        `json:"voids"`        // lines a manager took off, at their gross
 	Removed     []StaffTally `json:"removed"`      // lines rung up by mistake, by who removed them

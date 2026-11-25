@@ -45,6 +45,9 @@ type ZReport struct {
 	Removed      ZCount // rung up by mistake and taken off, no manager
 	Comps        ZCount
 	Discounted   ZCount // how many discounts, and what they took off
+	// Packing is how much of Gross was packing, on how many bills (ADR-632):
+	// printed under Gross where there was any.
+	Packing      ZCount
 	FirstInvoice string
 	LastInvoice  string
 	Invoices     int64
@@ -111,6 +114,9 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	section(b, "SALES", w)
 	pair(b, "Orders", fmt.Sprint(z.Orders), w)
 	total(b, "Gross", z.Gross, w)
+	if z.Packing.Count > 0 {
+		total(b, fmt.Sprintf("Of which packing (%d)", z.Packing.Count), z.Packing.Amount, w)
+	}
 	if z.Discounted.Count > 0 {
 		total(b, fmt.Sprintf("Discounts (%d)", z.Discounted.Count), negate(z.Discounts), w)
 	} else {

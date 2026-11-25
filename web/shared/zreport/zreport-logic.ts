@@ -15,6 +15,16 @@ export function approvedTips(r: { tips_approved?: Tally }): Tally | null {
   return t && t.count > 0 ? t : null;
 }
 
+/**
+ * How much of the gross was packing, and on how many bills (ADR-632), or
+ * null when no bill had any. It is inside the gross already. A report
+ * issued before it was counted has no such field, whatever the type says.
+ */
+export function packingSold(r: { packing?: Tally }): Tally | null {
+  const t = r.packing;
+  return t && t.count > 0 ? t : null;
+}
+
 /** A tax rate, thousandths of a percent, as "2.5%": by string, never a float. */
 export function rateText(rate: number): string {
   const whole = Math.trunc(rate / 1000);

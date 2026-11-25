@@ -1346,7 +1346,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       shape most open to a consumer complaint, so **a takeaway price is
       proposed in its place, the owner's to choose** (ADR-626, 2); the
       tip stands; the files carry no tips (BO-58).
-  - [ ] **35b - Packing, as a takeaway price.** The owner chose it on
+  - [x] **35b - Packing, as a takeaway price.** The owner chose it on
     2026-11-25 (ADR-626, 2; ADR-627): the dish's packing folded into the
     price to take away, no line under the dishes, built on the statute
     with the accountant to confirm after. Split in five (ADR-627, 8):
@@ -1413,11 +1413,21 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         round are the menu's prices. The quote and what is asked were
         right already. **Not walked on a phone**: a lab has no payment
         gateway, and a venue takes orders to collect only with one.
-    - [ ] **35b5 - The Z-report and the files.** "Of which packing" on
+    - [x] **35b5 - The Z-report and the files.** "Of which packing" on
       the Z-report (`zreport.SumsVersion` moves), the sales file's column
       put last, the Tally file as it is (with its dish); `make sim` rings
       a takeaway with packing and reads the paper and the files; the demo
       menu has one; `KNOWN.md`'s entry.
+        Done 2026-11-25 (ADR-632): `Report.Packing`, the packing in the
+        gross and the bills that had any, said under Gross on the paper,
+        the screen and its slip only where there was any; `SumsVersion`
+        2; the range file's last row and the sales file's last column;
+        the Tally file and the register as they were. Monday's S23 in
+        `make sim`, the simulation's own count pricing the packing for
+        itself. Walked in a lab at 1366 and 390. **The demo menu has
+        none**, against this list: a counter sale is a takeaway, and a
+        demo's first sale would be over the menu's price unexplained
+        (ADR-632, 8). **35b is done: a venue may set a packing.**
   - [ ] **35c - A tip line on the bill before payment, if the owner
     wants it.** ADR-625, 8: a blank "Tip (voluntary): ______" under the
     total on the bill handed over before payment, off by default, named

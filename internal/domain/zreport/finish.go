@@ -33,7 +33,7 @@ func Finish(s Sums, categories map[int64]Category) (Report, error) {
 			Gross: s.Sales.Gross, Discounts: s.Sales.Discounts, Taxable: s.Sales.Taxable, Tax: s.Sales.Tax, Total: s.Sales.Total,
 			Net: f.minus(f.plus(z, s.Sales.Gross), s.Sales.Discounts), NetOfCredits: f.minus(f.plus(z, s.Sales.Total), s.CreditNotes.Amount),
 		},
-		Invoices: s.Invoices, Discounts: s.Discounts, Comps: s.Comps, Voids: s.Voids,
+		Invoices: s.Invoices, Discounts: s.Discounts, Packing: s.Packing, Comps: s.Comps, Voids: s.Voids,
 		CreditNotes: s.CreditNotes, Refunds: s.Refunds, Reprints: s.Reprints,
 		Tips: s.Tips, TipsApproved: s.TipsApproved,
 	}

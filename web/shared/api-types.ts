@@ -2882,6 +2882,7 @@ export interface Report {
   by_service: Group[];
   by_staff: Group[];
   discounts: Tally;
+  packing: Tally;
   comps: Tally;
   voids: Tally;
   removed: StaffTally[];

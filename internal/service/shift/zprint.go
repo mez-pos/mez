@@ -40,6 +40,7 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 		Orders: r.Sales.Bills, Gross: r.Sales.Gross, Discounts: r.Sales.Discounts, Taxable: r.Sales.Taxable,
 		Total: r.Sales.Total, Tips: r.Tips,
 		Discounted:  escpos.ZCount(r.Discounts),
+		Packing:     escpos.ZCount(r.Packing),
 		Refunds:     escpos.ZCount(r.Refunds),
 		CreditNotes: escpos.ZCount(r.CreditNotes),
 		Voids:       escpos.ZCount(r.Voids),

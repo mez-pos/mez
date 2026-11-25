@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow } from "./lib.mjs";
-import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, M } from "./pos.mjs";
+import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, setPacking, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
 // receiptFor is the receipt an invoice printed, as the stand-in receipt
@@ -45,6 +45,7 @@ export async function monday() {
   const kds = new Kitchen("kitchen", "kitchen"), bar = new Kitchen("bar", "bar");
   { const ed = (await priya.get("/api/v1/menu/editor")).json; const b = ed.stations.find((x) => x.code === "bar"); state.barSkipFromUI = b.skip_preparing; if (!b.skip_preparing) await priya.put(`/api/v1/menu/stations/${b.id}`, { code: "bar", name: "Bar", skip_preparing: true, ready_when_done: false }); }
   let shiftId;
+  let packedInvoice = ""; // S23's, for the day's files
   const everyone = [meera, arjun, priya, kabir, lakshmi, dev, anna];
   async function signInAgain() { for (const a of everyone) await a.signIn(); }
 
@@ -812,6 +813,39 @@ export async function monday() {
     await kds.makeAll(); await bar.makeAll({ start: false });
   });
 
+  // The day's last sales, so no order or invoice number before them moves.
+  await scenario("S23 counter: a chai given 10 of packing, two to take away at 70, card", async () => {
+    await advance(60);
+    const chai = item("Masala Chai");
+    // The owner sets it in the back office, and takes it off after: every other bill of the week is at the menu's price.
+    await setPacking(priya, "Masala Chai", 1000);
+    const known = { packing: { [chai.id]: 1000 } };
+    let o = await till.open();
+    ({ order: o } = await till.add(o, "Masala Chai", 2));
+    audit(o, "S23", known);
+    // 2 x (60.00 + 10.00) = 140.00 at 5%: 7.00. 147.00, of which 20.00 is packing.
+    eq(M(o.totals.total), 14700, "PACKING", "P0", "two chai to take away come to 147.00");
+    eq(M(o.totals.packing), 2000, "PACKING", "P1", "of which 20.00 is packing");
+    eq(M(o.lines[0].unit_price), chai.price, "PACKING", "P1", "the line's unit price is the menu's, the packing beside it");
+    o = await till.pay(o, "card", 14700);
+    audit(o, "S23 paid", known);
+    eq(o.status, "closed", "COUNTER-CLOSE", "P0", "closed");
+    packedInvoice = o.invoices[0].invoice_no;
+    const paper = await receiptFor(packedInvoice);
+    const line = (paper ?? "").split("\n").map((l) => l.trim().replace(/\s+/g, " ")).find((l) => l.includes("Masala Chai"));
+    note(`S23 on paper: ${line ?? "no line"}`);
+    assert(line === "2 Masala Chai 70.00 140.00", "PACKING", "P1", "the receipt prints the price to take away, 70.00 for one and 140.00, and no line for packing");
+    assert(!/acking/.test(paper ?? ""), "PACKING", "P1", "the receipt names no packing");
+    await setPacking(priya, "Masala Chai", 0);
+    // The same dish again, the packing gone: the menu's price.
+    let after = await till.open();
+    ({ order: after } = await till.add(after, "Masala Chai", 1));
+    audit(after, "S23 after");
+    eq(M(after.totals.total), 6300, "PACKING", "P1", "with its packing taken off, a chai to take away is 63.00");
+    after = await till.pay(after, "card", 6300);
+    audit(after, "S23 after paid");
+  });
+
   await scenario("a session is twelve hours long", async () => {
     await setClock("2026-11-16 21:35");
     const r = await kabir.get("/api/v1/orders");
@@ -893,7 +927,21 @@ export async function monday() {
     if (r.json?.members) { const sum = r.json.members.reduce((s, m) => s + M(m.share), 0); eq(sum, M(r.json.total), "TIPS-SUM", "P0", "the shares add up to the pool"); eq(M(r.json.total), L.tips, "TIPS-TOTAL", "P0", "the pool is the day's tips"); note("shares " + JSON.stringify(r.json.members.map((m) => [m.name, M(m.share)]))); }
     r = await arjun.post(`/api/v1/shift/${shiftId}/tips`, { members: members.slice(0, 2) }); expectStatus(r, 409, "already_pooled", "TIPS-TWICE", "P1", "pooling a second time, with other people");
     const ex = await arjun.get(`/api/v1/shift/${shiftId}/exports`); expectStatus(ex, 200, null, "EXPORTS", "P1", "the export list");
-    for (const f of ex.json.files || []) { const file = (await arjun.get(`/api/v1/exports/${f.id}`)).json; fs.writeFileSync(path.join(ROOT, "logs", `day1-${f.kind}.csv`), file.text); note(`export ${f.kind}: ${f.filename} ${f.size} bytes`); }
+    for (const f of ex.json.files || []) {
+      const file = (await arjun.get(`/api/v1/exports/${f.id}`)).json; fs.writeFileSync(path.join(ROOT, "logs", `day1-${f.kind}.csv`), file.text); note(`export ${f.kind}: ${f.filename} ${f.size} bytes`);
+      // The day's sales say S23's packing in the last column, and no other invoice's (ADR-632).
+      if (f.kind === "sales") {
+        const rows = file.text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+        assert(rows[0].endsWith(",Round off,Packing"), "PACKING", "P1", "the sales file's last columns are Round off and Packing");
+        const packed = rows.slice(1).filter((r) => !r.endsWith(","));
+        note(`sales file rows with packing: ${packed.length}`);
+        assert(packed.length === 1 && packed[0].includes(packedInvoice) && packed[0].endsWith(",20.00"), "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
+      }
+      if (f.kind === "tally") assert(!/acking/.test(file.text), "PACKING", "P1", "the Tally file books packing with its dish, under no ledger of its own");
+    }
+    const zr = (await arjun.get("/api/v1/z-reports/1")).json;
+    eq(zr?.report?.packing?.count, 1, "PACKING", "P1", "the Z-report says one bill had packing");
+    eq(M(zr?.report?.packing?.amount), 2000, "PACKING", "P1", "and 20.00 of it in the gross");
     r = await arjun.post(`/api/v1/z-reports/1/print`); expectStatus(r, 204, null, "Z-PRINT", "P2", "a copy of the Z-report");
     // kitchen moves still work with the shift closed
     const kb = await kds.board(); note(`kitchen board after close: ${kb.tickets.length} tickets`);

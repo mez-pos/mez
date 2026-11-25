@@ -33,7 +33,10 @@ type Sums struct {
 	Services map[string]GroupSums `json:"services"`
 	Staff    map[string]GroupSums `json:"staff"`
 
-	Discounts   Tally           `json:"discounts"`
+	Discounts Tally `json:"discounts"`
+	// Packing is the packing in the sales' gross, and the bills that had any
+	// (ADR-632).
+	Packing     Tally           `json:"packing"`
 	Comps       Tally           `json:"comps"`
 	Voids       Tally           `json:"voids"`
 	Removed     map[int64]Tally `json:"removed"` // by who removed the lines
@@ -57,7 +60,10 @@ type Sums struct {
 // change to Sums, to what the builder counts into it, or to how Add adds.
 //
 // 1: Phase 20 Task 14b, ADR-564.
-const SumsVersion = 1
+//
+// 2: Packing, the packing in the gross and the bills that had any (Phase 20
+// Task 35b5, ADR-632). A day stored under 1 has none and is summed again.
+const SumsVersion = 2
 
 // SaleSums is Sales before Net and NetOfCredits are worked out.
 type SaleSums struct {
@@ -125,6 +131,7 @@ func zeroFigures(z money.Amount) Sums {
 		Currency:     z.Currency,
 		Sales:        SaleSums{Gross: z, Discounts: z, Taxable: z, Tax: z, Total: z},
 		Discounts:    Tally{Amount: z},
+		Packing:      Tally{Amount: z},
 		Comps:        Tally{Amount: z},
 		Voids:        Tally{Amount: z},
 		CreditNotes:  Tally{Amount: z},
@@ -159,6 +166,7 @@ func (s Sums) Add(o Sums) (Sums, error) {
 		Services:     addEach(s.Services, o.Services, a.group),
 		Staff:        addEach(s.Staff, o.Staff, a.group),
 		Discounts:    a.tally(s.Discounts, o.Discounts),
+		Packing:      a.tally(s.Packing, o.Packing),
 		Comps:        a.tally(s.Comps, o.Comps),
 		Voids:        a.tally(s.Voids, o.Voids),
 		Removed:      addEach(s.Removed, o.Removed, a.tally),

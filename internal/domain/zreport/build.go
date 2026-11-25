@@ -366,6 +366,11 @@ func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
 	b.add(&s.Tax, bill.Tax)
 	b.add(&s.Total, bill.Total)
 	b.add(&b.s.Discounts.Amount, bill.Discounts)
+	// A memo: the packing is in each line's gross above already.
+	if st.Totals.Packing.Minor > 0 {
+		b.s.Packing.Count++
+		b.add(&b.s.Packing.Amount, st.Totals.Packing)
+	}
 	staff := strconv.FormatInt(st.OpenedBy, 10)
 	for _, g := range []*GroupSums{
 		b.group(b.channels, string(st.Channel), string(st.Channel)),

@@ -138,6 +138,8 @@ func (r Result) summary(in func(string) string) export.Table {
 			part("Of which other", t.Balance, func(p zreport.Parts) money.Amount { return p.Other }),
 			amount("Tips", t.Tips),
 			{"Invoice copies printed", count(t.Reprints), ""},
+			// Last, added after the others (ADR-632): inside Gross sales already.
+			tally("Of gross sales, packing", t.Packing),
 		},
 	}
 }

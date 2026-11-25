@@ -12,7 +12,7 @@ import { averageMoney, formatMoney } from "../money";
 import { Card } from "../ui";
 import { cx } from "../ui/cx";
 import { useVenueClock } from "../use-venue";
-import { carriedText, creditLines, differenceWords, methodName, rateText, staffName, stampText } from "./zreport-logic";
+import { carriedText, creditLines, differenceWords, methodName, packingSold, rateText, staffName, stampText } from "./zreport-logic";
 
 interface ZPaperProps {
   z: ZReportResponse;
@@ -31,6 +31,7 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
   // A report issued before guests were counted has no figure for them (ADR-184).
   const covers: unknown = r.sales.covers;
   const credits = creditLines(r);
+  const packing = packingSold(r);
   const carried = carriedText(z.carried);
 
   return (
@@ -43,6 +44,7 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
 
       <Block>
         <Line label="Gross sales" value={formatMoney(r.sales.gross)} />
+        {packing && <Line label={`Of which packing (${packing.count})`} value={formatMoney(packing.amount)} />}
         <Line label="Discounts" value={minus(r.sales.discounts)} />
         <Line label="Net" value={formatMoney(r.sales.net)} />
         {r.taxes.map((t) => (

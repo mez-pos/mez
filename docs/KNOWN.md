@@ -388,20 +388,19 @@
     cash handed over and change on the receipt (since Task 34,
     ADR-624); a service charge (**never in India**, ADR-625, 1: none may
     be added by default; the tip is the voluntary one) and a packing
-    charge (a takeaway price, ADR-627: the projection prices it since
-    Task 35b1, the ring writes a dish's since 35b2a, ADR-628, and the
-    owner sets it in the dish's form and the menu's sheet since 35b2b,
-    ADR-629, and the till shows the price to take away since 35b3,
-    ADR-630, and an order to collect is shown at it since 35b4,
-    ADR-631 (**not walked on a phone**: a lab has no payment gateway; a
-    choice that takes off more than the dish and less than the dish with
-    its packing is offered by the sheet to collect and refused by the
-    server), **but the reports do not say it**, 35b5: the Z-report and
-    the sales file name no packing; the order's history lists a takeaway's line at
-    the dish's unit price, the rail and the bill at the charge; the
-    till's sheet for a line being changed was not walked with packing; the import's preview does not show a row's
-    packing; Change prices does not change one; a venue sets none and
-    rings packing as a dish meanwhile); a buyer's GSTIN; a guest's note (since Task 27,
+    charge (since Task 35b, ADR-627 to ADR-632: a takeaway price, set by
+    the dish in its form or the menu's sheet, on the till, the receipt,
+    an order to collect, the Z-report and the sales file. **Left**: an
+    order to collect was not walked on a phone, a lab having no payment
+    gateway; a choice that takes off more than the dish and less than
+    the dish with its packing is offered by the sheet to collect and
+    refused by the server; the order's history lists a takeaway's line
+    at the dish's unit price, the rail and the bill at the charge; the
+    till's sheet for a line being changed was not walked with packing;
+    the import's preview does not show a row's packing; Change prices
+    does not change one; the demo menu has none, ADR-632, 8; the
+    close-of-day summary sent to mez Cloud does not carry it; the
+    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN; a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

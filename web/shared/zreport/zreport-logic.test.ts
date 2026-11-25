@@ -7,6 +7,7 @@ import {
   creditLines,
   differenceWords,
   methodName,
+  packingSold,
   rateText,
   reportProblem,
   staffName,
@@ -24,6 +25,16 @@ describe("approvedTips", () => {
   });
   it("is nothing on a report issued before they were counted", () => {
     expect(approvedTips({})).toBeNull();
+  });
+});
+
+describe("packingSold", () => {
+  it("is the packing in the gross, where a bill had any (ADR-632)", () => {
+    expect(packingSold({ packing: { count: 12, amount: inr(24000) } })).toEqual({ count: 12, amount: inr(24000) });
+    expect(packingSold({ packing: { count: 0, amount: inr(0) } })).toBeNull();
+  });
+  it("is nothing on a report issued before it was counted", () => {
+    expect(packingSold({})).toBeNull();
   });
 });
 

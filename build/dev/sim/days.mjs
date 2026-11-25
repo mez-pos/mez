@@ -151,7 +151,8 @@ export async function daysAfter() {
     o = await t.pay(o, "cash", M(o.totals.cash_due));
     eq(o.invoiced, true, "CARRIED-INVOICE", "P0", "T8 is invoiced on Tuesday");
     note(`T8's invoice ${o.invoices[0].invoice_no} (Monday's last was SLC/26-27/000050)`);
-    eq(o.invoices[0].invoice_no, "SLC/26-27/000051", "INVOICE-NO", "P0", "invoice numbers carry on over the night");
+    // Monday issued 52: fifty, and S23's two (the packed takeaway and the one after it).
+    eq(o.invoices[0].invoice_no, "SLC/26-27/000053", "INVOICE-NO", "P0", "invoice numbers carry on over the night");
     o = await t.close(o); await A.kabir.post(`/api/v1/floor/tables/${state.tables.T8}/clear`);
     // the day's order numbers start again
     const c = await counterSale("meera");

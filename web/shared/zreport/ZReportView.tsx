@@ -14,6 +14,7 @@ import { GroupTable, Pair, Row, Section } from "./ZTables";
 import { ZPaper } from "./ZPaper";
 import {
   approvedTips,
+  packingSold,
   balanceRows,
   carriedText,
   channelName,
@@ -45,6 +46,7 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
   const byService = r.by_service ?? [];
   const tipsBy = r.tips_by ?? [];
   const approved = approvedTips(r);
+  const packing = packingSold(r);
   const carried = carriedText(z.carried);
 
   return (
@@ -76,6 +78,7 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
         <Section title="Sales">
           <Pair label="Bills" value={String(r.sales.bills)} />
           <Row label="Gross" amount={r.sales.gross} />
+          {packing && <Row label="Of which packing" count={packing.count} amount={packing.amount} tone="muted" />}
           <Row label="Discounts" count={r.discounts.count} amount={negate(r.sales.discounts)} />
           <Row label="Net" amount={r.sales.net} />
           <Row label="Taxable value" amount={r.sales.taxable} />

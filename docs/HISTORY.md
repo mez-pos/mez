@@ -8,6 +8,79 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 35 - Service charge and packing charge**, 2026-11-25,
+in parts, each as `STATE.md` had it when it was done, newest first.
+35b5, the Z-report and the files (ADR-632), is in `STATE.md`'s own
+entry for 35b.
+
+**Phase 20 Task 35b4 - An order to collect is shown at the price to
+take away**, 2026-11-25 (ADR-631), by the server alone: the menu to
+collect answers each dish with its packing in its price, and a round to
+collect adds up the same, so the phone's code and its 57.9 KB are
+untouched; a table's menu and round are the menu's prices. **Not walked
+on a phone**: a lab has no payment gateway, and orders to collect need
+one. Before it, the same day:
+
+**Task 35b3 - The till shows the price to take away**
+(ADR-630). A tile and the item sheet show what one will be
+rung at on the order in front, the dish's price with its packing on a
+takeaway or a delivery, by the order's service or what the next will
+open as; a ring after the menu's packing changed is a line of its own
+(`sameLine` matches on packing). The waiter's order screen is the
+till's. Walked in a lab at 1366 and 1024. Before it, the same day:
+
+**Task 35b2b - The owner sets a dish's packing** (ADR-629). The back office's dish form has "Packing to take
+away, INR" beside the price (empty and zero both none, a note saying the
+price to take away, its own refusal under the box), and the menu's
+sheet a Packing column after Price, in the import, the template and the
+export; a file from before still reads. Walked in a lab at 1920, 1366,
+1024 and 390, then rung: two Masala Chai to take away 147.00, "70.00" on
+the paper, 126.00 at a table. **35b2 is done.** Before it, the same day:
+
+**Task 35b2a - A dish keeps its packing, and the ring
+writes it** (ADR-628). Migration 00080 (`items.packing`,
+also the marker an older mez is refused by); the ring copies a dish's
+packing onto every line, unset where it has none; the owner's save
+carries `packing` over the API and a save without it clears it; the
+till's menu and an order's line answer `packing`; the invoice's line and
+the receipt's rate have it. `make sim` as known. **The till and the
+guest's phone do not show it yet, so a venue should set none until 35b
+is whole.** Two
+tests failed once in a full run and pass alone, neither this change's
+(`KNOWN.md`). Before it, the same day:
+
+**Task 35b1 - Packing in the projection, as a takeaway
+price** (ADR-627). The owner chose the takeaway price
+(ADR-626, 2): no line under the dishes. `line.added` carries `packing`,
+the dish's packing for one; while the order is takeaway or delivery it
+is in the line's price, so discounts, tax (the dish's own rate), a
+void's worth and a credit read one price; `Totals.Packing` is a memo
+inside the gross. Seating a takeaway takes it off, refused once invoiced
+where it would change the bill. Projection 15, no marker migration.
+**Nothing writes `packing` yet, so no bill has it**: 35b2 does. Before
+it, the same day:
+
+**Task 35a - The ADR for service charge and packing
+charge** (ADR-625). Nothing built. **No service charge in
+India, under any name**: the CCPA's guidelines of 4 July 2022 bar one
+added by default, the Delhi High Court upheld them on 28 March 2025, and
+the Division Bench admitted the appeals on 19 November 2026 with no
+interim relief; the voluntary payment the judgment allows is the tip,
+which mez has (ADR-625, 1, accepted, and in `02-domain.md`'s Money).
+Proposed: **a packing charge by the dish**, per unit, on takeaway and
+delivery only, carried on `line.added` as the menu had it, its own line
+on every document after the discounts, taxed as its dish, its own line
+on the Z-report and a column last in the sales file; six questions for
+the accountant (ADR-625, 7). Task 35 is split: 35b, the build, waits on
+the answers; 35c, a blank tip line on the bill before payment, on the
+owner's word. **Researched from the sources the same day (ADR-626):**
+packing is in its dish's value by statute (CGST Act s.15(2)(c)); a
+packing line is the shape most open to a consumer complaint, so a
+**takeaway price is proposed in its place, the owner's choice before
+35b**; the tip stands (ITC v. CIT, 2016); and the accountant's files
+carry no tips (BO-58, `KNOWN.md`). Before it, **Task 34**, the cash handed over (ADR-624),
+now in `HISTORY.md`.
+
 **Phase 20 Task 34 - The cash handed over and the change on the
 receipt**, 2026-11-25 (ADR-624). `payment.tendered` carries `received`,
 the notes handed over, cash only and at least the amount and the tip;

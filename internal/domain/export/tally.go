@@ -117,11 +117,13 @@ func total(es []entry) int64 {
 
 // salesHeader is the day's sales: one row per invoice or credit note, and
 // after an order's documents a row for its money in the shift they do not
-// say (a move, ADR-550). The round-off is last, added after the others
-// (ADR-482), so a sheet that reads the columns by place still finds them.
+// say (a move, ADR-550). The round-off and then the packing are last, each
+// added after the others (ADR-482, ADR-632), so a sheet that reads the
+// columns by place still finds them. Packing is how much of an invoice's
+// Gross was packing: inside it already, and added to nothing.
 var salesHeader = []string{
 	"Date", "Time", "Type", "Number", "Against", "Channel", "Opened by",
-	"Gross", "Discounts", "Taxable", "Tax", "Total", "Cash", "Card", "UPI", "Other", "Round off",
+	"Gross", "Discounts", "Taxable", "Tax", "Total", "Cash", "Card", "UPI", "Other", "Round off", "Packing",
 }
 
 // sales writes the day's sales. A credit note's figures are negative, and
@@ -173,7 +175,12 @@ func sales(docs []document, mv []move, who names) Table {
 		if d.RoundOff.Minor != 0 {
 			roundOff = Decimal(d.RoundOff)
 		}
-		row = append(row, roundOff)
+		// An invoice's alone: a credit note credits value, not items as priced.
+		packing := ""
+		if !d.Credit && st.Totals.Packing.Minor > 0 {
+			packing = Decimal(st.Totals.Packing)
+		}
+		row = append(row, roundOff, packing)
 		t.Rows = append(t.Rows, row)
 	}
 	moves(int(^uint(0) >> 1))
@@ -182,7 +189,7 @@ func sales(docs []document, mv []move, who names) Table {
 
 // moveRow is a move as a row of the day's sales: its date, kind, order and
 // invoice, who opened the bill, blank sales columns, the money by method,
-// and no round-off.
+// and no round-off or packing.
 func moveRow(m move, who names) []string {
 	st := m.State
 	row := []string{
@@ -198,5 +205,5 @@ func moveRow(m move, who names) []string {
 		}
 		row = append(row, cell)
 	}
-	return append(row, "")
+	return append(row, "", "")
 }

@@ -2,6 +2,7 @@ package export
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -88,12 +89,13 @@ func TestTheDaysSalesSayTheRoundOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if last := f.Sales.Header[len(f.Sales.Header)-1]; last != "Round off" {
-		t.Errorf("the last column is %q, want Round off", last)
+	// Each added after the others, so a sheet that reads by place finds what it did (ADR-482, ADR-632).
+	if n := len(f.Sales.Header); f.Sales.Header[n-2] != "Round off" || f.Sales.Header[n-1] != "Packing" {
+		t.Errorf("the last two columns are %q, want Round off and Packing", f.Sales.Header[n-2:])
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20"},
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20"},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20", ""},
 	})
 }
 
@@ -122,5 +124,34 @@ func TestARoundOffThatDoesNotMatchIsRefused(t *testing.T) {
 	in := Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}}
 	if _, err := Build(in); !errors.Is(err, ErrExport) {
 		t.Errorf("a round-off of -0.10 on 140.70 paid as 140.50: err = %v, want refused", err)
+	}
+}
+
+// TestTheDaysSalesSayThePacking: an invoice whose dishes were sold at their
+// price to take away says how much of its Gross was packing, in the last
+// column; one with none, and a credit note, leave it empty (ADR-632).
+func TestTheDaysSalesSayThePacking(t *testing.T) {
+	a := newBill(t, gstCafe, "INR", order.ChannelCounter)
+	coffee := a.add(order.LineAdded{ItemID: 1, Name: "Cold coffee", Qty: 2, UnitPrice: a.m(12000), Packing: a.m(1000), Station: "bar", TaxRate: 5000, HSN: "996331"})
+	card := a.settle(order.PaymentCard, "INV/26-27/000001")
+	a.credit(coffee, 1, card, "CN/26-27/000001")
+	b := newBill(t, gstCafe, "INR", order.ChannelCounter)
+	b.line("Tea", "996331", 1, 4000, 5000, false)
+	b.settle(order.PaymentCard, "INV/26-27/000002")
+
+	f, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events, b.events}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	equalRows(t, "sales", f.Sales.Rows, [][]string{
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "260.00", "0.00", "260.00", "13.00", "273.00", "", "273.00", "", "", "", "20.00"},
+		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000001", "counter", "Meera", "", "", "-130.00", "-6.50", "-136.50", "", "-136.50", "", "", "", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "40.00", "0.00", "40.00", "2.00", "42.00", "", "42.00", "", "", "", ""},
+	})
+	// Booked with its dish: the Tally file has no ledger for packing.
+	for _, row := range f.Tally.Rows {
+		if strings.Contains(strings.Join(row, " "), "acking") {
+			t.Errorf("the Tally file names packing: %q", row)
+		}
 	}
 }

@@ -123,7 +123,11 @@ function currentRates() {
   return m;
 }
 
-export function audit(order, where, { pricing = "exclusive", rates, split = SPLITS.gst_in } = {}) {
+// packing is what the check knows of the dishes' packing, by item id, in
+// minor units (ADR-627): a script that gave a dish one says so, and the check
+// prices a takeaway's or a delivery's line with it and a table's without,
+// by its own reading of the order's service. With none, no line may have any.
+export function audit(order, where, { pricing = "exclusive", rates, split = SPLITS.gst_in, packing = {} } = {}) {
   if (!PRICINGS.includes(pricing)) throw new Error(`audit: pricing is one of ${PRICINGS.join(", ")}, not ${JSON.stringify(pricing)}`);
   const bad = (text) => finding("CALC", "P0", `${where} ${order.id} #${order.number}: ${text}`);
   const R = rates || currentRates();
@@ -138,11 +142,15 @@ export function audit(order, where, { pricing = "exclusive", rates, split = SPLI
   const orderOff = listed.filter((d) => d.scope === "order").reduce((s, d) => s + M(d.value), 0);
   const onLine = (id) => listed.filter((d) => d.scope === "line" && d.line_id === id).reduce((s, d) => s + M(d.value), 0);
 
-  let gross = 0, voided = 0, comped = 0, ownDisc = 0;
+  let gross = 0, voided = 0, comped = 0, ownDisc = 0, packed = 0;
   const active = [];
+  const leaves = order.service !== "dine_in";
   for (const l of order.lines) {
-    const g = l.qty * (M(l.unit_price) + (l.modifiers || []).reduce((s, m) => s + M(m.price), 0));
+    const pack = leaves ? (packing[l.item_id] || 0) : 0;
+    check(M(l.packing), pack, `line ${l.id} ${l.name} packing in its price`);
+    const g = l.qty * (M(l.unit_price) + pack + (l.modifiers || []).reduce((s, m) => s + M(m.price), 0));
     check(M(l.gross), g, `line ${l.id} ${l.name} gross`);
+    if (l.status === "active") packed += l.qty * pack;
     if (!LINE_STATUSES.includes(l.status)) { ok = false; bad(`line ${l.id} ${l.name} is ${JSON.stringify(l.status)}, which the check does not know`); continue; }
     if (l.status !== "active") {
       if (l.status === "voided") voided += g; else comped += g;
@@ -160,6 +168,7 @@ export function audit(order, where, { pricing = "exclusive", rates, split = SPLI
     active.push({ l, net: g - own, rate: rr.rate, exempt: !!rr.exempt, tax: [] });
   }
   check(M(t.gross), gross, "totals.gross");
+  check(M(t.packing), packed, "totals.packing");
   check(M(t.voided), voided, "totals.voided");
   check(M(t.comped), comped, "totals.comped");
   check(M(t.line_discounts), ownDisc, "line discounts = the line discounts listed");
@@ -255,6 +264,7 @@ export class Ledger {
     this.voids = { count: 0, amount: 0 }; this.comps = { count: 0, amount: 0 }; this.removed = { count: 0, amount: 0 };
     this.credits = { count: 0, amount: 0 }; this.refunds = { count: 0, amount: 0 }; this.discounts = { count: 0, amount: 0 };
     this.tax = new Map(); this.rounding = 0; this.reprints = 0; this.tipsApproved = { count: 0, amount: 0 }; this.items = {};
+    this.packing = { count: 0, amount: 0 };
   }
   m(method) { return (this.pay[method] ||= { count: 0, taken: 0, voided: 0, refunded: 0 }); }
   addVoid(amount) { this.voids.count++; this.voids.amount += amount; }
@@ -274,6 +284,8 @@ export class Ledger {
     for (const c of order.tax?.components || []) { const k = c.name + "@" + c.rate; const e = this.tax.get(k) || { taxable: 0, amount: 0 }; e.taxable += M(c.taxable); e.amount += M(c.amount); this.tax.set(k, e); }
     const nd = (order.discounts || []).filter((d) => M(d.value) !== 0).length;
     this.discounts.count += nd; this.discounts.amount += M(t.line_discounts) + M(t.order_discounts);
+    // The packing in the bill's gross, which audit() worked out for itself (ADR-632).
+    if (M(t.packing) > 0) { this.packing.count++; this.packing.amount += M(t.packing); }
   }
   credit(note) { this.credits.count++; this.credits.amount += M(note.total); for (const c of note.components || []) { const k = c.name + "@" + c.rate; const e = this.tax.get(k) || { taxable: 0, amount: 0 }; e.taxable -= M(c.taxable); e.amount -= M(c.amount); this.tax.set(k, e); } }
   get sales() { const s = { bills: this.invoices.length, gross: 0, discounts: 0, taxable: 0, tax: 0, total: 0, covers: 0 }; for (const i of this.invoices) { s.gross += i.gross; s.discounts += i.discounts; s.taxable += i.taxable; s.tax += i.tax; s.total += i.total; s.covers += i.covers; } s.net = s.gross - s.discounts; s.net_of_credits = s.total - this.credits.amount; return s; }
@@ -304,6 +316,8 @@ export function checkZ(z, L, where, opts = {}) {
   c(r.refunds.count, L.refunds.count, "refunds count", "P1"); c(M(r.refunds.amount), L.refunds.amount, "refunds amount");
   c(M(r.discounts.amount), L.discounts.amount, "discounts amount");
   c(r.discounts.count, L.discounts.count, "discounts count", "P2");
+  // A report issued before packing was counted has none, and sold none (ADR-632).
+  c(r.packing?.count ?? 0, L.packing.count, "bills with packing", "P1"); c(M(r.packing?.amount), L.packing.amount, "packing in the gross", "P1");
   c(M(r.tips), L.tips, "tips");
   const removedCount = (r.removed || []).reduce((a, x) => a + x.count, 0), removedAmt = (r.removed || []).reduce((a, x) => a + M(x.amount), 0);
   c(removedCount, L.removed.count, "removed-before-kitchen count", "P2"); c(removedAmt, L.removed.amount, "removed-before-kitchen amount", "P2");
@@ -405,6 +419,17 @@ export class Till {
 }
 
 // ---- Kitchen ---------------------------------------------------------------------
+// setPacking saves a dish's packing as the owner's form does: the whole
+// dish, as the editor has it, with the packing (0 clears it).
+export async function setPacking(owner, name, minor) {
+  const it = (await owner.must("GET", "/api/v1/menu/editor")).items.find((i) => i.name === name);
+  if (!it) throw new Error("no item " + name);
+  const body = { category_id: it.category_id, name: it.name, price: it.price, hsn: it.hsn, tax_class_id: it.tax_class_id, station_id: it.station_id, course_id: it.course_id,
+    description: it.description, diet: it.diet, gluten_free: it.gluten_free, popular: it.popular, shortcode: it.shortcode };
+  if (minor > 0) body.packing = { minor, currency: it.price.currency };
+  await owner.must("PUT", `/api/v1/menu/items/${it.id}`, body);
+}
+
 export class Kitchen {
   constructor(device, station) { this.device = device; this.station = station; }
   async board() { return (await http("GET", `/api/v1/kitchen/${this.station}/tickets`, { device: this.device })).json; }

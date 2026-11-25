@@ -108,8 +108,9 @@ func TestAShiftWithCashRoundedBillsCloses(t *testing.T) {
 		}
 	}
 	sales := strings.Split(strings.TrimSpace(must(f.svc.Export(ctx, 1, files[2].ID)).Text), "\r\n")
-	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off") ||
-		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20") {
+	// The Packing column is last and empty: these bills had none (ADR-632).
+	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off,Packing") ||
+		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20,") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20,") {
 		t.Errorf("sales file:\n%s", strings.Join(sales, "\n"))
 	}
 }

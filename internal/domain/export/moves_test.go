@@ -44,7 +44,7 @@ func TestMoneyOnABillStillOpenIsARow(t *testing.T) {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "Meera", "", "", "", "", "", "", "", "100.00", "", ""},
+		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "Meera", "", "", "", "", "", "", "", "100.00", "", "", ""},
 	})
 	if len(f.Register.Rows) != 0 || len(f.Tally.Rows) != 0 {
 		t.Errorf("a bill not invoiced reached the register %v or Tally %v", f.Register.Rows, f.Tally.Rows)
@@ -65,8 +65,8 @@ func TestMoneyTakenEarlierIsTakenOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000003", "", "counter", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "320.00", "100.00", "", "", ""},
-		{"2026-09-28", "13:30", "Taken earlier", "#0007", "INV/26-27/000003", "counter", "Meera", "", "", "", "", "", "", "-100.00", "", "", ""},
+		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000003", "", "counter", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "320.00", "100.00", "", "", "", ""},
+		{"2026-09-28", "13:30", "Taken earlier", "#0007", "INV/26-27/000003", "counter", "Meera", "", "", "", "", "", "", "-100.00", "", "", "", ""},
 	})
 }
 
@@ -83,7 +83,7 @@ func TestMoneyOnABillInvoicedBeforeIsOther(t *testing.T) {
 		t.Fatal(err)
 	}
 	equalRows(t, "sales", f.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Other", "#0009", "INV/26-27/000004", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", ""},
+		{"2026-09-28", "13:30", "Other", "#0009", "INV/26-27/000004", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", "", ""},
 	})
 }
 
@@ -269,7 +269,7 @@ func TestARefundOfALaterShiftIsNotTheNotes(t *testing.T) {
 	}
 	second := addsUp(t, Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
 	equalRows(t, "the next shift", second.Sales.Rows, [][]string{
-		{"2026-09-28", "13:30", "Other", "#0025", "INV/26-27/000014", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", ""},
+		{"2026-09-28", "13:30", "Other", "#0025", "INV/26-27/000014", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", "", ""},
 	})
 }
 

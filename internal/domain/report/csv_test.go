@@ -38,6 +38,8 @@ func TestTables(t *testing.T) {
 			{"Of which taken on bills still open", "", "0.00"},
 			{"Of which taken earlier, on bills invoiced in these days", "", "0.00"},
 			{"Of which other", "", "105.00"},
+			// The last row, added after the others (ADR-632): no bill in the week had any.
+			{"Of gross sales, packing", "0", "0.00"},
 		}, -1},
 		{SheetOverTime, []string{"From", "To", "Bills", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Taxable (INR)", "Tax (INR)", "Total (INR)", "Net of credit notes (INR)"}, [][]string{
 			{"2026-09-27", "2026-09-30", "1", "200.00", "0.00", "200.00", "200.00", "10.00", "210.00", "105.00"},
