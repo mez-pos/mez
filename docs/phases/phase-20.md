@@ -1434,6 +1434,59 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     "Tip" or "Staff contribution (voluntary)", never a figure filled in.
     The owner's word first.
 - [ ] **Task 36 - A buyer's name and GSTIN on a bill.**
+  Split in six (2026-11-25, ADR-633): the ADR, then the build in five
+  parts, each one session, built on the rules as read with the
+  accountant to confirm after (ADR-633, 12).
+  - [x] **36a - The ADR.** What a tax invoice to a registered buyer
+    must carry, where the till takes it, the register's rows.
+      Done 2026-11-25 (ADR-633): a bill may name its buyer, a name, a
+      GSTIN held to its check digit with no way past, an address that
+      may be left empty (CGST Rule 46 (d) and (f), Rule 36 (2)'s
+      proviso); set by `buyer.set` and taken off by `buyer.cleared`,
+      refused once invoiced; kept on the invoice, the printed bill and
+      the credit note; the tax and the place of supply the venue's
+      whoever the buyer is (IGST Act s.12 (4)); two columns last in the
+      tax register and in the sales file; no e-invoices, said on the
+      tax card; eight questions for the accountant. Nothing built.
+  - [ ] **36b - The domain and the server.** ADR-633, 2 to 5. The tax
+    package says by profile code what a buyer's registration is called
+    and whether one agrees (the GSTIN's check, never the venue's own
+    number; "VAT No." unchecked; none under US sales tax and no tax).
+    `buyer.set` and `buyer.cleared`, `State.Buyer`, refused on hold,
+    after a close and once invoiced, a reopen included; projection 16
+    and ADR-552's marker. `prices.buyer` on `invoice.issued` and
+    `bill.printed`, `buyer` on `credit_note.issued` from its invoice's
+    snapshot. The service's commands and the API's two routes, the
+    order's response and the generated types. `02-domain.md`'s event
+    table and snapshot rule. Tests with it: the projection table, the
+    checks, a credit note naming its invoice's buyer after the order's
+    was never changed. If it is more than a session, the domain first
+    and the server second.
+  - [ ] **36c - The paper and the previews.** ADR-633, 6: "Billed to",
+    the name, the GSTIN on a line of its own, the address, under the
+    number and the place of supply on the receipt, the bill and the
+    credit note at 58mm and 80mm, a reprint from the snapshot; the
+    till's invoice preview, the e-bill, the back office's order page.
+    A document from before prints as it did. Never on a kitchen ticket.
+  - [ ] **36d - The till and the waiter.** ADR-633, 8: the "Bill to"
+    sheet from the order's "..." and from the Pay screen's summary, the
+    waiter's bill the same; who the bill is to shown once set, changed
+    or taken off by the same sheet; the server's refusals in its words,
+    and after the invoice "This bill is invoiced. To name a buyer on
+    it, credit it in full and ring it again." Read
+    `design/screens/` for the pay screen first. Walked at the venue's
+    sizes in a lab.
+  - [ ] **36e - The files, the simulation and the words.** ADR-633, 9
+    and 10: the register's two columns last, by the profile's label, on
+    an invoice's rows and its credit note's; the sales file's "Buyer"
+    and "Buyer GSTIN" after Packing; the Tally file as it is. `make
+    sim` rings a bill to a registered buyer and credits part of it, and
+    reads the paper and both files. The tax card's words on
+    e-invoicing, `deploy.md`, and the audit's line out of `KNOWN.md`.
+  - [ ] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
+    to strike). A `buyers` table by GSTIN, written as an invoice to a
+    registered buyer is issued; the sheet offers those whose GSTIN or
+    name starts with what is typed.
 - [ ] **Task 37 - Joining two occupied tables; changing covers.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is

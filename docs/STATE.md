@@ -63,31 +63,40 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 35b - Packing, as a takeaway price**, done 2026-11-25
-in five parts (ADR-627 to ADR-632), with 35a's ADRs before it (ADR-625,
-ADR-626). A dish may carry a packing, for one, set in its form in the
-back office or the menu's sheet. A takeaway or a delivery is rung at the
-dish's price with its packing, as one price: no line under the dishes,
-taxed as its dish (CGST Act s.15(2)(c)), on the till's tiles and sheet,
-the receipt's rate, and the menu and cart of an order to collect.
-Dine-in never has it; seating a takeaway takes it off, and is refused
-once invoiced. The Z-report says "Of which packing" under Gross, and the
-day's sales file has a Packing column, last; the Tally file and the tax
-register book it with its dish. `make sim`'s Monday rings one (S23) and
-holds the paper, the Z-report and the files to its own count. **No
-service charge in India, under any name** (ADR-625, 1): the tip is the
-voluntary one. Each part's own entry is in `HISTORY.md`. **Not seen:**
-an order to collect on a phone (a lab has no payment gateway), the
-till's sheet for a line being changed. **The demo menu has no packing**
-(ADR-632, 8). Two tests fail now and then, neither this task's
-(`KNOWN.md`).
+**Phase 20 Task 36a - The ADR for a buyer's name and GSTIN on a bill**,
+done 2026-11-25 (ADR-633). Nothing built. A bill may name its buyer: a
+name, a GSTIN held to its check digit with no way past, an address that
+may be left empty (CGST Rule 46 (d) and (f); Rule 36 (2)'s proviso keeps
+the buyer's credit without one). Set by `buyer.set`, taken off by
+`buyer.cleared`, refused once invoiced, a reopen included: a buyer asked
+for after the invoice is a full credit note and a new bill. Kept on the
+invoice, the bill printed before payment and the credit note (from its
+invoice's snapshot). **The tax and the place of supply are the venue's
+whoever the buyer is** (IGST Act s.12 (4)): no IGST for a GSTIN of
+another State. Two columns last in the tax register and in the sales
+file. **mez issues no e-invoices**: a business past 5 crore rupees of
+turnover must not put a buyer's GSTIN on a mez bill, said in words on
+the tax card, with no switch. Read at source on the CBIC's pages: Rules
+36, 46, 48, 49, 53, sections 17, 31, 34; **not at source**: IGST Act
+s.12 (4) (the page did not answer) and the e-invoicing limit. Task 36 is
+split in six in the phase file. Two tests fail now and then, neither
+this task's (`KNOWN.md`).
 
 ## Next task
 
-**Phase 20 Task 36 - A buyer's name and GSTIN on a bill.** Its ADR
-first (the section is "each an ADR, then the build"): what a tax
-invoice to a registered buyer must carry, where the till takes it, and
-the register's B2B rows. Tasks 33 to 40 are "What a cafe asks for next"
+**Phase 20 Task 36b - A buyer on a bill: the domain and the server**
+(ADR-633, 2 to 5; the phase file has its list). The tax package's word
+on a buyer's registration by profile code, the two events and
+`State.Buyer` (projection 16 and ADR-552's marker), the snapshots on
+`invoice.issued`, `bill.printed` and `credit_note.issued`, the commands,
+the API and the generated types, `02-domain.md`. Domain first and the
+server second if it is more than a session. Then 36c (the paper), 36d
+(the till and the waiter), 36e (the files, `make sim`, the words) and
+36f (the till remembers a buyer, **the owner's to strike**, ADR-633,
+11). **For the accountant, to confirm after the build**: ADR-633, 12's
+eight questions, (a) the address left empty, (c) a buyer asked for after
+the invoice and (f) whether the business is under e-invoicing first.
+Tasks 33 to 40 are "What a cafe asks for next"
 (33, 34, 35a and 35b done; **35c, a blank tip line on the bill before
 payment, waits on the owner's word**, ADR-625, 8); the second round's
 audit fixes are Tasks 42 to 47.
@@ -432,4 +441,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b next)

@@ -8,10 +8,24 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
-**Phase 20 Task 35 - Service charge and packing charge**, 2026-11-25,
-in parts, each as `STATE.md` had it when it was done, newest first.
-35b5, the Z-report and the files (ADR-632), is in `STATE.md`'s own
-entry for 35b.
+**Phase 20 Task 35b - Packing, as a takeaway price**, done 2026-11-25
+in five parts (ADR-627 to ADR-632), with 35a's ADRs before it (ADR-625,
+ADR-626). A dish may carry a packing, for one, set in its form in the
+back office or the menu's sheet. A takeaway or a delivery is rung at the
+dish's price with its packing, as one price: no line under the dishes,
+taxed as its dish (CGST Act s.15(2)(c)), on the till's tiles and sheet,
+the receipt's rate, and the menu and cart of an order to collect.
+Dine-in never has it; seating a takeaway takes it off, and is refused
+once invoiced. The Z-report says "Of which packing" under Gross, and the
+day's sales file has a Packing column, last; the Tally file and the tax
+register book it with its dish. `make sim`'s Monday rings one (S23) and
+holds the paper, the Z-report and the files to its own count. **No
+service charge in India, under any name** (ADR-625, 1): the tip is the
+voluntary one. **Not seen:** an order to collect on a phone (a lab has
+no payment gateway), the till's sheet for a line being changed. **The
+demo menu has no packing** (ADR-632, 8). Its parts, each as `STATE.md`
+had it when it was done, newest first, 35b5 (ADR-632) being the entry
+above:
 
 **Phase 20 Task 35b4 - An order to collect is shown at the price to
 take away**, 2026-11-25 (ADR-631), by the server alone: the menu to
