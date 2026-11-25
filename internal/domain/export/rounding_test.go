@@ -2,6 +2,7 @@ package export
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -89,11 +90,13 @@ func TestTheDaysSalesSayTheRoundOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Each added after the others, so a sheet that reads by place finds what it did (ADR-482, ADR-632).
-	if n := len(f.Sales.Header); f.Sales.Header[n-2] != "Round off" || f.Sales.Header[n-1] != "Packing" {
-		t.Errorf("the last two columns are %q, want Round off and Packing", f.Sales.Header[n-2:])
+	// Each added after the others, so a sheet that reads by place finds what it did (ADR-482, ADR-632):
+	// the round-off, then the packing, in the places they have had, and after them only the buyer's (ADR-640).
+	h := f.Sales.Header
+	if n := len(salesHeader); h[n-2] != "Round off" || h[n-1] != "Packing" || slices.ContainsFunc(h[n:], func(c string) bool { return !strings.HasPrefix(c, "Buyer") }) {
+		t.Errorf("the columns from the round-off on are %q, want Round off, Packing, then the buyer's", h[n-2:])
 	}
-	equalRows(t, "sales", f.Sales.Rows, [][]string{
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "134.00", "0.00", "134.00", "6.70", "140.70", "140.50", "", "", "", "-0.20", ""},
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "136.00", "0.00", "136.00", "6.80", "142.80", "143.00", "", "", "", "0.20", ""},
 	})
@@ -106,7 +109,7 @@ func TestTheRegisterValuesARoundedInvoiceAsPrinted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "register", f.Register.Rows, [][]string{
+	equalRows(t, "register", beforeBuyer(t, f.Register), [][]string{
 		{"INV/26-27/000001", "2026-09-28", "29", "996331", "5%", "134.00", "3.35", "3.35", "0.00", "140.50"},
 		{"INV/26-27/000002", "2026-09-28", "29", "996331", "5%", "136.00", "3.40", "3.40", "0.00", "143.00"},
 	})
@@ -143,7 +146,7 @@ func TestTheDaysSalesSayThePacking(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "sales", f.Sales.Rows, [][]string{
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000001", "", "counter", "Meera", "260.00", "0.00", "260.00", "13.00", "273.00", "", "273.00", "", "", "", "20.00"},
 		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000001", "counter", "Meera", "", "", "-130.00", "-6.50", "-136.50", "", "-136.50", "", "", "", ""},
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "counter", "Meera", "40.00", "0.00", "40.00", "2.00", "42.00", "", "42.00", "", "", "", ""},

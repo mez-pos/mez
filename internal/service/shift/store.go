@@ -44,6 +44,9 @@ type venue struct {
 	name     string
 	currency string
 	location *time.Location
+	// taxProfile is the venue's tax profile by its code: what a buyer's
+	// registration is called in the files (ADR-640).
+	taxProfile string
 }
 
 func venueOf(ctx context.Context, q *gen.Queries, venueID int64) (venue, error) {
@@ -58,7 +61,7 @@ func venueOf(ctx context.Context, q *gen.Queries, venueID int64) (venue, error) 
 	if err != nil {
 		return venue{}, fmt.Errorf("%w: timezone %q: %v", ErrVenueConfig, row.Timezone, err)
 	}
-	return venue{name: row.Name, currency: row.Currency, location: loc}, nil
+	return venue{name: row.Name, currency: row.Currency, location: loc, taxProfile: row.TaxProfile}, nil
 }
 
 // isRetry reports whether the request's key already recorded an event in

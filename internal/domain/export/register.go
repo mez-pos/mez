@@ -16,8 +16,15 @@ import (
 // not here fails the export, and a test walks every profile's columns, so
 // a new regime's register is filled on purpose or not at all.
 var (
-	dimensionKeys = []string{"invoice_no", "invoice_date", "place_of_supply", "hsn", "rate", "jurisdiction", "invoice_value"}
+	dimensionKeys = []string{"invoice_no", "invoice_date", "place_of_supply", "hsn", "rate", "jurisdiction", "invoice_value", keyBuyerRegistration, keyBuyerName}
 	amountKeys    = []string{"taxable_value", "net", "taxable", "exempt", "cgst", "sgst", "igst", "vat", "tax", "gross"}
+)
+
+// The buyer's columns (ADR-633, 9; ADR-640), which no profile lists: this
+// package adds them last to a register kept by invoice (buyerColumns).
+const (
+	keyBuyerRegistration = "buyer_registration"
+	keyBuyerName         = "buyer_name"
 )
 
 // componentKey is the column a tax component's amount goes in. A union
@@ -33,8 +40,8 @@ type fineRow struct {
 
 // register fills the profile's register columns. With no profile, an
 // untaxed venue's register is its invoices and their values.
-func register(in Input, docs []document) (Table, error) {
-	cols := registerColumns(in.Taxes.Profile)
+func register(in Input, docs []document, buyerLabel string) (Table, error) {
+	cols := buyerColumns(registerColumns(in.Taxes.Profile), buyerLabel)
 	for _, c := range cols {
 		if !slices.Contains(dimensionKeys, c.Key) && !slices.Contains(amountKeys, c.Key) {
 			return Table{}, fmt.Errorf("%w: the register has a %q column this build cannot fill", ErrExport, c.Key)
@@ -69,6 +76,24 @@ func registerColumns(p tax.TaxProfile) []tax.Column {
 	return p.RegisterColumns()
 }
 
+// buyerColumns is a register's columns with the buyer's two added last, so
+// a sheet that reads by place still finds the others (ADR-482): the
+// buyer's registration under label ("Buyer GSTIN"; none where label is
+// "", buyerLabel), and "Buyer name". With them a bill to a registered buyer is told from the
+// rest row by row. A register with no invoice column is kept by authority
+// and day, not by document, and gains nothing: a buyer there would split
+// an authority's row by who was sold to.
+func buyerColumns(cols []tax.Column, label string) []tax.Column {
+	if !slices.ContainsFunc(cols, func(c tax.Column) bool { return c.Key == "invoice_no" }) {
+		return cols
+	}
+	out := slices.Clone(cols)
+	if label != "" {
+		out = append(out, tax.Column{Key: keyBuyerRegistration, Label: "Buyer " + label})
+	}
+	return append(out, tax.Column{Key: keyBuyerName, Label: "Buyer name"})
+}
+
 // fineRows is a line's register rows: one, or one per authority when the
 // register is kept by authority.
 func fineRows(in Input, d document, lt tax.LineTax, perAuthority, hasExempt bool) []fineRow {
@@ -79,6 +104,10 @@ func fineRows(in Input, d document, lt tax.LineTax, perAuthority, hasExempt bool
 		"hsn":             lt.HSN,
 		"rate":            rateText(lt.Rate),
 		"invoice_value":   Decimal(d.printed()),
+	}
+	if d.Buyer != nil {
+		// Typed by a person: text to a spreadsheet, never a formula.
+		dims[keyBuyerRegistration], dims[keyBuyerName] = Text(d.Buyer.Registration), Text(d.Buyer.Name)
 	}
 	exempt := len(lt.Components) == 0
 	if perAuthority {

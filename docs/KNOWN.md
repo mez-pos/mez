@@ -22,8 +22,15 @@
   the screens that show a bill, and since 36d1 (ADR-638) the till's
   "Bill to" sheet, from the order's "..." and the pay screen's summary,
   and since 36d2 (ADR-639) from the waiter's bill and a table's own
-  screen. The tax register and the sales file do not carry a buyer
-  (36e). On the waiter's bill a name past two lines is cut there (whole
+  screen, and since 36e1 (ADR-640) the tax register and the sales file
+  say who each invoice and credit note was to. **`make sim` rings no
+  bill to a buyer yet, and the tax card and `deploy.md` do not yet say
+  that mez issues no e-invoices** (36e2). A shift's files are headed by
+  the venue's profile as it is at the close: a GSTIN on a ticket opened
+  under GST and invoiced after the venue moved to VAT is under "Buyer
+  VAT No.", and after a move to no tax under "Buyer registration", a
+  column only that shift's files have. A US register, kept by authority,
+  names no buyer; the sales file does. On the waiter's bill a name past two lines is cut there (whole
   in the sheet). **The sheet was typed in with a PC's keyboard in a
   lab (on the waiter's tablet too, tapped by touch events), never on a
   tablet's own**: there its boxes raise the device's

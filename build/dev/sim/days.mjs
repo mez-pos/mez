@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk } from "./lib.mjs";
+import { state, save, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, setClock, advance, log, ROOT, venueNow, options, seenAtRisk, csvRows } from "./lib.mjs";
 import { Till, Kitchen, Books, audit, checkZ, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 import { DB_FILE, readLive, sqliteMissing } from "./dbcheck.mjs";
@@ -287,7 +287,6 @@ export async function daysAfter() {
   });
 
   // =========================== The reports ===========================
-  const csvRows = (text) => text.replace(/^﻿/, "").trim().split(/\r?\n/).map((l) => { const out = []; let cur = "", q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch; } out.push(cur); return out; });
   const paise = (s) => Math.round(Number(String(s).replace(/,/g, "")) * 100) || 0;
 
   // Each close sums the days before it, behind it (ADR-567): the reports

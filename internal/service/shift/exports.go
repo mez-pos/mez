@@ -62,7 +62,9 @@ func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shi
 	for _, p := range people {
 		staff[p.ID] = p.Name
 	}
-	files, err := export.Build(export.Input{ShiftID: sh.ID, Currency: v.currency, Taxes: taxes, Location: v.location, Orders: orders, Staff: staff})
+	files, err := export.Build(export.Input{
+		ShiftID: sh.ID, Currency: v.currency, Taxes: taxes, TaxProfile: v.taxProfile, Location: v.location, Orders: orders, Staff: staff,
+	})
 	if err != nil {
 		return fmt.Errorf("the exports for %s: %w", sh.PublicID, err)
 	}

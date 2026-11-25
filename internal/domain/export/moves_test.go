@@ -43,7 +43,7 @@ func TestMoneyOnABillStillOpenIsARow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "sales", f.Sales.Rows, [][]string{
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Taken on an open bill", "#0042", "", "counter", "Meera", "", "", "", "", "", "", "", "100.00", "", "", ""},
 	})
 	if len(f.Register.Rows) != 0 || len(f.Tally.Rows) != 0 {
@@ -64,7 +64,7 @@ func TestMoneyTakenEarlierIsTakenOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "sales", f.Sales.Rows, [][]string{
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000003", "", "counter", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "320.00", "100.00", "", "", "", ""},
 		{"2026-09-28", "13:30", "Taken earlier", "#0007", "INV/26-27/000003", "counter", "Meera", "", "", "", "", "", "", "-100.00", "", "", "", ""},
 	})
@@ -82,7 +82,7 @@ func TestMoneyOnABillInvoicedBeforeIsOther(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "sales", f.Sales.Rows, [][]string{
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), [][]string{
 		{"2026-09-28", "13:30", "Other", "#0009", "INV/26-27/000004", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", "", ""},
 	})
 }
@@ -268,7 +268,7 @@ func TestARefundOfALaterShiftIsNotTheNotes(t *testing.T) {
 		}
 	}
 	second := addsUp(t, Input{ShiftID: 2, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{b.events}})
-	equalRows(t, "the next shift", second.Sales.Rows, [][]string{
+	equalRows(t, "the next shift", beforeBuyer(t, second.Sales), [][]string{
 		{"2026-09-28", "13:30", "Other", "#0025", "INV/26-27/000014", "counter", "Meera", "", "", "", "", "", "", "-210.00", "", "", "", ""},
 	})
 }

@@ -43,6 +43,26 @@ export const INR = (minor) => ({ minor, currency: "INR" });
 export const money = (minor) => ({ minor, currency: state.currency || "INR" });
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// csvRows reads a file the server wrote as a spreadsheet does: a row to a
+// line, a cell in quotes whole (a buyer's name may hold a comma), a doubled
+// quote one quote. A check finds a column by its heading, never by its
+// place or by how a row ends: a file's new column goes last (ADR-482).
+export function csvRows(text) {
+  return text.replace(/^﻿/, "").trim().split(/\r?\n/).map((line) => {
+    const out = [];
+    let cur = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (quoted) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') quoted = false; else cur += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ",") { out.push(cur); cur = ""; } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  });
+}
+
 // Everything the simulation found, in the audit's shape: an id the known list
 // can name, a severity, and what was seen.
 export const log = [];

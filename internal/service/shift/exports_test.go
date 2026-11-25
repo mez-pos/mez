@@ -2,9 +2,14 @@ package shift
 
 import (
 	"database/sql"
+	"encoding/csv"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/mez-pos/mez/internal/domain/order"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 func TestClosingWritesTheExports(t *testing.T) {
@@ -108,9 +113,73 @@ func TestAShiftWithCashRoundedBillsCloses(t *testing.T) {
 		}
 	}
 	sales := strings.Split(strings.TrimSpace(must(f.svc.Export(ctx, 1, files[2].ID)).Text), "\r\n")
-	// The Packing column is last and empty: these bills had none (ADR-632).
-	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off,Packing") ||
-		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20,") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20,") {
+	// The Packing column is empty: these bills had none (ADR-632). After it, the
+	// buyer's, a name alone at a venue with no tax, and nobody was named (ADR-640).
+	if len(sales) != 3 || !strings.HasSuffix(sales[0], ",Other,Round off,Packing,Buyer") ||
+		!strings.HasSuffix(sales[1], ",139.70,139.50,,,,-0.20,,") || !strings.HasSuffix(sales[2], ",139.80,140.00,,,,0.20,,") {
 		t.Errorf("sales file:\n%s", strings.Join(sales, "\n"))
+	}
+}
+
+// TestTheExportsNameTheBuyer (Phase 20 Task 36e1, ADR-633, 9; ADR-640): a
+// closed shift's register and sales file say who an invoice was to, under
+// the word the venue's profile has for a buyer's number, and nothing for an
+// invoice to nobody. The files are read back as a spreadsheet reads them.
+func TestTheExportsNameTheBuyer(t *testing.T) {
+	f := newFixture(t)
+	withStaff(t, f)
+	// Under the composition scheme the register is the invoices and their
+	// values, and a buyer's number is a GSTIN.
+	if err := f.db.Tx(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, "UPDATE venues SET tax_profile = 'gst_in_composition', tax_registration_id = '29ABCDE1234F1ZW' WHERE id = 1")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(30000, card(30000))
+	named := must(w.orders.Open(ctx, seller, svcorder.OpenOrder{Channel: order.ChannelCounter, Covers: 1}))
+	must(w.orders.AddLine(ctx, seller, named.OrderID, svcorder.AddLine{ItemID: 1, Name: "Thali", Qty: 1, UnitPrice: inr(45000), Station: "kitchen"}))
+	// A name with a comma in it: one cell, whatever it holds.
+	must(w.orders.SetBuyer(ctx, seller, named.OrderID, svcorder.SetBuyer{Name: "Acme Foods, Pune", Registration: "27AAACB1234C1ZF"}))
+	must(w.orders.TenderPayment(ctx, seller, named.OrderID, card(45000)))
+	closeExact(t, f, cashier, open.ID)
+
+	files := must(f.svc.Exports(ctx, 1, open.ID))
+	if len(files) != 3 {
+		t.Fatalf("files = %+v, want three", files)
+	}
+	read := func(id int64) [][]string {
+		t.Helper()
+		rows, err := csv.NewReader(strings.NewReader(must(f.svc.Export(ctx, 1, id)).Text)).ReadAll()
+		if err != nil || len(rows) != 3 {
+			t.Fatalf("file %d: %d rows, %v", id, len(rows), err)
+		}
+		return rows
+	}
+	register, sales := read(files[0].ID), read(files[2].ID)
+	if want := []string{"Invoice No.", "Date", "Value", "Buyer GSTIN", "Buyer name"}; !slices.Equal(register[0], want) {
+		t.Errorf("the register's headings are %q, want %q", register[0], want)
+	}
+	if got := register[1][3:]; !slices.Equal(got, []string{"", ""}) {
+		t.Errorf("an invoice to nobody says %q in the register", got)
+	}
+	if got := register[2][3:]; !slices.Equal(got, []string{"27AAACB1234C1ZF", "Acme Foods, Pune"}) {
+		t.Errorf("the register's buyer = %q", got)
+	}
+	n := len(sales[0])
+	if got := sales[0][n-3:]; !slices.Equal(got, []string{"Packing", "Buyer", "Buyer GSTIN"}) {
+		t.Errorf("the sales file's last headings are %q", got)
+	}
+	if got := sales[1][n-2:]; !slices.Equal(got, []string{"", ""}) {
+		t.Errorf("an invoice to nobody says %q in the sales file", got)
+	}
+	if got := sales[2][n-2:]; !slices.Equal(got, []string{"Acme Foods, Pune", "27AAACB1234C1ZF"}) {
+		t.Errorf("the sales file's buyer = %q", got)
+	}
+	// The Tally file names no party (ADR-633, 9).
+	if tally := must(f.svc.Export(ctx, 1, files[1].ID)).Text; strings.Contains(tally, "Acme") || strings.Contains(tally, "27AAACB1234C1ZF") {
+		t.Errorf("the Tally file names the buyer:\n%s", tally)
 	}
 }

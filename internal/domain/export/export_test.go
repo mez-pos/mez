@@ -103,7 +103,7 @@ func gstDay(t *testing.T) Input {
 	latte := b.line("Latte", "996331", 2, 20000, 5000, false)
 	card := b.settle(order.PaymentCard, "INV/26-27/000002")
 	b.credit(latte, 1, card, "CN/26-27/000001")
-	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events, b.events}}
+	return Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, TaxProfile: "gst_in", Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events, b.events}}
 }
 
 func TestAGSTRegisterIsPerInvoiceHSNAndRate(t *testing.T) {
@@ -111,7 +111,8 @@ func TestAGSTRegisterIsPerInvoiceHSNAndRate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantHeader := []string{"Invoice No.", "Invoice date", "Place of supply", "HSN/SAC", "Rate", "Taxable value", "CGST", "SGST/UTGST", "IGST", "Invoice value"}
+	// The profile's own columns, then the buyer's two, last (ADR-640).
+	wantHeader := []string{"Invoice No.", "Invoice date", "Place of supply", "HSN/SAC", "Rate", "Taxable value", "CGST", "SGST/UTGST", "IGST", "Invoice value", "Buyer GSTIN", "Buyer name"}
 	if !slices.Equal(f.Register.Header, wantHeader) {
 		t.Errorf("header = %v", f.Register.Header)
 	}
@@ -121,7 +122,7 @@ func TestAGSTRegisterIsPerInvoiceHSNAndRate(t *testing.T) {
 		{"INV/26-27/000002", "2026-09-28", "29", "996331", "5%", "400.00", "10.00", "10.00", "0.00", "420.00"},
 		{"CN/26-27/000001", "2026-09-28", "29", "996331", "5%", "-200.00", "-5.00", "-5.00", "0.00", "-210.00"},
 	}
-	equalRows(t, "register", f.Register.Rows, want)
+	equalRows(t, "register", beforeBuyer(t, f.Register), want)
 }
 
 func TestTallyVouchersBalance(t *testing.T) {
@@ -159,9 +160,9 @@ func TestTheDaysSales(t *testing.T) {
 		{"2026-09-28", "13:30", "Invoice", "INV/26-27/000002", "", "qr_table", "Meera", "400.00", "0.00", "400.00", "20.00", "420.00", "", "420.00", "", "", "", ""},
 		{"2026-09-28", "13:30", "Credit note", "CN/26-27/000001", "INV/26-27/000002", "qr_table", "Meera", "", "", "-200.00", "-10.00", "-210.00", "", "-210.00", "", "", "", ""},
 	}
-	equalRows(t, "sales", f.Sales.Rows, want)
-	if len(f.Sales.Header) != len(want[0]) {
-		t.Errorf("header has %d columns, rows %d", len(f.Sales.Header), len(want[0]))
+	equalRows(t, "sales", beforeBuyer(t, f.Sales), want)
+	if len(salesHeader) != len(want[0]) {
+		t.Errorf("header has %d columns before the buyer's, rows %d", len(salesHeader), len(want[0]))
 	}
 }
 
@@ -172,11 +173,11 @@ func TestAVATRegister(t *testing.T) {
 	a.line("Flat white", "", 2, 500, 20000, false)
 	a.line("Water", "", 1, 150, 0, false)
 	a.settle(order.PaymentCard, "R-000001")
-	f, err := Build(Input{ShiftID: 1, Currency: "GBP", Taxes: vat, Location: time.UTC, Orders: [][]shift.StampedEvent{a.events}})
+	f, err := Build(Input{ShiftID: 1, Currency: "GBP", Taxes: vat, TaxProfile: "vat_uk", Location: time.UTC, Orders: [][]shift.StampedEvent{a.events}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(f.Register.Header, []string{"Receipt No.", "Date", "VAT rate", "Net", "VAT", "Gross"}) {
+	if !slices.Equal(f.Register.Header, []string{"Receipt No.", "Date", "VAT rate", "Net", "VAT", "Gross", "Buyer VAT No.", "Buyer name"}) {
 		t.Errorf("header = %v", f.Register.Header)
 	}
 	// 10.00 at 20% inclusive: 8.33 net, 1.67 VAT. Water at 0%: 1.50.
@@ -184,7 +185,7 @@ func TestAVATRegister(t *testing.T) {
 		{"R-000001", "2026-09-28", "20%", "8.33", "1.67", "10.00"},
 		{"R-000001", "2026-09-28", "0%", "1.50", "0.00", "1.50"},
 	}
-	equalRows(t, "register", f.Register.Rows, want)
+	equalRows(t, "register", beforeBuyer(t, f.Register), want)
 }
 
 // A US venue's register is by day and authority: two invoices, one row
@@ -214,7 +215,7 @@ func TestAUSRegisterIsPerDayAndAuthority(t *testing.T) {
 		{"2026-09-28", "New York City", "4.5%", "30.00", "0.00", "1.35"},
 		{"2026-09-28", "", "0%", "0.00", "2.00", "0.00"},
 	}
-	equalRows(t, "register", f.Register.Rows, want)
+	equalRows(t, "register", beforeBuyer(t, f.Register), want)
 	// The Tally side still balances with two authorities and an exempt line.
 	for _, r := range f.Tally.Rows {
 		if r[4] == "Sales, exempt" && r[6] != "2.00" {
@@ -233,7 +234,7 @@ func TestAnUntaxedVenue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "register", f.Register.Rows, [][]string{{"INV/1", "2026-09-28", "40.00"}})
+	equalRows(t, "register", beforeBuyer(t, f.Register), [][]string{{"INV/1", "2026-09-28", "40.00"}})
 	equalRows(t, "tally", f.Tally.Rows, [][]string{
 		{"28-09-2026", "Sales", "INV/1", "", "UPI", "40.00", ""},
 		{"28-09-2026", "Sales", "INV/1", "", "Sales", "", "40.00"},
@@ -292,6 +293,26 @@ func TestBuildRefusals(t *testing.T) {
 	if _, err := Build(Input{ShiftID: 1, Currency: "INR", Taxes: gstCafe, Location: kolkata, Staff: staff, Orders: [][]shift.StampedEvent{a.events}}); !errors.Is(err, ErrExport) {
 		t.Errorf("a stream the projection refuses: err = %v", err)
 	}
+}
+
+// beforeBuyer is a table's rows without the buyer's columns, which come
+// last (ADR-640) and have tests of their own (buyer_test.go): what a test
+// from before them holds a file to.
+// Every row must still be as long as its header: a cut row hides nothing.
+func beforeBuyer(t *testing.T, tb Table) [][]string {
+	t.Helper()
+	n := slices.IndexFunc(tb.Header, func(h string) bool { return strings.HasPrefix(h, "Buyer") })
+	if n < 0 {
+		n = len(tb.Header)
+	}
+	out := make([][]string, len(tb.Rows))
+	for i, r := range tb.Rows {
+		if len(r) != len(tb.Header) {
+			t.Fatalf("a row of %d cells under %d headings: %v", len(r), len(tb.Header), r)
+		}
+		out[i] = r[:n]
+	}
+	return out
 }
 
 func equalRows(t *testing.T, name string, got, want [][]string) {
@@ -365,7 +386,7 @@ func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equalRows(t, "register", f.Register.Rows, [][]string{
+	equalRows(t, "register", beforeBuyer(t, f.Register), [][]string{
 		{"INV/26-27/000001", "2026-09-28", "29", "996331", "18%", "479.00", "43.11", "43.11", "0.00", "565.22"},
 		{"CN/26-27/000001", "2026-09-28", "29", "996331", "18%", "-169.50", "-15.25", "-15.25", "0.00", "-200.00"},
 	})

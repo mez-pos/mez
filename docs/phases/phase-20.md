@@ -1610,6 +1610,36 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     sim` rings a bill to a registered buyer and credits part of it, and
     reads the paper and both files. The tax card's words on
     e-invoicing, `deploy.md`, and the audit's line out of `KNOWN.md`.
+    Split in two (2026-11-25): the files, then the simulation and the
+    words.
+    - [x] **36e1 - The files.** The buyer on each document the export
+      reads, the register's two columns and the sales file's two.
+        Done 2026-11-25 (ADR-640): `export.Input.TaxProfile` (the
+        venue's profile by its code, from the shift service) and
+        `document.Buyer` (an invoice's from `prices.buyer`, a credit
+        note's from its own event). The register, where it is kept by
+        invoice, ends "Buyer GSTIN", "Buyer name" (the first only under
+        a profile with a word for a buyer's number: "Buyer VAT No."
+        under VAT, none under no tax, unless a document in the shift
+        carries a number all the same, when it is "Buyer
+        registration"); the US register, kept by authority, gains
+        nothing. The sales file ends "Packing",
+        "Buyer", "Buyer GSTIN". A typed name is text to a spreadsheet,
+        never a formula. The Tally file names no party, tested. The
+        simulation's check of the sales file reads by heading now
+        (`csvRows` in `lib.mjs`); `make sim` is as known.
+    - [ ] **36e2 - The simulation and the words.** `make sim`: a Monday
+      scenario, **last among the sales** (it moves Tuesday's first
+      invoice number in `days.mjs`), that names a registered buyer on a
+      bill through the API, pays it, credits part of it, and reads the
+      bill before payment, the receipt and the credit note in `prints/`
+      and the buyer's columns of the register and the sales file. The
+      back office's tax card says, where the owner keeps the GSTIN,
+      that mez issues no e-invoices and what that means for a business
+      past the limit (ADR-633, 10); `deploy.md` says it. EB-16 in
+      `e2e-audit-2026-11-16.md` reads "no buyer's GSTIN" among other
+      things: mark that part done there, and take it out of `KNOWN.md`
+      if a line there says it.
   - [ ] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
     to strike). A `buyers` table by GSTIN, written as an invoice to a
     registered buyer is issued; the sheet offers those whose GSTIN or

@@ -152,7 +152,15 @@ snapshot keeps the buyer the order named as the document was issued, and
 the projection refuses a snapshot that names any other. A credit note
 names who its invoice named. **The tax and the place of supply are the
 venue's whoever the buyer is**: a buyer registered in another State
-changes nothing in what is charged.
+changes nothing in what is charged. A closed shift's files say who each
+document was to, from its own event (ADR-640): the tax register in two
+columns, last, on every row of the invoice and of a credit note against
+it, where the register is kept by invoice; the day's sales in two, after
+Packing. The registration's column is headed by the tax package's word
+for the venue's profile ("Buyer GSTIN"). Under a profile with no word for
+one it is not there, unless a document in the shift carries a number all
+the same, when it is "Buyer registration": a number an invoice carries is
+never left out of the files. The Tally file names no party.
 
 **A refund on an invoiced bill is a credit note** (ADR-083): its own gapless
 series, naming the invoice, with the refunds that pay it out after it; the

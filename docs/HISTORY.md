@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36d2 - A buyer on a bill: the waiter's bill**, done
+2026-11-25 (ADR-639), which finishes 36d. **Every screen that settles a
+bill can name its buyer.** The pay screen's row is its own component,
+`register/BuyerRow.tsx` (**Add buyer details**, then "Billed to", the
+name, the number and **Change**), drawn too on the waiter's bill (the
+left column, between the dishes and the totals; shut while a payment is
+out; a name past two lines cut there) and on a table's own screen (under
+the totals, once anything is on the order). Each opens the till's "Bill
+to" sheet, unchanged; a table's commands (`floor/use-table-order.ts`)
+have `setBuyer` and `clearBuyer`. The row is called by the words it
+shows, and a saved order's words name no button. Walked on a lab's
+tablet at 1024x768, a coarse pointer, tapped by touch events. **Not
+typed on a tablet's own keyboard** (`KNOWN.md`). Two tests fail now and
+then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36d1 - A buyer on a bill: the sheet and the till**, done
 2026-11-25 (ADR-638), the first of 36d's two parts. **A cashier can name
 a buyer.** "Bill to" (`register/BuyerSheet.tsx`, `buyer-logic.ts`, a

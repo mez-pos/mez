@@ -21142,3 +21142,35 @@ Cost:
 - A table's screen is one row taller in its right column; with food at the pass, the totals and the row, that part scrolls sooner on a 768 screen.
 - The waiter's bill shows fewer lines of what was had before it scrolls: about two fewer with Add buyer details, three or four with a buyer named.
 - Tapped through the browser's touch events in a lab, with a keyboard for the letters. Not typed on a tablet's own keyboard, which rises over the lower part of the screen where the sheet is.
+
+## ADR-640 - The buyer in the accountant's files: two columns last in a register kept by invoice, two after Packing in the day's sales
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 36e1, the first of 36e's two parts: the files. Builds ADR-633, 9, on ADR-634 (each document's event names its buyer), ADR-482 and ADR-632 (a file's new column goes last) and ADR-104 (a closing shift writes its files).
+
+Decided:
+  1. **36e is split in two**: the files here; the simulation's scenario and the words on e-invoicing next. The files are money's record and are tested alone.
+  2. **A document carries its own buyer into the files.** `document.Buyer`: an invoice's from `prices.buyer` of its `invoice.issued`, a credit note's from its own `credit_note.issued`. Never the order's as it stands now. An invoice from before prices were kept names nobody, as on paper.
+  3. **The tax register gains two columns, last, where it is kept by invoice** (it has an invoice-number column: GST, VAT, the composition scheme's and an untaxed venue's): the buyer's registration, then "Buyer name", on every row of an invoice that named one and of a credit note against it, empty on the rest. They are dimensions, the same on every row of a document, so they split no row and move no figure. The export adds them (`buyerColumns`); no profile lists them, since they are the same question under every profile and only the word differs.
+  4. **A register kept by authority and day gains nothing.** US sales tax's has no invoice column: a row is an authority's sales for a day. A buyer there would split an authority's row by who was sold to and answer nothing a return asks.
+  5. **The registration's column is headed by the tax package's word for the venue's profile**: "Buyer " and `tax.BuyerRegistrationLabel`, so "Buyer GSTIN" under GST and the composition scheme and "Buyer VAT No." under VAT. Under a profile with no word for one (no tax, US sales tax) there is no such column: a buyer there is a name. No GST word outside its profile. The export is told the profile by its code (`Input.TaxProfile`, from the venue's row), because the composition scheme and no tax have no profile to ask. **A number an invoice carries is never left out for want of a word**: a ticket keeps the profile it opened under (ADR-374), so one opened under GST may be invoiced to a GSTIN after the venue moved to no tax; in a shift with such a document the column is there, headed "Buyer registration" (`buyerLabel`), and in every other shift of that venue it is not.
+  6. **The day's sales gains "Buyer", then the registration's column, last, after Packing**, on an invoice's row and a credit note's; a move's row has them empty. ADR-633, 9 wrote the second as "Buyer GSTIN": it is that under GST, by 5.
+  7. **What a person typed is text to a spreadsheet**: the name and the number pass through `Text`, as an item's name does, so a name that starts with "=" is never run as a formula.
+  8. **The Tally file is as it was** (ADR-633, 9): its vouchers name no party. A test holds it to that.
+  9. **The simulation reads the sales file by heading.** Monday's check of the packing column went by how a row ended; it finds its column by name now, and holds that only the buyer's columns come after Packing (`csvRows`, shared by the two day scripts).
+
+Seen: the export's tests: a GST day of three invoices and a credit note (to nobody, to a registered buyer over two rates, to a name alone), the register in number order with both columns on each of the buyer's rows and the credit note's, no row split or joined, IGST nothing and the place of supply the venue's; the sales file's two columns after Packing; the Tally file naming nobody; the headings under GST, the composition scheme, VAT, no tax and US sales tax, table-driven; a name that starts with "=" written as text; a move's row with the buyer's cells empty, with the number's column and without; a document's buyer read from its own event where the bill's differs, held apart by hand since the fold keeps them the same; a credit note in a later shift than its invoice; a GSTIN at a venue now under no tax in a "Buyer registration" column, and no such column in a shift with none. Through the shift service on a temp database, a composition venue: the stored files read back as a spreadsheet reads them, a name with a comma in one cell. The tests from before hold each file's columns before the buyer's, every row as long as its header. `make sim`, as known, its Monday check reading the packing by heading. A second reader of the diff found nothing critical or high; from its list came the "Buyer registration" column (this ADR first left that number out and said so under Cost), the test that holds a document's buyer apart from the bill's, the credit note in a later shift, and the row lengths in the older tests' helper. `make check`.
+
+Rejected:
+- **The buyer's columns in each profile's `RegisterColumns`**: five lists to keep in step for one pair of columns, and the composition scheme and an untaxed venue have no profile to hold them.
+- **A registration column at every venue, whatever its profile**: an always-empty column in every untaxed venue's files. The column is there only in a shift that has a number to put in it (5).
+- **Leaving such a number out and saying so**: the first draft of this. A file that silently lacks what its invoice says is the kind of gap an accountant finds a year later.
+- **The buyer's address in the files**: a return asks for the number and the name; the invoice has the address.
+- **A row of its own for a bill to a registered buyer** (a second sheet in the return's `b2b` shape): the month's summaries are Task 40, made from these rows.
+- **"Buyer GSTIN" as the sales file's fixed heading everywhere**, as ADR-633 wrote it: a GST word in a VAT venue's file.
+
+Cost:
+- A file is headed by the venue's profile at the close: a GSTIN on a ticket opened under GST and invoiced after the venue moved to VAT is under "Buyer VAT No.", and after a move to no tax under "Buyer registration" in that shift's files alone, which then have one column more than the venue's other shifts.
+- A US register names no buyer at all, a number or not; the sales file of the same shift does.
+- A sheet that reads the files by place finds two more columns at the end of two of them; one that matched the last column by name ("Packing", "Invoice value") must look one or two to the left.
+- Files stored for shifts closed before this are as they were: they are not rewritten.
+- The Tally file names no buyer; a voucher to a registered party is entered there by hand until Task 48.

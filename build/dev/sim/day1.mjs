@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow } from "./lib.mjs";
+import { state, save, http, Actor, INR, finding, findings, assert, eq, expectStatus, scenario, override, setClock, advance, sleep, rupees, log, ROOT, options, venueNow, csvRows } from "./lib.mjs";
 import { Till, Kitchen, Phone, Ledger, audit, checkZ, item, mods, setPacking, M } from "./pos.mjs";
 import { alone } from "./alone.mjs";
 
@@ -929,13 +929,16 @@ export async function monday() {
     const ex = await arjun.get(`/api/v1/shift/${shiftId}/exports`); expectStatus(ex, 200, null, "EXPORTS", "P1", "the export list");
     for (const f of ex.json.files || []) {
       const file = (await arjun.get(`/api/v1/exports/${f.id}`)).json; fs.writeFileSync(path.join(ROOT, "logs", `day1-${f.kind}.csv`), file.text); note(`export ${f.kind}: ${f.filename} ${f.size} bytes`);
-      // The day's sales say S23's packing in the last column, and no other invoice's (ADR-632).
+      // The day's sales say S23's packing in its column, and no other invoice's (ADR-632). Read by
+      // heading: the buyer's columns come after Packing since ADR-640, and Round off stays before it.
       if (f.kind === "sales") {
-        const rows = file.text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
-        assert(rows[0].endsWith(",Round off,Packing"), "PACKING", "P1", "the sales file's last columns are Round off and Packing");
-        const packed = rows.slice(1).filter((r) => !r.endsWith(","));
+        const rows = csvRows(file.text);
+        const head = rows[0], at = head.indexOf("Packing");
+        assert(at > 0 && head[at - 1] === "Round off", "PACKING", "P1", "the sales file has Round off, then Packing");
+        assert(head.slice(at + 1).every((h) => h.startsWith("Buyer")), "PACKING", "P1", "after Packing the sales file has only the buyer's columns");
+        const packed = rows.slice(1).filter((r) => r[at] !== "");
         note(`sales file rows with packing: ${packed.length}`);
-        assert(packed.length === 1 && packed[0].includes(packedInvoice) && packed[0].endsWith(",20.00"), "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
+        assert(packed.length === 1 && packed[0][head.indexOf("Number")] === packedInvoice && packed[0][at] === "20.00", "PACKING", "P1", "the sales file says 20.00 of packing on S23's invoice alone");
       }
       if (f.kind === "tally") assert(!/acking/.test(file.text), "PACKING", "P1", "the Tally file books packing with its dish, under no ledger of its own");
     }

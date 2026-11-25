@@ -34,8 +34,14 @@ type Input struct {
 	ShiftID  int64
 	Currency string
 	Taxes    order.Taxes // the venue's profile and place of supply
-	Location *time.Location
-	Orders   [][]shift.StampedEvent // the whole streams of the orders touched in the shift
+	// TaxProfile is the venue's tax profile by its code ("gst_in",
+	// "gst_in_composition", "vat_uk"): what a buyer's registration is
+	// called in the files is the tax package's word for it (ADR-640). The
+	// composition scheme and no tax have no Profile to ask, so the code
+	// is given beside it.
+	TaxProfile string
+	Location   *time.Location
+	Orders     [][]shift.StampedEvent // the whole streams of the orders touched in the shift
 	// Staff is everyone who has worked at the venue, by ID, so the day's
 	// sales names who opened each bill (EC-14, ADR-551).
 	Staff map[int64]string
@@ -79,6 +85,10 @@ type document struct {
 	Detail  tax.TaxResult // per line; a credit note's amounts are negative
 	State   order.State   // the bill as it stood when the document was issued
 	Paid    []entry       // what the guest paid by, or was refunded to
+	// Buyer is who the document is to (ADR-633): an invoice's from its own
+	// price snapshot, a credit note's from its own event, which names who
+	// its invoice named. Nil for a document to nobody.
+	Buyer *order.Buyer
 	// RoundOff is what cash rounding added to or took off an invoice's
 	// total (ADR-377): its total and round-off make what was paid. Zero
 	// for a credit note, whose refunds are its total exactly.
@@ -111,7 +121,8 @@ func Build(in Input) (Files, error) {
 	}
 	var f Files
 	byNumber := inNumberOrder(docs)
-	if f.Register, err = register(in, byNumber); err != nil {
+	label := buyerLabel(in.TaxProfile, docs)
+	if f.Register, err = register(in, byNumber, label); err != nil {
 		return Files{}, err
 	}
 	if f.Tally, err = tally(in, byNumber); err != nil {
@@ -121,8 +132,28 @@ func Build(in Input) (Files, error) {
 	if err != nil {
 		return Files{}, err
 	}
-	f.Sales = sales(docs, mv, names(in.Staff))
+	f.Sales = sales(docs, mv, names(in.Staff), label)
 	return f, nil
+}
+
+// buyerLabel is what a buyer's registration is called in this shift's
+// files, after "Buyer": the tax package's word for the venue's profile
+// ("GSTIN", "VAT No."). Where the profile has no word for one it is "",
+// and the files have no column for it, unless a document here names a
+// number all the same (a ticket opened under GST and invoiced after the
+// venue moved to no tax keeps the profile it opened under, ADR-374): then
+// the column is there under the plain word "registration", so a number an
+// invoice carries is never left out of the files.
+func buyerLabel(profile string, docs []document) string {
+	if label := tax.BuyerRegistrationLabel(profile); label != "" {
+		return label
+	}
+	for _, d := range docs {
+		if d.Buyer != nil && d.Buyer.Registration != "" {
+			return "registration"
+		}
+	}
+	return ""
 }
 
 // documents folds each order's stream and keeps the invoices and credit
@@ -179,6 +210,9 @@ func invoiceDoc(in Input, e order.Event, p order.InvoiceIssued, st order.State) 
 	}
 	d.Paid = byMethod(paid, in.Currency, 1)
 	d.RoundOff = roundOff(in.Currency, p, st)
+	if p.Prices != nil {
+		d.Buyer = p.Prices.Buyer.Clone()
+	}
 	return d, nil
 }
 
@@ -193,7 +227,7 @@ func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amou
 // creditDoc is a credit note with its lines negative, their HSN and rate
 // from the bill, and the refunds that went with it.
 func creditDoc(in Input, e order.Event, p order.CreditNoteIssued, before order.State, after []shift.StampedEvent) document {
-	d := document{Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo, State: before}
+	d := document{Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo, State: before, Buyer: p.Buyer.Clone()}
 	d.Detail = tax.TaxResult{Taxable: neg(p.Taxable), Tax: neg(p.Tax), Total: neg(p.Total)}
 	for _, cl := range p.Lines {
 		lt := tax.LineTax{LineID: cl.LineID, Taxable: neg(cl.Taxable), Tax: neg(cl.Tax), Total: neg(cl.Amount)}
