@@ -85,6 +85,22 @@ func samplePayloads() []Payload {
 		OrderReopened{Reason: "tip entered wrong", AuthorisedBy: 3},
 		DiscountApplied{Scope: ScopeOrder, Kind: DiscountAmount, Amount: &fiftyOff, Reason: "loyalty"},
 		DiscountRemoved{Seq: 7, Reason: "entered_in_error", AuthorisedBy: 3},
+		BuyerSet{Name: "Acme Foods Pvt Ltd", Registration: "27AAACB1234C1ZF", Address: []string{"14 MG Road", "Pune 411001"}},
+		BuyerSet{Name: "Priya Nair"},
+		BuyerCleared{},
+		// The documents that keep the buyer they were issued to (ADR-633).
+		InvoiceIssued{InvoiceNo: "NF/2026-27/000126", Series: "NF", TaxSnapshot: json.RawMessage(`{}`), Prices: &InvoicePrices{
+			Seller: InvoiceSeller{Name: "Filter Coffee House", LegalName: "FCH LLP", TaxProfile: "gst_in"},
+			Lines:  []InvoiceLine{{LineID: 2, Name: "Filter coffee", Qty: 1, UnitPrice: inr(4000), Gross: inr(4000), Discount: inr(0), OrderDiscount: inr(0), Tax: inr(0), Due: inr(4000)}},
+			Gross:  inr(4000), LineDiscounts: inr(0), OrderDiscounts: inr(0), Subtotal: inr(4000), Taxable: inr(4000), Tax: inr(0), Total: inr(4000),
+			Buyer: &Buyer{Name: "Acme Foods Pvt Ltd", Registration: "27AAACB1234C1ZF", Address: []string{"14 MG Road", "Pune 411001"}},
+		}},
+		CreditNoteIssued{
+			CreditNo: "CN/26-27/000002", Series: "CN", AgainstInvoiceNo: "NF/2026-27/000126", Reason: "cold", AuthorisedBy: 2,
+			Lines:   []CreditLine{{LineID: 2, Name: "Filter coffee", Qty: 1, Taxable: inr(4000), Tax: inr(0), Amount: inr(4000)}},
+			Taxable: inr(4000), Tax: inr(0), Total: inr(4000),
+			Buyer: &Buyer{Name: "Priya Nair"},
+		},
 	}
 }
 
@@ -127,8 +143,9 @@ func TestSamplesCoverEveryType(t *testing.T) {
 	// removed (ADR-373), 28 since a bill prints before payment (ADR-434), 29
 	// since a receipt prints when asked (Phase 19 Task 9b), 30 since a dish is
 	// done ahead of its ticket (ADR-449), 31 since a ticket is served (ADR-452),
-	// 32 since a ticket is printed again (ADR-467).
-	if got, want := len(Types()), 32; got != want {
+	// 32 since a ticket is printed again (ADR-467), 34 since a bill names its
+	// buyer and may take them off again (ADR-633).
+	if got, want := len(Types()), 34; got != want {
 		t.Errorf("Types() has %d types, docs/02-domain.md lists %d", got, want)
 	}
 }

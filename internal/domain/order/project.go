@@ -168,6 +168,10 @@ func (p *projector) apply(e Event) error {
 		return p.recall(pl)
 	case TicketServed:
 		return p.serve(e, pl)
+	case BuyerSet:
+		return p.setBuyer(pl)
+	case BuyerCleared:
+		return p.clearBuyer()
 	case TicketReprinted:
 		// Paper only: the ticket is there, at its station, and nothing about
 		// it changes. Who asked is the event's actor.
@@ -573,13 +577,15 @@ func needReason(reason string, authorisedBy int64) error {
 	return nil
 }
 
-// changesBill reports the events that change what the guest owes for what.
-// None may follow an invoice until a reopen: the invoice already says what
-// was sold, and a sale must never close bigger or smaller than its invoice.
-// Payments, refunds, notes and the kitchen's events do not change the bill.
+// changesBill reports the events that change what the guest owes for what,
+// or who the bill is to. None may follow an invoice, a reopen or not: the
+// invoice already says what was sold and to whom (ADR-633), and a sale must
+// never close bigger or smaller than its invoice. Payments, refunds, notes
+// and the kitchen's events do not change the bill.
 func changesBill(t Type) bool {
 	switch t {
-	case TypeLineAdded, TypeLineQtyChanged, TypeLineModified, TypeLineVoided, TypeLineComped, TypeDiscountApplied, TypeDiscountRemoved:
+	case TypeLineAdded, TypeLineQtyChanged, TypeLineModified, TypeLineVoided, TypeLineComped, TypeDiscountApplied, TypeDiscountRemoved,
+		TypeBuyerSet, TypeBuyerCleared:
 		return true
 	}
 	return false

@@ -197,6 +197,11 @@ function describe(event: OrderEvent, ctx: Context): Described {
     case "receipt.printed":
       // The original receipt, printed on asking when the venue does not print with the payment (ADR-438).
       return { title: "Receipt printed", detail: event.payload.invoice_no };
+    case "buyer.set":
+      // Who the bill is to (ADR-633): the name, with a registered buyer's number under it.
+      return { title: `Bill to ${event.payload.name}`, detail: event.payload.registration ?? null };
+    case "buyer.cleared":
+      return { title: "Buyer taken off the bill" };
   }
 }
 

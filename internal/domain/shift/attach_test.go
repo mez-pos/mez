@@ -34,14 +34,17 @@ func TestWhichEventsNeedAShift(t *testing.T) {
 		order.TypeTablesJoined:      true,
 		order.TypeTablesParted:      true,
 		order.TypeBillPrinted:       true,
-		order.TypeInvoiceReprinted:  false,
-		order.TypeReceiptPrinted:    false,
-		order.TypeTicketBumped:      false,
-		order.TypeTicketRecalled:    false,
-		order.TypeTicketStarted:     false,
-		order.TypeTicketLineDone:    false,
-		order.TypeTicketServed:      false,
-		order.TypeTicketReprinted:   false,
+		// Who the bill is to (ADR-633): part of taking a bill, as a note is.
+		order.TypeBuyerSet:         true,
+		order.TypeBuyerCleared:     true,
+		order.TypeInvoiceReprinted: false,
+		order.TypeReceiptPrinted:   false,
+		order.TypeTicketBumped:     false,
+		order.TypeTicketRecalled:   false,
+		order.TypeTicketStarted:    false,
+		order.TypeTicketLineDone:   false,
+		order.TypeTicketServed:     false,
+		order.TypeTicketReprinted:  false,
 	}
 	for _, typ := range order.Types() {
 		expected, ok := want[typ]

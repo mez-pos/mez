@@ -1448,20 +1448,50 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       whoever the buyer is (IGST Act s.12 (4)); two columns last in the
       tax register and in the sales file; no e-invoices, said on the
       tax card; eight questions for the accountant. Nothing built.
-  - [ ] **36b - The domain and the server.** ADR-633, 2 to 5. The tax
-    package says by profile code what a buyer's registration is called
-    and whether one agrees (the GSTIN's check, never the venue's own
-    number; "VAT No." unchecked; none under US sales tax and no tax).
-    `buyer.set` and `buyer.cleared`, `State.Buyer`, refused on hold,
-    after a close and once invoiced, a reopen included; projection 16
-    and ADR-552's marker. `prices.buyer` on `invoice.issued` and
-    `bill.printed`, `buyer` on `credit_note.issued` from its invoice's
-    snapshot. The service's commands and the API's two routes, the
-    order's response and the generated types. `02-domain.md`'s event
-    table and snapshot rule. Tests with it: the projection table, the
-    checks, a credit note naming its invoice's buyer after the order's
-    was never changed. If it is more than a session, the domain first
-    and the server second.
+  - [ ] **36b - The domain and the server.** ADR-633, 2 to 5. Split in
+    two (2026-11-25), the domain first and the server second, as this
+    list allowed.
+    - [x] **36b1 - The domain.** The tax package's word on a buyer's
+      registration by profile code; `buyer.set` and `buyer.cleared`,
+      `State.Buyer`, the fold's refusals; the buyer on the three
+      documents' payloads, each held to the order's; projection 16;
+      `02-domain.md`.
+        Done 2026-11-25 (ADR-634): `tax.CheckBuyerRegistration` (a
+        GSTIN's check digit and State, never the venue's own; a VAT
+        number 4 to 15 capital letters and digits; none under US
+        sales tax and no tax) and its label; `order.Buyer`,
+        `CleanBuyer`, `CheckBuyer`; the two events, refused on hold,
+        after a close and once invoiced, a reopen included, and a
+        clear where nobody is named; `prices.buyer` on
+        `invoice.issued` and `bill.printed` refused where it is not
+        the order's (an invoice with no snapshot too, on an order
+        with a buyer), `Invoice.Buyer` kept from it, `buyer` on
+        `credit_note.issued` refused where it is not its invoice's.
+        An order from before it carried its taxes (ADR-374) has its
+        buyer's words held by the fold and the number left to the
+        server. The order's timeline has words for both events.
+        **Nothing writes either event yet**, so no marker: 36b2
+        brings it.
+    - [ ] **36b2 - The server.** The service's `SetBuyer` and
+      `ClearBuyer` (clean with `order.CleanBuyer`, then
+      `order.CheckBuyer` against the seller as the order is taxed,
+      `sellerAsTaxed`, so an order from before ADR-374 is held to the
+      venue's profile); `pricesOf` carries `State.Buyer` onto the
+      invoice and the printed bill; the credit note carries its
+      invoice's (`State.Invoices`' last `Buyer`). **The marker
+      migration** (`make migrate-new`, `SELECT 1;`, as 00076) and
+      `decided[16]` moved to it in `internal/db/newer_test.go`. The
+      API: `PUT` and `DELETE /api/v1/orders/{id}/buyer` under
+      `order.edit`, idempotent as the rest; the refusals' codes
+      (`order.ErrInvalidBuyer`, `order.ErrNoBuyer`, the tax package's
+      `ErrBuyerRegistration`, `ErrNoBuyerRegistration`,
+      `ErrBuyerIsSeller`, each naming its field); `buyer` on the
+      order's response, the invoice's and the credit note's; the label
+      a screen shows for the registration (`tax.BuyerRegistrationLabel`
+      by the order's profile) where the till reads the venue. Tests:
+      the service against a temp database (set, replace, clear, the
+      refusals, an invoice and a credit note that carry it, a replay
+      of one key), `httptest` for the routes and each error shape.
   - [ ] **36c - The paper and the previews.** ADR-633, 6: "Billed to",
     the name, the GSTIN on a line of its own, the address, under the
     number and the place of supply on the receipt, the bill and the

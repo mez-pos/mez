@@ -146,6 +146,15 @@ var (
 	// is sold on a new ticket, and money back is a credit note.
 	ErrOrderInvoiced = errors.New("the bill is invoiced: start a new ticket for more, or a credit note for money back")
 
+	// ErrInvalidBuyer means a bill's buyer cannot be printed as given: no
+	// name, a name or an address the paper cannot carry, a registration
+	// that is not letters and digits (ADR-633). Whether a registration
+	// agrees is the tax package's to say, in its own errors.
+	ErrInvalidBuyer = errors.New("the buyer cannot be put on a bill as given")
+
+	// ErrNoBuyer means buyer.cleared arrived for a bill that names nobody.
+	ErrNoBuyer = errors.New("the bill names no buyer")
+
 	// ErrInvoiceNotFound means an event named an invoice number this order
 	// was never issued.
 	ErrInvoiceNotFound = errors.New("no such invoice on this order")

@@ -187,6 +187,28 @@ describe("timelineEntries: hold and resume", () => {
   });
 });
 
+describe("timelineEntries: who the bill is to (ADR-633)", () => {
+  it("names a registered buyer with their number, a guest by name alone, and says when one is taken off", () => {
+    const [, company, guest, cleared] = timelineEntries(
+      [
+        events[0]!,
+        {
+          ...base,
+          seq: 2,
+          type: "buyer.set",
+          payload: { name: "Acme Foods Pvt Ltd", registration: "27AAACB1234C1ZF", address: ["14 MG Road", "Pune 411001"] },
+        },
+        { ...base, seq: 3, type: "buyer.set", payload: { name: "Priya Nair" } },
+        { ...base, seq: 4, type: "buyer.cleared", payload: {} },
+      ],
+      (id) => names[id],
+    );
+    expect(company).toMatchObject({ title: "Bill to Acme Foods Pvt Ltd", detail: "27AAACB1234C1ZF", amount: null });
+    expect(guest).toMatchObject({ title: "Bill to Priya Nair", detail: null });
+    expect(cleared).toMatchObject({ title: "Buyer taken off the bill", detail: null });
+  });
+});
+
 describe("timelineEntries: the bill before payment", () => {
   it("says a bill was printed, that it is not a tax invoice, and for how much (ADR-434)", () => {
     // Only the total is read; the rest of the bill's prices are the invoice's shape.

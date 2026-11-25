@@ -327,6 +327,10 @@ var decided = map[int]int64{
 	// until its dish does, and the migration that gives the dish its column, 00080, is what an older mez is
 	// refused by.
 	15: 80,
+	// ADR-633's buyer: an older mez does not know buyer.set or buyer.cleared and cannot open an order that has
+	// one. Nothing writes either yet (Phase 20 Task 36b1 is the fold alone): the server that first does, 36b2,
+	// brings the marker migration and moves this to it. Until then no order an older mez meets has one.
+	16: 80,
 }
 
 // TestAChangeAnOlderMezMisreadsIsMarked: a change to how an order is read

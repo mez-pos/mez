@@ -95,11 +95,13 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `ticket.sent` | station, line_ids[] |
 | `payment.tendered` | method, amount, tip, reference, tendered_by, authorised_by: who let through a tip over the venue's ceiling (ADR-261); received: the cash handed over, whole, cash only and at least amount and tip, the change being what it leaves, never stored (ADR-624); none on a card or UPI payment or one from before, which prints as it always did |
 | `payment.voided` | payment_id, reason, authorised_by |
-| `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue), no_receipt: the venue prints a receipt only when asked, so none printed with the payment (Phase 19 Task 9b) |
-| `bill.printed` | prices (the seller, each active line, the totals: an invoice's snapshot), tax_snapshot: the bill handed to the guest before payment, "BILL - NOT A TAX INVOICE", with no number (ADR-434, ADR-078); not once invoiced, on hold or after close |
+| `invoice.issued` | invoice_no, series, tax_snapshot, prices (seller, lines, totals at issue, and buyer: who it is to, the order's as it was issued, ADR-633), no_receipt: the venue prints a receipt only when asked, so none printed with the payment (Phase 19 Task 9b) |
+| `bill.printed` | prices (the seller, each active line, the totals, the buyer: an invoice's snapshot), tax_snapshot: the bill handed to the guest before payment, "BILL - NOT A TAX INVOICE", with no number (ADR-434, ADR-078); not once invoiced, on hold or after close |
 | `invoice.reprinted` | invoice_no, reason, authorised_by: a copy, never a new number; allowed after a close |
 | `receipt.printed` | invoice_no: the original receipt of an invoice issued with no_receipt, printed when the cashier asks on the paid panel (Phase 19 Task 9b); once, and only on such an invoice (a second is a reprint); no drawer kick; allowed after a close and with no shift open |
-| `credit_note.issued` | credit_no, series, against_invoice_no, reason, authorised_by, lines (units or a share, with tax by component), totals: money back on an invoiced bill, never a second invoice; allowed after a close |
+| `credit_note.issued` | credit_no, series, against_invoice_no, reason, authorised_by, lines (units or a share, with tax by component), totals, buyer: who its invoice was issued to, and no other (ADR-633): money back on an invoiced bill, never a second invoice; allowed after a close |
+| `buyer.set` | name, registration, address[]: who the bill is to, or a new buyer in place of the one named, whole (ADR-633); the name always, the registration one the order's tax profile takes (a GSTIN held to its check digit, never the venue's own), the address up to three lines; moves no money and no tax; not on hold, after a close or once invoiced, a reopen included |
+| `buyer.cleared` | none: the buyer taken off the bill again; only where one is named, and where `buyer.set` is allowed |
 | `refund.issued` | amount, against_payment_id, reason |
 | `order.closed` | closed_by |
 | `order.reopened` | reason, authorised_by |
@@ -142,6 +144,16 @@ registration and place of supply, and its FSSAI food licence number
 (ADR-456). The address and the licence are not tax's: they are carried
 under any profile.
 
+**A bill may name its buyer** (ADR-633): a name, a tax registration where
+the order's profile has one for a buyer, an address. The tax package says,
+by the profile's code, what the registration is called and whether one
+agrees (`tax.CheckBuyerRegistration`); the order only carries it. The
+snapshot keeps the buyer the order named as the document was issued, and
+the projection refuses a snapshot that names any other. A credit note
+names who its invoice named. **The tax and the place of supply are the
+venue's whoever the buyer is**: a buyer registered in another State
+changes nothing in what is charged.
+
 **A refund on an invoiced bill is a credit note** (ADR-083): its own gapless
 series, naming the invoice, with the refunds that pay it out after it; the
 balance is `Total - Credited - NetPaid`. A reopen corrects payments only: it
@@ -150,8 +162,10 @@ never allows a second invoice.
 **An invoiced bill is frozen.** The payment that brings the balance to zero
 issues the invoice in its own transaction. From then until a reopen, no event
 may change what was sold (`line.*`, `discount.applied`): the projection
-refuses it with `ErrOrderInvoiced`. Notes, kitchen events, refunds, the close
-and `invoice.reprinted` still may.
+refuses it with `ErrOrderInvoiced`. Nor may one change who it was sold to
+(`buyer.set`, `buyer.cleared`), a reopen or not: a buyer asked for after
+the invoice is a credit note and a new bill (ADR-633). Notes, kitchen
+events, refunds, the close and `invoice.reprinted` still may.
 
 ## Invoice series
 

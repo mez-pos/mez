@@ -39,7 +39,13 @@ import (
 // Every line before has none and folds to the same money; the bump is for
 // the new fields, and for an older build on the same database, which would
 // price a packed line without its packing and store that.
-const ProjectionVersion = 15
+//
+// 16: State.Buyer and Invoice.Buyer: who the bill is to, named by buyer.set
+// and taken off by buyer.cleared until the invoice keeps it (Phase 20 Task
+// 36b1, ADR-633). Every order before names nobody and folds as it did; the
+// bump is for the new fields. An older build does not know the two events
+// at all: it stops at one (ErrUnknownEventType) and never folds past it.
+const ProjectionVersion = 16
 
 // Resume carries a projection on from a State that Project or Resume
 // returned, folding in the events after it. It is the same fold with the same
@@ -108,6 +114,10 @@ func (s State) clone() State {
 	c.Tenders = slices.Clone(s.Tenders)
 	c.Refunds = slices.Clone(s.Refunds)
 	c.Invoices = slices.Clone(s.Invoices)
+	for i := range c.Invoices {
+		c.Invoices[i].Buyer = s.Invoices[i].Buyer.clone()
+	}
+	c.Buyer = s.Buyer.clone()
 	c.Credits = slices.Clone(s.Credits)
 	for i := range c.Credits {
 		c.Credits[i].Lines = cloneCreditLines(s.Credits[i].Lines)

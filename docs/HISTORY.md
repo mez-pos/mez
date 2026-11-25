@@ -8,6 +8,25 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36a - The ADR for a buyer's name and GSTIN on a bill**,
+done 2026-11-25 (ADR-633). Nothing built. A bill may name its buyer: a
+name, a GSTIN held to its check digit with no way past, an address that
+may be left empty (CGST Rule 46 (d) and (f); Rule 36 (2)'s proviso keeps
+the buyer's credit without one). Set by `buyer.set`, taken off by
+`buyer.cleared`, refused once invoiced, a reopen included: a buyer asked
+for after the invoice is a full credit note and a new bill. Kept on the
+invoice, the bill printed before payment and the credit note (from its
+invoice's snapshot). **The tax and the place of supply are the venue's
+whoever the buyer is** (IGST Act s.12 (4)): no IGST for a GSTIN of
+another State. Two columns last in the tax register and in the sales
+file. **mez issues no e-invoices**: a business past 5 crore rupees of
+turnover must not put a buyer's GSTIN on a mez bill, said in words on
+the tax card, with no switch. Read at source on the CBIC's pages: Rules
+36, 46, 48, 49, 53, sections 17, 31, 34; **not at source**: IGST Act
+s.12 (4) (the page did not answer) and the e-invoicing limit. Task 36 is
+split in six in the phase file. Two tests fail now and then, neither
+this task's (`KNOWN.md`).
+
 **Phase 20 Task 35b - Packing, as a takeaway price**, done 2026-11-25
 in five parts (ADR-627 to ADR-632), with 35a's ADRs before it (ADR-625,
 ADR-626). A dish may carry a packing, for one, set in its form in the

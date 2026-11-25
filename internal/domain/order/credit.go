@@ -54,6 +54,10 @@ type CreditNoteIssued struct {
 	// Nil on one issued before: its bill keeps the rule it was credited
 	// under, so a stored stream projects as it always did.
 	BillRounding *money.Amount `json:"bill_rounding,omitempty"`
+	// Buyer is who the credit note is to: who its invoice was issued to
+	// (ADR-633, 5; CGST Rule 53 (1A)(e)), from the invoice and never from
+	// the order as it is. Nil where the invoice named nobody.
+	Buyer *Buyer `json:"buyer,omitempty"`
 }
 
 // CreditLine is what a credit note takes off one line. Qty is how many of
@@ -129,8 +133,12 @@ func (p *projector) credit(e Event, pl CreditNoteIssued) error {
 	if !p.invoiced || len(p.s.Invoices) == 0 {
 		return ErrNotInvoiced
 	}
-	if current := p.s.Invoices[len(p.s.Invoices)-1].InvoiceNo; pl.AgainstInvoiceNo != current {
-		return fmt.Errorf("%w: %q is not this bill's invoice %q", ErrInvoiceNotFound, pl.AgainstInvoiceNo, current)
+	against := p.s.Invoices[len(p.s.Invoices)-1]
+	if pl.AgainstInvoiceNo != against.InvoiceNo {
+		return fmt.Errorf("%w: %q is not this bill's invoice %q", ErrInvoiceNotFound, pl.AgainstInvoiceNo, against.InvoiceNo)
+	}
+	if !sameBuyer(pl.Buyer, against.Buyer) {
+		return invalid("the credit note's buyer is not its invoice's")
 	}
 	if len(pl.Lines) == 0 {
 		return invalid("a credit note credits nothing")

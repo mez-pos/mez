@@ -109,6 +109,8 @@ var eventTypes = []struct {
 	{order.TypeBillPrinted, order.BillPrinted{}, "BillPrinted"},
 	{order.TypeReceiptPrinted, order.ReceiptPrinted{}, "ReceiptPrinted"},
 	{order.TypeCreditNoteIssued, order.CreditNoteIssued{}, "CreditNoteIssued"},
+	{order.TypeBuyerSet, order.BuyerSet{}, "BuyerSet"},
+	{order.TypeBuyerCleared, order.BuyerCleared{}, "BuyerCleared"},
 	{order.TypeOrderTableChanged, order.OrderTableChanged{}, "OrderTableChanged"},
 	{order.TypeTablesJoined, order.TablesJoined{}, "TablesJoined"},
 	{order.TypeTablesParted, order.TablesParted{}, "TablesParted"},

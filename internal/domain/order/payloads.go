@@ -394,6 +394,10 @@ type InvoicePrices struct {
 	// bill was settled in cash (ADR-377); zero otherwise. Total plus
 	// Rounding is what was paid.
 	Rounding money.Amount `json:"rounding,omitempty"`
+	// Buyer is who the document is to, as the order named them when it was
+	// issued (ADR-633): nil where it named nobody, and on every document
+	// from before. The projection refuses one that is not the order's.
+	Buyer *Buyer `json:"buyer,omitempty"`
 }
 
 // RoundedTotal is the total as the bill was settled: the invoice's total
@@ -515,3 +519,5 @@ func (InvoiceReprinted) EventType() Type { return TypeInvoiceReprinted }
 func (BillPrinted) EventType() Type      { return TypeBillPrinted }
 func (ReceiptPrinted) EventType() Type   { return TypeReceiptPrinted }
 func (CreditNoteIssued) EventType() Type { return TypeCreditNoteIssued }
+func (BuyerSet) EventType() Type         { return TypeBuyerSet }
+func (BuyerCleared) EventType() Type     { return TypeBuyerCleared }

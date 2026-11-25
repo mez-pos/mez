@@ -115,9 +115,20 @@ func (p *projector) invoice(e Event, pl InvoiceIssued) error {
 	if pl.Prices != nil && pl.Prices.Total != p.s.Totals.Total {
 		return invalid("the invoice's prices total %d, the bill is %d", pl.Prices.Total.Minor, p.s.Totals.Total.Minor)
 	}
+	// And of this buyer (ADR-633): an invoice that names one buyer on an
+	// order that names another, or none, is not this order's invoice. One
+	// with no snapshot names nobody, so on an order that names a buyer it
+	// is refused too: it would drop them, and its credit notes after it.
+	var buyer *Buyer
+	if pl.Prices != nil {
+		buyer = pl.Prices.Buyer.clone()
+	}
+	if !sameBuyer(buyer, p.s.Buyer) {
+		return invalid("the invoice's buyer is not the order's")
+	}
 	p.invoiced = true
 	p.s.Invoiced = true
-	p.s.Invoices = append(p.s.Invoices, Invoice{Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt})
+	p.s.Invoices = append(p.s.Invoices, Invoice{Seq: e.Seq, InvoiceNo: pl.InvoiceNo, Series: pl.Series, ReceiptPrinted: !pl.NoReceipt, Buyer: buyer})
 	return nil
 }
 
@@ -293,6 +304,10 @@ func (p *projector) printBill(pl BillPrinted) error {
 	}
 	if pl.Prices.Total != p.s.Totals.Total {
 		return invalid("the bill's prices total %d, the order is %d", pl.Prices.Total.Minor, p.s.Totals.Total.Minor)
+	}
+	// And its buyer the order's (ADR-633), as an invoice's must be.
+	if !sameBuyer(pl.Prices.Buyer, p.s.Buyer) {
+		return invalid("the bill's buyer is not the order's")
 	}
 	p.s.BillsPrinted++
 	return nil

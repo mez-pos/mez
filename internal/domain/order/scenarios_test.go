@@ -61,6 +61,32 @@ var scenarios = []struct {
 	check    func(t *testing.T, s State)
 }{
 	{
+		// "A GST bill, please": the guest's company goes on the bill before
+		// it is paid, typed wrong the first time and put right (ADR-633).
+		name: "a bill to the guest's company",
+		payloads: []Payload{
+			opened(),                     // 1
+			coffee(2),                    // 2: 2 x 220.00
+			BuyerSet{Name: "Acme Foods"}, // 3: the cashier's first go
+			BuyerCleared{},               // 4: the guest pays for themselves after all
+			BuyerSet{Name: "Acme Foods Pvt Ltd", Registration: "27AAACB1234C1ZF", Address: []string{"14 MG Road", "Pune 411001"}}, // 5: no
+			pay(PaymentUPI, 44000), // 6
+			InvoiceIssued{InvoiceNo: "NF/2026-27/000009", Series: "NF", TaxSnapshot: []byte(`{}`), Prices: &InvoicePrices{
+				Total: inr(44000),
+				Buyer: &Buyer{Name: "Acme Foods Pvt Ltd", Registration: "27AAACB1234C1ZF", Address: []string{"14 MG Road", "Pune 411001"}},
+			}},
+			closed,
+		},
+		want:   figures{gross: 44000, total: 44000, paid: 44000},
+		status: StatusClosed,
+		check: func(t *testing.T, s State) {
+			if s.Buyer == nil || s.Buyer.Registration != "27AAACB1234C1ZF" || len(s.Invoices) != 1 || s.Invoices[0].Buyer == nil ||
+				s.Invoices[0].Buyer.Name != "Acme Foods Pvt Ltd" {
+				t.Errorf("the bill's buyer %+v, its invoice's %+v", s.Buyer, s.Invoices)
+			}
+		},
+	},
+	{
 		name: "counter coffee paid in exact cash",
 		payloads: []Payload{
 			opened(),                // 1

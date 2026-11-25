@@ -524,6 +524,8 @@ export type OrderEventType =
   | 'bill.printed'
   | 'receipt.printed'
   | 'credit_note.issued'
+  | 'buyer.set'
+  | 'buyer.cleared'
   | 'order.table_changed'
   | 'order.tables_joined'
   | 'order.tables_parted'
@@ -754,6 +756,7 @@ export interface InvoicePrices {
   tax: Money;
   total: Money;
   rounding?: Money;
+  buyer?: Buyer;
 }
 
 export interface InvoiceSeller {
@@ -781,6 +784,12 @@ export interface InvoiceLine {
   order_discount: Money;
   tax: Money;
   due: Money;
+}
+
+export interface Buyer {
+  name: string;
+  registration?: string;
+  address?: string[];
 }
 
 export interface RefundIssued {
@@ -833,6 +842,7 @@ export interface CreditNoteIssued {
   components?: ComponentTotal[];
   seller?: InvoiceSeller;
   bill_rounding?: Money;
+  buyer?: Buyer;
 }
 
 export interface CreditLine {
@@ -856,6 +866,15 @@ export interface ComponentTotal {
   rate: number;
   taxable: Money;
   amount: Money;
+}
+
+export interface BuyerSet {
+  name: string;
+  registration?: string;
+  address?: string[];
+}
+
+export interface BuyerCleared {
 }
 
 export interface OrderTableChanged {
@@ -939,6 +958,8 @@ export type OrderEvent =
   | OrderEventOf<'bill.printed', BillPrinted>
   | OrderEventOf<'receipt.printed', ReceiptPrinted>
   | OrderEventOf<'credit_note.issued', CreditNoteIssued>
+  | OrderEventOf<'buyer.set', BuyerSet>
+  | OrderEventOf<'buyer.cleared', BuyerCleared>
   | OrderEventOf<'order.table_changed', OrderTableChanged>
   | OrderEventOf<'order.tables_joined', TablesJoined>
   | OrderEventOf<'order.tables_parted', TablesParted>

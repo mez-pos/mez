@@ -107,6 +107,11 @@ type State struct {
 	Invoices     []Invoice // every invoice issued; a bill has one (ADR-083)
 	Credits      []Credit  // credit notes against the invoice, in order
 
+	// Buyer is who the bill is to (ADR-633): nil while nobody is named.
+	// Set and cleared by its own events until the invoice, which keeps it;
+	// from then on it is the invoice's, and does not change.
+	Buyer *Buyer
+
 	// RoundingStands is true once a credit note that says the bill's cash
 	// rounding (CreditNoteIssued.BillRounding) stands on the bill, and
 	// RoundingAtCredit is that rounding (ADR-544). From then on it is the
@@ -292,6 +297,10 @@ type Invoice struct {
 	// the payment, unless the invoice was issued with NoReceipt, or on the
 	// cashier's ask after it (receipt.printed, Phase 19 Task 9b).
 	ReceiptPrinted bool
+	// Buyer is who the invoice was issued to, from its price snapshot
+	// (ADR-633): nil for an invoice to nobody named, and for one with no
+	// snapshot. A credit note against the invoice must name the same.
+	Buyer *Buyer
 }
 
 // Totals are the money of the order, all in its currency.
