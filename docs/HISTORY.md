@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36f1 - The till remembers a buyer: the table and the
+server**, done 2026-11-25 (ADR-642), the first of 36f's two parts, built
+on the owner's word. Migration 00082, `buyers`: one row to a
+registration at a venue, the name and address as last invoiced, and
+when. Written by `issueInvoice` (`service/order/commands.go`) in the
+invoice's own transaction, for a buyer with a number, and by nothing
+else: not a sheet only filled in, not a credit note. `GET
+/api/v1/buyers?q=` under `order.edit` (`api/buyers.go`,
+`service/order/buyers.go`): those whose number or name starts with what
+was typed, the most lately invoiced first, five at most, nobody for
+fewer than two characters. `POST /api/v1/buyers/forget` under
+`settings.edit`: the row goes, the invoices stand. `make sim`'s
+database check holds each row to its last invoice (`DB-BUYERS`). **No
+screen offers a remembered buyer or forgets one yet.** An older mez
+refuses this database (a migration). Two tests fail now and then,
+neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36e2 - A buyer on a bill: the simulation and the
 words**, done 2026-11-25 (ADR-641), which finishes 36e. `make sim` holds
 a bill to a registered buyer end to end: Monday's S24 (`day1.mjs`, last

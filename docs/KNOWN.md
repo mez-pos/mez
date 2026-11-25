@@ -32,9 +32,9 @@
   rupees, that was read from secondary sources in November 2026 and
   will date. **The till remembers a registered buyer since 36f1** (ADR-642,
   the owner's word, 2026-11-25): the table, the write with the invoice
-  and the two routes, tested and in `make sim`. **No screen offers a
-  remembered buyer or forgets one yet** (36f2); until then the routes
-  are reached only by hand. A cashier who may ring a bill can find any
+  and the two routes, tested and in `make sim`. Since 36f2 (ADR-643) "Bill to" offers them as
+  a name or a number is typed, and whoever keeps the venue's settings
+  forgets one from the list. A cashier who may ring a bill can find any
   buyer whose name or number they can guess the start of. A forgotten
   buyer is offered again after the next invoice to that number. A shift's files are headed by
   the venue's profile as it is at the close: a GSTIN on a ticket opened
@@ -451,9 +451,8 @@
     the import's preview does not show a row's packing; Change prices
     does not change one; the demo menu has none, ADR-632, 8; the
     close-of-day summary sent to mez Cloud does not carry it; the
-    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN (since Task 36, ADR-633 to ADR-642; **left**, the
-    sheet offering a remembered buyer, 36f2, and the accountant's eight
-    questions, ADR-633, 12); a guest's note (since Task 27,
+    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN (since Task 36, ADR-633 to ADR-643; **left**, the
+    accountant's eight questions, ADR-633, 12, and ADR-641, 6); a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

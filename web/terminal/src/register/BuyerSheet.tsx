@@ -6,6 +6,11 @@
 // digit and says what is wrong, and its words go under the box they are
 // about. A bill that can no longer take a buyer says why in place of the
 // boxes.
+//
+// As a name or a number is typed, the sheet offers the buyers the till
+// remembers who start so (ADR-642, ADR-643): a tap fills the boxes, and
+// names nobody until the sheet's own button is pressed. Someone who keeps
+// the venue's settings may forget one from the list.
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Buyer, OrderResponse } from "../../../shared/api-types";
@@ -13,6 +18,7 @@ import { buyerLines } from "../../../shared/buyer-lines";
 import { Button, Sheet } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { fieldClass, inputClass } from "../../../shared/ui/field";
+import { focusButton } from "../../../shared/ui/focus";
 import {
   accessWords,
   buyerAccess,
@@ -25,6 +31,9 @@ import {
   type BuyerFailure,
   type BuyerField,
 } from "./buyer-logic";
+import { forgetWords, offerDetail, offerQuery, offersShown, pickLoses } from "./buyer-offers";
+import { wordsOf } from "./order-messages";
+import { useBuyerOffers } from "./use-buyers";
 
 interface BuyerSheetProps {
   order: Pick<OrderResponse, "status" | "invoiced" | "buyer" | "buyer_registration_label">;
@@ -45,7 +54,18 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
   const [failure, setFailure] = useState<BuyerFailure | null>(null);
   const [busy, setBusy] = useState(false);
   const formId = useId();
+  const saveId = useId();
   const form = useRef<HTMLFormElement>(null);
+  // The box last typed in, a name's or a number's, and what it holds: what the till is asked about.
+  const [asking, setAsking] = useState<{ field: "name" | "registration"; text: string } | null>(null);
+  // The offered buyer being asked about before they are forgotten, by their number.
+  const [forgetting, setForgetting] = useState<string | null>(null);
+  // What the boxes held before a tap on an offer replaced something typed in another box: a row
+  // can arrive under a finger, so the sheet offers to put it back.
+  const [undo, setUndo] = useState<BuyerDraft | null>(null);
+  // Where the cursor is put next, once the sheet has drawn: the sheet's button after a pick, a box
+  // after a row's own buttons have gone. Counted, so the same place twice is still asked twice.
+  const [focusOn, setFocusOn] = useState<{ what: "save" | "name" | "registration"; n: number } | null>(null);
 
   // The order is live: another screen can name, change or take off the buyer
   // while this sheet is open. With nothing typed the boxes follow it; with
@@ -74,6 +94,23 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
   }, [failure]);
 
   const refusal = accessWords(buyerAccess(order), order.buyer !== undefined);
+  // Nothing is asked on a bill that takes no buyer: there are no boxes to fill.
+  const remembered = useBuyerOffers(refusal === null && asking ? offerQuery(asking.text) : null);
+
+  // A buyer picked from the list: the way on is the sheet's own button, one Enter away. Where
+  // that button is shut (the bill names this buyer already), and after a row's own buttons have
+  // gone, a box takes the cursor: it is never left on something that is no longer there.
+  useEffect(() => {
+    if (!focusOn) return;
+    const save = document.getElementById(saveId);
+    if (focusOn.what === "save" && save instanceof HTMLButtonElement && !save.disabled) {
+      save.focus();
+      return;
+    }
+    const box = focusOn.what === "registration" ? "registration" : "name";
+    form.current?.querySelector<HTMLElement>(`[data-box="${box}"]`)?.focus();
+  }, [focusOn, saveId]);
+
   if (refusal !== null) {
     return (
       <Sheet open onClose={onClose} title="Bill to" footer={<Button onClick={onClose}>Close</Button>}>
@@ -99,7 +136,62 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
     setDraft((d) => ({ ...d, [field]: value }));
     // What was refused has been typed over: its words go.
     setFailure((f) => (f?.field === field || f?.field === null ? null : f));
+    if (field !== "address") setAsking({ field, text: value });
+    setForgetting(null);
+    setUndo(null);
   };
+  const cursorTo = (what: "save" | "name" | "registration") => setFocusOn((f) => ({ what, n: (f?.n ?? 0) + 1 }));
+  // Held to what the box says now: an answer can be a moment older than the typing (offersShown).
+  const offers = offersShown(remembered.offers, draft, asking?.text ?? "");
+  // Fills the boxes with a remembered buyer. It names nobody yet: the sheet's button does.
+  const pick = (buyer: Buyer) => {
+    setUndo(asking && pickLoses(draft, asking.field, buyer) ? draft : null);
+    setDraft(draftOf(buyer));
+    setAsking(null);
+    setForgetting(null);
+    setFailure(null);
+    cursorTo("save");
+  };
+  const putBack = () => {
+    if (!undo) return;
+    setDraft(undo);
+    setUndo(null);
+    cursorTo("name");
+  };
+  const forget = (registration: string) => {
+    setBusy(true);
+    setFailure(null);
+    remembered.forget(registration).then(
+      () => {
+        if (!shown.current) return;
+        setForgetting(null);
+        setBusy(false);
+        cursorTo(asking?.field ?? "name");
+      },
+      (err: unknown) => {
+        if (!shown.current) return;
+        setFailure({ field: null, text: `That buyer was not forgotten. ${wordsOf(err)}` });
+        setBusy(false);
+      },
+    );
+  };
+  const offered = (field: "name" | "registration") =>
+    asking?.field === field && offers.length > 0 ? (
+      <Offers
+        offers={offers}
+        label={label}
+        mayForget={remembered.mayForget}
+        forgetting={forgetting}
+        busy={busy}
+        onPick={pick}
+        onAsk={(registration) => {
+          setForgetting(registration);
+          // Keep: the row's two buttons go, and the cursor goes back to the box.
+          if (registration === null) cursorTo(field);
+        }}
+        onForget={forget}
+      />
+    ) : null;
   const run = (command: () => Promise<void>) => {
     setBusy(true);
     setFailure(null);
@@ -132,7 +224,7 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
             Take the buyer off
           </Button>
         )}
-        <Button type="submit" form={formId} variant="primary" size="charge" disabled={!named || !changed || busy}>
+        <Button id={saveId} type="submit" form={formId} variant="primary" size="charge" disabled={!named || !changed || busy}>
           {order.buyer ? "Save the change" : "Bill to this buyer"}
         </Button>
       </div>
@@ -161,9 +253,19 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
               value={draft.name}
               onChange={(e) => type("name", e.target.value)}
               className={inputClass}
+              data-box="name"
             />
           )}
         </Box>
+        {offered("name")}
+        {undo && (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-fg-2">
+            <p>The boxes were filled from an earlier invoice.</p>
+            <Button variant="ghost" disabled={busy} onClick={putBack}>
+              Put back what was typed
+            </Button>
+          </div>
+        )}
         {takesNumber && (
           <Box label={label} hint="If the buyer is registered. Leave it empty for a name alone." problem={under("registration")}>
             {(ids) => (
@@ -174,6 +276,7 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
                 autoCapitalize="characters"
                 spellCheck={false}
                 value={draft.registration}
+                data-box="registration"
                 onChange={(e) => type("registration", e.target.value)}
                 // Kept in capitals by the server: shown as it will be kept.
                 className={cx(inputClass, "uppercase")}
@@ -181,6 +284,7 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
             )}
           </Box>
         )}
+        {offered("registration")}
         <Box label="Address" hint="A few short lines. May be left empty." problem={under("address")}>
           {(ids) => (
             <textarea
@@ -195,6 +299,80 @@ export function BuyerSheet({ order, onSave, onRemove, onClose }: BuyerSheetProps
         </Box>
       </form>
     </Sheet>
+  );
+}
+
+interface OffersProps {
+  offers: readonly Buyer[];
+  /** The order's word for a buyer's number. */
+  label: string;
+  mayForget: boolean;
+  /** The number of the offered buyer being asked about, or null. */
+  forgetting: string | null;
+  busy: boolean;
+  onPick: (buyer: Buyer) => void;
+  /** Asks before forgetting (a number), or takes the question back (null). */
+  onAsk: (registration: string | null) => void;
+  onForget: (registration: string) => void;
+}
+
+/**
+ * The buyers the till remembers who start with what is typed, under the box
+ * being typed in: each a button that fills the boxes. Plain buttons in the
+ * order they came, reached by Tab like the rest of the sheet. Forget is
+ * drawn for whoever may, and asks once more in the row before it is done.
+ */
+function Offers({ offers, label, mayForget, forgetting, busy, onPick, onAsk, onForget }: OffersProps) {
+  const headingId = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={headingId} className="text-sm text-fg-muted">
+        Invoiced before
+      </p>
+      <ul aria-labelledby={headingId} className="flex flex-col gap-1.5">
+        {offers.map((buyer) => {
+          const number = buyer.registration ?? "";
+          return (
+            <li key={number}>
+              {forgetting === number ? (
+                <div className="rounded border border-line-strong bg-raised px-4 py-3">
+                  <p className="text-base wrap-break-word">{forgetWords(buyer)}</p>
+                  <div className="mt-3 flex flex-wrap gap-tap-gap *:grow">
+                    {/* The question opens with the cursor on the answer that changes nothing. */}
+                    <Button autoFocus disabled={busy} onClick={() => onAsk(null)}>
+                      Keep
+                    </Button>
+                    <Button variant="danger" disabled={busy} onClick={() => onForget(number)}>
+                      Forget
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-stretch gap-tap-gap">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onPick(buyer)}
+                    className={cx(
+                      "flex min-h-tap min-w-0 flex-1 flex-col justify-center rounded border border-line-strong bg-raised px-4 py-2 text-left hover:bg-raised-high disabled:opacity-40",
+                      focusButton,
+                    )}
+                  >
+                    <span className="text-base font-semibold wrap-break-word">{buyer.name}</span>
+                    <span className="text-sm text-fg-2 wrap-break-word">{offerDetail(buyer, label)}</span>
+                  </button>
+                  {mayForget && (
+                    <Button variant="ghost" disabled={busy} aria-label={`Forget ${buyer.name}, ${number}`} onClick={() => onAsk(number)}>
+                      Forget
+                    </Button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

@@ -313,6 +313,28 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   it who the bill is to, with the address), "This order is saved. Take it
   up again first, then name the buyer.", or "This bill is closed. A buyer is named
   before a bill is paid."; and **Close**.
+  **It offers the buyers the till remembers** (Phase 20 Task 36f2,
+  ADR-642, ADR-643; `buyer-offers.ts`, `use-buyers.ts`): once two
+  characters are typed in the name or the number and the typing pauses,
+  a short list under that box, "Invoiced before": each a button of a
+  row's height with the name in semibold and under it the number after
+  the order's word for it, a dot, and the first line of the address
+  ("GSTIN 27AAACB1234C1ZF · 14 MG Road"); five at most, the most lately
+  invoiced first, the last answer kept while the next comes. A tap
+  fills the three boxes and puts the cursor on the sheet's button; it
+  names nobody until that button is pressed. A buyer the boxes already
+  hold whole is not offered, and a list is always held to what the box
+  says now, never an answer to something typed a moment before. Where
+  the tap took away something typed in another box, a line under the
+  name says "The boxes were filled from an earlier invoice." with
+  **Put back what was typed**. Offline or refused there is no list and no
+  word of it: the sheet is as it is without. For whoever keeps the
+  venue's settings alone, **Forget** beside each row, which asks in the
+  row, "Forget Acme Traders? The till stops offering them. Their
+  invoices stay as they are.", **Keep** (where the cursor is put) and
+  **Forget** (danger), before it is done; the row goes at once, the
+  cursor returns to the box, and a failure is said at the sheet's
+  foot.
 - **Orders:** every order not closed, oldest first: where it is, a Held or
   Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8; "Opened 3 Apr, 9:40 PM" for one opened before today, ADR-577), its item count, its balance (the total until paid in part, ADR-577), and how long it has run; a
   Late chip and terracotta time past the venue's limit (20 minutes by

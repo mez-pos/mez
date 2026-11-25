@@ -1433,7 +1433,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     total on the bill handed over before payment, off by default, named
     "Tip" or "Staff contribution (voluntary)", never a figure filled in.
     The owner's word first.
-- [ ] **Task 36 - A buyer's name and GSTIN on a bill.**
+- [x] **Task 36 - A buyer's name and GSTIN on a bill.**
   Split in six (2026-11-25, ADR-633): the ADR, then the build in five
   parts, each one session, built on the rules as read with the
   accountant to confirm after (ADR-633, 12).
@@ -1654,12 +1654,12 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         (`einvoice-words.ts`), and `deploy.md` says it. EB-16's line
         on the buyer's GSTIN is marked done in the audit. **36e is
         done.**
-  - [ ] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
+  - [x] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
     to strike). A `buyers` table by GSTIN, written as an invoice to a
     registered buyer is issued; the sheet offers those whose GSTIN or
     name starts with what is typed. **The owner said to build it**
     (2026-11-25). Split in two: the table and the server, then the
-    sheet.
+    sheet. Done 2026-11-25 (ADR-642, ADR-643). **Task 36 is done.**
     - [x] **36f1 - The table and the server.** The ADR, the migration,
       the write with the invoice, the two routes.
         Done 2026-11-25 (ADR-642): migration 00082, `buyers`, one row
@@ -1673,7 +1673,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         goes and the invoices stand. `make sim`'s database check holds
         each row to its last invoice (`DB-BUYERS`). **No screen offers
         one yet.**
-    - [ ] **36f2 - The sheet offers them.** "Bill to"
+    - [x] **36f2 - The sheet offers them.** "Bill to"
       (`register/BuyerSheet.tsx`) asks `GET /api/v1/buyers?q=` as the
       name or the number is typed (two characters on, after a pause,
       the last answer kept while the next comes, nothing asked on a
@@ -1690,6 +1690,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       (Sheets, Bill to) first. Walked in a lab at 1366 and 1024 and on
       the tablet by touch, the buyers made by invoicing through the
       API.
+        Done 2026-11-25 (ADR-643): the sheet asks two characters on,
+        a quarter second after the typing pauses, once a pause and not
+        once a key; "Invoiced before" under the box being typed in, a
+        button a buyer, the number and the address's first line under
+        the name; a tap fills the boxes and puts the cursor on the
+        sheet's button. A buyer the boxes hold whole is not offered,
+        an answer is held to what the box says now, and a tap that
+        took away something typed offers to put it back.
+        Forget beside each row for `settings.edit` alone, asked in the
+        row before it is done. No list and no word when it cannot be
+        asked. The callers are unchanged, so the waiter's bill and a
+        table's screen have it. Walked in a lab at 1366 and 1024 and
+        on the tablet by touch. **Not typed on a tablet's own
+        keyboard.**
 - [ ] **Task 37 - Joining two occupied tables; changing covers.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
