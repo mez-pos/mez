@@ -21025,3 +21025,30 @@ Cost:
 - An order from before it carried its taxes has no label, so a till's sheet asks it for no number, though the server would take one held to the venue's. Such an order has been open since before 2026-11-02.
 - The words of the five refusals are the server's, in English, as every till refusal is; 36d may say them its own way by their codes.
 - A buyer is on the API with no screen to ask for one and no paper that prints one until 36c and 36d.
+
+## ADR-636 - The buyer on paper: "Billed to" under the order's line, on the receipt, the bill before payment, the credit note and a duplicate
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 36c1, the first of 36c's two parts: the paper. Builds ADR-633, 6, on ADR-634 and ADR-635 (each document's event carries its buyer) and ADR-078 (paper is laid out from the document's own snapshot).
+
+Decided:
+  1. **36c is split in two**: the paper here; the screens next (the till's invoice preview, the e-bill, the back office's order page), each of which is walked at the venue's sizes and one of which is the guest's bundle with 2.1 KB left.
+  2. **One block, `billedTo`, at the foot of the document's heading**: after the number and date, the place of supply and the table and order, and above the rule and the items. "Billed to" and the name, as one run of words wrapped at its spaces; the registration under the word the seller's profile has for one ("GSTIN 27AAACB1234C1ZF", "VAT No. GB123456789"), on a line of its own and never wrapped, at most 23 columns and so within the narrowest paper's 32; then the address, a line to a line, a line of 48 wrapped where the paper holds 32 or 42. Plain type, left: the heading above it is centred and bold, and this is to be read and checked, not announced.
+  3. **On every paper the document has.** A receipt reads `prices.buyer` of its `invoice.issued`, so the receipt, the one printed later on asking and a duplicate all have it from the one snapshot; the bill before payment reads its `bill.printed`'s, so the buyer is on the paper where it can still be put right; the credit note reads its own event's `buyer` (`escpos.CreditNote.Buyer`), under the invoice it is against and above its reason. The title does not change.
+  4. **Nothing for a document to nobody named**: not a line, so every paper from before, and every bill to a walk-in, prints as it did.
+  5. **A name the printer has no letters for prints as "?" marks**, as a dish's name does (`escpos.Printable`): the paper's alphabet is ASCII, and the accents of western Europe become their plain letters. Every other script does not, nor a Latin letter outside that list (the "Ş" of Şahin, the "ễ" of Nguyễn). The number under it prints whole. Recorded in `KNOWN.md`; the screens show the name as typed. Spelling more letters plainly is `Printable`'s to do for every name on paper, a dish's too, and is not this task's.
+  6. **The word for the registration is the paper's own `registrationLabel`**, which the seller's line already uses, and a test holds it to `tax.BuyerRegistrationLabel` for every profile that has one: one word, read in two places.
+  7. **The kitchen's ticket never names the buyer.** It reads no buyer; a test sends a ticket for an order with one and reads the paper.
+
+Seen: the tests, each at 32, 42 and 48 columns with every line held to the paper's width: the block in its place on a receipt, a duplicate, a bill before payment and a credit note; a name alone, a name and an address, a number with no address, a bill of supply, VAT's word, an untaxed venue's name and address, accents; a name of 94 characters wrapped with nothing lost and the number whole after it, an address line of 48 wrapped with nothing lost, a name that prints longer than it was typed and one word of a hundred letters cut at the line's end with nothing lost; the block in plain type at the normal size with no empty line; a Devanagari name as "?" marks with no byte outside ASCII on the page; a paper to nobody with no "Billed to" and one GSTIN, the seller's. A second reader went over the diff before the commit and found nothing wrong; from its list came the last two tests and the letters named in 5. Through the service with a receipt printer, the bytes queued: the bill, a second bill after the buyer changed naming the new one alone, a third after a clear naming nobody, the receipt, the credit note, the duplicate, and a kitchen ticket with no buyer on it. The two papers read as text at 32 and 48 columns before the commit. `make check`.
+
+Rejected:
+- **The buyer above the number**, as a letter's addressee is: the number, the date and the place of supply are what a tax invoice is found by, and they stay where a cashier's eye has them.
+- **"Billed to" on a line of its own**, the name under it: a line of paper on every bill to a buyer, for a label.
+- **The block in bold or double height**: it would compete with the title and the total.
+- **The name drawn as a picture where the printer has no letters for it**: a font and a shaper in the binary, for a line the number under it already settles.
+- **A blank line above or below the block**: the rule under it is its edge.
+
+Cost:
+- A bill to a registered buyer is three to seven lines longer.
+- A name in any script but Latin is unreadable on the paper (5).
+- Not printed on a real printer: what is seen is the bytes queued for one, read back.

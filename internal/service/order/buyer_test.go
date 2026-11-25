@@ -1,6 +1,7 @@
 package order
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"reflect"
@@ -139,22 +140,54 @@ func TestABuyerIsNamedOnTheBillItsInvoiceAndItsCreditNote(t *testing.T) {
 // follows (the receipt, the credit note) is planned in the same commands
 // as ever, a buyer on the order or not.
 func TestTheBillBeforePaymentNamesTheBuyer(t *testing.T) {
-	s, _, _ := printingService(t, true)
+	s, d, _ := printingService(t, true)
 	ctx := context.Background()
 	want := acme(t)
 	id := open(t, s).OrderID
 	must(t)(s.AddLine(ctx, cashier(""), id, dosa(2)))
 	must(t)(s.SetBuyer(ctx, cashier(""), id, acmeTyped(t)))
 
+	// paper is the newest print job's, as the printer would be sent it;
+	// names is whether it says who it is to, the number on its own line.
+	paper := func() []byte {
+		t.Helper()
+		var newest int64
+		for _, j := range jobs(t, d) {
+			newest = max(newest, j.ID)
+		}
+		return payload(t, d, newest)
+	}
+	names := func(what string, b order.Buyer) {
+		t.Helper()
+		p := paper()
+		for _, line := range append([]string{"Billed to " + b.Name, "GSTIN " + b.Registration}, b.Address...) {
+			if !bytes.Contains(p, []byte(line+"\n")) {
+				t.Errorf("%s: no %q on its paper", what, line)
+			}
+		}
+	}
+
+	// The kitchen's ticket is for whoever cooks: it never says who pays.
+	before := len(jobs(t, d))
+	must(t)(s.Send(ctx, cashier(""), id))
+	if ticket := paper(); len(jobs(t, d)) == before || bytes.Contains(ticket, []byte("Acme")) || bytes.Contains(ticket, []byte(want.Registration)) ||
+		bytes.Contains(ticket, []byte("Billed to")) {
+		t.Errorf("the kitchen ticket of an order with a buyer: %d jobs after %d, or the buyer on it", len(jobs(t, d)), before)
+	}
+
 	billed := must(t)(s.PrintBill(ctx, cashier(""), id))
 	if b := eventOf[order.BillPrinted](t, billed).Prices.Buyer; b == nil || !reflect.DeepEqual(*b, want) {
 		t.Fatalf("the printed bill's buyer = %+v, want %+v", b, want)
 	}
+	names("the bill before payment", want)
 	// Changed after the bill was printed, the next bill says the new one.
 	must(t)(s.SetBuyer(ctx, cashier(""), id, SetBuyer{Name: "Priya Nair"}))
 	again := must(t)(s.PrintBill(ctx, cashier(""), id))
 	if b := eventOf[order.BillPrinted](t, again).Prices.Buyer; b == nil || b.Name != "Priya Nair" || b.Registration != "" {
 		t.Errorf("the second bill's buyer = %+v, want Priya Nair", b)
+	}
+	if p := paper(); !bytes.Contains(p, []byte("Billed to Priya Nair\n")) || bytes.Contains(p, []byte("Acme")) || bytes.Contains(p, []byte(want.Registration)) {
+		t.Error("the second bill's paper does not name Priya Nair alone")
 	}
 	// Taken off, the bill names nobody.
 	must(t)(s.ClearBuyer(ctx, cashier(""), id))
@@ -162,12 +195,16 @@ func TestTheBillBeforePaymentNamesTheBuyer(t *testing.T) {
 	if b := eventOf[order.BillPrinted](t, bare).Prices.Buyer; b != nil {
 		t.Errorf("a bill to nobody names %+v", b)
 	}
+	if bytes.Contains(paper(), []byte("Billed to")) {
+		t.Error("the paper of a bill to nobody says Billed to")
+	}
 
 	res := must(t)(s.SetBuyer(ctx, cashier(""), id, acmeTyped(t)))
 	paid := must(t)(s.TenderPayment(ctx, cashier(""), id, TenderPayment{Method: order.PaymentCash, Amount: res.State.Totals.BalanceDue}))
 	if b := eventOf[order.InvoiceIssued](t, paid).Prices.Buyer; b == nil || b.Registration != want.Registration {
 		t.Fatalf("the invoice's buyer = %+v", b)
 	}
+	names("the receipt", want)
 	closed := must(t)(s.Close(ctx, cashier(""), id))
 	req := order.CreditRequest{Lines: []order.CreditItem{{LineID: 2, Qty: 1}}}
 	preview, err := s.PlanCredit(ctx, 1, id, req)
@@ -178,6 +215,17 @@ func TestTheBillBeforePaymentNamesTheBuyer(t *testing.T) {
 		Credit: req, Reason: "cold", AuthorisedBy: 7,
 		Refunds: []RefundPart{{PaymentID: closed.State.Tenders[0].ID, Amount: preview.Total}},
 	}))
+	names("the credit note", want)
+	if !bytes.Contains(paper(), []byte("CREDIT NOTE")) {
+		t.Error("the newest paper is not the credit note")
+	}
+	// A copy of the invoice, asked for later, is from the invoice's own
+	// snapshot: the buyer with it.
+	must(t)(s.Reprint(ctx, cashier(""), id, ReprintInvoice{InvoiceSeq: closed.State.Invoices[0].Seq, Reason: "guest asked", AuthorisedBy: 7}))
+	names("the duplicate", want)
+	if !bytes.Contains(paper(), []byte("DUPLICATE")) {
+		t.Error("the newest paper is not the duplicate")
+	}
 }
 
 func TestABuyerIsReplacedAndTakenOff(t *testing.T) {

@@ -1513,6 +1513,36 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     credit note at 58mm and 80mm, a reprint from the snapshot; the
     till's invoice preview, the e-bill, the back office's order page.
     A document from before prints as it did. Never on a kitchen ticket.
+    Split in two (2026-11-25): the paper, then the screens.
+    - [x] **36c1 - The paper.** The receipt, the bill before payment,
+      the credit note and a duplicate.
+        Done 2026-11-25 (ADR-636): `billedTo` at the foot of the
+        heading, under the table and order and above the items:
+        "Billed to" and the name wrapped at its spaces, the
+        registration whole on its own line under the seller's
+        profile's word, the address a line to a line; on the receipt
+        and its duplicate from `invoice.issued`, the bill from
+        `bill.printed`, the credit note from its own event
+        (`escpos.CreditNote.Buyer`). Nothing for a document to
+        nobody. Held to the paper's width at 32, 42 and 48 columns.
+        A name the printer has no letters for prints as "?" marks
+        (`KNOWN.md`). The kitchen's ticket has no buyer, tested.
+        **Not printed on a real printer.**
+    - [ ] **36c2 - The screens.** The buyer on the till's invoice
+      preview (`web/terminal/src/tender/InvoicePreview.tsx`, from the
+      invoice read's `prices.buyer`), the guest's e-bill (the
+      service's `Receipt` in `guest_receipt.go`, the API's
+      `guestReceiptResponse`, the guest's page: **the bundle has 2.1
+      KB left of its 60**) and the back office's order page: "Billed
+      to", the name, the registration under its label, the address,
+      each from the document's own snapshot, nothing where none is
+      named. The label is the server's to send with the document
+      (`tax.BuyerRegistrationLabel` by the seller's profile on it), as
+      the order has `buyer_registration_label`: no screen works a
+      word out from a profile's code. Read `design/tokens.md` and the
+      screens' own files first. Walked in a lab at the venue's sizes
+      (1366, 1024, a phone at 390 for the e-bill), the buyer set over
+      the API, since no screen asks yet.
   - [ ] **36d - The till and the waiter.** ADR-633, 8: the "Bill to"
     sheet from the order's "..." and from the Pay screen's summary, the
     waiter's bill the same; who the bill is to shown once set, changed

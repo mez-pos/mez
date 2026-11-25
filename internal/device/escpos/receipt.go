@@ -163,6 +163,37 @@ func (r Receipt) header(b *Builder, w int) {
 	if ref != "" {
 		b.Line(ref)
 	}
+	billedTo(b, r.Prices.Buyer, s.TaxProfile, w)
+}
+
+// billedTo prints who a document is to (ADR-633, 6), under its number, its
+// place of supply and its order: "Billed to" and the name, wrapped at its
+// spaces where it is longer than the line; the registration under the word
+// the seller's profile has for one, on a line of its own so the number is
+// never broken across two; then the address, a line to a line. Nothing for
+// a document to nobody named, which every one from before is.
+//
+// A name in a script the printer has no letters for prints as "?" marks,
+// as a dish's name does (Printable): the number under it still says who
+// the buyer is, and the screens show the name as it was typed.
+func billedTo(b *Builder, buyer *order.Buyer, profile string, w int) {
+	if buyer == nil {
+		return
+	}
+	for _, l := range wrap("Billed to "+buyer.Name, w) {
+		b.Line(l)
+	}
+	if buyer.Registration != "" {
+		// A registration is fifteen characters at most, and with the
+		// longest word for one ("VAT No.") 23 columns: it fits the
+		// narrowest paper, 32, whole.
+		b.Line(Printable(registrationLabel(profile) + " " + buyer.Registration))
+	}
+	for _, line := range buyer.Address {
+		for _, l := range wrap(line, w) {
+			b.Line(l)
+		}
+	}
 }
 
 func (r Receipt) payments(b *Builder, w int) {

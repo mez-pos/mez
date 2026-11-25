@@ -407,6 +407,8 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 		Header: tpl.Header, Footer: tpl.Footer,
 		CreditNo: pl.CreditNo, AgainstInvoiceNo: pl.AgainstInvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State),
 		Reason: words(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
+		// Who its invoice was issued to, from the note's own event (ADR-633, 5).
+		Buyer: pl.Buyer,
 	}
 	if pl.Seller != nil {
 		c.Seller = *pl.Seller

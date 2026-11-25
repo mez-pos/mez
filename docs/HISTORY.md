@@ -8,6 +8,26 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36b2 - A buyer on a bill: the server**, done 2026-11-25
+(ADR-635), which finishes 36b. **An order can name its buyer over the
+API; no screen asks for one yet (36d) and no paper prints one (36c).**
+`SetBuyer` makes what was typed clean and holds it to the seller as the
+order is taxed before anything is written; `ClearBuyer` takes it off.
+The invoice and the bill printed before payment carry the order's buyer
+(`pricesOf`), and a credit note its invoice's. Migration 00081 is the
+marker (`decided[16]` is 81): an older mez refuses the database. Two
+POSTs under `order.edit`, `/api/v1/orders/{id}/buyer` and
+`/buyer/remove`, **not the PUT and DELETE the list named** (ADR-635, 4).
+Each thing wrong with a buyer is a code of its own with its box:
+`buyer_name_invalid`, `buyer_address_invalid`,
+`buyer_registration_invalid`, `buyer_registration_not_taken`,
+`buyer_is_seller`; `no_buyer` for a remove with nobody named. The order
+answers `buyer` and `buyer_registration_label` ("GSTIN", "VAT No.", or
+absent where a buyer has no number), each invoice and each credit note
+its `buyer`. **Not seen against the real binary**: the routes are tested
+through `httptest` over the real service and a temp database. Two tests
+fail now and then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36b1 - A buyer on a bill: the domain**, done 2026-11-25
 (ADR-634), the first of 36b's two parts. **Nothing writes the events
 yet**: no order can have a buyer until 36b2. The tax package says by

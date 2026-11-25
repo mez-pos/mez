@@ -19,14 +19,17 @@ type CreditNote struct {
 	IssuedAt         time.Time // in the venue's zone
 	OrderRef         string
 	Seller           order.InvoiceSeller
-	Reason           string
-	Lines            []order.CreditLine
-	Taxable          money.Amount
-	Tax              money.Amount
-	Total            money.Amount
-	Components       []tax.ComponentTotal
-	Refunds          []CreditRefund
-	Kick             bool // cash went back: open the drawer as it prints
+	// Buyer is who the credit note is to, its invoice's buyer (ADR-633, 5);
+	// nil where the invoice named nobody.
+	Buyer      *order.Buyer
+	Reason     string
+	Lines      []order.CreditLine
+	Taxable    money.Amount
+	Tax        money.Amount
+	Total      money.Amount
+	Components []tax.ComponentTotal
+	Refunds    []CreditRefund
+	Kick       bool // cash went back: open the drawer as it prints
 	// Header and Footer are the venue's own lines (Template), as on a receipt:
 	// the barcode and the optional parts of a receipt are not theirs to hide
 	// here, a credit note having no choices or order reference of its own.
@@ -65,6 +68,7 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 	if c.OrderRef != "" {
 		b.Line(c.OrderRef)
 	}
+	billedTo(b, c.Buyer, c.Seller.TaxProfile, w)
 	for _, l := range wrap("Reason: "+c.Reason, w) {
 		b.Line(l)
 	}

@@ -17,6 +17,23 @@
   a row ("stf_C7921X5N"). The backup's `TestStatus`, "a destination that
   goes away while nothing is being sold": failing where ok was wanted,
   after 11 seconds; three runs alone passed in one. No task.
+- **A buyer on a bill** (ADR-633 to ADR-636, Phase 20 Task 36, in
+  parts; 2026-11-25). Built so far: the fold, the server and the paper.
+  **No screen asks for a buyer yet** (36d), so one is set only through
+  the API; the till's invoice preview, the e-bill and the back office's
+  order page do not show one (36c2); the tax register and the sales
+  file do not carry one (36e). **Not seen on a real printer**: the
+  receipt, the bill before payment, the credit note and the duplicate
+  are read back from the bytes queued for it, at 32, 42 and 48 columns.
+  **A buyer's name in a script the receipt printer has no letters for**
+  (Devanagari, Kannada, any but Latin) prints as "?" marks after
+  "Billed to", as a dish's name does, and so does a Latin letter beyond
+  western Europe's accents (the "Ş" of Şahin, the "ễ" of Nguyễn); the
+  GSTIN under it prints whole and the screens will show the name as
+  typed. No task: it is `escpos.Printable`'s, for every name on paper. An order left open since
+  before 2026-11-02 has no `buyer_registration_label`, so a till's
+  sheet would ask it for no number (ADR-635, Cost). The accountant has
+  yet to confirm ADR-633, 12's eight questions.
 - **The accountant's files carry no tips** (BO-58, P2; ADR-626, 4; found
   2026-11-25 by the research for Task 35, not walked). A card or UPI tip
   reaches the venue's bank with the bill, and the Tally voucher debits
