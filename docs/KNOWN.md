@@ -30,8 +30,13 @@
   **Only words stop a business under e-invoicing typing a buyer's
   GSTIN** (no switch, ADR-633, 10), and the words name a limit, 5 crore
   rupees, that was read from secondary sources in November 2026 and
-  will date. **36f, the till remembering a buyer, is not built** and is
-  the owner's to strike. A shift's files are headed by
+  will date. **The till remembers a registered buyer since 36f1** (ADR-642,
+  the owner's word, 2026-11-25): the table, the write with the invoice
+  and the two routes, tested and in `make sim`. **No screen offers a
+  remembered buyer or forgets one yet** (36f2); until then the routes
+  are reached only by hand. A cashier who may ring a bill can find any
+  buyer whose name or number they can guess the start of. A forgotten
+  buyer is offered again after the next invoice to that number. A shift's files are headed by
   the venue's profile as it is at the close: a GSTIN on a ticket opened
   under GST and invoiced after the venue moved to VAT is under "Buyer
   VAT No.", and after a move to no tax under "Buyer registration", a
@@ -446,9 +451,9 @@
     the import's preview does not show a row's packing; Change prices
     does not change one; the demo menu has none, ADR-632, 8; the
     close-of-day summary sent to mez Cloud does not carry it; the
-    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN (since Task 36, ADR-633 to ADR-641; **left**, the till
-    remembering a buyer, 36f, the owner's to strike, and the accountant's
-    eight questions, ADR-633, 12); a guest's note (since Task 27,
+    accountant has yet to confirm it, ADR-626, 5); a buyer's GSTIN (since Task 36, ADR-633 to ADR-642; **left**, the
+    sheet offering a remembered buyer, 36f2, and the accountant's eight
+    questions, ADR-633, 12); a guest's note (since Task 27,
     ADR-600); joining two occupied
     tables; a word when a new version is out.
   - **Not tested by the audit**: the Android app, the installer and the

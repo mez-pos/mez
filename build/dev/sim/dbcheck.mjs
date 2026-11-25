@@ -153,6 +153,22 @@ export function checkFile(file) {
     if (onlyRows.length) bad("DB-ROWS", "P0", `numbers with a row and no event that issued them: ${some(onlyRows)}`);
     if (twice.length) bad("DB-ROWS", "P0", `numbers issued by more than one event: ${some(twice)}`);
 
+    // The buyers the till remembers since 00082 (ADR-642) are what the
+    // invoices already say and nothing more: each row is the buyer, name
+    // and address, of the last invoice its venue issued to that number. A
+    // row no invoice stands behind was written by something that only
+    // typed a buyer in, or kept what the invoices do not say.
+    if (version >= 82) {
+      const last = new Map();
+      for (const r of all("SELECT o.venue_id AS venue, e.payload FROM order_events e JOIN orders o ON o.id = e.order_id WHERE e.type = 'invoice.issued' ORDER BY e.id")) {
+        const b = JSON.parse(r.payload).prices?.buyer;
+        if (b?.registration) last.set(`${r.venue}/${b.registration}`, JSON.stringify([b.name, b.address ?? []]));
+      }
+      const kept = all("SELECT venue_id AS venue, registration, name, address FROM buyers");
+      const astray = kept.filter((r) => last.get(`${r.venue}/${r.registration}`) !== JSON.stringify([r.name, JSON.parse(r.address)]));
+      if (astray.length) bad("DB-BUYERS", "P1", `${astray.length} remembered buyers that are not as their last invoice names them, the first ${astray[0].registration} (${astray[0].name})`);
+    }
+
     // On hand is kept beside the stock ledger since 00078 (ADR-618), added
     // to by a trigger on each movement: it is the ledger's sum, or the
     // till's word on what has run out is wrong.

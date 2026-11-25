@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36e2 - A buyer on a bill: the simulation and the
+words**, done 2026-11-25 (ADR-641), which finishes 36e. `make sim` holds
+a bill to a registered buyer end to end: Monday's S24 (`day1.mjs`, last
+among the sales) names a buyer through the API after a number one
+character off and the venue's own are refused, prints the bill before
+payment, pays by card, credits one item, and reads "Billed to", the
+GSTIN and the address on the three papers the stand-in printer kept;
+at the close the register and the sales file name the buyer on that
+invoice's rows and its credit note's and on no other. **The first time
+the buyer's paper came out of the real binary.** Monday issues 53
+invoices; Tuesday's first is 54 (`days.mjs`). The back office's tax
+card says under GST alone that mez issues no e-invoices
+(`settings/einvoice-words.ts`), and `deploy.md` says it; **words, no
+switch, and their figure (5 crore rupees, as of November 2026) will
+date**. EB-16's line on the buyer's GSTIN is marked done in the audit.
+Two tests fail now and then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36e1 - A buyer on a bill: the files**, done 2026-11-25
 (ADR-640), the first of 36e's two parts. **A closed shift's files say
 who each invoice and credit note was to**, from the document's own event

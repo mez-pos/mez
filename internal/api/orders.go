@@ -55,6 +55,8 @@ type Orders interface {
 	// Who the bill is to (ADR-633).
 	SetBuyer(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.SetBuyer) (svcorder.Result, error)
 	ClearBuyer(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
+	Buyers(ctx context.Context, venueID int64, query string) ([]order.Buyer, error)
+	ForgetBuyer(ctx context.Context, venueID int64, registration string) (bool, error)
 	FireCourse(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.FireCourse) (svcorder.Result, error)
 	Send(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 	// The kitchen display's commands and read (ADR-090).
@@ -132,6 +134,12 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	// moves, so whoever works the order may, as they may note it.
 	post("/api/v1/orders/{id}/buyer", auth.PermOrderEdit, s.setBuyer)
 	post("/api/v1/orders/{id}/buyer/remove", auth.PermOrderEdit, s.clearBuyer)
+	// The buyers the till remembers (ADR-642): read by whoever may name a
+	// buyer on a bill, forgotten by whoever keeps the venue's settings.
+	mux.Handle("GET /api/v1/buyers", s.requireDevice(s.requireStaff(
+		s.requirePermission(auth.PermOrderEdit, http.HandlerFunc(s.listBuyers)))))
+	mux.HandleFunc("/api/v1/buyers", s.methodNotAllowed)
+	post("/api/v1/buyers/forget", auth.PermSettingsEdit, s.forgetBuyer)
 	// Where the party sits (ADR-088).
 	post("/api/v1/orders/{id}/table", auth.PermOrderEdit, s.moveTable)
 	post("/api/v1/orders/{id}/tables/join", auth.PermOrderEdit, s.joinTables)

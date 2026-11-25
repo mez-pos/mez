@@ -1657,7 +1657,39 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   - [ ] **36f - The till remembers a buyer** (ADR-633, 11; the owner's
     to strike). A `buyers` table by GSTIN, written as an invoice to a
     registered buyer is issued; the sheet offers those whose GSTIN or
-    name starts with what is typed.
+    name starts with what is typed. **The owner said to build it**
+    (2026-11-25). Split in two: the table and the server, then the
+    sheet.
+    - [x] **36f1 - The table and the server.** The ADR, the migration,
+      the write with the invoice, the two routes.
+        Done 2026-11-25 (ADR-642): migration 00082, `buyers`, one row
+        to a registration at a venue, the name and address as last
+        invoiced and when. Written by `issueInvoice` in the invoice's
+        transaction, for a buyer with a number, and by nothing else.
+        `GET /api/v1/buyers?q=` under `order.edit`: those whose number
+        or name starts with what was typed, the most lately invoiced
+        first, five at most, nobody for fewer than two characters.
+        `POST /api/v1/buyers/forget` under `settings.edit`: the row
+        goes and the invoices stand. `make sim`'s database check holds
+        each row to its last invoice (`DB-BUYERS`). **No screen offers
+        one yet.**
+    - [ ] **36f2 - The sheet offers them.** "Bill to"
+      (`register/BuyerSheet.tsx`) asks `GET /api/v1/buyers?q=` as the
+      name or the number is typed (two characters on, after a pause,
+      the last answer kept while the next comes, nothing asked on a
+      bill that takes no buyer) and lists who it is given under the
+      box being typed in: the name, the number under the order's word
+      for it, the address's first line. A tap fills all three boxes; it
+      names nobody until Bill to this buyer is pressed. Offline or
+      refused, the sheet is as it is without the list, and says
+      nothing. **Forget**, for someone with `settings.edit` alone (the
+      till knows the signed-in person's permissions): a small control
+      on a row, asked once more before it is done, `POST
+      /api/v1/buyers/forget`. Logic and its tests in `buyer-logic.ts`
+      or a file beside it. Read `tokens.md` and `terminal-register.md`
+      (Sheets, Bill to) first. Walked in a lab at 1366 and 1024 and on
+      the tablet by touch, the buyers made by invoicing through the
+      API.
 - [ ] **Task 37 - Joining two occupied tables; changing covers.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is

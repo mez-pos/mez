@@ -95,6 +95,10 @@ var staysAtTheVenue = []string{
 	// the counter, and a guest's link to their bill is not handed out from
 	// away.
 	"GET /api/v1/orders/{id}/invoices/{seq}/ebill",
+	// The buyers the till remembers (ADR-642): asked as a number or a name
+	// is typed on a bill, at the till. Who a venue has sold to is not read
+	// out to a session from away.
+	"GET /api/v1/buyers",
 	// Money.
 	"POST /api/v1/charges/{id}/resolve",
 	"POST /api/v1/paid-notices/{id}/seen",

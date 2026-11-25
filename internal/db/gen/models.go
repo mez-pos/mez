@@ -18,6 +18,14 @@ type Area struct {
 	UpdatedAt time.Time
 }
 
+type Buyer struct {
+	VenueID      int64
+	Registration string
+	Name         string
+	Address      string
+	InvoicedAt   time.Time
+}
+
 type Category struct {
 	ID        int64
 	VenueID   int64

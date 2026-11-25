@@ -692,6 +692,14 @@ func issueInvoice(ctx context.Context, tx *db.OrderTx, v venue, at time.Time) (o
 	if err := tx.RecordInvoice(ctx, issued, at); err != nil {
 		return order.InvoiceIssued{}, err
 	}
+	// The till remembers who an invoice to a registered buyer was to
+	// (ADR-642): written here, with the invoice, or not at all. Every
+	// invoice is issued through this function.
+	if b := tx.State.Buyer; b != nil && b.Registration != "" {
+		if err := tx.RememberBuyer(ctx, *b, at); err != nil {
+			return order.InvoiceIssued{}, err
+		}
+	}
 	snapshot, err := json.Marshal(tx.State.TaxDetail)
 	if err != nil {
 		return order.InvoiceIssued{}, fmt.Errorf("encoding the tax snapshot: %w", err)

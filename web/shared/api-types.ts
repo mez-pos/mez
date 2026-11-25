@@ -3543,6 +3543,18 @@ export interface PastBillsResponse {
   bills: PastBillResponse[];
 }
 
+export interface BuyersResponse {
+  buyers: Buyer[];
+}
+
+export interface ForgetBuyerRequest {
+  registration: string;
+}
+
+export interface ForgetBuyerResponse {
+  forgotten: boolean;
+}
+
 export interface DayOrderItem {
   qty: number;
   name: string;

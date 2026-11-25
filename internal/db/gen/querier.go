@@ -78,6 +78,13 @@ type Querier interface {
 	// back, or a stock item or a recipe was edited. The menu's own version
 	// stays: a price import's preview still holds.
 	BumpStockVersion(ctx context.Context, venueID int64) error
+	//
+	// The venue's buyers whose registration starts with one thing or whose name
+	// starts with another, the most lately invoiced first. A start is compared
+	// as text, character for character, never as a pattern: what a cashier
+	// typed has no wildcards. The name is compared with a to z in either case.
+	// An empty start matches nothing, so neither alone can list everyone.
+	BuyersStartingWith(ctx context.Context, arg BuyersStartingWithParams) ([]BuyersStartingWithRow, error)
 	// A person's cancel: a job that has not printed, waiting, failing or given
 	// up on, is let go, with who let it go (ADR-508). It can still be retried
 	// while it is listed.
@@ -333,6 +340,10 @@ type Querier interface {
 	// sales to compare with (Phase 19 Task 17b, ADR-471). '' before the first.
 	FirstTradingDay(ctx context.Context, venueID int64) (string, error)
 	FloorVersion(ctx context.Context, venueID int64) (int64, error)
+	//
+	// Takes a buyer out of what the till offers. The invoices issued to them
+	// are untouched.
+	ForgetBuyer(ctx context.Context, arg ForgetBuyerParams) (int64, error)
 	// The charge a provider's notice is about, by the provider's own id.
 	GatewayChargeByGatewayID(ctx context.Context, arg GatewayChargeByGatewayIDParams) (GatewayCharge, error)
 	GatewayChargeByPublicID(ctx context.Context, publicID string) (GatewayCharge, error)
@@ -621,6 +632,13 @@ type Querier interface {
 	RecordStaffLockout(ctx context.Context, arg RecordStaffLockoutParams) error
 	// Only an unredeemed code changes, so two redeemers cannot both succeed.
 	RedeemPairingCode(ctx context.Context, arg RedeemPairingCodeParams) (int64, error)
+	// The buyers the till remembers (ADR-642): what the invoices to registered
+	// buyers already say, kept where "Bill to" can find it.
+	//
+	// The buyer an invoice was just issued to, over whatever the venue had for
+	// that registration: the name and address are as last invoiced. It runs in
+	// the transaction that issues the invoice.
+	RememberBuyer(ctx context.Context, arg RememberBuyerParams) error
 	RenameArea(ctx context.Context, arg RenameAreaParams) (int64, error)
 	RenameCategory(ctx context.Context, arg RenameCategoryParams) (int64, error)
 	RenameCourse(ctx context.Context, arg RenameCourseParams) (int64, error)

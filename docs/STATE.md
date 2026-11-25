@@ -63,38 +63,46 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 36e2 - A buyer on a bill: the simulation and the
-words**, done 2026-11-25 (ADR-641), which finishes 36e. `make sim` holds
-a bill to a registered buyer end to end: Monday's S24 (`day1.mjs`, last
-among the sales) names a buyer through the API after a number one
-character off and the venue's own are refused, prints the bill before
-payment, pays by card, credits one item, and reads "Billed to", the
-GSTIN and the address on the three papers the stand-in printer kept;
-at the close the register and the sales file name the buyer on that
-invoice's rows and its credit note's and on no other. **The first time
-the buyer's paper came out of the real binary.** Monday issues 53
-invoices; Tuesday's first is 54 (`days.mjs`). The back office's tax
-card says under GST alone that mez issues no e-invoices
-(`settings/einvoice-words.ts`), and `deploy.md` says it; **words, no
-switch, and their figure (5 crore rupees, as of November 2026) will
-date**. EB-16's line on the buyer's GSTIN is marked done in the audit.
-Two tests fail now and then, neither this task's (`KNOWN.md`).
+**Phase 20 Task 36f1 - The till remembers a buyer: the table and the
+server**, done 2026-11-25 (ADR-642), the first of 36f's two parts, built
+on the owner's word. Migration 00082, `buyers`: one row to a
+registration at a venue, the name and address as last invoiced, and
+when. Written by `issueInvoice` (`service/order/commands.go`) in the
+invoice's own transaction, for a buyer with a number, and by nothing
+else: not a sheet only filled in, not a credit note. `GET
+/api/v1/buyers?q=` under `order.edit` (`api/buyers.go`,
+`service/order/buyers.go`): those whose number or name starts with what
+was typed, the most lately invoiced first, five at most, nobody for
+fewer than two characters. `POST /api/v1/buyers/forget` under
+`settings.edit`: the row goes, the invoices stand. `make sim`'s
+database check holds each row to its last invoice (`DB-BUYERS`). **No
+screen offers a remembered buyer or forgets one yet.** An older mez
+refuses this database (a migration). Two tests fail now and then,
+neither this task's (`KNOWN.md`).
 
 ## Next task
 
-**Phase 20 Task 36f - The till remembers a buyer** (ADR-633, 11; the
-phase file has its list). **The owner's to strike: ask before building
-it**, and build it only on their word. If it goes ahead: a `buyers`
-table by GSTIN (a migration; the GSTIN, the name and address last
-invoiced with it, when), written in the transaction that issues an
-invoice to a registered buyer and never by a sheet that was only filled
-in; read by "Bill to" (`register/BuyerSheet.tsx`), which offers the
-buyers whose GSTIN or name starts with what is typed. No phone, no
-email, no visits: only what the invoices already say. A buyer with no
-GSTIN is not remembered. An ADR first for the table's shape, who may
-read it (`order.edit`) and how one is forgotten. If the owner strikes
-it, tick 36f as struck and Task 36 is done; the next is **Task 37,
-joining two occupied tables and changing covers**.
+**Phase 20 Task 36f2 - The till remembers a buyer: the sheet offers
+them** (ADR-642; the phase file has its list). "Bill to"
+(`web/terminal/src/register/BuyerSheet.tsx`, its logic in
+`buyer-logic.ts`) asks `GET /api/v1/buyers?q=` as the name or the number
+is typed: two characters on, after a short pause, the last answer kept
+while the next comes, nothing asked on a bill that takes no buyer. It
+lists who it is given under the box being typed in (the name, the number
+under the order's word for it, the address's first line); a tap fills
+all three boxes and names nobody until **Bill to this buyer** is
+pressed. Offline or refused, the sheet is as it is without the list, and
+says nothing. **Forget**, shown only to someone with `settings.edit`
+(the till knows the signed-in person's permissions), asked once more
+before it is done: `POST /api/v1/buyers/forget {"registration"}`,
+answering `{"forgotten"}`. The types are generated
+(`BuyersResponse`, `ForgetBuyerRequest`, `ForgetBuyerResponse`). The
+sheet is the waiter's too, with no change. Read `design/tokens.md` and
+`terminal-register.md` (Sheets, Bill to) first. Walked in a lab at 1366
+and 1024 and on the tablet by touch, the buyers made by invoicing
+through the API (a Monday venue from this build has one, S24's). That
+finishes Task 36; then **Task 37, joining two occupied tables and
+changing covers**.
 **For the accountant, to confirm**: ADR-633, 12's eight questions, (a)
 the address left empty, (c) a buyer asked for after the invoice and (f)
 whether the business is under e-invoicing first; and ADR-641, 6,
@@ -444,4 +452,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f is the owner's to strike)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f split in two on the owner's word, 36f1 done, ADR-642; 36f2 next)

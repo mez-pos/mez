@@ -21201,3 +21201,42 @@ Cost:
 - A business under e-invoicing can still type a buyer's GSTIN; only words stop it.
 - The figure in the words will be wrong the day the limit is lowered, until a release changes it.
 - `make sim` is about a second longer.
+
+## ADR-642 - The till remembers a buyer: one row to a number, written with the invoice, read by its start, forgotten on the owner's word
+
+**Status:** accepted, 2026-11-25. Phase 20 Task 36f1, the first of 36f's two parts: the table and the server. ADR-633, 11 was the owner's to strike; the owner said to build it (2026-11-25). Builds on ADR-634 and ADR-635 (a bill's buyer), ADR-104 (what is written with a number is written in its transaction) and ADR-552 (an older mez refuses a newer database).
+
+A regular who wants a GST bill gives the same fifteen characters every visit. The invoices already hold them. This keeps them where the till can find them, and keeps nothing else.
+
+Decided:
+  1. **36f is split in two**: the table, the write and the two routes here; the sheet's list of offers, and the way to forget one, next (36f2).
+  2. **A table, `buyers`**, migration 00082: the venue, the registration (a GSTIN, a VAT number), the name and the address as last invoiced, and when. One row to a number at a venue (the key). The address is its lines, a JSON list. A venue's rows go with the venue (they cascade), as an index's should, where an invoice holds its venue back. No phone, no email, no visits, no totals, no id of a person: it is not a customers list, and nothing else is to be hung on it without an ADR.
+  3. **Written as an invoice to a registered buyer is issued, and only then**: in `issueInvoice`, the one function every invoice is issued through (the settling payment, Close, the invoice asked for), in the invoice's own transaction, so a buyer is remembered with the invoice or not at all (`OrderTx.RememberBuyer`). Never by `buyer.set`: a sheet that was only filled in is not a sale, and a number typed and taken off again is nobody's. Not by a credit note, which names who its invoice named.
+  4. **As last invoiced.** A later invoice to the same number replaces the name and the address whole: a later one with no address leaves none. So a name keyed wrong once is put right by the next bill, and the row never holds a mix of two invoices.
+  5. **A buyer with no number is not remembered**: a name on one bill is not a key, and two guests share a name.
+  6. **Read by its start**: `GET /api/v1/buyers?q=`, under `order.edit` as naming a buyer is. The buyers whose registration starts with what was typed (compared as kept: capitals, no spaces, so "27 aaacb" finds 27AAACB...) or whose name starts with it (a to z in either case), the most lately invoiced first, five at most. **Fewer than two characters finds nobody**, so nothing typed, or one letter, never lists everyone the venue has sold to. What is typed is compared as text, character for character: the query has no pattern in it for a "%" to be one. `{"buyers": [...]}`, each as `order.Buyer`, always a list, never from a cache.
+  7. **Forgotten on the word of whoever keeps the venue's settings**: `POST /api/v1/buyers/forget {"registration"}`, under `settings.edit`, answering whether there was one. The row goes; the till stops offering them. **The invoices are untouched**: each still says who it was to, in its own event, on its paper and in the files, which the law has the venue keep. The next invoice to that number remembers it again. The log says who forgot one, never whom, and no error here names a buyer or a number: errors reach the log. **Both routes stay at the venue**: neither is among what a session from away may use (`remote.go`), so who a venue has sold to is not read out, nor tidied, over the relay.
+  8. **Never a source.** The invoice's event is the record of who it was to; this is an index over it that can be thrown away. `make sim`'s database check holds each row to the last invoice its venue issued to that number (`DB-BUYERS`).
+  9. **Nothing is filled in from before.** No released build has issued an invoice to a buyer, so there is nothing to read back; a venue's rows begin with its first such invoice on this build.
+  10. **An older mez refuses the database**, as after any migration (ADR-552): it has no such table to write.
+
+Seen: the tests. The schema: one row to a number at a venue, no empty name or number, an address that is a list, a time in UTC, a venue's rows gone with it and no other's, the table gone going down. The service on a temp database: remembered by the settling payment, by Close and by the invoice asked for; found by the start of the number as kept and as keyed and by the start of the name in either case, not by a middle; not remembered when only typed, when taken off before the payment, or with no number; as last invoiced, an address dropped when the later invoice has none; the most lately invoiced first, five at most; nobody for one character of any alphabet, for spaces, for a "%" or a "_"; another venue offered nobody; forgotten, the invoice as issued, remembered again by the next invoice; **an invoice the order refuses leaves nobody remembered** (the write is before the refusal, in its transaction); a credit note bringing nobody back. The routes through `httptest`: the list always a list, an address left out and not empty, a cashier reading and refused the forgetting, the owner forgetting, the kitchen's role refused both, 405 and 401 where due. `make sim` as known, with S24's buyer a row that `DB-BUYERS` holds to its invoice. A second reader of the diff found nothing critical or high: from its list came the test of the refused invoice, the numbers taken out of the errors' words, the cascade, and the credit note's and the one-letter tests. `make check`.
+
+Rejected:
+- **Written when the sheet is saved**: a typo saved and corrected would be offered for ever beside the right one, and a number tried and refused by the guest would be somebody's.
+- **A list of everyone on an empty box**: the venue's buyers on a screen a guest can see over the counter.
+- **Matching the middle of a name** ("Foods" finding "Acme Foods"): more is offered for the same keys, and a cashier types a name from its start. To revisit if a venue asks.
+- **`LIKE` with the typed text as a pattern**: a "%" would list everyone under two characters' worth of rule. A start is compared with `substr`.
+- **Forgetting by anyone who can ring a bill**: it is the venue's record that is tidied. A cashier who names the wrong buyer changes the bill, not the list.
+- **Forgetting that reaches the invoices**: an issued invoice is not edited (ADR-633, Rejected), and its record is the venue's to keep.
+- **A count of visits, or the last bill's value, beside the name**: the first step to a customers list (ADR-633, Rejected).
+- **A row to a name with no number**: 5.
+
+Cost:
+- A cashier who may ring a bill can find any buyer whose name or number they can guess the start of. They can already read every bill of the day.
+- A buyer forgotten is offered again after the next invoice to that number: forgetting is not a block.
+- A name spelt two ways on two invoices is offered as the later one.
+- Under VAT a name's first letters can also start a number ("de" and DE...), and the five offered are by recency alone, so a number can take a name's place in the list. Under GST a number starts with digits and a name rarely does.
+- A name is matched from its first character as stored: "ecurie" does not find a name kept with an accent on its first letter.
+- The table is in the venue's database and so in its backup, as the invoices are.
+- No screen offers a remembered buyer yet, and none forgets one (36f2).

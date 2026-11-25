@@ -162,6 +162,14 @@ one it is not there, unless a document in the shift carries a number all
 the same, when it is "Buyer registration": a number an invoice carries is
 never left out of the files. The Tally file names no party.
 
+**The till remembers a registered buyer** (ADR-642): the number, with the
+name and address it was last invoiced with, written in the transaction
+that issues the invoice and by nothing else, one row to a number at a
+venue. It is an index over what the invoices say, never a source and never
+a customers list: no phone, no visits, no totals. A buyer with no number
+is not remembered. Forgetting one takes the row away and leaves every
+invoice as it was issued.
+
 **A refund on an invoiced bill is a credit note** (ADR-083): its own gapless
 series, naming the invoice, with the refunds that pay it out after it; the
 balance is `Total - Credited - NetPaid`. A reopen corrects payments only: it
