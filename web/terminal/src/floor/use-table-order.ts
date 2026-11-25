@@ -4,7 +4,7 @@
 // and the cache only moves forward (ADR-074).
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { AddNote, Buyer, CommandResponse, OrderResponse } from "../../../shared/api-types";
+import type { AddNote, Buyer, ChangeCovers, CommandResponse, OrderResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { failureOf } from "../register/order-messages";
@@ -29,6 +29,8 @@ export interface TableOrder {
   setBuyer: (buyer: Buyer) => Promise<void>;
   /** Takes the buyer off the bill. */
   clearBuyer: () => Promise<void>;
+  /** Counts the order's guests again (ADR-644): from the count the screen saw. Rejects as the rest. */
+  changeCovers: (change: ChangeCovers) => Promise<void>;
 }
 
 export function useTableOrder(orderId: string): TableOrder {
@@ -78,5 +80,6 @@ export function useTableOrder(orderId: string): TableOrder {
     // A new key each time, as every command here: no kept key can replay an earlier buyer (use-ticket's withoutLost).
     setBuyer: (buyer) => post("/buyer", buyer),
     clearBuyer: () => post("/buyer/remove"),
+    changeCovers: (change) => post("/covers", change),
   };
 }

@@ -1718,7 +1718,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       dishes, tickets, tables, guests and notes onto the other's in one
       transaction, the order they came from ending with no bill; guests
       by `order.covers_changed`, until the invoice. Nothing built.
-  - [ ] **37b - The guests** (ADR-644, 1 to 4). `order.covers_changed`
+  - [x] **37b - The guests** (ADR-644, 1 to 4). `order.covers_changed`
     `{from, to}` in `internal/domain/order` with its table of tests (a
     stale `from`, nothing and below, the same count, on hold, invoiced,
     closed, part paid); a marker migration and `ProjectionVersion`
@@ -1747,7 +1747,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         bill was invoiced (a test, no change). Marker migration 00083;
         `ProjectionVersion` stays 16, the State's shape being the same
         (ADR-645, 2). **No screen changes the guests yet.**
-    - [ ] **37b2 - The sheets** (ADR-644, 3). "Guests at Table T4": the
+    - [x] **37b2 - The sheets** (ADR-644, 3). "Guests at Table T4": the
       stepper Seat uses (`Qty`, 1 to 99, starting at the order's count,
       or at the table's seats for an order with none) and **Save**,
       sending `{from, to}` with `from` the count the sheet opened on.
@@ -1768,6 +1768,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       table opened by a phone with no count, counted. A step in `make
       sim`'s Monday (a table counted again before its bill, and the
       Z-report's guests agreeing) goes here or in 37g.
+        Done 2026-11-26 (ADR-646): one sheet (`floor/GuestsSheet.tsx`,
+        `guests-logic.ts`), **Change guests** under the till's More
+        actions and **Guests** in the waiter's head, drawn only for an
+        order open or part paid. It follows a count made on another
+        screen while it is open and says so in mustard; a refusal is
+        red, in its own words, and the order is read again. Walked in
+        a lab at 1366 and 1024 and on the tablet by touch, two screens
+        on one table among the walks. **The step in `make sim` is
+        37g's. 37b is done.**
   - [ ] **37c - The join in the domain** (ADR-644, 6 to 10, 12).
     `order.joined_into`, `order.took_in`, `line.carried`,
     `ticket.carried`; the moved line (no void, no sale, no stock); the
@@ -1804,7 +1813,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     bills list. `terminal-floor.md`, `waiter-table.md`. Walked in a lab
     with two tills and a kitchen board, at 1366 and 1024 and on the
     tablet by touch.
-  - [ ] **37g - The simulation and the words.** A join in `make sim`
+  - [ ] **37g - The simulation and the words.** A table counted again
+    before its bill in `make sim`'s Monday, the Z-report's guests
+    agreeing (left by 37b2). A join in `make sim`
     (two tables with food in the kitchen, joined, a void after, paid
     once: the invoice, the Z-report's bills and guests, the stock and the
     files checked), with a refused one; `dbcheck.mjs` holding a joined

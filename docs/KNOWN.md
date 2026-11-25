@@ -10,6 +10,21 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Guests counted again** (Phase 20 Task 37b, ADR-644 to ADR-646;
+  `terminal-floor.md`, Guests; `waiter-table.md`). **Left:** a bill paid in
+  full and kept at its table takes no count (the Z-report read its guests
+  with the invoice); the order screen and the pay screen show the count and
+  do not change it; the kitchen's board shows the old count until its next
+  read, and no ticket is flagged; the till's row says "Change guests" and
+  the waiter's button "Guests"; the sheet's stepper stops at 99, the server
+  at 9,999; the sheet opens with the cursor on Close, three Tabs from the
+  stepper, as every sheet does; it cannot be closed while its Save is on
+  its way. **Not seen:** the sheet on a tablet in a hand (tapped by touch
+  events in a lab at 1024x768); a joined party's title; a table with two
+  orders (the sheet counts the order picked, the tile sums both); the
+  sheet at 1920. **No step in `make sim`** counts a table again: Task
+  37g's.
+
 - **Two tests that fail now and then** (seen 2026-11-25, Task 35b2a, one
   full `make check`; each passes alone, and neither was that task's).
   `TestResetPINListsWhoThereIs` (`cmd/mez`): it checks the list prints

@@ -6,7 +6,8 @@
 //
 // Food at the pass is the kitchen's to clear (ADR-180): the card says it, and
 // the waiter takes it to the table. Splitting the bill is the pay screen's.
-// A note and the order's history are in the head, as their own small buttons.
+// A note, the guests counted again (ADR-644) and the order's history are in
+// the head, as their own small buttons.
 // A table seated with nothing on its order says so, with Guests left beside
 // it, the till's own (ADR-532): guests who sit and go are a daily thing.
 
@@ -20,6 +21,7 @@ import {
   PrinterIcon,
   ReceiptTextIcon,
   StickyNoteIcon,
+  UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
@@ -32,6 +34,8 @@ import { useClock } from "../../../shared/use-clock";
 import { useMenu } from "../../../shared/use-menu";
 import { useVenue } from "../../../shared/use-venue";
 import { lateOf, type FloorAction } from "../floor/floor-logic";
+import { canCountGuests, guestsShut } from "../floor/guests-logic";
+import { GuestsSheet } from "../floor/GuestsSheet";
 import { useTableOrder } from "../floor/use-table-order";
 import { ConfirmSend } from "../register/ConfirmSend";
 import { HistorySheet } from "../register/HistorySheet";
@@ -68,13 +72,13 @@ interface TableDetailOrderProps {
 }
 
 export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving, onGuestsLeft }: TableDetailOrderProps) {
-  const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer, changeCovers } = useTableOrder(orderId);
   const { ticket } = useTerminal();
   const menu = useMenu();
   const venue = useVenue();
   const toast = useToast();
   const now = useClock(30_000);
-  const [sheet, setSheet] = useState<"note" | "history" | "send" | "buyer" | MoveMode | null>(null);
+  const [sheet, setSheet] = useState<"note" | "history" | "send" | "buyer" | "guests" | MoveMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const bill = usePrintBill({ printBill }, (err: unknown) => toast(`Couldn't print the bill: ${wordsOf(err)}`, { tone: "warning" }));
@@ -130,6 +134,12 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
           <StickyNoteIcon aria-hidden="true" size={18} />
           Note
         </Button>
+        {canCountGuests(order) && (
+          <Button onClick={() => setSheet("guests")}>
+            <UsersIcon aria-hidden="true" size={18} />
+            Guests
+          </Button>
+        )}
         <Button onClick={() => setSheet("history")}>
           <ClockIcon aria-hidden="true" size={18} />
           History
@@ -222,6 +232,17 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
       {sheet === "note" && <NoteSheet onSave={(text) => addNote({ scope: "order", text }).then(() => setSheet(null))} onClose={() => setSheet(null)} />}
       {sheet === "buyer" && <BuyerSheet order={order} onSave={setBuyer} onRemove={clearBuyer} onClose={() => setSheet(null)} />}
       {sheet === "history" && <HistorySheet orderId={order.id} number={order.number} onClose={() => setSheet(null)} />}
+      {sheet === "guests" && (
+        <GuestsSheet
+          party={title}
+          covers={order.covers}
+          seats={table.seats}
+          shut={guestsShut(order)}
+          onSave={changeCovers}
+          onStale={refetch}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {(sheet === "transfer" || sheet === "merge") && (
         <MoveTable floor={floor} party={table} title={title} order={order} startIn={sheet} act={act} onMoving={onMoving} onClose={() => setSheet(null)} />
       )}

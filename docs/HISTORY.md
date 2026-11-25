@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37b1 - The guests counted again: the event, the route
+and the words**, done 2026-11-25 (ADR-645), the first of 37b's two
+parts. `order.covers_changed` `{from, to}`
+(`internal/domain/order/covers.go`): refused from a count the order
+does not have, to nobody, over 9,999, to the same, on hold, once
+invoiced (a reopen included) and after a close; taken while part paid.
+It moves no money and tells the kitchen nothing. `POST
+/api/v1/orders/{id}/covers` under `order.edit`
+(`service/order/table.go`, `ChangeCovers`); `covers_mismatch` (409)
+with the till's words; the history says "Guests: 2 → 5". The floor
+reads the new count at once; the Z-report already read the guests as
+the bill was invoiced, now with a test. Marker migration 00083, so an
+older mez refuses this database; `ProjectionVersion` stays 16
+(ADR-645, 2: no new State; it moves with 37c).
+
 **Phase 20 Task 37a - Joining two occupied tables and changing covers:
 the ADR**, done 2026-11-25 (ADR-644), the first of Task 37's seven
 parts. Nothing built. Decided: two parties become **one bill** by

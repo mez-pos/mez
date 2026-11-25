@@ -132,8 +132,45 @@ and the day's bills are the top bar's **Bills**.
     leads back.
 
 **More actions** (beside the name) opens downward: **Order history**,
-**Part tables** for a joined party, and **Guests left** for a table seated
-with nothing ordered. Move, Join and Fire are the foot's.
+**Change guests** while the order takes a count, **Part tables** for a
+joined party, and **Guests left** for a table seated with nothing ordered.
+Move, Join and Fire are the foot's.
+
+## Guests (ADR-644, ADR-646)
+
+**Change guests** opens a sheet, "Guests at Table T4" ("Guests at Table T4
++ T7" for a joined party): one line saying what the order has ("2 guests on
+the order now.", or "No guest count yet."), **Guests** on the stepper Seat
+uses (1 to 99, opening on the order's count, or on the table's seats within
+1 to 12 for an order nobody counted), and **Save**, the sheet's primary,
+shut until the number differs from the order's. Saved, the sheet closes and
+the tile, the panel and the waiter's screens read the new count. The
+waiter's table has the same sheet (`waiter-table.md`).
+`floor/GuestsSheet.tsx`, `guests-logic.ts`.
+
+- **Offered where the server takes it**: an order open or part paid. Not
+  one saved for later, invoiced (the Z-report read its guests with the
+  invoice) or closed: the row is not drawn.
+- **Counted on another screen while the sheet is open**: the sheet takes
+  the new count, starts its stepper from it and says, in mustard, "The
+  guests were counted on another screen: 6 now. Look at the number again."
+  Nobody saves over a count they did not see.
+- **Refused**, in red at the sheet's foot, the sheet staying open: "The
+  guests were counted on another screen. Look at the number again."
+  (`covers_mismatch`), "This bill is invoiced: its guests are counted.",
+  the till's words for the rest. The order is read again when it is no
+  longer as the sheet saw it. A failure that is not about the count
+  ("Not sent: the server can't be reached.") is kept if the count then
+  moves, with the count after it: "... 6 guests on the order now. Look
+  at the number again."
+- **A tap on the stepper clears the foot**: the number was looked at.
+- **While Save is on its way** the button says "Saving" and the sheet
+  stays: Escape, Close and a tap outside wait for the answer.
+- **The order saved, invoiced or closed under the open sheet**: the
+  stepper and Save shut, and the foot says why in plain ink ("This order
+  is saved. Resume it to count its guests.").
+- The row says **Change guests**, not "Guests": "Guests left", beside it
+  on a table with nothing ordered, lets the party go.
 
 ## States and their words
 
@@ -189,6 +226,8 @@ cannot be moved from here.
   Both answer with the live floor.
 - Move: `POST /api/v1/orders/{id}/table` `{from, to}`. Join and Part:
   `POST /api/v1/orders/{id}/tables/join` and `.../part` `{tables}`.
+- Guests: `POST /api/v1/orders/{id}/covers` `{from, to}`, `from` the count
+  the sheet showed.
 - Send and Fire: the order's `.../send` and its course's fire.
 - The clock ticks every 30 seconds for the ages.
 
@@ -211,6 +250,7 @@ cannot be moved from here.
 | Join, then free tables | | `order.tables_joined` | "Table T4 + T7" |
 | A joined table, in Join or Part | Lets it go | `order.tables_parted` | |
 | Order history | Opens the order's history sheet | | |
+| Change guests, the stepper, Save | Counts the order's guests again | `order.covers_changed` | The sheet closes; the tile and the panel read "5 guests" |
 | An area, or the plan or the list | Shows it | | |
 
 The lines are read here and changed on the order screen, where Add
@@ -264,6 +304,6 @@ five the server knows. The counts sit beside the areas, not in the status
 bar.
 
 Kept, though not drawn (rule 4): Seat and Seat and order on a free table
-(ADR-158); Clear table; Move, Join, Part, Fire course, Order history and
-Guests left under More actions; the choice between several orders at one
+(ADR-158); Clear table; Move, Join, Part, Fire course, Order history,
+Change guests and Guests left under More actions; the choice between several orders at one
 table.

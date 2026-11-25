@@ -6,7 +6,7 @@
 // At the foot one primary, the one the table's state calls for (Add to this
 // order while the party eats, Pay once it is paying, or finishing an order
 // paid and still open), and under it Send, Bill, Pay or Add, Move, Join and
-// Fire. Order history, Part tables and Guests left are beside the name. The
+// Fire. Order history, Guests, Part tables and Guests left are beside the name. The
 // lines are read here and changed on the order screen, which is where Add
 // goes.
 
@@ -34,6 +34,8 @@ import { billBlock, courseNamer } from "../register/rail-logic";
 import { heldBack, sendPlan } from "../register/send-logic";
 import { usePrintBill } from "../register/use-print-bill";
 import { chargeBlock, chargeLabel } from "../tender/tender-logic";
+import { canCountGuests, guestsShut } from "./guests-logic";
+import { GuestsSheet } from "./GuestsSheet";
 import { PanelFigures, PanelHead } from "./PanelHead";
 import { billFigure, kitchenFigure, kitchenState, panelPrimary, seatedFigure, type KitchenState, type KitchenTone } from "./panel-logic";
 import { TableActions } from "./TableActions";
@@ -65,12 +67,13 @@ interface TableOrderViewProps {
 }
 
 export function TableOrderView({ table, orderId, head, now, lateAfter, allOrders, onAddItems, onSettle, onMode, onRelease, sendWaits }: TableOrderViewProps) {
-  const { order, loading, error, refetch, send, fire, printBill } = useTableOrder(orderId);
+  const { order, loading, error, refetch, send, fire, printBill, changeCovers } = useTableOrder(orderId);
   const menu = useMenu();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [guestsOpen, setGuestsOpen] = useState(false);
   const bill = usePrintBill({ printBill }, (err: unknown) => toast(`Couldn't print the bill: ${wordsOf(err)}`, { tone: "warning" }));
   const courseName = courseNamer(menu.data?.courses ?? []);
 
@@ -116,9 +119,11 @@ export function TableOrderView({ table, orderId, head, now, lateAfter, allOrders
           <TableActions
             joined={(order.joined?.length ?? 0) > 0}
             canRelease={table.status === "seated"}
+            canCount={canCountGuests(order)}
             disabled={busy}
             onPart={() => onMode("part")}
             onHistory={() => setHistoryOpen(true)}
+            onGuests={() => setGuestsOpen(true)}
             onRelease={() => run(onRelease)}
           />
         }
@@ -209,6 +214,17 @@ export function TableOrderView({ table, orderId, head, now, lateAfter, allOrders
       </footer>
 
       {historyOpen && <HistorySheet orderId={order.id} number={order.number} onClose={() => setHistoryOpen(false)} />}
+      {guestsOpen && (
+        <GuestsSheet
+          party={head.title}
+          covers={order.covers}
+          seats={table.seats}
+          shut={guestsShut(order)}
+          onSave={changeCovers}
+          onStale={refetch}
+          onClose={() => setGuestsOpen(false)}
+        />
+      )}
     </>
   );
 }

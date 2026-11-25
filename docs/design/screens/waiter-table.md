@@ -22,8 +22,11 @@ A head, then two columns; the items scroll.
   **Seated**, **Paying**, **Paid**), or **Saved** for an order put aside;
   **Late · 1h 07m** in red past the venue's minutes; the order's daily
   number small ("#0142", ADR-431); at the right "4 guests · seated 7:14 PM"
-  (and how it is served, for an order not eaten in), **Note** and
-  **History**.
+  (and how it is served, for an order not eaten in), **Note**, **Guests**
+  while the order takes a count (open or part paid; not saved, not
+  invoiced), and **History**. Guests opens the till's sheet, "Guests at
+  Table T4" (`terminal-floor.md`, Guests; ADR-646), which rises from the
+  foot on the tablet: the stepper on the order's count, and **Save**.
 - **The items, a card, the rest of the width:**
   - The order's notes first, each a mustard box.
   - "2 items still to send" with **Send to kitchen**, while any wait, held at
@@ -85,7 +88,8 @@ button says "Join" before a table is chosen, as its tab does.
 - `GET /api/v1/menu` for the courses' names; `GET /api/v1/venue` for the
   zone; the venue's late minutes from the open ticket.
 - The order's `.../send`, its course's fire, `.../notes` and `.../bill`,
-  and `.../buyer` and `.../buyer/remove` for who the bill is to.
+  and `.../buyer` and `.../buyer/remove` for who the bill is to;
+  `.../covers` `{from, to}` for its guests.
 - Move: `POST /api/v1/orders/{id}/table` `{from, to}`. Join and let go:
   `.../tables/join` and `.../tables/part`, one request for each table, in
   turn.
@@ -97,6 +101,7 @@ button says "Join" before a table is chosen, as its tab does.
 | Back | The tables | | |
 | Note | The order's note sheet | `note.added` | A box at the head of the items |
 | History | The order's history sheet | | |
+| Guests, the stepper, Save | Counts the order's guests again | `order.covers_changed` | The head reads "5 guests · seated 7:14 PM" |
 | Add buyer details, or the Billed to row | Opens **Bill to** | `buyer.set`, `buyer.cleared` | The row names the buyer, or is Add buyer details again |
 | Fire dessert | Fires that course | `course.fired` | The course says With the kitchen |
 | Send to kitchen | Opens Confirm and send | `ticket.sent` on sending | The courses say With the kitchen |

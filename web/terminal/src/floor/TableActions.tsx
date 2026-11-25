@@ -1,10 +1,11 @@
 // The order's More actions on the table's panel (T12, Phase 19 Task 11b): what
-// the foot's buttons leave out. The order's history, parting joined tables
-// (ADR-088), and letting go guests who ordered nothing. Move, Join and Fire are
+// the foot's buttons leave out. The order's history, its guests counted again
+// (ADR-644), parting joined tables (ADR-088), and letting go guests who
+// ordered nothing. Move, Join and Fire are
 // buttons of their own in the foot. It sits beside the table's name and opens
 // downward.
 
-import { ClockIcon, EllipsisIcon, LogOutIcon, UnlinkIcon } from "lucide-react";
+import { ClockIcon, EllipsisIcon, LogOutIcon, UnlinkIcon, UsersIcon } from "lucide-react";
 import { cx } from "../../../shared/ui/cx";
 import { ActionItem } from "../register/MoreActions";
 import { useDisclosure } from "../../../shared/shell/use-disclosure";
@@ -15,13 +16,16 @@ interface TableActionsProps {
   joined: boolean;
   /** Seated and nothing ordered: the guests can simply leave. */
   canRelease: boolean;
+  /** The order still takes a count of its guests: not saved, invoiced or closed. */
+  canCount: boolean;
   disabled: boolean;
   onPart: () => void;
   onHistory: () => void;
+  onGuests: () => void;
   onRelease: () => void;
 }
 
-export function TableActions({ joined, canRelease, disabled, onPart, onHistory, onRelease }: TableActionsProps) {
+export function TableActions({ joined, canRelease, canCount, disabled, onPart, onHistory, onGuests, onRelease }: TableActionsProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative shrink-0">
@@ -50,6 +54,8 @@ export function TableActions({ joined, canRelease, disabled, onPart, onHistory, 
           className="absolute right-0 top-full z-20 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-modal"
         >
           <ActionItem icon={ClockIcon} label="Order history" onClick={pick(onHistory)} />
+          {/* Not "Guests" alone: "Guests left", two rows down, lets the party go. */}
+          {canCount && <ActionItem icon={UsersIcon} label="Change guests" onClick={pick(onGuests)} />}
           {joined && <ActionItem icon={UnlinkIcon} label="Part tables" onClick={pick(onPart)} />}
           {canRelease && <ActionItem icon={LogOutIcon} label="Guests left" onClick={pick(onRelease)} />}
         </div>
