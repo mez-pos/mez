@@ -178,7 +178,9 @@ at 1366, with no label cut off at 1024 (TILL-2, TILL-3).
 
 **The "..." menu** holds what the design draws no button for: **Open orders**
 with the count open, **Save for later** (the till's; shut, with why, when the
-order is not open), **This order's history**, **Discount the order**, **Fire
+order is not open), **This order's history**, **Discount the order**, **Bill
+to a buyer** (**Change the buyer** once one is named; shut, with why, only
+while nothing is on the order; ADR-638), **Fire
 course N** when a course is held back, **Today's orders**. The count is also an
 ink badge on the "..." button, and in its name ("More actions, 3 open
 orders"), so it is not hidden (TILL-9, ADR-393). T04 drew it as a "4 open"
@@ -278,6 +280,39 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   chosen; and the last button names the discount: "Apply 10% discount".
 - **Note on the order:** "Everyone working this order sees it", up to 200
   characters, **Add note**.
+- **Bill to** (Phase 20 Task 36d1, ADR-633, 8; ADR-638; `BuyerSheet.tsx`,
+  `buyer-logic.ts`): who the bill is to, taken before the payment that
+  issues the invoice. Opened from "..." here and from the pay screen's
+  summary. Three boxes, each with its label above and a line under it:
+  **Name** ("The company or person the bill is to."), where the sheet
+  opens; the buyer's number under the word the order sends for one
+  (**GSTIN**: "If the buyer is registered. Leave it empty for a name
+  alone."), shown in capitals as it is kept, and no box where the order
+  sends no word (a venue with no tax, US sales tax); **Address** ("A few
+  short lines. May be left empty."), three rows. The foot: **Bill to this
+  buyer**, shut until there is a name; on a bill that names a buyer,
+  **Save the change**, shut until something differs, and **Take the buyer
+  off** beside it. Enter in the name or the number saves. The server
+  checks everything, the number's check digit too, and what it refuses is
+  said in its words in red under the box it is about, in place of that
+  box's line, the box edged in red: "That number does not look right.
+  Check it with the buyer and key it again.", "The address is up to 3
+  lines of 48 characters.", "That is this venue's own number, not the
+  buyer's."; the refused box takes the cursor, and typing in it takes the
+  words away. Any other failure is in the till's words at the foot. The
+  order is live under the sheet: with nothing typed the boxes follow a
+  buyer named on another screen, and with something typed they keep it
+  under a mustard line, "Another screen has since named Third Co on this
+  bill. Saving puts what is typed here in their place." Spaces, a blank
+  line and the number in small letters are no change, and leave Save
+  shut. Something typed and not saved keeps
+  the sheet open against a tap outside it. **A bill that takes no
+  buyer** has no boxes: "This bill is invoiced. To name a buyer on it,
+  credit it in full and ring it again." (with a buyer named: "...To
+  change who it is to, credit it in full and ring it again.", and under
+  it who the bill is to, with the address), "This order is saved. Resume
+  it to name a buyer on it.", or "This bill is closed. A buyer is named
+  before a bill is paid."; and **Close**.
 - **Orders:** every order not closed, oldest first: where it is, a Held or
   Settling chip, its daily number leading the row ("#0142 Counter", ADR-431, nothing for an order from before numbers), when it was opened ("Opened 12:40 PM", never its id, TILL-8; "Opened 3 Apr, 9:40 PM" for one opened before today, ADR-577), its item count, its balance (the total until paid in part, ADR-577), and how long it has run; a
   Late chip and terracotta time past the venue's limit (20 minutes by
@@ -354,6 +389,8 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
 | Send (its count is what waits) | Sends what waits, each station its own items, and fires the first course while none has gone | `ticket.sent`, `course.fired` | Shut, with no count, until something else waits |
 | Fire course N | Fires the next course held back | `course.fired` | |
 | Save for later (under "...") | Parks the order | `order.held` | A new order takes its place; this one is under Orders |
+| Bill to a buyer (under "..."), a name, Bill to this buyer | Names who the bill is to | `buyer.set` | The sheet closes; the row reads Change the buyer |
+| Change the buyer, Take the buyer off | Takes the buyer off the bill | `buyer.cleared` | The row reads Bill to a buyer |
 | Resume | | `order.resumed` | The banner goes |
 | Orders, then an order | Brings it to the front, off hold if it was saved | `order.resumed` if saved | Any sheet on the order left closes |
 | Pay | Opens `/pay/:id` on this order | | `terminal-tender.md` |

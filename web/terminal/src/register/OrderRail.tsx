@@ -67,6 +67,8 @@ interface OrderRailProps {
   onVoidLine: (line: LineResponse) => void;
   onNote: () => void;
   onDiscount: () => void;
+  /** Opens "Bill to": who the bill is to (ADR-633). */
+  onBuyer: () => void;
   /** Takes an order discount off (ADR-373). */
   onRemoveDiscount?: (discount: DiscountResponse) => void;
   onOrders: () => void;
@@ -104,6 +106,7 @@ export function OrderRail(props: OrderRailProps) {
     onVoidLine,
     onNote,
     onDiscount,
+    onBuyer,
     onOrders,
     onHistory,
     onPastBills,
@@ -236,6 +239,8 @@ export function OrderRail(props: OrderRailProps) {
           onOrders={onOrders}
           onHistory={onHistory}
           onDiscount={onDiscount}
+          onBuyer={onBuyer}
+          buyerNamed={order?.buyer !== undefined}
           onFire={(course) =>
             ticket
               .fire(course)

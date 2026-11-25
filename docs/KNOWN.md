@@ -19,15 +19,22 @@
   after 11 seconds; three runs alone passed in one. No task.
 - **A buyer on a bill** (ADR-633 to ADR-637, Phase 20 Task 36, in
   parts; 2026-11-25). Built so far: the fold, the server, the paper and
-  the screens that show a bill. **No screen asks for a buyer yet**
-  (36d), so one is set only through the API; the tax register and the
-  sales file do not carry one (36e). The till's invoice, the Orders
+  the screens that show a bill, and since 36d1 (ADR-638) the till's
+  "Bill to" sheet, from the order's "..." and the pay screen's summary.
+  **The waiter's bill has no way in yet** (36d2: a waiter names a buyer
+  from the order's "..."); the tax register and the sales file do not
+  carry one (36e). **The sheet was typed in with a PC's keyboard in a
+  lab, never on a tablet's own**: there its boxes raise the device's
+  keyboard over the lower part of the screen, as the note's box does,
+  and whether Save stays in reach under it is unseen. A wrong number is
+  refused only after Save (nothing is checked on the screen), and every
+  paid bill's summary carries Add buyer details, which there can only
+  say why not. The till's invoice, the Orders
   screen's panel and the guest's e-bill show who a bill is to (36c2,
   walked in a lab at 1366, 1024 and a 390 phone, not on a real tablet
   or phone); **the back office shows no single order, so it shows no
-  buyer** (ADR-637, 2), **a credit note's buyer is on its paper and in
-  the API and on no screen**, and the order screen and the pay screen
-  say nothing of a buyer until 36d. **Not seen on a real printer**: the
+  buyer** (ADR-637, 2), and **a credit note's buyer is on its paper and
+  in the API and on no screen**. **Not seen on a real printer**: the
   receipt, the bill before payment, the credit note and the duplicate
   are read back from the bytes queued for it, at 32, 42 and 48 columns.
   **A buyer's name in a script the receipt printer has no letters for**

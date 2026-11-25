@@ -10,6 +10,7 @@ import { ApiError } from "../../../shared/api";
 import type {
   AddLine,
   AddNote,
+  Buyer,
   CommandResponse,
   DiscountRequest,
   OpenOrder,
@@ -70,6 +71,19 @@ export function newer(cached: OrderResponse | undefined, incoming: OrderResponse
 
 export const openTicketsKey = ["orders", "open"] as const;
 
+/**
+ * The keys kept for commands whose answer was lost, without those of one
+ * order's commands under a path ("/buyer" is the set and the remove). Who a
+ * bill is to is set, changed and set back: a key kept for "name Acme" whose
+ * answer was lost would, after another buyer was named, make the next "name
+ * Acme" a replay of the first, answered as done and changing nothing. So a
+ * buyer command that lands lets the others' kept keys go.
+ */
+export function withoutLost(keys: ReadonlyMap<string, string>, orderId: string, path: string): Map<string, string> {
+  const family = `${orderId}|${path}`;
+  return new Map([...keys].filter(([slot]) => !slot.startsWith(family)));
+}
+
 export interface Ticket {
   order: OrderResponse | undefined;
   orderId: string | null;
@@ -117,6 +131,10 @@ export interface Ticket {
    */
   ringAgain: (lineId: number, qty: number) => Promise<void>;
   addNote: (note: AddNote) => Promise<void>;
+  /** Names who the bill is to, or replaces who it named (ADR-633): refused once the bill is invoiced. */
+  setBuyer: (buyer: Buyer) => Promise<void>;
+  /** Takes the buyer off the bill. */
+  clearBuyer: () => Promise<void>;
   /** Sends what is waiting to its stations, firing the first course if none has gone (ADR-089). */
   send: () => Promise<void>;
   /** Prints the bill before payment on the receipt printer: another copy each time (ADR-434). */
@@ -274,6 +292,11 @@ export function useTicket(): Ticket {
     }
   };
 
+  // A buyer command landed: no kept key of another may replay over it (withoutLost).
+  const buyerLanded = () => {
+    lostKeys.current = withoutLost(lostKeys.current, orderId ?? "", "/buyer");
+  };
+
   return {
     order: orderId ? order.data : undefined,
     orderId,
@@ -311,6 +334,8 @@ export function useTicket(): Ticket {
         );
       }),
     addNote: (note) => post("/notes", note),
+    setBuyer: (buyer) => post("/buyer", buyer).then(buyerLanded),
+    clearBuyer: () => post("/buyer/remove", undefined).then(buyerLanded),
     send: () => post("/send", undefined),
     printBill: () => post("/bill", undefined),
     fire: (course) => post(`/courses/${course}/fire`, undefined),

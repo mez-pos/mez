@@ -490,6 +490,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
           busy={busy || unsettled !== null}
           onDiscount={open ? () => setPanel({ kind: "discount", lineId: null }) : null}
           onNote={open ? () => setPanel({ kind: "note" }) : null}
+          onBuyer={() => setPanel({ kind: "buyer" })}
           onBack={onBack}
           folded={upright}
         />

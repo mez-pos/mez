@@ -27,7 +27,14 @@ the order steps aside and the guests take the width (ADR-439).
   serif ("Table T4") with how it is served as a pill; the guests and the
   order's id; then, scrolling, the lines that are not voided, each with its
   choices, "×2" and what it comes to, and **Add discount** and **Add order
-  note** under them until the bill is paid or invoiced. **Pinned at the
+  note** under them until the bill is paid or invoiced. Under those, always,
+  **who the bill is to** (Phase 20 Task 36d1, ADR-638): **Add buyer
+  details** while nobody is named; once someone is, a row of the button's
+  shape with "Billed to" over the name in semibold, whole, and the number
+  after the order's word for it ("GSTIN 27AAACB1234C1ZF"), and **Change**
+  on the label's line until the invoice. Both open **Bill to**
+  (`terminal-register.md`, Sheets). On a paid, invoiced bill the row stays,
+  with no Change, and the sheet says why the bill takes no buyer. **Pinned at the
   foot**, as the order rail's are, so the Balance never scrolls away
   (ADR-381): the totals, tax by tax, as on the order screen, and **Payments
   taken**, a row each ("Paid · Card · 4417", and "Tip, apart from the bill"
@@ -222,7 +229,7 @@ beside it (its tips 33px wide at 800), so it folds:
   to order**; where it is ("Takeaway", or "Table T4") over one line, how it
   is served when the title does not say it, the guests and the ticket's
   name; and a button, "2 items · ₹200.00" with a chevron, which opens the
-  lines, **Add discount** and **Add order note**, and the totals and the
+  lines, **Add discount**, **Add order note** and who the bill is to, and the totals and the
   payments taken under the strip (it scrolls on its own past 40% of the
   screen). The Split tab hides it, as it hides the column.
 - **The payment tab stacks:** the amount, its quick amounts and the tip row
@@ -325,6 +332,7 @@ At 900px and wider nothing changes.
 | Stay, or any tap or key on the paid screen | Stops the countdown | | Next order waits for a tap |
 | Send now | Sends a table's waiting lines to their stations | `ticket.sent` | The warning goes |
 | Add discount, Add order note | The order screen's sheets | `discount.applied`, `note.added` | The totals redraw |
+| Add buyer details, or the Billed to row | Opens **Bill to** | `buyer.set`, `buyer.cleared` | The row names the buyer, or is Add buyer details again; the totals do not move |
 | Back to order | Returns to the order screen | | The order shows its payments and balance |
 
 ## States

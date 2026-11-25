@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import type { OrderResponse } from "../../../shared/api-types";
-import { newer, openTicketsKey, orderGone, orderQueryKey, resetOrders } from "./use-ticket";
+import { newer, openTicketsKey, orderGone, orderQueryKey, resetOrders, withoutLost } from "./use-ticket";
 
 describe("orderGone", () => {
   // ADR-383: the payment that settles a counter sale closes it. The order
@@ -53,5 +53,29 @@ describe("resetOrders", () => {
     // A restored backup is behind what the till saw: its copy now wins.
     const restored = order("ord_1", 2, "open");
     expect(newer(queryClient.getQueryData<OrderResponse>(orderQueryKey("ord_1")), restored)).toBe(restored);
+  });
+});
+
+describe("withoutLost", () => {
+  const acme = JSON.stringify({ name: "Acme" });
+  const kept = new Map([
+    [`ord_1|/buyer|${acme}`, "k1"],
+    ["ord_1|/buyer/remove|null", "k2"],
+    ["ord_1|/payments|{}", "k3"],
+    [`ord_2|/buyer|${acme}`, "k4"],
+  ]);
+
+  it("lets go of one order's buyer keys, the set and the remove, and no other key", () => {
+    const left = withoutLost(kept, "ord_1", "/buyer");
+    expect([...left.values()]).toEqual(["k3", "k4"]);
+  });
+
+  it("leaves the map it was given as it was", () => {
+    withoutLost(kept, "ord_1", "/buyer");
+    expect(kept.size).toBe(4);
+  });
+
+  it("is the same keys for an order with none kept", () => {
+    expect([...withoutLost(kept, "ord_9", "/buyer").values()]).toEqual(["k1", "k2", "k3", "k4"]);
   });
 });

@@ -1566,7 +1566,32 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     and after the invoice "This bill is invoiced. To name a buyer on
     it, credit it in full and ring it again." Read
     `design/screens/` for the pay screen first. Walked at the venue's
-    sizes in a lab.
+    sizes in a lab. Split in two (2026-11-25): the sheet and the till,
+    then the waiter's bill.
+    - [x] **36d1 - The sheet and the till.** "Bill to" (`BuyerSheet`,
+      `buyer-logic.ts`), opened from the order screen's "..." and from
+      the pay screen's summary.
+        Done 2026-11-25 (ADR-638): a name, the number under the order's
+        word for one (no box where it sends none) and an address;
+        **Bill to this buyer**, then **Save the change** and **Take the
+        buyer off**; nothing checked on the screen, each refusal in the
+        server's words under its box; an invoiced, saved or closed bill
+        has no boxes and says why, the invoiced one in ADR-633's words.
+        "..." has **Bill to a buyer** (**Change the buyer** once named);
+        the pay screen's summary has **Add buyer details**, then a
+        **Billed to** row with the name and the number, kept on the
+        paid screen. The order screen is the waiter's too, so a
+        waiter's order has the row under "..." already. Walked in a
+        lab at 1366 and 1024. **Not typed on a real tablet's own
+        keyboard.**
+    - [ ] **36d2 - The waiter's bill.** The same sheet from the
+      waiter's bill (`waiter/WaiterBill.tsx`, T05) and from a table's
+      order on the floor (`waiter/TableDetailOrder.tsx`, whose commands
+      are `floor/use-table-order.ts`: it needs `setBuyer` and
+      `clearBuyer`), who the bill is to shown on the bill once set, and
+      the invoiced words. Read `waiter-bill.md` and `waiter-table.md`
+      first. Walked on the lab's tablet at 1024x768, by touch (the
+      sheet rises from the foot there).
   - [ ] **36e - The files, the simulation and the words.** ADR-633, 9
     and 10: the register's two columns last, by the profile's label, on
     an invoice's rows and its credit note's; the sales file's "Buyer"

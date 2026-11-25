@@ -8,6 +8,23 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 36c2 - A buyer on a bill: the screens**, done 2026-11-25
+(ADR-637), which finishes 36c. Every place mez shows a bill shows who it
+is to: the till's invoice (`InvoicePreview`: a block between the heading
+and the lines), the Orders screen's panel (**Billed to**, the name and
+the number; the address is on the invoice) and the guest's e-bill (a
+third row in the invoice's card, the address too). The word for the
+number comes with the document: `buyer_registration_label` on the
+invoice read and on the guest's receipt, by the profile on the
+document's own snapshot, sent only with a number. **The back office has
+no page for one order, so the list's third screen was built as the
+till's Orders panel** (ADR-637, 2). Walked in a lab at 1366, 1024 and a
+phone at 390 and 320, the buyer set over the API; the first look found
+"GSTIN" parted from its number on the 1024 panel, fixed (the row
+wraps). The guest's bundle is 58.0 KB of 60. **Not seen on a real
+tablet or phone. A buyer is still set only over the API** (36d). Two
+tests fail now and then, neither this task's (`KNOWN.md`).
+
 **Phase 20 Task 36c1 - A buyer on a bill: the paper**, done 2026-11-25
 (ADR-636), the first of 36c's two parts. `billedTo` prints at the foot
 of a document's heading, under the table and order and above the items:

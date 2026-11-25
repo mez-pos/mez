@@ -314,6 +314,10 @@ export function OrderScreen() {
           onVoidLine={(line) => setPanel({ kind: "void", lineId: line.id })}
           onNote={() => setPanel({ kind: "note" })}
           onDiscount={() => setPanel({ kind: "discount", lineId: null })}
+          // Only once the order is read: a panel asked for before would open by itself when it lands.
+          onBuyer={() => {
+            if (ticket.order) setPanel({ kind: "buyer" });
+          }}
           onRemoveDiscount={(d) => setPanel({ kind: "remove_discount", seq: d.seq })}
           onOrders={() => setOrdersOpen(true)}
           onHistory={() => setHistoryOpen(true)}

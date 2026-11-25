@@ -1,9 +1,11 @@
 // The cart's sheets (Task 4), one open at a time: a line's own sheet, and
-// from it void, comp and discount; a discount or note on the whole order.
+// from it void, comp and discount; a discount or note on the whole order,
+// and who the bill is to (ADR-633).
 // Each reads its line from the live order, so a sheet never acts on a copy
 // the stream has since replaced.
 
 import type { LineResponse, OrderResponse } from "../../../shared/api-types";
+import { BuyerSheet } from "./BuyerSheet";
 import { DiscountSheet } from "./DiscountSheet";
 import { RemoveDiscountSheet } from "./RemoveDiscountSheet";
 import { LineSheet, type LineAction } from "./LineSheet";
@@ -16,7 +18,8 @@ export type Panel =
   | { readonly kind: "void" | "comp"; readonly lineId: number }
   | { readonly kind: "discount"; readonly lineId: number | null }
   | { readonly kind: "remove_discount"; readonly seq: number }
-  | { readonly kind: "note" };
+  | { readonly kind: "note" }
+  | { readonly kind: "buyer" };
 
 interface TicketPanelsProps {
   panel: Panel | null;
@@ -94,6 +97,9 @@ export function TicketPanels({ panel, onPanel, ticket, hasChoices, onModify }: T
     }
     case "note":
       return <NoteSheet onSave={(text) => ticket.addNote({ scope: "order", text })} onClose={close} />;
+    case "buyer":
+      // Keyed by the order: another ticket brought to the front never shows this one's typing.
+      return <BuyerSheet key={order.id} order={order} onSave={ticket.setBuyer} onRemove={ticket.clearBuyer} onClose={close} />;
   }
 }
 

@@ -1,8 +1,8 @@
 // The rail's "..." (D03's More Actions): what the order screen can do that the
 // design does not draw a button for. Open orders (every open order, the way to
 // bring another to the front or start one), saving this one for later, its
-// history, a discount on the whole of it, firing the next course, and today's
-// orders (ADR-151). How many orders are open is on the button itself, not only
+// history, a discount on the whole of it, who the bill is to (ADR-633), firing
+// the next course, and today's orders (ADR-151). How many orders are open is on the button itself, not only
 // inside (TILL-9). Save moved here from the foot, whose row is Print, Send and
 // Pay (ADR-432). Remove this order (or Close, for a staff meal) ends a counter
 // sale with nothing to pay, shown only then, as the table's Guests left is
@@ -10,6 +10,7 @@
 
 import {
   BookmarkIcon,
+  Building2Icon,
   ClockIcon,
   EllipsisIcon,
   ListOrderedIcon,
@@ -43,6 +44,10 @@ export interface MoreActionsProps {
   onOrders: () => void;
   onHistory: () => void;
   onDiscount: () => void;
+  /** Opens "Bill to" (ADR-633, 8): who the bill is to, before it is paid. */
+  onBuyer: () => void;
+  /** The order names a buyer already: the row offers to change them. */
+  buyerNamed: boolean;
   onFire: (course: number) => void;
   onPastBills: () => void;
   /** The way to the bill (T05), for a rail with no Pay button: the waiter's. */
@@ -56,7 +61,7 @@ export interface MoreActionsProps {
 }
 
 export function MoreActions(props: MoreActionsProps) {
-  const { orderCount, save, end, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onFire, onPastBills, pay } = props;
+  const { orderCount, save, end, hasOrder, canDiscount, nextCourse, onOrders, onHistory, onDiscount, onBuyer, buyerNamed, onFire, onPastBills, pay } = props;
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
   return (
     <div ref={box} onBlur={leaves} className="relative">
@@ -115,6 +120,14 @@ export function MoreActions(props: MoreActionsProps) {
             disabled={!canDiscount}
             hint={canDiscount ? undefined : "Needs an open order with something on it."}
             onClick={pick(onDiscount)}
+          />
+          {/* Never shut on an invoiced bill: the sheet says why it takes no buyer, and what to do. */}
+          <ActionItem
+            icon={Building2Icon}
+            label={buyerNamed ? "Change the buyer" : "Bill to a buyer"}
+            disabled={!hasOrder}
+            hint={hasOrder ? undefined : "Nothing on the order yet."}
+            onClick={pick(onBuyer)}
           />
           {nextCourse !== null && <ActionItem icon={FlameIcon} label={`Fire course ${nextCourse}`} onClick={pick(() => onFire(nextCourse))} />}
           <ActionItem icon={ReceiptTextIcon} label="Today's orders" onClick={pick(onPastBills)} />
