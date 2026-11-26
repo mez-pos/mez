@@ -237,6 +237,7 @@ func Start(ctx context.Context, opts Options) (*Engine, error) {
 	e.ldb.Replica = replica
 	e.dest.attach(replica)
 	e.errors.lostIn = e.ldb.MetaPath()
+	e.errors.dbPath = e.ldb.Path()
 
 	e.ldb.SetLogger(log)
 	e.litestreamLog = log
@@ -951,6 +952,9 @@ type errorKeeper struct {
 	// error says a file is missing from it. See Engine.Lost.
 	lostIn string
 	lost   *atomic.Bool
+	// dbPath is the venue's database, whose faults (its -wal and -shm
+	// too) are its own disk's, not the destination's (ADR-661).
+	dbPath string
 }
 
 // Enabled hears everything from Info up whatever the server's level, so
@@ -977,13 +981,9 @@ func (k *errorKeeper) Handle(ctx context.Context, r slog.Record) error {
 			}
 			return true
 		})
-		// Litestream works on the venue's own disk too: a fault there is not
-		// the destination's (ADR-661).
-		local := ""
-		if k.lostIn != "" {
-			local = filepath.Dir(k.lostIn)
-		}
-		k.last.set(msg, localCause(logged, msg, local))
+		// Litestream works on the venue's own files too: a fault there is
+		// not the destination's (ADR-661).
+		k.last.set(msg, localCause(logged, msg, k.lostIn, k.dbPath))
 	case r.Message == "replica sync recovered":
 		k.last.clear()
 	}
@@ -999,9 +999,9 @@ func (k *errorKeeper) Handle(ctx context.Context, r slog.Record) error {
 // the embedded methods alone would hand back the inner one, and every
 // logger made with With would stop being heard.
 func (k *errorKeeper) WithAttrs(attrs []slog.Attr) slog.Handler {
-	return &errorKeeper{Handler: k.Handler.WithAttrs(attrs), last: k.last, lostIn: k.lostIn, lost: k.lost}
+	return &errorKeeper{Handler: k.Handler.WithAttrs(attrs), last: k.last, lostIn: k.lostIn, lost: k.lost, dbPath: k.dbPath}
 }
 
 func (k *errorKeeper) WithGroup(name string) slog.Handler {
-	return &errorKeeper{Handler: k.Handler.WithGroup(name), last: k.last, lostIn: k.lostIn, lost: k.lost}
+	return &errorKeeper{Handler: k.Handler.WithGroup(name), last: k.last, lostIn: k.lostIn, lost: k.lost, dbPath: k.dbPath}
 }

@@ -21858,4 +21858,6 @@ Rejected:
 Cost:
 - A save to a new folder on the Backup page is two presses where it was one.
 - A folder the system cannot see within fifteen seconds is not asked about, and is tried, as before.
-- A cause from Litestream's log that names a path in the data directory is `other` even when the destination's own path also appears in it.
+- A cause from Litestream's log that names one of the venue's own files is `other` even when the destination's own path also appears in it.
+
+Addendum, 2026-11-26, after 43b's second reader: the venue's own files are matched in Litestream's log, not its data directory (a destination beside it, "D:\mez-backup" by "D:\mez", had read as "other"; no destination may be inside the directory, so none holds a file's path); the leave to make a folder is one save only, and Discard forgets the question (a Make whose save failed had let a later save of the same folder make it unasked); a file standing where the folder should be is not offered to be made. Each with a test.

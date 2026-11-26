@@ -103,7 +103,7 @@ func TestCauseOf(t *testing.T) {
 // disk (its working folder, the database) is not the destination's, and is
 // not given the destination's advice.
 func TestLocalCause(t *testing.T) {
-	local := `C:\ProgramData\mez`
+	meta, db := `C:\ProgramData\mez\.mez.db-litestream`, `C:\ProgramData\mez\mez.db`
 	full := &fs.PathError{Op: "write", Path: `C:\ProgramData\mez\.mez.db-litestream\x.ltx`, Err: syscall.Errno(112)}
 	tests := []struct {
 		name string
@@ -114,16 +114,19 @@ func TestLocalCause(t *testing.T) {
 		{"the venue's own disk full", full, full.Error(), CauseOther},
 		{"the same, in other case", full, strings.ToUpper(full.Error()), CauseOther},
 		{"words alone about the venue's own folder", nil, `open c:\programdata\mez\.mez.db-litestream: Access is denied.`, CauseOther},
+		{"the database's write-ahead log", nil, `sync C:\ProgramData\mez\mez.db-wal: There is not enough space on the disk.`, CauseOther},
+		// The second reader's case: a folder beside the data directory, whose path starts with its name.
+		{"a destination beside the data directory", nil, `open C:\ProgramData\mez-backup\db\x: The system cannot find the path specified.`, CauseGone},
 		{"the destination's folder", nil, `mkdir E:\mez-backup: The system cannot find the path specified.`, CauseGone},
 		{"no folder known for the venue", nil, `write E:\x: There is not enough space on the disk.`, CauseFull},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			dir := local
+			local := []string{meta, db}
 			if tt.name == "no folder known for the venue" {
-				dir = ""
+				local = nil
 			}
-			if got := localCause(tt.err, tt.msg, dir); got != tt.want {
+			if got := localCause(tt.err, tt.msg, local...); got != tt.want {
 				t.Errorf("localCause = %q, want %q", got, tt.want)
 			}
 		})
@@ -168,7 +171,6 @@ func TestFolderThere(t *testing.T) {
 		{"a folder that is there", dir, true},
 		{"one that is not", dir + string(os.PathSeparator) + "mez-bakup", false},
 		{"two levels that are not", dir + string(os.PathSeparator) + "a" + string(os.PathSeparator) + "b", false},
-		{"a file in its place", file, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -180,5 +182,9 @@ func TestFolderThere(t *testing.T) {
 	}
 	if _, err := FolderThere(ctx, ""); err == nil {
 		t.Error("an empty folder was looked for")
+	}
+	// A file in its place is not "not there": it cannot be made.
+	if there, err := FolderThere(ctx, file); err == nil || there {
+		t.Errorf("a file where the folder should be: %v, %v; want an error", there, err)
 	}
 }

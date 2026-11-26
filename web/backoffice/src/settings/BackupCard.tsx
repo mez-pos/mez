@@ -48,19 +48,22 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
     saved,
     changed: backupChanged,
     check: (f) => backupProblem(f, saved, secretSet),
-    send: (f) =>
-      onSave(toBackupInput(f, make.current)).then(
+    send: (f) => {
+      // One save only: a Make that failed is no leave to make the folder on a later save without asking.
+      const made = make.current;
+      make.current = null;
+      return onSave(toBackupInput(f, made)).then(
         (now) => {
-          // Saved: nothing is left to ask, and a later folder is asked about afresh.
+          // Saved: nothing is left to ask.
           setMissing(null);
-          make.current = null;
           return backupFormFrom(now);
         },
         (err: unknown) => {
           setMissing(missingFolderOf(err, f.folder));
           throw err;
         },
-      ),
+      );
+    },
     problemOf: backupProblemOf,
     onDirty,
   });
@@ -85,7 +88,12 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
       saved={d.done}
       error={d.footerError}
       onSave={d.save}
-      onDiscard={d.discard}
+      onDiscard={() => {
+        // Discarded: the question was about a folder no longer on screen.
+        setMissing(null);
+        make.current = null;
+        d.discard();
+      }}
     >
       <Choice label="Back up to" value={form.kind} options={BACKUP_KINDS} onChange={(kind) => set({ kind })} error={d.on("kind")} />
 
@@ -125,7 +133,7 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
 
       {/* A folder that is not there is as often a name mistyped, or a stick not in, as one to make (ADR-661). */}
       {asking && (
-        <div className="flex flex-col gap-3 rounded border border-chip-warning-border bg-chip-warning-bg p-4 text-chip-warning-fg">
+        <div aria-live="polite" className="flex flex-col gap-3 rounded border border-chip-warning-border bg-chip-warning-bg p-4 text-chip-warning-fg">
           <p className="text-base">
             <span className="font-semibold break-all">{missing}</span> is not there. If the name is right and its drive is in, mez can make it.
           </p>

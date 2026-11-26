@@ -306,8 +306,10 @@ func holdsAny(ctx context.Context, client litestream.ReplicaClient, level int) (
 // 43b, ADR-661): the Backup page asks before mez makes one that is not,
 // since a folder that is not there is as often a name mistyped, or a stick
 // not in, as one the owner means mez to make. A share that does not answer
-// is given checkTimeout and is an error, never a "no": mez is not to offer
-// to make a folder on a share it could not see.
+// is given checkTimeout and is an error, never a "no", and so is a file
+// standing where the folder should be: mez does not offer to make a folder
+// it could not see, or one it cannot make. Such a save is tried as one that
+// did not ask, and the destination's check says why it fails.
 func FolderThere(ctx context.Context, folder string) (bool, error) {
 	if strings.TrimSpace(folder) == "" {
 		return false, errors.New("backup: no folder to look for")
@@ -324,8 +326,12 @@ func FolderThere(ctx context.Context, folder string) (bool, error) {
 	go func() {
 		info, err := os.Stat(folder)
 		switch {
+		case err == nil && info.IsDir():
+			done <- answer{there: true}
 		case err == nil:
-			done <- answer{there: info.IsDir()}
+			// A file stands where the folder should be: making it would
+			// fail, so it is no folder to offer to make.
+			done <- answer{err: fmt.Errorf("backup: %s is a file, not a folder", folder)}
 		case errors.Is(err, fs.ErrNotExist), causeOf(err) == CauseGone:
 			done <- answer{}
 		default:

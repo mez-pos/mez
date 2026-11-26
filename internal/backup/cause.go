@@ -117,13 +117,19 @@ func network(err error) bool {
 }
 
 // localCause is the cause of an error Litestream logged, where the error
-// names a path on the venue's own disk (its working folder, or the
-// database beside it): that is no fault of the destination's, and its
-// advice (a drive to plug in, a disk to clear) would send the owner to the
-// wrong one. Such an error is "other", with the system's words (ADR-661, 4).
-func localCause(err error, msg, localDir string) Cause {
-	if localDir != "" && strings.Contains(strings.ToLower(msg), strings.ToLower(localDir)) {
-		return CauseOther
+// names one of the venue's own files (its working folder, or the database
+// and its -wal and -shm beside it): that is no fault of the destination's,
+// and its advice (a drive to plug in, a disk to clear) would send the owner
+// to the wrong one. Such an error is "other", with the system's words
+// (ADR-661, 4). The files are matched, not the data directory: a
+// destination may sit beside it ("D:\mez-backup" by "D:\mez") and never in
+// it (Config.Validate), so no destination's path holds a file's.
+func localCause(err error, msg string, local ...string) Cause {
+	low := strings.ToLower(msg)
+	for _, p := range local {
+		if p != "" && strings.Contains(low, strings.ToLower(p)) {
+			return CauseOther
+		}
 	}
 	if err != nil {
 		return causeOf(err)
