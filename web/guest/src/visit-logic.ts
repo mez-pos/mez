@@ -5,6 +5,7 @@
 
 import type { GuestRoundResponse } from "../../shared/api-types";
 import {
+  ASK_AGAIN_MS,
   REMEMBER_MS,
   askAfterMs,
   jsonOf,
@@ -119,7 +120,10 @@ export function liveOrders(visit: Visit): string[] {
 export function dueAsks(visit: Visit, lastAsked: ReadonlyMap<string, number>, now: number): string[] {
   return liveOrders(visit).filter((id) => {
     const last = lastAsked.get(id);
-    const every = askAfterMs(visit.orders.find((o) => o.round.id === id) ?? null);
+    const pace = askAfterMs(visit.orders.find((o) => o.round.id === id) ?? null);
+    // While asking fails, again soon: the screen says it cannot reach the venue on the second failure, not the
+    // third at the ready pace (EG-8, ADR-668).
+    const every = pace !== null && visit.failingSince !== null ? Math.min(pace, ASK_AGAIN_MS) : pace;
     return last === undefined || (every !== null && now - last >= every);
   });
 }
@@ -192,6 +196,17 @@ function dealtWith(placed: Placed, lost: boolean): boolean {
   return putsBack(placed, lost) && (placed.back || placed.seen);
 }
 
+/**
+ * The orders a page found dealt with when it loaded (EG-8, ADR-668): said
+ * once, on the visit they were dealt with on. The strip leaves them out on
+ * any later load of the page, where "Your order: Not accepted" came back.
+ */
+export function settledAtLoad(visit: Pick<Visit, "orders">): ReadonlySet<string> {
+  // Seen or put back is set only once nothing of an order is coming (withSeen, withBack), so it is read
+  // as kept: which orders were lost is not kept, and one lost and seen came back (the second reader's).
+  return new Set(visit.orders.filter((o) => o.back || o.seen).map((o) => o.round.id));
+}
+
 /** How much of a card's words, or of the screen, must show them for them to count as seen. */
 export const SEEN_SHARE = 0.6;
 
@@ -262,8 +277,8 @@ export interface StripWords {
  * earlier order that is waiting, with the kitchen or ready is not repeated,
  * nor one dealt with: the order screen has each one.
  */
-export function stripWords(visit: Visit, venue: string, collect = false): StripWords | null {
-  const [newest, ...rest] = visit.orders;
+export function stripWords(visit: Visit, venue: string, collect = false, settled: ReadonlySet<string> = new Set()): StripWords | null {
+  const [newest, ...rest] = visit.orders.filter((o) => !settled.has(o.round.id));
   if (newest === undefined) return null;
   const lost = isLost(visit, newest);
   const pickup = lost ? null : pickupCodeOf(newest.round);
@@ -284,8 +299,12 @@ export function stripWords(visit: Visit, venue: string, collect = false): StripW
  * fold of a screen that opens newest first. Null where the strip counts none,
  * and the screen opens at its top.
  */
-export function stripOpensAt(visit: Visit): string | null {
-  const named = visit.orders.slice(1).find((o) => needsOf(o, isLost(visit, o)) !== null);
+export function stripOpensAt(visit: Visit, settled: ReadonlySet<string> = new Set()): string | null {
+  // The strip's newest is the newest it says: those dealt with before the page loaded are left out (ADR-668).
+  const named = visit.orders
+    .filter((o) => !settled.has(o.round.id))
+    .slice(1)
+    .find((o) => needsOf(o, isLost(visit, o)) !== null);
   return named === undefined ? null : named.round.id;
 }
 

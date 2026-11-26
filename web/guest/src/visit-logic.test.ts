@@ -16,6 +16,7 @@ import {
   putsBack,
   seenEnough,
   stripOpensAt,
+  settledAtLoad,
   stripWords,
   toneOf,
   withAnswer,
@@ -213,6 +214,39 @@ describe("asking about each order", () => {
     expect(dueAsks(visit, asked, now + ASK_AGAIN_MS - 1)).toEqual([]);
     expect(dueAsks(visit, asked, now + ASK_AGAIN_MS)).toEqual(["rnd_W"]);
     expect(dueAsks(visit, asked, now + TRACK_READY_MS)).toEqual(["rnd_W", "rnd_R"]);
+  });
+  it("asks a ready one again soon while asking fails, so a lost connection is said in seconds (EG-8, ADR-668)", () => {
+    const asked = new Map([
+      ["rnd_W", now],
+      ["rnd_R", now],
+    ]);
+    const failing = { ...visit, failingSince: now };
+    expect(dueAsks(failing, asked, now + ASK_AGAIN_MS)).toEqual(["rnd_W", "rnd_R"]);
+  });
+});
+
+describe("orders dealt with before the page loaded (EG-8, ADR-668)", () => {
+  const declined = { ...order("rnd_D", "declined", undefined, 20), seen: true };
+  const sent = order("rnd_S", "sent", "preparing", 30);
+  it("are the ones seen or put back, nothing of them coming", () => {
+    expect([...settledAtLoad(visitOf([declined, sent, order("rnd_N", "declined")]))]).toEqual(["rnd_D"]);
+  });
+  it("count one the venue no longer had and the guest saw, though which were lost is not kept (the second reader's)", () => {
+    const lostSeen = { ...order("rnd_L", "waiting", undefined, 40), seen: true };
+    expect([...settledAtLoad(visitOf([lostSeen, sent]))]).toEqual(["rnd_L"]);
+  });
+  it("leave View to open where the strip says, past those left out", () => {
+    const later = order("rnd_Z", "declined", undefined, 5);
+    const visit = visitOf([declined, later, sent]);
+    // The newest said is the declined one after the settled: View opens at the top, at it.
+    expect(stripOpensAt(visit, settledAtLoad(visit))).toBeNull();
+  });
+  it("are left out of the strip: the newest of the rest is said, or nothing", () => {
+    const settled = settledAtLoad(visitOf([declined, sent]));
+    expect(stripWords(visitOf([declined, sent]), "Corner Cafe", false, settled)?.latest).toBe("Your order: Being made");
+    expect(stripWords(visitOf([declined]), "Corner Cafe", false, settledAtLoad(visitOf([declined])))).toBeNull();
+    // Dealt with on this visit, it is still said, quietly, with its View (GST-37).
+    expect(stripWords(visitOf([declined]), "Corner Cafe")?.tone).toBe("quiet");
   });
 });
 

@@ -4,7 +4,7 @@
 // With the venue's pickup code in the path it is the same screens with no
 // table: ordering to collect (guest-collect.md), which has no bill.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bill } from "./Bill";
 import { Cart } from "./Cart";
 import { linesOfRequest } from "./cart-logic";
@@ -21,7 +21,7 @@ import { enterCollect, useGuestMenu, useTable } from "./use-guest";
 import { useOrder } from "./use-order";
 import { useCartQuote } from "./use-quote";
 import { showReceipt, shownReceipt } from "./use-receipt";
-import { isLost, putsBack, stripOpensAt } from "./visit-logic";
+import { isLost, putsBack, settledAtLoad, stripOpensAt } from "./visit-logic";
 
 export function App() {
   // An e-bill's address (ADR-460): the receipt alone, no table, no menu.
@@ -44,6 +44,21 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
   const menu = useGuestMenu(code, table.data !== undefined);
   const cart = useCart(code, menu.data);
   const order = useOrder(code, cart);
+  // Orders the guest had dealt with before this page loaded: the strip says them no more (EG-8, ADR-668).
+  const [settled] = useState(() => settledAtLoad(order.visit));
+  // A cart's notice ("Espresso is no longer available...") is said on the screen it came up on, the menu
+  // or the cart, and gone once the guest moves on from it: it came back on every visit to either (EG-8).
+  const noticeOn = useRef<View | null>(null);
+  const { notice, dismissNotice } = cart;
+  // Before paint, so a notice let go is not drawn for a frame on the screen moved to.
+  useLayoutEffect(() => {
+    if (notice === "") noticeOn.current = null;
+    else if (noticeOn.current === null) noticeOn.current = view === "menu" || view === "cart" ? view : null;
+    else if (noticeOn.current !== view) {
+      noticeOn.current = null;
+      dismissNotice();
+    }
+  }, [notice, view, dismissNotice]);
   // The venue's price for the cart, tax and all, while the cart is shown and only where the bill adds tax (EG-3).
   const quote = useCartQuote(code, cart, view === "cart" && table.data?.venue.tax_added === true);
   // Back from a payment gateway's page, the address is the table's alone:
@@ -130,7 +145,13 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
     return <Problem kind={kind} collect={collect} onRetry={kind === "unknown_code" ? undefined : () => void menu.refetch()} />;
   }
   const strip = placed && (
-    <OrderStrip visit={order.visit} venue={table.data.venue.name} onOpen={() => go("order", stripOpensAt(order.visit))} collect={collect} />
+    <OrderStrip
+      visit={order.visit}
+      venue={table.data.venue.name}
+      onOpen={() => go("order", stripOpensAt(order.visit, settled))}
+      collect={collect}
+      settled={settled}
+    />
   );
   if (view === "cart") {
     return (

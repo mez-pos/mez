@@ -35,6 +35,7 @@ import {
   type Placed,
 } from "./order-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
+import { useOffline } from "./use-offline";
 import {
   billBreaks,
   isLost,
@@ -92,8 +93,10 @@ interface OrderProps {
 export function Order({ code, table, visit, openAt = null, onRefresh, onMenu, onBill, onAgain, onSeen, collect = false }: OrderProps) {
   const { orders } = visit;
   // "3 minutes ago" moves on, and a failing connection is said once it has lasted.
-  const now = useClock(15_000);
-  const note = checkNote(visit.failingSince, now);
+  // Five seconds: the note on a lost connection comes in seconds, not half a minute (EG-8, ADR-668).
+  const now = useClock(5_000);
+  const offline = useOffline();
+  const note = checkNote(visit.failingSince, now, offline);
   // Sent, and coming: the guest can order more, and the bill has it.
   const sent = orders.find((o) => o.round.status === "sent" && o.round.progress !== "cancelled" && !isLost(visit, o));
   // An order whose dishes are offered back has the screen's one primary; once they went back, Order more has it (GST-37).
@@ -422,8 +425,21 @@ function PayForOrder({ placed, online }: { placed: Placed; online: ChargeApi }) 
  * browse still sees it and can return to it: the newest, and under it what
  * an earlier one needs them to see (GST-25).
  */
-export function OrderStrip({ visit, venue, onOpen, collect = false }: { visit: Visit; venue: string; onOpen: () => void; collect?: boolean }) {
-  const words = stripWords(visit, venue, collect);
+export function OrderStrip({
+  visit,
+  venue,
+  onOpen,
+  collect = false,
+  settled,
+}: {
+  visit: Visit;
+  venue: string;
+  onOpen: () => void;
+  collect?: boolean;
+  /** Orders dealt with before the page loaded, left out (settledAtLoad). */
+  settled?: ReadonlySet<string>;
+}) {
+  const words = stripWords(visit, venue, collect, settled);
   if (words === null) return null;
   const { earlier } = words;
   const said = earlier === null ? words.latest : `${words.latest}. ${earlier.text}`;

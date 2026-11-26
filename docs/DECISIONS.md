@@ -22004,3 +22004,26 @@ Rejected:
 Cost:
 - The bill screen of a table just paid asks for one receipt more, the one its button would open.
 - A guest page loaded before the venue updated, and still open, does not know `served`: reading its stored orders back it drops one served, until the page is loaded again.
+
+## ADR-668 - The guest's notices: said once, and in seconds
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 47b, the second of Task 47's three parts (EG-8's rest). Builds on ADR-395 (what the order screen cannot know), ADR-510 and ADR-515 (the strip, and an order dealt with, GST-37) and ADR-513 (a refusal let go when the table closes).
+
+Context: the audit found on the guest's phone that the count of a dish stopped at 20 with no word; that "Espresso is no longer available" and "Your order: Not accepted" came back on later visits; that the note on a lost connection took about 35 seconds to come; and that the red "not placed" message stayed after the venue was back (EG-8, P3).
+
+Decided:
+  1. **The most, said.** At 20, where + stops, "20 of one dish at most." under the count, on the dish's sheet and on the cart's line.
+  2. **A cart's notice, on one screen.** "Espresso is no longer available and was taken out of your cart." is said on the screen it came up on, the menu or the cart, and goes once the guest moves on from it; it was drawn again on every visit to either until OK was pressed.
+  3. **An order dealt with, said on its visit.** The strip leaves out every order that was dealt with (seen, or its dishes put back, read as kept: which orders were lost is not) before the page loaded, and View opens where the strip says, and says the newest of the rest, or has no strip. Within the visit it was dealt with on, it stays quiet with its View, as GST-37 decided: the guest may still want the list.
+  4. **A lost connection, in seconds.** A phone that says it is offline is told at once; while checks fail every order is asked about every eight seconds (not at the ready pace of thirty), and the note comes once two have failed, eight seconds apart (`UNREACHED_AFTER_MS`, was twenty), on a five-second clock (was fifteen). Back online, every order is asked about at once.
+  5. **"Not placed" goes when the venue is back.** A refusal for not reaching the venue is marked (`Refusal.unreachable`); while it stands the table is asked again every eight seconds, and at once back online, joining a fetch still running rather than starting it over, and once the venue answers those words go, and only those: an answer landing after the guest placed again clears nothing (the second reader found it could wipe a newer refusal).
+
+Seen: tests: `checkNote` at `UNREACHED_AFTER_MS` and offline at once; `refusalOf` marking the unreachable refusal and no other; `dueAsks` asking a ready order at the fast pace while checks fail; `settledAtLoad` and `stripWords` leaving out orders dealt with before the load and keeping one dealt with this visit quiet, and one lost and seen counted; 533 guest tests. Walked in a lab on 2026-11-26 (`D:\tmp\lab-46`) on T2's phone at 390: the dish's sheet stepped to 20 read "20 of one dish at most." under the count, and the cart's line the same; Masala Chai marked sold out with 20 in the cart: the cart read "Masala Chai is no longer available and was taken out of your cart.", Back to the menu had no notice, and the cart again none; with the phone set offline the order screen said "Can't reach the venue right now" in 4 ms, a place then read "Can't reach the venue, so your order was not placed.", and back online it went in 4 ms; with the venue's server stopped and the phone online the note came in 21.5 seconds (the order ready, asked every thirty), and with the server back it went in 5.7; a round declined by Arjun and seen on the order screen was, after the page loaded again, out of the strip, which read "Latest order: Sent to the kitchen · Paid". The second reader found a late answer could clear a newer refusal, an order lost and seen came back after a load, and each tick restarted a slow fetch: (3) and (5) mend them, and the place offline walked again went in 3 ms. The guest bundle is 58.8 KB of its 60. `make check`, `make build-web`.
+
+Rejected:
+- **Dropping the quiet strip as soon as an order is dealt with:** GST-37 kept it so the guest can still reach the order list on that visit; it is the later visits that it should not haunt.
+- **Asking every order at the fast pace always:** a ready order is asked seldom because nothing more is coming of it (ADR-238), and a table of phones asks within its limits (guestReadLimit); only while checks are failing is it quickened, and those asks are the ones that fail.
+
+Cost:
+- With the venue down and the phone online, the note still waits for the order's next ask, up to thirty seconds for one that is ready, then eight more: 21.5 seconds in the walk, where a phone offline is told at once.
+- The guest bundle is 58.8 KB of its 60 KB budget.

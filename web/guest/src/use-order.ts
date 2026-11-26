@@ -6,7 +6,19 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { closesOrdering, drawKey, keyFor, keyStorageKey, orderGone, parseKey, placedStorageKey, refusalOf, toRequest, withRound } from "./order-logic";
+import {
+  ASK_AGAIN_MS,
+  closesOrdering,
+  drawKey,
+  keyFor,
+  keyStorageKey,
+  orderGone,
+  parseKey,
+  placedStorageKey,
+  refusalOf,
+  toRequest,
+  withRound,
+} from "./order-logic";
 import type { CartApi } from "./use-cart";
 import { menuKey, sendOrder, tableKey, trackOrder } from "./use-guest";
 import { keepBills } from "./use-receipt";
@@ -69,6 +81,8 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
   const [visit, setVisit] = useState<Visit>(() => ({ ...noVisit, orders: parseOrders(load(placedStorageKey(code)), Date.now()) }));
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
+  // The words of the last refusal, where it was the venue not answering (refusalOf); null otherwise.
+  const [unreached, setUnreached] = useState<string | null>(null);
   const busy = useRef(false);
   // The visit as it stands, for answers that land between renders: several
   // orders are asked about at once, and each answer goes into the list the
@@ -138,9 +152,12 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     askDue();
     const t = setInterval(askDue, ASK_TICK_MS);
     document.addEventListener("visibilitychange", askAll);
+    // Back online, every order is asked about at once (EG-8, ADR-668).
+    window.addEventListener("online", askAll);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", askAll);
+      window.removeEventListener("online", askAll);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- askDue and askAll read the visit from current, never from this render
   }, [code, live]);
@@ -166,6 +183,7 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     busy.current = true;
     setPlacing(true);
     setError("");
+    setUnreached(null);
     const request = toRequest(cart.lines, cart.note);
     const record = keyFor(parseKey(load(keyStorageKey(code))), request, drawKey);
     save(keyStorageKey(code), JSON.stringify(record));
@@ -187,6 +205,7 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     } catch (err) {
       const refusal = refusalOf(err);
       setError(refusal.text);
+      setUnreached(refusal.unreachable === true ? refusal.text : null);
       // The cart is held against the menu when it is read, and says what
       // it took out.
       if (refusal.readMenu) void queryClient.invalidateQueries({ queryKey: menuKey(code) });
@@ -208,7 +227,34 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     return true;
   };
   const markSeen = (id: string) => commit(withSeen(current.current, id));
-  const clearError = useCallback(() => setError(""), []);
+  const clearError = useCallback(() => {
+    setError("");
+    setUnreached(null);
+  }, []);
+
+  // "Can't reach the venue, so your order was not placed" stays only while it is so: the table is asked
+  // again every few seconds, and at once back online, and once the venue answers the words go (EG-8, ADR-668).
+  useEffect(() => {
+    if (unreached === null) return;
+    // An answer landing after the guest placed again, or let it go, clears nothing (the second reader's).
+    let live = true;
+    const reach = () => {
+      // A slow venue's fetch still running is joined, not started over each tick.
+      void queryClient.refetchQueries({ queryKey: tableKey(code) }, { cancelRefetch: false }).then(() => {
+        if (!live || queryClient.getQueryState(tableKey(code))?.status !== "success") return;
+        setUnreached(null);
+        // Only those words: a refusal said since is the guest's to read.
+        setError((now) => (now === unreached ? "" : now));
+      });
+    };
+    const t = setInterval(reach, ASK_AGAIN_MS);
+    window.addEventListener("online", reach);
+    return () => {
+      live = false;
+      clearInterval(t);
+      window.removeEventListener("online", reach);
+    };
+  }, [unreached, code, queryClient]);
 
   return { visit, placing, error, place, refresh: ask, putBack, markSeen, clearError };
 }

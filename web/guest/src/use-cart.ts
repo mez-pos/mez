@@ -2,7 +2,7 @@
 // against the menu each time the menu is read, and priced from it. The
 // note on the order is kept beside it (ADR-600).
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GuestMenuResponse, Money } from "../../shared/api-types";
 import {
   addAll,
@@ -100,6 +100,8 @@ export function useCart(code: string, menu: GuestMenuResponse | undefined): Cart
   const [cart, setCart] = useState<Cart>(() => read(key));
   const [note, setNote] = useState(() => readNote(noteKey));
   const [notice, setNotice] = useState("");
+  // Stable: the app lets a notice go once the guest moves on from it (ADR-668).
+  const dismissNotice = useCallback(() => setNotice(""), []);
 
   useEffect(() => write(key, cart), [key, cart]);
   useEffect(() => writeNote(noteKey, note), [noteKey, note]);
@@ -139,7 +141,7 @@ export function useCart(code: string, menu: GuestMenuResponse | undefined): Cart
     count: held ? countOf(held.cart) : countOf(cart),
     total: totalOf(lines, menu?.currency ?? ""),
     notice,
-    dismissNotice: () => setNotice(""),
+    dismissNotice,
     add: (line) => setCart((c) => addLine(c, line)),
     addMany: (lines) => {
       const added = addAll(cart, lines);

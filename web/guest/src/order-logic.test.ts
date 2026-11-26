@@ -3,6 +3,7 @@ import { ApiError } from "../../shared/api";
 import type { GuestOrderRequest, GuestRoundProgress, GuestRoundResponse } from "../../shared/api-types";
 import {
   ASK_AGAIN_MS,
+  UNREACHED_AFTER_MS,
   REMEMBER_MS,
   TRACK_MS,
   TRACK_READY_MS,
@@ -485,10 +486,19 @@ describe("an order to collect", () => {
 });
 
 describe("an order screen that tells the truth (GST-3)", () => {
-  it("says nothing of a check that failed for a moment, and that the venue cannot be reached after twenty seconds", () => {
+  it("says nothing of a check that failed for a moment, and that the venue cannot be reached once the next fails too (ADR-668)", () => {
     expect(checkNote(null, 50_000)).toBeNull();
-    expect(checkNote(40_000, 59_999)).toBeNull();
-    expect(checkNote(40_000, 60_000)).toMatch(/^Can't reach the venue right now/);
+    expect(checkNote(40_000, 40_000 + UNREACHED_AFTER_MS - 1)).toBeNull();
+    expect(checkNote(40_000, 40_000 + UNREACHED_AFTER_MS)).toMatch(/^Can't reach the venue right now/);
+    // Asked again within it: the second failure says it.
+    expect(UNREACHED_AFTER_MS).toBeLessThanOrEqual(ASK_AGAIN_MS);
+  });
+  it("says at once that a phone without a connection cannot reach the venue (EG-8)", () => {
+    expect(checkNote(null, 50_000, true)).toMatch(/^Can't reach the venue right now/);
+  });
+  it("marks a refusal for not reaching the venue, whose words go once it answers (EG-8)", () => {
+    expect(refusalOf(new ApiError("network", "offline")).unreachable).toBe(true);
+    expect(refusalOf(new ApiError("rate_limited", "slow down", 429)).unreachable).toBeUndefined();
   });
   it("says of an order the venue no longer has only that, and never that it is waiting (GST-30)", () => {
     expect(lostWords.title).toBe("The venue no longer has this order");

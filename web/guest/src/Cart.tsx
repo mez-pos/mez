@@ -11,7 +11,7 @@ import { DietMark } from "../../shared/ui/DietMark";
 import { Qty } from "../../shared/ui/Qty";
 import { AllergyChips } from "./AllergyMark";
 import { BackButton } from "./BackButton";
-import { MAX_QTY, itemsText, tapPlaces } from "./cart-logic";
+import { MAX_QTY, itemsText, qtyMostText, tapPlaces } from "./cart-logic";
 import { Notice } from "./Notice";
 import { cartSum, placeLabel, sumSpoken, type CartSum, type QuoteState } from "./quote-logic";
 import type { CartApi } from "./use-cart";
@@ -113,6 +113,7 @@ export function Cart({ cart, order, onBack, onPlaced, onBill, collect = false, t
                       <AllergyChips allergies={line.allergies} />
                       {/* In the guest's words, as the till's table view says a line's note. */}
                       {line.note && <p className="mt-0.5 text-sm wrap-break-word text-fg-2">Note: {line.note}</p>}
+                      {line.qty >= MAX_QTY && <p className="mt-0.5 text-sm text-fg-2">{qtyMostText}</p>}
                       <p className="mt-1 text-base font-semibold">
                         {formatMoney(line.total)}
                         {line.qty > 1 && <span className="text-sm font-normal text-fg-3"> · {formatMoney(line.unit)} each</span>}

@@ -82,9 +82,12 @@ next order went through is told (GST-25).
     two placed in one minute are told apart, by eye and by name (GST-43,
     ADR-515); and after five minutes still waiting, "No answer yet? Please ask
     a member of staff: they may not have seen it." (GST-3, ADR-395)
-- **What the screen cannot know:** after twenty seconds of failed checks,
-  over the cards, once, in the warning tone, "Can't reach the venue
-  right now, so this may be out of date. Trying again." (GST-3). An order
+- **What the screen cannot know:** eight seconds after a check first
+  failed, while checks still fail, or at once where the phone says it has
+  no connection (EG-8, Phase 20 Task 47b, ADR-668), over the cards, once, in
+  the warning tone, "Can't reach the venue right now, so this may be out of
+  date. Trying again." (GST-3). While checks fail, every order is asked
+  about every eight seconds, and all at once when the phone is back online. An order
   the venue answers "not found" for is lost: its card says, in red, "The
   venue no longer has this order. Please ask a member of staff whether it
   is coming.", with no "Waiting", no nudge and no steps, since what the
@@ -156,7 +159,10 @@ next order went through is told (GST-25).
   once an earlier order was not made, mustard for one to pay for, so good
   news is never drawn red (GST-37; it was the loudest of the two, ADR-510).
   A newest order not made that the guest has dealt with keeps its words
-  and View in the sunken band, quiet. The
+  and View in the sunken band, quiet, for the rest of that visit; the page
+  loaded again leaves out every order dealt with before it loaded, and says
+  the newest of the rest, or has no strip (EG-8, Phase 20 Task 47b,
+  ADR-668: "Your order: Not accepted" came back on every visit). The
   first line is at least 44px tall. The whole strip is the button, named in full
   for a screen reader, the words in the order they are seen ("Latest
   order: Sent to the kitchen. 1 earlier order not accepted. View"): its
@@ -255,7 +261,9 @@ next order went through is told (GST-25).
   - the table's bill is being settled, or it has too many orders waiting:
     the server's sentence, which names a member of staff
   - not reached: "Can't reach the venue, so your order was not placed.
-    Check your connection and try again."
+    Check your connection and try again." It goes once the venue answers
+    again: the table is asked every eight seconds, and at once back online
+    (ADR-668).
   - anything else: "Something went wrong and your order was not placed. Try
     again, or order at the counter."
 - **Paying could not be started:** under the button. The gateway refusing
@@ -263,7 +271,9 @@ next order went through is told (GST-25).
   from a closed shift: said, and the order is asked about again.
 - **Ordered again, and a dish has gone from the menu or its choices have
   changed:** the cart says so, by name, as it does for any cart: "Chocolate
-  brownie is no longer available and was taken out of your cart."
+  brownie is no longer available and was taken out of your cart." Said on
+  the screen it came up on, the menu or the cart, and gone once the guest
+  moves on from it (ADR-668).
 - **Ordered again, and the cart cannot take it all:** the cart says "Your
   cart could not take all of that order: it holds 20 of one dish at most."
 - **No order remembered:** `#order` shows the menu.
@@ -322,4 +332,4 @@ draw four with Accepted (an order with the kitchen has been accepted, so
 the step says nothing the title does not). Not taken, the server carrying
 none of it: G6's progress per dish and "Accepted by Meera at 1:48 PM";
 G5's "Connected to Corner Cafe · checked 3 s ago" on every check (the
-screen says so only when checking has failed for twenty seconds, GST-3).
+screen says so only when checking has failed twice, GST-3, ADR-668).

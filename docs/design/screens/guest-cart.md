@@ -51,7 +51,10 @@ each, how many, and the total.
   ₹14.00. Total ₹294.00, with tax.").
 - "An allergy? Please tell a member of staff as well.": a note reaches the
   kitchen, and a person can say what is in a dish.
-- **Why it was not placed,** when it was not, in the danger tint.
+- **Why it was not placed,** when it was not, in the danger tint; for the
+  venue not reached, gone once it answers again (ADR-668).
+- **At most twenty:** a line at 20, where + stops, says "20 of one dish at
+  most." under it, as the dish's sheet does under its count (EG-8, ADR-668).
 - **Place order · ₹530.00**, the primary button, 58px, full width, with
   the card's total: where tax is added, the total with it; while the venue
   is still working it out, no figure, and off. While it

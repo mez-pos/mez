@@ -30,7 +30,7 @@ import { radioGroup } from "../../shared/ui/radio-group";
 import { Qty } from "../../shared/ui/Qty";
 import { Sheet } from "../../shared/ui/Sheet";
 import { AllergyGlyph } from "./AllergyMark";
-import { MAX_QTY, groupsFor, type CartLine } from "./cart-logic";
+import { MAX_QTY, groupsFor, qtyMostText, type CartLine } from "./cart-logic";
 import { photoUrl } from "./menu-logic";
 import { noteOf, noteProblem } from "./note-logic";
 import { NoteField } from "./NoteField";
@@ -101,6 +101,11 @@ export function ItemSheet({ menu, item, onAdd, onClose, notOrdering = null }: It
           {belowZeroText(item.name)}
         </p>
       )}
+      {/* + stops at the most: said, not left to a button that has gone grey (EG-8). Always there, so a
+          screen reader hears the words when they come. */}
+      <p className="text-sm text-fg-2 empty:-mb-2" role="status">
+        {qty >= MAX_QTY ? qtyMostText : ""}
+      </p>
       <div className="flex min-w-0 items-center gap-3">
         <Qty value={qty} onChange={setQty} bounds={{ min: 1, max: MAX_QTY }} label={item.name} />
         <Button variant="primary" className="min-w-0 flex-1" disabled={unmet !== null || below || noteBad} onClick={add}>

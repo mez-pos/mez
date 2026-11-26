@@ -2202,10 +2202,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `served` ("Your order is at your table. Enjoy it."; to collect,
         still ready until the counter hands it over); the order replaces
         the cart in the phone's history. Walked in a lab.
-  - [ ] **47b - The guest's notices.** The quantity at its most says so;
+  - [x] **47b - The guest's notices.** The quantity at its most says so;
     "no longer available" and "Not accepted" are said once, not again on
     the next visit; the offline note comes in seconds and the "not placed"
     message goes once the venue is back (EG-8).
+        Done 2026-11-26 (ADR-668): "20 of one dish at most."; a cart's
+        notice said on one screen; orders dealt with before the page
+        loaded left out of the strip; offline said at once, a lost
+        venue after two failed asks eight seconds apart; "not placed"
+        gone once the venue answers. Walked in a lab.
   - [ ] **47c - The till's notices.** The "says paid" pill goes when its
     bill is paid and closed (ET-21); Decline stays armed long enough to
     press; two phones' requests at one table are told apart; a paid bill

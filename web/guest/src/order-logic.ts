@@ -419,6 +419,8 @@ export function statusWords(status: GuestRoundStatus, venue: string, paidFirst =
 export interface Refusal {
   /** What to tell the guest. */
   readonly text: string;
+  /** The venue could not be reached: the words go once it answers again (EG-8, ADR-668). */
+  readonly unreachable?: boolean;
   /** The menu has moved: read it again, and the cart will follow it. */
   readonly readMenu: boolean;
 }
@@ -431,7 +433,7 @@ export interface Refusal {
 export function refusalOf(error: unknown): Refusal {
   if (!(error instanceof ApiError)) return { text: "Something went wrong and your order was not placed. Try again, or order at the counter.", readMenu: false };
   if (isUnreachable(error)) {
-    return { text: "Can't reach the venue, so your order was not placed. Check your connection and try again.", readMenu: false };
+    return { text: "Can't reach the venue, so your order was not placed. Check your connection and try again.", readMenu: false, unreachable: true };
   }
   if (error.status === 429) return { text: "Too many orders at once. Wait a moment and try again.", readMenu: false };
   switch (error.code) {
@@ -466,8 +468,13 @@ export function closesOrdering(error: unknown): boolean {
   return error instanceof ApiError && (error.code === "no_open_shift" || error.code === "table_not_ordering");
 }
 
-/** How long asking may fail before the screen says it cannot reach the venue (GST-3, ADR-395). */
-export const UNREACHED_AFTER_MS = 20_000;
+/**
+ * How long asking may fail before the screen says it cannot reach the venue
+ * (GST-3, ADR-395): one ask failed and the next, a few seconds on, too
+ * (ASK_AGAIN_MS). Twenty seconds, on a slow clock, made it about half a
+ * minute (EG-8, ADR-668).
+ */
+export const UNREACHED_AFTER_MS = 8_000;
 
 /** How long an order may wait to be accepted before the guest is told to ask (GST-3). */
 export const ASK_STAFF_AFTER_MS = 5 * 60_000;
@@ -479,8 +486,9 @@ export const ASK_STAFF_AFTER_MS = 5 * 60_000;
  * it is the connection's, not one order's. A screen that kept saying
  * "Waiting" could not tell a slow venue from a lost connection.
  */
-export function checkNote(failingSince: number | null, now: number): string | null {
-  if (failingSince !== null && now - failingSince >= UNREACHED_AFTER_MS) {
+export function checkNote(failingSince: number | null, now: number, offline = false): string | null {
+  // A phone that says it is offline cannot reach the venue: said at once (EG-8, ADR-668).
+  if (offline || (failingSince !== null && now - failingSince >= UNREACHED_AFTER_MS)) {
     return "Can't reach the venue right now, so this may be out of date. Trying again.";
   }
   return null;

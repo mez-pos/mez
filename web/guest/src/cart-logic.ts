@@ -16,6 +16,9 @@ import { noteOf } from "./note-logic";
 /** The most of one line. More than any table orders of one dish, and a bound on what a stored cart can claim. */
 export const MAX_QTY = 20;
 
+/** Said under a count at MAX_QTY, where + has stopped taking (EG-8, ADR-668). */
+export const qtyMostText = `${MAX_QTY} of one dish at most.`;
+
 /** The most lines a cart holds, for the same reason. */
 export const MAX_LINES = 50;
 
