@@ -59,7 +59,7 @@ somebody else's server.
 | **Payment** | Cash, card and UPI, split bills, tips, voids and refunds, credit notes, gapless invoice numbering per financial year |
 | **Tax** | GST (India, CGST/SGST), UK VAT, US sales tax, inclusive or exclusive pricing, HSN codes |
 | **Printing** | ESC/POS receipts and tickets over TCP:9100, a durable print queue, cash drawer kick |
-| **Shifts** | Open and close, blind drawer count, cash in and out, Z-report, tip pooling, Tally and CSV exports |
+| **Shifts** | Open and close, blind drawer count, cash in and out, Z-report, tip pooling, CSV exports: the tax register (by shift or by month), ledger entries to map into Tally, the day's sales |
 | **Back office** | Menu editor with photos and sold-out, recipes and stock, staff, roles and permissions, sales reports with heatmap, audit trail, every venue setting, device pairing |
 | **Guests** | Ordering from a table's QR code on the guest's own phone, staff accepting each new phone, order tracking, ordering to collect, paying online through Razorpay or Stripe; over an optional relay |
 | **Running it** | A Windows installer and service, a setup wizard, a systemd unit, a Docker image, continuous backups to a folder or an S3 bucket, and a restore that was carried out |

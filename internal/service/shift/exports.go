@@ -93,7 +93,19 @@ func writeExportsFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shi
 // "2026-09-28-z-report-12-tax-register.csv". A file stored before keeps
 // the name it was stored with.
 func filename(tradingDay string, number int64, kind ExportKind) string {
-	return fmt.Sprintf("%s-z-report-%d-%s.csv", tradingDay, number, strings.ReplaceAll(string(kind), "_", "-"))
+	return fmt.Sprintf("%s-z-report-%d-%s.csv", tradingDay, number, fileStem(kind))
+}
+
+// fileStem is what a kind of file is called in its name. The ledger file
+// is named for what it is, its debit and credit lines by ledger, and not
+// for Tally, which does not open it as it stands: an accountant maps its
+// columns in Tally's import (EB-16, Phase 20 Task 48d, ADR-673). Its kind
+// stays "tally" in the database and the API.
+func fileStem(kind ExportKind) string {
+	if kind == ExportTally {
+		return "ledger-entries"
+	}
+	return strings.ReplaceAll(string(kind), "_", "-")
 }
 
 // Exports lists a shift's export files.

@@ -1,5 +1,5 @@
 // A closed shift's export files (zreport.md, ADR-104): the tax register, the
-// Tally vouchers and the day's sales, each saved from the server as a CSV
+// ledger entries (ADR-673) and the day's sales, each saved from the server as a CSV
 // file. Under a report, and beside the day chosen in the list (R2, Phase 19
 // Task 18c1): a row each, its name, what it holds, the file and Download.
 
@@ -12,7 +12,11 @@ import { saveFile } from "../save-file";
 
 const kinds: Readonly<Record<ExportKind, { title: string; what: string }>> = {
   tax_register: { title: "Tax register", what: "Every invoice, then every credit note, in number order, by the columns your tax regime reports." },
-  tally: { title: "Tally vouchers", what: "A sales voucher per invoice and a credit note voucher per credit note, for Tally's import." },
+  // Named for what it is (EB-16, ADR-673): a CSV Tally does not open as it stands.
+  tally: {
+    title: "Ledger entries",
+    what: "Each invoice and credit note as its debit and credit lines by ledger: what was received, sales by rate, each tax, the round-off. A spreadsheet your accountant maps into Tally's import, not a file Tally opens itself.",
+  },
   sales: {
     title: "Day's sales",
     what: "One row per invoice or credit note, with what it was paid by, and a row for money taken on a bill still open or paid in an earlier shift.",

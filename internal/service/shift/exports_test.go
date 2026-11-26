@@ -25,7 +25,8 @@ func TestClosingWritesTheExports(t *testing.T) {
 	// Named by the day and the Z-report, as every screen names the shift, not its shf_ id (BO-22).
 	wantNames := []string{
 		"2026-09-27-z-report-1-tax-register.csv",
-		"2026-09-27-z-report-1-tally.csv",
+		// Named for what it is, not for Tally (ADR-673).
+		"2026-09-27-z-report-1-ledger-entries.csv",
 		"2026-09-27-z-report-1-sales.csv",
 	}
 	if len(files) != 3 {

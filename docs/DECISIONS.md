@@ -22114,3 +22114,21 @@ Cost:
 - A month's register reads every order with a document in the month, once per download; a busy month is a few thousand orders, read in a second or two on the venue's computer.
 - A shift's register stored before this has no Row value; the month's, built now, has it.
 - A month spanning a change of tax profile is laid out under the profile as it is now (2).
+
+## ADR-673 - The "Tally" file named for what it is: ledger entries
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 48d, the last of Task 48's four parts (EB-16's rest). Builds on ADR-104 (the files a close writes) and ADR-482 (the round-off on its own ledger).
+
+Context: the audit found the file called "Tally vouchers" was a plain CSV of ledgers, not a format TallyPrime imports (EB-16, P2). TallyPrime takes its own XML, or a spreadsheet through an import mapping; mez has never been tested against a real TallyPrime (KNOWN.md, Exports).
+
+Decided:
+  1. **Named for what it is.** The back office calls it **Ledger entries**: "Each invoice and credit note as its debit and credit lines by ledger: what was received, sales by rate, each tax, the round-off. A spreadsheet your accountant maps into Tally's import, not a file Tally opens itself." A close names it `2026-11-20-z-report-5-ledger-entries.csv`; a file stored before keeps its name. Its kind stays `tally` in the database and the API, so nothing that reads the files by kind changes. The README says the same.
+  2. **Not a Tally XML file yet.** A file that claims Tally imports it must be imported into a real TallyPrime first, with its ledgers made, and none is at hand; a wrong one is worse than an honest spreadsheet. That waits for a TallyPrime to test against.
+
+Seen: tests: `TestClosingWritesTheExports` names the file `2026-09-27-z-report-1-ledger-entries.csv`. Walked in a lab on 2026-11-26 (`D:\tmp\lab-45c`): a short shift opened and closed through the API issued Z-report 5, whose files were `2026-11-20-z-report-5-tax-register.csv`, `2026-11-20-z-report-5-ledger-entries.csv` and `2026-11-20-z-report-5-sales.csv`; under Z-report 5 the back office's Exports read "Ledger entries" and its words, with the new name. The change is a name and its words: read again by its author rather than a second reader. `make check`, `make build-web`.
+
+Rejected:
+- **Writing TallyPrime's XML untested:** the file's whole worth is that Tally takes it; unchecked, the claim would be the one EB-16 found.
+
+Cost:
+- An accountant maps the file's columns in Tally's import once, where an XML file would need no mapping.

@@ -2220,7 +2220,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         "Table T6, 1 of 2"; "Table T6 closed. The kitchen has not made
         Masala Chai yet."; the credit note's reason in the till's words.
         Walked in a lab.
-- [ ] **Task 48 - Z-reports and reports, read by an owner and an accountant
+- [x] **Task 48 - Z-reports and reports, read by an owner and an accountant
   (EB-12, EB-13, EB-14, EB-16).** A corrected report says it was replaced
   and by which, a correction says what changed, and a screen issues one;
   the 04:00 rule on the Z-report where a shift crossed it; a range over a
@@ -2250,8 +2250,12 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `GET /api/v1/exports/tax-register/{month}`, a card on the
         Z-reports screen; Correct this report only at the venue. Walked
         in a lab.
-  - [ ] **48d - The Tally file.** In a shape Tally imports, or named for
+  - [x] **48d - The Tally file.** In a shape Tally imports, or named for
     what it is (EB-16's rest).
+        Done 2026-11-26 (ADR-673): **Ledger entries**,
+        `...-ledger-entries.csv`, "a spreadsheet your accountant maps into
+        Tally's import"; a Tally XML file waits for a real TallyPrime to
+        test against. Walked in a lab.
 - [ ] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A
   timed lock shown and cleared in Staff; stock below zero says "sold more
   than was received"; Receive takes a cost; one count of low and out; the
