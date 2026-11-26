@@ -2,9 +2,23 @@
 // (backoffice-settings.md, "Backup"; ADR-276). Saving tries the place
 // first, so a save here can take twenty seconds and says so.
 
+import { useRef, useState } from "react";
 import type { BackupRequest, BackupResponse } from "../../../shared/api-types";
+import { onOwnDisk, ownDiskWarning } from "../../../shared/screens/setup/backup-logic";
+import { Button } from "../../../shared/ui";
 import { Choice, Field, inputClass } from "../FormFields";
-import { BACKUP_KINDS, backupChanged, backupFormFrom, backupProblem, backupProblemOf, secretKept, toBackupInput, type BackupForm } from "./backup-logic";
+import {
+  BACKUP_KINDS,
+  backupChanged,
+  backupFormFrom,
+  backupProblem,
+  backupProblemOf,
+  missingFolderOf,
+  secretKept,
+  toBackupInput,
+  type BackupForm,
+} from "./backup-logic";
+import { useBackupPlaces } from "./use-backup";
 import { useAway } from "../../../shared/use-realtime";
 import { SectionCard } from "./SectionCard";
 import { useSectionDraft } from "./use-section-draft";
@@ -25,17 +39,40 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
   const away = useAway();
   const saved = backupFormFrom(backup);
   const secretSet = backup.s3.secret_set;
+  const places = useBackupPlaces();
+  // The folder a save was refused for as not there, and the one the owner then said to make (ADR-661).
+  // A ref for the second: Make it and save sets it and saves in one tap, before a render.
+  const [missing, setMissing] = useState<string | null>(null);
+  const make = useRef<string | null>(null);
   const d = useSectionDraft({
     saved,
     changed: backupChanged,
     check: (f) => backupProblem(f, saved, secretSet),
-    send: (f) => onSave(toBackupInput(f)).then(backupFormFrom),
+    send: (f) =>
+      onSave(toBackupInput(f, make.current)).then(
+        (now) => {
+          // Saved: nothing is left to ask, and a later folder is asked about afresh.
+          setMissing(null);
+          make.current = null;
+          return backupFormFrom(now);
+        },
+        (err: unknown) => {
+          setMissing(missingFolderOf(err, f.folder));
+          throw err;
+        },
+      ),
     problemOf: backupProblemOf,
     onDirty,
   });
   const { form, busy } = d;
   const set = (patch: Partial<BackupForm>) => d.update((f) => ({ ...f, ...patch }));
   const kept = secretKept(form, saved, secretSet);
+  const ownDisk = form.kind === "folder" && form.folder.trim() !== "" ? onOwnDisk(form.folder, places) : null;
+  const asking = form.kind === "folder" && missing !== null && missing === form.folder.trim();
+  const makeAndSave = () => {
+    make.current = form.folder.trim();
+    d.save();
+  };
 
   return (
     <SectionCard
@@ -77,6 +114,25 @@ export function BackupCard({ backup, onSave, onDirty }: BackupCardProps) {
             />
           )}
         </Field>
+      )}
+
+      {/* Warned, and still tried: it is the owner's choice (ADR-557, ADR-661). */}
+      {ownDisk && !asking && (
+        <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg p-4 text-base text-chip-warning-fg">
+          {ownDiskWarning(ownDisk)}
+        </p>
+      )}
+
+      {/* A folder that is not there is as often a name mistyped, or a stick not in, as one to make (ADR-661). */}
+      {asking && (
+        <div className="flex flex-col gap-3 rounded border border-chip-warning-border bg-chip-warning-bg p-4 text-chip-warning-fg">
+          <p className="text-base">
+            <span className="font-semibold break-all">{missing}</span> is not there. If the name is right and its drive is in, mez can make it.
+          </p>
+          <Button className="self-start" disabled={busy || away} onClick={makeAndSave}>
+            Make the folder and save
+          </Button>
+        </div>
       )}
 
       {form.kind === "s3" && (

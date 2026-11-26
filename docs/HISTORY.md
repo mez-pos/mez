@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 43a - A failing backup says why**, done 2026-11-26
+(ADR-660), the first of Task 43's two parts. The backup names its
+cause in a word read from the error itself (`gone`, `full`, `denied`,
+`unreached`, `key_refused` and five more; `other` where mez cannot
+tell); Settings says what to do over the system's own words, the
+dashboard says the cause, the till's close says what whoever closes can
+do; `checks.backup` in `/api/v1/health`, failing with no backup set too.
+**The owner chose on 2026-11-26 to build every remaining task toward a
+1.0.0** (the order and the reasons are in the conversation's plan:
+43, 45, 46, 44, 47, 48, 49, 40, 50, then the accountant-gated 42, 2b,
+7b and 50's MRP on the recommended options, then the unassigned
+findings, then 41).
+
 **Phase 20 Task 39 - "A newer mez is out"**, done 2026-11-26
 (ADR-659). mez Cloud names the newest release on the line a paired
 venue already holds (`newest` on the relay's entitlement); the venue

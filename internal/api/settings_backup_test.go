@@ -228,6 +228,7 @@ func (f *fakeBackups) BackUpNow(context.Context) error {
 	return nil
 }
 func (f *fakeBackups) LastWhole() backup.Whole { return backup.Whole{} }
+func (f *fakeBackups) DataDir() string         { return os.TempDir() }
 func (f *fakeBackups) Places(context.Context) ([]backup.Place, error) {
 	return nil, nil
 }
@@ -377,5 +378,53 @@ func TestAFailingBackupSaysWhy(t *testing.T) {
 	rec = send(w.handler, http.MethodGet, "/api/v1/backup/risk", "", cashier)
 	if body := rec.Body.String(); rec.Code != http.StatusOK || strings.Contains(body, `"cause"`) {
 		t.Errorf("a backup that is well names a cause: %d %s", rec.Code, body)
+	}
+}
+
+// TestTheBackupPageAsksBeforeMakingAFolder (Phase 20 Task 43b, ADR-661): a
+// folder that is not there is refused, with its name, where the request
+// asks first; made, as before, where it does not; and one that is there is
+// saved either way.
+func TestTheBackupPageAsksBeforeMakingAFolder(t *testing.T) {
+	w := newTill(t)
+	fake := &fakeBackups{}
+	svc, err := settings.New(settings.Options{DB: w.db, Backups: fake})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.rebuild(t, WithSettings(svc))
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+	// Outside the temp folder, which the fake takes for the data directory.
+	there, err := os.MkdirTemp(filepath.Dir(filepath.Clean(os.TempDir())), "mez-43b-")
+	if err != nil {
+		t.Skipf("no folder outside the temp folder to try: %v", err)
+	}
+	t.Cleanup(func() { os.RemoveAll(there) })
+	missing := filepath.Join(there, "mez-bakup")
+	body := func(folder string, ask bool) string {
+		b, _ := json.Marshal(backupRequest{Kind: "folder", Folder: folder, AskBeforeMaking: ask})
+		return string(b)
+	}
+
+	rec := send(w.handler, http.MethodPut, "/api/v1/settings/backup", body(missing, true), owner)
+	var refused errorBody
+	if err := json.Unmarshal(rec.Body.Bytes(), &refused); rec.Code != http.StatusConflict || err != nil ||
+		refused.Error.Code != CodeBackupFolderMissing || refused.Error.Field != "folder" || refused.Error.Message != missing+" is not there." {
+		t.Fatalf("a folder not there, asked first: %d %s", rec.Code, rec.Body)
+	}
+	if fake.cfg.Folder != "" {
+		t.Errorf("a refused folder was saved: %+v", fake.cfg)
+	}
+	// One inside the data directory is refused for that, and not asked about.
+	inside := filepath.Join(os.TempDir(), "mez-43b-inside")
+	rec = send(w.handler, http.MethodPut, "/api/v1/settings/backup", body(inside, true), owner)
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "inside the data directory") {
+		t.Errorf("a folder inside the data directory, asked first: %d %s", rec.Code, rec.Body)
+	}
+	if rec := send(w.handler, http.MethodPut, "/api/v1/settings/backup", body(there, true), owner); rec.Code != http.StatusOK || fake.cfg.Folder != there {
+		t.Errorf("a folder that is there, asked first: %d %s, saved %+v", rec.Code, rec.Body, fake.cfg)
+	}
+	if rec := send(w.handler, http.MethodPut, "/api/v1/settings/backup", body(missing, false), owner); rec.Code != http.StatusOK || fake.cfg.Folder != missing {
+		t.Errorf("a folder not there, not asked: %d %s, saved %+v", rec.Code, rec.Body, fake.cfg)
 	}
 }

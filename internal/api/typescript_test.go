@@ -133,7 +133,7 @@ var errorCodes = []ErrorCode{
 	CodeNotFound, CodeMethodNotAllowed, CodeInternal, CodeInvalidRequest,
 	CodeUnauthenticated, CodeDeviceRevoked, CodeInvalidPairingCode,
 	CodeInvalidPIN, CodeLockedOut, CodeSignInRequired, CodeRateLimited, CodeForbidden, CodeRemoteNotAllowed,
-	CodeCloudSignInRefused, CodeCloudClock, CodeMirrorReadOnly, CodeNoEBill, CodeNoUPICode,
+	CodeCloudSignInRefused, CodeCloudClock, CodeMirrorReadOnly, CodeNoEBill, CodeNoUPICode, CodeBackupFolderMissing,
 	CodeOrderNotFound, CodeLineNotFound, CodeLineNotActive, CodePaymentNotFound,
 	CodeModifiersMismatch, CodeLineInKitchen, CodeNeedsApproval, CodeTipNeedsApproval, CodeOrderHeld, CodeOrderNotHeld,
 	CodeBuyerNameInvalid, CodeBuyerAddressInvalid, CodeBuyerRegistrationInvalid, CodeBuyerRegistrationNotTaken, CodeBuyerIsSeller, CodeInvalidBuyer, CodeNoBuyer,

@@ -394,7 +394,7 @@ seconds while the section is open.
   | `off` | **Off**, warning (BO-11, ADR-381 item 7): it is a risk, and the dashboard says so too | "Nothing is being backed up. If this computer's disk fails, the venue's sales, menu and settings go with it." |
   | `starting` | **Starting**, info | "Reaching the destination for the first time since mez started." |
   | `ok` | **Backing up**, success | "Everything is at the destination, as of 14:02." (the venue's clock, from `last_synced_at`) |
-  | `failing` | **Not backing up**, danger | "The backup is not reaching its destination. Sales carry on, and are copied when it does." Then, in semibold, what to do by its `cause` (Phase 20 Task 43a, ADR-660), as `causeAdvice` in `shared/backup-words.ts` words it: "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now." for `gone`, and a sentence each for `denied`, `full`, `unreached`, `key_refused`, `bucket_gone`, `lost`, `photos` and `quiet`; none for `other`, or a cause from a newer server. Then the server's reason, in a sunken box headed "What mez was told", as it came: for whoever helps to search for. Then "It last had everything at 14:02." when it ever did. |
+  | `failing` | **Not backing up**, danger | "The backup is not reaching its destination. Sales carry on, and are copied when it does." Then, in semibold, what to do by its `cause` (Phase 20 Task 43a, ADR-660), as `causeAdvice` in `shared/backup-words.ts` words it: "The backup's folder is not there. Is its drive plugged in, or the computer sharing it switched on? Then mez carries on by itself within a few minutes, or at once with Back up now." for `gone`, and a sentence each for `denied`, `full`, `unreached`, `key_refused`, `bucket_gone`, `lost`, `photos` and `quiet`; none for `other`, or a cause from a newer server. Then the server's reason, in a sunken box headed "What mez was told", as it came: for whoever helps to search for. Then "It last had everything at 14:02." when it ever did. |
 
 - **Where:** the saved destination, the folder or
   `s3://bucket/path`, when there is one.
@@ -411,12 +411,29 @@ seconds while the section is open.
 **Where the backup goes.** "Saving tries the place first: mez writes a
 small note there, and keeps the setting only if it could." A `SectionCard`.
 
-- **Back up to**, three choices: **Nowhere**, **A folder**, **A bucket**.
+- **Back up to**, three choices: **Nowhere**, **A folder**, **Online
+  storage (Amazon S3, Cloudflare R2)** (Phase 20 Task 43b, ADR-661: "A
+  bucket" was the services' word, kept for the field it is pasted in).
 - **A folder:**
   - **Folder**. "Written in full, like D:\mez-backup or
     \\nas\backups\cafe. On another disk, a USB drive or a network share:
     a folder on this computer's own disk is lost with it."
-- **A bucket** (Amazon S3, Cloudflare R2, or anything that speaks S3):
+  - **On the data's own disk** (ADR-661), as typed: under the field, in the
+    warning tint, the wizard's words, "D: is on the same disk as mez's
+    data: a backup there goes with it if the disk fails. A USB stick or
+    another disk is safer." From the places the server lists
+    (`GET /api/v1/settings/backup/places`, read once). Warned, and still
+    saved: it is the owner's choice.
+  - **A folder that is not there** (ADR-661): the save asks first
+    (`ask_before_making`), and is refused 409 `backup_folder_missing`;
+    under the field "E:\mez-bakup is not there. Check the name, or have
+    mez make it, below.", and under that, in the warning tint, "E:\mez-bakup
+    is not there. If the name is right and its drive is in, mez can make
+    it." with **Make the folder and save**, which saves again with mez to
+    make it. A name changed after the question is asked about afresh. The
+    setup wizard does not ask: the folder it offers on a stick is its own
+    suggestion.
+- **Online storage** (Amazon S3, Cloudflare R2, or anything that speaks S3):
   - **Bucket**. "The bucket's name."
   - **Folder in the bucket**. "Leave empty to use mez."
   - **Endpoint**. "For Cloudflare R2 and other services, their

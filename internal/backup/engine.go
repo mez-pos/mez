@@ -621,11 +621,11 @@ func (e *Engine) Status() Status {
 	}
 	now := e.clock.Now()
 	last := e.ldb.LastSuccessfulSyncAt()
-	gone, _ := e.unreachable.get()
+	gone, goneWhy, _ := e.unreachable.read()
 	// An error stands until the destination is reached after it. Litestream
 	// counts a tick with nothing to send as reaching it, so an old error
 	// is not left on show once things are moving again.
-	reason, at := e.errors.last.get()
+	reason, reasonWhy, at := e.errors.last.read()
 	stands := reason != "" && (last.IsZero() || at.After(last))
 
 	photos, _ := e.photosError.get()
@@ -634,9 +634,9 @@ func (e *Engine) Status() Status {
 	case e.errors.lost.Load():
 		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: lostReason, Cause: CauseLost}
 	case gone != "":
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: gone, Cause: e.unreachable.why()}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: gone, Cause: goneWhy}
 	case stands:
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: reason, Cause: e.errors.last.why()}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: reason, Cause: reasonWhy}
 	case photos != "":
 		// The sales are safe and the pictures are not: still failing,
 		// because "ok" would be read as everything.
@@ -921,11 +921,12 @@ func (l *lastError) clear() {
 	l.msg, l.cause, l.at = "", CauseNone, time.Time{}
 }
 
-// why is the cause of what last went wrong, CauseNone when nothing has.
-func (l *lastError) why() Cause {
+// read is what last went wrong, its cause and when, read as one: a status
+// never pairs one error's words with another's cause (ADR-661).
+func (l *lastError) read() (string, Cause, time.Time) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.cause
+	return l.msg, l.cause, l.at
 }
 
 func (l *lastError) get() (string, time.Time) {
@@ -962,13 +963,12 @@ func (k *errorKeeper) Handle(ctx context.Context, r slog.Record) error {
 	switch {
 	case r.Level >= slog.LevelError:
 		msg := r.Message
-		// Litestream's words name a cause where it handed over no error to read.
-		cause := CauseNone
+		var logged error
 		r.Attrs(func(a slog.Attr) bool {
 			if a.Key == "error" {
 				msg = a.Value.String()
 				if err, ok := a.Value.Any().(error); ok {
-					cause = causeOf(err)
+					logged = err
 					if lostWorkingFile(err, k.lostIn) {
 						k.lost.Store(true)
 					}
@@ -977,10 +977,13 @@ func (k *errorKeeper) Handle(ctx context.Context, r slog.Record) error {
 			}
 			return true
 		})
-		if cause == CauseNone {
-			cause = causeOfWords(msg)
+		// Litestream works on the venue's own disk too: a fault there is not
+		// the destination's (ADR-661).
+		local := ""
+		if k.lostIn != "" {
+			local = filepath.Dir(k.lostIn)
 		}
-		k.last.set(msg, cause)
+		k.last.set(msg, localCause(logged, msg, local))
 	case r.Message == "replica sync recovered":
 		k.last.clear()
 	}

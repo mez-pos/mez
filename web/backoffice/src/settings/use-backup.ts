@@ -4,7 +4,8 @@
 // nobody typing.
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { BackupRequest, BackupResponse } from "../../../shared/api-types";
+import type { BackupPlace, BackupRequest, BackupResponse } from "../../../shared/api-types";
+import { findPlaces } from "../../../shared/screens/setup/backup-logic";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 
 const backupKey = ["settings", "backup"] as const;
@@ -57,4 +58,21 @@ export function useBackup(): BackupApi {
     save: (input) => store.api.put<BackupResponse>("/api/v1/settings/backup", input, { timeoutMs: SAVE_TIMEOUT_MS }).then(keep, lookAgain),
     backUpNow: () => store.api.post<BackupResponse>("/api/v1/settings/backup/now", undefined, { timeoutMs: NOW_TIMEOUT_MS }).then(keep, lookAgain),
   };
+}
+
+/**
+ * Where on this computer a backup could go, for the folder field to warn of
+ * one on the data's own disk (ADR-661). Read once while the section is open;
+ * a failed read warns of nothing, as before it was read.
+ */
+export function useBackupPlaces(): readonly BackupPlace[] {
+  const store = useAuthStore();
+  return (
+    useQuery({
+      queryKey: ["settings", "backup", "places"],
+      queryFn: () => findPlaces(store.api),
+      staleTime: Infinity,
+      retry: false,
+    }).data ?? []
+  );
 }

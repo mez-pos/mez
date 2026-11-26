@@ -27,6 +27,7 @@ export type ErrorCode =
   | 'mirror_read_only'
   | 'no_ebill'
   | 'no_upi_code'
+  | 'backup_folder_missing'
   | 'order_not_found'
   | 'line_not_found'
   | 'line_not_active'
@@ -1568,6 +1569,7 @@ export interface BackupRequest {
   kind: string;
   folder: string;
   s3: BackupBucketRequest;
+  ask_before_making?: boolean;
 }
 
 export interface BackupBucketRequest {

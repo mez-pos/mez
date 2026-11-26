@@ -94,7 +94,7 @@ const causeShorts: Readonly<Partial<Record<BackupCause, string>>> = {
 };
 
 const causeAdvices: Readonly<Partial<Record<BackupCause, string>>> = {
-  gone: "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+  gone: "The backup's folder is not there. Is its drive plugged in, or the computer sharing it switched on? Then mez carries on by itself within a few minutes, or at once with Back up now.",
   denied:
     "mez is not allowed to write to the backup's folder. Check who may write to it and that its drive is not write-protected, or choose another folder below.",
   full: "The backup's drive is full. Make room on it, or choose another below.",

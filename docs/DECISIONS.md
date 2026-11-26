@@ -21827,3 +21827,35 @@ Cost:
 - A monitor that pages on any failing check pages on a venue with no backup set. `running.md` says so.
 - A folder put back is said well again only once the backup gets through, which took about four and a half minutes in the lab: the words say "within a few minutes, or at once with Back up now".
 - `other` says nothing the system's words do not, and a cause from a newer server than a screen says nothing either.
+
+## ADR-661 - The Backup page asks before it makes a folder and warns of the data's own disk; and the fixes to ADR-660's causes
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 43b, which finishes Task 43 (EO-18). Builds on ADR-557 (the wizard's places and its same-disk warning) and ADR-660; corrects ADR-660 where its second reader showed it wrong (4).
+
+Context: the audit found the Backup page took a folder on the same disk as the data with no warning beyond the field's hint, and silently made a folder that did not exist, and called online storage "A bucket" (EO-18). A folder that is not there is as often a name mistyped ("mez-bakup") or a stick not in as one the owner means mez to make; made silently, the backup then fills a folder nobody looks in.
+
+Decided:
+  1. **Asked first, on the Backup page.** A save gains `ask_before_making`. With it, a folder that is not there is refused, 409 `backup_folder_missing` on the field `folder`, "E:\mez-bakup is not there."; the card says so under the field and offers **Make the folder and save**, which saves again without asking. Without it, mez makes the folder as before: the setup wizard offers a folder on a stick it found, its own suggestion, and an older screen keeps working. A folder inside the data directory is refused for that before anyone is asked to make it.
+  2. **Looked for with a limit** (`backup.FolderThere`): a stat to one side, given the destination check's fifteen seconds; a share that does not answer is an error, not a "no", and is not offered to be made: the destination's check then says why.
+  3. **The data's own disk is warned of where it is typed**, with the wizard's own words and rule (`onOwnDisk`, `ownDiskWarning`, ADR-557), from the places the server lists. Warned and still saved.
+  4. **ADR-660's causes, corrected** (its second reader):
+     - Go's `syscall.Errno` has a Timeout method and passes for a `net.Error`, so every system number not named fell through to `unreached`, and an owner whose share went off was told to check the internet. The network is now only a dial, a name or a timeout on the wire (`*net.OpError`, `*net.DNSError`, a `net.Error` that is not a bare number); anything else unnamed is `other`.
+     - Windows' numbers for a share gone or not answering are `gone`: 55, 59, 64, 121, 1203, 1222, 1231, beside 2, 3, 15, 21, 53, 67. A sharing violation, a failing device and a name Windows refuses are `other`.
+     - `EIO` is `other`: a stick pulled gives it, and so does a disk failing, for which "plug it back in" is wrong.
+     - An error Litestream logs about the venue's own disk (its working folder, the database) is `other`: a full or locked local disk is no fault of the destination's, and its advice would send the owner to the wrong one.
+     - The error's words and its cause are read under one lock, so a status never pairs one error's words with another's cause.
+     - "Gone" now covers a share as well as a stick: "Is its drive plugged in, or the computer sharing it switched on?"
+  5. **"Online storage (Amazon S3, Cloudflare R2)"** is the choice's name; "Bucket" stays the field's, where the service's own word is what is pasted.
+
+Seen: tests: `TestFolderThere` (there, not there, two levels, a file in its place, an empty name), written before the code; `TestTheBackupPageAsksBeforeMakingAFolder` (refused with its name and field and not saved, saved when there, made when not asked, a folder inside the data directory refused for that and not asked about); `TestCauseOf` grown to 51 cases with the second reader's (Windows 64, 121 and 59 gone; 32, 1117 and 123, EBUSY and a bare EMFILE other, not the network; EIO other) and `TestLocalCause`; the card's logic (asking unless this folder was the one said, the refusal's words, the plainer kind); 4,422 web tests; the whole backup package (53 s). Walked in a lab on 2026-11-26 as the owner at 1366: the choices read "Nowhere", "A folder", "Online storage (Amazon S3, Cloudflare R2)"; "D:\mez-own-disk-backup" typed warned "D: is on the same disk as mez's data..." (the server lists C: and D: as the data's disk); "E:\mez-bakup-43b" saved was refused, said under the field and asked about with Make the folder and save (48px), nothing made on E: and nothing saved; a scratch folder under the lab's folder made and saved by that button, the backup well at once, and the question gone after the save (the first walk found it stayed, and it was fixed and walked again). `make check`, `make build-web`.
+
+Rejected:
+- **Refusing a folder that is not there, with no way to have it made**: an owner who means a new folder would have to make it in Explorer first.
+- **Asking in the wizard too**: its folder is one it offers on a drive the owner picked by name; a question there asks the owner to confirm mez's own suggestion.
+- **A separate read, "is this folder there?", before the save**: two requests where one answers it, and a folder made in between.
+- **Refusing a folder on the data's own disk**: ADR-557 decided it is the owner's to choose, warned.
+
+Cost:
+- A save to a new folder on the Backup page is two presses where it was one.
+- A folder the system cannot see within fifteen seconds is not asked about, and is tried, as before.
+- A cause from Litestream's log that names a path in the data directory is `other` even when the destination's own path also appears in it.

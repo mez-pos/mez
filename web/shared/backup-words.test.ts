@@ -87,7 +87,7 @@ describe("a failing backup's cause, in words (ADR-660)", () => {
 
   it("asks after the drive where the folder is gone, in the words the task asked for", () => {
     expect(causeAdvice("gone")).toBe(
-      "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+      "The backup's folder is not there. Is its drive plugged in, or the computer sharing it switched on? Then mez carries on by itself within a few minutes, or at once with Back up now.",
     );
     expect(causeShort("gone")).toBe("Its folder is not there: is its drive plugged in?");
   });

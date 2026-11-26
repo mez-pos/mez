@@ -91,11 +91,44 @@ func causeOn(goos string, err error) Cause {
 		// read again as words: its code said what it is.
 		return CauseOther
 	}
-	var wire net.Error
-	if errors.Is(err, context.DeadlineExceeded) || errors.As(err, &wire) {
+	if errors.Is(err, context.DeadlineExceeded) || network(err) {
 		return CauseUnreached
 	}
 	return causeOfWords(err.Error())
+}
+
+// network reports whether err is the network's: a dial, a name, a timeout
+// on the wire. A bare system number is not, though Go's syscall.Errno has
+// a Timeout method and so passes for a net.Error: a share's "network name
+// is no longer available" is a folder gone, and a sharing violation on a
+// disk is nothing to do with the internet (ADR-661, 4).
+func network(err error) bool {
+	var op *net.OpError
+	var dns *net.DNSError
+	if errors.As(err, &op) || errors.As(err, &dns) {
+		return true
+	}
+	var wire net.Error
+	if !errors.As(err, &wire) {
+		return false
+	}
+	_, bare := wire.(syscall.Errno)
+	return !bare
+}
+
+// localCause is the cause of an error Litestream logged, where the error
+// names a path on the venue's own disk (its working folder, or the
+// database beside it): that is no fault of the destination's, and its
+// advice (a drive to plug in, a disk to clear) would send the owner to the
+// wrong one. Such an error is "other", with the system's words (ADR-661, 4).
+func localCause(err error, msg, localDir string) Cause {
+	if localDir != "" && strings.Contains(strings.ToLower(msg), strings.ToLower(localDir)) {
+		return CauseOther
+	}
+	if err != nil {
+		return causeOf(err)
+	}
+	return causeOfWords(msg)
 }
 
 // errnoCause reads the system's own number for a fault. Windows' numbers
@@ -104,7 +137,11 @@ func causeOn(goos string, err error) Cause {
 func errnoCause(goos string, en syscall.Errno) Cause {
 	if goos == "windows" {
 		switch uintptr(en) {
-		case 2, 3, 15, 21, 53, 67: // file, path, drive not found; device not ready; network path, name not found
+		// File, path, drive not found; device not ready; network path not found;
+		// a share's device gone, or its network error; the network name
+		// deleted, as a share whose computer went off is; a share timed out;
+		// network name not found; no network, or none to that path.
+		case 2, 3, 15, 21, 53, 55, 59, 64, 67, 121, 1203, 1222, 1231:
 			return CauseGone
 		case 5, 19: // access denied; write protected
 			return CauseDenied
@@ -115,7 +152,9 @@ func errnoCause(goos string, en syscall.Errno) Cause {
 	}
 	switch en {
 	// ENOTDIR: something that is not a folder stands where the folder was.
-	case syscall.ENOENT, syscall.ENOTDIR, syscall.ESTALE, syscall.EIO, syscall.ENODEV, syscall.ENXIO:
+	// Not EIO: a stick pulled out gives it, and so does a disk failing, and
+	// "plug it back in" is wrong for the second (ADR-661, 4).
+	case syscall.ENOENT, syscall.ENOTDIR, syscall.ESTALE, syscall.ENODEV, syscall.ENXIO:
 		return CauseGone
 	case syscall.EACCES, syscall.EPERM, syscall.EROFS:
 		return CauseDenied
@@ -138,7 +177,7 @@ var causeWords = []struct {
 	{CauseDenied, []string{"access is denied", "permission denied", "read-only file system", "write protected", "write-protected"}},
 	{CauseGone, []string{
 		"cannot find the path", "cannot find the file", "cannot find the drive", "no such file or directory", "device is not ready",
-		"network path was not found", "network name cannot be found", "input/output error", "stale file handle", "no such device",
+		"network path was not found", "network name cannot be found", "network name is no longer available", "stale file handle", "no such device",
 		"not a directory",
 	}},
 	{CauseUnreached, []string{

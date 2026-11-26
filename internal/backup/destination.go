@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/benbjohnson/litestream"
@@ -299,4 +300,42 @@ func holdsAny(ctx context.Context, client litestream.ReplicaClient, level int) (
 		return false, err
 	}
 	return found, files.Close()
+}
+
+// FolderThere reports whether folder is there as a folder (Phase 20 Task
+// 43b, ADR-661): the Backup page asks before mez makes one that is not,
+// since a folder that is not there is as often a name mistyped, or a stick
+// not in, as one the owner means mez to make. A share that does not answer
+// is given checkTimeout and is an error, never a "no": mez is not to offer
+// to make a folder on a share it could not see.
+func FolderThere(ctx context.Context, folder string) (bool, error) {
+	if strings.TrimSpace(folder) == "" {
+		return false, errors.New("backup: no folder to look for")
+	}
+	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
+	defer cancel()
+	type answer struct {
+		there bool
+		err   error
+	}
+	done := make(chan answer, 1)
+	// To one side, as Check does: a stat on a share that has stopped
+	// answering does not come back when ctx says.
+	go func() {
+		info, err := os.Stat(folder)
+		switch {
+		case err == nil:
+			done <- answer{there: info.IsDir()}
+		case errors.Is(err, fs.ErrNotExist), causeOf(err) == CauseGone:
+			done <- answer{}
+		default:
+			done <- answer{err: err}
+		}
+	}()
+	select {
+	case a := <-done:
+		return a.there, a.err
+	case <-ctx.Done():
+		return false, fmt.Errorf("backup: looking for %s: it did not answer in %s", folder, checkTimeout)
+	}
 }

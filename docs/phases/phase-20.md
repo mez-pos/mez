@@ -2095,7 +2095,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   damaged generation is refused with the older ones listed and how to pick
   one. The restore keeps the backup's destination, or says in the back
   office that it is off.
-- [ ] **Task 43 - A backup that says when it fails (EO-18).** A backup check
+- [x] **Task 43 - A backup that says when it fails (EO-18).** A backup check
   in `/api/v1/health`; the failure in words an owner can act on ("the
   backup's folder is not there: is the drive plugged in?"); the till's
   close of day names a backup that has failed for a day; the Backup page
@@ -2112,12 +2112,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         till's close says what whoever closes can do; `checks.backup` in
         health, failing with no backup too. Walked in a lab with a
         folder pulled away and put back.
-  - [ ] **43b - The Backup page's two questions.** A folder on the
+  - [x] **43b - The Backup page's two questions.** A folder on the
     data's own disk is warned of where it is typed or chosen (the
     wizard's `onOwnDisk` and `ownDiskWarning`, ADR-557), and a folder
     that is not there is asked about before mez makes it ("E:\mez-backup
     is not there. Make it?"), on the back office's Backup page as on the
     wizard's step. "A bucket" said in words an owner knows.
+        Done 2026-11-26 (ADR-661): `ask_before_making` on the save, 409
+        `backup_folder_missing`, the card's **Make the folder and save**;
+        the data's own disk warned of as typed; "Online storage (Amazon
+        S3, Cloudflare R2)". And 43a's causes corrected after its second
+        reader (an unnamed system number no longer read as the network,
+        Windows' share numbers, EIO, the venue's own disk, one lock).
+        **Task 43 is done** (ADR-660, ADR-661).
 - [ ] **Task 44 - Guessing a table's code, and one cart twice (EO-20,
   EG-6).** The limit on wrong codes counts by address and code prefix, or
   by the relay's forwarded client when the relay is the caller, so one

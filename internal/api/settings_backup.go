@@ -22,6 +22,10 @@ const (
 	CodeBackupFailed ErrorCode = "backup_failed"
 	// CodeBackupUnavailable is a server with no backup to configure.
 	CodeBackupUnavailable ErrorCode = "backup_unavailable"
+	// CodeBackupFolderMissing is a folder that is not there, refused
+	// because the request asked first (ask_before_making, ADR-661).
+	// Nothing was saved; the screen asks whether to make it.
+	CodeBackupFolderMissing ErrorCode = "backup_folder_missing"
 )
 
 // backupBucket is an S3 bucket: Amazon's, R2, or any service that speaks
@@ -39,10 +43,14 @@ type backupBucket struct {
 // none, "folder" or "s3"; the other kind's fields are ignored.
 // secret_access_key left out or empty keeps the secret already saved,
 // when bucket, region, endpoint and access_key_id are all as they were.
+// ask_before_making refuses a folder that is not there (409
+// backup_folder_missing) rather than making it, so the screen can ask
+// first (ADR-661); left out, mez makes it.
 type backupRequest struct {
-	Kind   string              `json:"kind"`
-	Folder string              `json:"folder"`
-	S3     backupBucketRequest `json:"s3"`
+	Kind            string              `json:"kind"`
+	Folder          string              `json:"folder"`
+	S3              backupBucketRequest `json:"s3"`
+	AskBeforeMaking bool                `json:"ask_before_making,omitempty"`
 }
 
 // backupBucketRequest is a bucket and the secret half of its key.
@@ -190,6 +198,7 @@ func (s *Server) updateBackup(w http.ResponseWriter, r *http.Request) {
 		Kind: req.Kind, Folder: req.Folder,
 		Bucket: req.S3.Bucket, Path: req.S3.Path, Region: req.S3.Region, Endpoint: req.S3.Endpoint,
 		AccessKeyID: req.S3.AccessKeyID, SecretAccessKey: req.S3.SecretAccessKey,
+		AskBeforeMaking: req.AskBeforeMaking,
 	})
 	s.writeBackup(w, r, b, err)
 }
@@ -203,8 +212,12 @@ func (s *Server) backUpNow(w http.ResponseWriter, r *http.Request) {
 func (s *Server) writeBackup(w http.ResponseWriter, r *http.Request, b settings.Backup, err error) {
 	var unusable *settings.BackupUnusable
 	var failed *settings.BackupFailed
+	var missing *settings.FolderMissing
 	switch {
 	case err == nil:
+	case errors.As(err, &missing):
+		writeFieldError(w, s.log, http.StatusConflict, CodeBackupFolderMissing, missing.Folder+" is not there.", "folder")
+		return
 	case errors.As(err, &unusable):
 		writeError(w, s.log, http.StatusUnprocessableEntity, CodeBackupUnusable, unusable.Reason)
 		return

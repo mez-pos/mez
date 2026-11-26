@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"net"
 	"os"
+	"strings"
 	"syscall"
 	"testing"
 )
@@ -47,7 +48,15 @@ func TestCauseOf(t *testing.T) {
 		{"a network path that is not found, Windows", "windows", path("mkdir", syscall.Errno(53)), CauseGone},
 		{"a file where the folder was, Linux", "linux", path("mkdir", syscall.ENOTDIR), CauseGone},
 		{"a stale handle on a share that went, Linux", "linux", path("open", syscall.ESTALE), CauseGone},
-		{"an input/output error from a pulled stick, Linux", "linux", path("write", syscall.EIO), CauseGone},
+		{"an input/output error, a stick pulled or a disk failing, Linux", "linux", path("write", syscall.EIO), CauseOther},
+		{"a share whose computer went off, Windows", "windows", path("mkdir", syscall.Errno(64)), CauseGone},
+		{"a share that timed out, Windows", "windows", path("mkdir", syscall.Errno(121)), CauseGone},
+		{"an unexpected network error on a share, Windows", "windows", path("mkdir", syscall.Errno(59)), CauseGone},
+		{"a sharing violation, Windows: not the network", "windows", path("open", syscall.Errno(32)), CauseOther},
+		{"a failing device, Windows: not the network", "windows", path("write", syscall.Errno(1117)), CauseOther},
+		{"a name Windows will not take: not the network", "windows", path("mkdir", syscall.Errno(123)), CauseOther},
+		{"busy, Linux: not the network", "linux", path("open", syscall.EBUSY), CauseOther},
+		{"a bare number nobody named, wrapped", "linux", fmt.Errorf("sync: %w", syscall.EMFILE), CauseOther},
 
 		{"not allowed to write, Linux", "linux", path("open", syscall.EACCES), CauseDenied},
 		{"fs.ErrPermission itself", "linux", fs.ErrPermission, CauseDenied},
@@ -90,6 +99,37 @@ func TestCauseOf(t *testing.T) {
 	}
 }
 
+// TestLocalCause (ADR-661): an error Litestream logs about the venue's own
+// disk (its working folder, the database) is not the destination's, and is
+// not given the destination's advice.
+func TestLocalCause(t *testing.T) {
+	local := `C:\ProgramData\mez`
+	full := &fs.PathError{Op: "write", Path: `C:\ProgramData\mez\.mez.db-litestream\x.ltx`, Err: syscall.Errno(112)}
+	tests := []struct {
+		name string
+		err  error
+		msg  string
+		want Cause
+	}{
+		{"the venue's own disk full", full, full.Error(), CauseOther},
+		{"the same, in other case", full, strings.ToUpper(full.Error()), CauseOther},
+		{"words alone about the venue's own folder", nil, `open c:\programdata\mez\.mez.db-litestream: Access is denied.`, CauseOther},
+		{"the destination's folder", nil, `mkdir E:\mez-backup: The system cannot find the path specified.`, CauseGone},
+		{"no folder known for the venue", nil, `write E:\x: There is not enough space on the disk.`, CauseFull},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := local
+			if tt.name == "no folder known for the venue" {
+				dir = ""
+			}
+			if got := localCause(tt.err, tt.msg, dir); got != tt.want {
+				t.Errorf("localCause = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestCausesAreAVocabulary: every cause a status can carry is in Causes,
 // which the API's generated types are made from, and none is said twice.
 func TestCausesAreAVocabulary(t *testing.T) {
@@ -107,5 +147,38 @@ func TestCausesAreAVocabulary(t *testing.T) {
 		if !seen[c] {
 			t.Errorf("%q is not in Causes", c)
 		}
+	}
+}
+
+// TestFolderThere (Phase 20 Task 43b, ADR-661): whether a folder is there
+// to back up into, as the Backup page asks before mez makes one. A file
+// in its place is not a folder; an empty name is not asked about.
+func TestFolderThere(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	file := dir + string(os.PathSeparator) + "a-file"
+	if err := os.WriteFile(file, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name   string
+		folder string
+		want   bool
+	}{
+		{"a folder that is there", dir, true},
+		{"one that is not", dir + string(os.PathSeparator) + "mez-bakup", false},
+		{"two levels that are not", dir + string(os.PathSeparator) + "a" + string(os.PathSeparator) + "b", false},
+		{"a file in its place", file, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := FolderThere(ctx, tt.folder)
+			if err != nil || got != tt.want {
+				t.Errorf("FolderThere(%q) = %v, %v; want %v", tt.folder, got, err, tt.want)
+			}
+		})
+	}
+	if _, err := FolderThere(ctx, ""); err == nil {
+		t.Error("an empty folder was looked for")
 	}
 }

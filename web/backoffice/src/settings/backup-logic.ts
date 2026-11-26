@@ -31,7 +31,8 @@ const fields: readonly BackupField[] = ["kind", "folder", "bucket", "path", "end
 export const BACKUP_KINDS: readonly { value: BackupKind; label: string }[] = [
   { value: "", label: "Nowhere" },
   { value: "folder", label: "A folder" },
-  { value: "s3", label: "A bucket" },
+  // "Bucket" is the services' own word, kept for the field where it is pasted; the choice says what it is (ADR-661).
+  { value: "s3", label: "Online storage (Amazon S3, Cloudflare R2)" },
 ];
 
 export function backupFormFrom(b: BackupResponse): BackupForm {
@@ -57,9 +58,10 @@ function tidyEndpoint(endpoint: string): string {
  * are ignored by the server, and a secret typed for a bucket the owner then
  * moved away from has no business leaving the browser.
  */
-export function toBackupInput(f: BackupForm): BackupRequest {
+export function toBackupInput(f: BackupForm, make: string | null = null): BackupRequest {
   const none = { bucket: "", path: "", region: "", endpoint: "", access_key_id: "", secret_access_key: "" };
-  if (f.kind === "folder") return { kind: "folder", folder: f.folder.trim(), s3: none };
+  // A folder is asked about before mez makes it (ADR-661), unless it is the one the owner just said to make.
+  if (f.kind === "folder") return { kind: "folder", folder: f.folder.trim(), s3: none, ask_before_making: make !== f.folder.trim() };
   if (f.kind === "s3") {
     return {
       kind: "s3",
@@ -161,6 +163,9 @@ export function backupProblem(f: BackupForm, saved: BackupForm, secretSet: boole
  * field: it is said at the foot, with the destination's own reason.
  */
 export function backupProblemOf(err: unknown): Problem<BackupField> {
+  if (err instanceof ApiError && err.code === "backup_folder_missing") {
+    return { field: "folder", message: `${err.message.replace(/\.$/, "")}. Check the name, or have mez make it, below.` };
+  }
   if (err instanceof ApiError && err.code === "backup_unusable") {
     return { field: null, message: `mez could not write there, so nothing was changed. The reason it was given: ${reasonText(err.message)}` };
   }
@@ -263,4 +268,9 @@ export function backupStanding(status: BackupResponse["status"], when: (at: Date
         lastGood: last === null ? null : `It last had everything at ${last}.`,
       };
   }
+}
+
+/** The folder a refusal said is not there, or null for any other refusal (ADR-661). */
+export function missingFolderOf(err: unknown, sent: string): string | null {
+  return err instanceof ApiError && err.code === "backup_folder_missing" ? sent.trim() : null;
 }

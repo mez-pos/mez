@@ -24,6 +24,9 @@ type Backups interface {
 	LastWhole() backup.Whole
 	// Places is where on this computer a backup could go.
 	Places(ctx context.Context) ([]backup.Place, error)
+	// DataDir is the venue's data directory, which a destination is held
+	// to before anyone is asked to make its folder (ADR-661).
+	DataDir() string
 }
 
 // ErrNoBackups means this server was built without a backup to set.
@@ -61,6 +64,22 @@ type BackupInput struct {
 	Endpoint        string
 	AccessKeyID     string
 	SecretAccessKey string
+	// AskBeforeMaking refuses a folder that is not there with
+	// FolderMissing, so the screen can ask whether to make it (ADR-661).
+	// Unset, mez makes it, as the setup wizard means it to: the folder it
+	// offers on a stick is its own suggestion.
+	AskBeforeMaking bool
+}
+
+// FolderMissing is a backup folder that is not there, refused because the
+// screen asked first (ADR-661): it is as often a name mistyped, or a stick
+// not in, as a folder the owner means mez to make.
+type FolderMissing struct {
+	Folder string
+}
+
+func (e *FolderMissing) Error() string {
+	return "settings: the backup folder " + e.Folder + " is not there"
 }
 
 // Backup is where the backup goes and how it is doing. It never carries
@@ -119,6 +138,16 @@ func (s *Service) UpdateBackup(ctx context.Context, in BackupInput) (Backup, err
 	cfg, err := s.backupConfig(in)
 	if err != nil {
 		return Backup{}, err
+	}
+	// What is wrong with the folder as written is said before anyone is
+	// asked to make it: a folder inside the data directory is refused,
+	// made or not.
+	if in.AskBeforeMaking && cfg.Kind == backup.KindFolder && cfg.Validate(s.backups.DataDir()) == nil {
+		// A folder that could not be looked at is not offered to be made:
+		// the destination's check below tries it and says why.
+		if there, err := backup.FolderThere(ctx, cfg.Folder); err == nil && !there {
+			return Backup{}, &FolderMissing{Folder: cfg.Folder}
+		}
 	}
 	if _, err := s.backups.Set(ctx, cfg); err != nil {
 		return Backup{}, backupError(err)

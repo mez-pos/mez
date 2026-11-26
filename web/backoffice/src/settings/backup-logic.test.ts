@@ -13,6 +13,7 @@ import {
   secretKept,
   toBackupInput,
   type BackupForm,
+  missingFolderOf,
 } from "./backup-logic";
 
 const noBucket = { bucket: "", path: "", region: "", endpoint: "", access_key_id: "", secret_set: false };
@@ -284,7 +285,7 @@ describe("a failing backup says what to do (ADR-660)", () => {
   it("gives the owner's words for the cause, and keeps the destination's own under them", () => {
     const gone = backupStanding({ state: "failing", cause: "gone", error: "mkdir E:\mez-backup: The system cannot find the path specified." }, when);
     expect(gone.advice).toBe(
-      "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+      "The backup's folder is not there. Is its drive plugged in, or the computer sharing it switched on? Then mez carries on by itself within a few minutes, or at once with Back up now.",
     );
     expect(gone.reason).toBe("mkdir E:\mez-backup: The system cannot find the path specified.");
   });
@@ -295,5 +296,40 @@ describe("a failing backup says what to do (ADR-660)", () => {
     expect(backupStanding({ state: "ok", last_synced_at: "2026-10-07T08:32:00Z" }, when).advice).toBeNull();
     expect(backupStanding({ state: "off" }, when).advice).toBeNull();
     expect(backupStanding({ state: "starting" }, when).advice).toBeNull();
+  });
+});
+
+describe("asking before mez makes a folder (ADR-661)", () => {
+  const form = {
+    ...backupFormFrom({
+      kind: "",
+      folder: "",
+      s3: { bucket: "", path: "", region: "", endpoint: "", access_key_id: "", secret_set: false },
+      status: { state: "off" },
+      restart_needed: false,
+    }),
+    kind: "folder" as const,
+    folder: " E:\\mez-backup ",
+  };
+
+  it("asks first, unless this is the folder the owner said to make", () => {
+    expect(toBackupInput(form).ask_before_making).toBe(true);
+    expect(toBackupInput(form, "E:\\mez-backup").ask_before_making).toBe(false);
+    // Said for another folder, it does not carry over to this one.
+    expect(toBackupInput(form, "E:\\other").ask_before_making).toBe(true);
+    // Only a folder is asked about.
+    expect(toBackupInput({ ...form, kind: "" }).ask_before_making).toBeUndefined();
+  });
+
+  it("says a folder that is not there under its field, and knows it from any other refusal", () => {
+    const missing = new ApiError("backup_folder_missing", "E:\\mez-bakup is not there.", 409, "folder");
+    expect(backupProblemOf(missing)).toEqual({ field: "folder", message: "E:\\mez-bakup is not there. Check the name, or have mez make it, below." });
+    expect(missingFolderOf(missing, " E:\\mez-bakup ")).toBe("E:\\mez-bakup");
+    expect(missingFolderOf(new ApiError("backup_unusable", "denied", 422), "E:\\x")).toBeNull();
+    expect(missingFolderOf(new Error("boom"), "E:\\x")).toBeNull();
+  });
+
+  it("names online storage for what it is, not as a bucket", () => {
+    expect(BACKUP_KINDS.map((k) => k.label)).toEqual(["Nowhere", "A folder", "Online storage (Amazon S3, Cloudflare R2)"]);
   });
 });
