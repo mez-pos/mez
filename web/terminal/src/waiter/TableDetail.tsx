@@ -54,6 +54,7 @@ export function TableDetail({ tableId }: { tableId: number }) {
       onBill={() => navigate(route.pay(orderId))}
       floor={floor.data}
       act={floor.act}
+      refresh={() => void floor.refresh()}
       onMoving={setMovingTo}
       // Seated, nothing on the order: the guests may get up and go, back to the tables after (ADR-532).
       {...(table.status === "seated"

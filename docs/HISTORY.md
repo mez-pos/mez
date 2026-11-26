@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37f1 - The join: the till's floor**, done 2026-11-26
+(ADR-652), the first of 37f's three parts. In Join on the floor, a
+table with one order of its own is asked about before anything is
+sent: "Join T7's order to T4's bill?", what goes, that T7's order
+ends, a printed bill to take back, that it cannot be undone
+(`floor/JoinOrderSheet.tsx`, `join-logic.ts`). A refusal names the
+table and what to do. Walked in a lab at 1366 with a kitchen board and
+its printer; that walk saw what 37d2b and 37e had left unseen.
+
 **Phase 20 Task 37e - The join: the kitchen**, done 2026-11-26
 (ADR-651). The station's printer prints one MOVED slip for the tickets
 that came with another table's order ("FROM TABLE 7 TO TABLE 4 + 7",

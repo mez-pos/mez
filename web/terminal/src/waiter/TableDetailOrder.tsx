@@ -65,13 +65,15 @@ interface TableDetailOrderProps {
   onBill: () => void;
   /** The floor, to move the party or join tables to it. */
   floor: LiveFloorResponse;
-  act: (action: FloorAction) => Promise<void>;
+  act: (action: FloorAction, idempotencyKey?: string) => Promise<void>;
+  /** Reads the floor again. */
+  refresh: () => void;
   onMoving: (to: number | null) => void;
   /** Lets the guests go: given while the table is seated, nothing on its order (ADR-532). */
   onGuestsLeft?: () => Promise<void>;
 }
 
-export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, onMoving, onGuestsLeft }: TableDetailOrderProps) {
+export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems, onBill, floor, act, refresh, onMoving, onGuestsLeft }: TableDetailOrderProps) {
   const { order, loading, error, refetch, send, fire, addNote, printBill, setBuyer, clearBuyer, changeCovers } = useTableOrder(orderId);
   const { ticket } = useTerminal();
   const menu = useMenu();
@@ -244,7 +246,17 @@ export function TableDetailOrder({ table, title, orderId, sendWaits, onAddItems,
         />
       )}
       {(sheet === "transfer" || sheet === "merge") && (
-        <MoveTable floor={floor} party={table} title={title} order={order} startIn={sheet} act={act} onMoving={onMoving} onClose={() => setSheet(null)} />
+        <MoveTable
+          floor={floor}
+          party={table}
+          title={title}
+          order={order}
+          startIn={sheet}
+          act={act}
+          refresh={refresh}
+          onMoving={onMoving}
+          onClose={() => setSheet(null)}
+        />
       )}
       {sheet === "send" && (
         <ConfirmSend

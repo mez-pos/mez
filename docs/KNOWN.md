@@ -18,10 +18,21 @@
   and the banner at 1024. **Left:** the question names the party's own
   table, and tables joined to it go too without being named; a till or
   tablet holding the order that went is not brought to the bill (37f3: it
-  is told `order_joined` in the register's words); the waiter's sheet does
-  not offer it (37f2). **Not seen by eye:** the sheet where the order
-  cannot be read (Try again), a refusal that shuts the button, and the
-  question at 1024, whose words were read off the page there.
+  is told `order_joined` in the register's words). **Not seen by eye:**
+  the sheet where the order cannot be read (Try again) and a refusal that
+  shuts the button. The question at 1024 was seen in 37f2's walk, as a
+  sheet from the foot of the screen.
+- **Joining a table with guests, from the waiter's table** (Phase 20 Task
+  37f2, ADR-653; `waiter-table.md`, Move and Join). Walked on the lab's
+  tablet on 2026-11-26 at 1024, by touch events: the Join tiles (parties
+  raised, tables joined elsewhere sunk, free ones green), a table put aside
+  refused in words with the sheet open, the question, the join, the title
+  then "Table T1 + T2". Not on a tablet in a hand. **Not seen by eye**,
+  changed after that walk for the review: the modal staying open when free
+  tables are picked and a question is agreed to; the tiles read again when
+  an order is gone; a party's tile in Move, which is sunk again there.
+  **Left:** a tile that cannot be taken says how it stands ("Ordered") and
+  not why ("joined to T9", "two orders"), where the till's floor says both.
 - **A ticket that came with another table's order, in the kitchen**
   (Phase 20 Task 37e, ADR-651; `kitchen-display.md`, CHANGED). Seen in
   37f1's lab on 2026-11-26: both cards under "T4 + T7 · #0001 · 5 guests"

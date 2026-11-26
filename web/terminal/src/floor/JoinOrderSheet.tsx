@@ -15,12 +15,14 @@ export interface JoinOrderSheetProps {
   onJoin: (idempotencyKey: string) => Promise<void>;
   /** One of the two orders is not as the floor showed it: read the floor again. */
   onStale: () => void;
+  /** The join is done. Without it the sheet closes, which is all the floor needs. */
+  onJoined?: () => void;
   onClose: () => void;
 }
 
 const stay = () => {};
 
-export function JoinOrderSheet({ ask, onJoin, onStale, onClose }: JoinOrderSheetProps) {
+export function JoinOrderSheet({ ask, onJoin, onStale, onJoined, onClose }: JoinOrderSheetProps) {
   const bill = useTableOrder(ask.bill.orders[0] ?? "");
   const goes = useTableOrder(ask.goes.orders[0] ?? "");
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,7 @@ export function JoinOrderSheet({ ask, onJoin, onStale, onClose }: JoinOrderSheet
     setRefused(null);
     try {
       await onJoin(key.current);
-      onClose();
+      (onJoined ?? onClose)();
     } catch (err) {
       const refusal = joinRefusal(err, ask.goes.name, ask.bill.name);
       setRefused(refusal.text);

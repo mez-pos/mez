@@ -1,7 +1,9 @@
 // Moving a party and joining tables from the table's screen (T06): the tables
 // offered, what a tap picks, what the button says, and what is asked of the
 // server. The rules are the floor's (ADR-088): a party moves to a free table;
-// free tables are joined to it, and a joined one is let go.
+// free tables are joined to it, and a joined one is let go. In Join, a table
+// with a party of its own is asked about (ADR-644, 14): its order may go
+// onto this party's bill, which the till's question says and sends.
 
 import type { LiveFloorResponse, LiveTableResponse } from "../../../shared/api-types";
 import { listRows, type FloorAction } from "../floor/floor-logic";
@@ -9,11 +11,15 @@ import { cardWords } from "./waiter-logic";
 
 export type MoveMode = "transfer" | "merge";
 
-/** A table offered in the modal: free to take, joined to this party, or with someone else. */
+/**
+ * A table offered in the modal: free to take, joined to this party, another
+ * party's own table with its one order (which Join may ask to put on this
+ * bill), or one that cannot be taken at all.
+ */
 export interface MoveTile {
   readonly table: LiveTableResponse;
-  readonly state: "free" | "joined" | "taken";
-  /** "Free · 4" (its seats, the till's word), "Joined", or why it cannot be taken. */
+  readonly state: "free" | "joined" | "party" | "taken";
+  /** "Free · 4" (its seats, the till's word), "Joined", or how it stands: "Ordered", "To clear". */
   readonly word: string;
 }
 
@@ -24,7 +30,9 @@ export function moveTiles(floor: LiveFloorResponse, party: LiveTableResponse): M
     .map((t) => {
       if (t.joined_to === party.id) return { table: t, state: "joined", word: "Joined" };
       if (t.status === "free") return { table: t, state: "free", word: `Free · ${t.seats}` };
-      return { table: t, state: "taken", word: cardWords(t).label };
+      // A party's own table with one order: the floor's rule for what Join may ask about (stepMode).
+      const party1 = t.status !== "dirty" && !t.joined_to && t.orders.length === 1;
+      return { table: t, state: party1 ? "party" : "taken", word: cardWords(t).label };
     });
 }
 
@@ -32,6 +40,23 @@ export function moveTiles(floor: LiveFloorResponse, party: LiveTableResponse): M
 export function canPick(mode: MoveMode, tile: MoveTile): boolean {
   return tile.state === "free" || (mode === "merge" && tile.state === "joined");
 }
+
+/**
+ * Whether a tap on a tile asks the join's question in place of picking it: in
+ * Join, a table with a party of its own. Nothing is picked and nothing is
+ * sent: the question sends its own request, once it is agreed to.
+ */
+export function asksToJoin(mode: MoveMode, tile: MoveTile): boolean {
+  return mode === "merge" && tile.state === "party";
+}
+
+/** What a tile that asks is called to someone who cannot see it is raised: its name, how it stands, and that a tap asks first. */
+export function asksLabel(tile: MoveTile): string {
+  return `${tile.table.name}, ${tile.word}. Asks before its order joins this bill.`;
+}
+
+/** The Join tab's line under the tabs, which says both things a tap may do. */
+export const joinHint = "Choose free tables to join to this party, or a table with guests to put on this bill. Tap a joined one to let it go.";
 
 /** The picks after a tap: one table for a transfer, any number for a merge; a second tap lets go. */
 export function pickTile(mode: MoveMode, picked: readonly number[], tile: MoveTile): number[] {

@@ -21585,3 +21585,28 @@ Cost:
 - A till or tablet that held the order that went is told in the register's general words, not brought to the bill (37f3).
 - The waiter cannot join a seated table yet (37f2).
 - The sheet where the order cannot be read, and a refusal that shuts the button, were not seen by eye; the question at 1024 was read off the page, not looked at.
+
+## ADR-653 - The waiter joins a seated table from the same modal, and is asked the till's question
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37f2, the second of 37f's three parts. Builds ADR-644, 14, on ADR-652's sheet and words. Keeps the waiter's Move and Join modal (T06, ADR-577).
+
+Decided:
+  1. **The same modal, one more kind of tile.** In Join, another party's own table with its one order is a raised tile with how it stands ("Ordered", "Paying"); the rule for which is the floor's (`stepMode`: not to clear, not joined to another party, one order). A tap on it asks; it is never picked, and the modal's own button never sends it. The line under the tabs says both: "Choose free tables to join to this party, or a table with guests to put on this bill. Tap a joined one to let it go." In Move such a table is what it was: with someone, sunk, not a button.
+  2. **The question is the till's** (`floor/JoinOrderSheet.tsx`), as a sheet over the modal: one set of words and one set of refusals for the venue, whoever joins. On the tablet it comes from the foot of the screen, with the button under a thumb.
+  3. **Agreed, the sheet and the modal close**: the table's screen is then "Table T1 + T2" with both parties' dishes. Where free tables are picked and not yet joined, only the sheet closes and the modal stays with them: the question is its own request, and closing the modal would have dropped picks the waiter had made and its button was still promising.
+  4. **Where the other order turns out to be gone**, the sheet says so with its button shut, and the floor is read again, so the tile behind it is no longer one to tap.
+  5. **A tile that asks says so to a reader that cannot see it is raised** (`asksLabel`: "T12, Ordered. Asks before its order joins this bill."), and is a button that opens a dialog, not a choice held down.
+
+Seen: `move-logic.test.ts` (which tiles are a party's, what a tap on one does and does not do in each tab, the label, the line). Walked in the lab on 2026-11-26 on the tablet at 1024, by the browser's touch events: the Join tab with parties raised, tables joined to another party sunk and free ones green; a table put aside tapped, agreed to and refused as "T5's order is put aside. Bring it back first." with the sheet open over the modal; the question for a table with three dishes and two guests, looked at as a picture; the join, both dialogs gone and the title "Table T1 + T2"; no error on the page. `make check`, `make build-web`; the web's tests, 4,373.
+
+A second reader found the nested dialogs sound (the sheet is in the top layer, the modal is inert under it, and nothing a hand can reach closes the modal under a join in flight) and four things taken after the walk: picks dropped without a word when a question was agreed to (3); nothing read the floor again when an order was gone (4); a party's tile looking raised in Move, where it does nothing (1); and the tile's name (5). Those four were not walked again.
+
+Rejected:
+- **A third tab, "Join a party"**: the waiter's thought is one, and the till has one Join.
+- **The question inside the modal's body**, replacing the tiles: a second layout of the same words to keep in step with the till's.
+- **Refusing to ask while free tables are picked**: the waiter would have to undo a choice to make another.
+
+Cost:
+- A tile that cannot be taken says how it stands and not why (joined to another party, two orders), where the floor's banner says both.
+- What the review changed was not seen in a browser.
+- The waiter holding the order that went is not brought to the bill (37f3).

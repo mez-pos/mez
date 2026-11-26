@@ -1,6 +1,7 @@
 // Move and Join (T06, the till's words since Phase 19 Task 19b): a modal from
 // the table's screen. Move takes the party to a free table; Join joins free
-// tables to it and lets joined ones go.
+// tables to it and lets joined ones go, and for a table with guests of its
+// own asks the till's question, "Join T7's order to T4's bill?" (ADR-644, 14).
 // The tables are tiles: a free one can be taken, the rest say why not.
 //
 // Left out: the note that guest QR sessions follow the table (phase 11) and
@@ -14,9 +15,11 @@ import { Button, Modal, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { segmentClass, segmentTrack } from "../floor/segment";
 import type { FloorAction } from "../floor/floor-logic";
+import type { JoinAsk } from "../floor/join-logic";
+import { JoinOrderSheet } from "../floor/JoinOrderSheet";
 import { wordsOf } from "../register/order-messages";
 import { guestsText } from "../register/rail-logic";
-import { canPick, moveActions, moveLabel, moveTiles, pickTile, type MoveMode, type MoveTile } from "./move-logic";
+import { asksLabel, asksToJoin, canPick, joinHint, moveActions, moveLabel, moveTiles, pickTile, type MoveMode, type MoveTile } from "./move-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 interface MoveTableProps {
@@ -26,7 +29,10 @@ interface MoveTableProps {
   title: string;
   order: OrderResponse;
   startIn: MoveMode;
-  act: (action: FloorAction) => Promise<void>;
+  /** With a key, the same request sent again is the same act (use-live-floor). */
+  act: (action: FloorAction, idempotencyKey?: string) => Promise<void>;
+  /** Reads the floor again: an order the question was of turned out to be gone. */
+  refresh: () => void;
   /** Called before a transfer is asked for, with where the party is going. */
   onMoving: (to: number | null) => void;
   onClose: () => void;
@@ -34,21 +40,25 @@ interface MoveTableProps {
 
 const modes: readonly { id: MoveMode; label: string; icon: LucideIcon; hint: string }[] = [
   { id: "transfer", label: "Move", icon: ArrowLeftRightIcon, hint: "Choose the destination table" },
-  { id: "merge", label: "Join", icon: GitMergeIcon, hint: "Choose free tables to join to this party. Tap a joined one to let it go." },
+  { id: "merge", label: "Join", icon: GitMergeIcon, hint: joinHint },
 ];
 
-const tileLook = (tile: MoveTile, on: boolean): string => {
+const tileLook = (tile: MoveTile, on: boolean, asks: boolean): string => {
   if (on) return "border-accent bg-chip-success-bg text-accent";
   if (tile.state === "free") return "border-chip-success-border bg-chip-success-bg/40 hover:bg-chip-success-bg";
   if (tile.state === "joined") return "border-chip-info-border bg-chip-info-bg/40";
+  // A party that Join may ask about is a table to tap: raised, as a button is. One that cannot be taken is sunk.
+  if (asks) return "border-line-strong bg-raised hover:bg-sunken";
   return "border-line bg-sunken";
 };
 
-export function MoveTable({ floor, party, title, order, startIn, act, onMoving, onClose }: MoveTableProps) {
+export function MoveTable({ floor, party, title, order, startIn, act, refresh, onMoving, onClose }: MoveTableProps) {
   const [mode, setMode] = useState<MoveMode>(startIn);
   const [picked, setPicked] = useState<readonly number[]>([]);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // A table with guests tapped in Join: asked about before anything is sent.
+  const [ask, setAsk] = useState<JoinAsk | null>(null);
   const tiles = moveTiles(floor, party);
   const label = moveLabel(mode, tiles, picked);
   const lines = order.lines.filter((l) => l.status !== "voided").length;
@@ -117,17 +127,21 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
       <ul aria-label="Tables" className="mt-3 grid max-h-80 grid-cols-3 gap-2.5 overflow-y-auto sm:grid-cols-4">
         {tiles.map((tile) => {
           const on = picked.includes(tile.table.id);
-          const pickable = canPick(mode, tile);
+          const asks = asksToJoin(mode, tile);
+          const pickable = canPick(mode, tile) || asks;
           return (
             <li key={tile.table.id}>
               <button
                 type="button"
-                aria-pressed={on}
+                // A table that asks is a button that opens a question, not a choice held down.
+                aria-pressed={asks ? undefined : on}
+                aria-haspopup={asks ? "dialog" : undefined}
+                aria-label={asks ? asksLabel(tile) : undefined}
                 disabled={!pickable || busy}
-                onClick={() => setPicked(pickTile(mode, picked, tile))}
+                onClick={() => (asks ? setAsk({ bill: party, goes: tile.table }) : setPicked(pickTile(mode, picked, tile)))}
                 className={cx(
                   cx("flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded border", focusButton),
-                  tileLook(tile, on),
+                  tileLook(tile, on, asks),
                   !pickable && "opacity-60",
                 )}
               >
@@ -144,6 +158,20 @@ export function MoveTable({ floor, party, title, order, startIn, act, onMoving, 
         <p role="alert" className="mt-4 text-base text-danger">
           {failure}
         </p>
+      )}
+      {ask && (
+        <JoinOrderSheet
+          key={ask.goes.id}
+          ask={ask}
+          // The bill is the order this screen holds, whatever the floor's row for the table says.
+          onJoin={(key) => act({ kind: "joinOrder", orderId: order.id, order: ask.goes.orders[0] ?? "" }, key)}
+          // The sheet keeps its words and shuts its button; the tiles behind it are read again.
+          onStale={refresh}
+          // Joined, the modal has done its work: the table's screen shows the one party. Unless free
+          // tables are picked and not yet joined: it stays, with them, for its own button.
+          onJoined={picked.length > 0 ? () => setAsk(null) : onClose}
+          onClose={() => setAsk(null)}
+        />
       )}
     </Modal>
   );

@@ -72,13 +72,27 @@ button says "Join" before a table is chosen, as its tab does.
   the till's words for them, ADR-488); it opens on whichever button was
   tapped.
 - A line saying what to pick: "Choose the destination table", or "Choose free
-  tables to join to this party. Tap a joined one to let it go."
+  tables to join to this party, or a table with guests to put on this bill.
+  Tap a joined one to let it go."
 - **Every other table as a tile**, area by area: its name and a word. A free
   one is green, "Available · 4" (its seats), and can be taken. One joined to
-  this party is blue, "Joined", and can be let go in Merge. The rest are
-  dimmed and say why not: "Occupied", "Needs Bill", "To Clear".
+  this party is blue, "Joined", and can be let go in Merge. In Join, another
+  party's own table with its one order is a raised tile with how it stands
+  ("Ordered", "Paying"), and a tap on it asks (below). The rest are dimmed
+  and say why not: a table to clear, one joined to another party, one with
+  two orders; and in Move, every table with guests.
 - **Cancel**, and a button that says what it will do: **Move to T5**, **Join
   T5 and T8**, **Let go T7**, **Join T5 and let go T7**.
+- **A table with guests, in Join** (ADR-644, 14; ADR-653): the till's
+  question, "Join T2's order to T1's bill?", as a sheet over the modal
+  (`floor/JoinOrderSheet.tsx`, `terminal-floor.md`, "Joining a table with
+  guests"): what goes, that T2's order ends, a printed bill to take back,
+  that it cannot be undone, and **Join to T1's bill**. A refusal is said in
+  the sheet, with the table's name. Agreed, the sheet and the modal close
+  and the title reads "Table T1 + T2". It is its own request: where free
+  tables are picked and not yet joined, the sheet closes and the modal
+  stays, with them, for its own button. Where the other order turns out to
+  be gone, the tiles are read again.
 
 ## Data
 
@@ -109,6 +123,7 @@ button says "Join" before a table is chosen, as its tab does.
 | Take payment | Opens the bill | | `waiter-bill.md`. Reads **Close order** or **Invoice and close** for an order paid and still open |
 | Move, a free table, Move to T5 | Moves the party | `order.table_changed` | This screen follows it to T5 |
 | Join, tiles, Join | Joins or lets go, a table at a time | `order.tables_joined`, `order.tables_parted` | The title reads "Table T4 + T5" |
+| Join, a table with guests, Join to T1's bill | Asks, then `POST /api/v1/orders/{id}/join` `{order}` | `order.joined_into` on the other order; `order.took_in` and what follows on this one | The title reads "Table T1 + T2", with both parties' dishes |
 | Add to the order | Brings the order to the order screen, off hold if it was saved | `order.resumed` if saved | `waiter-order.md`; its back arrow returns here |
 
 ## States

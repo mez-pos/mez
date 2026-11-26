@@ -1947,12 +1947,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         order's response. Walked in a lab at 1366, the banner at 1024,
         with a kitchen board and its printer: that walk also saw what
         37d2b and 37e left unseen (`KNOWN.md`).
-    - [ ] **37f2 - The waiter's sheet.** The same question and refusals
+    - [x] **37f2 - The waiter's sheet.** The same question and refusals
       from Join in the waiter's table sheet (`waiter/`), reusing
       `join-logic.ts` and `JoinOrderSheet.tsx` where the waiter's sheet
       can hold them; a table with two orders refused as on the till.
       `waiter-table.md`. Walked on the tablet by touch, the question
       at 1024 looked at as a picture.
+        Done 2026-11-26 (ADR-653): in the waiter's Join, another
+        party's own table with its one order is a raised tile, and a
+        tap on it asks the till's question as a sheet over the modal
+        (`waiter/MoveTable.tsx`, `move-logic.ts`; the sheet and its
+        words are 37f1's). Agreed, the sheet and the modal close and
+        the title reads "Table T1 + T2"; with free tables picked and
+        not yet joined, the modal stays for them. Walked on the lab's
+        tablet by touch at 1024: the tiles, a refusal in words, the
+        question as a picture, the join. What the review changed
+        after that walk was not walked (`KNOWN.md`).
     - [ ] **37f3 - A screen that holds the order that went.** `ApiError`
       in `web/shared/api.ts` keeps the body's `joined_into` (a change
       to `web/shared` is a change to `mez-cloud`'s bundle: additive
