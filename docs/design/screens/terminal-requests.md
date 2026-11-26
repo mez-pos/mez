@@ -25,7 +25,9 @@ it.
   count and words, on every screen of both frames, only while something is
   waiting: "1 table request" or "3 table requests"; "1 table says paid" or
   "2 tables say paid"; "1 payment to sort out"; and "3 from tables" when
-  there is some of more than one. **With a payment to sort out the pill is
+  there is some of more than one. A "says paid" goes as soon as its bill is
+  paid or closed on any till: the list is read again when an order with
+  such a notice changes (ET-21, Phase 20 Task 47c, ADR-669). **With a payment to sort out the pill is
   in the danger tint**, whatever else it counts.
 - **The sheet** (`Sheet`: bottom on touch, a side panel with a mouse), titled
   "From the tables".
@@ -53,7 +55,9 @@ it.
   - an error line when the server refused
 - **Want to order,** the requests, oldest first, under that heading when
   both lists show. Each:
-  - "Table T4" in the serif, and at the right "Waiting 4 min"
+  - "Table T4" in the serif, and at the right "Waiting 4 min"; with two
+    phones' requests waiting at one table, "Table T4, 1 of 2" and "Table
+    T4, 2 of 2", in the order listed (ET-23, ADR-669)
   - **from a phone asking to join** (ADR-262: the table has a ticket open and
     the phone holds no session for it), "New phone at Table T4" instead, and
     under it "Asks to join the table's open bill. Accept if it is with the
@@ -106,15 +110,15 @@ it.
 |---|---|---|
 | The pill | Opens the sheet | |
 | Accept and send | Puts the lines on the table's ticket, opening one if it has none with the guests counted, and sends them to their stations | The request leaves the list; the table reads Ordered |
-| Decline | Arms: the button reads "Tap again to decline" for four seconds | A second tap declines; the request leaves the list |
+| Decline | Arms: the button reads "Tap again to decline" for eight seconds (four went before a finger did, ET-23); "No payment found" and the charges' two-tap answers the same | A second tap declines; the request leaves the list |
 
 Each answer is said in a toast: "Table T8: sent to the kitchen.", "Table T8:
 declined." Once the last request or notice in the sheet is answered, the sheet
 closes: an empty sheet over the till said nothing of what was done (TILL-17,
 ADR-394). One opened with nothing in it stays, and says so.
 | Take payment | Closes the sheet and opens `/pay/{order}` | The table's payment screen, where the UPI payment is recorded as any other. Recording what settles the bill takes the notice off the list |
-| No payment found | Arms: "Tap again: no payment" for four seconds | A second tap puts the notice away. Nothing on the bill changes, and the guest may say so again |
-| I refunded it, I recorded it on a bill | Arms: "Tap again: refunded" for four seconds | A second tap says so, with who and when. It leaves every terminal. Nothing is refunded or recorded by the tap: that is done at the provider, or on a bill |
+| No payment found | Arms: "Tap again: no payment" for eight seconds | A second tap puts the notice away. Nothing on the bill changes, and the guest may say so again |
+| I refunded it, I recorded it on a bill | Arms: "Tap again: refunded" for eight seconds | A second tap says so, with who and when. It leaves every terminal. Nothing is refunded or recorded by the tap: that is done at the provider, or on a bill |
 | Close | Closes the sheet | The pill stays while anything waits |
 
 Each request is answered on its own, also when two are from one table.

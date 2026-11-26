@@ -3,6 +3,7 @@ import { ApiError } from "../../../shared/api";
 import type { OrderResponse, TenderRequest, TenderResponse } from "../../../shared/api-types";
 import {
   afterFailure,
+  stillWithKitchen,
   attemptKey,
   chargeBlock,
   chargeLabel,
@@ -458,5 +459,35 @@ describe("unsentWords", () => {
     expect(unsentWords(5, true, ["Starters", "Mains", "Dessert"])).toBe("Paying sends 5 items to the kitchen, Starters, Mains and Dessert too.");
     // A table's are not sent by the payment: no course is named there.
     expect(unsentWords(2, false, ["Dessert"])).toBe("2 items have not gone to the kitchen.");
+  });
+});
+
+// ET-23, ADR-669: a bill closed with food still to come says what.
+describe("stillWithKitchen", () => {
+  const line = (id: number, name: string, status: "active" | "voided" | "comped" = "active", qty = 1) =>
+    ({ id, name, status, qty }) as OrderResponse["lines"][number];
+  const ticket = (line_ids: number[], status: OrderResponse["tickets"][number]["status"]) => ({
+    seq: line_ids[0]!,
+    station: "kitchen",
+    line_ids,
+    at: "",
+    status,
+  });
+  it("names a dish nobody has started, or that is being made", () => {
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa")], tickets: [ticket([1], "fired")] })).toBe("The kitchen has not made Masala Dosa yet.");
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa")], tickets: [ticket([1], "in_progress")] })).toBe("The kitchen has not made Masala Dosa yet.");
+  });
+  it("counts plates, each dish once, a comped one with them", () => {
+    const order = { lines: [line(1, "Masala Dosa"), line(2, "Idli Sambar", "comped"), line(3, "Masala Dosa")], tickets: [ticket([1, 2, 3], "fired")] };
+    expect(stillWithKitchen(order)).toBe("The kitchen has not made 3 dishes yet: Masala Dosa ×2, Idli Sambar.");
+    expect(stillWithKitchen({ lines: [line(1, "Masala Chai", "active", 2)], tickets: [ticket([1], "fired")] })).toBe(
+      "The kitchen has not made 2 dishes yet: Masala Chai ×2.",
+    );
+  });
+  it("says nothing of what is ready, served, voided or never sent", () => {
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa")], tickets: [ticket([1], "ready")] })).toBeNull();
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa")], tickets: [ticket([1], "collected")] })).toBeNull();
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa", "voided")], tickets: [ticket([1], "fired")] })).toBeNull();
+    expect(stillWithKitchen({ lines: [line(1, "Masala Dosa")], tickets: [] })).toBeNull();
   });
 });

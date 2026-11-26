@@ -22,7 +22,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../../shared/api";
 import type { Money as Amount, OrderResponse, Override, PaymentMethod, SplitResponse, TenderRequest } from "../../../shared/api-types";
-import { Button, Money, NumPad, keyAmount, keyedOf, moneyPad, unkeyed, type Keyed, type NumKey } from "../../../shared/ui";
+import { Button, Money, NumPad, keyAmount, keyedOf, moneyPad, unkeyed, useToast, type Keyed, type NumKey } from "../../../shared/ui";
 import { exponentOf } from "../../../shared/money";
 import { keyFromKeyboard } from "../../../shared/ui/numpad-keys";
 import { ArrowRightIcon } from "lucide-react";
@@ -64,6 +64,7 @@ import {
   payView,
   planTender,
   quickTenders,
+  stillWithKitchen,
   tenderOutcome,
   tipApprovalAsked,
   tipNote,
@@ -124,6 +125,7 @@ interface SplitInUse {
 
 export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const { tender } = ticket;
+  const toast = useToast();
   const currency = order.currency;
   const exponent = exponentOf(currency);
   const due = order.totals.balance_due.minor;
@@ -465,8 +467,14 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
     setAskingWaits(false);
     setBusy(true);
     setError(null);
+    // What the kitchen has not made yet, read before the close lets the order go (ET-23, ADR-669). Not
+    // for a counter sale, which its payment closed: its food is still to come by design.
+    const still = order.status === "closed" ? null : stillWithKitchen(order);
     ticket
       .close(send)
+      .then(() => {
+        if (still) toast(`${title} closed. ${still}`, { tone: "warning" });
+      })
       .catch((err: unknown) => {
         // A dish waiting that this screen had not seen (another device): the same question, not the server's sentence.
         if (err instanceof ApiError && err.code === "lines_waiting") setAskingWaits(true);
@@ -474,6 +482,12 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
       })
       .finally(() => setBusy(false));
   };
+  // The countdown's Next order holds the close it began with: it calls the latest, so what the kitchen
+  // still has to make is read as it is at the close (ADR-669, the second reader's).
+  const latestClose = useRef<() => void>(() => {});
+  useEffect(() => {
+    latestClose.current = () => closeOrder();
+  });
 
   const typing = cash && amountShown > 0;
   const message = error ? { text: error, tone: "error" as const } : !paid && plan.problem ? { text: plan.problem, tone: "hint" as const } : null;
@@ -806,7 +820,7 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
             nextOrderSeconds={paidHere ? nextOrderSeconds : 0}
             stopped={stopped}
             onStop={() => setStopped(true)}
-            onNewOrder={() => closeOrder()}
+            onNewOrder={() => latestClose.current()}
           />
         )}
       </div>

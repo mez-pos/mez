@@ -383,7 +383,7 @@ At 900px and wider nothing changes.
 | Print (the receipt, venue prints on asking) | Prints the original receipt, once | `receipt.printed` | Print a copy takes its place. No receipt printer: "There is no printer set up for this..." and nothing recorded |
 | Print a copy | A reason, then an approver and their PIN | `invoice.reprinted` | A DUPLICATE prints; "Reprinted 1 time" |
 | Send the e-bill | Shows the e-bill's QR and address in a sheet, drawn by the server; stops the countdown | | The guest's phone opens the receipt (ADR-460). Done, or a minute, closes it. None to show: "There is no e-bill to show for this bill. Print the receipt instead." and no Try again |
-| Next order, or the countdown reaching nothing | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order |
+| Next order, or the countdown reaching nothing | Closes a table's ticket; a counter sale is closed already, so it only moves on | `order.closed` for a table's | The order screen, on a new order; a table's, where the kitchen has a dish of it still to make, with a warning toast, "Order #0007 closed. The kitchen has not made Masala Dosa yet." (ET-23, ADR-669) |
 | Stay, or any tap or key on the paid screen | Stops the countdown | | Next order waits for a tap |
 | Send now | Sends a table's waiting lines to their stations | `ticket.sent` | The warning goes |
 | Add discount, Add order note | The order screen's sheets | `discount.applied`, `note.added` | The totals redraw |

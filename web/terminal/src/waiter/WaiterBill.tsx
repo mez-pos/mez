@@ -52,6 +52,7 @@ import {
   quickTenders,
   tenderOutcome,
   tipApprovalAsked,
+  stillWithKitchen,
   tipNote,
   type Attempt,
 } from "../tender/tender-logic";
@@ -303,10 +304,13 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
     setAskingWaits(false);
     setBusy(true);
     setError(null);
+    // What the kitchen has not made yet, read before the close lets the order go (ET-23, ADR-669).
+    const still = stillWithKitchen(order);
     ticket
       .close(send)
       .then(() => {
-        toast(`${title} closed`);
+        if (still) toast(`${title} closed. ${still}`, { tone: "warning" });
+        else toast(`${title} closed`);
         onClosed();
       })
       .catch((err: unknown) => {

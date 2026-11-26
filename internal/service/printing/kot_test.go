@@ -108,3 +108,21 @@ func TestCourseMark(t *testing.T) {
 		t.Errorf("no names at all: %q", got)
 	}
 }
+
+// TestRefundWordsAreTheTills (ET-23, ADR-669): a credit note prints the
+// reason as the till offered it, not its code made into words.
+func TestRefundWordsAreTheTills(t *testing.T) {
+	for code, want := range map[string]string{
+		"wrong_item":         "Dish was wrong",
+		"cold_or_late":       "Cold or late",
+		"guest_changed_mind": "Guest changed their mind",
+		"overcharged":        "Overcharged",
+		"goodwill":           "Goodwill",
+		"burnt_toast":        "Burnt toast",
+		"":                   "",
+	} {
+		if got := refundWords(code); got != want {
+			t.Errorf("refundWords(%q) = %q, want %q", code, got, want)
+		}
+	}
+}

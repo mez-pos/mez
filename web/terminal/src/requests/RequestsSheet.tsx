@@ -9,7 +9,20 @@ import { useEffect, useState } from "react";
 import type { ChargeResolution, GuestRequestResponse, LiveTableResponse, PaidNoticeResponse, UnappliedChargeResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, Money, Qty, Sheet, useToast } from "../../../shared/ui";
 import { useClock } from "../../../shared/use-clock";
-import { choicesOf, coversToAsk, dishCount, dishesText, gatewayName, methodWord, owesOtherwise, requestHeading, saidAgo, waited } from "./request-logic";
+import {
+  ARMED_MS,
+  choicesOf,
+  coversToAsk,
+  dishCount,
+  dishesText,
+  gatewayName,
+  methodWord,
+  owesOtherwise,
+  placeAtTable,
+  requestHeading,
+  saidAgo,
+  waited,
+} from "./request-logic";
 import type { GuestRequests } from "./use-guest-requests";
 
 interface RequestsSheetProps {
@@ -75,7 +88,7 @@ export function RequestsSheet({ guests, tables, onClose, onTakePayment }: Reques
         )}
         <ol>
           {guests.requests.map((request) => (
-            <RequestRow key={request.id} request={request} now={now} guests={guests} tables={tables} />
+            <RequestRow key={request.id} request={request} now={now} guests={guests} tables={tables} place={placeAtTable(guests.requests, request)} />
           ))}
         </ol>
       </div>
@@ -88,9 +101,11 @@ interface RequestRowProps {
   now: number;
   guests: GuestRequests;
   tables: readonly LiveTableResponse[];
+  /** Where it stands among the requests waiting at its table (ET-23). */
+  place: { at: number; count: number };
 }
 
-function RequestRow({ request, now, guests, tables }: RequestRowProps) {
+function RequestRow({ request, now, guests, tables, place }: RequestRowProps) {
   const toast = useToast();
   // A request that opens the table's ticket asks how many are sitting down:
   // guests are counted as the ticket opens, and nothing counts them after (EC-11).
@@ -105,11 +120,13 @@ function RequestRow({ request, now, guests, tables }: RequestRowProps) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;
-    const t = setTimeout(() => setArmed(false), 4000);
+    const t = setTimeout(() => setArmed(false), ARMED_MS);
     return () => clearTimeout(t);
   }, [armed]);
 
-  const heading = requestHeading(request);
+  const heading = requestHeading(request, place);
+  // A toast names the table, not its place among the waiting: "Table T6: declined." (ADR-669).
+  const said = requestHeading(request).title;
   const act = (answer: () => Promise<unknown>, done: string) => {
     setBusy(true);
     setError(null);
@@ -164,11 +181,11 @@ function RequestRow({ request, now, guests, tables }: RequestRowProps) {
         <Button
           variant="primary"
           disabled={busy}
-          onClick={() => act(() => guests.accept(request.id, asked === null ? undefined : (chosen ?? asked)), `${heading.title}: sent to the kitchen.`)}
+          onClick={() => act(() => guests.accept(request.id, asked === null ? undefined : (chosen ?? asked)), `${said}: sent to the kitchen.`)}
         >
           Accept and send
         </Button>
-        <Button variant="ghost" disabled={busy} onClick={() => (armed ? act(() => guests.decline(request.id), `${heading.title}: declined.`) : setArmed(true))}>
+        <Button variant="ghost" disabled={busy} onClick={() => (armed ? act(() => guests.decline(request.id), `${said}: declined.`) : setArmed(true))}>
           {armed ? "Tap again to decline" : "Decline"}
         </Button>
       </div>
@@ -201,7 +218,7 @@ function PaidRow({ notice, now, guests, onTakePayment }: PaidRowProps) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;
-    const t = setTimeout(() => setArmed(false), 4000);
+    const t = setTimeout(() => setArmed(false), ARMED_MS);
     return () => clearTimeout(t);
   }, [armed]);
 
@@ -260,7 +277,7 @@ function UnappliedRow({ charge, now, guests }: { charge: UnappliedChargeResponse
   const [armed, setArmed] = useState<ChargeResolution | null>(null);
   useEffect(() => {
     if (armed === null) return;
-    const t = setTimeout(() => setArmed(null), 4000);
+    const t = setTimeout(() => setArmed(null), ARMED_MS);
     return () => clearTimeout(t);
   }, [armed]);
 

@@ -17,6 +17,7 @@ import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { liveFloorKey } from "../floor/use-live-floor";
 import { failureOf } from "../register/order-messages";
 import { openTicketsKey } from "../register/use-ticket";
+import { touchesPaidNotice } from "./request-logic";
 
 export const guestRequestsKey = ["guest-requests"] as const;
 
@@ -62,6 +63,9 @@ export function useGuestRequests(): GuestRequests {
 
   useRealtimeNotices((notice) => {
     if (notice.kind === "floor" || notice.kind === "resync") void queryClient.invalidateQueries({ queryKey: guestRequestsKey });
+    // A bill a table said it paid, paid or closed since: read again, so its "says paid" goes (ET-21, ADR-669).
+    else if (notice.kind === "event" && touchesPaidNotice(queryClient.getQueryData<GuestRequestsResponse>(guestRequestsKey)?.paid, notice.message.order_id))
+      void queryClient.invalidateQueries({ queryKey: guestRequestsKey });
   });
 
   // Whatever the answer, the list is read again: a refusal usually means

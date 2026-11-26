@@ -413,6 +413,26 @@ func words(code string) string {
 	return string(unicode.ToUpper(first)) + strings.ReplaceAll(code[n:], "_", " ")
 }
 
+// refundWords is a credit note's reason as the till offered it
+// (refundReasons in the till's bills-logic.ts), so the paper says what was
+// picked: "Dish was wrong", where the code read "Wrong item" (ET-23,
+// ADR-669). A code the till does not offer is said as the timeline says it.
+func refundWords(code string) string {
+	switch code {
+	case "wrong_item":
+		return "Dish was wrong"
+	case "cold_or_late":
+		return "Cold or late"
+	case "guest_changed_mind":
+		return "Guest changed their mind"
+	case "overcharged":
+		return "Overcharged"
+	case "goodwill":
+		return "Goodwill"
+	}
+	return words(code)
+}
+
 // creditNote lays out a credit note (ADR-083) for the receipt printer, with
 // the refunds appended with it. The drawer opens first when any of the
 // money goes back in cash.
@@ -428,7 +448,7 @@ func creditNote(ctx context.Context, tx *gen.Queries, in Input, e order.Event, p
 	c := escpos.CreditNote{
 		Header: tpl.Header, Footer: tpl.Footer,
 		CreditNo: pl.CreditNo, AgainstInvoiceNo: pl.AgainstInvoiceNo, IssuedAt: e.At.In(in.Location), OrderRef: orderRef(in.State),
-		Reason: words(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
+		Reason: refundWords(pl.Reason), Lines: pl.Lines, Taxable: pl.Taxable, Tax: pl.Tax, Total: pl.Total, Components: pl.Components,
 		// Who its invoice was issued to, from the note's own event (ADR-633, 5).
 		Buyer: pl.Buyer,
 	}

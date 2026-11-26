@@ -22027,3 +22027,27 @@ Rejected:
 Cost:
 - With the venue down and the phone online, the note still waits for the order's next ask, up to thirty seconds for one that is ready, then eight more: 21.5 seconds in the walk, where a phone offline is told at once.
 - The guest bundle is 58.8 KB of its 60 KB budget.
+
+## ADR-669 - The till's notices: a paid bill's pill goes, Decline stays armed, two phones told apart, food still to come said
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 47c, the last of Task 47's three parts (ET-21, ET-23). Builds on ADR-218 (a guest saying they paid), ADR-262 (a new phone joining a table's bill), ADR-083 (the credit note) and ADR-446 (reasons in words).
+
+Context: the audit found on the till that "1 table says paid" stayed after that bill was paid and closed, still offering Take payment, until the page was reloaded (ET-21, P2); that Decline armed as "Tap again to decline" and let go in four seconds; that two phones' requests at one table both read "Table T6" until the first was accepted; that a paid bill closed with a dish nobody had started, and the till did not say so; and that a credit note printed "Reason: Wrong item" where "Dish was wrong" was picked (ET-23, P3).
+
+Decided:
+  1. **The pill follows the bill.** The server already lists no notice on a closed bill; the till read the list only on a floor change or a resync. It now reads it again when an order with a "says paid" notice changes on any till (`touchesPaidNotice`), so the pill goes with the close.
+  2. **Armed for eight seconds** (`ARMED_MS`): Decline, "No payment found" and the charges' two-tap answers, long enough to read the words and press.
+  3. **Two phones at one table, told apart:** with more than one request waiting at a table, each reads its place, "Table T6, 1 of 2" and "Table T6, 2 of 2", in the order the server lists them, oldest first; a joining phone's "New phone at Table T6, 2 of 2". The toast after an answer names the table alone, "Table T6: declined."
+  4. **Food still to come, said at the close.** Closing a table's bill whose kitchen has dishes on tickets nobody started or finished says so in the warning tone: "Table T6 closed. The kitchen has not made Masala Chai yet.", counted in plates, "3 dishes yet: Masala Dosa ×2, Idli Sambar." (`stillWithKitchen`; a comped dish counts, a voided one does not). The countdown's Next order reads the order as it is at the close, not as it was when the countdown began (the second reader found it held the older one). Not for a counter sale, which its payment closes with its food to come by design.
+  5. **The credit note in the till's words:** its reason prints as the till offered it ("Dish was wrong", "Cold or late", "Guest changed their mind", "Overcharged", "Goodwill"), a code it does not offer as words, where the code itself was made into words.
+  6. "Waiting just now", in lower case after "Waiting", where it read "Waiting Just now".
+
+Seen: tests: `placeAtTable` and `requestHeading` with a place; `touchesPaidNotice`; `ARMED_MS`; `stillWithKitchen` (fired and started dishes named, several each once with a comped one, nothing for ready, served, voided or unsent); `waited` and `saidAgo` in lower case; `TestRefundWordsAreTheTills`, and `TestCreditNotePrints` still "Reason: Cold or late". Walked in a lab on 2026-11-26 (`D:\tmp\lab-46`) at 1366 as Meera: two phones, each its own browser, ordered at T6, and the sheet read "Table T6, 1 of 2" and "Table T6, 2 of 2" (the first run, before the till's page was loaded again, read "Table T6" twice: the old bundle); Decline pressed once still read "Tap again to decline" six seconds on and had let go by nine; T2's phone said it had paid, the pill read "3 from tables", T2's bill was paid and closed from a script as from another till, and three seconds on the pill read "2 table requests" with no reload; T6's two orders accepted, Pay at the till, PAY EXACT, and Next order: "Table T6 closed. The kitchen has not made Masala Chai yet." in the warning tone; the two chai were two lines, which the second reader's count in plates now says as "2 dishes yet: Masala Chai ×2." The second reader also found the countdown held the order as it began and the answer's toast read "Table T6, 1 of 2: declined.": mended (3, 4). 4,485 web tests. `make check`, `make build-web`.
+
+Rejected:
+- **Refusing to close a bill with dishes still to make:** a table that paid before its food is ordinary; the till says it, and the kitchen's tickets stay on the board.
+- **Naming each phone ("Phone 1", "Phone 2") from its session:** the till is not told which phone is which, and its place among the waiting tells the two cards apart with nothing new from the server.
+
+Cost:
+- The till reads the requests list again on any change to an order with a "says paid" notice, a few times a bill at most.
+- The credit note's words for the till's reasons live in two places, the till's list and the printer's; a reason added to one is printed as its code's words until added to the other.

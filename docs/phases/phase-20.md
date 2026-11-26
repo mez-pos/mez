@@ -2187,7 +2187,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       server's base and rounding (`percentOf`); a percentage that takes
       more than is left is refused before the PIN; the approval's button
       wraps. Walked in a lab.
-- [ ] **Task 47 - The guest after paying, and the till's notices (EG-7,
+- [x] **Task 47 - The guest after paying, and the till's notices (EG-7,
   EG-8, ET-21, ET-23).** "Paid, thank you" with the receipt; "served" in
   tracking; banners shown once; the "says paid" pill goes when its bill is
   paid; Decline stays armed long enough; two phones at one table are told
@@ -2211,10 +2211,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         loaded left out of the strip; offline said at once, a lost
         venue after two failed asks eight seconds apart; "not placed"
         gone once the venue answers. Walked in a lab.
-  - [ ] **47c - The till's notices.** The "says paid" pill goes when its
+  - [x] **47c - The till's notices.** The "says paid" pill goes when its
     bill is paid and closed (ET-21); Decline stays armed long enough to
     press; two phones' requests at one table are told apart; a paid bill
     closed with a dish nobody started is said (ET-23).
+        Done 2026-11-26 (ADR-669): the requests list read again when an
+        order with a "says paid" notice changes; armed for eight seconds;
+        "Table T6, 1 of 2"; "Table T6 closed. The kitchen has not made
+        Masala Chai yet."; the credit note's reason in the till's words.
+        Walked in a lab.
 - [ ] **Task 48 - Z-reports and reports, read by an owner and an accountant
   (EB-12, EB-13, EB-14, EB-16).** A corrected report says it was replaced
   and by which, a correction says what changed, and a screen issues one;

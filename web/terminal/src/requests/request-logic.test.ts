@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ARMED_MS,
   arrived,
   choicesOf,
   coversToAsk,
@@ -9,8 +10,10 @@ import {
   methodWord,
   owesOtherwise,
   pillLabel,
+  placeAtTable,
   requestHeading,
   saidAgo,
+  touchesPaidNotice,
   waited,
   wantingTables,
 } from "./request-logic";
@@ -57,18 +60,18 @@ describe("waited", () => {
   const at = "2026-10-06T10:00:00Z";
   const after = (minutes: number, seconds = 0) => Date.parse(at) + minutes * 60_000 + seconds * 1000;
   const cases: [string, number, string][] = [
-    ["under a minute", after(0, 59), "Just now"],
+    ["under a minute", after(0, 59), "just now"],
     ["a minute", after(1), "1 min"],
     ["most of an hour", after(59, 59), "59 min"],
     ["an hour", after(60), "1 h"],
     ["an hour and some", after(65), "1 h 5 min"],
-    ["a clock set behind the server's", after(-3), "Just now"],
+    ["a clock set behind the server's", after(-3), "just now"],
   ];
   it.each(cases)("%s", (_name, now, want) => {
     expect(waited(at, now)).toBe(want);
   });
   it("does not print a time it cannot read", () => {
-    expect(waited("not a time", after(5))).toBe("Just now");
+    expect(waited("not a time", after(5))).toBe("just now");
   });
 });
 
@@ -138,6 +141,31 @@ describe("requestHeading", () => {
     const heading = requestHeading({ table_name: "5", joins_open_ticket: true });
     expect(heading.title).toBe("New phone at Table 5");
     expect(heading.note).toContain("join the table's open bill");
+  });
+  it("tells two phones' requests at one table apart by their place (ET-23)", () => {
+    const requests = [
+      { id: "rnd_A", table_id: 5 },
+      { id: "rnd_B", table_id: 7 },
+      { id: "rnd_C", table_id: 5 },
+    ];
+    expect(placeAtTable(requests, requests[0]!)).toEqual({ at: 1, count: 2 });
+    expect(placeAtTable(requests, requests[2]!)).toEqual({ at: 2, count: 2 });
+    expect(placeAtTable(requests, requests[1]!)).toEqual({ at: 1, count: 1 });
+    expect(requestHeading({ table_name: "5" }, { at: 2, count: 2 }).title).toBe("Table 5, 2 of 2");
+    expect(requestHeading({ table_name: "5", joins_open_ticket: true }, { at: 1, count: 2 }).title).toBe("New phone at Table 5, 1 of 2");
+    expect(requestHeading({ table_name: "7" }, { at: 1, count: 1 }).title).toBe("Table 7");
+  });
+});
+
+describe("touchesPaidNotice (ET-21)", () => {
+  it("is whether an order that changed has a says-paid notice", () => {
+    const paid = [{ order_id: "ord_A" }, { order_id: "ord_B" }];
+    expect(touchesPaidNotice(paid, "ord_B")).toBe(true);
+    expect(touchesPaidNotice(paid, "ord_C")).toBe(false);
+    expect(touchesPaidNotice(undefined, "ord_A")).toBe(false);
+  });
+  it("leaves Decline armed long enough to read and press", () => {
+    expect(ARMED_MS).toBeGreaterThanOrEqual(8_000);
   });
 });
 

@@ -348,3 +348,21 @@ export function elapsedClock(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/**
+ * What the kitchen has still to make of a bill being closed (ET-23,
+ * ADR-669): the dishes on tickets nobody has started or finished, said once
+ * the bill is closed, since a paid bill closes with its food still to come.
+ * Null when the kitchen has made all it was sent, or was sent nothing.
+ */
+export function stillWithKitchen(order: Pick<OrderResponse, "lines" | "tickets">): string | null {
+  const making = new Set(order.tickets.filter((t) => t.status === "fired" || t.status === "in_progress").flatMap((t) => t.line_ids));
+  // A comped dish is still made; a voided one is not. Counted in plates, each dish once: "Masala Dosa ×2".
+  const plates = new Map<string, number>();
+  for (const l of order.lines) if (l.status !== "voided" && making.has(l.id)) plates.set(l.name, (plates.get(l.name) ?? 0) + l.qty);
+  if (plates.size === 0) return null;
+  const said = [...plates].map(([name, qty]) => (qty > 1 ? `${name} ×${qty}` : name));
+  const total = [...plates.values()].reduce((sum, qty) => sum + qty, 0);
+  if (total === 1) return `The kitchen has not made ${said[0]} yet.`;
+  return `The kitchen has not made ${total} dishes yet: ${said.join(", ")}.`;
+}

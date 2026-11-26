@@ -72,13 +72,14 @@ export function owesOtherwise(notice: Pick<PaidNoticeResponse, "amount" | "due">
 /** When a guest said they had paid: "Said just now", "Said 4 min ago". */
 export function saidAgo(toldAt: string, now: number): string {
   const ago = waited(toldAt, now);
-  return ago === "Just now" ? "Said just now" : `Said ${ago} ago`;
+  return ago === "just now" ? "Said just now" : `Said ${ago} ago`;
 }
 
-/** How long a request has waited: "Just now", "4 min", "1 h 5 min". */
+/** How long a request has waited, after "Waiting": "just now", "4 min", "1 h 5 min". */
 export function waited(placedAt: string, now: number): string {
   const minutes = Math.floor(Math.max(0, now - Date.parse(placedAt)) / 60_000);
-  if (!Number.isFinite(minutes) || minutes < 1) return "Just now";
+  // After "Waiting": lower case (ADR-669).
+  if (!Number.isFinite(minutes) || minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min`;
   const rest = minutes % 60;
   return rest === 0 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 60)} h ${rest} min`;
@@ -109,10 +110,40 @@ export function dishesText(dishes: number, taxAdded: boolean): string {
  * staff are asked (ADR-262): a phone with no session for that sitting asks to
  * join it, and accepting is saying it is with that party.
  */
-export function requestHeading(request: Pick<GuestRequestResponse, "table_name" | "joins_open_ticket">): { title: string; note: string | null } {
-  if (request.joins_open_ticket !== true) return { title: `Table ${request.table_name}`, note: null };
+export function requestHeading(
+  request: Pick<GuestRequestResponse, "table_name" | "joins_open_ticket">,
+  of: { readonly at: number; readonly count: number } = { at: 1, count: 1 },
+): { title: string; note: string | null } {
+  // Two phones at one table, each waiting: told apart by their place, "Table 5, 1 of 2" (ET-23, ADR-669).
+  const which = of.count > 1 ? `, ${of.at} of ${of.count}` : "";
+  if (request.joins_open_ticket !== true) return { title: `Table ${request.table_name}${which}`, note: null };
   return {
-    title: `New phone at Table ${request.table_name}`,
+    title: `New phone at Table ${request.table_name}${which}`,
     note: "Asks to join the table's open bill. Accept if it is with the party there.",
   };
+}
+
+/** Where a request stands among those waiting at its table, in the order listed: 1 of 1 alone. */
+export function placeAtTable(
+  requests: readonly Pick<GuestRequestResponse, "id" | "table_id">[],
+  request: Pick<GuestRequestResponse, "id" | "table_id">,
+): { at: number; count: number } {
+  const same = requests.filter((r) => r.table_id === request.table_id);
+  return { at: same.findIndex((r) => r.id === request.id) + 1 || 1, count: Math.max(1, same.length) };
+}
+
+/**
+ * How long a two-tap answer stays armed: Decline, "No payment found". Long
+ * enough to read "Tap again to decline" and press it; four seconds went
+ * before a finger did (ET-23, ADR-669).
+ */
+export const ARMED_MS = 8_000;
+
+/**
+ * Whether something that happened to an order touches a "says paid" notice:
+ * its bill paid or closed since, the notice goes from the server's list, so
+ * the list is read again (ET-21, ADR-669). The pill stayed until a reload.
+ */
+export function touchesPaidNotice(paid: readonly Pick<PaidNoticeResponse, "order_id">[] | undefined, orderId: string): boolean {
+  return paid !== undefined && paid.some((n) => n.order_id === orderId);
 }
