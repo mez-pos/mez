@@ -55,7 +55,8 @@ describe("rateText", () => {
 describe("names", () => {
   it("names channels and methods for a person", () => {
     expect(channelName("qr_table")).toBe("QR at the table");
-    expect(channelName("somewhere")).toBe("somewhere");
+    expect(channelName("somewhere")).toBe("Somewhere");
+    expect(channelName("new_thing")).toBe("New thing");
     expect(methodName("upi")).toBe("UPI");
   });
   it("names staff from the report's own list", () => {

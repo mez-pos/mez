@@ -2,7 +2,7 @@
 // Every figure is the server's (ADR-118); this builds the queries, picks how
 // a range is cut, and turns figures into a bar's height or a share.
 
-import type { AuditAnalysisSheet, Group, ReportEvery, ReportSheet, SalesHour, SalesPoint } from "../../../shared/api-types";
+import type { AuditAnalysisSheet, Balance, Group, ReportEvery, ReportSheet, SalesHour, SalesPoint } from "../../../shared/api-types";
 import { averageMoney, formatMoney } from "../../../shared/money";
 import type { Sort } from "../../../shared/ui/table-state";
 import { clockHour, dayShort, lastDays, tradingDay, type VenueClock } from "../../../shared/venue-clock";
@@ -201,4 +201,30 @@ export function analysisPath(range: SalesRange): string {
 /** The path one grouping of the range's corrections is downloaded from as CSV. */
 export function analysisCsvPath(range: SalesRange, by: AuditAnalysisSheet): string {
   return `/api/v1/audit/analysis/csv?${new URLSearchParams({ from: range.from, to: range.to, by }).toString()}`;
+}
+
+/**
+ * Under How it was paid: how far payments are from sales, and why, as the
+ * CSV's "Of which" rows say it (ADR-549, ADR-550), or null when they agree.
+ * The audit read ₹0.24 over sales and no word that it was cash rounding
+ * (EB-19, Phase 20 Task 49e, ADR-678). taken_earlier is money taken before
+ * the range on its bills: it makes payments less, and says so.
+ */
+export function paidAgainstSold(b: Balance): string | null {
+  const diff = b.difference.minor;
+  if (diff === 0) return null;
+  const money = (minor: number) => formatMoney({ minor: Math.abs(minor), currency: b.difference.currency });
+  const head = `Paid is ${money(diff)} ${diff > 0 ? "more" : "less"} than sold`;
+  if (!b.parts) return `${head}.`;
+  const { rounding, taken_on_open: open, taken_earlier: earlier, other } = b.parts;
+  // Each part with its own direction, so they add up as read: payments less
+  // sales is rounding + taken on open bills - taken earlier + other (ADR-549).
+  const more = (minor: number) => `${money(minor)} ${minor > 0 ? "more" : "less"}`;
+  const why = [
+    rounding.minor !== 0 && `${more(rounding.minor)} from rounding cash bills`,
+    open.minor !== 0 && `${more(open.minor)} taken on bills still open`,
+    earlier.minor !== 0 && `${more(-earlier.minor)}, as these days' bills were paid before them`,
+    other.minor !== 0 && (other.minor > 0 ? `${more(other.minor)} taken on earlier bills` : `${more(other.minor)}, refunded or still owed on earlier bills`),
+  ].filter((w): w is string => Boolean(w));
+  return why.length === 0 ? `${head}.` : `${head}: ${why.join(", ")}.`;
 }

@@ -243,6 +243,15 @@ classes save at once.
     a draft, "If you save, the next numbers are", from the server, 350ms
     after typing pauses. A draft it would refuse shows "No preview yet:" and
     why.
+  - **A number format that cannot number an invoice** is told what to
+    change, under the format (or the credit notes' prefix, for theirs),
+    never the chain of causes that found it (EB-19, Phase 20 Task 49e,
+    ADR-678): "A { in the template is not closed: each { } holds one part,
+    like {seq:06d}.", "The template has {sq:06d}, which mez does not know:
+    use {prefix}, {fy}, {fy:short}, {seq} or {seq:06d}.", "The template
+    needs {seq}, where each invoice's own number goes.",
+    "INV/2026-27/000001 is 18 characters: an invoice number may be 16.
+    Shorten the prefix or the template."
 
 ### Shifts, tips and receipt
 

@@ -52,11 +52,16 @@ func TestTables(t *testing.T) {
 		{SheetCategories, []string{"Category", "Qty", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Tax (INR)", "Total (INR)"}, [][]string{
 			{"Cakes", "1", "200.00", "0.00", "200.00", "10.00", "210.00"},
 		}, 2},
-		{SheetChannels, []string{"Channel", "Bills", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Tax (INR)", "Total (INR)"}, nil, 2},
+		{SheetChannels, []string{"Channel", "Bills", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Tax (INR)", "Total (INR)"}, [][]string{
+			// "QR at the table", as the Z-report prints it: it read qr_table (EB-19, ADR-678).
+			{"Counter", "1", "200.00", "0.00", "200.00", "10.00", "210.00"},
+			{"QR at the table", "1", "200.00", "0.00", "200.00", "10.00", "210.00"},
+		}, 2},
 		{SheetStaff, []string{"Opened by", "Bills", "Gross (INR)", "Discounts (INR)", "Net (INR)", "Tax (INR)", "Total (INR)"}, nil, 2},
 		{SheetPayments, []string{"Method", "Tenders", "Taken (INR)", "Voided (INR)", "Refunded (INR)", "Net (INR)"}, [][]string{
-			{"cash", "1", "210.00", "0.00", "0.00", "210.00"},
-			{"card", "1", "210.00", "0.00", "0.00", "210.00"},
+			// In words, never the code (EB-19, ADR-678).
+			{"Cash", "1", "210.00", "0.00", "0.00", "210.00"},
+			{"Card", "1", "210.00", "0.00", "0.00", "210.00"},
 		}, 2},
 		{SheetTaxes, []string{"Tax", "Rate", "Taxable (INR)", "Amount (INR)"}, nil, -1},
 		// B was invoiced at 01:30 on the Saturday: Friday night's trade.

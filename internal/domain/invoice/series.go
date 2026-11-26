@@ -48,7 +48,10 @@ func (s Series) Number(fy FinancialYear, seq int64) (string, error) {
 		return "", err
 	}
 	if s.MaxLength > 0 && len(n) > s.MaxLength {
-		return "", fmt.Errorf("%w: %q is %d characters, the series allows %d", ErrTooLong, n, len(n), s.MaxLength)
+		return "", &Unfit{
+			fmt.Sprintf("%s is %d characters: an invoice number may be %d. Shorten the prefix or the template.", n, len(n), s.MaxLength),
+			fmt.Errorf("%w: %q is %d characters, the series allows %d", ErrTooLong, n, len(n), s.MaxLength),
+		}
 	}
 	return n, nil
 }

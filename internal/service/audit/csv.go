@@ -4,10 +4,13 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/domain/export"
+	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/zreport"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
 
@@ -87,6 +90,56 @@ func rowOf(e Entry, loc *time.Location, dayStart time.Duration) ([]string, error
 	}
 	return []string{
 		day, e.At.In(loc).Format("2006-01-02 15:04:05"), kindWords[e.Kind], e.OrderID,
-		export.Text(e.Item), qty, amount, export.Text(e.Reason), name(e.By), name(e.AuthorisedBy),
+		export.Text(e.Item), qty, amount, export.Text(reasonText(e.Kind, e.Reason)), name(e.By), name(e.AuthorisedBy),
 	}, nil
+}
+
+// reasonWords are the reasons the till offers, by the kind of correction,
+// in its own words (cart-logic.ts and bills-logic.ts in web/terminal): one
+// code can read two ways, "wrong_item" a Wrong item voided and a Dish was
+// wrong refunded.
+var reasonWords = map[Kind]map[string]string{
+	Void: {
+		"wrong_item": "Wrong item", "entered_twice": "Entered twice", "guest_changed_mind": "Guest changed their mind",
+		"kitchen_error": "Kitchen error", "walked_out": "Guest walked out", order.ReasonEnteredInError: "Entered in error",
+	},
+	Comp: {"long_wait": "Long wait", "quality": "Not right", "regular": "Regular", "staff_meal": "Staff meal", "manager_call": "Manager's call"},
+	Discount: {
+		"regular": "Regular", "staff": "Staff", "complaint": "Complaint", "promotion": "Promotion", "manager_call": "Manager's call",
+	},
+	Refund: {
+		"wrong_item": "Dish was wrong", "cold_or_late": "Cold or late", "guest_changed_mind": "Guest changed their mind",
+		"overcharged": "Overcharged", "goodwill": "Goodwill",
+	},
+	PaymentVoid: {
+		"declined_after": "Card declined after", "charged_twice": "Charged twice", "upi_reversed": "UPI reversed",
+		"wrong_method": "Wrong method recorded",
+	},
+}
+
+// reasonText is a correction's reason as the file says it (EB-19, Phase 20
+// Task 49e, ADR-678): what the till offered for that kind, a code it no
+// longer offers in words, and words someone typed as they typed them.
+func reasonText(k Kind, reason string) string {
+	if w, ok := reasonWords[k][reason]; ok {
+		return w
+	}
+	if isCode(reason) {
+		return zreport.Humanise(reason)
+	}
+	return reason
+}
+
+// isCode reports whether a reason is a code, lower case with underscores,
+// rather than words someone typed.
+func isCode(s string) bool {
+	if s == "" || !strings.Contains(s, "_") {
+		return false
+	}
+	for _, r := range s {
+		if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '_' {
+			return false
+		}
+	}
+	return true
 }

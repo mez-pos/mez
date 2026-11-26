@@ -59,3 +59,25 @@ func (e *AuditError) Error() string {
 
 // Unwrap lets errors.Is match ErrGap or ErrDuplicate.
 func (e *AuditError) Unwrap() error { return e.Err }
+
+// Unfit is why a series cannot number an invoice, in words an owner can act
+// on: what to change, not the chain of causes that found it (EB-19, Phase 20
+// Task 49e, ADR-678). It wraps the error it explains, so errors.Is still
+// finds ErrInvalidTemplate or ErrTooLong under it.
+type Unfit struct {
+	Words string
+	Err   error
+}
+
+func (u *Unfit) Error() string { return u.Err.Error() }
+func (u *Unfit) Unwrap() error { return u.Err }
+
+// Words is what an owner is told of err, and whether it says anything: the
+// words of the first Unfit in its chain.
+func Words(err error) (string, bool) {
+	var u *Unfit
+	if errors.As(err, &u) {
+		return u.Words, true
+	}
+	return "", false
+}

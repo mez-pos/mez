@@ -53,7 +53,7 @@ func ParseTemplate(s string) (Template, error) {
 	rest := s
 	addLiteral := func(text string) error {
 		if strings.ContainsRune(text, '}') {
-			return fmt.Errorf("%w: stray } in %q", ErrInvalidTemplate, s)
+			return &Unfit{"A } in the template has no { before it.", fmt.Errorf("%w: stray } in %q", ErrInvalidTemplate, s)}
 		}
 		parts = append(parts, part{kind: literal, text: text})
 		return nil
@@ -73,11 +73,13 @@ func ParseTemplate(s string) (Template, error) {
 		}
 		end := strings.IndexByte(rest[open:], '}')
 		if end < 0 {
-			return Template{}, fmt.Errorf("%w: unclosed { in %q", ErrInvalidTemplate, s)
+			return Template{}, &Unfit{"A { in the template is not closed: each { } holds one part, like {seq:06d}.",
+				fmt.Errorf("%w: unclosed { in %q", ErrInvalidTemplate, s)}
 		}
 		p, err := parseToken(rest[open+1 : open+end])
 		if err != nil {
-			return Template{}, fmt.Errorf("%w: %v in %q", ErrInvalidTemplate, err, s)
+			words, _ := Words(err)
+			return Template{}, &Unfit{words, fmt.Errorf("%w: %v in %q", ErrInvalidTemplate, err, s)}
 		}
 		if p.kind == tokSeq {
 			seqs++
@@ -86,7 +88,11 @@ func ParseTemplate(s string) (Template, error) {
 		rest = rest[open+end+1:]
 	}
 	if seqs != 1 {
-		return Template{}, fmt.Errorf("%w: %q has %d {seq} tokens, needs exactly one", ErrInvalidTemplate, s, seqs)
+		words := "The template needs {seq}, where each invoice's own number goes."
+		if seqs > 1 {
+			words = fmt.Sprintf("The template has {seq} %d times: it needs it once, where each invoice's own number goes.", seqs)
+		}
+		return Template{}, &Unfit{words, fmt.Errorf("%w: %q has %d {seq} tokens, needs exactly one", ErrInvalidTemplate, s, seqs)}
 	}
 	return Template{raw: s, parts: parts}, nil
 }
@@ -103,14 +109,24 @@ func parseToken(tok string) (part, error) {
 	case "seq":
 		return part{kind: tokSeq}, nil
 	}
+	unreadable := &Unfit{
+		fmt.Sprintf("{%s} cannot be read: write it as {seq:06d}, with 1 to %d digits.", tok, maxSeqWidth),
+		fmt.Errorf("{%s}: want {seq:0Nd} with N from 1 to %d", tok, maxSeqWidth),
+	}
+	if !strings.HasPrefix(tok, "seq:") {
+		return part{}, &Unfit{
+			fmt.Sprintf("The template has {%s}, which mez does not know: use {prefix}, {fy}, {fy:short}, {seq} or {seq:06d}.", tok),
+			fmt.Errorf("unknown token {%s}", tok),
+		}
+	}
 	spec, ok := strings.CutPrefix(tok, "seq:0")
 	if !ok {
-		return part{}, fmt.Errorf("unknown token {%s}", tok)
+		return part{}, unreadable
 	}
 	digits, ok := strings.CutSuffix(spec, "d")
 	width, err := strconv.Atoi(digits)
 	if !ok || err != nil || width < 1 || width > maxSeqWidth || digits != strconv.Itoa(width) {
-		return part{}, fmt.Errorf("{%s}: want {seq:0Nd} with N from 1 to %d", tok, maxSeqWidth)
+		return part{}, unreadable
 	}
 	return part{kind: tokSeq, width: width}, nil
 }

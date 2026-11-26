@@ -276,7 +276,10 @@ func prefix(v string) string {
 
 func template(v string) string {
 	if _, err := invoice.ParseTemplate(v); err != nil {
-		return "That is not a number format: " + err.Error() + "."
+		if words, ok := invoice.Words(err); ok {
+			return words
+		}
+		return "That is not a number format: each { } holds one part, like {seq:06d}."
 	}
 	return ""
 }

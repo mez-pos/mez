@@ -43,8 +43,12 @@ const channels: Readonly<Record<string, string>> = {
 };
 
 /** A channel's name for a person. */
+/** A channel in words; one this build does not list said as its words, "new_thing" as "New thing", as the paper and the files say it (ADR-678). */
 export function channelName(key: string): string {
-  return channels[key] ?? key;
+  const listed = channels[key];
+  if (listed) return listed;
+  const words = key.replace(/_/g, " ").trim();
+  return words ? words[0]!.toUpperCase() + words.slice(1) : key;
 }
 
 const methods: Readonly<Record<PaymentMethod, string>> = { cash: "Cash", card: "Card", upi: "UPI", other: "Other" };

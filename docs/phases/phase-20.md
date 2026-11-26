@@ -2318,6 +2318,22 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     can be downloaded; the Tips page says which day it is for. And
     `KNOWN.md`'s paragraph on the second round says which of EB-12 to
     EB-19 are mended (Tasks 30, 45 to 49 left it as found).
+    Split in two (2026-11-26): the Audit's count of voids reaches its
+    query, its counts, its screen and its filter, a part of its own.
+    - [x] **49e1 - A refusal, a difference and a file in words.** A
+      numbering refusal says what to change; How it was paid says why
+      payments and sales differ; the CSVs say a channel, a method and a
+      reason in words.
+        Done 2026-11-26 (ADR-678): `invoice.Unfit` and `invoice.Words`, a
+        fault's words under the format or the credit notes' prefix;
+        `paidAgainstSold` from the report's own parts; `zreport.ChannelName`,
+        `ServiceName`, `MethodName` for paper and file, and the audit file's
+        reasons as the till offered them by kind. Walked in a lab.
+    - [ ] **49e2 - Audit as the Z-report counts it, and the Tips page's
+      day.** Audit counts a line removed in error apart from a void, as
+      the Z-report does, and its rows can be downloaded from the screen;
+      the Tips page says which day it is for; `KNOWN.md`'s paragraph on
+      the second round brought up to date.
 - [ ] **Task 50 - Table codes without mez Cloud, and prices that include
   tax by item.** ADR for each. A venue with no public address prints codes
   that open the PC's own address on its Wi-Fi (`mez.local` or the number),

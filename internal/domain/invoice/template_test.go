@@ -86,3 +86,21 @@ func TestFormatRefuses(t *testing.T) {
 		t.Errorf("zero Template: err = %v, want ErrInvalidTemplate", err)
 	}
 }
+
+// An unfit template or number says what to change, and still is what it
+// was underneath: errors.Is finds ErrInvalidTemplate or ErrTooLong (ADR-678).
+func TestUnfitSaysWhatToChange(t *testing.T) {
+	_, err := ParseTemplate("{prefix}/{x}/{seq}")
+	if words, ok := Words(err); !ok || !errors.Is(err, ErrInvalidTemplate) ||
+		words != "The template has {x}, which mez does not know: use {prefix}, {fy}, {fy:short}, {seq} or {seq:06d}." {
+		t.Errorf("an unknown part: %q, %v", words, err)
+	}
+	_, err = NewSeries("INV", "INVOICE", FYRule{StartMonth: 4, StartDay: 1}, "{prefix}/{fy}/{seq:06d}", 16)
+	if words, ok := Words(err); !ok || !errors.Is(err, ErrTooLong) || !errors.Is(err, ErrInvalidSeries) ||
+		words != "INVOICE/2026-27/000001 is 22 characters: an invoice number may be 16. Shorten the prefix or the template." {
+		t.Errorf("too long: %q, %v", words, err)
+	}
+	if _, ok := Words(ErrGap); ok {
+		t.Error("an error with no words for an owner said some")
+	}
+}

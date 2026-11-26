@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db"
@@ -74,6 +75,44 @@ func TestNumberingOfANewVenue(t *testing.T) {
 	if _, err := s.Numbering(context.Background(), 99); !errors.Is(err, ErrNoVenue) {
 		t.Fatalf("an unknown venue: %v", err)
 	}
+}
+
+// TestNumberingRefusalsSayWhatToDo: a template that cannot number an
+// invoice is told what to change, not the chain of causes that found it
+// ("That cannot issue a number: venue is not configured to sell: invoice
+// series: ..."; EB-19, Phase 20 Task 49e, ADR-678).
+func TestNumberingRefusalsSayWhatToDo(t *testing.T) {
+	tests := []struct {
+		name, template, field, want string
+	}{
+		{"a { not closed", "{prefix}/{fy:short}/{seq", "template", "A { in the template is not closed: each { } holds one part, like {seq:06d}."},
+		{"a } with no {", "{prefix}/{fy:short}/{seq:06d}}", "template", "A } in the template has no { before it."},
+		{"a part mez does not know", "{prefix}/{fy:short}/{sq:06d}", "template",
+			"The template has {sq:06d}, which mez does not know: use {prefix}, {fy}, {fy:short}, {seq} or {seq:06d}."},
+		{"a sequence that cannot be read", "{prefix}/{fy:short}/{seq:6}", "template", "{seq:6} cannot be read: write it as {seq:06d}, with 1 to 18 digits."},
+		{"no sequence", "{prefix}/{fy:short}", "template", "The template needs {seq}, where each invoice's own number goes."},
+		{"two sequences", "{prefix}/{fy:short}/{seq}/{seq}", "template", "The template has {seq} 2 times: it needs it once, where each invoice's own number goes."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, _ := newService(t)
+			err := s.UpdateNumbering(context.Background(), 1, with(func(in *NumberingInput) { in.Template = tt.template }))
+			var inv *Invalid
+			if !errors.As(err, &inv) || inv.Field != tt.field || inv.Message != tt.want {
+				t.Errorf("got %v, want %q on %s", err, tt.want, tt.field)
+			}
+		})
+	}
+	t.Run("a number too long", func(t *testing.T) {
+		s, _ := newService(t)
+		err := s.UpdateNumbering(context.Background(), 1, with(func(in *NumberingInput) { in.Template = "{prefix}/{fy}/{seq:06d}" }))
+		var inv *Invalid
+		if !errors.As(err, &inv) || inv.Field != "template" ||
+			!strings.HasSuffix(inv.Message, "characters: an invoice number may be 16. Shorten the prefix or the template.") ||
+			strings.Contains(inv.Message, "configured") || strings.Contains(inv.Message, "series:") {
+			t.Errorf("got %v", err)
+		}
+	})
 }
 
 func TestUpdateNumberingRefusals(t *testing.T) {
@@ -529,5 +568,20 @@ func TestTheCashRoundingRule(t *testing.T) {
 	// Spaces around it are not the owner's choice.
 	if err := s.UpdateNumbering(ctx, 1, with(func(in *NumberingInput) { in.CashRoundingRule = " half_even " })); err != nil || rule() != "half_even" {
 		t.Errorf("a rule with spaces: %v, read %q", err, rule())
+	}
+}
+
+// A credit series that shares the invoices' code, as only settings written by
+// hand can (the screen refuses it first), is said under the credit series,
+// and a fault with no words is not put on the template (ADR-678).
+func TestSeriesInvalidSaysWhere(t *testing.T) {
+	_, _, err := svcorder.SeriesOf(gen.Venue{TaxProfile: "none", FinancialYearStartMonth: 4}, map[string]string{
+		svcorder.SettingInvoiceSeries: "INV", svcorder.SettingCreditSeries: "INV",
+	})
+	if got := seriesInvalid(err); got.Field != "credit_series" || got.Message != "Credit notes need a series of their own, apart from the invoices'." {
+		t.Errorf("a shared series: %+v", got)
+	}
+	if got := seriesInvalid(svcorder.ErrVenueConfig); got.Field != "template" || strings.Contains(got.Message, "{") {
+		t.Errorf("a fault with no words: %+v", got)
 	}
 }

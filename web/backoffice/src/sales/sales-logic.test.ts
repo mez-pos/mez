@@ -10,6 +10,7 @@ import {
   daysIn,
   defaultGroupSort,
   everyFor,
+  paidAgainstSold,
   heatGrid,
   hourText,
   periodText,
@@ -209,5 +210,41 @@ describe("the corrections' paths", () => {
   it("reads the analysis and names the grouping to download", () => {
     expect(analysisPath(range)).toBe("/api/v1/audit/analysis?from=2026-09-27&to=2026-10-03");
     expect(analysisCsvPath(range, "authorised_by")).toBe("/api/v1/audit/analysis/csv?from=2026-09-27&to=2026-10-03&by=authorised_by");
+  });
+});
+
+describe("paidAgainstSold (EB-19, Task 49e)", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const balance = (difference: number, parts?: { rounding?: number; taken_on_open?: number; taken_earlier?: number; other?: number }) => ({
+    payments: inr(100_000 + difference),
+    sales: inr(100_000),
+    difference: inr(difference),
+    ...(parts
+      ? {
+          parts: {
+            rounding: inr(parts.rounding ?? 0),
+            taken_on_open: inr(parts.taken_on_open ?? 0),
+            taken_earlier: inr(parts.taken_earlier ?? 0),
+            other: inr(parts.other ?? 0),
+          },
+        }
+      : {}),
+  });
+  it("says nothing when payments and sales agree", () => {
+    expect(paidAgainstSold(balance(0, {}))).toBeNull();
+  });
+  it("says cash rounding is why payments are over sales, as the CSV does", () => {
+    expect(paidAgainstSold(balance(24, { rounding: 24 }))).toBe("Paid is ₹0.24 more than sold: ₹0.24 more from rounding cash bills.");
+    expect(paidAgainstSold(balance(-10, { rounding: -10 }))).toBe("Paid is ₹0.10 less than sold: ₹0.10 less from rounding cash bills.");
+  });
+  it("names each part there is with its own direction, so they add up as read (taken earlier is less)", () => {
+    expect(paidAgainstSold(balance(5_024, { rounding: 24, taken_on_open: 7_000, taken_earlier: 2_000 }))).toBe(
+      "Paid is ₹50.24 more than sold: ₹0.24 more from rounding cash bills, ₹70.00 more taken on bills still open, ₹20.00 less, as these days' bills were paid before them.",
+    );
+    expect(paidAgainstSold(balance(-300, { other: -300 }))).toBe("Paid is ₹3.00 less than sold: ₹3.00 less, refunded or still owed on earlier bills.");
+    expect(paidAgainstSold(balance(300, { other: 300 }))).toBe("Paid is ₹3.00 more than sold: ₹3.00 more taken on earlier bills.");
+  });
+  it("says the difference alone where the parts are not known", () => {
+    expect(paidAgainstSold(balance(24))).toBe("Paid is ₹0.24 more than sold.");
   });
 });

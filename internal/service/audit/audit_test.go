@@ -292,8 +292,8 @@ func TestTheTrailAsATable(t *testing.T) {
 	// Without the order's id, which is random. 06:30 UTC is noon in Kolkata.
 	const at = "2026-10-01 12:00:00"
 	for _, want := range [][]string{
-		{"2026-10-01", at, "Void", "Chai", "1", "30.00", "wrong_item", "Asha", "Priya"},
-		{"2026-10-01", at, "Comp", "Vada", "1", "50.00", "regular", "Asha", "Priya"},
+		{"2026-10-01", at, "Void", "Chai", "1", "30.00", "Wrong item", "Asha", "Priya"},
+		{"2026-10-01", at, "Comp", "Vada", "1", "50.00", "Regular", "Asha", "Priya"},
 		{"2026-10-01", at, "Discount", "Coffee", "3", "60.00", "happy hour", "Asha", "Priya"},
 		{"2026-10-01", at, "Discount", "", "", "10.00", "loyalty", "Asha", "Asha"},
 		{"2026-10-01", at, "Payment void", "", "", "10.00", "card declined", "Asha", "Priya"},

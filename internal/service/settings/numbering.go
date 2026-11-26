@@ -151,7 +151,7 @@ func (s *Service) PreviewNumbering(ctx context.Context, venueID int64, in Number
 	}
 	inv, credit, err := svcorder.SeriesOf(v, stored)
 	if err != nil {
-		return Numbering{}, &Invalid{"template", "That cannot issue a number: " + err.Error()}
+		return Numbering{}, seriesInvalid(err)
 	}
 	var ne *invoice.NumberingError
 	if err := invoice.CheckNumbering(inv, credit); errors.As(err, &ne) {
@@ -331,7 +331,7 @@ func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, typed Numb
 		}
 		inv, credit, err := svcorder.SeriesOf(v, stored)
 		if err != nil {
-			return &Invalid{"template", "That cannot issue a number: " + err.Error()}
+			return seriesInvalid(err)
 		}
 		var ne *invoice.NumberingError
 		if err := invoice.CheckNumbering(inv, credit); errors.As(err, &ne) {
@@ -371,4 +371,23 @@ func (s *Service) checkNextNumbers(ctx context.Context, q *gen.Queries, v gen.Ve
 			fmt.Sprintf("The next credit note would be %s, which has already been issued. Change the prefix or the series.", no)})
 	}
 	return nil
+}
+
+// seriesInvalid is a series that cannot number, said in the words of what
+// to change and under the field to change it in: the credit note's prefix
+// for its series, else the template (EB-19, Phase 20 Task 49e, ADR-678).
+// Never the chain of causes that found it.
+func seriesInvalid(err error) *Invalid {
+	field := "template"
+	switch {
+	case errors.Is(err, svcorder.ErrSharedSeries):
+		field = "credit_series"
+	case errors.Is(err, svcorder.ErrCreditSeries):
+		field = "credit_prefix"
+	}
+	if words, ok := invoice.Words(err); ok {
+		return &Invalid{field, words}
+	}
+	// Not the template's fault for certain: a series code or the year's rule.
+	return &Invalid{field, "That numbering cannot issue a number: check the series codes, the prefixes and the number format."}
 }

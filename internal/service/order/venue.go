@@ -122,6 +122,14 @@ const (
 // It is the back office's to fix, not the till's.
 var ErrVenueConfig = errors.New("venue is not configured to sell")
 
+// ErrCreditSeries marks a fault in the credit note series rather than the
+// invoices': the numbering screen says it under the credit note's prefix
+// (ADR-678). ErrSharedSeries is the one fault that is the series code's.
+var (
+	ErrCreditSeries = errors.New("credit note series")
+	ErrSharedSeries = errors.New("credit notes and invoices share a series")
+)
+
 // venue is everything a command needs to know about where it is being sold.
 type venue struct {
 	ID       int64
@@ -335,7 +343,10 @@ func creditSeriesFor(row gen.Venue, settings map[string]string, invoices invoice
 		code = DefaultCreditSeries
 	}
 	if code == invoices.Code {
-		return invoice.Series{}, fmt.Errorf("%w: credit notes and invoices both use series %q", ErrVenueConfig, code)
+		return invoice.Series{}, fmt.Errorf("%w: %w", ErrVenueConfig, &invoice.Unfit{
+			Words: "Credit notes need a series of their own, apart from the invoices'.",
+			Err:   fmt.Errorf("%w: %w: both use series %q", ErrCreditSeries, ErrSharedSeries, code),
+		})
 	}
 	prefix, ok := settings[SettingCreditPrefix]
 	if !ok {
@@ -352,7 +363,7 @@ func creditSeriesFor(row gen.Venue, settings map[string]string, invoices invoice
 	fy := invoice.FYRule{StartMonth: time.Month(row.FinancialYearStartMonth), StartDay: 1}
 	s, err := invoice.NewSeries(code, prefix, fy, template, maxLength)
 	if err != nil {
-		return invoice.Series{}, fmt.Errorf("%w: credit note series: %w", ErrVenueConfig, err)
+		return invoice.Series{}, fmt.Errorf("%w: %w: %w", ErrVenueConfig, ErrCreditSeries, err)
 	}
 	return s, nil
 }

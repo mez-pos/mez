@@ -8,7 +8,7 @@ import type { Group, Money as Amount, Payment, SalesPoint, SalesReport } from ".
 import { Card, EmptyState, InboxIcon, Money } from "../../../shared/ui";
 import { DataTable, type Column } from "../../../shared/ui/DataTable";
 import { channelName, methodName } from "../../../shared/zreport/zreport-logic";
-import { averageBill, periodText, shares } from "./sales-logic";
+import { averageBill, paidAgainstSold, periodText, shares } from "./sales-logic";
 
 /** A count in a cell or a sentence: the root sets every figure tabular. */
 export const count = (n: number): ReactNode => n;
@@ -111,6 +111,7 @@ export function Share({ percent }: { percent: number | undefined }) {
 export function Mixes({ report, paymentsCsv, channelsCsv }: { report: SalesReport; paymentsCsv: ReactNode; channelsCsv: ReactNode }) {
   const payments = report.totals.payments;
   const channels = report.totals.by_channel;
+  const against = paidAgainstSold(report.totals.balance);
   const paid = shares(payments.map((p) => p.net.minor));
   const came = shares(channels.map((c) => c.total.minor));
   const paymentColumns: Column<Payment>[] = [
@@ -135,6 +136,8 @@ export function Mixes({ report, paymentsCsv, channelsCsv }: { report: SalesRepor
           rowKey={(p) => p.method}
           empty={<EmptyState icon={<InboxIcon />} line="Nothing was paid." />}
         />
+        {/* Why the methods do not add up to the sales, cash rounding first: the CSV said it and the screen did not (EB-19). */}
+        {against && <p className="mt-3 text-sm text-fg-2">{against}</p>}
       </Section>
       <Section title="Where it came from" csv={channelsCsv}>
         <DataTable

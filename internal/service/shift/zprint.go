@@ -22,14 +22,6 @@ type PrintQueue interface {
 	Wake()
 }
 
-// channelWords are the channels as a report prints them.
-var channelWords = map[string]string{
-	"counter": "Counter", "qr_table": "QR at the table", "web": "Web", "kiosk": "Kiosk", "aggregator": "Delivery apps",
-}
-
-// serviceWords are how an order was served, as the screen's report says it.
-var serviceWords = map[string]string{"dine_in": "Dine-in", "takeaway": "Takeaway", "delivery": "Delivery"}
-
 // layoutZ is a stored report as the printer lays it out. Every figure is
 // the document's; nothing is added up here.
 func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy bool) escpos.ZReport {
@@ -83,18 +75,8 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 		z.Tenders = append(z.Tenders, escpos.ZTender{Method: p.Method, Count: p.Count, Amount: p.Net})
 	}
 	z.Categories = zLines(r.ByCategory, nil)
-	z.Channels = zLines(r.ByChannel, func(g zreport.Group) string {
-		if w, ok := channelWords[g.Key]; ok {
-			return w
-		}
-		return g.Name
-	})
-	z.Services = zLines(r.ByService, func(g zreport.Group) string {
-		if w, ok := serviceWords[g.Key]; ok {
-			return w
-		}
-		return g.Name
-	})
+	z.Channels = zLines(r.ByChannel, zreport.ChannelName)
+	z.Services = zLines(r.ByService, zreport.ServiceName)
 	z.Staff = zLines(r.ByStaff, nil)
 	z.Items = zLines(r.ByItem, nil)
 	return z

@@ -71,18 +71,19 @@ func (r Result) Table(s Sheet) (export.Table, error) {
 		}
 		return t, nil
 	case SheetItems:
-		return groups("Item", "Qty", r.Totals.ByItem, in), nil
+		return groups("Item", "Qty", r.Totals.ByItem, in, nil), nil
 	case SheetCategories:
-		return groups("Category", "Qty", r.Totals.ByCategory, in), nil
+		return groups("Category", "Qty", r.Totals.ByCategory, in, nil), nil
 	case SheetChannels:
-		return groups("Channel", "Bills", r.Totals.ByChannel, in), nil
+		// In words, as the Z-report prints them: "QR at the table", never "qr_table" (EB-19, ADR-678).
+		return groups("Channel", "Bills", r.Totals.ByChannel, in, zreport.ChannelName), nil
 	case SheetStaff:
-		return groups("Opened by", "Bills", r.Totals.ByStaff, in), nil
+		return groups("Opened by", "Bills", r.Totals.ByStaff, in, nil), nil
 	case SheetPayments:
 		t := export.Table{Header: []string{"Method", "Tenders", in("Taken"), in("Voided"), in("Refunded"), in("Net")}, Rows: [][]string{}}
 		for _, p := range r.Totals.Payments {
 			t.Rows = append(t.Rows, []string{
-				string(p.Method), count(p.Count), export.Decimal(p.Taken), export.Decimal(p.Voided), export.Decimal(p.Refunded), export.Decimal(p.Net),
+				zreport.MethodName(p.Method), count(p.Count), export.Decimal(p.Taken), export.Decimal(p.Voided), export.Decimal(p.Refunded), export.Decimal(p.Net),
 			})
 		}
 		return t, nil
@@ -145,11 +146,11 @@ func (r Result) summary(in func(string) string) export.Table {
 }
 
 // groups is sales under each heading of one kind.
-func groups(heading, qty string, gs []zreport.Group, in func(string) string) export.Table {
+func groups(heading, qty string, gs []zreport.Group, in func(string) string, name func(zreport.Group) string) export.Table {
 	t := export.Table{Header: []string{heading, qty, in("Gross"), in("Discounts"), in("Net"), in("Tax"), in("Total")}, Rows: [][]string{}}
 	for _, g := range gs {
 		t.Rows = append(t.Rows, []string{
-			export.Text(g.Name), count(g.Qty), export.Decimal(g.Gross), export.Decimal(g.Discounts),
+			export.Text(nameOf(g, name)), count(g.Qty), export.Decimal(g.Gross), export.Decimal(g.Discounts),
 			export.Decimal(g.Net), export.Decimal(g.Tax), export.Decimal(g.Total),
 		})
 	}
@@ -169,3 +170,11 @@ func part(name string, b zreport.Balance, of func(zreport.Parts) money.Amount) [
 }
 
 func negated(a money.Amount) money.Amount { return money.Amount{Minor: -a.Minor, Currency: a.Currency} }
+
+// nameOf is a group's name, in words where name gives them.
+func nameOf(g zreport.Group, name func(zreport.Group) string) string {
+	if name == nil {
+		return g.Name
+	}
+	return name(g)
+}

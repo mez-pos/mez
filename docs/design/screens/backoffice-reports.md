@@ -88,7 +88,19 @@ draw. Each card has its own **Download CSV**:
   Oct"), Bills, Net, Tax, Total. It scrolls inside its card past twelve
   rows.
 - **How it was paid** and **Where it came from:** Method, Tenders, Net and
-  its share; Channel, Bills, Total and its share.
+  its share; Channel, Bills, Total and its share. Under How it was paid,
+  when payments and sales differ, how and why, as the CSV's "Of which"
+  rows say it, each part with its own direction so they add up as read:
+  "Paid is ₹0.24 more than sold: ₹0.24 more from rounding cash bills.",
+  "... ₹70.00 more taken on bills still open, ₹20.00 less, as these days'
+  bills were paid before them.", "₹3.00 less, refunded or still owed on
+  earlier bills" (EB-19, Phase 20 Task 49e, ADR-678).
+- **The CSVs say a channel, a method and a reason in words**, as the
+  Z-report prints them: "QR at the table", "Cash", "UPI", and an audit
+  row's reason as the till offered it for that kind ("Guest changed their
+  mind"; "wrong_item" is "Wrong item" voided, "Dish was wrong" refunded);
+  a code the till no longer offers in words, and words typed as typed
+  (ADR-678).
 - **When it sold**, the heatmap: a row per weekday, Monday first; a column
   per hour from the first with a bill to the last, in the order the trading
   day runs them (the venue's day start first), so 01:00 sits after the evening it belongs

@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 49d - Settings, devices, printers and tables**, done
+2026-11-26 (ADR-677), the fourth of Task 49's five parts. A pairing code
+not yet used can be cancelled, from its dialog or the waiting list;
+Printers finds printers as the wizard does; a station's badge says
+"Skip preparing"; a table or an area named as another in another case is
+refused. Back on a Settings draft already asked. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 49c - People and roles**, done 2026-11-26 (ADR-676),
 the third of Task 49's five parts. A staff row offers only what the
 server allows the viewer; a PIN's error says what was typed and then the
