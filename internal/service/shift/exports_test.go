@@ -183,3 +183,37 @@ func TestTheExportsNameTheBuyer(t *testing.T) {
 		t.Errorf("the Tally file names the buyer:\n%s", tally)
 	}
 }
+
+// TestAMonthsRegister (EB-16, ADR-672): a month's tax register is every
+// invoice issued in the month on the venue's clock, whatever shift issued
+// it, each once; a month with none is its header alone; and a month that
+// is not one is refused.
+func TestAMonthsRegister(t *testing.T) {
+	f := newFixture(t)
+	w := newTillFor(t, f)
+	first := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(45000, cash(45000, 0))
+	closeExact(t, f, cashier, first.ID)
+	second := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(30000, card(30000))
+	closeExact(t, f, cashier, second.ID)
+
+	sept := must(f.svc.MonthRegister(ctx, 1, "2026-09"))
+	lines := strings.Split(strings.TrimSpace(sept.Text), "\r\n")
+	if sept.Filename != "2026-09-tax-register.csv" || len(lines) != 3 || !strings.Contains(lines[1], "450.00") || !strings.Contains(lines[2], "300.00") {
+		t.Errorf("September's register %s:\n%s", sept.Filename, sept.Text)
+	}
+	oct := must(f.svc.MonthRegister(ctx, 1, "2026-10"))
+	if got := strings.Split(strings.TrimSpace(oct.Text), "\r\n"); len(got) != 1 {
+		t.Errorf("October's register, with nothing invoiced:\n%s", oct.Text)
+	}
+	for _, bad := range []string{"2026-13", "September", "", "1999-12"} {
+		if _, err := f.svc.MonthRegister(ctx, 1, bad); !errors.Is(err, ErrInvalidMonth) {
+			t.Errorf("month %q: err = %v, want ErrInvalidMonth", bad, err)
+		}
+	}
+	// Another venue's month has none of this venue's invoices.
+	if other, err := f.svc.MonthRegister(ctx, 2, "2026-09"); err == nil && strings.Contains(other.Text, "450.00") {
+		t.Errorf("venue 2 read venue 1's invoices:\n%s", other.Text)
+	}
+}

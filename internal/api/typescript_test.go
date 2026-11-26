@@ -157,6 +157,7 @@ var errorCodes = []ErrorCode{
 	CodeAlreadyCounted, CodeNotCounted, CodeDrawerCounted, CodeVarianceUnexplained, CodeAlreadyExplained, CodeOverDrawer,
 	CodeZReportNotFound, CodeShiftStillOpen, CodeAlreadyPooled, CodeNotStaff, CodeInvalidTipPool,
 	CodeExportNotFound,
+	CodeInvalidMonth,
 	CodeCategoryNotFound, CodeItemNotFound, CodeInvalidMenu, CodeMenuOrderStale, CodeGroupNotFound, CodePhotoNotFound, CodeShortcodeTaken, CodeNameInUse,
 	CodeMenuImportRefused, CodeMenuPricesRefused, CodeMenuPricesStale,
 	CodeStockItemNotFound, CodeStockItemRetired, CodeStockNameTaken, CodeInvalidStock, CodeModifierNotFound,
@@ -454,7 +455,7 @@ func generate() (*ts.Generator, error) {
 		// Tips.
 		svcshift.PoolMember{}, poolRequest{}, tipMemberResponse{}, tipPoolResponse{},
 		// Exports.
-		exportFileResponse{}, exportsResponse{}, exportResponse{},
+		exportFileResponse{}, exportsResponse{}, exportResponse{}, monthExportResponse{},
 		// Reports as CSV.
 		csvResponse{},
 		// The kitchen display.

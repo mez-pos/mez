@@ -45,6 +45,13 @@ type Input struct {
 	// Staff is everyone who has worked at the venue, by ID, so the day's
 	// sales names who opened each bill (EC-14, ADR-551).
 	Staff map[int64]string
+	// From and To, when set, take the documents issued from From up to To,
+	// whatever shift issued them, in place of ShiftID's: a month's register
+	// (Phase 20 Task 48c, ADR-672). An invoice's date is the day it was
+	// issued on the venue's clock, as its row says it. Only Register reads
+	// a window: Build's other files are a shift's, and a credit note's
+	// refunds are found by its shift.
+	From, To time.Time
 }
 
 // Table is a file's header and rows, every cell already text.
@@ -156,6 +163,31 @@ func buyerLabel(profile string, docs []document) string {
 	return ""
 }
 
+// takes is whether an event is this export's: its shift's, or within its
+// window.
+func (in Input) takes(se shift.StampedEvent) bool {
+	if in.From.IsZero() {
+		return se.ShiftID == in.ShiftID
+	}
+	return !se.Event.At.Before(in.From) && se.Event.At.Before(in.To)
+}
+
+// Register is the tax register alone, over the input's shift or window: a
+// month's is built over the orders with a document in it (ADR-672).
+func Register(in Input) (Table, error) {
+	if in.Location == nil {
+		return Table{}, fmt.Errorf("%w: no timezone", ErrExport)
+	}
+	if _, err := money.New(0, in.Currency); err != nil {
+		return Table{}, fmt.Errorf("%w: %w", ErrExport, err)
+	}
+	docs, err := documents(in)
+	if err != nil {
+		return Table{}, err
+	}
+	return register(in, inNumberOrder(docs), buyerLabel(in.TaxProfile, docs))
+}
+
 // documents folds each order's stream and keeps the invoices and credit
 // notes issued in the shift, by bill: each order's in the order they were
 // issued, the orders as the shift read them. The register and the Tally
@@ -171,7 +203,7 @@ func documents(in Input) ([]document, error) {
 				return nil, fmt.Errorf("%w: projecting: %w", ErrExport, err)
 			}
 			st = next
-			if se.ShiftID != in.ShiftID {
+			if !in.takes(se) {
 				continue
 			}
 			switch p := se.Event.Payload.(type) {

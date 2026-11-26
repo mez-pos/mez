@@ -15,10 +15,23 @@ import (
 type Exports interface {
 	Exports(ctx context.Context, venueID, shiftID int64) ([]svcshift.ExportFile, error)
 	Export(ctx context.Context, venueID, id int64) (svcshift.ExportBody, error)
+	MonthRegister(ctx context.Context, venueID int64, month string) (svcshift.MonthExport, error)
 }
 
 // CodeExportNotFound is the export error code.
 const CodeExportNotFound ErrorCode = "export_not_found"
+
+// CodeInvalidMonth is a month's register asked for a month that is not one.
+const CodeInvalidMonth ErrorCode = "invalid_month"
+
+// monthExportResponse is a file built for a month (ADR-672): its name and
+// CSV text, read as a stored export is.
+type monthExportResponse struct {
+	Month       string `json:"month"`
+	Filename    string `json:"filename"`
+	ContentType string `json:"content_type"`
+	Text        string `json:"text"`
+}
 
 type exportFileResponse struct {
 	ID        int64               `json:"id"`
@@ -51,6 +64,22 @@ func (s *Server) mountExports(mux *http.ServeMux) {
 	}
 	handle("GET /api/v1/shift/{id}/exports", s.listExports)
 	handle("GET /api/v1/exports/{id}", s.oneExport)
+	handle("GET /api/v1/exports/tax-register/{month}", s.monthRegister)
+}
+
+// monthRegister answers a month's tax register, every invoice and credit
+// note issued in it on the venue's clock (EB-16, ADR-672).
+func (s *Server) monthRegister(w http.ResponseWriter, r *http.Request) {
+	f, err := s.exports.MonthRegister(r.Context(), Meta(r).VenueID, r.PathValue("month"))
+	if errors.Is(err, svcshift.ErrInvalidMonth) {
+		writeFieldError(w, s.log, http.StatusBadRequest, CodeInvalidMonth, "Pick a month, as 2026-11.", "month")
+		return
+	}
+	if err != nil {
+		s.writeZError(w, r, err)
+		return
+	}
+	writeJSON(w, s.log, http.StatusOK, monthExportResponse{Month: f.Month, Filename: f.Filename, ContentType: "text/csv; charset=utf-8", Text: f.Text})
 }
 
 func (s *Server) listExports(w http.ResponseWriter, r *http.Request) {

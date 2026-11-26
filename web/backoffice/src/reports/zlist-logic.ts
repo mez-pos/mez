@@ -41,10 +41,11 @@ export function correctionProblem(reason: string): string | null {
 /**
  * Whether a report may be corrected from the back office: by someone who
  * may close a shift, and only the shift's newest report, the one its
- * figures stand in (ADR-670).
+ * figures stand in (ADR-670); at the venue, since a correction prints and
+ * the server takes none from away (ADR-672).
  */
-export function canCorrect(permissions: readonly string[], z: { readonly replaced_by?: number }): boolean {
-  return permissions.includes("shift.manage") && (z.replaced_by ?? 0) === 0;
+export function canCorrect(permissions: readonly string[], z: { readonly replaced_by?: number }, away = false): boolean {
+  return !away && permissions.includes("shift.manage") && (z.replaced_by ?? 0) === 0;
 }
 
 /** What a row of the list says of a correction or a report corrected since: "Corrects 11", "Replaced by 12". */
@@ -52,4 +53,22 @@ export function correctionNote(z: { readonly corrects?: number; readonly replace
   if ((z.replaced_by ?? 0) > 0) return `Replaced by ${z.replaced_by}`;
   if ((z.corrects ?? 0) > 0) return `Corrects ${z.corrects}`;
   return null;
+}
+
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * The months a month's tax register is offered for (EB-16, ADR-672): this
+ * one, on the venue's calendar, and the n - 1 before it, newest first:
+ * { value: "2026-11", label: "November 2026" }. today is "2026-11-26".
+ */
+export function recentMonths(today: string, n = 13): { value: string; label: string }[] {
+  const [y, m] = today.split("-").map(Number) as [number, number];
+  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return [];
+  return Array.from({ length: n }, (_, i) => {
+    const at = y * 12 + (m - 1) - i;
+    const year = Math.floor(at / 12);
+    const month = (at % 12) + 1;
+    return { value: `${year}-${String(month).padStart(2, "0")}`, label: `${monthNames[month - 1]} ${year}` };
+  });
 }

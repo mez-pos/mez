@@ -12,6 +12,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/export"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // ErrExportNotFound means no such export file at this venue.
@@ -126,4 +127,61 @@ func (s *Service) Export(ctx context.Context, venueID, id int64) (ExportBody, er
 		ShiftID:    row.ShiftID,
 		Text:       row.Body,
 	}, nil
+}
+
+// ErrInvalidMonth is a month that is not one: "2026-11" is.
+var ErrInvalidMonth = errors.New("not a month")
+
+// MonthExport is a file built for a month, not stored: its name and text.
+type MonthExport struct {
+	Month    string `json:"month"`
+	Filename string `json:"filename"`
+	Text     string `json:"text"`
+}
+
+// MonthRegister is the venue's tax register for a calendar month on its
+// clock (EB-16, Phase 20 Task 48c, ADR-672): every invoice and credit
+// note issued in it, whatever shift issued them, as a shift's register
+// has them, built now from the orders. A bill invoiced at 1:30 AM on the
+// 1st is the new month's, as its invoice date says, though its shift's
+// trading day is the month before. month is "2026-11".
+func (s *Service) MonthRegister(ctx context.Context, venueID int64, month string) (MonthExport, error) {
+	start, err := time.Parse("2006-01", month)
+	if err != nil || start.Year() < 2000 {
+		return MonthExport{}, fmt.Errorf("%w: %q", ErrInvalidMonth, month)
+	}
+	q := s.db.Queries()
+	v, err := venueOf(ctx, q, venueID)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	from := time.Date(start.Year(), start.Month(), 1, 0, 0, 0, 0, v.location)
+	to := from.AddDate(0, 1, 0)
+	rows, err := q.OrderEventsDocumentedBetween(ctx, gen.OrderEventsDocumentedBetweenParams{VenueID: venueID, FromAt: from.UTC(), ToAt: to.UTC()})
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("reading %s's invoices: %w", month, err)
+	}
+	same := make([]gen.OrderEventsTouchingShiftRow, len(rows))
+	for i, r := range rows {
+		same[i] = gen.OrderEventsTouchingShiftRow(r)
+	}
+	orders, err := streams(same)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	t, err := export.Register(export.Input{
+		Currency: v.currency, Taxes: taxes, TaxProfile: v.taxProfile, Location: v.location, Orders: orders, From: from, To: to,
+	})
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("%s's tax register: %w", month, err)
+	}
+	body, err := t.CSV()
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("writing %s's tax register: %w", month, err)
+	}
+	return MonthExport{Month: month, Filename: month + "-tax-register.csv", Text: string(body)}, nil
 }

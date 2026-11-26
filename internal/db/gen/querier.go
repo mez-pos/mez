@@ -534,6 +534,10 @@ type Querier interface {
 	OrderByID(ctx context.Context, id int64) (OrderByIDRow, error)
 	OrderByPublicID(ctx context.Context, publicID string) (OrderByPublicIDRow, error)
 	OrderEventsAfter(ctx context.Context, arg OrderEventsAfterParams) ([]OrderEventsAfterRow, error)
+	// The whole streams of a venue's orders with an invoice or a credit note
+	// issued in a window, whatever shift issued it: a month's tax register
+	// (Phase 20 Task 48c, ADR-672). The columns are OrderEventsTouchingShift's.
+	OrderEventsDocumentedBetween(ctx context.Context, arg OrderEventsDocumentedBetweenParams) ([]OrderEventsDocumentedBetweenRow, error)
 	//
 	// The whole streams of the venue's orders named in ids, a JSON array of
 	// their IDs: the orders of a range its stored days do not hold.

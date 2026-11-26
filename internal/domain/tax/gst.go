@@ -152,5 +152,9 @@ func (GST) RegisterColumns() []Column {
 		{Key: "sgst", Label: "SGST/UTGST"},
 		{Key: "igst", Label: "IGST"},
 		{Key: "invoice_value", Label: "Invoice value"},
+		// The row's own value, its taxable value and tax: the invoice's is
+		// on each of its rate rows, as GST's returns repeat it, so that
+		// column is not summed; this one is (EB-16, ADR-672).
+		{Key: "gross", Label: "Row value"},
 	}
 }

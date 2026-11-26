@@ -156,6 +156,8 @@ var remoteRoutes = map[string]struct{}{
 	"GET /api/v1/shift/{id}/tips":            {},
 	"GET /api/v1/shift/{id}/exports":         {},
 	"GET /api/v1/exports/{id}":               {},
+	// A month's tax register, built when asked (ADR-672).
+	"GET /api/v1/exports/tax-register/{month}": {},
 
 	// Which printers there are, so the screen that lists them can open.
 	// Adding, testing and searching the network for one are the venue's.

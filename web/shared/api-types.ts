@@ -132,6 +132,7 @@ export type ErrorCode =
   | 'not_staff'
   | 'invalid_tip_pool'
   | 'export_not_found'
+  | 'invalid_month'
   | 'category_not_found'
   | 'item_not_found'
   | 'invalid_menu'
@@ -3547,6 +3548,13 @@ export interface ExportResponse {
   size: number;
   created_at: string;
   shift_id: number;
+  content_type: string;
+  text: string;
+}
+
+export interface MonthExportResponse {
+  month: string;
+  filename: string;
   content_type: string;
   text: string;
 }

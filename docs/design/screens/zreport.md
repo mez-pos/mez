@@ -33,7 +33,8 @@ the report.
   2026", "Opened 6:02 PM, closed 1:47 AM" on the venue's clock (ADR-385), and
   "Closed by Priya". At the
   right, the way back, **Print a copy**, and in the back office **Tips**
-  and, for someone with `shift.manage` on a shift's newest report,
+  and, for someone with `shift.manage` on a shift's newest report, at the
+  venue (a correction prints, and none is taken from away, ADR-672),
   **Correct this report** (EB-12, Phase 20 Task 48a, ADR-670): "Correct
   Z-report 12", what a correction is ("The shift's report is worked out
   again from its bills as they stand now, and issued as a new report that
@@ -137,9 +138,20 @@ closed shows the card; the back office has every report.
   whoever took them, "₹70.00 in tips, each keeping their own, not recorded
   yet." with **Record the tips**, then **See the tips** (ADR-481); and
   **Exports**, a row per file: its name, the file and its size, **Download**.
+- **A month's tax register**, a card under the day chosen (EB-16, Phase 20
+  Task 48c, ADR-672): "Every invoice and credit note issued in the month,
+  on the venue's calendar, from every shift: what a month's return is
+  filed from. Each shift's own register is under its report.", **Month**
+  (this month and the twelve before, "November 2026"), and **Download**,
+  which saves `2026-11-tax-register.csv`, built when asked
+  (`GET /api/v1/exports/tax-register/{month}`). A bill invoiced at 1:30 AM
+  on the 1st is the new month's, as its invoice date says.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice, then every credit note, in number
-  order, by the columns your tax regime reports."), **Tally vouchers**,
+  order, by the columns your tax regime reports."; under GST an invoice at
+  two rates has its value on each of its rows, as GST's returns repeat it,
+  and **Row value** beside it, the row's taxable value and tax, which sums,
+  before the bill's rounding, ADR-672), **Tally vouchers**,
   **Day's sales**, each with what it
   holds, its file name and size, and **Download**. A file is named by the
   trading day and the report, `2026-10-05-z-report-12-tax-register.csv`

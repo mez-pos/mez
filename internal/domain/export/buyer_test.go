@@ -104,8 +104,8 @@ func TestTheRegisterSaysWhoAnInvoiceWasTo(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := f.Register.Header
-	if n := len(h); h[n-2] != "Buyer GSTIN" || h[n-1] != "Buyer name" || h[n-3] != "Invoice value" {
-		t.Fatalf("the register's last columns are %q, want Invoice value, Buyer GSTIN, Buyer name", h[n-3:])
+	if n := len(h); h[n-2] != "Buyer GSTIN" || h[n-1] != "Buyer name" || h[n-3] != "Row value" || h[n-4] != "Invoice value" {
+		t.Fatalf("the register's last columns are %q, want Invoice value, Row value (ADR-672), Buyer GSTIN, Buyer name", h[n-4:])
 	}
 	numbers := column(t, f.Register, "Invoice No.")
 	wantNumbers := []string{"INV/26-27/000001", "INV/26-27/000002", "INV/26-27/000002", "INV/26-27/000003", "CN/26-27/000001"}

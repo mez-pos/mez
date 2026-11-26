@@ -473,6 +473,16 @@ func TestExportsOverHTTP(t *testing.T) {
 		t.Fatalf("one: %d %s", status, raw)
 	}
 	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/999", "", http.StatusNotFound, CodeExportNotFound)
+
+	// A month's tax register, built when asked (EB-16, ADR-672): to those who read reports.
+	month := "/api/v1/exports/tax-register/" + opened.OpenedAt.Format("2006-01")
+	w.refused(t, w.cashier, http.MethodGet, month, "", http.StatusForbidden, CodeForbidden)
+	status, raw = w.do(w.owner, http.MethodGet, month, "", "")
+	var m monthExportResponse
+	if status != http.StatusOK || json.Unmarshal(raw, &m) != nil || !strings.HasSuffix(m.Filename, "-tax-register.csv") || m.ContentType != "text/csv; charset=utf-8" || m.Text == "" {
+		t.Fatalf("month: %d %s", status, raw)
+	}
+	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/tax-register/2026-13", "", http.StatusBadRequest, CodeInvalidMonth)
 }
 
 // TestAWaiterNeitherCountsNorExplains: the blind count is taken once and the

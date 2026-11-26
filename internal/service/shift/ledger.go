@@ -264,6 +264,11 @@ func stampedOrders(ctx context.Context, q *gen.Queries, shiftID int64) ([][]shif
 	if err != nil {
 		return nil, fmt.Errorf("reading shift %d's orders: %w", shiftID, err)
 	}
+	return streams(rows)
+}
+
+// streams is order events, in order and seq order, as each order's stream.
+func streams(rows []gen.OrderEventsTouchingShiftRow) ([][]shift.StampedEvent, error) {
 	var orders [][]shift.StampedEvent
 	last := int64(0)
 	for _, r := range rows {

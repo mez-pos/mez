@@ -112,15 +112,17 @@ func TestAGSTRegisterIsPerInvoiceHSNAndRate(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The profile's own columns, then the buyer's two, last (ADR-640).
-	wantHeader := []string{"Invoice No.", "Invoice date", "Place of supply", "HSN/SAC", "Rate", "Taxable value", "CGST", "SGST/UTGST", "IGST", "Invoice value", "Buyer GSTIN", "Buyer name"}
+	wantHeader := []string{"Invoice No.", "Invoice date", "Place of supply", "HSN/SAC", "Rate", "Taxable value", "CGST", "SGST/UTGST", "IGST", "Invoice value", "Row value", "Buyer GSTIN", "Buyer name"}
 	if !slices.Equal(f.Register.Header, wantHeader) {
 		t.Errorf("header = %v", f.Register.Header)
 	}
+	// The invoice's value on each of its rows, as GST's returns repeat it,
+	// and the row's own value beside it, the column that sums (EB-16, ADR-672).
 	want := [][]string{
-		{"INV/26-27/000001", "2026-09-28", "29", "996331", "5%", "120.00", "3.00", "3.00", "0.00", "285.30"},
-		{"INV/26-27/000001", "2026-09-28", "29", "1905", "18%", "135.00", "12.15", "12.15", "0.00", "285.30"},
-		{"INV/26-27/000002", "2026-09-28", "29", "996331", "5%", "400.00", "10.00", "10.00", "0.00", "420.00"},
-		{"CN/26-27/000001", "2026-09-28", "29", "996331", "5%", "-200.00", "-5.00", "-5.00", "0.00", "-210.00"},
+		{"INV/26-27/000001", "2026-09-28", "29", "996331", "5%", "120.00", "3.00", "3.00", "0.00", "285.30", "126.00"},
+		{"INV/26-27/000001", "2026-09-28", "29", "1905", "18%", "135.00", "12.15", "12.15", "0.00", "285.30", "159.30"},
+		{"INV/26-27/000002", "2026-09-28", "29", "996331", "5%", "400.00", "10.00", "10.00", "0.00", "420.00", "420.00"},
+		{"CN/26-27/000001", "2026-09-28", "29", "996331", "5%", "-200.00", "-5.00", "-5.00", "0.00", "-210.00", "-210.00"},
 	}
 	equalRows(t, "register", beforeBuyer(t, f.Register), want)
 }
@@ -387,8 +389,8 @@ func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	equalRows(t, "register", beforeBuyer(t, f.Register), [][]string{
-		{"INV/26-27/000001", "2026-09-28", "29", "996331", "18%", "479.00", "43.11", "43.11", "0.00", "565.22"},
-		{"CN/26-27/000001", "2026-09-28", "29", "996331", "18%", "-169.50", "-15.25", "-15.25", "0.00", "-200.00"},
+		{"INV/26-27/000001", "2026-09-28", "29", "996331", "18%", "479.00", "43.11", "43.11", "0.00", "565.22", "565.22"},
+		{"CN/26-27/000001", "2026-09-28", "29", "996331", "18%", "-169.50", "-15.25", "-15.25", "0.00", "-200.00", "-200.00"},
 	})
 	equalRows(t, "tally", f.Tally.Rows, [][]string{
 		{"28-09-2026", "Sales", "INV/26-27/000001", "", "Card", "565.22", ""},
@@ -400,4 +402,37 @@ func TestAnAmountCreditNoteIsEvenInTheFiles(t *testing.T) {
 		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "CGST @ 9%", "15.25", ""},
 		{"28-09-2026", "Credit Note", "CN/26-27/000001", "INV/26-27/000001", "SGST @ 9%", "15.25", ""},
 	})
+}
+
+// TestARegisterOverAWindow (EB-16, ADR-672): a month's register takes the
+// documents issued in its window, whatever shift issued them, and is the
+// shift's register where the window holds the shift's documents.
+func TestARegisterOverAWindow(t *testing.T) {
+	in := gstDay(t)
+	shiftFiles, err := Build(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	day := time.Date(2026, 9, 28, 0, 0, 0, 0, kolkata)
+	in.ShiftID = 99 // no shift: the window decides
+	in.From, in.To = day, day.AddDate(0, 0, 1)
+	got, err := Register(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.Header, shiftFiles.Register.Header) || len(got.Rows) != len(shiftFiles.Register.Rows) {
+		t.Fatalf("the day's window = %v\n%v, want the shift's register", got.Header, got.Rows)
+	}
+	for i := range got.Rows {
+		if !slices.Equal(got.Rows[i], shiftFiles.Register.Rows[i]) {
+			t.Errorf("row %d = %v, want %v", i, got.Rows[i], shiftFiles.Register.Rows[i])
+		}
+	}
+	in.From, in.To = day.AddDate(0, 0, 1), day.AddDate(0, 1, 0)
+	if later, err := Register(in); err != nil || len(later.Rows) != 0 {
+		t.Errorf("a window after the day: %v rows, err %v", later.Rows, err)
+	}
+	if _, err := Register(Input{Currency: "INR"}); !errors.Is(err, ErrExport) {
+		t.Errorf("no timezone: err = %v", err)
+	}
 }

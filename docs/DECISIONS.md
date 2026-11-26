@@ -22092,3 +22092,25 @@ Rejected:
 
 Cost:
 - The till's and the back office's 366 is written twice, the server's `report.MaxDays` and the web's `MAX_RANGE_DAYS`; changing one is changing both.
+
+## ADR-672 - The tax register: a row's own value that sums, and a month's register beside the shift's
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 48c, the third of Task 48's four parts (EB-16's register). Builds on ADR-104 (the files a close writes), ADR-482 and ADR-550 (the register's shape and its documents in number order) and ADR-633 to ADR-641 (the buyer's columns).
+
+Context: the audit, reading the files as an accountant would, found the tax register repeated an invoice's value on each of its rate rows, so summing the column double counted; and all the files were per shift, with nothing for a month or a GST period (EB-16, P2). The buyer's GSTIN was added by Task 36.
+
+Decided:
+  1. **A row's own value, beside the invoice's.** An invoice at two rates (or two HSN codes) is a row each, as before, and the invoice's value stays on each of them, as GST's returns repeat it and as a sheet filtered or pivoted by rate needs it. Beside it under GST, **Row value**: the row's taxable value and tax, which sums, before the bill's rounding (a bill rounded in cash is its invoice value on the row before). The first cut left the invoice's value on its first row alone; the second reader found a view filtered by rate lost it, and the portal's sheets want it on every row. Registers already stored keep the columns they were written with.
+  2. **A month's tax register,** built when asked: every invoice and credit note issued in a calendar month on the venue's clock, from every shift, as a shift's register has them (`export.Register` over a window, `MonthRegister`, `GET /api/v1/exports/tax-register/{month}` for `reports.view`, read from away as the other files are). The invoice's date decides, not the shift's trading day: a bill invoiced at 1:30 AM on the 1st is the new month's, as its row says. Built from the orders, so (1) holds in it for any month, even one whose stored shift registers were written before it. Its columns are the venue's tax profile as it is now, as a shift's are at its close: a month in which the venue changed its profile reads the earlier days under the later columns, and those days are best taken from their shifts' own registers. The back office's Z-reports screen has a card for it under the day chosen: this month and the twelve before, and **Download**, `2026-11-tax-register.csv`.
+  3. **A correction only at the venue.** The correction route is not among those taken from away (a correction prints); **Correct this report** (ADR-670) is now shown only at the venue, where it was shown and refused.
+
+Seen: tests: the GST register's rows gain Row value (`TestAGSTRegisterIsPerInvoiceHSNAndRate`: 126.00 and 159.30 beside the invoice's 285.30 on each; the rounded bills' 140.70 and 142.80 beside their 140.50 and 143.00; the buyer's columns still last); `TestARegisterOverAWindow` (a day's window is the shift's register, a later one empty, no timezone refused); `TestAMonthsRegister` (two shifts' invoices in September's file, October's the header alone, "2026-13", "September", "" and "1999-12" refused, another venue's none); `TestExportsOverHTTP` reads a month's register as the owner, refuses the cashier, and answers "2026-13" 400 `invalid_month`; `recentMonths` across a year's turn; `canCorrect` false away. Walked in a lab on 2026-11-26 (`D:\tmp\lab-45c`) as Priya, the owner: the Z-reports screen's card "A month's tax register" offered November 2026, October 2026, September 2026 ...; Download saved `2026-11-tax-register.csv`, 63 invoices from the Monday venue and the lab's days in 88 rows, "Invoice value" on every row of an invoice and **Row value** beside it summing to ₹15,941.40, the invoices' ₹15,944.60 less ₹3.20 of cash rounding; SLC/26-27/000005 at 5% and 18% read 302.00 on both its rows and 126.00 and 47.20 as their own. The first cut left the invoice's value on its first row alone (the 25 rows after an invoice's first empty); the second reader found a view filtered by rate lost it, and (1) is what replaced it. `make check`, `make build-web`.
+
+Rejected:
+- **Stitching the month from the stored shift registers:** those from before (1) have no Row value, and a shift's file is by its trading day, so a bill of the 1st's early hours would sit in the wrong month.
+- **The portal's own GSTR-1 layouts:** they differ by section (B2B, B2CS, HSN summary) and are Task 40's, the GST summaries; this is the register an accountant reads.
+
+Cost:
+- A month's register reads every order with a document in the month, once per download; a busy month is a few thousand orders, read in a second or two on the venue's computer.
+- A shift's register stored before this has no Row value; the month's, built now, has it.
+- A month spanning a change of tax profile is laid out under the profile as it is now (2).

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { Button, Card, useToast } from "../../../shared/ui";
 import { ZReportScreen } from "../../../shared/zreport/ZReportScreen";
+import { useAway } from "../../../shared/use-realtime";
 import { usePermissions } from "../shell/BackOfficeShell";
 import { CorrectModal } from "./CorrectModal";
 import { ExportsPanel } from "./ExportsPanel";
@@ -17,6 +18,7 @@ import { canCorrect } from "./zlist-logic";
 export function ReportRoute({ number }: { number: number }) {
   const [, navigate] = useLocation();
   const permissions = usePermissions();
+  const away = useAway();
   const toast = useToast();
   // The shift whose report is being corrected, while the question is open (ADR-670).
   const [correcting, setCorrecting] = useState<number | null>(null);
@@ -31,7 +33,7 @@ export function ReportRoute({ number }: { number: number }) {
         extraActions={(z) => (
           <>
             <Button onClick={() => navigate(`/shifts/${z.shift_id}/tips`)}>Tips</Button>
-            {canCorrect(permissions, z) && <Button onClick={() => setCorrecting(z.shift_id)}>Correct this report</Button>}
+            {canCorrect(permissions, z, away) && <Button onClick={() => setCorrecting(z.shift_id)}>Correct this report</Button>}
           </>
         )}
         footer={(z) => (

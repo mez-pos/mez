@@ -78,6 +78,21 @@ FROM order_events
 WHERE order_id IN (SELECT DISTINCT e.order_id FROM order_events e WHERE e.shift_id = sqlc.arg(shift_id))
 ORDER BY order_id, seq;
 
+-- name: OrderEventsDocumentedBetween :many
+-- The whole streams of a venue's orders with an invoice or a credit note
+-- issued in a window, whatever shift issued it: a month's tax register
+-- (Phase 20 Task 48c, ADR-672). The columns are OrderEventsTouchingShift's.
+SELECT order_id, seq, type, payload, actor_id, device_id, at, shift_id
+FROM order_events
+WHERE order_id IN (
+    SELECT DISTINCT d.order_id
+    FROM order_events d
+    JOIN orders o ON o.id = d.order_id
+    WHERE o.venue_id = sqlc.arg(venue_id)
+      AND d.type IN ('invoice.issued', 'credit_note.issued')
+      AND d.at >= sqlc.arg(from_at) AND d.at < sqlc.arg(to_at))
+ORDER BY order_id, seq;
+
 -- name: CreateVarianceReason :exec
 INSERT INTO variance_reasons (shift_id, reason, explained_by, explained_at)
 VALUES (?, ?, ?, ?);

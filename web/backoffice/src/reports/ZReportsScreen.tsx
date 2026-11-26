@@ -24,6 +24,7 @@ import { tillPath } from "../shell/nav-logic";
 import { useTipPool } from "../tips/use-tips";
 import { ExportsPanel } from "./ExportsPanel";
 import { correctionNote, tipsAction, tipsLine } from "./zlist-logic";
+import { MonthRegisterCard } from "./MonthRegisterCard";
 import { focusButton } from "../../../shared/ui/focus";
 
 const COLUMNS = 3;
@@ -94,8 +95,10 @@ export function ZReportsScreen() {
               </table>
             </ScrollBox>
           </Card>
-          <div ref={panel} className="order-first scroll-mt-4 lg:sticky lg:top-4 lg:order-none">
+          <div ref={panel} className="order-first flex scroll-mt-4 flex-col gap-4 lg:sticky lg:top-4 lg:order-none">
             <DayPanel z={shown} />
+            {/* A month's register, beside the shift's files (EB-16, ADR-672). */}
+            <MonthRegisterCard />
           </div>
         </div>
       )}

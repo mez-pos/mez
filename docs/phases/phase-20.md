@@ -2242,9 +2242,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         Nov 2026, ..." on its Z-report; `rangeProblem`, "A report covers
         366 days at most, and these are 821. Pick a shorter range.", and
         nothing asked of the server. Walked in a lab.
-  - [ ] **48c - The tax register, read by an accountant.** The invoice's
+  - [x] **48c - The tax register, read by an accountant.** The invoice's
     value once per invoice, not on each rate row; a month's register
     beside the shift's (EB-16).
+        Done 2026-11-26 (ADR-672): **Row value** beside the invoice's,
+        which sums; a month's register by invoice date, from every shift,
+        `GET /api/v1/exports/tax-register/{month}`, a card on the
+        Z-reports screen; Correct this report only at the venue. Walked
+        in a lab.
   - [ ] **48d - The Tally file.** In a shape Tally imports, or named for
     what it is (EB-16's rest).
 - [ ] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A

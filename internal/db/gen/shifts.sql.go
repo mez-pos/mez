@@ -452,6 +452,71 @@ func (q *Queries) OpenShiftStanding(ctx context.Context, venueID int64) (OpenShi
 	return i, err
 }
 
+const orderEventsDocumentedBetween = `-- name: OrderEventsDocumentedBetween :many
+SELECT order_id, seq, type, payload, actor_id, device_id, at, shift_id
+FROM order_events
+WHERE order_id IN (
+    SELECT DISTINCT d.order_id
+    FROM order_events d
+    JOIN orders o ON o.id = d.order_id
+    WHERE o.venue_id = ?1
+      AND d.type IN ('invoice.issued', 'credit_note.issued')
+      AND d.at >= ?2 AND d.at < ?3)
+ORDER BY order_id, seq
+`
+
+type OrderEventsDocumentedBetweenParams struct {
+	VenueID int64
+	FromAt  time.Time
+	ToAt    time.Time
+}
+
+type OrderEventsDocumentedBetweenRow struct {
+	OrderID  int64
+	Seq      int64
+	Type     string
+	Payload  string
+	ActorID  int64
+	DeviceID int64
+	At       time.Time
+	ShiftID  int64
+}
+
+// The whole streams of a venue's orders with an invoice or a credit note
+// issued in a window, whatever shift issued it: a month's tax register
+// (Phase 20 Task 48c, ADR-672). The columns are OrderEventsTouchingShift's.
+func (q *Queries) OrderEventsDocumentedBetween(ctx context.Context, arg OrderEventsDocumentedBetweenParams) ([]OrderEventsDocumentedBetweenRow, error) {
+	rows, err := q.db.QueryContext(ctx, orderEventsDocumentedBetween, arg.VenueID, arg.FromAt, arg.ToAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []OrderEventsDocumentedBetweenRow{}
+	for rows.Next() {
+		var i OrderEventsDocumentedBetweenRow
+		if err := rows.Scan(
+			&i.OrderID,
+			&i.Seq,
+			&i.Type,
+			&i.Payload,
+			&i.ActorID,
+			&i.DeviceID,
+			&i.At,
+			&i.ShiftID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const orderEventsTouchingShift = `-- name: OrderEventsTouchingShift :many
 SELECT order_id, seq, type, payload, actor_id, device_id, at, shift_id
 FROM order_events
