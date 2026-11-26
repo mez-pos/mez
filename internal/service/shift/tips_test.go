@@ -3,6 +3,7 @@ package shift
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db/gen"
@@ -84,7 +85,7 @@ func TestATipPoolSplitsEvenlyByDefault(t *testing.T) {
 	f, open := tippedDay(t)
 
 	preview := must(f.svc.Tips(ctx, 1, open.ID))
-	if preview.Pooled || preview.Rule != tips.Even || preview.Total != inr(7000) || preview.Problem != "" {
+	if preview.Pooled || preview.Rule != tips.Even || preview.Total != inr(7000) || preview.Problem != "" || preview.TradingDay != open.TradingDay {
 		t.Fatalf("preview = %+v", preview)
 	}
 	if len(preview.Members) != 2 || member(preview, 2).Share != inr(3500) || member(preview, 3).Share != inr(3500) {
@@ -138,6 +139,23 @@ func TestATipPoolSplitsEvenlyByDefault(t *testing.T) {
 	}
 	if again := must(f.svc.Tips(ctx, 1, open.ID)); !again.Pooled || member(again, 1).Share != inr(2334) || member(again, 2).PublicID != "stf_Priya0001" {
 		t.Errorf("reading the pool back = %+v", again)
+	}
+
+	// Each answer names the shift's trading day, so the Tips page can say
+	// which day it is for (EB-19, Phase 20 Task 49e2, ADR-679).
+	if again := must(f.svc.Tips(ctx, 1, open.ID)); again.TradingDay != open.TradingDay || open.TradingDay == "" {
+		t.Errorf("the pool's day %q, the shift's %q", again.TradingDay, open.TradingDay)
+	}
+	if p := must(f.svc.PreviewTips(ctx, 1, open.ID, everyone)); p.TradingDay != open.TradingDay {
+		t.Errorf("a pooled shift's preview's day %q, want %q", p.TradingDay, open.TradingDay)
+	}
+	// The day is read from the shift each time, never kept with the pool, so the two cannot disagree.
+	var body string
+	if err := f.db.Writer().QueryRowContext(ctx, `SELECT body FROM tip_pools WHERE shift_id = ?`, open.ID).Scan(&body); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(body, "trading_day") {
+		t.Errorf("the stored pool keeps a day: %s", body)
 	}
 
 	// Tips never touch the sales: the report sells 450 + 300 + 100.

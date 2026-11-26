@@ -45,7 +45,9 @@ type Querier interface {
 	AreasForVenue(ctx context.Context, venueID int64) ([]AreasForVenueRow, error)
 	AttachModifierGroup(ctx context.Context, arg AttachModifierGroupParams) error
 	//
-	// How many of each type the same filter finds, over every page.
+	// How many of each type the same filter finds, over every page, and of
+	// the voids how many were lines removed because they were entered in error
+	// (ADR-679).
 	AuditCounts(ctx context.Context, arg AuditCountsParams) ([]AuditCountsRow, error)
 	// The audit trail (phase 10, Task 4c, ADR-117): corrections read straight
 	// from the order events. staff_id 0 is anyone; otherwise it matches the

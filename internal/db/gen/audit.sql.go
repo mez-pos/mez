@@ -11,7 +11,9 @@ import (
 )
 
 const auditCounts = `-- name: AuditCounts :many
-SELECT e.type, COUNT(*) AS n
+SELECT e.type, COUNT(*) AS n,
+       CAST(SUM(CASE WHEN e.type = 'line.voided' AND COALESCE(json_extract(e.payload, '$.reason_code'), '') = 'entered_in_error'
+                     THEN 1 ELSE 0 END) AS INTEGER) AS removed
 FROM order_events e
 JOIN orders o ON o.id = e.order_id
 WHERE o.venue_id = ?1
@@ -31,11 +33,14 @@ type AuditCountsParams struct {
 }
 
 type AuditCountsRow struct {
-	Type string
-	N    int64
+	Type    string
+	N       int64
+	Removed int64
 }
 
-// How many of each type the same filter finds, over every page.
+// How many of each type the same filter finds, over every page, and of
+// the voids how many were lines removed because they were entered in error
+// (ADR-679).
 func (q *Queries) AuditCounts(ctx context.Context, arg AuditCountsParams) ([]AuditCountsRow, error) {
 	rows, err := q.db.QueryContext(ctx, auditCounts,
 		arg.VenueID,
@@ -50,7 +55,7 @@ func (q *Queries) AuditCounts(ctx context.Context, arg AuditCountsParams) ([]Aud
 	items := []AuditCountsRow{}
 	for rows.Next() {
 		var i AuditCountsRow
-		if err := rows.Scan(&i.Type, &i.N); err != nil {
+		if err := rows.Scan(&i.Type, &i.N, &i.Removed); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -74,11 +79,17 @@ WHERE o.venue_id = ?1
        OR (e.type = 'payment.tendered' AND COALESCE(json_extract(e.payload, '$.authorised_by'), 0) <> 0))
   AND e.at >= ?2 AND e.at < ?3
   AND (?4 = '' OR e.type = ?4)
-  AND (?5 = 0 OR e.actor_id = ?5
-       OR json_extract(e.payload, '$.authorised_by') = ?5)
-  AND (?6 = 0 OR e.id < ?6)
+  -- A line removed because it was entered in error is a kind of its own, as
+  -- the Z-report counts it (ADR-679): 1 asks for those voids alone, 2 for
+  -- every other void, 0 for both.
+  AND (CAST(?5 AS INTEGER) = 0
+       OR (CAST(?5 AS INTEGER) = 1 AND COALESCE(json_extract(e.payload, '$.reason_code'), '') = 'entered_in_error')
+       OR (CAST(?5 AS INTEGER) = 2 AND COALESCE(json_extract(e.payload, '$.reason_code'), '') <> 'entered_in_error'))
+  AND (?6 = 0 OR e.actor_id = ?6
+       OR json_extract(e.payload, '$.authorised_by') = ?6)
+  AND (?7 = 0 OR e.id < ?7)
 ORDER BY e.id DESC
-LIMIT ?7
+LIMIT ?8
 `
 
 type AuditEventsParams struct {
@@ -86,6 +97,7 @@ type AuditEventsParams struct {
 	FromAt   time.Time
 	ToAt     time.Time
 	Kind     interface{}
+	Removed  int64
 	StaffID  interface{}
 	BeforeID interface{}
 	MaxRows  int64
@@ -115,6 +127,7 @@ func (q *Queries) AuditEvents(ctx context.Context, arg AuditEventsParams) ([]Aud
 		arg.FromAt,
 		arg.ToAt,
 		arg.Kind,
+		arg.Removed,
 		arg.StaffID,
 		arg.BeforeID,
 		arg.MaxRows,

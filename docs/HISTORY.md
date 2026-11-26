@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 49e1 - A refusal, a difference and a file in words**,
+done 2026-11-26 (ADR-678), the first of 49e's two parts. A number
+format that cannot number says what to change; How it was paid says why
+payments are not sales, cash rounding first; the CSVs say channels,
+methods and reasons in words. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 49d - Settings, devices, printers and tables**, done
 2026-11-26 (ADR-677), the fourth of Task 49's five parts. A pairing code
 not yet used can be cancelled, from its dialog or the waiting list;

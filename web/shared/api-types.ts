@@ -506,6 +506,7 @@ export type WasteReason =
 
 export type AuditKind =
   | 'void'
+  | 'removed'
   | 'comp'
   | 'discount'
   | 'refund'
@@ -3533,6 +3534,7 @@ export interface TipPoolResponse {
   pooled_by?: number;
   pooled_at?: string;
   problem?: string;
+  trading_day?: string;
 }
 
 export interface ExportFileResponse {

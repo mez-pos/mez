@@ -35,7 +35,7 @@ func TestTheDayAddedUp(t *testing.T) {
 		t.Errorf("total %+v, want 8 worth 330.00: a page size and cursor are not read", got.Total)
 	}
 	wantKinds := []KindTally{
-		{Void, tally(2, 15000)}, {Comp, tally(1, 5000)}, {Discount, tally(2, 7000)},
+		{Void, tally(2, 15000)}, {Removed, tally(0, 0)}, {Comp, tally(1, 5000)}, {Discount, tally(2, 7000)},
 		{Refund, tally(1, 5000)}, {PaymentVoid, tally(1, 1000)}, {Reopen, tally(1, 0)}, {TipApproved, tally(0, 0)},
 	}
 	if !slices.Equal(got.ByKind, wantKinds) {
@@ -65,7 +65,7 @@ func TestTheDayAddedUp(t *testing.T) {
 	if priya.Person.Name != "Priya" || priya.Tally != tally(7, 32000) || priya.Person.ID != "stf_PRIYA001" {
 		t.Errorf("Priya authorised %+v, want 7 worth 320.00", priya)
 	}
-	if asha.Person.Name != "Asha" || asha.Tally != tally(1, 1000) || asha.Kinds[2] != (KindTally{Discount, tally(1, 1000)}) {
+	if asha.Person.Name != "Asha" || asha.Tally != tally(1, 1000) || asha.Kinds[3] != (KindTally{Discount, tally(1, 1000)}) {
 		t.Errorf("Asha authorised %+v, want her own 10.00 discount", asha)
 	}
 }
@@ -120,7 +120,7 @@ func TestTheAnalysisAsTables(t *testing.T) {
 	f.aDay(t)
 	ctx := context.Background()
 	all := day("2026-10-01", "2026-10-01")
-	people := []string{"Count", "Amount (INR)", "Voids", "Comps", "Discounts", "Refunds", "Payment voids", "Reopens", "Tips approved"}
+	people := []string{"Count", "Amount (INR)", "Voids", "Removed in error", "Comps", "Discounts", "Refunds", "Payment voids", "Reopens", "Tips approved"}
 	tests := []struct {
 		sheet  AnalysisSheet
 		header []string
@@ -132,11 +132,12 @@ func TestTheAnalysisAsTables(t *testing.T) {
 			{"Reopen", "wrong tender", "1", "0.00"},
 		}},
 		{SheetBy, append([]string{"By"}, people...), [][]string{
-			{"Asha", "8", "330.00", "2", "1", "2", "1", "1", "1", "0"},
+			// A column for each kind, Removed in error after Voids (ADR-679).
+			{"Asha", "8", "330.00", "2", "0", "1", "2", "1", "1", "1", "0"},
 		}},
 		{SheetAuthorised, append([]string{"Authorised by"}, people...), [][]string{
-			{"Priya", "7", "320.00", "2", "1", "1", "1", "1", "1", "0"},
-			{"Asha", "1", "10.00", "0", "0", "1", "0", "0", "0", "0"},
+			{"Priya", "7", "320.00", "2", "0", "1", "1", "1", "1", "1", "0"},
+			{"Asha", "1", "10.00", "0", "0", "0", "1", "0", "0", "0", "0"},
 		}},
 	}
 	for _, tt := range tests {

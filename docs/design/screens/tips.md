@@ -18,9 +18,11 @@ Inside the frame (`backoffice-shell.md`).
 
 - **Opening it:** **Tips** beside Print a copy on a Z-report in the back
   office. A ghost button at the right leads back to the report.
-- **The head:** "Tips" at 24px in Geist; under it the rule in words ("Split
-  evenly", "Split by hours worked", "Split by role weight", "Kept by whoever
-  took them") and the trading day. Then the pool as the one total, with "In tips" beside it.
+- **The head:** "Tips" at 24px in Geist; under it the trading day the
+  shift was for, "Shift of 20 Nov 2026", from the server's own answer (EB-19,
+  Phase 20 Task 49e2, ADR-679), then the rule in words ("Split evenly",
+  "Split by hours worked", "Split by role weight", "Kept by whoever took
+  them"). Then the pool as the one total, with "In tips" beside it.
 - **Not yet pooled**, "Who shares the tips": a table of people, first those
   the server suggests (everyone who took a tip or rang up an order), then the
   rest of the staff:

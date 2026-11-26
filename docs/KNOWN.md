@@ -565,10 +565,17 @@
     Close the day has no last question. ET-19: no till screen for cash in
     or out. ET-21: the "says paid" pill outlives its bill. EG-6: two tabs place
     one cart twice. EG-7: a paid guest reads "Nothing is on this table's
-    bill yet". EB-12 to EB-19: a corrected Z-report is not marked, a
-    Z-report and the Sales report differ by the 04:00 rule unexplained, a
-    range over a year fails raw, a timed PIN lock is unseen in Staff, the
-    accountant's files, stock below zero. **Left out**: table codes
+    bill yet". EB-12 to EB-19 are mended (Tasks 30b, 48 and 49, ADR-609,
+    ADR-670 to ADR-679), what each leaves in its ADR: a corrected Z-report
+    marked and issued from the screen; the 04:00 rule said where a day
+    crosses it; a range over a year refused in words; the timed PIN lock
+    shown and cleared; the accountant's files (a Row value, a month's
+    register, Ledger entries; **left**, a Tally XML file waits for a real
+    TallyPrime); stock below zero, one count, a list to reorder, a cost on
+    Receive; People, Settings, Devices, Printers and the reports' words
+    (**left** of EB-18, the weak PINs the rule does not catch and the
+    owner not told whose PIN is weak, as EB-10's note above says).
+    **Left out**: table codes
     printed without mez Cloud; a price that includes tax by item.
     **Withdrawn or eased by it**: EG-4 and EB-11 are not faults (EG-4
     walked by Task 26: a phone loaded while closed asked again 30 s later

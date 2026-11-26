@@ -31,7 +31,11 @@ type Kind string
 // a manager let through (ADR-261): the queries take a payment.tendered only
 // when it names who authorised it.
 const (
-	Void        Kind = "void"
+	Void Kind = "void"
+	// Removed is a line taken off because it was entered in error: a void
+	// on the record, counted apart as the Z-report counts it (EB-19, Phase
+	// 20 Task 49e2, ADR-679).
+	Removed     Kind = "removed"
 	Comp        Kind = "comp"
 	Discount    Kind = "discount"
 	Refund      Kind = "refund"
@@ -41,21 +45,37 @@ const (
 )
 
 var eventOf = map[Kind]order.Type{
-	Void: order.TypeLineVoided, Comp: order.TypeLineComped, Discount: order.TypeDiscountApplied,
+	Void: order.TypeLineVoided, Removed: order.TypeLineVoided, Comp: order.TypeLineComped, Discount: order.TypeDiscountApplied,
 	Refund: order.TypeRefundIssued, PaymentVoid: order.TypePaymentVoided, Reopen: order.TypeOrderReopened,
 	TipApproved: order.TypePaymentTendered,
 }
 
 // Kinds is every kind, for the generated vocabulary.
-func Kinds() []Kind { return []Kind{Void, Comp, Discount, Refund, PaymentVoid, Reopen, TipApproved} }
+func Kinds() []Kind {
+	return []Kind{Void, Removed, Comp, Discount, Refund, PaymentVoid, Reopen, TipApproved}
+}
 
+// kindOf is an event type's kind, in Kinds' order: a line voided is a Void
+// until its reason says it was Removed (entryOf), so the two never swap.
 func kindOf(t string) Kind {
-	for k, et := range eventOf {
-		if string(et) == t {
+	for _, k := range Kinds() {
+		if string(eventOf[k]) == t {
 			return k
 		}
 	}
 	return ""
+}
+
+// removedFilter is the query's word on lines removed in error: 1 for them
+// alone, 2 for every other void, 0 for both.
+func removedFilter(k Kind) int64 {
+	switch k {
+	case Removed:
+		return 1
+	case Void:
+		return 2
+	}
+	return 0
 }
 
 // The refusals.
@@ -158,7 +178,11 @@ func (s *Service) Trail(ctx context.Context, venueID int64, f Filter) (Page, err
 		out.Counts[k] = 0
 	}
 	for _, c := range counts {
-		out.Counts[kindOf(c.Type)] = c.N
+		k := kindOf(c.Type)
+		out.Counts[k] = c.N
+		if k == Void {
+			out.Counts[Void], out.Counts[Removed] = c.N-c.Removed, c.Removed
+		}
 	}
 	out.Entries, out.NextBefore, err = s.entries(ctx, q, ask, map[int64]order.State{})
 	if err != nil {
@@ -207,7 +231,8 @@ func asked(ctx context.Context, q *gen.Queries, venueID int64, f Filter) (asking
 	}
 	return asking{
 		params: gen.AuditEventsParams{
-			VenueID: venueID, FromAt: from, ToAt: to, Kind: kind, StaffID: staffID, BeforeID: f.Before, MaxRows: int64(limit + 1),
+			VenueID: venueID, FromAt: from, ToAt: to, Kind: kind, Removed: removedFilter(f.Kind), StaffID: staffID, BeforeID: f.Before,
+			MaxRows: int64(limit + 1),
 		},
 		limit: limit, staff: staff,
 	}, nil
@@ -264,6 +289,9 @@ func entryOf(r gen.AuditEventsRow, st order.State, staff people) (Entry, error) 
 	if p.ReasonCode != "" {
 		e.Reason = p.ReasonCode
 	}
+	if e.Kind == Void && p.ReasonCode == order.ReasonEnteredInError {
+		e.Kind = Removed
+	}
 	// A dish comped on an order that then joined another's bill is on that
 	// bill now; what was comped, and what it was worth, is still said here.
 	line := func(id int64) {
@@ -275,7 +303,7 @@ func entryOf(r gen.AuditEventsRow, st order.State, staff people) (Entry, error) 
 	}
 
 	switch e.Kind {
-	case Void, Comp:
+	case Void, Removed, Comp:
 		line(p.LineID)
 	case Discount:
 		for _, d := range st.Discounts {

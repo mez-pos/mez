@@ -10,14 +10,27 @@ import { wordsOf } from "../../../shared/api";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useStaffList } from "../../../shared/use-staff-list";
 import { useVenueClock } from "../../../shared/use-venue";
-import { dayRunsText, dayText, venueDateTime } from "../../../shared/venue-clock";
+import { dayRunsText, venueDateTime } from "../../../shared/venue-clock";
 import { Button, EmptyState, InboxIcon, Money } from "../../../shared/ui";
 import { DataTable, type Column } from "../../../shared/ui/DataTable";
 import { cx } from "../../../shared/ui/cx";
 import { pillClass } from "../../../shared/ui/pill";
 import { inputClass } from "../FormFields";
 import { RangeButton } from "../sales/RangeButton";
-import { auditQuery, authorisedText, filterFromSearch, itemText, kinds, kindWords, reasonWords, type AuditFilter } from "./audit-logic";
+import { useCsvDownload } from "../sales/use-csv-download";
+import {
+  auditCsvPath,
+  auditQuery,
+  authorisedText,
+  emptyText,
+  kindOne,
+  filterFromSearch,
+  itemText,
+  kinds,
+  kindWords,
+  reasonWords,
+  type AuditFilter,
+} from "./audit-logic";
 
 export function AuditScreen() {
   const store = useAuthStore();
@@ -35,6 +48,7 @@ export function AuditScreen() {
   const entries = trail.data?.pages.flatMap((p) => p.entries) ?? [];
   const counts = trail.data?.pages[0]?.counts;
   const set = (patch: Partial<AuditFilter>) => setFilter((f) => ({ ...f, ...patch }));
+  const csvButton = useCsvDownload();
 
   return (
     <div className="flex max-w-6xl flex-col gap-4">
@@ -43,7 +57,11 @@ export function AuditScreen() {
           <h1 className="font-title text-title leading-tight">Audit</h1>
           <p className="mt-1 text-base text-fg-muted">Every correction to a bill, from the record. Amounts are what the bill itself used.</p>
         </div>
-        <RangeButton range={{ from: filter.from, to: filter.to }} onChange={(range) => set(range)} note={`Both are trading days. ${dayRunsText(clock)}`} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* The rows on the filter as a file, every page of them, here where they are read (EB-19, ADR-679). */}
+          {csvButton(auditCsvPath(filter), !trail.data)}
+          <RangeButton range={{ from: filter.from, to: filter.to }} onChange={(range) => set(range)} note={`Both are trading days. ${dayRunsText(clock)}`} />
+        </div>
       </div>
 
       <div role="group" aria-label="Filter" className="flex flex-wrap items-end gap-4">
@@ -84,12 +102,7 @@ export function AuditScreen() {
           action={{ label: "Try again", onClick: () => void trail.refetch() }}
         />
       )}
-      {trail.data && (
-        <Trail
-          entries={entries}
-          empty={`No ${filter.kind ? kindWords[filter.kind].many.toLowerCase() : "corrections"} between ${dayText(filter.from)} and ${dayText(filter.to)}.`}
-        />
-      )}
+      {trail.data && <Trail entries={entries} empty={emptyText(filter.kind, filter.from, filter.to)} />}
       {trail.hasNextPage && (
         <Button className="self-start" disabled={trail.isFetchingNextPage} onClick={() => void trail.fetchNextPage()}>
           {trail.isFetchingNextPage ? "Loading" : "Show older"}
@@ -113,7 +126,7 @@ function Trail({ entries, empty }: { entries: readonly AuditEntry[]; empty: stri
       cell: (e) => (
         // Two lines at a label's height, so the row is 44px (Phase 19 Task 18b3).
         <span className="flex flex-col leading-tight">
-          <span className="font-semibold">{kindWords[e.kind].one}</span>
+          <span className="font-semibold">{kindOne(e.kind)}</span>
           {itemText(e) && <span className="text-fg-3">{itemText(e)}</span>}
         </span>
       ),

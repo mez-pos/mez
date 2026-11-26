@@ -53,6 +53,8 @@ type tipPoolResponse struct {
 	PooledBy int64               `json:"pooled_by,omitempty"`
 	PooledAt *time.Time          `json:"pooled_at,omitempty"`
 	Problem  string              `json:"problem,omitempty"`
+	// TradingDay is the shift's, for the page to say which day it is for (ADR-679).
+	TradingDay string `json:"trading_day,omitempty"`
 }
 
 func (s *Server) mountTips(mux *http.ServeMux) {
@@ -120,7 +122,7 @@ func (s *Server) writeTips(w http.ResponseWriter, r *http.Request, p svcshift.Ti
 	}
 	out := tipPoolResponse{
 		ShiftID: p.ShiftID, Pooled: p.Pooled, Rule: p.Rule, Total: p.Total,
-		Members: make([]tipMemberResponse, len(p.Members)), PooledBy: p.PooledBy, Problem: p.Problem,
+		Members: make([]tipMemberResponse, len(p.Members)), PooledBy: p.PooledBy, Problem: p.Problem, TradingDay: p.TradingDay,
 	}
 	if !p.PooledAt.IsZero() {
 		at := p.PooledAt.UTC()

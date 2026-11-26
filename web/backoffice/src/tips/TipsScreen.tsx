@@ -12,7 +12,7 @@ import { AtTheVenue } from "../../../shared/shell/AtTheVenue";
 import { useAway } from "../../../shared/use-realtime";
 import { useVenueClock } from "../../../shared/use-venue";
 import { clockText } from "../../../shared/zreport/zreport-logic";
-import { membersOf, poolWords, ruleWords, startingRows, tipProblem, type Row } from "./tips-logic";
+import { headWords, membersOf, poolWords, startingRows, tipProblem, type Row } from "./tips-logic";
 import { useTipPreview, useTips } from "./use-tips";
 import { fieldClass } from "../../../shared/ui/field";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
@@ -53,7 +53,7 @@ export function TipsScreen({ shiftId, onBack }: TipsScreenProps) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-title text-title leading-tight">Tips</h1>
-          <Meta className="mt-1" items={[ruleWords(pool.data.rule)]} />
+          <Meta className="mt-1" items={headWords(pool.data)} />
         </div>
         {back}
       </header>

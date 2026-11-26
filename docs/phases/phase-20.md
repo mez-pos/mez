@@ -2256,7 +2256,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `...-ledger-entries.csv`, "a spreadsheet your accountant maps into
         Tally's import"; a Tally XML file waits for a real TallyPrime to
         test against. Walked in a lab.
-- [ ] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A
+- [x] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A
   timed lock shown and cleared in Staff; stock below zero says "sold more
   than was received"; Receive takes a cost; one count of low and out; the
   small ones in EB-19.
@@ -2311,7 +2311,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       the printer form, the wizard's search; "Skip preparing"; a table or
       an area named as another in another case refused, retired ones too.
       Walked in a lab.
-  - [ ] **49e - The reports' words (EB-19's).** A numbering refusal says
+  - [x] **49e - The reports' words (EB-19's).** A numbering refusal says
     what to do, not its chain of causes; How it was paid says when cash
     rounding is the difference from sales; the CSVs say a channel and a
     reason in words; Audit counts voids as the Z-report does, and its rows
@@ -2329,11 +2329,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `paidAgainstSold` from the report's own parts; `zreport.ChannelName`,
         `ServiceName`, `MethodName` for paper and file, and the audit file's
         reasons as the till offered them by kind. Walked in a lab.
-    - [ ] **49e2 - Audit as the Z-report counts it, and the Tips page's
+    - [x] **49e2 - Audit as the Z-report counts it, and the Tips page's
       day.** Audit counts a line removed in error apart from a void, as
       the Z-report does, and its rows can be downloaded from the screen;
       the Tips page says which day it is for; `KNOWN.md`'s paragraph on
       the second round brought up to date.
+        Done 2026-11-27 (ADR-679): a `removed` kind, told apart by the
+        payload's reason in the trail's queries; Download CSV on Audit; the
+        pool's answer carries its shift's `trading_day`, "Shift of 16 Nov
+        2026"; KNOWN.md's EB-12 to EB-19 mended. Walked in a lab.
 - [ ] **Task 50 - Table codes without mez Cloud, and prices that include
   tax by item.** ADR for each. A venue with no public address prints codes
   that open the PC's own address on its Wi-Fi (`mez.local` or the number),

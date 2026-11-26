@@ -22245,3 +22245,24 @@ Rejected:
 
 Cost:
 - The till's reason lists (web/terminal) and the audit CSV's (internal/service/audit/csv.go) are two copies; a reason added at the till reads as its code's words in the file until it is added here too.
+
+## ADR-679 - Audit counts as the Z-report does, its file on its screen, and the Tips page's day
+
+**Status:** accepted, 2026-11-27. Phase 20 Task 49e2, the last part of Task 49 (EB-19's), so Task 49 is done. Builds on ADR-117 (the audit trail), ADR-119 (its file) and ADR-073 (a line removed because it was entered in error).
+
+Context: the audit found the Audit screen counting four voids where the Z-report counted two voids and two "removed in error", Audit with no file of its own on its screen, and the Tips page not saying which day it was for (EB-19, P3).
+
+Decided:
+  1. **Removed in error is a kind of its own**, `removed`: a line voided with the reason `entered_in_error`, the Z-report's own rule (`build.go`). The trail's query tells the two apart by the payload's reason code (a new `removed` argument: 1 for those alone, 2 for every other void, 0 for both), and its counts query counts them within the voids, so the pills read "Voids 3 · Removed in error 2". `kindOf` walks the kinds in order, since both are a `line.voided`; an entry is a Void until its reason says Removed. Its row, its file and the corrections analysis say "Removed in error"; the analysis gains a column for it, after Voids.
+  2. **Download CSV on the Audit screen**, beside the range: the trail on the filter, every page, the server's own table (`GET /api/v1/audit/csv`), as Sales reports offers under Corrections.
+  3. **The Tips page names its shift's day**: the pool's answer carries the shift's trading day (`trading_day`, read from the shift each time, never kept with a pool), and the line under the title reads "Shift of 16 Nov 2026 · Split evenly".
+  4. **KNOWN.md's paragraph on the second round** says which of EB-12 to EB-19 are mended, and what is left: a Tally XML file.
+
+Seen: tests: `TestARemovalIsNotAVoid` (two lines removed beside the day's two voids count 2 and 2; the rows are Removed with their item; filtered to each, only that kind; the file says "Removed in error" and "Entered in error" twice); the analysis with its Removed column; `TestAnEmptyDayCountsEveryKindAsNone` with the new kind; `kindsText` "2 voids · 2 removed in error"; `auditCsvPath` on the filter; the tip pool's day on Tips, on a pooled shift's preview and from the API; `headWords` with the day and without. Walked in a lab on 2026-11-27 (`D:\tmp\lab-45c`) as Priya at 1366: Audit over 16 to 20 November read "Voids 3 · Removed in error 2 · Comps 2 · Discounts 3 · Refunds 6 · Payment voids 1 · Reopens 2 · Tips approved 1"; Removed in error listed Meera's two Espressos, "Removed in error", "Themselves", "Entered in error"; Download CSV saved `audit-2026-11-16-to-2026-11-20.csv`, its rows "Removed in error ... Entered in error"; shift 1's Tips read under the title "SHIFT OF 16 NOV 2026 · SPLIT EVENLY" (first "Tips of", under a title that says Tips already). The second reader found the empty trail reading "No removed in error between ...", a row of a kind the screen does not know able to blank the screen, KNOWN.md claiming all of EB-18 mended when weak PINs beyond the rule are left, and nothing holding the day out of a stored pool. Mended, with tests: "No lines removed in error between ..."; an unknown kind said by its code; KNOWN.md's leftover named; the stored body checked to keep no day. `make check`, `make build-web`.
+
+Rejected:
+- **A count of removals beside the voids, the kind unchanged:** the Voids pill would say 2 and its filter list 4.
+- **The day from the Z-report's screen, carried in the Tips page's address:** the shift's own row has it; one read, no second request.
+
+Cost:
+- The analysis file has one more column; a spreadsheet built on its columns by position moves by one.

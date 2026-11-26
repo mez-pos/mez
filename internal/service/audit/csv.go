@@ -16,13 +16,13 @@ import (
 
 // kindWords is each kind as the file says it.
 var kindWords = map[Kind]string{
-	Void: "Void", Comp: "Comp", Discount: "Discount", Refund: "Refund", PaymentVoid: "Payment void", Reopen: "Reopen",
+	Void: "Void", Removed: "Removed in error", Comp: "Comp", Discount: "Discount", Refund: "Refund", PaymentVoid: "Payment void", Reopen: "Reopen",
 	TipApproved: "Tip approved",
 }
 
 // kindsWords is each kind in the plural, for a column of them.
 var kindsWords = map[Kind]string{
-	Void: "Voids", Comp: "Comps", Discount: "Discounts", Refund: "Refunds", PaymentVoid: "Payment voids", Reopen: "Reopens",
+	Void: "Voids", Removed: "Removed in error", Comp: "Comps", Discount: "Discounts", Refund: "Refunds", PaymentVoid: "Payment voids", Reopen: "Reopens",
 	TipApproved: "Tips approved",
 }
 
@@ -103,7 +103,8 @@ var reasonWords = map[Kind]map[string]string{
 		"wrong_item": "Wrong item", "entered_twice": "Entered twice", "guest_changed_mind": "Guest changed their mind",
 		"kitchen_error": "Kitchen error", "walked_out": "Guest walked out", order.ReasonEnteredInError: "Entered in error",
 	},
-	Comp: {"long_wait": "Long wait", "quality": "Not right", "regular": "Regular", "staff_meal": "Staff meal", "manager_call": "Manager's call"},
+	Removed: {order.ReasonEnteredInError: "Entered in error"},
+	Comp:    {"long_wait": "Long wait", "quality": "Not right", "regular": "Regular", "staff_meal": "Staff meal", "manager_call": "Manager's call"},
 	Discount: {
 		"regular": "Regular", "staff": "Staff", "complaint": "Complaint", "promotion": "Promotion", "manager_call": "Manager's call",
 	},

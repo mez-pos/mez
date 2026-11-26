@@ -58,6 +58,10 @@ type TipPool struct {
 	PooledAt time.Time    `json:"pooled_at,omitempty"`
 	// Problem says why the preview has no shares yet: "hours" needs them.
 	Problem string `json:"problem,omitempty"`
+	// TradingDay is the shift's, so the Tips page says which day it is for
+	// (EB-19, Phase 20 Task 49e2, ADR-679). Not kept with a pool: read from
+	// the shift each time.
+	TradingDay string `json:"trading_day,omitempty"`
 }
 
 // PoolMember is someone put in the pool, by their public staff ID, and
@@ -75,7 +79,7 @@ func (s *Service) Tips(ctx context.Context, venueID, shiftID int64) (TipPool, er
 		return TipPool{}, err
 	}
 	if stored, ok, err := storedPool(ctx, q, row.ID); err != nil || ok {
-		return stored, err
+		return onDay(stored, err, row.TradingDay)
 	}
 	in, err := tipInputs(ctx, q, venueID, row.ID)
 	if err != nil {
@@ -85,7 +89,16 @@ func (s *Service) Tips(ctx context.Context, venueID, shiftID int64) (TipPool, er
 	for _, id := range in.worked {
 		suggested = append(suggested, PoolMember{Staff: in.staff[id].PublicID})
 	}
-	return in.preview(row.ID, suggested)
+	pool, err := in.preview(row.ID, suggested)
+	return onDay(pool, err, row.TradingDay)
+}
+
+// onDay is a pool with its shift's trading day on it; an error as it is.
+func onDay(p TipPool, err error, day string) (TipPool, error) {
+	if err == nil {
+		p.TradingDay = day
+	}
+	return p, err
 }
 
 // preview is the split for the people suggested, or, where it cannot be
@@ -122,13 +135,14 @@ func (s *Service) PreviewTips(ctx context.Context, venueID, shiftID int64, membe
 		return TipPool{}, err
 	}
 	if stored, ok, err := storedPool(ctx, q, row.ID); err != nil || ok {
-		return stored, err
+		return onDay(stored, err, row.TradingDay)
 	}
 	in, err := tipInputs(ctx, q, venueID, row.ID)
 	if err != nil {
 		return TipPool{}, err
 	}
-	return in.pool(row.ID, members)
+	pool, err := in.pool(row.ID, members)
+	return onDay(pool, err, row.TradingDay)
 }
 
 // PoolTips splits a closed shift's tips among the members by the venue's

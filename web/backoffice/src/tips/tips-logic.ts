@@ -5,6 +5,7 @@
 import type { Money, PoolMember, StaffResponse, TipPoolResponse, TipRule } from "../../../shared/api-types";
 import { ApiError, isUnreachable } from "../../../shared/api";
 import { formatMoney } from "../../../shared/money";
+import { dayText } from "../../../shared/venue-clock";
 
 const rules: Readonly<Record<TipRule, string>> = {
   even: "Split evenly",
@@ -12,6 +13,15 @@ const rules: Readonly<Record<TipRule, string>> = {
   role_weight: "Split by role weight",
   kept: "Kept by whoever took them",
 };
+
+/**
+ * The line under the title: which trading day the tips are for, then the
+ * rule (EB-19, Phase 20 Task 49e2, ADR-679). The page said the rule alone,
+ * and nothing of which shift's tips these were.
+ */
+export function headWords(pool: Pick<TipPoolResponse, "trading_day" | "rule">): string[] {
+  return pool.trading_day ? [`Shift of ${dayText(pool.trading_day)}`, ruleWords(pool.rule)] : [ruleWords(pool.rule)];
+}
 
 export function ruleWords(r: TipRule): string {
   return rules[r];

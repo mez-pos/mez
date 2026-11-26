@@ -421,3 +421,67 @@ func TestADayStartThatIsNotATimeRefusesTheTrail(t *testing.T) {
 		t.Errorf("the table: err = %v, want ErrVenueConfig", err)
 	}
 }
+
+// A line removed because it was entered in error is not a void: the Z-report
+// counts it apart, and so does the trail, in its counts, its filter, its
+// rows and its file (EB-19, Phase 20 Task 49e2, ADR-679).
+func TestARemovalIsNotAVoid(t *testing.T) {
+	f := newFixture(t)
+	f.aDay(t)
+	ctx := context.Background()
+	m := svcorder.Meta{VenueID: 1, ActorID: f.asha, DeviceID: 1}
+	id := must(t)(f.orders.Open(ctx, m, svcorder.OpenOrder{Channel: order.ChannelCounter})).OrderID
+	must(t)(f.orders.AddLine(ctx, m, id, line("Lassi", 1, 6000))) // line 2
+	must(t)(f.orders.AddLine(ctx, m, id, line("Idli", 1, 4000)))  // line 3
+	must(t)(f.orders.RemoveLine(ctx, m, id, 2))
+	must(t)(f.orders.RemoveLine(ctx, m, id, 3))
+
+	page, err := f.s.Trail(ctx, 1, day("2026-10-01", "2026-10-01"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.Counts[Void] != 2 || page.Counts[Removed] != 2 {
+		t.Errorf("counts = %v, want 2 voids and 2 removed", page.Counts)
+	}
+	removed := 0
+	for _, e := range page.Entries {
+		if e.Kind == Removed {
+			removed++
+			if e.Reason != order.ReasonEnteredInError || e.Item == "" {
+				t.Errorf("a removal = %+v", e)
+			}
+		}
+	}
+	if removed != 2 {
+		t.Errorf("%d removals in the rows, want 2", removed)
+	}
+	for kind, want := range map[Kind]int{Void: 2, Removed: 2} {
+		flt := day("2026-10-01", "2026-10-01")
+		flt.Kind = kind
+		p, err := f.s.Trail(ctx, 1, flt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(p.Entries) != want {
+			t.Errorf("filtered to %s: %d rows, want %d", kind, len(p.Entries), want)
+		}
+		for _, e := range p.Entries {
+			if e.Kind != kind {
+				t.Errorf("filtered to %s, a %s", kind, e.Kind)
+			}
+		}
+	}
+	table, err := f.s.Table(ctx, 1, day("2026-10-01", "2026-10-01"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	words := 0
+	for _, row := range table.Rows {
+		if row[2] == "Removed in error" && row[7] == "Entered in error" {
+			words++
+		}
+	}
+	if words != 2 {
+		t.Errorf("%d rows of the file say Removed in error, want 2: %q", words, table.Rows)
+	}
+}

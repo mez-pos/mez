@@ -1,12 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { AuditEntry } from "../../../shared/api-types";
-import { auditLink, auditQuery, authorisedText, filterFromSearch, itemText, kinds, kindWords, kindsText, reasonWords } from "./audit-logic";
+import {
+  auditCsvPath,
+  auditLink,
+  emptyText,
+  kindOne,
+  auditQuery,
+  authorisedText,
+  filterFromSearch,
+  itemText,
+  kinds,
+  kindWords,
+  kindsText,
+  reasonWords,
+} from "./audit-logic";
 
 const entry = (over: Partial<AuditEntry>): AuditEntry => ({ id: 1, kind: "void", at: "2026-10-01T06:30:00Z", order_id: "ord_1", number: 1, ...over });
 
 describe("the words", () => {
   it("has words for every kind", () => {
-    expect(kinds).toEqual(["void", "comp", "discount", "refund", "payment_void", "reopen", "tip_approved"]);
+    // Removed in error after Voids, apart from them as the Z-report counts it (ADR-679).
+    expect(kinds).toEqual(["void", "removed", "comp", "discount", "refund", "payment_void", "reopen", "tip_approved"]);
     expect(kindWords.payment_void.many).toBe("Payment voids");
     // A tip a manager let through over the venue's ceiling (ADR-261).
     expect(kindWords.tip_approved).toEqual({ one: "Tip approved", many: "Tips approved" });
@@ -85,8 +99,37 @@ describe("what a set of corrections were", () => {
       ]),
     ).toBe("2 voids · 1 comp · 3 payment voids");
   });
+  it("counts a line removed in error apart from a void, as the Z-report does (EB-19, ADR-679)", () => {
+    expect(
+      kindsText([
+        { kind: "void", count: 2 },
+        { kind: "removed", count: 2 },
+      ]),
+    ).toBe("2 voids · 2 removed in error");
+  });
   it("says nothing for none", () => {
     expect(kindsText([{ kind: "void", count: 0 }])).toBe("");
     expect(kindsText([])).toBe("");
+  });
+});
+
+describe("the trail as a file (EB-19, Task 49e2)", () => {
+  it("is the screen's filter, every page of it", () => {
+    expect(auditCsvPath({ from: "2026-11-16", to: "2026-11-20", staff: "", kind: null })).toBe("/api/v1/audit/csv?from=2026-11-16&to=2026-11-20");
+    expect(auditCsvPath({ from: "2026-11-16", to: "2026-11-20", staff: "stf_1", kind: "removed" })).toBe(
+      "/api/v1/audit/csv?from=2026-11-16&to=2026-11-20&staff=stf_1&kind=removed",
+    );
+  });
+});
+
+describe("an empty trail, and a kind this screen does not know (ADR-679)", () => {
+  it("says what is not there in plain words", () => {
+    expect(emptyText(null, "2026-11-01", "2026-11-07")).toBe("No corrections between 1 Nov 2026 and 7 Nov 2026.");
+    expect(emptyText("void", "2026-11-01", "2026-11-07")).toBe("No voids between 1 Nov 2026 and 7 Nov 2026.");
+    expect(emptyText("removed", "2026-11-01", "2026-11-07")).toBe("No lines removed in error between 1 Nov 2026 and 7 Nov 2026.");
+  });
+  it("shows a newer server's kind by its code, not a blank screen", () => {
+    expect(kindOne("void")).toBe("Void");
+    expect(kindOne("refused_later" as never)).toBe("refused_later");
   });
 });

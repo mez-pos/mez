@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../shared/api";
 import type { ErrorCode, TipPoolResponse } from "../../../shared/api-types";
-import { membersOf, poolWords, ruleWords, startingRows, tipProblem, toMinutes } from "./tips-logic";
+import { headWords, membersOf, poolWords, ruleWords, startingRows, tipProblem, toMinutes } from "./tips-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 
@@ -107,5 +107,14 @@ describe("tips kept by whoever took them", () => {
       done: "The tips are pooled.",
       when: "Pooled",
     });
+  });
+});
+
+describe("the head (EB-19, Task 49e2)", () => {
+  it("says which day the tips are for, then the rule", () => {
+    expect(headWords({ trading_day: "2026-11-20", rule: "even" })).toEqual(["Shift of 20 Nov 2026", "Split evenly"]);
+  });
+  it("says the rule alone from a server that does not send the day", () => {
+    expect(headWords({ rule: "even" })).toEqual(["Split evenly"]);
   });
 });

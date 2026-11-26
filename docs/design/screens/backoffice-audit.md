@@ -22,10 +22,15 @@ Inside the frame (`backoffice-shell.md`).
   From and To, and "Both are trading days. A trading day runs 4:00 AM to
   4:00 AM.", the venue's own day start (ADR-385). The last seven trading
   days on the venue's clock, today included, to start; each row's time is
-  "31 Oct 2026, 10:58 AM" in the venue's zone.
+  "31 Oct 2026, 10:58 AM" in the venue's zone. Beside it **Download CSV**:
+  the trail on the filter, every page, the server's own table, its reasons
+  in words (ADR-678, ADR-679).
 - **Person**, a select: Anyone, or someone on the staff. It finds what they
   did and what they authorised.
-- **Kinds**, a pill each, with its count at 13px: **Voids**,
+- **Kinds**, a pill each, with its count at 13px: **Voids**, **Removed in
+  error** (a line taken off because it was entered in error: a void on the
+  record, counted apart as the Z-report counts it, EB-19, Phase 20 Task
+  49e2, ADR-679; its row says "Removed in error", and so does the file),
   **Comps**, **Discounts**, **Refunds**, **Payment voids**, **Reopens**,
   **Tips approved** (a payment whose tip a manager let through over the
   venue's ceiling, worth the tip, ADR-261). A
@@ -71,7 +76,9 @@ default. Changing a filter afterwards does not rewrite the address.
 
 - **Loading:** "Reading the record".
 - **Nothing in the range:** "No corrections between 24 Sept and 30 Sept.",
-  or "No voids between ..." with a kind pressed.
+  or "No voids between ..." with a kind pressed ("No lines removed in error
+  between ..." for that kind; ADR-679). A row of a kind this screen does
+  not know, from a newer server, says its code rather than nothing.
 - **Offline or refused:** "Can't reach the mez server. Check this computer's
   connection.", or the server's words for a refused range (over a year, To
   before From), with **Try again**.
@@ -93,5 +100,5 @@ default. Changing a filter afterwards does not rewrite the address.
 
 The design draws no audit screen; this one is ours, kept under rule 4, and
 laid out on the reports' patterns (D15's title block and range pill) so it
-reads as the same app (ADR-195). There is no CSV button here yet: the files
-are on Sales reports, under Corrections.
+reads as the same app (ADR-195). Its CSV is here since Task 49e2 (ADR-679),
+and on Sales reports, under Corrections, as before.
