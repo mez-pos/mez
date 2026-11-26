@@ -1,6 +1,8 @@
 // Receive, waste, count or correct one stock item (backoffice-stock.md).
 // A count says what it will record before it is saved; the server works
-// out the delta from the ledger as it stands then (ADR-111).
+// out the delta from the ledger as it stands then (ADR-111). Receive takes
+// what the delivery cost, opening on the ingredient's cost, and who it came
+// from in its note (EB-17, Phase 20 Task 49b, ADR-675).
 
 import { useState } from "react";
 import type { StockItem, StockMovementInput, StockRecorded } from "../../../shared/api-types";
@@ -8,7 +10,7 @@ import { cx } from "../../../shared/ui/cx";
 import { Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import { formatDelta, formatQty } from "../../../shared/stock-qty";
-import { countDelta, emptyMovementForm, problemOf, reasons, toMovementInput, type HandKind, type MovementForm, type Problem } from "./stock-logic";
+import { costMeasures, countDelta, movementFormFor, problemOf, reasons, toMovementInput, type HandKind, type MovementForm, type Problem } from "./stock-logic";
 
 const copy: Readonly<Record<HandKind, { title: string; qty: string; save: string }>> = {
   received: { title: "Receive", qty: "How much came in", save: "Receive" },
@@ -21,12 +23,13 @@ interface MovementModalProps {
   item: StockItem;
   kind: HandKind;
   onSave: (input: StockMovementInput) => Promise<StockRecorded>;
-  onDone: (recorded: StockRecorded) => void;
+  /** What was written, and what was sent for it: the toast claims a cost only when one was sent. */
+  onDone: (recorded: StockRecorded, sent: StockMovementInput) => void;
   onClose: () => void;
 }
 
 export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementModalProps) {
-  const [form, setForm] = useState<MovementForm>(emptyMovementForm());
+  const [form, setForm] = useState<MovementForm>(() => movementFormFor(kind, item));
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<MovementForm>) => {
@@ -35,14 +38,14 @@ export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementM
   };
   const save = async () => {
     if (busy) return;
-    const built = toMovementInput(kind, form);
+    const built = toMovementInput(kind, form, item.cost);
     if ("problem" in built) {
       setProblem(built.problem);
       return;
     }
     setBusy(true);
     try {
-      onDone(await onSave(built.input));
+      onDone(await onSave(built.input), built.input);
       onClose();
     } catch (err) {
       setProblem(problemOf(err));
@@ -101,9 +104,36 @@ export function MovementModal({ item, kind, onSave, onDone, onClose }: MovementM
           )}
         </Field>
       )}
+      {kind === "received" && (
+        <Field
+          label={`Cost of ${costMeasures[item.unit].full}, in ${item.cost.currency}`}
+          hint={
+            item.cost.minor > 0
+              ? "What this delivery cost. A new figure is its cost from now on."
+              : "What this delivery cost: its cost from now on. Empty for not known."
+          }
+          error={on("cost")}
+        >
+          {(id, aria) => (
+            <input
+              id={id}
+              {...aria}
+              className={cx(inputClass, "text-right tabular-nums")}
+              value={form.cost}
+              inputMode="decimal"
+              autoComplete="off"
+              onChange={(e) => set({ cost: e.target.value })}
+            />
+          )}
+        </Field>
+      )}
       <Field
-        label={kind === "adjusted" || form.reason === "other" ? "Note" : "Note, if any"}
-        {...(kind === "adjusted" ? { hint: "Say why it is being corrected." } : {})}
+        label={kind === "received" ? "From whom, or a note" : kind === "adjusted" || form.reason === "other" ? "Note" : "Note, if any"}
+        {...(kind === "adjusted"
+          ? { hint: "Say why it is being corrected." }
+          : kind === "received"
+            ? { hint: "The supplier, or their bill's number. If any." }
+            : {})}
         error={on("note")}
       >
         {(id, aria) => <input id={id} {...aria} className={inputClass} value={form.note} maxLength={200} onChange={(e) => set({ note: e.target.value })} />}

@@ -242,6 +242,11 @@ type MovementInput struct {
 	Qty    stock.Qty         `json:"qty"`
 	Reason stock.WasteReason `json:"reason,omitempty"`
 	Note   string            `json:"note,omitempty"`
+	// Cost is what a kilogram, a litre or one of stock received cost, in
+	// the venue's currency: above zero, it is the item's cost from then on,
+	// and this movement's (Phase 20 Task 49b, ADR-675). Left out, or zero,
+	// the item's cost stands. Received alone takes one.
+	Cost *money.Amount `json:"cost,omitempty"`
 }
 
 // Recorded is a movement just written, and what is on hand after it.
@@ -249,13 +254,30 @@ type Recorded struct {
 	ID     int64     `json:"id"`
 	Delta  stock.Qty `json:"delta"`
 	OnHand stock.Qty `json:"on_hand"`
+	// UnitCost is the cost the movement was written at, the item's as it
+	// stood or as received; zero is not known.
+	UnitCost money.Amount `json:"unit_cost"`
+}
+
+// receivedCost is the cost a movement sets on its item, in minor units, or
+// zero to leave the item's as it is: a cost given on received stock above
+// zero, checked. A cost on any other kind is refused, not dropped.
+func receivedCost(ctx context.Context, q *gen.Queries, venueID int64, in MovementInput) (int64, error) {
+	if in.Cost == nil {
+		return 0, nil
+	}
+	if in.Kind != stock.Received {
+		return 0, &Invalid{"cost", "Only stock received comes with a cost."}
+	}
+	return costOf(ctx, q, venueID, *in.Cost)
 }
 
 // Record writes a movement by hand for the staff member staffID. On hand is
 // read in the same transaction, so a count's delta is against the ledger as
 // it stands, and two counts at once cannot both use a stale figure. One
 // that takes the item to none left, or brings it back, moves the menu as
-// sold (ADR-618).
+// sold (ADR-618). Stock received at a cost makes it the item's cost first,
+// so the movement carries it (ADR-675).
 func (s *Service) Record(ctx context.Context, venueID, staffID, itemID int64, in MovementInput) (Recorded, error) {
 	var out Recorded
 	turned := false
@@ -275,6 +297,22 @@ func (s *Service) Record(ctx context.Context, venueID, staffID, itemID int64, in
 		if p != nil {
 			return &Invalid{p.Field, p.Message}
 		}
+		cost, err := receivedCost(ctx, q, venueID, in)
+		if err != nil {
+			return err
+		}
+		unitCost := it.Cost
+		if cost > 0 && cost != it.Cost {
+			n, err := q.SetStockItemCost(ctx, gen.SetStockItemCostParams{Cost: cost, Now: s.now(), VenueID: venueID, ID: itemID})
+			if err := oneRow(n, err); err != nil {
+				return err
+			}
+			unitCost = cost
+		}
+		currency, err := currencyOf(ctx, q, venueID)
+		if err != nil {
+			return err
+		}
 		shiftID, err := openShift(ctx, q, venueID)
 		if err != nil {
 			return err
@@ -290,7 +328,7 @@ func (s *Service) Record(ctx context.Context, venueID, staffID, itemID int64, in
 		if err != nil {
 			return fmt.Errorf("stock: recording a movement of %d: %w", itemID, err)
 		}
-		out = Recorded{ID: id, Delta: delta, OnHand: stock.Qty(onHand) + delta}
+		out = Recorded{ID: id, Delta: delta, OnHand: stock.Qty(onHand) + delta, UnitCost: money.Amount{Minor: unitCost, Currency: currency}}
 		if turned = stock.Turned(stock.Qty(onHand), out.OnHand); turned {
 			return bumpRunOut(ctx, q, venueID)
 		}
@@ -315,6 +353,9 @@ type Movement struct {
 	StaffID   string            `json:"staff_id"`
 	StaffName string            `json:"staff_name"`
 	At        time.Time         `json:"at"`
+	// UnitCost is the cost it was written at (ADR-124): for stock received,
+	// what it was bought at (ADR-675). Zero is not known.
+	UnitCost money.Amount `json:"unit_cost"`
 }
 
 // MaxPage is the most movements one page returns.
@@ -329,6 +370,10 @@ func (s *Service) Movements(ctx context.Context, venueID, itemID, before int64, 
 	}
 	q := s.db.Queries()
 	if _, err := item(ctx, q, venueID, itemID); err != nil {
+		return nil, 0, err
+	}
+	currency, err := currencyOf(ctx, q, venueID)
+	if err != nil {
 		return nil, 0, err
 	}
 	// One more than asked, to know whether there is a next page.
@@ -348,6 +393,7 @@ func (s *Service) Movements(ctx context.Context, venueID, itemID, before int64, 
 		m := Movement{
 			ID: r.ID, Kind: stock.Kind(r.Kind), Delta: stock.Qty(r.Delta), Reason: stock.WasteReason(r.Reason), Note: r.Note,
 			ShiftID: r.ShiftID, OrderID: r.OrderID, StaffID: r.StaffID, StaffName: r.StaffName, At: r.CreatedAt.UTC(),
+			UnitCost: money.Amount{Minor: r.UnitCost, Currency: currency},
 		}
 		if r.Counted.Valid {
 			c := stock.Qty(r.Counted.Int64)

@@ -683,6 +683,34 @@ func (q *Queries) SetStockItemActive(ctx context.Context, arg SetStockItemActive
 	return result.RowsAffected()
 }
 
+const setStockItemCost = `-- name: SetStockItemCost :execrows
+UPDATE stock_items
+SET cost = ?1, updated_at = ?2
+WHERE venue_id = ?3 AND id = ?4
+`
+
+type SetStockItemCostParams struct {
+	Cost    int64
+	Now     time.Time
+	VenueID int64
+	ID      int64
+}
+
+// What stock was last received at becomes its cost from then on (Phase 20
+// Task 49b, ADR-675): the movement written after it carries it (ADR-124).
+func (q *Queries) SetStockItemCost(ctx context.Context, arg SetStockItemCostParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, setStockItemCost,
+		arg.Cost,
+		arg.Now,
+		arg.VenueID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const soldBetween = `-- name: SoldBetween :many
 SELECT m.menu_item_id, i.unit, m.delta, m.unit_cost, m.created_at
 FROM stock_movements m
@@ -784,7 +812,7 @@ func (q *Queries) SoldForOrder(ctx context.Context, arg SoldForOrderParams) ([]S
 }
 
 const stockItemForEdit = `-- name: StockItemForEdit :one
-SELECT id, unit, active
+SELECT id, unit, active, cost
 FROM stock_items
 WHERE venue_id = ? AND id = ?
 `
@@ -798,12 +826,18 @@ type StockItemForEditRow struct {
 	ID     int64
 	Unit   string
 	Active bool
+	Cost   int64
 }
 
 func (q *Queries) StockItemForEdit(ctx context.Context, arg StockItemForEditParams) (StockItemForEditRow, error) {
 	row := q.db.QueryRowContext(ctx, stockItemForEdit, arg.VenueID, arg.ID)
 	var i StockItemForEditRow
-	err := row.Scan(&i.ID, &i.Unit, &i.Active)
+	err := row.Scan(
+		&i.ID,
+		&i.Unit,
+		&i.Active,
+		&i.Cost,
+	)
 	return i, err
 }
 
@@ -922,7 +956,7 @@ func (q *Queries) StockMovementCount(ctx context.Context, arg StockMovementCount
 
 const stockMovementsForItem = `-- name: StockMovementsForItem :many
 SELECT
-    m.id, m.kind, m.delta, m.counted, m.reason, m.note, m.shift_id, m.order_id, m.created_at,
+    m.id, m.kind, m.delta, m.counted, m.reason, m.note, m.shift_id, m.order_id, m.created_at, m.unit_cost,
     s.public_id AS staff_id, s.name AS staff_name
 FROM stock_movements m
 JOIN staff s ON s.id = m.staff_id
@@ -949,6 +983,7 @@ type StockMovementsForItemRow struct {
 	ShiftID   int64
 	OrderID   int64
 	CreatedAt time.Time
+	UnitCost  int64
 	StaffID   string
 	StaffName string
 }
@@ -979,6 +1014,7 @@ func (q *Queries) StockMovementsForItem(ctx context.Context, arg StockMovementsF
 			&i.ShiftID,
 			&i.OrderID,
 			&i.CreatedAt,
+			&i.UnitCost,
 			&i.StaffID,
 			&i.StaffName,
 		); err != nil {

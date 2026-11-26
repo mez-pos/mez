@@ -2276,11 +2276,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `levels-logic.ts` read by the line, the chip ("7 out", or else "3
       low") and the dashboard; **To reorder**, the table of what is out
       and then low; Correct on hand after Count. Walked in a lab.
-  - [ ] **49b - Receive takes a cost (EB-17's cost).** Receive offers the
+  - [x] **49b - Receive takes a cost (EB-17's cost).** Receive offers the
     ingredient's cost per kilogram, litre or piece, and a different one
     becomes its cost from then on, so cost follows what is bought; who it
     came from is said with it. Its movement carries the cost it was
     received at.
+      Done 2026-11-26 (ADR-675): an optional `cost` on a movement,
+      received alone, above zero the item's cost from then on, in the same
+      transaction; the last cost, not an average; `unit_cost` on the
+      answer and the history ("Received, costed at ₹64.00 / l"); the form
+      opens on the cost and sends it only when new; "From whom, or a note";
+      a decimal comma refused by the shared money parser. Walked in a lab.
   - [ ] **49c - People and roles (EB-18's PIN words and one PIN for two,
     EB-19's roles).** The length rule is said after what was typed, not
     before; two people with one PIN, decided in an ADR; a role's switches

@@ -10,7 +10,7 @@
 
 import { ClipboardListIcon, PlusIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { StockItem, StockRecorded } from "../../../shared/api-types";
+import type { StockItem, StockMovementInput, StockRecorded } from "../../../shared/api-types";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { formatDelta, formatQty } from "../../../shared/stock-qty";
 import { Button, EmptyState, InboxIcon, Modal, useToast } from "../../../shared/ui";
@@ -26,7 +26,7 @@ import { reorderRows, retiredCount, summary, summaryText, tableRows } from "./le
 import { MovementModal } from "./MovementModal";
 import { RecipesImportModal } from "./RecipesImportModal";
 import { RecipesView } from "./RecipesView";
-import { problemOf, type HandKind } from "./stock-logic";
+import { problemOf, receivedText, type HandKind } from "./stock-logic";
 import { StockItemModal } from "./StockItemModal";
 import { StockLevels } from "./StockLevels";
 import { useStock, type StockApi } from "./use-stock";
@@ -215,7 +215,7 @@ function Opened({ open, items, currency, made, api, onOpen, onClose }: OpenedPro
           item={open.item}
           kind={open.move}
           onSave={(input) => api.record(open.item.id, input)}
-          onDone={(r) => toast(doneText(open.move, open.item, r), { tone: "success" })}
+          onDone={(r, sent) => toast(doneText(open.move, open.item, r, sent), { tone: "success" })}
           onClose={onClose}
         />
       );
@@ -245,10 +245,10 @@ function Opened({ open, items, currency, made, api, onOpen, onClose }: OpenedPro
   }
 }
 
-function doneText(move: HandKind, item: StockItem, r: StockRecorded): string {
+function doneText(move: HandKind, item: StockItem, r: StockRecorded, sent: StockMovementInput): string {
   switch (move) {
     case "received":
-      return `Received ${formatQty(r.delta, item.unit)} of ${item.name}.`;
+      return receivedText(item, r, sent);
     case "wasted":
       return `Recorded ${formatQty(-r.delta, item.unit)} of ${item.name} thrown away.`;
     case "counted":

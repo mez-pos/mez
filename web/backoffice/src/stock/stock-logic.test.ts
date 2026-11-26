@@ -7,8 +7,10 @@ import {
   emptyItemForm,
   emptyMovementForm,
   itemFormFrom,
+  movementFormFor,
   movementText,
   newRecipeRow,
+  receivedText,
   problemOf,
   recipeRowsFrom,
   recipeLine,
@@ -47,20 +49,54 @@ const milk: StockItem = {
 
 describe("toMovementInput", () => {
   it("sends a delivery in thousandths, with no reason", () => {
-    expect(toMovementInput("received", { qty: "5000", reason: "spilled", note: " " })).toEqual({ input: { kind: "received", qty: 5_000_000 } });
+    expect(toMovementInput("received", { qty: "5000", reason: "spilled", note: " ", cost: "" })).toEqual({ input: { kind: "received", qty: 5_000_000 } });
   });
   it("sends waste with its reason and note", () => {
-    expect(toMovementInput("wasted", { qty: "1.5", reason: "other", note: " Dropped the tray " })).toEqual({
+    expect(toMovementInput("wasted", { qty: "1.5", reason: "other", note: " Dropped the tray ", cost: "" })).toEqual({
       input: { kind: "wasted", qty: 1_500, reason: "other", note: "Dropped the tray" },
     });
   });
   it("lets a correction be negative, and nothing else", () => {
-    expect(toMovementInput("adjusted", { qty: "-500", reason: "", note: "Miscount" })).toMatchObject({ input: { qty: -500_000 } });
+    expect(toMovementInput("adjusted", { qty: "-500", reason: "", note: "Miscount", cost: "" })).toMatchObject({ input: { qty: -500_000 } });
     expect(toMovementInput("received", { ...emptyMovementForm(), qty: "-5" })).toMatchObject({ problem: { field: "qty" } });
     expect(toMovementInput("adjusted", emptyMovementForm())).toMatchObject({ problem: { message: /-500/ } });
   });
   it("refuses an amount it cannot read before sending", () => {
     expect(toMovementInput("counted", { ...emptyMovementForm(), qty: "lots" })).toMatchObject({ problem: { field: "qty" } });
+  });
+});
+
+describe("a delivery's cost (EB-17, Task 49b)", () => {
+  it("opens Receive on the ingredient's cost, and every other form on none", () => {
+    expect(movementFormFor("received", beans).cost).toBe("1250.00");
+    expect(movementFormFor("received", milk).cost).toBe("");
+    expect(movementFormFor("counted", beans)).toEqual(emptyMovementForm());
+  });
+  it("sends a cost only where it is new, in the ingredient's currency", () => {
+    const at = (cost: string) => toMovementInput("received", { ...movementFormFor("received", beans), qty: "1000", cost }, beans.cost);
+    expect(at("1300")).toEqual({ input: { kind: "received", qty: 1_000_000, cost: { minor: 130000, currency: "INR" } } });
+    // The same as it was, left empty, or nothing: its cost stands, and none is sent.
+    expect(at("1250.00")).toEqual({ input: { kind: "received", qty: 1_000_000 } });
+    expect(at(" ")).toEqual({ input: { kind: "received", qty: 1_000_000 } });
+    expect(at("0")).toEqual({ input: { kind: "received", qty: 1_000_000 } });
+    expect(at("a lot")).toMatchObject({ problem: { field: "cost", message: "Type a cost like 60 or 1250.50." } });
+  });
+  it("sends a first cost for an ingredient with none", () => {
+    expect(toMovementInput("received", { qty: "2000", reason: "", note: "", cost: "58.50" }, milk.cost)).toMatchObject({
+      input: { cost: { minor: 5850, currency: "INR" } },
+    });
+  });
+  it("ignores a cost on any other form", () => {
+    expect(toMovementInput("counted", { qty: "10", reason: "", note: "", cost: "99" }, beans.cost)).toEqual({ input: { kind: "counted", qty: 10_000 } });
+  });
+  it("says what was received, and the cost when it is new", () => {
+    const recorded = (minor: number) => ({ id: 9, delta: 1_000_000, on_hand: 5_750_000, unit_cost: { minor, currency: "INR" } });
+    const sent = (minor: number) => ({ cost: { minor, currency: "INR" } });
+    expect(receivedText(beans, recorded(125000), {})).toBe("Received 1,000 g of Beans.");
+    expect(receivedText(beans, recorded(130000), sent(130000))).toBe("Received 1,000 g of Beans at ₹1,300.00 / kg, its cost from now on.");
+    expect(receivedText(milk, { ...recorded(0), delta: 2_000_000 }, {})).toBe("Received 2,000 ml of Milk.");
+    // Someone else set 1,300.00 since the page was read, and this delivery sent none: not its doing.
+    expect(receivedText(beans, recorded(130000), {})).toBe("Received 1,000 g of Beans.");
   });
 });
 
@@ -73,9 +109,20 @@ describe("countDelta", () => {
 });
 
 describe("movementText", () => {
-  const m = (over: Partial<StockMovement>): StockMovement => ({ id: 1, kind: "received", delta: 0, staff_id: "s", staff_name: "Asha", at: "x", ...over });
+  const m = (over: Partial<StockMovement>): StockMovement => ({
+    id: 1,
+    kind: "received",
+    delta: 0,
+    staff_id: "s",
+    staff_name: "Asha",
+    at: "x",
+    unit_cost: { minor: 0, currency: "INR" },
+    ...over,
+  });
   it("words each kind", () => {
     expect(movementText(m({ kind: "received" }), "g")).toBe("Received");
+    expect(movementText(m({ kind: "received", unit_cost: { minor: 6400, currency: "INR" } }), "ml")).toBe("Received, costed at ₹64.00 / l");
+    expect(movementText(m({ kind: "counted", counted: 4_700_000, unit_cost: { minor: 6400, currency: "INR" } }), "g")).toBe("Counted 4,700 g");
     expect(movementText(m({ kind: "wasted", reason: "spilled" }), "g")).toBe("Wasted: spilled");
     expect(movementText(m({ kind: "counted", counted: 4_700_000 }), "g")).toBe("Counted 4,700 g");
     expect(movementText(m({ kind: "adjusted" }), "g")).toBe("Corrected");

@@ -3,8 +3,18 @@
 // turns the forms into the requests the server checks.
 
 import { ApiError } from "../../../shared/api";
-import type { RecipePart, StockItem, StockItemInput, StockMovement, StockMovementInput, StockUnit, WasteReason } from "../../../shared/api-types";
-import { amountInputText, parseAmount } from "../../../shared/money";
+import type {
+  Money,
+  RecipePart,
+  StockItem,
+  StockItemInput,
+  StockMovement,
+  StockMovementInput,
+  StockRecorded,
+  StockUnit,
+  WasteReason,
+} from "../../../shared/api-types";
+import { amountInputText, formatMoney, parseAmount } from "../../../shared/money";
 import { formatQty, parseQty, qtyInputText } from "../../../shared/stock-qty";
 
 /** The movements a person enters; sold is the till's. */
@@ -32,19 +42,34 @@ export interface Problem {
 }
 
 const unreadable = "Type an amount like 250 or 1.5.";
+const costUnreadable = "Type a cost like 60 or 1250.50.";
 
 export interface MovementForm {
   qty: string;
   reason: WasteReason | "";
   note: string;
+  /** Receive's alone: what a kilogram, a litre or one of the delivery cost, as typed (EB-17, ADR-675). */
+  cost: string;
 }
 
 export function emptyMovementForm(): MovementForm {
-  return { qty: "", reason: "", note: "" };
+  return { qty: "", reason: "", note: "", cost: "" };
 }
 
-/** The request for a movement form, or the problem that stops it being sent. */
-export function toMovementInput(kind: HandKind, form: MovementForm): { input: StockMovementInput } | { problem: Problem } {
+/** A form as it opens: Receive on the ingredient's cost as it stands, so a delivery at the same price is only its amount. */
+export function movementFormFor(kind: HandKind, item: Pick<StockItem, "cost">): MovementForm {
+  const form = emptyMovementForm();
+  return kind === "received" && item.cost.minor > 0 ? { ...form, cost: amountInputText(item.cost) } : form;
+}
+
+/**
+ * The request for a movement form, or the problem that stops it being sent.
+ * Receive sends a cost only where it differs from the ingredient's (cost):
+ * the server makes it the ingredient's from then on (ADR-675), and one sent
+ * unchanged could put back a cost someone else had set since the form opened.
+ * Empty or nothing keeps the cost as it is.
+ */
+export function toMovementInput(kind: HandKind, form: MovementForm, cost?: Money): { input: StockMovementInput } | { problem: Problem } {
   const qty = parseQty(form.qty, kind === "adjusted");
   if (qty === null) {
     return { problem: { field: "qty", message: kind === "adjusted" ? "Type a change like 500 or -500." : unreadable } };
@@ -52,7 +77,27 @@ export function toMovementInput(kind: HandKind, form: MovementForm): { input: St
   const input: StockMovementInput = { kind, qty };
   if (kind === "wasted" && form.reason) input.reason = form.reason;
   if (form.note.trim()) input.note = form.note.trim();
+  if (kind === "received" && cost && form.cost.trim() !== "") {
+    const minor = parseAmount(form.cost, cost.currency);
+    if (minor === null) return { problem: { field: "cost", message: costUnreadable } };
+    if (minor > 0 && minor !== cost.minor) input.cost = { minor, currency: cost.currency };
+  }
   return { input };
+}
+
+/**
+ * The toast after Receive: what came in, and the cost when this delivery set
+ * it (ADR-675). Only a cost sent is claimed: one someone else set since the
+ * page was read is not this delivery's doing.
+ */
+export function receivedText(
+  item: Pick<StockItem, "name" | "unit" | "cost">,
+  r: Pick<StockRecorded, "delta" | "unit_cost">,
+  sent: Pick<StockMovementInput, "cost">,
+): string {
+  const came = `Received ${formatQty(r.delta, item.unit)} of ${item.name}`;
+  if (!sent.cost || r.unit_cost.minor !== sent.cost.minor) return `${came}.`;
+  return `${came} at ${formatMoney(r.unit_cost)} / ${costMeasures[item.unit].short}, its cost from now on.`;
 }
 
 /** What a count would record against what the ledger says, or null while it cannot be read. */
@@ -61,11 +106,15 @@ export function countDelta(typed: string, onHand: number): number | null {
   return counted === null ? null : counted - onHand;
 }
 
-/** A movement in words for the history: "Received", "Wasted: spilled", "Counted 4,700 g". */
+/**
+ * A movement in words for the history: "Received, costed at ₹64.00 / l",
+ * "Wasted: spilled", "Counted 4,700 g". Costed, not bought: a delivery with
+ * no cost typed carries the cost the ingredient had (ADR-675).
+ */
 export function movementText(m: StockMovement, unit: StockUnit): string {
   switch (m.kind) {
     case "received":
-      return "Received";
+      return m.unit_cost.minor > 0 ? `Received, costed at ${formatMoney(m.unit_cost)} / ${costMeasures[unit].short}` : "Received";
     case "wasted":
       return m.reason ? `Wasted: ${m.reason}` : "Wasted";
     case "counted":
@@ -119,7 +168,7 @@ export function toItemInput(form: ItemForm, currency: string): { input: StockIte
   const low = form.low.trim() === "" ? 0 : parseQty(form.low);
   if (low === null) return { problem: { field: "low_level", message: unreadable } };
   const cost = form.cost.trim() === "" ? 0 : parseAmount(form.cost, currency);
-  if (cost === null) return { problem: { field: "cost", message: "Type a cost like 60 or 1250.50." } };
+  if (cost === null) return { problem: { field: "cost", message: costUnreadable } };
   return {
     input: {
       name: form.name.trim(),

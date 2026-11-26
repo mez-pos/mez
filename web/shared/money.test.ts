@@ -79,6 +79,18 @@ describe("parseAmount", () => {
     { text: "1.2.3", currency: "INR", want: null },
     { text: "₹180", currency: "INR", want: null },
     { text: "99999999999999999", currency: "INR", want: null },
+    // Commas group thousands, Indian or Western, and each way ends in three
+    // digits: one that does not is a decimal comma, refused rather than read
+    // a hundred times too large (Phase 20 Task 49b, ADR-675).
+    { text: "1,250.50", currency: "INR", want: 125_050 },
+    { text: "12,34,567", currency: "INR", want: 123_456_700 },
+    { text: "1,234,567.89", currency: "USD", want: 123_456_789 },
+    { text: "58,50", currency: "INR", want: null },
+    { text: "1,000,00", currency: "INR", want: null },
+    { text: "12,5", currency: "INR", want: null },
+    { text: ",500", currency: "INR", want: null },
+    { text: "1250,", currency: "INR", want: null },
+    { text: "180.5,0", currency: "INR", want: null },
   ];
   for (const tt of tests) {
     it(`reads ${JSON.stringify(tt.text)} ${tt.currency} as ${tt.want}`, () => {

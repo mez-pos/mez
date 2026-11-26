@@ -21,9 +21,17 @@ SET active = sqlc.arg(active), updated_at = sqlc.arg(now)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: StockItemForEdit :one
-SELECT id, unit, active
+SELECT id, unit, active, cost
 FROM stock_items
 WHERE venue_id = ? AND id = ?;
+
+-- name: SetStockItemCost :execrows
+--
+-- What stock was last received at becomes its cost from then on (Phase 20
+-- Task 49b, ADR-675): the movement written after it carries it (ADR-124).
+UPDATE stock_items
+SET cost = sqlc.arg(cost), updated_at = sqlc.arg(now)
+WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: StockItemsWithOnHand :many
 --
@@ -98,7 +106,7 @@ RETURNING id;
 -- Newest first, a page at a time: before_id is the last id of the page
 -- before, or 0 for the first page.
 SELECT
-    m.id, m.kind, m.delta, m.counted, m.reason, m.note, m.shift_id, m.order_id, m.created_at,
+    m.id, m.kind, m.delta, m.counted, m.reason, m.note, m.shift_id, m.order_id, m.created_at, m.unit_cost,
     s.public_id AS staff_id, s.name AS staff_name
 FROM stock_movements m
 JOIN staff s ON s.id = m.staff_id

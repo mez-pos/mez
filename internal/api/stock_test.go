@@ -42,7 +42,14 @@ func TestStockOverHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	moves := fmt.Sprintf("/api/v1/stock/items/%d/movements", created.ID)
-	post(moves, `{"kind":"received","qty":6000000}`, http.StatusCreated)
+	// Received at 64.00 a litre where it cost 60.00: its cost from now on (ADR-675).
+	var received stock.Recorded
+	if err := post(moves, `{"kind":"received","qty":6000000,"cost":{"minor":6400,"currency":"INR"}}`, http.StatusCreated).Decode(&received); err != nil {
+		t.Fatal(err)
+	}
+	if received.UnitCost.Minor != 6400 || received.UnitCost.Currency != "INR" {
+		t.Errorf("received at %+v, want 64.00 INR", received.UnitCost)
+	}
 	post(moves, `{"kind":"wasted","qty":500000,"reason":"expired"}`, http.StatusCreated)
 	var counted stock.Recorded
 	if err := post(moves, `{"kind":"counted","qty":5400000}`, http.StatusCreated).Decode(&counted); err != nil {
@@ -60,8 +67,8 @@ func TestStockOverHTTP(t *testing.T) {
 	if it := list.Items[0]; it.Name != "Milk" || it.Unit != domstock.Millilitre || it.OnHand != 5_400_000 || it.Low {
 		t.Errorf("milk = %+v", it)
 	}
-	// 60.00 a litre, in the currency the list names.
-	if it := list.Items[0]; list.Currency != "INR" || it.Cost.Minor != 6000 || it.Cost.Currency != "INR" {
+	// 64.00 a litre since the delivery, in the currency the list names.
+	if it := list.Items[0]; list.Currency != "INR" || it.Cost.Minor != 6400 || it.Cost.Currency != "INR" {
 		t.Errorf("milk costs %+v in a list costed in %q", it.Cost, list.Currency)
 	}
 	dollars := send(w.handler, http.MethodPost, "/api/v1/stock/items", `{"name":"Cream","unit":"ml","cost":{"minor":100,"currency":"USD"}}`, owner)
@@ -80,8 +87,8 @@ func TestStockOverHTTP(t *testing.T) {
 	rec = send(w.handler, http.MethodGet, fmt.Sprintf("%s?limit=2&before=%d", moves, page.NextBefore), "", owner)
 	page = movementsResponse{}
 	if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil || len(page.Movements) != 1 || page.NextBefore != 0 ||
-		page.Movements[0].Kind != domstock.Received {
-		t.Errorf("page 2: %s", rec.Body)
+		page.Movements[0].Kind != domstock.Received || page.Movements[0].UnitCost.Minor != 6400 {
+		t.Errorf("page 2: %s, want the delivery at 64.00", rec.Body)
 	}
 
 	send(w.handler, http.MethodPut, fmt.Sprintf("/api/v1/stock/items/%d", created.ID), `{"name":"Whole milk","unit":"ml","low_level":6000000}`, owner)
@@ -113,6 +120,7 @@ func TestStockRefusals(t *testing.T) {
 		{"a name taken", http.MethodPost, "/api/v1/stock/items", `{"name":"SUGAR","unit":"g"}`, http.StatusConflict, CodeStockNameTaken, "name"},
 		{"waste with no reason", http.MethodPost, moves, `{"kind":"wasted","qty":1}`, http.StatusUnprocessableEntity, CodeInvalidStock, "reason"},
 		{"a sale by hand", http.MethodPost, moves, `{"kind":"sold","qty":1}`, http.StatusUnprocessableEntity, CodeInvalidStock, "kind"},
+		{"a cost on a write-off", http.MethodPost, moves, `{"kind":"wasted","qty":1,"reason":"spilled","cost":{"minor":100,"currency":"INR"}}`, http.StatusUnprocessableEntity, CodeInvalidStock, "cost"},
 		{"a missing item", http.MethodPost, "/api/v1/stock/items/999/movements", `{"kind":"received","qty":1}`, http.StatusNotFound, CodeStockItemNotFound, ""},
 		{"a missing item's history", http.MethodGet, "/api/v1/stock/items/999/movements", "", http.StatusNotFound, CodeStockItemNotFound, ""},
 		{"a cursor that is not one", http.MethodGet, moves + "?before=soon", "", http.StatusBadRequest, CodeInvalidRequest, "before"},

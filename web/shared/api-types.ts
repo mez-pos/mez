@@ -2713,6 +2713,7 @@ export interface StockMovementInput {
   qty: number;
   reason?: WasteReason;
   note?: string;
+  cost?: Money;
 }
 
 export interface StockItem {
@@ -2742,6 +2743,7 @@ export interface StockRecorded {
   id: number;
   delta: number;
   on_hand: number;
+  unit_cost: Money;
 }
 
 export interface StockMovement {
@@ -2756,6 +2758,7 @@ export interface StockMovement {
   staff_id: string;
   staff_name: string;
   at: string;
+  unit_cost: Money;
 }
 
 export interface MovementsResponse {

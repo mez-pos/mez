@@ -760,6 +760,10 @@ type Querier interface {
 	SetStationSettings(ctx context.Context, arg SetStationSettingsParams) (int64, error)
 	SetStationSort(ctx context.Context, arg SetStationSortParams) (int64, error)
 	SetStockItemActive(ctx context.Context, arg SetStockItemActiveParams) (int64, error)
+	//
+	// What stock was last received at becomes its cost from then on (Phase 20
+	// Task 49b, ADR-675): the movement written after it carries it (ADR-124).
+	SetStockItemCost(ctx context.Context, arg SetStockItemCostParams) (int64, error)
 	SetTableActive(ctx context.Context, arg SetTableActiveParams) (int64, error)
 	SetTaxClassActive(ctx context.Context, arg SetTaxClassActiveParams) (int64, error)
 	SetVenueLogo(ctx context.Context, arg SetVenueLogoParams) error

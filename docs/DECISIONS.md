@@ -22154,3 +22154,27 @@ Rejected:
 
 Cost:
 - The list to reorder is read on screen, not sent: copying it into a message to a supplier is by hand.
+
+## ADR-675 - Receive takes a cost: what stock last came in at is its cost
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 49b, the second of Task 49's five parts (EB-17's cost). Builds on ADR-124 (a stock item's cost, and each movement keeping the cost it was written at).
+
+Context: Receive took an amount and a note, so an ingredient's cost was only what someone last typed into Edit, and never followed what was bought (EB-17, P2). Every figure valued from the ledger (a count's difference, wastage, a dish's cost) used it.
+
+Decided:
+  1. **A delivery's cost is the ingredient's from then on.** A movement entered by hand takes an optional `cost`, what a kilogram, a litre or one of it cost, in the venue's currency. On stock received, above zero and unlike the item's, it is written to the item first, in the same transaction, so the movement after it carries it (the insert reads the item's cost, ADR-124). Left out, or zero, the item's cost stands. On any other kind it is refused (`cost`, "Only stock received comes with a cost."), not dropped.
+  2. **The last cost, not an average.** It is the figure on the latest bill, the one an owner can check, and what ADR-124's "the item's cost as it stands" already meant; a cafe's stock turns in days, so an average over what is on the shelf would differ little and could not be read off any bill.
+  3. **Said back.** The answer to a movement and each row of its history carry `unit_cost`, the cost it was written at; the history reads "Received, costed at ₹64.00 / l", costed and not bought, since a delivery with no cost typed carries the cost the ingredient had; the toast, "Received 5,000 ml of Milk at ₹64.00 / l, its cost from now on." only when this delivery sent the cost, never for one someone else set since the page was read.
+  4. **The form opens on the cost as it is** and sends one only when it differs, so a delivery at the same price is its amount alone, and a form left open cannot put back a cost someone changed since. Empty keeps it. The gap, accepted: if someone changes the cost while the form is open and it is saved unchanged, the delivery is costed at their figure, not the one on screen.
+  5. **A decimal comma is refused, not read a hundred times over.** The shared money parser takes commas as thousands only where they group as Indian or Western figures do, both ending in three digits ("1,25,000", "1,250.50"); "58,50" is refused. Every money field reads through it.
+  6. **Who it came from is the note's**, labelled "From whom, or a note" ("The supplier, or their bill's number. If any."): suppliers are out of v1, and a column of free text would be a supplier list in all but name.
+
+Seen: tests: `TestReceivingTakesACost` (milk at 60.00 received at 64.00 costs 64.00 and its movement keeps 64.00; received with no cost, at a cost of nothing and at the same cost it stays 64.00; at 58.50 it is 58.50, and a count after it keeps 58.50; the history says 58.50 and 64.00; a cost below zero, too large, in dollars, on a write-off or on a count is refused on `cost` and writes neither a movement nor a cost); `TestStockOverHTTP` receives at 64.00 over HTTP, reads it back as the item's cost and on the history's row; `TestStockRefusals` refuses a cost on a write-off 422 on `cost`; `movementFormFor`, `toMovementInput` (a cost sent only when new, empty, nothing or the same sending none, "a lot" refused before sending, a first cost for an ingredient with none, none on a count), `receivedText`, `movementText` ("Received at ₹64.00 / l"). Walked in a lab on 2026-11-26 (`D:\tmp\lab-45c`) as Priya at 1366: Receive on Milk opened on 60.00 under "Cost of a litre, in INR"; 5000 ml at 64 "Nandini Dairy, bill 4471" toasted "Received 5,000 ml of Milk at ₹64.00 / l, its cost from now on.", the row read ₹64.00 / l and LOW at 4,910 ml (no longer below zero: the line "16 tracked ingredients · 4 low · 1 out of stock, 1 below zero"), and its history "Received at ₹64.00 / l · Priya Nair ... Nandini Dairy, bill 4471 +5,000 ml"; Coffee beans opened on 900.00 and 1000 g at it toasted "Received 1,000 g of Coffee beans." with the cost unchanged; "a lot" for Tea leaves was refused under the field, "Type a cost like 60 or 1250.50.", the same at 600. The second reader found a decimal comma read as thousands ("58,50" as 5,850.00 a kilogram, through the shared parser), the history saying "Received at" of a delivery with no cost typed, the toast claiming a cost someone else had set, and no test of a retired ingredient or a refused amount sent with a cost. Mended: (5); "Received, costed at"; the toast claims only a cost sent; both tested. Walked again: "280,50" refused before sending, "1,280.50" taken, the history "Received, costed at ₹1,280.50 / kg"; Paneer's cost put back by Edit. `make check`, `make build-web`.
+
+Rejected:
+- **A weighted average cost:** see (2); and it needs what was on the shelf at each delivery's cost, which a ledger with counts below zero cannot say.
+- **A total paid for the delivery, divided by the amount:** a bill prices by the kilogram or the litre, as Edit does; a total invites rounding no one asked for.
+- **Ignoring a cost sent on a count or a write-off:** a client that sends one meant something by it.
+
+Cost:
+- A delivery at a one-off price (a shop bought from in a pinch) moves the cost until the next delivery, or until Edit sets it back.

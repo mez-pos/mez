@@ -163,16 +163,29 @@ function formatterFor(locale: string, currency: string, exponent: number): Intl.
   return format;
 }
 
+// A whole part with commas, as either grouping writes it: one to three digits, groups of two or three, a last group of three.
+const grouped = /^\d{1,3}(,\d{2,3})*,\d{3}$/;
+
 /**
  * The minor units of a price typed in major units: "180" is 18000 paise,
  * "180.5" is 18050, "1,80,000.00" is 18000000. Null for anything that is
  * not a price: empty, negative, letters, or more decimals than the currency
  * has ("12.345" in rupees). The text is read as digits and joined, never
  * through a float, so "0.29" is 29 and not 28.999999999999996.
+ *
+ * Commas are thousands, grouped the Indian way or the Western, and either
+ * way the group after the last comma is three digits: "58,50" is a decimal
+ * comma, and is refused rather than read as 5850 (ADR-675).
  */
 export function parseAmount(text: string, currency: string): number | null {
   const exponent = exponentOf(currency);
-  const cleaned = text.trim().replace(/[\s,]/g, "");
+  const spaced = text.trim().replace(/\s/g, "");
+  if (spaced.includes(",")) {
+    const point = spaced.indexOf(".");
+    const whole = point === -1 ? spaced : spaced.slice(0, point);
+    if (!grouped.test(whole) || spaced.indexOf(",", whole.length) !== -1) return null;
+  }
+  const cleaned = spaced.replace(/,/g, "");
   const match = /^(\d*)(?:\.(\d*))?$/.exec(cleaned);
   if (!match) return null;
   const [, whole = "", fraction = ""] = match;

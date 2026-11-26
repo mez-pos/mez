@@ -70,7 +70,15 @@ On a card narrower than 40rem (640px, a phone or an upright tablet) the table is
 
 - **Stock count** and **Log wastage** from the head ask first which
   ingredient ("Count which ingredient?").
-- **Receive:** "How much came in, in g".
+- **Receive:** "How much came in, in g"; **Cost of a kilogram, in INR**,
+  opening on the ingredient's cost ("What this delivery cost. A new figure
+  is its cost from now on."; with none set, "What this delivery cost: its
+  cost from now on. Empty for not known."), sent only when it differs, and
+  a new one is the ingredient's cost from then on, carried by this
+  movement (last cost, not an average; EB-17, Phase 20 Task 49b,
+  ADR-675); **From whom, or a note** ("The supplier, or their bill's
+  number. If any."): suppliers are out of v1, so who it came from is the
+  note's.
 - **Waste:** "How much was thrown away", and **Why** (Expired, Spoiled,
   Spilled, Dropped, Other); a note, required for Other.
 - **Count:** "How much is there now". Under it, before Save: "The ledger
@@ -94,7 +102,9 @@ On a card narrower than 40rem (640px, a phone or an upright tablet) the table is
   nothing of the menu while it is still being read; and on an
   existing one **Retire** or **Bring back**.
 - **History:** the ingredient's movements, newest first: when, what
-  (Received, Wasted: spilled, Counted 4,700 g, Sold, Corrected), the change
+  (Received, costed at ₹64.00 / l: what the delivery cost when one was
+  typed, else the cost the ingredient had; Received where none was known;
+  Wasted: spilled, Counted 4,700 g, Sold, Corrected), the change
   with its sign, who, and the note. **Show older** loads the next page.
 
 Amounts are typed in the unit with up to three decimals ("1.5", "250") and
@@ -198,7 +208,7 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
 
 | Action | Does | Then |
 |---|---|---|
-| Receive, Save | Adds a movement in | A toast: "Received 5,000 g of Coffee beans." |
+| Receive, Save | Adds a movement in, at a new cost when one was typed | A toast: "Received 5,000 g of Coffee beans.", or "Received 5,000 g of Coffee beans at ₹950.00 / kg, its cost from now on." |
 | Log wastage, Save | Adds a write-off with its reason | "Recorded 200 ml of Milk thrown away." |
 | Count, Save | Records the difference between the ledger and the count | "Counted. That recorded −50 g." |
 | Correct, Save | Adds a signed correction | "Corrected Milk by +500 ml." |
@@ -233,7 +243,8 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
 - The ledger is append-only: a count or a correction adds a movement; none
   is ever edited.
 - A new cost is for stock moved from then on: what is already in the
-  history keeps the cost it had (ADR-124).
+  history keeps the cost it had (ADR-124). Edit sets one by hand; Receive
+  sets one from a delivery (ADR-675).
 
 ## On a mirror
 
