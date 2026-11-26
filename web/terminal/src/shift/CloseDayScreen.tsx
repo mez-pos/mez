@@ -18,7 +18,7 @@
 // out how the expected figure was reached.
 
 import { LockIcon, TriangleAlertIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ShiftResponse } from "../../../shared/api-types";
 import { formatMoney } from "../../../shared/money";
 import { Button, Card, Confirm, Money, useToast } from "../../../shared/ui";
@@ -93,18 +93,30 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
 
   const request = countRequest(currency, counted.tally, counted.typed.minor);
   const rec = shift.reconciliation;
+  // Step two comes in at the top, its title whole and the focus on it: the
+  // count left the screen scrolled down to Submit count (ET-22).
+  const scroller = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const checking = rec !== undefined;
+  useEffect(() => {
+    if (!checking) return;
+    scroller.current?.scrollTo({ top: 0 });
+    title.current?.focus({ preventScroll: true });
+  }, [checking]);
   const blocked = rec ? reasonOwed(rec, shift.reason !== undefined) !== null || stockCountOwed(stock.sheet.data) : false;
 
   return (
     <div className="flex min-w-0 flex-1">
       {/* The scroll keeps clear of the sticky foot: a row the counter scrolls into sight
           lands above Submit count, not under it (TBS-15). */}
-      <section aria-label="Close the day" className="flex min-w-0 flex-1 scroll-pb-28 justify-center overflow-y-auto px-6 py-6 short:py-4">
+      <section ref={scroller} aria-label="Close the day" className="flex min-w-0 flex-1 scroll-pb-28 justify-center overflow-y-auto px-6 py-6 short:py-4">
         <div className={cx("flex w-full flex-col gap-5 short:gap-3", rec ? "max-w-2xl" : "max-w-3xl")}>
           <header>
             <CloseSteps at={rec ? 1 : 0} />
             {/* Each step titled by what it does (T16, T17); the steps above say it is the close. */}
-            <h1 className="mt-4 text-title leading-tight font-title short:mt-3">{rec ? "Check and close" : "Count the drawer"}</h1>
+            <h1 ref={title} tabIndex={-1} className="mt-4 text-title leading-tight font-title outline-none short:mt-3">
+              {rec ? "Check and close" : "Count the drawer"}
+            </h1>
             {/* The rail beside the steps holds the shift's facts; without room for it they are said here. */}
             <p className="mt-1 text-sm text-fg-3 lg:hidden">
               {tradingDay} · Opened {opened}

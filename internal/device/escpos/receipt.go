@@ -409,13 +409,7 @@ func notA(profile string) string {
 // registrationLabel is what the seller's tax number is called under its
 // profile, on a receipt and a credit note alike.
 func registrationLabel(profile string) string {
-	switch {
-	case tax.UnderGST(profile):
-		return "GSTIN"
-	case profile == tax.CodeVAT:
-		return "VAT No."
-	}
-	return "Reg."
+	return tax.SellerRegistrationLabel(profile)
 }
 
 func methodWord(m order.PaymentMethod) string {

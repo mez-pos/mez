@@ -117,7 +117,9 @@ typed dish code, a bump bar's Enter).
 **The profile menu** opens under the name: **Lock**; **Cash in or out** (Phase 20 Task 45b, ADR-663),
 for someone with `payment.take` while a shift is open and its drawer not counted; **Close the day** (the
 name of what it opens, TBS-18), for someone with `shift.manage` while a shift is open; **Print queue**;
-**Text size and night** (below, Task 22a).
+**Text size and night** (below, Task 22a). To someone without `shift.manage` while a shift is open, the
+menu's foot says who closes it, quiet under a rule: "A manager closes the day: ask one to sign in on this
+till." (ET-22, Phase 20 Task 45c; `shell/profile-logic.ts`).
 
 **Cash in or out** is the approval sheet (`shift/CashMoveSheet.tsx`). First step: **Take cash out** and
 **Put cash in**, one chosen in ink (out first: milk bought from the drawer is the common case); **Amount**

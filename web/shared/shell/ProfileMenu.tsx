@@ -1,7 +1,8 @@
 // Who is signed in, and what they may do about it. The avatar and name are the
 // button; the choices open under it, as a disclosure (use-disclosure.ts). The
-// terminal gives it Lock, Close the day, Print queue (flow map) and the
-// device's Text size and night (Phase 19 Task 22a); the back office gives it
+// terminal gives it Lock, Cash in or out, Close the day, Print queue (flow
+// map) and the device's Text size and night (Phase 19 Task 22a), and to one
+// who cannot close the day a word on who can (ET-22); the back office gives it
 // Sign out (D12). In a bar that has given way (bar-fit.ts, Task 22b1) the
 // button is the initials alone, and the panel names who it is.
 
@@ -23,6 +24,8 @@ interface ProfileMenuProps {
   role: string;
   /** The choices, in the order they are listed. */
   actions: readonly ProfileAction[];
+  /** A word at the panel's foot, under the choices: the till's on who closes the day (ET-22). */
+  note?: string | null;
   /**
    * Under 640px the button is the initials alone, and the name and role
    * are in the panel it opens: for a bar that is also shown on a phone.
@@ -30,7 +33,7 @@ interface ProfileMenuProps {
   compact?: boolean;
 }
 
-export function ProfileMenu({ name, role, actions, compact = false }: ProfileMenuProps) {
+export function ProfileMenu({ name, role, actions, note = null, compact = false }: ProfileMenuProps) {
   const { open, toggle, box, trigger, panel, panelId, pick, leaves } = useDisclosure();
 
   return (
@@ -77,6 +80,8 @@ export function ProfileMenu({ name, role, actions, compact = false }: ProfileMen
           {actions.map((a) => (
             <Item key={a.label} icon={a.icon} label={a.label} onClick={pick(a.onClick)} />
           ))}
+          {/* The bar does not wrap its words; a sentence here does. */}
+          {note && <p className="mt-1 whitespace-normal border-t border-line px-4 pb-1 pt-2 text-sm text-fg-muted">{note}</p>}
         </div>
       )}
     </div>

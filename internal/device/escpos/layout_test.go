@@ -337,7 +337,7 @@ func TestZReport(t *testing.T) {
 	z := ZReport{
 		Final: true, Number: 118, Venue: "Filter Coffee House", Device: "Counter 1",
 		From: issued.Add(-10 * time.Hour), To: issued, By: "Ravi",
-		Orders: 212, Gross: inr(4500000), Discounts: inr(50000), Taxable: inr(4238095),
+		Bills: 212, Gross: inr(4500000), Discounts: inr(50000), Net: inr(4450000), Taxable: inr(4238095),
 		Taxes: []ZTax{{Name: "CGST", Amount: inr(105953)}, {Name: "SGST", Amount: inr(105952)}}, Total: inr(4450000),
 		Tenders: []ZTender{
 			{Method: order.PaymentCash, Count: 80, Amount: inr(1200000)},
@@ -355,10 +355,13 @@ func TestZReport(t *testing.T) {
 		}
 		p := decode(t, data)
 		p.fits(t, paper)
-		p.has(t, "Z-REPORT 118", "Filter Coffee House", "Counter 1", "Ravi", "Orders", "212", "45,000.00", "-500.00",
+		p.has(t, "Z-REPORT 118", "Filter Coffee House", "Counter 1", "Ravi", "Bills", "212", "45,000.00", "-500.00",
 			"CGST", "44,500.00", "Cash (80)", "Card (60)", "UPI (72)", "Tips, apart from sales", "620.00",
 			"Refunds (1)", "Voids (3)", "Comps (2)", "Reprints", "INV/26-27/001201", "INV/26-27/001412",
-			"Expected", "12,000.00", "Counted", "11,950.00", "Difference", "-50.00")
+			"Expected", "12,000.00", "Counted", "11,950.00", "Short", "50.00")
+		if text := p.text(); strings.Contains(text, "Difference") || strings.Contains(text, "Orders") {
+			t.Errorf("the slip says Difference or Orders, which the screen does not:\n%s", text)
+		}
 	}
 
 	x := ZReport{Venue: "Filter Coffee House", CashExpected: inr(0)}
@@ -476,14 +479,14 @@ func TestZReportPhase09Sections(t *testing.T) {
 	z := ZReport{
 		Final: true, Copy: true, Number: 3, Corrects: 1, Reason: "The cakes were filed under coffee",
 		Venue: "Filter Coffee House", Device: "Counter 1", TradingDay: "2026-09-28", By: "Priya",
-		Orders: 3, Gross: inr(79000), Discounts: inr(3500), Discounted: ZCount{Count: 2, Amount: inr(3500)},
+		Bills: 3, Gross: inr(79000), Discounts: inr(3500), Discounted: ZCount{Count: 2, Amount: inr(3500)},
 		Taxable: inr(75500), Total: inr(81030), NetOfCredits: &net,
 		Taxes:       []ZTax{{Name: "CGST 2.5%", Amount: inr(1075)}, {Name: "CGST 9%", Amount: inr(1215)}},
 		Categories:  []ZLine{{Name: "Coffee", Count: 5, Amount: inr(65100)}, {Name: "Cakes", Count: 1, Amount: inr(15930)}},
 		Channels:    []ZLine{{Name: "Counter", Count: 2, Amount: inr(41130)}},
 		Staff:       []ZLine{{Name: "Ravi", Count: 2, Amount: inr(41130)}},
 		CreditNotes: ZCount{Count: 1, Amount: inr(19950)}, Removed: ZCount{Count: 1, Amount: inr(12000)},
-		Unbalanced: &paid, CashFloat: &float, CashIn: inr(0), CashOut: inr(12050), CashSales: inr(28530),
+		Unbalanced: &paid, CashFloat: &float, CashIn: inr(0), CashOut: inr(12050), CashTaken: inr(28530),
 		CashExpected: inr(252950), CashCounted: &counted, CashDifference: &diff, CashReason: "Change given twice to table 4",
 	}
 	for _, paper := range []Paper{Paper80, Paper58} {
@@ -497,8 +500,8 @@ func TestZReportPhase09Sections(t *testing.T) {
 			"Discounts (2)", "CGST 2.5%", "CGST 9%", "Less credit notes", "-199.50", "Net sales", "610.80",
 			"BY CATEGORY", "Coffee (5)", "651.00", "Cakes (1)", "BY CHANNEL", "Counter (2)", "BY STAFF", "Ravi (2)",
 			"Payments less sales", "50.00", "Credit notes (1)", "Removed in error (1)",
-			"Float", "2,000.00", "Cash out", "-120.50", "Cash sales, net", "285.30", "Expected", "2,529.50",
-			"Difference", "-9.50", "Why: Change given twice")
+			"Float", "2,000.00", "Cash out", "-120.50", "Cash taken", "285.30", "Expected", "2,529.50",
+			"Short", "9.50", "Why: Change given twice")
 	}
 }
 
@@ -589,7 +592,7 @@ func TestZReportOpenOrdersCarried(t *testing.T) {
 func TestZReportSaysThePacking(t *testing.T) {
 	z := ZReport{
 		Final: true, Number: 7, Venue: "Filter Coffee House", From: issued.Add(-8 * time.Hour), To: issued,
-		Orders: 14, Gross: inr(820000), Discounts: inr(0), Taxable: inr(820000), Total: inr(861000),
+		Bills: 14, Gross: inr(820000), Discounts: inr(0), Taxable: inr(820000), Total: inr(861000),
 		Packing: ZCount{Count: 12, Amount: inr(24000)}, CashExpected: inr(0),
 	}
 	for _, paper := range []Paper{Paper58, Paper80} {
@@ -617,5 +620,81 @@ func TestZReportSaysThePacking(t *testing.T) {
 	}
 	if strings.Contains(decode(t, data).text(), "packing") {
 		t.Error("a day with no packing prints a packing line")
+	}
+}
+
+// TestZReportSaysWhatTheScreenSays (ET-22, Phase 20 Task 45c): the slip
+// carries what the screen's report does, in its words: the guests, the
+// venue's GSTIN under its name, by how it was served and by item, the tips
+// by who took the payment, the cash taken and what went back out of it, who
+// counted, and the count against expected as Short, Over or Balanced.
+func TestZReportSaysWhatTheScreenSays(t *testing.T) {
+	float, counted := inr(200000), inr(262000)
+	for _, tc := range []struct {
+		name  string
+		diff  money.Amount
+		says  []string
+		never []string
+	}{
+		{"over", inr(1500), []string{"Over", "15.00"}, []string{"Short", "Balanced", "Difference"}},
+		{"balanced", inr(0), []string{"Balanced"}, []string{"Short", "Over", "Difference"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			diff := tc.diff
+			z := ZReport{
+				Final: true, Number: 9, Venue: "Filter Coffee House", TaxProfile: "gst_in", Registration: "29ABCDE1234F1ZW",
+				Bills: 4, Guests: 11, Gross: inr(90000), Discounts: inr(5000), Net: inr(85000), Taxable: inr(85000), Total: inr(89250),
+				Services: []ZLine{{Name: "Dine-in", Count: 3, Amount: inr(70000)}, {Name: "Takeaway", Count: 1, Amount: inr(19250)}},
+				Items:    []ZLine{{Name: "Filter coffee", Count: 9, Amount: inr(36000)}, {Name: "Masala dosa", Count: 4, Amount: inr(48000)}},
+				Tips:     inr(9000), TipsBy: []ZLine{{Name: "Meera Iyer", Count: 2, Amount: inr(6000)}, {Name: "Ravi", Count: 1, Amount: inr(3000)}},
+				TipsApproved: ZCount{Count: 1, Amount: inr(5000)},
+				CashFloat:    &float, CashIn: inr(10000), CashOut: inr(12050), CashTaken: inr(70000), CashVoided: inr(2000), CashRefunded: inr(3450),
+				CashExpected: inr(260500), CashCounted: &counted, CountedBy: "Arjun Mehta", CashDifference: &diff,
+			}
+			for _, paper := range []Paper{Paper80, Paper58} {
+				data, err := z.Layout(paper)
+				if err != nil {
+					t.Fatal(err)
+				}
+				p := decode(t, data)
+				p.fits(t, paper)
+				p.has(t, append([]string{"GSTIN 29ABCDE1234F1ZW", "Bills", "Guests", "11", "Net", "850.00",
+					"BY HOW IT WAS SERVED", "Dine-in (3)", "Takeaway (1)", "BY ITEM", "Filter coffee (9)", "Masala dosa (4)", "480.00",
+					"Tips, apart from sales", "90.00", "Meera Iyer (2)", "60.00", "Ravi (1)", "30.00",
+					"Cash taken", "700.00", "Cash voided", "-20.00", "Cash refunded", "-34.50", "Counted by Arjun Mehta", "2,620.00"},
+					tc.says...)...)
+				// A long label wraps with its amount on its first line: read the words alone.
+				var words []string
+				for f := range strings.FieldsSeq(p.text()) {
+					if strings.Trim(f, "0123456789,.-") != "" || !strings.Contains(f, ".") {
+						words = append(words, f)
+					}
+				}
+				text := strings.Join(words, " ")
+				for _, w := range []string{"Tips on payments taken by Meera Iyer (2)", "Of them, approved by a manager over the ceiling (1)"} {
+					if !strings.Contains(text, w) {
+						t.Errorf("%d columns: no %q:\n%s", paper.Columns, w, p.text())
+					}
+				}
+				for _, w := range append([]string{"Cash sales, net", "Orders"}, tc.never...) {
+					if strings.Contains(text, w) {
+						t.Errorf("%d columns: says %q, which the screen does not:\n%s", paper.Columns, w, p.text())
+					}
+				}
+			}
+		})
+	}
+
+	// None counted, nothing voided or refunded, no number: no lines for them.
+	z := ZReport{Final: true, Number: 10, Venue: "Filter Coffee House", Bills: 2, CashFloat: &float, CashExpected: inr(200000)}
+	data, err := z.Layout(Paper80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := decode(t, data).text()
+	for _, w := range []string{"Guests", "GSTIN", "Reg.", "Cash voided", "Cash refunded", "BY ITEM", "BY HOW IT WAS SERVED", "Tips on payments", "Of them"} {
+		if strings.Contains(text, w) {
+			t.Errorf("a day with none prints %q:\n%s", w, text)
+		}
 	}
 }

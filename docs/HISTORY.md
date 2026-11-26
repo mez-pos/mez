@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 45b - Cash in and cash out as a screen**, done
+2026-11-26 (ADR-663), the second of Task 45's three parts. **Cash in or
+out** in the till's profile menu: in or out, the amount on the pad, what
+it is for, then a manager's approval; a cash-out over the drawer is
+refused in the server's words and confirmed with the PIN again. **The
+owner chose on 2026-11-26 to build every remaining task toward a
+1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the accountant-gated
+42, 2b, 7b and 50's MRP on the recommended options, then the unassigned
+findings, then 41.
+
 **Phase 20 Task 45a - The close's last question, and how expected was
 reached**, done 2026-11-26 (ADR-662), the first of Task 45's three
 parts. Close the day asks first, naming every place still open (a party

@@ -1,7 +1,8 @@
 // The Z-report as a slip of paper (D23): the day's figures in four blocks
 // between dashed rules, as the printout reads. It is a summary of the report
-// beside it: every figure is the stored report's, but for the average order,
-// which is its total over its bills.
+// beside it, in its words and the printed report's (ET-22): every figure is
+// the stored report's, but for the average bill, which is its total over its
+// bills.
 //
 // The design sets the slip in a monospace face. The sheet has none: figures
 // are Archivo, the numeral face, which lines them up (tokens.md).
@@ -12,7 +13,7 @@ import { averageMoney, formatMoney } from "../money";
 import { Card } from "../ui";
 import { cx } from "../ui/cx";
 import { useVenueClock } from "../use-venue";
-import { carriedText, creditLines, differenceWords, methodName, packingSold, rateText, staffName, stampText } from "./zreport-logic";
+import { carriedText, creditLines, differenceLine, methodName, packingSold, rateText, registrationText, staffName, stampText } from "./zreport-logic";
 
 interface ZPaperProps {
   z: ZReportResponse;
@@ -28,22 +29,27 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
   const r = z.report;
   const d = z.drawer;
   const average = averageMoney(r.sales.total, r.sales.bills);
-  // A report issued before guests were counted has no figure for them (ADR-184).
+  // A report issued before guests were counted has no figure for them
+  // (ADR-184); a day with none counted says none, as the print does.
   const covers: unknown = r.sales.covers;
+  const guests = typeof covers === "number" && covers > 0 ? covers : null;
   const credits = creditLines(r);
   const packing = packingSold(r);
   const carried = carriedText(z.carried);
+  const registration = registrationText(z);
+  const difference = differenceLine(d.variance);
 
   return (
     <Card padding="lg" role="region" aria-label={`Z-report ${z.number}, in brief`} className={cx("text-sm", className)}>
       <div className="border-b border-dashed border-line-strong pb-3.5 text-center">
         <p className="text-base font-semibold uppercase tracking-widest">Z-report {z.number}</p>
         {venueName && <p className="mt-1 text-fg-muted">{venueName}</p>}
+        {registration && <p className="mt-1 text-fg-muted">{registration}</p>}
         <p className="mt-1 text-fg-muted">{stampText(z.shift.trading_day, z.shift.closed_at, timezone)}</p>
       </div>
 
       <Block>
-        <Line label="Gross sales" value={formatMoney(r.sales.gross)} />
+        <Line label="Gross" value={formatMoney(r.sales.gross)} />
         {packing && <Line label={`Of which packing (${packing.count})`} value={formatMoney(packing.amount)} />}
         <Line label="Discounts" value={minus(r.sales.discounts)} />
         <Line label="Net" value={formatMoney(r.sales.net)} />
@@ -57,7 +63,7 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
             <Line label="Net sales" value={formatMoney(credits.net)} strong />
           </>
         )}
-        <Line label="Tips collected" value={formatMoney(r.tips)} />
+        <Line label="Tips, apart from sales" value={formatMoney(r.tips)} />
       </Block>
 
       <Block>
@@ -68,18 +74,18 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
       </Block>
 
       <Block>
-        <Line label="Orders" value={String(r.sales.bills)} />
-        {typeof covers === "number" && <Line label="Covers" value={String(covers)} />}
-        {average && <Line label="Avg. order" value={formatMoney(average)} />}
+        <Line label="Bills" value={String(r.sales.bills)} />
+        {guests !== null && <Line label="Guests" value={String(guests)} />}
+        {average && <Line label="Average bill" value={formatMoney(average)} />}
         <Line label="Refunds" value={`${r.refunds.count} · ${formatMoney(r.refunds.amount)}`} />
         <Line label="Voids" value={`${r.voids.count} · ${formatMoney(r.voids.amount)}`} />
         {carried && <Line label="Open orders carried" value={carried} />}
       </Block>
 
       <Block last>
-        <Line label="Expected drawer" value={formatMoney(d.expected)} />
-        <Line label="Counted" value={formatMoney(d.counted)} />
-        <Line label="Variance" value={differenceWords(d.variance).text} strong />
+        <Line label="Expected" value={formatMoney(d.expected)} />
+        <Line label={`Counted by ${staffName(z.names, d.counted_by)}`} value={formatMoney(d.counted)} />
+        <Line label={difference.label} value={difference.amount ?? ""} strong />
       </Block>
 
       <p className="border-t border-dashed border-line-strong pt-3.5 text-center text-meta uppercase text-fg-muted">

@@ -51,6 +51,16 @@ func BuyerRegistrationLabel(code string) string {
 	return ""
 }
 
+// SellerRegistrationLabel is what a venue's own tax number is called under
+// its profile code, as its bills print it: the buyer's word, or "Reg."
+// where the profile has none.
+func SellerRegistrationLabel(code string) string {
+	if l := BuyerRegistrationLabel(code); l != "" {
+		return l
+	}
+	return "Reg."
+}
+
 // CleanBuyerRegistration is a registration as it is kept: a to z made
 // capitals, the spaces people group it by taken out. Only a to z: a letter
 // of another alphabet is left as typed for the check to refuse, where

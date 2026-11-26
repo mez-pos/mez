@@ -11,6 +11,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/auth"
 	"github.com/mez-pos/mez/internal/device/printq"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	"github.com/mez-pos/mez/internal/domain/zreport"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
@@ -43,10 +44,15 @@ type zReportResponse struct {
 	Drawer   svcshift.ZDrawer `json:"drawer"`
 	// Carried is the orders still open at the close and what was still to
 	// pay on them (ADR-384); absent on a report issued before it was counted.
-	Carried     *zreport.Tally  `json:"carried,omitempty"`
-	Names       []zNameResponse `json:"names"`
-	GeneratedBy int64           `json:"generated_by"`
-	GeneratedAt time.Time       `json:"generated_at"`
+	Carried *zreport.Tally `json:"carried,omitempty"`
+	// Registration is the venue's tax number as the report was issued, and
+	// RegistrationLabel what it is called ("GSTIN"): the slip's head, as
+	// the printed report has it (ET-22). Absent where there was none.
+	Registration      string          `json:"registration,omitempty"`
+	RegistrationLabel string          `json:"registration_label,omitempty"`
+	Names             []zNameResponse `json:"names"`
+	GeneratedBy       int64           `json:"generated_by"`
+	GeneratedAt       time.Time       `json:"generated_at"`
 }
 
 // zNameResponse is a staff member the report mentions.
@@ -152,6 +158,9 @@ func (s *Server) writeZ(w http.ResponseWriter, r *http.Request, z svcshift.ZRepo
 		Number: d.Number, Corrects: d.Corrects, Reason: d.Reason, ShiftID: z.ShiftID,
 		Shift: d.Shift, Report: d.Report, Drawer: d.Drawer, Carried: d.Carried, Names: []zNameResponse{},
 		GeneratedBy: d.GeneratedBy, GeneratedAt: d.GeneratedAt.UTC(),
+	}
+	if d.Seller != nil {
+		out.Registration, out.RegistrationLabel = d.Seller.Registration, tax.SellerRegistrationLabel(d.Seller.TaxProfile)
 	}
 	for id, n := range d.Names {
 		out.Names = append(out.Names, zNameResponse{ID: id, Name: n})

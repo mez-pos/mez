@@ -3430,6 +3430,8 @@ export interface ZReportResponse {
   report: Report;
   drawer: ZDrawer;
   carried?: Tally;
+  registration?: string;
+  registration_label?: string;
   names: ZNameResponse[];
   generated_by: number;
   generated_at: string;

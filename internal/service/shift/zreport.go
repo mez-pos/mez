@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/mez-pos/mez/internal/domain/order"
+	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db/gen"
@@ -38,12 +39,23 @@ type ZDocument struct {
 	// close and only then, so a correction keeps it. A report issued
 	// before it was counted has none.
 	Carried *zreport.Tally `json:"carried,omitempty"`
+	// Seller is the venue's tax number as the report was issued, which the
+	// slip prints under its name as a bill does (ET-22, Phase 20 Task 45c).
+	// A venue with none, and a report issued before it was kept, have none.
+	Seller *ZSeller `json:"seller,omitempty"`
 	// Names are the staff the report mentions, by ID, as they were named
 	// when it was issued.
 	Names map[int64]string `json:"names"`
 
 	GeneratedBy int64     `json:"generated_by"`
 	GeneratedAt time.Time `json:"generated_at"`
+}
+
+// ZSeller is a venue's tax number, and the profile that names it ("GSTIN"
+// under GST).
+type ZSeller struct {
+	TaxProfile   string `json:"tax_profile"`
+	Registration string `json:"registration"`
 }
 
 // ZShift is the shift a report is of.
@@ -131,7 +143,25 @@ func documentFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, 
 	if err := name(ctx, q, venueID, &doc); err != nil {
 		return ZDocument{}, err
 	}
+	seller, err := sellerOf(ctx, q, venueID)
+	if err != nil {
+		return ZDocument{}, err
+	}
+	doc.Seller = seller
 	return doc, nil
+}
+
+// sellerOf is the venue's tax number now, or nil where it has none.
+func sellerOf(ctx context.Context, q *gen.Queries, venueID int64) (*ZSeller, error) {
+	row, err := q.VenueByID(ctx, venueID)
+	if err != nil {
+		return nil, fmt.Errorf("reading venue %d's tax number: %w", venueID, err)
+	}
+	reg := strings.TrimSpace(row.TaxRegistrationID)
+	if reg == "" {
+		return nil, nil
+	}
+	return &ZSeller{TaxProfile: row.TaxProfile, Registration: reg}, nil
 }
 
 // drawerOf is the shift's cash reconciliation as the report prints it.

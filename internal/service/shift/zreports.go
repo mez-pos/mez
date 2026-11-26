@@ -64,6 +64,11 @@ func (s *Service) CorrectZReport(ctx context.Context, meta Meta, shiftID int64, 
 		// What was open at the close cannot be read again later: the
 		// correction keeps what the close counted (ADR-384).
 		doc.Carried = d.Carried
+		// It keeps the tax number the day was traded under, too; one from
+		// before the number was kept takes the venue's now (ADR-664).
+		if d.Seller != nil {
+			doc.Seller = d.Seller
+		}
 		if d.Corrects != 0 && d.Reason == reason && d.GeneratedBy == meta.ActorID && reflect.DeepEqual(d.Report, doc.Report) {
 			number = d.Number
 			return nil

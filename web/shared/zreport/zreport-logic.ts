@@ -91,6 +91,21 @@ export function differenceWords(variance: Money): { text: string; tone: "success
   return { text: "Balanced", tone: "success" };
 }
 
+/**
+ * The same as a slip's line, as the printed report sets it (ET-22): "Short"
+ * or "Over" with the amount beside it, or "Balanced" with none.
+ */
+export function differenceLine(variance: Money): { label: string; amount: string | null } {
+  if (variance.minor === 0) return { label: "Balanced", amount: null };
+  return { label: variance.minor < 0 ? "Short" : "Over", amount: formatMoney({ ...variance, minor: Math.abs(variance.minor) }) };
+}
+
+/** The venue's tax number as the report was issued, "GSTIN 29ABCDE1234F1ZW", or null with none. */
+export function registrationText(z: { registration?: string; registration_label?: string }): string | null {
+  if (!z.registration) return null;
+  return z.registration_label ? `${z.registration_label} ${z.registration}` : z.registration;
+}
+
 /** "6:02 PM" on the venue's clock, whatever zone the device showing it is in (ADR-385). */
 export function clockText(iso: string, timezone: string | null): string {
   return venueTime(iso, timezone);

@@ -47,6 +47,7 @@ import { ConnectionWord } from "../../../shared/shell/ConnectionWord";
 import { activeNav, activeWaiterNav, navItems } from "./nav-logic";
 import { NavPills } from "./NavPills";
 import { ProfileMenu, type ProfileAction } from "../../../shared/shell/ProfileMenu";
+import { shiftMenu } from "./profile-logic";
 import { route } from "./routes";
 import { HeaderClock } from "./HeaderClock";
 import { useTerminal } from "./terminal-context";
@@ -86,14 +87,12 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   // Money a gateway took that is on no bill: the pill is in danger for it.
   const stray = guests.unapplied.length;
   const waiting = asking + paying + stray;
-  // Closing the shift needs shift.manage and a shift to close.
-  const canCloseShift = auth.permissions.includes("shift.manage") && Boolean(shift.shift);
-  // Cash in or out needs payment.take, an open shift and a drawer not yet counted (ADR-663); a manager allows each.
-  const canMoveCash = auth.permissions.includes("payment.take") && Boolean(shift.shift) && !shift.shift?.counted;
+  // Close the day, Cash in or out (a manager allows each, ADR-663), and who closes the day for one who cannot (ET-22).
+  const menu = shiftMenu(auth.permissions, shift.shift);
   const account: ProfileAction[] = [
     { icon: LockIcon, label: "Lock", onClick: () => void store.signOut() },
-    ...(canMoveCash ? [{ icon: BanknoteIcon, label: "Cash in or out", onClick: () => setCashOpen(true) }] : []),
-    ...(canCloseShift ? [{ icon: DoorClosedIcon, label: "Close the day", onClick: () => navigate(route.shiftClose) }] : []),
+    ...(menu.moveCash ? [{ icon: BanknoteIcon, label: "Cash in or out", onClick: () => setCashOpen(true) }] : []),
+    ...(menu.close ? [{ icon: DoorClosedIcon, label: "Close the day", onClick: () => navigate(route.shiftClose) }] : []),
     { icon: PrinterIcon, label: "Print queue", onClick: () => setPrintOpen(true) },
     { icon: ALargeSmallIcon, label: "Text size and night", onClick: () => setDisplayOpen(true) },
   ];
@@ -175,7 +174,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
           {/* The status bar's connection and clock, folded in (T04). While Online, below xl, the word gives way to its icon. */}
           {!waiter && <ConnectionWord className={cx("text-sm", folded.connection, live && "max-xl:w-4 max-xl:overflow-hidden")} />}
           {!waiter && <HeaderClock clock={venueClock(venue)} className={cx("border-l border-line pl-3 xl:pl-5", folded.clock)} />}
-          <ProfileMenu name={auth.staff.name} role={auth.staff.role} actions={account} />
+          <ProfileMenu name={auth.staff.name} role={auth.staff.role} actions={account} note={menu.note} />
         </div>
       </header>
       <main className="flex min-h-0 flex-1">{children}</main>

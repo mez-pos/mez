@@ -35,7 +35,7 @@ the report.
   right, the way back, **Print a copy**, and in the back office **Tips**.
 - A correction carries a warning band: "Corrects Z-report 11." and its
   reason.
-- **Sales:** Bills, Gross, under it "Of which packing" with the count of
+- **Sales:** Bills, Guests (where any were counted), Gross, under it "Of which packing" with the count of
   bills that had any, quiet, only where a bill did (ADR-632: it is inside
   Gross, and added to nothing), Discounts (with their count), Net, Taxable value,
   Tax, then **Total**; with credit notes, "Less credit notes" and **Net
@@ -66,16 +66,27 @@ the report.
   and a colour ("Short ₹9.50", "Over ₹282.00", "Balanced"), with the reason
   quoted under it.
 
-**The slip** (`ZPaper`, D23), "Z-report 12, in brief": the venue and the
-trading day with the close, "5 Oct 2026 · closed 11:38 PM"; a close after
+**The slip** (`ZPaper`, D23), "Z-report 12, in brief", in the report's
+words and the printed report's (ET-22, Phase 20 Task 45c): the venue, its
+tax number as the report was issued ("GSTIN 29ABCDE1234F1ZW"; none on a
+report from before it was kept), and the trading day with the close, "5 Oct 2026 · closed 11:38 PM"; a close after
 midnight says its own date, "7 Nov 2026 · closed 8 Nov, 12:15 AM" (BO-38),
 then four blocks between dashed rules, in Geist with tabular figures:
 
-- Gross sales, "Of which packing (n)" where a bill had any, Discounts, Net, each tax, **Total**, Tips collected.
+- Gross, "Of which packing (n)" where a bill had any, Discounts, Net, each tax, **Total**, Tips, apart from sales.
 - Each payment method and what it took.
-- Orders, Covers (where the report has them), Avg. order, Refunds and Voids
+- Bills, Guests (where any were counted), Average bill, Refunds and Voids
   as "2 · ₹556.00", and Open orders carried as "2 · ₹250.00 to pay".
-- Expected drawer, Counted, and **Variance** in words.
+- Expected, "Counted by Priya", and **Short** or **Over** with the amount, or **Balanced**.
+
+**The printed report** says the same in the same words: SALES with Bills,
+Guests, Gross, Discounts, Net, Taxable value, each tax and Total; BY
+CATEGORY, BY CHANNEL, BY HOW IT WAS SERVED, BY STAFF and BY ITEM, every item
+(paper does not fold); PAYMENTS with "Tips, apart from sales", "Tips on
+payments taken by Kabir" and those approved over the ceiling; the CASH
+DRAWER with Cash taken, Cash voided and Cash refunded, "Counted by Priya"
+and "Short 9.50". The venue's tax number is under its name, as a bill has
+it.
 
 **On the terminal:** after **Close the day**, Open the shift shows a card:
 "Z-report 12 issued. It is printing." with **View the report**. The report
@@ -166,7 +177,7 @@ closed shows the card; the back office has every report.
 ## Constraints
 
 - No arithmetic: every figure, total and count is the document's. The one
-  sum on screen is the slip's average order, its total over its bills.
+  sum on screen is the slip's average bill, its total over its bills.
 - Every number tabular and right-aligned; every target 48px on the till,
   the back office's 32 to 40px inside its rows.
 - No primary: nothing on a report moves money.
@@ -175,7 +186,7 @@ closed shows the card; the back office has every report.
   report that names the one it corrects. No screen issues a correction yet
   (the API does).
 - Categories are the menu's when the report is built, not when the item was
-  sold. The printout has no by-item lines; the screen does.
+  sold. The printout lists every item; the screen folds them after ten.
 
 ## Reference
 

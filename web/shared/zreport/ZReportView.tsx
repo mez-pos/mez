@@ -48,6 +48,9 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
   const approved = approvedTips(r);
   const packing = packingSold(r);
   const carried = carriedText(z.carried);
+  // Counted at seating; a report from before guests were counted has none (ADR-184).
+  const covers: unknown = r.sales.covers;
+  const guests = typeof covers === "number" && covers > 0 ? covers : null;
 
   return (
     <article
@@ -77,6 +80,7 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
 
         <Section title="Sales">
           <Pair label="Bills" value={String(r.sales.bills)} />
+          {guests !== null && <Pair label="Guests" value={String(guests)} />}
           <Row label="Gross" amount={r.sales.gross} />
           {packing && <Row label="Of which packing" count={packing.count} amount={packing.amount} tone="muted" />}
           <Row label="Discounts" count={r.discounts.count} amount={negate(r.sales.discounts)} />

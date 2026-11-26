@@ -2130,7 +2130,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   by the relay's forwarded client when the relay is the caller, so one
   guesser cannot shut a room out; a cart carries one idempotency key across
   the tabs of a phone.
-- [ ] **Task 45 - The close of day on the till (ET-18, ET-19, ET-22).** A
+- [x] **Task 45 - The close of day on the till (ET-18, ET-19, ET-22).** A
   last question before the close that names every open table, joined ones
   and paid-not-closed ones too; cash in and cash out as a screen, with the
   approval sheet (a cash-out over the drawer is 409 `over_drawer`: the
@@ -2159,11 +2159,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         it is for, then who allows it; over the drawer said in the
         server's words and confirmed with the PIN again. `cash.move` is
         approvable (its approvers' list had been a 404). Walked in a lab.
-  - [ ] **45c - The Z-report's screen and paper in the same words.**
+  - [x] **45c - The Z-report's screen and paper in the same words.**
     The same names for the same figures ("Cash taken", "Short"), the
     paper carrying by-item, tips by person, covers and the GSTIN as the
     screen does; "Check and close" arriving whole under the header; a
     cashier's menu saying who can close the day.
+        Done 2026-11-26 (ADR-664): the print and the slip on screen in
+        the report's words (Bills, Guests, Cash taken, "Counted by",
+        Short, Over or Balanced); BY HOW IT WAS SERVED, BY ITEM and the
+        tips by person on paper; the GSTIN kept on the report as issued
+        and printed under the venue's name; step two at the top with the
+        focus on its title; "A manager closes the day: ask one to sign
+        in on this till." Walked in a lab.
 - [ ] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's
   decision: 10 is ten per cent; the approval sheet says what is being
   approved and for how much. TILL-25 closes.

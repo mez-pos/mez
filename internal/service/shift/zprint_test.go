@@ -2,6 +2,7 @@ package shift
 
 import (
 	"bytes"
+	"database/sql"
 	"errors"
 	"testing"
 
@@ -66,11 +67,27 @@ func TestZReportsPrintOnCloseCorrectionAndRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.svc = svc
+	// The composition scheme: it sells with a GSTIN and no state code, and
+	// its number is a GSTIN all the same.
+	setGSTIN := func(reg string) {
+		t.Helper()
+		if err := f.db.Tx(ctx, func(tx *sql.Tx) error {
+			_, err := tx.ExecContext(ctx, "UPDATE venues SET tax_profile = 'gst_in_composition', tax_registration_id = ? WHERE id = 1", reg)
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setGSTIN("29ABCDE1234F1ZW")
 	w := newTillFor(t, f)
 	open := must(f.svc.Open(ctx, cashier, float(t, 200000)))
 	w.sale(45000, cash(45000, 5000))
 	closeExact(t, f, Meta{VenueID: 1, ActorID: 2, DeviceID: 7}, open.ID)
 
+	// The number changes after the close: the report keeps the one it was
+	// issued under, and its copy and its correction print that, the number
+	// the day was traded under (ET-22, ADR-664).
+	setGSTIN("27AAACB1234C1ZF")
 	manager := Meta{VenueID: 1, ActorID: 2}
 	must(f.svc.CorrectZReport(ctx, manager, open.ID, "a late category fix"))
 	if err := f.svc.PrintZReport(ctx, manager, 1); err != nil {
@@ -85,9 +102,10 @@ func TestZReportsPrintOnCloseCorrectionAndRequest(t *testing.T) {
 		label string
 		has   []string
 	}{
-		{"Z-report 1", []string{"Z-REPORT 1", "Priya", "2026-09-27", "BY CATEGORY", "Uncategorised", "Cash (1)", "450.00", "Tips, apart from sales", "50.00", "Float", "2,000.00", "Counted", "2,500.00"}},
-		{"Z-report 2", []string{"Z-REPORT 2", "CORRECTS Z-REPORT 1", "a late category fix"}},
-		{"Z-report 1 (copy)", []string{"Z-REPORT 1", "COPY"}},
+		{"Z-report 1", []string{"Z-REPORT 1", "GSTIN 29ABCDE1234F1ZW", "Priya", "2026-09-27", "Bills", "Guests", "BY CATEGORY", "Uncategorised", "BY ITEM",
+			"Cash (1)", "450.00", "Tips, apart from sales", "50.00", "Float", "2,000.00", "Cash taken", "500.00", "Counted by Priya", "2,500.00", "Balanced"}},
+		{"Z-report 2", []string{"Z-REPORT 2", "GSTIN 29ABCDE1234F1ZW", "CORRECTS Z-REPORT 1", "a late category fix"}},
+		{"Z-report 1 (copy)", []string{"Z-REPORT 1", "GSTIN 29ABCDE1234F1ZW", "COPY"}},
 	}
 	for i, want := range wants {
 		j := jobs[i]
@@ -98,6 +116,11 @@ func TestZReportsPrintOnCloseCorrectionAndRequest(t *testing.T) {
 			if !bytes.Contains(j.payload, []byte(s)) {
 				t.Errorf("%s does not say %q", j.label, s)
 			}
+		}
+	}
+	for _, j := range jobs {
+		if bytes.Contains(j.payload, []byte("27AAACB1234C1ZF")) {
+			t.Errorf("%s prints the number the venue took after the day", j.label)
 		}
 	}
 	if bytes.Contains(jobs[0].payload, []byte("COPY")) {
@@ -140,5 +163,36 @@ func TestACopyWithNoPrinterIsRefused(t *testing.T) {
 	}
 	if jobs := zJobs(t, f); len(jobs) != 1 || jobs[0].label != "Z-report 1" {
 		t.Errorf("jobs = %+v, want the close's alone", jobs)
+	}
+}
+
+// A report issued before the number was kept has none, and says none; a
+// correction of it takes the venue's number now, the best there is
+// (ADR-664).
+func TestACorrectionOfAReportWithNoNumberTakesTheVenues(t *testing.T) {
+	f := newFixture(t)
+	withStaff(t, f)
+	withPrinter(t, f)
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(30000, card(30000))
+	closeExact(t, f, Meta{VenueID: 1, ActorID: 2, DeviceID: 7}, open.ID)
+	if z := must(f.svc.ZReport(ctx, 1, 1)); z.Document.Seller != nil {
+		t.Fatalf("a venue with no number: the report keeps %+v", z.Document.Seller)
+	}
+	if err := f.db.Tx(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, "UPDATE venues SET tax_profile = 'gst_in_composition', tax_registration_id = '27AAACB1234C1ZF' WHERE id = 1")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	must(f.svc.CorrectZReport(ctx, Meta{VenueID: 1, ActorID: 2}, open.ID, "the number was missing"))
+	z := must(f.svc.ZReport(ctx, 1, 2))
+	if z.Document.Seller == nil || z.Document.Seller.Registration != "27AAACB1234C1ZF" || z.Document.Seller.TaxProfile != "gst_in_composition" {
+		t.Errorf("the correction keeps %+v, want the venue's number now", z.Document.Seller)
+	}
+	jobs := zJobs(t, f)
+	if len(jobs) != 2 || bytes.Contains(jobs[0].payload, []byte("GSTIN")) || !bytes.Contains(jobs[1].payload, []byte("GSTIN 27AAACB1234C1ZF")) {
+		t.Errorf("the close prints no number and the correction the venue's: %d jobs", len(jobs))
 	}
 }

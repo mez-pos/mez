@@ -11,7 +11,8 @@ import (
 // ZReport is the end-of-day summary a shift close prints. Phase 09 works out
 // the figures; this only lays them out, so every amount here is given, never
 // summed. An X-report is the same with Final false: a look mid-shift that
-// closes nothing.
+// closes nothing. Its words are the screen's report's, figure for figure
+// (ET-22, Phase 20 Task 45c).
 type ZReport struct {
 	Final    bool
 	Copy     bool // printed again on request, not with the close
@@ -20,6 +21,11 @@ type ZReport struct {
 	Number   int64     // the Z count, never reset; 0 for an X-report
 	From, To time.Time // the shift, in the venue's zone
 	By       string    // who closed it
+	// TaxProfile and Registration are the venue's tax number as the report
+	// was issued, printed under its name as a bill prints it ("GSTIN ...");
+	// no line where there is none.
+	TaxProfile   string
+	Registration string
 
 	// A correction names the report it corrects, and why (ADR-098).
 	Corrects int64
@@ -27,18 +33,26 @@ type ZReport struct {
 	// TradingDay is the day the shift is reported under, "2026-09-28".
 	TradingDay string
 
-	Orders       int64
+	Bills        int64
+	Guests       int64        // on those bills; no line where none were counted
 	Gross        money.Amount // as priced, before discounts
 	Discounts    money.Amount
+	Net          money.Amount // Gross less Discounts
 	Taxable      money.Amount
 	Taxes        []ZTax
 	Total        money.Amount  // what guests owed
 	NetOfCredits *money.Amount // Total less the credit notes; nil to leave out
 	Categories   []ZLine
 	Channels     []ZLine
+	Services     []ZLine // by how it was served: dine-in, takeaway, delivery
 	Staff        []ZLine
+	Items        []ZLine
 	Tenders      []ZTender
 	Tips         money.Amount
+	// TipsBy is Tips by who took the payment; TipsApproved the tips over the
+	// venue's ceiling a manager allowed, a line only where there were any.
+	TipsBy       []ZLine
+	TipsApproved ZCount
 	Refunds      ZCount
 	CreditNotes  ZCount
 	Voids        ZCount
@@ -59,13 +73,18 @@ type ZReport struct {
 	Unbalanced *money.Amount // payments less sales, when not zero
 	// Carried is the orders still open at the close and what was still to
 	// pay on them, which go on into the next shift; nil to leave out.
-	Carried        *ZCount
-	CashFloat      *money.Amount // the drawer's make-up; nil to leave out
-	CashIn         money.Amount
-	CashOut        money.Amount
-	CashSales      money.Amount
+	Carried   *ZCount
+	CashFloat *money.Amount // the drawer's make-up; nil to leave out
+	CashIn    money.Amount
+	CashOut   money.Amount
+	// CashTaken is the cash tenders, bill and tip; CashVoided and
+	// CashRefunded what went back out of them, a line only where not zero.
+	CashTaken      money.Amount
+	CashVoided     money.Amount
+	CashRefunded   money.Amount
 	CashExpected   money.Amount
 	CashCounted    *money.Amount // nil until the blind count is entered
+	CountedBy      string        // who counted it; "Counted" alone when not said
 	CashDifference *money.Amount // counted less expected, from phase 09
 	CashReason     string        // why the drawer was over or short
 }
@@ -112,7 +131,10 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	z.header(b, w)
 
 	section(b, "SALES", w)
-	pair(b, "Orders", fmt.Sprint(z.Orders), w)
+	pair(b, "Bills", fmt.Sprint(z.Bills), w)
+	if z.Guests > 0 {
+		pair(b, "Guests", fmt.Sprint(z.Guests), w)
+	}
 	total(b, "Gross", z.Gross, w)
 	if z.Packing.Count > 0 {
 		total(b, fmt.Sprintf("Of which packing (%d)", z.Packing.Count), z.Packing.Amount, w)
@@ -122,6 +144,7 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	} else {
 		total(b, "Discounts", negate(z.Discounts), w)
 	}
+	total(b, "Net", z.Net, w)
 	total(b, "Taxable value", z.Taxable, w)
 	for _, t := range z.Taxes {
 		total(b, t.Name, t.Amount, w)
@@ -138,13 +161,21 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	}
 	lines(b, "BY CATEGORY", z.Categories, w)
 	lines(b, "BY CHANNEL", z.Channels, w)
+	lines(b, "BY HOW IT WAS SERVED", z.Services, w)
 	lines(b, "BY STAFF", z.Staff, w)
+	lines(b, "BY ITEM", z.Items, w)
 
 	section(b, "PAYMENTS", w)
 	for _, t := range z.Tenders {
 		total(b, fmt.Sprintf("%s (%d)", methodWord(t.Method), t.Count), t.Amount, w)
 	}
 	total(b, "Tips, apart from sales", z.Tips, w)
+	for _, t := range z.TipsBy {
+		total(b, fmt.Sprintf("Tips on payments taken by %s (%d)", Printable(t.Name), t.Count), t.Amount, w)
+	}
+	if z.TipsApproved.Count > 0 {
+		counted(b, "Of them, approved by a manager over the ceiling", z.TipsApproved, w)
+	}
 	balance(b, z, w)
 
 	section(b, "EXCEPTIONS", w)
@@ -179,6 +210,12 @@ func (z ZReport) header(b *Builder, w int) {
 		b.Line("X-REPORT")
 	}
 	b.Size(1, 1).Line(Printable(z.Venue)).Bold(false)
+	if z.Registration != "" {
+		// A GSTIN fits any width; a number under "Reg." is the owner's to type.
+		for _, s := range wrap(Printable(registrationLabel(z.TaxProfile)+" "+z.Registration), w) {
+			b.Line(s)
+		}
+	}
 	if !z.Final {
 		b.Line("Not a close: nothing was reset")
 	}
@@ -210,23 +247,48 @@ func (z ZReport) drawer(b *Builder, w int) {
 		total(b, "Float", *z.CashFloat, w)
 		total(b, "Cash in", z.CashIn, w)
 		total(b, "Cash out", negate(z.CashOut), w)
-		total(b, "Cash sales, net", z.CashSales, w)
+		total(b, "Cash taken", z.CashTaken, w)
+		if z.CashVoided.Minor != 0 {
+			total(b, "Cash voided", negate(z.CashVoided), w)
+		}
+		if z.CashRefunded.Minor != 0 {
+			total(b, "Cash refunded", negate(z.CashRefunded), w)
+		}
 	}
+	b.Bold(true)
 	total(b, "Expected", z.CashExpected, w)
+	b.Bold(false)
+	counted := "Counted"
+	if z.CountedBy != "" {
+		counted = "Counted by " + Printable(z.CountedBy)
+	}
 	if z.CashCounted != nil {
-		total(b, "Counted", *z.CashCounted, w)
+		total(b, counted, *z.CashCounted, w)
 	} else {
 		pair(b, "Counted", "not yet", w)
 	}
 	if z.CashDifference != nil {
 		b.Bold(true)
-		total(b, "Difference", *z.CashDifference, w)
+		difference(b, *z.CashDifference, w)
 		b.Bold(false)
 	}
 	if z.CashReason != "" {
 		for _, s := range wrap("Why: "+Printable(z.CashReason), w) {
 			b.Line(s)
 		}
+	}
+}
+
+// difference is the count against expected as the screen says it: "Short"
+// or "Over" with the amount, or "Balanced" (ET-22).
+func difference(b *Builder, d money.Amount, w int) {
+	switch {
+	case d.Minor < 0:
+		total(b, "Short", negate(d), w)
+	case d.Minor > 0:
+		total(b, "Over", d, w)
+	default:
+		b.Line("Balanced")
 	}
 }
 

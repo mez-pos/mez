@@ -5,10 +5,12 @@ import {
   carriedText,
   channelName,
   creditLines,
+  differenceLine,
   differenceWords,
   methodName,
   packingSold,
   rateText,
+  registrationText,
   reportProblem,
   staffName,
   serviceName,
@@ -68,6 +70,26 @@ describe("differenceWords", () => {
     expect(short.tone).toBe("danger");
     expect(short.text).toMatch(/^Short .*9\.50$/);
     expect(differenceWords(inr(500)).text).toMatch(/^Over .*5\.00$/);
+  });
+});
+
+describe("differenceLine", () => {
+  it("is the printed slip's line: the word, and the amount beside it", () => {
+    expect(differenceLine(inr(0))).toEqual({ label: "Balanced", amount: null });
+    const short = differenceLine(inr(-4000));
+    expect(short.label).toBe("Short");
+    expect(short.amount).toMatch(/^₹?40\.00$/);
+    expect(differenceLine(inr(500)).label).toBe("Over");
+    expect(differenceLine(inr(500)).amount).not.toMatch(/-/);
+  });
+});
+
+describe("registrationText", () => {
+  it("is the venue's number under its word, the number alone without one, null with none", () => {
+    expect(registrationText({ registration: "29ABCDE1234F1ZW", registration_label: "GSTIN" })).toBe("GSTIN 29ABCDE1234F1ZW");
+    expect(registrationText({ registration: "29ABCDE1234F1ZW" })).toBe("29ABCDE1234F1ZW");
+    expect(registrationText({})).toBeNull();
+    expect(registrationText({ registration: "", registration_label: "GSTIN" })).toBeNull();
   });
 });
 

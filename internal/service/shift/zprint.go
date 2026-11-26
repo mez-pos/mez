@@ -27,6 +27,9 @@ var channelWords = map[string]string{
 	"counter": "Counter", "qr_table": "QR at the table", "web": "Web", "kiosk": "Kiosk", "aggregator": "Delivery apps",
 }
 
+// serviceWords are how an order was served, as the screen's report says it.
+var serviceWords = map[string]string{"dine_in": "Dine-in", "takeaway": "Takeaway", "delivery": "Delivery"}
+
 // layoutZ is a stored report as the printer lays it out. Every figure is
 // the document's; nothing is added up here.
 func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy bool) escpos.ZReport {
@@ -37,22 +40,27 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 		Final: true, Copy: copy, Venue: venueName, Device: device, Number: doc.Number,
 		Corrects: doc.Corrects, Reason: doc.Reason, TradingDay: doc.Shift.TradingDay,
 		From: doc.Shift.OpenedAt.In(loc), To: doc.Shift.ClosedAt.In(loc), By: staffName(doc.Names, doc.Shift.ClosedBy),
-		Orders: r.Sales.Bills, Gross: r.Sales.Gross, Discounts: r.Sales.Discounts, Taxable: r.Sales.Taxable,
-		Total: r.Sales.Total, Tips: r.Tips,
-		Discounted:  escpos.ZCount(r.Discounts),
-		Packing:     escpos.ZCount(r.Packing),
-		Refunds:     escpos.ZCount(r.Refunds),
-		CreditNotes: escpos.ZCount(r.CreditNotes),
-		Voids:       escpos.ZCount(r.Voids),
-		Comps:       escpos.ZCount(r.Comps),
-		Removed:     removed(r.Removed, r.Currency),
-		Reprints:    r.Reprints,
-		Invoices:    r.Invoices.Count, FirstInvoice: r.Invoices.First, LastInvoice: r.Invoices.Last,
+		Bills: r.Sales.Bills, Guests: r.Sales.Covers, Gross: r.Sales.Gross, Discounts: r.Sales.Discounts,
+		Net: r.Sales.Net, Taxable: r.Sales.Taxable, Total: r.Sales.Total, Tips: r.Tips,
+		TipsApproved: escpos.ZCount(r.TipsApproved),
+		Discounted:   escpos.ZCount(r.Discounts),
+		Packing:      escpos.ZCount(r.Packing),
+		Refunds:      escpos.ZCount(r.Refunds),
+		CreditNotes:  escpos.ZCount(r.CreditNotes),
+		Voids:        escpos.ZCount(r.Voids),
+		Comps:        escpos.ZCount(r.Comps),
+		Removed:      removed(r.Removed, r.Currency),
+		Reprints:     r.Reprints,
+		Invoices:     r.Invoices.Count, FirstInvoice: r.Invoices.First, LastInvoice: r.Invoices.Last,
 		CashFloat: &float, CashIn: d.CashIn, CashOut: d.CashOut, CashExpected: d.Expected,
-		CashCounted: &counted, CashDifference: &diff, CashReason: d.Reason,
+		CashTaken: d.Sales.Taken, CashVoided: d.Sales.Voided, CashRefunded: d.Sales.Refunded,
+		CashCounted: &counted, CountedBy: staffName(doc.Names, d.CountedBy), CashDifference: &diff, CashReason: d.Reason,
 	}
-	if cash, err := d.Sales.Net(); err == nil {
-		z.CashSales = cash
+	if doc.Seller != nil {
+		z.TaxProfile, z.Registration = doc.Seller.TaxProfile, doc.Seller.Registration
+	}
+	for _, t := range r.TipsBy {
+		z.TipsBy = append(z.TipsBy, escpos.ZLine{Name: staffName(doc.Names, t.StaffID), Count: t.Count, Amount: t.Amount})
 	}
 	if r.CreditNotes.Count > 0 {
 		z.NetOfCredits = &net
@@ -81,7 +89,14 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 		}
 		return g.Name
 	})
+	z.Services = zLines(r.ByService, func(g zreport.Group) string {
+		if w, ok := serviceWords[g.Key]; ok {
+			return w
+		}
+		return g.Name
+	})
 	z.Staff = zLines(r.ByStaff, nil)
+	z.Items = zLines(r.ByItem, nil)
 	return z
 }
 

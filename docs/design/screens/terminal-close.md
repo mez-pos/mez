@@ -29,7 +29,9 @@ words as well. Then the step's title at the title's size, **Count the
 drawer** or **Check and close**, and a line: "What the drawer should hold
 stays hidden until the count is in, so the count is honest." on the first,
 "Check the drawer against what was expected, then close. The Z-report
-follows." on the second.
+follows." on the second. The second step comes in at the top of the screen,
+its title whole under the bar and the focus on it, however far down the
+count was scrolled to Submit count (ET-22, Phase 20 Task 45c).
 
 **Step 1, count the drawer:**
 
