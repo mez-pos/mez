@@ -17,6 +17,9 @@ import {
   pickupState,
   printableCount,
   sheetSummary,
+  localWords,
+  pickupPrints,
+  wifiFirst,
 } from "./codes-logic";
 
 const table = (id: number, code: string): TableCodeResponse => ({
@@ -165,5 +168,25 @@ describe("the venue's pickup code", () => {
     expect(sheetSummary(1, true)).toBe("1 card on 1 page of A4: the one for the door.");
     expect(sheetSummary(CARDS_PER_PAGE + 1, true)).toBe(`${CARDS_PER_PAGE + 1} cards on 2 pages of A4, one of them for the door.`);
     expect(sheetSummary(0, false)).toBe("No table has a code to print.");
+  });
+});
+
+describe("codes on the venue's own Wi-Fi (Phase 20 Task 50a, ADR-682)", () => {
+  it("says they work only on the Wi-Fi, where, and to print them again if the address changes", () => {
+    const words = localWords("http://192.168.1.10:7777/order/t/");
+    expect(words).toContain("on this venue's Wi-Fi only");
+    expect(words).toContain("at 192.168.1.10:7777");
+    expect(words).toContain("print them again");
+  });
+  it("asks a guest to join the Wi-Fi first, on each card", () => {
+    expect(wifiFirst).toBe("First join our Wi-Fi.");
+  });
+});
+
+describe("the pickup code on the venue's own Wi-Fi (ADR-682)", () => {
+  it("is shown and printed only at a public address: ordering to collect is paid online", () => {
+    expect(pickupPrints({ address: "https://cafe.example/order/t/", local: false })).toBe(true);
+    expect(pickupPrints({ address: "http://192.168.1.10:7777/order/t/", local: true })).toBe(false);
+    expect(pickupPrints({ address: "", local: false })).toBe(false);
   });
 });

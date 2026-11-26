@@ -2370,13 +2370,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   an MRP: the accountant's word first.
   Split in two (2026-11-27): the two halves share nothing, and the second
   waits on the accountant's word.
-  - [ ] **50a - Table codes on the venue's own Wi-Fi.** With no public
+  - [x] **50a - Table codes on the venue's own Wi-Fi.** With no public
     address, a table's code leads to this computer's address on the
     venue's network (the number, which every phone opens; `mez.local`
     is not opened by an Android phone's browser), the card says the codes
     work only on the venue's Wi-Fi and to print them again if the
     computer's address changes, and the sheet says so on each card. The
     pickup code stays mez Cloud's: ordering to collect is paid online.
+      Done 2026-11-27 (ADR-682): `localBase`, the first real adapter's
+      address, when there is no public one; `local` on the list and the
+      sheet; the card's Wi-Fi words and "First join our Wi-Fi." on each
+      card. Walked in a lab with the local answer laid in; a real phone on
+      real Wi-Fi not walked.
   - [ ] **50b - A price that includes tax, by item (MRP).** The
     accountant's word first, then the recommended option.
 

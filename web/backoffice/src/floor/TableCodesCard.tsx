@@ -21,6 +21,8 @@ import {
   codesSummary,
   confirmWords,
   missingCount,
+  localWords,
+  pickupPrints,
   noAddressWords,
   pickupConfirmWords,
   pickupOffWords,
@@ -74,7 +76,7 @@ export function TableCodesCard() {
     else setAsking({ action, table: null });
   };
   // The door's card is on the sheet only where orders to collect are taken.
-  const doorPrints = data !== undefined && pickupState(data.pickup) === "on";
+  const doorPrints = data !== undefined && pickupPrints(data) && pickupState(data.pickup) === "on";
 
   return (
     <Card padding="lg" className="flex min-w-0 flex-col gap-4">
@@ -114,6 +116,12 @@ export function TableCodesCard() {
       {data && !canPrint(data) && (
         <p role="status" className="rounded border border-chip-warning-border bg-chip-warning-bg p-3 text-base text-chip-warning-fg">
           {noAddressWords}
+        </p>
+      )}
+      {/* No public address, but this computer is on the venue's network: codes that work inside its walls (ADR-682). */}
+      {data && canPrint(data) && data.local && (
+        <p role="status" className="rounded border border-line bg-sunken p-3 text-base text-fg-2">
+          {localWords(data.address)}
         </p>
       )}
 
@@ -168,7 +176,7 @@ export function TableCodesCard() {
         </ScrollBox>
       )}
 
-      {data && <PickupCode pickup={data.pickup} printable={canPrint(data)} busy={busy} onAct={actPickup} />}
+      {data && <PickupCode pickup={data.pickup} printable={pickupPrints(data)} busy={busy} onAct={actPickup} />}
 
       {asking && asking.action !== "show" && (
         <ConfirmCode

@@ -26,12 +26,35 @@ export function canPrint(list: Pick<TableCodesResponse, "address">): boolean {
 }
 
 /**
+ * Whether the pickup code can be shown or printed: only at a public address.
+ * Ordering to collect is paid online, so a code on the venue's own Wi-Fi
+ * (ADR-682) has no pickup code to put on the door.
+ */
+export function pickupPrints(list: Pick<TableCodesResponse, "address" | "local">): boolean {
+  return canPrint(list) && !list.local;
+}
+
+/**
  * What the card says when the venue has no public address: mez Cloud gives
  * one the moment it is paired (ADR-320), so that is said first; a relay of
  * the venue's own is set up by whoever installed mez (BO-8).
  */
 export const noAddressWords =
   "Guests have no address to reach this venue at yet, so there is nothing to print on a table. Connect it to mez Cloud, on the Devices screen, and the address comes with it. A venue on a relay of its own has it set up by whoever installed mez.";
+
+/**
+ * What the card says of codes that lead to this computer on the venue's own
+ * network, there being no public address (Phase 20 Task 50a, ADR-682): they
+ * work only on the Wi-Fi, with no internet, and stop if the computer's
+ * address changes. Without the address itself there is nothing to say.
+ */
+export function localWords(address: string): string {
+  const host = hostOf(address);
+  return `These codes work on this venue's Wi-Fi only: they open this computer, at ${host}, where a guest's phone on the Wi-Fi orders with no internet needed. If this computer's address changes, print them again; a fixed address for it on the router keeps it. With mez Cloud, guests can order from anywhere.`;
+}
+
+/** The line a printed card adds under its ask when its code works only on the venue's Wi-Fi. */
+export const wifiFirst = "First join our Wi-Fi.";
 
 /**
  * A code as it is read out or checked against a sticker: in three groups of

@@ -22310,3 +22310,26 @@ Rejected:
 
 Cost:
 - The states' names are written from the GST state code list; an import that spells one another way would refuse it, and the accountant's word comes first.
+
+## ADR-682 - Table codes on the venue's own Wi-Fi, without mez Cloud
+
+**Status:** accepted, 2026-11-27. Phase 20 Task 50a, the first of Task 50's two parts. Builds on ADR-243 to ADR-245 (table codes and their sheet), ADR-269 and ADR-271 (this computer's addresses on the venue's network) and ADR-320 (mez Cloud's public address).
+
+Context: the audit found a venue without mez Cloud, or another public address, could not print table codes at all ("Guests have no address to reach this venue at yet, so there is nothing to print"), though a phone on the cafe's own Wi-Fi can order at the PC's address: QR ordering inside the venue's walls, offline, is the product's own promise (the audit's gaps, "Day one").
+
+Decided:
+  1. **With no public address, a table's code leads to this computer on the venue's network**: its first real adapter's address (a virtual one's, a VPN's or a virtual machine's, is not where a guest's phone is), the guest app's mount, `t/` and the code: `http://192.168.1.10:7777/order/t/...`. The number, not `mez.local`: an Android phone's browser does not open a `.local` name. A server listening on this computer alone, or not told its addresses, has none, and the card says there is nothing to print, as before.
+  2. **Said as local**: the codes' list and the sheet say `local`. The card says, on the well, "These codes work on this venue's Wi-Fi only: they open this computer, at 192.168.1.10:7777, where a guest's phone on the Wi-Fi orders with no internet needed. If this computer's address changes, print them again; a fixed address for it on the router keeps it. With mez Cloud, guests can order from anywhere."; each printed card adds "First join our Wi-Fi." under its ask.
+  3. **The pickup code stays the public address's**: ordering to collect is paid online (ADR-250), so it has no local address: the sheet draws it only where its public address is, and the card offers neither its QR nor a door card on local codes (`pickupPrints`). A refusal says so: "Ordering to collect is paid online, so its code needs the venue's public address: connect it to mez Cloud, on the Devices screen."
+  4. **A public address wins**: a venue on mez Cloud prints its public codes as before.
+
+Seen: tests: `TestCodesOnTheVenuesOwnWiFi` (no public address, a virtual adapter and a Wi-Fi one: the codes at `http://192.168.1.10:7777/order/t/`, local; table 4's URL, its QR and the sheet the same, the sheet local and with no pickup code; the pickup code's QR still 409; listening on 127.0.0.1 alone, no address and not local); `TestATablesCodeIsDrawnAsItsPublicAddress` still: with no public address and no addresses known, nothing to print; `localWords`, `wifiFirst`. Walked in a lab on 2026-11-27 (`D:\tmp\lab-45c`) as Priya at 1366: the lab's server listens on this computer alone, so its Floor plan said, as before, "Guests have no address to reach this venue at yet, so there is nothing to print on a table. ..."; with the local answer the Go test proves laid in by `page.route`, the card read "These codes work on this venue's Wi-Fi only: they open this computer, at 192.168.1.10:7777, where a guest's phone on the Wi-Fi orders with no internet needed. ...", Print the codes was offered, and the sheet's card read "Saffron Lane Cafe | Scan to see the menu and order | First join our Wi-Fi. | Table T1 | 192.168.1.10:7777". Not walked: a phone on a real Wi-Fi ordering at the computer's address (a lab listens on loopback alone, and opening it to the network would ask Windows' firewall). The second reader found the guest path sound on a local address (relative API paths, no origin or secure-cookie check, rate limits by each phone's address, nothing new exposed) and one real fault: a pickup code on local codes offered Show the QR code, which the server refuses, and could put Print on the card with no table to print; and the refusals' words still said to set public_url. Mended: `pickupPrints` (tested) for the pickup row and the door card; the refusals in an owner's words; the cost of an offline computer with two adapters and of a guest Wi-Fi that keeps phones apart written down. Walked again with the local answer laid in: no Show the QR code (this lab venue has no pickup code, so the test carries it). `make check`, `make build-web`.
+
+Rejected:
+- **`mez.local`, which stays the same when the address changes:** Android's browser does not resolve it, and most guests' phones are Android.
+- **Remembering the address the codes were printed for, and warning when it moves:** worth doing once a venue has run on it; the card's words and a router's fixed address answer it now.
+
+Cost:
+- A computer whose address changes (a router that hands out another) breaks the printed codes until they are printed again; the address is read afresh each time the codes are drawn.
+- Offline, with a cable and Wi-Fi both, the first real adapter is the lowest address, not the one with the internet route, which may not be the network guests join.
+- A guest Wi-Fi that keeps phones apart from each other (client isolation) keeps them from this computer too: the codes need the network this computer is on.

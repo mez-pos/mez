@@ -82,7 +82,22 @@ Inside the frame (`backoffice-shell.md`).
     "Scan to see the menu and order"; the QR, 44mm; "Table T4", large; and
     the venue's host, small, so a guest can see whose code it is. A table
     with no code has no card. Nothing else of the back office prints.
-  - With no public address, in the warning tone: "Guests have no address
+  - With no public address, the codes lead to this computer on the
+    venue's own network, its first real adapter's address (the number,
+    which every phone opens; an Android phone's browser does not open
+    `mez.local`), and the card says, on the well: "These codes work on
+    this venue's Wi-Fi only: they open this computer, at
+    192.168.1.10:7777, where a guest's phone on the Wi-Fi orders with no
+    internet needed. If this computer's address changes, print them
+    again; a fixed address for it on the router keeps it. With mez Cloud,
+    guests can order from anywhere." Each printed card adds "First join
+    our Wi-Fi." under its ask. The pickup code, ordering to collect, is
+    paid online and stays mez Cloud's: on local codes the card offers
+    neither its QR nor a door card (Phase 20 Task 50a, ADR-682). A guest
+    Wi-Fi that keeps phones apart (client isolation) keeps them from this
+    computer too.
+  - With neither (this computer takes no other device, or does not know
+    its address), in the warning tone: "Guests have no address
     to reach this venue at yet, so there is nothing to print on a table.
     Connect it to mez Cloud, on the Devices screen, and the address comes
     with it. A venue on a relay of its own has it set up by whoever

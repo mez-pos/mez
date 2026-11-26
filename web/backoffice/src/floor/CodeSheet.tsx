@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TableCodeSheetResponse } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
-import { codesProblem, hostOf, sheetSummary } from "./codes-logic";
+import { codesProblem, hostOf, sheetSummary, wifiFirst } from "./codes-logic";
 
 interface CodeSheetProps {
   venueName: string;
@@ -94,6 +94,8 @@ export function CodeSheet({ venueName, read, onClose }: CodeSheetProps) {
               <section key={t.table_id} className="code-sheet-card">
                 <p className="code-sheet-venue">{venueName}</p>
                 <p className="code-sheet-ask">Scan to see the menu and order</p>
+                {/* A code on the venue's own network opens only there (ADR-682). */}
+                {sheet.local && <p className="code-sheet-ask">{wifiFirst}</p>}
                 <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(t.svg)}`} alt="" className="code-sheet-qr" />
                 <p className="code-sheet-table">Table {t.table_name}</p>
                 <p className="code-sheet-url">{hostOf(t.url)}</p>

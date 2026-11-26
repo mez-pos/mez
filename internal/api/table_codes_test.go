@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/mez-pos/mez/internal/device/discover"
 )
 
 // codesWorld is orderingWorld with the table codes mounted for the back
@@ -138,6 +140,57 @@ func TestATablesCodeIsDrawnAsItsPublicAddress(t *testing.T) {
 		rec := send(o.handler, http.MethodGet, "/api/v1/tables/4/code/qr", "", owner)
 		if rec.Code != http.StatusConflict || errorOf(t, rec).Code != CodeNoPublicURL {
 			t.Errorf("the QR: %d %s", rec.Code, rec.Body)
+		}
+	})
+}
+
+// TestCodesOnTheVenuesOwnWiFi: with no public address a table's code leads to
+// this computer's own address on the venue's network, its first real
+// adapter's and never a virtual one's, and the answer says the codes are
+// local (Phase 20 Task 50a, ADR-682). Listening on this computer alone,
+// there is none, and nothing to print. The pickup code stays the public
+// address's: ordering to collect is paid online.
+func TestCodesOnTheVenuesOwnWiFi(t *testing.T) {
+	world := func(t *testing.T, listen string) (*orderingWorld, map[string]string) {
+		o := newOrderingWorld(t)
+		app := fstest.MapFS{"index.html": {Data: []byte("<title>the guest app</title>")}}
+		found := []discover.Address{
+			{URL: "http://172.20.0.1:7777/", Adapter: "vEthernet (WSL)", Virtual: true},
+			{URL: "http://192.168.1.10:7777/", Adapter: "Wi-Fi"},
+		}
+		o.rebuild(t, WithMenus(o.db), WithGuests(o.codes, "/order/"), WithGuestOrders(o.orders), WithTableCodes(o.codes, ""),
+			WithStatic(map[string]fs.FS{"/order/": app}),
+			WithAddresses(func() ([]discover.Address, error) { return found, nil }),
+			WithListenAddr(func() string { return listen }))
+		return o, o.asStaff(o.signInAs(t, "stf_PRIYA001", "2468").Token)
+	}
+	o, owner := world(t, ":7777")
+	list := decodeCodes(t, send(o.handler, http.MethodGet, "/api/v1/table-codes", "", owner))
+	if list.Address != "http://192.168.1.10:7777/order/t/" || !list.Local {
+		t.Fatalf("codes = %+v, want this computer's Wi-Fi address, local", list)
+	}
+	if four := codeOf(t, list, 4); four.URL != "http://192.168.1.10:7777/order/t/"+o.code {
+		t.Errorf("table 4 = %+v", four)
+	}
+	rec := send(o.handler, http.MethodGet, "/api/v1/tables/4/code/qr", "", owner)
+	var qr tableCodeQRResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &qr) != nil || qr.URL != "http://192.168.1.10:7777/order/t/"+o.code || qr.SVG == "" {
+		t.Errorf("the QR: %d %s", rec.Code, rec.Body)
+	}
+	rec = send(o.handler, http.MethodGet, "/api/v1/table-codes/sheet", "", owner)
+	var sheet tableCodeSheetResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &sheet) != nil || len(sheet.Tables) == 0 || !sheet.Local || sheet.Pickup != nil {
+		t.Errorf("the sheet: %d %s, want the tables, local, and no pickup code", rec.Code, rec.Body)
+	}
+	if rec := send(o.handler, http.MethodGet, "/api/v1/pickup-code/qr", "", owner); rec.Code != http.StatusConflict {
+		t.Errorf("the pickup code with no public address: %d %s", rec.Code, rec.Body)
+	}
+
+	t.Run("listening on this computer alone, nothing to print", func(t *testing.T) {
+		o, owner := world(t, "127.0.0.1:7777")
+		list := decodeCodes(t, send(o.handler, http.MethodGet, "/api/v1/table-codes", "", owner))
+		if list.Address != "" || list.Local {
+			t.Errorf("codes = %+v", list)
 		}
 	})
 }

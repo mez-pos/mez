@@ -1498,6 +1498,7 @@ export interface ResolveChargeRequest {
 
 export interface TableCodesResponse {
   address: string;
+  local: boolean;
   tables: TableCodeResponse[];
   pickup: PickupCodeResponse;
 }
@@ -1523,6 +1524,7 @@ export interface TableCodeQRResponse {
 }
 
 export interface TableCodeSheetResponse {
+  local: boolean;
   tables: TableCodeQRResponse[];
   pickup?: PickupCodeQRResponse;
 }

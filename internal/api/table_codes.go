@@ -73,8 +73,12 @@ type tableCodeResponse struct {
 // reach the venue, with the code to come after it, or empty when the venue
 // has not said: then no table has a URL, and nothing can be printed.
 type tableCodesResponse struct {
-	Address string              `json:"address"`
-	Tables  []tableCodeResponse `json:"tables"`
+	Address string `json:"address"`
+	// Local is a code that leads to this computer on the venue's own
+	// network, there being no public address (Phase 20 Task 50a, ADR-682):
+	// it works only on the venue's Wi-Fi, and the card and the sheet say so.
+	Local  bool                `json:"local"`
+	Tables []tableCodeResponse `json:"tables"`
 	// Pickup is the venue's code for ordering to collect (ADR-247). Its
 	// code and url are empty when the venue has none.
 	Pickup pickupCodeResponse `json:"pickup"`
@@ -122,13 +126,43 @@ func (s *Server) mountTableCodes(mux *http.ServeMux) {
 	handle("GET /api/v1/pickup-code/qr", s.pickupCodeQR)
 }
 
-// tableAddress is where a table's code leads at the venue's public address,
-// before the code, or empty when the venue has set none.
+// tableAddress is where a table's code leads, before the code: at the
+// venue's public address; with none, at this computer's own address on the
+// venue's network (Phase 20 Task 50a, ADR-682), which tablesLocal says; or
+// empty where neither is known.
 func (s *Server) tableAddress() string {
-	if s.public() == "" {
+	if s.public() != "" {
+		return s.public() + s.guestMount + "t/"
+	}
+	if base := s.localBase(); base != "" && s.guestMount != "" {
+		return base + s.guestMount + "t/"
+	}
+	return ""
+}
+
+// tablesLocal is whether a table's code leads to this computer on the
+// venue's own network rather than a public address.
+func (s *Server) tablesLocal() bool { return s.public() == "" && s.tableAddress() != "" }
+
+// localBase is this computer's address on the venue's network, its first
+// real adapter's (a virtual one's, a VPN's or a virtual machine's, is not
+// where a guest's phone is), with no trailing slash; empty when it listens
+// on this computer alone or was not told its addresses. The number, not
+// mez.local: an Android phone's browser does not open a .local name.
+func (s *Server) localBase() string {
+	if s.addresses == nil || s.thisComputerOnly() {
 		return ""
 	}
-	return s.public() + s.guestMount + "t/"
+	found, err := s.addresses()
+	if err != nil {
+		return ""
+	}
+	for _, a := range found {
+		if !a.Virtual && a.URL != "" {
+			return strings.TrimSuffix(a.URL, "/")
+		}
+	}
+	return ""
 }
 
 // pickupAddress is where the venue's pickup code leads at its public
@@ -150,7 +184,7 @@ func (s *Server) writeTableCodes(w http.ResponseWriter, r *http.Request, list []
 		return
 	}
 	address := s.tableAddress()
-	out := tableCodesResponse{Address: address, Tables: make([]tableCodeResponse, len(list)), Pickup: pickupCodeResponse{Code: pickup, Ordering: s.pickupOn()}}
+	out := tableCodesResponse{Address: address, Local: s.tablesLocal(), Tables: make([]tableCodeResponse, len(list)), Pickup: pickupCodeResponse{Code: pickup, Ordering: s.pickupOn()}}
 	if pickup != "" && s.pickupAddress() != "" {
 		out.Pickup.URL = s.pickupAddress() + pickup
 	}
@@ -251,14 +285,15 @@ func (s *Server) revokePickupCode(w http.ResponseWriter, r *http.Request) {
 }
 
 // pickupCodeQR draws the pickup code's address as a QR code, the venue's
-// public address and no other, as a table's is drawn.
+// public address and no other: ordering to collect is paid online, so it has
+// no address on the venue's own Wi-Fi, as a table's code may (ADR-682).
 func (s *Server) pickupCodeQR(w http.ResponseWriter, r *http.Request) {
 	dev, _ := DeviceFrom(r.Context())
 	w.Header().Set("Cache-Control", "no-store")
 	address := s.pickupAddress()
 	if address == "" {
 		writeError(w, s.log, http.StatusConflict, CodeNoPublicURL,
-			"The venue has not said where guests reach it. Set public_url in the venue's configuration, then print the code.")
+			"Ordering to collect is paid online, so its code needs the venue's public address: connect it to mez Cloud, on the Devices screen.")
 		return
 	}
 	code, err := s.tableCodes.Pickup(r.Context(), dev.VenueID)
@@ -279,9 +314,9 @@ func (s *Server) pickupCodeQR(w http.ResponseWriter, r *http.Request) {
 }
 
 // tableCodeQR draws a table's address as a QR code: what is printed and
-// stuck to the table. It is the venue's public address and no other, since a
-// sticker saying an address only this network can reach is a sticker that
-// works for nobody on mobile data.
+// stuck to the table. It is the venue's public address, or with none this
+// computer's on the venue's network (ADR-682), a code that works only on its
+// Wi-Fi, as the card says; never the address a request claims.
 func (s *Server) tableCodeQR(w http.ResponseWriter, r *http.Request) {
 	id, ok := s.tableIDFrom(w, r)
 	if !ok {
@@ -292,7 +327,7 @@ func (s *Server) tableCodeQR(w http.ResponseWriter, r *http.Request) {
 	address := s.tableAddress()
 	if address == "" {
 		writeError(w, s.log, http.StatusConflict, CodeNoPublicURL,
-			"The venue has not said where guests reach it. Set public_url in the venue's configuration, then print the codes.")
+			"Guests have no address to reach this venue at: it is not on mez Cloud, and this computer takes no other device on its network.")
 		return
 	}
 	list, err := s.tableCodes.List(r.Context(), dev.VenueID)
@@ -333,6 +368,8 @@ type pickupCodeQRResponse struct {
 // It is absent when the venue has no pickup code, and where orders to
 // collect are not taken: a poster that leads to a refusal is not printed.
 type tableCodeSheetResponse struct {
+	// Local is as the list's: these codes work only on the venue's Wi-Fi.
+	Local  bool                  `json:"local"`
 	Tables []tableCodeQRResponse `json:"tables"`
 	Pickup *pickupCodeQRResponse `json:"pickup,omitempty"`
 }
@@ -346,7 +383,7 @@ func (s *Server) tableCodeSheet(w http.ResponseWriter, r *http.Request) {
 	address := s.tableAddress()
 	if address == "" {
 		writeError(w, s.log, http.StatusConflict, CodeNoPublicURL,
-			"The venue has not said where guests reach it. Set public_url in the venue's configuration, then print the codes.")
+			"Guests have no address to reach this venue at: it is not on mez Cloud, and this computer takes no other device on its network.")
 		return
 	}
 	list, err := s.tableCodes.List(r.Context(), dev.VenueID)
@@ -354,7 +391,7 @@ func (s *Server) tableCodeSheet(w http.ResponseWriter, r *http.Request) {
 		s.writeTableCodeError(w, r, err)
 		return
 	}
-	out := tableCodeSheetResponse{Tables: []tableCodeQRResponse{}}
+	out := tableCodeSheetResponse{Local: s.tablesLocal(), Tables: []tableCodeQRResponse{}}
 	for _, c := range list {
 		if c.Code == "" {
 			continue
@@ -366,7 +403,8 @@ func (s *Server) tableCodeSheet(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Tables = append(out.Tables, tableCodeQRResponse{TableID: c.TableID, TableName: c.TableName, URL: address + c.Code, SVG: drawn.SVG(qrQuiet)})
 	}
-	if s.pickupOn() {
+	// The pickup code is a public address's alone: ordering to collect is paid online.
+	if s.pickupOn() && s.pickupAddress() != "" {
 		pickup, err := s.tableCodes.Pickup(r.Context(), dev.VenueID)
 		if err != nil {
 			s.writeTableCodeError(w, r, err)
