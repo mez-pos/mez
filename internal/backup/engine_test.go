@@ -301,16 +301,16 @@ func TestStatus(t *testing.T) {
 		}
 		clock.at = time.Now()
 		got := engine.Status()
-		if got.State != backup.StateOK || got.LastSyncedAt.IsZero() || got.Error != "" {
-			t.Errorf("Status = %+v, want ok with a time and no error", got)
+		if got.State != backup.StateOK || got.LastSyncedAt.IsZero() || got.Error != "" || got.Cause != backup.CauseNone {
+			t.Errorf("Status = %+v, want ok with a time, no error and no cause", got)
 		}
 		if got.LastSyncedAt.Location() != time.UTC {
 			t.Errorf("LastSyncedAt is in %s, want UTC", got.LastSyncedAt.Location())
 		}
 
 		clock.at = time.Now().Add(10 * time.Minute)
-		if got := engine.Status(); got.State != backup.StateFailing || got.LastSyncedAt.IsZero() {
-			t.Errorf("Status ten minutes on = %+v, want failing and still saying when it last worked", got)
+		if got := engine.Status(); got.State != backup.StateFailing || got.LastSyncedAt.IsZero() || got.Cause != backup.CauseQuiet {
+			t.Errorf("Status ten minutes on = %+v, want failing, still saying when it last worked, and why: nothing came and nothing was said", got)
 		}
 	})
 
@@ -329,6 +329,10 @@ func TestStatus(t *testing.T) {
 		got := engine.Status()
 		if got.State != backup.StateFailing || got.Error == "" {
 			t.Errorf("Status = %+v, want failing with a reason", got)
+		}
+		// Why, in a word a screen can act on (ADR-660): the folder is not there.
+		if got.Cause != backup.CauseGone {
+			t.Errorf("Status = %+v, want the cause %q", got, backup.CauseGone)
 		}
 		sell(t, database, 6, 5) // the till still works
 	})
@@ -361,8 +365,8 @@ func TestStatus(t *testing.T) {
 			t.Fatal(err)
 		}
 		waitForState(t, engine, backup.StateFailing)
-		if got := engine.Status(); got.Error == "" || got.LastSyncedAt.IsZero() {
-			t.Errorf("Status = %+v, want a reason and when it last worked", got)
+		if got := engine.Status(); got.Error == "" || got.LastSyncedAt.IsZero() || got.Cause != backup.CauseGone {
+			t.Errorf("Status = %+v, want a reason, when it last worked, and the cause %q", got, backup.CauseGone)
 		}
 		// And asking does not get a yes: there is nothing new to send, so
 		// Litestream is content, and the drive is still not there.
@@ -404,8 +408,8 @@ func TestStatus(t *testing.T) {
 			time.Sleep(50 * time.Millisecond)
 		}
 		waitForState(t, engine, backup.StateOK)
-		if got := engine.Status(); got.Error != "" {
-			t.Errorf("Status = %+v, want the old error gone", got)
+		if got := engine.Status(); got.Error != "" || got.Cause != backup.CauseNone {
+			t.Errorf("Status = %+v, want the old error and its cause gone", got)
 		}
 	})
 
@@ -422,8 +426,8 @@ func TestStatus(t *testing.T) {
 			t.Errorf("Status = %+v, want starting", got)
 		}
 		clock.at = clock.at.Add(5 * time.Minute)
-		if got := engine.Status(); got.State != backup.StateFailing {
-			t.Errorf("Status five minutes on with nothing synced = %+v, want failing", got)
+		if got := engine.Status(); got.State != backup.StateFailing || got.Cause != backup.CauseQuiet {
+			t.Errorf("Status five minutes on with nothing synced = %+v, want failing and quiet", got)
 		}
 	})
 }

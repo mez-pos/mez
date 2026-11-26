@@ -2101,6 +2101,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   close of day names a backup that has failed for a day; the Backup page
   warns when the folder is on the data's own disk and asks before it makes
   a folder that was not there.
+  Split in two (2026-11-26): why a backup fails, carried to every screen
+  and to health; and the Backup page's own two questions.
+  - [x] **43a - Why, in a word, and health.** ADR-660.
+        Done 2026-11-26 (ADR-660): `backup.Cause` read from the error
+        itself (`gone`, `denied`, `full`, `unreached`, `key_refused`,
+        `bucket_gone`, `lost`, `photos`, `quiet`, `other`), on the
+        backup's status and on `/backup/risk`; Settings says what to do
+        over the system's own words, the dashboard says the cause, the
+        till's close says what whoever closes can do; `checks.backup` in
+        health, failing with no backup too. Walked in a lab with a
+        folder pulled away and put back.
+  - [ ] **43b - The Backup page's two questions.** A folder on the
+    data's own disk is warned of where it is typed or chosen (the
+    wizard's `onOwnDisk` and `ownDiskWarning`, ADR-557), and a folder
+    that is not there is asked about before mez makes it ("E:\mez-backup
+    is not there. Make it?"), on the back office's Backup page as on the
+    wizard's step. "A bucket" said in words an owner knows.
 - [ ] **Task 44 - Guessing a table's code, and one cart twice (EO-20,
   EG-6).** The limit on wrong codes counts by address and code prefix, or
   by the relay's forwarded client when the relay is the caller, so one

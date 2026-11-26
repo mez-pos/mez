@@ -209,11 +209,18 @@ func TestBackupSettingsOverHTTP(t *testing.T) {
 type fakeBackups struct {
 	cfg     backup.Config
 	restart bool
+	// status is how it is doing; one never set is ok.
+	status backup.Status
 }
 
 func (f *fakeBackups) Config() backup.Config { return f.cfg }
-func (f *fakeBackups) Status() backup.Status { return backup.Status{State: backup.StateOK} }
-func (f *fakeBackups) RestartNeeded() bool   { return f.restart }
+func (f *fakeBackups) Status() backup.Status {
+	if f.status.State == "" {
+		return backup.Status{State: backup.StateOK}
+	}
+	return f.status
+}
+func (f *fakeBackups) RestartNeeded() bool { return f.restart }
 func (f *fakeBackups) SyncInterval() time.Duration {
 	return backup.DefaultSyncInterval
 }
@@ -322,5 +329,53 @@ func TestBackupSettingsWithNoBackup(t *testing.T) {
 	rec := send(w.handler, http.MethodGet, "/api/v1/settings/backup", "", owner)
 	if rec.Code != http.StatusNotFound || errorOf(t, rec).Code != CodeBackupUnavailable {
 		t.Errorf("%d %s", rec.Code, rec.Body)
+	}
+}
+
+// TestAFailingBackupSaysWhy (Phase 20 Task 43a, ADR-660): the cause is told
+// beside the destination's own words to whoever may change the settings,
+// and alone to whoever closes the day, who is told nothing of where the
+// backup goes; a backup that is well names none.
+func TestAFailingBackupSaysWhy(t *testing.T) {
+	w := newTill(t)
+	raw := `mkdir E:\mez-backup: The system cannot find the path specified.`
+	fake := &fakeBackups{
+		cfg:    backup.Config{Kind: backup.KindFolder, Folder: `E:\mez-backup`},
+		status: backup.Status{State: backup.StateFailing, Error: raw, Cause: backup.CauseGone},
+	}
+	svc, err := settings.New(settings.Options{DB: w.db, Backups: fake})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.rebuild(t, WithSettings(svc))
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+	cashier := w.asStaff(w.signInAs(t, "stf_ASHA0001", "2468").Token)
+
+	rec := send(w.handler, http.MethodGet, "/api/v1/settings/backup", "", owner)
+	var got backupResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
+		t.Fatalf("the settings: %d %s", rec.Code, rec.Body)
+	}
+	if got.Status.State != backup.StateFailing || got.Status.Cause != backup.CauseGone || got.Status.Error != raw {
+		t.Errorf("status = %+v, want failing, gone, and the destination's own words", got.Status)
+	}
+
+	rec = send(w.handler, http.MethodGet, "/api/v1/backup/risk", "", cashier)
+	var risk backupRiskResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &risk); rec.Code != http.StatusOK || err != nil {
+		t.Fatalf("the risk: %d %s", rec.Code, rec.Body)
+	}
+	if risk.State != backup.StateFailing || risk.Cause != backup.CauseGone {
+		t.Errorf("risk = %+v, want failing and gone", risk)
+	}
+	// The word, and nothing of where: not the folder, not the system's words.
+	if body := rec.Body.String(); strings.Contains(body, "mez-backup") || strings.Contains(body, "cannot find") {
+		t.Errorf("whoever closes the day is told where the backup goes: %s", body)
+	}
+
+	fake.status = backup.Status{State: backup.StateOK}
+	rec = send(w.handler, http.MethodGet, "/api/v1/backup/risk", "", cashier)
+	if body := rec.Body.String(); rec.Code != http.StatusOK || strings.Contains(body, `"cause"`) {
+		t.Errorf("a backup that is well names a cause: %d %s", rec.Code, body)
 	}
 }

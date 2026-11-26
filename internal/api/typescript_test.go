@@ -315,6 +315,7 @@ func generate() (*ts.Generator, error) {
 		{"TunnelState", TunnelOff, asStrings(TunnelStates())},
 		{"BackupKind", backup.KindFolder, asStrings(backup.Kinds())},
 		{"BackupState", backup.StateOff, asStrings(backup.States())},
+		{"BackupCause", backup.CauseGone, asStrings(backup.Causes())},
 		{"BackupPlaceKind", backup.PlaceRemovable, asStrings(backup.PlaceKinds())},
 		{"CloudBackupOutcome", cloudpair.BackupSet, asStrings(cloudpair.BackupOutcomes())},
 		{"RecoverCloudState", cloudrecover.CloudPairing, asStrings(cloudrecover.CloudStates())},

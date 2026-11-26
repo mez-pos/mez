@@ -95,7 +95,10 @@ what is in it, and a card nobody could fill is not drawn.
       are not in it" over when it last had everything by the count's own
       time ("Nothing it holds now has everything." for a destination that
       lost what it had, whatever its status last said), the invoices, and
-      "See why in Settings."; with nothing counted yet, or none traded,
+      the cause in a sentence where mez can name it, "Its folder is not
+      there: is its drive plugged in? Settings says what to do." (Phase 20
+      Task 43a, ADR-660), or "See why in Settings." where it cannot; with
+      nothing counted yet, or none traded,
       "Nothing is being backed up" and "The backup is failing" as before.
       It cannot be put away: it stands until the backup is well;
     - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli

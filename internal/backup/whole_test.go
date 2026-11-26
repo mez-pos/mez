@@ -127,6 +127,10 @@ func TestALostDestinationHoldsNothing(t *testing.T) {
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
+	// And it says so in a word a screen can act on (ADR-660).
+	if got := m.manager.Status(); got.State != backup.StateFailing || got.Cause != backup.CauseLost {
+		t.Errorf("status %+v, want failing with the cause %q", got, backup.CauseLost)
+	}
 }
 
 // TestARecordFromAClockSetAheadIsNotBelieved: a copy written down under a

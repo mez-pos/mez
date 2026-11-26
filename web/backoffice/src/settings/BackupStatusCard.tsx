@@ -57,6 +57,8 @@ export function BackupStatusCard({ backup, onBackUpNow }: BackupStatusCardProps)
           <p className="text-base">{standing.sentence}</p>
         </div>
 
+        {/* What to do, in the owner's words, over what the destination said, which is for whoever helps (ADR-660). */}
+        {standing.advice && <p className="text-base font-semibold">{standing.advice}</p>}
         {standing.reason && (
           <div className="rounded border border-line bg-sunken p-4">
             <p className="text-meta font-semibold uppercase text-fg-muted">What mez was told</p>

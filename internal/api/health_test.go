@@ -284,3 +284,27 @@ func TestHealthSaysANewerMezIsOut(t *testing.T) {
 		t.Errorf("a build of no version told: %+v", dev.Newer)
 	}
 }
+
+// TestHealthSaysWhetherTheVenueIsBackedUp (ADR-660): the backup is one of
+// health's checks, in its three words, and unknown on a server with none.
+func TestHealthSaysWhetherTheVenueIsBackedUp(t *testing.T) {
+	read := func(t *testing.T, opts ...Option) string {
+		t.Helper()
+		var body healthResponse
+		decode(t, get(t, newTestServer(t, testConfig(), opts...), "/api/v1/health"), &body)
+		equal(t, "status", body.Status, "ok")
+		return body.Checks.Backup
+	}
+	if got := read(t); got != CheckUnknown {
+		t.Errorf("with no backup to ask: %q, want unknown", got)
+	}
+	for _, word := range []string{CheckOK, CheckFailing, CheckUnknown} {
+		if got := read(t, WithBackupCheck(func() string { return word })); got != word {
+			t.Errorf("a backup that is %s read as %q", word, got)
+		}
+	}
+	// A word outside health's vocabulary is not passed on.
+	if got := read(t, WithBackupCheck(func() string { return "off" })); got != CheckUnknown {
+		t.Errorf("a word that is not health's read as %q, want unknown", got)
+	}
+}

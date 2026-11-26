@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 39 - "A newer mez is out"**, done 2026-11-26
+(ADR-659). mez Cloud names the newest release on the line a paired
+venue already holds (`newest` on the relay's entitlement); the venue
+works out whether it is newer than what it runs
+(`internal/domain/release`) and says so in `GET /api/v1/health`'s
+`newer`, the back office's Needs attention and Settings. **An unpaired
+venue asks nobody**, and `deploy.md` says where to look. **Nothing shows
+yet: mez Cloud's half, filling `NewestVersion` and `NewestURL` on its
+entitlements, is `mez-cloud`'s and not built** (ADR-659, 6).
+
 **Phase 20 Task 38c - The waiter's bill shows the code, and the
 words**, done 2026-11-26 (ADR-658), which finishes **Task 38** (ADR-656
 to ADR-658: the venue's UPI code with the amount, on the till's UPI wait

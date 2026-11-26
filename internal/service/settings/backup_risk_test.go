@@ -14,10 +14,12 @@ import (
 type riskBackups struct {
 	state backup.State
 	whole backup.Whole
+	// cause is why it is failing, where it is.
+	cause backup.Cause
 }
 
 func (b riskBackups) Config() backup.Config                            { return backup.Config{} }
-func (b riskBackups) Status() backup.Status                            { return backup.Status{State: b.state} }
+func (b riskBackups) Status() backup.Status                            { return backup.Status{State: b.state, Cause: b.cause} }
 func (b riskBackups) SyncInterval() time.Duration                      { return 0 }
 func (b riskBackups) RestartNeeded() bool                              { return false }
 func (b riskBackups) BackUpNow(context.Context) error                  { return nil }
@@ -96,5 +98,21 @@ func TestTheDaysNoBackupHolds(t *testing.T) {
 	s.backups = nil
 	if _, err := s.BackupRisk(ctx, 1); !errors.Is(err, ErrNoBackups) {
 		t.Errorf("BackupRisk with no backup built in: %v, want ErrNoBackups", err)
+	}
+}
+
+// TestTheRiskSaysWhyTheBackupFails (ADR-660): the cause goes with the risk,
+// so the till's close can say what whoever closes can do; none while the
+// backup is well.
+func TestTheRiskSaysWhyTheBackupFails(t *testing.T) {
+	ctx := context.Background()
+	s, _ := newService(t)
+	s.backups = riskBackups{state: backup.StateFailing, cause: backup.CauseFull}
+	if risk, err := s.BackupRisk(ctx, 1); err != nil || risk.State != backup.StateFailing || risk.Cause != backup.CauseFull {
+		t.Errorf("failing for want of room: %+v, %v", risk, err)
+	}
+	s.backups = riskBackups{state: backup.StateOK}
+	if risk, err := s.BackupRisk(ctx, 1); err != nil || risk.Cause != backup.CauseNone {
+		t.Errorf("a backup that is well: %+v, %v", risk, err)
 	}
 }

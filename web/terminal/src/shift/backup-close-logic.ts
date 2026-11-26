@@ -5,7 +5,7 @@
 // React here.
 
 import type { BackupRiskResponse } from "../../../shared/api-types";
-import { atRisk, invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
+import { atRisk, causeAtClose, invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
 
 export interface CloseBackupWords {
   readonly title: string;
@@ -37,7 +37,8 @@ export function closeBackupWords(risk: BackupRiskResponse | undefined): CloseBac
   if (risk.state === "failing") {
     return {
       title: "The backup is not working",
-      line: counted ? `${heldNowhere(counted)} not in it. Tell the owner: the back office says why.` : "Tell the owner: the back office says why.",
+      // What they can do themselves, where mez can name the cause (ADR-660): a stick plugged back in mends it.
+      line: counted ? `${heldNowhere(counted)} not in it. ${causeAtClose(risk.cause)}` : causeAtClose(risk.cause),
     };
   }
   return null;

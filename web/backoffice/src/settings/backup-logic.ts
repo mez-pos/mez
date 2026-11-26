@@ -5,7 +5,7 @@
 
 import { ApiError } from "../../../shared/api";
 import type { BackupKind, BackupRequest, BackupResponse, BackupState } from "../../../shared/api-types";
-import { reasonText, writtenInFull } from "../../../shared/backup-words";
+import { causeAdvice, reasonText, writtenInFull } from "../../../shared/backup-words";
 import type { ChipTone } from "../../../shared/ui";
 import { problemWith, type Problem } from "./problem";
 
@@ -195,6 +195,8 @@ export interface BackupStanding {
   readonly tone: ChipTone;
   readonly word: string;
   readonly sentence: string;
+  /** What to do about it, by its cause (ADR-660); null where mez cannot name the cause. */
+  readonly advice: string | null;
   /** The server's own reason, while something is wrong. */
   readonly reason: string | null;
   /** When it last had everything, said under a reason. */
@@ -225,16 +227,18 @@ export function backupStanding(status: BackupResponse["status"], when: (at: Date
         tone,
         word,
         sentence: "Nothing is being backed up. If this computer's disk fails, the venue's sales, menu and settings go with it.",
+        advice: null,
         reason: null,
         lastGood: null,
       };
     case "starting":
-      return { tone, word, sentence: "Reaching the destination for the first time since mez started.", reason: null, lastGood: null };
+      return { tone, word, sentence: "Reaching the destination for the first time since mez started.", advice: null, reason: null, lastGood: null };
     case "ok":
       return {
         tone,
         word,
         sentence: last === null ? "Everything is at the destination." : `Everything is at the destination, as of ${last}.`,
+        advice: null,
         reason: null,
         lastGood: null,
       };
@@ -243,6 +247,7 @@ export function backupStanding(status: BackupResponse["status"], when: (at: Date
         tone,
         word,
         sentence: "The backup is not reaching its destination. Sales carry on, and are copied when it does.",
+        advice: causeAdvice(status.cause),
         reason: status.error ? reasonText(status.error) : null,
         lastGood: last === null ? "It has not had everything since mez started." : `It last had everything at ${last}.`,
       };
@@ -253,6 +258,7 @@ export function backupStanding(status: BackupResponse["status"], when: (at: Date
         tone,
         word,
         sentence: "This screen does not know this state. Reload it; if it still says so, mez is newer than this screen.",
+        advice: null,
         reason: status.error ? reasonText(status.error) : null,
         lastGood: last === null ? null : `It last had everything at ${last}.`,
       };

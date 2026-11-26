@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/mez-pos/mez/internal/api"
+	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/config"
 	"github.com/mez-pos/mez/internal/relay"
 	"github.com/mez-pos/mez/internal/tunnel"
@@ -276,5 +277,30 @@ func TestTunnelStatusSaysWhatTheRelayTold(t *testing.T) {
 	}
 	if c.NewestVersion != newestTag || c.NewestURL != newestPage {
 		t.Errorf("the newest release reached the API as %q at %q, want %q at %q", c.NewestVersion, c.NewestURL, newestTag, newestPage)
+	}
+}
+
+// TestTheBackupInHealthsWords (ADR-660): every state the backup has reads
+// as one of health's three words, and a venue with no backup set is not
+// passed off as well or as unknown.
+func TestTheBackupInHealthsWords(t *testing.T) {
+	want := map[backup.State]string{
+		backup.StateOK:       api.CheckOK,
+		backup.StateOff:      api.CheckFailing,
+		backup.StateFailing:  api.CheckFailing,
+		backup.StateStarting: api.CheckUnknown,
+	}
+	for _, state := range backup.States() {
+		word, ok := want[state]
+		if !ok {
+			t.Errorf("the backup's state %q has no word in health: say what it is there", state)
+			continue
+		}
+		if got := translateBackupState(state); got != word {
+			t.Errorf("translateBackupState(%q) = %q, want %q", state, got, word)
+		}
+	}
+	if got := translateBackupState("a state from a later mez"); got != api.CheckUnknown {
+		t.Errorf("a state this build does not know read as %q, want unknown", got)
 	}
 }

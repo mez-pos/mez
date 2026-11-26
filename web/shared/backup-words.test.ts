@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { atRisk, atRiskShort, invoiceCount, reasonText, salesDays, writtenInFull } from "./backup-words";
+import type { BackupCause } from "./api-types";
+import { atRisk, atRiskShort, causeAdvice, causeAtClose, causeShort, invoiceCount, reasonText, salesDays, writtenInFull } from "./backup-words";
 
 describe("atRisk", () => {
   it("takes the server's counts while the backup is not well", () => {
@@ -61,5 +62,50 @@ describe("what was shared from Settings", () => {
   it("quotes a reason with the server's prefix taken off", () => {
     expect(reasonText("backup: backing up now: disk full")).toBe("disk full.");
     expect(reasonText("  ")).toBe("none.");
+  });
+});
+
+describe("a failing backup's cause, in words (ADR-660)", () => {
+  // Every cause the server can name: a new one fails here until it has words, or is left out on purpose.
+  const causes: readonly BackupCause[] = ["gone", "denied", "full", "unreached", "key_refused", "bucket_gone", "lost", "photos", "quiet", "other"];
+
+  it("has advice and a short sentence for every cause mez can name, and neither for one it cannot", () => {
+    for (const cause of causes) {
+      if (cause === "other") {
+        expect(causeAdvice(cause)).toBeNull();
+        expect(causeShort(cause)).toBeNull();
+        continue;
+      }
+      expect(causeAdvice(cause), cause).toMatch(/\.$/);
+      expect(causeShort(cause), cause).toMatch(/[.?]$/);
+    }
+    expect(causeAdvice(undefined)).toBeNull();
+    expect(causeShort(undefined)).toBeNull();
+    // A cause from a newer server than this screen is not guessed at.
+    expect(causeAdvice("a later mez's" as BackupCause)).toBeNull();
+  });
+
+  it("asks after the drive where the folder is gone, in the words the task asked for", () => {
+    expect(causeAdvice("gone")).toBe(
+      "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+    );
+    expect(causeShort("gone")).toBe("Its folder is not there: is its drive plugged in?");
+  });
+
+  it("never shows the system's own words: no path, no error number, no capital-M mkdir", () => {
+    for (const cause of causes) {
+      for (const words of [causeAdvice(cause), causeShort(cause), causeAtClose(cause)]) {
+        if (words) expect(words).not.toMatch(/mkdir|errno|[A-Z]:\\|The system cannot/);
+      }
+    }
+  });
+
+  it("tells whoever closes the day what they can do themselves, and always to tell the owner", () => {
+    expect(causeAtClose("gone")).toMatch(/plug it back in/);
+    for (const cause of [...causes, undefined]) {
+      expect(causeAtClose(cause)).toMatch(/Tell the owner/);
+      // A cashier may not read the backup's settings: only the fallback names the back office, as where the owner looks.
+      expect(causeAtClose(cause)).not.toMatch(/Settings|below/);
+    }
   });
 });

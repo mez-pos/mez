@@ -56,6 +56,12 @@ type healthChecks struct {
 	Disk    string `json:"disk"`
 	Printer string `json:"printer"`
 	Tunnel  string `json:"tunnel"`
+	// Backup is whether what the venue sells is being copied somewhere
+	// else (ADR-660): ok while it is; failing while it is not, which is a
+	// backup that cannot reach its destination and a venue with none set
+	// alike, since the answer to "is this venue backed up" is the same;
+	// unknown while it is starting, and on a server with no backup to have.
+	Backup string `json:"backup"`
 }
 
 type healthResponse struct {
@@ -132,6 +138,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 			Disk:    CheckUnknown,
 			Printer: CheckUnknown,
 			Tunnel:  s.tunnelCheck(),
+			Backup:  check(s.backupCheck),
 		},
 		Newer: s.newer(),
 	})

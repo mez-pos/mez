@@ -669,6 +669,7 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		api.WithClock(venueClock.Now),
 		api.WithStatic(bundles),
 		api.WithDBCheck(dbhealth.Check(database)),
+		api.WithBackupCheck(backupCheck(backups)),
 		api.WithVenue(venueAtStart(ctx, database, log)),
 		api.WithTunnel(link.status),
 		api.WithPairing(link.pairedTo),
@@ -783,6 +784,28 @@ func tunnelStatus(guests *tunnel.Client) api.TunnelStatus {
 		}
 	}
 	return out
+}
+
+// backupCheck is the backup in health's three words (ADR-660), a read of
+// what the backup already knows.
+func backupCheck(backups interface{ Status() backup.Status }) func() string {
+	return func() string { return translateBackupState(backups.Status().State) }
+}
+
+// translateBackupState puts the backup's state into health's words. The
+// question health answers is whether what the venue sells is copied
+// somewhere else: a backup that cannot reach its destination and a venue
+// with none set are both no, so both are failing. Starting is not yet
+// known either way.
+func translateBackupState(state backup.State) string {
+	switch state {
+	case backup.StateOK:
+		return api.CheckOK
+	case backup.StateOff, backup.StateFailing:
+		return api.CheckFailing
+	default:
+		return api.CheckUnknown
+	}
 }
 
 func translateTunnelState(state tunnel.State) api.TunnelState {

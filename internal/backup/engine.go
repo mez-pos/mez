@@ -79,6 +79,10 @@ type Status struct {
 	LastSyncedAt time.Time
 	// Error is what went wrong most recently, while it is still wrong.
 	Error string
+	// Cause is why, as far as mez can tell, while it is failing: what a
+	// screen says something useful of (ADR-660). Error is the
+	// destination's own words for it.
+	Cause Cause
 }
 
 // ErrStopping is asking a backup that is being stopped, for the server's
@@ -391,7 +395,7 @@ func (e *Engine) probe(ctx context.Context) {
 			if was, _ := e.unreachable.get(); was == "" {
 				e.log.Warn("the backup cannot reach its destination; sales carry on and are copied when it can", "destination", e.cfg.Destination(), "error", err)
 			}
-			e.unreachable.set(err.Error())
+			e.unreachable.fail(err)
 			// What comes back may not be what went away.
 			e.forgetPhotos()
 		}
@@ -402,7 +406,7 @@ func (e *Engine) probe(ctx context.Context) {
 	}
 	e.unreachable.clear()
 	if err := e.open(ctx); err != nil {
-		e.errors.last.set(err.Error())
+		e.errors.last.fail(err)
 		e.log.Warn("the backup could not be started; it is tried again at the next look", "error", err)
 		return
 	}
@@ -495,7 +499,7 @@ func (e *Engine) copyPhotos(ctx context.Context, fresh bool) error {
 	}
 	if err != nil {
 		if ctx.Err() == nil {
-			e.photosError.set("photos: " + err.Error())
+			e.photosError.set("photos: "+err.Error(), CausePhotos)
 		}
 		return err
 	}
@@ -531,12 +535,12 @@ func (e *Engine) BackUpNow(ctx context.Context) error {
 	if !e.isOpen() {
 		if _, err := e.dest.reach(ctx); err != nil {
 			e.asked.Done()
-			e.unreachable.set(err.Error())
+			e.unreachable.fail(err)
 			return fmt.Errorf("backup: backing up now: %w", err)
 		}
 		if err := e.open(ctx); err != nil {
 			e.asked.Done()
-			e.errors.last.set(err.Error())
+			e.errors.last.fail(err)
 			return fmt.Errorf("backup: backing up now: %w", err)
 		}
 	}
@@ -562,7 +566,7 @@ func (e *Engine) BackUpNow(ctx context.Context) error {
 		err = fmt.Errorf("the destination did not answer in time: %w", ctx.Err())
 	}
 	if err != nil {
-		e.errors.last.set(err.Error())
+		e.errors.last.fail(err)
 		return fmt.Errorf("backup: backing up now: %w", err)
 	}
 	// Litestream is content when it has nothing new to send, and with
@@ -573,7 +577,7 @@ func (e *Engine) BackUpNow(ctx context.Context) error {
 	whole, err := e.dest.reach(ctx)
 	switch {
 	case err != nil:
-		e.unreachable.set(err.Error())
+		e.unreachable.fail(err)
 		e.forgetPhotos()
 		return fmt.Errorf("backup: backing up now: %w", err)
 	case !whole && e.sent.Load():
@@ -628,21 +632,22 @@ func (e *Engine) Status() Status {
 
 	switch {
 	case e.errors.lost.Load():
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: lostReason}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: lostReason, Cause: CauseLost}
 	case gone != "":
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: gone}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: gone, Cause: e.unreachable.why()}
 	case stands:
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: reason}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: reason, Cause: e.errors.last.why()}
 	case photos != "":
 		// The sales are safe and the pictures are not: still failing,
 		// because "ok" would be read as everything.
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: photos}
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Error: photos, Cause: CausePhotos}
 	case !last.IsZero() && now.Sub(last) < staleAfter(e.interval):
 		return Status{State: StateOK, LastSyncedAt: last.UTC()}
 	case last.IsZero() && now.Sub(e.started) < staleAfter(e.interval):
 		return Status{State: StateStarting}
 	default:
-		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last)}
+		// Late, and nothing said of why.
+		return Status{State: StateFailing, LastSyncedAt: utcOrZero(last), Cause: CauseQuiet}
 	}
 }
 
@@ -889,25 +894,38 @@ func destinationMark(cfg Config) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// lastError is the most recent thing that went wrong, and when.
+// lastError is the most recent thing that went wrong, when, and why as
+// far as mez can tell (ADR-660).
 type lastError struct {
-	mu  sync.Mutex
-	msg string
-	at  time.Time
+	mu    sync.Mutex
+	msg   string
+	cause Cause
+	at    time.Time
 }
 
 // set stamps with the real time, not the injected clock: it is compared
 // with the time Litestream stamps its own successes with.
-func (l *lastError) set(msg string) {
+func (l *lastError) set(msg string, cause Cause) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.msg, l.at = msg, time.Now()
+	l.msg, l.cause, l.at = msg, cause, time.Now()
 }
+
+// fail keeps err as what went wrong, its cause read from the error itself
+// while it is still an error and not yet only its words.
+func (l *lastError) fail(err error) { l.set(err.Error(), causeOf(err)) }
 
 func (l *lastError) clear() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.msg, l.at = "", time.Time{}
+	l.msg, l.cause, l.at = "", CauseNone, time.Time{}
+}
+
+// why is the cause of what last went wrong, CauseNone when nothing has.
+func (l *lastError) why() Cause {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.cause
 }
 
 func (l *lastError) get() (string, time.Time) {
@@ -944,17 +962,25 @@ func (k *errorKeeper) Handle(ctx context.Context, r slog.Record) error {
 	switch {
 	case r.Level >= slog.LevelError:
 		msg := r.Message
+		// Litestream's words name a cause where it handed over no error to read.
+		cause := CauseNone
 		r.Attrs(func(a slog.Attr) bool {
 			if a.Key == "error" {
 				msg = a.Value.String()
-				if err, ok := a.Value.Any().(error); ok && lostWorkingFile(err, k.lostIn) {
-					k.lost.Store(true)
+				if err, ok := a.Value.Any().(error); ok {
+					cause = causeOf(err)
+					if lostWorkingFile(err, k.lostIn) {
+						k.lost.Store(true)
+					}
 				}
 				return false
 			}
 			return true
 		})
-		k.last.set(msg)
+		if cause == CauseNone {
+			cause = causeOfWords(msg)
+		}
+		k.last.set(msg, cause)
 	case r.Message == "replica sync recovered":
 		k.last.clear()
 	}

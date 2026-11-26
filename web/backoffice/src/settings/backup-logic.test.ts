@@ -277,3 +277,23 @@ describe("how it is doing", () => {
     expect(odd.sentence).not.toContain("not reaching");
   });
 });
+
+describe("a failing backup says what to do (ADR-660)", () => {
+  const when = () => "08:32";
+
+  it("gives the owner's words for the cause, and keeps the destination's own under them", () => {
+    const gone = backupStanding({ state: "failing", cause: "gone", error: "mkdir E:\mez-backup: The system cannot find the path specified." }, when);
+    expect(gone.advice).toBe(
+      "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+    );
+    expect(gone.reason).toBe("mkdir E:\mez-backup: The system cannot find the path specified.");
+  });
+
+  it("gives none where mez cannot name the cause, and none while nothing is wrong", () => {
+    expect(backupStanding({ state: "failing", cause: "other", error: "unexpected end of stream" }, when).advice).toBeNull();
+    expect(backupStanding({ state: "failing" }, when).advice).toBeNull();
+    expect(backupStanding({ state: "ok", last_synced_at: "2026-10-07T08:32:00Z" }, when).advice).toBeNull();
+    expect(backupStanding({ state: "off" }, when).advice).toBeNull();
+    expect(backupStanding({ state: "starting" }, when).advice).toBeNull();
+  });
+});

@@ -53,13 +53,16 @@ type backupBucketRequest struct {
 
 // backupStatus is how the running backup is doing. last_synced_at is when
 // the destination last had everything, absent if it has not since the
-// server started; error is what is wrong while something is.
+// server started; error is what is wrong while something is, in the
+// destination's own words, and cause why, in a word a screen says what to
+// do about (ADR-660): absent while nothing is wrong.
 // sync_interval_seconds is how often it sends what changed, and so the most
 // a dead machine can lose (ADR-315); absent with no backup running.
 type backupStatus struct {
 	State               backup.State `json:"state"`
 	LastSyncedAt        *time.Time   `json:"last_synced_at,omitempty"`
 	Error               string       `json:"error,omitempty"`
+	Cause               backup.Cause `json:"cause,omitempty"`
 	SyncIntervalSeconds int          `json:"sync_interval_seconds,omitempty"`
 }
 
@@ -145,8 +148,11 @@ func (s *Server) readBackupPlaces(w http.ResponseWriter, r *http.Request) {
 // with a bill opened or changed, and the invoices issued, since
 // last_whole_at, when a backup last had everything (absent if none ever
 // has, as far as this computer knows). Both are 0 while state is "ok".
+// cause is why the backup is failing, while it is (ADR-660): the word and
+// nothing of where the backup goes.
 type backupRiskResponse struct {
 	State          backup.State `json:"state"`
+	Cause          backup.Cause `json:"cause,omitempty"`
 	LastWholeAt    *time.Time   `json:"last_whole_at,omitempty"`
 	DaysAtRisk     int64        `json:"days_at_risk"`
 	InvoicesAtRisk int64        `json:"invoices_at_risk"`
@@ -162,7 +168,7 @@ func (s *Server) readBackupRisk(w http.ResponseWriter, r *http.Request) {
 		s.writeSettingsError(w, r, err)
 		return
 	}
-	out := backupRiskResponse{State: risk.State, DaysAtRisk: risk.Days, InvoicesAtRisk: risk.Invoices}
+	out := backupRiskResponse{State: risk.State, Cause: risk.Cause, DaysAtRisk: risk.Days, InvoicesAtRisk: risk.Invoices}
 	if !risk.LastWhole.At.IsZero() {
 		at := risk.LastWhole.At.UTC()
 		out.LastWholeAt = &at
@@ -223,7 +229,7 @@ func (s *Server) writeBackup(w http.ResponseWriter, r *http.Request, b settings.
 			backupBucket: backupBucket{Bucket: b.Bucket, Path: b.Path, Region: b.Region, Endpoint: b.Endpoint, AccessKeyID: b.AccessKeyID},
 			SecretSet:    b.SecretSet,
 		},
-		Status:        backupStatus{State: b.State, Error: b.Error, SyncIntervalSeconds: int(b.SyncInterval / time.Second)},
+		Status:        backupStatus{State: b.State, Error: b.Error, Cause: b.Cause, SyncIntervalSeconds: int(b.SyncInterval / time.Second)},
 		RestartNeeded: b.RestartNeeded,
 	}
 	if !b.LastSyncedAt.IsZero() {

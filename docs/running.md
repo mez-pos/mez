@@ -416,7 +416,8 @@ curl http://localhost:7777/api/v1/health
     "db": "ok",
     "disk": "unknown",
     "printer": "unknown",
-    "tunnel": "unknown"
+    "tunnel": "unknown",
+    "backup": "ok"
   }
 }
 ```
@@ -425,9 +426,14 @@ curl http://localhost:7777/api/v1/health
 separately: `db` is `ok` when the database answers and `failing` when it does
 not. `tunnel` is `unknown` on a venue with no relay set, `ok` while the
 venue is connected to its relay, and `failing` while it is set and not
-connected. `disk` and `printer` always read `unknown`: nothing answers them
-yet, so look at the **Printers** screen for a printer and at the disk
-itself. `commit` and `build_date` identify exactly which
+connected. `backup` is `ok` while what the venue sells is being copied to
+its backup, `failing` while it is not (no backup set, or one that cannot
+reach its destination: the back office's **Settings**, **Backup** says
+why), and `unknown` while it is starting. A monitor that pages on any
+`failing` check pages on a venue with no backup too, which is meant: its
+sales are on one disk. `disk` and `printer` always read `unknown`: nothing
+answers them yet, so look at the **Printers** screen for a printer and at
+the disk itself. `commit` and `build_date` identify exactly which
 build is running, which is the first thing to establish on a support call.
 
 ## Testing your receipt printer

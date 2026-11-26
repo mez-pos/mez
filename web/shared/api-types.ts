@@ -391,6 +391,18 @@ export type BackupState =
   | 'ok'
   | 'failing';
 
+export type BackupCause =
+  | 'gone'
+  | 'denied'
+  | 'full'
+  | 'unreached'
+  | 'key_refused'
+  | 'bucket_gone'
+  | 'lost'
+  | 'photos'
+  | 'quiet'
+  | 'other';
+
 export type BackupPlaceKind =
   | 'removable'
   | 'disk'
@@ -1588,11 +1600,13 @@ export interface BackupStatus {
   state: BackupState;
   last_synced_at?: string;
   error?: string;
+  cause?: BackupCause;
   sync_interval_seconds?: number;
 }
 
 export interface BackupRiskResponse {
   state: BackupState;
+  cause?: BackupCause;
   last_whole_at?: string;
   days_at_risk: number;
   invoices_at_risk: number;
@@ -1656,6 +1670,7 @@ export interface HealthChecks {
   disk: string;
   printer: string;
   tunnel: string;
+  backup: string;
 }
 
 export interface NewerRelease {

@@ -397,3 +397,19 @@ describe("updateNeed (ADR-659)", () => {
     expect(fineText({ release: { version: "v0.2.0-beta.4" } }, [], (iso) => iso)).toBeNull();
   });
 });
+
+describe("backupNeed with a cause (ADR-660)", () => {
+  it("says the cause in a sentence, and sends the owner to Settings for what to do", () => {
+    expect(backupNeed({ status: { state: "failing", cause: "gone", last_synced_at: "2026-11-05T09:05:00Z" } }, null, time)?.line).toBe(
+      `It last had everything at ${time("2026-11-05T09:05:00Z")}. Its folder is not there: is its drive plugged in? Settings says what to do.`,
+    );
+    expect(backupNeed({ status: { state: "failing", cause: "full" } }, null, time)?.line).toBe(
+      "It has not had everything yet. Its drive is full. Settings says what to do.",
+    );
+  });
+
+  it("says to see why in Settings where mez cannot name the cause, as before", () => {
+    expect(backupNeed({ status: { state: "failing", cause: "other" } }, null, time)?.line).toBe("It has not had everything yet. See why in Settings.");
+    expect(backupNeed({ status: { state: "failing" } }, null, time)?.line).toBe("It has not had everything yet. See why in Settings.");
+  });
+});

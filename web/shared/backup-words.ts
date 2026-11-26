@@ -3,7 +3,7 @@
 // step (setup-wizard.md, ADR-559), and what no backup holds, on the
 // dashboard and the sidebar (ADR-557 point 3, ADR-560). No React here.
 
-import type { BackupRiskResponse } from "./api-types";
+import type { BackupCause, BackupRiskResponse } from "./api-types";
 
 /** What no backup holds, as the server counts it (ADR-557 point 5): trading days with sales, and invoices. */
 export interface AtRisk {
@@ -73,4 +73,64 @@ export function reasonText(reason: string): string {
   const text = reason.trim().replace(/^backup: (backing up now: )?/, "");
   if (text === "") return "none.";
   return /[.!?)]$/.test(text) ? text : `${text}.`;
+}
+
+// Why a backup is failing, in words someone at the venue can act on
+// (ADR-660). The server names the cause in a word; these are the words for
+// it, the same wherever it is said. A cause mez cannot name ("other", or
+// one from a newer server than this screen) has none: the destination's own
+// words are then all there is, and nothing is guessed.
+
+const causeShorts: Readonly<Partial<Record<BackupCause, string>>> = {
+  gone: "Its folder is not there: is its drive plugged in?",
+  denied: "mez is not allowed to write to its folder.",
+  full: "Its drive is full.",
+  unreached: "Its destination is not answering.",
+  key_refused: "The storage service refused the key.",
+  bucket_gone: "The storage service says its bucket is not there.",
+  lost: "The destination no longer holds what it was sent, and mez is sending everything again.",
+  photos: "The sales are in it. The menu's photos are not.",
+  quiet: "Nothing has reached it for longer than it should.",
+};
+
+const causeAdvices: Readonly<Partial<Record<BackupCause, string>>> = {
+  gone: "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now.",
+  denied:
+    "mez is not allowed to write to the backup's folder. Check who may write to it and that its drive is not write-protected, or choose another folder below.",
+  full: "The backup's drive is full. Make room on it, or choose another below.",
+  unreached:
+    "The backup's destination did not answer. Check this computer's internet connection: mez carries on by itself within a few minutes of it being back, or at once with Back up now.",
+  key_refused: "The storage service refused the key. Check the access key and its secret below, and that the key may read and write this bucket.",
+  bucket_gone: "The storage service says the bucket is not there. Check its name below, or make the bucket again.",
+  lost: "The destination no longer holds what mez sent it: another drive stands in its place, or its files were removed. mez is sending everything again. If this still shows in a few minutes, press Back up now.",
+  photos: "The sales are backed up. The menu's photos are not: what mez was told is below.",
+  quiet: "Nothing has reached the destination for longer than it should, and mez was told nothing of why. Press Back up now, and see what it says.",
+};
+
+/** A cause as one short sentence, for a line that says other things too; null where mez cannot name it. */
+export function causeShort(cause: BackupCause | undefined): string | null {
+  return (cause && causeShorts[cause]) ?? null;
+}
+
+/** What to do about a failing backup, for whoever may change its settings; null where mez cannot name the cause. */
+export function causeAdvice(cause: BackupCause | undefined): string | null {
+  return (cause && causeAdvices[cause]) ?? null;
+}
+
+/**
+ * What whoever closes the day can do about it themselves, before telling
+ * the owner: plug a drive back in, or nothing. A cashier may not read the
+ * backup's settings, so nothing here sends them there.
+ */
+export function causeAtClose(cause: BackupCause | undefined): string {
+  switch (cause) {
+    case "gone":
+      return "Its drive is not there: if it is a stick or a disk that was unplugged, plug it back in. Tell the owner either way.";
+    case "full":
+      return "Its drive is full. Tell the owner.";
+    case "unreached":
+      return "Its destination is not answering: if this computer's internet is down, it carries on when that is back. Tell the owner.";
+    default:
+      return "Tell the owner: the back office says why.";
+  }
 }

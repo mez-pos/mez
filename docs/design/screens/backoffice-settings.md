@@ -394,7 +394,7 @@ seconds while the section is open.
   | `off` | **Off**, warning (BO-11, ADR-381 item 7): it is a risk, and the dashboard says so too | "Nothing is being backed up. If this computer's disk fails, the venue's sales, menu and settings go with it." |
   | `starting` | **Starting**, info | "Reaching the destination for the first time since mez started." |
   | `ok` | **Backing up**, success | "Everything is at the destination, as of 14:02." (the venue's clock, from `last_synced_at`) |
-  | `failing` | **Not backing up**, danger | "The backup is not reaching its destination. Sales carry on, and are copied when it does." Then the server's reason, in a sunken box, as it came. Then "It last had everything at 14:02." when it ever did. |
+  | `failing` | **Not backing up**, danger | "The backup is not reaching its destination. Sales carry on, and are copied when it does." Then, in semibold, what to do by its `cause` (Phase 20 Task 43a, ADR-660), as `causeAdvice` in `shared/backup-words.ts` words it: "The backup's folder is not there. Is its drive plugged in? Plug it back in: mez carries on by itself within a few minutes, or at once with Back up now." for `gone`, and a sentence each for `denied`, `full`, `unreached`, `key_refused`, `bucket_gone`, `lost`, `photos` and `quiet`; none for `other`, or a cause from a newer server. Then the server's reason, in a sunken box headed "What mez was told", as it came: for whoever helps to search for. Then "It last had everything at 14:02." when it ever did. |
 
 - **Where:** the saved destination, the folder or
   `s3://bucket/path`, when there is one.

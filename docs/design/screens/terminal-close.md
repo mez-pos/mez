@@ -69,8 +69,15 @@ after a reload or on another device:
   the open orders are on step 1, and nothing to press. "Nothing is backed
   up" over "6 days of sales and their 126 invoices are on this computer
   alone. Tell the owner: a backup is set in the back office, under
-  Settings."; failing, "The backup is not working" over "... are not in it.
-  Tell the owner: the back office says why." Where nothing was counted,
+  Settings."; failing, "The backup is not working" over "... are not in it."
+  and what whoever closes can do by the backup's `cause` (Phase 20 Task
+  43a, ADR-660): "Its drive is not there: if it is a stick or a disk that
+  was unplugged, plug it back in. Tell the owner either way." for `gone`,
+  "Its drive is full. Tell the owner." for `full`, "Its destination is not
+  answering: if this computer's internet is down, it carries on when that
+  is back. Tell the owner." for `unreached`, and otherwise "Tell the owner:
+  the back office says why." Never where the backup goes: `/backup/risk`
+  carries the cause's word and nothing of the folder. Where nothing was counted,
   the same titles over the sentence without the counts. A cashier cannot
   set a backup and may not read its settings: what they can do is tell the
   owner. It is said on this step alone, never at the register and never as

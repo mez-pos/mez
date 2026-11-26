@@ -46,3 +46,27 @@ describe("closeBackupWords", () => {
     expect(closeBackupWords(risk({ days_at_risk: 1043, invoices_at_risk: 21212 }))?.line).toMatch(/^1,043 days of sales and their 21,212 invoices are/);
   });
 });
+
+describe("closeBackupWords with a cause (ADR-660)", () => {
+  it("tells whoever closes to plug the drive back in where the folder is gone", () => {
+    expect(closeBackupWords(risk({ state: "failing", cause: "gone", days_at_risk: 2, invoices_at_risk: 31 }))).toEqual({
+      title: "The backup is not working",
+      line: "2 days of sales and their 31 invoices are not in it. Its drive is not there: if it is a stick or a disk that was unplugged, plug it back in. Tell the owner either way.",
+    });
+    expect(closeBackupWords(risk({ state: "failing", cause: "gone" }))?.line).toBe(
+      "Its drive is not there: if it is a stick or a disk that was unplugged, plug it back in. Tell the owner either way.",
+    );
+  });
+
+  it("says a full drive and a destination not answering, and otherwise only to tell the owner", () => {
+    expect(closeBackupWords(risk({ state: "failing", cause: "full" }))?.line).toBe("Its drive is full. Tell the owner.");
+    expect(closeBackupWords(risk({ state: "failing", cause: "unreached" }))?.line).toMatch(/^Its destination is not answering/);
+    for (const cause of ["denied", "key_refused", "bucket_gone", "lost", "photos", "quiet", "other"] as const) {
+      expect(closeBackupWords(risk({ state: "failing", cause }))?.line, cause).toBe("Tell the owner: the back office says why.");
+    }
+  });
+
+  it("says nothing of a cause for a backup that is off: there is none", () => {
+    expect(closeBackupWords(risk({ state: "off", cause: "gone" }))?.line).toMatch(/Tell the owner: a backup is set in the back office/);
+  });
+});

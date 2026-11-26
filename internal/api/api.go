@@ -23,6 +23,7 @@ type Server struct {
 	venue         atomic.Pointer[string]
 	bundles       map[string]fs.FS
 	dbCheck       func() string
+	backupCheck   func() string
 	tunnel        func() TunnelStatus
 	guests        Guests
 	guestMount    string
@@ -92,6 +93,14 @@ func WithClock(now func() time.Time) Option {
 // answer while the database is hung.
 func WithDBCheck(check func() string) Option {
 	return func(s *Server) { s.dbCheck = check }
+}
+
+// WithBackupCheck supplies the backup's status for the health endpoint
+// (ADR-660), as WithDBCheck does the database's: a function returning one of
+// the Check constants, a read of what the backup already knows, so that
+// health touches no disk and cannot hang on a share that has.
+func WithBackupCheck(check func() string) Option {
+	return func(s *Server) { s.backupCheck = check }
 }
 
 // WithStatic mounts built SPA bundles, keyed by the path each is served at.

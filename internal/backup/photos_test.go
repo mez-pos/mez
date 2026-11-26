@@ -219,8 +219,8 @@ func TestPhotosThatCannotBeCopiedAreSaid(t *testing.T) {
 		t.Fatal("BackUpNow succeeded with nowhere to put the photos")
 	}
 	got := engine.Status()
-	if got.State != backup.StateFailing || !strings.HasPrefix(got.Error, "photos: ") {
-		t.Errorf("Status = %+v, want failing and saying it is the photos", got)
+	if got.State != backup.StateFailing || !strings.HasPrefix(got.Error, "photos: ") || got.Cause != backup.CausePhotos {
+		t.Errorf("Status = %+v, want failing and saying it is the photos, in its words and its cause", got)
 	}
 	// The database went all the same.
 	if rows, _ := restored(t, v.cfg); rows != 3 {

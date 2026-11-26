@@ -15,8 +15,11 @@ import (
 // owner's warning says it, and the till's close of day names it to whoever
 // closes, who may not read the backup's settings.
 type BackupRisk struct {
-	// State is the running backup's.
+	// State is the running backup's, and Cause why it is failing while it
+	// is (ADR-660): the word alone, which says nothing of where the backup
+	// goes, so whoever closes the day may be told what they can do.
 	State backup.State
+	Cause backup.Cause
 	// LastWhole is when a backup last had everything, and where; a zero
 	// At is never, as far as this computer knows.
 	LastWhole backup.Whole
@@ -36,7 +39,8 @@ func (s *Service) BackupRisk(ctx context.Context, venueID int64) (BackupRisk, er
 	if s.backups == nil {
 		return BackupRisk{}, ErrNoBackups
 	}
-	risk := BackupRisk{State: s.backups.Status().State, LastWhole: s.backups.LastWhole()}
+	st := s.backups.Status()
+	risk := BackupRisk{State: st.State, Cause: st.Cause, LastWhole: s.backups.LastWhole()}
 	if risk.State == backup.StateOK {
 		return risk, nil
 	}

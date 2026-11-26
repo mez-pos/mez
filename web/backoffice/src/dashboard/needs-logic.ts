@@ -17,7 +17,7 @@ import type {
   WaitingOrderResponse,
   WaitingResponse,
 } from "../../../shared/api-types";
-import { invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
+import { causeShort, invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
 import { formatMoney } from "../../../shared/money";
 import { versionText } from "../../../shared/venue-text";
 import { orderNumberText } from "../../../shared/order-number";
@@ -118,7 +118,11 @@ function thoseSales(risk: AtRisk): string {
  * screen; here it is a problem among the others, and as they are, it stands
  * until it is put right.
  */
-export function backupNeed(b: Pick<BackupResponse, "status"> | undefined, risk: AtRisk | null | undefined, time: (iso: string) => string): Need | null {
+export function backupNeed(
+  b: { status: Pick<BackupResponse["status"], "state" | "last_synced_at" | "cause"> } | undefined,
+  risk: AtRisk | null | undefined,
+  time: (iso: string) => string,
+): Need | null {
   if (!b) return null;
   const href = "/settings/backup";
   const lost = risk ?? null;
@@ -145,12 +149,15 @@ export function backupNeed(b: Pick<BackupResponse, "status"> | undefined, risk: 
     // status still says when it last reached it (ADR-557 point 5).
     const since = lost ? lost.since : (b.status.last_synced_at ?? null);
     const last = since ? `It last had everything at ${time(since)}.` : lost ? "Nothing it holds now has everything." : "It has not had everything yet.";
+    // The cause where mez can name it (ADR-660), and then Settings for what to do, not for why.
+    const short = causeShort(b.status.cause);
+    const why = short ? `${short} Settings says what to do.` : "See why in Settings.";
     return {
       key: "backup",
       kind: "backup",
       tone: "danger",
       title: lost ? `The backup is failing: ${salesDays(lost.days)} ${are(lost.days)} not in it` : "The backup is failing",
-      line: lost ? `${last} ${thoseSales(lost)} are on this computer alone. See why in Settings.` : `${last} See why in Settings.`,
+      line: lost ? `${last} ${thoseSales(lost)} are on this computer alone. ${why}` : `${last} ${why}`,
       href,
     };
   }

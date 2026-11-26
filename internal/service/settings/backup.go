@@ -75,10 +75,13 @@ type Backup struct {
 	AccessKeyID string
 	SecretSet   bool
 
-	// State, LastSyncedAt and Error are the backup that is running.
+	// State, LastSyncedAt and Error are the backup that is running, and
+	// Cause why it is failing while it is, in a word a screen can act on
+	// (ADR-660).
 	State        backup.State
 	LastSyncedAt time.Time
 	Error        string
+	Cause        backup.Cause
 	// SyncInterval is how often it sends what changed. Zero with none
 	// running.
 	SyncInterval time.Duration
@@ -101,7 +104,7 @@ func (s *Service) backupNow() Backup {
 		Kind: cfg.Kind, Folder: cfg.Folder,
 		Bucket: cfg.S3.Bucket, Path: cfg.S3.Path, Region: cfg.S3.Region, Endpoint: cfg.S3.Endpoint,
 		AccessKeyID: cfg.S3.AccessKeyID, SecretSet: cfg.S3.SecretAccessKey != "",
-		State: st.State, LastSyncedAt: st.LastSyncedAt, Error: st.Error,
+		State: st.State, LastSyncedAt: st.LastSyncedAt, Error: st.Error, Cause: st.Cause,
 		SyncInterval:  s.backups.SyncInterval(),
 		RestartNeeded: s.backups.RestartNeeded(),
 	}
