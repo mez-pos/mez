@@ -62,9 +62,10 @@ screen each scroll on their own.
   ink. Grouped, each group under a small-caps label:
   - (no label) **Dashboard**
   - **Run the venue:** Menu, Inventory, Staff. Beside Inventory, for
-    whoever holds `stock.manage`, how many ingredients are low or out, "2
-    low" on the warning tint (danger once any is out, "2 out" where all
-    are) (ADR-472).
+    whoever holds `stock.manage`, how many ingredients are out, "2 out" on
+    the danger tint, once any is, or else how many are low, "3 low" on the
+    warning tint; to a screen reader both, "2 ingredients out and 3 low".
+    Counted as the Inventory screen's line counts them (ADR-472, ADR-674).
   - **Reports:** Z-reports, Audit, Sales reports
   - **Settings:** Floor plan, Printers, Settings, Devices. Beside Printers,
     for whoever holds `settings.edit`, how many are not answering, "1" on

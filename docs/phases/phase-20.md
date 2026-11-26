@@ -2264,13 +2264,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   (ADR-609) and the weak PINs 30a's (ADR-608); what is left reaches six
   screens (Inventory, People, Settings, Devices, Printers, the reports) and
   the stock ledger's schema.
-  - [ ] **49a - Stock that reads true (EB-17, EB-19's Correct on hand).**
+  - [x] **49a - Stock that reads true (EB-17, EB-19's Correct on hand).**
     An ingredient below zero says "Below zero" and "sold more than was
     received", not OUT; the page's line and the sidebar's chip count the
     same out and the same low; a retired ingredient counts nowhere; a
     list of what to reorder (what is out, then what is low, with what is
     left and its low level); Correct on hand is its own action, not inside
     Edit.
+      Done 2026-11-26 (ADR-674): a **Below zero** chip and "Sold more than
+      was received. A count puts it right."; `isShort` and `summary` in
+      `levels-logic.ts` read by the line, the chip ("7 out", or else "3
+      low") and the dashboard; **To reorder**, the table of what is out
+      and then low; Correct on hand after Count. Walked in a lab.
   - [ ] **49b - Receive takes a cost (EB-17's cost).** Receive offers the
     ingredient's cost per kilogram, litre or piece, and a different one
     becomes its cost from then on, so cost follows what is bought; who it
@@ -2292,7 +2297,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     what to do, not its chain of causes; How it was paid says when cash
     rounding is the difference from sales; the CSVs say a channel and a
     reason in words; Audit counts voids as the Z-report does, and its rows
-    can be downloaded; the Tips page says which day it is for.
+    can be downloaded; the Tips page says which day it is for. And
+    `KNOWN.md`'s paragraph on the second round says which of EB-12 to
+    EB-19 are mended (Tasks 30, 45 to 49 left it as found).
 - [ ] **Task 50 - Table codes without mez Cloud, and prices that include
   tax by item.** ADR for each. A venue with no public address prints codes
   that open the PC's own address on its Wi-Fi (`mez.local` or the number),

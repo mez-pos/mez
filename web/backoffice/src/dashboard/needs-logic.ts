@@ -23,6 +23,7 @@ import { versionText } from "../../../shared/venue-text";
 import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
 import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
+import { reorderRows } from "../stock/levels-logic";
 
 export type NeedKind = "printer" | "table" | "backup" | "stock" | "sold_out" | "update";
 export type NeedTone = "danger" | "warning" | "neutral";
@@ -164,19 +165,20 @@ export function backupNeed(
   return null;
 }
 
-/** An ingredient at or under its level, or with none left: as the Inventory screen counts them. */
-export function isShort(it: Pick<StockItem, "active" | "low" | "on_hand">): boolean {
-  return it.active && (it.low || it.on_hand <= 0);
+/** What one short ingredient has: none, more sold than received (EB-17), or how much. */
+function leftText(it: StockItem): string {
+  if (it.on_hand < 0) return `${it.name}: sold more than was received`;
+  return it.on_hand === 0 ? `${it.name}: none left` : `${it.name}: ${formatQty(it.on_hand, it.unit)} left`;
 }
 
-/** What is low or out, as one problem: what has none left first, each with what is left. */
+/** What is low or out, as one problem: what has none left first, each with what is left; counted as the Inventory screen counts (isShort). */
 export function stockNeed(items: readonly StockItem[]): Need | null {
-  const low = items.filter(isShort).sort((a, b) => Number(a.on_hand > 0) - Number(b.on_hand > 0));
+  const low = reorderRows(items);
   if (low.length === 0) return null;
   const out = low.filter((it) => it.on_hand <= 0).length;
   const state = out === low.length ? "out" : out === 0 ? "low" : "low or out";
   const verb = low.length === 1 ? "is" : "are";
-  const left = low.slice(0, 2).map((it) => (it.on_hand <= 0 ? `${it.name}: none left` : `${it.name}: ${formatQty(it.on_hand, it.unit)} left`));
+  const left = low.slice(0, 2).map(leftText);
   const more = low.length > 2 ? ` And ${low.length - 2} more in Inventory.` : "";
   return {
     key: "stock",

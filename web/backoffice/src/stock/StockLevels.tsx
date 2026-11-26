@@ -1,13 +1,15 @@
 // The stock levels table of the Inventory screen (D19): each ingredient with
 // what is on hand, the level it is low at, its cost, a bar for how full it
 // is and a chip for where it stands. What can be done to one (receive, log
-// wastage, count, its history, edit) is under the row's "...". The back
-// office's table (44px rows, 13px cells), with no box icon on each row and
-// the bar in its state's colour (Phase 19 Task 18a2).
+// wastage, count, correct, its history, edit) is under the row's "...". The
+// back office's table (44px rows, 13px cells), with no box icon on each row
+// and the bar in its state's colour (Phase 19 Task 18a2). The list to
+// reorder is this table of fewer rows (EB-17, Phase 20 Task 49a).
 //
-// Under an ingredient with none left, what it is holding up on the menu
-// and whether each still sells (ADR-620); under one with some left that the
-// owner has set to sell out, that it will.
+// Under an ingredient below zero, that more was sold than was received;
+// under one with none left, what it is holding up on the menu and whether
+// each still sells (ADR-620); under one with some left that the owner has
+// set to sell out, that it will.
 //
 // The design's Supplier column is not drawn: suppliers and purchase orders
 // are out of v1.
@@ -19,15 +21,19 @@ import { cx } from "../../../shared/ui/cx";
 import { cellClass, headCellClass, numericClass, rowClass, tableClass } from "../../../shared/ui/table";
 import { ScrollBox } from "../../../shared/ui/ScrollBox";
 import { RowMenu } from "../RowMenu";
-import { levelOf, levelPercent, lowAtText } from "./levels-logic";
+import { belowZeroText, levelOf, levelPercent, lowAtText } from "./levels-logic";
 import { costMeasures, type HandKind } from "./stock-logic";
 
 export type RowAction = { kind: "move"; move: HandKind } | { kind: "history" } | { kind: "edit" };
 
 interface StockLevelsProps {
+  /** The table's name to a screen reader: the view it is, "Stock levels" or "To reorder". */
+  label?: string;
   rows: readonly StockItem[];
   /** Ingredients exist but none is shown: they are all retired and hidden. */
   allRetired: boolean;
+  /** The card's line when a view of some of them has none, "Nothing is low or out.", in place of the screen's own. */
+  emptyLine?: string;
   /** Adds an ingredient: the empty card's next step (BO-15). Left out on a mirror. */
   onAdd?: (() => void) | undefined;
   onAction: (item: StockItem, action: RowAction) => void;
@@ -40,7 +46,7 @@ interface StockLevelsProps {
 // The table runs to the card's edge, so its first and last columns keep 16px in, as DataTable's do.
 const edge = "first:pl-4 last:pr-4";
 // The bar repeats the chip beside it, so it takes the chip's state: ink is no state (tokens.md).
-const fills = { ok: "bg-rule-success", low: "bg-rule-warning", out: "bg-rule-danger" } as const;
+const fills = { ok: "bg-rule-success", low: "bg-rule-warning", out: "bg-rule-danger", below: "bg-rule-danger" } as const;
 // Narrower than 40rem, the table's floor, the card holds the phone's table
 // (ADR-485): the name, the state and the "..." as columns, the rest in lines
 // under the name; nothing scrolls, and a row's menu hangs out of the card.
@@ -54,8 +60,15 @@ const snug = "@max-[40rem]:w-px";
 
 const noLines = (): readonly string[] => [];
 
-export function StockLevels({ rows, allRetired, onAction, onAdd, heldUp = noLines, readOnly = false }: StockLevelsProps) {
+export function StockLevels({ label = "Stock levels", rows, allRetired, emptyLine, onAction, onAdd, heldUp = noLines, readOnly = false }: StockLevelsProps) {
   if (rows.length === 0) {
+    if (emptyLine) {
+      return (
+        <Card>
+          <EmptyState icon={<InboxIcon />} line={emptyLine} />
+        </Card>
+      );
+    }
     return (
       <Card>
         <EmptyState
@@ -75,8 +88,8 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, heldUp = noLine
   }
   return (
     <Card padding="none" className="min-w-0">
-      <ScrollBox label="Stock levels" clip="when-wider" className="@container" boxClassName="data-clips:min-h-96">
-        <table aria-label="Stock levels" className={tableClass}>
+      <ScrollBox label={label} clip="when-wider" className="@container" boxClassName="data-clips:min-h-96">
+        <table aria-label={label} className={tableClass}>
           <thead>
             <tr className="border-b border-line">
               <th scope="col" className={cx(headCellClass(), edge)}>
@@ -124,7 +137,9 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, heldUp = noLine
                         </>
                       )}
                     </span>
-                    {/* What it holds up first, the switch's work; with some left, the switch alone, quiet as the close's count. */}
+                    {/* Below zero first: the chip says where it stands, this what it means and what to do (EB-17). */}
+                    {it.active && level === "below" && <span className="block text-fg-2">{belowZeroText}</span>}
+                    {/* What it holds up next, the switch's work; with some left, the switch alone, quiet as the close's count. */}
                     {held.map((line) => (
                       <span key={line} className="block text-fg-2">
                         {line}
@@ -171,6 +186,8 @@ export function StockLevels({ rows, allRetired, onAction, onAdd, heldUp = noLine
                                 { label: "Receive", run: () => onAction(it, { kind: "move", move: "received" }) },
                                 { label: "Log wastage", run: () => onAction(it, { kind: "move", move: "wasted" }) },
                                 { label: "Count", run: () => onAction(it, { kind: "move", move: "counted" }) },
+                                // Its own action, beside the count it is the other way to set right: it was inside Edit (EB-19).
+                                { label: "Correct on hand", run: () => onAction(it, { kind: "move", move: "adjusted" }) },
                               ]
                             : []),
                           { label: "History", run: () => onAction(it, { kind: "history" }) },

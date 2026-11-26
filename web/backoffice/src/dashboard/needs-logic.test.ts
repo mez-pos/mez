@@ -223,6 +223,13 @@ describe("stockNeed", () => {
   it("is nothing where nothing is short, and ignores what is retired", () => {
     expect(stockNeed([stock(1, "Sugar", 5000, false), stock(2, "Old", 0, true, { active: false })])).toBeNull();
   });
+  it("says of one below zero that more was sold than received, not that none is left (EB-17)", () => {
+    expect(stockNeed([stock(1, "Oat milk", -250, true)])).toMatchObject({
+      tone: "danger",
+      title: "Oat milk is out",
+      line: "Oat milk: sold more than was received.",
+    });
+  });
 });
 
 describe("soldOutNeed", () => {

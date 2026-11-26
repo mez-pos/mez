@@ -22132,3 +22132,25 @@ Rejected:
 
 Cost:
 - An accountant maps the file's columns in Tally's import once, where an XML file would need no mapping.
+
+## ADR-674 - Stock that reads true: below zero, one count, a list to reorder
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 49a, the first of Task 49's five parts (EB-17, EB-19's Correct on hand). Builds on ADR-618 (none left sells out) and ADR-620 (what an ingredient holds up).
+
+Context: the audit found an ingredient below zero read "OUT"; the Inventory screen said "3 low · 7 out of stock" where the sidebar's chip said "10 low"; a retired ingredient still counted; nothing listed what to reorder; and "Correct on hand" was inside Edit (EB-17, P2; EB-19, P3).
+
+Decided:
+  1. **Below zero is a state of its own.** Its chip says **Below zero**, red as Out, and under its name, first: "Sold more than was received. A count puts it right." To a sale it is none left, as before (ADR-618); to an owner it is not an empty shelf but a ledger that missed a delivery or a count, and its next step is a count, where Out's is a delivery.
+  2. **One count, from one rule.** `isShort` and `summary` in `levels-logic.ts` are what the line under the title, the sidebar's chip and the dashboard's Needs attention all read: out (below zero among it), low (some left, at or under its level), active ingredients only. The line adds ", 2 below zero" when some are. The chip holds one number: what is out once any is ("7 out", red), or else what is low ("3 low"); a screen reader hears both ("7 ingredients out and 3 low"). The "10 low" came from the chip calling every short ingredient low unless all were out.
+  3. **To reorder**, a third pill beside Stock levels and Recipes: the same table of what is out and then what is low, by name in each, with Receive on each row. Nothing is ordered from here (purchasing is out of v1); it is what an owner reads before calling a supplier. "Nothing is low or out." when nothing is.
+  4. **Correct on hand is the row's own action**, after Count, the other way to set the ledger right; Edit keeps Retire and Bring back.
+
+Seen: tests: `levelOf` gives "below" at −50 and −1 and "out" at 0; `summary` counts two below zero among three out and a retired ingredient at −900 nowhere; `summaryText` adds ", 2 below zero"; `isShort`; `reorderRows` puts Fries and Syrup (none left) before Cream and Milk (low) and leaves out the retired and the well stocked; the sidebar's chip for seven out and three low is "7 out", danger, "7 ingredients out and 3 low" (it was "10 low"); the dashboard says "Oat milk: sold more than was received." Walked in a lab on 2026-11-26 (`D:\tmp\lab-45c`, the Monday venue's stock) as Priya at 1366: the line read "16 tracked ingredients · 3 low · 2 out of stock, 2 below zero" and the chip "2 out" ("2 ingredients out and 3 low"); Banana at −3 each and Milk at −90 ml read BELOW ZERO with "Sold more than was received. A count puts it right." first under the name; the row's menu read Receive, Log wastage, Count, Correct on hand, History, Edit; Correct on hand took Croissant by −10 to 0 each ("Corrected Croissant by −10 each."), and the line, the chip ("3 out") and the row (OUT) moved together; Edit offered Retire and no Correct; To reorder listed Banana, Croissant, Milk, then Bottled water, Cola can, Eggs, the same at 1024 and at 600 in the phone's table; the dashboard read "Banana, Croissant and 4 more are low or out | Banana: sold more than was received. Croissant: none left."; Banana retired at −3 left the line at "15 tracked ingredients · 3 low · 2 out of stock, 1 below zero", the chip at "2 out" and To reorder without it (the audit's retired ingredient that still counted was not seen again: a test holds it); then brought back and Croissant put back. The second reader found Import dead on To reorder, its flag left set so the ingredients' import opened unasked on the next switch to Stock levels; the table still named Stock levels to a screen reader there; and the shell's doc describing the old chip. Mended: Import on To reorder is the ingredients' (walked: "Import ingredients", nothing opened after), the table is named for its view, and the shell's and the dashboard's docs say the new counts. `make check`, `make build-web`.
+
+Rejected:
+- **A chip of both counts, "7 out · 3 low":** the sidebar's width holds one; the page's line and the dashboard give both, and the chip's words to a screen reader do.
+- **Summing them as "10 short":** a word the page does not use; the chip should say what the page says.
+- **A Supplier on the list, or a quantity to order:** suppliers are out of v1, and a quantity to order needs a par level mez does not keep; the low level is not one.
+
+Cost:
+- The list to reorder is read on screen, not sent: copying it into a message to a supplier is by hand.

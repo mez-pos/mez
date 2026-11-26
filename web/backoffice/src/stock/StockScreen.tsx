@@ -1,6 +1,7 @@
 // The Inventory screen (D19): the ingredients with what the ledger says is
 // on hand, the forms that move it, each one's history, the week's wastage
-// beside the table, and the recipes that make sales take stock.
+// beside the table, what to reorder (EB-17, Phase 20 Task 49a), and the
+// recipes that make sales take stock.
 //
 // Left out of the design: purchase orders and suppliers, which are out of v1.
 // "New purchase order" is Add ingredient, and the Purchase orders and
@@ -21,7 +22,7 @@ import { usePermissions } from "../shell/BackOfficeShell";
 import { heldUpLines, madeWith, type MadeWith } from "./held-up-logic";
 import { HistoryModal } from "./HistoryModal";
 import { ItemsImportModal } from "./ItemsImportModal";
-import { retiredCount, summary, summaryText, tableRows } from "./levels-logic";
+import { reorderRows, retiredCount, summary, summaryText, tableRows } from "./levels-logic";
 import { MovementModal } from "./MovementModal";
 import { RecipesImportModal } from "./RecipesImportModal";
 import { RecipesView } from "./RecipesView";
@@ -41,9 +42,11 @@ type Open =
   /** Which ingredient a count or a write-off is of, asked from the buttons beside the title. */
   | { kind: "pick"; move: "counted" | "wasted" };
 
-type View = "levels" | "recipes";
+type View = "levels" | "reorder" | "recipes";
 const views: readonly { id: View; label: string }[] = [
   { id: "levels", label: "Stock levels" },
+  // The table again, of what is out and then what is low: nothing is ordered from here.
+  { id: "reorder", label: "To reorder" },
   { id: "recipes", label: "Recipes" },
 ];
 
@@ -111,25 +114,28 @@ export function StockScreen() {
       {api.items.error && (
         <EmptyState icon={<InboxIcon />} line={problemOf(api.items.error).message} action={{ label: "Try again", onClick: () => void api.items.refetch() }} />
       )}
-      {items && view === "levels" && (
+      {items && view !== "recipes" && (
         <div className={canReport ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_var(--aside)]" : ""}>
           <div className="flex min-w-0 flex-col gap-3">
             <StockLevels
-              rows={tableRows(items, showRetired)}
-              allRetired={items.length > 0 && !hasActive}
+              label={view === "reorder" ? "To reorder" : "Stock levels"}
+              rows={view === "reorder" ? reorderRows(items) : tableRows(items, showRetired)}
+              allRetired={view === "levels" && items.length > 0 && !hasActive}
+              {...(view === "reorder" && items.length > 0 ? { emptyLine: "Nothing is low or out." } : {})}
               readOnly={mirror}
               heldUp={(it) => heldUpLines(it, made?.get(it.id) ?? [])}
               onAdd={() => setOpen({ kind: "add" })}
               onAction={(item, action) => setOpen(action.kind === "move" ? { kind: "move", item, move: action.move } : { kind: action.kind, item })}
             />
-            {retiredCount(items) > 0 && (
+            {view === "levels" && retiredCount(items) > 0 && (
               <div className="max-w-md">
                 <CheckField label={`Show the ${retiredCount(items)} retired`} checked={showRetired} onChange={setShowRetired} />
               </div>
             )}
             <p className="text-sm text-fg-muted">
-              In stock is what was received, less what was sold, wasted and corrected. A count records the difference. The bar is full at three times the low
-              level.
+              {view === "reorder"
+                ? "What has none left, then what is at or under its low level. Receive is under each row's menu."
+                : "In stock is what was received, less what was sold, wasted and corrected. A count records the difference. The bar is full at three times the low level."}
             </p>
           </div>
           {canReport && <WastageCard />}
@@ -142,7 +148,8 @@ export function StockScreen() {
       )}
       {items && view === "recipes" && !menu.data && <p className="text-base text-fg-muted">Loading the menu</p>}
 
-      {importing && view === "levels" && <ItemsImportModal api={api} onClose={() => setImporting(false)} />}
+      {/* To reorder shows ingredients too, so its Import is theirs: a flag left set there opened the modal later, on Stock levels, unasked. */}
+      {importing && view !== "recipes" && <ItemsImportModal api={api} onClose={() => setImporting(false)} />}
       {importing && view === "recipes" && <RecipesImportModal api={api} onClose={() => setImporting(false)} />}
       {open && api.items.data && (
         <Opened
@@ -184,7 +191,6 @@ function Opened({ open, items, currency, made, api, onOpen, onClose }: OpenedPro
             await api.createItem(input);
             toast(`Added ${input.name}.`, { tone: "success" });
           }}
-          onCorrect={() => undefined}
           onSetActive={() => Promise.resolve()}
           onClose={onClose}
         />
@@ -199,7 +205,6 @@ function Opened({ open, items, currency, made, api, onOpen, onClose }: OpenedPro
             await api.updateItem(open.item.id, input);
             toast("Saved.", { tone: "success" });
           }}
-          onCorrect={() => onOpen({ kind: "move", item: open.item, move: "adjusted" })}
           onSetActive={(active) => api.setActive(open.item.id, active)}
           onClose={onClose}
         />

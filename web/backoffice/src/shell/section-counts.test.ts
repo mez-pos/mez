@@ -10,12 +10,18 @@ const printer = (state: "done" | "failed" | "dead", active = true) => ({
 });
 
 describe("the sidebar's counts (Task 17c1)", () => {
-  it("counts what is low or out beside Inventory, in the danger tone once any is out", () => {
+  it("counts what is low beside Inventory, in the warning tone", () => {
     expect(sectionCounts([item(200, true), item(5000, false)], undefined)).toEqual({
-      stock: { text: "1 low", tone: "warning", label: "1 ingredient low or out" },
+      stock: { text: "1 low", tone: "warning", label: "1 ingredient low" },
     });
-    expect(sectionCounts([item(0, true), item(200, true)], undefined).stock).toEqual({ text: "2 low", tone: "danger", label: "2 ingredients low or out" });
-    expect(sectionCounts([item(0, false), item(-50, true)], undefined).stock?.text).toBe("2 out");
+  });
+
+  it("shows what is out once any is, as the page's line counts it, and says both to a screen reader (EB-17)", () => {
+    // Seven out and three low read "10 low" here where the page said "3 low · 7 out of stock".
+    const seven = [...Array.from({ length: 7 }, () => item(0, true)), ...Array.from({ length: 3 }, () => item(200, true))];
+    expect(sectionCounts(seven, undefined).stock).toEqual({ text: "7 out", tone: "danger", label: "7 ingredients out and 3 low" });
+    expect(sectionCounts([item(0, false), item(-50, true)], undefined).stock).toEqual({ text: "2 out", tone: "danger", label: "2 ingredients out" });
+    expect(sectionCounts([item(-50, false), item(200, true, false)], undefined).stock?.label).toBe("1 ingredient out");
   });
 
   it("counts the printers not answering beside Printers", () => {

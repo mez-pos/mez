@@ -1,18 +1,28 @@
 // The counts beside the sidebar's entries (Phase 19 Task 17c1, B1): how
-// many ingredients are low or out beside Inventory, how many printers are
-// not answering beside Printers. Counted by the same tests as the
-// dashboard's Needs attention, so the two never disagree.
+// many ingredients are out, or else low, beside Inventory, how many printers
+// are not answering beside Printers. Counted by the same tests as the
+// dashboard's Needs attention and the Inventory screen's line, so none of
+// them disagree (EB-17, Phase 20 Task 49a).
 
 import type { PrintersResponse, StockItem } from "../../../shared/api-types";
-import { isNotAnswering, isShort } from "../dashboard/needs-logic";
+import { isNotAnswering } from "../dashboard/needs-logic";
+import { summary, type StockSummary } from "../stock/levels-logic";
 import type { SectionId } from "./nav-logic";
 
 export interface SectionCount {
-  /** On the chip: "2 low", "1". */
+  /** On the chip: "7 out", "2 low", "1". */
   text: string;
   tone: "danger" | "warning";
-  /** In words, for a screen reader: "2 ingredients low or out". */
+  /** In words, for a screen reader: "7 ingredients out and 3 low". */
   label: string;
+}
+
+const ingredients = (n: number) => `${n} ${n === 1 ? "ingredient" : "ingredients"}`;
+
+/** Both counts in words, the worst first: what the chip shows of them is only the first. */
+function stockLabel(s: StockSummary): string {
+  if (s.out === 0) return `${ingredients(s.low)} low`;
+  return s.low === 0 ? `${ingredients(s.out)} out` : `${ingredients(s.out)} out and ${s.low} low`;
 }
 
 /** The counts for whatever was read; none for a section with nothing wrong. */
@@ -21,14 +31,13 @@ export function sectionCounts(
   printers: Pick<PrintersResponse, "printers"> | undefined,
 ): Partial<Record<SectionId, SectionCount>> {
   const out: Partial<Record<SectionId, SectionCount>> = {};
-  const short = (stock ?? []).filter(isShort);
-  if (short.length > 0) {
-    const none = short.filter((it) => it.on_hand <= 0).length;
-    const n = short.length;
+  const s = summary(stock ?? []);
+  // The chip holds one count: what is out once any is, as the page's line says it ("7 out of stock"), never the two summed as "low".
+  if (s.out + s.low > 0) {
     out.stock = {
-      text: `${n} ${none === n ? "out" : "low"}`,
-      tone: none > 0 ? "danger" : "warning",
-      label: `${n} ${n === 1 ? "ingredient" : "ingredients"} low or out`,
+      text: s.out > 0 ? `${s.out} out` : `${s.low} low`,
+      tone: s.out > 0 ? "danger" : "warning",
+      label: stockLabel(s),
     };
   }
   const stuck = (printers?.printers ?? []).filter(isNotAnswering).length;

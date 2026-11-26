@@ -102,7 +102,9 @@ what is in it, and a card nobody could fill is not drawn.
       "Nothing is being backed up" and "The backup is failing" as before.
       It cannot be put away: it stands until the backup is well;
     - ingredients low or out (`stock.manage`), one row, "Oat milk and Idli
-      batter are low or out" over what is left; to Inventory;
+      batter are low or out" over what is left ("Oat milk: none left",
+      "Idli batter: 1,500 g left", and for one below zero "Milk: sold more
+      than was received", ADR-674); to Inventory;
     - dishes sold out (`menu.edit`), one row, "Latte is sold out" over "Back
       on sale at 4:00 AM, or sooner from Menu."; one dish opens in Menu.
     At its foot, "Checked and fine:" and what was read and found well

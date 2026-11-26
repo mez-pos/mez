@@ -109,13 +109,16 @@ export const dayStatuses: Readonly<Record<DayStatus, ChipSpec>> = {
 };
 
 // Where a stock item stands (D12, D19). Low, at or under its level, is the
-// pending mustard; none left is the alarm.
-export type StockLevel = "ok" | "low" | "out";
+// pending mustard; none left is the alarm. Below zero is none left too, as
+// the ledger has it, and says so rather than Out: more was sold than was
+// received, and a count is what it wants (EB-17, Phase 20 Task 49a).
+export type StockLevel = "ok" | "low" | "out" | "below";
 
 export const stockLevels: Readonly<Record<StockLevel, ChipSpec>> = {
   ok: { tone: "success", word: "Healthy" },
   low: { tone: "warning", word: "Low" },
   out: { tone: "danger", word: "Out" },
+  below: { tone: "danger", word: "Below zero" },
 };
 
 // A menu item in the back office's list (D18). Sold out is for the rest of

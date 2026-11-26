@@ -1,5 +1,6 @@
 // Add or edit a stock item (backoffice-stock.md). On an existing item the
-// form also offers Correct and Retire / Bring back. "Sold out when none is
+// form also offers Retire / Bring back; Correct on hand is the row's own
+// action, beside Count (EB-19, Phase 20 Task 49a). "Sold out when none is
 // left" (ADR-618) says what it does, what the ingredient is used in, and
 // what saving it changes at once when none is left (ADR-620).
 
@@ -21,12 +22,11 @@ interface StockItemModalProps {
   /** What the menu makes with it, and whether each sells; empty for one being added, null while the menu or the recipes are read. */
   made: readonly MadeWith[] | null;
   onSave: (input: StockItemInput) => Promise<void>;
-  onCorrect: () => void;
   onSetActive: (active: boolean) => Promise<void>;
   onClose: () => void;
 }
 
-export function StockItemModal({ item, currency, made, onSave, onCorrect, onSetActive, onClose }: StockItemModalProps) {
+export function StockItemModal({ item, currency, made, onSave, onSetActive, onClose }: StockItemModalProps) {
   const [form, setForm] = useState<ItemForm>(item ? itemFormFrom(item) : emptyItemForm());
   const [problem, setProblem] = useState<Problem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -123,17 +123,6 @@ export function StockItemModal({ item, currency, made, onSave, onCorrect, onSetA
       </label>
       {item && (
         <div className="flex flex-wrap gap-tap-gap border-t border-line-soft pt-4">
-          {item.active && (
-            <Button
-              disabled={busy}
-              onClick={() => {
-                onClose();
-                onCorrect();
-              }}
-            >
-              Correct on hand
-            </Button>
-          )}
           <Button disabled={busy} onClick={() => void run(() => onSetActive(!item.active))}>
             {item.active ? "Retire" : "Bring back"}
           </Button>

@@ -19,12 +19,22 @@ ledger, and keep the recipes that make sales take stock.
 Inside the frame (`backoffice-shell.md`).
 
 - **The head:** "Inventory" at 24px in Geist (ADR-470), and under it a line of counts:
-  "55 tracked ingredients · 6 low · 1 out of stock". At the right, **Stock
+  "55 tracked ingredients · 6 low · 1 out of stock", with ", 2 below zero"
+  after it when some are (those are among the out). The sidebar's chip and
+  the dashboard count the same: the chip says "7 out" once any is out, or
+  else "3 low", and to a screen reader "7 ingredients out and 3 low"; a
+  retired ingredient is in no count (EB-17, Phase 20 Task 49a). At the right, **Stock
   count**, **Log wastage**, **Import**, and **Add ingredient**, the
   screen's one primary, in ink (ADR-476).
-  Import is of whatever the view shows: ingredients on Stock levels,
-  recipes on Recipes.
-- **Two views**, as pills: **Stock levels** and **Recipes**.
+  Import is of whatever the view shows: ingredients on Stock levels and
+  To reorder, recipes on Recipes.
+- **Three views**, as pills: **Stock levels**, **To reorder** and **Recipes**.
+  To reorder is the Stock levels table, named "To reorder" to a screen
+  reader, of what is out (below zero among it) and then what is low, each
+  by name, with no retired switch and the
+  line "What has none left, then what is at or under its low level.
+  Receive is under each row's menu."; with nothing short, "Nothing is low
+  or out." Nothing is ordered from here (EB-17, Task 49a).
 
 ### Stock levels (D19)
 
@@ -41,9 +51,9 @@ wastage card sits under the table.
 | In stock | tabular, in its unit: "4,750 g", "12 each"; below zero in danger; never broken from its unit |
 | Low at | its level; "Not set" muted when it has none; never broken from its unit |
 | Unit cost | what a kilogram, a litre or one of it costs: `Money` then "/ kg", "/ l" or "/ each"; "Not set" muted |
-| Stock level | a bar for how full it is, against three times its low level, in the colour of the state beside it: green Healthy, mustard Low, an empty track for Out (ADR-476) |
-| Status | a chip: **Healthy**, **Low** (at or under its level), **Out** (none left); "Retired" muted for a retired one |
-| | **...**: Receive, Log wastage, Count, History, Edit; a retired one has History and Edit only |
+| Stock level | a bar for how full it is, against three times its low level, in the colour of the state beside it: green Healthy, mustard Low, an empty track for Out and Below zero (ADR-476) |
+| Status | a chip: **Healthy**, **Low** (at or under its level), **Out** (none left), **Below zero** (more sold than was received, red as Out), and under the name of one below zero "Sold more than was received. A count puts it right." first (EB-17); "Retired" muted for a retired one |
+| | **...**: Receive, Log wastage, Count, Correct on hand, History, Edit; a retired one has History and Edit only |
 
 On a card narrower than 40rem (640px, a phone or an upright tablet) the table is the phone's (ADR-485): the ingredient, its chip and its "..." as columns, and under the name "4,960 g in stock · Low at 1,000 g · ₹120.00 / kg" ("No low level set", "No cost set"); the bar waits for a wider card, since the chip says what it does.
 
@@ -65,8 +75,9 @@ On a card narrower than 40rem (640px, a phone or an upright tablet) the table is
   Spilled, Dropped, Other); a note, required for Other.
 - **Count:** "How much is there now". Under it, before Save: "The ledger
   says 4,750 g. This records −50 g."
-- **Correct** (from Edit): the change, signed ("500" or "-500"), and a
-  note saying why, required.
+- **Correct** (Correct on hand, the row's own action beside Count; it was
+  inside Edit, EB-19): the change, signed ("500" or "-500"), and a note
+  saying why, required.
 - **Add ingredient, Edit:** Name; **Counted in** (g, ml, each); **Low at**
   ("Shown as low at or under this. Empty for never."); **Cost of a litre,
   in INR** ("What you pay for it. It values a count that comes up short or
@@ -81,7 +92,7 @@ On a card narrower than 40rem (640px, a phone or an upright tablet) the table is
   saving the change does at once, "None is left now, so saving sells them
   out at once." or "... puts back on sale what it held up." (ADR-620);
   nothing of the menu while it is still being read; and on an
-  existing one **Correct**, and **Retire** or **Bring back**.
+  existing one **Retire** or **Bring back**.
 - **History:** the ingredient's movements, newest first: when, what
   (Received, Wasted: spilled, Counted 4,700 g, Sold, Corrected), the change
   with its sign, who, and the note. **Show older** loads the next page.
@@ -210,6 +221,7 @@ order screen's menu, read from `GET /api/v1/menu`, so a manager without
   anything is sent. Changing the unit of an ingredient with history is
   refused by the server, under Counted in.
 - **No history:** "Nothing recorded yet."
+- **Nothing to reorder:** "Nothing is low or out." on To reorder.
 - **Without `reports.view`:** no wastage card.
 
 ## Constraints
