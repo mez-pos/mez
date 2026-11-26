@@ -2287,12 +2287,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       answer and the history ("Received, costed at ₹64.00 / l"); the form
       opens on the cost and sends it only when new; "From whom, or a note";
       a decimal comma refused by the shared money parser. Walked in a lab.
-  - [ ] **49c - People and roles (EB-18's PIN words and one PIN for two,
+  - [x] **49c - People and roles (EB-18's PIN words and one PIN for two,
     EB-19's roles).** The length rule is said after what was typed, not
     before; two people with one PIN, decided in an ADR; a role's switches
     save from the role, a role deletes only when asked, and an untouched
     role does not claim unsaved changes; a manager is not offered
     Deactivate on the owner.
+      Done 2026-11-26 (ADR-676): `reachOf`, the server's two rules, so
+      the owner's row has no menu for a manager and a peer's no New PIN;
+      "2 digits: a PIN is 4 to 8 digits." in the hint's place; one PIN for
+      two allowed by design; Save role sticks to the foot once changed;
+      Delete this role asks; the unsaved-changes claim not seen again.
+      Walked in a lab.
   - [ ] **49d - Settings, devices, printers and tables (EB-18's Back and
     pairing, EB-19's).** Back on a Settings draft asks, as the menu
     editor's does; a pairing code not yet used can be cancelled; Printers

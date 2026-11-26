@@ -41,6 +41,11 @@ table the rest; under 1280px the roles sit under the table.
 
   A row picks its person, and the panel beside shows their role. "Show the 2
   deactivated" under the table adds them. Your own row has no Deactivate.
+  A row offers only what the server lets the viewer do (EB-19, Phase 20
+  Task 49c, ADR-676): someone whose role grants what the viewer does not
+  hold (the owner, to a manager) has no "..." at all, and a peer has no
+  New PIN, which only someone who holds more may set (or one who holds
+  every permission).
 - **The roles**, beside it:
   - Each role as a pill with how many people hold it; the chosen one
     pressed.
@@ -60,7 +65,15 @@ table the rest; under 1280px the roles sit under the table.
     - **Back office:** Edit the menu; Keep the stock; Manage staff and
       roles; See reports; Change venue settings; Pair and remove devices.
   - **Reset** and **Save role** (the primary); and **Delete this role**, in danger, for a
-    role nobody holds.
+    role nobody holds, which asks first: "Delete the Host role?", "Nobody
+    holds it, so nobody's permissions change. Its name and switches go: to
+    have it again, add it again.", **Delete role** in danger (EB-19);
+    deleted, the focus goes to the panel's heading, and refused, to the
+    refusal.
+  - Once a switch or the name is changed, Reset and Save role stick to the
+    foot of the screen under "Changes to Waiter not saved yet.", as the item
+    editor's bar does, and rest under the switches once their end is in
+    view: Save is never scrolled to (EB-19, Task 49c).
   - Switches or a name not saved are held (BO-20, ADR-387): another role's
     pill, a person's row, a role just added, the nav, a chord and Sign out
     ask "Leave without saving?" first, as the item editor and Settings do.
@@ -86,6 +99,14 @@ table the rest; under 1280px the roles sit under the table.
   their own name is not asked (EB-4, ADR-607).
 - **New PIN:** the PIN twice, with the length the person's role needs, and
   "They will be signed out of every terminal and back office now."
+- **A PIN's words** (Add a person, New PIN): under the PIN its rule, "4 to
+  8 digits.", until there is something wrong, which says what was typed and
+  then the rule in place of the hint: "2 digits: a PIN is 4 to 8 digits.",
+  "Digits only: a PIN is 4 to 8 digits.", "4 digits: a PIN for a role
+  that manages staff, devices or settings is 6 to 8 digits.", each with
+  the role's own rule (EB-18, Task 49c). Two people may have one PIN: every sign-in and every approval
+  names the person first, and refusing one would tell whoever sets a PIN
+  that someone has it (ADR-676).
 - **Add a role:** Name, and the permissions as on the panel.
 - **Deactivate** asks first: "They leave the sign-in screen and are signed
   out now. Their name stays on everything they did. You can bring them
@@ -155,7 +176,7 @@ when they come in from mez Cloud. `cloud: true` on the person.
 | A switch | Changes the draft | Save role is offered |
 | Reset | Puts the draft back as saved | |
 | Save role | Saves the name and what it grants | A toast: "Saved. It applies to everyone with this role from their next step." |
-| Delete this role | Removes a role nobody holds | "Deleted the Host role." |
+| Delete this role | Asks, then removes a role nobody holds | "Deleted the Host role." |
 | Add a person | Adds the person | "Added Kabir." They are on the sign-in screen at once |
 | New PIN | Replaces it | "Kabir has a new PIN and is signed out." |
 | Deactivate, Bring back | | "Kabir is deactivated." |
@@ -166,9 +187,11 @@ when they come in from mez Cloud. `cloud: true` on the person.
 - **Loading:** "Reading the staff" under the title; "Loading the people".
 - **Error:** the server's words, with **Try again**.
 - **Nobody:** "Nobody is on the staff list."
-- **Refused:** the server's words under the field or over the form: a role
-  name taken; a PIN not 4 to 8 digits; "A PIN for a role that manages
-  staff, devices or settings is 6 to 8 digits."; "You can't clear your own
+- **Refused:** the screen's words before anything is sent, or the
+  server's, under the field or over the form: a role name taken; a PIN
+  not 4 to 8 digits; "4 digits: a PIN for a role that manages staff,
+  devices or settings is 6 to 8 digits." (the screen's; the server says
+  the rule alone); "You can't clear your own
   lock"; "That reaches permissions you don't
   have"; "Nobody would be left who can manage staff"; a role people still
   hold.

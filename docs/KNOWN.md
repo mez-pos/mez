@@ -411,10 +411,12 @@
     typed. **Left**: a PIN set before the rule is not judged again, and
     nothing tells the owner whose PIN is weak (a hash cannot say); 2580
     (a keypad's column), 1212 and a year such as 1990 are taken; two
-    people may share one PIN (EB-18), so one can sign in as the other,
-    and refusing it would tell whoever sets a PIN that someone has it:
-    not decided; the wizard's error sits above its hint, the back
-    office's below.
+    people may share one PIN (EB-18), by design since Task 49c (ADR-676):
+    every sign-in and approval names the person first, so one can sign
+    in as the other only by choosing the other's name, and refusing it
+    would tell whoever sets a PIN that someone has it; the wizard's error
+    sits above its hint, while the back office's error now takes the
+    hint's place (Task 49c).
     EO-6 and EB-15 are mended (Task 30b, ADR-609): Staff shows the
     fifteen-minute lock with its minutes left and Unlock clears it, and
     `mez unlock` clears either lock and says which. **Left**: a lock that

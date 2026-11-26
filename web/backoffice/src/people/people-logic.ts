@@ -83,10 +83,27 @@ export function pinHint(min: number): string {
   return min > 4 ? `${min} to 8 digits: this role manages staff, devices or settings.` : "4 to 8 digits.";
 }
 
-/** Why a PIN typed twice cannot be sent, or null. The server checks it again. */
+/**
+ * The hint under a PIN field: the rule, until there is an error, which says
+ * the rule after what was typed; both at once said it twice (EB-18).
+ */
+export function pinFieldHint(min: number, error: string | null): string | undefined {
+  return error ? undefined : pinHint(min);
+}
+
+const digits = (n: number) => `${n} ${n === 1 ? "digit" : "digits"}`;
+
+/**
+ * Why a PIN typed twice cannot be sent, or null. The server checks it again.
+ * What was typed comes first, "2 digits: a PIN is 4 to 8 digits.", so the
+ * words are about this PIN and not the hint again (EB-18, Phase 20 Task 49c).
+ */
 export function pinProblem(pin: string, again: string, min = 4): Problem | null {
-  if (!/^\d{4,8}$/.test(pin)) return { field: "pin", message: "A PIN is 4 to 8 digits." };
-  if (pin.length < min) return { field: "pin", message: `A PIN for a role that manages staff, devices or settings is ${min} to 8 digits.` };
+  // The role's own rule: the hint that said it gives way to the error.
+  const rule = min > 4 ? `a PIN for a role that manages staff, devices or settings is ${min} to 8 digits.` : "a PIN is 4 to 8 digits.";
+  if (pin === "") return { field: "pin", message: `${rule.charAt(0).toUpperCase()}${rule.slice(1)}` };
+  if (!/^\d+$/.test(pin)) return { field: "pin", message: `Digits only: ${rule}` };
+  if (pin.length < min || pin.length > 8) return { field: "pin", message: `${digits(pin.length)}: ${rule}` };
   if (weakPin(pin)) return { field: "pin", message: weakPinMessage };
   if (pin !== again) return { field: "again", message: "The two PINs are not the same." };
   return null;
@@ -302,18 +319,48 @@ export function unlockWords(p: Locks, now: Date): string {
 /** What a row's menu can offer, in the order shown. */
 export type StaffAction = "unlock" | "edit" | "pin" | "deactivate" | "bring-back";
 
+/** What the viewer may do to a person: anything at all, and set their PIN. */
+export interface Reach {
+  all: boolean;
+  pin: boolean;
+}
+
+const everyone: Reach = { all: true, pin: true };
+
+/**
+ * Whom a viewer may reach, as the server rules it (EB-19, Phase 20 Task
+ * 49c): nobody whose role grants what the viewer does not hold (mayReach,
+ * ADR-115); and of the rest, a PIN only for someone who holds less, or the
+ * viewer, or by one who holds every permission (ErrPeerPIN): between equals
+ * a PIN set is a way to act in a peer's name.
+ */
+export function reachOf(held: readonly Permission[], theirs: readonly Permission[] | undefined, self: boolean): Reach {
+  // A role it cannot find is refused by the server (ErrRoleNotFound): nothing is offered.
+  if (!theirs || !mayGive(held, theirs)) return { all: false, pin: false };
+  const everything = permissionGroups.every((g) => g.permissions.every((p) => held.includes(p)));
+  const theyHoldAsMuch = held.every((p) => theirs.includes(p));
+  return { all: true, pin: self || everything || !theyHoldAsMuch };
+}
+
 /**
  * A row's menu. Nobody deactivates themselves, and the person mez Cloud
  * signs in as has no PIN to replace (ADR-323): the server refuses one, so it
- * is not offered.
+ * is not offered. Nothing is offered on someone beyond the viewer's reach,
+ * and no PIN on a peer (reachOf): the server refused them after the click.
  * None on a mirror, which changes nobody (ADR-330).
  */
-export function staffActions(p: Pick<Person, "id" | "active" | "cloud"> & Locks, me: string, now: Date, mirror = false): StaffAction[] {
-  if (mirror) return [];
+export function staffActions(
+  p: Pick<Person, "id" | "active" | "cloud"> & Locks,
+  me: string,
+  now: Date,
+  mirror = false,
+  reach: Reach = everyone,
+): StaffAction[] {
+  if (mirror || !reach.all) return [];
   return [
     ...(mayUnlock(p, me, now) ? (["unlock"] as const) : []),
     "edit",
-    ...(p.active && !p.cloud ? (["pin"] as const) : []),
+    ...(p.active && !p.cloud && reach.pin ? (["pin"] as const) : []),
     ...(p.active && p.id !== me ? (["deactivate"] as const) : []),
     ...(!p.active ? (["bring-back"] as const) : []),
   ];

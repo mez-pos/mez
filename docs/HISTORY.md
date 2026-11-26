@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 49b - Receive takes a cost**, done 2026-11-26
+(ADR-675), the second of Task 49's five parts. Receive offers the
+ingredient's cost and a different one is its cost from then on, carried
+by the movement (the last cost, not an average); the history says what
+each delivery came in at; who it came from is the note's. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 49a - Stock that reads true**, done 2026-11-26
 (ADR-674), the first of Task 49's five parts. An ingredient below zero
 says **Below zero** and that more was sold than received; the Inventory

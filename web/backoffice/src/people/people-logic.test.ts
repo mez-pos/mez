@@ -13,7 +13,9 @@ import {
   mayGive,
   mayUnlock,
   minPinLength,
+  pinFieldHint,
   pinHint,
+  reachOf,
   roleChangePinHint,
   staffStateOf,
   timedLockMinutes,
@@ -257,8 +259,39 @@ describe("the staff and roles screen", () => {
   });
 });
 
+describe("whom a viewer may reach (EB-19, as the server's mayReach and ErrPeerPIN)", () => {
+  const owner = permissionGroups.flatMap((g) => g.permissions);
+  const cashier: Permission[] = ["order.open", "payment.take"];
+  it("reaches nobody whose role holds more than the viewer", () => {
+    expect(reachOf(manager, owner, false)).toEqual({ all: false, pin: false });
+  });
+  it("reaches a peer, but sets no PIN for one", () => {
+    expect(reachOf(manager, manager, false)).toEqual({ all: true, pin: false });
+  });
+  it("sets a PIN for someone who holds less, and for the viewer", () => {
+    expect(reachOf(manager, cashier, false)).toEqual({ all: true, pin: true });
+    expect(reachOf(manager, manager, true)).toEqual({ all: true, pin: true });
+  });
+  it("lets one who holds everything set another such person's PIN: there is nobody above to ask", () => {
+    expect(reachOf(owner, owner, false)).toEqual({ all: true, pin: true });
+  });
+  it("reaches nobody whose role it cannot find, as the server refuses them", () => {
+    expect(reachOf(owner, undefined, false)).toEqual({ all: false, pin: false });
+  });
+});
+
+describe("a role's switches, there and back", () => {
+  it("is no change when a switch is turned on and off again", () => {
+    const role: Role = { id: 4, name: "waiter", permissions: ["order.edit", "order.open"], people: 2 };
+    const on = toggled(roleFormFrom(role), "payment.take", true);
+    expect(roleChanged(role, on)).toBe(true);
+    expect(roleChanged(role, toggled(on, "payment.take", false))).toBe(false);
+  });
+});
+
 describe("a PIN long enough for the role (ADR-260)", () => {
-  const short = "A PIN for a role that manages staff, devices or settings is 6 to 8 digits.";
+  // The PIN typed first, then the rule (EB-18).
+  const short = "4 digits: a PIN for a role that manages staff, devices or settings is 6 to 8 digits.";
   it("wants six digits for a role that manages staff, devices or settings", () => {
     expect(minPinLength(manager)).toBe(6);
     expect(minPinLength(["device.manage"])).toBe(6);
@@ -269,9 +302,28 @@ describe("a PIN long enough for the role (ADR-260)", () => {
   it("words the shorter PIN apart from one of the wrong form", () => {
     expect(pinProblem("1357", "1357", 6)).toEqual({ field: "pin", message: short });
     expect(pinProblem("135791", "135791", 6)).toBeNull();
-    expect(pinProblem("12a4", "12a4", 6)).toEqual({ field: "pin", message: "A PIN is 4 to 8 digits." });
+    expect(pinProblem("12a4", "12a4", 6)).toEqual({
+      field: "pin",
+      message: "Digits only: a PIN for a role that manages staff, devices or settings is 6 to 8 digits.",
+    });
+    // The role's own rule, short or long: the hint that said it is not shown beside the error.
+    expect(pinProblem("12", "12", 6)).toEqual({
+      field: "pin",
+      message: "2 digits: a PIN for a role that manages staff, devices or settings is 6 to 8 digits.",
+    });
+    expect(pinProblem("", "", 6)).toEqual({ field: "pin", message: "A PIN for a role that manages staff, devices or settings is 6 to 8 digits." });
     expect(pinHint(4)).toBe("4 to 8 digits.");
     expect(pinHint(6)).toBe("6 to 8 digits: this role manages staff, devices or settings.");
+  });
+  it("says what was typed before the rule, so the rule is not the hint said again (EB-18)", () => {
+    expect(pinProblem("12", "12")).toEqual({ field: "pin", message: "2 digits: a PIN is 4 to 8 digits." });
+    expect(pinProblem("1", "1")).toEqual({ field: "pin", message: "1 digit: a PIN is 4 to 8 digits." });
+    expect(pinProblem("1 34", "1 34")).toEqual({ field: "pin", message: "Digits only: a PIN is 4 to 8 digits." });
+    expect(pinProblem("123456789", "123456789")).toEqual({ field: "pin", message: "9 digits: a PIN is 4 to 8 digits." });
+    // Nothing typed is the rule alone.
+    expect(pinProblem("", "")).toEqual({ field: "pin", message: "A PIN is 4 to 8 digits." });
+    expect(pinFieldHint(4, null)).toBe("4 to 8 digits.");
+    expect(pinFieldHint(4, "2 digits: a PIN is 4 to 8 digits.")).toBeUndefined();
   });
   it("checks a new person's PIN against the role chosen", () => {
     const form = { name: "Rohan", roleId: 2, pin: "1357", again: "1357" };
@@ -404,6 +456,12 @@ describe("the person mez Cloud signs in as (ADR-323)", () => {
     expect(staffActions({ ...account, active: false }, priya.id, now, true)).toEqual([]);
     // Opened from mez Cloud, the row is your own: no Deactivate either.
     expect(staffActions(account, account.id, now)).toEqual(["edit"]);
+  });
+
+  it("offers nothing on someone whose role holds what the viewer does not, as the server refuses it (EB-19)", () => {
+    expect(staffActions(priya, "stf_9", now, false, { all: false, pin: false })).toEqual([]);
+    // A peer: everything but a new PIN, which only someone who holds more may set.
+    expect(staffActions(priya, "stf_9", now, false, { all: true, pin: false })).toEqual(["edit", "deactivate"]);
   });
 
   it("leaves everyone else's menu as it was", () => {

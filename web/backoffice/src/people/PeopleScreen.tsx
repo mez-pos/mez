@@ -9,7 +9,7 @@
 
 import { ChevronRightIcon, UserPlusIcon } from "lucide-react";
 import { useState } from "react";
-import type { Person, Role } from "../../../shared/api-types";
+import type { Permission, Person, Role } from "../../../shared/api-types";
 import { useVenueClock } from "../../../shared/use-venue";
 import { initials, roleText } from "../../../shared/auth/format";
 import { useAuth } from "../../../shared/auth/use-auth";
@@ -32,6 +32,7 @@ import {
   peopleSummary,
   problemOf,
   sinceText,
+  reachOf,
   staffActions,
   staffRows,
   staffStateOf,
@@ -110,6 +111,8 @@ export function PeopleScreen() {
           <div className="flex min-w-0 flex-col gap-3">
             <StaffTable
               staff={staffRows(data.staff, showOff)}
+              roles={data.roles}
+              held={held}
               roleId={role?.id ?? null}
               now={now}
               api={api}
@@ -152,6 +155,10 @@ export function PeopleScreen() {
 
 interface StaffTableProps {
   staff: readonly Person[];
+  /** Every role, for what each person's grants: a row offers only what the server lets the viewer do (EB-19). */
+  roles: readonly Role[];
+  /** The signed-in person's own permissions. */
+  held: readonly Permission[];
   /** The role shown beside the table: its people are marked. */
   roleId: number | null;
   /** For how long ago a lock fell. */
@@ -179,7 +186,7 @@ const snug = "@max-[34rem]:w-px";
 // A Record over the actions, so one added in the logic fails the build until it has a label.
 const actionLabels: Record<StaffAction, string> = { unlock: "Unlock", edit: "Edit", pin: "New PIN", deactivate: "Deactivate", "bring-back": "Bring back" };
 
-function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProblem }: StaffTableProps) {
+function StaffTable({ staff, roles, held, roleId, now, api, readOnly, onRole, onOpen, onProblem }: StaffTableProps) {
   const { timezone } = useVenueClock();
   const status = useAuth();
   const me = status.kind === "signed_in" ? status.staff.id : "";
@@ -236,7 +243,8 @@ function StaffTable({ staff, roleId, now, api, readOnly, onRole, onOpen, onProbl
             {staff.map((p, row) => {
               const shown = p.role_id === roleId;
               const lock = lockedNote(p, now, timezone);
-              const actions = staffActions(p, me, now, readOnly);
+              const theirs = roles.find((r) => r.id === p.role_id)?.permissions;
+              const actions = staffActions(p, me, now, readOnly, reachOf(held, theirs, p.id === me));
               return (
                 // The person whose role is shown on the selected ground: the role's pill is the panel's choice in ink.
                 <tr key={p.id} className={cx(rowClass, shown && "bg-selected")}>

@@ -16,7 +16,7 @@ import {
   newStaffForm,
   permissionGroups,
   permissionWords,
-  pinHint,
+  pinFieldHint,
   cloudEditNote,
   pinProblem,
   problemOf,
@@ -104,10 +104,12 @@ function PinFields({
   on: (f: string) => string | null;
 }) {
   const props = { type: "password", inputMode: "numeric" as const, autoComplete: "new-password", maxLength: 8, className: `${inputClass} tabular-nums` };
+  // A PIN anyone would try is said as it is typed (EB-10): no Save can take it.
+  const error = on("pin") ?? weakPinAsTyped(pin, min);
   return (
     <>
-      {/* A PIN anyone would try is said as it is typed (EB-10): no Save can take it. */}
-      <Field label="PIN" hint={pinHint(min)} error={on("pin") ?? weakPinAsTyped(pin, min)}>
+      {/* The rule until there is an error, which says it after what was typed (EB-18). */}
+      <Field label="PIN" hint={pinFieldHint(min, error)} error={error}>
         {(id, aria) => <input id={id} {...aria} {...props} value={pin} onChange={(e) => onChange({ pin: e.target.value })} />}
       </Field>
       <Field label="The PIN again" error={on("again")}>
