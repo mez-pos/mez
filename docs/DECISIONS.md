@@ -21886,3 +21886,27 @@ Cost:
 - One more press at every close.
 - The question reads the floor for the joined tables: a till whose floor read failed names a party by its own table alone.
 - Cash tips are not shown apart on the till (the Z-report has tips).
+
+## ADR-663 - Cash in and cash out from the till's profile menu, on the approval sheet
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 45b, the second of Task 45's three parts (ET-19). Builds on ADR-570 (the approval sheet), ADR-618 to ADR-621 (cash movements, the over-drawer refusal and its confirmation) and ADR-095 (the blind count).
+
+Context: the till had no screen for cash in or cash out; the API and the Z-report had both (ET-19, P2, "known as left out"). A cafe that buys milk from the drawer needs it on its first day, or its count is short every evening by what it spent.
+
+Decided:
+  1. **Cash in or out, in the profile menu**, for whoever takes payments (`payment.take`, as the route asks) while a shift is open and its drawer not yet counted; never after the count, which the server refuses too.
+  2. **On the approval sheet** (ADR-570): first in or out (out first), the amount on the money pad keyed as said, and what it is for (120 characters, the Z-report's line); then who allows it, from those holding `cash.move`, and their PIN. `cash.move` joins the permissions the approvals endpoint lists (`approvable`), which had none for it: the sheet's first walk found its list empty, a 404.
+  3. **Over the drawer, asked again** (ADR-621): the server's refusal is said in its words, the PIN cleared, and the button becomes **Confirm and take it out**; the PIN again sends it with `over_drawer`. Anything changed after the refusal asks afresh.
+  4. **Nothing about what the drawer holds** is said on the sheet: the count at close is blind, and "more than it should hold" is all the refusal says (ADR-621).
+  5. The approval goes nested, `override: {authorised_by, pin}`, as the shift's route takes it; a payment's is flat. The words for `over_drawer` and `invalid_cash_movement` join the till's.
+
+Seen: tests: `cash-move-logic.test.ts` (what stops the first step, the body with the approval nested and `over_drawer` only on the second ask, the drawer's refusal told from others wrapped or not, the last button's words, what is said when done); the approvals test now lists approvers for `cash.move`; 4,433 web tests. Walked in a lab on 2026-11-26 at 1366 as Meera, a cashier, on a shift opened through the API: Cash in or out from the profile menu; ₹120.50 keyed on the pad with its point, "Milk from the corner shop", Continue to approval, Arjun Mehta and Priya Nair listed and nobody chosen, Arjun's PIN, Take it out: the toast "₹120.50 taken out of the drawer." and the shift's event with its reason and approval. Then ₹9,99,999.00 out, "Drop to the safe": refused with "That is more than the drawer should hold. Check the amount, and confirm it if it is meant.", the PIN cleared and the button reading Confirm and take it out; the PIN again took it, the event recorded. The first walk found the approvers' list a 404 for `cash.move`, which (2) mended. `make check`, `make build-web`.
+
+Rejected:
+- **A screen of its own, a path**: a cash movement is a minute's errand mid-service; a sheet over the till keeps the order in front.
+- **No approval for small sums**: the Z-report lists every movement with who allowed it; a threshold is the owner's to want, and a setting to add when one does.
+- **Showing the drawer's balance to help pick an amount**: the blind count (ADR-095).
+
+Cost:
+- Every cash movement needs a manager's PIN, as the API always has: a till staffed by one cashier with no manager cannot move cash.
+- After an over-drawer refusal the manager keys their PIN twice.

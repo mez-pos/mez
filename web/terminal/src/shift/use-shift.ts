@@ -4,7 +4,7 @@
 // Idempotency-Key kept across retries of the same body.
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CountRequest, CurrentShiftResponse, ShiftResponse, StaffResponse } from "../../../shared/api-types";
+import type { CashRequest, CountRequest, CurrentShiftResponse, ShiftResponse, StaffResponse } from "../../../shared/api-types";
 import { useAuthStore } from "../../../shared/auth/use-auth";
 import { useAttemptKeys } from "../bills/use-bills";
 import { failureOf } from "../register/order-messages";
@@ -18,6 +18,8 @@ export interface ShiftCommands {
   count: (shiftId: number, counted: CountRequest) => Promise<ShiftResponse>;
   explain: (shiftId: number, reason: string) => Promise<ShiftResponse>;
   close: (shiftId: number) => Promise<ShiftResponse>;
+  /** Cash in or out of the drawer, with the approval nested (ADR-663). */
+  move: (shiftId: number, body: CashRequest) => Promise<ShiftResponse>;
 }
 
 export interface ShiftState {
@@ -66,6 +68,7 @@ export function useShift(): ShiftState {
       count: (id, counted) => post(`/api/v1/shift/${id}/count`, counted),
       explain: (id, reason) => post(`/api/v1/shift/${id}/reason`, { reason }),
       close: (id) => post(`/api/v1/shift/${id}/close`, {}, true),
+      move: (id, body) => post(`/api/v1/shift/${id}/cash`, body),
     },
   };
 }

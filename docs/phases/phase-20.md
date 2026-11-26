@@ -2149,11 +2149,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         the server's `parts`, which add to the expected figure to the
         paisa. Cash tips are inside cash taken (ADR-662, 4). Walked in a
         lab with a joined party and a table paid and left seated.
-  - [ ] **45b - Cash in and cash out as a screen.** From the profile
+  - [x] **45b - Cash in and cash out as a screen.** From the profile
     menu for whoever may move cash: in or out, the amount on the pad, a
     reason, the approval sheet (`override`), and a cash-out over the
     drawer refused as 409 `over_drawer` said in the server's words with
     an offer to confirm, sent again with `over_drawer` (ADR-621).
+        Done 2026-11-26 (ADR-663): Cash in or out in the profile menu,
+        the approval sheet with in or out, the amount on the pad and what
+        it is for, then who allows it; over the drawer said in the
+        server's words and confirmed with the PIN again. `cash.move` is
+        approvable (its approvers' list had been a 404). Walked in a lab.
   - [ ] **45c - The Z-report's screen and paper in the same words.**
     The same names for the same figures ("Cash taken", "Short"), the
     paper carrying by-item, tips by person, covers and the GSTIN as the

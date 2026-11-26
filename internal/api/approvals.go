@@ -8,12 +8,13 @@ import (
 )
 
 // approvable is every permission the till's approval sheet asks for: the
-// overrides a till screen carries (permissions.go's authorise). Reopening and
-// cash moved are overrides too, with no sheet yet; the one that asks adds its
-// own. Who holds any other is not the till's to ask.
+// overrides a till screen carries (permissions.go's authorise). Reopening is
+// an override too, with no sheet yet; the one that asks adds its own. Cash
+// moved has its sheet since Phase 20 Task 45b (ADR-663). Who holds any other
+// is not the till's to ask.
 var approvable = []auth.Permission{
 	auth.PermLineVoid, auth.PermLineComp, auth.PermDiscountGive, auth.PermPaymentVoid,
-	auth.PermRefundGive, auth.PermTipApprove, auth.PermInvoiceReprint,
+	auth.PermRefundGive, auth.PermTipApprove, auth.PermInvoiceReprint, auth.PermCashMove,
 }
 
 // approvalResponse is who approved, once their PIN and permission are checked.

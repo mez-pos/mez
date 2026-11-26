@@ -23,7 +23,8 @@
 // whether the server is there in the status bar's own words (ADR-164), beside
 // the way to try it again and the "Not printed" pill.
 
-import { ALargeSmallIcon, BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
+import { ALargeSmallIcon, BanknoteIcon, BellRingIcon, DoorClosedIcon, LockIcon, PrinterIcon } from "lucide-react";
+import { CashMoveSheet } from "../shift/CashMoveSheet";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import type { LiveTableResponse } from "../../../shared/api-types";
@@ -68,6 +69,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   const queue = usePrintJobs();
   const [printOpen, setPrintOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [cashOpen, setCashOpen] = useState(false);
   // One list for the chime: a table asking to order and a table saying it
   // has paid both need a person, and their ids never collide.
   const calling = useMemo(() => [...guests.requests, ...guests.paid, ...guests.unapplied], [guests.requests, guests.paid, guests.unapplied]);
@@ -86,8 +88,11 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   const waiting = asking + paying + stray;
   // Closing the shift needs shift.manage and a shift to close.
   const canCloseShift = auth.permissions.includes("shift.manage") && Boolean(shift.shift);
+  // Cash in or out needs payment.take, an open shift and a drawer not yet counted (ADR-663); a manager allows each.
+  const canMoveCash = auth.permissions.includes("payment.take") && Boolean(shift.shift) && !shift.shift?.counted;
   const account: ProfileAction[] = [
     { icon: LockIcon, label: "Lock", onClick: () => void store.signOut() },
+    ...(canMoveCash ? [{ icon: BanknoteIcon, label: "Cash in or out", onClick: () => setCashOpen(true) }] : []),
     ...(canCloseShift ? [{ icon: DoorClosedIcon, label: "Close the day", onClick: () => navigate(route.shiftClose) }] : []),
     { icon: PrinterIcon, label: "Print queue", onClick: () => setPrintOpen(true) },
     { icon: ALargeSmallIcon, label: "Text size and night", onClick: () => setDisplayOpen(true) },
@@ -176,6 +181,10 @@ export function TerminalShell({ children }: { children: ReactNode }) {
       <main className="flex min-h-0 flex-1">{children}</main>
       {printOpen && <PrintQueueSheet queue={queue} onClose={() => setPrintOpen(false)} />}
       {displayOpen && <DisplaySheet onClose={() => setDisplayOpen(false)} />}
+      {/* Cash in or out (ADR-663): in the float's currency, which is the drawer's. */}
+      {cashOpen && shift.shift && (
+        <CashMoveSheet shiftId={shift.shift.id} currency={shift.shift.float.currency} commands={shift.commands} onClose={() => setCashOpen(false)} />
+      )}
       {requestsOpen && (
         <RequestsSheet
           guests={guests}

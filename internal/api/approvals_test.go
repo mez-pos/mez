@@ -17,7 +17,7 @@ import (
 func TestApproversAreThoseWhoMayApprove(t *testing.T) {
 	w := newTill(t)
 	asha := w.signIn(t, "2468")
-	for _, permission := range []string{"line.void", "discount.give", "tip.approve", "refund.give", "invoice.reprint"} {
+	for _, permission := range []string{"line.void", "discount.give", "tip.approve", "refund.give", "invoice.reprint", "cash.move"} {
 		t.Run(permission, func(t *testing.T) {
 			rec := send(w.handler, http.MethodGet, "/api/v1/approvals/"+permission, "", w.asStaff(asha.Token))
 			if rec.Code != http.StatusOK {

@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 45a - The close's last question, and how expected was
+reached**, done 2026-11-26 (ADR-662), the first of Task 45's three
+parts. Close the day asks first, naming every place still open (a party
+with its joined tables) and every table paid and not closed; the
+reconcile card lays out the float, cash in and out, cash taken and
+handed back, adding to the expected figure. **The owner chose on
+2026-11-26 to build every remaining task toward a 1.0.0**: 43, 45, 46,
+44, 47, 48, 49, 40, 50, then the accountant-gated 42, 2b, 7b and 50's
+MRP on the recommended options, then the unassigned findings, then 41.
+
 **Phase 20 Task 43b - The Backup page's two questions**, done
 2026-11-26 (ADR-661), which finishes **Task 43** (ADR-660, ADR-661: a
 failing backup says why, in a word read from the error, on every

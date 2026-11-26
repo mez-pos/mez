@@ -114,9 +114,22 @@ open sheet are there when the tablet is turned back. The line is a modal of
 its own and holds the focus itself; no key reaches the screens under it (a
 typed dish code, a bump bar's Enter).
 
-**The profile menu** opens under the name: **Lock**; **Close the day** (the name of what it opens, TBS-18), for
-someone with `shift.manage` while a shift is open; **Print queue**; **Text size and night**
-(below, Task 22a).
+**The profile menu** opens under the name: **Lock**; **Cash in or out** (Phase 20 Task 45b, ADR-663),
+for someone with `payment.take` while a shift is open and its drawer not counted; **Close the day** (the
+name of what it opens, TBS-18), for someone with `shift.manage` while a shift is open; **Print queue**;
+**Text size and night** (below, Task 22a).
+
+**Cash in or out** is the approval sheet (`shift/CashMoveSheet.tsx`). First step: **Take cash out** and
+**Put cash in**, one chosen in ink (out first: milk bought from the drawer is the common case); **Amount**
+on the money pad, keyed as said (200 is ₹200, ADR-568); **What it is for**, up to 120 characters, "It goes
+on the Z-report, with who allowed it."; under the sheet what is missing ("Key the amount.", "Say what it is
+for: it goes on the Z-report."), and **Continue to approval**. Second step: who allows it (those holding
+`cash.move`, nobody chosen for them) and their PIN; the last button **Take it out** or **Put it in**. A
+cash-out over what the drawer should hold is refused once in the server's words, "That is more than the
+drawer should hold. Check the amount, and confirm it if it is meant.", the PIN cleared, and the button
+reads **Confirm and take it out**: the PIN again sends it with `over_drawer` (ADR-621). Changing the
+amount, the reason or in-or-out after that refusal asks afresh. Done: a toast, "₹120.50 taken out of the
+drawer." Nothing on the sheet says what the drawer holds: the count at close is blind (ADR-095).
 
 ## Paths
 

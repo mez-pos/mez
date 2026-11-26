@@ -16,6 +16,9 @@ const words: Partial<Record<ErrorCode, string>> = {
   not_counted: "Count the drawer first.",
   // A sale, a payment, a refund or a cash move after the count (EC-4, ADR-571); the server says the same.
   drawer_counted: "The drawer has been counted. A manager is closing the day: nothing more goes through the till on this shift.",
+  // A cash-out over what the drawer should hold, the server's own words (ADR-621, ADR-663).
+  over_drawer: "That is more than the drawer should hold. Check the amount, and confirm it if it is meant.",
+  invalid_cash_movement: "That cash can't be moved: it needs an amount, a reason and who allowed it.",
   variance_unexplained: "Say why the drawer is over or short before closing.",
   already_explained: "A reason has already been given.",
   order_not_found: "This order isn't on the server any more.",
