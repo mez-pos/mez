@@ -21556,3 +21556,32 @@ Cost:
 - The board chimes as for a new ticket.
 - A later send to that station on the bill counts the carried ticket as a round before it, so it may print as an add-on.
 - Neither the slip on paper nor the card on a board has been seen by eye: 37f's walk.
+
+## ADR-652 - Join on the till's floor takes a seated table, and asks once
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37f1, the first of 37f's three parts (split this session: the till's floor; the waiter's sheet; a screen that holds the order that went). Builds ADR-644, 14, on ADR-650's route and codes. Keeps ADR-088's Join: a mode, a banner, taps on tiles.
+
+Decided:
+  1. **The same Join, one more kind of tile.** A free table is joined at the tap, as before. A table with one order of its own opens a question and sends nothing. The banner says both: "Tap a table to join to T4: a free one, or one whose guests go on its bill. Tap a joined one to let it go." A second verb in More actions ("Join a party") would have put two near-identical modes beside each other, and the cashier's thought is one: these tables are together now.
+  2. **The question reads the order that goes** (`joinQuestion`), not the tile: "3 dishes, ₹241.50 and 3 guests go onto #0001.", "T7's order #0002 ends.", "A bill was printed for T7. Take it back." in mustard when one was, and "This cannot be undone: to pay apart, split the bill when it is paid." in the second ink. A tile shows a balance and a count of guests; the order has the dishes and whether paper is out. Until it is read the button waits; where it cannot be read the sheet says so and the button is Try again. The order's response gained `bills_printed` for this.
+  3. **One primary, named for what it does**: "Join to T4's bill". No Cancel beside it: the sheet's Close is that, and focus starts there, not on the button that cannot be undone.
+  4. **A refusal names the table and says what to do** (`joinRefusal`, from ADR-650's codes): the words of ADR-644, 9, with the table's name where the register's general words said "that table". It is a line in red above the button, and the sheet stays. Where one of the two orders is no longer there, the floor is read again and the button is shut: the question was of an order that is gone.
+  5. **Refused at the tap, in the banner's line, with no sheet**: a table waiting to be cleared, one joined to another party ("Tap that one."), one with two orders, as Move refuses it. A table being paid is asked about: the server refuses it in words, and which payment state allows a join is its to say.
+  6. **One idempotency key to a question.** The sheet holds it for its life (`act(action, key)`), so an answer lost on the way and asked for again is the same join, answered as done, and not a second one refused as "not there to join any more".
+  7. **Join stays on after it**, as it does after a free table: a third table may follow.
+
+Seen: `join-logic.test.ts` (the question in six shapes, seventeen refusals by code with whose table each names, what is said of anything else) and `floor-logic.test.ts` (what a tap in Join does to each kind of table). Walked in a lab on 2026-11-26, a till at 1366, a kitchen display and its printer: the banner; the question for a table with three dishes, three guests and a bill printed; the join, the panel then "Table T4 + T7" with five guests and both parties' dishes and the note; a table put aside and a table part paid, each refused in its words with the sheet open; on the kitchen's printer one CHANGED slip for the note and one MOVED slip "FROM T7 TO T4 + T7"; on its board both cards under "T4 + T7 · #0001" with the times they were sent; on Bills, "Joined to #0001" and the panel's words. The banner at 1024. Then, the sheet having changed for the review, a third table joined on the rebuilt build, with no error on the page. `make check`, `make build-web`; the web's tests, 4,368.
+
+A second reader found no way to join an order other than the one asked about (the question and the request use the ids of one snapshot), and three things taken: a failed read left "Reading T7's order" for good with no way on (2); a refusal that says the order is gone left the button live to fail again (4); each press made a new key (6). Also the comma in "1 dish, ₹63.00, goes onto", now "in all, goes onto", and a table with guests and no order yet.
+
+Rejected:
+- **Drag one table onto another**: no drag as the only path (`tokens.md`), and the floor has no drag.
+- **A confirm() box**: it cannot say what goes, and it cannot hold a refusal.
+- **Asking only for a table with food in the kitchen**: an empty table's guests and its table move too, and it is as final.
+- **Refusing on the client what the server refuses** (a table being paid, a discount): the floor's tile does not know, and two sets of rules drift.
+
+Cost:
+- The question names the party's own table; tables joined to it go with it, unnamed (37f3).
+- A till or tablet that held the order that went is told in the register's general words, not brought to the bill (37f3).
+- The waiter cannot join a seated table yet (37f2).
+- The sheet where the order cannot be read, and a refusal that shuts the button, were not seen by eye; the question at 1024 was read off the page, not looked at.

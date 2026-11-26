@@ -1933,6 +1933,35 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     bills list. `terminal-floor.md`, `waiter-table.md`. Walked in a lab
     with two tills and a kitchen board, at 1366 and 1024 and on the
     tablet by touch.
+    Split in three (2026-11-26): the till's floor, the waiter's sheet,
+    and a screen that holds the order that went.
+    - [x] **37f1 - The till's floor.**
+        Done 2026-11-26 (ADR-652): in Join, a tap on a table with one
+        order of its own asks, and sends nothing: "Join T7's order to
+        T4's bill?", what goes (read from T7's order: dishes, their
+        total, guests), "T7's order #0002 ends.", "A bill was printed
+        for T7. Take it back." when one was, that it cannot be undone,
+        and one button (`JoinOrderSheet.tsx`, `join-logic.ts`). A
+        refusal is a line in red with the table's name and what to do.
+        One idempotency key to a question. `bills_printed` on the
+        order's response. Walked in a lab at 1366, the banner at 1024,
+        with a kitchen board and its printer: that walk also saw what
+        37d2b and 37e left unseen (`KNOWN.md`).
+    - [ ] **37f2 - The waiter's sheet.** The same question and refusals
+      from Join in the waiter's table sheet (`waiter/`), reusing
+      `join-logic.ts` and `JoinOrderSheet.tsx` where the waiter's sheet
+      can hold them; a table with two orders refused as on the till.
+      `waiter-table.md`. Walked on the tablet by touch, the question
+      at 1024 looked at as a picture.
+    - [ ] **37f3 - A screen that holds the order that went.** `ApiError`
+      in `web/shared/api.ts` keeps the body's `joined_into` (a change
+      to `web/shared` is a change to `mez-cloud`'s bundle: additive
+      only); the register, the floor's panel and the waiter's table,
+      told `order_joined` or seeing `order.joined_into` on the stream
+      for the order in front, say "T7's order is on T4's bill now" and
+      bring that bill forward. The orders panel lists what went
+      (`moved`) and drops "Paid ₹0.00" for a joined order. The join's
+      question names the tables joined to the party that goes.
   - [ ] **37g - The simulation and the words.** A table counted again
     before its bill in `make sim`'s Monday, the Z-report's guests
     agreeing (left by 37b2). A join in `make sim`

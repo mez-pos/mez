@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37e - The join: the kitchen**, done 2026-11-26
+(ADR-651). The station's printer prints one MOVED slip for the tickets
+that came with another table's order ("FROM TABLE 7 TO TABLE 4 + 7",
+under the bill's number): once to a station, none for a ticket served
+or where the party sat at tables the bill held already, nothing to
+make, nothing on a retry (`printing.carried`). The board needed no
+code: the carried ticket is the bill's row with its old times and its
+dishes made, flagged CHANGED, and the day's figures count it once.
+
 **Phase 20 Task 37d2b - The join in the server: the route, its codes
 and its words**, done 2026-11-26 (ADR-650), which finished 37d. `POST
 /api/v1/orders/{id}/join` `{order}` under `order.edit` answers the

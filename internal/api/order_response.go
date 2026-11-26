@@ -37,6 +37,10 @@ type orderResponse struct {
 	LastSeq  int64 `json:"last_seq"`
 	Reopens  int64 `json:"reopens,omitempty"`
 	Invoiced bool  `json:"invoiced"`
+	// BillsPrinted is how many bills were printed before payment (ADR-434):
+	// paper a guest may be holding, which the floor says to take back
+	// before the order joins another table's bill (ADR-644, 14).
+	BillsPrinted int64 `json:"bills_printed,omitempty"`
 
 	Lines     []lineResponse     `json:"lines"`
 	Notes     []noteResponse     `json:"notes"`
@@ -268,7 +272,7 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 	out := orderResponse{
 		ID: res.PublicID, Number: s.Number, Status: s.Status, Channel: s.Channel, Currency: s.Currency, Service: s.Service,
 		TableID: s.TableID, Joined: s.Joined, Covers: s.Covers, OpenedBy: s.OpenedBy, OpenedAt: s.OpenedAt.UTC(),
-		UpdatedAt: s.UpdatedAt.UTC(), LastSeq: s.LastSeq, Reopens: s.Reopens, Invoiced: s.Invoiced,
+		UpdatedAt: s.UpdatedAt.UTC(), LastSeq: s.LastSeq, Reopens: s.Reopens, Invoiced: s.Invoiced, BillsPrinted: s.BillsPrinted,
 		Totals: totalsResponse(s.Totals), Buyer: s.Buyer.Clone(),
 	}
 	if s.Taxes != nil {

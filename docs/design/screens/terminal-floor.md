@@ -198,8 +198,10 @@ mode's work until **Done**.
 
 - **Move:** "Tap a free table for T4's party". One tap moves the order; the
   mode ends and the panel follows the party.
-- **Join:** "Tap free tables to join to T4. Tap a joined one to let it go."
-  One tap each, until Done.
+- **Join:** "Tap a table to join to T4: a free one, or one whose guests go
+  on its bill. Tap a joined one to let it go." One tap each, until Done. A
+  free table is joined at the tap; a table with guests of its own is asked
+  about first (below).
 - **Part:** "Part: tap a joined table to let it go".
 
 A joined table shows the party's state and "With T4"; its guests and balance
@@ -207,6 +209,42 @@ show only at the party's own table, and tapping it picks that table.
 Refusals are a line of words: "T5 has nobody at it. Tap a table with
 guests.", "T7 is joined to T4. Tap that one.", and a table with two orders
 cannot be moved from here.
+
+### Joining a table with guests (ADR-644, 14; ADR-652)
+
+In Join, a tap on a table that has one order of its own opens a sheet and
+sends nothing: two parties made one bill are never made two again.
+
+- **Title:** "Join T7's order to T4's bill?"
+- **What goes**, read from T7's order, not from the tile: "3 dishes, ₹241.50
+  and 3 guests go onto #0001." With nothing ordered: "Nothing is ordered at
+  T7 yet. Its 3 guests and its table go onto #0001." With no guests
+  counted: "1 dish, ₹63.00 in all, goes onto #0001." While the order is
+  being read, "Reading T7's order", and the button waits; where it cannot
+  be read, "T7's order could not be read. Try again, or look at the floor
+  again.", and the button is **Try again**.
+- "T7's order #0002 ends."
+- **"A bill was printed for T7. Take it back."**, in mustard, when one was.
+- "This cannot be undone: to pay apart, split the bill when it is paid.", in
+  the second ink.
+- **Join to T4's bill**, the sheet's one primary, "Joining" while it is sent.
+  The sheet stays while it is on its way, and closes when it is done: the
+  panel is then "Table T4 + T7" with both parties' dishes, and T7's tile
+  "With T4".
+
+A refusal is a line in red above the button, with the table's name and what
+to do: "T5's order is put aside. Bring it back first."; "Something is paid on
+T6's bill. Finish it on its own, or take the payment back first."; a
+discount, a named buyer, a guest paying online, a guest who says they have
+paid, an invoiced bill, different tax settings. Where one of the two orders
+is no longer there, "T7's order is not there to join any more. Look at the
+floor again.", the floor is read again, and the button is shut: the
+question was of an order that is gone.
+
+Refused at the tap, in the banner's line, with no sheet: a table waiting to
+be cleared ("T3 is waiting to be cleared. Clear it, then join it."), one
+joined to another party ("T10 is joined to T9. Tap that one."), and one with
+two orders ("T5 has 2 orders: the floor can't tell which one to join.").
 
 ## Data
 
@@ -226,6 +264,9 @@ cannot be moved from here.
   Both answer with the live floor.
 - Move: `POST /api/v1/orders/{id}/table` `{from, to}`. Join and Part:
   `POST /api/v1/orders/{id}/tables/join` and `.../part` `{tables}`.
+  A table with guests: `POST /api/v1/orders/{id}/join` `{order}`, on the
+  bill that stays, naming the order that goes; the question reads both
+  orders (`bills_printed` among what it reads).
 - Guests: `POST /api/v1/orders/{id}/covers` `{from, to}`, `from` the count
   the sheet showed.
 - Send and Fire: the order's `.../send` and its course's fire.
@@ -248,6 +289,8 @@ cannot be moved from here.
 | Clear table | | | The tile turns Free |
 | Move, then a free table | | `order.table_changed` | The panel follows |
 | Join, then free tables | | `order.tables_joined` | "Table T4 + T7" |
+| Join, then a table with guests | Opens "Join T7's order to T4's bill?" | | The sheet says what goes and that it cannot be undone |
+| Join to T4's bill | | `order.joined_into` on T7's order; `order.took_in` and what follows on T4's | "Table T4 + T7", both parties' dishes; the kitchen's MOVED slip |
 | A joined table, in Join or Part | Lets it go | `order.tables_parted` | |
 | Order history | Opens the order's history sheet | | |
 | Change guests, the stepper, Save | Counts the order's guests again | `order.covers_changed` | The sheet closes; the tile and the panel read "5 guests" |

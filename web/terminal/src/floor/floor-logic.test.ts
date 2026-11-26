@@ -236,8 +236,36 @@ describe("stepMode", () => {
     const mode = { kind: "join", to: party } as const;
     expect(stepMode(mode, free, names)).toEqual({ mode, action: { kind: "join", orderId: "ord_1", table: 6 } });
     expect(stepMode(mode, joined, names)).toEqual({ mode, action: { kind: "part", orderId: "ord_1", table: 7 } });
-    expect(stepMode(mode, busy, names).refused).toMatch(/isn't free/);
     expect(stepMode(mode, party, names)).toEqual({ mode });
+  });
+
+  it("asks before a table with guests of its own goes onto the party's bill, and sends nothing", () => {
+    const mode = { kind: "join", to: party } as const;
+    expect(stepMode(mode, busy, names)).toEqual({ mode, ask: { bill: party, goes: busy } });
+    // Being paid, its order may still not join: the server says so, in the question's own sheet.
+    const settling = tile({ id: 8, name: "T8", status: "settling", orders: ["ord_3"] });
+    expect(stepMode(mode, settling, names)).toEqual({ mode, ask: { bill: party, goes: settling } });
+  });
+
+  it("refuses to join a table to clear, one joined to another party, or one with two orders", () => {
+    const mode = { kind: "join", to: party } as const;
+    const names2 = new Map([
+      [4, "T4"],
+      [9, "T9"],
+    ]);
+    expect(stepMode(mode, tile({ id: 3, name: "T3", status: "dirty" }), names).refused).toBe("T3 is waiting to be cleared. Clear it, then join it.");
+    expect(stepMode(mode, tile({ id: 10, name: "T10", status: "ordered", orders: ["ord_9"], joined_to: 9 }), names2).refused).toBe(
+      "T10 is joined to T9. Tap that one.",
+    );
+    expect(stepMode(mode, tile({ id: 5, name: "T5", status: "ordered", orders: ["ord_2", "ord_3"] }), names).refused).toBe(
+      "T5 has 2 orders: the floor can't tell which one to join.",
+    );
+    expect(stepMode(mode, tile({ id: 11, name: "T11", status: "seated", orders: [] }), names).refused).toBe("T11 has no order to join yet.");
+    for (const t of [tile({ id: 3, status: "dirty" }), tile({ id: 5, status: "ordered", orders: ["a", "b"] })]) {
+      const step = stepMode(mode, t, names);
+      expect(step.ask).toBeUndefined();
+      expect(step.action).toBeUndefined();
+    }
   });
 
   it("parts joined tables and nothing else", () => {
@@ -258,6 +286,9 @@ describe("stepMode", () => {
     expect(modeText({ kind: "move", from: null })).toBe("Move: tap the table the party is at");
     expect(modeText({ kind: "move", from: party })).toBe("Tap a free table for T4's party");
     expect(modeText({ kind: "join", to: null })).toBe("Join: tap the party's table");
+    expect(modeText({ kind: "join", to: party })).toBe(
+      "Tap a table to join to T4: a free one, or one whose guests go on its bill. Tap a joined one to let it go.",
+    );
     expect(modeText({ kind: "part" })).toMatch(/joined table/);
   });
 });

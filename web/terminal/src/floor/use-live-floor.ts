@@ -24,8 +24,12 @@ export interface LiveFloorApi {
   clear: (tableId: number) => Promise<void>;
   /** Lets guests go who ordered nothing: their empty ticket closes, the table is free. */
   release: (tableId: number) => Promise<void>;
-  /** Moves a party, or joins or parts a table, as a floor mode decided (ADR-088). */
-  act: (action: FloorAction) => Promise<void>;
+  /**
+   * Moves a party, or joins or parts a table, as a floor mode decided (ADR-088).
+   * With a key, the same request sent again is the same act: what a question
+   * asked once sends, so an answer lost on the way is not a second join.
+   */
+  act: (action: FloorAction, idempotencyKey?: string) => Promise<void>;
 }
 
 export function useLiveFloor(): LiveFloorApi {
@@ -55,14 +59,18 @@ export function useLiveFloor(): LiveFloorApi {
     refresh: () => queryClient.invalidateQueries({ queryKey: liveFloorKey }),
     clear: (id) => store.api.post<LiveFloorResponse>(`/api/v1/floor/tables/${id}/clear`).then(keep),
     release: (id) => store.api.post<LiveFloorResponse>(`/api/v1/floor/tables/${id}/release`).then(keep),
-    act: async (action) => {
+    act: async (action, idempotencyKey) => {
       const url = (suffix: string) => `/api/v1/orders/${encodeURIComponent(action.orderId)}${suffix}`;
-      const key = { idempotencyKey: newKey() };
+      const key = { idempotencyKey: idempotencyKey ?? newKey() };
       const res =
         action.kind === "move"
           ? await store.api.post<CommandResponse>(url("/table"), { from: action.from, to: action.to }, key)
-          : await store.api.post<CommandResponse>(url(action.kind === "join" ? "/tables/join" : "/tables/part"), { tables: [action.table] }, key);
+          : action.kind === "joinOrder"
+            ? await store.api.post<CommandResponse>(url("/join"), { order: action.order }, key)
+            : await store.api.post<CommandResponse>(url(action.kind === "join" ? "/tables/join" : "/tables/part"), { tables: [action.table] }, key);
       queryClient.setQueryData<OrderResponse>(orderQueryKey(res.order.id), (cached) => newer(cached, res.order));
+      // The order that went is over: whoever holds it reads it again and finds where it went.
+      if (action.kind === "joinOrder") void queryClient.invalidateQueries({ queryKey: orderQueryKey(action.order) });
       void queryClient.invalidateQueries({ queryKey: openTicketsKey });
       await queryClient.invalidateQueries({ queryKey: liveFloorKey });
     },

@@ -2013,6 +2013,7 @@ export interface OrderResponse {
   last_seq: number;
   reopens?: number;
   invoiced: boolean;
+  bills_printed?: number;
   lines: LineResponse[];
   notes: NoteResponse[];
   tickets: TicketResponse[];

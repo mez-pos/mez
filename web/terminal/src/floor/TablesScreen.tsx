@@ -43,6 +43,8 @@ import {
   type Mode,
 } from "./floor-logic";
 import { TableList } from "./TableList";
+import type { JoinAsk } from "./join-logic";
+import { JoinOrderSheet } from "./JoinOrderSheet";
 import type { PartyMode } from "./TableOrderView";
 import { TablePanel } from "./TablePanel";
 import { cx } from "../../../shared/ui/cx";
@@ -67,6 +69,8 @@ export function TablesScreen() {
   );
   const [selectedId, setSelectedId] = useState<number | null>(linked);
   const [mode, setMode] = useState<Mode>(idle);
+  // A table with guests tapped in Join: asked about before anything is sent (ADR-644, 14).
+  const [ask, setAsk] = useState<JoinAsk | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const now = useClock(30_000);
@@ -89,6 +93,7 @@ export function TablesScreen() {
     const step = stepMode(mode, t, names);
     setMode(step.mode);
     setError(step.refused ?? null);
+    if (step.ask) setAsk(step.ask);
     const action = step.action;
     if (!action) return;
     setBusy(true);
@@ -230,6 +235,16 @@ export function TablesScreen() {
         onClose={() => setSelectedId(null)}
         stepAside={mode.kind !== "idle"}
       />
+      {ask && (
+        <JoinOrderSheet
+          // A second table asked about is a new question, never the first one's answer.
+          key={`${ask.bill.id}:${ask.goes.id}`}
+          ask={ask}
+          onJoin={(key) => floor.act({ kind: "joinOrder", orderId: ask.bill.orders[0] ?? "", order: ask.goes.orders[0] ?? "" }, key)}
+          onStale={() => void floor.refresh()}
+          onClose={() => setAsk(null)}
+        />
+      )}
     </div>
   );
 }

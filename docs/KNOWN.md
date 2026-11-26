@@ -10,24 +10,36 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **Joining a table with guests, on the till's floor** (Phase 20 Task 37f1,
+  ADR-652; `terminal-floor.md`, "Joining a table with guests"). Walked in a
+  lab on 2026-11-26 at 1366 (the banner, the question with a bill printed,
+  the join, the panel as "Table T4 + T7", a table put aside and one part
+  paid each refused in words, a third table joined on the rebuilt sheet)
+  and the banner at 1024. **Left:** the question names the party's own
+  table, and tables joined to it go too without being named; a till or
+  tablet holding the order that went is not brought to the bill (37f3: it
+  is told `order_joined` in the register's words); the waiter's sheet does
+  not offer it (37f2). **Not seen by eye:** the sheet where the order
+  cannot be read (Try again), a refusal that shuts the button, and the
+  question at 1024, whose words were read off the page there.
 - **A ticket that came with another table's order, in the kitchen**
-  (Phase 20 Task 37e, ADR-651; `kitchen-display.md`, CHANGED). **Not seen
-  by eye:** the card under the bill's number and tables with its old
-  times, flashing CHANGED; the MOVED slip on paper ("FROM TABLE 7 TO TABLE
-  4 + 7"). Both are tested from the server's side; 37f's walk, with a
-  kitchen board open, sees them. **Left:** the board chimes for it as for a
-  new ticket (it is a card the board has not had), where a move knocks as
-  a change; the kitchen's paper ticket for those dishes carries the old
-  order's number, and the slip the bill's (ADR-644, Cost); a later send to
-  that station on the bill counts the carried ticket as a round before it.
+  (Phase 20 Task 37e, ADR-651; `kitchen-display.md`, CHANGED). Seen in
+  37f1's lab on 2026-11-26: both cards under "T4 + T7 · #0001 · 5 guests"
+  with the time each was really sent, each CHANGED, and on paper one
+  CHANGED slip ("ORDER NOTE: nut allergy") and one MOVED slip ("FROM T7 TO
+  T4 + T7", under #0001, by who joined them). The board's words were read
+  off the page, not looked at as a picture. **Left:** the carried card is
+  marked ADD-ON, being the bill's second send to that station; the board
+  chimes for it as for a new ticket, where a move knocks as a change; the
+  kitchen's paper ticket for those dishes carries the old order's number,
+  and the slip the bill's (ADR-644, Cost).
 - **A joined order on the orders screen** (Phase 20 Task 37d2b, ADR-650;
-  `bills/orders-logic.ts`, `OrdersScreen.tsx`, `OrderPanel.tsx`). **Not
-  seen by eye:** the "Joined" chip, "Joined to #0142" in a row's items, and
-  the panel's "Its dishes are on #0142 now." and "On #0142" beside Payment.
-  Their words are tested; no join had been made in a browser when they
-  were written, there being no screen that makes one until 37f, whose walk
-  sees them. **Left:** the panel lists nothing of what went (`moved` is in
-  the response); a joined order has no tab of its own and is under All.
+  `bills/orders-logic.ts`, `OrdersScreen.tsx`, `OrderPanel.tsx`). Seen in
+  37f1's lab on 2026-11-26 at 1366: the "Joined" chip, "Joined to #0001"
+  in the row, and the panel's "Its dishes are on #0001 now." and "On
+  #0001" beside Payment. **Left:** the panel lists nothing of what went
+  (`moved` is in the response), and its total row still reads "Paid
+  ₹0.00"; a joined order has no tab of its own and is under All.
 - **Guests counted again** (Phase 20 Task 37b, ADR-644 to ADR-646;
   `terminal-floor.md`, Guests; `waiter-table.md`). **Left:** a bill paid in
   full and kept at its table takes no count (the Z-report read its guests

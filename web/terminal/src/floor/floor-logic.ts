@@ -2,6 +2,7 @@
 // panel shows for the table picked, the counts, the table list's rows and each
 // tile's small print. The tables and their states are the server's (ADR-086).
 
+import type { JoinAsk } from "./join-logic";
 import { apiErrorOf } from "../../../shared/api";
 import type { AreaResponse, LiveFloorResponse, LiveTableResponse, TableStatus } from "../../../shared/api-types";
 import { tablePaid } from "../../../shared/ui/status";
@@ -258,7 +259,9 @@ export function tableNames(floor: LiveFloorResponse | undefined): ReadonlyMap<nu
  * Moving and joining on the floor (ADR-088): a mode the panel's More Actions
  * turns on, then taps on tiles. Move takes a party's table, then a free one. Join
  * takes a party's table, then any number of free ones; tapping a table
- * already joined lets it go. Part lets joined tables go, one tap each.
+ * already joined lets it go, and tapping one with guests of its own asks
+ * whether their order goes onto the party's bill (ADR-644, 14). Part lets
+ * joined tables go, one tap each.
  */
 export type Mode =
   | { readonly kind: "idle" }
@@ -270,11 +273,15 @@ export type Mode =
 export type FloorAction =
   | { readonly kind: "move"; readonly orderId: string; readonly from: number; readonly to: number }
   | { readonly kind: "join"; readonly orderId: string; readonly table: number }
-  | { readonly kind: "part"; readonly orderId: string; readonly table: number };
+  | { readonly kind: "part"; readonly orderId: string; readonly table: number }
+  /** Another table's order onto this bill (ADR-644): `orderId` is the bill that stays, `order` the one that goes. */
+  | { readonly kind: "joinOrder"; readonly orderId: string; readonly order: string };
 
 export interface Step {
   readonly mode: Mode;
   readonly action?: FloorAction;
+  /** A tap that must be agreed to before anything is sent: two parties becoming one bill. */
+  readonly ask?: JoinAsk;
   /** Why the tap did nothing: shown until the next one. */
   readonly refused?: string;
 }
@@ -311,8 +318,15 @@ export function stepMode(mode: Mode, t: LiveTableResponse, names: ReadonlyMap<nu
       const orderId = mode.to.orders[0] ?? "";
       if (t.id === mode.to.id) return { mode };
       if (t.joined_to === mode.to.id) return { mode, action: { kind: "part", orderId, table: t.id } };
-      if (t.status !== "free") return { mode, refused: `${t.name} isn't free. Tap a free table to join.` };
-      return { mode, action: { kind: "join", orderId, table: t.id } };
+      if (t.status === "free") return { mode, action: { kind: "join", orderId, table: t.id } };
+      // Guests of its own: their order may go onto the party's bill, once
+      // the cashier has agreed to what that moves. A table still to clear
+      // has nobody at it, and one with two orders cannot say which is meant.
+      if (t.status === "dirty") return { mode, refused: `${t.name} is waiting to be cleared. Clear it, then join it.` };
+      if (t.joined_to) return { mode, refused: `${t.name} is joined to ${names.get(t.joined_to) ?? "another table"}. Tap that one.` };
+      if (t.orders.length === 0) return { mode, refused: `${t.name} has no order to join yet.` };
+      if (t.orders.length !== 1) return { mode, refused: `${t.name} has ${t.orders.length} orders: the floor can't tell which one to join.` };
+      return { mode, ask: { bill: mode.to, goes: t } };
     }
     case "part": {
       const orderId = t.orders[0];
@@ -338,7 +352,9 @@ export function modeText(mode: Mode): string | null {
     case "move":
       return mode.from ? `Tap a free table for ${mode.from.name}'s party` : "Move: tap the table the party is at";
     case "join":
-      return mode.to ? `Tap free tables to join to ${mode.to.name}. Tap a joined one to let it go.` : "Join: tap the party's table";
+      return mode.to
+        ? `Tap a table to join to ${mode.to.name}: a free one, or one whose guests go on its bill. Tap a joined one to let it go.`
+        : "Join: tap the party's table";
     case "part":
       return "Part: tap a joined table to let it go";
   }
