@@ -32,9 +32,25 @@ the report.
 - **The head:** "Z-report 12" at 24px in Geist; under it the trading day, "5 Oct
   2026", "Opened 6:02 PM, closed 1:47 AM" on the venue's clock (ADR-385), and
   "Closed by Priya". At the
-  right, the way back, **Print a copy**, and in the back office **Tips**.
+  right, the way back, **Print a copy**, and in the back office **Tips**
+  and, for someone with `shift.manage` on a shift's newest report,
+  **Correct this report** (EB-12, Phase 20 Task 48a, ADR-670): "Correct
+  Z-report 12", what a correction is ("The shift's report is worked out
+  again from its bills as they stand now, and issued as a new report that
+  names this one. Z-report 12 is kept as it was, and says what replaced
+  it."), **Why**, up to 500 characters, and **Issue the correction**; then
+  the new report, and "Z-report 14 issued, correcting Z-report 12, and
+  queued for the report printer." The toast names the report the server
+  corrected, the shift's newest, which another device may have issued.
 - A correction carries a warning band: "Corrects Z-report 11." and its
-  reason.
+  reason, **Open Z-report 11**, and under it what it changed against that
+  report, figure by figure, "Coffee, by category ₹651.00 to ₹500.00"
+  (the sales figures; each category, channel, way of serving, staff member
+  and item; each method's payments; the tips), or "No sales, category,
+  channel, staff, item, payment or tip figure changed."
+- A report corrected since carries one too: "Replaced by Z-report 14. A
+  correction: the shift's figures stand there now." with **Open Z-report
+  14**.
 - **Sales:** Bills, Guests (where any were counted), Gross, under it "Of which packing" with the count of
   bills that had any, quiet, only where a bill did (ADR-632: it is inside
   Gross, and added to nothing), Discounts (with their count), Net, Taxable value,
@@ -99,7 +115,8 @@ closed shows the card; the back office has every report.
   issued each time a shift closes. Newest first.", then the back office's
   table (44px rows): a row per report, "Z-report 12" over its trading day
   as the row's button, the sales total, and **Correction** as a warning
-  chip on one. **Older reports** loads the next fifty. A row chooses the
+  chip on one, beside it "Corrects 11", or on a report corrected since
+  "Replaced by 14" (ADR-670). **Older reports** loads the next fifty. A row chooses the
   report, on the selected ground with its chevron in ink; the newest is
   chosen to start.
 - **The day chosen**, beside the list from 1024px at the back office's side
@@ -135,8 +152,9 @@ closed shows the card; the back office has every report.
 
 - `GET /api/v1/z-reports?before=`: a page of 50, key `["z-reports",
   before]`; `next_before` for the next page.
-- `GET /api/v1/z-reports/{number}`, key `["z-report", number]`, kept for
-  good: a report never changes.
+- `GET /api/v1/z-reports/{number}`, key `["z-report", number]`, read again
+  after half a minute: its figures never change, but what replaced it can
+  (ADR-670).
 - `POST /api/v1/z-reports/{number}/print`: the copy goes on the print queue.
 - The close's answer carries `z_report`, the number the terminal shows.
 - The shift's export files, listed and downloaded as CSV (ADR-104).
@@ -183,8 +201,8 @@ closed shows the card; the back office has every report.
 - No primary: nothing on a report moves money.
 - A difference is a word and a colour, never colour alone.
 - A report is issued once and never edited; a mistake is a correction, a new
-  report that names the one it corrects. No screen issues a correction yet
-  (the API does).
+  report that names the one it corrects, issued from the back office's
+  report (ADR-670).
 - Categories are the menu's when the report is built, not when the item was
   sold. The printout lists every item; the screen folds them after ten.
 

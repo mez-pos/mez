@@ -143,6 +143,17 @@ func TestACorrectionIsANewReportNamingTheOld(t *testing.T) {
 	if page := must(f.svc.ZReports(ctx, 1, 3)); len(page) != 2 || page[0].Number != 2 {
 		t.Errorf("the page before 3 = %+v, want 2 and 1", page)
 	}
+	// Each says what stands in its place, and what it corrects (EB-12, ADR-670).
+	if list[0].Corrects != 1 || list[0].ReplacedBy != 0 || list[1].ReplacedBy != 0 || list[1].Corrects != 0 || list[2].ReplacedBy != 3 {
+		t.Errorf("list marks = %+v", list)
+	}
+	if orig := must(f.svc.ZReport(ctx, 1, 1)); orig.ReplacedBy != 3 {
+		t.Errorf("Z 1 is replaced by %d, want 3", orig.ReplacedBy)
+	}
+	// Nothing was sold in the shift: a correction that changes nothing lists no change.
+	if z := must(f.svc.ZReport(ctx, 1, 3)); z.ReplacedBy != 0 || len(z.Changes) != 0 {
+		t.Errorf("Z 3: replaced by %d, changes %+v", z.ReplacedBy, z.Changes)
+	}
 }
 
 // A shift whose report cannot be built does not close: no closed shift is
@@ -227,5 +238,55 @@ func TestTheReportSaysWhereItsDifferenceCameFrom(t *testing.T) {
 	must(f.svc.CorrectZReport(ctx, Meta{VenueID: 1, ActorID: 2}, first.ID, "checked again"))
 	if p := parts(first.ID); p.TakenOnOpen != inr(10000) || !p.Other.IsZero() {
 		t.Errorf("the first shift corrected after the second: %+v, want what its close said", p)
+	}
+}
+
+// TestACorrectionSaysWhatItChangedAndWhatReplacedEach (EB-12, ADR-670): a
+// correction lists what it changed against the report it corrects, a
+// second correction corrects the first, and each earlier report names the
+// newest as what replaced it. The original's tips are spoiled in the file
+// to give the first correction something to change.
+func TestACorrectionSaysWhatItChangedAndWhatReplacedEach(t *testing.T) {
+	f := newFixture(t)
+	w := newTillFor(t, f)
+	open := must(f.svc.Open(ctx, cashier, float(t, 0)))
+	w.sale(45000, cash(45000, 5000))
+	closeExact(t, f, cashier, open.ID)
+	if err := f.db.Tx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, "DROP TRIGGER z_reports_no_update"); err != nil {
+			return err
+		}
+		_, err := tx.ExecContext(ctx, "UPDATE z_reports SET body = json_set(body, '$.report.tips.minor', 1000) WHERE number = 1")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	manager := Meta{VenueID: 1, ActorID: 2}
+	first := must(f.svc.CorrectZReport(ctx, manager, open.ID, "the tips were wrong"))
+	if first.Document.Corrects != 1 || len(first.Changes) != 1 || first.Changes[0].Kind != "tips" ||
+		first.Changes[0].Was != inr(1000) || first.Changes[0].Now != inr(5000) {
+		t.Fatalf("the first correction: corrects %d, changes %+v", first.Document.Corrects, first.Changes)
+	}
+	second := must(f.svc.CorrectZReport(ctx, manager, open.ID, "again, to be sure"))
+	if second.Document.Corrects != first.Document.Number || len(second.Changes) != 0 || second.ReplacedBy != 0 {
+		t.Errorf("the second correction: corrects %d (want %d), changes %+v, replaced by %d",
+			second.Document.Corrects, first.Document.Number, second.Changes, second.ReplacedBy)
+	}
+	for _, n := range []int64{1, first.Document.Number} {
+		if z := must(f.svc.ZReport(ctx, 1, n)); z.ReplacedBy != second.Document.Number {
+			t.Errorf("Z %d is replaced by %d, want %d", n, z.ReplacedBy, second.Document.Number)
+		}
+	}
+	list := must(f.svc.ZReports(ctx, 1, 0))
+	byNumber := map[int64]ZSummary{}
+	for _, z := range list {
+		byNumber[z.Number] = z
+	}
+	if z := byNumber[second.Document.Number]; z.Corrects != first.Document.Number || z.ReplacedBy != 0 {
+		t.Errorf("the second correction listed as %+v", z)
+	}
+	if z := byNumber[1]; z.ReplacedBy != second.Document.Number || z.Corrects != 0 {
+		t.Errorf("the original listed as %+v", z)
 	}
 }

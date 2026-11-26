@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 47c - The till's notices**, done 2026-11-26 (ADR-669),
+the last of Task 47's three parts, so **Task 47 is done**. A "says paid"
+pill goes with its bill; Decline stays armed eight seconds; two phones at
+one table read "1 of 2" and "2 of 2"; a table's bill closed with food
+still to come says so; the credit note prints its reason in the till's
+words. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 47b - The guest's notices**, done 2026-11-26 (ADR-668),
 the second of Task 47's three parts. "20 of one dish at most." where the
 count stops; a cart's notice said on one screen; an order dealt with not

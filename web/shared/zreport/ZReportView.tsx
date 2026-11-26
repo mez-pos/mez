@@ -6,7 +6,7 @@
 
 import type { ReactNode } from "react";
 import type { Money as Amount, ZReportResponse } from "../api-types";
-import { Meta, Money } from "../ui";
+import { Button, Meta, Money } from "../ui";
 import { useVenue, useVenueClock } from "../use-venue";
 import { dayText } from "../venue-clock";
 import { cx } from "../ui/cx";
@@ -17,6 +17,7 @@ import {
   packingSold,
   balanceRows,
   carriedText,
+  changeLabel,
   channelName,
   clockText,
   differenceWords,
@@ -31,11 +32,13 @@ interface ZReportViewProps {
   z: ZReportResponse;
   /** Beside the title: Print a copy, and the way back. */
   actions?: ReactNode;
+  /** Opens another report: the one that replaced this, or the one this corrects (ADR-670). */
+  onOpen?: ((number: number) => void) | undefined;
 }
 
 const negate = (a: Amount): Amount => ({ ...a, minor: -a.minor });
 
-export function ZReportView({ z, actions }: ZReportViewProps) {
+export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
   const r = z.report;
   const d = z.drawer;
   const who = (id: number) => staffName(z.names, id);
@@ -48,6 +51,9 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
   const approved = approvedTips(r);
   const packing = packingSold(r);
   const carried = carriedText(z.carried);
+  const corrects = z.corrects ?? 0;
+  const replacedBy = z.replaced_by ?? 0;
+  const changes = z.changes ?? [];
   // Counted at seating; a report from before guests were counted has none (ADR-184).
   const covers: unknown = r.sales.covers;
   const guests = typeof covers === "number" && covers > 0 ? covers : null;
@@ -72,10 +78,41 @@ export function ZReportView({ z, actions }: ZReportViewProps) {
           </div>
           {actions && <div className="flex flex-wrap gap-tap-gap">{actions}</div>}
         </header>
-        {z.corrects !== undefined && z.corrects > 0 && (
-          <p role="note" className="rounded border border-warning px-4 py-3 text-base">
-            <span className="font-semibold">Corrects Z-report {z.corrects}.</span> {z.reason}
-          </p>
+        {/* Corrected since: the shift's figures stand in the newer report (EB-12, ADR-670). */}
+        {replacedBy > 0 && (
+          <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded border border-warning px-4 py-3 text-base">
+            <p>
+              <span className="font-semibold">Replaced by Z-report {replacedBy}.</span> A correction: the shift&apos;s figures stand there now.
+            </p>
+            {onOpen && <Button onClick={() => onOpen(replacedBy)}>Open Z-report {replacedBy}</Button>}
+          </div>
+        )}
+        {corrects > 0 && (
+          <div role="note" className="rounded border border-warning px-4 py-3 text-base">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p>
+                <span className="font-semibold">Corrects Z-report {corrects}.</span> {z.reason}
+              </p>
+              {onOpen && <Button onClick={() => onOpen(corrects)}>Open Z-report {corrects}</Button>}
+            </div>
+            {/* What it changed against the report it corrects, figure by figure (ADR-670). */}
+            {changes.length === 0 ? (
+              <p className="mt-2 text-sm text-fg-2">No sales, category, channel, staff, item, payment or tip figure changed.</p>
+            ) : (
+              <section aria-label="What changed" className="mt-2">
+                <dl className="flex flex-col gap-1 text-sm">
+                  {changes.map((c, i) => (
+                    <div key={`${c.kind}-${c.name}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <dt className="text-fg-2">{changeLabel(c)}</dt>
+                      <dd className="tabular-nums">
+                        <Money amount={c.was} tone="muted" /> <span className="text-fg-muted">to</span> <Money amount={c.now} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+          </div>
         )}
 
         <Section title="Sales">

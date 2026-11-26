@@ -95,7 +95,36 @@ func (s *Service) ZReport(ctx context.Context, venueID, number int64) (ZReport, 
 	if err != nil {
 		return ZReport{}, fmt.Errorf("reading Z-report %d: %w", number, err)
 	}
-	return decodeZ(row.ID, row.ShiftID, row.Body)
+	z, err := decodeZ(row.ID, row.ShiftID, row.Body)
+	if err != nil {
+		return ZReport{}, err
+	}
+	return s.inContext(ctx, venueID, z)
+}
+
+// inContext is a report with what the reports around it say of it
+// (ADR-670): the shift's newer report, where a correction came after it,
+// and for a correction what it changed against the one it corrects.
+func (s *Service) inContext(ctx context.Context, venueID int64, z ZReport) (ZReport, error) {
+	q := s.db.Queries()
+	later, err := q.ZReportReplacedBy(ctx, gen.ZReportReplacedByParams{ShiftID: z.ShiftID, Number: z.Document.Number})
+	if err != nil {
+		return ZReport{}, fmt.Errorf("reading what replaced Z-report %d: %w", z.Document.Number, err)
+	}
+	z.ReplacedBy = later
+	if z.Document.Corrects == 0 {
+		return z, nil
+	}
+	row, err := q.ZReportByNumber(ctx, gen.ZReportByNumberParams{VenueID: venueID, Number: z.Document.Corrects})
+	if err != nil {
+		return ZReport{}, fmt.Errorf("reading Z-report %d, which %d corrects: %w", z.Document.Corrects, z.Document.Number, err)
+	}
+	was, err := decodeZ(row.ID, row.ShiftID, row.Body)
+	if err != nil {
+		return ZReport{}, err
+	}
+	z.Changes = zChanges(was.Document.Report, z.Document.Report)
+	return z, nil
 }
 
 // ZReportForShift is a shift's report as it now stands: its latest
@@ -105,7 +134,11 @@ func (s *Service) ZReportForShift(ctx context.Context, venueID, shiftID int64) (
 	if _, err := shiftAt(ctx, q, venueID, shiftID); err != nil {
 		return ZReport{}, err
 	}
-	return latestFor(ctx, q, shiftID)
+	z, err := latestFor(ctx, q, shiftID)
+	if err != nil {
+		return ZReport{}, err
+	}
+	return s.inContext(ctx, venueID, z)
 }
 
 // ZReports is a page of the venue's reports, newest first, with numbers
@@ -128,6 +161,7 @@ func (s *Service) ZReports(ctx context.Context, venueID, before int64) ([]ZSumma
 			Number: r.Number, ShiftID: r.ShiftID, ShiftPublicID: r.ShiftPublicID, TradingDay: r.TradingDay,
 			Correction: r.CorrectsID.Valid, Reason: r.Reason, GeneratedAt: r.GeneratedAt.UTC(),
 			SalesTotal: money.Amount{Minor: r.SalesTotalMinor, Currency: v.currency},
+			Corrects:   r.CorrectsNumber, ReplacedBy: r.ReplacedBy,
 		}
 	}
 	return out, nil

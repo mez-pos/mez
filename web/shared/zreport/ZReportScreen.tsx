@@ -17,9 +17,11 @@ interface ZReportScreenProps {
   extraActions?: (z: ZReportResponse) => ReactNode;
   /** Under the report: the back office's exports. */
   footer?: (z: ZReportResponse) => ReactNode;
+  /** Opens another report by its number: the one that replaced it, or the one it corrects (ADR-670). */
+  onOpen?: (number: number) => void;
 }
 
-export function ZReportScreen({ number, backLabel, onBack, extraActions, footer }: ZReportScreenProps) {
+export function ZReportScreen({ number, backLabel, onBack, extraActions, footer, onOpen }: ZReportScreenProps) {
   const report = useZReport(number);
   const print = usePrintZReport();
   const [printing, setPrinting] = useState(false);
@@ -70,6 +72,7 @@ export function ZReportScreen({ number, backLabel, onBack, extraActions, footer 
     <div className="min-w-0 flex-1 overflow-y-auto px-6 py-6">
       <ZReportView
         z={report.data}
+        onOpen={onOpen}
         actions={
           <>
             {extraActions?.(report.data)}

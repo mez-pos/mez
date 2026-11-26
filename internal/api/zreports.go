@@ -48,11 +48,16 @@ type zReportResponse struct {
 	// Registration is the venue's tax number as the report was issued, and
 	// RegistrationLabel what it is called ("GSTIN"): the slip's head, as
 	// the printed report has it (ET-22). Absent where there was none.
-	Registration      string          `json:"registration,omitempty"`
-	RegistrationLabel string          `json:"registration_label,omitempty"`
-	Names             []zNameResponse `json:"names"`
-	GeneratedBy       int64           `json:"generated_by"`
-	GeneratedAt       time.Time       `json:"generated_at"`
+	Registration      string `json:"registration,omitempty"`
+	RegistrationLabel string `json:"registration_label,omitempty"`
+	// ReplacedBy is the shift's newer report, where a correction came after
+	// this one; Changes, for a correction, every money figure it changed
+	// against the report it corrects (EB-12, ADR-670).
+	ReplacedBy  int64              `json:"replaced_by,omitempty"`
+	Changes     []svcshift.ZChange `json:"changes,omitempty"`
+	Names       []zNameResponse    `json:"names"`
+	GeneratedBy int64              `json:"generated_by"`
+	GeneratedAt time.Time          `json:"generated_at"`
 }
 
 // zNameResponse is a staff member the report mentions.
@@ -158,6 +163,7 @@ func (s *Server) writeZ(w http.ResponseWriter, r *http.Request, z svcshift.ZRepo
 		Number: d.Number, Corrects: d.Corrects, Reason: d.Reason, ShiftID: z.ShiftID,
 		Shift: d.Shift, Report: d.Report, Drawer: d.Drawer, Carried: d.Carried, Names: []zNameResponse{},
 		GeneratedBy: d.GeneratedBy, GeneratedAt: d.GeneratedAt.UTC(),
+		ReplacedBy: z.ReplacedBy, Changes: z.Changes,
 	}
 	if d.Seller != nil {
 		out.Registration, out.RegistrationLabel = d.Seller.Registration, tax.SellerRegistrationLabel(d.Seller.TaxProfile)

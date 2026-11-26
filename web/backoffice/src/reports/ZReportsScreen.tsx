@@ -23,7 +23,7 @@ import { statusOf, useZReports } from "../../../shared/zreport/use-zreport";
 import { tillPath } from "../shell/nav-logic";
 import { useTipPool } from "../tips/use-tips";
 import { ExportsPanel } from "./ExportsPanel";
-import { tipsAction, tipsLine } from "./zlist-logic";
+import { correctionNote, tipsAction, tipsLine } from "./zlist-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 const COLUMNS = 3;
@@ -183,7 +183,13 @@ function ReportRow({ z, on, onChoose }: { z: ZSummary; on: boolean; onChoose: (z
       <td className={cx(cellClass, numericClass)}>
         <Money amount={z.sales_total} />
       </td>
-      <td className={cx(cellClass, "last:pr-4")}>{z.correction && <Correction />}</td>
+      <td className={cx(cellClass, "last:pr-4")}>
+        {/* A correction says which it corrects; a report corrected since, what replaced it (EB-12, ADR-670). */}
+        <span className="flex flex-wrap items-center gap-2">
+          {z.correction && <Correction />}
+          {correctionNote(z) && <span className="text-sm text-fg-muted">{correctionNote(z)}</span>}
+        </span>
+      </td>
     </tr>
   );
 }
@@ -211,8 +217,12 @@ function DayPanel({ z }: { z: ZSummary }) {
         {z.correction && (
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg-2">
             <Correction />
+            {z.corrects !== undefined && z.corrects > 0 && `Corrects Z-report ${z.corrects}: `}
             {z.reason}
           </p>
+        )}
+        {z.replaced_by !== undefined && z.replaced_by > 0 && (
+          <p className="mt-2 text-sm text-fg-2">Replaced by Z-report {z.replaced_by}, a correction: the shift&apos;s figures stand there now.</p>
         )}
       </div>
       <p className="flex items-baseline justify-between gap-3">

@@ -206,6 +206,26 @@ func (q *Queries) ZReportByNumber(ctx context.Context, arg ZReportByNumberParams
 	return i, err
 }
 
+const zReportReplacedBy = `-- name: ZReportReplacedBy :one
+SELECT CAST(COALESCE(MAX(number), 0) AS INTEGER) AS replaced_by
+FROM z_reports
+WHERE shift_id = ?1 AND number > ?2
+`
+
+type ZReportReplacedByParams struct {
+	ShiftID int64
+	Number  int64
+}
+
+// The newest report of a shift after a number: the one its figures now
+// stand in, where a correction came after it (ADR-670); 0 for none.
+func (q *Queries) ZReportReplacedBy(ctx context.Context, arg ZReportReplacedByParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, zReportReplacedBy, arg.ShiftID, arg.Number)
+	var replaced_by int64
+	err := row.Scan(&replaced_by)
+	return replaced_by, err
+}
+
 const zReportsAfter = `-- name: ZReportsAfter :many
 SELECT id, number, corrects_id, reason, body, generated_at
 FROM z_reports
@@ -264,7 +284,11 @@ func (q *Queries) ZReportsAfter(ctx context.Context, arg ZReportsAfterParams) ([
 
 const zReportsBefore = `-- name: ZReportsBefore :many
 SELECT z.number, z.shift_id, s.public_id AS shift_public_id, s.trading_day, z.corrects_id, z.reason, z.generated_at,
-       CAST(json_extract(z.body, '$.report.sales.total.minor') AS INTEGER) AS sales_total_minor
+       CAST(json_extract(z.body, '$.report.sales.total.minor') AS INTEGER) AS sales_total_minor,
+       -- The report the shift's figures now stand in, where a later one corrected this (ADR-670); 0 for none.
+       CAST(COALESCE((SELECT MAX(z2.number) FROM z_reports z2 WHERE z2.shift_id = z.shift_id AND z2.number > z.number), 0) AS INTEGER) AS replaced_by,
+       -- The number of the report this one corrects; 0 for an original.
+       CAST(COALESCE((SELECT z3.number FROM z_reports z3 WHERE z3.id = z.corrects_id), 0) AS INTEGER) AS corrects_number
 FROM z_reports z
 JOIN shifts s ON s.id = z.shift_id
 WHERE z.venue_id = ?1 AND z.number < ?2
@@ -287,6 +311,8 @@ type ZReportsBeforeRow struct {
 	Reason          string
 	GeneratedAt     time.Time
 	SalesTotalMinor int64
+	ReplacedBy      int64
+	CorrectsNumber  int64
 }
 
 // A page of the venue's reports, newest first, below a number: the
@@ -309,6 +335,8 @@ func (q *Queries) ZReportsBefore(ctx context.Context, arg ZReportsBeforeParams) 
 			&i.Reason,
 			&i.GeneratedAt,
 			&i.SalesTotalMinor,
+			&i.ReplacedBy,
+			&i.CorrectsNumber,
 		); err != nil {
 			return nil, err
 		}

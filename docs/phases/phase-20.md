@@ -2226,7 +2226,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   the 04:00 rule on the Z-report where a shift crossed it; a range over a
   year stopped at the picker; the tax register's invoice value once per
   invoice and a month's file; the Tally file in a shape Tally imports, or
-  renamed for what it is.
+  renamed for what it is. Split in four (2026-11-26):
+  - [x] **48a - Corrections, marked and issued.** A report that was
+    corrected says so and by which; a correction says what changed; the
+    back office issues one, with its reason (EB-12).
+        Done 2026-11-26 (ADR-670): "Replaced by Z-report 3" and "Corrects
+        Z-report 2" on the report and the list, each opening the other;
+        what a correction changed, figure by figure; **Correct this
+        report** in the back office. Walked in a lab.
+  - [ ] **48b - A day's edges and a range's.** The Z-report of a shift
+    that crossed the trading day's start (04:00) says so, as the Sales
+    range does (EB-13); a range over a year is stopped at the picker, in
+    words, not the server's refusal twice (EB-14).
+  - [ ] **48c - The tax register, read by an accountant.** The invoice's
+    value once per invoice, not on each rate row; a month's register
+    beside the shift's (EB-16).
+  - [ ] **48d - The Tally file.** In a shape Tally imports, or named for
+    what it is (EB-16's rest).
 - [ ] **Task 49 - Staff and stock pages (EB-15, EB-17, EB-18, EB-19).** A
   timed lock shown and cleared in Staff; stock below zero says "sold more
   than was received"; Receive takes a cost; one count of low and out; the

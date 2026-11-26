@@ -1,7 +1,7 @@
 // Words for a Z-report on screen (docs/design/screens/zreport.md). Nothing
 // here adds money up: every figure is the stored report's.
 
-import type { Balance, Money, PaymentMethod, Tally, ZNameResponse } from "../api-types";
+import type { Balance, Money, PaymentMethod, Tally, ZChange, ZNameResponse } from "../api-types";
 import { formatMoney } from "../money";
 import { dayShort, dayText, venueDay, venueTime } from "../venue-clock";
 
@@ -181,4 +181,41 @@ export function carriedText(carried: Tally | undefined): string | null {
   if (carried.count === 0) return "None";
   const due = carried.amount.minor > 0 ? `${formatMoney(carried.amount)} to pay` : "nothing to pay";
   return `${carried.count} · ${due}`;
+}
+
+const salesNames: Readonly<Record<string, string>> = {
+  gross: "Gross",
+  discounts: "Discounts",
+  net: "Net",
+  taxable: "Taxable value",
+  tax: "Tax",
+  total: "Total",
+  net_of_credits: "Net sales",
+};
+
+/**
+ * What a correction changed, in the report's words (EB-12, ADR-670):
+ * "Gross", "Coffee, by category", "UPI payments", "Tips, apart from sales".
+ */
+export function changeLabel(c: Pick<ZChange, "kind" | "name">): string {
+  switch (c.kind) {
+    case "sales":
+      return salesNames[c.name] ?? c.name;
+    case "category":
+      return `${c.name}, by category`;
+    case "channel":
+      return `${channelName(c.name)}, by channel`;
+    case "staff":
+      return `${c.name}, by staff`;
+    case "service":
+      return `${serviceName(c.name)}, by how it was served`;
+    case "item":
+      return `${c.name}, by item`;
+    case "payment":
+      return `${(methods as Readonly<Record<string, string>>)[c.name] ?? c.name} payments`;
+    case "tips":
+      return "Tips, apart from sales";
+    default:
+      return c.name;
+  }
 }

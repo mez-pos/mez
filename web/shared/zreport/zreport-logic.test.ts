@@ -5,6 +5,7 @@ import {
   carriedText,
   channelName,
   creditLines,
+  changeLabel,
   differenceLine,
   differenceWords,
   methodName,
@@ -186,5 +187,19 @@ describe("balanceRows", () => {
   it("says a report from before the parts as its one figure", () => {
     expect(balanceRows(balance(99970))).toEqual([{ label: "Payments less sales", amount: inr(99970) }]);
     expect(balanceRows(balance(0))).toEqual([]);
+  });
+});
+
+describe("changeLabel (EB-12, ADR-670)", () => {
+  it("says a correction's changes in the report's words", () => {
+    expect(changeLabel({ kind: "sales", name: "taxable" })).toBe("Taxable value");
+    expect(changeLabel({ kind: "sales", name: "net_of_credits" })).toBe("Net sales");
+    expect(changeLabel({ kind: "category", name: "Coffee" })).toBe("Coffee, by category");
+    expect(changeLabel({ kind: "channel", name: "qr_table" })).toBe("QR at the table, by channel");
+    expect(changeLabel({ kind: "staff", name: "Ravi" })).toBe("Ravi, by staff");
+    expect(changeLabel({ kind: "service", name: "takeaway" })).toBe("Takeaway, by how it was served");
+    expect(changeLabel({ kind: "item", name: "Masala Chai" })).toBe("Masala Chai, by item");
+    expect(changeLabel({ kind: "payment", name: "upi" })).toBe("UPI payments");
+    expect(changeLabel({ kind: "tips", name: "" })).toBe("Tips, apart from sales");
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tipsAction, tipsLine } from "./zlist-logic";
+import { canCorrect, correctionNote, correctionProblem, maxCorrectionReason, tipsAction, tipsLine } from "./zlist-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const at = (iso: string) => `at ${iso}`;
@@ -36,5 +36,25 @@ describe("the way to a shift's tips", () => {
     expect(tipsAction({ rule: "even", pooled: true }, false)).toBe("See the pool");
     expect(tipsAction({ rule: "kept", pooled: true }, false)).toBe("See the tips");
     expect(tipsAction({ rule: "hours", pooled: false }, true)).toBe("See the tips");
+  });
+});
+
+describe("corrections (EB-12, ADR-670)", () => {
+  it("asks for a reason, within the server's length", () => {
+    expect(correctionProblem("  ")).toMatch(/^Say why/);
+    expect(correctionProblem("The cakes were filed under coffee")).toBeNull();
+    expect(correctionProblem("x".repeat(maxCorrectionReason))).toBeNull();
+    expect(correctionProblem("x".repeat(maxCorrectionReason + 1))).toMatch(/500 characters/);
+  });
+  it("offers a correction to those who close shifts, of the shift's newest report only", () => {
+    expect(canCorrect(["shift.manage"], {})).toBe(true);
+    expect(canCorrect(["shift.manage"], { replaced_by: 12 })).toBe(false);
+    expect(canCorrect(["reports.view"], {})).toBe(false);
+  });
+  it("says on a row what replaced it, or what it corrects", () => {
+    expect(correctionNote({ replaced_by: 12 })).toBe("Replaced by 12");
+    expect(correctionNote({ corrects: 11 })).toBe("Corrects 11");
+    expect(correctionNote({ corrects: 11, replaced_by: 13 })).toBe("Replaced by 13");
+    expect(correctionNote({})).toBeNull();
   });
 });

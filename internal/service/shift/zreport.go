@@ -88,6 +88,12 @@ type ZReport struct {
 	ID       int64     `json:"id"`
 	ShiftID  int64     `json:"shift_id"`
 	Document ZDocument `json:"document"`
+	// ReplacedBy is the report a later correction of the shift issued, the
+	// one its figures now stand in; 0 for the shift's newest (ADR-670).
+	ReplacedBy int64 `json:"replaced_by,omitempty"`
+	// Changes is, for a correction, every money figure it changed against
+	// the report it corrects; none for an original.
+	Changes []ZChange `json:"changes,omitempty"`
 }
 
 // ZSummary is a report in the list.
@@ -100,6 +106,11 @@ type ZSummary struct {
 	Reason        string       `json:"reason,omitempty"`
 	GeneratedAt   time.Time    `json:"generated_at"`
 	SalesTotal    money.Amount `json:"sales_total"`
+	// Corrects is the number of the report a correction corrects;
+	// ReplacedBy the shift's newer report, where one corrected this
+	// (ADR-670). Each 0 for none.
+	Corrects   int64 `json:"corrects,omitempty"`
+	ReplacedBy int64 `json:"replaced_by,omitempty"`
 }
 
 // document builds a closed shift's report from its orders, now.

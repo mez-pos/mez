@@ -101,5 +101,5 @@ export function ShiftClosePage() {
 /** "/shift/z/:n": the Z-report this till's close issued. */
 export function ZReportPage({ number }: { number: number }) {
   const [, navigate] = useLocation();
-  return <ZReportScreen number={number} backLabel="Back" onBack={() => navigate(route.shift)} />;
+  return <ZReportScreen number={number} backLabel="Back" onBack={() => navigate(route.shift)} onOpen={(n) => navigate(route.zReport(n))} />;
 }

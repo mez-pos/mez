@@ -3433,6 +3433,8 @@ export interface ZReportResponse {
   carried?: Tally;
   registration?: string;
   registration_label?: string;
+  replaced_by?: number;
+  changes?: ZChange[];
   names: ZNameResponse[];
   generated_by: number;
   generated_at: string;
@@ -3466,6 +3468,13 @@ export interface CashSales {
   refunded: Money;
 }
 
+export interface ZChange {
+  kind: string;
+  name: string;
+  was: Money;
+  now: Money;
+}
+
 export interface ZReportsResponse {
   reports: ZSummary[];
   next_before?: number;
@@ -3480,6 +3489,8 @@ export interface ZSummary {
   reason?: string;
   generated_at: string;
   sales_total: Money;
+  corrects?: number;
+  replaced_by?: number;
 }
 
 export interface CorrectRequest {

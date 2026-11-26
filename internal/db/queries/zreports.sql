@@ -34,7 +34,11 @@ LIMIT 1;
 -- A page of the venue's reports, newest first, below a number: the
 -- cursor is the last number of the page before.
 SELECT z.number, z.shift_id, s.public_id AS shift_public_id, s.trading_day, z.corrects_id, z.reason, z.generated_at,
-       CAST(json_extract(z.body, '$.report.sales.total.minor') AS INTEGER) AS sales_total_minor
+       CAST(json_extract(z.body, '$.report.sales.total.minor') AS INTEGER) AS sales_total_minor,
+       -- The report the shift's figures now stand in, where a later one corrected this (ADR-670); 0 for none.
+       CAST(COALESCE((SELECT MAX(z2.number) FROM z_reports z2 WHERE z2.shift_id = z.shift_id AND z2.number > z.number), 0) AS INTEGER) AS replaced_by,
+       -- The number of the report this one corrects; 0 for an original.
+       CAST(COALESCE((SELECT z3.number FROM z_reports z3 WHERE z3.id = z.corrects_id), 0) AS INTEGER) AS corrects_number
 FROM z_reports z
 JOIN shifts s ON s.id = z.shift_id
 WHERE z.venue_id = sqlc.arg(venue_id) AND z.number < sqlc.arg(before)
@@ -74,3 +78,10 @@ WHERE z.shift_id = (
 )
 ORDER BY z.number DESC
 LIMIT 1;
+
+-- name: ZReportReplacedBy :one
+-- The newest report of a shift after a number: the one its figures now
+-- stand in, where a correction came after it (ADR-670); 0 for none.
+SELECT CAST(COALESCE(MAX(number), 0) AS INTEGER) AS replaced_by
+FROM z_reports
+WHERE shift_id = sqlc.arg(shift_id) AND number > sqlc.arg(number);
