@@ -3,7 +3,7 @@
 
 import type { Balance, Money, PaymentMethod, Tally, ZChange, ZNameResponse } from "../api-types";
 import { formatMoney } from "../money";
-import { dayShort, dayText, venueDay, venueTime } from "../venue-clock";
+import { dayShort, dayStartText, dayText, tradingDay, venueDay, venueTime, type VenueClock } from "../venue-clock";
 
 /**
  * The tips a manager let through over the venue's ceiling (ADR-261), or null
@@ -218,4 +218,21 @@ export function changeLabel(c: Pick<ZChange, "kind" | "name">): string {
     default:
       return c.name;
   }
+}
+
+/**
+ * What a Z-report says of a shift that ran past the start of the next
+ * trading day (EB-13, Phase 20 Task 48b, ADR-671): the report is the
+ * shift's, all of it, where the Sales report counts a bill on the trading
+ * day it was invoiced, so the two read differently for those days. Null
+ * for a shift that closed within its own trading day.
+ */
+export function crossedDayText(shift: { readonly trading_day: string; readonly closed_at: string }, clock: VenueClock): string | null {
+  const closedOn = tradingDay(new Date(shift.closed_at), clock);
+  if (closedOn === "" || closedOn <= shift.trading_day) return null;
+  const at = dayStartText(clock);
+  return (
+    `This shift ran past ${at} into ${dayText(closedOn)}, when a new trading day starts. This report counts all of the shift; ` +
+    `the Sales report counts a bill on the trading day it was invoiced, so bills invoiced after ${at} are on ${dayShort(closedOn)} there, not ${dayShort(shift.trading_day)}.`
+  );
 }

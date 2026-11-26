@@ -16,9 +16,25 @@ const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 /** The first day a range may start: a year half typed ("0002-10-05") is not a range to ask the server for. */
 const earliest = "2000-01-01";
 
-/** Whether these are days worth asking for: a first and a last day, in order, in this century. */
+/** The most days one report covers: the server's report.MaxDays, which refuses more (EB-14, ADR-671). */
+export const MAX_RANGE_DAYS = 366;
+
+/**
+ * Why these days cannot be asked for, or null when they can (EB-14,
+ * ADR-671): said at the picker, where a range over a year was the server's
+ * refusal twice, each with a Try again that could not help.
+ */
+export function rangeProblem(range: SalesRange): string | null {
+  const days = daysIn(range);
+  if (days === 0 && range.from >= earliest && range.to >= earliest && range.to < range.from) return "The last day is before the first. Pick them again.";
+  if (days === 0 || range.from < earliest) return "Pick a first and a last day.";
+  if (days > MAX_RANGE_DAYS) return `A report covers ${MAX_RANGE_DAYS} days at most, and these are ${days}. Pick a shorter range.`;
+  return null;
+}
+
+/** Whether these are days worth asking for: a first and a last day, in order, in this century, a year at most. */
 export function usable(range: SalesRange): boolean {
-  return daysIn(range) > 0 && range.from >= earliest;
+  return rangeProblem(range) === null;
 }
 
 /** The same number of days, ending the day before this range starts; null for a range that is not one. */
@@ -40,7 +56,9 @@ export function rangeText(range: SalesRange): string {
 /** The line under the title: "Insight into 19 days of trading". */
 export function insightText(range: SalesRange): string {
   const days = daysIn(range);
-  if (!usable(range)) return "Pick a first and a last day";
+  // A range that cannot be asked for says why, not "Insight into 822 days of trading" (EB-14).
+  const problem = rangeProblem(range);
+  if (problem !== null) return problem;
   return days === 1 ? "Insight into one day of trading" : `Insight into ${days} days of trading`;
 }
 

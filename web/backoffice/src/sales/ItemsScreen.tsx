@@ -60,7 +60,7 @@ const wasteRows = 5;
 export function ItemsScreen() {
   const store = useAuthStore();
   const held = usePermissions();
-  const { range, every, picked } = useReportRange();
+  const { range, every, picked, problem } = useReportRange();
   const { report, shown, prior, priorFailed, stale } = useRangeSales();
   const file = useCsvFile();
   const button = useCsvDownload(file);
@@ -89,7 +89,7 @@ export function ItemsScreen() {
         />
       </ReportHead>
 
-      <ReportState picked={picked} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
+      <ReportState picked={picked} problem={problem} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
       {shown && (
         <div aria-busy={stale} className={cx(stale && "opacity-40")}>
           <Panel

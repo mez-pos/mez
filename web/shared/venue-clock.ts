@@ -38,11 +38,16 @@ export function dayStartHour(clock: VenueClock): number {
   return Math.floor(clock.dayStart / 60);
 }
 
-/** "A trading day runs 5:30 AM to 5:30 AM.": the venue's, where a screen once said 04:00 for every venue. */
-export function dayRunsText(clock: VenueClock): string {
+/** When the venue's trading day starts, as a clock says it: "4:00 AM", "5:30 AM", "midnight". */
+export function dayStartText(clock: VenueClock): string {
   const hour = Math.floor(clock.dayStart / 60);
   const minute = String(clock.dayStart % 60).padStart(2, "0");
-  const at = clock.dayStart === 0 ? "midnight" : `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
+  return clock.dayStart === 0 ? "midnight" : `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** "A trading day runs 5:30 AM to 5:30 AM.": the venue's, where a screen once said 04:00 for every venue. */
+export function dayRunsText(clock: VenueClock): string {
+  const at = dayStartText(clock);
   return `A trading day runs ${at} to ${at}.`;
 }
 

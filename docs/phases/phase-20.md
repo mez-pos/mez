@@ -2234,10 +2234,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         Z-report 2" on the report and the list, each opening the other;
         what a correction changed, figure by figure; **Correct this
         report** in the back office. Walked in a lab.
-  - [ ] **48b - A day's edges and a range's.** The Z-report of a shift
+  - [x] **48b - A day's edges and a range's.** The Z-report of a shift
     that crossed the trading day's start (04:00) says so, as the Sales
     range does (EB-13); a range over a year is stopped at the picker, in
     words, not the server's refusal twice (EB-14).
+        Done 2026-11-26 (ADR-671): "This shift ran past 4:00 AM into 20
+        Nov 2026, ..." on its Z-report; `rangeProblem`, "A report covers
+        366 days at most, and these are 821. Pick a shorter range.", and
+        nothing asked of the server. Walked in a lab.
   - [ ] **48c - The tax register, read by an accountant.** The invoice's
     value once per invoice, not on each rate row; a month's register
     beside the shift's (EB-16).

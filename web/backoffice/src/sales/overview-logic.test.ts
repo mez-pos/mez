@@ -6,9 +6,11 @@ import {
   byTotal,
   compareNote,
   insightText,
+  MAX_RANGE_DAYS,
   namedBars,
   othersKey,
   previousRange,
+  rangeProblem,
   rangeText,
   ringGradient,
   serviceName,
@@ -85,7 +87,19 @@ describe("the range in words", () => {
   it("counts the days under the title", () => {
     expect(insightText({ from: "2026-10-01", to: "2026-10-19" })).toBe("Insight into 19 days of trading");
     expect(insightText({ from: "2026-10-05", to: "2026-10-05" })).toBe("Insight into one day of trading");
-    expect(insightText({ from: "", to: "2026-10-05" })).toBe("Pick a first and a last day");
+    expect(insightText({ from: "", to: "2026-10-05" })).toBe("Pick a first and a last day.");
+  });
+  // EB-14, ADR-671: said at the picker, not the server's refusal twice.
+  it("says why a range cannot be asked for: backwards, or over the server's year", () => {
+    expect(rangeProblem({ from: "2026-10-05", to: "2026-10-01" })).toBe("The last day is before the first. Pick them again.");
+    expect(rangeProblem({ from: "2024-08-01", to: "2026-10-30" })).toBe(
+      `A report covers ${MAX_RANGE_DAYS} days at most, and these are 821. Pick a shorter range.`,
+    );
+    // 366 days, the server's most, may be asked for; 367 may not.
+    expect(rangeProblem({ from: "2025-10-31", to: "2026-10-31" })).toBeNull();
+    expect(rangeProblem({ from: "2025-10-30", to: "2026-10-31" })).toMatch(/these are 367/);
+    expect(insightText({ from: "2024-08-01", to: "2026-10-30" })).toMatch(/^A report covers 366 days at most/);
+    expect(usable({ from: "2024-08-01", to: "2026-10-30" })).toBe(false);
   });
   it("says what the figures are compared with", () => {
     expect(beforeText({ from: "2026-09-29", to: "2026-10-05" })).toBe("the 7 days before");

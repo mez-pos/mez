@@ -33,7 +33,7 @@ const row =
   "grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)] 2xl:grid-cols-[minmax(0,1fr)_var(--aside)_var(--aside)]";
 
 export function SalesScreen() {
-  const { range, every, picked } = useReportRange();
+  const { range, every, picked, problem } = useReportRange();
   const { report, shown, prior, stale } = useRangeSales();
   // One download at a time, whether from Export or a table's own button.
   const file = useCsvFile();
@@ -47,7 +47,7 @@ export function SalesScreen() {
         <ExportMenu file={file} files={sheets.map((s) => ({ label: s.label, path: csvPath(range, every, s.id) }))} disabled={!shown || stale} />
       </ReportHead>
 
-      <ReportState picked={picked} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
+      <ReportState picked={picked} problem={problem} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
       {shown && (
         <div aria-busy={stale} className={cx("flex flex-col gap-4", stale && "opacity-40")}>
           <Figures report={shown} prior={prior} against={beforeText(range)} />

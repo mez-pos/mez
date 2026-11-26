@@ -188,7 +188,13 @@ Discounts, Total, Average bill, and their share.
 
 ## States
 
-- **No days picked:** "Pick a first and a last day."
+- **No days picked:** "Pick a first and a last day."; the last before the
+  first: "The last day is before the first. Pick them again."; more than
+  the server's 366 days: "A report covers 366 days at most, and these are
+  821. Pick a shorter range.", said under the title and in the report's
+  place, and nothing asked of the server (EB-14, Phase 20 Task 48b,
+  ADR-671), where its refusal came twice with a Try again that could not
+  help.
 - **Loading:** "Adding up the range". While the last range's figures are
   shown dimmed, Export and Download CSV are off: a file must match its
   screen.

@@ -42,6 +42,12 @@ the report.
   the new report, and "Z-report 14 issued, correcting Z-report 12, and
   queued for the report printer." The toast names the report the server
   corrected, the shift's newest, which another device may have issued.
+- A shift that ran past the trading day's start says so under the head, in
+  a quiet band (EB-13, Phase 20 Task 48b, ADR-671): "This shift ran past
+  4:00 AM into 19 Nov 2026, when a new trading day starts. This report
+  counts all of the shift; the Sales report counts a bill on the trading
+  day it was invoiced, so bills invoiced after 4:00 AM are on 19 Nov there,
+  not 18 Nov." The hour is the venue's day start.
 - A correction carries a warning band: "Corrects Z-report 11." and its
   reason, **Open Z-report 11**, and under it what it changed against that
   report, figure by figure, "Coffee, by category ₹651.00 to ₹500.00"

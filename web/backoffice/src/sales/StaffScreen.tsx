@@ -25,7 +25,7 @@ import { useCsvDownload, useCsvFile } from "./use-csv-download";
 import { useRangeSales } from "./use-range-sales";
 
 export function StaffScreen() {
-  const { range, every, picked } = useReportRange();
+  const { range, every, picked, problem } = useReportRange();
   const { report, shown, stale } = useRangeSales();
   const file = useCsvFile();
   const button = useCsvDownload(file);
@@ -37,7 +37,7 @@ export function StaffScreen() {
         <ExportMenu file={file} files={[{ label: "Staff", path: staffCsv }]} disabled={!shown || stale} />
       </ReportHead>
 
-      <ReportState picked={picked} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
+      <ReportState picked={picked} problem={problem} pending={report.isPending} error={report.error} onRetry={() => void report.refetch()} />
       {shown && (
         <div aria-busy={stale} className={cx("flex flex-col gap-4", stale && "opacity-40")}>
           <Panel

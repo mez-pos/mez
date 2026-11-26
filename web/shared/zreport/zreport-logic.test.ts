@@ -6,6 +6,7 @@ import {
   channelName,
   creditLines,
   changeLabel,
+  crossedDayText,
   differenceLine,
   differenceWords,
   methodName,
@@ -201,5 +202,32 @@ describe("changeLabel (EB-12, ADR-670)", () => {
     expect(changeLabel({ kind: "item", name: "Masala Chai" })).toBe("Masala Chai, by item");
     expect(changeLabel({ kind: "payment", name: "upi" })).toBe("UPI payments");
     expect(changeLabel({ kind: "tips", name: "" })).toBe("Tips, apart from sales");
+  });
+});
+
+// EB-13, ADR-671: a shift past the trading day's start says why Sales reads its days apart.
+describe("crossedDayText", () => {
+  const clock = { timezone: "Asia/Kolkata", dayStart: 4 * 60 };
+  it("says a shift ran into the next trading day, and where Sales puts those bills", () => {
+    // 18 Nov's shift, closed at 4:31 AM IST on the 19th.
+    const words = crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T23:01:00Z" }, clock);
+    expect(words).toMatch(/^This shift ran past 4:00 AM into /);
+    expect(words).toMatch(/bills invoiced after 4:00 AM are on 19 Nov there, not 18 Nov\.$/);
+  });
+  it("says nothing of a shift closed within its day, past midnight but before the start", () => {
+    // 1:47 AM IST on the 19th is still 18 Nov's trading day.
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T20:17:00Z" }, clock)).toBeNull();
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T12:00:00Z" }, clock)).toBeNull();
+  });
+  it("counts a close at the very start as the new day, as the server does, and says a start's own hour", () => {
+    // 4:00 AM IST on the 19th exactly.
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T22:30:00Z" }, clock)).toMatch(/^This shift ran past 4:00 AM/);
+    const midnight = { timezone: "Asia/Kolkata", dayStart: 0 };
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T20:17:00Z" }, midnight)).toMatch(/^This shift ran past midnight into /);
+    const halfFive = { timezone: "Asia/Kolkata", dayStart: 5 * 60 + 30 };
+    // 5:45 AM IST on the 19th: past a 5:30 start.
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-19T00:15:00Z" }, halfFive)).toMatch(/ran past 5:30 AM/);
+    // 4:45 AM IST: before a 5:30 start, still the 18th.
+    expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T23:15:00Z" }, halfFive)).toBeNull();
   });
 });

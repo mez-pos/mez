@@ -18,6 +18,7 @@ import {
   balanceRows,
   carriedText,
   changeLabel,
+  crossedDayText,
   channelName,
   clockText,
   differenceWords,
@@ -44,7 +45,10 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
   const who = (id: number) => staffName(z.names, id);
   const diff = differenceWords(d.variance);
   const venue = useVenue();
-  const { timezone } = useVenueClock();
+  const clock = useVenueClock();
+  const { timezone } = clock;
+  // A shift that ran into the next trading day: why the Sales report reads its days differently (EB-13, ADR-671).
+  const crossed = crossedDayText(z.shift, clock);
   // A report issued before these were counted has neither (ADR-184, ADR-188).
   const byService = r.by_service ?? [];
   const tipsBy = r.tips_by ?? [];
@@ -78,6 +82,11 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
           </div>
           {actions && <div className="flex flex-wrap gap-tap-gap">{actions}</div>}
         </header>
+        {crossed && (
+          <p role="note" className="rounded border border-line bg-sunken px-4 py-3 text-base text-fg-2">
+            {crossed}
+          </p>
+        )}
         {/* Corrected since: the shift's figures stand in the newer report (EB-12, ADR-670). */}
         {replacedBy > 0 && (
           <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded border border-warning px-4 py-3 text-base">

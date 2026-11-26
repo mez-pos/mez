@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 48a - Corrections, marked and issued**, done 2026-11-26
+(ADR-670), the first of Task 48's four parts. A corrected report says
+what replaced it and a correction what it corrects, each opening the
+other; a correction lists what it changed, figure by figure; the back
+office's **Correct this report** issues one with its reason. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 47c - The till's notices**, done 2026-11-26 (ADR-669),
 the last of Task 47's three parts, so **Task 47 is done**. A "says paid"
 pill goes with its bill; Decline stays armed eight seconds; two phones at
