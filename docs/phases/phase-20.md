@@ -2384,6 +2384,32 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       real Wi-Fi not walked.
   - [ ] **50b - A price that includes tax, by item (MRP).** The
     accountant's word first, then the recommended option.
+    Split in three (2026-11-27): it reaches the tax engine, every line's
+    snapshot, the tax classes and the paper. **The recommended option:**
+    "Prices include tax" is a tax class's ("Packaged goods at MRP, 18%"),
+    not an item's: goods sold at a printed MRP share their rate, an owner
+    marks one class once and moves those goods into it, and a dish's form
+    stays as it is. A line carries it as it is rung (the snapshot, as its
+    rate does), and the engine backs the tax out of that line alone, so a
+    bill can hold a coffee at 60 plus 5% and a bottle of water at its MRP
+    of 20, tax inside. **For the accountant**, before 50b1 is built: is
+    the bottle's line on the invoice its MRP with the tax backed out (as
+    a venue that prices with tax inside prints today), and is it at its
+    goods rate (18%) beside the restaurant's 5%?
+    - [ ] **50b1 - The engine and the line.** `tax.Line` and the line's
+      snapshot carry "price includes tax"; `compute` backs the tax out of
+      such a line alone, reconciling as today, its taxable value absorbing
+      the rounding; the bill's totals, a split and a credit note follow.
+      Table-driven tests in money: a mixed bill, a discount on it, a
+      credit of the MRP line.
+    - [ ] **50b2 - The tax class says so.** A migration (`tax_classes`
+      gains it), the settings API, the Tax classes card's switch ("Prices
+      in this class include tax: for goods sold at a printed MRP"), and an
+      item's price shown as it is wherever it is sold.
+    - [ ] **50b3 - The paper and the files.** The invoice says which lines'
+      prices include tax; the register, the HSN and B2C summaries and the
+      Z-report take the backed-out values they already read; walked in a
+      lab with a mixed bill.
 
 ### Close
 

@@ -75,8 +75,9 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 50b - A price that includes tax, by item (MRP)**, and
-the accountant-gated 42, 2b and 7b, each on its recommended option
+**Phase 20 Task 50b1 - The engine and the line** (the phase file: 50b
+is split in three, its recommended option and the accountant's question
+written there), and the accountant-gated 42, 2b and 7b, each on its recommended option
 (the owner's 2026-11-26 plan); then the unassigned findings (EC-12,
 EC-13, EC-15, EC-18, EO-11, EO-13, EO-21, ET-15), then 41. **For `mez-cloud`, from Task 39:** fill
 `NewestVersion` and `NewestURL` on the entitlements it keeps (ADR-659,
