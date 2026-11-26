@@ -2138,6 +2138,27 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   with `over_drawer`, ADR-621); the reconcile card shows how expected was reached (float,
   in, out, cash sales, cash tips); the screen's words and the paper's
   agree.
+  Split in three (2026-11-26): the close's last question and the
+  reconcile card; cash in and out as a screen; the Z-report's screen and
+  paper in the same words.
+  - [x] **45a - The last question, and how expected was reached.**
+        Done 2026-11-26 (ADR-662): Close the day asks first, naming every
+        place still open with its joined tables and every table paid and
+        not closed, and says the Z-report follows; the reconcile card lays
+        out the float, cash in and out, cash taken and handed back, from
+        the server's `parts`, which add to the expected figure to the
+        paisa. Cash tips are inside cash taken (ADR-662, 4). Walked in a
+        lab with a joined party and a table paid and left seated.
+  - [ ] **45b - Cash in and cash out as a screen.** From the profile
+    menu for whoever may move cash: in or out, the amount on the pad, a
+    reason, the approval sheet (`override`), and a cash-out over the
+    drawer refused as 409 `over_drawer` said in the server's words with
+    an offer to confirm, sent again with `over_drawer` (ADR-621).
+  - [ ] **45c - The Z-report's screen and paper in the same words.**
+    The same names for the same figures ("Cash taken", "Short"), the
+    paper carrying by-item, tips by person, covers and the GSTIN as the
+    screen does; "Check and close" arriving whole under the header; a
+    cashier's menu saying who can close the day.
 - [ ] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's
   decision: 10 is ten per cent; the approval sheet says what is being
   approved and for how much. TILL-25 closes.

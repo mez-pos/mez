@@ -180,6 +180,10 @@ func TestAShiftOverHTTP(t *testing.T) {
 		rec.Variance.Minor != -950 || !rec.Short || rec.Over || !rec.ReasonRequired || rec.CountedBy != 1 {
 		t.Fatalf("the reveal = %+v", rec)
 	}
+	// And how it was reached, with it and not before it (ADR-662): ₹1,100 float less ₹120.50 out.
+	if p := rec.Parts; p == nil || p.Float.Minor != 110000 || p.CashIn.Minor != 0 || p.CashOut.Minor != 12050 || p.Taken.Minor != 0 || p.HandedBack.Minor != 0 {
+		t.Errorf("the parts = %+v", rec.Parts)
+	}
 	w.refused(t, w.cashier, http.MethodPost, countPath, `{"total":{"minor":97950,"currency":"INR"}}`, http.StatusConflict, CodeAlreadyCounted)
 	w.refused(t, w.cashier, http.MethodPost, cash, payout("stf_PRIYA001"), http.StatusConflict, CodeDrawerCounted)
 	// A sale after the count is told the drawer is counted, in the till's

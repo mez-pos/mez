@@ -3353,6 +3353,7 @@ export interface ShiftEventResponse {
 
 export interface ReconciliationResponse {
   expected: Money;
+  parts?: ExpectedPartsResponse;
   counted: Money;
   variance: Money;
   threshold: Money;
@@ -3361,6 +3362,14 @@ export interface ReconciliationResponse {
   reason_required: boolean;
   counted_by: number;
   counted_at: string;
+}
+
+export interface ExpectedPartsResponse {
+  float: Money;
+  cash_in: Money;
+  cash_out: Money;
+  taken: Money;
+  handed_back: Money;
 }
 
 export interface VarianceReasonResponse {

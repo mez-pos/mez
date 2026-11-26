@@ -166,3 +166,71 @@ func (r Reconciliation) NeedsReason() bool {
 	}
 	return v > r.Threshold.Minor
 }
+
+// ExpectedParts is how the expected figure was reached (Phase 20 Task 45a,
+// ADR-662), for the reconcile card to show once the count is in: never
+// before it, as the figure itself is not (ADR-095). Each is a sum in the
+// drawer's currency, not below nothing.
+type ExpectedParts struct {
+	// Float is the opening count.
+	Float money.Amount
+	// In and Out are the cash moved in and taken out, other than by a sale.
+	In, Out money.Amount
+	// Taken is the cash taken at the till for bills, and the tips handed
+	// over with them, which stay in the drawer until they are paid out.
+	Taken money.Amount
+	// HandedBack is cash given back: payments voided, and refunds.
+	HandedBack money.Amount
+}
+
+// ExpectedPartsOf lays out the sum Expected makes.
+func ExpectedPartsOf(float Count, movements []Movement, sales CashSales) (ExpectedParts, error) {
+	if float.Kind != CountOpening {
+		return ExpectedParts{}, fmt.Errorf("shift: the drawer starts from the opening count, not a %s count", float.Kind)
+	}
+	cur := float.Total.Currency
+	out := ExpectedParts{Float: float.Total, In: money.Amount{Currency: cur}, Out: money.Amount{Currency: cur}}
+	var err error
+	for _, m := range movements {
+		switch m.Kind {
+		case CashIn:
+			out.In, err = out.In.Add(m.Amount)
+		case CashOut:
+			out.Out, err = out.Out.Add(m.Amount)
+		default:
+			err = fmt.Errorf("%w: kind %q", ErrInvalidMovement, m.Kind)
+		}
+		if err != nil {
+			return ExpectedParts{}, fmt.Errorf("shift: %s of %s: %w", m.Kind, m.Amount, err)
+		}
+	}
+	out.Taken = sales.Taken
+	if out.HandedBack, err = sales.Voided.Add(sales.Refunded); err != nil {
+		return ExpectedParts{}, fmt.Errorf("shift: what was handed back: %w", err)
+	}
+	if out.Taken.Currency != cur || out.HandedBack.Currency != cur {
+		return ExpectedParts{}, fmt.Errorf("shift: cash sales in %q for a drawer in %q", out.Taken.Currency, cur)
+	}
+	return out, nil
+}
+
+// Sum is the expected figure the parts make: float, plus in, less out,
+// plus taken, less what was handed back.
+func (p ExpectedParts) Sum() (money.Amount, error) {
+	sum := p.Float
+	var err error
+	for _, step := range []struct {
+		add  bool
+		part money.Amount
+	}{{true, p.In}, {false, p.Out}, {true, p.Taken}, {false, p.HandedBack}} {
+		if step.add {
+			sum, err = sum.Add(step.part)
+		} else {
+			sum, err = sum.Sub(step.part)
+		}
+		if err != nil {
+			return money.Amount{}, fmt.Errorf("shift: adding up the expected figure: %w", err)
+		}
+	}
+	return sum, nil
+}

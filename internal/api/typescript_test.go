@@ -448,7 +448,7 @@ func generate() (*ts.Generator, error) {
 		moveTableRequest{}, joinTablesRequest{}, partTablesRequest{}, changeCoversRequest{}, joinOrderRequest{},
 		// The shift.
 		shift.Denomination{}, countRequest{}, cashRequest{}, reasonRequest{}, shiftEventResponse{},
-		reconciliationResponse{}, varianceReasonResponse{}, shiftResponse{}, currentShiftResponse{}, tableTipsResponse{}, myShiftResponse{},
+		reconciliationResponse{}, expectedPartsResponse{}, varianceReasonResponse{}, shiftResponse{}, currentShiftResponse{}, tableTipsResponse{}, myShiftResponse{},
 		// Z-reports.
 		zNameResponse{}, zReportResponse{}, zReportsResponse{}, correctRequest{},
 		// Tips.

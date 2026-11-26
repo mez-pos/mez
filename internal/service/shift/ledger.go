@@ -280,3 +280,30 @@ func stampedOrders(ctx context.Context, q *gen.Queries, shiftID int64) ([][]shif
 	}
 	return orders, nil
 }
+
+// ExpectedParts is how a counted shift's expected figure was reached
+// (Phase 20 Task 45a, ADR-662): its float, its cash in and out, and its
+// cash sales. ok is false before the count, when nobody at the till may see
+// it (ADR-095), and where the parts no longer make the figure recorded with
+// the count: a shift whose sales moved after it, or one from before the
+// parts were kept, shows its figure and no parts rather than parts that do
+// not add up.
+func (s Shift) ExpectedParts() (shift.ExpectedParts, bool) {
+	if s.Closing == nil {
+		return shift.ExpectedParts{}, false
+	}
+	var moves []shift.Movement
+	for _, e := range s.Events {
+		if e.Type == EventCashIn || e.Type == EventCashOut {
+			moves = append(moves, shift.Movement{Kind: shift.MovementKind(e.Type), Amount: e.Amount, Reason: e.Reason, AuthorisedBy: e.AuthorisedBy})
+		}
+	}
+	parts, err := shift.ExpectedPartsOf(s.Float, moves, s.Sales)
+	if err != nil {
+		return shift.ExpectedParts{}, false
+	}
+	if sum, err := parts.Sum(); err != nil || sum != s.Closing.Reconciliation.Expected {
+		return shift.ExpectedParts{}, false
+	}
+	return parts, true
+}

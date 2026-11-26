@@ -103,6 +103,19 @@ func TestABlindCountReconcilesTheDrawer(t *testing.T) {
 	if got.Closing.CountedBy != 3 || len(got.Closing.Count.Denominations) != 2 {
 		t.Errorf("closing = %+v", got.Closing)
 	}
+	// How the expected figure was reached, once counted (ADR-662): 2000 float, 120.50 out, 800 taken (tip and
+	// all), 100 voided and 50 refunded handed back; and none before the count.
+	if _, ok := before.ExpectedParts(); ok {
+		t.Error("the parts were laid out before the count")
+	}
+	parts, ok := got.ExpectedParts()
+	want := shift.ExpectedParts{Float: inr(200000), In: inr(0), Out: inr(12050), Taken: inr(80000), HandedBack: inr(15000)}
+	if !ok || parts != want {
+		t.Errorf("parts = %+v, %v; want %+v", parts, ok, want)
+	}
+	if sum, err := parts.Sum(); err != nil || sum != rec.Expected {
+		t.Errorf("the parts add to %v, %v; the count expected %v", sum, err, rec.Expected)
+	}
 
 	// Counted: the drawer is closed to everything.
 	if _, err := w.orders.Open(ctx, seller, svcorder.OpenOrder{Channel: order.ChannelCounter, Covers: 1}); !errors.Is(err, shift.ErrNoOpenShift) {

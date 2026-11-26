@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 43b - The Backup page's two questions**, done
+2026-11-26 (ADR-661), which finishes **Task 43** (ADR-660, ADR-661: a
+failing backup says why, in a word read from the error, on every
+screen and in health). The Backup page asks before mez makes a folder
+that is not there, and warns of one on the data's own disk; 43a's
+causes were corrected after its review (an unnamed system number had
+read as "check the internet"). **The owner chose on 2026-11-26 to build
+every remaining task toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40,
+50, then the accountant-gated 42, 2b, 7b and 50's MRP on the
+recommended options, then the unassigned findings, then 41.
+
 **Phase 20 Task 43a - A failing backup says why**, done 2026-11-26
 (ADR-660), the first of Task 43's two parts. The backup names its
 cause in a word read from the error itself (`gone`, `full`, `denied`,

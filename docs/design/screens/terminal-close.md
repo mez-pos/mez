@@ -83,8 +83,14 @@ after a reload or on another device:
   owner. It is said on this step alone, never at the register and never as
   a dialog, and it stops nothing: Close the day does not wait on it.
 
-- **Cash reconciliation**, a card: Opening float; **Expected in drawer**;
-  Counted; then how it came out as a word in its own tint, never a colour
+- **Cash reconciliation**, a card: how the expected figure was reached
+  (Phase 20 Task 45a, ADR-662), from the server's `parts`: **Opening
+  float**, then each that moved the drawer, signed, "Cash in + ₹500.00",
+  "Cash out − ₹120.50", "Cash taken for bills and tips + ₹116.00",
+  "Handed back: voids and refunds − ₹50.00"; the float alone where the
+  server gave no parts (a shift from before them, or one whose parts no
+  longer make its figure). Then **Expected in drawer**, ruled off over
+  them; Counted; then how it came out as a word in its own tint, never a colour
   alone: "Balanced" (green), "Short ₹9.50" (danger), "Over ₹282.00"
   (mustard), with a line under it saying whether that is within what the
   venue allows.
@@ -97,6 +103,16 @@ after a reload or on another device:
   (below).
 - **The foot:** the error line and **Close the day** with a padlock (the
   primary), waiting while a note or a stock count is owed.
+- **The last question** (ADR-662, ET-18), on Close the day: **Close the
+  day?** with what carries over, in semibold, "Still open: T4 + T3, T8 and
+  1 at the counter. They carry into the next shift." (a party named with
+  the tables joined to it, from the floor; places past four counted) and
+  "Paid and not yet closed: T5. It carries over too: close it on Tables
+  when the guests leave."; then always "The Z-report is issued now, and
+  nothing more goes through the till until a shift is opened." Asked where
+  nothing is open too. **Cancel** and **Close the day**. Where the day's
+  orders could not be read, "The open orders could not be read: look at
+  Tables before closing."
 
 **The rail, 22rem:** "The shift" in small caps; Trading day ("31 Oct
 2026"), Opened ("12:25 PM", the venue's clock) and Opening float, and no
@@ -149,7 +165,7 @@ total as the one total on the screen.
 | Submit count | Asks first: "2 orders are still open. They carry into the next shift." when any are, then "The count can't be changed once it's in. Submit ₹9,520.00?" | On yes, `shift.counted`; step 2. The gate now holds every path here |
 | Save note | Records the reason | The quote; Close the day no longer waits for it |
 | Save the stock count | Records the counts as stock movements | What each moved |
-| Close the day | Closes the shift, issues the Z-report and its exports | A toast, "Shift closed."; Open the shift, with "Z-report 4 issued" and View the report |
+| Close the day | Asks the last question: what is open, what is paid and not closed, and that the Z-report follows (ADR-662) | On yes, closes the shift, issues the Z-report and its exports: a toast, "Shift closed."; Open the shift, with "Z-report 4 issued" and View the report |
 
 ## States
 

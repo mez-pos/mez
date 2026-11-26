@@ -21861,3 +21861,28 @@ Cost:
 - A cause from Litestream's log that names one of the venue's own files is `other` even when the destination's own path also appears in it.
 
 Addendum, 2026-11-26, after 43b's second reader: the venue's own files are matched in Litestream's log, not its data directory (a destination beside it, "D:\mez-backup" by "D:\mez", had read as "other"; no destination may be inside the directory, so none holds a file's path); the leave to make a folder is one save only, and Discard forgets the question (a Make whose save failed had let a later save of the same folder make it unasked); a file standing where the folder should be is not offered to be made. Each with a test.
+
+## ADR-662 - The close asks one last question naming every place still open, and the reconcile card shows how the expected figure was reached
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 45a, the first of Task 45's three parts (ET-18, and ET-22's reconcile card). Builds on ADR-093 and ADR-095 (the blind count: nothing of the drawer's figure before the count), ADR-384 (open orders carry over) and ADR-644 (joined parties). 45b is cash in and out as a screen; 45c the Z-report's screen and paper in the same words.
+
+Context: the audit found "Close the day" closed at once, with no last question, and that the open-order warning showed on the count step only, named T4 but not T3 joined to it, and never mentioned T5, paid and not closed (ET-18, P2). It also found the reconcile card showed float, expected and counted, so a manager could not see how expected was reached (ET-22).
+
+Decided:
+  1. **One last question on Close the day**, always asked, where nothing is open too: "Close the day?", what carries over, and "The Z-report is issued now, and nothing more goes through the till until a shift is opened." Cancel leaves the screen as it was.
+  2. **It names every place that carries over**, from the day's orders and the floor (`close-question-logic.ts`): orders still open by where they are, a party with the tables joined to it ("T4 + T3"), an order to collect by its code, the rest counted at the counter, past four places counted; and, apart, tables **paid and not yet closed** (paid, no `closed_at`), which carry over too: "close it on Tables when the guests leave." Orders that joined another's bill are on that bill and not named.
+  3. **The reconcile card lays out the expected figure** once the count is in, never before (ADR-095): Opening float, then Cash in (+), Cash out (−), Cash taken for bills and tips (+), Handed back: voids and refunds (−), each shown where it moved the drawer, then Expected in drawer ruled off over them. The server lays them out (`shift.ExpectedPartsOf`, `parts` on the reconciliation) and sends them only where they make the figure recorded with the count to the paisa, so the card never shows parts that do not add up.
+  4. **Cash tips are not a line of their own**: they are in "Cash taken for bills and tips", where the drawer holds them until they are paid out (a cash movement). Separating them would read every order of the day on each read of the shift, which every till makes; the running cash figures kept since ADR-378 do not hold them apart.
+
+Seen: tests: `TestExpectedParts` in the shift domain (the parts, their sum equal to `Expected` to the paisa, nothing moved, a closing count refused, two currencies refused), written before the code; the blind-count test in the service (no parts before the count; after it 2,000.00 float, 120.50 out, 800.00 taken, 150.00 handed back, adding to 2,529.50) and at the API (the reveal carries `parts`; before the count the shift says nothing of the drawer); `close-question-logic.test.ts` (a party with its joined table, a pickup code, the counter, five places named four and one more, open and paid-not-closed apart, one that carries, the question where nothing is open, the parts' lines and their signs); 4,428 web tests. Walked in a lab on 2026-11-26 made from the kept Monday venue, staged through the API (a party at T4 joined to T3, T5 paid by card and left seated, an open counter sale, a cash sale, ₹500 in and ₹120.50 out with a manager's approval): the close as a manager at 1366, the card reading Opening float ₹2,000.00, Cash in + ₹500.00, Cash out − ₹120.50, Cash taken for bills and tips + ₹116.00, Expected ₹2,495.50; Close the day asking "Still open: T4 + T3, T8 and 1 at the counter. They carry into the next shift.", "Paid and not yet closed: T5. It carries over too: close it on Tables when the guests leave." and the Z-report's sentence; Cancel leaving the screen; Close the day on the question closing the shift. `make check`, `make build-web`.
+
+Rejected:
+- **The question only where something is open**: a close is the one press that stops every till; one question each night is the price of never closing by a slip.
+- **Closing the paid-not-closed tables with the shift**: a table whose guests are still sitting is not the till's to clear.
+- **The parts worked out in the till**: the till has the events and not the cash sales, and the server holds the rule the figure was made by.
+- **A cash tips line from the day's orders on each read**: 4.
+
+Cost:
+- One more press at every close.
+- The question reads the floor for the joined tables: a till whose floor read failed names a party by its own table alone.
+- Cash tips are not shown apart on the till (the Z-report has tips).

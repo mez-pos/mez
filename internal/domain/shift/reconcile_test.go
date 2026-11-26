@@ -183,3 +183,52 @@ func TestReconcileRefusals(t *testing.T) {
 		})
 	}
 }
+
+// TestExpectedParts (Phase 20 Task 45a, ADR-662): how the expected figure
+// was reached, for the reconcile card to show after the count: the float,
+// cash in, cash out, the cash taken for bills and their tips, and what was
+// handed back. The parts are the same sum Expected makes, to the paisa.
+func TestExpectedParts(t *testing.T) {
+	float := Count{Kind: CountOpening, Total: inr(200000)}
+	moves := []Movement{
+		{Kind: CashIn, Amount: inr(50000), Reason: "change", AuthorisedBy: 2},
+		{Kind: CashOut, Amount: inr(12000), Reason: "milk", AuthorisedBy: 2},
+		{Kind: CashOut, Amount: inr(3050), Reason: "ice", AuthorisedBy: 2},
+		{Kind: CashIn, Amount: inr(1), Reason: "a coin found", AuthorisedBy: 2},
+	}
+	sales := CashSales{Taken: inr(445050), Voided: inr(12000), Refunded: inr(5025)}
+
+	got, err := ExpectedPartsOf(float, moves, sales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := ExpectedParts{Float: inr(200000), In: inr(50001), Out: inr(15050), Taken: inr(445050), HandedBack: inr(17025)}
+	if got != want {
+		t.Errorf("parts = %+v, want %+v", got, want)
+	}
+	expected, err := Expected(float, moves, sales)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum, err := got.Sum(); err != nil || sum != expected {
+		t.Errorf("the parts add to %v, %v; Expected is %v", sum, err, expected)
+	}
+
+	// Nothing moved and nothing sold: the float alone, every part in the drawer's currency.
+	none, err := ExpectedPartsOf(float, nil, CashSales{Taken: inr(0), Voided: inr(0), Refunded: inr(0)})
+	if err != nil || none.In != inr(0) || none.Out != inr(0) || none.HandedBack != inr(0) {
+		t.Errorf("nothing moved: %+v, %v", none, err)
+	}
+	if sum, _ := none.Sum(); sum != inr(200000) {
+		t.Errorf("nothing moved adds to %v", sum)
+	}
+
+	// A drawer that is not an opening count is refused, as Expected refuses it.
+	if _, err := ExpectedPartsOf(Count{Kind: CountClosing, Total: inr(1)}, nil, sales); err == nil {
+		t.Error("a closing count taken for the float")
+	}
+	// Two currencies do not add.
+	if _, err := ExpectedPartsOf(float, []Movement{{Kind: CashIn, Amount: money.Amount{Minor: 1, Currency: "USD"}, Reason: "x", AuthorisedBy: 2}}, sales); err == nil {
+		t.Error("cash in dollars added to a drawer in rupees")
+	}
+}

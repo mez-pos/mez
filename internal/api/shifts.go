@@ -120,15 +120,28 @@ type shiftEventResponse struct {
 
 // reconciliationResponse is the count set against what was expected.
 type reconciliationResponse struct {
-	Expected       money.Amount `json:"expected"`
-	Counted        money.Amount `json:"counted"`
-	Variance       money.Amount `json:"variance"` // over is positive, short negative
-	Threshold      money.Amount `json:"threshold"`
-	Over           bool         `json:"over"`
-	Short          bool         `json:"short"`
-	ReasonRequired bool         `json:"reason_required"`
-	CountedBy      int64        `json:"counted_by"`
-	CountedAt      time.Time    `json:"counted_at"`
+	Expected money.Amount `json:"expected"`
+	// Parts is how Expected was reached (ADR-662): the float, plus cash in,
+	// less cash out, plus the cash taken for bills and their tips, less
+	// what was handed back. Absent where they do not add up to Expected.
+	Parts          *expectedPartsResponse `json:"parts,omitempty"`
+	Counted        money.Amount           `json:"counted"`
+	Variance       money.Amount           `json:"variance"` // over is positive, short negative
+	Threshold      money.Amount           `json:"threshold"`
+	Over           bool                   `json:"over"`
+	Short          bool                   `json:"short"`
+	ReasonRequired bool                   `json:"reason_required"`
+	CountedBy      int64                  `json:"counted_by"`
+	CountedAt      time.Time              `json:"counted_at"`
+}
+
+// expectedPartsResponse is the expected figure laid out (ADR-662).
+type expectedPartsResponse struct {
+	Float      money.Amount `json:"float"`
+	CashIn     money.Amount `json:"cash_in"`
+	CashOut    money.Amount `json:"cash_out"`
+	Taken      money.Amount `json:"taken"`
+	HandedBack money.Amount `json:"handed_back"`
 }
 
 type varianceReasonResponse struct {
@@ -408,6 +421,9 @@ func toShiftResponse(sh svcshift.Shift) shiftResponse {
 			Expected: rec.Expected, Counted: rec.Counted, Variance: rec.Variance, Threshold: rec.Threshold,
 			Over: rec.Over(), Short: rec.Short(), ReasonRequired: rec.NeedsReason(),
 			CountedBy: c.CountedBy, CountedAt: c.CountedAt.UTC(),
+		}
+		if p, ok := sh.ExpectedParts(); ok {
+			out.Reconciliation.Parts = &expectedPartsResponse{Float: p.Float, CashIn: p.In, CashOut: p.Out, Taken: p.Taken, HandedBack: p.HandedBack}
 		}
 	}
 	if rs := sh.Reason; rs != nil {

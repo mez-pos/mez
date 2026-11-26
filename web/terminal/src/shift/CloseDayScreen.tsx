@@ -12,7 +12,10 @@
 // The count holds every till at the close, so step one says first what is
 // still open, with the way to it, and the confirm says it again (TBS-2).
 // Open orders are not closed with the shift: they carry into the next one,
-// and the Z-report says how many (ADR-384).
+// and the Z-report says how many (ADR-384). Close the day asks once more,
+// naming every place still open with its joined tables and every table paid
+// and not closed (Phase 20 Task 45a, ADR-662), and the reconcile card lays
+// out how the expected figure was reached.
 
 import { LockIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
@@ -24,6 +27,8 @@ import { useVenueClock } from "../../../shared/use-venue";
 import { useQuietHold } from "../shell/quiet";
 import { dayText, venueTime } from "../../../shared/venue-clock";
 import { useDayOrders } from "../bills/use-bills";
+import { useLiveFloor } from "../floor/use-live-floor";
+import { closeQuestion, partLines } from "./close-question-logic";
 import { BackupCloseNote } from "./BackupCloseNote";
 import { CloseSteps } from "./CloseSteps";
 import { ClosingStock } from "./ClosingStock";
@@ -53,6 +58,8 @@ interface CloseDayScreenProps {
 export function CloseDayScreen({ shift, currency, commands, onBack, names, onSeeOpenOrders, onClosed }: CloseDayScreenProps) {
   const [counted, setCounted] = useState<Counted>(emptyCount);
   const [confirming, setConfirming] = useState(false);
+  // The last question before the close (ADR-662).
+  const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
@@ -67,6 +74,9 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
   const day = useDayOrders();
   const open = day.data ? openOrders(day.data.orders) : null;
   const carry = carryWords(open ? open.length : null);
+  // The floor, for the tables joined to a party: read with the question, as the Tables screen reads it.
+  const floor = useLiveFloor();
+  const question = closeQuestion(day.data?.orders ?? [], floor.data?.tables ?? [], names);
 
   const run = async (what: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -128,18 +138,7 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
             )}
             <div className="flex flex-wrap gap-3">
               {rec ? (
-                <Button
-                  variant="primary"
-                  size="charge"
-                  className="flex-1"
-                  disabled={busy || blocked}
-                  onClick={() =>
-                    void run(async () => {
-                      const closed = await commands.close(shift.id);
-                      onClosed(closed.z_report ?? 0);
-                    }, "Shift closed.")
-                  }
-                >
+                <Button variant="primary" size="charge" className="flex-1" disabled={busy || blocked} onClick={() => setClosing(true)}>
                   <LockIcon aria-hidden="true" size={19} />
                   Close the day
                 </Button>
@@ -194,6 +193,26 @@ export function CloseDayScreen({ shift, currency, commands, onBack, names, onSee
         {carry && <p className="mb-2 text-base font-semibold">{carry}</p>}
         <p className="text-base">The count can't be changed once it's in. Submit {formatMoney(request.total)}?</p>
       </Confirm>
+
+      <Confirm
+        open={closing}
+        title="Close the day?"
+        confirmLabel="Close the day"
+        onClose={() => setClosing(false)}
+        onConfirm={() => {
+          setClosing(false);
+          void run(async () => {
+            const closed = await commands.close(shift.id);
+            onClosed(closed.z_report ?? 0);
+          }, "Shift closed.");
+        }}
+      >
+        {/* Read from the day's orders and the floor as the question opens; a read that failed says the rest. */}
+        {question.open && <p className="mb-2 text-base font-semibold">{question.open}</p>}
+        {question.paid && <p className="mb-2 text-base font-semibold">{question.paid}</p>}
+        {day.isError && <p className="mb-2 text-base">The open orders could not be read: look at Tables before closing.</p>}
+        <p className="text-base">{question.then}</p>
+      </Confirm>
     </div>
   );
 }
@@ -227,12 +246,16 @@ function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
   if (!rec) return null;
   const words = varianceWords(rec);
   const owed = reasonOwed(rec, shift.reason !== undefined);
+  const lines = partLines(rec.parts);
 
   return (
     <Card padding="lg" role="region" aria-label="Cash reconciliation">
       <h2 className="text-meta font-semibold text-fg-3 uppercase">Cash reconciliation</h2>
       <dl className="mt-3 grid gap-2.5 text-base">
-        <Figure label="Opening float" amount={shift.float} />
+        {/* How Expected was reached (ADR-662), or the float alone where the server gave no parts. */}
+        {(lines.length > 0 ? lines : [{ label: "Opening float", sign: "" as const, amount: shift.float }]).map((l) => (
+          <Figure key={l.label} label={l.label} amount={l.amount} sign={l.sign} />
+        ))}
         <div className="flex items-baseline justify-between border-t border-line pt-2.5 font-semibold">
           <dt>Expected in drawer</dt>
           <dd>
@@ -282,11 +305,13 @@ function Reconciliation({ shift, busy, onExplain }: ReconciliationProps) {
   );
 }
 
-function Figure({ label, amount }: { label: string; amount: ShiftResponse["float"] }) {
+function Figure({ label, amount, sign = "" }: { label: string; amount: ShiftResponse["float"]; sign?: "+" | "−" | "" }) {
   return (
     <div className="flex items-baseline justify-between text-fg-2">
       <dt>{label}</dt>
-      <dd>
+      <dd className="tabular-nums">
+        {sign && <span aria-hidden="true">{sign} </span>}
+        <span className="sr-only">{sign === "+" ? "plus " : sign === "−" ? "less " : ""}</span>
         <Money amount={amount} />
       </dd>
     </div>
