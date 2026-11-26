@@ -74,9 +74,8 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 50 - Table codes without mez Cloud, and prices that
-include tax by item** (the phase file; the table codes first, the MRP
-half after the accountant's word, on the recommended option). **For `mez-cloud`, from Task 39:** fill
+**Phase 20 Task 50a - Table codes on the venue's own Wi-Fi** (the phase
+file), the first of 50's two; 50b, the MRP, after the accountant's word. **For `mez-cloud`, from Task 39:** fill
 `NewestVersion` and `NewestURL` on the entitlements it keeps (ADR-659,
 6). Labs at `D:\tmp\lab-45c` (under GST; Z-report 3 corrects 2;
 Z-report 4 ran past 04:00; its clock at 20 Nov; no shift open; Banana

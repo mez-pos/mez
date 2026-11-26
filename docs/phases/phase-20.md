@@ -2368,6 +2368,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   and says they work only inside. An item or a tax class may be marked
   "price includes tax" in a venue that adds tax on top, for goods sold at
   an MRP: the accountant's word first.
+  Split in two (2026-11-27): the two halves share nothing, and the second
+  waits on the accountant's word.
+  - [ ] **50a - Table codes on the venue's own Wi-Fi.** With no public
+    address, a table's code leads to this computer's address on the
+    venue's network (the number, which every phone opens; `mez.local`
+    is not opened by an Android phone's browser), the card says the codes
+    work only on the venue's Wi-Fi and to print them again if the
+    computer's address changes, and the sheet says so on each card. The
+    pickup code stays mez Cloud's: ordering to collect is paid online.
+  - [ ] **50b - A price that includes tax, by item (MRP).** The
+    accountant's word first, then the recommended option.
 
 ### Close
 
