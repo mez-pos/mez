@@ -63,27 +63,25 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 38b - The till's UPI wait shows the code**, done
-2026-11-26 (ADR-657), the second of Task 38's three parts. At a venue
-with a UPI address the waiting card (`tender/PayStates.tsx`) shows the
-server's code for this payment's sum in the phone's place, whose
-account it pays, and "The till is not told: check the phone, then mark
-it paid."; **a code is for the sum beside it or it is not shown**
-(`upi-code-logic.ts`), and none for a payment that needs a manager
-nobody has asked. Walked in a lab at five sizes, a decoder reading the
-sum back off the screen. **Not yet read by a phone at a real counter.**
+**Phase 20 Task 38c - The waiter's bill shows the code, and the
+words**, done 2026-11-26 (ADR-658), which finishes **Task 38** (ADR-656
+to ADR-658: the venue's UPI code with the amount, on the till's UPI wait
+and at a tap on the waiter's bill, for the payment's own sum, its tip
+in it). **The code only fills in the amount: mez is not told when the
+guest has paid, and Mark as paid records it as before.** Walked in a
+lab on the till and a tablet, a decoder reading the sums back off the
+screens. **No phone has read it off a real screen, and no real payment
+has been made from it** (`KNOWN.md`, its first entry).
 
 ## Next task
 
-**Phase 20 Task 38c - The waiter's bill shows the code, and the
-words** (the phase file's entry). `waiter/BillCollect.tsx`'s UPI step,
-"Show the venue's UPI code to Guest 2": the code for the share being
-collected, from `useUpiCode` and `upiCodeView` as the till's is (ADR-657,
-3 and 4 hold there too), at the tablet's sizes and by touch;
-`waiter-bill.md`; then `running.md`'s "Take payment", the back office's
-Payments card, and the audit's line. A lab with a till and a tablet is
-at `D:\tmp\lab-38` (stopped or not: `lab.mjs status`), its venue kept at
-`D:\tmp\m38-monday`. **35c, a blank tip line on the bill before
+**Phase 20 Task 39 - "A newer mez is out"** (the phase file: from mez
+Cloud when the venue is paired and from nowhere when it is not;
+`deploy.md` says where to look; the audit's EO-7). An ADR first, as
+every task under "What a cafe asks for next". The lab at
+`D:\tmp\lab-38` (a till and a tablet, stopped) and its venue at
+`D:\tmp\m38-monday` are no longer needed: deleting them is the
+owner's. **35c, a blank tip line on the bill before
 payment, still waits on the owner's word** (ADR-625, 8).
 **For the accountant, from Task 36, to confirm**: ADR-633, 12's eight
 questions, (a) the address left empty, (c) a buyer asked for after the
@@ -91,7 +89,7 @@ invoice and (f) whether the business is under e-invoicing first; and
 ADR-641, 6, whether the tax card's words belong under the composition
 scheme too.
 Tasks 33 to 40 are "What a cafe asks for next"
-(33, 34, 35a, 35b and 36 done; **35c, a blank tip line on the bill before
+(33, 34, 35a, 35b, 36, 37 and 38 done; **35c, a blank tip line on the bill before
 payment, waits on the owner's word**, ADR-625, 8); the second round's
 audit fixes are Tasks 42 to 47.
 **Two tasks
@@ -435,4 +433,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e done, ADR-651; 37f done in three parts, ADR-652 to ADR-654; 37g done, ADR-655; Task 37 done; Task 38 split in three, 38a done, ADR-656; 38b done, ADR-657; 38c next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e done, ADR-651; 37f done in three parts, ADR-652 to ADR-654; 37g done, ADR-655; Task 37 done; Task 38 done in three parts, ADR-656 to ADR-658; Task 39 next)

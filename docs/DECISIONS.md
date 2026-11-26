@@ -21734,3 +21734,33 @@ Cost:
 - At 768 tall the transaction ID's hint is cut to "(optional)" while a code is up.
 - A tip taken down by 4 has the cashier collect again and find a manager, where before the wait went on to Mark as paid and asked there.
 - The waiter's bill does not show it yet (38c).
+
+## ADR-658 - The waiter's bill shows the code at a tap, in a sheet to turn to the guest; and the words that say what the address is for
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 38c, the last of Task 38's three parts, which finishes Task 38. Builds ADR-656 and ADR-657 on the waiter's bill (`waiter-bill.md`, ADR-489).
+
+Decided:
+  1. **Show the code, a button under the sum on the waiter's UPI step**, at a venue whose `upi_code` is true: secondary, a QR icon, 48px. It opens a sheet, **Pay by UPI**: the venue's code for the share being collected and its tip at 288px (256px on a screen 820px tall or less), the sum at the total's size, whose account it pays, and "Turn the screen to Guest 2: they scan and pay. This tablet is not told when they have: check their phone, then mark it paid." **Close** closes it: not Done, since nothing is done until the button on the bill is pressed. The button under it, "UPI came through · mark paid", is what records the payment, as it was.
+  2. **At a tap, not drawn in the column.** The till draws its code on a wait the cashier chose to begin (Collect by UPI), with the sums settled. The waiter's bill has no such step: it opens on UPI with the tip still to choose, and a code in the column would be there before the sum is, and would change under a guest's camera as a tip was keyed. The tap is this screen's Collect.
+  3. **The code and its states are the till's**, not a second set (`use-upi-code.ts`, `upiCodeView`; ADR-657, 3 to 7): for the sum beside it or not shown, "Drawing the code", why there is none, Try the code again. Why there is no code is said in one set of words for both screens, naming no button; what to do is each screen's own ("Cancel, and collect again." on the till's wait, "Close this, and look at the bill again." on the sheet). While the bill is being read again (a split asked afresh after it moved) the sheet shows no code.
+  4. **No button for a tip over the venue's ceiling**: one line in its place, "A tip over the venue's limit gets no code here: Guest 2 scans the venue's own." The waiter's bill asks the manager with the payment (ADR-261), not before it, so there is no moment before the guest pays at which the sum is one somebody may record. Nor while the payment cannot be made as it stands, or one is on its way.
+  5. **It is the share's code.** The printed bill's code is for the whole balance (Phase 19 Task 15c); a guest paying a third of the table had no code with their sum until this.
+  6. **The words where an owner gives the address** (the back office's Paid from a phone): the address's hint now says what it is used for, "With it, the till and a waiter's tablet show a code with the amount to pay, the printed bill carries one, and a guest's phone offers UPI. Leave empty for none of these." It said only the guest's phone, and the paper had been made from it since Phase 19.
+  7. **`running.md`'s "Take payment"** tells Collect by UPI's code and Show the code, and that mez is not told when the guest has paid. The audit's line is marked done. What nobody has seen with a phone in a hand is in `KNOWN.md`.
+
+Seen: `upi-code-logic.test.ts` again, with the words' rule (no failure names a button); 4,404 web tests. Walked on the lab's tablet on 2026-11-26, a waiter signed in, a table of three dishes at 241.50: **Show the code** (175 by 48px) under the sum, tapped by touch; the sheet with a 10% tip at 265.50, the code 256px at 1024x768 and 1280x800 and 288px upright at 768x1024 and 800x1280, Close in view and nothing to scroll at each; the picture the server's drawing for the share and the tip byte for byte, and a decoder reading a screenshot of it as `upi://pay?am=265.50`, "Order #0003". Split two ways, the sheet for Guest 2 at 120.75 ("Turn the screen to Guest 2"), the code the server's for that share. A custom tip of 99.00 on it, over the venue's 25%: no button, the line in its place; a 10% tip brought the button back, and "UPI came through · mark paid" recorded the share with its tip. On the reviewed build: the sheet open while 50.00 was paid from elsewhere moved to 70.75 with the server's code for it; with the server stopped, "The code could not be drawn: the server can't be reached." with Try the code again and Close, each 48px. The till's wait after a tip went over the limit under it: the fact, then "Cancel, and collect again." The back office's Paid from a phone as the owner, the new hint whole at 1366 and at 390 wide. `make check`, `make build-web`.
+
+A second reader found the sheet saying "Cancel, and collect again" in the till's words, with no Cancel on it (3: the words now say what is so, and each screen its own next step, with a test that they name no button); taken, with **Close** for Done (1) and no code shown while the bill is read again (3). Checked by it and sound: the sheet's sum is the share and its tip in every state, the sheet goes with its method and its share, nothing changed for cash or card, and no word says the tablet will know. Left as decided: no closing by itself (Rejected).
+
+Rejected:
+- **The code in the column, as on the till's wait**: 2.
+- **The till's wait brought to the tablet** (a Collect step before the button): one more step on every UPI payment at the table, for venues with and without an address, on a screen whose one button already says what the waiter saw.
+- **A sheet that closes by itself after a minute**, as the e-bill's does: that one shows a guest's own link; this shows the venue's address, which is on its counter and every bill, and the waiter is standing there.
+- **Approval first on the tablet, so a tip over the ceiling could have a code**: a change to how the waiter's bill asks a manager, for a tip a cafe sees a few times a year. Not this task's.
+- **A code on the Paid from a phone card's own preview**: the card's warning already has the owner pay a rupee to the address to prove it.
+
+Cost:
+- A tip over the venue's limit gets no code on the tablet, where the till can show one once the manager has approved.
+- Two taps on the tablet where the till has one: Show the code, then Close.
+- The sheet covers the bill while it is open: a waiter who wants the transaction ID's box closes it first.
+- The hint under the address is long: three lines at a laptop's width, five on a phone. The card's title and its first sentence still speak of a guest's phone alone.

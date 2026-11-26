@@ -62,7 +62,7 @@ export function PaymentsCard({ payments, onSave, onDirty }: PaymentsCardProps) {
     >
       <Field
         label="UPI address"
-        hint="Like cafe@okbank: the one on your counter's UPI sticker. Leave empty to offer no UPI on a guest's phone."
+        hint="Like cafe@okbank: the one on your counter's UPI sticker. With it, the till and a waiter's tablet show a code with the amount to pay, the printed bill carries one, and a guest's phone offers UPI. Leave empty for none of these."
         error={d.on("upi_address")}
       >
         {(id, aria) => (

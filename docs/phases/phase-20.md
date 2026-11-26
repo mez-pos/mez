@@ -2009,7 +2009,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         in once, and its dishes on that bill once (`DB-JOIN`, with a
         test). The audit's line marked done; `running.md` tells Join
         and Change guests in "A day at the till". **Task 37 is done.**
-- [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
+- [x] **Task 38 - The venue's UPI code on the till, with the amount.**
   Split in three (2026-11-26, ADR-656, 10): nearly all of it was built
   already (the link, ADR-215; the encoder, ADR-217; a server-drawn code
   on the till, ADR-462), but it is three pieces of work with a decision
@@ -2050,12 +2050,23 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         reading `am=196.50` off a screenshot; a share, night, the
         server stopped, the address taken away. Read by a decoder, not
         yet by a phone at a real counter.
-  - [ ] **38c - The waiter's bill, and the words.** The code on the
+  - [x] **38c - The waiter's bill, and the words.** The code on the
     waiter's UPI step (`waiter/BillCollect.tsx`, `waiter-bill.md`), for
     the share being collected, at the tablet's sizes and by touch.
     `running.md`'s "Take payment" and the back office's Payments card
     say what the till shows once an address is given; the audit's line
     marked done.
+        Done 2026-11-26 (ADR-658): **Show the code** under the sum on
+        the waiter's UPI step, a sheet with the share's code at 288px
+        (256 at 768 tall) to turn to the guest (`tender/UpiCodeSheet.tsx`,
+        the till's hook and rule); at a tap, since the bill opens on
+        UPI with the tip still to choose; none for a tip over the
+        venue's limit. Walked on the lab's tablet by touch, the sheet
+        at four sizes, a decoder reading the share and its tip back.
+        The back office's address hint says what the address is for;
+        `running.md`'s "Take payment"; the audit's line; what no phone
+        has yet read, in `KNOWN.md`. **Task 38 is done** (ADR-656 to
+        ADR-658).
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
   paired and from nowhere when it is not; `deploy.md` says where to look.
 - [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the

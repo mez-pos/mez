@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 38b - The till's UPI wait shows the code**, done
+2026-11-26 (ADR-657), the second of Task 38's three parts. At a venue
+with a UPI address the waiting card (`tender/PayStates.tsx`) shows the
+server's code for this payment's sum in the phone's place, whose
+account it pays, and "The till is not told: check the phone, then mark
+it paid."; **a code is for the sum beside it or it is not shown**
+(`upi-code-logic.ts`), and none for a payment that needs a manager
+nobody has asked. Walked in a lab at five sizes, a decoder reading the
+sum back off the screen. **Not yet read by a phone at a real counter.**
+
 **Phase 20 Task 38a - The venue's UPI code on the till: the ADR, and
 the code as the server makes it**, done 2026-11-26 (ADR-656), the first
 of Task 38's three parts. `GET /api/v1/orders/{id}/upi-code?amount=&tip=`

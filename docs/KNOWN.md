@@ -10,6 +10,24 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **The venue's UPI code on the till and the waiter's bill** (Phase 20
+  Task 38, ADR-656 to ADR-658; `terminal-tender.md`, "Waiting, with the
+  venue's UPI code"; `waiter-bill.md`, the amount's card). Walked in a lab
+  on 2026-11-26: the till at 1366x768, 1024x768, 1280x800, 1920x1080 and
+  upright at 800x1280, at three text sizes and on night; the tablet at
+  1024x768 by touch, and its sheet at 768x1024, 800x1280 and 1280x800. A
+  decoder read the sums back off screenshots of both. **Not seen by eye:**
+  a phone's camera reading the code off a real till's glass at a counter's
+  distance, or off a tablet held out at a table; a real payment made from
+  it, so whether a guest's app takes the venue's address with a sum filled
+  in (the paper bill's question since Phase 19 Task 15c); a cashier's own
+  reading of "The till is not told"; on the tablet, the sheet's "Drawing
+  the code" and its refusals, which are the till's and were seen there.
+  **Left:** the till keeps what it read of the venue, so an address given
+  mid-shift shows a code on a till only once it is reloaded; no display
+  for the guest's side of the counter; on the waiter's bill a tip over
+  the venue's limit gets no code, since the approval there is asked with
+  the payment and not before.
 - **A screen holding an order that joined another bill** (Phase 20 Task
   37f3, ADR-654; `terminal-floor.md`, "A screen that holds the order that
   went"). Walked twice in a lab on 2026-11-26, the till at 1366 with the

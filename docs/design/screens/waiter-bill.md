@@ -62,7 +62,25 @@ view for a bill nobody shares.
     total's size, the tip in it, the largest figure on the screen; "The tip
     of ₹59.00 is in it, and is kept apart from the bill on the invoice."
     when there is one; and **Slip reference** or **UPI transaction ID**,
-    optional. For cash: **Cash received**, a field with "Tap an amount, or
+    optional. For UPI at a venue that has given a UPI address (`upi_code`
+    on the venue), under the sum, **Show the code** (secondary, a QR icon,
+    48px; Phase 20 Task 38c, ADR-658): a sheet, **Pay by UPI**, with the
+    venue's code for this share and its tip at 288px (256px on a screen
+    820px tall or less), the sum, "To Saffron Lane Cafe ·
+    saffronlane@okhdfcbank", and "Turn the screen to Guest 2: they scan
+    and pay. This tablet is not told when they have: check their phone,
+    then mark it paid."; **Close** closes it (not Done: nothing is done
+    until the button on the bill is pressed). The code and what stands in
+    for it are the payment screen's (`terminal-tender.md`, "Waiting, with
+    the venue's UPI code"): "Drawing the code" (while the bill is being read
+    again, too), or why there is none, with **Try the code again** or
+    "Close this, and look at the bill again.". It is at a tap and not drawn in the column:
+    the bill opens on UPI with the tip still to choose, and a code that
+    changed as the tip was keyed would be scanned too soon. A tip over
+    the venue's ceiling gets no button, and one line in its place: "A tip
+    over the venue's limit gets no code here: Guest 2 scans the venue's
+    own." (the approval is asked with the payment, ADR-261, and no code
+    is shown for a sum nobody may record yet). For cash: **Cash received**, a field with "Tap an amount, or
     here to key one"; four quick amounts, exact first (the share and the
     tip); the keypad once the field is tapped, keying money as it is said
     (200 is ₹200, the point for paise; ADR-568); **Change to return**.
@@ -88,6 +106,10 @@ view for a bill nobody shares.
 - `POST /api/v1/orders/{id}/payments`, with the same amount, tip, reference,
   cash received (ADR-624) and `Idempotency-Key` rules as the payment screen.
   A share is paid whole, in one payment.
+- `GET /api/v1/orders/{id}/upi-code?amount=&tip=` (ADR-656), while the
+  sheet is open, for the share being collected and its tip, as the
+  payment screen reads it (`use-upi-code.ts`): the code is for the sum
+  beside it or it is not shown.
 - `POST .../close`; a reprint with its approval.
 - `POST .../buyer` and `.../buyer/remove`, the order in front's own
   commands (`use-ticket.ts`), as on the payment screen.
@@ -103,6 +125,7 @@ view for a bill nobody shares.
 | Collect on a row | Makes it the share being collected | | Nothing keyed for the last one carries over |
 | A tip | Sets the tip; a second tap takes it off | | The sum to key and To collect move |
 | Custom | Opens the keypad for the tip | | Keys typed onto an offered tip start afresh |
+| Show the code | Opens **Pay by UPI**, the venue's code for this share and its tip | | The guest scans; **Close** closes it. Nothing is recorded: the button below still is what records the payment |
 | Card went through, UPI came through, Cash received | Sends the payment | `payment.tendered` | A toast, "UPI payment recorded · Guest 2"; the row reads Paid; the next waiting share is collected |
 | The last share | The settling payment issues the invoice | `invoice.issued` | Paid in full |
 | Print the bill | Queues the bill on the receipt printer, another copy each tap; shut while one is out | `bill.printed` | A toast, "The bill is on its way to the printer."; with no receipt printer, why not, and nothing recorded |
@@ -142,8 +165,10 @@ view for a bill nobody shares.
   the payment screen.
 - The tip is said once, in the amount card's sentence and on the left;
   never as part of the bill.
-- **Nothing here needs the internet.** The UPI code and the card machine are
-  the venue's own; the waiter says when the money has come.
+- **Nothing here needs the internet.** The UPI address and the card machine
+  are the venue's own; the waiter says when the money has come. The code
+  the sheet shows is made on the venue's PC, and the tablet hears nothing
+  of the payment: no word on it may say or suggest it will (ADR-656, 2).
 - With three or more shares the right column scrolls to reach the button.
 
 ## Reference
@@ -156,9 +181,11 @@ repository; serve the folder and open `#W5`), at 1024x768. Before it,
   screen's tip row is used, so the till and the tablet offer the same tips
   and the same custom amount; a second tap is No tip.
 - **Wallet:** no wallet is a payment method.
-- **A QR made for the share, "mez@upi", and "Waiting for confirmation":**
-  a sale must finish with no gateway (`terminal-tender.md`). The button is
-  what records it, in the words of what the waiter saw.
+- **A QR that answers, "mez@upi", and "Waiting for confirmation":** a
+  sale must finish with no gateway (`terminal-tender.md`). The button is
+  what records it, in the words of what the waiter saw. The code Show the
+  code opens since Task 38c is the venue's own address with the share's
+  sum, and answers nothing (ADR-656, 1).
 - **A time on a paid share:** the row says how it was paid.
 - **The foot's "Collected so far":** the left's folded totals say what is
   paid and still owed.

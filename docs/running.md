@@ -218,7 +218,13 @@ walked against the demo venue on 2026-10-07, and step 3 in a lab on
 4. **Take payment.** **Pay** opens the tender screen: cash with quick
    amounts and the change to return, card, or UPI (**Collect by UPI**, then
    **Mark as paid** once the guest's app says so), a tip apart from the
-   bill, and **Split Bill** by item or by amount. The invoice is numbered
+   bill, and **Split Bill** by item or by amount. Where the venue has given
+   its UPI address (back office, Settings, **Paid from a phone**), Collect
+   by UPI shows a code with the amount in it, the tip too, for the guest
+   to scan; on a waiter's tablet it is **Show the code** on the bill, for
+   the share being collected. The code only fills in the amount: mez is
+   not told when the guest has paid, so look at their phone, or yours,
+   before **Mark as paid**. The invoice is numbered
    as the payment lands and the receipt goes to the print queue.
 5. **Guests' own orders.** With a table code scanned, a phone's first order
    shows at the till as a **table request** in the top bar: **Accept and

@@ -28,9 +28,11 @@ export type UpiCodeView =
   | { kind: "drawing" }
   | { kind: "shown"; image: string; payee: string; address: string }
   /**
-   * No code, and why. `again` when asking once more may help; without it
-   * the sum itself is no longer one to pay, and the card says so and stops
-   * telling the guest to pay it.
+   * No code, and why, as a fact: what to do about it is the screen's to
+   * say, in the words of its own buttons (the till's wait has Cancel, the
+   * waiter's sheet Close). `again` when asking once more may help; without
+   * it the sum itself is no longer one to pay, and the screen says so and
+   * stops telling the guest to pay it.
    */
   | { kind: "failed"; words: string; again: boolean };
 
@@ -71,10 +73,10 @@ const notDrawn = "The code could not be drawn. The guest can scan the venue's ow
 export function upiCodeView({ offered, needsManager, amount, tip, currency, data, error }: UpiCodeInput): UpiCodeView {
   if (!offered) return { kind: "none" };
   if (needsManager) {
-    return { kind: "failed", words: "The tip is over the venue's limit for this payment now, so no code is shown. Cancel, and collect again.", again: false };
+    return { kind: "failed", words: "The tip is over the venue's limit for this payment now, so no code is shown.", again: false };
   }
   // A split gone stale under the wait leaves nothing to collect: no code is asked for, so none is coming.
-  if (amount <= 0) return { kind: "failed", words: "The bill changed under this payment, so no code is shown. Cancel, and collect again.", again: false };
+  if (amount <= 0) return { kind: "failed", words: "The bill changed under this payment, so no code is shown.", again: false };
   if (error instanceof ApiError && !error.unreachable) {
     switch (error.code) {
       // The venue's address went since the till read the venue: the wait as it was, nothing to say.
@@ -82,9 +84,9 @@ export function upiCodeView({ offered, needsManager, amount, tip, currency, data
         return { kind: "none" };
       // Part of the bill was paid on another device: the same sum asked again is refused again.
       case "over_tender":
-        return { kind: "failed", words: "The bill owes less than this now. Cancel, and collect what is left.", again: false };
+        return { kind: "failed", words: "The bill owes less than this now, so no code is shown.", again: false };
       case "order_held":
-        return { kind: "failed", words: "This order was put aside, so no code is shown. Cancel, and bring it back first.", again: false };
+        return { kind: "failed", words: "This order was put aside and takes no payment until it is brought back, so no code is shown.", again: false };
       default:
         return { kind: "failed", words: notDrawn, again: true };
     }

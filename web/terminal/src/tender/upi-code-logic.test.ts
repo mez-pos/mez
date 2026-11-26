@@ -46,7 +46,7 @@ describe("what the wait shows of the code (ADR-657)", () => {
   const notDrawn = { kind: "failed", words: "The code could not be drawn. The guest can scan the venue's own code.", again: true };
   const overLimit = {
     kind: "failed",
-    words: "The tip is over the venue's limit for this payment now, so no code is shown. Cancel, and collect again.",
+    words: "The tip is over the venue's limit for this payment now, so no code is shown.",
     again: false,
   };
 
@@ -91,7 +91,7 @@ describe("what the wait shows of the code (ADR-657)", () => {
 
   it("says the bill changed, and never that a code is coming, once there is nothing of it to collect", () => {
     // A split gone stale under the wait: the plan takes nothing, and no code is asked for.
-    const changed = { kind: "failed", words: "The bill changed under this payment, so no code is shown. Cancel, and collect again.", again: false };
+    const changed = { kind: "failed", words: "The bill changed under this payment, so no code is shown.", again: false };
     expect(view({ amount: 0 })).toEqual(changed);
     expect(view({ amount: 0, tip: 1800 })).toEqual(changed);
     expect(view({ amount: 0, data: code(tip) })).toEqual(changed);
@@ -121,7 +121,7 @@ describe("what the wait shows of the code (ADR-657)", () => {
   it("says the bill owes less, and does not offer to ask for the same sum again", () => {
     expect(view({ error: new ApiError("over_tender", "The bill owes less than this now.", 409, "amount") })).toEqual({
       kind: "failed",
-      words: "The bill owes less than this now. Cancel, and collect what is left.",
+      words: "The bill owes less than this now, so no code is shown.",
       again: false,
     });
   });
@@ -129,7 +129,7 @@ describe("what the wait shows of the code (ADR-657)", () => {
   it("says an order put aside elsewhere, and does not offer to ask again", () => {
     expect(view({ error: new ApiError("order_held", "order is on hold", 409) })).toEqual({
       kind: "failed",
-      words: "This order was put aside, so no code is shown. Cancel, and bring it back first.",
+      words: "This order was put aside and takes no payment until it is brought back, so no code is shown.",
       again: false,
     });
   });
@@ -140,6 +140,21 @@ describe("what the wait shows of the code (ADR-657)", () => {
       words: "The code could not be drawn: the server can't be reached. The guest can scan the venue's own code.",
       again: true,
     });
+  });
+
+  it("names no button in its words: each screen says its own next step", () => {
+    const said = [
+      view({ needsManager: true }),
+      view({ amount: 0 }),
+      view({ error: new ApiError("over_tender", "", 409) }),
+      view({ error: new ApiError("order_held", "", 409) }),
+      view({ error: new ApiError("network", "") }),
+      view({ error: new Error("boom") }),
+    ];
+    for (const v of said) {
+      expect(v.kind).toBe("failed");
+      if (v.kind === "failed") expect(v.words).not.toMatch(/Cancel|Close|Done|Mark as paid/);
+    }
   });
 
   it("never shows the server's own words for a refusal it has none for", () => {

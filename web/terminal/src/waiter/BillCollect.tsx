@@ -7,10 +7,16 @@
 // A share is paid whole, in one payment.
 //
 // The tablet has no gateway and must not need one (PayStates.tsx says why):
-// the UPI code and the card machine are the venue's own, so the waiter says
-// when the money has come. Cash is keyed, or one of the round sums tapped,
-// and the change is said before it is taken. A tip over the venue's ceiling
-// says it needs a manager (ADR-261).
+// the UPI address and the card machine are the venue's own, so the waiter
+// says when the money has come. Cash is keyed, or one of the round sums
+// tapped, and the change is said before it is taken. A tip over the venue's
+// ceiling says it needs a manager (ADR-261).
+//
+// At a venue with a UPI address, the UPI step offers Show the code (Phase 20
+// Task 38c, ADR-658): the venue's code for this share and its tip, in a
+// sheet to turn to the guest. At a tap and not drawn in the column, since
+// the bill opens on UPI with the tip still being chosen. The tablet hears
+// nothing of the payment: the button under it is as it was.
 
 import { BanknoteIcon, CreditCardIcon, QrCodeIcon, SplitIcon, type LucideIcon } from "lucide-react";
 import { useState } from "react";
@@ -24,6 +30,8 @@ import { radioGroup } from "../../../shared/ui/radio-group";
 import { AmountField } from "../tender/AmountField";
 import { TipCard } from "../tender/TipCard";
 import { methodNames, quickShown, type TenderPlan } from "../tender/tender-logic";
+import { offersUpiCode } from "../tender/upi-code-logic";
+import { UpiCodeSheet } from "../tender/UpiCodeSheet";
 import { billMethods, paidLabel } from "./bill-logic";
 
 const icons: Readonly<Record<PaymentMethod, LucideIcon>> = { card: CreditCardIcon, upi: QrCodeIcon, cash: BanknoteIcon, other: BanknoteIcon };
@@ -87,6 +95,10 @@ export function PayTiles({ method, splitting, splitShut, disabled, onMethod, onS
 }
 
 interface BillCollectProps {
+  /** The order's id, "ord_...". */
+  orderId: string;
+  /** Whether the venue's UPI code can be shown for a payment: the venue's `upi_code`, once read (ADR-656). */
+  venueUpiCode: boolean | undefined;
   /** Whose share, or null for a bill nobody shares. */
   from: string | null;
   /** The share: what this payment settles of the bill. */
@@ -126,13 +138,16 @@ interface BillCollectProps {
 }
 
 export function BillCollect(props: BillCollectProps) {
-  const { from, target, method, entered, enteredTyped, tip, tipTyped, reference, plan, note, quick, error, uncertain, checking } = props;
+  const { orderId, venueUpiCode, from, target, method, entered, enteredTyped, tip, tipTyped, reference, plan, note, quick, error, uncertain, checking } = props;
   const padLayout = moneyPad(exponentOf(target.currency));
   const { onCheck, onEntered, onKey, onTip, onTipKey, onReference, onSend } = props;
   // Nothing is changed while a payment that may have been recorded is unresolved.
   const busy = props.busy || uncertain;
   // The keypad types into one field at a time: the cash handed over, or a custom tip.
   const [pad, setPad] = useState<"cash" | "tip" | null>(null);
+  // The venue's UPI code for this payment, shown to the guest or not (ADR-658).
+  const [showingCode, setShowingCode] = useState(false);
+  const codeOffered = offersUpiCode(venueUpiCode, method);
   const money = (minor: number): Amount => ({ minor, currency: target.currency });
   const cash = method === "cash";
   const who = from ?? "the guest";
@@ -213,6 +228,16 @@ export function BillCollect(props: BillCollectProps) {
                 The tip of <Money amount={money(tip)} /> is in it, and is kept apart from the bill on the invoice.
               </p>
             )}
+            {codeOffered &&
+              (note !== null ? (
+                // No code for a sum nobody may record yet: the approval is asked with the payment (ADR-261).
+                <p className="text-sm text-fg-2">A tip over the venue's limit gets no code here: {who} scans the venue's own.</p>
+              ) : (
+                <Button disabled={busy || plan.problem !== null} onClick={() => setShowingCode(true)} className="self-start">
+                  <QrCodeIcon aria-hidden="true" size={18} />
+                  Show the code
+                </Button>
+              ))}
             <label className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <span className="text-base font-semibold">
                 {method === "upi" ? "UPI transaction ID" : "Slip reference"} <span className="font-normal text-fg-3">(optional)</span>
@@ -257,6 +282,17 @@ export function BillCollect(props: BillCollectProps) {
           </Button>
         )}
       </div>
+      {showingCode && codeOffered && (
+        <UpiCodeSheet
+          orderId={orderId}
+          amount={money(plan.amount)}
+          tip={tip}
+          who={who}
+          needsManager={note !== null}
+          settling={busy}
+          onClose={() => setShowingCode(false)}
+        />
+      )}
     </section>
   );
 }

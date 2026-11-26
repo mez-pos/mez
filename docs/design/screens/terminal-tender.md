@@ -128,8 +128,8 @@ amount went.
     be reached. The guest can scan the venue's own code." and **Try the
     code again**;
   - the bill owes less than was being collected: "The bill owes less than
-    this now. Cancel, and collect what is left.", and the card no longer
-    says to pay the sum;
+    this now, so no code is shown. Cancel, and collect again.", and the
+    card no longer says to pay the sum;
   - the tip went over the venue's ceiling while the wait was up (the bill
     part paid elsewhere, the tip as keyed): "The tip is over the venue's
     limit for this payment now, so no code is shown. Cancel, and collect
@@ -137,13 +137,17 @@ amount went.
   - a split gone stale under the wait, so the payment takes nothing: "The
     bill changed under this payment, so no code is shown. Cancel, and
     collect again.";
-  - the order put aside on another device: "This order was put aside, so
-    no code is shown. Cancel, and bring it back first.";
+  - the order put aside on another device: "This order was put aside and
+    takes no payment until it is brought back, so no code is shown.
+    Cancel, and collect again.";
   - the venue's address taken away since the till read the venue: the
     card above, and nothing said.
 
-  A refusal the server gives for itself takes a code down though one was
-  drawn before; a server merely not reached while asking again leaves a
+  Why there is no code is one set of words for the till and the waiter's
+  sheet (`upi-code-logic.ts`), naming no button; "Cancel, and collect
+  again." is this card's own, as the sheet's is "Close this, and look at
+  the bill again." (ADR-658). A refusal the server gives for itself takes
+  a code down though one was drawn before; a server merely not reached while asking again leaves a
   code that is right in view.
 - **Not recorded:** in the danger tint, the server's reason and "Trying again
   sends the same payment, so it cannot be recorded twice."; **Try another

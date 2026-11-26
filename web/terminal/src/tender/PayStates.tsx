@@ -108,6 +108,7 @@ export function WaitingCard({ method, charge, tip, reference, since, busy, code,
         <div className="mt-3 flex flex-col items-center gap-2">
           <p role="status" className="text-sm text-fg-2">
             {code.words}
+            {stale && " Cancel, and collect again."}
           </p>
           {code.again && (
             <Button disabled={busy} onClick={onCodeAgain}>

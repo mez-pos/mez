@@ -96,7 +96,10 @@ made at the counter." It reads and saves on its own
 venue's card usable. Fields one across.
 
 - **UPI address**. "Like cafe@okbank: the one on your
-  counter's UPI sticker. Leave empty to offer no UPI on a guest's phone."
+  counter's UPI sticker. With it, the till and a waiter's tablet show a
+  code with the amount to pay, the printed bill carries one, and a
+  guest's phone offers UPI. Leave empty for none of these." (Phase 20 Task
+  38c, ADR-658: the address is what all four are made from.)
   Refused unless it is written like one: "Enter a UPI address like
   cafe@okbank: a name, an @, and the bank's handle."
 - **Name the guest sees**, 60 characters at most, the venue's name as its

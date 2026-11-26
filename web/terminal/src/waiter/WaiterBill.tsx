@@ -15,7 +15,8 @@
 // Print bill before payment prints "BILL - NOT A TAX INVOICE" with no number
 // (ADR-434: the invoice is still numbered when it is paid, ADR-078); once it
 // is paid, Print receipt takes its place, a copy with a manager's approval.
-// Left out: the QR and the Wallet tile (BillCollect.tsx).
+// Left out: a QR that answers, and the Wallet tile (BillCollect.tsx). The
+// UPI step shows the venue's own code for the share at a tap (ADR-658).
 //
 // A tip over the venue's ceiling needs a manager, as on the payment screen
 // (ADR-261): the payment button opens the approval, and the payment goes with
@@ -148,7 +149,8 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
   const [reprinting, setReprinting] = useState(false);
   const [buying, setBuying] = useState(false);
   // The tip ceiling (ADR-261): null until the venue is read, and the server decides meanwhile.
-  const ceiling = useVenue()?.tips_max_percent ?? null;
+  const venue = useVenue();
+  const ceiling = venue?.tips_max_percent ?? null;
   // Which payment the server asked a manager for: it holds while the method, amount and tip do.
   const [asked, setAsked] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
@@ -470,6 +472,8 @@ export function WaiterBill({ order, ticket, title, onClosed }: WaiterBillProps) 
                 <BillCollect
                   // A new method starts with nothing keyed and the keypad put away.
                   key={method}
+                  orderId={order.id}
+                  venueUpiCode={venue?.upi_code}
                   from={from}
                   target={share.amount}
                   method={method}
