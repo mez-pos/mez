@@ -85,6 +85,7 @@ export function TicketPanels({ panel, onPanel, ticket, hasChoices, onModify }: T
           key={line ? `discount-${line.id}` : "discount-order"}
           target={line ? { lineId: line.id, name: line.name } : "order"}
           worth={line ? lineWorth(line) : order.totals.subtotal}
+          base={line ? line.gross : orderBase(order)}
           onSubmit={ticket.discount}
           onClose={close}
         />
@@ -101,6 +102,11 @@ export function TicketPanels({ panel, onPanel, ticket, hasChoices, onModify }: T
       // Keyed by the order: another ticket brought to the front never shows this one's typing.
       return <BuyerSheet key={order.id} order={order} onSave={ticket.setBuyer} onRemove={ticket.clearBuyer} onClose={close} />;
   }
+}
+
+/** What an order's percentage is taken of, as the server takes it: its gross less its line discounts. */
+function orderBase(order: OrderResponse): OrderResponse["totals"]["gross"] {
+  return { ...order.totals.gross, minor: order.totals.gross.minor - order.totals.line_discounts.minor };
 }
 
 /** What a line discount can still come off: its value after its own discounts. */

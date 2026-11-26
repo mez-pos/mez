@@ -2171,9 +2171,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         and printed under the venue's name; step two at the top with the
         focus on its title; "A manager closes the day: ask one to sign
         in on this till." Walked in a lab.
-- [ ] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's
+- [x] **Task 46 - Percentages keyed as percentages (ET-20).** With Task 15's
   decision: 10 is ten per cent; the approval sheet says what is being
   approved and for how much. TILL-25 closes.
+      Done 2026-11-26 (ADR-665): keyed as said since 15b (ADR-569); now
+      the sheet and the approval's button say the rupees a percentage
+      takes off, "Apply 10% discount, ₹107.00 off", worked out on the
+      server's base and rounding (`percentOf`); a percentage that takes
+      more than is left is refused before the PIN; the approval's button
+      wraps. Walked in a lab.
 - [ ] **Task 47 - The guest after paying, and the till's notices (EG-7,
   EG-8, ET-21, ET-23).** "Paid, thank you" with the receipt; "served" in
   tracking; banners shown once; the "says paid" pill goes when its bill is

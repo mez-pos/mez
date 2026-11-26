@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 45c - The Z-report's screen and paper in the same
+words**, done 2026-11-26 (ADR-664), the last of Task 45's three parts, so
+**Task 45 is done**. The printed Z-report and the slip on screen say the
+report's words (Bills, Guests, Cash taken, "Counted by Priya", Short,
+Over or Balanced); the print carries by service, by item, the tips by
+person and the venue's GSTIN, kept on the report as it was issued; the
+close's second step comes in at the top; a cashier's menu says a manager
+closes the day. **The owner chose on 2026-11-26 to build every remaining
+task toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 45b - Cash in and cash out as a screen**, done
 2026-11-26 (ADR-663), the second of Task 45's three parts. **Cash in or
 out** in the till's profile menu: in or out, the amount on the pad, what

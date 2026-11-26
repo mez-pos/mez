@@ -21936,3 +21936,25 @@ Cost:
 - A Z-report on paper is longer: a cafe with sixty items sold prints sixty more lines on its day's close.
 - The stored report grows by the venue's number; nothing reads it but the slip and the print.
 - Two figures still differ in shape, not in word: the paper totals "Removed in error" where the screen names each person, and prints Credit notes only where there were any. Both were so before, and neither names a figure differently.
+
+## ADR-665 - A percentage discount says what it takes off, as the server will take it
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 46 (ET-20, TILL-25). Builds on ADR-568 and ADR-569 (money and percentages keyed as said; the approval names the discount) and ADR-570 (the approval sheet).
+
+Context: Task 46 asked for percentages keyed as percentages and an approval that "says what is being approved and for how much". Task 15b (ADR-569) had already done the first: 1, 0 is 10%, the point starts the fraction, and every money or percentage pad on the till keys as said (the one pad still keyed digit by digit counts notes, which is right). The approval's last button said "Apply 10% discount": the rate, not how much. TILL-25 was a manager approving ₹1.07 meant as ₹107, and a rate alone still leaves the manager to work out the rupees on a busy bill. A second percentage on a line already discounted went to the server and was refused there, after the manager's PIN.
+
+Decided:
+  1. **The sheet says the rupees.** Under the keyed percentage, "₹107.00 off"; the approval's last button, "Apply 10% discount, ₹107.00 off". An amount discount says its amount, as before.
+  2. **Worked out as the server works it.** A percentage is taken of the server's base, not of what the sheet shows as left: a line's gross, or the order's gross less its line discounts (`totals.go`, `discountValue`), and rounded half to even as `money.Mul` rounds. `percentOf` in `web/shared/money.ts` does it in integers (the remainder cut from the product, nothing through a float's fraction) and is tested on the server's own `TestMul` cases, so the figure on the button is the figure on the bill. The sheet takes `base` beside `worth`.
+  3. **Refused before the PIN.** A percentage that would take more than is left (a line already part discounted) says "That's more than it's worth." on the first step, as an amount always has, where the server refused it after the approval.
+  4. **Only what can be given.** A rate over 100% is refused on the first step, and says no rupees, on the sheet or the button.
+  5. **The approval's button wraps.** Its words are longer now; the button wraps them in two balanced lines and Back keeps its width, where a long label pushed Back off the sheet's edge (the walk found it). This holds for every approval, a refund's and a cash movement's too.
+
+Seen: tests: `percentOf` on the server's own `TestMul` cases (the half-even ties both ways, negatives, a whole and nothing) and three of the till's; `discountOff` and `discountAction` (10% of ₹1,070.00 is "Apply 10% discount, ₹107.00 off", 12.5% of ₹99.99 rounds to ₹12.50, an amount as keyed); `discountProblem` refusing 28.58% of a ₹210.00 line with ₹60.00 left and taking 28.57%. Walked in a lab on 2026-11-26 (`D:\tmp\lab-46`, from the Monday venue) as Meera with Arjun approving, on a ₹540.00 ticket: 50% off the Idli Sambar line (₹220.00) read "50%" and "₹110.00 off" under it, the last button "Apply 50% discount, ₹110.00 off", and the line came back "Discount -₹110.00"; 60% more on that line read "₹132.00 off" and "That's more than it's worth." before any PIN; 10% off the order read "Off ₹430.00", "₹43.00 off", the button "Apply 10% discount, ₹43.00 off", and the server took -₹43.00, total ₹406.36. At 1366 the first walk found the longer label pushed Back off the sheet's edge; now at 1024 Back is whole (79px) and the label wraps on two lines. The second reader checked the bases and the rounding against `totals.go` and `round.go` and found them the server's; it found a rate over 100% still showed rupees, which (4) mended. `make check`, `make build-web`.
+
+Rejected:
+- **The rupees from the server, by a dry run of the discount:** a round trip for every key on the pad, offline-first notwithstanding; the arithmetic is one integer division the server publishes as its rule.
+- **Saying the rupees on the first step only:** the manager keys the PIN on the second, and that is where TILL-25 went wrong.
+
+Cost:
+- The till now repeats one rule of the server's (a percentage's base and its rounding). If the server's rule changes, `percentOf` and the sheet's `base` change with it; the shared test cases are the tie.

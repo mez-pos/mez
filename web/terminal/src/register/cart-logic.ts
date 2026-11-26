@@ -3,6 +3,8 @@
 // means before it is sent.
 
 import type { DiscountRequest, LineResponse, Money, OrderResponse, Override } from "../../../shared/api-types";
+import { formatMoney, percentOf } from "../../../shared/money";
+import { percent } from "../../../shared/ui/timeline-entries";
 
 export interface Reason {
   readonly code: string;
@@ -95,17 +97,40 @@ export type DiscountEntry = { readonly kind: "pct"; readonly basisPoints: number
 /**
  * Why a discount cannot be sent yet, in the till's words, or null. `worth`
  * is what it would come off: the line's value after its own discounts, or
- * the order's before order discounts. The server checks again.
+ * the order's before order discounts. `base` is what a percentage is taken
+ * of, as the server takes it: the line's gross, or the order's gross less
+ * its line discounts; it is `worth` until a discount is already on. A
+ * percentage that would take more than is left is refused here as the
+ * server refuses it. The server checks again.
  */
-export function discountProblem(entry: DiscountEntry, worth: Money): string | null {
+export function discountProblem(entry: DiscountEntry, worth: Money, base: Money = worth): string | null {
   if (entry.kind === "pct") {
     if (entry.basisPoints <= 0) return "Enter a percentage.";
     if (entry.basisPoints > 10000) return "A discount can't be more than 100%.";
+    if (percentOf(base, entry.basisPoints).minor > worth.minor) return "That's more than it's worth.";
     return null;
   }
   if (entry.minor <= 0) return "Enter an amount.";
   if (entry.minor > worth.minor) return "That's more than it's worth.";
   return null;
+}
+
+/** What a discount takes off: a percentage of `base`, rounded as the server rounds it, or the amount keyed. */
+export function discountOff(entry: DiscountEntry, base: Money): Money {
+  return entry.kind === "pct" ? percentOf(base, entry.basisPoints) : { minor: entry.minor, currency: base.currency };
+}
+
+/**
+ * The approval's last button (TILL-25, Phase 20 Task 46): what is approved
+ * and, for a percentage, what it takes off, "Apply 10% discount, ₹107.00
+ * off", so the manager keying the PIN reads the rupees as well as the rate.
+ */
+export function discountAction(entry: DiscountEntry, base: Money): string {
+  if (entry.kind === "amount") return `Apply ${formatMoney({ minor: entry.minor, currency: base.currency })} discount`;
+  const rate = percent(entry.basisPoints);
+  // Over 100% is refused on the first step: no rupees for what cannot be.
+  const off = entry.basisPoints <= 10000 ? discountOff(entry, base) : null;
+  return off && off.minor > 0 ? `Apply ${rate} discount, ${formatMoney(off)} off` : `Apply ${rate} discount`;
 }
 
 /** The request body for a discount, with the approval. */

@@ -106,17 +106,18 @@ export function ApprovalSheet({ title, permission, action, children, ready, prob
           {error}
         </p>
         <div className="flex gap-tap-gap">
-          <Button onClick={() => setStep("what")} disabled={busy}>
+          <Button className="shrink-0" onClick={() => setStep("what")} disabled={busy}>
             Back
           </Button>
+          {/* The action says what is approved, "Apply 10% discount, ₹107.00 off": it wraps, and Back stays whole (Task 46). */}
           <Button
             variant={danger ? "danger" : "primary"}
             size="charge"
-            className="flex-1"
+            className="min-w-0 flex-1"
             disabled={!approver || pin.length < minPin || busy}
             onClick={() => void submit()}
           >
-            {action}
+            <span className="whitespace-normal text-balance py-1 text-center leading-tight">{action}</span>
           </Button>
         </div>
       </div>

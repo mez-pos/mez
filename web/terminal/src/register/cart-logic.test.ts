@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { LineResponse } from "../../../shared/api-types";
 import { humanise } from "../../../shared/ui/timeline-entries";
-import { removedBeforeSent, clearableLines, compReasons, discountProblem, discountReasons, discountRequest, lineActions, voidReasons } from "./cart-logic";
+import {
+  removedBeforeSent,
+  clearableLines,
+  compReasons,
+  discountAction,
+  discountOff,
+  discountProblem,
+  discountReasons,
+  discountRequest,
+  lineActions,
+  voidReasons,
+} from "./cart-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const override = { authorised_by: "stf_MGR00001", pin: "2468" };
@@ -64,6 +75,36 @@ describe("discountProblem", () => {
   ];
   it.each(cases)("%s", (_, entry, want) => {
     expect(discountProblem(entry, worth)).toBe(want);
+  });
+
+  // A line of ₹210.00 already ₹150.00 off: a percentage is of its ₹210.00,
+  // and the server refuses one that takes more than the ₹60.00 left.
+  it("refuses a percentage that takes more than is left, as the server does", () => {
+    const left = inr(6000);
+    expect(discountProblem({ kind: "pct", basisPoints: 2857 }, left, worth)).toBeNull();
+    expect(discountProblem({ kind: "pct", basisPoints: 2858 }, left, worth)).toBe("That's more than it's worth.");
+  });
+
+  // An order of ₹500.00 with 60% already off: another 50% is of the ₹500.00, and ₹200.00 is left.
+  it("refuses an order percentage past what the order's discounts leave", () => {
+    expect(discountProblem({ kind: "pct", basisPoints: 4000 }, inr(20000), inr(50000))).toBeNull();
+    expect(discountProblem({ kind: "pct", basisPoints: 5000 }, inr(20000), inr(50000))).toBe("That's more than it's worth.");
+  });
+});
+
+describe("discountOff and discountAction", () => {
+  const bill = inr(107000);
+  it("says what a percentage takes off, rounded as the server rounds (TILL-25, Task 46)", () => {
+    expect(discountOff({ kind: "pct", basisPoints: 1000 }, bill)).toEqual(inr(10700));
+    expect(discountOff({ kind: "pct", basisPoints: 1250 }, inr(9999))).toEqual(inr(1250));
+    expect(discountAction({ kind: "pct", basisPoints: 1000 }, bill)).toBe("Apply 10% discount, ₹107.00 off");
+    expect(discountAction({ kind: "pct", basisPoints: 1250 }, inr(9999))).toBe("Apply 12.5% discount, ₹12.50 off");
+  });
+  it("says an amount as keyed, and a percentage with nothing yet to take off by its rate alone", () => {
+    expect(discountOff({ kind: "amount", minor: 1250 }, bill)).toEqual(inr(1250));
+    expect(discountAction({ kind: "amount", minor: 1250 }, bill)).toBe("Apply ₹12.50 discount");
+    expect(discountAction({ kind: "pct", basisPoints: 0 }, bill)).toBe("Apply 0% discount");
+    expect(discountAction({ kind: "pct", basisPoints: 15000 }, bill)).toBe("Apply 150% discount");
   });
 });
 

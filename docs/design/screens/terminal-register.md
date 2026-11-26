@@ -272,12 +272,17 @@ Side panels on a desktop, bottom sheets on touch; one at a time.
   from a fixed list, and for a discount Percentage or Amount keyed on the
   pad as it is said (ADR-569): 1, 0 is 10% or ₹10, the point starts what
   comes after it ("12.5%", "₹12.5" as keyed), and a PC's keyboard keys
-  the pad from anywhere on the sheet. Past what it may be, the figure
+  the pad from anywhere on the sheet. A percentage says under it what it
+  takes off, "₹107.00 off", worked out as the server works it: of the
+  line's price, or of the order less its line discounts, rounded half to
+  even (Phase 20 Task 46, ADR-665). Past what it may be, the figure
   stands and the sheet says why it cannot go ("That's more than it's
-  worth."). Then "Who is approving this?": only those whose role gives
+  worth.", a percentage too, where a discount already on leaves less).
+  Then "Who is approving this?": only those whose role gives
   the approval are listed, nobody chosen, so the one approving taps their
   own name (ADR-570); their PIN, the pad brought into sight when a name is
-  chosen; and the last button names the discount: "Apply 10% discount".
+  chosen; and the last button names the discount and what it takes off:
+  "Apply 10% discount, ₹107.00 off", or "Apply ₹12.50 discount".
 - **Note on the order:** "Everyone working this order sees it", up to 200
   characters, **Add note**.
 - **Bill to** (Phase 20 Task 36d1, ADR-633, 8; ADR-638; `BuyerSheet.tsx`,

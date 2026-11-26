@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountInputText, averageMoney, exponentOf, formatKeyed, formatMoney, formatMoneyCompact, parseAmount } from "./money";
+import { amountInputText, averageMoney, exponentOf, formatKeyed, formatMoney, formatMoneyCompact, parseAmount, percentOf } from "./money";
 
 describe("formatMoney", () => {
   // Intl joins a currency code to its number with a no-break space (U+00A0),
@@ -135,6 +135,33 @@ describe("averageMoney", () => {
   it("is nothing with nothing to divide by", () => {
     expect(averageMoney(inr(100), 0)).toBeNull();
     expect(averageMoney(inr(100), -1)).toBeNull();
+  });
+});
+
+// The server's own cases (internal/domain/money TestMul), so the till's
+// "₹107.00 off" is the figure the bill will carry.
+describe("percentOf", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  it.each([
+    ["18 percent GST on 100 rupees", 10000, 1800, 1800],
+    ["whole", 12345, 10000, 12345],
+    ["nothing", 12345, 0, 0],
+    ["zero amount", 0, 1800, 0],
+    ["a negative rate is a deduction", 10000, -1000, -1000],
+    ["negative amount", -10000, 1800, -1800],
+    ["half rounds down to even", 5, 5000, 2],
+    ["half rounds up to even", 7, 5000, 4],
+    ["half at one rounds to zero", 1, 5000, 0],
+    ["half at three rounds to two", 3, 5000, 2],
+    ["negative half rounds to even", -5, 5000, -2],
+    ["negative half rounds away to even", -7, 5000, -4],
+    ["above half rounds away from zero", 3, 3334, 1],
+    ["below half rounds toward zero", 3, 1666, 0],
+    ["10% of a ₹1,070.00 bill", 107000, 1000, 10700],
+    ["12.5% of ₹99.99", 9999, 1250, 1250],
+    ["a big bill, exact", 100_000_000_000, 9999, 99_990_000_000],
+  ])("%s", (_, minor, bp, want) => {
+    expect(percentOf(inr(minor), bp)).toEqual(inr(want));
   });
 });
 

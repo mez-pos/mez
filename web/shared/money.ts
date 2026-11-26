@@ -116,6 +116,25 @@ export function averageMoney(total: Money, count: number): Money | null {
   return { ...total, minor: Math.round(total.minor / count) };
 }
 
+const basisPointsPerWhole = 10_000;
+
+/**
+ * A percentage of an amount, in basis points (1000 is 10%), rounded half to
+ * even as the server rounds it (money.Mul): what a percentage discount takes
+ * off (Phase 20 Task 46). Integers only: the remainder is cut from the
+ * product, so what is divided is a whole multiple and nothing goes through
+ * a float's fraction. Exact while the product is a safe integer: at 100%
+ * any base under ₹900 crore (9e15 paise over 10,000), which a bill is.
+ */
+export function percentOf(base: Money, basisPoints: number): Money {
+  const product = base.minor * basisPoints;
+  const rest = product % basisPointsPerWhole;
+  const whole = (product - rest) / basisPointsPerWhole;
+  const twice = Math.abs(rest) * 2;
+  const away = twice > basisPointsPerWhole || (twice === basisPointsPerWhole && Math.abs(whole) % 2 === 1);
+  return { ...base, minor: away ? whole + Math.sign(product) : whole };
+}
+
 /** 12345 at exponent 2 is "123" and "45"; 5 is "0" and "05". */
 function split(absMinor: number, exponent: number): { major: string; fraction: string } {
   const digits = String(absMinor).padStart(exponent + 1, "0");
