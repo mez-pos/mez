@@ -221,6 +221,16 @@ export function panelWords(order: Pick<OrderResponse, "joined_into">): { items: 
   return { items: `Its dishes are on ${bill} now.`, payment: `On ${bill}` };
 }
 
+/**
+ * The dishes of a joined order that went onto the other bill, as the panel
+ * lists them under its one line (ADR-650, 6): "2 × Idli Sambar". They are
+ * named and counted and carry no price here: they are owed on that bill,
+ * and a figure beside them would read as owed on this one.
+ */
+export function movedItems(order: Pick<OrderResponse, "moved">): string[] {
+  return (order.moved ?? []).map((l) => (l.qty === 1 ? l.name : `${l.qty} × ${l.name}`));
+}
+
 /** "Table T4 · Dine-in": where and how, under the panel's title. "To collect · B7K" for an order with a pickup code. */
 export function whereText(order: Pick<OrderResponse, "table_id" | "service">, names: ReadonlyMap<number, string>, pickupCode?: string): string {
   if (pickupCode) return `To collect · ${pickupCode}`;

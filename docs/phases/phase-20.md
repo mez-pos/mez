@@ -1923,7 +1923,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         figures and Done today count it once (tests). **Not seen on a
         board or on paper** (`KNOWN.md`): 37f's walk has two tills
         and a kitchen board.
-  - [ ] **37f - The screens** (ADR-644, 14). Join on the floor and in
+  - [x] **37f - The screens** (ADR-644, 14). Join on the floor and in
     the waiter's sheet takes a table with one order: the question, the
     refusals' words (37d2b's are said of "that table": with the
     table's name, "T7's order is put aside"), a till or tablet holding
@@ -1963,7 +1963,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         tablet by touch at 1024: the tiles, a refusal in words, the
         question as a picture, the join. What the review changed
         after that walk was not walked (`KNOWN.md`).
-    - [ ] **37f3 - A screen that holds the order that went.** `ApiError`
+    - [x] **37f3 - A screen that holds the order that went.** `ApiError`
       in `web/shared/api.ts` keeps the body's `joined_into` (a change
       to `web/shared` is a change to `mez-cloud`'s bundle: additive
       only); the register, the floor's panel and the waiter's table,
@@ -1972,6 +1972,21 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       bring that bill forward. The orders panel lists what went
       (`moved`) and drops "Paid ₹0.00" for a joined order. The join's
       question names the tables joined to the party that goes.
+        Done 2026-11-26 (ADR-654): the order in front (the till's and
+        the waiter's order screen share one, `use-ticket.ts`) that has
+        joined a bill is not dropped for a new one: the screen turns
+        to the bill and says "Order #0009 is on bill #0008 now. This
+        is that bill." (`register/follow-logic.ts`). Dishes rung up on
+        it and refused are rung up on the bill, and said; one whose
+        answer was lost is left and counted. The read is what tells
+        it: `ApiError` was left alone, and `web/shared` untouched. The
+        floor's panel and the waiter's table screen are by table and
+        followed already. The orders panel lists what went, with no
+        price and no totals. The question names every table of the
+        party that goes. Walked twice in a lab on two devices, the
+        till holding the order while the tablet joined it. **37f is
+        done.** Not seen: dishes carried over, which need a till cut
+        off from the server (`KNOWN.md`).
   - [ ] **37g - The simulation and the words.** A table counted again
     before its bill in `make sim`'s Monday, the Z-report's guests
     agreeing (left by 37b2). A join in `make sim`

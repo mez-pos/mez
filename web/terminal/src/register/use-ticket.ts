@@ -6,7 +6,7 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { tenderFailure } from "../tender/tender-logic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ApiError } from "../../../shared/api";
+import { ApiError, apiErrorOf } from "../../../shared/api";
 import type {
   AddLine,
   AddNote,
@@ -25,6 +25,7 @@ import { useToast } from "../../../shared/ui";
 import { useRealtimeNotices } from "../../../shared/use-realtime";
 import { pageQuiet } from "../shell/quiet";
 import { holdsWork, TicketBook } from "./ticket-book";
+import { carryOver, followedWords, followJoined } from "./follow-logic";
 import { newKey, ticketMemory, ticketOnSignIn, type Holder, type Remembered } from "./ticket-key";
 import { TicketQueue, type ModifyLine, type PendingLine } from "./ticket-queue";
 
@@ -37,11 +38,13 @@ import { TicketQueue, type ModifyLine, type PendingLine } from "./ticket-queue";
  * with it.
  */
 export function orderGone(
-  read: { readonly missing: boolean; readonly status: OrderResponse["status"] | undefined },
+  read: { readonly missing: boolean; readonly status: OrderResponse["status"] | undefined; readonly joined?: boolean },
   orderId: string | null,
   paidHere: string | null,
 ): boolean {
   if (read.missing) return true;
+  // An order that went onto another table's bill was never paid here: a payment tried on it and refused must not hold it in front.
+  if (read.joined) return true;
   return read.status === "closed" && (orderId === null || orderId !== paidHere);
 }
 
@@ -256,12 +259,44 @@ export function useTicket(): Ticket {
   const release = useCallback(() => setPaidHere(null), []);
 
   // A remembered order the server no longer has (a fresh database, another
-  // venue), or one closed elsewhere: start again rather than add to it.
+  // venue), or one closed elsewhere: start again rather than add to it. One
+  // that went onto another table's bill is closed too, and is not done with:
+  // the screen turns to that bill, and says so (ADR-644, 13; follow-logic).
   const missing = order.error instanceof ApiError && order.error.status === 404;
-  const gone = orderGone({ missing, status: order.data?.status }, orderId, paidHere);
+  const gone = orderGone({ missing, status: order.data?.status, joined: order.data?.joined_into !== undefined }, orderId, paidHere);
+  const followed = gone ? followJoined(order.data) : null;
+  const followTo = followed?.to ?? null;
+  const followWords = followed?.words ?? null;
   useEffect(() => {
-    if (gone) book.startNew(counterSale);
-  }, [gone, book]);
+    if (!gone) return;
+    if (followTo === null) {
+      book.startNew(counterSale);
+      return;
+    }
+    // Dishes rung up on the order that went and not yet taken go with the
+    // party: once its queue has settled, each refused one is rung up on the
+    // bill, and the screen says what it did (carryOver).
+    const went = queue;
+    const bill = book.switchTo(followTo);
+    void went.settled().then(() => {
+      const { again, unsure } = carryOver(went.current().pending);
+      for (const line of again) {
+        bill.ringUp(line.command, line.note?.text ?? "");
+        went.remove(line.key);
+      }
+      if (followWords) toast(followedWords(followWords, again.length, unsure), { tone: "warning" });
+    });
+    // `queue` is the order that went only on the render that finds it gone; after the switch it is the bill's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gone, followTo, followWords, book, toast]);
+
+  // A dish the server refused is a reason to read the order again: with the
+  // stream down it is the only word that the order is over, or has joined a
+  // bill (lines go by the queue, not by post, which reads again itself).
+  const refusedLines = state.pending.filter((p) => p.status === "failed" && !p.uncertain).length;
+  useEffect(() => {
+    if (refusedLines > 0 && orderId) void queryClient.invalidateQueries({ queryKey: orderQueryKey(orderId) });
+  }, [refusedLines, orderId, queryClient]);
 
   useRealtimeNotices((notice) => {
     if (notice.kind === "menu" || notice.kind === "print" || notice.kind === "floor") return;
@@ -286,6 +321,10 @@ export function useTicket(): Ticket {
       await on.run((id, k) => store.api.post<CommandResponse>(`/api/v1/orders/${encodeURIComponent(id)}${suffix}`, body, { idempotencyKey: k }), sent);
       lostKeys.current.delete(slot);
     } catch (err) {
+      // Refused because the order went onto another table's bill while this
+      // screen held it: read it again, and the read says where (followJoined).
+      const refusedOn = on.current().orderId;
+      if (apiErrorOf(err)?.code === "order_joined" && refusedOn) void queryClient.invalidateQueries({ queryKey: orderQueryKey(refusedOn) });
       if (tenderFailure(err) === "uncertain") lostKeys.current.set(slot, sent);
       else lostKeys.current.delete(slot);
       throw err;

@@ -8,6 +8,14 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37f2 - The join: the waiter's sheet**, done 2026-11-26
+(ADR-653), the second of 37f's three parts. In the waiter's Join,
+another party's own table with its one order is a raised tile, and a
+tap on it asks the till's question as a sheet over the modal
+(`waiter/MoveTable.tsx`, `move-logic.ts`; the sheet is 37f1's). Walked
+on the lab's tablet by touch at 1024; what the review changed after
+the walk was not walked again.
+
 **Phase 20 Task 37f1 - The join: the till's floor**, done 2026-11-26
 (ADR-652), the first of 37f's three parts. In Join on the floor, a
 table with one order of its own is asked about before anything is

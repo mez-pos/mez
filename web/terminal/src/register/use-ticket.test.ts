@@ -18,6 +18,13 @@ describe("orderGone", () => {
   it.each(cases)("$name: gone $gone", ({ missing, status, paidHere, gone }) => {
     expect(orderGone({ missing, status }, "ord_1", paidHere)).toBe(gone);
   });
+
+  // An order that went onto another table's bill was never paid here: a payment
+  // tried on it and refused marks it as this till's, and must not hold it in front.
+  it("is gone once it has joined another bill, whatever this till tried to take on it", () => {
+    expect(orderGone({ missing: false, status: "closed", joined: true }, "ord_1", "ord_1")).toBe(true);
+    expect(orderGone({ missing: false, status: "closed", joined: false }, "ord_1", "ord_1")).toBe(false);
+  });
 });
 
 const order = (id: string, lastSeq: number, status: OrderResponse["status"]) => ({ id, last_seq: lastSeq, status }) as OrderResponse;

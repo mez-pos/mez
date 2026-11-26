@@ -8,6 +8,7 @@ import {
   filterOrders,
   itemsText,
   joinedText,
+  movedItems,
   ordersTabs,
   panelWords,
   orderName,
@@ -356,5 +357,20 @@ describe("panelWords", () => {
   it("says a joined order's dishes and its payment are on the bill it went to", () => {
     expect(panelWords({ joined_into: { id: "ord_STAYS", number: 142 } })).toEqual({ items: "Its dishes are on #0142 now.", payment: "On #0142" });
     expect(panelWords({ joined_into: { id: "ord_STAYS" } })).toEqual({ items: "Its dishes are on another bill now.", payment: "On another bill" });
+  });
+});
+
+describe("movedItems", () => {
+  it("names and counts what went onto the other bill, with no price", () => {
+    const went = {
+      moved: [
+        { qty: 2, name: "Idli Sambar" },
+        { qty: 1, name: "Masala Chai" },
+      ],
+    } as Pick<OrderResponse, "moved">;
+    expect(movedItems(went)).toEqual(["2 × Idli Sambar", "Masala Chai"]);
+  });
+  it("is nothing for an order that joined nothing", () => {
+    expect(movedItems({})).toEqual([]);
   });
 });

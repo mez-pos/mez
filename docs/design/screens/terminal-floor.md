@@ -241,6 +241,23 @@ is no longer there, "T7's order is not there to join any more. Look at the
 floor again.", the floor is read again, and the button is shut: the
 question was of an order that is gone.
 
+The party that goes is named by every table it holds: "Join T7 + T8's order
+to T4's bill?", "T7 + T8's order #0002 ends." They all go.
+
+**A screen that holds the order that went** (ADR-654) is brought to the
+bill. The till or a waiter's tablet with that order in front (on the order
+screen, mid-order) turns to the bill it joined and says so once, in a
+warning toast: "Order #0009 is on bill #0008 now. This is that bill." It
+does not start a new order, as it does for one closed elsewhere. A dish
+rung up on the order that went and refused, the order being over by then,
+is rung up on the bill, and the toast says so ("2 dishes not yet sent were
+rung up on it."); one whose answer was lost is left, and counted ("1 dish
+may not have gone: check the bill."). The
+floor's panel and the waiter's table screen are by table, and follow the
+party as they follow any joined table. On Bills, the order that went lists
+what went under "Its dishes are on #0008 now.", named and counted with no
+price, and has no totals.
+
 Refused at the tap, in the banner's line, with no sheet: a table waiting to
 be cleared ("T3 is waiting to be cleared. Clear it, then join it."), one
 joined to another party ("T10 is joined to T9. Tap that one."), and one with

@@ -10,15 +10,27 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A screen holding an order that joined another bill** (Phase 20 Task
+  37f3, ADR-654; `terminal-floor.md`, "A screen that holds the order that
+  went"). Walked twice in a lab on 2026-11-26, the till at 1366 with the
+  order in front while the waiter's tablet joined it: the till turned to
+  the bill ("Table P1 + P2 + P3", #0008) with the toast "Order #0009 is on
+  bill #0008 now. This is that bill."; on Bills the order that went listed
+  "2 × Idli Sambar", "Masala Chai" with no totals; the question read "Join
+  P2 + P3's order to P1's bill?". **Not seen by eye:** dishes rung up and
+  refused carried to the bill, and the toast's words for them: it needs a
+  till cut off from the server while it rings up, which the lab's walk did
+  not make. Their rule and words are tested. **Left:** the pay screen on
+  the order that went is brought to the bill's order screen, not to its
+  pay screen; where the bill it turns to is itself closed by then, the
+  toast has said "This is that bill" and the till then starts a new
+  order; the toast names orders by number, not tables by name.
 - **Joining a table with guests, on the till's floor** (Phase 20 Task 37f1,
   ADR-652; `terminal-floor.md`, "Joining a table with guests"). Walked in a
   lab on 2026-11-26 at 1366 (the banner, the question with a bill printed,
   the join, the panel as "Table T4 + T7", a table put aside and one part
   paid each refused in words, a third table joined on the rebuilt sheet)
-  and the banner at 1024. **Left:** the question names the party's own
-  table, and tables joined to it go too without being named; a till or
-  tablet holding the order that went is not brought to the bill (37f3: it
-  is told `order_joined` in the register's words). **Not seen by eye:**
+  and the banner at 1024. **Not seen by eye:**
   the sheet where the order cannot be read (Try again) and a refusal that
   shuts the button. The question at 1024 was seen in 37f2's walk, as a
   sheet from the foot of the screen.
@@ -48,9 +60,8 @@
   `bills/orders-logic.ts`, `OrdersScreen.tsx`, `OrderPanel.tsx`). Seen in
   37f1's lab on 2026-11-26 at 1366: the "Joined" chip, "Joined to #0001"
   in the row, and the panel's "Its dishes are on #0001 now." and "On
-  #0001" beside Payment. **Left:** the panel lists nothing of what went
-  (`moved` is in the response), and its total row still reads "Paid
-  ₹0.00"; a joined order has no tab of its own and is under All.
+  #0001" beside Payment; since 37f3, what went listed under it and no
+  totals. **Left:** a joined order has no tab of its own and is under All.
 - **Guests counted again** (Phase 20 Task 37b, ADR-644 to ADR-646;
   `terminal-floor.md`, Guests; `waiter-table.md`). **Left:** a bill paid in
   full and kept at its table takes no count (the Z-report read its guests

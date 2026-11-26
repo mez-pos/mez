@@ -21610,3 +21610,32 @@ Cost:
 - A tile that cannot be taken says how it stands and not why (joined to another party, two orders), where the floor's banner says both.
 - What the review changed was not seen in a browser.
 - The waiter holding the order that went is not brought to the bill (37f3).
+
+## ADR-654 - A screen that holds an order which joined a bill turns to the bill, with what it had not yet sent
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37f3, which finishes 37f. Builds ADR-644, 13, on ADR-650's `joined_into` and ADR-383's rule for an order gone from in front. Changes one thing in ADR-644's Cost (3 below).
+
+Decided:
+  1. **The order in front follows its dishes** (`use-ticket.ts`, `follow-logic.ts`). The till and the waiter's order screen share one order in front. One closed elsewhere is dropped for a new counter ticket (ADR-383); one that went onto another table's bill is closed too, and the screen turns to that bill instead and says once, in a warning toast, "Order #0009 is on bill #0008 now. This is that bill." A cashier adding to T7's order when a waiter joins T7 to T4 was otherwise handed an empty counter sale, mid-order, with no word of why.
+  2. **The read tells it, not the refusal.** The order as read carries `joined_into`, and every way of hearing that an order moved ends in a read: the stream's event, a command refused as `order_joined` (which now reads the order again), a dish refused (the same). So `ApiError` keeps no `joined_into` and `web/shared` is untouched, which `mez-cloud`'s bundle shares; 37d2b's plan to carry it on the error is not taken. The body still has it for a client that wants it.
+  3. **Dishes rung up and not taken go with the party.** A dish rung up on the order that went and refused, the order being over by then, is rung up on the bill by the screen, and the toast says how many. ADR-644's Cost had the waiter ring it up again by hand, from a failed line on an order no screen shows any more: it would have been lost without a word. One whose answer was lost may have landed before the join and gone to the bill with the rest; it is left, and counted in the toast ("1 dish may not have gone: check the bill."), since ringing it again could be a second dish.
+  4. **A joined order is gone from in front whatever this till tried on it**: a payment tried and refused marks an order as paid here, which holds a closed order in front for its paid panel (ADR-383). An order that joined a bill was never paid, and is not held.
+  5. **By table, nothing to do.** The floor's panel and the waiter's table screen pick the party's own table for a joined one, and followed the party already.
+  6. **The orders panel lists what went**, named and counted and with no price (it is owed on the other bill), and has no totals: "Paid ₹0.00" was a bill's word on an order that has none.
+  7. **The question names the party that goes by every table it holds**, from its order: "Join P2 + P3's order to P1's bill?" They all go.
+
+Seen: `follow-logic.test.ts` (where an order goes and in what words, what of its waiting dishes is rung up again and what is left, what is said of each), `use-ticket.test.ts` (a joined order is gone whatever was tried on it), `join-logic.test.ts` (the party named by its tables, and from its order where it moved), `orders-logic.test.ts` (what went). Walked twice in a lab on 2026-11-26, a till at 1366 holding an order on the order screen while a waiter's tablet, by touch, joined that order to another bill: the till's head went from #0009 to #0008, "Table P1 + P2 + P3", with both parties' dishes and the toast; on Bills the order that went listed its dishes with no totals; the question read "Join P2 + P3's order to P1's bill?"; and again after the review's changes, #0010 onto #0008. No error on either page. `make check`, `make build-web`; the web's tests, 4,385.
+
+A second reader found the dishes lost (3), a refused payment holding the dead order in front (4), dishes refused with the stream down never causing a read (2), and a read of the wrong order after a resume; all taken. Checked by it and sound: the effect cannot toast or switch twice, a chain of joins is followed a step at a time, and the switch is the floor's own.
+
+Rejected:
+- **`joined_into` on `ApiError`**: 2.
+- **Dropping the order for a new one, with a toast saying where it went**: the cashier is mid-order for those guests.
+- **Ringing up again a dish whose answer was lost**: 3.
+- **The toast naming tables**: the hook that holds the order knows no table's name; the bill's head, which it has just drawn, does.
+
+Cost:
+- The dishes carried over were not seen in a browser: it needs a till cut off from the server as it rings up.
+- A pay screen open on the order that went lands on the bill's order screen, not its pay screen.
+- Where the bill turned to is closed by then, the toast has said "This is that bill" before the till starts a new order.
+- A refused dish now causes a read of its order, on every screen, joined or not.

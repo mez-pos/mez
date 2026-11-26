@@ -6,6 +6,7 @@
 import { useRef, useState } from "react";
 import { Button, Sheet } from "../../../shared/ui";
 import { newKey } from "../register/ticket-key";
+import { useTerminal } from "../shell/terminal-context";
 import { joinQuestion, joinRefusal, joinUnread, type JoinAsk } from "./join-logic";
 import { useTableOrder } from "./use-table-order";
 
@@ -32,7 +33,8 @@ export function JoinOrderSheet({ ask, onJoin, onStale, onJoined, onClose }: Join
   // One key for the question's whole life: an answer lost on the way, asked for again, is the same join and not a second one refused.
   const key = useRef(newKey());
   const sending = useRef(false);
-  const question = joinQuestion(ask, bill.order, goes.order);
+  const { names } = useTerminal();
+  const question = joinQuestion(ask, bill.order, goes.order, names);
   const unread = goes.order === undefined && goes.error != null;
 
   const join = async () => {

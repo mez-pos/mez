@@ -15,7 +15,7 @@ export interface JoinAsk {
   readonly goes: LiveTableResponse;
 }
 
-type Read = Pick<OrderResponse, "number" | "lines" | "covers" | "totals" | "bills_printed">;
+type Read = Pick<OrderResponse, "number" | "lines" | "covers" | "totals" | "bills_printed" | "joined" | "table_id">;
 
 export interface JoinQuestion {
   /** "Join T7's order to T4's bill?" */
@@ -38,8 +38,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * goes is read first: what it holds is what the cashier is agreeing to move,
  * and the join cannot be undone.
  */
-export function joinQuestion(ask: JoinAsk, bill: Read | undefined, goes: Read | undefined): JoinQuestion {
-  const { name: at } = ask.goes;
+export function joinQuestion(ask: JoinAsk, bill: Read | undefined, goes: Read | undefined, names: ReadonlyMap<number, string> = new Map()): JoinQuestion {
+  // The party that goes may hold more than its own table: every one of them goes, and is named.
+  // Named from the order where it is read: the floor's row may be a moment behind a move.
+  const own = (goes?.table_id ? names.get(goes.table_id) : undefined) ?? ask.goes.name;
+  const at = [own, ...(goes?.joined ?? []).map((id) => names.get(id) ?? `table ${id}`)].join(" + ");
   const onto = orderNumberText(bill?.number ?? 0) || `${ask.bill.name}'s bill`;
   const number = orderNumberText(goes?.number ?? 0);
   return {

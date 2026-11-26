@@ -31,7 +31,19 @@ import { methodNames } from "../tender/tender-logic";
 import { anythingLeft, giveBackFrom, refundReasonText } from "./bills-logic";
 import { BillMore } from "./BillMore";
 import { GiveBackSheet, InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
-import { billActions, collectWords, panelWords, paymentText, standing, statusOf, ticketName, timeText, voidableTenders, whereText } from "./orders-logic";
+import {
+  billActions,
+  collectWords,
+  movedItems,
+  panelWords,
+  paymentText,
+  standing,
+  statusOf,
+  ticketName,
+  timeText,
+  voidableTenders,
+  whereText,
+} from "./orders-logic";
 import { RefundSheet } from "./RefundSheet";
 import { ReprintTicketSheet } from "./ReprintTicketSheet";
 import { reprintable } from "./ticket-logic";
@@ -187,8 +199,19 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           ))}
         </ul>
         {order.lines.length === 0 && <p className="text-base text-fg-muted">{panelWords(order).items}</p>}
+        {/* What went onto the other bill, named and not priced: it is owed there (ADR-654). */}
+        {movedItems(order).length > 0 && (
+          <ul aria-label="Dishes that went onto the other bill" className="mt-2">
+            {movedItems(order).map((item, i) => (
+              <li key={i} className="border-b border-line-soft py-2 text-base text-fg-2">
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
 
-        <div className="mt-4 grid gap-1.5 text-base">
+        {/* A joined order has no bill: no subtotal, tax or "Paid" of nothing. */}
+        <div className={cx("mt-4 grid gap-1.5 text-base", order.joined_into && "hidden")}>
           <Row label="Subtotal" amount={totals.subtotal} />
           {taxRows(order, order.currency).map((row) => (
             <Row key={row.label} label={row.label} amount={row.amount} />

@@ -53,6 +53,23 @@ describe("joinQuestion", () => {
     expect(JSON.stringify(q)).not.toMatch(/ord_/);
   });
 
+  it("names every table of the party that goes, which all go with it", () => {
+    const names = new Map([
+      [7, "T7"],
+      [8, "T8"],
+    ]);
+    const q = joinQuestion(ask, bill, order({ number: 143, covers: 2, joined: [8, 12], bills_printed: 1 }), names);
+    expect(q.title).toBe("Join T7 + T8 + table 12's order to T4's bill?");
+    expect(q.ends).toBe("T7 + T8 + table 12's order #0143 ends.");
+    expect(q.goes).toBe("Nothing is ordered at T7 + T8 + table 12 yet. Its 2 guests and its table go onto #0142.");
+    expect(q.printed).toBe("A bill was printed for T7 + T8 + table 12. Take it back.");
+    // A party that moved since the floor's row was read is named from its order.
+    const moved = order({ number: 143, covers: 2, table_id: 8 });
+    expect(joinQuestion(ask, bill, moved, names).title).toBe("Join T8's order to T4's bill?");
+    // Until the order is read, only the table tapped is known.
+    expect(joinQuestion(ask, bill, undefined, names).title).toBe("Join T7's order to T4's bill?");
+  });
+
   it("asks nothing it has not read: no sentence, and no way to agree, until the order that goes is read", () => {
     const q = joinQuestion(ask, undefined, undefined);
     expect(q.goes).toBeNull();
