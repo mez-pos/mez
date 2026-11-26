@@ -2082,6 +2082,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     nothing shows.
 - [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
   return asks for them, from the tax register's rows.
+  Split in two (2026-11-27): each summary is its own grouping of the
+  month's documents, its own file and its own words; the B2C summary
+  needs the states' names, which nothing in mez has yet.
+  - [ ] **40a - The month's HSN summary.** GSTR-1's Table 12 from the
+    month's invoices and credit notes, net: by HSN or SAC and rate, B2B
+    apart from B2C, its quantity in units (none for a service), value,
+    taxable value and each tax; a download beside the month's register.
+    Named for an accountant to enter, not as the GST tool's import file
+    until one is tried.
+  - [ ] **40b - The month's B2C summary.** GSTR-1's Table 7: the month's
+    sales to buyers with no GSTIN, net of their credit notes, by place
+    of supply ("29-Karnataka") and rate, with the states' names; a
+    download beside the HSN summary.
 
 ### From the second round (numbered after the first forty-one)
 

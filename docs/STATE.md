@@ -74,7 +74,8 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 40 - GST summaries** (the phase file). Then 50 (the owner's 2026-11-26 plan). **For `mez-cloud`, from Task 39:** fill
+**Phase 20 Task 40a - The month's HSN summary** (the phase file), the
+first of 40's two. Then 50 (the owner's 2026-11-26 plan). **For `mez-cloud`, from Task 39:** fill
 `NewestVersion` and `NewestURL` on the entitlements it keeps (ADR-659,
 6). Labs at `D:\tmp\lab-45c` (Z-report 3 corrects 2; Z-report 4 ran
 past 04:00; its clock at 20 Nov; no shift open; Banana below zero, Milk
