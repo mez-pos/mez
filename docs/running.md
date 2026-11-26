@@ -190,7 +190,8 @@ reading `serving placeholder frontends`. `make dist` always includes them.
 ## A day at the till
 
 What a service looks like once the venue is set up. Every step below was
-walked against the demo venue on 2026-10-07.
+walked against the demo venue on 2026-10-07, and step 3 in a lab on
+2026-11-26.
 
 1. **Open the shift.** The till asks for it before the first order: count
    the float by denomination and press **Open the shift with** the figure counted.
@@ -202,18 +203,30 @@ walked against the demo venue on 2026-10-07.
    till. **Send to Kitchen** puts the lines on the kitchen display (a
    station with a printer gets a ticket too); **Save Order** holds the
    ticket to come back to.
-3. **Take payment.** **Pay** opens the tender screen: cash with quick
+3. **When a party changes.** On **Tables**, pick the party's table. **Change
+   guests** (under the three dots; **Guests** on a waiter's tablet) counts
+   them again when someone arrives or leaves, until the bill is invoiced.
+   **Move** takes the party to a free table. **Join** puts tables together:
+   tap a free table to give the party more room, or tap a table that has
+   guests of its own to put their order on this party's bill. That one
+   asks first ("Join T7's order to T4's bill?") and says what will go,
+   because it cannot be undone: the other table's order ends, its dishes,
+   guests and kitchen tickets are on the one bill, and the kitchen's
+   printer prints a MOVED slip. To pay apart afterwards, split the bill
+   when it is paid. A table with a payment, a discount or a named buyer
+   on its order is not joined until that is undone; the till says which.
+4. **Take payment.** **Pay** opens the tender screen: cash with quick
    amounts and the change to return, card, or UPI (**Collect by UPI**, then
    **Mark as paid** once the guest's app says so), a tip apart from the
    bill, and **Split Bill** by item or by amount. The invoice is numbered
    as the payment lands and the receipt goes to the print queue.
-4. **Guests' own orders.** With a table code scanned, a phone's first order
+5. **Guests' own orders.** With a table code scanned, a phone's first order
    shows at the till as a **table request** in the top bar: **Accept and
    send** puts it on the kitchen display and the phone sees it move from
    "with the kitchen" to "ready".
-5. **Watch the print queue.** **Not printed N** in the top bar is what is
+6. **Watch the print queue.** **Not printed N** in the top bar is what is
    waiting for a printer; open it to retry or to see why.
-6. **Close the day.** Someone with `shift.manage` (the owner or a manager;
+7. **Close the day.** Someone with `shift.manage` (the owner or a manager;
    not a cashier) opens their name, top right, then **Close the shift**:
    count the drawer, see it against what was expected, and **Close the
    day**. The Z-report is issued and printed, and is on the back office's

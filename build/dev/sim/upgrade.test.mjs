@@ -165,6 +165,33 @@ test("a series starts again each financial year", { skip }, async () => {
   assert.deepEqual(r.problems, []);
 });
 
+// Two more orders: 3, which joined 4's bill with one dish of its two (the other voided before), and 4, which took it in.
+const joined = `
+  ALTER TABLE orders ADD COLUMN public_id TEXT; ALTER TABLE orders ADD COLUMN status TEXT;
+  UPDATE orders SET public_id = 'ord_' || id, status = 'closed';
+  INSERT INTO orders (id, last_seq, public_id, status) VALUES (3, 4, 'ord_GOES', 'closed'), (4, 3, 'ord_STAYS', 'open');
+  INSERT INTO order_events (order_id, seq, type, payload) VALUES
+    (3, 1, 'line.added', '{}'), (3, 2, 'line.added', '{}'), (3, 3, 'line.voided', '{"line_id":2}'), (3, 4, 'order.joined_into', '{"order":"ord_STAYS"}'),
+    (4, 1, 'line.added', '{}'), (4, 2, 'order.took_in', '{"order":"ord_GOES"}'), (4, 3, 'line.carried', '{"from_order":"ord_GOES","from_line":1}');`;
+
+test("a joined order is held to no invoice, a bill that took it in once, and its dishes on that bill once", { skip }, async () => {
+  assert.deepEqual((await found(joined)).problems, []);
+  const wrong = [
+    ["UPDATE orders SET status = 'open' WHERE id = 3", /it is open, not closed/],
+    ["UPDATE order_events SET type = 'invoice.issued', payload = '{\"invoice_no\":\"INV/26-27/000001\"}' WHERE order_id = 3 AND seq = 2", /an invoice of its own/],
+    ["UPDATE order_events SET payload = '{\"order\":\"ord_NOBODY\"}' WHERE order_id = 3 AND seq = 4", /no such bill/],
+    ["UPDATE order_events SET payload = '{\"order\":\"ord_OTHER\"}' WHERE order_id = 4 AND seq = 2", /took it in 0 times/],
+    ["UPDATE order_events SET payload = '{\"from_order\":\"ord_GOES\",\"from_line\":2}' WHERE order_id = 4 AND seq = 3", /lines 1 are on neither bill/],
+    ["INSERT INTO order_events (order_id, seq, type, payload) VALUES (4, 4, 'line.carried', '{\"from_order\":\"ord_GOES\",\"from_line\":1}'); UPDATE orders SET last_seq = 4 WHERE id = 4", /carries lines 1 twice/],
+    ["DELETE FROM order_events WHERE order_id = 3 AND seq = 3; UPDATE order_events SET seq = 3 WHERE order_id = 3 AND seq = 4; UPDATE orders SET last_seq = 3 WHERE id = 3", /lines 2 are on neither bill/],
+  ];
+  for (const [sql, says] of wrong) {
+    const r = await found(joined + sql);
+    const join = r.problems.filter((p) => p.id === "DB-JOIN");
+    assert.ok(join.length > 0 && join.some((p) => says.test(p.text)), `${sql}: ${JSON.stringify(r.problems)}`);
+  }
+});
+
 test("an event lost or written twice in an order is found, and the last events lost", { skip }, async () => {
   for (const sql of ["DELETE FROM order_events WHERE order_id = 2 AND seq = 2", "UPDATE order_events SET seq = 1 WHERE order_id = 1 AND seq = 2"]) {
     assert.ok(ids(await found(sql)).includes("DB-EVENT-SEQ"), sql);

@@ -153,6 +153,32 @@ export function checkFile(file) {
     if (onlyRows.length) bad("DB-ROWS", "P0", `numbers with a row and no event that issued them: ${some(onlyRows)}`);
     if (twice.length) bad("DB-ROWS", "P0", `numbers issued by more than one event: ${some(twice)}`);
 
+    // Two parties, one bill (ADR-644): an order that joined another's bill
+    // is closed and has no invoice of its own; the bill took it in, once;
+    // and every dish it held as it went is on that bill once, and no other
+    // is. A dish on neither bill was lost by the join, one on both is sold
+    // twice. Held to the events alone: they are what a bill is made from.
+    for (const e of all("SELECT order_id AS goes, seq, payload FROM order_events WHERE type = 'order.joined_into'")) {
+      const j = { ...e, ...all("SELECT public_id AS name, status FROM orders WHERE id = ?", e.goes)[0] };
+      const into = JSON.parse(j.payload).order;
+      const say = (text) => bad("DB-JOIN", "P0", `order ${j.name}, which joined ${into}: ${text}`);
+      if (j.status !== "closed") say(`it is ${j.status}, not closed`);
+      const own = all("SELECT seq, type, payload FROM order_events WHERE order_id = ? ORDER BY seq", j.goes);
+      if (own.some((e) => e.type === "invoice.issued")) say("it has an invoice of its own");
+      const held = new Set(own.filter((e) => e.seq < j.seq && (e.type === "line.added" || e.type === "line.carried")).map((e) => Number(e.seq)));
+      for (const e of own) if (e.seq < j.seq && e.type === "line.voided") held.delete(Number(JSON.parse(e.payload).line_id));
+      const bill = all("SELECT id FROM orders WHERE public_id = ?", into)[0];
+      if (!bill) { say("there is no such bill"); continue; }
+      const theirs = all("SELECT type, payload FROM order_events WHERE order_id = ? AND type IN ('order.took_in', 'line.carried')", bill.id).map((e) => ({ type: e.type, p: JSON.parse(e.payload) }));
+      const tookIn = theirs.filter((e) => e.type === "order.took_in" && e.p.order === j.name).length;
+      if (tookIn !== 1) say(`the bill took it in ${tookIn} times`);
+      const came = theirs.filter((e) => e.type === "line.carried" && e.p.from_order === j.name).map((e) => Number(e.p.from_line));
+      const lost = [...held].filter((l) => !came.includes(l)), never = came.filter((l) => !held.has(l)), twice = came.filter((l, i) => came.indexOf(l) !== i);
+      if (lost.length) say(`its lines ${some(lost)} are on neither bill`);
+      if (never.length) say(`the bill carries lines ${some(never)} it did not hold as it went`);
+      if (twice.length) say(`the bill carries lines ${some(twice)} twice`);
+    }
+
     // The buyers the till remembers since 00082 (ADR-642) are what the
     // invoices already say and nothing more: each row is the buyer, name
     // and address, of the last invoice its venue issued to that number. A

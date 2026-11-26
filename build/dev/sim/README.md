@@ -120,8 +120,10 @@ and foreign key checks; each order's events numbered 1 to n and its
 `last_seq` the last; each invoice and credit note series, in each financial
 year, 1 to n with nothing skipped or twice, each number's digits its place,
 and its counter at the last; the Z-reports 1 to n with their counter at the
-last; and every number issued by one event with its row, and every row
-with its event. The upgrade runs them on the old binary's data and after
+last; every number issued by one event with its row, and every row
+with its event; and each order that joined another's bill (ADR-644)
+closed with no invoice of its own, taken in by that bill once, and every
+dish it held as it went on that bill once and no other (`DB-JOIN`). The upgrade runs them on the old binary's data and after
 the close, and holds their counts to its own (every order it opened,
 invoice and credit note it saw issued, shift it closed), and no event or
 print job there before lost. `make sim` runs them on its venue after the

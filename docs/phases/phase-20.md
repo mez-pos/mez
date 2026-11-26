@@ -1704,7 +1704,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         table's screen have it. Walked in a lab at 1366 and 1024 and
         on the tablet by touch. **Not typed on a tablet's own
         keyboard.**
-- [ ] **Task 37 - Joining two occupied tables; changing covers.**
+- [x] **Task 37 - Joining two occupied tables; changing covers.**
   Split in seven (2026-11-25, ADR-644): the ADR; the guests; then the
   join in the domain, the server, the kitchen, the screens, and the
   simulation with the words. Each part reads ADR-644 first: it is the
@@ -1987,7 +1987,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         till holding the order while the tablet joined it. **37f is
         done.** Not seen: dishes carried over, which need a till cut
         off from the server (`KNOWN.md`).
-  - [ ] **37g - The simulation and the words.** A table counted again
+  - [x] **37g - The simulation and the words.** A table counted again
     before its bill in `make sim`'s Monday, the Z-report's guests
     agreeing (left by 37b2). A join in `make sim`
     (two tables with food in the kitchen, joined, a void after, paid
@@ -1995,6 +1995,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     files checked), with a refused one; `dbcheck.mjs` holding a joined
     order to no invoice and its lines to the bill; the audit's line
     marked done; `deploy.md` or the venue's guide where Join is told.
+        Done 2026-11-26 (ADR-655): Monday's S25 in `make sim`: a
+        table counted again from two guests to four (a stale count
+        refused); a second table with food in the kitchen, a chai
+        given away and a note, joined to it (refused while put aside,
+        and onto itself), sent again under its key, the order that
+        went read back and refused a dish and a note; the kitchen's
+        boards and its MOVED and CHANGED slips; a dish that came
+        voided after; paid once, one invoice; the day's list. The
+        ledger's own checks then hold the Z-report's bills, guests,
+        voids and comps and the day's files to it. `dbcheck.mjs`
+        holds every joined order to no invoice, a bill that took it
+        in once, and its dishes on that bill once (`DB-JOIN`, with a
+        test). The audit's line marked done; `running.md` tells Join
+        and Change guests in "A day at the till". **Task 37 is done.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
   paired and from nowhere when it is not; `deploy.md` says where to look.

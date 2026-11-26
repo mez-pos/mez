@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37f3 - The join: a screen that holds the order that
+went**, done 2026-11-26 (ADR-654), which finished 37f. The order in
+front on the till or a waiter's tablet, once it has joined a bill, is
+not dropped for a new one: the screen turns to the bill and says
+"Order #0009 is on bill #0008 now. This is that bill."
+(`register/follow-logic.ts`, `use-ticket.ts`); dishes rung up on it
+and refused are rung up on the bill. The orders panel lists what went.
+The question names every table of the party that goes. Walked twice
+on two devices.
+
 **Phase 20 Task 37f2 - The join: the waiter's sheet**, done 2026-11-26
 (ADR-653), the second of 37f's three parts. In the waiter's Join,
 another party's own table with its one order is a raised tile, and a

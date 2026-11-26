@@ -923,6 +923,108 @@ export async function monday() {
     note(`S24: invoice ${buyerInvoice}, credit note ${buyerCredit}, to ${acme.name} ${number}`);
   });
 
+  // After S24, for the reason S23 gives: no order or invoice number before it moves.
+  await scenario("S25 a table counted again; two tables become one bill, a void after, paid once", async () => {
+    await advance(20);
+    // T6: seated as two, and two more arrive before the bill (ADR-644, 1).
+    let a = await floor.open({ table: "T6", covers: 2 });
+    ({ order: a } = await floor.add(a, "Idli Sambar", 2));
+    a = await floor.send(a);
+    let r = await kabir.post(`/api/v1/orders/${a.id}/covers`, { from: 3, to: 4 });
+    expectStatus(r, 409, "covers_mismatch", "COVERS-STALE", "P2", "guests counted again from a count the order does not have");
+    r = await kabir.post(`/api/v1/orders/${a.id}/covers`, { from: 2, to: 4 });
+    expectStatus(r, 200, null, "COVERS", "P1", "guests counted again");
+    if (r.status === 200) a = r.json.order;
+    eq(a.covers, 4, "COVERS", "P1", "the order's guests after the count");
+    const tile = (name) => kabir.get("/api/v1/floor/live").then((f) => f.json.tables.find((t) => t.name === name));
+    eq((await tile("T6"))?.covers, 4, "COVERS", "P2", "the floor reads the new count");
+
+    // T7: friends of theirs, with food in the kitchen, a chai given away and a note.
+    let b = await floor.open({ table: "T7", covers: 3 });
+    let idli, chai;
+    ({ order: b, line: idli } = await floor.add(b, "Idli Sambar", 2));
+    ({ order: b, line: chai } = await floor.add(b, "Masala Chai", 3));
+    b = await floor.send(b);
+    b = await floor.comp(b, chai, "arjun", "long_wait");
+    r = await kabir.post(`/api/v1/orders/${b.id}/notes`, { scope: "order", text: "nut allergy" });
+    expectStatus(r, 200, null, "NOTE", "P1", "a note on T7's order");
+    if (r.status === 200) b = r.json.order;
+    audit(a, "S25 T6 before the join"); audit(b, "S25 T7 before the join");
+    const apart = M(a.totals.total) + M(b.totals.total), wasNumber = b.number;
+
+    // Refused, in a code that says whose order it is: T7's put aside; a bill onto itself.
+    const join = (bill, goes, key) => kabir.post(`/api/v1/orders/${bill}/join`, { order: goes }, key ? { key } : undefined);
+    await kabir.post(`/api/v1/orders/${b.id}/hold`);
+    r = await join(a.id, b.id); expectStatus(r, 409, "join_order_held", "JOIN-REFUSED", "P1", "joining an order that is put aside");
+    await kabir.post(`/api/v1/orders/${b.id}/resume`);
+    r = await join(a.id, a.id); expectStatus(r, 400, "invalid_request", "JOIN-REFUSED", "P2", "joining a bill to itself");
+    eq((await floor.get(b)).status, "open", "JOIN-REFUSED", "P0", "a refused join leaves the order that was to go as it was");
+
+    // The join: T7's order onto T6's bill (ADR-644, 13).
+    r = await join(a.id, b.id, "s25-join"); expectStatus(r, 200, null, "JOIN-ORDER", "P0", "joining T7's order to T6's bill");
+    if (r.status !== 200) return;
+    a = r.json.order;
+    audit(a, "S25 joined");
+    eq(a.covers, 7, "JOIN-ORDER", "P1", "the one bill has both parties' guests");
+    eq(JSON.stringify(a.joined ?? []), JSON.stringify([state.tables.T7]), "JOIN-ORDER", "P1", "the bill sits at T7 too");
+    eq(a.took_in?.[0]?.id, b.id, "JOIN-ORDER", "P1", "the bill names the order it took in");
+    eq(a.lines.filter((l) => l.status !== "voided").length, 3, "JOIN-ORDER", "P0", "the bill has its own dish and the two that came");
+    eq(M(a.totals.comped), 18000, "JOIN-ORDER", "P1", "the chai given away at T7 is given away on the bill, once");
+    // One bill is taxed and rounded once: within two paise of the two apart (ADR-647, 11).
+    assert(Math.abs(M(a.totals.total) - apart) <= 2, "JOIN-ORDER", "P0", `the one bill owes ${M(a.totals.total)}, the two apart owed ${apart}`);
+    note(`S25 joined: one bill ${M(a.totals.total)}, the two apart ${apart}`);
+    const again = await join(a.id, b.id, "s25-join");
+    assert(again.status === 200 && again.json.replayed === true && again.json.order.last_seq === a.last_seq, "JOIN-ORDER", "P0", `the same join sent again is ${again.status}, replayed ${again.json?.replayed}`);
+
+    // The order that went: over, no bill, saying where; anything sent to it says where too.
+    const went = await floor.get(b);
+    assert(went.status === "closed" && went.joined_into?.id === a.id && went.lines.length === 0 && went.moved?.length === 2 && M(went.totals.total) === 0 && went.invoices.length === 0,
+      "JOIN-GONE", "P0", `the order that went is ${went.status}, joined into ${went.joined_into?.id}, ${went.lines.length} lines, ${went.moved?.length} moved, owing ${M(went.totals.total)}`);
+    r = await kabir.post(`/api/v1/orders/${b.id}/lines`, { item_id: item("Espresso").id, qty: 1, course: 1, modifiers: [] });
+    expectStatus(r, 409, "order_joined", "JOIN-GONE", "P0", "a dish rung up on the order that went");
+    eq(r.json?.error?.joined_into?.id, a.id, "JOIN-GONE", "P1", "the refusal names the bill it went to");
+    r = await kabir.post(`/api/v1/orders/${b.id}/notes`, { scope: "order", text: "one more allergy" });
+    expectStatus(r, 409, "order_joined", "JOIN-GONE", "P0", "a note on the order that went");
+    eq((await tile("T7"))?.joined_to, state.tables.T6, "JOIN-ORDER", "P1", "the floor shows T7 with T6");
+
+    // The kitchen: T7's tickets are the bill's, each once; its printer is told where the dishes go.
+    for (const [k, name] of [[kds, "kitchen"], [bar, "bar"]]) {
+      const tickets = (await k.board()).tickets;
+      assert(!tickets.some((t) => t.order_id === b.id), "JOIN-KDS", "P0", `the ${name}'s board still shows a ticket of the order that went`);
+      assert(tickets.filter((t) => t.order_id === a.id).every((t) => t.table === "T6 + T7" && t.covers === 7), "JOIN-KDS", "P1", `the ${name}'s tickets for the bill name its tables and guests`);
+    }
+    eq((await kds.board()).tickets.filter((t) => t.order_id === a.id).length, 2, "JOIN-KDS", "P0", "the kitchen has the bill's own ticket and the one that came, and no third");
+    const slips = async (is) => {
+      const dir = path.join(ROOT, "prints", "kitchen");
+      for (let i = 0; i < 25; i++) {
+        const found = (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".txt")) : []).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).filter(is);
+        if (found.length) return found;
+        await sleep(200);
+      }
+      return [];
+    };
+    const moved = await slips((t) => t.includes("MOVED") && t.includes("FROM T7 TO T6 + T7"));
+    eq(moved.length, 1, "JOIN-PAPER", "P1", "the kitchen's printer says MOVED, from T7 to T6 + T7, once");
+    assert(moved.every((t) => !/IDLI|MAKE/i.test(t)), "JOIN-PAPER", "P1", "the MOVED slip asks for nothing to be made");
+    eq((await slips((t) => t.includes("CHANGED") && /nut allergy/i.test(t) && t.includes("T6 + T7"))).length, 1, "JOIN-PAPER", "P2", "T7's note is told to the kitchen for the bill's own ticket, once");
+
+    // A dish that came is taken off after: a void on the bill, the manager's, as any.
+    const cameIdli = a.lines.find((l) => l.carried_from?.line === idli);
+    assert(cameIdli && cameIdli.carried_from.order === b.id, "JOIN-ORDER", "P1", "a carried dish says where it came from");
+    if (cameIdli) { a = await floor.voidLine(a, cameIdli.id, "arjun", "guest_changed_mind"); audit(a, "S25 voided after the join"); }
+    await kds.makeAll(); await bar.makeAll({ start: false });
+    a = await floor.pay(a, "upi", M(a.totals.total), { reference: "UPI 7781" });
+    audit(a, "S25 paid");
+    eq(a.invoices.length, 1, "JOIN-ORDER", "P0", "two tables, one invoice");
+    a = await floor.close(a);
+    // The day's list: the order that went is joined, not voided, and says where.
+    const today = (await meera.get("/api/v1/orders/today")).json.orders;
+    const row = today.find((o) => o.id === b.id);
+    assert(row?.status === "joined" && row.joined_into?.id === a.id && row.number === wasNumber, "JOIN-DAY", "P1", `the day's list has the order that went as ${row?.status}, joined into ${row?.joined_into?.id}`);
+    for (const n of ["T6", "T7"]) await kabir.post(`/api/v1/floor/tables/${state.tables[n]}/clear`);
+    state.s25 = { bill: a.id, went: b.id };
+  });
+
   await scenario("a session is twelve hours long", async () => {
     await setClock("2026-11-16 21:35");
     const r = await kabir.get("/api/v1/orders");

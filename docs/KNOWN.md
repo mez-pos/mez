@@ -74,8 +74,8 @@
   its way. **Not seen:** the sheet on a tablet in a hand (tapped by touch
   events in a lab at 1024x768); a joined party's title; a table with two
   orders (the sheet counts the order picked, the tile sums both); the
-  sheet at 1920. **No step in `make sim`** counts a table again: Task
-  37g's.
+  sheet at 1920. `make sim` counts a table again on Monday since 37g
+  (S25), and its Z-report's guests agree.
 
 - **Two tests that fail now and then** (seen 2026-11-25, Task 35b2a, one
   full `make check`; each passes alone, and neither was that task's).

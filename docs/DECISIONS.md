@@ -21639,3 +21639,25 @@ Cost:
 - A pay screen open on the order that went lands on the bill's order screen, not its pay screen.
 - Where the bill turned to is closed by then, the toast has said "This is that bill" before the till starts a new order.
 - A refused dish now causes a read of its order, on every screen, joined or not.
+
+## ADR-655 - The join in the simulation: one scenario on Monday, and a rule the database is held to
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37g, the last of Task 37's parts. No product code: `build/dev/sim` and words.
+
+Decided:
+  1. **One scenario, S25, late on Monday** (`day1.mjs`), after S24 for the reason S23 gives: no order or invoice number before it moves. It moved one number after it: Tuesday's first invoice is 000055, which `days.mjs` names.
+  2. **It goes through the ledger's own helpers** (`Till.pay`, `voidLine`, `comp`), so that what the simulation already holds every day to holds the join: the Z-report's bills, guests, voids, comps and tax, the drawer, and the accountant's files, each against the simulation's own count. A comp made at the table that went is counted when it is made; the join adds none. A dish that came and is voided after is a void on the bill. The bill is one invoice with seven guests.
+  3. **What only a join has is asked directly**: a stale count and a join refused in their codes (`covers_mismatch`, `join_order_held`, a bill onto itself); the one bill within two paise of the two apart (ADR-647, 11) and equal to the simulation's own sum of its lines (`audit`); the same join sent again under its key; the order that went read back (closed, `joined_into`, nothing of its own, no invoice) and refusing a dish and a note as `order_joined` with the bill; the boards with none of its tickets and the bill's under "T6 + T7" for seven; on the kitchen's paper one MOVED slip, "FROM T7 TO T6 + T7", asking for nothing to be made, and one CHANGED slip for the note; the day's list calling it joined.
+  4. **`DB-JOIN` in `dbcheck.mjs`**, from the events alone, for every order that joined a bill in any database the check is run on (`make sim`'s, and an upgrade's old data): it is closed, has no invoice of its own, was taken in by that bill once, and every dish it held as it went is on that bill once and no other is. A dish on neither bill was lost by a join; one on both is sold twice. It is P0, as a forked order is.
+  5. **The words**: the audit's line is marked done with the ADRs; `running.md`, "A day at the till", has a step for a party that changes (Change guests, Move, Join a free table, Join a table with guests and that it cannot be undone).
+
+Seen: `make sim`, as known, with S25 clean and `DB-JOIN` run on its venue; `node --test build/dev/sim/*.test.mjs`, with the rule's test (a sound join, and seven ways one can be wrong, each found). The first run of S25 broke on a dish that needs a choice, and left a table seated that stopped Wednesday: a scenario that throws is a SCENARIO finding, which is never listed, so the run said so.
+
+Rejected:
+- **A join on each of the days after**: Monday is where every kind of sale is made once; the days after are for what a week changes.
+- **`DB-JOIN` held to `station_tickets` and `order_tables` too**: they are indexes the server rebuilds from the events, and the Go tests hold them (`orders_pair_test.go`).
+- **A guest's phone in S25**: the session's move is tested in the service; S13 is the simulation's phone, at another table.
+
+Cost:
+- S25 uses dishes with no required choice, so no carried dish in the simulation has modifiers.
+- `DB-JOIN` reads each joined order's events one order at a time: a venue with thousands of joins would feel it; a cafe has a few a week.
