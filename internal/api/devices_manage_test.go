@@ -36,6 +36,37 @@ func (w *till) deviceList(t *testing.T, headers map[string]string) deviceListRes
 	return out
 }
 
+// TestAWaitingCodeCancelledOverHTTP: a code made and not used is cancelled
+// by the id it was made with; the answer is the list without it, it pairs
+// nothing after, and a second cancel is told it is gone (EB-18, ADR-677).
+func TestAWaitingCodeCancelledOverHTTP(t *testing.T) {
+	w := newTill(t)
+	owner := w.asStaff(w.signInAs(t, "stf_PRIYA001", "2468").Token)
+	rec := send(w.handler, http.MethodPost, "/api/v1/devices/codes", `{"name":"Bar tablet","kind":"terminal"}`, owner)
+	var made pairingCodeResponse
+	if rec.Code != http.StatusCreated || json.Unmarshal(rec.Body.Bytes(), &made) != nil || made.ID == 0 {
+		t.Fatalf("a code: %d %s", rec.Code, rec.Body)
+	}
+	if list := w.deviceList(t, owner); len(list.Waiting) != 1 || list.Waiting[0].ID != made.ID {
+		t.Fatalf("waiting = %+v, want the code made, by its id", list.Waiting)
+	}
+	cancel := fmt.Sprintf("/api/v1/devices/codes/%d/cancel", made.ID)
+	rec = send(w.handler, http.MethodPost, cancel, "", owner)
+	var after deviceListResponse
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &after) != nil || len(after.Waiting) != 0 {
+		t.Fatalf("cancel: %d %s, want the list with nothing waiting", rec.Code, rec.Body)
+	}
+	if rec := send(w.handler, http.MethodPost, "/api/v1/devices/pair", `{"code":"`+made.Code+`"}`, nil); rec.Code < 400 {
+		t.Errorf("a cancelled code paired: %d %s", rec.Code, rec.Body)
+	}
+	for _, path := range []string{cancel, "/api/v1/devices/codes/0/cancel", "/api/v1/devices/codes/soon/cancel"} {
+		rec := send(w.handler, http.MethodPost, path, "", owner)
+		if e := errorOf(t, rec); rec.Code != http.StatusNotFound || e.Code != CodePairingCodeGone {
+			t.Errorf("%s: %d %s, want 404 %s", path, rec.Code, rec.Body, CodePairingCodeGone)
+		}
+	}
+}
+
 // TestDevicesOverHTTP: the owner lists the venue's devices, renames one and
 // revokes another, and what each answers with is the list as it now stands.
 func TestDevicesOverHTTP(t *testing.T) {

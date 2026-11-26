@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,6 +20,9 @@ const (
 	CodeCannotRevokeSelf ErrorCode = "cannot_revoke_self"
 	// CodeDeviceUnpaired refuses renaming a device that has been revoked.
 	CodeDeviceUnpaired ErrorCode = "device_unpaired"
+	// CodePairingCodeGone is a pairing code not there to cancel: used, run
+	// out or cancelled already (ADR-677).
+	CodePairingCodeGone ErrorCode = "pairing_code_gone"
 )
 
 // deviceRecordResponse is a paired device as the back office lists it. last_seen_at is
@@ -42,6 +46,8 @@ type deviceRecordResponse struct {
 // waitingCodeResponse is a pairing code made and not yet used: a device on its
 // way. The code itself is never shown again.
 type waitingCodeResponse struct {
+	// ID is the code's, to cancel it by (ADR-677).
+	ID        int64           `json:"id"`
 	Name      string          `json:"name"`
 	Kind      auth.DeviceKind `json:"kind"`
 	ExpiresAt time.Time       `json:"expires_at"`
@@ -74,6 +80,9 @@ func (s *Server) mountDeviceManagement(mux *http.ServeMux) {
 	// A device locked by wrong PINs, cleared (ADR-610). Never from away: a
 	// guesser outside the room is what the lock is against (remote_test.go).
 	handle("POST /api/v1/devices/{id}/unlock", s.unlockDevice)
+	// A pairing code made and not used, ended (EB-18, ADR-677): from the
+	// pairing dialog, or the waiting list once it is closed.
+	handle("POST /api/v1/devices/codes/{id}/cancel", s.cancelPairingCode)
 	if s.addresses != nil {
 		handle("GET /api/v1/devices/addresses", s.serverAddresses)
 	}
@@ -347,6 +356,27 @@ func (s *Server) unlockDevice(w http.ResponseWriter, r *http.Request) {
 	session, _ := SessionFrom(r.Context())
 	if err := s.devices.ClearLockByPublicID(r.Context(), dev.VenueID, r.PathValue("id"), session.Staff.ID); err != nil {
 		s.writeDeviceError(w, r, err)
+		return
+	}
+	s.listDevices(w, r)
+}
+
+// cancelPairingCode ends a code not yet used and answers with the device
+// list, which no longer has it waiting.
+func (s *Server) cancelPairingCode(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, s.log, http.StatusNotFound, CodePairingCodeGone, "That code was used or has run out.")
+		return
+	}
+	dev, _ := DeviceFrom(r.Context())
+	session, _ := SessionFrom(r.Context())
+	if err := s.devices.CancelCode(r.Context(), dev.VenueID, id, session.Staff.ID); err != nil {
+		if errors.Is(err, auth.ErrCodeGone) {
+			writeError(w, s.log, http.StatusNotFound, CodePairingCodeGone, "That code was used or has run out.")
+			return
+		}
+		s.internalError(w, r, "cancelling a pairing code failed", err)
 		return
 	}
 	s.listDevices(w, r)

@@ -66,9 +66,13 @@ export function codeOf(typed: string, name: string): string {
   return out.length > MAX_CODE ? out.slice(0, MAX_CODE).replace(/-+$/, "") : out;
 }
 
-/** "No Preparing · Ready with the last dish": what a station does that a kitchen's does not; empty when it is Start, then Ready. */
+/**
+ * "Skip preparing · Ready with the last dish": what a station does that a
+ * kitchen's does not, in its switches' own words (EB-19, Phase 20 Task 49d);
+ * empty when it is Start, then Ready.
+ */
 export function flowText(f: StationFlow): string {
-  return [f.skipPreparing && "No Preparing", f.readyWhenDone && "Ready with the last dish"].filter(Boolean).join(" · ");
+  return [f.skipPreparing && "Skip preparing", f.readyWhenDone && "Ready with the last dish"].filter(Boolean).join(" · ");
 }
 
 /** When a station's tickets are Waiting and Late on its board, in minutes since sent (ADR-447). */

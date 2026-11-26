@@ -91,6 +91,8 @@ type NewCode struct {
 // PairingCode is a code as shown to the person pairing: grouped for reading,
 // with when it stops working.
 type PairingCode struct {
+	// ID names the code to cancel it by (ADR-677); the code itself is not kept.
+	ID        int64
 	Code      string
 	ExpiresAt time.Time
 }
@@ -166,8 +168,10 @@ func (d *Devices) CreatePairingCode(ctx context.Context, n NewCode) (PairingCode
 		if err != nil {
 			return PairingCode{}, fmt.Errorf("auth: drawing a pairing code: %w", err)
 		}
+		var id int64
 		err = d.db.WriteTx(ctx, func(q *gen.Queries) error {
-			_, err := q.CreatePairingCode(ctx, gen.CreatePairingCodeParams{
+			var err error
+			id, err = q.CreatePairingCode(ctx, gen.CreatePairingCodeParams{
 				VenueID: n.VenueID, CodeHash: hashSecret(code), DeviceName: name, DeviceKind: string(n.DeviceKind),
 				CreatedBy: createdBy, CreatedAt: now, ExpiresAt: expires,
 			})
@@ -180,7 +184,7 @@ func (d *Devices) CreatePairingCode(ctx context.Context, n NewCode) (PairingCode
 			return PairingCode{}, fmt.Errorf("auth: saving a pairing code: %w", err)
 		}
 		d.log.Info("pairing code created", "venue_id", n.VenueID, "actor_id", n.CreatedBy, "device_kind", n.DeviceKind)
-		return PairingCode{Code: code[:4] + "-" + code[4:], ExpiresAt: expires}, nil
+		return PairingCode{ID: id, Code: code[:4] + "-" + code[4:], ExpiresAt: expires}, nil
 	}
 	return PairingCode{}, fmt.Errorf("auth: %d pairing code collisions in a row", maxDraws)
 }

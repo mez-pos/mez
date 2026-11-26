@@ -100,10 +100,20 @@ WHERE venue_id = ? AND id = ? AND revoked_at IS NULL;
 -- name: OpenPairingCodes :many
 -- Codes made and not yet used or expired, without the codes themselves: only
 -- their hashes are kept. The screen says a device is waiting to be paired.
-SELECT device_name, device_kind, created_at, expires_at
+SELECT id, device_name, device_kind, created_at, expires_at
 FROM pairing_codes
 WHERE venue_id = ? AND redeemed_at IS NULL AND expires_at > ?
 ORDER BY id;
+
+-- name: CancelPairingCode :execrows
+-- A code made and not used, ended (Phase 20 Task 49d, ADR-677): it runs out
+-- at the moment it was made, so it leaves the waiting list and Redeem
+-- refuses it, even a redeem whose clock read earlier than this cancel's.
+-- One used or run out already is not touched.
+UPDATE pairing_codes
+SET expires_at = created_at
+WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id)
+  AND redeemed_at IS NULL AND expires_at > sqlc.arg(now);
 
 -- The cloud's device (ADR-323): what the sessions of the cloud's owner
 -- belong to. It has no token, so DeviceByTokenHash never finds it.

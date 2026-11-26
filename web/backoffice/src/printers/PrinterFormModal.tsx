@@ -1,12 +1,15 @@
 // Add or edit a printer (backoffice-printers.md). The server checks every
-// field; a refusal shows under the field it is about.
+// field; a refusal shows under the field it is about. Find printers fills
+// how it connects and its address from what answers on this computer and
+// its network, as the setup wizard does (EB-19, Phase 20 Task 49d).
 
 import { useState } from "react";
 import type { PrinterTransport } from "../../../shared/api-types";
 import { Button, Modal } from "../../../shared/ui";
 import { Choice, Field, inputClass } from "../FormFields";
 import { PAPERS, type PaperKey } from "../paper-logic";
-import { problemOf, type PrinterForm, type PrintsFor, type Problem } from "./printers-logic";
+import { FindPrinters } from "./FindPrinters";
+import { pickedForm, problemOf, type PrinterForm, type PrintsFor, type Problem } from "./printers-logic";
 
 interface PrinterFormModalProps {
   title: string;
@@ -67,6 +70,7 @@ export function PrinterFormModal({ title, initial, prints, onSave, onClose }: Pr
             <input id={id} {...aria} className={inputClass} value={form.name} maxLength={40} data-autofocus onChange={(e) => set({ name: e.target.value })} />
           )}
         </Field>
+        <FindPrinters onPick={(choice) => set(pickedForm(form, choice))} />
         <Choice
           label="How it connects"
           value={form.transport}

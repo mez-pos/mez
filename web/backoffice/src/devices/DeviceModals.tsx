@@ -90,10 +90,12 @@ function AppWords({ offer }: { offer: AppOffer }) {
 interface PairModalProps {
   /** Makes the code for a name and kind. */
   onPair: (name: string, kind: DeviceKind) => Promise<PairingCodeResponse>;
+  /** Ends the code shown, not yet used (EB-18, ADR-677); the modal closes once it is. */
+  onCancelCode: (id: number, name: string) => Promise<void>;
   onClose: () => void;
 }
 
-export function PairModal({ onPair, onClose }: PairModalProps) {
+export function PairModal({ onPair, onCancelCode, onClose }: PairModalProps) {
   const { timezone } = useVenueClock();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<DeviceKind>("terminal");
@@ -130,12 +132,35 @@ export function PairModal({ onPair, onClose }: PairModalProps) {
         title={`Pair ${name.trim()}`}
         size={offer === "offered" ? "lg" : main.length > 0 ? "md" : "sm"}
         footer={
-          <Button variant="primary" onClick={onClose}>
-            Done
-          </Button>
+          <>
+            {/* A code made by mistake, or for a device that will not come, ended now rather than left to run out. */}
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                onCancelCode(code.id, name.trim())
+                  .then(onClose)
+                  .catch((err: unknown) => {
+                    setProblem({ field: null, message: actionProblemOf(err) });
+                    setBusy(false);
+                  });
+              }}
+            >
+              Cancel this code
+            </Button>
+            <Button variant="primary" onClick={onClose}>
+              Done
+            </Button>
+          </>
         }
       >
         <div className="flex flex-col gap-5 py-2">
+          {problem && problem.field === null && (
+            <p role="alert" className="text-base text-danger">
+              {problem.message}
+            </p>
+          )}
           {main.length > 0 ? (
             <div className="flex flex-col gap-3">
               {offer === "offered" ? (

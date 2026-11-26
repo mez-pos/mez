@@ -519,6 +519,9 @@ func (workingDevices) RevokeByPublicID(context.Context, int64, string, int64, in
 func (workingDevices) ClearLockByPublicID(context.Context, int64, string, int64) error {
 	return errors.New("not used")
 }
+func (workingDevices) CancelCode(context.Context, int64, int64, int64) error {
+	return errors.New("not used")
+}
 
 func TestStaffFailuresThatAreNotTheClientsFault(t *testing.T) {
 	h := newTestServer(t, testConfig(), WithDevices(workingDevices{}), WithStaff(brokenStaff{})).Handler()

@@ -25,6 +25,8 @@ export interface DevicesApi {
   revoke: (id: string) => Promise<void>;
   /** Clears the lock wrong PINs set on a device (ADR-610). */
   unlock: (id: string) => Promise<void>;
+  /** Ends a pairing code made and not used (ADR-677). Refused, the list is read again: it was used or ran out. */
+  cancelCode: (id: number) => Promise<void>;
 }
 
 export function useDevices(): DevicesApi {
@@ -55,5 +57,10 @@ export function useDevices(): DevicesApi {
       store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/rename`, { name } satisfies RenameDeviceRequest).then(keep),
     revoke: (id) => store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/revoke`).then(keep),
     unlock: (id) => store.api.post<DeviceListResponse>(`/api/v1/devices/${encodeURIComponent(id)}/unlock`).then(keep),
+    cancelCode: (id) =>
+      store.api.post<DeviceListResponse>(`/api/v1/devices/codes/${id}/cancel`).then(keep, async (err: unknown) => {
+        await queryClient.invalidateQueries({ queryKey: devicesKey });
+        throw err;
+      }),
   };
 }

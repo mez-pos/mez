@@ -11,6 +11,31 @@ import (
 	"time"
 )
 
+const cancelPairingCode = `-- name: CancelPairingCode :execrows
+UPDATE pairing_codes
+SET expires_at = created_at
+WHERE id = ?1 AND venue_id = ?2
+  AND redeemed_at IS NULL AND expires_at > ?3
+`
+
+type CancelPairingCodeParams struct {
+	ID      int64
+	VenueID int64
+	Now     time.Time
+}
+
+// A code made and not used, ended (Phase 20 Task 49d, ADR-677): it runs out
+// at the moment it was made, so it leaves the waiting list and Redeem
+// refuses it, even a redeem whose clock read earlier than this cancel's.
+// One used or run out already is not touched.
+func (q *Queries) CancelPairingCode(ctx context.Context, arg CancelPairingCodeParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, cancelPairingCode, arg.ID, arg.VenueID, arg.Now)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const clearDeviceLock = `-- name: ClearDeviceLock :execrows
 UPDATE devices
 SET lock_cleared_at = ?1
@@ -439,7 +464,7 @@ func (q *Queries) DevicesForVenue(ctx context.Context, venueID int64) ([]Devices
 }
 
 const openPairingCodes = `-- name: OpenPairingCodes :many
-SELECT device_name, device_kind, created_at, expires_at
+SELECT id, device_name, device_kind, created_at, expires_at
 FROM pairing_codes
 WHERE venue_id = ? AND redeemed_at IS NULL AND expires_at > ?
 ORDER BY id
@@ -451,6 +476,7 @@ type OpenPairingCodesParams struct {
 }
 
 type OpenPairingCodesRow struct {
+	ID         int64
 	DeviceName string
 	DeviceKind string
 	CreatedAt  time.Time
@@ -469,6 +495,7 @@ func (q *Queries) OpenPairingCodes(ctx context.Context, arg OpenPairingCodesPara
 	for rows.Next() {
 		var i OpenPairingCodesRow
 		if err := rows.Scan(
+			&i.ID,
 			&i.DeviceName,
 			&i.DeviceKind,
 			&i.CreatedAt,

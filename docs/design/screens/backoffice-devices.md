@@ -140,8 +140,11 @@ Inside the frame (`backoffice-shell.md`).
   - Pairing again adds a new one; the revoked one stays at the foot.
 
 - **Waiting to be paired**, a card, only when there are any: each code made
-  and not yet used: the name it will have, its kind, and when it runs out.
-  The code itself is not shown again. From 1280px it is a column beside the
+  and not yet used: the name it will have, its kind, and when it runs out,
+  with **Cancel** ("Cancel the code for Bar tablet" to a screen reader),
+  which ends it now: "Cancelled the code for Bar tablet: it pairs nothing
+  now." (EB-18, Phase 20 Task 49d, ADR-677; none on a mirror). The code
+  itself is not shown again. From 1280px it is a column beside the
   table at the back office's side width (`w-aside`, 307 to 380px; TECH-17);
   under that, under the table.
 - With no device but this one: "Pair a terminal, a kitchen display or
@@ -168,7 +171,9 @@ Inside the frame (`backoffice-shell.md`).
   address, type it in. It works once and runs out at 17:42." The QR code
   is the address with `#code=7K3M-9QX2` on it: the pairing screen reads the
   code out of the address, types it in and tries it. Closing the modal
-  does not cancel the code.
+  does not cancel the code; **Cancel this code**, beside Done, does, and
+  closes it with the same toast (ADR-677). One used or run out meanwhile
+  is told so: "That code was used or has run out." 
   **The tablet app** (ADR-421): pairing a Terminal or a Kitchen display
   on a build that carries the app, each band has two codes, captioned
   "1 · Install the app" (the app's address there) and "2 · Pair", with

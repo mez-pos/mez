@@ -161,8 +161,9 @@ below.
   Printers. An expo makes nothing: its display sees every station's
   tickets." One row per station: its name, its code, how many items are
   made there, its two times ("Waiting at 8 min, late at 15") and what its
-  board does that a kitchen's does not ("No Preparing · Ready with the
-  last dish", ADR-451), on one line where they fit, then
+  board does that a kitchen's does not ("Skip preparing · Ready with the
+  last dish", its switches' own words, ADR-451, ADR-677), on one line
+  where they fit, then
   **Edit**, arrows, and **Retire** or **Bring back**, each 32px, so a row
   is 44px (ADR-474). **Add a station** asks
   a Name and a Code ("Short and lowercase, like bar. ... It cannot be

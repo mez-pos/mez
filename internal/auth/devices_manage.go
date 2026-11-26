@@ -66,6 +66,8 @@ type Record struct {
 // Waiting is a pairing code made and not yet used: a device on its way. The
 // code itself is not kept, only what it will pair.
 type Waiting struct {
+	// ID is the code's, to cancel it by (ADR-677).
+	ID        int64
 	Name      string
 	Kind      DeviceKind
 	ExpiresAt time.Time
@@ -117,9 +119,34 @@ func (d *Devices) Roster(ctx context.Context, venueID int64) (Roster, error) {
 		}
 	}
 	for i, c := range open {
-		out.Waiting[i] = Waiting{Name: c.DeviceName, Kind: DeviceKind(c.DeviceKind), ExpiresAt: c.ExpiresAt.UTC()}
+		out.Waiting[i] = Waiting{ID: c.ID, Name: c.DeviceName, Kind: DeviceKind(c.DeviceKind), ExpiresAt: c.ExpiresAt.UTC()}
 	}
 	return out, nil
+}
+
+// ErrCodeGone is a pairing code that is not there to cancel: used, run out,
+// cancelled already, or not this venue's.
+var ErrCodeGone = errors.New("auth: that pairing code was used or has run out")
+
+// CancelCode ends a pairing code made and not yet used (EB-18, Phase 20 Task
+// 49d, ADR-677): it leaves the waiting list and pairs nothing. by is who
+// cancelled it, for the log.
+func (d *Devices) CancelCode(ctx context.Context, venueID, id, by int64) error {
+	err := d.db.WriteTx(ctx, func(q *gen.Queries) error {
+		n, err := q.CancelPairingCode(ctx, gen.CancelPairingCodeParams{Now: d.now().UTC(), ID: id, VenueID: venueID})
+		if err != nil {
+			return fmt.Errorf("auth: cancelling pairing code %d: %w", id, err)
+		}
+		if n == 0 {
+			return ErrCodeGone
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	d.log.Info("pairing code cancelled", "venue_id", venueID, "actor_id", by, "code_id", id)
+	return nil
 }
 
 // byPublicID finds a device of the venue by the id the API shows.

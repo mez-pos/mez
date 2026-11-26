@@ -182,6 +182,7 @@ export type ErrorCode =
   | 'device_not_found'
   | 'cannot_revoke_self'
   | 'device_unpaired'
+  | 'pairing_code_gone'
   | 'table_code_unknown'
   | 'guest_session_required'
   | 'dish_unavailable'
@@ -1169,6 +1170,7 @@ export interface NewCodeRequest {
 }
 
 export interface PairingCodeResponse {
+  id: number;
   code: string;
   expires_at: string;
   open: PairingPlaceResponse[];
@@ -1207,6 +1209,7 @@ export interface DeviceRecordResponse {
 }
 
 export interface WaitingCodeResponse {
+  id: number;
   name: string;
   kind: DeviceKind;
   expires_at: string;

@@ -81,6 +81,71 @@ func TestRosterListsTheVenuesDevicesAndWhoIsWaiting(t *testing.T) {
 	}
 }
 
+// A code made and not used can be cancelled: it leaves the waiting list and
+// pairs nothing after (EB-18, Phase 20 Task 49d, ADR-677). One used, run
+// out, cancelled already or another venue's is not there to cancel.
+func TestAWaitingCodeCanBeCancelled(t *testing.T) {
+	devs, _, c := newDevices(t)
+	ctx := context.Background()
+	code, err := devs.CreatePairingCode(ctx, NewCode{VenueID: 1, DeviceName: "Pass", DeviceKind: KindKitchen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := devs.CreatePairingCode(ctx, NewCode{VenueID: 1, DeviceName: "Bar", DeviceKind: KindKitchen})
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := devs.Roster(ctx, 1)
+	if err != nil || len(r.Waiting) != 2 || r.Waiting[0].ID != code.ID || r.Waiting[1].ID != other.ID || code.ID == 0 {
+		t.Fatalf("waiting = %+v (%v), want Pass then Bar by the ids made", r.Waiting, err)
+	}
+	if err := devs.CancelCode(ctx, 2, code.ID, 0); !errors.Is(err, ErrCodeGone) {
+		t.Errorf("another venue's cancel: %v, want ErrCodeGone", err)
+	}
+	if err := devs.CancelCode(ctx, 1, code.ID, 0); err != nil {
+		t.Fatal(err)
+	}
+	if r, _ = devs.Roster(ctx, 1); len(r.Waiting) != 1 || r.Waiting[0].Name != "Bar" {
+		t.Errorf("after the cancel, waiting = %+v, want Bar alone", r.Waiting)
+	}
+	if _, err := devs.Redeem(ctx, code.Code); err == nil {
+		t.Error("a cancelled code paired a device")
+	}
+	if err := devs.CancelCode(ctx, 1, code.ID, 0); !errors.Is(err, ErrCodeGone) {
+		t.Errorf("cancelled twice: %v, want ErrCodeGone", err)
+	}
+	if _, err := devs.Redeem(ctx, other.Code); err != nil {
+		t.Fatal(err)
+	}
+	if err := devs.CancelCode(ctx, 1, other.ID, 0); !errors.Is(err, ErrCodeGone) {
+		t.Errorf("a used code cancelled: %v, want ErrCodeGone", err)
+	}
+	late, err := devs.CreatePairingCode(ctx, NewCode{VenueID: 1, DeviceName: "Late", DeviceKind: KindTerminal})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.advance(PairingCodeTTL)
+	if err := devs.CancelCode(ctx, 1, late.ID, 0); !errors.Is(err, ErrCodeGone) {
+		t.Errorf("a code run out cancelled: %v, want ErrCodeGone", err)
+	}
+
+	// A redeem whose clock reads earlier than the cancel's (one that read it
+	// before waiting for the write, or a clock stepped back) still finds the
+	// code over: it ends at the moment it was made, not at the cancel.
+	raced, err := devs.CreatePairingCode(ctx, NewCode{VenueID: 1, DeviceName: "Raced", DeviceKind: KindTerminal})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.advance(time.Minute)
+	if err := devs.CancelCode(ctx, 1, raced.ID, 0); err != nil {
+		t.Fatal(err)
+	}
+	c.advance(-30 * time.Second)
+	if _, err := devs.Redeem(ctx, raced.Code); err == nil {
+		t.Error("a redeem read before the cancel paired a cancelled code")
+	}
+}
+
 func mustCode(t *testing.T, devs *Devices, venue int64, name string, kind DeviceKind) string {
 	t.Helper()
 	code, err := devs.CreatePairingCode(context.Background(), NewCode{VenueID: venue, DeviceName: name, DeviceKind: kind})

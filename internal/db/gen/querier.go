@@ -85,6 +85,11 @@ type Querier interface {
 	// typed has no wildcards. The name is compared with a to z in either case.
 	// An empty start matches nothing, so neither alone can list everyone.
 	BuyersStartingWith(ctx context.Context, arg BuyersStartingWithParams) ([]BuyersStartingWithRow, error)
+	// A code made and not used, ended (Phase 20 Task 49d, ADR-677): it runs out
+	// at the moment it was made, so it leaves the waiting list and Redeem
+	// refuses it, even a redeem whose clock read earlier than this cancel's.
+	// One used or run out already is not touched.
+	CancelPairingCode(ctx context.Context, arg CancelPairingCodeParams) (int64, error)
 	// A person's cancel: a job that has not printed, waiting, failing or given
 	// up on, is let go, with who let it go (ADR-508). It can still be retried
 	// while it is listed.

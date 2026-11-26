@@ -20,6 +20,7 @@ type Devices interface {
 	Rename(ctx context.Context, venueID int64, publicID, name string, by int64) error
 	RevokeByPublicID(ctx context.Context, venueID int64, publicID string, actingID, by int64) error
 	ClearLockByPublicID(ctx context.Context, venueID int64, publicID string, by int64) error
+	CancelCode(ctx context.Context, venueID, id, by int64) error
 }
 
 // WithDevices turns on device authentication and the pairing endpoint.
@@ -67,6 +68,8 @@ type newCodeRequest struct {
 // pairingCodeResponse is a code to read out to whoever is pairing, and
 // where the new device opens mez to type it (ADR-367).
 type pairingCodeResponse struct {
+	// ID names the code to cancel it by while it waits (ADR-677).
+	ID        int64     `json:"id"`
 	Code      string    `json:"code"`
 	ExpiresAt time.Time `json:"expires_at"`
 	// Open is each address on the venue's network at which a device of
@@ -133,7 +136,7 @@ func (s *Server) createPairingCode(w http.ResponseWriter, r *http.Request) {
 	// The code pairs a device, so it is a secret for as long as it lives.
 	w.Header().Set("Cache-Control", "no-store")
 	writeJSON(w, s.log, http.StatusCreated, pairingCodeResponse{
-		Code: code.Code, ExpiresAt: code.ExpiresAt.UTC(),
+		ID: code.ID, Code: code.Code, ExpiresAt: code.ExpiresAt.UTC(),
 		Open:       s.pairingPlaces(r, req.Kind, code.Code),
 		NamedURL:   s.namedURLFor(req.Kind),
 		AppVersion: s.tabletAppVersionName(),

@@ -3,7 +3,8 @@
 // the request the server checks.
 
 import { ApiError } from "../../../shared/api";
-import type { PrinterResponse, PrinterSettings, PrintersResponse, PrinterTransport, StationPrinterResponse } from "../../../shared/api-types";
+import type { DiscoverResponse, PrinterResponse, PrinterSettings, PrintersResponse, PrinterTransport, StationPrinterResponse } from "../../../shared/api-types";
+import { searchedWords, type PrinterChoice } from "../../../shared/screens/setup/printer-logic";
 import { venueDate } from "../../../shared/venue-clock";
 import { DEFAULT_PAPER, paperByKey, paperOf, paperText, type PaperKey } from "../paper-logic";
 
@@ -97,6 +98,23 @@ export function emptyForm(): PrinterForm {
 
 export function formFrom(p: PrinterResponse): PrinterForm {
   return { name: p.name, transport: p.transport, address: p.address, paper: paperOf(p.paper_mm, p.columns).key };
+}
+
+/**
+ * The form with a printer Find printers found (EB-19, Phase 20 Task 49d): how
+ * it connects and where, and the name and paper as they were.
+ */
+export function pickedForm(form: PrinterForm, choice: Pick<PrinterChoice, "transport" | "address">): PrinterForm {
+  return { ...form, transport: choice.transport, address: choice.address };
+}
+
+/** The line under Find printers' list: how many, what was searched, and what to do when it found none. */
+export function foundText(found: DiscoverResponse): string {
+  const n = found.usb.length + found.network.length;
+  const searched = searchedWords(found);
+  if (n > 0) return `Found ${n === 1 ? "1 printer" : `${n} printers`}. ${searched}`;
+  if (found.searched.length === 0) return `Found no printer. ${searched}`;
+  return `Found no printer. ${searched} Check it is on and on the same network, or type its address.`;
 }
 
 export function toSettings(f: PrinterForm): PrinterSettings {

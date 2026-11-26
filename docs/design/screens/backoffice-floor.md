@@ -53,6 +53,12 @@ Inside the frame (`backoffice-shell.md`).
   it. On a screen 820px tall or less the page's gaps are 16px, not 24px.
 - **Retired tables** in this area, a list under that: the name and **Bring
   back**.
+- **A name that reads as another's**, whatever its case or spacing, is
+  refused under the name, retired ones too: "A table is already called
+  T1.", "A retired table is called T1: bring it back instead.", "An area
+  is already called Inside." A table is said by its name alone at the
+  till, on a ticket and on a guest's code (EB-19, Phase 20 Task 49d,
+  ADR-677). A pair saved before keeps its names.
 - **Add, Edit table** (a modal): name; seats; shape; area; **column** and
   **row** as numbers from 1. Errors under their field.
 - **Add, Rename area** (a modal): name.

@@ -73,6 +73,9 @@ var remoteRoutes = map[string]struct{}{
 	"GET /api/v1/devices/me":           {},
 	"GET /api/v1/devices":              {},
 	"POST /api/v1/devices/{id}/revoke": {},
+	// A code made at the venue and not used, cancelled (ADR-677): ending a
+	// way in, as a revoke is, is safe from anywhere.
+	"POST /api/v1/devices/codes/{id}/cancel": {},
 
 	// Signing in and out.
 	"GET /api/v1/staff":               {},

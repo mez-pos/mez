@@ -14,6 +14,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/names"
 	"github.com/mez-pos/mez/internal/domain/table"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
@@ -202,6 +203,9 @@ func (s *Service) CreateArea(ctx context.Context, venueID int64, in AreaSettings
 	now := s.clock.Now().UTC()
 	var id int64
 	err = s.write(ctx, venueID, func(tx *gen.Queries) error {
+		if err := areaNameFree(ctx, tx, venueID, 0, in.Name); err != nil {
+			return err
+		}
 		var err error
 		id, err = tx.CreateArea(ctx, gen.CreateAreaParams{VenueID: venueID, Name: in.Name, CreatedAt: now, UpdatedAt: now})
 		return err
@@ -216,6 +220,13 @@ func (s *Service) RenameArea(ctx context.Context, venueID, id int64, in AreaSett
 		return err
 	}
 	err = s.write(ctx, venueID, func(tx *gen.Queries) error {
+		// Found first: an area that is not there is not there, whatever its new name.
+		if _, err := area(ctx, tx, venueID, id); err != nil {
+			return err
+		}
+		if err := areaNameFree(ctx, tx, venueID, id, in.Name); err != nil {
+			return err
+		}
 		n, err := tx.RenameArea(ctx, gen.RenameAreaParams{Name: in.Name, Now: s.clock.Now().UTC(), ID: id, VenueID: venueID})
 		return one(n, err, ErrAreaNotFound)
 	})
@@ -253,6 +264,9 @@ func (s *Service) CreateTable(ctx context.Context, venueID int64, in TableSettin
 	now := s.clock.Now().UTC()
 	var id int64
 	err = s.write(ctx, venueID, func(tx *gen.Queries) error {
+		if err := tableNameFree(ctx, tx, venueID, 0, in.Name); err != nil {
+			return err
+		}
 		if err := placeable(ctx, tx, venueID, 0, in); err != nil {
 			return err
 		}
@@ -277,6 +291,9 @@ func (s *Service) UpdateTable(ctx context.Context, venueID, id int64, in TableSe
 	err = s.write(ctx, venueID, func(tx *gen.Queries) error {
 		t, err := tableByID(ctx, tx, venueID, id)
 		if err != nil {
+			return err
+		}
+		if err := tableNameFree(ctx, tx, venueID, id, in.Name); err != nil {
 			return err
 		}
 		if t.Active {
@@ -384,6 +401,64 @@ func one(n int64, err error, notFound error) error {
 		return notFound
 	}
 	return nil
+}
+
+// named is a table or an area by its id and name, for nameFree.
+type named struct {
+	id     int64
+	name   string
+	active bool
+}
+
+// nameFree refuses a name that reads as another's (names.Same: whatever
+// its case and spacing), retired ones too, since a table is said by its name
+// alone at the till, on a ticket and on a guest's code (EB-19, Phase 20 Task
+// 49d, ADR-677). self is the one being saved, 0 for a new one; one whose
+// saved name already reads as name keeps it, so a pair saved before the rule
+// can still be edited.
+func nameFree(all []named, self int64, name, what string) error {
+	for _, n := range all {
+		if self != 0 && n.id == self && names.Same(n.name, name) {
+			return nil
+		}
+	}
+	for _, n := range all {
+		if n.id != self && names.Same(n.name, name) {
+			if !n.active {
+				return fmt.Errorf("%w: %w", ErrDuplicate, &Invalid{"name", fmt.Sprintf("A retired %s is called %s: bring it back instead.", what, n.name)})
+			}
+			article := "A"
+			if strings.HasPrefix(what, "a") {
+				article = "An"
+			}
+			return fmt.Errorf("%w: %w", ErrDuplicate, &Invalid{"name", fmt.Sprintf("%s %s is already called %s.", article, what, n.name)})
+		}
+	}
+	return nil
+}
+
+func tableNameFree(ctx context.Context, tx *gen.Queries, venueID, self int64, name string) error {
+	rows, err := tx.TablesForVenue(ctx, venueID)
+	if err != nil {
+		return fmt.Errorf("floor: listing tables: %w", err)
+	}
+	all := make([]named, len(rows))
+	for i, r := range rows {
+		all[i] = named{r.ID, r.Name, r.Active}
+	}
+	return nameFree(all, self, name, "table")
+}
+
+func areaNameFree(ctx context.Context, tx *gen.Queries, venueID, self int64, name string) error {
+	rows, err := tx.AreasForVenue(ctx, venueID)
+	if err != nil {
+		return fmt.Errorf("floor: listing areas: %w", err)
+	}
+	all := make([]named, len(rows))
+	for i, r := range rows {
+		all[i] = named{r.ID, r.Name, r.Active}
+	}
+	return nameFree(all, self, name, "area")
 }
 
 // duplicate turns a unique name into a refusal under the name field. The

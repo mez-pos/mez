@@ -153,6 +153,9 @@ func (a *Auth) RevokeByPublicID(context.Context, int64, string, int64, int64) er
 	return ErrReadOnly
 }
 
+// CancelCode is a change: a mirror makes no codes and ends none.
+func (a *Auth) CancelCode(context.Context, int64, int64, int64) error { return ErrReadOnly }
+
 // ClearLockByPublicID is refused: a mirror signs nobody in, so it has no
 // device's wrong PINs of its own, and it changes nothing of the venue's.
 func (a *Auth) ClearLockByPublicID(context.Context, int64, string, int64) error {

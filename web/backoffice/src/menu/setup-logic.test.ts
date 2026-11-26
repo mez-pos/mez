@@ -76,9 +76,9 @@ describe("the rows", () => {
   });
   it("says what a station's flow does that a kitchen's does not (ADR-451)", () => {
     expect(flowText({ skipPreparing: false, readyWhenDone: false })).toBe("");
-    expect(flowText({ skipPreparing: true, readyWhenDone: false })).toBe("No Preparing");
+    expect(flowText({ skipPreparing: true, readyWhenDone: false })).toBe("Skip preparing");
     expect(flowText({ skipPreparing: false, readyWhenDone: true })).toBe("Ready with the last dish");
-    expect(flowText({ skipPreparing: true, readyWhenDone: true })).toBe("No Preparing · Ready with the last dish");
+    expect(flowText({ skipPreparing: true, readyWhenDone: true })).toBe("Skip preparing · Ready with the last dish");
   });
   it("starts a new station's flow by the code it will have, as the server does", () => {
     expect(defaultFlow("bar")).toEqual({ skipPreparing: true, readyWhenDone: false });

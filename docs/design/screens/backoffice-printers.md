@@ -41,7 +41,15 @@ Inside the frame (`backoffice-shell.md`).
   station ("Kitchen tickets"), each a select of the printers in service and
   **None**. A change saves at once and says "Saved". With no stations: "No
   stations yet. They are added in the menu, with the items made at each."
-- **Add, Edit** (a modal): **Name**; **How it connects**, "Network (IP
+- **Add, Edit** (a modal): **Name**; **Find printers**, the setup wizard's
+  search (EB-19, Phase 20 Task 49d, ADR-677): "Looking on this computer and
+  its network. This can take up to 20 seconds.", then what answered, each a
+  button ("Network printer at 192.168.1.77", "Answers on the printer
+  port", or "Plugged into this computer", with "Already added" on one the
+  venue has), and "Found 1 printer. Searched this network and this
+  computer's own printers." ("Found no printer. ... Check it is on and on
+  the same network, or type its address."); a pick fills How it connects
+  and the address, and saves nothing; **Look again** after; **How it connects**, "Network (IP
   address)" or "USB, on this computer (Windows)"; the **IP address** ("Like
   192.168.1.50. Port 9100 unless you add another.") or **The printer's name
   in Windows**; **Paper**, "80mm, 48 characters", "80mm, 42 characters" or

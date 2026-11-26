@@ -29,6 +29,7 @@ import {
   runsOutText,
   split,
   stateOf,
+  cancelledText,
 } from "./devices-logic";
 
 const now = new Date("2026-10-03T12:00:00Z");
@@ -336,5 +337,11 @@ describe("portToType", () => {
     expect(portToType(undefined, "")).toBe("");
     // A page on https at 443 is no reason to leave 443 off: the device opens http.
     expect(portToType("443", "")).toBe(":443");
+  });
+});
+
+describe("a waiting code cancelled (EB-18, Task 49d)", () => {
+  it("says whose code it was and that it pairs nothing", () => {
+    expect(cancelledText("Bar tablet")).toBe("Cancelled the code for Bar tablet: it pairs nothing now.");
   });
 });

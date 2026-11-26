@@ -328,7 +328,9 @@ Every card with a foot behaves the same.
   appear under the field they are about; a refusal about no field appears in
   the foot.
 - **Discard** puts the draft back and clears errors.
-- **Leaving with unsaved changes**, by another section or a link out: "Leave
+- **Leaving with unsaved changes**, by another section or a link out, or the
+  browser's own Back (EB-1 and EB-18, held since Task 29a's guard, ADR-604;
+  walked again in Task 49d): "Leave
   without saving?", "Your changes to Venue are not saved.", **Keep editing**
   and **Leave**. Closing or reloading the tab asks through the browser's own
   prompt. The sidebar, a `g` chord and Sign out ask the same: it is the

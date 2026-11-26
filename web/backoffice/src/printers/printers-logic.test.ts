@@ -7,7 +7,9 @@ import {
   connectionText,
   defaultPrints,
   emptyForm,
+  foundText,
   formFrom,
+  pickedForm,
   printersSummary,
   printsOptions,
   printsText,
@@ -153,5 +155,26 @@ describe("what a new printer prints (BO-15)", () => {
     expect(addedPrinterId({ printers: [printer({ id: 1 })], stations: [] }, { printers: [printer({ id: 1 }), printer({ id: 7 })], stations: [] })).toBe(7);
     expect(addedPrinterId(undefined, { printers: [printer({ id: 4 })], stations: [] })).toBe(4);
     expect(addedPrinterId({ printers: [printer({ id: 1 })], stations: [] }, { printers: [printer({ id: 1 })], stations: [] })).toBeNull();
+  });
+});
+
+describe("Find printers (EB-19, Task 49d)", () => {
+  const found = (usb: number, network: number, searched = ["192.168.1.0/24"]) => ({
+    usb: Array.from({ length: usb }, (_, i) => ({ address: `EPSON ${i}`, known: false })),
+    network: Array.from({ length: network }, (_, i) => ({ address: `192.168.1.${50 + i}`, known: false })),
+    searched,
+  });
+  it("says how many it found, then what it searched", () => {
+    expect(foundText(found(1, 1))).toBe("Found 2 printers. Searched this network and this computer's own printers.");
+    expect(foundText(found(0, 1))).toBe("Found 1 printer. Searched this network and this computer's own printers.");
+    expect(foundText(found(0, 0))).toBe(
+      "Found no printer. Searched this network and this computer's own printers. Check it is on and on the same network, or type its address.",
+    );
+    expect(foundText(found(0, 0, []))).toBe("Found no printer. This computer is not on a network that could be searched.");
+  });
+  it("fills how it connects and its address from a printer found, and leaves the rest", () => {
+    const form = { ...emptyForm(), name: "Bar printer" };
+    expect(pickedForm(form, { transport: "tcp", address: "192.168.1.50" })).toEqual({ ...form, transport: "tcp", address: "192.168.1.50" });
+    expect(pickedForm(form, { transport: "windows", address: "EPSON TM-T82" })).toEqual({ ...form, transport: "windows", address: "EPSON TM-T82" });
   });
 });

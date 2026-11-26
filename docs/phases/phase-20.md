@@ -2299,12 +2299,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       two allowed by design; Save role sticks to the foot once changed;
       Delete this role asks; the unsaved-changes claim not seen again.
       Walked in a lab.
-  - [ ] **49d - Settings, devices, printers and tables (EB-18's Back and
+  - [x] **49d - Settings, devices, printers and tables (EB-18's Back and
     pairing, EB-19's).** Back on a Settings draft asks, as the menu
     editor's does; a pairing code not yet used can be cancelled; Printers
     offers Discover, as the wizard does; a station's badge says "Skip
     preparing" as its switch does; two tables whose names differ only by
     case are refused.
+      Done 2026-11-26 (ADR-677): Back on a Settings draft already asked
+      (29a's guard); `POST /api/v1/devices/codes/{id}/cancel`, Cancel this
+      code in the dialog and Cancel on each waiting code; Find printers in
+      the printer form, the wizard's search; "Skip preparing"; a table or
+      an area named as another in another case refused, retired ones too.
+      Walked in a lab.
   - [ ] **49e - The reports' words (EB-19's).** A numbering refusal says
     what to do, not its chain of causes; How it was paid says when cash
     rounding is the difference from sales; the CSVs say a channel and a

@@ -197,6 +197,11 @@ export function nameProblem(name: string): Problem<"name"> | null {
 /** A failed request as words, for the line under a card's heading. */
 export const actionProblemOf = (err: unknown): string => problemWith(err, []).message;
 
+/** The toast after a waiting code is cancelled (EB-18, Phase 20 Task 49d, ADR-677). */
+export function cancelledText(name: string): string {
+  return `Cancelled the code for ${name}: it pairs nothing now.`;
+}
+
 /**
  * What a device is, under its name. The one mez Cloud signs the owner in on
  * (ADR-323) is a back office nobody holds, and saying "Back office" of it

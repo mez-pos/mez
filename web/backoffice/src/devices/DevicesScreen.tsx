@@ -16,7 +16,7 @@ import { PairModal, RenameModal, RevokeModal, UnlockModal } from "./DeviceModals
 import { DeviceTable } from "./DeviceTable";
 import { RemoteCard } from "./RemoteCard";
 import { TunnelCard } from "./TunnelCard";
-import { actionProblemOf, devicesSummary, kindWords, listed, revokedToast, runsOutText, split } from "./devices-logic";
+import { actionProblemOf, cancelledText, devicesSummary, kindWords, listed, revokedToast, runsOutText, split } from "./devices-logic";
 import { useDevices } from "./use-devices";
 
 type Editing =
@@ -85,12 +85,29 @@ export function DevicesScreen() {
           {waiting.length > 0 && (
             <Panel title="Waiting to be paired">
               <ul className="flex flex-col divide-y divide-line-soft">
-                {waiting.map((w, i) => (
-                  <li key={`${w.name}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
-                    <p className="text-base">
-                      <span className="font-semibold">{w.name}</span> <span className="text-fg-2">({kindWords[w.kind]})</span>
-                    </p>
-                    <p className="text-sm text-fg-muted">{runsOutText(w.expires_at, now)}</p>
+                {waiting.map((w) => (
+                  <li key={w.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+                    <div>
+                      <p className="text-base">
+                        <span className="font-semibold">{w.name}</span> <span className="text-fg-2">({kindWords[w.kind]})</span>
+                      </p>
+                      <p className="text-sm text-fg-muted">{runsOutText(w.expires_at, now)}</p>
+                    </div>
+                    {/* Its code, ended now: the dialog that showed it may be long closed (EB-18, ADR-677). */}
+                    {!mirror && (
+                      <Button
+                        size="sm"
+                        aria-label={`Cancel the code for ${w.name}`}
+                        onClick={() => {
+                          api
+                            .cancelCode(w.id)
+                            .then(() => toast(cancelledText(w.name), { tone: "success" }))
+                            .catch((err: unknown) => toast(actionProblemOf(err), { tone: "warning" }));
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -99,7 +116,16 @@ export function DevicesScreen() {
         </div>
       )}
 
-      {editing?.kind === "pair" && <PairModal onPair={(name, kind) => api.pair({ name, kind })} onClose={() => setEditing(null)} />}
+      {editing?.kind === "pair" && (
+        <PairModal
+          onPair={(name, kind) => api.pair({ name, kind })}
+          onCancelCode={async (id, name) => {
+            await api.cancelCode(id);
+            toast(cancelledText(name), { tone: "success" });
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {editing?.kind === "rename" && (
         <RenameModal
           device={editing.device}
