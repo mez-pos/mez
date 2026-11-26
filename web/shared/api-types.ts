@@ -934,6 +934,7 @@ export interface LineCarried {
   from_line: number;
   comp?: CarriedComp;
   done_at?: string;
+  course_fired?: boolean;
 }
 
 export interface CarriedComp {

@@ -473,6 +473,11 @@ type Querier interface {
 	// transaction that closes a shift or issues a correction.
 	// Moves the venue's counter on and returns the number taken.
 	NextZNumber(ctx context.Context, venueID int64) (int64, error)
+	// How many payments guests have on their way to a ticket, now: every charge
+	// on it still open at a provider that the table has not let go, a share and
+	// a round's among them. A ticket with one does not join another party's
+	// bill (ADR-644, 9): the money would land on an order that is over.
+	OpenChargesOnOrder(ctx context.Context, orderID sql.NullInt64) (int64, error)
 	// What others are paying of a ticket, now, as one phone sees it: every open
 	// charge on the bill but that phone's own shares. A share fits in the
 	// balance less this.

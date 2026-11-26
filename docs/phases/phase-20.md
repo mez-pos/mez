@@ -1839,7 +1839,49 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     one of its events does. A carried dish not yet sent waits for the
     bill's own course to be fired (ADR-644, 6): say so in the
     question 37f asks, or send what waits on the order that goes
-    first.
+    first. (37d1 carries the course as fired instead, ADR-648, 5: a
+    dish fired and not sent is sent by the bill's next Send.)
+    Split in two (2026-11-26): the transaction and the command, then
+    the route and what follows the order.
+    - [x] **37d1 - The transaction and the command.**
+        Done 2026-11-26 (ADR-648): `db.AppendPair`, one write
+        transaction over two orders (both read, the command decides
+        once, each written as `AppendOrder` writes one; a refusal on
+        either rolls back both and names which, a seq conflict on
+        either is retried whole), and `syncTickets` dropping the rows
+        of tickets that left ((a) above). `order.CheckJoin` (the same
+        taxes and currency, the buyer) and `order.Join`, the bill's
+        events from the order that goes, in the domain with their
+        tests ((f)). `Service.JoinOrder(bill, {order})`: one key, both
+        orders or neither, the refusals only the server sees (itself,
+        another venue's, a payment page open on the order that goes;
+        (e), (g)), a refusal about the order that was to join marked
+        `ErrOtherOrder`, both orders published, the order that went
+        first. A dish whose course was fired is carried as fired
+        (`line.carried`'s `course_fired`), which takes back ADR-644,
+        6's "waits for the bill's own course"; two parties at one
+        table join. **No route calls it yet.**
+    - [ ] **37d2 - The route and what follows the order.** `POST
+      /api/v1/orders/{id}/join` `{order}` under `order.edit`, through
+      the `post` helper, with its request type in
+      `typescript_test.go` and `make generate`. The codes: a row for
+      `ErrOrderJoined` before `ErrOrderClosed`'s in `orderErrors`,
+      carrying the bill it went to (ADR-644, 13); `ErrJoinPaid`,
+      `ErrJoinDiscount`, `ErrJoinBuyer`, `ErrJoinTaxes`,
+      `ErrJoinPaying`, `ErrNotTakenIn`; and, for a refusal marked
+      `svcorder.ErrOtherOrder`, codes of their own for held, invoiced,
+      closed, joined, no table and not found, each before the bill's
+      own row for the same refusal, so that 37f can say "T7's order is
+      put aside" and not "this order". The till's and the waiter's
+      words for each (`order-messages.ts`). Then (b), (c) and (d) of
+      the list above, and what follows the order in the join's
+      transaction (`JoinOrder`'s decide has the place): the guest's
+      sessions bound to the order that goes bound to the bill
+      (ADR-644, 15), an open "says paid" notice on it closed with it,
+      the day's list saying "Joined to #0142". A guest's phone holding
+      a session for the order that went must be able to read the bill
+      and place a round on it: test it through `guest.go`'s paths.
+      Tests against a temp file database and through the API.
   - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
     board under the bill's number with its times and its dishes made
     kept, CHANGED while still to go; the MOVED slip (`TicketsChangedBy`

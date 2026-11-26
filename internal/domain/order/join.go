@@ -74,6 +74,11 @@ type LineCarried struct {
 	// DoneAt is when its station marked it made ahead of its ticket
 	// (ADR-449); zero for a dish not marked.
 	DoneAt time.Time `json:"done_at,omitzero"`
+	// CourseFired is true for a dish whose course was fired where it came
+	// from (ADR-648): it is fired here too, whatever courses the bill has
+	// fired, so a dish its table was told is coming is not held back by
+	// the join. The bill's own courses are not fired by it.
+	CourseFired bool `json:"course_fired,omitempty"`
 }
 
 // TicketCarried puts a ticket from an order taken in onto the bill, where it
@@ -266,6 +271,9 @@ func (p *projector) carryLine(e Event, pl LineCarried) error {
 	if !pl.DoneAt.IsZero() {
 		l.Done = true
 		l.DoneAt = pl.DoneAt.UTC()
+	}
+	if pl.CourseFired {
+		l.CourseFired = true
 	}
 	return nil
 }

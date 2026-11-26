@@ -241,16 +241,10 @@ func (s *Service) run(ctx context.Context, meta Meta, orderID int64, name string
 			return nil, err
 		}
 		tx.OnAppended(func(ctx context.Context, q *gen.Queries, next order.State, appended []order.Event) error {
-			if s.prints != nil {
-				n, err := printing.Plan(ctx, q, printing.Input{
-					VenueID: meta.VenueID, OrderID: tx.OrderID, PublicID: tx.PublicID, Location: v.Location,
-					State: next, Appended: appended, UPI: v.UPI, GuestApp: s.guestApp(),
-					Stream: func(ctx context.Context) ([]order.Event, error) { return tx.Events(ctx, 0) },
-				}, at)
-				queued = n
-				if err != nil {
-					return err
-				}
+			n, err := s.plan(ctx, q, tx, v, next, appended, at)
+			queued = n
+			if err != nil {
+				return err
 			}
 			// A close takes the order's stock, and ends the sitting's guest
 			// sessions, in this transaction (ADR-112, ADR-262).
@@ -281,6 +275,20 @@ func (s *Service) run(ctx context.Context, meta Meta, orderID int64, name string
 	}
 	s.publish(ctx, meta.VenueID, res)
 	return res, nil
+}
+
+// plan queues what an order's appended events print, in the transaction that
+// appended them (ADR-081), and answers how many jobs it queued. With no
+// print queue it plans nothing.
+func (s *Service) plan(ctx context.Context, q *gen.Queries, tx *db.OrderTx, v venue, next order.State, appended []order.Event, at time.Time) (int, error) {
+	if s.prints == nil {
+		return 0, nil
+	}
+	return printing.Plan(ctx, q, printing.Input{
+		VenueID: tx.VenueID, OrderID: tx.OrderID, PublicID: tx.PublicID, Location: v.Location,
+		State: next, Appended: appended, UPI: v.UPI, GuestApp: s.guestApp(),
+		Stream: func(ctx context.Context) ([]order.Event, error) { return tx.Events(ctx, 0) },
+	}, at)
 }
 
 // stamp turns payloads into events: now, by this actor, on this device. The

@@ -252,26 +252,55 @@ func (d *DB) AppendOrder(ctx context.Context, orderID int64, taxes order.Taxes, 
 }
 
 func (d *DB) appendOnce(ctx context.Context, q *gen.Queries, orderID int64, taxes order.Taxes, decide Decide, useSnapshot bool) (order.State, []order.Event, error) {
+	a, err := d.readToAppend(ctx, q, orderID, taxes, useSnapshot)
+	if err != nil {
+		return order.State{}, nil, err
+	}
+	decided, err := decide(ctx, a.tx)
+	if err != nil {
+		return order.State{}, nil, err
+	}
+	return d.writeAppend(ctx, q, a, decided, taxes, useSnapshot)
+}
+
+// appending is an order read inside a write transaction, about to be
+// appended to: what its command sees, and whether a snapshot was folded
+// from, which decides who is blamed for a refusal.
+type appending struct {
+	tx           *OrderTx
+	fromSnapshot bool
+}
+
+// readToAppend reads an order as a command is to see it. The orders row and
+// the events must agree on where the stream ends.
+func (d *DB) readToAppend(ctx context.Context, q *gen.Queries, orderID int64, taxes order.Taxes, useSnapshot bool) (appending, error) {
 	row, err := q.OrderByID(ctx, orderID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return order.State{}, nil, fmt.Errorf("%w: %d", ErrOrderNotFound, orderID)
+		return appending{}, fmt.Errorf("%w: %d", ErrOrderNotFound, orderID)
 	}
 	if err != nil {
-		return order.State{}, nil, fmt.Errorf("reading order %d: %w", orderID, err)
+		return appending{}, fmt.Errorf("reading order %d: %w", orderID, err)
 	}
 	current, fromSnapshot, err := d.load(ctx, q, orderID, taxes, useSnapshot)
 	if err != nil {
-		return order.State{}, nil, err
+		return appending{}, err
 	}
 	if current.LastSeq != row.LastSeq {
-		return order.State{}, nil, fmt.Errorf("order %d: the orders row is at seq %d but its events reach %d", orderID, row.LastSeq, current.LastSeq)
+		return appending{}, fmt.Errorf("order %d: the orders row is at seq %d but its events reach %d", orderID, row.LastSeq, current.LastSeq)
 	}
+	return appending{
+		tx:           &OrderTx{OrderID: orderID, VenueID: row.VenueID, PublicID: row.PublicID, State: current, q: q},
+		fromSnapshot: fromSnapshot,
+	}, nil
+}
 
-	otx := &OrderTx{OrderID: orderID, VenueID: row.VenueID, PublicID: row.PublicID, State: current, q: q}
-	decided, err := decide(ctx, otx)
-	if err != nil {
-		return order.State{}, nil, err
-	}
+// writeAppend appends what a command decided to the order it was read as:
+// the events numbered after its last, projected first, then written with
+// everything that follows them (the shift's cash, the orders row, the table
+// and ticket indexes, the snapshot when due, the command's own hook).
+// Nothing decided writes nothing.
+func (d *DB) writeAppend(ctx context.Context, q *gen.Queries, a appending, decided []order.Event, taxes order.Taxes, useSnapshot bool) (order.State, []order.Event, error) {
+	otx, orderID, current, fromSnapshot := a.tx, a.tx.OrderID, a.tx.State, a.fromSnapshot
 	if len(decided) == 0 {
 		return current, nil, nil
 	}
@@ -288,7 +317,7 @@ func (d *DB) appendOnce(ctx context.Context, q *gen.Queries, orderID int64, taxe
 		}
 		return order.State{}, nil, err
 	}
-	shiftID, err := shiftFor(ctx, q, row.VenueID, events)
+	shiftID, err := shiftFor(ctx, q, otx.VenueID, events)
 	if err != nil {
 		return order.State{}, nil, err
 	}
@@ -316,7 +345,7 @@ func (d *DB) appendOnce(ctx context.Context, q *gen.Queries, orderID int64, taxe
 	if err := syncTables(ctx, q, orderID, current, next); err != nil {
 		return order.State{}, nil, err
 	}
-	if err := syncTickets(ctx, q, orderID, row.VenueID, current, next); err != nil {
+	if err := syncTickets(ctx, q, orderID, otx.VenueID, current, next); err != nil {
 		return order.State{}, nil, err
 	}
 	crossed := current.LastSeq/SnapshotEvery != next.LastSeq/SnapshotEvery
@@ -602,7 +631,10 @@ func indexed(s kitchen.TicketStatus) kitchen.TicketStatus {
 
 // syncTickets brings station_tickets up to the projection: a row for every
 // ticket sent, with where it is at its station (ADR-090). Only tickets that
-// are new or moved are written.
+// are new or moved are written, and one the order no longer has is dropped:
+// a ticket that went to another party's bill with its dishes (ADR-644) is
+// that bill's row now, and left here it would be on the pass, in Done today
+// and in its station's figures twice.
 //
 // The index knows three states, in the kitchen ("fired"), on the pass
 // ("ready") and served from it ("collected", ADR-452): a ticket a cook has
@@ -612,6 +644,14 @@ func syncTickets(ctx context.Context, q *gen.Queries, orderID, venueID int64, pr
 	before := make(map[int64]order.Ticket, len(prev.Tickets))
 	for _, t := range prev.Tickets {
 		before[t.Seq] = t
+	}
+	for _, t := range prev.Tickets {
+		if slices.ContainsFunc(next.Tickets, func(n order.Ticket) bool { return n.Seq == t.Seq }) {
+			continue
+		}
+		if err := q.DeleteStationTicket(ctx, gen.DeleteStationTicketParams{OrderID: orderID, TicketSeq: t.Seq}); err != nil {
+			return fmt.Errorf("order %d: dropping ticket %d, which left it: %w", orderID, t.Seq, err)
+		}
 	}
 	for _, t := range next.Tickets {
 		status := indexed(t.Status)

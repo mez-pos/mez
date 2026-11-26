@@ -150,3 +150,11 @@ WHERE order_id = sqlc.arg(order_id) AND round_public_id IS NULL AND status = 'op
 UPDATE gateway_charges
 SET let_go_at = sqlc.arg(let_go_at)
 WHERE id = sqlc.arg(id) AND status = 'open' AND round_public_id IS NULL AND let_go_at IS NULL;
+
+-- name: OpenChargesOnOrder :one
+-- How many payments guests have on their way to a ticket, now: every charge
+-- on it still open at a provider that the table has not let go, a share and
+-- a round's among them. A ticket with one does not join another party's
+-- bill (ADR-644, 9): the money would land on an order that is over.
+SELECT count(*) FROM gateway_charges
+WHERE order_id = ? AND status = 'open' AND let_go_at IS NULL;

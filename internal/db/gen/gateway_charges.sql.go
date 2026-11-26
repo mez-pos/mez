@@ -241,6 +241,22 @@ func (q *Queries) LetGoGatewayCharge(ctx context.Context, arg LetGoGatewayCharge
 	return result.RowsAffected()
 }
 
+const openChargesOnOrder = `-- name: OpenChargesOnOrder :one
+SELECT count(*) FROM gateway_charges
+WHERE order_id = ? AND status = 'open' AND let_go_at IS NULL
+`
+
+// How many payments guests have on their way to a ticket, now: every charge
+// on it still open at a provider that the table has not let go, a share and
+// a round's among them. A ticket with one does not join another party's
+// bill (ADR-644, 9): the money would land on an order that is over.
+func (q *Queries) OpenChargesOnOrder(ctx context.Context, orderID sql.NullInt64) (int64, error) {
+	row := q.db.QueryRowContext(ctx, openChargesOnOrder, orderID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const openClaimsOfOthers = `-- name: OpenClaimsOfOthers :one
 SELECT CAST(coalesce(sum(amount_minor), 0) AS INTEGER) AS claimed
 FROM gateway_charges

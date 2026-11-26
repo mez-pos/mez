@@ -8,6 +8,21 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37c - The join in the domain**, done 2026-11-26
+(ADR-647). Four events in `internal/domain/order/join.go`:
+`order.joined_into` ends the order that goes (at a table, not invoiced,
+no payment standing, no discount in force); `order.took_in`,
+`line.carried` and `ticket.carried` put its dishes and tickets on the
+bill that stays. A dish carried off leaves `State.Lines` (`State.Moved`
+keeps it as it stood, and `State.LineEver` finds a line the order has
+or had): not a third line status, as ADR-644 had it. The order that
+goes is closed by its event and refuses everything after as
+`ErrOrderJoined`, also `ErrOrderClosed`. A carried dish prices exactly
+as that dish rung up. `ProjectionVersion` 17, marker migration 00084.
+The Z-report and the stock count a join once (tests). The owner's three
+choices (ADR-644) were asked three times and none struck: built as
+recommended. No command, route or screen wrote the events yet.
+
 **Phase 20 Task 37b2 - The guests counted again: the sheets**, done
 2026-11-26 (ADR-646), which finishes 37b. "Guests at Table T4"
 (`floor/GuestsSheet.tsx`, `guests-logic.ts`): what the order has, the

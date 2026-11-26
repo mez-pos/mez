@@ -113,7 +113,7 @@ order_snapshots (order_id, seq, state_json)   -- optimisation only, rebuildable
 | `order.covers_changed` | from, to: the guests counted again after the order opened; from is the count the till saw, to from one to 9,999; not on hold, after a close or once invoiced, a reopen included (ADR-644) |
 | `order.joined_into` | order, number: the bill this order's dishes went to (its public id and daily number). Every line not voided leaves the order, with the tickets it is on, and the order is closed by this event, owing nothing, with no bill; only at a table, not on hold, not invoiced, with no payment standing and no discount in force (ADR-644, ADR-647) |
 | `order.took_in` | order, number: the order this bill takes in; at a table, each order once, not once invoiced |
-| `line.carried` | what `line.added` holds, as the dish was rung up, and from_order, from_line; comp (reason_code, authorised_by) for a dish comped where it came from; done_at for one its station marked made. Only from an order taken in, each line once, not once invoiced |
+| `line.carried` | what `line.added` holds, as the dish was rung up, and from_order, from_line; comp (reason_code, authorised_by) for a dish comped where it came from; done_at for one its station marked made; course_fired for one whose course was fired there. Only from an order taken in, each line once, not once invoiced |
 | `ticket.carried` | station, line_ids (the bill's carried lines from from_order, none yet on a ticket), from_order, from_seq, sent_at, sent_by, status (fired, in_progress, ready, collected), started_at, ready_at, served_at: a ticket where it stood, nothing sent or printed. Its times are those its state has and no others (fired: none; in_progress: started; ready: ready, and started if it was; collected: ready and served); their order is not judged. One not yet served is marked changed |
 | `ticket.bumped` | ticket_seq, station: on the pass, ready; allowed after a close and on hold |
 | `ticket.recalled` | ticket_seq, station, remake: back in the kitchen as new; with remake (a recall from the pass, Phase 20 Task 25f3, ADR-597) its dishes are to make again, without it (a Ready undone, and every recall before remake) as they were |
@@ -365,6 +365,23 @@ from ends. Nothing is voided and nothing is rung up again.
 - The tables, the guests and the notes follow by the events they always
   had (`order.tables_joined`, `order.covers_changed`, `note.added`), in
   the one transaction that writes both streams.
+- **What the two must be to each other** (`order.CheckJoin`, ADR-648):
+  opened under the same taxes and in the same currency (`ErrJoinTaxes`),
+  and the order that goes naming no buyer the bill does not name
+  (`ErrJoinBuyer`). The service adds what only the database shows: no
+  payment page open on the order that goes (`ErrJoinPaying`; one the table
+  let go does not count), and that it is another order, at this venue.
+- **The bill's events, in the order that matters** (`order.Join`):
+  `order.took_in`; each `line.carried`, with that dish's notes after it on
+  its new line; the order's own notes; each `ticket.carried`, one for every
+  ticket holding a dish that goes, served ones too; `order.tables_joined`;
+  `order.covers_changed` where the order that goes counted any. The order's
+  notes come before the tickets: a note marks changed the tickets sent
+  before it, which are the bill's own, and a carried ticket heard it where
+  it was sent. A dish whose course was fired where it came from is fired
+  on the bill (`line.carried`'s `course_fired`), whatever the bill has
+  fired; the bill joins only the tables it does not sit at already (two
+  parties at one long table); the guests stop at the most an order counts.
 
 ## States
 
