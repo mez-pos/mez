@@ -12,6 +12,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/export"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -158,36 +159,11 @@ type MonthExport struct {
 // 1st is the new month's, as its invoice date says, though its shift's
 // trading day is the month before. month is "2026-11".
 func (s *Service) MonthRegister(ctx context.Context, venueID int64, month string) (MonthExport, error) {
-	start, err := time.Parse("2006-01", month)
-	if err != nil || start.Year() < 2000 {
-		return MonthExport{}, fmt.Errorf("%w: %q", ErrInvalidMonth, month)
-	}
-	q := s.db.Queries()
-	v, err := venueOf(ctx, q, venueID)
+	in, err := s.monthInput(ctx, venueID, month)
 	if err != nil {
 		return MonthExport{}, err
 	}
-	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
-	if err != nil {
-		return MonthExport{}, err
-	}
-	from := time.Date(start.Year(), start.Month(), 1, 0, 0, 0, 0, v.location)
-	to := from.AddDate(0, 1, 0)
-	rows, err := q.OrderEventsDocumentedBetween(ctx, gen.OrderEventsDocumentedBetweenParams{VenueID: venueID, FromAt: from.UTC(), ToAt: to.UTC()})
-	if err != nil {
-		return MonthExport{}, fmt.Errorf("reading %s's invoices: %w", month, err)
-	}
-	same := make([]gen.OrderEventsTouchingShiftRow, len(rows))
-	for i, r := range rows {
-		same[i] = gen.OrderEventsTouchingShiftRow(r)
-	}
-	orders, err := streams(same)
-	if err != nil {
-		return MonthExport{}, err
-	}
-	t, err := export.Register(export.Input{
-		Currency: v.currency, Taxes: taxes, TaxProfile: v.taxProfile, Location: v.location, Orders: orders, From: from, To: to,
-	})
+	t, err := export.Register(in)
 	if err != nil {
 		return MonthExport{}, fmt.Errorf("%s's tax register: %w", month, err)
 	}
@@ -196,4 +172,70 @@ func (s *Service) MonthRegister(ctx context.Context, venueID int64, month string
 		return MonthExport{}, fmt.Errorf("writing %s's tax register: %w", month, err)
 	}
 	return MonthExport{Month: month, Filename: month + "-tax-register.csv", Text: string(body)}, nil
+}
+
+// MonthHSN is a calendar month's HSN summary, GSTR-1's Table 12, built when
+// asked from the same documents as its tax register (Phase 20 Task 40a,
+// ADR-680). A venue not under regular GST has none (export.ErrNotGST).
+func (s *Service) MonthHSN(ctx context.Context, venueID int64, month string) (MonthExport, error) {
+	// Refused before the month's orders are read: a month that is not one
+	// first, as everywhere, then a venue that files no GSTR-1.
+	if start, err := time.Parse("2006-01", month); err != nil || start.Year() < 2000 {
+		return MonthExport{}, fmt.Errorf("%w: %q", ErrInvalidMonth, month)
+	}
+	v, err := venueOf(ctx, s.db.Queries(), venueID)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	if v.taxProfile != tax.CodeGST {
+		return MonthExport{}, fmt.Errorf("%w: %q", export.ErrNotGST, v.taxProfile)
+	}
+	in, err := s.monthInput(ctx, venueID, month)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	t, err := export.HSNSummary(in)
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("%s's HSN summary: %w", month, err)
+	}
+	body, err := t.CSV()
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("writing %s's HSN summary: %w", month, err)
+	}
+	return MonthExport{Month: month, Filename: month + "-hsn-summary.csv", Text: string(body)}, nil
+}
+
+// monthInput is a calendar month on the venue's clock as an export's input:
+// every order with an invoice or a credit note issued in it.
+func (s *Service) monthInput(ctx context.Context, venueID int64, month string) (export.Input, error) {
+	start, err := time.Parse("2006-01", month)
+	if err != nil || start.Year() < 2000 {
+		return export.Input{}, fmt.Errorf("%w: %q", ErrInvalidMonth, month)
+	}
+	q := s.db.Queries()
+	v, err := venueOf(ctx, q, venueID)
+	if err != nil {
+		return export.Input{}, err
+	}
+	taxes, err := svcorder.VenueTaxes(ctx, q, venueID)
+	if err != nil {
+		return export.Input{}, err
+	}
+	from := time.Date(start.Year(), start.Month(), 1, 0, 0, 0, 0, v.location)
+	to := from.AddDate(0, 1, 0)
+	rows, err := q.OrderEventsDocumentedBetween(ctx, gen.OrderEventsDocumentedBetweenParams{VenueID: venueID, FromAt: from.UTC(), ToAt: to.UTC()})
+	if err != nil {
+		return export.Input{}, fmt.Errorf("reading %s's invoices: %w", month, err)
+	}
+	same := make([]gen.OrderEventsTouchingShiftRow, len(rows))
+	for i, r := range rows {
+		same[i] = gen.OrderEventsTouchingShiftRow(r)
+	}
+	orders, err := streams(same)
+	if err != nil {
+		return export.Input{}, err
+	}
+	return export.Input{
+		Currency: v.currency, Taxes: taxes, TaxProfile: v.taxProfile, Location: v.location, Orders: orders, From: from, To: to,
+	}, nil
 }

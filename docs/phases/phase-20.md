@@ -2085,12 +2085,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   Split in two (2026-11-27): each summary is its own grouping of the
   month's documents, its own file and its own words; the B2C summary
   needs the states' names, which nothing in mez has yet.
-  - [ ] **40a - The month's HSN summary.** GSTR-1's Table 12 from the
+  - [x] **40a - The month's HSN summary.** GSTR-1's Table 12 from the
     month's invoices and credit notes, net: by HSN or SAC and rate, B2B
     apart from B2C, its quantity in units (none for a service), value,
     taxable value and each tax; a download beside the month's register.
     Named for an accountant to enter, not as the GST tool's import file
     until one is tried.
+      Done 2026-11-27 (ADR-680): `export.HSNSummary` over the month's
+      documents (`monthInput`, shared with the register), B2B apart, NA for
+      a SAC, NOS counted for goods, net of credit notes (`CreditQty`);
+      `GET /api/v1/exports/hsn-summary/{month}`, 409 `not_gst` outside
+      regular GST; the venue's `gstr1`; "A month's tax files". Walked in a
+      lab: its totals the register's to the paisa.
   - [ ] **40b - The month's B2C summary.** GSTR-1's Table 7: the month's
     sales to buyers with no GSTIN, net of their credit notes, by place
     of supply ("29-Karnataka") and rate, with the states' names; a

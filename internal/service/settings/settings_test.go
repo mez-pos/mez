@@ -260,7 +260,7 @@ func TestSetIsAllOrNothingAndClears(t *testing.T) {
 func TestVenueIdentity(t *testing.T) {
 	s, d := newService(t)
 	ctx := context.Background()
-	if id, err := s.Identity(ctx, 1); err != nil || id != (Identity{Name: "Cafe", Timezone: "Asia/Kolkata", TipsMaxPercent: 50, DayStart: "04:00"}) {
+	if id, err := s.Identity(ctx, 1); err != nil || id != (Identity{Name: "Cafe", Timezone: "Asia/Kolkata", TipsMaxPercent: 50, DayStart: "04:00", GSTR1: true}) {
 		t.Fatalf("%+v, %v", id, err)
 	}
 	addRoles(t, d, "Manager")
@@ -272,6 +272,10 @@ func TestVenueIdentity(t *testing.T) {
 	}
 	if _, err := s.Identity(ctx, 99); !errors.Is(err, ErrNoVenue) {
 		t.Fatalf("an unknown venue: %v", err)
+	}
+	// Under regular GST it files GSTR-1, so the month's GST summaries are offered (ADR-680).
+	if id, err := s.Identity(ctx, 1); err != nil || !id.GSTR1 {
+		t.Fatalf("a GST venue: %+v, %v", id, err)
 	}
 
 	// A till can show a UPI code once the venue has said where it is paid

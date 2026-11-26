@@ -133,6 +133,7 @@ export type ErrorCode =
   | 'invalid_tip_pool'
   | 'export_not_found'
   | 'invalid_month'
+  | 'not_gst'
   | 'category_not_found'
   | 'item_not_found'
   | 'invalid_menu'
@@ -2268,6 +2269,7 @@ export interface VenueNameResponse {
   day_start: string;
   ebills: boolean;
   upi_code: boolean;
+  gstr1: boolean;
 }
 
 export interface SettingsVenueResponse {

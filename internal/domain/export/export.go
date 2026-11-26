@@ -100,6 +100,10 @@ type document struct {
 	// total (ADR-377): its total and round-off make what was paid. Zero
 	// for a credit note, whose refunds are its total exactly.
 	RoundOff money.Amount
+	// CreditQty is how many of each line a credit note credits, by line
+	// id, for the HSN summary's quantity (ADR-680). Nil for an invoice,
+	// whose lines' quantities are its State's.
+	CreditQty map[int64]int64
 }
 
 // printed is the document's total as printed: an invoice's under its
@@ -261,7 +265,9 @@ func roundOff(currency string, p order.InvoiceIssued, st order.State) money.Amou
 func creditDoc(in Input, e order.Event, p order.CreditNoteIssued, before order.State, after []shift.StampedEvent) document {
 	d := document{Number: p.CreditNo, At: e.At.In(in.Location), Credit: true, Against: p.AgainstInvoiceNo, State: before, Buyer: p.Buyer.Clone()}
 	d.Detail = tax.TaxResult{Taxable: neg(p.Taxable), Tax: neg(p.Tax), Total: neg(p.Total)}
+	d.CreditQty = make(map[int64]int64, len(p.Lines))
 	for _, cl := range p.Lines {
+		d.CreditQty[cl.LineID] += cl.Qty
 		lt := tax.LineTax{LineID: cl.LineID, Taxable: neg(cl.Taxable), Tax: neg(cl.Tax), Total: neg(cl.Amount)}
 		for _, l := range before.Lines {
 			if l.ID == cl.LineID {

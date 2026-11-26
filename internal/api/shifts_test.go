@@ -483,6 +483,12 @@ func TestExportsOverHTTP(t *testing.T) {
 		t.Fatalf("month: %d %s", status, raw)
 	}
 	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/tax-register/2026-13", "", http.StatusBadRequest, CodeInvalidMonth)
+
+	// A month's HSN summary (ADR-680): this venue keeps no tax, so it has none, in words.
+	hsn := "/api/v1/exports/hsn-summary/" + opened.OpenedAt.Format("2006-01")
+	w.refused(t, w.cashier, http.MethodGet, hsn, "", http.StatusForbidden, CodeForbidden)
+	w.refused(t, w.owner, http.MethodGet, hsn, "", http.StatusConflict, CodeNotGST)
+	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/hsn-summary/2026-13", "", http.StatusBadRequest, CodeInvalidMonth)
 }
 
 // TestAWaiterNeitherCountsNorExplains: the blind count is taken once and the

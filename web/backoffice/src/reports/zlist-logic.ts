@@ -57,6 +57,34 @@ export function correctionNote(z: { readonly corrects?: number; readonly replace
 
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+/** One of a month's tax files: its path under /api/v1/exports, its name and what it is. */
+export interface MonthFile {
+  path: "tax-register" | "hsn-summary";
+  label: string;
+  /** Its name inside a sentence: "tax register", "HSN summary". */
+  inSentence: string;
+  what: string;
+}
+
+/**
+ * A month's tax files for this venue (ADR-672, ADR-680): the tax register
+ * for every venue, and for one that files GSTR-1 the HSN summary, its
+ * Table 12, offered only there rather than refused after the click.
+ */
+export function monthFiles(gstr1: boolean): MonthFile[] {
+  const register: MonthFile = { path: "tax-register", label: "Tax register", inSentence: "tax register", what: "Each invoice and credit note, by its rates." };
+  if (!gstr1) return [register];
+  return [
+    register,
+    {
+      path: "hsn-summary",
+      label: "HSN summary",
+      inSentence: "HSN summary",
+      what: "The month added up by HSN or SAC and rate, sales to registered buyers apart, as GSTR-1's Table 12 asks: for your accountant to enter.",
+    },
+  ];
+}
+
 /**
  * The months a month's tax register is offered for (EB-16, ADR-672): this
  * one, on the venue's calendar, and the n - 1 before it, newest first:

@@ -92,6 +92,9 @@ type venueNameResponse struct {
 	// 20 Task 38a, ADR-656): the venue has given a UPI address and sells in
 	// rupees. A till asks for a code, and keeps a place for it, only then.
 	UPICode bool `json:"upi_code"`
+	// GSTR1 is whether the venue files GSTR-1 (ADR-680): the Z-reports
+	// screen offers a month's HSN summary only then.
+	GSTR1 bool `json:"gstr1"`
 }
 
 type settingsVenueResponse struct {
@@ -154,7 +157,7 @@ func (s *Server) readVenueName(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, s.log, http.StatusOK, venueNameResponse{
 		Name: id.Name, Timezone: id.Timezone, TipsMaxPercent: id.TipsMaxPercent, DayStart: id.DayStart,
-		EBills: s.guestApp() != "", UPICode: id.UPICode,
+		EBills: s.guestApp() != "", UPICode: id.UPICode, GSTR1: id.GSTR1,
 	})
 }
 

@@ -138,14 +138,26 @@ closed shows the card; the back office has every report.
   whoever took them, "₹70.00 in tips, each keeping their own, not recorded
   yet." with **Record the tips**, then **See the tips** (ADR-481); and
   **Exports**, a row per file: its name, the file and its size, **Download**.
-- **A month's tax register**, a card under the day chosen (EB-16, Phase 20
-  Task 48c, ADR-672): "Every invoice and credit note issued in the month,
-  on the venue's calendar, from every shift: what a month's return is
-  filed from. Each shift's own register is under its report.", **Month**
-  (this month and the twelve before, "November 2026"), and **Download**,
-  which saves `2026-11-tax-register.csv`, built when asked
-  (`GET /api/v1/exports/tax-register/{month}`). A bill invoiced at 1:30 AM
-  on the 1st is the new month's, as its invoice date says.
+- **A month's tax files**, a card under the day chosen (EB-16, Phase 20
+  Task 48c, ADR-672; Task 40a, ADR-680): "Every invoice and credit note
+  issued in the month, on the venue's calendar, from every shift: what a
+  month's return is filed from. Each shift's own register is under its
+  report.", **Month** (this month and the twelve before, "November
+  2026"), and a row per file, each with **Download**, built when asked:
+  **Tax register** ("Each invoice and credit note, by its rates.",
+  `2026-11-tax-register.csv`, `GET /api/v1/exports/tax-register/{month}`),
+  and, for a venue that files GSTR-1 (regular GST, the venue's `gstr1`),
+  **HSN summary** ("The month added up by HSN or SAC and rate, sales to
+  registered buyers apart, as GSTR-1's Table 12 asks: for your
+  accountant to enter.", `2026-11-hsn-summary.csv`,
+  `GET /api/v1/exports/hsn-summary/{month}`): Supplies to (B2B, B2C),
+  HSN/SAC, Description (left for the portal), UQC (NA for a service, a
+  SAC 99..., with no quantity; NOS for goods, counted), Total quantity,
+  Total value, Rate, Taxable value, Integrated tax, Central tax,
+  State/UT tax, Cess, net of credit notes; an exempt line with no code
+  reads "Not set", and a credit note in a later month than its sale is
+  that month's, a negative row where nothing else of its code sold. A bill invoiced at 1:30 AM on
+  the 1st is the new month's, as its invoice date says.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice, then every credit note, in number
   order, by the columns your tax regime reports."; under GST an invoice at

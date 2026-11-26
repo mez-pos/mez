@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCorrect, correctionNote, correctionProblem, maxCorrectionReason, recentMonths, tipsAction, tipsLine } from "./zlist-logic";
+import { canCorrect, correctionNote, correctionProblem, maxCorrectionReason, monthFiles, recentMonths, tipsAction, tipsLine } from "./zlist-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
 const at = (iso: string) => `at ${iso}`;
@@ -74,5 +74,14 @@ describe("recentMonths (EB-16, ADR-672)", () => {
   });
   it("is none for a day that is not one", () => {
     expect(recentMonths("")).toEqual([]);
+  });
+});
+
+describe("monthFiles (ADR-672, ADR-680)", () => {
+  it("offers the tax register to every venue, and the HSN summary to one that files GSTR-1", () => {
+    expect(monthFiles(false).map((f) => f.path)).toEqual(["tax-register"]);
+    expect(monthFiles(true).map((f) => f.path)).toEqual(["tax-register", "hsn-summary"]);
+    expect(monthFiles(true)[1]).toMatchObject({ label: "HSN summary", inSentence: "HSN summary" });
+    expect(monthFiles(false)[0]).toMatchObject({ inSentence: "tax register" });
   });
 });

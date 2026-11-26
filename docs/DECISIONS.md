@@ -22266,3 +22266,26 @@ Rejected:
 
 Cost:
 - The analysis file has one more column; a spreadsheet built on its columns by position moves by one.
+
+## ADR-680 - A month's HSN summary, GSTR-1's Table 12, for an accountant to enter
+
+**Status:** accepted, 2026-11-27. Phase 20 Task 40a, the first of Task 40's two parts. Builds on ADR-672 (a month's tax register, by invoice date, from every shift) and ADR-673 (a file named for what it is, until it is tried against the tool it would feed).
+
+Context: Task 40 asks for the month's GST summaries as the return asks for them, from the tax register's rows. GSTR-1's Table 12 is the HSN-wise summary of outward supplies; since 2025 it keeps sales to registered buyers (B2B) apart from the rest (B2C).
+
+Decided:
+  1. **The month's HSN summary** (`export.HSNSummary`, `GET /api/v1/exports/hsn-summary/{month}`, `2026-11-hsn-summary.csv`): the month's invoices and credit notes, the same documents as its register (`monthInput`, shared), net, by who was supplied (B2B where the document names a buyer's registration, B2C otherwise), HSN or SAC, and rate. Columns: Supplies to, HSN/SAC, Description (left for the portal, which fills it from the code), UQC, Total quantity, Total value, Rate, Taxable value, Integrated tax, Central tax, State/UT tax, Cess. A SAC (99...) is a service, UQC "NA" and no quantity; anything else is counted in units, "NOS", an invoice's lines as its bill had them and a credit note's as it credited (`CreditQty`), taken off. A 0% line is in it, as nil-rated supplies are. An exempt line with no code is "Not set", for the accountant to find, never a blank the portal refuses. A credit by amount takes off value and tax and no units. A credit note in a later month than its sale is that month's, net: with no sales of the code that month its row is negative, and whether the portal takes one is the accountant's call.
+  2. **For a venue that files GSTR-1 alone**: regular GST (`gst_in`). A composition dealer files no GSTR-1, and a venue elsewhere no such return: `export.ErrNotGST`, 409 `not_gst`, "This is for a venue registered for regular GST, which files GSTR-1." The venue's identity, which every paired device reads, says `gstr1`, so the Z-reports screen offers the file only there.
+  3. **The card is "A month's tax files"**: Month, then a row per file with Download, the Tax register and, under regular GST, the HSN summary, "for your accountant to enter".
+  4. **Not the GST offline tool's import file, by name or claim**: its headers and codes are close to the tool's own, but no import has been tried; an accountant enters the figures, or maps the file, until one is (as ADR-673 for Tally).
+
+Seen: tests: `TestTheHSNSummary` (the day's two bills and a third to Acme: B2B 1905 NOS 2 354.00 at 18%, 996331 NA 0 63.00; B2C 1905 NOS 1 159.30 after its discount, 996331 NA 0 336.00, the latte credited taken off), `TestTheHSNSummaryNetsAGoodsQuantity` (two cakes sold and one credited is one, 150.00), `TestNoHSNSummaryWithoutGST`; `TestAMonthsHSNSummaryIsGSTs` (an untaxed venue none, month 13 said first); `TestExportsOverHTTP` (the cashier refused, an untaxed venue 409 `not_gst`, month 13 400 `invalid_month`); the identity's `GSTR1` for a GST venue; `monthFiles`. Walked in a lab on 2026-11-27 (`D:\tmp\lab-45c`, under GST) as Priya at 1366: the Z-reports screen's card "A month's tax files" with Month, then Tax register and HSN summary, each with Download; November 2026's `2026-11-hsn-summary.csv` read B2B 996331 NA 0 63.00 at 5% (Acme's coffee), B2C 080390 NOS 15 at 0%, 090121 NOS 2 at 18%, 220110 NOS 19 at 18%, 220210 NOS 11 at 40%, 996331 NA 0 at 5% and at 12%; against the month's register downloaded beside it, taxable value 14,811.26 and 14,811.26, CGST 565.07 and 565.07, SGST 565.07 and 565.07, value 15,941.40 and 15,941.40. The second reader found an exempt line with no code giving a blank code, a venue outside GST reading the whole month before it was refused, the toast saying "hsn summary", and no test of a credit by amount, a 0% line or a credit in a later month; it found the quantities right (a credit by amount carries none; an invoice's lines cannot change after it). Mended, with tests: "Not set"; refused before reading; each file's own name in a sentence; `TestTheHSNSummaryEdges` (a credit by amount leaves the cakes at 2, the bread with no code "Not set", the bananas at 0% their own row, a credit note a month later that month's alone, negative). `make check`, `make build-web`.
+
+Rejected:
+- **The item's names as the Description:** the portal takes the code's own description; a list of dish names is not one.
+- **Counting a service's plates as its quantity:** a SAC's unit is "NA", and GSTR-1 takes no quantity for one.
+- **Offering the file to every venue and refusing it after the click:** the screen knows who files GSTR-1.
+
+Cost:
+- An accountant who imports into the offline tool may have to rename a header or two, and the UQC (the tool's "NOS-NUMBERS"), the first time; the totals are the register's to the paisa.
+- A spreadsheet opens a code such as 0902 (tea) as 902, as it does in the register's file: the codes are written as they are, not as one spreadsheet's text cells, and an accountant opening the file there imports the column as text.

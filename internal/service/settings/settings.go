@@ -17,6 +17,7 @@ import (
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/shift"
+	"github.com/mez-pos/mez/internal/domain/tax"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
 )
@@ -179,6 +180,10 @@ type Identity struct {
 	// Task 38a, ADR-656): the venue has given a UPI address and sells in
 	// rupees. The address itself is on every printed bill.
 	UPICode bool
+	// GSTR1 is whether the venue files GSTR-1, under regular GST (Phase 20
+	// Task 40a, ADR-680): the back office offers a month's GST summaries
+	// only then, rather than a button the server refuses.
+	GSTR1 bool
 }
 
 // Identity reads the venue's name, its timezone, its tip ceiling, when its
@@ -216,7 +221,7 @@ func (s *Service) Identity(ctx context.Context, venueID int64) (Identity, error)
 	_, linkErr := svcorder.UPIAccountOf(v.Name, stored).Link(money.Amount{Minor: 1, Currency: v.Currency}, "")
 	return Identity{
 		Name: v.Name, Timezone: v.Timezone, TipsMaxPercent: svcorder.TipMaxPercentOf(tipMax),
-		DayStart: shift.FormatDayStart(dayStart), UPICode: linkErr == nil,
+		DayStart: shift.FormatDayStart(dayStart), UPICode: linkErr == nil, GSTR1: v.TaxProfile == tax.CodeGST,
 	}, nil
 }
 

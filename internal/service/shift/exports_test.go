@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mez-pos/mez/internal/domain/export"
 	"github.com/mez-pos/mez/internal/domain/order"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
@@ -216,5 +217,18 @@ func TestAMonthsRegister(t *testing.T) {
 	// Another venue's month has none of this venue's invoices.
 	if other, err := f.svc.MonthRegister(ctx, 2, "2026-09"); err == nil && strings.Contains(other.Text, "450.00") {
 		t.Errorf("venue 2 read venue 1's invoices:\n%s", other.Text)
+	}
+}
+
+// A month's HSN summary is a GST return's: this venue keeps no tax, so it
+// has none, and a month that is not one is said so first (ADR-680). Its
+// figures are internal/domain/export's TestTheHSNSummary.
+func TestAMonthsHSNSummaryIsGSTs(t *testing.T) {
+	f := newFixture(t)
+	if _, err := f.svc.MonthHSN(ctx, 1, "2026-09"); !errors.Is(err, export.ErrNotGST) {
+		t.Errorf("an untaxed venue's HSN summary: err = %v, want ErrNotGST", err)
+	}
+	if _, err := f.svc.MonthHSN(ctx, 1, "2026-13"); !errors.Is(err, ErrInvalidMonth) {
+		t.Errorf("month 13: err = %v, want ErrInvalidMonth", err)
 	}
 }
