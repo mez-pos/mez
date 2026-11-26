@@ -455,3 +455,33 @@ func TestAPickupCodeIsNeverOneAlreadyUsed(t *testing.T) {
 		t.Error("a table was given a code that is the venue's pickup code")
 	}
 }
+
+// TestBucketIsTheFirstCharacterOrNone (EO-20, ADR-666): a code's bucket is
+// its first character's place in the alphabet folded into eight; anything a
+// code never starts with shares one more, so an address has nine at most.
+func TestBucketIsTheFirstCharacterOrNone(t *testing.T) {
+	tests := []struct{ code, want string }{
+		{"k7m2pq9xa3bc", "1"},
+		{"2", "0"},
+		{"a", "0"},
+		{"9", "7"},
+		{"z", "6"},
+		{"", "?"},
+		{"K7M2PQ9XA3BC", "?"},
+		{"0oo", "?"},
+		{"lmao", "?"},
+		{"\xe0\xa4\x95x", "?"},
+	}
+	for _, tt := range tests {
+		if got := Bucket(tt.code); got != tt.want {
+			t.Errorf("Bucket(%q) = %q, want %q", tt.code, got, tt.want)
+		}
+	}
+	seen := map[string]bool{}
+	for i := range 256 {
+		seen[Bucket(string(rune(i))+"x")] = true
+	}
+	if len(seen) != Buckets+1 {
+		t.Errorf("%d buckets over every first byte, want %d", len(seen), Buckets+1)
+	}
+}

@@ -66,3 +66,36 @@ func TestAFullMapSharesOneOverflowWindow(t *testing.T) {
 		t.Errorf("the map grew to %d, want the cap plus the overflow windows", len(l.windows))
 	}
 }
+
+// TestAFullMapHoldsNoGuestWhoNeverGuessed (ADR-666): with the map full and
+// the overflow window of the wrong-code limit spent by guessers, a guest
+// whose own window does not exist is not held by it, as wait would hold
+// them; one whose own window is spent is held.
+func TestAFullMapHoldsNoGuestWhoNeverGuessed(t *testing.T) {
+	now := time.Date(2026, 11, 26, 9, 0, 0, 0, time.UTC)
+	l := newLimiter(func() time.Time { return now })
+	lim := guestBadCodeLimit
+	for i := 0; i < maxLimiterKeys; i++ {
+		l.allow(fmt.Sprintf("guest-bad:10.0.%d.%d:k", i/256, i%256), lim)
+	}
+	for range lim.requests + 1 {
+		l.allow("guest-bad:172.16.0.1:k", lim)
+	}
+	newcomer := "guest-bad:172.16.9.9:k"
+	if l.wait(newcomer, lim) <= 0 {
+		t.Fatal("the overflow window is not spent: the case is not set up")
+	}
+	if l.heldOwn(newcomer, lim) {
+		t.Error("a guest with no window of their own is held by the guessers' overflow")
+	}
+	for range lim.requests - 1 {
+		l.allow("guest-bad:10.0.0.0:k", lim)
+	}
+	if !l.heldOwn("guest-bad:10.0.0.0:k", lim) {
+		t.Error("an address that spent its own window is not held")
+	}
+	now = now.Add(lim.per)
+	if l.heldOwn("guest-bad:10.0.0.0:k", lim) {
+		t.Error("a window that has turned over still holds")
+	}
+}

@@ -2125,11 +2125,18 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         reader (an unnamed system number no longer read as the network,
         Windows' share numbers, EIO, the venue's own disk, one lock).
         **Task 43 is done** (ADR-660, ADR-661).
-- [ ] **Task 44 - Guessing a table's code, and one cart twice (EO-20,
+- [x] **Task 44 - Guessing a table's code, and one cart twice (EO-20,
   EG-6).** The limit on wrong codes counts by address and code prefix, or
   by the relay's forwarded client when the relay is the caller, so one
   guesser cannot shut a room out; a cart carries one idempotency key across
   the tabs of a phone.
+      Done 2026-11-26 (ADR-666): counted by address and an eighth of the
+      code space by its first character (nine buckets an address: the
+      limiter's map holds 4,096), and a full map holds back no one who
+      has not guessed; the relay's forwarded client was already the
+      address; a phone's tabs take up each other's cart, note and placed
+      orders, so an order placed in one empties the other. Walked in a
+      lab.
 - [x] **Task 45 - The close of day on the till (ET-18, ET-19, ET-22).** A
   last question before the close that names every open table, joined ones
   and paid-not-closed ones too; cash in and cash out as a screen, with the

@@ -183,7 +183,8 @@ next order went through is told (GST-25).
   again goes with the same key and is the same order; a cart that changed
   gets another. It is forgotten once the venue has the order.
 - **The orders placed** are kept under `mez.placed.<code>`, a list,
-  newest first: for each the key, what was sent, and the answer. Each is
+  newest first, and a second tab of the phone on the table takes up the
+  list as the first leaves it, so both list the order (ADR-666): for each the key, what was sent, and the answer. Each is
   forgotten three hours after it was placed, and the list keeps twelve at
   most, the oldest let go first. What is read back is not trusted: each
   entry is checked as one order, and one that is not is left out without

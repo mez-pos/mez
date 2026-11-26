@@ -56,8 +56,9 @@ var (
 	guestLimit = limit{requests: 1500, per: time.Minute}
 
 	// guestBadCodeLimit is how many codes that lead nowhere one address
-	// may try. A guest mistypes none: the code comes from a sticker. Past
-	// it the address is told to wait, whatever it sends, right or wrong.
+	// may try in one share of the code space (guessKey). A guest mistypes
+	// none: the code comes from a sticker. Past it the address is told to
+	// wait for every code in that share, right or wrong.
 	guestBadCodeLimit = limit{requests: 20, per: time.Minute}
 
 	// guestReadLimit is what may be read by one table's code: a table of
@@ -218,20 +219,35 @@ type guestItemResponse struct {
 	Popular     bool      `json:"popular,omitempty"`
 }
 
+// guessKey is what a code that leads nowhere is counted against: the
+// address it came from and the code's bucket, an eighth of the code space
+// by its first character (EO-20, ADR-666). A guesser waits for the
+// buckets they tried, not for every code, so a room behind one address (a
+// proxy, or a mobile carrier's shared address through the relay, which
+// names each guest's own address to the tunnel) still reaches its tables.
+// An address has nine buckets at most, so guessers fill the limiter's map
+// only from hundreds of addresses, and a full map holds back no one who
+// has not guessed (heldOwn). Table and pickup codes share them: guessing
+// is guessing, whichever kind.
+func guessKey(addr, code string) string {
+	return "guest-bad:" + addr + ":" + tablecodes.Bucket(code)
+}
+
 // guestTableFor reads the code in the path, and answers for one that leads
 // nowhere.
 func (s *Server) guestTableFor(w http.ResponseWriter, r *http.Request) (tablecodes.Table, bool) {
 	// An address that has tried too many codes that lead nowhere waits,
 	// before any code it sends is looked at: a right one among the wrong
-	// ones is not told apart.
-	addr := remoteHost(r)
-	if !s.limiter.within("guest-bad:"+addr, guestBadCodeLimit) {
-		s.tooMany(w, "guest-bad:"+addr, guestBadCodeLimit, "Too many codes tried from here. Wait a minute, then scan the code on your table again.")
+	// ones is not told apart. Counted by the code's share (guessKey).
+	code := r.PathValue("code")
+	guess := guessKey(remoteHost(r), code)
+	if s.limiter.heldOwn(guess, guestBadCodeLimit) {
+		s.tooMany(w, guess, guestBadCodeLimit, "Too many codes tried from here. Wait a minute, then scan the code on your table again.")
 		return tablecodes.Table{}, false
 	}
-	table, err := s.guests.Resolve(r.Context(), r.PathValue("code"))
+	table, err := s.guests.Resolve(r.Context(), code)
 	if errors.Is(err, tablecodes.ErrUnknown) {
-		s.limiter.allow("guest-bad:"+addr, guestBadCodeLimit)
+		s.limiter.allow(guess, guestBadCodeLimit)
 		// One answer for a code never made, one turned off and one whose
 		// table is gone, and words a guest can act on.
 		writeError(w, s.log, http.StatusNotFound, CodeTableCodeUnknown,

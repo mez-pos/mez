@@ -24,6 +24,7 @@ import {
   type PricedLine,
 } from "./cart-logic";
 import { noteOf } from "./note-logic";
+import { changedBy, noteFromOtherTab } from "./tabs-logic";
 
 export interface CartApi {
   /** Each line, priced from the menu as it is now. Empty until the menu has been read. */
@@ -45,6 +46,15 @@ export interface CartApi {
   setNote: (note: string) => void;
   /** Empties the cart and its note. */
   clear: () => void;
+}
+
+/** The phone's local storage, or null where it is refused. */
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 // Storage can be switched off, full, or refused in a private window. The
@@ -93,6 +103,20 @@ export function useCart(code: string, menu: GuestMenuResponse | undefined): Cart
 
   useEffect(() => write(key, cart), [key, cart]);
   useEffect(() => writeNote(noteKey, note), [noteKey, note]);
+  // Another tab of this phone on the same table: its cart is this one's
+  // (EG-6, ADR-666). An order placed there empties the cart here, so the
+  // same dishes are not placed twice from a tab left open.
+  useEffect(() => {
+    const fromOtherTab = (e: StorageEvent) => {
+      const local = storage();
+      const cartText = changedBy(e, key, local);
+      if (cartText !== undefined) setCart(parse(cartText));
+      const noteText = changedBy(e, noteKey, local);
+      if (noteText !== undefined) setNote((typed) => noteFromOtherTab(typed, noteText));
+    };
+    window.addEventListener("storage", fromOtherTab);
+    return () => window.removeEventListener("storage", fromOtherTab);
+  }, [key, noteKey]);
   // A cart emptied a dish at a time takes its note with it, as Clear does: the field is not shown with
   // nothing to order, and a note left unseen would go with the next order unread.
   useEffect(() => {

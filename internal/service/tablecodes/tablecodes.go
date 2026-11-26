@@ -11,6 +11,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db"
@@ -32,6 +34,29 @@ const (
 	// will not focus reads it off the sticker, and staff read it out.
 	alphabet = "23456789abcdefghjkmnpqrstuvwxyz"
 )
+
+// Buckets is how many shares of the code space a wrong guess is counted
+// in, by its first character, besides one for what no code starts with.
+const Buckets = 8
+
+// Bucket is the share of the code space something sent as a code falls in:
+// its first character's place in the alphabet, folded into Buckets, "0" to
+// "7", and "?" for anything a code never starts with, so nine at most. A
+// wrong guess is counted against its address and its bucket (EO-20,
+// ADR-666): a guesser waits for the buckets they tried, and a guest behind
+// the same address whose code is in another is not stopped with them.
+// Eight, not one for each character: every bucket an address may have is a
+// window in the API's limiter, whose map is shared and capped.
+func Bucket(code string) string {
+	if code == "" {
+		return "?"
+	}
+	at := strings.IndexByte(alphabet, code[0])
+	if at < 0 {
+		return "?"
+	}
+	return strconv.Itoa(at % Buckets)
+}
 
 // Table is what a code leads to.
 type Table struct {

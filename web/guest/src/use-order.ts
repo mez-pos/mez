@@ -10,6 +10,7 @@ import { closesOrdering, drawKey, keyFor, keyStorageKey, orderGone, parseKey, pl
 import type { CartApi } from "./use-cart";
 import { menuKey, sendOrder, tableKey, trackOrder } from "./use-guest";
 import { keepBills } from "./use-receipt";
+import { changedBy } from "./tabs-logic";
 import { ASK_TICK_MS, dueAsks, liveOrders, noVisit, parseOrders, withAnswer, withBack, withFailure, withPlaced, withSeen, type Visit } from "./visit-logic";
 
 export interface OrderApi {
@@ -40,6 +41,15 @@ export interface OrderApi {
 function load(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** The phone's local storage, or null where it is refused. */
+function localStore(): Storage | null {
+  try {
+    return window.localStorage;
   } catch {
     return null;
   }
@@ -134,6 +144,21 @@ export function useOrder(code: string, cart: CartApi): OrderApi {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- askDue and askAll read the visit from current, never from this render
   }, [code, live]);
+
+  // Orders another tab of this phone placed, or heard about, are this
+  // tab's too (EG-6, ADR-666): taken up as they are, not saved back, so the
+  // tabs never write over each other's list.
+  useEffect(() => {
+    const fromOtherTab = (e: StorageEvent) => {
+      const text = changedBy(e, placedStorageKey(code), localStore());
+      if (text === undefined) return;
+      const next = { ...current.current, orders: parseOrders(text, Date.now()) };
+      current.current = next;
+      setVisit(next);
+    };
+    window.addEventListener("storage", fromOtherTab);
+    return () => window.removeEventListener("storage", fromOtherTab);
+  }, [code]);
 
   const place = async (): Promise<boolean> => {
     // Two taps are one order: the second finds the first still going.

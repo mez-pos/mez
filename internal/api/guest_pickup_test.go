@@ -405,20 +405,26 @@ func TestOnePhoneCannotReadTheVenuesCountAway(t *testing.T) {
 }
 
 // TestGuessingPickupCodesIsGuessing: a wrong pickup code is a wrong code,
-// counted with the wrong table codes from the same address.
+// counted with the wrong table codes from the same address in the same
+// share of the code space (ADR-666).
 func TestGuessingPickupCodesIsGuessing(t *testing.T) {
 	p := newPickupWorld(t, "")
-	wrong := "/order/api/p/" + strings.Repeat("2", tablecodes.Length)
+	wrong := "/order/api/p/" + wrongIn(t, p.pickup)
 	for i := range guestBadCodeLimit.requests {
 		if rec := p.get(wrong); rec.Code != http.StatusNotFound {
 			t.Fatalf("guess %d: %d", i+1, rec.Code)
 		}
 	}
 	if rec := p.get(p.base); rec.Code != http.StatusTooManyRequests || rec.Header().Get("Retry-After") == "" {
-		t.Errorf("the right pickup code from an address that has been guessing: %d", rec.Code)
+		t.Errorf("the right pickup code in the share an address has been guessing: %d", rec.Code)
 	}
-	if rec := p.get("/order/api/t/" + p.code); rec.Code != http.StatusTooManyRequests {
-		t.Errorf("a table's code from an address that has been guessing pickup codes: %d", rec.Code)
+	// A table's code in the same share is held with it; in another, answered.
+	want := http.StatusOK
+	if tablecodes.Bucket(p.code) == tablecodes.Bucket(p.pickup) {
+		want = http.StatusTooManyRequests
+	}
+	if rec := p.get("/order/api/t/" + p.code); rec.Code != want {
+		t.Errorf("a table's code from an address that has been guessing pickup codes: %d, want %d", rec.Code, want)
 	}
 	// A good code is no guess.
 	q := newPickupWorld(t, "")

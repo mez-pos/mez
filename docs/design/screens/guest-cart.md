@@ -77,6 +77,11 @@ each, how many, and the total.
   No names and no prices. The order's note is beside it, under
   `mez.cartnote.<code>`, and goes with Clear, with the cart emptied a dish
   at a time, and with the order placed.
+- Two tabs of one phone on the same table (the code scanned twice) are one
+  cart (Phase 20 Task 44, ADR-666): each takes up what the other leaves in
+  `localStorage`, the cart and its note, so a dish added in one shows in the
+  other, and an order placed in one empties the cart in the other. A tab
+  left open cannot place the same dishes twice.
 - Place order sends each line's `note` and the order's `note`, where there
   is one (ADR-600); a note refused by the venue (`note_invalid`) is said in
   its words. The price is asked without them.

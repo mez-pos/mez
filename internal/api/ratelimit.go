@@ -109,6 +109,20 @@ func (l *limiter) wait(key string, lim limit) time.Duration {
 	return w.started.Add(lim.per).Sub(now)
 }
 
+// heldOwn reports whether key has a window of its own under lim and has
+// used it up. Unlike wait, a key with no window is never held by the
+// overflow one: for a count only some callers add to (a code that leads
+// nowhere), a full map must not hold back a caller who has added nothing,
+// such as a guest with the right code (ADR-666). What a full map lets a
+// guesser try meanwhile is still held by the address's own ceiling.
+func (l *limiter) heldOwn(key string, lim limit) bool {
+	now := l.now()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	w := l.windows[key]
+	return w != nil && now.Sub(w.started) < lim.per && w.count >= lim.requests
+}
+
 // prune drops windows that have turned over, each judged by its own
 // length. It runs under the lock, and only when the map is full. A map
 // still full of live windows after it stays full: the new keys then share

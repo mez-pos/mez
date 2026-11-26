@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 46 - Percentages keyed as percentages**, done
+2026-11-26 (ADR-665). Keyed as said since Task 15b (ADR-569); now a
+percentage discount says the rupees it takes off, on the sheet and on
+the approval's button ("Apply 10% discount, ₹107.00 off"), worked out
+as the server works it, and one that takes more than is left is refused
+before the PIN. **The owner chose on 2026-11-26 to build every remaining
+task toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 45c - The Z-report's screen and paper in the same
 words**, done 2026-11-26 (ADR-664), the last of Task 45's three parts, so
 **Task 45 is done**. The printed Z-report and the slip on screen say the

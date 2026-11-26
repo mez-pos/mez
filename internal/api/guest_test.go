@@ -208,12 +208,23 @@ func TestGuestAPIIsNotTheAppAndNotTheStaffAPI(t *testing.T) {
 	}
 }
 
+// wrongIn is a code that leads nowhere in the bucket of code: its first
+// character, then characters no code here has after it.
+func wrongIn(t *testing.T, code string) string {
+	t.Helper()
+	wrong := code[:1] + strings.Repeat("2", tablecodes.Length-1)
+	if wrong == code {
+		wrong = code[:1] + strings.Repeat("3", tablecodes.Length-1)
+	}
+	return wrong
+}
+
 // TestGuessingCodesIsHeldToAFew: an address may try a handful of codes that
-// lead nowhere. Past that it waits, and a right code among the wrong ones is
-// not told apart from them.
+// lead nowhere in one share of the code space. Past that it waits, and a
+// right code in that share is not told apart from the wrong ones (ADR-666).
 func TestGuessingCodesIsHeldToAFew(t *testing.T) {
 	g := newGuestWorld(t)
-	path := "/order/api/t/" + strings.Repeat("2", tablecodes.Length)
+	path := "/order/api/t/" + wrongIn(t, g.code)
 	for i := range guestBadCodeLimit.requests {
 		if status, _, _ := g.guest(http.MethodGet, path); status != http.StatusNotFound {
 			t.Fatalf("guess %d: status %d", i+1, status)
@@ -224,7 +235,43 @@ func TestGuessingCodesIsHeldToAFew(t *testing.T) {
 		t.Fatalf("past the limit: status %d, Retry-After %q, %s", status, header.Get("Retry-After"), body)
 	}
 	if status, _, _ := g.guest(http.MethodGet, "/order/api/t/"+g.code); status != http.StatusTooManyRequests {
-		t.Errorf("a good code from an address that has been guessing: %d", status)
+		t.Errorf("a good code in the share an address has been guessing: %d", status)
+	}
+}
+
+// TestOneGuesserDoesNotShutARoomOut (EO-20, ADR-666): a room behind one
+// address (a proxy, a carrier's shared address) reaches its table while
+// someone at the same address guesses, however many shares they guess in,
+// so long as it is not the table's own; and they are held all the same.
+func TestOneGuesserDoesNotShutARoomOut(t *testing.T) {
+	g := newGuestWorld(t)
+	own := tablecodes.Bucket(g.code)
+	tried := map[string]bool{own: true}
+	held := 0
+	for _, c := range "23456789abcdefghjkmnpqrstuvwxyz" {
+		code := string(c) + strings.Repeat("2", tablecodes.Length-1)
+		if tried[tablecodes.Bucket(code)] {
+			continue
+		}
+		tried[tablecodes.Bucket(code)] = true
+		for range guestBadCodeLimit.requests + 1 {
+			if status, _, _ := g.guest(http.MethodGet, "/order/api/t/"+code); status == http.StatusTooManyRequests {
+				held++
+			}
+		}
+	}
+	if held != tablecodes.Buckets-1 {
+		t.Errorf("the guesser was held %d times, want once in each of the %d other buckets", held, tablecodes.Buckets-1)
+	}
+	if status, _, body := g.guest(http.MethodGet, "/order/api/t/"+g.code); status != http.StatusOK {
+		t.Errorf("the table's own code while its address guesses elsewhere: %d %s", status, body)
+	}
+	// Junk that is no code at all is one share, held like any other.
+	for range guestBadCodeLimit.requests {
+		g.guest(http.MethodGet, "/order/api/t/LOL")
+	}
+	if status, _, _ := g.guest(http.MethodGet, "/order/api/t/ZZZ"); status != http.StatusTooManyRequests {
+		t.Errorf("junk after junk: %d, want 429", status)
 	}
 }
 

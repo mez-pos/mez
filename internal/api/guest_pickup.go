@@ -129,15 +129,16 @@ func (s *Server) pickupOn() bool {
 // that leads nowhere or is asking too often.
 func (s *Server) pickupVenueFor(w http.ResponseWriter, r *http.Request) (tablecodes.Venue, bool) {
 	// The same count as wrong table codes: an address guessing codes is
-	// guessing, whichever kind it tries.
-	addr := remoteHost(r)
-	if !s.limiter.within("guest-bad:"+addr, guestBadCodeLimit) {
-		s.tooMany(w, "guest-bad:"+addr, guestBadCodeLimit, "Too many codes tried from here. Wait a minute, then scan the code again.")
+	// guessing, whichever kind it tries (guessKey).
+	code := r.PathValue("code")
+	guess := guessKey(remoteHost(r), code)
+	if s.limiter.heldOwn(guess, guestBadCodeLimit) {
+		s.tooMany(w, guess, guestBadCodeLimit, "Too many codes tried from here. Wait a minute, then scan the code again.")
 		return tablecodes.Venue{}, false
 	}
-	venue, err := s.guests.ResolvePickup(r.Context(), r.PathValue("code"))
+	venue, err := s.guests.ResolvePickup(r.Context(), code)
 	if errors.Is(err, tablecodes.ErrUnknown) {
-		s.limiter.allow("guest-bad:"+addr, guestBadCodeLimit)
+		s.limiter.allow(guess, guestBadCodeLimit)
 		writeError(w, s.log, http.StatusNotFound, CodePickupCodeUnknown, pickupUnknownMessage)
 		return tablecodes.Venue{}, false
 	}
