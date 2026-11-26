@@ -93,7 +93,10 @@ anyone brings it: so the figure at the counter is no surprise.
     the UPI card "Or pay a member of staff, or at the counter."
   - settled: "This bill is paid. Thank you."
   - nothing open: "Nothing is on this table's bill yet. What you order
-    appears here once it is accepted."
+    appears here once it is accepted."; but where this phone kept a bill
+    at the table in the last six hours and its receipt reads, the table has
+    just paid: "Paid, thank you. Your receipt is below." (EG-7, Phase 20
+    Task 47a, ADR-667).
 - **The receipts** (ADR-241, ADR-511): a button for each bill this phone
   kept at the table, newest first, but the open bill while something is
   owed on it, which has no receipt yet. A bill paid before the table opened

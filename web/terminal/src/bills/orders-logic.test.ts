@@ -241,6 +241,8 @@ describe("orders to collect", () => {
     expect(collectWords("sent")).toEqual({ label: "With the kitchen", ready: false });
     expect(collectWords("preparing")).toEqual({ label: "Being made", ready: false });
     expect(collectWords("ready")).toEqual({ label: "Ready to call", ready: true });
+    // Taken from the pass to the counter: still the one to call until it is handed over (ADR-667).
+    expect(collectWords("served")).toEqual({ label: "Ready to call", ready: true });
     // Made at no station, or nothing known: it is paid, and that is all that is said.
     expect(collectWords("accepted")).toEqual({ label: "Paid", ready: false });
     expect(collectWords(undefined)).toEqual({ label: "Paid", ready: false });

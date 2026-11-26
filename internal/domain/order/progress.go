@@ -23,15 +23,20 @@ const (
 	// ProgressPreparing: someone has started on it, or part of it is ready
 	// and part is not.
 	ProgressPreparing Progress = "preparing"
-	// ProgressReady: all of it is on the pass or with the guest.
+	// ProgressReady: all of it is on the pass, or some of it with the
+	// guest and the rest on the pass.
 	ProgressReady Progress = "ready"
+	// ProgressServed: all of it was taken to the guest, every ticket of it
+	// collected from the pass (Phase 20 Task 47a, ADR-667): to a table,
+	// served; to collect, handed over.
+	ProgressServed Progress = "served"
 	// ProgressCancelled: every line was voided.
 	ProgressCancelled Progress = "cancelled"
 )
 
 // Progresses is every step, for the generated vocabulary.
 func Progresses() []Progress {
-	return []Progress{ProgressAccepted, ProgressSent, ProgressPreparing, ProgressReady, ProgressCancelled}
+	return []Progress{ProgressAccepted, ProgressSent, ProgressPreparing, ProgressReady, ProgressServed, ProgressCancelled}
 }
 
 // Progress is how far the given lines have come. Lines not on the order are
@@ -60,7 +65,7 @@ func (s State) Progress(lineIDs []int64) Progress {
 		return ProgressCancelled
 	}
 
-	var fired, started, ready int
+	var fired, started, ready, collected int
 	for _, t := range s.Tickets {
 		if !slices.ContainsFunc(t.LineIDs, func(id int64) bool { return slices.Contains(live, id) }) {
 			continue
@@ -70,15 +75,19 @@ func (s State) Progress(lineIDs []int64) Progress {
 			fired++
 		case kitchen.TicketInProgress:
 			started++
-		case kitchen.TicketReady, kitchen.TicketCollected:
+		case kitchen.TicketReady:
 			ready++
+		case kitchen.TicketCollected:
+			collected++
 		}
 	}
 	switch {
-	case started > 0 || (ready > 0 && fired > 0):
+	case started > 0 || (ready+collected > 0 && fired > 0):
 		return ProgressPreparing
 	case ready > 0:
 		return ProgressReady
+	case collected > 0:
+		return ProgressServed
 	case fired > 0:
 		return ProgressSent
 	default:

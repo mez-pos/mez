@@ -259,7 +259,7 @@ function OrderCard({ code, table, placed, number, lost, now, opens, onRefresh, o
   // What the phone last knew of an order the venue no longer has is not said (GST-30).
   const nudge = lost ? null : waitingNudge(placed, now);
   const pickup = lost || round.progress === "cancelled" ? null : pickupCodeOf(round);
-  const at = !lost && round.status === "sent" ? stepIndex(round.progress) : -1;
+  const at = !lost && round.status === "sent" ? stepIndex(round.progress, collect) : -1;
   const count = round.lines.reduce((sum, l) => sum + l.qty, 0);
   const due = dueOf(round);
   // Offered back once: gone back, the card says so and offers nothing (GST-37).

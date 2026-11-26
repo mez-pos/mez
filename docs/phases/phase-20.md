@@ -2191,7 +2191,25 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   EG-8, ET-21, ET-23).** "Paid, thank you" with the receipt; "served" in
   tracking; banners shown once; the "says paid" pill goes when its bill is
   paid; Decline stays armed long enough; two phones at one table are told
-  apart.
+  apart. Split in three (2026-11-26):
+  - [x] **47a - The guest after paying, and an order served.** The bill
+    of a table just paid says "Paid, thank you" with the receipt, not
+    "Nothing is on this table's bill yet" (EG-7); tracking says an order
+    was served once every ticket of it is collected; Back from an order
+    just placed goes to the menu, not to an empty cart (EG-8).
+        Done 2026-11-26 (ADR-667): "Paid, thank you. Your receipt is
+        below." once the kept bill's receipt reads; the progress step
+        `served` ("Your order is at your table. Enjoy it."; to collect,
+        still ready until the counter hands it over); the order replaces
+        the cart in the phone's history. Walked in a lab.
+  - [ ] **47b - The guest's notices.** The quantity at its most says so;
+    "no longer available" and "Not accepted" are said once, not again on
+    the next visit; the offline note comes in seconds and the "not placed"
+    message goes once the venue is back (EG-8).
+  - [ ] **47c - The till's notices.** The "says paid" pill goes when its
+    bill is paid and closed (ET-21); Decline stays armed long enough to
+    press; two phones' requests at one table are told apart; a paid bill
+    closed with a dish nobody started is said (ET-23).
 - [ ] **Task 48 - Z-reports and reports, read by an owner and an accountant
   (EB-12, EB-13, EB-14, EB-16).** A corrected report says it was replaced
   and by which, a correction says what changed, and a screen issues one;

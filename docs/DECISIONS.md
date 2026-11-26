@@ -21982,3 +21982,25 @@ Rejected:
 Cost:
 - A guesser may now try twenty codes a minute in each of nine buckets, 180 a minute where it was twenty, and while the map is full up to the address's ceiling. A code is twelve characters of 31, about 2^59: at 1,500 a minute against thirty tables, one hit in about thirty million years.
 - An address has up to nine windows of this limit in the limiter's map, not one.
+
+## ADR-667 - The guest after paying: "Paid, thank you", an order served, and Back past an emptied cart
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 47a, the first of Task 47's three parts (EG-7, and EG-8's "served" and Back). Builds on ADR-236 (an order's progress, read off its tickets), ADR-240 and ADR-241 (receipts kept by the phone), ADR-452 (the expo's Served) and ADR-511 (a settled bill).
+
+Context: a guest who had just paid opened the bill and was told "Nothing is on this table's bill yet. What you order appears here once it is accepted." (EG-7, P2): the bill closed with the payment, and an empty table reads the same as one that never ordered. Tracking stopped at "Your order is ready. A member of staff will bring it to your table." after the dish was at the table, though the expo's Served already records it (EG-8); and Back from an order just placed went to "Your cart is empty", the cart it had emptied (EG-8). Task 47 split in three: 47a this, 47b the guest's notices, 47c the till's.
+
+Decided:
+  1. **"Paid, thank you" with the receipt.** Where the table has no bill open and this phone kept a bill there in the last six hours (a sitting, `JUST_SETTLED_MS`), the bill screen reads that bill's receipt; once it reads, the line is "Paid, thank you. Your receipt is below." over **See your receipt**. A bill closed with nothing paid has no receipt, so it says what it said; so does a phone back the next day.
+  2. **Served.** A new step of an order's progress, `served`: every ticket of it collected from the pass. Some served and some still on the pass is ready; any not yet made is preparing, as before. The guest at a table reads "Your order is at your table. Enjoy it.", the row of steps drawn all done and none current, and is asked about at the ready pace still, since its bill being paid is yet to come. A Served tapped by mistake and undone is ready again.
+  3. **To collect, served is still ready.** The pass serves an order to collect to the counter, not to the guest: the guest still reads "Your order is ready. Collect it at the counter with your code." and the till's list still has it as **Ready to call**, until the counter's Hand over. The second reader found the first cut said "You have your order" over the code still to be called.
+  4. **Back past the emptied cart.** Placed, the order takes the cart's place in the phone's history (`location.replace`), so Back from it is the menu; and "Order this again" takes the order's place with the cart, so an order placed from it is never two entries of one screen, a Back that does nothing (the second reader's).
+
+Seen: tests: `TestProgress` gains served (both tickets collected), ready (one collected, one on the pass), preparing (one collected, one not started) and a Served undone; `justSettled` (the newest kept bill of the sitting once none is open; none while one is open, with nothing kept, after six hours, or with only an older one); `progressWords`, `stepIndex`, `orderTone` and `askAfterMs` for served; `collectWords("served")`; 4,472 web tests. Walked in a lab on 2026-11-26 (`D:\tmp\lab-46`) on T2's phone: Arjun accepted the round, started and bumped its bar ticket, and the order read "Your order is ready" with Ready the current step; Served from the pass (as Arjun: Meera may not, a 403), and it read "Your order is at your table. Enjoy it." with all three steps drawn done and none current. A second round placed from the cart, then the phone's Back: `#menu`, not the emptied cart. Meera took the bill in cash and closed it, and the phone's bill read "Paid, thank you. Your receipt is below." over **See your receipt**. The guest bundle is 58.4 KB of its 60. `make check`, `make build-web`.
+
+Rejected:
+- **A "paid" flag on the bill's answer for a closed table:** the server would have to say which bill a phone means, which is what the receipt by its kept id already does, offline from nothing new.
+- **Ending tracking at served:** the order's card still says when its bill is paid (GST-18), so it is asked about at the slow pace until then.
+
+Cost:
+- The bill screen of a table just paid asks for one receipt more, the one its button would open.
+- A guest page loaded before the venue updated, and still open, does not know `served`: reading its stored orders back it drops one served, until the page is loaded again.

@@ -191,6 +191,8 @@ describe("askAfterMs", () => {
     expect(askAfterMs(of("sent", "preparing", true))).toBe(TRACK_MS);
     // A recall takes ready back, so it is still asked, and seldom.
     expect(askAfterMs(of("sent", "ready", true))).toBe(TRACK_READY_MS);
+    // Served, the bill being paid is still to come (ADR-667).
+    expect(askAfterMs(of("sent", "served", true))).toBe(TRACK_READY_MS);
     expect(TRACK_READY_MS).toBeGreaterThan(TRACK_MS);
   });
   it("stops when nothing more is coming", () => {
@@ -324,6 +326,7 @@ describe("orderTone", () => {
     ["sent", "sent", "info"],
     ["sent", "preparing", "info"],
     ["sent", "ready", "success"],
+    ["sent", "served", "success"],
     ["sent", "accepted", "success"],
     ["sent", "cancelled", "danger"],
   ])("gives %s, %s the %s tone", (status, progress, want) => {
@@ -503,5 +506,20 @@ describe("an order screen that tells the truth (GST-3)", () => {
     expect(waitingNudge(waiting, 4 * 60_000)).toBeNull();
     expect(waitingNudge(waiting, 5 * 60_000)).toMatch(/ask a member of staff/);
     expect(waitingNudge({ ...waiting, round: { ...waiting.round, status: "sent" } }, 10 * 60_000)).toBeNull();
+  });
+});
+
+// An order served (ADR-667): every ticket of it taken from the pass.
+describe("served", () => {
+  it("says it is at the table, or with the guest to collect", () => {
+    expect(progressWords("served")).toEqual({ title: "Your order is at your table", line: "Enjoy it.", brief: "Served" });
+    // To collect, the pass hands it to the counter, not the guest: it is ready until its code is called.
+    expect(progressWords("served", true)).toEqual(progressWords("ready", true));
+  });
+  it("draws every step of the row done, and none of them current", () => {
+    expect(stepIndex("served")).toBe(kitchenSteps.length);
+    expect(stepIndex("served", true)).toBe(kitchenSteps.length - 1);
+    expect(stepIndex("ready")).toBe(kitchenSteps.length - 1);
+    expect(stepIndex("cancelled")).toBe(-1);
   });
 });

@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { GuestBillResponse } from "../../shared/api-types";
 import { ApiError } from "../../shared/api";
-import { billOutOfDate, billState, itemsLabel, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf, withTold } from "./bill-logic";
+import {
+  billOutOfDate,
+  billState,
+  itemsLabel,
+  JUST_SETTLED_MS,
+  joinWords,
+  justSettled,
+  paidTold,
+  payLine,
+  summaryRows,
+  tellFailure,
+  upiAfter,
+  upiLinkOf,
+  withTold,
+} from "./bill-logic";
 import { UNREACHED_AFTER_MS, checkNote } from "./order-logic";
 
 const inr = (minor: number) => ({ minor, currency: "INR" });
@@ -150,5 +164,23 @@ describe("withTold (GST-47)", () => {
   });
   it("marks no bill before one is read", () => {
     expect(withTold(undefined, true)).toBeUndefined();
+  });
+});
+
+// EG-7, ADR-667: a table just paid is not told nothing is on its bill.
+describe("justSettled", () => {
+  const now = Date.UTC(2026, 10, 26, 14, 0);
+  const kept = [
+    { id: "bil_new", at: now - 90 * 60 * 1000 },
+    { id: "bil_old", at: now - 26 * 60 * 60 * 1000 },
+  ];
+  it("is the newest bill this phone kept, from this sitting, once the table has none open", () => {
+    expect(justSettled({ open: false }, kept, now)).toBe("bil_new");
+  });
+  it("is none while a bill is open, with nothing kept, or with the newest from another day", () => {
+    expect(justSettled({ open: true }, kept, now)).toBeNull();
+    expect(justSettled({ open: false }, [], now)).toBeNull();
+    expect(justSettled({ open: false }, kept, now + JUST_SETTLED_MS)).toBeNull();
+    expect(justSettled({ open: false }, kept.slice(1), now)).toBeNull();
   });
 });

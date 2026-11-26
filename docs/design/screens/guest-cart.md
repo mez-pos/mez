@@ -57,7 +57,9 @@ each, how many, and the total.
   is still working it out, no figure, and off. While it
   is being sent it reads "Placing your order" and is off, Clear is hidden,
   and the steppers, **Add more dishes** and Back are shut, dimmed with the
-  counts still shown: what is shown is what goes (GST-26, ADR-510). The
+  counts still shown: what is shown is what goes (GST-26, ADR-510). Once
+  placed, the order takes the cart's place in the phone's history, so Back
+  from it is the menu, not the cart it emptied (EG-8, ADR-667). The
   page's end keeps at least a phone's home-bar inset clear (GST-6). Where
   the table takes no orders now (GST-16, ADR-513), over it the note the
   landing has, and it is off; the cart keeps what is in it, and an

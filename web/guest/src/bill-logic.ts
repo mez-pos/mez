@@ -6,6 +6,7 @@ import { ApiError, isUnreachable } from "../../shared/api";
 import type { GuestBillResponse, GuestTableResponse, Money } from "../../shared/api-types";
 import { rateText } from "../../shared/zreport/zreport-logic";
 import { checkNote } from "./order-logic";
+import type { KeptBill } from "./receipt-logic";
 
 /** How often an open bill is read again while it is on screen. */
 export const BILL_REFRESH_MS = 15_000;
@@ -112,6 +113,27 @@ export function payLine(state: BillState, upi = false): string {
       return upi ? "Or pay a member of staff, or at the counter." : "To pay, ask a member of staff or pay at the counter.";
   }
 }
+
+/**
+ * How long after this phone first saw a bill a table with no bill open is
+ * taken for that bill just settled (EG-7, ADR-667): a sitting, not a day.
+ */
+export const JUST_SETTLED_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * The bill this phone kept at the table that was most likely just settled:
+ * the table has no bill open now, and the newest the phone kept is from
+ * this sitting. Null otherwise. Whether it was paid is its receipt's to
+ * say: a bill closed with nothing paid has none.
+ */
+export function justSettled(bill: Pick<GuestBillResponse, "open">, kept: readonly KeptBill[], now: number): string | null {
+  if (bill.open) return null;
+  const newest = kept[0];
+  return newest !== undefined && now - newest.at <= JUST_SETTLED_MS ? newest.id : null;
+}
+
+/** What the bill says of a table just paid, its receipt read (EG-7), where it said there was nothing on the bill. */
+export const paidThanks = "Paid, thank you. Your receipt is below.";
 
 // "I have paid" (ADR-218). Saying so tells staff to look; it pays nothing.
 

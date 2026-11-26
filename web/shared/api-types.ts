@@ -432,6 +432,7 @@ export type GuestRoundProgress =
   | 'sent'
   | 'preparing'
   | 'ready'
+  | 'served'
   | 'cancelled';
 
 export type ChargeStatus =

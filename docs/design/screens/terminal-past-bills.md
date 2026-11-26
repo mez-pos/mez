@@ -53,8 +53,9 @@ waiter's **Orders** tile (one name for one place, TILL-9, ADR-393).
     pickup code where a table's name would be, "To collect" as its type,
     and while it has not been handed over, what the kitchen has done with
     it where its status would be: **With the kitchen** or **Being made**
-    (mustard), **Ready to call** (green), **Paid** for one made at no
-    station, **Cancelled**. Handed over, it is a paid order like any other,
+    (mustard), **Ready to call** (green), also once the pass has served it
+    to the counter (ADR-667), **Paid** for one made at no station,
+    **Cancelled**. Handed over, it is a paid order like any other,
     and keeps its code in the Table column.
   - **To collect**, the tab: those still out, what is ready to call first
     and then the longest waiting. Empty: "No orders waiting to be

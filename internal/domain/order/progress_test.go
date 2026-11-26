@@ -34,6 +34,27 @@ func TestProgress(t *testing.T) {
 			round, ProgressReady,
 		},
 		{
+			"both are up and the coffee is served: the dosa is still on the pass",
+			with(TicketBumped{TicketSeq: 5, Station: "bar"}, TicketBumped{TicketSeq: 6, Station: "kitchen"}, TicketServed{TicketSeq: 5, Station: "bar", Served: true}),
+			round, ProgressReady,
+		},
+		{
+			"both are served (ADR-667)",
+			with(TicketBumped{TicketSeq: 5, Station: "bar"}, TicketBumped{TicketSeq: 6, Station: "kitchen"}, TicketServed{TicketSeq: 5, Station: "bar", Served: true}, TicketServed{TicketSeq: 6, Station: "kitchen", Served: true}),
+			round, ProgressServed,
+		},
+		{
+			"served by mistake and put back on the pass",
+			with(TicketBumped{TicketSeq: 5, Station: "bar"}, TicketBumped{TicketSeq: 6, Station: "kitchen"}, TicketServed{TicketSeq: 5, Station: "bar", Served: true},
+				TicketServed{TicketSeq: 6, Station: "kitchen", Served: true}, TicketServed{TicketSeq: 6, Station: "kitchen"}),
+			round, ProgressReady,
+		},
+		{
+			"the coffee is served and the dosa not started",
+			with(TicketBumped{TicketSeq: 5, Station: "bar"}, TicketServed{TicketSeq: 5, Station: "bar", Served: true}),
+			round, ProgressPreparing,
+		},
+		{
 			"bumped by mistake and recalled",
 			with(TicketBumped{TicketSeq: 5, Station: "bar"}, TicketBumped{TicketSeq: 6, Station: "kitchen"}, TicketRecalled{TicketSeq: 6, Station: "kitchen"}),
 			round, ProgressPreparing,

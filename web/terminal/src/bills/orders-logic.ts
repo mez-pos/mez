@@ -74,7 +74,9 @@ export function collectWords(progress: GuestRoundProgress | undefined): { label:
       return { label: "With the kitchen", ready: false };
     case "preparing":
       return { label: "Being made", ready: false };
+    // Taken from the pass to the counter (ADR-667): still the one to call, until it is handed over.
     case "ready":
+    case "served":
       return { label: "Ready to call", ready: true };
     case "cancelled":
       return { label: "Cancelled", ready: false };

@@ -143,7 +143,9 @@ export function askAfterMs(placed: Placed | null): number | null {
     case undefined:
     case "cancelled":
       return null;
+    // Served, the kitchen has nothing more to say; its bill being paid is still to come.
     case "ready":
+    case "served":
       return TRACK_READY_MS;
     default:
       return TRACK_MS;
@@ -210,7 +212,7 @@ export function placedStorageKey(code: string): string {
 }
 
 const statuses: readonly GuestRoundStatus[] = ["waiting", "sent", "declined", "unpaid"];
-const steps: readonly GuestRoundProgress[] = ["accepted", "sent", "preparing", "ready", "cancelled"];
+const steps: readonly GuestRoundProgress[] = ["accepted", "sent", "preparing", "ready", "served", "cancelled"];
 
 /**
  * Reads a stored order. What is in storage is not trusted, and an order
@@ -304,6 +306,10 @@ export function progressWords(progress: GuestRoundProgress, collect = false): St
         line: collect ? "Collect it at the counter with your code." : "A member of staff will bring it to your table.",
         brief: "Ready",
       };
+    // Every ticket of it taken from the pass (Phase 20 Task 47a, ADR-667). To collect, the pass
+    // hands it to the counter, not to the guest: it is ready until the counter calls the code.
+    case "served":
+      return collect ? progressWords("ready", true) : { title: "Your order is at your table", line: "Enjoy it.", brief: "Served" };
     case "cancelled":
       return {
         title: "This order was cancelled",
@@ -327,6 +333,7 @@ export function orderTone(status: GuestRoundStatus, progress: GuestRoundProgress
   if (status === "waiting" || status === "unpaid") return "warning";
   switch (progress) {
     case "ready":
+    case "served":
     case "accepted":
       return "success";
     case "cancelled":
@@ -343,8 +350,13 @@ export const kitchenSteps: readonly { step: GuestRoundProgress; label: string }[
   { step: "ready", label: "Ready" },
 ];
 
-/** How far along the row an order is: the index of its step, or -1 when it is on none of them. */
-export function stepIndex(progress: GuestRoundProgress | undefined): number {
+/**
+ * How far along the row an order is: the index of its step, past the last
+ * once served at a table (every step done, none current), or -1 when it is
+ * on none. To collect, served is ready: it waits at the counter.
+ */
+export function stepIndex(progress: GuestRoundProgress | undefined, collect = false): number {
+  if (progress === "served") return collect ? kitchenSteps.length - 1 : kitchenSteps.length;
   return kitchenSteps.findIndex((s) => s.step === progress);
 }
 

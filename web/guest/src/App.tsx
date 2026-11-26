@@ -105,7 +105,8 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
           // Dishes offered back go back once (GST-37); the same again of a sent order, each time it is asked.
           const offered = putsBack(again, isLost(order.visit, again));
           if (!offered || order.putBack(again.round.id)) cart.addMany(linesOfRequest(again.request));
-          go("cart");
+          // In place of the order: placed, the new one takes the cart's place, and Back is never a press on the same screen.
+          go("cart", null, true);
         }}
         onSeen={order.markSeen}
         collect={collect}
@@ -139,7 +140,8 @@ function Table({ code, collect }: { code: string; collect: boolean }) {
           cart={cart}
           order={order}
           onBack={() => go("menu")}
-          onPlaced={() => go("order")}
+          // The order in place of the cart it emptied: Back from it is the menu, not an empty cart (EG-8, ADR-667).
+          onPlaced={() => go("order", null, true)}
           // Offered where the menu and the landing offer it, once there is a bill to read (GST-41).
           onBill={onBill}
           collect={collect}
@@ -179,7 +181,7 @@ interface Shown {
  * with a card to open at, it opens there that once: reached by Back,
  * Forward or any other way, at its top.
  */
-function useView(): [View, string | null, (view: View, at?: string | null) => void] {
+function useView(): [View, string | null, (view: View, at?: string | null, replace?: boolean) => void] {
   const [shown, setShown] = useState<Shown>(() => ({ view: viewFrom(window.location.hash), at: null }));
   const asked = useRef<string | null>(null);
   useEffect(() => {
@@ -196,11 +198,13 @@ function useView(): [View, string | null, (view: View, at?: string | null) => vo
   return [
     shown.view,
     shown.at,
-    (next, at = null) => {
+    (next, at = null, replace = false) => {
       const hash = hashFor(next);
       if (hash === window.location.hash) return;
       asked.current = at;
-      window.location.hash = hash;
+      // In place of the screen it leaves, so Back passes it by: the cart once its order is placed (EG-8).
+      if (replace) window.location.replace(hash);
+      else window.location.hash = hash;
     },
   ];
 }

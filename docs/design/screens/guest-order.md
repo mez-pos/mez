@@ -44,6 +44,10 @@ next order went through is told (GST-25).
     - "Your order is with the kitchen. Nobody has started on it yet."
     - "Your order is being made. The kitchen has started on it."
     - "Your order is ready. A member of staff will bring it to your table."
+    - "Your order is at your table. Enjoy it.", once every ticket of it is
+      taken from the pass (Phase 20 Task 47a, ADR-667), the row under it
+      with its three steps done and none current. To collect, served is
+      still ready: the pass takes it to the counter, not to the guest.
     - "Your order is accepted. It is on your table's bill.", for dishes
       made at no station.
     - in red: "This order was cancelled. Nothing in it is being

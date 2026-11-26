@@ -10,7 +10,20 @@ import { cx } from "../../shared/ui/cx";
 import { focusButton } from "../../shared/ui/focus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { billOutOfDate, billState, joinWords, paidTold, payLine, summaryRows, tellFailure, upiAfter, upiLinkOf, withTold } from "./bill-logic";
+import {
+  billOutOfDate,
+  billState,
+  joinWords,
+  justSettled,
+  paidThanks,
+  paidTold,
+  payLine,
+  summaryRows,
+  tellFailure,
+  upiAfter,
+  upiLinkOf,
+  withTold,
+} from "./bill-logic";
 import { BackButton } from "./BackButton";
 import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
@@ -18,7 +31,7 @@ import { chargeOpen, chargeWords, checkoutUrlOf } from "./charge-logic";
 import { askingOf, canSplit, peopleRange, restLabel, startingChoice, stepPeople, type SplitChoice, type SplitWay } from "./split-logic";
 import { billIdOf, receiptLabel, receiptsOffered } from "./receipt-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
-import { keepBill, keptBills } from "./use-receipt";
+import { keepBill, keptBills, useReceipt } from "./use-receipt";
 import { needsSession } from "./session-logic";
 import { billKey, phoneName, readUpiQr, tellPaid, useBill } from "./use-guest";
 import { fieldClass } from "../../shared/ui/field";
@@ -43,6 +56,10 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
   // Read again and failing, the bill shown is the last one read: said once it has lasted (GST-39).
   const now = useClock(5_000);
   const outOfDate = billOutOfDate(query.isRefetchError, query.dataUpdatedAt, now);
+  // A table just paid has no bill open: its receipt, once read, says it was paid (EG-7, ADR-667).
+  const settled = bill === undefined ? null : justSettled(bill, keptBills(code), now);
+  const settledReceipt = useReceipt(code, settled);
+  const paidHere = settled !== null && settledReceipt.isSuccess;
   const join = joinWords(table);
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-fg">
@@ -148,7 +165,7 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
             {/* Once staff are told, paying is done and waits on them: the link stays, as the secondary (GST-17). */}
             <PayByUPI bill={bill} code={code} quiet={bill.online === true || bill.paid_told === true} />
             <p className="mt-4 rounded-card border border-line bg-sunken p-4 text-center text-base text-fg-2">
-              {payLine(billState(bill), upiLinkOf(bill) !== null)}
+              {paidHere ? paidThanks : payLine(billState(bill), upiLinkOf(bill) !== null)}
             </p>
             <Receipts bill={bill} code={code} onReceipt={onReceipt} />
             <p className="mt-3 text-center text-sm text-fg-3">This is the whole table's bill, whoever ordered.</p>
