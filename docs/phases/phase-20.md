@@ -2010,6 +2010,41 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         test). The audit's line marked done; `running.md` tells Join
         and Change guests in "A day at the till". **Task 37 is done.**
 - [ ] **Task 38 - The venue's UPI code on the till, with the amount.**
+  Split in three (2026-11-26, ADR-656, 10): nearly all of it was built
+  already (the link, ADR-215; the encoder, ADR-217; a server-drawn code
+  on the till, ADR-462), but it is three pieces of work with a decision
+  first: what the code is and is not, as the server makes it; the till's
+  waiting card, which was drawn as a phone on purpose (TILL-23); and the
+  waiter's bill, which has no waiting card and where a share's code is
+  most use.
+  - [x] **38a - The ADR, and the code as the server makes it.** ADR-656.
+    `GET /api/v1/orders/{id}/upi-code?amount=&tip=`, `upi_code` on
+    `GET /api/v1/venue`, the rule in `internal/domain/payment` with its
+    table of tests, a check in `make sim`.
+        Done 2026-11-26 (ADR-656): `payment.UPIAccount.Request` (part
+        of a bill, never more than it owes, a tip on top, one sum in
+        minor units), `svcorder.UPICode`, the route (a read, at the
+        venue only, `payment.take`, `no-store`; 404 `no_upi_code`, 409
+        `over_tender`, 409 `order_held`), the note the paper's ("Order #0142",
+        `printing.PayNote`), `upi_code` on the venue. `make sim`'s S4
+        reads the code for its bill and a tip, and is refused a paisa
+        over. No screen shows it yet.
+  - [ ] **38b - The till's waiting card.** Where the venue's `upi_code`
+    is true, the UPI waiting card (`tender/PayStates.tsx`) shows the code
+    for this payment's sum in place of the phone, whose account it pays
+    under it, and words that say the till does not know: the cashier
+    checks the phone, then **Mark as paid**. The code follows the sum
+    (a share, a tip, a balance that moved on another device); a refusal
+    or a server not reached leaves the card as it is today, with why.
+    Nothing to scroll at 1024x768, 1366x768 and upright at 800x1280
+    (`terminal-tender.md`, which loses its "Left out" line). Walked in a
+    lab at those sizes; the code read back by a decoder or a phone.
+  - [ ] **38c - The waiter's bill, and the words.** The code on the
+    waiter's UPI step (`waiter/BillCollect.tsx`, `waiter-bill.md`), for
+    the share being collected, at the tablet's sizes and by touch.
+    `running.md`'s "Take payment" and the back office's Payments card
+    say what the till shows once an address is given; the audit's line
+    marked done.
 - [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
   paired and from nowhere when it is not; `deploy.md` says where to look.
 - [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the

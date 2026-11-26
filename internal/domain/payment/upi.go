@@ -83,6 +83,66 @@ func (a UPIAccount) Link(amount money.Amount, note string) (string, error) {
 	return "upi://pay?" + strings.ReplaceAll(q.Encode(), "+", "%20"), nil
 }
 
+var (
+	// ErrUPIOverBalance means a payment was to take more of a bill than
+	// the bill owes.
+	ErrUPIOverBalance = errors.New("a UPI payment takes no more of a bill than it owes")
+	// ErrUPITip means a tip below nothing.
+	ErrUPITip = errors.New("a tip is never below nothing")
+)
+
+// UPIRequest is what one payment asks a guest for by UPI: the link, and the
+// sum it carries.
+type UPIRequest struct {
+	Link string
+	// Amount is the bill's part and the tip together: what leaves the
+	// guest's bank.
+	Amount money.Amount
+}
+
+// Request is the pay link for one payment a till takes by UPI (Phase 20
+// Task 38a, ADR-656): amount of a bill that owes owed, and a tip on top.
+// The rules are the ones a payment's sums obey: something of the bill, never
+// more than it owes, and a tip that is never part of it. The two are added
+// in minor units and the link is for the sum, since a guest pays once. The
+// venue's tip ceiling is not asked here (ADR-656, 4): it needs a manager's
+// approval, which the payment carries and a link cannot.
+//
+// A venue that cannot be paid by UPI at all (no address, a bill not in
+// rupees) is refused as that before anything is said of the sums, so a till
+// asking with a stale amount is still told the one thing it can act on.
+func (a UPIAccount) Request(owed, amount, tip money.Amount, note string) (UPIRequest, error) {
+	if !a.Set() || !ValidUPIAddress(a.Address) {
+		return UPIRequest{}, fmt.Errorf("%w: %q", ErrNoUPIAddress, a.Address)
+	}
+	if owed.Currency != "INR" {
+		return UPIRequest{}, fmt.Errorf("%w: not %s", ErrUPICurrency, owed.Currency)
+	}
+	over, err := amount.Compare(owed)
+	if err != nil {
+		return UPIRequest{}, fmt.Errorf("holding a payment to its bill: %w", err)
+	}
+	switch {
+	case amount.Minor <= 0:
+		return UPIRequest{}, ErrUPIAmount
+	case tip.Minor < 0:
+		return UPIRequest{}, ErrUPITip
+	case over > 0:
+		return UPIRequest{}, fmt.Errorf("%w: asked %d, owed %d", ErrUPIOverBalance, amount.Minor, owed.Minor)
+	}
+	// After the amount is held to the bill: a sum past what a number holds
+	// is then the tip's doing, and is said of the tip.
+	sum, err := amount.Add(tip)
+	if err != nil {
+		return UPIRequest{}, fmt.Errorf("adding a tip to a payment: %w", err)
+	}
+	link, err := a.Link(sum, note)
+	if err != nil {
+		return UPIRequest{}, err
+	}
+	return UPIRequest{Link: link, Amount: sum}, nil
+}
+
 // clip trims s and holds it to n characters.
 func clip(s string, n int) string {
 	s = strings.TrimSpace(s)

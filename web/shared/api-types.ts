@@ -26,6 +26,7 @@ export type ErrorCode =
   | 'cloud_clock'
   | 'mirror_read_only'
   | 'no_ebill'
+  | 'no_upi_code'
   | 'order_not_found'
   | 'line_not_found'
   | 'line_not_active'
@@ -2117,6 +2118,14 @@ export interface EBillResponse {
   svg: string;
 }
 
+export interface UpiCodeResponse {
+  link: string;
+  svg: string;
+  address: string;
+  payee: string;
+  amount: Money;
+}
+
 export interface ReprintRequest {
   authorised_by: string;
   pin: string;
@@ -2211,6 +2220,7 @@ export interface VenueNameResponse {
   tips_max_percent: number;
   day_start: string;
   ebills: boolean;
+  upi_code: boolean;
 }
 
 export interface SettingsVenueResponse {

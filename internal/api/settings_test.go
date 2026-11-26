@@ -592,3 +592,34 @@ func TestTheVenueSaysWhetherItHasEBills(t *testing.T) {
 		t.Error("a venue with a public address has no e-bills")
 	}
 }
+
+// TestTheVenueSaysWhetherATillShowsAUPICode (Phase 20 Task 38a, ADR-656): a
+// paired device learns with the venue's name whether a UPI code can be
+// shown for a payment, so the till asks for one, and keeps its place, only
+// where the venue has said where it is paid.
+func TestTheVenueSaysWhetherATillShowsAUPICode(t *testing.T) {
+	w := newTill(t)
+	svc, err := settings.New(settings.Options{DB: w.db})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.rebuild(t, WithSettings(svc))
+	upiCode := func() bool {
+		t.Helper()
+		rec := send(w.handler, http.MethodGet, "/api/v1/venue", "", w.asDevice())
+		var v venueNameResponse
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &v) != nil {
+			t.Fatalf("venue: %d %s", rec.Code, rec.Body)
+		}
+		return v.UPICode
+	}
+	if upiCode() {
+		t.Error("a venue with no UPI address shows a code")
+	}
+	if err := svc.UpdatePayments(context.Background(), 1, settings.PaymentsInput{UPIAddress: "cafe@okbank"}); err != nil {
+		t.Fatal(err)
+	}
+	if !upiCode() {
+		t.Error("a venue with a UPI address shows no code")
+	}
+}

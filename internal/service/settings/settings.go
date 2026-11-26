@@ -15,6 +15,7 @@ import (
 
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
+	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/shift"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 	svcshift "github.com/mez-pos/mez/internal/service/shift"
@@ -174,10 +175,15 @@ type Identity struct {
 	// DayStart is when the venue's trading day begins, its local time,
 	// "04:00": a screen's "today" is the trading day (ADR-385).
 	DayStart string
+	// UPICode is whether a till can show a UPI code for a payment (Phase 20
+	// Task 38a, ADR-656): the venue has given a UPI address and sells in
+	// rupees. The address itself is on every printed bill.
+	UPICode bool
 }
 
-// Identity reads the venue's name, its timezone, its tip ceiling and when
-// its trading day begins, and nothing else: what any paired device may know.
+// Identity reads the venue's name, its timezone, its tip ceiling, when its
+// trading day begins and whether it can be paid by a UPI code, and nothing
+// else: what any paired device may know.
 func (s *Service) Identity(ctx context.Context, venueID int64) (Identity, error) {
 	v, err := s.db.Queries().VenueByID(ctx, venueID)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -191,7 +197,9 @@ func (s *Service) Identity(ctx context.Context, venueID int64) (Identity, error)
 		return Identity{}, fmt.Errorf("reading the settings of venue %d: %w", venueID, err)
 	}
 	tipMax, dayStart := "", shift.DefaultDayStart
+	stored := make(map[string]string, len(rows))
 	for _, r := range rows {
+		stored[r.Key] = r.Value
 		switch r.Key {
 		case svcorder.SettingTipMaxPercent:
 			tipMax = r.Value
@@ -203,9 +211,12 @@ func (s *Service) Identity(ctx context.Context, venueID int64) (Identity, error)
 			}
 		}
 	}
+	// A code can be shown where a link can be made: asked of the one rule
+	// (payment.UPIAccount.Link), for the smallest sum there is.
+	_, linkErr := svcorder.UPIAccountOf(v.Name, stored).Link(money.Amount{Minor: 1, Currency: v.Currency}, "")
 	return Identity{
 		Name: v.Name, Timezone: v.Timezone, TipsMaxPercent: svcorder.TipMaxPercentOf(tipMax),
-		DayStart: shift.FormatDayStart(dayStart),
+		DayStart: shift.FormatDayStart(dayStart), UPICode: linkErr == nil,
 	}, nil
 }
 

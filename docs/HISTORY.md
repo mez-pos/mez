@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37g - The join: the simulation and the words**, done
+2026-11-26 (ADR-655), which finishes **Task 37** (ADR-644 to ADR-655:
+a table's guests counted again, and two parties made one bill, on the
+till and the waiter's tablet). `make sim`'s Monday counts a table
+again and joins two tables (S25); `dbcheck.mjs` holds every joined
+order to its bill (`DB-JOIN`); `running.md` tells Join and Change
+guests. **The owner's three choices in ADR-644 (a discount, a payment
+or a buyer stops a join; no way back; no manager asked) were built as
+recommended and never struck; ADR-647, 648, 649 and 654 each changed
+something ADR-644 said, and say what.** None of it is on a tablet in a hand yet.
+
 **Phase 20 Task 37f3 - The join: a screen that holds the order that
 went**, done 2026-11-26 (ADR-654), which finished 37f. The order in
 front on the till or a waiter's tablet, once it has joined a bill, is

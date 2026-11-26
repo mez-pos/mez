@@ -273,4 +273,35 @@ func TestVenueIdentity(t *testing.T) {
 	if _, err := s.Identity(ctx, 99); !errors.Is(err, ErrNoVenue) {
 		t.Fatalf("an unknown venue: %v", err)
 	}
+
+	// A till can show a UPI code once the venue has said where it is paid
+	// (Phase 20 Task 38a), and not after the address is taken away.
+	if err := s.UpdatePayments(ctx, 1, PaymentsInput{UPIAddress: "cafe@okbank"}); err != nil {
+		t.Fatal(err)
+	}
+	if id, err := s.Identity(ctx, 1); err != nil || !id.UPICode {
+		t.Fatalf("with a UPI address: %+v, %v", id, err)
+	}
+	if err := s.UpdatePayments(ctx, 1, PaymentsInput{}); err != nil {
+		t.Fatal(err)
+	}
+	if id, err := s.Identity(ctx, 1); err != nil || id.UPICode {
+		t.Fatalf("with the address taken away: %+v, %v", id, err)
+	}
+}
+
+// TestNoUPICodeOutsideRupees: UPI moves rupees and nothing else, so a venue
+// that sells in another currency is offered no code whatever it has stored.
+func TestNoUPICodeOutsideRupees(t *testing.T) {
+	s, d := newService(t)
+	ctx := context.Background()
+	if err := s.UpdatePayments(ctx, 1, PaymentsInput{UPIAddress: "cafe@okbank"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.Writer().ExecContext(ctx, `UPDATE venues SET currency = 'GBP' WHERE id = 1`); err != nil {
+		t.Fatal(err)
+	}
+	if id, err := s.Identity(ctx, 1); err != nil || id.UPICode {
+		t.Fatalf("a venue in pounds: %+v, %v", id, err)
+	}
 }

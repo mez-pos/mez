@@ -161,6 +161,22 @@ export async function monday() {
       o = r2.order;
     } else { o = r.json.order; eq(M(o.totals.gross), 20000, "NEG-MODIFIER", "P1", "sandwich less 20"); }
     audit(o, "S4");
+    {
+      // The venue's UPI code on the till (Task 38a, ADR-656): the bill and a tip as one sum to the
+      // venue's address, noted with the order's number; a paisa over the bill refused; nothing recorded.
+      const total = M(o.totals.total), tip = 2000, sum = total + tip;
+      const am = `${Math.trunc(sum / 100)}.${String(sum % 100).padStart(2, "0")}`;
+      const c = await meera.get(`/api/v1/orders/${o.id}/upi-code?amount=${total}&tip=${tip}`);
+      if (expectStatus(c, 200, null, "TILL-UPI", "P1", "the till's UPI code for a bill")) {
+        const q = new URL(c.json.link).searchParams;
+        assert(q.get("am") === am && M(c.json.amount) === sum, "TILL-UPI-AMT", "P0", `the till's UPI code carries the bill and the tip, ${am}: it says ${q.get("am")}`);
+        assert(q.get("pa") === "saffronlane@okhdfcbank" && c.json.address === q.get("pa"), "TILL-UPI", "P1", "the till's UPI code pays the venue's address");
+        assert(q.get("tn") === `Order #${String(o.number).padStart(4, "0")}`, "TILL-UPI", "P2", `the till's UPI code is noted with the order's number: ${q.get("tn")}`);
+        assert(String(c.json.svg).startsWith("<svg"), "TILL-UPI", "P1", "the till's UPI code is drawn");
+      }
+      expectStatus(await meera.get(`/api/v1/orders/${o.id}/upi-code?amount=${total + 1}`), 409, "over_tender", "TILL-UPI-OVER", "P1", "a UPI code for a paisa more than the bill owes");
+      eq(M((await till.get(o)).totals.balance_due), total, "TILL-UPI", "P0", "asking for a UPI code moves the bill");
+    }
     o = await till.pay(o, "upi", M(o.totals.total), { reference: "UPI 99887766" });
     audit(o, "S4 paid");
   });

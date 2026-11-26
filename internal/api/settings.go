@@ -88,6 +88,10 @@ type venueNameResponse struct {
 	// from outside: the venue has a public address (Phase 19 Task 15d2b).
 	// The till offers Send the e-bill only then.
 	EBills bool `json:"ebills"`
+	// UPICode is whether the till can show a UPI code for a payment (Phase
+	// 20 Task 38a, ADR-656): the venue has given a UPI address and sells in
+	// rupees. A till asks for a code, and keeps a place for it, only then.
+	UPICode bool `json:"upi_code"`
 }
 
 type settingsVenueResponse struct {
@@ -150,7 +154,7 @@ func (s *Server) readVenueName(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, s.log, http.StatusOK, venueNameResponse{
 		Name: id.Name, Timezone: id.Timezone, TipsMaxPercent: id.TipsMaxPercent, DayStart: id.DayStart,
-		EBills: s.guestApp() != "",
+		EBills: s.guestApp() != "", UPICode: id.UPICode,
 	})
 }
 

@@ -60,15 +60,24 @@ type Input struct {
 // link cannot be made: no UPI address, nothing due, a bill not in rupees.
 // The till's cash rounding does not apply: UPI pays to the paisa.
 func PayLink(account payment.UPIAccount, due money.Amount, ref string) string {
-	note := ""
-	if ref != "" {
-		note = "Order " + ref
-	}
-	link, err := account.Link(due, note)
+	link, err := account.Link(due, payNote(ref))
 	if err != nil {
 		return ""
 	}
 	return link
+}
+
+// PayNote is what a UPI payment of the order says it is for, "Order #0142":
+// the paper's QR and the till's (Phase 20 Task 38a) say the one thing, so
+// the venue's phone names the bill whichever was scanned. Nothing for an
+// order from before numbers.
+func PayNote(st order.State) string { return payNote(orderRef(st)) }
+
+func payNote(ref string) string {
+	if ref == "" {
+		return ""
+	}
+	return "Order " + ref
 }
 
 // orderRef is what paper calls the order: its daily number, "#0142", as the

@@ -27,6 +27,9 @@ type Orders interface {
 	// EBillLink is an issued invoice's e-bill link, "" for none (Phase 19
 	// Task 15d1).
 	EBillLink(ctx context.Context, venueID int64, invoiceNo string) (string, error)
+	// UPICode is the venue's UPI code for one payment on an order: amount
+	// of the bill and tip on top, in minor units (Phase 20 Task 38a).
+	UPICode(ctx context.Context, venueID, orderID, amount, tip int64) (svcorder.UPICode, error)
 	Reprint(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ReprintInvoice) (svcorder.Result, error)
 	PlanCredit(ctx context.Context, venueID, orderID int64, req order.CreditRequest) (order.CreditPlan, error)
 	PastBills(ctx context.Context, venueID int64, query string) ([]svcorder.Result, error)
@@ -120,6 +123,9 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	mux.Handle("GET /api/v1/orders/{id}/invoices/{seq}/ebill", s.requireDevice(s.requireStaff(
 		s.requirePermission(auth.PermPaymentTake, http.HandlerFunc(s.readEBill)))))
 	mux.HandleFunc("/api/v1/orders/{id}/invoices/{seq}/ebill", s.methodNotAllowed)
+	mux.Handle("GET /api/v1/orders/{id}/upi-code", s.requireDevice(s.requireStaff(
+		s.requirePermission(auth.PermPaymentTake, http.HandlerFunc(s.readUPICode)))))
+	mux.HandleFunc("/api/v1/orders/{id}/upi-code", s.methodNotAllowed)
 
 	// What the cashier at the till may do on their own. The two that put a
 	// price on the bill take it from the menu, never from the till

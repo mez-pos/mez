@@ -133,7 +133,7 @@ var errorCodes = []ErrorCode{
 	CodeNotFound, CodeMethodNotAllowed, CodeInternal, CodeInvalidRequest,
 	CodeUnauthenticated, CodeDeviceRevoked, CodeInvalidPairingCode,
 	CodeInvalidPIN, CodeLockedOut, CodeSignInRequired, CodeRateLimited, CodeForbidden, CodeRemoteNotAllowed,
-	CodeCloudSignInRefused, CodeCloudClock, CodeMirrorReadOnly, CodeNoEBill,
+	CodeCloudSignInRefused, CodeCloudClock, CodeMirrorReadOnly, CodeNoEBill, CodeNoUPICode,
 	CodeOrderNotFound, CodeLineNotFound, CodeLineNotActive, CodePaymentNotFound,
 	CodeModifiersMismatch, CodeLineInKitchen, CodeNeedsApproval, CodeTipNeedsApproval, CodeOrderHeld, CodeOrderNotHeld,
 	CodeBuyerNameInvalid, CodeBuyerAddressInvalid, CodeBuyerRegistrationInvalid, CodeBuyerRegistrationNotTaken, CodeBuyerIsSeller, CodeInvalidBuyer, CodeNoBuyer,
@@ -407,7 +407,7 @@ func generate() (*ts.Generator, error) {
 		lineResponse{}, carriedFromResponse{}, noteResponse{}, ticketResponse{}, tenderResponse{},
 		refundResponse{}, invoiceResponse{}, discountResponse{}, totalsResponse{},
 		taxResponse{}, orderResponse{}, commandResponse{}, ticketSummary{}, openTicketsResponse{}, nameResponse{}, historyResponse{},
-		splitResponse{}, shareResponse{}, issuedInvoiceResponse{}, eBillResponse{}, reprintRequest{},
+		splitResponse{}, shareResponse{}, issuedInvoiceResponse{}, eBillResponse{}, upiCodeResponse{}, reprintRequest{},
 		// The print queue.
 		printJobResponse{}, printJobsResponse{},
 		// Printer settings.
