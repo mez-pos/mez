@@ -2260,6 +2260,39 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   timed lock shown and cleared in Staff; stock below zero says "sold more
   than was received"; Receive takes a cost; one count of low and out; the
   small ones in EB-19.
+  Split in five (2026-11-26): the timed lock is already Task 30b's
+  (ADR-609) and the weak PINs 30a's (ADR-608); what is left reaches six
+  screens (Inventory, People, Settings, Devices, Printers, the reports) and
+  the stock ledger's schema.
+  - [ ] **49a - Stock that reads true (EB-17, EB-19's Correct on hand).**
+    An ingredient below zero says "Below zero" and "sold more than was
+    received", not OUT; the page's line and the sidebar's chip count the
+    same out and the same low; a retired ingredient counts nowhere; a
+    list of what to reorder (what is out, then what is low, with what is
+    left and its low level); Correct on hand is its own action, not inside
+    Edit.
+  - [ ] **49b - Receive takes a cost (EB-17's cost).** Receive offers the
+    ingredient's cost per kilogram, litre or piece, and a different one
+    becomes its cost from then on, so cost follows what is bought; who it
+    came from is said with it. Its movement carries the cost it was
+    received at.
+  - [ ] **49c - People and roles (EB-18's PIN words and one PIN for two,
+    EB-19's roles).** The length rule is said after what was typed, not
+    before; two people with one PIN, decided in an ADR; a role's switches
+    save from the role, a role deletes only when asked, and an untouched
+    role does not claim unsaved changes; a manager is not offered
+    Deactivate on the owner.
+  - [ ] **49d - Settings, devices, printers and tables (EB-18's Back and
+    pairing, EB-19's).** Back on a Settings draft asks, as the menu
+    editor's does; a pairing code not yet used can be cancelled; Printers
+    offers Discover, as the wizard does; a station's badge says "Skip
+    preparing" as its switch does; two tables whose names differ only by
+    case are refused.
+  - [ ] **49e - The reports' words (EB-19's).** A numbering refusal says
+    what to do, not its chain of causes; How it was paid says when cash
+    rounding is the difference from sales; the CSVs say a channel and a
+    reason in words; Audit counts voids as the Z-report does, and its rows
+    can be downloaded; the Tips page says which day it is for.
 - [ ] **Task 50 - Table codes without mez Cloud, and prices that include
   tax by item.** ADR for each. A venue with no public address prints codes
   that open the PC's own address on its Wi-Fi (`mez.local` or the number),

@@ -73,8 +73,8 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 49 - Staff and stock pages** (the phase file; EB-15,
-EB-17, EB-18, EB-19). Then 40, 50 (the owner's 2026-11-26 plan). **For `mez-cloud`, from Task 39:** fill
+**Phase 20 Task 49a - Stock that reads true** (the phase file; EB-17,
+EB-19's Correct on hand), the first of 49's five. Then 40, 50 (the owner's 2026-11-26 plan). **For `mez-cloud`, from Task 39:** fill
 `NewestVersion` and `NewestURL` on the entitlements it keeps (ADR-659,
 6). Labs at `D:\tmp\lab-45c` (Z-report 3 corrects 2; Z-report 4 ran
 past 04:00; its clock at 20 Nov; no shift open) and `D:\tmp\lab-46`,
