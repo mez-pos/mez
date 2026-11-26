@@ -70,6 +70,11 @@ type TunnelCloud struct {
 	// owner, and MessagesURL where they change what is sent (ADR-364).
 	LastReport  time.Time
 	MessagesURL string
+	// NewestVersion is the newest release of mez as the relay names it, and
+	// NewestURL its page (ADR-659). Health says whether it is newer than
+	// this build.
+	NewestVersion string
+	NewestURL     string
 }
 
 // TunnelPairing is the account this venue is paired to, and where the

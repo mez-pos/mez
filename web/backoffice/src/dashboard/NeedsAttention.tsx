@@ -2,7 +2,7 @@
 // problem is a row that says what is wrong and what it means, and opens
 // the screen where it is fixed; under them, what was checked and is fine.
 
-import { ChevronRightIcon, CircleSlashIcon, DatabaseBackupIcon, PackageIcon, PrinterIcon, TimerIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, CircleArrowUpIcon, CircleSlashIcon, DatabaseBackupIcon, PackageIcon, PrinterIcon, TimerIcon, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
@@ -16,6 +16,7 @@ const icons: Record<NeedKind, LucideIcon> = {
   backup: DatabaseBackupIcon,
   stock: PackageIcon,
   sold_out: CircleSlashIcon,
+  update: CircleArrowUpIcon,
 };
 
 // The icon in its tone's ink, on nothing: a tinted tile behind it was

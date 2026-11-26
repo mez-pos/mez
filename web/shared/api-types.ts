@@ -1639,6 +1639,30 @@ export interface StaffResponse {
   role: string;
 }
 
+export interface HealthResponse {
+  status: string;
+  venue?: string;
+  version: string;
+  commit?: string;
+  build_date?: string;
+  started_at: string;
+  uptime_seconds: number;
+  checks: HealthChecks;
+  newer?: NewerRelease;
+}
+
+export interface HealthChecks {
+  db: string;
+  disk: string;
+  printer: string;
+  tunnel: string;
+}
+
+export interface NewerRelease {
+  version: string;
+  url?: string;
+}
+
 export interface RecoverStartRequest {
   phone: string;
 }

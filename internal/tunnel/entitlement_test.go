@@ -188,6 +188,28 @@ func TestARelayThatSaysNothing(t *testing.T) {
 	}
 }
 
+// TestTheVenueIsToldTheNewestRelease (ADR-659): on connecting and when a
+// release comes out while it is connected, with nothing dropped to say it;
+// a relay that names none leaves the venue none.
+func TestTheVenueIsToldTheNewestRelease(t *testing.T) {
+	b := &book{}
+	page := "https://github.com/mez-pos/mez/releases/tag/v0.2.0-beta.5"
+	b.set("cafe", relay.Entitlement{Until: relay.NoEnd, Remote: true, NewestVersion: "v0.2.0-beta.5", NewestURL: page})
+	r := startRelayWith(t, b, 20*time.Millisecond)
+	c := r.venue(server(), func(o *Options) { o.Key = r.remoteKey("cafe") })
+	connected := waitState(t, c, StateConnected)
+	waitStanding(t, c, "the newest release on connecting", func(s Standing) bool {
+		return s.NewestVersion == "v0.2.0-beta.5" && s.NewestURL == page
+	})
+	b.set("cafe", relay.Entitlement{Until: relay.NoEnd, Remote: true, NewestVersion: "v0.2.0"})
+	waitStanding(t, c, "the next release", func(s Standing) bool { return s.NewestVersion == "v0.2.0" && s.NewestURL == "" })
+	b.set("cafe", relay.Entitlement{Until: relay.NoEnd, Remote: true})
+	waitStanding(t, c, "no release named", func(s Standing) bool { return s.NewestVersion == "" })
+	if now := c.Status(); now.State != StateConnected || !now.Since.Equal(connected.Since) {
+		t.Errorf("after being told: %+v, want connected since %v", now, connected.Since)
+	}
+}
+
 // TestTheVenueIsToldItsLastReport: on connecting and when it changes
 // (ADR-364).
 func TestTheVenueIsToldItsLastReport(t *testing.T) {

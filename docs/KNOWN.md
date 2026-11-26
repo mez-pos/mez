@@ -10,6 +10,15 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **"A newer mez is out"** (Phase 20 Task 39, ADR-659; the back office's
+  Needs attention and Settings). Walked in a lab on 2026-11-26 as the
+  owner at 1366, 1024 and 390 wide, health answered with a `newer` in its
+  real shape (`page.route`), since the lab has no relay; the server's
+  half is held by Go tests from a real relay to the API. **Not seen:** a
+  real mez Cloud naming a release, which is `mez-cloud`'s and not built,
+  so nothing shows at a venue yet; a venue hearing it within the hour on
+  a live line. **Left:** the row stands until the venue runs the
+  release; a dev build is named whole by git describe.
 - **The venue's UPI code on the till and the waiter's bill** (Phase 20
   Task 38, ADR-656 to ADR-658; `terminal-tender.md`, "Waiting, with the
   venue's UPI code"; `waiter-bill.md`, the amount's card). Walked in a lab

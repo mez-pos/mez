@@ -779,6 +779,7 @@ func tunnelStatus(guests *tunnel.Client) api.TunnelStatus {
 		out.Cloud = &api.TunnelCloud{
 			State: s.State, PaidUntil: s.PaidUntil, Until: s.Until, BackOffice: s.BackOffice, Reason: s.Reason,
 			LastReport: s.LastReport, MessagesURL: s.MessagesURL,
+			NewestVersion: s.NewestVersion, NewestURL: s.NewestURL,
 		}
 	}
 	return out

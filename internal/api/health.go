@@ -2,7 +2,10 @@ package api
 
 import (
 	"net/http"
+	"strings"
 	"time"
+
+	"github.com/mez-pos/mez/internal/domain/release"
 )
 
 // WithVenue names the venue this server serves, by its public id, for health
@@ -73,6 +76,34 @@ type healthResponse struct {
 	UptimeSeconds int64     `json:"uptime_seconds"`
 
 	Checks healthChecks `json:"checks"`
+
+	// Newer is a release of mez newer than this one, where the relay named
+	// one (ADR-659); absent otherwise, and always on a venue with no relay,
+	// since mez asks nobody by itself. The release is public, as the
+	// version is.
+	Newer *newerRelease `json:"newer,omitempty"`
+}
+
+// newerRelease is a release of mez newer than the one answering: its
+// version as a release names it, without its v ("0.2.0-beta.5"), and its
+// page, https, where what changed is said and its installer is; absent
+// where the relay gave none that may be shown.
+type newerRelease struct {
+	Version string `json:"version"`
+	URL     string `json:"url,omitempty"`
+}
+
+// newer is the release the relay last named, where it is newer than this
+// build (ADR-659). It reads the tunnel's standing, which it already holds,
+// and nothing else: a relay that is off said nothing this run, and a line
+// that is down leaves what it last said true.
+func (s *Server) newer() *newerRelease {
+	st := s.tunnelStatus()
+	if st.State == TunnelOff || st.Cloud == nil || !release.Newer(s.build.Version, st.Cloud.NewestVersion) {
+		return nil
+	}
+	v, _ := release.Parse(st.Cloud.NewestVersion)
+	return &newerRelease{Version: v.String(), URL: safeLink(strings.TrimSpace(st.Cloud.NewestURL))}
 }
 
 // health reports liveness, identity and the state of each subsystem.
@@ -102,6 +133,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 			Printer: CheckUnknown,
 			Tunnel:  s.tunnelCheck(),
 		},
+		Newer: s.newer(),
 	})
 }
 

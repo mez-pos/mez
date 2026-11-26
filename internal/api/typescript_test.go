@@ -394,6 +394,8 @@ func generate() (*ts.Generator, error) {
 		tillSettingsRequest{}, tillSettingsResponse{},
 		backupRequest{}, backupBucketRequest{}, backupResponse{}, backupS3{}, backupStatus{}, backupRiskResponse{}, backupPlace{}, backupPlacesResponse{},
 		cloudPairRequest{}, cloudPairResponse{}, cloudSessionResponse{},
+		// Health, which the back office reads for the version and a newer release (ADR-659).
+		healthResponse{}, healthChecks{}, newerRelease{},
 		recoverStartRequest{}, recoverStartResponse{}, recoverVerifyRequest{}, recoverVerifyResponse{}, recoverVenue{},
 		recoverRestoreRequest{}, recoverRestoreResponse{}, recoverOutcomeRequest{}, recoverOutcomeResponse{},
 		guestRequestsResponse{}, guestDecisionResponse{}, acceptRequest{},

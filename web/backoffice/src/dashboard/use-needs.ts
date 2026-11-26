@@ -1,10 +1,12 @@
 // What Needs attention reads (Phase 19 Tasks 17c1 and 17c2): the printers
 // and the backup for whoever holds settings.edit, the orders waiting too
 // long for order.open, the stock for stock.manage, the menu's sold-out
-// marks for menu.edit. Each problem is shown to whoever may
-// fix it; a part nobody here may read is neither a problem nor fine.
+// marks for menu.edit, and a newer mez for settings.edit (ADR-659). Each
+// problem is shown to whoever may fix it; a part nobody here may read is
+// neither a problem nor fine.
 
 import type { Permission } from "../../../shared/api-types";
+import { RELEASE_REFRESH_MS, useServerHealth } from "../../../shared/use-venue";
 import { atRisk } from "../../../shared/backup-words";
 import { useStockItems } from "../stock/use-stock";
 import { fineText, needs, whenText, type Checked, type Need } from "./needs-logic";
@@ -34,6 +36,7 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
   const stock = useStockItems(canStock);
   const menu = useMenuMarks(canMenu);
   const waiting = useWaiting(canOrders);
+  const health = useServerHealth(RELEASE_REFRESH_MS);
 
   const parts = [
     { held: canSettings, query: printers, name: "the printers" },
@@ -51,6 +54,7 @@ export function useNeeds(held: readonly Permission[], now: number, timezone: str
     ...(canStock && stock.data ? { stock: stock.data.items } : {}),
     ...(canMenu && menu.data ? { menu: menu.data.items } : {}),
     ...(canOrders && waiting.data ? { waiting: waiting.data } : {}),
+    ...(canSettings && health ? { release: health } : {}),
   };
   const time = (iso: string) => whenText(iso, now, timezone);
   const found = needs(checked, now, time);

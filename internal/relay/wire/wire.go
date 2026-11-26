@@ -301,6 +301,22 @@ type Entitlement struct {
 	// venue: the venue's page in the cloud's account area. Absent from a
 	// relay that sends nothing. The venue shows it only if it is https.
 	MessagesURL string `json:"messages_url,omitempty"`
+	// Newest is the newest release of mez for a venue to run, as whoever
+	// keeps the entitlements knows it (ADR-659). Absent from a relay that
+	// keeps a file, and from one that knows of none. The venue works out
+	// itself whether it is newer than what it runs. An older venue reads
+	// past it, as JSON's unknown fields are; nothing else in the protocol
+	// changes for it.
+	Newest *Release `json:"newest,omitempty"`
+}
+
+// Release is a release of mez, as a venue is told of it.
+type Release struct {
+	// Version is the release's name, as its tag: "v0.2.0-beta.5".
+	Version string `json:"version"`
+	// URL is the release's page, where what changed is said and its
+	// installer is. The venue shows it only if it is https.
+	URL string `json:"url,omitempty"`
 }
 
 // EncodeNotice lays an Entitlement out as a Notice frame.

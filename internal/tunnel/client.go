@@ -128,10 +128,18 @@ type Standing struct {
 	// Zero and empty when the relay said nothing of either.
 	LastReport  time.Time
 	MessagesURL string
+	// NewestVersion is the newest release of mez as the relay names it,
+	// and NewestURL its page (ADR-659). Empty when the relay said nothing
+	// of one. Whether it is newer than this build is the API's to say.
+	NewestVersion string
+	NewestURL     string
 }
 
 func standingOf(e wire.Entitlement) *Standing {
 	s := &Standing{State: e.State, BackOffice: e.Remote, Reason: e.Reason, MessagesURL: e.MessagesURL}
+	if e.Newest != nil {
+		s.NewestVersion, s.NewestURL = e.Newest.Version, e.Newest.URL
+	}
 	if e.LastReport != nil {
 		s.LastReport = e.LastReport.UTC()
 	}

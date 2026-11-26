@@ -470,3 +470,42 @@ func TestTheLastReportIsToldAndIsAChange(t *testing.T) {
 		t.Errorf("nothing to tell told as %+v", got)
 	}
 }
+
+// TestTheNewestReleaseIsToldAndIsAChange (ADR-659): the newest mez is told
+// the venue as it is given, and a release coming out is news to send it.
+// A relay that knows of none tells nothing of one.
+func TestTheNewestReleaseIsToldAndIsAChange(t *testing.T) {
+	e := Entitlement{Until: NoEnd, Remote: true, NewestVersion: "v0.2.0-beta.5", NewestURL: "https://github.com/mez-pos/mez/releases/tag/v0.2.0-beta.5"}
+	told := e.told(true)
+	if told.Newest == nil || told.Newest.Version != "v0.2.0-beta.5" || told.Newest.URL != "https://github.com/mez-pos/mez/releases/tag/v0.2.0-beta.5" {
+		t.Errorf("told %+v", told)
+	}
+	out := e
+	out.NewestVersion = "v0.2.0"
+	if e.same(out) {
+		t.Error("a release coming out is not news")
+	}
+	moved := e
+	moved.NewestURL = "https://example.com/mez"
+	if e.same(moved) {
+		t.Error("another page for it is not news")
+	}
+	if !e.same(e) {
+		t.Error("the same is news")
+	}
+	if got := (Entitlement{Until: NoEnd, NewestURL: "https://example.com"}).told(false); got.Newest != nil {
+		t.Errorf("a page with no version told as %+v", got.Newest)
+	}
+	for _, long := range []Entitlement{
+		{Until: NoEnd, NewestVersion: "v1.0.0-" + strings.Repeat("a", 64)},
+		{Until: NoEnd, NewestVersion: "v1.0.0", NewestURL: "https://example.com/" + strings.Repeat("a", 512)},
+	} {
+		if got := long.told(false); got.Newest != nil {
+			t.Errorf("a newest past what a venue reads told as %+v", got.Newest)
+		}
+	}
+	raw, err := json.Marshal(Entitlement{Until: NoEnd, Remote: true, NewestVersion: "v1.0.0"}.told(true))
+	if err != nil || string(raw) != `{"remote":true,"newest":{"version":"v1.0.0"}}` {
+		t.Errorf("on the wire: %s, %v", raw, err)
+	}
+}

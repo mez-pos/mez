@@ -40,7 +40,20 @@ type Entitlement struct {
 	// for the venue's Devices screen; zero and empty from a file.
 	LastReport  time.Time
 	MessagesURL string
+	// NewestVersion is the newest release of mez for a venue to run, as
+	// its tag ("v0.2.0-beta.5"), and NewestURL its page (ADR-659). The
+	// relay acts on neither: they are told the venue, which works out
+	// whether it is behind. Empty from a file.
+	NewestVersion string
+	NewestURL     string
 }
+
+// The longest newest release a venue is told of: its version as a venue
+// reads one (release.MaxLen), and its page as a venue shows one (safeLink).
+const (
+	maxNewestVersion = 64
+	maxNewestURL     = 512
+)
 
 // NoEnd is the Until of a venue that is carried with no date set.
 var NoEnd = time.Date(9999, 12, 31, 0, 0, 0, 0, time.UTC)
@@ -70,13 +83,19 @@ func (e Entitlement) reason() string {
 func (e Entitlement) same(o Entitlement) bool {
 	return e.Until.Equal(o.Until) && e.PaidUntil.Equal(o.PaidUntil) &&
 		e.Remote == o.Remote && e.State == o.State && e.Reason == o.Reason &&
-		e.LastReport.Equal(o.LastReport) && e.MessagesURL == o.MessagesURL
+		e.LastReport.Equal(o.LastReport) && e.MessagesURL == o.MessagesURL &&
+		e.NewestVersion == o.NewestVersion && e.NewestURL == o.NewestURL
 }
 
 // told is the entitlement as the venue is told it. remote is what the relay
 // will in fact carry: the entitlement's word and the key's together.
 func (e Entitlement) told(remote bool) wire.Entitlement {
 	out := wire.Entitlement{State: e.State, Remote: remote, Reason: e.Reason, MessagesURL: e.MessagesURL}
+	// None past what a venue reads (ADR-659): a header or a frame swollen by
+	// a long one would cost the venue its line, for words it would drop.
+	if e.NewestVersion != "" && len(e.NewestVersion) <= maxNewestVersion && len(e.NewestURL) <= maxNewestURL {
+		out.Newest = &wire.Release{Version: e.NewestVersion, URL: e.NewestURL}
+	}
 	if !e.LastReport.IsZero() {
 		last := e.LastReport.UTC()
 		out.LastReport = &last

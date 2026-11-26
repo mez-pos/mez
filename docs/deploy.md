@@ -14,6 +14,7 @@ the same binary; they differ only in what starts it and where the data lives.
 - [Guests ordering from their phones](#guests-ordering-from-their-phones)
 - [The back office from anywhere](#the-back-office-from-anywhere)
 - [Backups](#backups)
+- [Is a newer mez out?](#is-a-newer-mez-out)
 - [Upgrading](#upgrading)
 
 For every setting, the log files and troubleshooting, see
@@ -1369,6 +1370,32 @@ docker compose -f build/docker-compose.yml start
 
 On Windows, stop the service, copy `C:\ProgramData\mez`, and start it
 again.
+
+## Is a newer mez out?
+
+**Which mez this is:** the back office's **Settings** says it under its
+sections ("mez v0.2.0-beta.4"), the till at the foot of its categories,
+and `/api/v1/health` as `version`.
+
+**With mez Cloud**, the back office says when a newer release is out:
+on the dashboard, under **Needs attention**, "mez v0.2.0-beta.5 is out"
+(for whoever may change the settings), and in **Settings**, under the
+version, with **What changed**, its page. mez Cloud names the newest
+release to the venue on the connection the venue already holds, and the
+venue works out whether it is newer than the one it runs; it hears within
+the hour of mez Cloud knowing. Nothing is downloaded or installed by
+itself: the upgrade is yours, below. (mez Cloud does not name releases
+yet; until it does, look as below.)
+
+**Without mez Cloud, nothing tells you.** mez never asks the internet
+anything by itself, so it does not know; a relay of your own names no
+release either. Look under **Releases** at
+https://github.com/mez-pos/mez/releases. To be told, sign in to GitHub,
+open that repository and choose **Watch**, **Custom**, **Releases**:
+GitHub emails you when one is published.
+
+A release's page says what changed and whether anything must be done
+before upgrading. A pre-release (a beta) is marked as one there.
 
 ## Upgrading
 

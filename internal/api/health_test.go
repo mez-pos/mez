@@ -210,3 +210,77 @@ func TestHealthSaysWhichVenue(t *testing.T) {
 		})
 	}
 }
+
+// TestHealthSaysANewerMezIsOut (ADR-659): where the relay named a release
+// newer than this build, health says it, its page only if https. Nothing
+// where it is not newer, where it cannot be read, where no relay said
+// anything, and with no relay at all: mez asks nobody by itself.
+func TestHealthSaysANewerMezIsOut(t *testing.T) {
+	page := "https://github.com/mez-pos/mez/releases/tag/v1.3.0"
+	newer := func(t *testing.T, version string, opts ...Option) *newerRelease {
+		t.Helper()
+		var body healthResponse
+		decode(t, get(t, newTestServer(t, testConfig(), opts...), "/api/v1/health"), &body)
+		equal(t, "version", body.Version, version)
+		return body.Newer
+	}
+	told := func(state TunnelState, c *TunnelCloud) Option {
+		return WithTunnel(func() TunnelStatus { return TunnelStatus{State: state, Cloud: c} })
+	}
+
+	// This build is 1.2.3.
+	got := newer(t, "1.2.3", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0", NewestURL: page}))
+	if got == nil || got.Version != "1.3.0" || got.URL != page {
+		t.Errorf("a newer release: %+v", got)
+	}
+	// Told while connected, and still so with the line down: it is still out.
+	if got := newer(t, "1.2.3", told(TunnelWaiting, &TunnelCloud{NewestVersion: "1.2.4"})); got == nil || got.Version != "1.2.4" || got.URL != "" {
+		t.Errorf("with the line down: %+v", got)
+	}
+
+	tests := []struct {
+		name string
+		opt  Option
+	}{
+		{"no relay", nil},
+		{"a relay off", told(TunnelOff, &TunnelCloud{NewestVersion: "v1.3.0"})},
+		{"a relay that said nothing", told(TunnelConnected, nil)},
+		{"a relay that named no release", told(TunnelConnected, &TunnelCloud{})},
+		{"the release this is", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3"})},
+		{"an older one", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.2"})},
+		{"a beta of this one", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3-beta.9"})},
+		{"words, not a version", told(TunnelConnected, &TunnelCloud{NewestVersion: "<b>new</b>"})},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var opts []Option
+			if tt.opt != nil {
+				opts = append(opts, tt.opt)
+			}
+			if got := newer(t, "1.2.3", opts...); got != nil {
+				t.Errorf("said %+v", got)
+			}
+		})
+	}
+
+	for _, bad := range []string{"javascript:alert(1)", "http://github.com/mez-pos/mez/releases", "https://user@github.com/", "/releases"} {
+		if got := newer(t, "1.2.3", told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0", NewestURL: bad})); got == nil || got.URL != "" {
+			t.Errorf("%q shown as %+v", bad, got)
+		}
+	}
+
+	// A build between releases is told of the next one, and not of its own tag.
+	between := New(testConfig(), quietLogger(), BuildInfo{Version: "v1.2.3-151-gf584a5fe-dirty"},
+		told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.2.3"}))
+	var after healthResponse
+	decode(t, get(t, between, "/api/v1/health"), &after)
+	if after.Newer != nil {
+		t.Errorf("a build after its tag told of the tag: %+v", after.Newer)
+	}
+	unknown := New(testConfig(), quietLogger(), BuildInfo{Version: "dev"}, told(TunnelConnected, &TunnelCloud{NewestVersion: "v1.3.0"}))
+	var dev healthResponse
+	decode(t, get(t, unknown, "/api/v1/health"), &dev)
+	if dev.Newer != nil {
+		t.Errorf("a build of no version told: %+v", dev.Newer)
+	}
+}

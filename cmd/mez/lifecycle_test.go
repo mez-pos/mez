@@ -219,12 +219,19 @@ func TestTheRelayMarkIsOneName(t *testing.T) {
 // until then.
 type carriedTo struct{ paid, until time.Time }
 
+// The newest release the relay names, as mez Cloud would (ADR-659).
+const (
+	newestTag  = "v0.2.0-beta.5"
+	newestPage = "https://github.com/mez-pos/mez/releases/tag/v0.2.0-beta.5"
+)
+
 func (c carriedTo) Entitled(context.Context, string) (relay.Entitlement, error) {
-	return relay.Entitlement{Until: c.until, PaidUntil: c.paid, Remote: true, State: "active"}, nil
+	return relay.Entitlement{Until: c.until, PaidUntil: c.paid, Remote: true, State: "active", NewestVersion: newestTag, NewestURL: newestPage}, nil
 }
 
 // TestTunnelStatusSaysWhatTheRelayTold: from a real relay, through the real
-// client, to what the API is handed: where the venue stands (ADR-316).
+// client, to what the API is handed: where the venue stands (ADR-316), and
+// the newest release it named (ADR-659).
 func TestTunnelStatusSaysWhatTheRelayTold(t *testing.T) {
 	const secret = "0123456789abcdef0123456789abcdef"
 	paid := time.Date(2030, 11, 12, 0, 0, 0, 0, time.UTC)
@@ -266,5 +273,8 @@ func TestTunnelStatusSaysWhatTheRelayTold(t *testing.T) {
 	c := got.Cloud
 	if got.State != api.TunnelConnected || c.State != "active" || !c.PaidUntil.Equal(paid) || !c.Until.Equal(paid.AddDate(0, 0, 7)) || c.BackOffice {
 		t.Errorf("status %+v, cloud %+v; want active, paid to %v, and no back office on a guests-only key", got, c, paid)
+	}
+	if c.NewestVersion != newestTag || c.NewestURL != newestPage {
+		t.Errorf("the newest release reached the API as %q at %q, want %q at %q", c.NewestVersion, c.NewestURL, newestTag, newestPage)
 	}
 }

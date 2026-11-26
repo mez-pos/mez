@@ -2067,8 +2067,19 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `running.md`'s "Take payment"; the audit's line; what no phone
         has yet read, in `KNOWN.md`. **Task 38 is done** (ADR-656 to
         ADR-658).
-- [ ] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
+- [x] **Task 39 - "A newer mez is out"**, from mez Cloud when the venue is
   paired and from nowhere when it is not; `deploy.md` says where to look.
+    Done 2026-11-26 (ADR-659): `newest {version, url}` on the
+    entitlement the relay already tells a venue (on the dial and in a
+    Notice), set by whoever keeps the entitlements; the venue works out
+    "newer" (`internal/domain/release`: semantic versioning, git
+    describe's builds after a tag, nothing said of a name it cannot
+    read); `newer` on `GET /api/v1/health`; the back office's Needs
+    attention (settings.edit, last, quiet) and Settings under the
+    version, with **What changed**. An unpaired venue asks nobody.
+    `deploy.md`'s "Is a newer mez out?". **mez Cloud's half (naming
+    the newest release) is `mez-cloud`'s**, not built: until it is,
+    nothing shows.
 - [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
   return asks for them, from the tax register's rows.
 

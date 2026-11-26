@@ -15,7 +15,7 @@ import { useCallback, useState, type MouseEvent } from "react";
 import { Link, Redirect } from "wouter";
 import { Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
-import { useServerVersion } from "../../../shared/use-venue";
+import { RELEASE_REFRESH_MS, useServerHealth } from "../../../shared/use-venue";
 import { versionText } from "../../../shared/venue-text";
 import { usePermissions } from "../shell/BackOfficeShell";
 import { useDraftHeld, useGuardedLink } from "../shell/leave-guard";
@@ -103,7 +103,10 @@ const entry = cx("flex min-h-11 items-center gap-3 rounded px-4 text-base", focu
 
 function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEvent, path: string) => void }) {
   const related = relatedScreens(usePermissions());
-  const version = useServerVersion();
+  // A newer mez where the relay named one (ADR-659), read again while Settings is open.
+  const health = useServerHealth(RELEASE_REFRESH_MS);
+  const version = health?.version ?? null;
+  const newer = health?.newer;
   return (
     <Card className="flex flex-col gap-4 p-4">
       <nav aria-label="Settings sections">
@@ -156,6 +159,25 @@ function Rail({ current, onGo }: { current: SettingsSection; onGo: (e: MouseEven
 
       <div className="rounded-card bg-raised-high p-4">
         <p className="text-sm font-semibold">{versionText(version)}</p>
+        {newer && (
+          <>
+            <p className="mt-1 text-sm text-fg-2">{versionText(newer.version)} is out.</p>
+            {/* Its own line at a tap's height, as the Devices card's link to the cloud is: a finger finds it on a phone. */}
+            {newer.url && (
+              <a
+                href={newer.url}
+                target="_blank"
+                rel="noreferrer"
+                className={cx(
+                  "inline-flex min-h-tap items-center rounded-tight text-sm font-semibold text-accent-text underline-offset-2 hover:underline",
+                  focusButton,
+                )}
+              >
+                What changed
+              </a>
+            )}
+          </>
+        )}
         <p className="mt-1 text-sm leading-relaxed text-fg-muted">Open source · AGPL-3.0 · self-hosted on your own hardware.</p>
       </div>
     </Card>

@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 38c - The waiter's bill shows the code, and the
+words**, done 2026-11-26 (ADR-658), which finishes **Task 38** (ADR-656
+to ADR-658: the venue's UPI code with the amount, on the till's UPI wait
+and at a tap on the waiter's bill, for the payment's own sum, its tip
+in it). **The code only fills in the amount: mez is not told when the
+guest has paid, and Mark as paid records it as before.** Walked in a
+lab on the till and a tablet, a decoder reading the sums back off the
+screens. **No phone has read it off a real screen, and no real payment
+has been made from it** (`KNOWN.md`, its first entry).
+
 **Phase 20 Task 38b - The till's UPI wait shows the code**, done
 2026-11-26 (ADR-657), the second of Task 38's three parts. At a venue
 with a UPI address the waiting card (`tender/PayStates.tsx`) shows the

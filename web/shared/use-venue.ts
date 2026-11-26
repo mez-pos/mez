@@ -2,11 +2,13 @@
 // and the server's own version. They are read once; none changes while a
 // till is open, and none is worth a request on every screen. The back
 // office's Settings, which can change the venue's zone and day start, read
-// the venue again after a save (venueKey).
+// the venue again after a save (venueKey). The back office also reads the
+// server's health again now and then, for a newer mez the relay named
+// (ADR-659): one query, which each screen reads as often as it needs.
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { VenueNameResponse } from "./api-types";
+import type { HealthResponse, VenueNameResponse } from "./api-types";
 import { useAuth, useAuthStore } from "./auth/use-auth";
 import { venueClock, type VenueClock } from "./venue-clock";
 
@@ -32,13 +34,28 @@ export function useVenueClock(): VenueClock {
   return useMemo(() => venueClock(venue), [venue]);
 }
 
+/** How often a screen that says a newer mez reads health again: the relay asks after one about once an hour (ADR-659). */
+export const RELEASE_REFRESH_MS = 30 * 60_000;
+
+/** Every read of the server's health, one query whoever reads it. */
+const healthKey = ["server-health"] as const;
+
+/**
+ * The server's health: its version, and a newer release where the relay
+ * named one (ADR-659). Read once, or every `refreshMs` while a screen that
+ * asks so is open: a release reaches a venue within the hour.
+ */
+export function useServerHealth(refreshMs?: number): HealthResponse | undefined {
+  const store = useAuthStore();
+  return useQuery({
+    queryKey: healthKey,
+    queryFn: ({ signal }) => store.api.get<HealthResponse>("/api/v1/health", { signal }),
+    staleTime: refreshMs ?? Infinity,
+    refetchInterval: refreshMs ?? false,
+  }).data;
+}
+
 /** The server's version string, or null until it has answered. */
 export function useServerVersion(): string | null {
-  const store = useAuthStore();
-  const query = useQuery({
-    queryKey: ["server-version"],
-    queryFn: ({ signal }) => store.api.get<{ version: string }>("/api/v1/health", { signal }),
-    staleTime: Infinity,
-  });
-  return query.data?.version ?? null;
+  return useServerHealth()?.version ?? null;
 }

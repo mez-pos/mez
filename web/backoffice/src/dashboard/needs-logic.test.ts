@@ -9,6 +9,7 @@ import {
   rightNowText,
   soldOutNeed,
   stockNeed,
+  updateNeed,
   waitName,
   waitedText,
   waitingNeeds,
@@ -362,5 +363,37 @@ describe("rightNowText", () => {
     expect(rightNowText([order("open", 3, 100), order("open", 0, 100)], "INR")).toBe("Right now: 2 open orders worth ₹2.00, 1 of them on 1 table.");
     expect(rightNowText([order("open", 0, 500)], "INR")).toBe("Right now: 1 open order worth ₹5.00, none at a table.");
     expect(rightNowText([order("paid", 3, 100)], "INR")).toBe("Right now: no open orders.");
+  });
+});
+
+describe("updateNeed (ADR-659)", () => {
+  const newer = { version: "0.2.0-beta.5", url: "https://github.com/mez-pos/mez/releases/tag/v0.2.0-beta.5" };
+
+  it("says a newer mez is out, what this computer runs, and sends the owner to Settings", () => {
+    expect(updateNeed({ version: "v0.2.0-beta.4", newer })).toEqual({
+      key: "update",
+      kind: "update",
+      tone: "neutral",
+      title: "mez v0.2.0-beta.5 is out",
+      line: "This computer runs 0.2.0-beta.4. Settings links to what changed. Upgrade outside service hours, with the backup checked first.",
+      href: "/settings",
+    });
+  });
+
+  it("promises no link to what changed where Settings will show none", () => {
+    const line = updateNeed({ version: "v0.2.0-beta.4", newer: { version: "0.2.0-beta.5" } })?.line;
+    expect(line).toBe("This computer runs 0.2.0-beta.4. Upgrade outside service hours, with the backup checked first.");
+  });
+
+  it("says nothing where no newer release was named, which is not the same as up to date", () => {
+    expect(updateNeed({ version: "v0.2.0-beta.4" })).toBeNull();
+    expect(updateNeed(undefined)).toBeNull();
+  });
+
+  it("comes last among the problems, after the menu, and is never fine", () => {
+    const c: Checked = { release: { version: "v0.2.0-beta.4", newer }, menu: [{ id: 1, name: "Chai", active: true, sold_out_until: "2099-01-01T00:00:00Z" }] };
+    const found = needs(c, Date.parse("2026-11-26T06:00:00Z"), (iso) => iso);
+    expect(found.map((n) => n.kind)).toEqual(["sold_out", "update"]);
+    expect(fineText({ release: { version: "v0.2.0-beta.4" } }, [], (iso) => iso)).toBeNull();
   });
 });

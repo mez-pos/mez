@@ -3,12 +3,14 @@
 // with what it means and the screen where it is fixed; then what was
 // checked and is fine. The order is what costs the venue most: a printer
 // the kitchen's tickets go to, then a table waiting too long (Task 17c2),
-// then the backup, then the stock, then the menu.
+// then the backup, then the stock, then the menu, then a newer mez
+// (ADR-659).
 
 import type {
   BackupResponse,
   DayOrderResponse,
   EditorItem,
+  HealthResponse,
   PrinterResponse,
   PrintersResponse,
   StockItem,
@@ -17,11 +19,12 @@ import type {
 } from "../../../shared/api-types";
 import { invoiceCount, salesDays, type AtRisk } from "../../../shared/backup-words";
 import { formatMoney } from "../../../shared/money";
+import { versionText } from "../../../shared/venue-text";
 import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
 import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
 
-export type NeedKind = "printer" | "table" | "backup" | "stock" | "sold_out";
+export type NeedKind = "printer" | "table" | "backup" | "stock" | "sold_out" | "update";
 export type NeedTone = "danger" | "warning" | "neutral";
 
 /** One thing that needs someone. */
@@ -274,6 +277,27 @@ export interface Checked {
   stock?: readonly StockItem[];
   menu?: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[];
   waiting?: Pick<WaitingResponse, "at" | "orders" | "more">;
+  /** The server's version, and a newer release where the relay named one (ADR-659). */
+  release?: Pick<HealthResponse, "version" | "newer">;
+}
+
+/**
+ * A newer mez, where mez Cloud named one (ADR-659): not a fault, so last
+ * and quiet, and it stands until this computer runs it. Settings has the
+ * release's page. Nothing is said where no release was named: that is not
+ * "up to date", only unknown.
+ */
+export function updateNeed(r: Pick<HealthResponse, "version" | "newer"> | undefined): Need | null {
+  if (!r?.newer) return null;
+  return {
+    key: "update",
+    kind: "update",
+    tone: "neutral",
+    title: `${versionText(r.newer.version)} is out`,
+    // Settings links to the release's page only where the server gave one it may show.
+    line: `This computer runs ${r.version.replace(/^v/, "")}. ${r.newer.url ? "Settings links to what changed. " : ""}Upgrade outside service hours, with the backup checked first.`,
+    href: "/settings",
+  };
 }
 
 /** Every problem, in the order they cost the venue. */
@@ -284,6 +308,7 @@ export function needs(c: Checked, now: number, time: (iso: string) => string): N
     backupNeed(c.backup, c.backupRisk, time),
     c.stock ? stockNeed(c.stock) : null,
     c.menu ? soldOutNeed(c.menu, now, time) : null,
+    updateNeed(c.release),
   ].filter((n): n is Need => n !== null);
 }
 
