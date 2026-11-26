@@ -3,10 +3,15 @@
 //
 // The design draws a payment gateway: a QR made for the bill, a card terminal
 // that answers. The till has neither, and must not need one: a sale finishes
-// with no internet. The card machine and the UPI code are the venue's own, so
-// the till waits for the cashier to say the money came, and "Mark as paid" is
-// what records it. So there is no QR, no terminal name and no "Retry
-// terminal" here, and a refusal is the server's, not a bank's.
+// with no internet. The card machine and the UPI address are the venue's own,
+// so the till waits for the cashier to say the money came, and "Mark as paid"
+// is what records it. So there is no terminal name and no "Retry terminal"
+// here, and a refusal is the server's, not a bank's.
+//
+// The code a UPI wait shows (Phase 20 Task 38b, ADR-656) is not the
+// gateway's: it is the venue's own address with this payment's sum, drawn by
+// the server, and the till hears nothing of the payment it leads to. The
+// words beside it say so, and Mark as paid is as it was.
 
 import { ArrowRightIcon, CheckIcon, CreditCardIcon, RefreshCwIcon, SmartphoneIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -15,6 +20,7 @@ import { Button, Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { useClock } from "../../../shared/use-clock";
 import { elapsedClock, methodNames } from "./tender-logic";
+import type { UpiCodeView } from "./upi-code-logic";
 import { stroke } from "../../../shared/ui/stroke";
 import { fieldClass } from "../../../shared/ui/field";
 
@@ -30,48 +36,97 @@ interface WaitingCardProps {
   /** When the wait began, in epoch milliseconds. */
   since: number;
   busy: boolean;
+  /** The venue's UPI code for this payment, where there is one to show (ADR-656). */
+  code: UpiCodeView;
+  onCodeAgain: () => void;
   onReference: (text: string) => void;
   onCancel: () => void;
   onPaid: () => void;
 }
 
-export function WaitingCard({ method, charge, tip, reference, since, busy, onReference, onCancel, onPaid }: WaitingCardProps) {
+/**
+ * The code's box: a square the guest's phone reads across a counter, one
+ * size while it is drawn and once it is. At 768 tall the card around it
+ * gives up chrome for it (its gaps, and the field's hint, said in the
+ * label), so nothing scrolls: 192px there, 224 with the height.
+ */
+const codeBox = "mx-auto my-4 size-56 rounded border border-line short:my-2 short:size-48";
+
+export function WaitingCard({ method, charge, tip, reference, since, busy, code, onCodeAgain, onReference, onCancel, onPaid }: WaitingCardProps) {
   const now = useClock(1000);
   const byCard = method === "card";
   const Icon = byCard ? CreditCardIcon : SmartphoneIcon;
+  // A code on the screen, or on its way: the card is laid out around it.
+  const coded = code.kind === "shown" || code.kind === "drawing";
+  // The sum itself is no longer one to pay (the bill owes less, the tip needs a manager): nothing here tells the guest to pay it.
+  const stale = code.kind === "failed" && !code.again;
   return (
     <section aria-label="Waiting for payment" className={cx(card, "flex flex-col border-line bg-raised text-center")}>
       <p className={cx(eyebrow, "text-fg")}>
         {methodNames[method]} · {byCard ? "Waiting on the card machine" : "Waiting"}
       </p>
-      {/* The guest scans the venue's own UPI code, not this screen: the icon is a phone, not a code (TILL-23). */}
-      <h2 className="mt-2.5 font-title tracking-title text-xl">{byCard ? "Insert or tap card" : "Guest pays by UPI"}</h2>
-      <span
-        aria-hidden="true"
-        className="mx-auto my-5 flex size-32 items-center justify-center rounded-round border-8 border-chip-success-bg bg-selected text-accent-text short:my-3 short:size-24"
-      >
-        <Icon size={52} strokeWidth={stroke.large} />
-      </span>
+      <h2 className="mt-2.5 font-title tracking-title text-xl">{byCard ? "Insert or tap card" : coded ? "Guest scans to pay" : "Guest pays by UPI"}</h2>
+      {code.kind === "shown" ? (
+        <img src={code.image} alt={`The venue's UPI code for this payment, to ${code.address}`} className={codeBox} />
+      ) : code.kind === "drawing" ? (
+        <p role="status" className={cx(codeBox, "flex items-center justify-center bg-sunken text-base text-fg-2")}>
+          Drawing the code
+        </p>
+      ) : (
+        // With no code here the guest scans the venue's own, not this screen: the icon is a phone, not a code (TILL-23).
+        <span
+          aria-hidden="true"
+          className="mx-auto my-5 flex size-32 items-center justify-center rounded-round border-8 border-chip-success-bg bg-selected text-accent-text short:my-3 short:size-24"
+        >
+          <Icon size={52} strokeWidth={stroke.large} />
+        </span>
+      )}
       <p>
         <Money amount={charge} variant="total" className="leading-tight" />
       </p>
-      <p className="mt-1.5 text-sm text-fg-muted">
-        {byCard ? "Key this amount on the card machine." : "The guest scans the venue's UPI code and pays this amount."}
-        {tip.minor > 0 && (
-          <>
-            {" "}
-            It has a tip of <Money amount={tip} /> in it.
-          </>
-        )}
-      </p>
+      {code.kind === "shown" && (
+        <p className="mt-1 text-sm break-all text-fg-2">
+          To {code.payee} · {code.address}
+        </p>
+      )}
+      {!stale && (
+        <p className="mt-1.5 text-sm text-fg-muted">
+          {byCard
+            ? "Key this amount on the card machine."
+            : coded
+              ? "The guest scans and pays. The till is not told: check the phone, then mark it paid."
+              : "The guest scans the venue's UPI code and pays this amount."}
+          {tip.minor > 0 && (
+            <>
+              {" "}
+              It has a tip of <Money amount={tip} /> in it.
+            </>
+          )}
+        </p>
+      )}
+      {code.kind === "failed" && (
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <p role="status" className="text-sm text-fg-2">
+            {code.words}
+          </p>
+          {code.again && (
+            <Button disabled={busy} onClick={onCodeAgain}>
+              Try the code again
+            </Button>
+          )}
+        </div>
+      )}
       <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-chip-warning-fg">
         <span aria-hidden="true" className="size-2 rounded-round bg-highlight" />
-        Waiting for payment
+        {coded ? "Not marked paid yet" : "Waiting for payment"}
         <span aria-hidden="true">· {elapsedClock(now - since)}</span>
       </p>
 
-      <label className="mt-5 flex flex-col gap-2 text-left">
-        <span className="text-base font-semibold text-fg">{byCard ? "Slip reference" : "UPI transaction ID"}</span>
+      <label className={cx("mt-5 flex flex-col gap-2 text-left", coded && "short:mt-3")}>
+        <span className="text-base font-semibold text-fg">
+          {byCard ? "Slip reference" : "UPI transaction ID"}
+          {coded && <span className="hidden font-normal text-fg-3 short:inline"> (optional)</span>}
+        </span>
         <input
           value={reference}
           onChange={(e) => onReference(e.target.value)}
@@ -81,10 +136,10 @@ export function WaitingCard({ method, charge, tip, reference, since, busy, onRef
           spellCheck={false}
           className={cx(fieldClass, "min-h-tap px-4 text-lg")}
         />
-        <span className="text-sm text-fg-muted">Optional. Kept with the payment for reconciling.</span>
+        <span className={cx("text-sm text-fg-muted", coded && "short:hidden")}>Optional. Kept with the payment for reconciling.</span>
       </label>
 
-      <div className="mt-5 flex gap-2.5">
+      <div className={cx("mt-5 flex gap-2.5", coded && "short:mt-3")}>
         <Button disabled={busy} onClick={onCancel} className="flex-1">
           Cancel
         </Button>

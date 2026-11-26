@@ -39,6 +39,8 @@ import { AmountCard } from "./AmountCard";
 import { InvoicePanel, ReprintSheet } from "./InvoicePanel";
 import { PaidPanel } from "./PaidPanel";
 import { ReceivedCard, RefusedCard, UncertainCard, WaitingCard, type Received } from "./PayStates";
+import { offersUpiCode } from "./upi-code-logic";
+import { useUpiCode } from "./use-upi-code";
 import { PayTabs, type PayTab } from "./PayTabs";
 import { cx } from "../../../shared/ui/cx";
 import { PaySummary } from "./PaySummary";
@@ -235,6 +237,15 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
   const note = plan.problem === null ? (tipNote(tip, plan.amount, ceiling) ?? (asked === thisPayment ? "Needs a manager" : null)) : null;
   const needsManager = note !== null && approved === null;
   const view = payView({ paid, received: received !== null, waiting: waiting !== null, failed: error !== null, uncertain: unsettled !== null });
+  // The venue's UPI code for the payment being waited on, for the sums on the screen and no others (ADR-656).
+  const upiCode = useUpiCode({
+    orderId: order.id,
+    amount: plan.amount,
+    tip,
+    currency,
+    offered: view === "waiting" && offersUpiCode(venue?.upi_code, method),
+    needsManager,
+  });
 
   const choose = (next: PaymentMethod) => {
     setMethod(next);
@@ -587,6 +598,8 @@ export function PayScreen({ order, ticket, title, onBack }: PayScreenProps) {
                     reference={reference}
                     since={waiting}
                     busy={busy}
+                    code={upiCode.view}
+                    onCodeAgain={upiCode.again}
                     onReference={setReference}
                     onCancel={() => setWaiting(null)}
                     onPaid={() => (needsManager ? setApproving(true) : void send())}

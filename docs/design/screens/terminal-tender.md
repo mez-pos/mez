@@ -6,7 +6,8 @@ and rebuilt from D07, D08a and D08b in the rebuild's Tasks 8 and 9 (ADR-156,
 ADR-159). `web/terminal/src/tender/`: `PayScreen.tsx`, `PaySummary.tsx`,
 `PayTabs.tsx`, `AmountCard.tsx`, `TipCard.tsx`, `PayStates.tsx`,
 `SplitPanel.tsx`, `SplitShares.tsx`, `SplitParts.tsx`, `InvoicePanel.tsx`,
-`InvoicePreview.tsx`, `PaidPanel.tsx`, `tender-logic.ts`, `split-logic.ts`.
+`InvoicePreview.tsx`, `PaidPanel.tsx`, `tender-logic.ts`, `split-logic.ts`,
+`upi-code-logic.ts`, `use-upi-code.ts`.
 At `/pay/:id`.
 
 A waiter's `/pay/:id` is the bill at the table (T05): `waiter-bill.md`.
@@ -92,7 +93,8 @@ the order steps aside and the guests take the width (ADR-439).
 
 **At 1024x768, 1366x768 and 1920x1080** the tabs, the amount, the quick
 amounts, the tip row, the pad, the change and the pay button are all in
-view with nothing to scroll (ADR-437). No serif, and no three columns from
+view with nothing to scroll (ADR-437); so is the UPI wait with its code,
+there and at 1280x800 and upright at 800x1280 (ADR-657). No serif, and no three columns from
 1536: the change is in the foot at every size, so the green box beside the
 amount went.
 
@@ -104,6 +106,45 @@ amount went.
   amount on the card machine.", and that it has a tip in it); "Waiting for
   payment · 0:24"; a field for the slip reference or the UPI transaction ID,
   optional; **Cancel** and **Mark as paid**.
+- **Waiting, with the venue's UPI code** (Phase 20 Task 38b, ADR-656 and
+  ADR-657), at a venue that has given a UPI address (`upi_code` on the
+  venue): "UPI · Waiting" and **"Guest scans to pay"** over the code for
+  this payment's sum, the bill's part and the tip together, in a box of
+  224px (192px on a screen 820px tall or less), "Drawing the code" in the
+  same box until it comes; the sum; "To Saffron Lane Cafe ·
+  saffronlane@okhdfcbank", whose account it pays, so the guest can check
+  the name their app shows; then "The guest scans and pays. The till is
+  not told: check the phone, then mark it paid." and that it has a tip in
+  it; **"Not marked paid yet · 0:24"**, never "Waiting for payment", which
+  a code beside it would make a promise; the transaction ID; **Cancel** and
+  **Mark as paid**, which records the payment as it always did. The code
+  is the server's drawing, shown as an image, and is for the sum beside it
+  or it is not shown: when the sum moves (part of the bill paid on another
+  device) it is asked for again and the box says Drawing meanwhile.
+  At 768 tall the card gives up chrome for the code: its gaps, and the
+  field's hint, which the label says instead ("UPI transaction ID
+  (optional)"). No code, the card as above with why under its words:
+  - the server not reached: "The code could not be drawn: the server can't
+    be reached. The guest can scan the venue's own code." and **Try the
+    code again**;
+  - the bill owes less than was being collected: "The bill owes less than
+    this now. Cancel, and collect what is left.", and the card no longer
+    says to pay the sum;
+  - the tip went over the venue's ceiling while the wait was up (the bill
+    part paid elsewhere, the tip as keyed): "The tip is over the venue's
+    limit for this payment now, so no code is shown. Cancel, and collect
+    again.", the same; collecting again asks the manager first (ADR-570);
+  - a split gone stale under the wait, so the payment takes nothing: "The
+    bill changed under this payment, so no code is shown. Cancel, and
+    collect again.";
+  - the order put aside on another device: "This order was put aside, so
+    no code is shown. Cancel, and bring it back first.";
+  - the venue's address taken away since the till read the venue: the
+    card above, and nothing said.
+
+  A refusal the server gives for itself takes a code down though one was
+  drawn before; a server merely not reached while asking again leaves a
+  code that is right in view.
 - **Not recorded:** in the danger tint, the server's reason and "Trying again
   sends the same payment, so it cannot be recorded twice."; **Try another
   method** and **Try again**.
@@ -262,6 +303,15 @@ At 900px and wider nothing changes.
     reference makes a new payment with a new key (`attemptKey`); the cash
     handed over does not, here or in the server's fingerprint, so a retry
     with the notes keyed again is never a second payment (ADR-624).
+- `GET /api/v1/orders/{id}/upi-code?amount=&tip=` (ADR-656), asked while a
+  UPI payment is waited on where the venue's `upi_code` is true, with this
+  payment's part of the bill and its tip in minor units: `svg`, the code
+  drawn, shown as an image's `data:` address so nothing in it runs;
+  `address` and `payee`; `amount`, the two together, which the till holds
+  to the sum on its screen before it shows the code. It records nothing.
+  Keyed by the sums and kept nowhere (`staleTime` and `gcTime` 0), so an
+  earlier sum's code is never on the screen while the next is on its way.
+  404 `no_upi_code`, 409 `over_tender`.
 - `POST /api/v1/orders/{id}/split` `{kind, ways, amounts, items}` answers the
   total and one share per payer, each with `lines`: the lines it covers and
   what it pays of each (`{line_id, amount}`, summing to the share; empty
@@ -313,7 +363,8 @@ At 900px and wider nothing changes.
 | A tip percentage | Sets the tip; a second tap takes it off | | The pay button's sum moves |
 | Custom tip | The pad types into it; a preset tip is cleared first | | A ring while it is the pad's field |
 | Complete payment (cash) | Sends the payment | `payment.tendered` | Paid in full: the paid screen. Otherwise the Received card |
-| Collect by Card or UPI | Starts the wait; nothing is sent | | The Waiting card |
+| Collect by Card or UPI | Starts the wait; nothing is sent | | The Waiting card; for UPI at a venue with an address, the code for this payment is read and shown |
+| Try the code again | Reads the code again | | The code, or why not |
 | Mark as paid | Sends the payment, with the reference | `payment.tendered` | As above. Refused: the Not recorded card |
 | Cancel (waiting) | Nothing recorded | | Back to the amount |
 | Split (the tab) | Opens the split, By item, 2 guests (Equally once anything is paid) | | The order's rail steps aside; the figures come from the server |
@@ -374,8 +425,13 @@ At 900px and wider nothing changes.
 - A tip is never added into the amount the server records. The button names
   the sum the guest hands over, because that is what a card machine is keyed
   with, and the payment row shows the two apart.
-- **Nothing here needs the internet.** The card machine and the UPI code are
-  the venue's own; the screen waits to be told the money came.
+- **Nothing here needs the internet.** The card machine and the UPI address
+  are the venue's own; the screen waits to be told the money came. The
+  code the UPI wait shows is made on the venue's PC from that address, and
+  the till hears nothing of the payment: no word on the card may say or
+  suggest it will (ADR-656, 2).
+- **A code is for the sum beside it, or it is not shown**: never an earlier
+  sum's, and never one for a payment that needs a manager nobody has asked.
 - At 1024x768 and 1366x768 the amount to collect, the pad, the change due
   and the paying button are in view together, and the order's Balance is
   pinned in the summary. ADR-381 reverses what this spec accepted before
@@ -390,10 +446,12 @@ At 900px and wider nothing changes.
 and D08b UPI Card States (line 751). Left out, and why:
 
 - **Wallet:** no wallet is a payment method.
-- **A QR made for the bill, "mez@upi", the terminal's name, "Retry
-  terminal", and the bank's decline code:** the design draws a payment
-  gateway, and a sale must finish with none. Mark as paid is what records a
-  card or UPI payment, and a refusal is the server's, not a bank's.
+- **A QR that answers, "mez@upi", the terminal's name, "Retry terminal",
+  and the bank's decline code:** the design draws a payment gateway, and a
+  sale must finish with none. Mark as paid is what records a card or UPI
+  payment, and a refusal is the server's, not a bank's. The code the UPI
+  wait shows since Task 38b is the venue's own address with the sum, and
+  answers nothing (ADR-656, 1).
 - **Send the receipt by SMS or email:** neither exists; Send the e-bill
   shows its QR for the guest's phone instead (ADR-462).
 - **"100% of tips go to the floor and kitchen team":** who shares a tip is

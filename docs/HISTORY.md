@@ -8,6 +8,16 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 38a - The venue's UPI code on the till: the ADR, and
+the code as the server makes it**, done 2026-11-26 (ADR-656), the first
+of Task 38's three parts. `GET /api/v1/orders/{id}/upi-code?amount=&tip=`
+answers a `upi://pay` link for what one payment takes of the bill and its
+tip, in one sum, and that link drawn as a QR; `upi_code` on
+`GET /api/v1/venue` says whether a till can show one. The rule is
+`payment.UPIAccount.Request`, with its tests. **Mark as paid still
+records the payment: the code moves no money and tells the till nothing**
+(ADR-656, 2). `make sim`'s S4 reads the code. No screen shows it yet.
+
 **Phase 20 Task 37g - The join: the simulation and the words**, done
 2026-11-26 (ADR-655), which finishes **Task 37** (ADR-644 to ADR-655:
 a table's guests counted again, and two parties made one bill, on the

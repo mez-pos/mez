@@ -2029,7 +2029,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `printing.PayNote`), `upi_code` on the venue. `make sim`'s S4
         reads the code for its bill and a tip, and is refused a paisa
         over. No screen shows it yet.
-  - [ ] **38b - The till's waiting card.** Where the venue's `upi_code`
+  - [x] **38b - The till's waiting card.** Where the venue's `upi_code`
     is true, the UPI waiting card (`tender/PayStates.tsx`) shows the code
     for this payment's sum in place of the phone, whose account it pays
     under it, and words that say the till does not know: the cashier
@@ -2039,6 +2039,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     Nothing to scroll at 1024x768, 1366x768 and upright at 800x1280
     (`terminal-tender.md`, which loses its "Left out" line). Walked in a
     lab at those sizes; the code read back by a decoder or a phone.
+        Done 2026-11-26 (ADR-657): the code in the phone's place
+        (`PayStates.tsx`, `upi-code-logic.ts`, `use-upi-code.ts`),
+        224px, 192 at 768 tall; "The till is not told: check the
+        phone, then mark it paid." and "Not marked paid yet"; a code
+        for the sum beside it or none, asked again when the sum moves;
+        none for a payment that needs a manager nobody asked; the card
+        as it was, with why, where it cannot be drawn. Walked at five
+        sizes and three text sizes with nothing to scroll, a decoder
+        reading `am=196.50` off a screenshot; a share, night, the
+        server stopped, the address taken away. Read by a decoder, not
+        yet by a phone at a real counter.
   - [ ] **38c - The waiter's bill, and the words.** The code on the
     waiter's UPI step (`waiter/BillCollect.tsx`, `waiter-bill.md`), for
     the share being collected, at the tablet's sizes and by touch.
