@@ -21527,3 +21527,32 @@ Cost:
 - The orders screen's new words were not seen in a browser: there is no way to make a join on a screen until 37f, whose walk sees them (`KNOWN.md`).
 - A guest's phone following its party is tested in the service, not through the guest's own routes.
 - The kitchen's printer says nothing of a carried ticket yet, and its board draws it as any ticket of the bill: 37e.
+
+## ADR-651 - The kitchen at a join: one MOVED slip to a station, and a board that needed nothing
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37e. Builds ADR-644, 11, on ADR-647's `ticket.carried` and ADR-589's MOVED slip. Server only: the board's code is unchanged.
+
+Decided:
+  1. **A station's printer prints one MOVED slip for the tickets that came with another table's order** (`printing.carried`, from `Plan`'s case for `ticket.carried`): headed as a move's is, "FROM TABLE 7 TO TABLE 4 + 7", under the bill's number, its tables and its guests, by whoever joined them, and with nothing to make. It is the slip a move prints (ADR-589) because it is the same news to a cook holding paper: these dishes go somewhere else now.
+  2. **Once to a station, however many of that order's tickets it holds**, as a move's is, naming the time of the ticket where there is one. Two rounds from T7 in the kitchen are one piece of paper, not two saying the same thing.
+  3. **None for a ticket served** (it went to the old table, and the party takes it with them, as after a move), none at a station with no printer, and **none where the dishes go where they were going**: a party all of whose tables the bill held already brings it no table (two parties at one long table, ADR-578, who turn out to be together). The test is the tables the join's own `order.tables_joined` brought, not the words on the slip.
+  4. **Where the order that went sat is read from `order_tables`** by its public id (`TablesOfOrder`, its own table first), in the transaction that ended it: a closed order keeps its rows. `ticket.carried` does not carry the old tables; they are the order's, not the ticket's, and are in no doubt at the moment the slip is laid out.
+  5. **Nothing is printed twice.** No kitchen ticket prints: the planner prints one for `ticket.sent`, and a join writes none (ADR-644, 8). The other table's note is told to the stations holding the bill's own tickets and not to the ones that came with it (ADR-648, 4). A retry of the join under its key is answered before any hook is registered, and prints nothing.
+  6. **The board needed no code.** A carried ticket is a row of `station_tickets` under the bill with the time it was sent (ADR-648, 2), and its State holds when it was started and which dishes a cook marked made (ADR-647, 7): the board reads both as it reads any ticket, draws it under the bill's number and tables with its age from when it was really sent, and flashes CHANGED, since its event marked it so. The day's figures (sent, in the kitchen, ready) and Done today count it once, the row of the order that went being dropped in the same transaction.
+
+Seen: `service/order/join_kitchen_test.go`: the slip's words and the note's, with the bill's number and nothing to make; seven joins by what they leave to print (a ticket in the kitchen, two at one station, one served and one not, every one served, a station with no printer, a second party at the bill's own table, nothing sent); two printing stations, the same join again under its key, a third party joining later, a ticket with every dish voided left behind; a party at tables the bill holds; the board before and after a join, the ticket's times and its dish made, the bill's own ticket not flagged, the day's figures before, after, and as it is bumped and served. The slip was read once as printed. `make check`.
+
+A second reader found no state that fails the join's transaction and nothing printed twice, and three things taken: the rule for "goes where it was going" compared the slips' words, and a party at one of a bill's two tables would have been told "FROM TABLE 9 TO TABLE 9 + 10" (3); the check sat inside the loop over stations, where it read as if it could drop slips already made; and tests it named as missing (a retry, two printing stations, a second join, a voided ticket beside a live one).
+
+Rejected:
+- **A slip to each carried ticket**: 2.
+- **A new heading, JOINED**: a cook reads four words on a slip (VOIDED, CHANGED, MOVED, REPRINT), and this is a move.
+- **The old tables carried in `ticket.carried`**: 4.
+- **The dishes listed on the slip**: a move lists none; the paper ticket they are on is on the rail.
+- **A flag on the board's ticket saying it was carried**, to knock as a change and not chime as new: the card is new to the board, and CHANGED on it says why.
+
+Cost:
+- The kitchen's paper for those dishes names the old order's number, and the slip and the board the bill's; "FROM TABLE 7" is what ties them (ADR-644, Cost).
+- The board chimes as for a new ticket.
+- A later send to that station on the bill counts the carried ticket as a round before it, so it may print as an add-on.
+- Neither the slip on paper nor the card on a board has been seen by eye: 37f's walk.

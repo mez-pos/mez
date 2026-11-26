@@ -156,6 +156,16 @@ DELETE FROM order_tables WHERE order_id = ?;
 -- name: AddOrderTable :exec
 INSERT INTO order_tables (order_id, table_id, closed_at) VALUES (?, ?, ?);
 
+-- name: TablesOfOrder :many
+-- The tables an order sits or sat at, its own first, found by its public
+-- id: where the tickets a bill took in from it were going (ADR-644, 11). A
+-- closed order keeps its rows, with when it closed.
+SELECT ot.table_id
+FROM order_tables ot
+JOIN orders o ON o.id = ot.order_id
+WHERE o.public_id = sqlc.arg(public_id) AND o.venue_id = sqlc.arg(venue_id)
+ORDER BY ot.table_id <> o.table_id, ot.table_id;
+
 -- name: UpsertStationTicket :exec
 -- A ticket as its order's projection now has it (ADR-090).
 INSERT INTO station_tickets (order_id, ticket_seq, venue_id, station, status, sent_at, ready_at)

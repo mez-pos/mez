@@ -1903,13 +1903,26 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           (`KNOWN.md`). A guest's phone following its party is tested
           in the service (37d2a), not through the guest's routes.
           **37d is done.**
-  - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
+  - [x] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
     board under the bill's number with its times and its dishes made
     kept, CHANGED while still to go; the MOVED slip (`TicketsChangedBy`
     asks for tickets sent before the event, and a carried ticket is
     made by its event: it needs its own case); nothing printed or
     fired twice; Done today and the day's ticket figures counting it
     once. `terminal-kitchen.md` if a word changes.
+        Done 2026-11-26 (ADR-651): the station's printer prints one
+        MOVED slip for the tickets that came with another table's
+        order, "FROM TABLE 7 TO TABLE 4 + 7" under the bill's number,
+        once to a station however many it holds, none for a ticket
+        served, none where the party sat at tables the bill held
+        already, and nothing to make (`printing.carried`). No kitchen
+        ticket prints again, and a retry of the join prints nothing.
+        The board needed no change: the carried ticket is the bill's
+        row, sent when it was sent, started as it was, its dish made
+        still made, flagged CHANGED by its own arrival; the day's
+        figures and Done today count it once (tests). **Not seen on a
+        board or on paper** (`KNOWN.md`): 37f's walk has two tills
+        and a kitchen board.
   - [ ] **37f - The screens** (ADR-644, 14). Join on the floor and in
     the waiter's sheet takes a table with one order: the question, the
     refusals' words (37d2b's are said of "that table": with the

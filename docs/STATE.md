@@ -63,27 +63,32 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 37d2b - The join in the server: the route, its codes
-and its words**, done 2026-11-26 (ADR-650), which finishes 37d. `POST
-/api/v1/orders/{id}/join` `{order}` under `order.edit` answers the
-bill. An event sent to an order that joined a bill is `order_joined`,
-with the bill in the error's `joined_into`. Twelve more codes, six of
-them a bill's own refusals said of the order that was to join, each
-with the till's words. The order's response carries `joined_into`,
-`moved`, `took_in` and a line's `carried_from`; the day's list has a
-status `joined`. **A join can be made by a request; no screen offers
-it yet, and the kitchen's paper and board are 37e's.**
+**Phase 20 Task 37e - The join: the kitchen**, done 2026-11-26
+(ADR-651). The station's printer prints one MOVED slip for the tickets
+that came with another table's order ("FROM TABLE 7 TO TABLE 4 + 7",
+under the bill's number): once to a station, none for a ticket served
+or where the party sat at tables the bill held already, nothing to
+make, nothing on a retry (`printing.carried`). The board needed no
+code: the carried ticket is the bill's row with its old times and its
+dishes made, flagged CHANGED, and the day's figures count it once
+(tests). **Nothing of 37d or 37e has been seen in a browser or on
+paper: no screen makes a join yet.**
 
 ## Next task
 
-**Phase 20 Task 37e - The kitchen** (ADR-644, 11; the phase file). A
-carried ticket on the board under the bill's number with its times and
-its dishes made kept, CHANGED while still to go; the MOVED slip
-("FROM T7 TO T4 + T7"), which needs its own case: `TicketsChangedBy`
-asks for tickets sent before the event, and a carried ticket is made
-by its event; nothing printed or fired twice; Done today and the day's
-ticket figures counting it once. Read ADR-644, 11, ADR-647, 7, and
-ADR-648, 4 (what a join prints today), then `terminal-kitchen.md`.
+**Phase 20 Task 37f - The screens** (ADR-644, 14; the phase file).
+Join on the floor and in the waiter's sheet takes a table with one
+order: the question ("Join T7's order to T4's bill? 3 dishes, ... This
+cannot be undone ..."), the refusals in words that name the table (the
+codes are 37d2b's, `join_*` and `join_order_*`), a till or tablet
+holding the order that went brought to the bill (`ApiError` in
+`web/shared/api.ts` must keep the body's `joined_into` first: a change
+to `web/shared` is a change to `mez-cloud`'s bundle), the bills list.
+Read `tokens.md`, `terminal-floor.md` and `waiter-table.md` first.
+Walk it in a lab with two tills and a kitchen board, at 1366 and 1024
+and on the tablet by touch: that walk also owes what `KNOWN.md` lists
+as unseen from 37d2b and 37e. It is likely more than one session: the
+till, then the waiter.
 **For the accountant, from Task 36, to confirm**: ADR-633, 12's eight
 questions, (a) the address left empty, (c) a buyer asked for after the
 invoice and (f) whether the business is under e-invoicing first; and
@@ -434,4 +439,4 @@ screen. Migration 00056 gives `menu.edit` to existing managers.
 - [x] 17 - Every screen at the venue's own size (done 2026-11-01; the re-run's new findings wait, above)
 - [ ] 18 - The mez app for Android tablets (built 2026-11-03, ADR-409 to ADR-424; owes its human check at the venue)
 - [x] 19 - An instrument, not a menu: the second design language (opened 2026-11-03, ADR-425; Tasks 1 to 22 done, ADR-426 to ADR-504; Task 23 split in four, 23a walked, ADR-505; 23a2 done, ADR-506; 23b walked, all four below, ADR-507; 23b1 done, ADR-508; 23a1 done, the P0 fixed, ADR-509; 23b2 split in two and done, ADR-510 and ADR-511; 23b3 split in three, 23b3a and 23b3b done, ADR-512 and ADR-513; 23b3c walked, 30 of 40, ADR-514, and two more parts; 23b3d done, ADR-515; 23b3e walked, 31 of 40, ADR-516, and its P1 split out; 23b3f done, ADR-517; 23b4 done, ADR-518; 23b5 split in five, 23b5a walked, 31 of 40, ADR-519; 23b5b done, ADR-520; 23b5c walked, 33 of 40, ADR-521; 23b5d done, ADR-522; 23b5e walked, 35 of 40, ADR-523; 23b6 done, ADR-524; 23b7 split in two, 23b7a done, ADR-525; 23b7b walked, 30 of 40, ADR-526; 23b8 split in three, 23b8a done, ADR-527; 23b8b done, ADR-528; 23b8c run, 18 of 20, ADR-529; 23c done, ADR-530; 23d done, ADR-531; done 2026-11-11)
-- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e next)
+- [ ] 20 - Ready to be left alone at a cafe (opened 2026-11-16, ADR-537; the audit is `docs/e2e-audit-2026-11-16.md`; 50 tasks; Task 1 done in parts, 1a to 1d3, ADR-538 to ADR-543; Task 2 split in two, 2a done, ADR-544, 2b waits on the accountant; Task 3 done, ADR-545; Task 4 done in two parts, 4a and 4b, ADR-546 and ADR-547; Task 5 done, ADR-548; Task 6 done in two parts, ADR-549 and ADR-550; Task 7 split in two, 7a done, ADR-551, 7b waits on the accountant; Task 8 done, ADR-552; Task 9 done in two parts, ADR-553 and ADR-554; Task 10 done, ADR-555; Task 11 done, ADR-556; Task 12 split in three, 12a done, ADR-557, 12b done in two parts, ADR-558 and ADR-559, 12c done in two parts, ADR-560 and ADR-561; Task 12 done, ADR-557 to ADR-561; Task 13 done, ADR-562; Task 14 done in four parts, 14c in two, ADR-563 to ADR-567; Task 15 done in two parts, ADR-568 and ADR-569; Task 16 done, ADR-570; Task 17 done, ADR-571; Task 18 done in two parts, ADR-572 and ADR-573; Task 19 done in two parts, ADR-574 and ADR-575; Task 20 done in two parts, ADR-576 and ADR-577; Task 21 done in two parts, ADR-578 and ADR-579; Tasks 22 to 32 done, to ADR-622; Task 33 done, ADR-623; Task 34 done, ADR-624; Task 35 split in three, 35a and 35b done, ADR-625 to ADR-632, 35c waits on the owner; Task 36 split in six, 36a done, ADR-633; 36b done in two parts, ADR-634 and ADR-635; 36c done in two parts, ADR-636 and ADR-637; 36d done in two parts, ADR-638 and ADR-639; 36e done in two parts, ADR-640 and ADR-641; 36f done in two parts on the owner's word, ADR-642 and ADR-643; Task 36 done; Task 37 split in seven, 37a done, ADR-644; 37b done in two parts, ADR-645 and ADR-646; 37c done, ADR-647; 37d split in two, 37d1 done, ADR-648; 37d2 done in two parts, ADR-649 and ADR-650; 37d done; 37e done, ADR-651; 37f next)

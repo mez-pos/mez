@@ -889,6 +889,10 @@ type Querier interface {
 	// and for moving or joining a party to it.
 	TableTurn(ctx context.Context, id int64) (TableTurnRow, error)
 	TablesForVenue(ctx context.Context, venueID int64) ([]TablesForVenueRow, error)
+	// The tables an order sits or sat at, its own first, found by its public
+	// id: where the tickets a bill took in from it were going (ADR-644, 11). A
+	// closed order keeps its rows, with when it closed.
+	TablesOfOrder(ctx context.Context, arg TablesOfOrderParams) ([]int64, error)
 	TaxClassForEdit(ctx context.Context, arg TaxClassForEditParams) (TaxClassForEditRow, error)
 	TaxClassesForVenue(ctx context.Context, venueID int64) ([]TaxClassesForVenueRow, error)
 	TipPool(ctx context.Context, shiftID int64) (TipPool, error)

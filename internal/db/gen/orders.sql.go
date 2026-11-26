@@ -813,6 +813,45 @@ func (q *Queries) StationDone(ctx context.Context, arg StationDoneParams) ([]Sta
 	return items, nil
 }
 
+const tablesOfOrder = `-- name: TablesOfOrder :many
+SELECT ot.table_id
+FROM order_tables ot
+JOIN orders o ON o.id = ot.order_id
+WHERE o.public_id = ?1 AND o.venue_id = ?2
+ORDER BY ot.table_id <> o.table_id, ot.table_id
+`
+
+type TablesOfOrderParams struct {
+	PublicID string
+	VenueID  int64
+}
+
+// The tables an order sits or sat at, its own first, found by its public
+// id: where the tickets a bill took in from it were going (ADR-644, 11). A
+// closed order keeps its rows, with when it closed.
+func (q *Queries) TablesOfOrder(ctx context.Context, arg TablesOfOrderParams) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, tablesOfOrder, arg.PublicID, arg.VenueID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []int64{}
+	for rows.Next() {
+		var table_id int64
+		if err := rows.Scan(&table_id); err != nil {
+			return nil, err
+		}
+		items = append(items, table_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const unclosedOrdersForVenue = `-- name: UnclosedOrdersForVenue :many
 SELECT id, public_id
 FROM orders

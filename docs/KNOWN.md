@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A ticket that came with another table's order, in the kitchen**
+  (Phase 20 Task 37e, ADR-651; `kitchen-display.md`, CHANGED). **Not seen
+  by eye:** the card under the bill's number and tables with its old
+  times, flashing CHANGED; the MOVED slip on paper ("FROM TABLE 7 TO TABLE
+  4 + 7"). Both are tested from the server's side; 37f's walk, with a
+  kitchen board open, sees them. **Left:** the board chimes for it as for a
+  new ticket (it is a card the board has not had), where a move knocks as
+  a change; the kitchen's paper ticket for those dishes carries the old
+  order's number, and the slip the bill's (ADR-644, Cost); a later send to
+  that station on the bill counts the carried ticket as a round before it.
 - **A joined order on the orders screen** (Phase 20 Task 37d2b, ADR-650;
   `bills/orders-logic.ts`, `OrdersScreen.tsx`, `OrderPanel.tsx`). **Not
   seen by eye:** the "Joined" chip, "Joined to #0142" in a row's items, and

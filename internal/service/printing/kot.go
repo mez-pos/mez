@@ -5,12 +5,14 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/device/escpos"
 	"github.com/mez-pos/mez/internal/device/printq"
+	kitchenstate "github.com/mez-pos/mez/internal/domain/kitchen"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/printjob"
 )
@@ -152,6 +154,96 @@ func deltas(ctx context.Context, tx *gen.Queries, in Input, e order.Event) ([]pr
 		out = append(out, kitchenJob(in, e, route, label, station, k))
 	}
 	return out, nil
+}
+
+// carried is the MOVED tickets for what a bill took in from another party's
+// order (ADR-644, 11; ADR-651): one at each station with a printer that
+// holds a ticket of that order still to go, in the kitchen or on the pass,
+// saying where its dishes were going and, in its head, where they go now
+// and under which number. Nothing is asked to be made: the dishes are
+// cooking, and no kitchen ticket prints again. A ticket served is carried
+// quietly, as a move after it is; and nothing prints where the dishes go
+// where they were going: two parties at tables the bill sat at already
+// becoming one, which brings the bill no table (stayedPut).
+//
+// It is one slip to a station however many of that order's tickets it
+// holds, as a move's is, and names the time of the ticket where there is
+// one. It reads the tables of the order that went in the transaction that
+// ended it: that order keeps its rows, closed.
+func carried(ctx context.Context, tx *gen.Queries, in Input, from string) ([]printq.Job, error) {
+	var stations []string
+	first := map[string]order.Event{}
+	sentAt := map[string][]time.Time{}
+	for _, e := range in.Appended {
+		pl, ok := e.Payload.(order.TicketCarried)
+		if !ok || pl.FromOrder != from || pl.Status == kitchenstate.TicketCollected {
+			continue
+		}
+		if _, seen := first[pl.Station]; !seen {
+			stations = append(stations, pl.Station)
+			first[pl.Station] = e
+		}
+		sentAt[pl.Station] = append(sentAt[pl.Station], pl.SentAt)
+	}
+	var (
+		out  []printq.Job
+		head *escpos.KitchenTicket // read once, and only when a station prints
+	)
+	for _, station := range stations {
+		route, err := printq.RouteFor(ctx, tx, in.VenueID, printjob.Kitchen, station)
+		if err != nil {
+			return nil, err
+		}
+		if route.PrinterID == 0 {
+			continue
+		}
+		e := first[station]
+		if head == nil {
+			k, err := ticketHead(ctx, tx, in, e)
+			if err != nil {
+				return nil, err
+			}
+			was, err := tx.TablesOfOrder(ctx, gen.TablesOfOrderParams{PublicID: from, VenueID: in.VenueID})
+			if err != nil {
+				return nil, fmt.Errorf("printing: the tables of order %s: %w", from, err)
+			}
+			if k.MovedFrom, err = tableText(ctx, tx, in.VenueID, was); err != nil {
+				return nil, err
+			}
+			// Said before any slip is laid out, so it is every station's or none's.
+			if stayedPut(was, in.Appended) || k.MovedFrom == k.Table {
+				return nil, nil
+			}
+			k.Delta = escpos.Moved
+			head = &k
+		}
+		k := *head
+		k.Station = title(station)
+		if at := sentAt[station]; len(at) == 1 {
+			k.SentAt = at[0].In(in.Location)
+		}
+		label := fmt.Sprintf("%s ticket %s, %s", title(station), k.Delta, ticketWhere(in, k.Table))
+		out = append(out, kitchenJob(in, e, route, label, station, k))
+	}
+	return out, nil
+}
+
+// stayedPut reports whether the dishes of an order a bill took in go where
+// they were going: the order sat at no table the bill did not hold already,
+// so the join brought the bill none of its tables (two parties who shared a
+// long table, ADR-578). An order whose tables cannot be read is one of them:
+// there is nowhere to say it came from.
+func stayedPut(was []int64, appended []order.Event) bool {
+	for _, e := range appended {
+		if pl, ok := e.Payload.(order.TablesJoined); ok {
+			for _, t := range pl.Tables {
+				if slices.Contains(was, t) {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // deltaHead is a delta ticket but for its station: the order's head as its

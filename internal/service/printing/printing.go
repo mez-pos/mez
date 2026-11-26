@@ -86,6 +86,8 @@ func orderRef(st order.State) string {
 // out is not an error but a dead job with the reason.
 func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, error) {
 	var jobs []printq.Job
+	// The orders this append took in whose stations have been told (carried).
+	told := map[string]bool{}
 	for _, e := range in.Appended {
 		var (
 			j   printq.Job
@@ -115,6 +117,17 @@ func Plan(ctx context.Context, tx *gen.Queries, in Input, now time.Time) (int, e
 			var more []printq.Job
 			more, err = deltas(ctx, tx, in, e)
 			jobs, ok = append(jobs, more...), false
+		case order.TicketCarried:
+			// Tickets that came with another party's order: each station
+			// holding one is told once where they go now, at the first of
+			// that order's tickets.
+			ok = false
+			if !told[pl.FromOrder] {
+				told[pl.FromOrder] = true
+				var more []printq.Job
+				more, err = carried(ctx, tx, in, pl.FromOrder)
+				jobs = append(jobs, more...)
+			}
 		case order.CreditNoteIssued:
 			j, err = creditNote(ctx, tx, in, e, pl)
 		default:

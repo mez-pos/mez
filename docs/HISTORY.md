@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37d2b - The join in the server: the route, its codes
+and its words**, done 2026-11-26 (ADR-650), which finished 37d. `POST
+/api/v1/orders/{id}/join` `{order}` under `order.edit` answers the
+bill. An event sent to an order that joined a bill is `order_joined`,
+with the bill in the error's `joined_into`. Twelve more codes, six of
+them a bill's own refusals said of the order that was to join, each
+with the till's words. The order's response carries `joined_into`,
+`moved`, `took_in` and a line's `carried_from`; the day's list has a
+status `joined`, and the orders screen draws it. No screen offered a
+join.
+
 **Phase 20 Task 37d2a - The join in the server: what follows the
 order**, done 2026-11-26 (ADR-649), the first of 37d2's two parts. A
 joined order's refusal is a `*order.JoinedError` naming the bill it

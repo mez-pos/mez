@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/mez-pos/mez/internal/db"
@@ -351,68 +350,6 @@ func TestAPaymentPageLetGoDoesNotStopAJoin(t *testing.T) {
 	// One open on the bill that stays is that bill's own business.
 	openCharge(t, d, bill.OrderID, "chg_BILL0001", false)
 	must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
-}
-
-// TestAJoinPrintsOnlyWhatChanged: the note that came with the other table is
-// told to the kitchen holding the bill's own ticket, once; the carried
-// tickets, which heard it where they were sent, print nothing, and no
-// kitchen ticket is printed again.
-func TestAJoinPrintsOnlyWhatChanged(t *testing.T) {
-	s, d, w := printingService(t, true)
-	ctx := context.Background()
-	bill, goes := twoTables(t, s)
-	before := jobs(t, d)
-	woken := w.n.Load()
-
-	must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
-
-	after := jobs(t, d)
-	if len(after) != len(before)+1 {
-		for _, j := range after {
-			t.Logf("job %d: %s at %s", j.ID, j.Label, j.Station)
-		}
-		t.Fatalf("the join queued %d jobs, want one", len(after)-len(before))
-	}
-	seen := map[int64]bool{}
-	for _, j := range before {
-		seen[j.ID] = true
-	}
-	for _, j := range after {
-		if seen[j.ID] {
-			continue
-		}
-		if !strings.Contains(j.Label, "CHANGED") || j.Station != "kitchen" {
-			t.Errorf("the join printed %q at %q, want the kitchen's CHANGED", j.Label, j.Station)
-		}
-		if p := string(payload(t, d, j.ID)); !strings.Contains(strings.ToLower(p), "nut allergy") {
-			t.Errorf("the slip does not say the note:\n%s", p)
-		}
-	}
-	if w.n.Load() != woken+1 {
-		t.Errorf("the print queue was woken %d times, want once", w.n.Load()-woken)
-	}
-}
-
-// TestAJoinTellsNoKitchenTwice: where the bill has nothing of its own in the
-// kitchen, the other table's note has nobody new to reach: the tickets that
-// came with it were sent with it said, and nothing prints.
-func TestAJoinTellsNoKitchenTwice(t *testing.T) {
-	s, d, w := printingService(t, true)
-	ctx := context.Background()
-	bill := seat(t, s, 9, 2)
-	_, goes := twoTables(t, s) // table 4's bill there is a third party's, and stays out of it
-	before, woken := len(jobs(t, d)), w.n.Load()
-
-	res := must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
-	if len(res.State.Tickets) != 2 {
-		t.Fatalf("the bill has %d tickets, want the two that came", len(res.State.Tickets))
-	}
-	if after := jobs(t, d); len(after) != before {
-		t.Errorf("the join queued %d jobs, want none: %q", len(after)-before, after[len(after)-1].Label)
-	}
-	if w.n.Load() != woken {
-		t.Error("the print queue was woken for nothing")
-	}
 }
 
 // TestAGuestsPhoneFollowsItsPartyToTheBill: a phone holding a session for
