@@ -59,7 +59,7 @@ const monthNames = ["January", "February", "March", "April", "May", "June", "Jul
 
 /** One of a month's tax files: its path under /api/v1/exports, its name and what it is. */
 export interface MonthFile {
-  path: "tax-register" | "hsn-summary";
+  path: "tax-register" | "hsn-summary" | "b2c-summary";
   label: string;
   /** Its name inside a sentence: "tax register", "HSN summary". */
   inSentence: string;
@@ -67,9 +67,10 @@ export interface MonthFile {
 }
 
 /**
- * A month's tax files for this venue (ADR-672, ADR-680): the tax register
- * for every venue, and for one that files GSTR-1 the HSN summary, its
- * Table 12, offered only there rather than refused after the click.
+ * A month's tax files for this venue (ADR-672, ADR-680, ADR-681): the tax
+ * register for every venue, and for one that files GSTR-1 the HSN summary
+ * and the B2C summary, its Tables 12 and 7, offered only there rather than
+ * refused after the click.
  */
 export function monthFiles(gstr1: boolean): MonthFile[] {
   const register: MonthFile = { path: "tax-register", label: "Tax register", inSentence: "tax register", what: "Each invoice and credit note, by its rates." };
@@ -81,6 +82,12 @@ export function monthFiles(gstr1: boolean): MonthFile[] {
       label: "HSN summary",
       inSentence: "HSN summary",
       what: "The month added up by HSN or SAC and rate, sales to registered buyers apart, as GSTR-1's Table 12 asks: for your accountant to enter.",
+    },
+    {
+      path: "b2c-summary",
+      label: "B2C summary",
+      inSentence: "B2C summary",
+      what: "Sales to buyers with no GSTIN, net of their credit notes, by place of supply and rate, as GSTR-1's Table 7 asks: for your accountant to enter.",
     },
   ];
 }

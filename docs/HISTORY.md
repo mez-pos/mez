@@ -8,6 +8,15 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 40a - The month's HSN summary**, done 2026-11-27
+(ADR-680), the first of Task 40's two parts. GSTR-1's Table 12 from the
+month's invoices and credit notes, net, B2B apart from B2C, beside the
+month's register on "A month's tax files", for a venue that files
+GSTR-1. **The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 49e2 - Audit as the Z-report counts it, and the Tips
 page's day**, done 2026-11-27 (ADR-679), the last part of Task 49, so
 **Task 49 is done**. Audit counts a line removed in error apart from a

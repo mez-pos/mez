@@ -489,6 +489,11 @@ func TestExportsOverHTTP(t *testing.T) {
 	w.refused(t, w.cashier, http.MethodGet, hsn, "", http.StatusForbidden, CodeForbidden)
 	w.refused(t, w.owner, http.MethodGet, hsn, "", http.StatusConflict, CodeNotGST)
 	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/hsn-summary/2026-13", "", http.StatusBadRequest, CodeInvalidMonth)
+	// And its B2C summary (ADR-681), the same.
+	b2c := "/api/v1/exports/b2c-summary/" + opened.OpenedAt.Format("2006-01")
+	w.refused(t, w.cashier, http.MethodGet, b2c, "", http.StatusForbidden, CodeForbidden)
+	w.refused(t, w.owner, http.MethodGet, b2c, "", http.StatusConflict, CodeNotGST)
+	w.refused(t, w.owner, http.MethodGet, "/api/v1/exports/b2c-summary/2026-13", "", http.StatusBadRequest, CodeInvalidMonth)
 }
 
 // TestAWaiterNeitherCountsNorExplains: the blind count is taken once and the

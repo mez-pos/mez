@@ -22289,3 +22289,24 @@ Rejected:
 Cost:
 - An accountant who imports into the offline tool may have to rename a header or two, and the UQC (the tool's "NOS-NUMBERS"), the first time; the totals are the register's to the paisa.
 - A spreadsheet opens a code such as 0902 (tea) as 902, as it does in the register's file: the codes are written as they are, not as one spreadsheet's text cells, and an accountant opening the file there imports the column as text.
+
+## ADR-681 - A month's B2C summary, GSTR-1's Table 7, with the states' names
+
+**Status:** accepted, 2026-11-27. Phase 20 Task 40b, the last of Task 40's two parts, so Task 40 is done. Builds on ADR-680 (the month's HSN summary, the same documents and the same honesty about the tool it would feed).
+
+Context: GSTR-1's Table 7 is the B2C summary: sales to buyers with no GSTIN, by place of supply and rate. A place of supply is written "29-Karnataka", and nothing in mez had the states' names.
+
+Decided:
+  1. **The month's B2C summary** (`export.B2CSummary`, `GET /api/v1/exports/b2c-summary/{month}`, `2026-11-b2c-summary.csv`): the month's invoices and credit notes to buyers with no GSTIN, net, by place of supply and rate. Columns: Type ("OE", not through an e-commerce operator), Place of supply, Rate, Taxable value, Integrated tax, Central tax, State/UT tax, Cess, E-commerce GSTIN (empty); the taxes beside the taxable value for the accountant to check against, though the return works them out. A document naming a buyer's registration is B2B and not here (its credit notes too, which carry its buyer); a line at 0%, or exempt, is nil-rated (Table 8) and not here either; an order through a delivery app is taxed in its operator's hands (section 9(5)) and reported apart, not here. A bill's place is its state as it opened (the snapshot, ADR-374), so a venue that moves state does not move last month's bills; a credit note in a later month than its sale may leave a negative row, the accountant's to place.
+  2. **The states' names** (`tax.PlaceOfSupply`): the GST state codes 01 to 38 and 97 by name, 25 and 28 kept for the codes before their states changed; a test holds the list to the codes the GST profile accepts, so no venue's place falls back to a bare code.
+  3. **The same gate as the HSN summary** (`filesGSTR1`): a month that is not one first, then a venue not under regular GST, 409 `not_gst`, before the month's orders are read; offered on "A month's tax files" beside the HSN summary only to a venue that files GSTR-1.
+  4. **For an accountant to enter**, as ADR-680: not the GST offline tool's import file until one is tried.
+
+Seen: tests: `TestTheB2CSummary` (the day's bills, Acme's B2B cakes and a 0% banana bill beside them: 29-Karnataka 5% 320.00 with 8.00 and 8.00 after the latte credited, 18% 135.00 with 12.15 and 12.15; Acme's and the banana not in it), `TestNoB2CSummaryWithoutGST` (a composition dealer's refused); `TestPlaceOfSupply` and `TestEveryValidStateHasAName` (every code the GST profile accepts named, none else); `TestAMonthsHSNSummaryIsGSTs` with the B2C summary refused for an untaxed venue; `TestExportsOverHTTP` (the cashier refused, an untaxed venue 409 `not_gst`); `monthFiles` with three files. Walked in a lab on 2026-11-27 (`D:\tmp\lab-45c`, under GST) as Priya at 1366: "A month's tax files" offered Tax register, HSN summary and B2C summary; November's `2026-11-b2c-summary.csv` read OE 29-Karnataka 5% 12504.45, 12% 120.00, 18% 1241.81, 40% 660.00, each with its CGST and SGST; against the register downloaded beside it, its rows with no buyer GSTIN and a rate above 0% came by rate to 12504.45, 120.00, 1241.81 and 660.00, and against the HSN summary's B2C rows, 18% is its 861.81 and 380.00. The second reader found an order through a delivery app counted as an ordinary B2C sale, the place of supply read from the venue's state now rather than the bill's as it opened, and no test of month 13 for the B2C file; it found the state names, the B2B credit notes and the netting right. Mended, with tests: `TestTheB2CSummarysEdges` (a delivery app's order and Acme's credit note left out, a bill opened in Mumbai 27-Maharashtra while the venue is Karnataka); month 13 refused at the service and over HTTP. `make check`, `make build-web`.
+
+Rejected:
+- **B2C large (inter-state, over 2.5 lakh to one unregistered buyer):** a cafe's place of supply is its own state, as every register row's place is; the profile supplies within the state.
+- **Sales through a delivery app as e-commerce rows:** mez sells no orders through an aggregator yet (out of v1); when it does, they will need their operator's GSTIN.
+
+Cost:
+- The states' names are written from the GST state code list; an import that spells one another way would refuse it, and the accountant's word comes first.

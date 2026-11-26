@@ -178,17 +178,8 @@ func (s *Service) MonthRegister(ctx context.Context, venueID int64, month string
 // asked from the same documents as its tax register (Phase 20 Task 40a,
 // ADR-680). A venue not under regular GST has none (export.ErrNotGST).
 func (s *Service) MonthHSN(ctx context.Context, venueID int64, month string) (MonthExport, error) {
-	// Refused before the month's orders are read: a month that is not one
-	// first, as everywhere, then a venue that files no GSTR-1.
-	if start, err := time.Parse("2006-01", month); err != nil || start.Year() < 2000 {
-		return MonthExport{}, fmt.Errorf("%w: %q", ErrInvalidMonth, month)
-	}
-	v, err := venueOf(ctx, s.db.Queries(), venueID)
-	if err != nil {
+	if err := s.filesGSTR1(ctx, venueID, month); err != nil {
 		return MonthExport{}, err
-	}
-	if v.taxProfile != tax.CodeGST {
-		return MonthExport{}, fmt.Errorf("%w: %q", export.ErrNotGST, v.taxProfile)
 	}
 	in, err := s.monthInput(ctx, venueID, month)
 	if err != nil {
@@ -238,4 +229,42 @@ func (s *Service) monthInput(ctx context.Context, venueID int64, month string) (
 	return export.Input{
 		Currency: v.currency, Taxes: taxes, TaxProfile: v.taxProfile, Location: v.location, Orders: orders, From: from, To: to,
 	}, nil
+}
+
+// MonthB2C is a calendar month's B2C summary, GSTR-1's Table 7 (Phase 20
+// Task 40b, ADR-681), from the same documents as its tax register.
+func (s *Service) MonthB2C(ctx context.Context, venueID int64, month string) (MonthExport, error) {
+	if err := s.filesGSTR1(ctx, venueID, month); err != nil {
+		return MonthExport{}, err
+	}
+	in, err := s.monthInput(ctx, venueID, month)
+	if err != nil {
+		return MonthExport{}, err
+	}
+	t, err := export.B2CSummary(in)
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("%s's B2C summary: %w", month, err)
+	}
+	body, err := t.CSV()
+	if err != nil {
+		return MonthExport{}, fmt.Errorf("writing %s's B2C summary: %w", month, err)
+	}
+	return MonthExport{Month: month, Filename: month + "-b2c-summary.csv", Text: string(body)}, nil
+}
+
+// filesGSTR1 refuses a GSTR-1 summary before the month's orders are read: a
+// month that is not one first, as everywhere, then a venue that files no
+// GSTR-1 (export.ErrNotGST, ADR-680).
+func (s *Service) filesGSTR1(ctx context.Context, venueID int64, month string) error {
+	if start, err := time.Parse("2006-01", month); err != nil || start.Year() < 2000 {
+		return fmt.Errorf("%w: %q", ErrInvalidMonth, month)
+	}
+	v, err := venueOf(ctx, s.db.Queries(), venueID)
+	if err != nil {
+		return err
+	}
+	if v.taxProfile != tax.CodeGST {
+		return fmt.Errorf("%w: %q", export.ErrNotGST, v.taxProfile)
+	}
+	return nil
 }

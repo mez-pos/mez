@@ -2080,7 +2080,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     `deploy.md`'s "Is a newer mez out?". **mez Cloud's half (naming
     the newest release) is `mez-cloud`'s**, not built: until it is,
     nothing shows.
-- [ ] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
+- [x] **Task 40 - GST summaries**: HSN-wise and B2C for a month, as the
   return asks for them, from the tax register's rows.
   Split in two (2026-11-27): each summary is its own grouping of the
   month's documents, its own file and its own words; the B2C summary
@@ -2097,10 +2097,15 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       `GET /api/v1/exports/hsn-summary/{month}`, 409 `not_gst` outside
       regular GST; the venue's `gstr1`; "A month's tax files". Walked in a
       lab: its totals the register's to the paisa.
-  - [ ] **40b - The month's B2C summary.** GSTR-1's Table 7: the month's
+  - [x] **40b - The month's B2C summary.** GSTR-1's Table 7: the month's
     sales to buyers with no GSTIN, net of their credit notes, by place
     of supply ("29-Karnataka") and rate, with the states' names; a
     download beside the HSN summary.
+      Done 2026-11-27 (ADR-681): `export.B2CSummary`, OE by place and
+      rate, B2B and nil-rated left out; `tax.PlaceOfSupply` with every
+      code the GST profile accepts named; `filesGSTR1` before the month is
+      read; a third file on "A month's tax files". Walked in a lab: its
+      taxable value the register's B2C rows', rate by rate.
 
 ### From the second round (numbered after the first forty-one)
 

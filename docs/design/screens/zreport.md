@@ -156,7 +156,18 @@ closed shows the card; the back office has every report.
   Total value, Rate, Taxable value, Integrated tax, Central tax,
   State/UT tax, Cess, net of credit notes; an exempt line with no code
   reads "Not set", and a credit note in a later month than its sale is
-  that month's, a negative row where nothing else of its code sold. A bill invoiced at 1:30 AM on
+  that month's, a negative row where nothing else of its code sold; and
+  **B2C summary** ("Sales to buyers with no GSTIN, net of their credit
+  notes, by place of supply and rate, as GSTR-1's Table 7 asks: for your
+  accountant to enter.", `2026-11-b2c-summary.csv`,
+  `GET /api/v1/exports/b2c-summary/{month}`, ADR-681): Type ("OE"),
+  Place of supply ("29-Karnataka"), Rate, Taxable value, Integrated tax,
+  Central tax, State/UT tax, Cess, E-commerce GSTIN (empty); a bill to a
+  registered buyer, a line at 0% or exempt (nil-rated, Table 8), and an
+  order through a delivery app (taxed in its operator's hands) are not in
+  it; a bill's place is its state as it opened, and a credit note in a
+  later month than its sale may leave a negative row, as on the HSN
+  summary. A bill invoiced at 1:30 AM on
   the 1st is the new month's, as its invoice date says.
 - **Exports**, under a report, in a card: a row per file the close wrote:
   **Tax register** ("Every invoice, then every credit note, in number

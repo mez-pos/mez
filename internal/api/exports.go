@@ -18,6 +18,7 @@ type Exports interface {
 	Export(ctx context.Context, venueID, id int64) (svcshift.ExportBody, error)
 	MonthRegister(ctx context.Context, venueID int64, month string) (svcshift.MonthExport, error)
 	MonthHSN(ctx context.Context, venueID int64, month string) (svcshift.MonthExport, error)
+	MonthB2C(ctx context.Context, venueID int64, month string) (svcshift.MonthExport, error)
 }
 
 // CodeExportNotFound is the export error code.
@@ -71,6 +72,7 @@ func (s *Server) mountExports(mux *http.ServeMux) {
 	handle("GET /api/v1/exports/{id}", s.oneExport)
 	handle("GET /api/v1/exports/tax-register/{month}", s.monthRegister)
 	handle("GET /api/v1/exports/hsn-summary/{month}", s.monthHSN)
+	handle("GET /api/v1/exports/b2c-summary/{month}", s.monthB2C)
 }
 
 // monthRegister answers a month's tax register, every invoice and credit
@@ -83,6 +85,12 @@ func (s *Server) monthRegister(w http.ResponseWriter, r *http.Request) {
 // monthHSN is a month's HSN summary, GSTR-1's Table 12 (ADR-680).
 func (s *Server) monthHSN(w http.ResponseWriter, r *http.Request) {
 	f, err := s.exports.MonthHSN(r.Context(), Meta(r).VenueID, r.PathValue("month"))
+	s.writeMonthExport(w, r, f, err)
+}
+
+// monthB2C is a month's B2C summary, GSTR-1's Table 7 (ADR-681).
+func (s *Server) monthB2C(w http.ResponseWriter, r *http.Request) {
+	f, err := s.exports.MonthB2C(r.Context(), Meta(r).VenueID, r.PathValue("month"))
 	s.writeMonthExport(w, r, f, err)
 }
 

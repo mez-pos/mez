@@ -231,4 +231,11 @@ func TestAMonthsHSNSummaryIsGSTs(t *testing.T) {
 	if _, err := f.svc.MonthHSN(ctx, 1, "2026-13"); !errors.Is(err, ErrInvalidMonth) {
 		t.Errorf("month 13: err = %v, want ErrInvalidMonth", err)
 	}
+	// Its B2C summary the same (ADR-681).
+	if _, err := f.svc.MonthB2C(ctx, 1, "2026-09"); !errors.Is(err, export.ErrNotGST) {
+		t.Errorf("an untaxed venue's B2C summary: err = %v, want ErrNotGST", err)
+	}
+	if _, err := f.svc.MonthB2C(ctx, 1, "2026-13"); !errors.Is(err, ErrInvalidMonth) {
+		t.Errorf("the B2C summary of month 13: err = %v, want ErrInvalidMonth", err)
+	}
 }

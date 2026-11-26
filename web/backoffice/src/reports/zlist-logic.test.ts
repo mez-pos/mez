@@ -80,7 +80,7 @@ describe("recentMonths (EB-16, ADR-672)", () => {
 describe("monthFiles (ADR-672, ADR-680)", () => {
   it("offers the tax register to every venue, and the HSN summary to one that files GSTR-1", () => {
     expect(monthFiles(false).map((f) => f.path)).toEqual(["tax-register"]);
-    expect(monthFiles(true).map((f) => f.path)).toEqual(["tax-register", "hsn-summary"]);
+    expect(monthFiles(true).map((f) => f.path)).toEqual(["tax-register", "hsn-summary", "b2c-summary"]);
     expect(monthFiles(true)[1]).toMatchObject({ label: "HSN summary", inSentence: "HSN summary" });
     expect(monthFiles(false)[0]).toMatchObject({ inSentence: "tax register" });
   });
