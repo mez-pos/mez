@@ -41,6 +41,7 @@ type Orders interface {
 	JoinTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinTables) (svcorder.Result, error)
 	PartTables(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.PartTables) (svcorder.Result, error)
 	ChangeCovers(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.ChangeCovers) (svcorder.Result, error)
+	JoinOrder(ctx context.Context, meta svcorder.Meta, orderID int64, cmd svcorder.JoinOrder) (svcorder.Result, error)
 	Resume(ctx context.Context, meta svcorder.Meta, orderID int64) (svcorder.Result, error)
 
 	Open(ctx context.Context, meta svcorder.Meta, cmd svcorder.OpenOrder) (svcorder.Result, error)
@@ -147,6 +148,10 @@ func (s *Server) mountOrders(mux *http.ServeMux) {
 	post("/api/v1/orders/{id}/tables/part", auth.PermOrderEdit, s.partTables)
 	// How many guests it has, counted again (ADR-644).
 	post("/api/v1/orders/{id}/covers", auth.PermOrderEdit, s.changeCovers)
+	// Another table's order onto this bill (ADR-644, 13): whoever may join
+	// a free table to a party may join a seated one. Nobody is asked: no
+	// money leaves, and both orders' histories name who did it.
+	post("/api/v1/orders/{id}/join", auth.PermOrderEdit, s.joinOrder)
 	post("/api/v1/orders/{id}/resume", auth.PermOrderEdit, s.resumeOrder)
 	post("/api/v1/orders/{id}/courses/{course}/fire", auth.PermOrderEdit, s.fireCourse)
 	post("/api/v1/orders/{id}/tickets", auth.PermOrderEdit, s.sendTicket)
@@ -638,6 +643,18 @@ func (s *Server) joinTables(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) partTables(w http.ResponseWriter, r *http.Request) {
 	bodyCommand(s, w, r, s.orders.PartTables)
+}
+
+// joinOrderRequest names the order that comes onto the bill, by its id.
+type joinOrderRequest = svcorder.JoinOrder
+
+// joinOrder joins another table's order to this bill (ADR-644, 13): its
+// dishes, tickets, tables, guests and notes come onto the bill, and it
+// ends. The answer is the bill.
+//
+//	POST /api/v1/orders/{id}/join
+func (s *Server) joinOrder(w http.ResponseWriter, r *http.Request) {
+	bodyCommand(s, w, r, s.orders.JoinOrder)
 }
 
 // changeCoversRequest is the count the screen saw and the count now.

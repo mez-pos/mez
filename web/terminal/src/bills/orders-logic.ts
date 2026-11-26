@@ -44,7 +44,8 @@ export function tabFrom(search: string): OrdersTab {
 
 /** How many orders each tab holds. */
 export function tabCounts(orders: readonly DayOrderResponse[]): Record<OrdersTab, number> {
-  const counts: Record<OrdersTab, number> = { all: orders.length, collect: 0, open: 0, paid: 0, refunded: 0, voided: 0 };
+  // A joined order is counted and has no tab of its own: it is under All, and its bill under Open or Paid.
+  const counts: Record<OrdersTab, number> = { all: orders.length, collect: 0, open: 0, paid: 0, refunded: 0, voided: 0, joined: 0 };
   for (const o of orders) {
     counts[o.status] += 1;
     if (toCollect(o)) counts.collect += 1;
@@ -142,6 +143,17 @@ export function itemsText(items: readonly DayOrderItem[]): string {
 }
 
 /**
+ * Where a joined order went, in place of its items (ADR-644, 12): its dishes
+ * are on another table's bill, and "No items" would say it sold nothing by
+ * mistake. "Joined to #0142"; a bill from before numbers is "another bill".
+ * Nothing for an order that joined nothing.
+ */
+export function joinedText(o: Pick<DayOrderResponse, "joined_into">): string | undefined {
+  if (!o.joined_into) return undefined;
+  return `Joined to ${orderNumberText(o.joined_into.number ?? 0) || "another bill"}`;
+}
+
+/**
  * The rows a tab and a search leave. The search is over what a cashier can
  * read off a receipt or the floor: the daily number, the invoice number, the
  * table's name, and the pickup code on a guest's phone, whole. Not the
@@ -189,10 +201,24 @@ export function pastStatus(b: Pick<PastBillResponse, "credited">): DayStatus {
 }
 
 /** An order's place on the list, read from the order itself, for the panel's chip. */
-export function statusOf(order: Pick<OrderResponse, "status" | "lines" | "totals">): DayStatus {
+export function statusOf(order: Pick<OrderResponse, "status" | "lines" | "totals" | "joined_into">): DayStatus {
+  // Before voided, which it would read as: it has no line of its own left.
+  if (order.joined_into) return "joined";
   if (order.status !== "closed") return "open";
   if (order.totals.credited.minor > 0) return "refunded";
   return order.lines.some((l) => l.status !== "voided") ? "paid" : "voided";
+}
+
+/**
+ * What the panel says where an order has no line to list and no payment to
+ * name. For an order that joined another table's bill (ADR-644, 12) both are
+ * that bill's: "Nothing on this order yet" and "Not paid yet" would say it is
+ * still to be rung up and owed.
+ */
+export function panelWords(order: Pick<OrderResponse, "joined_into">): { items: string; payment: string } {
+  if (!order.joined_into) return { items: "Nothing on this order yet.", payment: "Not paid yet" };
+  const bill = orderNumberText(order.joined_into.number ?? 0) || "another bill";
+  return { items: `Its dishes are on ${bill} now.`, payment: `On ${bill}` };
 }
 
 /** "Table T4 · Dine-in": where and how, under the panel's title. "To collect · B7K" for an order with a pickup code. */

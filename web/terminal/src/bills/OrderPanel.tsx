@@ -31,7 +31,7 @@ import { methodNames } from "../tender/tender-logic";
 import { anythingLeft, giveBackFrom, refundReasonText } from "./bills-logic";
 import { BillMore } from "./BillMore";
 import { GiveBackSheet, InvoiceSheet, PickPaymentSheet, VoidSheet } from "./BillSheets";
-import { billActions, collectWords, paymentText, standing, statusOf, ticketName, timeText, voidableTenders, whereText } from "./orders-logic";
+import { billActions, collectWords, panelWords, paymentText, standing, statusOf, ticketName, timeText, voidableTenders, whereText } from "./orders-logic";
 import { RefundSheet } from "./RefundSheet";
 import { ReprintTicketSheet } from "./ReprintTicketSheet";
 import { reprintable } from "./ticket-logic";
@@ -154,7 +154,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
           {/* Under an invoice's title, the order's daily number; never its ord_ id (ADR-431). */}
           {invoice && order.number > 0 && <Fact label="Order">{orderNumberText(order.number)}</Fact>}
           {order.covers > 0 && <Fact label="Guests">{order.covers}</Fact>}
-          <Fact label="Payment">{payment ?? "Not paid yet"}</Fact>
+          <Fact label="Payment">{payment ?? panelWords(order).payment}</Fact>
           {/* Who the bill is to (ADR-633): the name whole, never cut short, and the number under the
               server's word for it. Beside the label where both fit on a line, under it where they
               do not (a 1024 panel), so the word is never parted from its number. The address is
@@ -186,7 +186,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
             </li>
           ))}
         </ul>
-        {order.lines.length === 0 && <p className="text-base text-fg-muted">Nothing on this order yet.</p>}
+        {order.lines.length === 0 && <p className="text-base text-fg-muted">{panelWords(order).items}</p>}
 
         <div className="mt-4 grid gap-1.5 text-base">
           <Row label="Subtotal" amount={totals.subtotal} />

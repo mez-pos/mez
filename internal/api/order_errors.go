@@ -71,6 +71,27 @@ const (
 	// (ADR-644).
 	CodeCoversMismatch ErrorCode = "covers_mismatch"
 
+	// Two parties, one bill (ADR-644, 9 and 13; ADR-650). An order that has
+	// joined another's bill refuses what is sent to it, with the bill it
+	// went to in the body.
+	CodeOrderJoined ErrorCode = "order_joined"
+	// Why an order may not join another's bill: each is said of the order
+	// that was to join, never of the bill the request was sent to.
+	CodeJoinPaid     ErrorCode = "join_paid"      // something is paid on it
+	CodeJoinDiscount ErrorCode = "join_discount"  // it has a discount in force
+	CodeJoinBuyer    ErrorCode = "join_buyer"     // it names a buyer the bill does not
+	CodeJoinTaxes    ErrorCode = "join_taxes"     // the two opened under different taxes
+	CodeJoinPaying   ErrorCode = "join_paying"    // a guest has a payment page open on it
+	CodeJoinSaidPaid ErrorCode = "join_said_paid" // a guest says it is paid, unanswered
+	// The refusals a bill has for itself, said of the order that was to
+	// join instead: "T7's order is put aside", not "this order".
+	CodeJoinOrderNotFound ErrorCode = "join_order_not_found"
+	CodeJoinOrderJoined   ErrorCode = "join_order_joined" // it joined a bill already: that bill is in the body
+	CodeJoinOrderClosed   ErrorCode = "join_order_closed"
+	CodeJoinOrderHeld     ErrorCode = "join_order_held"
+	CodeJoinOrderInvoiced ErrorCode = "join_order_invoiced"
+	CodeJoinOrderNoTable  ErrorCode = "join_order_no_table"
+
 	// The kitchen display (ADR-090).
 	CodeTicketNotFound ErrorCode = "ticket_not_found"
 )
@@ -126,6 +147,19 @@ var orderErrors = []struct {
 	{payment.ErrUnassigned, http.StatusUnprocessableEntity, CodeSplitUnassigned},
 	{payment.ErrMismatch, http.StatusConflict, CodeSplitMismatch},
 	{payment.ErrInvalidSplit, http.StatusUnprocessableEntity, CodeSplitInvalid},
+
+	// Two parties, one bill (ADR-644). An order that joined another's bill
+	// is closed too, so its row is before ErrOrderClosed's.
+	{order.ErrOrderJoined, http.StatusConflict, CodeOrderJoined},
+	{order.ErrJoinPaid, http.StatusConflict, CodeJoinPaid},
+	{order.ErrJoinDiscount, http.StatusConflict, CodeJoinDiscount},
+	{order.ErrJoinBuyer, http.StatusConflict, CodeJoinBuyer},
+	{order.ErrJoinTaxes, http.StatusConflict, CodeJoinTaxes},
+	{svcorder.ErrJoinPaying, http.StatusConflict, CodeJoinPaying},
+	{svcorder.ErrJoinSaidPaid, http.StatusConflict, CodeJoinSaidPaid},
+	// A dish or a ticket carried from an order the bill never took in: no
+	// request can ask for it, the server builds a join's events itself.
+	{order.ErrNotTakenIn, http.StatusUnprocessableEntity, CodeInvalidPayload},
 
 	// What the order itself refuses.
 	{order.ErrTicketNotFound, http.StatusNotFound, CodeTicketNotFound},
@@ -185,6 +219,25 @@ var orderErrors = []struct {
 	{order.ErrInvalidPayload, http.StatusUnprocessableEntity, CodeInvalidPayload},
 }
 
+// otherOrderErrors are the refusals a join answers about the order that was
+// to join (svcorder.ErrOtherOrder), each in a code of its own: the same
+// refusal unmarked is the bill's, in orderErrors. They are tried first for a
+// marked refusal; one not here (something paid on it, a discount) has a code
+// in orderErrors that is only ever said of that order.
+var otherOrderErrors = []struct {
+	err    error
+	status int
+	code   ErrorCode
+}{
+	{svcorder.ErrOrderNotFound, http.StatusNotFound, CodeJoinOrderNotFound},
+	// Before closed, which a joined order is too.
+	{order.ErrOrderJoined, http.StatusConflict, CodeJoinOrderJoined},
+	{order.ErrOrderClosed, http.StatusConflict, CodeJoinOrderClosed},
+	{order.ErrOrderHeld, http.StatusConflict, CodeJoinOrderHeld},
+	{order.ErrOrderInvoiced, http.StatusConflict, CodeJoinOrderInvoiced},
+	{order.ErrNoTable, http.StatusConflict, CodeJoinOrderNoTable},
+}
+
 // orderErrorWords are the refusals answered in words of their own rather
 // than the error's, and the field they are about: ones the till shows as
 // they are.
@@ -213,17 +266,46 @@ var orderErrorWords = map[ErrorCode]struct{ message, field string }{
 // with the bill in terms the till can show ("tender exceeds the balance
 // due: tendered 44000, balance due 22000"), and none of it is a secret.
 func (s *Server) writeOrderError(w http.ResponseWriter, r *http.Request, err error) {
-	for _, m := range orderErrors {
-		if errors.Is(err, m.err) {
-			message, field := err.Error(), fieldOf(err)
-			if said, ok := orderErrorWords[m.code]; ok {
-				message, field = said.message, said.field
+	status, code, ok := orderErrorCode(err)
+	if !ok {
+		s.internalError(w, r, "an order command failed", err)
+		return
+	}
+	body := Error{Code: code, Message: err.Error(), Field: fieldOf(err)}
+	if said, ok := orderErrorWords[code]; ok {
+		body.Message, body.Field = said.message, said.field
+	}
+	// An order that has joined another's bill says which (ADR-644, 13).
+	var joined *order.JoinedError
+	if errors.As(err, &joined) {
+		ref := orderRef(joined.Into)
+		body.JoinedInto = &ref
+	}
+	writeJSON(w, s.log, status, errorBody{Error: body})
+}
+
+// orderErrorCode finds a refusal's status and code: for one about the order
+// that was to join another's bill, among otherOrderErrors first, then, as
+// for every other, the first of orderErrors it is.
+func orderErrorCode(err error) (int, ErrorCode, bool) {
+	if errors.Is(err, svcorder.ErrOtherOrder) {
+		for _, m := range otherOrderErrors {
+			if errors.Is(err, m.err) {
+				return m.status, m.code, true
 			}
-			writeFieldError(w, s.log, m.status, m.code, message, field)
-			return
 		}
 	}
-	s.internalError(w, r, "an order command failed", err)
+	for _, m := range orderErrors {
+		if errors.Is(err, m.err) {
+			return m.status, m.code, true
+		}
+	}
+	return 0, "", false
+}
+
+// orderRef names an order as the domain's JoinRef does, in the API's words.
+func orderRef(r order.JoinRef) OrderRef {
+	return OrderRef{ID: r.Order, Number: r.Number}
 }
 
 // fieldOf names the event a projection refused, so a client can say which

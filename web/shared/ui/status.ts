@@ -96,13 +96,16 @@ export function tableChip(status: TableStatus, paid = false): ChipSpec {
   return paid && status === "settling" ? paidTable : tableStatuses[status];
 }
 
-// An order on the day's list (D09), in the list's four words. Open is the
-// pending mustard: it still wants its bill.
+// An order on the day's list (D09), in the list's words. Open is the
+// pending mustard: it still wants its bill. Joined is an order that ended
+// by going onto another table's bill (ADR-644): nothing was voided, so it
+// is not struck, and nothing is owed on it, so it is calm.
 export const dayStatuses: Readonly<Record<DayStatus, ChipSpec>> = {
   open: { tone: "warning", word: "Open" },
   paid: { tone: "success", word: "Paid" },
   refunded: { tone: "danger", word: "Refunded" },
   voided: { tone: "neutral", word: "Voided", struck: true },
+  joined: { tone: "neutral", word: "Joined" },
 };
 
 // Where a stock item stands (D12, D19). Low, at or under its level, is the

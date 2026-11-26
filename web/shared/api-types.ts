@@ -98,6 +98,19 @@ export type ErrorCode =
   | 'no_table'
   | 'service_no_table'
   | 'covers_mismatch'
+  | 'order_joined'
+  | 'join_paid'
+  | 'join_discount'
+  | 'join_buyer'
+  | 'join_taxes'
+  | 'join_paying'
+  | 'join_said_paid'
+  | 'join_order_not_found'
+  | 'join_order_joined'
+  | 'join_order_closed'
+  | 'join_order_held'
+  | 'join_order_invoiced'
+  | 'join_order_no_table'
   | 'ticket_not_found'
   | 'no_open_shift'
   | 'shift_open'
@@ -270,7 +283,8 @@ export type DayStatus =
   | 'open'
   | 'paid'
   | 'refunded'
-  | 'voided';
+  | 'voided'
+  | 'joined';
 
 export type PrintJobState =
   | 'queued'
@@ -1044,6 +1058,12 @@ export interface ApiError {
   code: ErrorCode;
   message: string;
   field?: string;
+  joined_into?: OrderRef;
+}
+
+export interface OrderRef {
+  id: string;
+  number?: number;
 }
 
 export interface ApiErrorBody {
@@ -1883,6 +1903,12 @@ export interface LineResponse {
   due: Money;
   credited_qty: number;
   credited: Money;
+  carried_from?: CarriedFromResponse;
+}
+
+export interface CarriedFromResponse {
+  order: string;
+  line: number;
 }
 
 export interface NoteResponse {
@@ -1997,6 +2023,9 @@ export interface OrderResponse {
   discounts: DiscountResponse[];
   totals: TotalsResponse;
   tax?: TaxResponse;
+  joined_into?: OrderRef;
+  moved?: LineResponse[];
+  took_in?: OrderRef[];
   buyer?: Buyer;
   buyer_registration_label?: string;
 }
@@ -3234,6 +3263,10 @@ export interface ChangeCovers {
   to: number;
 }
 
+export interface JoinOrder {
+  order: string;
+}
+
 export interface Denomination {
   face: number;
   count: number;
@@ -3643,6 +3676,7 @@ export interface DayOrderResponse {
   rounding: Money;
   credited: Money;
   balance_due: Money;
+  joined_into?: OrderRef;
   pickup_code?: string;
   progress?: GuestRoundProgress;
 }

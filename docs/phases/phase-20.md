@@ -1802,7 +1802,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `ProjectionVersion` 17, marker migration 00084. The owner's
         three choices built as recommended, none struck. **Nothing
         writes these events yet.**
-  - [ ] **37d - The join in the server** (ADR-644, 7, 9, 13, 15). One
+  - [x] **37d - The join in the server** (ADR-644, 7, 9, 13, 15). One
     transaction over two orders in `internal/db` (both streams or
     neither, a seq conflict on either retried whole), with the
     `order_tables` and `station_tickets` indexes right for both; the
@@ -1861,7 +1861,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         (`line.carried`'s `course_fired`), which takes back ADR-644,
         6's "waits for the bill's own course"; two parties at one
         table join. **No route calls it yet.**
-    - [ ] **37d2 - The route and what follows the order.** Split in
+    - [x] **37d2 - The route and what follows the order.** Split in
       two (2026-11-26): what a written join must not break first, with
       no route, then the route on top of it.
       - [x] **37d2a - What follows the order.**
@@ -1882,29 +1882,27 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           a carried ticket counts as one the bill has at its station,
           and the hub names the station of `line.carried` and
           `ticket.carried` ((d)). **Still no route.**
-      - [ ] **37d2b - The route, its codes and its words.** `POST
-        /api/v1/orders/{id}/join` `{order}` under `order.edit`, through
-        the `post` helper, with its request type in
-        `typescript_test.go` and `make generate`. The codes: a row for
-        `ErrOrderJoined` before `ErrOrderClosed`'s in `orderErrors`,
-        its body carrying the bill from `*order.JoinedError` (a field
-        on the API's `Error`: ADR-644, 13, has a till bring that bill
-        forward); `ErrJoinPaid`, `ErrJoinDiscount`, `ErrJoinBuyer`,
-        `ErrJoinTaxes`, `ErrJoinPaying`, `ErrJoinSaidPaid`,
-        `ErrNotTakenIn`; and, for a
-        refusal marked `svcorder.ErrOtherOrder`, codes of their own for
-        held, invoiced, closed, joined, no table and not found, each
-        before the bill's own row for the same refusal, so that 37f
-        can say "T7's order is put aside" and not "this order". The
-        till's and the waiter's words for each (`order-messages.ts`).
-        (c) above: `DayStatusOf` reads a joined order as voided: a
-        status of its own, tested first, the day's row saying where it
-        went ("Joined to #0142"), and the web's status vocabulary and
-        bills list taking the new word; the order's response carrying
-        `JoinedInto`, `Moved`, `TookIn` and a line's `CarriedFrom`.
-        Tests through the API: the join, each code, a retry under its
-        key, a guest's phone at the table that went reading the bill
-        and placing a round on it.
+      - [x] **37d2b - The route, its codes and its words.**
+          Done 2026-11-26 (ADR-650): `POST /api/v1/orders/{id}/join`
+          `{order}` under `order.edit`, answering the bill. An event
+          sent to an order that joined a bill is `order_joined`, with
+          the bill in the body's `joined_into` (a field on the API's
+          error, read before `order_closed`). Six codes for why an
+          order may not join (`join_paid`, `join_discount`,
+          `join_buyer`, `join_taxes`, `join_paying`, `join_said_paid`)
+          and six for a bill's own refusals said of the order that was
+          to join (`join_order_not_found`, `_joined`, `_closed`,
+          `_held`, `_invoiced`, `_no_table`), each with the till's
+          words. The order's response carries `joined_into`, `moved`
+          and `took_in`, and a line `carried_from`. The day's list
+          has a status, `joined`, read before voided, with where it
+          went; the orders screen draws it "Joined", "Joined to #0142"
+          in place of its items, and the panel says its dishes and
+          payment are on that bill. **A join can be made by a request;
+          no screen offers it (37f).** Not walked in a browser
+          (`KNOWN.md`). A guest's phone following its party is tested
+          in the service (37d2a), not through the guest's routes.
+          **37d is done.**
   - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
     board under the bill's number with its times and its dishes made
     kept, CHANGED while still to go; the MOVED slip (`TicketsChangedBy`
@@ -1914,8 +1912,11 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     once. `terminal-kitchen.md` if a word changes.
   - [ ] **37f - The screens** (ADR-644, 14). Join on the floor and in
     the waiter's sheet takes a table with one order: the question, the
-    refusals' words, a till or tablet holding the order that went
-    brought to the bill; the timeline's words for the four events; the
+    refusals' words (37d2b's are said of "that table": with the
+    table's name, "T7's order is put aside"), a till or tablet holding
+    the order that went brought to the bill (`web/shared/api.ts`'s
+    `ApiError` does not keep the body's `joined_into` yet; a change to
+    `web/shared` is a change to `mez-cloud`'s bundle too); the timeline's words for the four events; the
     bills list. `terminal-floor.md`, `waiter-table.md`. Walked in a lab
     with two tills and a kitchen board, at 1366 and 1024 and on the
     tablet by touch.

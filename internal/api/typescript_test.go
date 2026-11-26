@@ -150,6 +150,8 @@ var errorCodes = []ErrorCode{
 	CodeAreaNotFound, CodeAreaRetired, CodeAreaInUse, CodeTableNotFound, CodeCellTaken, CodeFloorNameTaken, CodeInvalidFloor,
 	CodeTableOccupied, CodeTableNotEmpty,
 	CodeTableTaken, CodeTableMoved, CodeTableAlreadyAt, CodeTableNotJoined, CodeNoTable, CodeServiceNoTable, CodeCoversMismatch,
+	CodeOrderJoined, CodeJoinPaid, CodeJoinDiscount, CodeJoinBuyer, CodeJoinTaxes, CodeJoinPaying, CodeJoinSaidPaid,
+	CodeJoinOrderNotFound, CodeJoinOrderJoined, CodeJoinOrderClosed, CodeJoinOrderHeld, CodeJoinOrderInvoiced, CodeJoinOrderNoTable,
 	CodeTicketNotFound,
 	CodeNoOpenShift, CodeShiftOpen, CodeShiftClosed, CodeShiftUnknown, CodeInvalidCount, CodeInvalidCash,
 	CodeAlreadyCounted, CodeNotCounted, CodeDrawerCounted, CodeVarianceUnexplained, CodeAlreadyExplained, CodeOverDrawer,
@@ -381,7 +383,7 @@ func generate() (*ts.Generator, error) {
 	// Everything the API takes and answers with.
 	roots := []any{
 		// Errors and pairing.
-		Error{}, errorBody{}, pairRequest{}, deviceResponse{}, pairResponse{},
+		Error{}, OrderRef{}, errorBody{}, pairRequest{}, deviceResponse{}, pairResponse{},
 		discoverResponse{}, addressesResponse{}, addressResponse{}, addressAppResponse{}, setupStatusResponse{}, setupRequest{}, setupResponse{},
 		newCodeRequest{}, pairingCodeResponse{}, pairingPlaceResponse{}, tabletAppResponse{}, deviceRecordResponse{}, waitingCodeResponse{}, deviceListResponse{}, renameDeviceRequest{}, tunnelResponse{},
 		// A screen that failed to draw (ADR-402).
@@ -402,7 +404,7 @@ func generate() (*ts.Generator, error) {
 		modifyLineRequest{}, voidLineRequest{}, discountRequest{}, removeDiscountRequest{}, order.TaxSnapshot{}, addNoteRequest{}, sendTicketRequest{},
 		tenderRequest{}, voidPaymentRequest{}, refundRequest{}, reopenRequest{}, splitRequest{},
 		// Orders: what comes back.
-		lineResponse{}, noteResponse{}, ticketResponse{}, tenderResponse{},
+		lineResponse{}, carriedFromResponse{}, noteResponse{}, ticketResponse{}, tenderResponse{},
 		refundResponse{}, invoiceResponse{}, discountResponse{}, totalsResponse{},
 		taxResponse{}, orderResponse{}, commandResponse{}, ticketSummary{}, openTicketsResponse{}, nameResponse{}, historyResponse{},
 		splitResponse{}, shareResponse{}, issuedInvoiceResponse{}, eBillResponse{}, reprintRequest{},
@@ -440,7 +442,7 @@ func generate() (*ts.Generator, error) {
 		// The floor plan.
 		areaRequest{}, tableRequest{}, gridResponse{}, areaResponse{}, tableResponse{}, floorResponse{},
 		liveTableResponse{}, liveFloorResponse{},
-		moveTableRequest{}, joinTablesRequest{}, partTablesRequest{}, changeCoversRequest{},
+		moveTableRequest{}, joinTablesRequest{}, partTablesRequest{}, changeCoversRequest{}, joinOrderRequest{},
 		// The shift.
 		shift.Denomination{}, countRequest{}, cashRequest{}, reasonRequest{}, shiftEventResponse{},
 		reconciliationResponse{}, varianceReasonResponse{}, shiftResponse{}, currentShiftResponse{}, tableTipsResponse{}, myShiftResponse{},

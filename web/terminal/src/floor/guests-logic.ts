@@ -88,6 +88,8 @@ export function guestsFailure(err: unknown): GuestsFailure {
       return { text: invoicedWords, stale: true, counted: false };
     case "order_held":
     case "order_closed":
+    // The order went onto another table's bill since the sheet opened (ADR-644): read it again.
+    case "order_joined":
       return { text: wordsOf(err), stale: true, counted: false };
     default:
       return { text: wordsOf(err), stale: false, counted: false };

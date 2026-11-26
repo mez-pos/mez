@@ -50,6 +50,19 @@ type orderResponse struct {
 	Totals totalsResponse `json:"totals"`
 	Tax    *taxResponse   `json:"tax,omitempty"`
 
+	// JoinedInto is the bill this order's dishes went to when it joined
+	// another party's (ADR-644): absent for every other order. An order
+	// that has it is closed and is no bill; Moved is what went, each line
+	// as it stood here, and Lines only what was voided here before. A moved
+	// line's amounts are what it was worth here, for the history: they are
+	// in no total of this order, whose totals are zero, and are owed on the
+	// bill it went to.
+	JoinedInto *OrderRef      `json:"joined_into,omitempty"`
+	Moved      []lineResponse `json:"moved,omitempty"`
+	// TookIn is the orders this bill has taken in, in the order it took
+	// them: each one's dishes are among its lines, marked carried_from.
+	TookIn []OrderRef `json:"took_in,omitempty"`
+
 	// Buyer is who the bill is to (ADR-633): absent while nobody is named.
 	Buyer *order.Buyer `json:"buyer,omitempty"`
 	// BuyerRegistrationLabel is what a buyer's tax registration is called
@@ -94,6 +107,18 @@ type lineResponse struct {
 	// units, and value. The refund sheet steps up to Qty - CreditedQty.
 	CreditedQty int64        `json:"credited_qty"`
 	Credited    money.Amount `json:"credited"`
+
+	// CarriedFrom is the order and the line there that this line came from
+	// when the bill took that order in (ADR-644); absent for a line rung
+	// up here.
+	CarriedFrom *carriedFromResponse `json:"carried_from,omitempty"`
+}
+
+// carriedFromResponse is where a carried line came from: an order, by its
+// public id, and its line's id on that order.
+type carriedFromResponse struct {
+	Order string `json:"order"`
+	Line  int64  `json:"line"`
 }
 
 type noteResponse struct {
@@ -221,6 +246,22 @@ func toCommandResponse(res svcorder.Result) commandResponse {
 	return commandResponse{Order: toOrderResponse(res), Events: events, Replayed: res.Replayed}
 }
 
+// toLineResponse renders a line as it stands, but for what credit notes have
+// taken off it, which the order knows and the line does not.
+func toLineResponse(l order.Line) lineResponse {
+	out := lineResponse{
+		ID: l.ID, ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice,
+		Modifiers: l.Modifiers, Packing: l.PackingEach(), Course: l.Course, Station: l.Station,
+		Status: l.Status, ReasonCode: l.ReasonCode, AuthorisedBy: l.AuthorisedBy,
+		CourseFired: l.CourseFired, Sent: l.Sent, Done: l.Done,
+		Gross: l.Gross, Discount: l.Discount, Tax: l.Tax, Due: l.Due,
+	}
+	if l.CarriedFrom != (order.CarriedFrom{}) {
+		out.CarriedFrom = &carriedFromResponse{Order: l.CarriedFrom.Order, Line: l.CarriedFrom.Line}
+	}
+	return out
+}
+
 // toOrderResponse renders the projection.
 func toOrderResponse(res svcorder.Result) orderResponse {
 	s := res.State
@@ -240,15 +281,23 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 
 	out.Lines = make([]lineResponse, len(s.Lines))
 	for i, l := range s.Lines {
-		out.Lines[i] = lineResponse{
-			ID: l.ID, ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice,
-			Modifiers: l.Modifiers, Packing: l.PackingEach(), Course: l.Course, Station: l.Station,
-			Status: l.Status, ReasonCode: l.ReasonCode, AuthorisedBy: l.AuthorisedBy,
-			CourseFired: l.CourseFired, Sent: l.Sent, Done: l.Done,
-			Gross: l.Gross, Discount: l.Discount, Tax: l.Tax, Due: l.Due,
-		}
+		out.Lines[i] = toLineResponse(l)
 		c := s.CreditedFor(l.ID)
 		out.Lines[i].CreditedQty, out.Lines[i].Credited = c.Qty, c.Amount
+	}
+	if s.JoinedInto != nil {
+		ref := orderRef(*s.JoinedInto)
+		out.JoinedInto = &ref
+		for _, l := range s.Moved {
+			m := toLineResponse(l)
+			// Nothing is credited on a line that left: said in the order's
+			// currency, as every amount is, never as an amount with none.
+			m.Credited = money.Amount{Currency: s.Currency}
+			out.Moved = append(out.Moved, m)
+		}
+	}
+	for _, in := range s.TookIn {
+		out.TookIn = append(out.TookIn, orderRef(in))
 	}
 	out.Notes = make([]noteResponse, len(s.Notes))
 	for i, n := range s.Notes {

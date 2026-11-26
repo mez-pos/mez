@@ -68,6 +68,17 @@ type Error struct {
 	Code    ErrorCode `json:"code"`
 	Message string    `json:"message"`
 	Field   string    `json:"field,omitempty"`
+	// JoinedInto is the bill an order went to, on a refusal that says the
+	// order has joined another party's bill (ADR-644, 13): a screen that
+	// still held the order brings that bill forward. Absent otherwise.
+	JoinedInto *OrderRef `json:"joined_into,omitempty"`
+}
+
+// OrderRef names another order as people name it: by its public id, and its
+// daily number where it has one (ADR-431).
+type OrderRef struct {
+	ID     string `json:"id"`
+	Number int64  `json:"number,omitempty"`
 }
 
 // errorBody wraps Error so that the payload is {"error": {...}} rather than a

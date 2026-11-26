@@ -139,6 +139,7 @@ describe("guestsFailure: a refusal in the sheet's own words", () => {
   it("reads the order again when it was saved or closed under the sheet", () => {
     expect(guestsFailure(refused("order_held"))).toEqual({ text: "This order is saved. Resume it to carry on.", stale: true, counted: false });
     expect(guestsFailure(refused("order_closed"))).toEqual({ text: "This order is closed.", stale: true, counted: false });
+    expect(guestsFailure(refused("order_joined"))).toEqual({ text: "This order is on another table's bill now. Look there.", stale: true, counted: false });
   });
 
   it("keeps the till's words for the rest, never the server's", () => {

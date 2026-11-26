@@ -10,6 +10,14 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **A joined order on the orders screen** (Phase 20 Task 37d2b, ADR-650;
+  `bills/orders-logic.ts`, `OrdersScreen.tsx`, `OrderPanel.tsx`). **Not
+  seen by eye:** the "Joined" chip, "Joined to #0142" in a row's items, and
+  the panel's "Its dishes are on #0142 now." and "On #0142" beside Payment.
+  Their words are tested; no join had been made in a browser when they
+  were written, there being no screen that makes one until 37f, whose walk
+  sees them. **Left:** the panel lists nothing of what went (`moved` is in
+  the response); a joined order has no tab of its own and is under All.
 - **Guests counted again** (Phase 20 Task 37b, ADR-644 to ADR-646;
   `terminal-floor.md`, Guests; `waiter-table.md`). **Left:** a bill paid in
   full and kept at its table takes no count (the Z-report read its guests

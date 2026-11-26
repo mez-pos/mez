@@ -31,11 +31,12 @@ const (
 	DayPaid     DayStatus = "paid"     // closed, and nothing given back; or settled and kept at its table
 	DayRefunded DayStatus = "refunded" // closed, with a credit note against it
 	DayVoided   DayStatus = "voided"   // closed with every line voided: nothing was sold
+	DayJoined   DayStatus = "joined"   // ended by joining another party's bill: its dishes are sold there
 )
 
 // DayStatuses is every status, for the API's generated vocabulary.
 func DayStatuses() []DayStatus {
-	return []DayStatus{DayOpen, DayPaid, DayRefunded, DayVoided}
+	return []DayStatus{DayOpen, DayPaid, DayRefunded, DayVoided, DayJoined}
 }
 
 // DayStatusOf reads an order's place on the list from its projection.
@@ -45,6 +46,11 @@ func DayStatuses() []DayStatus {
 // was owed (ADR-383). An order to collect stays open until it is handed
 // over (ADR-253), which is what puts it under To collect.
 func DayStatusOf(st order.State) DayStatus {
+	// Before voided, which it would read as: it has no line of its own
+	// left, and nothing of it was voided by going (ADR-644, 12).
+	if st.JoinedInto != nil {
+		return DayJoined
+	}
 	if st.Status != order.StatusClosed {
 		if paidInFull(st) && !toCollect(st) {
 			return DayPaid

@@ -38,6 +38,9 @@ type dayOrderResponse struct {
 	Rounding   money.Amount `json:"rounding"`
 	Credited   money.Amount `json:"credited"`
 	BalanceDue money.Amount `json:"balance_due"`
+	// JoinedInto is the bill a joined order went to, "Joined to #0142" on
+	// the list (ADR-644, 12). Absent for every other order.
+	JoinedInto *OrderRef `json:"joined_into,omitempty"`
 	// PickupCode is what an order to collect is called out by at the
 	// counter (ADR-249, ADR-253). Absent for every other order.
 	PickupCode string `json:"pickup_code,omitempty"`
@@ -69,6 +72,10 @@ func toDayOrdersResponse(day svcorder.Day) dayOrdersResponse {
 			ID: r.PublicID, Number: st.Number, Status: svcorder.DayStatusOf(st), Service: st.Service, TableID: st.TableID, Covers: st.Covers,
 			OpenedAt: st.OpenedAt.UTC(), Items: items,
 			Total: st.Totals.Total, Rounding: st.Totals.Rounding, Credited: st.Totals.Credited, BalanceDue: st.Totals.BalanceDue,
+		}
+		if st.JoinedInto != nil {
+			ref := orderRef(*st.JoinedInto)
+			o.JoinedInto = &ref
 		}
 		if code := day.PickupCodes[r.OrderID]; code != "" {
 			o.PickupCode = code

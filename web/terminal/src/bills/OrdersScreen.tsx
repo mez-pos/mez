@@ -29,6 +29,7 @@ import {
   countText,
   filterOrders,
   itemsText,
+  joinedText,
   orderNumber,
   ordersTabs,
   pastStatus,
@@ -166,7 +167,7 @@ export function OrdersScreen({ selectedId, names, initialTab = "all", onSelect, 
                     time={timeText(o.opened_at, now, timezone)}
                     table={tableText(o.table_id, names, o.pickup_code)}
                     type={o.pickup_code ? "To collect" : serviceLabels[o.service]}
-                    items={itemsText(o.items)}
+                    items={joinedText(o) ?? itemsText(o.items)}
                     // What was paid, after any cash rounding, as the receipt's TOTAL (ADR-464).
                     amount={roundedTotal(o)}
                     status={o.status}

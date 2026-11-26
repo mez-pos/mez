@@ -7,6 +7,9 @@ import {
   countText,
   filterOrders,
   itemsText,
+  joinedText,
+  ordersTabs,
+  panelWords,
   orderName,
   orderNumber,
   pastStatus,
@@ -49,7 +52,15 @@ describe("a row's amount (ADR-464)", () => {
 
 describe("tabCounts", () => {
   it("counts every tab, the empty ones too", () => {
-    expect(tabCounts(day)).toEqual({ all: 3, collect: 0, open: 1, paid: 1, refunded: 1, voided: 0 });
+    expect(tabCounts(day)).toEqual({ all: 3, collect: 0, open: 1, paid: 1, refunded: 1, voided: 0, joined: 0 });
+  });
+  it("counts an order that joined another bill under All, and under no tab the list offers", () => {
+    const withJoined = [...day, row({ id: "ord_WENT", number: 4, status: "joined", joined_into: { id: "ord_OPEN", number: 3 } })];
+    const counts = tabCounts(withJoined);
+    expect(counts.all).toBe(4);
+    expect(counts.joined).toBe(1);
+    expect(counts.voided).toBe(0);
+    expect(ordersTabs.map((t) => t.id)).not.toContain("joined");
   });
 });
 
@@ -151,6 +162,9 @@ describe("statusOf", () => {
     ["closed, part credited", order({}, 100), "refunded"],
     ["closed, every line voided", order({}, 0, [{ status: "voided" }]), "voided"],
     ["closed, given away", order({}, 0, [{ status: "comped" }]), "paid"],
+    // Its dishes are on another bill: none of its own left, and nothing voided by going.
+    ["joined another table's bill", order({ joined_into: { id: "ord_STAYS", number: 142 } }, 0, []), "joined"],
+    ["joined, with a dish voided before", order({ joined_into: { id: "ord_STAYS" } }, 0, [{ status: "voided" }]), "joined"],
   ];
   it.each(cases)("%s", (_n, o, want) => {
     expect(statusOf(o)).toBe(want);
@@ -320,5 +334,27 @@ describe("what an order is called (TILL-8, TBS-7)", () => {
   });
   it("leaves a row with no invoice a dash: its time and items are columns of their own", () => {
     expect(orderNumber({ number: 0 })).toBe("–");
+  });
+});
+
+describe("joinedText", () => {
+  it("says where a joined order went, by that bill's number", () => {
+    expect(joinedText(row({ status: "joined", joined_into: { id: "ord_STAYS", number: 142 } }))).toBe("Joined to #0142");
+  });
+  it("says so without a number for a bill from before numbers", () => {
+    expect(joinedText(row({ status: "joined", joined_into: { id: "ord_STAYS" } }))).toBe("Joined to another bill");
+  });
+  it("is nothing for an order that joined nothing, which shows its items", () => {
+    expect(joinedText(row({}))).toBeUndefined();
+  });
+});
+
+describe("panelWords", () => {
+  it("says an order with nothing on it is still to be rung up and paid", () => {
+    expect(panelWords({})).toEqual({ items: "Nothing on this order yet.", payment: "Not paid yet" });
+  });
+  it("says a joined order's dishes and its payment are on the bill it went to", () => {
+    expect(panelWords({ joined_into: { id: "ord_STAYS", number: 142 } })).toEqual({ items: "Its dishes are on #0142 now.", payment: "On #0142" });
+    expect(panelWords({ joined_into: { id: "ord_STAYS" } })).toEqual({ items: "Its dishes are on another bill now.", payment: "On another bill" });
   });
 });

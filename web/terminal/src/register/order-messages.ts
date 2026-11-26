@@ -57,6 +57,21 @@ const words: Partial<Record<ErrorCode, string>> = {
   course_already_fired: "That course has already been fired.",
   table_not_found: "That table isn't on the floor any more. Look at the floor again.",
   table_occupied: "Guests are still at this table: settle or move their order first.",
+  // Two parties, one bill (ADR-644). An order that went onto another table's bill; the screen that held it turns to that bill.
+  order_joined: "This order is on another table's bill now. Look there.",
+  // Why another table's order may not join this bill, each said of that order (ADR-644, 9).
+  join_paid: "Something is paid on that table's bill. Finish it on its own, or take the payment back first.",
+  join_discount: "That table's order has a discount. Take it off, join, and give it again on the one bill.",
+  join_buyer: "That table's bill is to a named buyer. Take the buyer off first, or bill it on its own.",
+  join_taxes: "These two orders were opened under different tax settings. Bill each on its own.",
+  join_paying: "A guest at that table is paying online. Wait for it to finish, or ask them to choose another way to pay.",
+  join_said_paid: "A guest at that table says they have paid. Answer that first.",
+  join_order_not_found: "That table's order isn't on the server any more. Look at the floor again.",
+  join_order_joined: "That table's order is on another bill already. Look at the floor again.",
+  join_order_closed: "That table's order is closed. Look at the floor again.",
+  join_order_held: "That table's order is put aside. Bring it back first.",
+  join_order_invoiced: "That table's bill is invoiced. Finish it on its own.",
+  join_order_no_table: "That order is not at a table. Seat it first.",
   // Seated, joined or waiting to be cleared, at another till since this screen looked (EC-10, ADR-578).
   table_taken: "That table isn't free any more. Look at the floor again.",
   table_not_empty: "Something is on this table's order: void it or take the payment first.",

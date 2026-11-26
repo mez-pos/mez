@@ -64,6 +64,10 @@ describe("status vocabularies", () => {
     expect(struck).toEqual(["payment.voided", "line.voided", "day.voided"]);
   });
 
+  it("draws an order that joined another bill calm and unstruck: nothing was voided, nothing is owed", () => {
+    expect(chipSpec({ kind: "day", status: "joined" })).toEqual({ tone: "neutral", word: "Joined" });
+  });
+
   it("gives every table state its own tone, so the floor reads at a glance", () => {
     const tones = Object.values(tableStatuses).map((s) => s.tone);
     expect(new Set(tones).size).toBe(tones.length);

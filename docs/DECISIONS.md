@@ -21496,3 +21496,34 @@ Cost:
 - The API has no code for any of this yet; 37d2b maps `*JoinedError` and the rest.
 - A venue whose guests tap "I have paid" out of habit has one more thing to answer before a join.
 - `whereItWent` reads each bill in the chain on every poll of a round whose table joined; one or two reads, for a sitting.
+
+## ADR-650 - The join's route: `POST /orders/{id}/join`, a refusal that names the bill, and codes that say whose order refused
+
+**Status:** accepted, 2026-11-26. Phase 20 Task 37d2b, which finishes 37d. Builds ADR-644, 12 and 13, on ADR-648's command and ADR-649's typed refusal. From here a join can be made by a request; no screen makes one before 37f, and the kitchen's board and paper for a carried ticket are 37e's.
+
+Decided:
+  1. **`POST /api/v1/orders/{id}/join` `{order}`**, on the bill that stays, naming the order that comes by its public id; under `order.edit`, as joining a free table is, with nobody asked (ADR-644, 13). It answers the bill, as every command answers its order. It is registered through the `post` helper, so it is refused from away with every other order command.
+  2. **The API's error can name an order**: `joined_into` `{id, number}`, set when the refusal is a `*order.JoinedError`. The code is `order_joined` (409), read before `order_closed`, which the same refusal also is. A screen acts on the id; the number is for its words. It is a field of the one error shape and absent everywhere else, where a second shape for one code would have every client decode twice.
+  3. **Why an order may not join has six codes, each only ever said of the order that was to join**: `join_paid`, `join_discount`, `join_buyer`, `join_taxes`, `join_paying`, `join_said_paid`.
+  4. **A bill's own refusals, said of the other order, have codes of their own**: `join_order_not_found` (404), `join_order_joined` (with `joined_into`: the bill it went to instead), `join_order_closed`, `join_order_held`, `join_order_invoiced`, `join_order_no_table`. A refusal marked `svcorder.ErrOtherOrder` is looked for in that short table first and in the general one after, so the same `ErrOrderHeld` is `order_held` for the bill and `join_order_held` for table 7's order, and a marked refusal with no row of its own keeps the code it always had. One code with a field saying which order was the other way; a till switches on codes, and its words are per code.
+  5. **The till's words for all thirteen** (`order-messages.ts`), said of "that table": 37f, which knows the table, says "T7's order is put aside".
+  6. **The order as it is read**: `joined_into`, `moved` (each line that went, as it stood: its amounts are what it was worth there, in no total, with nothing credited) and `took_in`; a line's `carried_from` `{order, line}`.
+  7. **The day's list has a fifth status, `joined`**, read before voided (ADR-644, 12; 37c's review, (c)): a joined order has no line of its own left and read as "Voided", which would have put another party's dinner among the day's voids on the screen. Its row carries `joined_into`. The orders screen draws the chip "Joined", calm and unstruck, says "Joined to #0142" where the items go, and in the panel "Its dishes are on #0142 now." and, beside Payment, "On #0142", where it said "Nothing on this order yet." and "Not paid yet". It has no tab of its own: it is under All, and its bill under Open or Paid.
+  8. **`ErrNotTakenIn` is `invalid_payload`**: no request can ask for it, the server builds a join's events.
+
+Seen: `internal/api/join_test.go`: the join over HTTP (the bill's lines, guests, tables, ticket, `took_in`, `carried_from`, the events, the total), a retry under its key, the order that went read back, six things sent to it each refused as `order_joined` with the bill, the day's list; fifteen refusals over HTTP with their statuses and codes, `joined_into` only where it belongs, and the two still joining after; eighteen refusals held to their codes directly, the ones no request in the file can set up among them. The web: the chip, the tab counts, `statusOf`, `joinedText`, `panelWords`, thirteen codes with words that are not the till's shrug and never the server's text, the guests sheet reading again on `order_joined`. `make check`, `make build-web`; the web's tests, 4,341.
+
+A second reader traced every refusal a join can produce through both tables and found no wrong code and no path to a 500, and three things taken: a line in `moved` answered its credited amount with no currency, which the first screen to format it would have thrown on; the order's panel said a joined order had nothing on it and was not paid; the guests sheet, which reads the order again on `order_closed`, did not on `order_joined`, which the same request now answers.
+
+Rejected:
+- **`order_closed` with `joined_into` set**, no new code: every client that knows "closed" would say "This order is closed" and stop.
+- **A join's refusal as one code, `join_refused`, with a reason field**: the words are per code everywhere else.
+- **The route on the order that goes** (`/orders/{goes}/join-into`): the screen is the bill's, and the answer is the bill.
+- **A manager's approval**: ADR-644, Rejected.
+- **A tab for joined orders**: a handful a week, and each is one tap from its bill under All.
+
+Cost:
+- `web/shared/api.ts`'s `ApiError` does not keep `joined_into`, so no screen can bring the bill forward yet: 37f's, and a change to `web/shared` is a change to `mez-cloud`'s bundle.
+- The orders screen's new words were not seen in a browser: there is no way to make a join on a screen until 37f, whose walk sees them (`KNOWN.md`).
+- A guest's phone following its party is tested in the service, not through the guest's own routes.
+- The kitchen's printer says nothing of a carried ticket yet, and its board draws it as any ticket of the bill: 37e.

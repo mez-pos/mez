@@ -43,3 +43,31 @@ describe("firedWords", () => {
     expect(firedWords("  ", 2)).toBe("Course 2 fired: the kitchen has it.");
   });
 });
+
+describe("the words for a join that is refused (ADR-644, 9 and 13)", () => {
+  const codes = [
+    "order_joined",
+    "join_paid",
+    "join_discount",
+    "join_buyer",
+    "join_taxes",
+    "join_paying",
+    "join_said_paid",
+    "join_order_not_found",
+    "join_order_joined",
+    "join_order_closed",
+    "join_order_held",
+    "join_order_invoiced",
+    "join_order_no_table",
+  ] as const;
+  it.each(codes)("%s has words of its own, not the till's shrug", (code) => {
+    const said = failureOf(new ApiError(code, "the order that was to join: projecting order.joined_into at seq 9", 409));
+    expect(said).not.toBe("The server refused this. Check the order and try again.");
+    expect(said).not.toMatch(/projecting|seq \d|ord_/);
+  });
+  it("says a refusal of the other table's order of that table, never of this one", () => {
+    const held = failureOf(new ApiError("join_order_held", "x", 409));
+    expect(held).toMatch(/^That table's order/);
+    expect(held).not.toBe(failureOf(new ApiError("order_held", "x", 409)));
+  });
+});

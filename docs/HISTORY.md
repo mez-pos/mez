@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37d2a - The join in the server: what follows the
+order**, done 2026-11-26 (ADR-649), the first of 37d2's two parts. A
+joined order's refusal is a `*order.JoinedError` naming the bill it
+went to; `closeAs`, the split and a payment page paid late no longer
+read it as "closed, so done". The guest's sessions follow their party
+to the bill in the join's transaction, and a round sent before is
+tracked there. The boards the order had tickets at are told as it
+ends. Three things changed from ADR-644, each the stricter way: a
+joined order takes no note, an unanswered "I have paid" on the order
+that goes stops the join, and a joined order is no past bill. No route
+called the join.
+
 **Phase 20 Task 37d1 - The join in the server: the transaction and the
 command**, done 2026-11-26 (ADR-648), the first of 37d's parts.
 `db.AppendPair` writes two orders in one transaction, both streams and
