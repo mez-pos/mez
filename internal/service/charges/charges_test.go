@@ -339,6 +339,26 @@ func TestMoneyTheBillCannotTakeIsKeptForAPerson(t *testing.T) {
 			tenders: 1,
 		},
 		{
+			// A page open on a table's order stops its join; one the table let
+			// go does not, and can still be paid.
+			name: "the table let the page go, joined another table's bill, and the page was paid",
+			before: func(t *testing.T, w *world) {
+				ctx := context.Background()
+				c, err := w.s.Start(ctx, 1, 4, "Table 4", "https://cafe.example/order/t/code#bill")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := w.s.LetGo(ctx, 1, 4, c.PublicID); err != nil {
+					t.Fatal(err)
+				}
+				bill := w.must(t)(w.orders.Open(ctx, cashier, svcorder.OpenOrder{Channel: order.ChannelCounter, TableID: 7, Covers: 2}))
+				w.must(t)(w.orders.JoinOrder(ctx, cashier, bill.OrderID, svcorder.JoinOrder{Order: w.ticket.PublicID}))
+			},
+			pay:     func(w *world) { w.gw.Pay(gatewayID(1), gateway.UPI) },
+			problem: "joined another table's bill",
+			tenders: 0,
+		},
+		{
 			name:    "the gateway took less than was asked",
 			before:  func(*testing.T, *world) {},
 			pay:     func(w *world) { w.gw.PayAmount(gatewayID(1), inr(16000)) },

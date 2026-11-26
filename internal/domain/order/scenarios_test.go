@@ -430,7 +430,6 @@ var scenarios = []struct {
 			TicketSent{Station: "bar", LineIDs: []int64{2}}, // 4
 			void(3),
 			OrderJoinedInto{Order: "ord_STAYS001", Number: 142},
-			NoteAdded{Scope: ScopeOrder, Text: "with table 4 now"},
 		},
 		want:   figures{voided: 20000},
 		status: StatusClosed,

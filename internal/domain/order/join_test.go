@@ -173,10 +173,11 @@ func TestAJoinedOrderSaysWhatLeft(t *testing.T) {
 	if len(s.Discounts) != 1 || !s.Discounts[0].Removed || s.Discounts[0].Value.Minor != 0 {
 		t.Errorf("discounts = %+v, want the one taken off, kept and worth nothing", s.Discounts)
 	}
-	// A note on a dish that left is refused: the dish is another bill's now.
+	// A note on a dish that left is refused, and says where the dish is: it
+	// is another bill's now, and the note belongs there.
 	late := append(stream(atTable(7), coffee(2), joinsBill), NewEvent(4, testAt, 11, 2, NoteAdded{Scope: ScopeLine, LineID: 2, Text: "no sugar"}))
-	if _, err := Project(late, untaxed); !errors.Is(err, ErrLineNotFound) {
-		t.Errorf("a note on a dish that left: err = %v, want %v", err, ErrLineNotFound)
+	if _, err := Project(late, untaxed); !errors.Is(err, ErrOrderJoined) {
+		t.Errorf("a note on a dish that left: err = %v, want %v", err, ErrOrderJoined)
 	}
 }
 
@@ -228,7 +229,10 @@ func TestAJoinedOrderIsOver(t *testing.T) {
 		wantErr error
 		closed  bool // the refusal is also ErrOrderClosed
 	}{
-		{"a note", NoteAdded{Scope: ScopeOrder, Text: "moved to the window"}, nil, false},
+		// A closed order takes a note; this one's dishes are cooking for
+		// another bill, and "nut allergy" said here would reach nobody
+		// (ADR-649, 2).
+		{"a note", NoteAdded{Scope: ScopeOrder, Text: "nut allergy"}, ErrOrderJoined, true},
 		{"a dish", coffee(1), ErrOrderJoined, true},
 		{"a payment", pay(PaymentCash, 100), ErrOrderJoined, true},
 		{"a move", OrderTableChanged{From: 7, To: 9}, ErrOrderJoined, true},
@@ -236,7 +240,7 @@ func TestAJoinedOrderIsOver(t *testing.T) {
 		{"a close", closed, ErrOrderJoined, true},
 		{"joining again", OrderJoinedInto{Order: "ord_OTHER001"}, ErrOrderJoined, true},
 		{"taking another in", takesIn, ErrOrderJoined, true},
-		{"a reopen", OrderReopened{Reason: "wrong table", AuthorisedBy: 3}, ErrOrderJoined, false},
+		{"a reopen", OrderReopened{Reason: "wrong table", AuthorisedBy: 3}, ErrOrderJoined, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -660,8 +664,7 @@ func TestAJoinFoldsTheSameFromAnySnapshot(t *testing.T) {
 	sent := testAt.Add(-10 * time.Minute)
 	streams := map[string][]Event{
 		"the order that goes": stream(atTable(7), coffee(1), coffee(1), TicketSent{Station: "bar", LineIDs: []int64{2}},
-			pct(ScopeLine, 3, 1000), DiscountRemoved{Seq: 5, Reason: "entered_in_error", AuthorisedBy: 3}, void(3), joinsBill,
-			NoteAdded{Scope: ScopeOrder, Text: "now with table 4"}),
+			pct(ScopeLine, 3, 1000), DiscountRemoved{Seq: 5, Reason: "entered_in_error", AuthorisedBy: 3}, void(3), joinsBill),
 		"the bill that stays": stream(atTable(4), coffee(1), takesIn, carried(2, coffee(1)),
 			LineCarried{LineAdded: item("Brownie", 1, 18000), FromOrder: orderThatGoes, FromLine: 3, Comp: &CarriedComp{ReasonCode: "birthday", AuthorisedBy: 3}},
 			TicketCarried{Station: "bar", LineIDs: []int64{4, 5}, FromOrder: orderThatGoes, FromSeq: 4, SentAt: sent, Status: kitchen.TicketInProgress, StartedAt: sent.Add(time.Minute)},

@@ -414,7 +414,8 @@ func topicsOf(e db.StreamEvent) []string {
 // stationOf is the station an event concerns. A ticket is sent to one,
 // started, bumped and recalled there, its dishes done there (ADR-449) and
 // served from its pass (ADR-452); a line belongs to one, and a void of a
-// line sent names its station (ADR-392). Nothing else does.
+// line sent names its station (ADR-392). A dish and a ticket carried from
+// another party's order arrive at theirs (ADR-644). Nothing else does.
 func stationOf(e order.Event) string {
 	switch p := e.Payload.(type) {
 	case order.TicketSent:
@@ -434,6 +435,10 @@ func stationOf(e order.Event) string {
 	case order.LineAdded:
 		return p.Station
 	case order.LineVoided:
+		return p.Station
+	case order.LineCarried:
+		return p.Station
+	case order.TicketCarried:
 		return p.Station
 	default:
 		return ""

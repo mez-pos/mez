@@ -423,3 +423,25 @@ func TestJoinCountsGuestsUpToTheMost(t *testing.T) {
 		t.Errorf("a full bill: %d guests, and a count that changes nothing was written", full.Covers)
 	}
 }
+
+// TestAJoinedOrderSaysWhereItWent: the refusal of an order that has joined a
+// bill carries that bill, whether the fold refuses an event or a reader
+// judges the state (ADR-644, 13), and is closed to a reader that knows no
+// more than that.
+func TestAJoinedOrderSaysWhereItWent(t *testing.T) {
+	_, went, _ := joined(t, mustProject(t, seated(4, 2)), mustProject(t, seated(7, 2), food("Dosa", 12000)))
+
+	_, err := Resume(went, []Event{NewEvent(went.LastSeq+1, testAt.Add(4*time.Hour), 12, 2, food("Vada", 5000))}, untaxed)
+	for name, err := range map[string]error{"the fold's": err, "the state's": went.JoinedRefusal()} {
+		var joined *JoinedError
+		if !errors.As(err, &joined) || joined.Into != billRef {
+			t.Errorf("%s refusal names %+v, want the bill %+v: %v", name, joined, billRef, err)
+		}
+		if !errors.Is(err, ErrOrderJoined) || !errors.Is(err, ErrOrderClosed) {
+			t.Errorf("%s refusal is not both joined and closed: %v", name, err)
+		}
+	}
+	if err := mustProject(t, seated(4, 2)).JoinedRefusal(); err != nil {
+		t.Errorf("an order that joined nothing refuses as joined: %v", err)
+	}
+}

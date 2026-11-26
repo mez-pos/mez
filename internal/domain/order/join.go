@@ -124,11 +124,35 @@ func (s State) LineEver(id int64) (Line, bool) {
 	return Line{}, false
 }
 
-// refusedAsJoined is the refusal of anything that would make a joined order
-// a bill again. It reads as closed too, which it is, so a reader that knows
-// only "closed" still says something true.
+// JoinedError is the refusal of anything that would make a joined order a
+// bill again, with the bill it went to (ADR-644, 13): a till or a tablet
+// that still had the order in front is told where its dishes are, and
+// brings that bill forward. It is ErrOrderJoined, and ErrOrderClosed too,
+// which the order is, so a reader that knows only "closed" still says
+// something true.
+type JoinedError struct {
+	Into JoinRef
+}
+
+func (e *JoinedError) Error() string {
+	return fmt.Sprintf("%v: its dishes are on %s", ErrOrderJoined, e.Into.Order)
+}
+
+// Unwrap makes the refusal both of its sentinels to errors.Is.
+func (e *JoinedError) Unwrap() []error { return []error{ErrOrderJoined, ErrOrderClosed} }
+
+// JoinedRefusal is the refusal a joined order answers with, and nil for an
+// order that has joined nothing: for a reader that judges an order from its
+// state, where the fold would from an event.
+func (s State) JoinedRefusal() error {
+	if s.JoinedInto == nil {
+		return nil
+	}
+	return refusedAsJoined(*s.JoinedInto)
+}
+
 func refusedAsJoined(into JoinRef) error {
-	return fmt.Errorf("%w (%w): its dishes are on %s", ErrOrderJoined, ErrOrderClosed, into.Order)
+	return &JoinedError{Into: into}
 }
 
 func checkJoinRef(r JoinRef) error {

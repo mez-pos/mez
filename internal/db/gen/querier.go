@@ -451,6 +451,11 @@ type Querier interface {
 	ModifierIDsOfGroup(ctx context.Context, arg ModifierIDsOfGroupParams) ([]int64, error)
 	ModifierRecipesForVenue(ctx context.Context, venueID int64) ([]ModifierRecipesForVenueRow, error)
 	MoveCourseItems(ctx context.Context, arg MoveCourseItemsParams) (int64, error)
+	// A party's order has joined another's bill (ADR-644, 15): every session
+	// bound to it and still live is bound to that bill, so its phone reads the
+	// one bill and its next round lands there. The session keeps its table,
+	// which the bill sits at now.
+	MoveGuestSessionsToOrder(ctx context.Context, arg MoveGuestSessionsToOrderParams) error
 	// Every item of a station, retired ones too: one brought back later must not
 	// name a station that is gone.
 	MoveStationItems(ctx context.Context, arg MoveStationItemsParams) (int64, error)
@@ -543,10 +548,12 @@ type Querier interface {
 	// it may be against a tender taken in an earlier one.
 	OrderEventsTouchingShift(ctx context.Context, shiftID int64) ([]OrderEventsTouchingShiftRow, error)
 	OrderSnapshot(ctx context.Context, orderID int64) (OrderSnapshot, error)
-	// The stations an order had sent tickets to before one of its events, each
-	// once: where the stream takes a change to its tickets that names no
-	// station, a move or a note, so each board hears of it at once (EC-17,
-	// ADR-589). The unique index on (order_id, seq) finds the order's events.
+	// The stations an order had tickets at before one of its events, each once:
+	// where the stream takes a change to its tickets that names no station, a
+	// move, a note or the order joining another's bill, so each board hears of
+	// it at once (EC-17, ADR-589). A ticket that came with another party's
+	// order (ticket.carried, ADR-644) is at its station as one sent is. The
+	// unique index on (order_id, seq) finds the order's events.
 	// A ticket with no station is refused by the projection; one read without
 	// it is left out here, never scanned as a NULL that fails the stream.
 	OrderStationsBefore(ctx context.Context, arg OrderStationsBeforeParams) ([]string, error)

@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 37d1 - The join in the server: the transaction and the
+command**, done 2026-11-26 (ADR-648), the first of 37d's parts.
+`db.AppendPair` writes two orders in one transaction, both streams and
+their indexes or neither, and `syncTickets` drops the row of a ticket
+that left. `order.CheckJoin` and `order.Join` (the domain) say what the
+two must be to each other and build the bill's events from the order
+that goes. `Service.JoinOrder(bill, {order})` runs it under one key and
+refuses what only the server sees; a refusal about the order that was
+to join is marked `ErrOtherOrder`. A dish whose course was fired is
+carried as fired; two parties at one table join. No route called it.
+
 **Phase 20 Task 37c - The join in the domain**, done 2026-11-26
 (ADR-647). Four events in `internal/domain/order/join.go`:
 `order.joined_into` ends the order that goes (at a table, not invoiced,

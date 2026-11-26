@@ -387,9 +387,10 @@ func TestAPairAcrossASnapshot(t *testing.T) {
 	checkLoads(t, d, goesID, untaxed, went.State)
 	checkLoads(t, d, billID, untaxed, stays.State)
 
-	// Each goes on from its snapshot: a note on the order that went, which a
-	// closed order takes, and a dish on the bill.
-	after := mustAppend(t, d, goesID, untaxed, emit(order.NoteAdded{Scope: order.ScopeOrder, Text: "left a scarf"}))
+	// Each goes on from its snapshot: the cook clears the ticket the order
+	// that went still holds, which is all a joined order takes, and a dish
+	// is rung up on the bill.
+	after := mustAppend(t, d, goesID, untaxed, emit(order.TicketBumped{TicketSeq: 5, Station: "kitchen"}))
 	if after.JoinedInto == nil || len(after.Moved) != 1 {
 		t.Errorf("read from its snapshot, the order that went has joined %v and %d moved", after.JoinedInto, len(after.Moved))
 	}
@@ -399,4 +400,54 @@ func TestAPairAcrossASnapshot(t *testing.T) {
 		t.Errorf("read from its snapshot, the bill took in %d and has %d lines", len(more.TookIn), len(more.Lines))
 	}
 	checkLoads(t, d, billID, untaxed, more)
+}
+
+// TestTheStreamTellsTheBoardsOfAJoin: the order that goes names no station
+// as it ends, so the stream carries the stations it had tickets at, for
+// their boards to drop them at once; and a ticket that came with it is one
+// the bill has at its station, which a later note on the bill reaches.
+func TestTheStreamTellsTheBoardsOfAJoin(t *testing.T) {
+	d := migratedDB(t)
+	ctx := context.Background()
+	seedTradingVenue(t, d)
+	billID := openAt(t, d, "ord_STAYS001", 4) // nothing sent of its own
+	goesID := openAt(t, d, "ord_GOES0001", 7)
+	bar := dish(2)
+	bar.Station = "bar"
+	mustAppend(t, d, goesID, untaxed, emit(
+		dish(1), bar, // 2, 3
+		order.TicketSent{Station: "kitchen", LineIDs: []int64{2}},
+		order.TicketSent{Station: "bar", LineIDs: []int64{3}},
+	))
+	if _, _, err := d.AppendPair(ctx, goesID, billID, untaxed, joinPair); err != nil {
+		t.Fatalf("AppendPair: %v", err)
+	}
+	mustAppend(t, d, billID, untaxed, emit(order.NoteAdded{Scope: order.ScopeOrder, Text: "a candle"}))
+
+	all, err := d.VenueEventsAfter(ctx, 1, 0, 0)
+	if err != nil {
+		t.Fatalf("VenueEventsAfter: %v", err)
+	}
+	var left, noted []string
+	for _, e := range all {
+		switch p := e.Event.Payload.(type) {
+		case order.OrderJoinedInto:
+			left = e.Stations
+		case order.NoteAdded:
+			if p.Text == "a candle" {
+				noted = e.Stations
+			}
+		case order.TicketCarried, order.LineCarried, order.OrderTookIn:
+			if len(e.Stations) != 0 {
+				t.Errorf("%s names stations %v of its own accord", e.Event.Type, e.Stations)
+			}
+		}
+	}
+	want := []string{"bar", "kitchen"}
+	if len(left) != 2 || left[0] != want[0] || left[1] != want[1] {
+		t.Errorf("the order that went tells %v, want the boards it left, %v", left, want)
+	}
+	if len(noted) != 2 || noted[0] != want[0] || noted[1] != want[1] {
+		t.Errorf("a note on the bill reaches %v, want the stations of the tickets that came, %v", noted, want)
+	}
 }

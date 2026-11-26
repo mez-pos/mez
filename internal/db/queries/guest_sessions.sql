@@ -62,3 +62,12 @@ WHERE venue_id = sqlc.arg(venue_id) AND table_id = sqlc.arg(table_id) AND ended_
 -- Sessions at a table that expired before a moment ago: no use to anyone,
 -- and a table hands out a few every sitting.
 DELETE FROM guest_sessions WHERE table_id = sqlc.arg(table_id) AND expires_at < sqlc.arg(before);
+
+-- name: MoveGuestSessionsToOrder :exec
+-- A party's order has joined another's bill (ADR-644, 15): every session
+-- bound to it and still live is bound to that bill, so its phone reads the
+-- one bill and its next round lands there. The session keeps its table,
+-- which the bill sits at now.
+UPDATE guest_sessions
+SET order_id = sqlc.arg(to_order)
+WHERE order_id = sqlc.arg(from_order) AND ended_at IS NULL;

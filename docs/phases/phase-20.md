@@ -1861,27 +1861,50 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         (`line.carried`'s `course_fired`), which takes back ADR-644,
         6's "waits for the bill's own course"; two parties at one
         table join. **No route calls it yet.**
-    - [ ] **37d2 - The route and what follows the order.** `POST
-      /api/v1/orders/{id}/join` `{order}` under `order.edit`, through
-      the `post` helper, with its request type in
-      `typescript_test.go` and `make generate`. The codes: a row for
-      `ErrOrderJoined` before `ErrOrderClosed`'s in `orderErrors`,
-      carrying the bill it went to (ADR-644, 13); `ErrJoinPaid`,
-      `ErrJoinDiscount`, `ErrJoinBuyer`, `ErrJoinTaxes`,
-      `ErrJoinPaying`, `ErrNotTakenIn`; and, for a refusal marked
-      `svcorder.ErrOtherOrder`, codes of their own for held, invoiced,
-      closed, joined, no table and not found, each before the bill's
-      own row for the same refusal, so that 37f can say "T7's order is
-      put aside" and not "this order". The till's and the waiter's
-      words for each (`order-messages.ts`). Then (b), (c) and (d) of
-      the list above, and what follows the order in the join's
-      transaction (`JoinOrder`'s decide has the place): the guest's
-      sessions bound to the order that goes bound to the bill
-      (ADR-644, 15), an open "says paid" notice on it closed with it,
-      the day's list saying "Joined to #0142". A guest's phone holding
-      a session for the order that went must be able to read the bill
-      and place a round on it: test it through `guest.go`'s paths.
-      Tests against a temp file database and through the API.
+    - [ ] **37d2 - The route and what follows the order.** Split in
+      two (2026-11-26): what a written join must not break first, with
+      no route, then the route on top of it.
+      - [x] **37d2a - What follows the order.**
+          Done 2026-11-26 (ADR-649): a joined order's refusal is a
+          `*order.JoinedError` carrying the bill it went to (ADR-644,
+          13), from the fold or from `State.JoinedRefusal`; `closeAs`
+          and the split refuse with it where they answered "closed, so
+          done", and a payment page paid after a join is kept for a
+          person in words of its own ((b) above). The guest's sessions
+          bound to the order that goes are bound to the bill in the
+          join's transaction (`followBill`, ADR-644, 15), and a round
+          a phone sent before the join is tracked on the bill. An
+          open "says paid" notice now stops the join
+          (`ErrJoinSaidPaid`), where ADR-644, 15, closed it unseen;
+          a joined order takes no note, where ADR-644, 6, let it; and
+          it is no past bill. The stream carries
+          `order.joined_into` to the boards the order had tickets at,
+          a carried ticket counts as one the bill has at its station,
+          and the hub names the station of `line.carried` and
+          `ticket.carried` ((d)). **Still no route.**
+      - [ ] **37d2b - The route, its codes and its words.** `POST
+        /api/v1/orders/{id}/join` `{order}` under `order.edit`, through
+        the `post` helper, with its request type in
+        `typescript_test.go` and `make generate`. The codes: a row for
+        `ErrOrderJoined` before `ErrOrderClosed`'s in `orderErrors`,
+        its body carrying the bill from `*order.JoinedError` (a field
+        on the API's `Error`: ADR-644, 13, has a till bring that bill
+        forward); `ErrJoinPaid`, `ErrJoinDiscount`, `ErrJoinBuyer`,
+        `ErrJoinTaxes`, `ErrJoinPaying`, `ErrJoinSaidPaid`,
+        `ErrNotTakenIn`; and, for a
+        refusal marked `svcorder.ErrOtherOrder`, codes of their own for
+        held, invoiced, closed, joined, no table and not found, each
+        before the bill's own row for the same refusal, so that 37f
+        can say "T7's order is put aside" and not "this order". The
+        till's and the waiter's words for each (`order-messages.ts`).
+        (c) above: `DayStatusOf` reads a joined order as voided: a
+        status of its own, tested first, the day's row saying where it
+        went ("Joined to #0142"), and the web's status vocabulary and
+        bills list taking the new word; the order's response carrying
+        `JoinedInto`, `Moved`, `TookIn` and a line's `CarriedFrom`.
+        Tests through the API: the join, each code, a retry under its
+        key, a guest's phone at the table that went reading the bill
+        and placing a round on it.
   - [ ] **37e - The kitchen** (ADR-644, 11). A carried ticket on the
     board under the bill's number with its times and its dishes made
     kept, CHANGED while still to go; the MOVED slip (`TicketsChangedBy`

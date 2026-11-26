@@ -203,6 +203,26 @@ func (q *Queries) GuestSessionHandoff(ctx context.Context, arg GuestSessionHando
 	return handoff, err
 }
 
+const moveGuestSessionsToOrder = `-- name: MoveGuestSessionsToOrder :exec
+UPDATE guest_sessions
+SET order_id = ?1
+WHERE order_id = ?2 AND ended_at IS NULL
+`
+
+type MoveGuestSessionsToOrderParams struct {
+	ToOrder   sql.NullInt64
+	FromOrder sql.NullInt64
+}
+
+// A party's order has joined another's bill (ADR-644, 15): every session
+// bound to it and still live is bound to that bill, so its phone reads the
+// one bill and its next round lands there. The session keeps its table,
+// which the bill sits at now.
+func (q *Queries) MoveGuestSessionsToOrder(ctx context.Context, arg MoveGuestSessionsToOrderParams) error {
+	_, err := q.db.ExecContext(ctx, moveGuestSessionsToOrder, arg.ToOrder, arg.FromOrder)
+	return err
+}
+
 const pruneGuestSessions = `-- name: PruneGuestSessions :exec
 DELETE FROM guest_sessions WHERE table_id = ?1 AND expires_at < ?2
 `

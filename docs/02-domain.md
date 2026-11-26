@@ -341,9 +341,14 @@ from ends. Nothing is voided and nothing is rung up again.
   what a reader of its history asks. A dish voided there before stays with
   its void, and so do its notes and a discount taken off, worth nothing.
   The event closes it: it owes nothing, has no invoice and
-  is no bill, and it is never reopened. Anything else sent to it is
+  is no bill, and it is never reopened. It takes its kitchen's events on a
+  ticket it still holds and nothing else, not even a note, which a closed
+  order takes: said there, it would reach nobody. Anything else sent to it is
   refused as joined (`ErrOrderJoined`, which is also closed), with the
-  bill it went to.
+  bill it went to (`*JoinedError`; `State.JoinedRefusal` for a reader
+  that judges the state). The guest sessions bound to it are bound to
+  the bill in the same transaction, and the boards it had tickets at are
+  told as it ends.
 - **The bill that stays** says `order.took_in`, then `line.carried` for
   each dish, held to everything a line rung up is held to and at the price
   it was rung up at, and `ticket.carried` for each ticket, where it stood.
@@ -370,7 +375,9 @@ from ends. Nothing is voided and nothing is rung up again.
   and the order that goes naming no buyer the bill does not name
   (`ErrJoinBuyer`). The service adds what only the database shows: no
   payment page open on the order that goes (`ErrJoinPaying`; one the table
-  let go does not count), and that it is another order, at this venue.
+  let go does not count), no "I have paid" from a guest there that staff
+  have not answered (`ErrJoinSaidPaid`), and that it is another order, at
+  this venue.
 - **The bill's events, in the order that matters** (`order.Join`):
   `order.took_in`; each `line.carried`, with that dish's notes after it on
   its new line; the order's own notes; each `ticket.carried`, one for every

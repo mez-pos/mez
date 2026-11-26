@@ -73,12 +73,16 @@ func (p *projector) step(wantSeq int64, e Event) error {
 	if _, isOpen := e.Payload.(OrderOpened); !p.opened && !isOpen {
 		return ErrNotOpened
 	}
+	// An order that joined another's bill says so, and where it went: what
+	// was asked belongs there (ADR-644, 13). It takes nothing a closed order
+	// takes but its kitchen's events on a ticket it still holds: not a
+	// reopen, having no bill to correct, and not a note, which would be
+	// said of dishes that are cooking for another bill and reach nobody
+	// (ADR-649, 2).
+	if p.closed && p.s.JoinedInto != nil && !kitchenEvent(e.Type) {
+		return refusedAsJoined(*p.s.JoinedInto)
+	}
 	if p.closed && !afterClose(e.Type) && !kitchenEvent(e.Type) {
-		// An order that joined another's bill says so, and where it went:
-		// what was asked belongs there (ADR-644, 13).
-		if p.s.JoinedInto != nil {
-			return refusedAsJoined(*p.s.JoinedInto)
-		}
 		return ErrOrderClosed
 	}
 	if p.held && e.Type != TypeOrderResumed && e.Type != TypeNoteAdded && e.Type != TypeInvoiceReprinted && !kitchenEvent(e.Type) {

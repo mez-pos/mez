@@ -446,6 +446,10 @@ func (s *Service) apply(ctx context.Context, row gen.GatewayCharge, st gateway.S
 		return s.close(ctx, row, Unapplied, "The order is with the kitchen, and the bill owes less than this payment: it changed, or was paid another way.")
 	case errors.Is(err, order.ErrOverTender):
 		return s.close(ctx, row, Unapplied, "The bill no longer owes this much: part or all of it was paid another way.")
+	// Before closed, which a joined order is too: the money is for dishes
+	// that are on another bill now, still owed there (ADR-644).
+	case errors.Is(err, order.ErrOrderJoined):
+		return s.close(ctx, row, Unapplied, "The table joined another table's bill before this payment arrived: its dishes are owed on that bill.")
 	case (errors.Is(err, order.ErrOrderClosed) || errors.Is(err, svcorder.ErrOrderNotFound)) && forRound:
 		return s.close(ctx, row, Unapplied, "The order went to the kitchen, and its bill was closed before this payment was put on it.")
 	case errors.Is(err, order.ErrOrderClosed), errors.Is(err, svcorder.ErrOrderNotFound):

@@ -50,16 +50,62 @@ func (s *Service) TrackRound(ctx context.Context, venueID, tableID int64, public
 	if err != nil {
 		return Round{}, fmt.Errorf("reading the ticket of round %q: %w", publicID, err)
 	}
+	var ids []int64
+	if row.FirstSeq.Valid {
+		ids = make([]int64, len(round.Lines))
+		for i := range ids {
+			ids[i] = row.FirstSeq.Int64 + int64(i)
+		}
+	}
+	// The ticket may have joined another party's bill since (ADR-644): the
+	// round's dishes are that bill's lines now, and it is that bill the
+	// phone reads and pays.
+	if res, ids, err = s.whereItWent(ctx, venueID, res, ids); err != nil {
+		return Round{}, fmt.Errorf("following the ticket of round %q to its bill: %w", publicID, err)
+	}
+	round.Bill = res.PublicID
 	round.BillPaid = billPaid(res.State.Totals)
-	if !row.FirstSeq.Valid {
-		return round, nil
+	if row.FirstSeq.Valid {
+		round.Progress = res.State.Progress(ids)
 	}
-	ids := make([]int64, len(round.Lines))
-	for i := range ids {
-		ids[i] = row.FirstSeq.Int64 + int64(i)
-	}
-	round.Progress = res.State.Progress(ids)
 	return round, nil
+}
+
+// maxJoinHops bounds how far a round is followed from bill to bill. A party
+// joins another once or twice in a sitting; a chain longer than this is a
+// fault in the data, and the round is read where the chain was left.
+const maxJoinHops = 8
+
+// whereItWent follows an order that joined another's bill to that bill, and
+// one that joined on from there, with the ids of lines given as the bill
+// names them: each carried line remembers the order and line it came from.
+// A dish voided before a join stayed behind and has no line on the bill. An
+// order that joined nothing is answered as it is.
+func (s *Service) whereItWent(ctx context.Context, venueID int64, res Result, ids []int64) (Result, []int64, error) {
+	for range maxJoinHops {
+		if res.State.JoinedInto == nil {
+			break
+		}
+		billID, err := s.Resolve(ctx, venueID, res.State.JoinedInto.Order)
+		if err != nil {
+			return Result{}, nil, err
+		}
+		bill, err := s.Order(ctx, venueID, billID)
+		if err != nil {
+			return Result{}, nil, err
+		}
+		var onBill []int64
+		for _, id := range ids {
+			for _, l := range bill.State.Lines {
+				if l.CarriedFrom == (order.CarriedFrom{Order: res.PublicID, Line: id}) {
+					onBill = append(onBill, l.ID)
+					break
+				}
+			}
+		}
+		res, ids = bill, onBill
+	}
+	return res, ids, nil
 }
 
 // billPaid says a bill is paid: something is on it, and nothing is left. A

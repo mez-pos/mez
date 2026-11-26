@@ -162,6 +162,11 @@ func TestReachesItsStations(t *testing.T) {
 		{TablesJoined{Tables: []int64{8}}, false},
 		{TablesParted{Tables: []int64{8}}, false},
 		{pay(PaymentCash, 1000), false},
+		// An order that joins another's bill leaves every board that held
+		// one of its tickets; what arrives on the bill names its station.
+		{OrderJoinedInto{Order: "ord_STAYS001"}, true},
+		{OrderTookIn{Order: "ord_GOES0001"}, false},
+		{TicketCarried{Station: "bar", LineIDs: []int64{5}, FromOrder: "ord_GOES0001", FromSeq: 3}, false},
 	}
 	for _, tt := range tests {
 		if got := ReachesItsStations(tt.p); got != tt.want {

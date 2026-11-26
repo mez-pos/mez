@@ -414,3 +414,207 @@ func TestAJoinTellsNoKitchenTwice(t *testing.T) {
 		t.Error("the print queue was woken for nothing")
 	}
 }
+
+// TestAGuestsPhoneFollowsItsPartyToTheBill: a phone holding a session for
+// the order that went holds it for the bill, in the same transaction
+// (ADR-644, 15): it is no stranger at its own table, and the bill's close
+// ends it with the sitting.
+func TestAGuestsPhoneFollowsItsPartyToTheBill(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	theirs := boundSession(t, s, 1, 7) // a phone at the table that goes
+	ours := boundSession(t, s, 1, 4)   // and one at the bill's own
+
+	before, err := s.GuestSession(ctx, 1, 7, theirs)
+	if err != nil || before.OrderID != goes.OrderID {
+		t.Fatalf("before the join the phone at table 7 holds order %d: %v", before.OrderID, err)
+	}
+	joined := must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
+
+	after, err := s.GuestSession(ctx, 1, 7, theirs)
+	if err != nil || after.OrderID != bill.OrderID || after.TableID != 7 {
+		t.Fatalf("after the join the phone at table 7 holds order %d at table %d (%v), want the bill, %d, at its own table", after.OrderID, after.TableID, err, bill.OrderID)
+	}
+	if got, err := s.GuestSession(ctx, 1, 4, ours); err != nil || got.OrderID != bill.OrderID {
+		t.Errorf("the phone at the bill's own table holds order %d: %v", got.OrderID, err)
+	}
+	// It is the table's session still: presented at another table it is refused.
+	if _, err := s.GuestSession(ctx, 1, 4, theirs); !errors.Is(err, ErrGuestSession) {
+		t.Errorf("table 7's session presented at table 4: %v, want refused", err)
+	}
+
+	// The sitting ends for both phones when the one bill closes.
+	must(t)(s.TenderPayment(ctx, cashier(""), bill.OrderID, TenderPayment{Method: order.PaymentUPI, Amount: joined.State.Totals.BalanceDue, Tip: inr(0)}))
+	must(t)(s.Close(ctx, cashier(""), bill.OrderID))
+	for table, token := range map[int64]string{7: theirs, 4: ours} {
+		if _, err := s.GuestSession(ctx, 1, table, token); !errors.Is(err, ErrGuestSession) {
+			t.Errorf("table %d's session after the bill closed: %v, want ended", table, err)
+		}
+	}
+}
+
+// TestARefusedJoinMovesNoPhone: the sessions move with the join or not at
+// all.
+func TestARefusedJoinMovesNoPhone(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	theirs := boundSession(t, s, 1, 7)
+	must(t)(s.Hold(ctx, cashier(""), bill.OrderID))
+
+	if _, err := s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}); !errors.Is(err, order.ErrOrderHeld) {
+		t.Fatalf("JoinOrder = %v, want the bill on hold", err)
+	}
+	if got, err := s.GuestSession(ctx, 1, 7, theirs); err != nil || got.OrderID != goes.OrderID {
+		t.Errorf("after a refused join the phone holds order %d (%v), want its own, %d", got.OrderID, err, goes.OrderID)
+	}
+}
+
+// TestAGuestWhoSaysTheyPaidIsAnsweredFirst: an "I have paid" nobody has
+// answered stops the join of its order (ADR-649, 3): the money may be in the
+// venue's account for that bill alone. Once staff have looked, the join
+// goes through under the same key.
+func TestAGuestWhoSaysTheyPaidIsAnsweredFirst(t *testing.T) {
+	s, d, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	notice := func(publicID string, orderID, table int64) {
+		t.Helper()
+		err := d.WriteTx(ctx, func(q *gen.Queries) error {
+			_, err := q.CreatePaidNotice(ctx, gen.CreatePaidNoticeParams{
+				PublicID: publicID, VenueID: 1, TableID: table, OrderID: orderID, AmountMinor: 1000, Currency: "INR", CreatedAt: now,
+			})
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	notice("pnt_T7PAID01", goes.OrderID, 7)
+	// One on the bill that stays is that bill's own, and stays on the list.
+	notice("pnt_T4PAID01", bill.OrderID, 4)
+
+	_, err := s.JoinOrder(ctx, cashier("join-1"), bill.OrderID, JoinOrder{Order: goes.PublicID})
+	if !errors.Is(err, ErrJoinSaidPaid) || !errors.Is(err, ErrOtherOrder) {
+		t.Fatalf("JoinOrder = %v, want refused for the other order's notice", err)
+	}
+	if list, err := s.PaidNotices(ctx, 1); err != nil || len(list) != 2 {
+		t.Fatalf("after a refused join staff see %d notices, want both: %v", len(list), err)
+	}
+	if err := s.SeePaidNotice(ctx, cashier(""), "pnt_T7PAID01"); err != nil {
+		t.Fatal(err)
+	}
+	must(t)(s.JoinOrder(ctx, cashier("join-1"), bill.OrderID, JoinOrder{Order: goes.PublicID}))
+	if list, err := s.PaidNotices(ctx, 1); err != nil || len(list) != 1 || list[0].PublicID != "pnt_T4PAID01" {
+		t.Errorf("after the join staff see %+v, want the bill's own notice alone: %v", list, err)
+	}
+}
+
+// TestAJoinedOrderIsNoPastBill: the till's list of past bills is of bills,
+// and an order that joined another has none.
+func TestAJoinedOrderIsNoPastBill(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	joined := must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
+	must(t)(s.TenderPayment(ctx, cashier(""), bill.OrderID, TenderPayment{Method: order.PaymentUPI, Amount: joined.State.Totals.BalanceDue, Tip: inr(0)}))
+	must(t)(s.Close(ctx, cashier(""), bill.OrderID))
+
+	past, err := s.PastBills(ctx, 1, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(past) != 1 || past[0].OrderID != bill.OrderID {
+		t.Errorf("past bills: %d, want the one bill and not the order that joined it", len(past))
+	}
+}
+
+// TestAJoinedOrderTakesNoNote: the order that went is refused a note, with
+// the bill to say it on, and still lets its kitchen clear what it holds.
+func TestAJoinedOrderTakesNoNote(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
+
+	_, err := s.AddNote(ctx, cashier(""), goes.OrderID, AddNote{Scope: order.ScopeOrder, Text: "nut allergy"})
+	var joinedErr *order.JoinedError
+	if !errors.As(err, &joinedErr) || joinedErr.Into.Order != bill.PublicID {
+		t.Fatalf("a note on the order that went: %v, want refused with the bill it went to", err)
+	}
+	said := must(t)(s.AddNote(ctx, cashier(""), bill.OrderID, AddNote{Scope: order.ScopeOrder, Text: "nut allergy, said again"}))
+	if n := said.State.Notes; len(n) == 0 || n[len(n)-1].Text != "nut allergy, said again" {
+		t.Errorf("the bill's notes: %+v", n)
+	}
+}
+
+// TestAJoinedOrderIsNotDone: the places that answer a closed order as
+// finished business say instead where this one went (ADR-644, 13).
+func TestAJoinedOrderIsNotDone(t *testing.T) {
+	s, _, _ := newService(t)
+	ctx := context.Background()
+	bill, goes := twoTables(t, s)
+	must(t)(s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: goes.PublicID}))
+
+	names := func(err error) bool {
+		var joined *order.JoinedError
+		return errors.As(err, &joined) && joined.Into.Order == bill.PublicID
+	}
+	if _, err := s.Close(ctx, cashier(""), goes.OrderID); !names(err) {
+		t.Errorf("closing the order that went: %v, want refused with the bill it went to", err)
+	}
+	if _, err := s.CloseSending(ctx, cashier(""), goes.OrderID); !names(err) {
+		t.Errorf("closing it and sending what waits: %v, want refused with the bill", err)
+	}
+	if _, err := s.Split(ctx, 1, goes.OrderID, SplitRequest{Kind: SplitByEvenly, Ways: 2}); !names(err) {
+		t.Errorf("splitting the order that went: %v, want refused with the bill", err)
+	}
+	// A bill closed in the ordinary way is still answered as done.
+	paid := must(t)(s.Order(ctx, 1, bill.OrderID))
+	must(t)(s.TenderPayment(ctx, cashier(""), bill.OrderID, TenderPayment{Method: order.PaymentUPI, Amount: paid.State.Totals.BalanceDue, Tip: inr(0)}))
+	must(t)(s.Close(ctx, cashier(""), bill.OrderID))
+	if again, err := s.Close(ctx, cashier(""), bill.OrderID); err != nil || again.State.Status != order.StatusClosed {
+		t.Errorf("closing a closed bill again: %v, want it answered as done", err)
+	}
+}
+
+// TestARoundIsTrackedOnTheBillItsTableJoined: a phone that ordered at table
+// 7 goes on seeing its own dishes move after table 7 joins table 4's bill
+// (ADR-649, 4): the round's lines are that bill's now, the bill it reads and
+// pays is that one, and it is paid when that one is.
+func TestARoundIsTrackedOnTheBillItsTableJoined(t *testing.T) {
+	w := newRequestWorld(t)
+	ctx := context.Background()
+	id := w.ask(t, "k1", 7)
+	accepted, err := w.s.AcceptRound(ctx, cashier("a1"), id, AcceptRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	goesID := accepted.Round.OrderID
+	before := track(t, w.s, 7, id)
+	if before.Progress != order.ProgressSent {
+		t.Fatalf("before the join the round is %q", before.Progress)
+	}
+	bill := seat(t, w.s, 4, 2)
+	joined := must(t)(w.s.JoinOrder(ctx, cashier(""), bill.OrderID, JoinOrder{Order: before.Bill}))
+
+	got := track(t, w.s, 7, id)
+	if got.Progress != order.ProgressSent || got.Bill != bill.PublicID || got.BillPaid {
+		t.Fatalf("after the join the round is %q on bill %s, paid %v; want sent, on %s, not paid", got.Progress, got.Bill, got.BillPaid, bill.PublicID)
+	}
+	if got.OrderID != goesID {
+		t.Errorf("the round's own order changed from %d to %d: it is where it was sent", goesID, got.OrderID)
+	}
+	// The kitchen works the carried tickets, and the phone sees it.
+	for _, k := range joined.State.Tickets {
+		must(t)(w.s.Bump(ctx, kds, bill.OrderID, BumpTicket{TicketSeq: k.Seq}))
+	}
+	if got := track(t, w.s, 7, id); got.Progress != order.ProgressReady {
+		t.Errorf("with every carried ticket on the pass the round is %q, want ready", got.Progress)
+	}
+	must(t)(w.s.TenderPayment(ctx, cashier(""), bill.OrderID, TenderPayment{Method: order.PaymentUPI, Amount: joined.State.Totals.BalanceDue, Tip: inr(0)}))
+	if got := track(t, w.s, 7, id); !got.BillPaid {
+		t.Error("the one bill is paid, and the phone is not told")
+	}
+}

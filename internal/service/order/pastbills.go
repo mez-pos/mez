@@ -52,6 +52,12 @@ func (s *Service) PastBills(ctx context.Context, venueID int64, query string) ([
 		if err != nil {
 			return nil, err
 		}
+		// Closed by joining another party's bill (ADR-644): it sold nothing
+		// and has no invoice to reprint, credit or reopen. Its dishes are on
+		// the bill it went to, which is on this list in its own right.
+		if state.JoinedInto != nil {
+			continue
+		}
 		out = append(out, Result{OrderID: r.id, PublicID: r.publicID, State: state})
 	}
 	return out, nil

@@ -85,11 +85,13 @@ func (s State) TicketsChangedBy(e Event) []Ticket {
 
 // ReachesItsStations is whether p is to reach every station holding one of
 // the order's tickets at once, though it names none (EC-17, ADR-589): a
-// move and a note, each a change to tickets already sent by this rule. A
-// ticket's own events and a void name their station, and reach it by that.
+// move and a note, each a change to tickets already sent by this rule, and
+// an order joining another's bill, whose tickets leave every board that
+// held one (ADR-649). A ticket's own events and a void name their station,
+// and reach it by that.
 func ReachesItsStations(p Payload) bool {
 	switch p.(type) {
-	case OrderTableChanged, NoteAdded:
+	case OrderTableChanged, NoteAdded, OrderJoinedInto:
 		return true
 	}
 	return false

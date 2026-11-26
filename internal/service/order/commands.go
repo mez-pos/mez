@@ -594,7 +594,11 @@ func (s *Service) CloseSending(ctx context.Context, meta Meta, orderID int64) (R
 
 func (s *Service) closeAs(ctx context.Context, meta Meta, orderID int64, send bool) (Result, error) {
 	res, err := s.closeOnce(ctx, meta, orderID, send)
-	if errors.Is(err, order.ErrOrderClosed) {
+	// A ticket closed already is answered as done. One that joined another
+	// party's bill is closed too, and is not done: its refusal says where
+	// its dishes went, and a till that still had it in front must be told
+	// (ADR-644, 13).
+	if errors.Is(err, order.ErrOrderClosed) && !errors.Is(err, order.ErrOrderJoined) {
 		return s.Order(ctx, meta.VenueID, orderID)
 	}
 	return res, err

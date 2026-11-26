@@ -30,6 +30,13 @@ var (
 	// has not let it go (ADR-644, 9). Joined, the money would land on an
 	// order that is over.
 	ErrJoinPaying = errors.New("a guest is paying the order online")
+
+	// ErrJoinSaidPaid means a guest at the order that was to join has said
+	// they have paid and nobody has answered them (ADR-218). Money may be
+	// in the venue's account for that bill alone: joined, the notice would
+	// leave the staff's list with its order and the whole party be asked
+	// for all of it. Staff look, then join (ADR-649, 3).
+	ErrJoinSaidPaid = errors.New("a guest says the order is paid, and nobody has answered")
 )
 
 // JoinOrder names the order whose dishes come onto the bill the command is
@@ -108,6 +115,9 @@ func (s *Service) JoinOrder(ctx context.Context, meta Meta, orderID int64, cmd J
 		if err := notPayingOnline(ctx, q, goes.OrderID); err != nil {
 			return nil, nil, err
 		}
+		if err := nobodySaidPaid(ctx, q, goes.OrderID); err != nil {
+			return nil, nil, err
+		}
 		j := order.Join(stay.State, goes.State,
 			order.JoinRef{Order: stay.PublicID, Number: stay.State.Number},
 			order.JoinRef{Order: goes.PublicID, Number: goes.State.Number})
@@ -123,7 +133,13 @@ func (s *Service) JoinOrder(ctx context.Context, meta Meta, orderID int64, cmd J
 			tx.OnAppended(func(ctx context.Context, q *gen.Queries, next order.State, appended []order.Event) error {
 				n, err := s.plan(ctx, q, tx, v, next, appended, at)
 				queued += n
-				return err
+				if err != nil || tx != goes {
+					return err
+				}
+				// The phones of the party that went follow it to the bill, in
+				// the transaction that ends their order (ADR-644, 15). A close
+				// ends a sitting's sessions; this is no close.
+				return followBill(ctx, q, goes.OrderID, stay.OrderID)
 			})
 		}
 		return stamp([]order.Payload{j.OnGoes}, meta, at), stamp(j.OnBill, meta, at), nil
@@ -143,6 +159,37 @@ func (s *Service) JoinOrder(ctx context.Context, meta Meta, orderID int64, cmd J
 	res := Result{OrderID: orderID, PublicID: bill, State: stays.State, Events: stays.Events}
 	s.publish(ctx, meta.VenueID, res)
 	return res, nil
+}
+
+// followBill binds the guest sessions of an order that has joined a bill to
+// that bill. A session is good while the ticket open at its table is the
+// one it is bound to (GuestSession), and the ticket at the tables of the
+// order that went is the bill now: unmoved, each phone would be a stranger
+// at its own table, asked to be let in again in the middle of its meal.
+//
+// No "says paid" notice is open on the order that went: one stops the join
+// (nobodySaidPaid).
+func followBill(ctx context.Context, q *gen.Queries, goesID, billID int64) error {
+	err := q.MoveGuestSessionsToOrder(ctx, gen.MoveGuestSessionsToOrderParams{
+		ToOrder: sql.NullInt64{Int64: billID, Valid: true}, FromOrder: sql.NullInt64{Int64: goesID, Valid: true},
+	})
+	if err != nil {
+		return fmt.Errorf("moving order %d's guest sessions to order %d: %w", goesID, billID, err)
+	}
+	return nil
+}
+
+// nobodySaidPaid refuses the order that was to join while a guest's "I have
+// paid" on it waits for staff.
+func nobodySaidPaid(ctx context.Context, q *gen.Queries, orderID int64) error {
+	_, err := q.OpenPaidNoticeForOrder(ctx, orderID)
+	if isNoRows(err) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("reading the paid notice of order %d: %w", orderID, err)
+	}
+	return other(ErrJoinSaidPaid)
 }
 
 // other marks a refusal as the order's that was to join.

@@ -76,6 +76,9 @@ func (s *Service) Split(ctx context.Context, venueID, orderID int64, req SplitRe
 // balance, so they work part way through paying; by item and by guest
 // divide the lines, which sum to the whole bill, so they need nothing paid.
 func planSplit(st order.State, req SplitRequest) (payment.Split, error) {
+	if err := st.JoinedRefusal(); err != nil {
+		return payment.Split{}, err
+	}
 	switch st.Status {
 	case order.StatusClosed:
 		return payment.Split{}, order.ErrOrderClosed
