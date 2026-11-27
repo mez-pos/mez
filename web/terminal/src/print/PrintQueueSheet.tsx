@@ -5,6 +5,7 @@
 import { useState } from "react";
 import type { PrintJobResponse } from "../../../shared/api-types";
 import { Button, EmptyState, InboxIcon, Sheet, StatusChip } from "../../../shared/ui";
+import { cx } from "../../../shared/ui/cx";
 import { useClock } from "../../../shared/use-clock";
 import { actionsFor, detailOf } from "./print-queue";
 import type { PrintJobs } from "./use-print-jobs";
@@ -56,9 +57,9 @@ function JobRow({ job, now, queue }: { job: PrintJobResponse; now: Date; queue: 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-base font-semibold">{job.label}</p>
-          <p className={job.state === "dead" ? "mt-1 text-sm text-danger" : "mt-1 text-sm text-fg-muted"}>{detailOf(job, now)}</p>
+          <p className={cx("mt-1 text-sm", detailInk(job))}>{detailOf(job, now)}</p>
         </div>
-        <StatusChip status={{ kind: "print", status: job.state }} />
+        <StatusChip status={{ kind: "print", status: job.state, held: job.held_by_restore ?? false }} />
       </div>
       {(actions.retry || actions.cancel) && (
         <div className="mt-2 flex gap-tap-gap">
@@ -81,4 +82,14 @@ function JobRow({ job, now, queue }: { job: PrintJobResponse; now: Date; queue: 
       )}
     </li>
   );
+}
+
+/**
+ * The ink of a job's line: a job given up on in the danger's, one held by a
+ * restore in the body's, for it is a decision and not a fault, the chip
+ * saying Held (ADR-692), and the rest quiet.
+ */
+function detailInk(job: PrintJobResponse): string {
+  if (job.held_by_restore) return "text-fg-2";
+  return job.state === "dead" ? "text-danger" : "text-fg-muted";
 }

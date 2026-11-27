@@ -108,7 +108,7 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
                   {/* On a narrow card the chip alone: its words are under the name. */}
                   {p.last_job ? (
                     <span className="flex flex-col items-start gap-1">
-                      <StatusChip status={{ kind: "print", status: p.last_job.state }} />
+                      <StatusChip status={{ kind: "print", status: p.last_job.state, held: p.last_job.held_by_restore ?? false }} />
                       <span className="hidden flex-col gap-1 @min-[42rem]:flex">
                         <JobWords job={p.last_job} now={now} timezone={timezone} />
                       </span>
@@ -144,14 +144,21 @@ export function PrinterTable({ printers, stations, api, onEdit, onProblem }: Pri
 }
 
 /** What the last job was and when, and why it failed if it did. */
+/** A job held by a restore, as the back office says it: Retry and Cancel are the till's (ADR-692). */
+const heldWords = "Held after the venue was restored: it may already have printed. The till's print queue prints it again or lets it go.";
+
 function JobWords({ job, now, timezone }: { job: LastJobResponse; now: Date; timezone: string | null }) {
   return (
     <>
       <span className="text-fg-muted">
         {job.label} · {agoText(job.at, now, timezone)}
       </span>
-      {/* A job let go (a test page with its printer retired, ADR-508) says why, as no fault (BO-42). */}
-      {job.error && <span className={cx("max-w-md", job.state === "cancelled" ? "text-fg-muted" : "text-danger")}>{job.error}</span>}
+      {/* A job let go (a test page with its printer retired, ADR-508) says why, as no fault (BO-42); one held by a restore, what to do (ADR-692). */}
+      {job.held_by_restore ? (
+        <span className="max-w-md text-fg-2">{heldWords}</span>
+      ) : (
+        job.error && <span className={cx("max-w-md", job.state === "cancelled" ? "text-fg-muted" : "text-danger")}>{job.error}</span>
+      )}
     </>
   );
 }

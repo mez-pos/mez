@@ -90,4 +90,23 @@ func TestPrintQueueOverHTTP(t *testing.T) {
 	if rec := send(r.handler, http.MethodGet, "/api/v1/print-jobs", "", r.asDevice()); rec.Code != http.StatusUnauthorized {
 		t.Errorf("the queue without a signed-in person: %d", rec.Code)
 	}
+
+	// Retried again, then held by a restore (ADR-692): said as held; any
+	// other job given up on is not.
+	if rec := send(r.handler, http.MethodPost, job+"/retry", "", r.asStaff(r.staffToken)); rec.Code != http.StatusNoContent {
+		t.Fatalf("retry: %d %s", rec.Code, rec.Body)
+	}
+	if _, err := r.db.Writer().ExecContext(ctx, `UPDATE print_jobs SET state = 'dead', last_error = ?, maybe_printed = 1 WHERE id = ?`,
+		printjob.HeldByRestore, jobs[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if jobs := list(); jobs[0].State != printjob.Dead || !jobs[0].HeldByRestore {
+		t.Errorf("held by a restore: %+v", jobs[0])
+	}
+	if _, err := r.db.Writer().ExecContext(ctx, `UPDATE print_jobs SET last_error = 'Could not reach the printer' WHERE id = ?`, jobs[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if jobs := list(); jobs[0].HeldByRestore {
+		t.Errorf("given up on for its own reason, said as held: %+v", jobs[0])
+	}
 }

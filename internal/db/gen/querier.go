@@ -369,6 +369,14 @@ type Querier interface {
 	// The session made for a round when it was accepted, in clear, while its
 	// phone has still to present it.
 	GuestSessionHandoff(ctx context.Context, arg GuestSessionHandoffParams) (string, error)
+	// A restore (Phase 20 Task 42b, EO-16, ADR-692): a job the backup holds as
+	// not printed, waiting, being sent or failing, may have printed on the
+	// server that died. It is held, given up on with the restore's reason and
+	// marked as one that may have printed, for a person to print again, headed
+	// REPEAT, or let go. One printed, given up on or let go is left as it is,
+	// and so is a test page: printed twice it costs a slip of paper, and the
+	// till offers no Retry of one.
+	HoldPrintJobsFromBefore(ctx context.Context, arg HoldPrintJobsFromBeforeParams) (int64, error)
 	// Idempotency keys. Read and written only inside the transaction that
 	// appends a command's events; see internal/service/order.
 	IdempotencyKey(ctx context.Context, arg IdempotencyKeyParams) (IdempotencyKey, error)
@@ -618,8 +626,10 @@ type Querier interface {
 	PrintJobsForVenue(ctx context.Context, arg PrintJobsForVenueParams) ([]PrintJobsForVenueRow, error)
 	// Each printer's newest job printed whole, and its newest that failed or
 	// died, for the venue's health summary (ADR-361): at most two rows a
-	// printer. A job still queued or printing says nothing yet.
-	PrintOutcomesForVenue(ctx context.Context, venueID int64) ([]PrintOutcomesForVenueRow, error)
+	// printer. A job still queued or printing says nothing yet, nor does one
+	// held by a restore (held_reason, ADR-692): it was given up on by the
+	// restore, not by the printer, which may answer well.
+	PrintOutcomesForVenue(ctx context.Context, arg PrintOutcomesForVenueParams) ([]PrintOutcomesForVenueRow, error)
 	PrintVersion(ctx context.Context, venueID int64) (int64, error)
 	PrinterByID(ctx context.Context, id int64) (PrinterByIDRow, error)
 	// The venue's printers with each one's newest job, for the back office.

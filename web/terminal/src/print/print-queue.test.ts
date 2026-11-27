@@ -90,6 +90,25 @@ describe("detailOf", () => {
   });
 });
 
+describe("a job held by a restore (EO-16, ADR-692)", () => {
+  const held = job({
+    kind: "kitchen",
+    label: "Kitchen ticket #0007",
+    state: "dead",
+    last_error: "from before the restore: it may have printed before the failure",
+    held_by_restore: true,
+  });
+  it("says it may have printed, and what each action does", () => {
+    expect(detailOf(held, now)).toBe(
+      "Held after the venue was restored: it may already have printed. Retry prints it again, headed REPEAT; Cancel lets it go.",
+    );
+  });
+  it("needs a person, who may print it or let it go", () => {
+    expect(trouble([held])).toBe(1);
+    expect(actionsFor(held)).toEqual({ retry: true, cancel: true });
+  });
+});
+
 describe("receiptState (TILL-19)", () => {
   const no = "INV/26-27/000001";
   it("says a receipt let go on the queue was cancelled, as no failure (ADR-508)", () => {

@@ -2550,8 +2550,11 @@
   generation whose data directory was lost is never tidied away. The
   tidying counts a week by this machine's clock: one set far ahead on
   the day it looks removes last week's generation early. The
-  restored copy's printers are whatever the old one had, and jobs not
-  printed when it died are still waiting.
+  restored copy's printers are whatever the old one had; jobs the backup
+  held as not printed are held for a person to print again or let go
+  (Phase 20 Task 42b, ADR-692). **Left:** a backup written while a printer
+  was off for hours holds many jobs that never printed, and each takes its
+  own Retry or Cancel on the till: there is no "print all".
 
 - **The Backups section** (ADR-277; phase 12 Task 4e;
   `backoffice-settings.md`). Seen on 2026-10-07 in a browser against the

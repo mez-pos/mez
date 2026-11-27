@@ -42,6 +42,7 @@ export function detailOf(job: PrintJobResponse, now: Date): string {
     case "failed":
       return `${printer}: ${job.last_error ?? "it failed"}. Try ${job.attempts} of ${job.max_attempts}; ${nextTry(job, now)}`;
     case "dead":
+      if (job.held_by_restore) return heldWords;
       if (noPrinter(job)) return noPrinterWords;
       if (retired(job)) return `${sentence(job.last_error ?? "")} Retry prints it on the printer set up for it now.`;
       return job.last_error ? sentence(job.last_error) : "Gave up. Retry when the printer is ready.";
@@ -59,6 +60,13 @@ function retired(job: PrintJobResponse): boolean {
 function noPrinter(job: PrintJobResponse): boolean {
   return !job.printer && (job.last_error ?? "").startsWith("no printer is set up");
 }
+
+/**
+ * A job held when the venue was restored from its backup (EO-16, ADR-692):
+ * the server that died may have printed it, and a ticket printed twice is a
+ * dish cooked twice. Whoever is at the till decides.
+ */
+const heldWords = "Held after the venue was restored: it may already have printed. Retry prints it again, headed REPEAT; Cancel lets it go.";
 
 /** What a cashier is told of it: who sets a printer up, and where (TILL-19, ADR-394). */
 const noPrinterWords = "There is no printer for this. A manager adds one in the back office, under Printers; then Retry.";

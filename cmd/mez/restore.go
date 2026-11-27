@@ -392,7 +392,8 @@ func startOwedSeries(ctx context.Context, dataDir string, database *db.DB, log *
 	}
 	for _, r := range restores {
 		log.Info("the restored venue issues from new series", "venue", r.Venue,
-			"last_invoice_in_backup", r.InvoicesWere.No, "next_invoice", r.Invoices.No, "next_credit_note", r.Credits.No)
+			"last_invoice_in_backup", r.InvoicesWere.No, "next_invoice", r.Invoices.No, "next_credit_note", r.Credits.No,
+			"print_jobs_held", r.HeldJobs)
 	}
 	if err := restore.SeriesStarted(dataDir); err != nil {
 		log.Warn("the restored venue's new series are started, and the word of them could not be removed: the next start starts another", "error", err)
@@ -436,9 +437,37 @@ func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from backup
 			fmt.Fprintf(stdout, "  The number format could not tell a new series from the old one: it is now %s.\n", r.Template)
 		}
 		fmt.Fprintf(stdout, "  The new prefixes can be changed under Settings, Tax and numbering, before the first sale,\n"+
-			"  and never back to %s or %s: their next numbers may be on paper.\n", r.InvoicesWere.Prefix, r.CreditsWere.Prefix)
+			"  and not back to %s or %s before the next financial year: their next numbers may be on paper.\n", r.InvoicesWere.Prefix, r.CreditsWere.Prefix)
+		if r.HeldJobs > 0 {
+			fmt.Fprintf(stdout, "  %s not printed in the backup may have printed before the failure, so %s held, not printed again by %s.\n"+
+				"  On the till's print queue, Retry prints one again, headed REPEAT; Cancel lets it go.\n",
+				printJobs(r.HeldJobs), isAre(r.HeldJobs), itThem(r.HeldJobs))
+		}
 	}
 	return nil
+}
+
+// printJobs is "1 print job", "3 print jobs".
+func printJobs(n int64) string {
+	if n == 1 {
+		return "1 print job"
+	}
+	return fmt.Sprintf("%d print jobs", n)
+}
+
+// isAre and itThem agree a sentence with how many jobs it is of.
+func isAre(n int64) string {
+	if n == 1 {
+		return "it is"
+	}
+	return "they are"
+}
+
+func itThem(n int64) string {
+	if n == 1 {
+		return "itself"
+	}
+	return "themselves"
 }
 
 // parseRestoreFlags reads the command line for restore.

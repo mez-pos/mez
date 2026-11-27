@@ -25,6 +25,7 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/invoice"
+	"github.com/mez-pos/mez/internal/domain/printjob"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
@@ -55,6 +56,10 @@ type Restore struct {
 	TemplateWas   string
 	Template      string
 	TemplateReset bool // the format wrote no {prefix}, and the default was taken (ADR-688, 3)
+	// HeldJobs is how many print jobs the backup held as not printed, which
+	// may have printed on the server that died: held for a person to print
+	// again or let go (ADR-692).
+	HeldJobs int64
 }
 
 // maxTries bounds the search for a code or a prefix no number has used.
@@ -176,6 +181,18 @@ func restoreVenue(ctx context.Context, q *gen.Queries, v gen.Venue, at time.Time
 	for key, value := range keys {
 		if err := q.SetSetting(ctx, gen.SetSettingParams{VenueID: v.ID, Key: key, Value: value, UpdatedAt: at}); err != nil {
 			return Restore{}, fmt.Errorf("saving %s: %w", key, err)
+		}
+	}
+	// Before the print queue starts on the venue brought back, so nothing
+	// the dead server may have printed goes out again by itself (EO-16).
+	if r.HeldJobs, err = q.HoldPrintJobsFromBefore(ctx, gen.HoldPrintJobsFromBeforeParams{
+		Reason: printjob.HeldByRestore, Now: at, VenueID: v.ID,
+	}); err != nil {
+		return Restore{}, fmt.Errorf("holding its print jobs: %w", err)
+	}
+	if r.HeldJobs > 0 {
+		if err := q.BumpPrintVersion(ctx, v.ID); err != nil {
+			return Restore{}, fmt.Errorf("telling the tills of its held jobs: %w", err)
 		}
 	}
 	if _, err := q.CreateRestore(ctx, gen.CreateRestoreParams{

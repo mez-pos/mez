@@ -21,6 +21,18 @@ toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
 then the unassigned findings, then 41.
 
+**Phase 20 Task 42a2c - The Z-report says so, walked**, done 2026-11-27
+(ADR-691), the last of 42a2's parts: **42a is done** (ADR-688 to
+ADR-691). The Z-report of a shift a restore fell in says so, on paper and
+on screen, and that the bills after the backup are not in it nor their
+cash in Expected; its first to last invoice is by when they were issued
+(the walk found it read across two series by text). Walked in a lab with
+a real `mez restore` from a folder backup two bills behind.
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 42a2b - The back office says the venue was restored**,
 done 2026-11-27 (ADR-690), the second of 42a2's three parts. Until
 someone who may change the settings has read it, the dashboard's Needs

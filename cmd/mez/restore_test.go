@@ -19,6 +19,7 @@ import (
 	"github.com/mez-pos/mez/internal/backup"
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/dirlock"
+	"github.com/mez-pos/mez/internal/domain/printjob"
 )
 
 // backedUpVenue makes a venue the way an owner does (`mez setup`), runs the
@@ -433,5 +434,47 @@ func TestARestoreANewerMezMadeSaysWhichToInstall(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestARestoreSaysWhatItHolds (EO-16, ADR-692): a ticket the backup holds as
+// not printed is held by `mez restore`, which says so and what to do, and
+// the server started on the restored venue does not print it by itself.
+func TestARestoreSaysWhatItHolds(t *testing.T) {
+	_, to, _ := backedUpVenueAfter(t, func(dataDir string) {
+		ctx := context.Background()
+		d, err := db.Open(ctx, db.Options{Path: filepath.Join(dataDir, db.FileName)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = d.Close(ctx) }()
+		if _, err := d.Writer().ExecContext(ctx, `INSERT INTO print_jobs (venue_id, kind, label, payload, state, next_attempt_at, created_at, updated_at)
+			VALUES (1, 'kitchen', 'Kitchen ticket #0042', x'1b40', 'queued', '2026-11-20 11:58:00+00:00', '2026-11-20 11:58:00+00:00', '2026-11-20 11:58:00+00:00')`); err != nil {
+			t.Fatal(err)
+		}
+	})
+	fresh := filepath.Join(t.TempDir(), "new-machine")
+	var said bytes.Buffer
+	if err := runRestore([]string{"-data-dir", fresh, "-from", to.Folder}, &said); err != nil {
+		t.Fatalf("restore: %v\n%s", err, said.String())
+	}
+	out := strings.Join(strings.Fields(said.String()), " ")
+	for _, want := range []string{
+		"1 print job not printed in the backup may have printed before the failure, so it is held, not printed again by itself.",
+		"On the till's print queue, Retry prints one again, headed REPEAT; Cancel lets it go.",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("restore did not say %q; it said:\n%s", want, said.String())
+		}
+	}
+	restored, err := db.Open(context.Background(), db.Options{Path: filepath.Join(fresh, db.FileName)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restored.Close(context.Background())
+	var state, reason string
+	if err := restored.Reader().QueryRow(`SELECT state, last_error FROM print_jobs WHERE label = 'Kitchen ticket #0042'`).Scan(&state, &reason); err != nil ||
+		state != "dead" || reason != printjob.HeldByRestore {
+		t.Errorf("the ticket after the restore: %s, %q, %v", state, reason, err)
 	}
 }

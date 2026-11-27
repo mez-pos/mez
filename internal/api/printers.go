@@ -97,6 +97,10 @@ type lastJobResponse struct {
 	Label string         `json:"label"`
 	Error string         `json:"error,omitempty"`
 	At    time.Time      `json:"at"`
+	// HeldByRestore is a job held when the venue was restored before it
+	// had printed: a decision for the till, not a fault of the printer
+	// (ADR-692).
+	HeldByRestore bool `json:"held_by_restore,omitempty"`
 }
 
 type stationPrinterResponse struct {
@@ -267,7 +271,8 @@ func (s *Server) writePrinters(w http.ResponseWriter, r *http.Request, status in
 		if p.LastJobID != 0 {
 			out.Printers[i].LastJob = &lastJobResponse{
 				ID: p.LastJobID, State: printjob.State(p.LastJobState), Label: p.LastJobLabel, Error: p.LastJobError,
-				At: p.LastJobAt.Time.UTC(),
+				At:            p.LastJobAt.Time.UTC(),
+				HeldByRestore: p.LastJobState == string(printjob.Dead) && p.LastJobError == printjob.HeldByRestore,
 			}
 		}
 		if oc, ok := o.Outcomes[p.ID]; ok {

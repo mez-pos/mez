@@ -2206,6 +2206,7 @@ export interface PrintJobResponse {
   last_error?: string;
   created_at: string;
   done_at?: string;
+  held_by_restore?: boolean;
 }
 
 export interface PrintJobsResponse {
@@ -2248,6 +2249,7 @@ export interface LastJobResponse {
   label: string;
   error?: string;
   at: string;
+  held_by_restore?: boolean;
 }
 
 export interface StationPrinterResponse {

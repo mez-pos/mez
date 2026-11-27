@@ -65,6 +65,10 @@ export const printStatuses: Readonly<Record<PrintJobState, ChipSpec>> = {
   cancelled: { tone: "neutral", word: "Cancelled" },
 };
 
+// A job held by a restore (EO-16, ADR-692): not "Not printed", for it may
+// have printed before the failure; a decision waiting, not a fault.
+const heldByRestore: ChipSpec = { tone: "warning", word: "Held" };
+
 // A table's turn (terminal-floor.md, ADR-086). The words are the floor's:
 // staff say a table is paying or needs clearing, not that it is settling
 // or dirty. The tones are tokens.md's "Tables' six states", one per state:
@@ -208,7 +212,8 @@ export type ChipStatus =
   | { readonly kind: "order"; readonly status: OrderStatus }
   | { readonly kind: "payment"; readonly status: PaymentStatus }
   | { readonly kind: "line"; readonly status: LineStatus }
-  | { readonly kind: "print"; readonly status: PrintJobState }
+  // held: a job held when the venue was restored, which may have printed before the failure (ADR-692).
+  | { readonly kind: "print"; readonly status: PrintJobState; readonly held?: boolean }
   | { readonly kind: "table"; readonly status: TableStatus; readonly paid?: boolean }
   | { readonly kind: "day"; readonly status: DayStatus }
   | { readonly kind: "stock"; readonly status: StockLevel }
@@ -230,7 +235,7 @@ export function chipSpec(chip: ChipStatus): ChipSpec {
     case "line":
       return lineStatuses[chip.status];
     case "print":
-      return printStatuses[chip.status];
+      return chip.held && chip.status === "dead" ? heldByRestore : printStatuses[chip.status];
     case "table":
       return tableChip(chip.status, chip.paid);
     case "day":

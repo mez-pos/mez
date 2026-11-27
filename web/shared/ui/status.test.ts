@@ -89,5 +89,8 @@ describe("status vocabularies", () => {
     expect(chipSpec({ kind: "payment", status: "refunded" })).toEqual({ tone: "danger", word: "Refunded" });
     expect(chipSpec({ kind: "kitchen", status: "ready" })).toEqual({ tone: "success", word: "Ready" });
     expect(chipSpec({ kind: "print", status: "dead" })).toEqual({ tone: "danger", word: "Not printed" });
+    // Held by a restore: it may have printed (ADR-692); only a job given up on is.
+    expect(chipSpec({ kind: "print", status: "dead", held: true })).toEqual({ tone: "warning", word: "Held" });
+    expect(chipSpec({ kind: "print", status: "done", held: true })).toEqual({ tone: "success", word: "Printed" });
   });
 });

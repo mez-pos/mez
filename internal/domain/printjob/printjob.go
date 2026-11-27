@@ -44,6 +44,14 @@ var machine = fsm.Must("print job",
 		Cancelled: {Queued},                            // a person's retry after all
 	})
 
+// HeldByRestore is the reason a job is kept with, dead, when the venue was
+// restored from its backup before it had printed (Phase 20 Task 42b, EO-16,
+// ADR-692). The backup may have been written before the job's send was
+// recorded: the dead server may have printed it, and a ticket printed twice
+// is a dish cooked twice. So it waits for a person, who prints it again
+// (headed REPEAT, as one that may have printed) or lets it go.
+const HeldByRestore = "from before the restore: it may have printed before the failure"
+
 // Machine is the job state machine, for tests and for anything that must
 // enumerate the states.
 func Machine() fsm.Machine[State] { return machine }

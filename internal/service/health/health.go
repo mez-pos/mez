@@ -83,7 +83,7 @@ func (s *Service) Summary(ctx context.Context) (wire.Health, error) {
 	if err != nil {
 		return wire.Health{}, fmt.Errorf("health: listing printers: %w", err)
 	}
-	outcomes, err := q.PrintOutcomesForVenue(ctx, v.ID)
+	outcomes, err := q.PrintOutcomesForVenue(ctx, gen.PrintOutcomesForVenueParams{VenueID: v.ID, HeldReason: printjob.HeldByRestore})
 	if err != nil {
 		return wire.Health{}, fmt.Errorf("health: reading print outcomes: %w", err)
 	}

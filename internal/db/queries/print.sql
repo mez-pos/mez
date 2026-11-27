@@ -170,7 +170,9 @@ WHERE printer_id = sqlc.arg(printer_id) AND venue_id = sqlc.arg(venue_id) AND st
 -- name: PrintOutcomesForVenue :many
 -- Each printer's newest job printed whole, and its newest that failed or
 -- died, for the venue's health summary (ADR-361): at most two rows a
--- printer. A job still queued or printing says nothing yet.
+-- printer. A job still queued or printing says nothing yet, nor does one
+-- held by a restore (held_reason, ADR-692): it was given up on by the
+-- restore, not by the printer, which may answer well.
 SELECT j.printer_id, j.state, j.last_error, j.updated_at, j.done_at
 FROM print_jobs j
 WHERE j.id IN (
@@ -180,6 +182,7 @@ WHERE j.id IN (
     UNION
     SELECT max(k.id) FROM print_jobs k
     WHERE k.venue_id = sqlc.arg(venue_id) AND k.printer_id IS NOT NULL AND k.state IN ('failed', 'dead')
+      AND NOT (k.state = 'dead' AND k.last_error = CAST(sqlc.arg(held_reason) AS TEXT))
     GROUP BY k.printer_id
 )
 ORDER BY j.id;
@@ -246,3 +249,15 @@ UPDATE print_jobs
 SET state = 'queued', next_attempt_at = sqlc.arg(now), updated_at = sqlc.arg(now),
     last_error = 'the send did not finish and nothing recorded it; tried again', maybe_printed = 1
 WHERE id = sqlc.arg(id) AND state = 'printing';
+
+-- name: HoldPrintJobsFromBefore :execrows
+-- A restore (Phase 20 Task 42b, EO-16, ADR-692): a job the backup holds as
+-- not printed, waiting, being sent or failing, may have printed on the
+-- server that died. It is held, given up on with the restore's reason and
+-- marked as one that may have printed, for a person to print again, headed
+-- REPEAT, or let go. One printed, given up on or let go is left as it is,
+-- and so is a test page: printed twice it costs a slip of paper, and the
+-- till offers no Retry of one.
+UPDATE print_jobs
+SET state = 'dead', last_error = sqlc.arg(reason), maybe_printed = 1, updated_at = sqlc.arg(now)
+WHERE venue_id = sqlc.arg(venue_id) AND state IN ('queued', 'printing', 'failed') AND kind <> 'test';

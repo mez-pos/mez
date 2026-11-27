@@ -33,7 +33,11 @@ person at the terminal retry it or stop it.
     Printers; then Retry.", in a cashier's words where the server's are for
     its log, TILL-19; "Printer "Kitchen" has been retired. Retry prints it
     on the printer set up for it now."; "Cancelled by Asha."; "The printer
-    was retired.")
+    was retired."; and one held by a restore, `held_by_restore` (EO-16,
+    ADR-692): the chip "Held", and "Held after the venue was restored: it
+    may already have printed. Retry prints it again, headed REPEAT; Cancel
+    lets it go.", which lights "Not printed" until someone does one or the
+    other)
   - **Retry**, for a job failing, given up on or cancelled, and **Cancel**,
     for one waiting, failing or given up on: Cancel is how a person clears
     a "Not printed" that need not print (ADR-508). A test page has Cancel

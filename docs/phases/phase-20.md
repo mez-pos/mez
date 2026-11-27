@@ -2228,10 +2228,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           the screen; a run of invoices by when they were issued, which the
           walk found read across two series by text. Walked with a real
           restore. **42a2 and 42a are done** (ADR-688 to ADR-691).
-  - [ ] **42b - The jobs from before the restore (EO-16).** A print job
+  - [x] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone
     to print or let go. Tests and a lab walk with a job left in the queue.
+      Done 2026-11-27 (ADR-692): held in the restore's transaction, given
+      up on with `printjob.HeldByRestore` and marked as maybe printed;
+      "Held" on the till's print queue, Retry printing it headed REPEAT.
+      Walked with two tickets failing in a backup and a real restore.
   - [ ] **42c - The restore's refusals and its backup (EO-15, EO-17,
     EO-19).** A damaged generation is refused with the older ones listed and
     how to pick one (`-list`, `-generation`); a missing folder said in an

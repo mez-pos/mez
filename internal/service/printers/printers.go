@@ -303,7 +303,7 @@ func (s *Service) List(ctx context.Context, venueID int64) (Overview, error) {
 	if err != nil {
 		return Overview{}, fmt.Errorf("printers: listing stations: %w", err)
 	}
-	rows, err := q.PrintOutcomesForVenue(ctx, venueID)
+	rows, err := q.PrintOutcomesForVenue(ctx, gen.PrintOutcomesForVenueParams{VenueID: venueID, HeldReason: printjob.HeldByRestore})
 	if err != nil {
 		return Overview{}, fmt.Errorf("printers: reading how jobs ended: %w", err)
 	}

@@ -538,3 +538,49 @@ func TestATestPageIsSentAsOne(t *testing.T) {
 		t.Errorf("sent %d jobs, %d as test pages: want one test page", len(q.jobs), q.testPages)
 	}
 }
+
+// TestAJobHeldByARestoreSaysNothingOfThePrinter (ADR-692): a job the
+// restore held was given up on by the restore, not by the printer: the
+// printer's last failure is not it, so no screen calls the printer not
+// answering for it. One that fails after it is its last failure.
+func TestAJobHeldByARestoreSaysNothingOfThePrinter(t *testing.T) {
+	s, d, _ := newService(t)
+	ctx := context.Background()
+	printer, err := s.Create(ctx, 1, Settings{Name: "Kitchen printer", Transport: "tcp", Address: "192.168.1.51", PaperMM: 80})
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := func(state printjob.State, reason string, at time.Time) {
+		t.Helper()
+		err := d.WriteTx(ctx, func(tx *gen.Queries) error {
+			_, err := tx.CreatePrintJob(ctx, gen.CreatePrintJobParams{
+				VenueID: 1, PrinterID: sql.NullInt64{Int64: printer, Valid: true}, Kind: string(printjob.Kitchen), Label: "Kitchen ticket",
+				Payload: []byte("x"), State: string(state), LastError: reason, NextAttemptAt: at, CreatedAt: at, UpdatedAt: at,
+			})
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	job(printjob.Queued, "", now)
+	if _, err := d.Writer().ExecContext(ctx, `UPDATE print_jobs SET state = 'done', done_at = ?`, now); err != nil {
+		t.Fatal(err)
+	}
+	job(printjob.Dead, printjob.HeldByRestore, now.Add(time.Minute))
+	o, err := s.List(ctx, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if oc := o.Outcomes[printer]; oc.LastPrinted == nil || oc.LastFailed != nil || oc.GivenUp {
+		t.Errorf("with a held job: %+v", oc)
+	}
+	job(printjob.Failed, "Could not reach the printer", now.Add(2*time.Minute))
+	o, err = s.List(ctx, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if oc := o.Outcomes[printer]; oc.LastFailed == nil || oc.Error != "Could not reach the printer" {
+		t.Errorf("a failure after it: %+v", oc)
+	}
+}

@@ -333,6 +333,33 @@ func (q *Queries) FinishPrintJob(ctx context.Context, arg FinishPrintJobParams) 
 	return result.RowsAffected()
 }
 
+const holdPrintJobsFromBefore = `-- name: HoldPrintJobsFromBefore :execrows
+UPDATE print_jobs
+SET state = 'dead', last_error = ?1, maybe_printed = 1, updated_at = ?2
+WHERE venue_id = ?3 AND state IN ('queued', 'printing', 'failed') AND kind <> 'test'
+`
+
+type HoldPrintJobsFromBeforeParams struct {
+	Reason  string
+	Now     time.Time
+	VenueID int64
+}
+
+// A restore (Phase 20 Task 42b, EO-16, ADR-692): a job the backup holds as
+// not printed, waiting, being sent or failing, may have printed on the
+// server that died. It is held, given up on with the restore's reason and
+// marked as one that may have printed, for a person to print again, headed
+// REPEAT, or let go. One printed, given up on or let go is left as it is,
+// and so is a test page: printed twice it costs a slip of paper, and the
+// till offers no Retry of one.
+func (q *Queries) HoldPrintJobsFromBefore(ctx context.Context, arg HoldPrintJobsFromBeforeParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, holdPrintJobsFromBefore, arg.Reason, arg.Now, arg.VenueID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const letGoPrinterTests = `-- name: LetGoPrinterTests :execrows
 UPDATE print_jobs
 SET state = 'cancelled', last_error = ?1, updated_at = ?2
@@ -547,10 +574,16 @@ WHERE j.id IN (
     UNION
     SELECT max(k.id) FROM print_jobs k
     WHERE k.venue_id = ?1 AND k.printer_id IS NOT NULL AND k.state IN ('failed', 'dead')
+      AND NOT (k.state = 'dead' AND k.last_error = CAST(?2 AS TEXT))
     GROUP BY k.printer_id
 )
 ORDER BY j.id
 `
+
+type PrintOutcomesForVenueParams struct {
+	VenueID    int64
+	HeldReason string
+}
 
 type PrintOutcomesForVenueRow struct {
 	PrinterID sql.NullInt64
@@ -562,9 +595,11 @@ type PrintOutcomesForVenueRow struct {
 
 // Each printer's newest job printed whole, and its newest that failed or
 // died, for the venue's health summary (ADR-361): at most two rows a
-// printer. A job still queued or printing says nothing yet.
-func (q *Queries) PrintOutcomesForVenue(ctx context.Context, venueID int64) ([]PrintOutcomesForVenueRow, error) {
-	rows, err := q.db.QueryContext(ctx, printOutcomesForVenue, venueID)
+// printer. A job still queued or printing says nothing yet, nor does one
+// held by a restore (held_reason, ADR-692): it was given up on by the
+// restore, not by the printer, which may answer well.
+func (q *Queries) PrintOutcomesForVenue(ctx context.Context, arg PrintOutcomesForVenueParams) ([]PrintOutcomesForVenueRow, error) {
+	rows, err := q.db.QueryContext(ctx, printOutcomesForVenue, arg.VenueID, arg.HeldReason)
 	if err != nil {
 		return nil, err
 	}

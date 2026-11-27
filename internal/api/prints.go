@@ -76,6 +76,10 @@ type printJobResponse struct {
 	LastError     string         `json:"last_error,omitempty"`
 	CreatedAt     time.Time      `json:"created_at"`
 	DoneAt        *time.Time     `json:"done_at,omitempty"`
+	// HeldByRestore is a job held when the venue was restored from its
+	// backup before it had printed: it may have printed on the server that
+	// died, so it waits for a person to print again or let go (ADR-692).
+	HeldByRestore bool `json:"held_by_restore,omitempty"`
 }
 
 type printJobsResponse struct {
@@ -103,6 +107,7 @@ func (s *Server) listPrintJobs(w http.ResponseWriter, r *http.Request) {
 			ID: j.ID, Kind: printjob.Kind(j.Kind), Label: j.Label, State: printjob.State(j.State),
 			Printer: j.PrinterName, Station: j.Station, Attempts: j.Attempts, MaxAttempts: printjob.MaxAttempts,
 			LastError: j.LastError, CreatedAt: j.CreatedAt.UTC(),
+			HeldByRestore: j.State == string(printjob.Dead) && j.LastError == printjob.HeldByRestore,
 		}
 		if out.Jobs[i].State == printjob.Failed {
 			next := j.NextAttemptAt.UTC()
