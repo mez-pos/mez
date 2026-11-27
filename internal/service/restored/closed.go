@@ -2,12 +2,15 @@ package restored
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/db/gen"
 	"github.com/mez-pos/mez/internal/domain/invoice"
+	svcorder "github.com/mez-pos/mez/internal/service/order"
 )
 
 // ClosedError refuses numbering that could issue a number again that a
@@ -186,4 +189,64 @@ func CheckSeries(ctx context.Context, q *gen.Queries, v gen.Venue, inv, credit i
 			"Numbers under %s could be ones under %s, which may be on %s printed before %s. Choose another prefix.", s.prefix, cs.prefix, cs.what, cs.when)}
 	}
 	return nil
+}
+
+// Lost is where the numbers of one closed series that may be on paper
+// begin: those printed before the failure and lost with it (ADR-690).
+type Lost struct {
+	// From is the series' next number in the restore's financial year, as
+	// the backup left its counter: "SLC/26-27/000061". Empty where its
+	// format could not be read.
+	From string
+	// Earlier is its last number in a year before the restore's, where it
+	// had issued none in the restore's year when the backup was written:
+	// the lost numbers may run on from it too. Empty otherwise.
+	Earlier string
+}
+
+// Paper is what one restore of the venue left on paper: where the lost
+// numbers of each closed series begin, and when the closed series may be
+// used again, the first moment of the financial year after the restore's
+// (CheckSeries refuses them until then).
+func Paper(ctx context.Context, q *gen.Queries, v gen.Venue, r gen.RestoresForVenueRow) (inv, credit Lost, openAgain time.Time, err error) {
+	settings, err := settingsOf(ctx, q, v.ID)
+	if err != nil {
+		return Lost{}, Lost{}, time.Time{}, err
+	}
+	series, _, err := svcorder.SeriesOf(v, settings)
+	if err != nil {
+		return Lost{}, Lost{}, time.Time{}, fmt.Errorf("restored: venue %d's numbering: %w", v.ID, err)
+	}
+	loc, err := time.LoadLocation(v.Timezone)
+	if err != nil {
+		return Lost{}, Lost{}, time.Time{}, fmt.Errorf("restored: venue %d's timezone %q: %w", v.ID, v.Timezone, err)
+	}
+	fy, err := series.FY.YearOf(r.RestoredAt, loc)
+	if err != nil {
+		return Lost{}, Lost{}, time.Time{}, fmt.Errorf("restored: the financial year of a restore: %w", err)
+	}
+	old, parseErr := invoice.ParseTemplate(r.TemplateWas)
+	lost := func(code, prefix, lastNo string) (Lost, error) {
+		last, err := q.InvoiceSeriesLastSeq(ctx, gen.InvoiceSeriesLastSeqParams{VenueID: v.ID, Series: code, FyStart: int64(fy.StartYear)})
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return Lost{}, fmt.Errorf("restored: the counter of series %s: %w", code, err)
+		}
+		var out Lost
+		if last == 0 {
+			out.Earlier = lastNo // a number from before the restore's year, or none
+		}
+		if parseErr == nil {
+			if out.From, err = old.Format(prefix, fy, last+1); err != nil {
+				out.From = ""
+			}
+		}
+		return out, nil
+	}
+	if inv, err = lost(r.InvoiceSeriesWas, r.InvoicePrefixWas, r.InvoiceLastNo); err != nil {
+		return Lost{}, Lost{}, time.Time{}, err
+	}
+	if credit, err = lost(r.CreditSeriesWas, r.CreditPrefixWas, r.CreditLastNo); err != nil {
+		return Lost{}, Lost{}, time.Time{}, err
+	}
+	return inv, credit, fy.End(loc), nil
 }

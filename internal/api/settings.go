@@ -20,6 +20,9 @@ type Settings interface {
 	UpdateTax(ctx context.Context, venueID int64, in settings.TaxInput) error
 	Numbering(ctx context.Context, venueID int64) (settings.Numbering, error)
 	UpdateNumbering(ctx context.Context, venueID int64, in settings.NumberingInput) error
+	// Restores and MarkRestoreRead are what the back office says of a restore (ADR-690).
+	Restores(ctx context.Context, venueID int64) ([]settings.Restore, error)
+	MarkRestoreRead(ctx context.Context, venueID, id int64) error
 	PreviewNumbering(ctx context.Context, venueID int64, in settings.NumberingInput) (settings.Numbering, error)
 	Rules(ctx context.Context, venueID int64) (settings.Rules, error)
 	UpdateRules(ctx context.Context, venueID int64, in settings.RulesInput) error
@@ -142,6 +145,7 @@ func (s *Server) mountSettings(mux *http.ServeMux) {
 	mux.HandleFunc("/api/v1/settings/venue", s.methodNotAllowed)
 	s.mountTaxSettings(mux)
 	s.mountNumberingSettings(mux)
+	s.mountRestores(mux)
 	s.mountRulesSettings(mux)
 	s.mountReceiptSettings(mux)
 	s.mountPaymentSettings(mux)

@@ -454,6 +454,9 @@ type Querier interface {
 	// one writes nothing.
 	MarkPaidNoticeSeen(ctx context.Context, arg MarkPaidNoticeSeenParams) (int64, error)
 	MarkReceiptPrinter(ctx context.Context, arg MarkReceiptPrinterParams) (int64, error)
+	// Someone at the venue has read that it was restored (42a2b): the first
+	// reading stands, and a second is no change.
+	MarkRestoreRead(ctx context.Context, arg MarkRestoreReadParams) (int64, error)
 	MenuItemForRecipe(ctx context.Context, arg MenuItemForRecipeParams) (int64, error)
 	// The menu. Reads return active rows only, in the order a terminal shows
 	// them: a retired item stays in the table for the events that name it, but

@@ -167,7 +167,7 @@ var errorCodes = []ErrorCode{
 	CodeBackupUnusable, CodeBackupOff, CodeBackupFailed, CodeBackupUnavailable,
 	CodePairingCodeInvalid, CodePairingCodeRefused, CodeCloudUnreachable, CodeRelayInSettings, CodePairingNotKept, CodePairingUnavailable,
 	CodeTaxClassNotFound, CodeTaxClassNameTaken, CodeTaxClassInUse, CodeTicketsOpen,
-	CodeNumberingLocked, CodeNumberTaken, CodeSeriesClosed, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired, CodePairingCodeGone,
+	CodeNumberingLocked, CodeNumberTaken, CodeSeriesClosed, CodeRestoreNotFound, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired, CodePairingCodeGone,
 	CodeTableCodeUnknown, CodeGuestSessionRequired,
 	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting, CodeNoteInvalid,
 	CodeRequestNotFound, CodeRequestDecided, CodeRequestLapsed, CodeNothingToPay, CodeNoticeNotFound, CodeGatewayUnavailable, CodeChargeNotFound, CodeChargeNotWaiting,
@@ -420,7 +420,7 @@ func generate() (*ts.Generator, error) {
 		// Venue settings.
 		venueDetailsRequest{}, venueNameResponse{}, settingsVenueResponse{}, settingEntryResponse{}, settingsResponse{},
 		jurisdictionRate{}, taxSettingsRequest{}, taxClassRequest{}, taxClassResponse{}, itemRefResponse{}, taxSettingsResponse{},
-		numberingRequest{}, numberingResponse{}, rulesRequest{}, rulesResponse{}, receiptRequest{}, receiptResponse{}, receiptPreviewRequest{}, receiptPreviewResponse{}, receiptPreviewLine{},
+		numberingRequest{}, numberingResponse{}, restoresResponse{}, restoreResponse{}, restoredSeriesResponse{}, rulesRequest{}, rulesResponse{}, receiptRequest{}, receiptResponse{}, receiptPreviewRequest{}, receiptPreviewResponse{}, receiptPreviewLine{},
 		// The menu editor.
 		categoryRequest{}, itemRequest{}, menuOrderRequest{}, menuEditResponse{}, menus.Editor{},
 		stationRequest{}, courseRequest{}, retireRequest{}, stationRetiredResponse{}, courseRetiredResponse{},

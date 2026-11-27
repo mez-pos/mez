@@ -2206,7 +2206,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           numbering save and preview, 409 `series_closed` under the field;
           a restore never takes a series an earlier one closed. Not walked:
           42a2c's walk sees the card.
-      - [ ] **42a2b - The back office says the venue was restored.** A
+      - [x] **42a2b - The back office says the venue was restored.** A
         route for the restores not yet read and one to mark one read
         (`settings.edit`); Needs attention says the venue was restored,
         when, from which old numbers paper bills and credit notes may
@@ -2214,6 +2214,10 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         numbering, where the numbering card says it in full with the new
         series and "I have read this". KNOWN.md says bills printed before
         a failure are the accountant's, from their paper copies.
+          Done 2026-11-27 (ADR-690): `GET /api/v1/restores`, `POST
+          /api/v1/restores/{id}/read`; where the lost numbers begin worked
+          out by the server (`restored.Paper`); the row and the notice above
+          Tax and numbering's cards. Not walked: 42a2c's walk.
       - [ ] **42a2c - The Z-report says so, walked.** The Z-report of a
         shift a restore fell in says the venue was restored, when, and
         that bills after the backup was last written are not in it, on

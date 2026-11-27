@@ -10,6 +10,16 @@
 > struck from a "not seen by eye" list when someone has seen it in a browser, and
 > not before: the walk of Task 17h2 (ADR-199) struck what it saw, and no more.
 
+- **After a restore** (Phase 20 Task 42, ADR-688 to ADR-690; the back
+  office's Needs attention and Tax and numbering). Bills and credit notes
+  printed in the seconds the backup was behind are lost with the failure
+  and are not in mez: they keep their own numbers, which no new sale is
+  given, and they are the accountant's, from their paper copies, for the
+  return; mez's reports and tax files do not hold them. **Left out:**
+  entering them back into mez under their own numbers, after 1.0. The
+  back office says from which number they may exist until someone reads
+  it; the record stays after. **Not walked yet:** 42a2c's walk with a
+  real restore, which sees the notice, the card and the Z-report.
 - **"A newer mez is out"** (Phase 20 Task 39, ADR-659; the back office's
   Needs attention and Settings). Walked in a lab on 2026-11-26 as the
   owner at 1366, 1024 and 390 wide, health answered with a `newer` in its

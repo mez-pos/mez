@@ -86,6 +86,12 @@ what is in it, and a card nobody could fill is not drawn.
       right; past three, the two waiting longest and "3 more are waiting
       too long" (counted as three in the title's count; "At least 1 more"
       where the server read sixty and left more);
+    - a restore nobody has read (`settings.edit`, ADR-690): "The venue was
+      restored from its backup" over "Restored at 5:30 PM. Bills from
+      SLC/26-27/000061 and credit notes from CN/26-27/000004 may exist on
+      paper only: give them to your accountant. Tax and numbering says
+      more."; to Tax and numbering, where it is read in full; one row for
+      each, until it is marked read there;
     - the backup off or failing (`settings.edit`); to Settings, Backup.
       Where the server counted what no backup holds (ADR-557, ADR-560),
       the title says the days of sales and the line their invoices: "6 days
@@ -140,7 +146,9 @@ stream of its own.
   and while it is off or failing `GET /api/v1/backup/risk` under
   `["backup", "risk"]`, the key the sidebar's note reads (ADR-560),
   `GET /api/v1/stock` (`stock.manage`), `GET /api/v1/menu/editor`
-  (`menu.edit`, read again on a menu change).
+  (`menu.edit`, read again on a menu change), `GET /api/v1/restores`
+  (`settings.edit`) under `["settings", "restores"]`, the key Tax and
+  numbering's notice reads.
 - `GET /api/v1/orders/today` (`order.open`), for Right now.
 - `GET /api/v1/orders/waiting` (`order.open`), for a table waiting too long:
   each order with a ticket late in the kitchen, at a station worked from a

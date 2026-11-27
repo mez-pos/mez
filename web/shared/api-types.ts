@@ -180,6 +180,7 @@ export type ErrorCode =
   | 'numbering_locked'
   | 'number_taken'
   | 'series_closed'
+  | 'restore_not_found'
   | 'course_not_found'
   | 'device_not_found'
   | 'cannot_revoke_self'
@@ -2380,6 +2381,32 @@ export interface NumberingResponse {
   number_limit: number;
   fy_locked: boolean;
   max_rounding_step: number;
+}
+
+export interface RestoresResponse {
+  restores: RestoreResponse[];
+}
+
+export interface RestoreResponse {
+  id: number;
+  restored_at: string;
+  backup_written_at?: string;
+  invoices: RestoredSeriesResponse;
+  credits: RestoredSeriesResponse;
+  template_reset: boolean;
+  template: string;
+  open_again: string;
+  read_at?: string;
+}
+
+export interface RestoredSeriesResponse {
+  closed_series: string;
+  closed_prefix: string;
+  last_no: string;
+  lost_from?: string;
+  lost_earlier?: string;
+  series: string;
+  prefix: string;
 }
 
 export interface RulesRequest {

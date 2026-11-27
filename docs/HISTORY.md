@@ -21,6 +21,19 @@ toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
 then the unassigned findings, then 41.
 
+**Phase 20 Task 42a2a - The numbering card refuses a closed series**,
+done 2026-11-27 (ADR-689), the first of 42a2's three parts. After a
+restore, Tax and numbering refuses going back to a series the restore
+closed (the old prefix, the old code, or a prefix whose numbers could be
+the old ones), under the field and saying why, while the financial year
+is one the lost bills may be in; from the next year they are free again.
+The new series' prefix changes freely before its first number. **Not
+walked**: 42a2c's walk with a real restore sees the card.
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 50b3b - The screens that add the bill up**, done
 2026-11-27 (ADR-686), and with it **Task 50**. On a bill that adds tax on
 top and holds goods at their printed MRP, the till's rail, its Bills panel

@@ -3,8 +3,8 @@
 // with what it means and the screen where it is fixed; then what was
 // checked and is fine. The order is what costs the venue most: a printer
 // the kitchen's tickets go to, then a table waiting too long (Task 17c2),
-// then the backup, then the stock, then the menu, then a newer mez
-// (ADR-659).
+// then a restore not yet read (ADR-690), then the backup, then the stock,
+// then the menu, then a newer mez (ADR-659).
 
 import type {
   BackupResponse,
@@ -13,6 +13,7 @@ import type {
   HealthResponse,
   PrinterResponse,
   PrintersResponse,
+  RestoreResponse,
   StockItem,
   WaitingOrderResponse,
   WaitingResponse,
@@ -23,9 +24,10 @@ import { versionText } from "../../../shared/venue-text";
 import { orderNumberText } from "../../../shared/order-number";
 import { formatQty } from "../../../shared/stock-qty";
 import { venueDate, venueDateTime, venueTime } from "../../../shared/venue-clock";
+import { restoreNeedLine, unreadRestores } from "../settings/restore-words";
 import { reorderRows } from "../stock/levels-logic";
 
-export type NeedKind = "printer" | "table" | "backup" | "stock" | "sold_out" | "update";
+export type NeedKind = "printer" | "table" | "restored" | "backup" | "stock" | "sold_out" | "update";
 export type NeedTone = "danger" | "warning" | "neutral";
 
 /** One thing that needs someone. */
@@ -165,6 +167,23 @@ export function backupNeed(
   return null;
 }
 
+/**
+ * Each restore nobody has read (ADR-690): the venue came back from its
+ * backup, and what was sold after the backup was last written is not in
+ * mez. It stands until someone who may change the settings reads it on Tax
+ * and numbering, where it is said in full.
+ */
+export function restoreNeeds(restores: readonly RestoreResponse[], time: (iso: string) => string): Need[] {
+  return unreadRestores(restores).map((r) => ({
+    key: `restore-${r.id}`,
+    kind: "restored",
+    tone: "warning",
+    title: "The venue was restored from its backup",
+    line: `Restored at ${time(r.restored_at)}. ${restoreNeedLine(r)}`,
+    href: "/settings/tax",
+  }));
+}
+
 /** What one short ingredient has: none, more sold than received (EB-17), or how much. */
 function leftText(it: StockItem): string {
   if (it.on_hand < 0) return `${it.name}: sold more than was received`;
@@ -286,6 +305,8 @@ export interface Checked {
   stock?: readonly StockItem[];
   menu?: readonly Pick<EditorItem, "id" | "name" | "active" | "sold_out_until">[];
   waiting?: Pick<WaitingResponse, "at" | "orders" | "more">;
+  /** The venue's restores, read and not (ADR-690). */
+  restores?: readonly RestoreResponse[];
   /** The server's version, and a newer release where the relay named one (ADR-659). */
   release?: Pick<HealthResponse, "version" | "newer">;
 }
@@ -314,6 +335,7 @@ export function needs(c: Checked, now: number, time: (iso: string) => string): N
   return [
     ...(c.printers ? printerNeeds(c.printers, time) : []),
     ...(c.waiting ? waitingNeeds(c.waiting) : []),
+    ...(c.restores ? restoreNeeds(c.restores, time) : []),
     backupNeed(c.backup, c.backupRisk, time),
     c.stock ? stockNeed(c.stock) : null,
     c.menu ? soldOutNeed(c.menu, now, time) : null,

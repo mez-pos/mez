@@ -54,3 +54,10 @@ FROM credit_notes
 WHERE venue_id = ? AND series = ?
 ORDER BY fy_start DESC, seq DESC
 LIMIT 1;
+
+-- name: MarkRestoreRead :execrows
+-- Someone at the venue has read that it was restored (42a2b): the first
+-- reading stands, and a second is no change.
+UPDATE restores
+SET read_at = COALESCE(read_at, sqlc.arg(read_at))
+WHERE id = sqlc.arg(id) AND venue_id = sqlc.arg(venue_id);

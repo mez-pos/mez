@@ -263,3 +263,52 @@ func TestAFormatThatCannotBeReadKeepsItsCodesClosed(t *testing.T) {
 		t.Errorf("the closed code: %v", err)
 	}
 }
+
+// TestWhereTheLostNumbersBegin (ADR-690): restored in the backup's own
+// year, the next numbers after its last; in a year begun since, the new
+// year's first, and the old year's last that they may run on from; a
+// series that had issued none, its first. The old series are free again
+// at the first moment of the next financial year.
+func TestWhereTheLostNumbersBegin(t *testing.T) {
+	loc, _ := time.LoadLocation("Asia/Kolkata")
+	cases := []struct {
+		name        string
+		sold        bool
+		restored    time.Time
+		inv, credit Lost
+		openAgain   time.Time
+	}{
+		{"the backup's own year", true, at,
+			Lost{From: "SLC/26-27/000061"}, Lost{From: "CN/26-27/000004"}, time.Date(2027, 4, 1, 0, 0, 0, 0, loc)},
+		{"a year begun since", true, time.Date(2027, 4, 2, 11, 0, 0, 0, loc),
+			Lost{From: "SLC/27-28/000001", Earlier: "SLC/26-27/000060"}, Lost{From: "CN/27-28/000001", Earlier: "CN/26-27/000003"}, time.Date(2028, 4, 1, 0, 0, 0, 0, loc)},
+		{"nothing issued", false, at,
+			Lost{From: "SLC/26-27/000001"}, Lost{From: "CN/26-27/000001"}, time.Date(2027, 4, 1, 0, 0, 0, 0, loc)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			ctx := context.Background()
+			d := newDB(t)
+			venue(t, d, 1, "Saffron Lane Cafe", map[string]string{svcorder.SettingInvoicePrefix: "SLC"})
+			if c.sold {
+				issued(t, d, 1, "invoices", "INV", 60, "SLC/26-27/000060")
+				issued(t, d, 1, "credit_notes", "CN", 3, "CN/26-27/000003")
+			}
+			if _, err := NewSeries(ctx, d, c.restored, From{Generation: "g", Written: c.restored.Add(-time.Minute)}); err != nil {
+				t.Fatal(err)
+			}
+			rows, err := d.Queries().RestoresForVenue(ctx, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v, _, _ := seriesNow(t, d, 1)
+			inv, credit, openAgain, err := Paper(ctx, d.Queries(), v, rows[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if inv != c.inv || credit != c.credit || !openAgain.Equal(c.openAgain) {
+				t.Errorf("%+v, %+v, %v; want %+v, %+v, %v", inv, credit, openAgain, c.inv, c.credit, c.openAgain)
+			}
+		})
+	}
+}

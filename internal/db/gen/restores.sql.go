@@ -149,6 +149,28 @@ func (q *Queries) LastInvoiceNoInSeries(ctx context.Context, arg LastInvoiceNoIn
 	return invoice_no, err
 }
 
+const markRestoreRead = `-- name: MarkRestoreRead :execrows
+UPDATE restores
+SET read_at = COALESCE(read_at, ?1)
+WHERE id = ?2 AND venue_id = ?3
+`
+
+type MarkRestoreReadParams struct {
+	ReadAt  sql.NullTime
+	ID      int64
+	VenueID int64
+}
+
+// Someone at the venue has read that it was restored (42a2b): the first
+// reading stands, and a second is no change.
+func (q *Queries) MarkRestoreRead(ctx context.Context, arg MarkRestoreReadParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, markRestoreRead, arg.ReadAt, arg.ID, arg.VenueID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const restoresForVenue = `-- name: RestoresForVenue :many
 SELECT id, restored_at, generation, backup_written_at,
        invoice_series_was, invoice_prefix_was, invoice_last_no,

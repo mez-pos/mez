@@ -125,11 +125,15 @@ var remoteRoutes = map[string]struct{}{
 	// (payments), where the backup goes and how invoices are numbered are
 	// changed at the venue. What no backup holds is read as the backup is
 	// (ADR-557).
-	"GET /api/v1/settings":                           {},
-	"GET /api/v1/settings/backup":                    {},
-	"GET /api/v1/backup/risk":                        {},
-	"GET /api/v1/settings/numbering":                 {},
-	"POST /api/v1/settings/numbering/preview":        {},
+	"GET /api/v1/settings":                    {},
+	"GET /api/v1/settings/backup":             {},
+	"GET /api/v1/backup/risk":                 {},
+	"GET /api/v1/settings/numbering":          {},
+	"POST /api/v1/settings/numbering/preview": {},
+	// That the venue was restored is read, and marked read, from away too:
+	// it is words for the owner, and changes no number (ADR-690).
+	"GET /api/v1/restores":                           {},
+	"POST /api/v1/restores/{id}/read":                {},
 	"GET /api/v1/settings/payments":                  {},
 	"GET /api/v1/settings/receipt":                   {},
 	"PUT /api/v1/settings/receipt":                   {},

@@ -12,3 +12,6 @@ export const menuEditorKey = ["menu-editor"] as const;
 
 /** The venue's tax profile and classes (`GET /api/v1/settings/tax`). */
 export const taxKey = ["settings", "tax"] as const;
+
+/** The venue's restores (`GET /api/v1/restores`, ADR-690): the dashboard's row and the notice on Tax and numbering read one. */
+export const restoresKey = ["settings", "restores"] as const;

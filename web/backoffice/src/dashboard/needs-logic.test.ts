@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { PrinterResponse, StockItem, WaitingOrderResponse } from "../../../shared/api-types";
+import type { PrinterResponse, RestoreResponse, StockItem, WaitingOrderResponse } from "../../../shared/api-types";
 import {
   backupNeed,
   fineText,
   namesText,
   needs,
   printerNeeds,
+  restoreNeeds,
   rightNowText,
   soldOutNeed,
   stockNeed,
@@ -418,5 +419,48 @@ describe("backupNeed with a cause (ADR-660)", () => {
   it("says to see why in Settings where mez cannot name the cause, as before", () => {
     expect(backupNeed({ status: { state: "failing", cause: "other" } }, null, time)?.line).toBe("It has not had everything yet. See why in Settings.");
     expect(backupNeed({ status: { state: "failing" } }, null, time)?.line).toBe("It has not had everything yet. See why in Settings.");
+  });
+});
+
+describe("restoreNeeds (ADR-690)", () => {
+  const restore: RestoreResponse = {
+    id: 4,
+    restored_at: "2026-11-20T12:00:00Z",
+    backup_written_at: "2026-11-20T11:59:00Z",
+    invoices: { closed_series: "INV", closed_prefix: "SLC", last_no: "SLC/26-27/000060", lost_from: "SLC/26-27/000061", series: "INV2", prefix: "SL2" },
+    credits: { closed_series: "CN", closed_prefix: "CN", last_no: "", lost_from: "CN/26-27/000001", series: "CN2", prefix: "CN2" },
+    template_reset: false,
+    template: "{prefix}/{fy:short}/{seq:06d}",
+    open_again: "2027-03-31T18:30:00Z",
+  };
+
+  it("says a restore nobody has read, and opens Tax and numbering", () => {
+    expect(restoreNeeds([restore], time)).toEqual([
+      {
+        key: "restore-4",
+        kind: "restored",
+        tone: "warning",
+        title: "The venue was restored from its backup",
+        line: "Restored at 12:00. Bills from SLC/26-27/000061 and credit notes from CN/26-27/000001 may exist on paper only: give them to your accountant. Tax and numbering says more.",
+        href: "/settings/tax",
+      },
+    ]);
+  });
+
+  it("says nothing of one read", () => {
+    expect(restoreNeeds([{ ...restore, read_at: "2026-11-20T12:10:00Z" }], time)).toEqual([]);
+  });
+
+  it("comes after the kitchen and before the backup", () => {
+    const c: Checked = {
+      restores: [restore],
+      backup: { status: { state: "off" } },
+      waiting: {
+        at: "2026-11-20T12:30:00Z",
+        more: false,
+        orders: [{ id: "ord_1", number: 7, table: "3", since: "2026-11-20T12:00:00Z", late: ["Kitchen"], cooking: [], at_pass: [], held: 0 }],
+      },
+    };
+    expect(needs(c, Date.parse("2026-11-20T12:30:00Z"), time).map((n) => n.kind)).toEqual(["table", "restored", "backup"]);
   });
 });

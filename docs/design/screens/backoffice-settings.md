@@ -186,6 +186,24 @@ nothing writes nothing. It is the home of the till's own settings: Tasks 7
 Three cards. The profile and the numbering each save on their own; the tax
 classes save at once.
 
+Above them, after a restore nobody has read (ADR-690), a notice in the
+warning's colours for each, the latest first (`GET /api/v1/restores`):
+"Restored from the backup on 20 Nov 2026, 5:30 PM"; when the backup was
+last written and that what was sold after is not in mez; which numbers
+may exist on paper only, from where the server says they begin ("Bills
+from SLC/26-27/000061 and credit notes from CN/26-27/000004"; in a
+financial year begun since the backup's last number, "Bills from
+SLC/27-28/000001 (and after SLC/26-27/000060)"), that they keep their
+numbers and go to the accountant; the series the restore started and that
+the prefixes may change below, best before the first sale, but not back
+to the old ones before the next financial year's first day, "1 Apr 2027"
+(the numbering card refuses them, `series_closed`, ADR-689); and the
+format, where the restore set it. Each said as what the restore did, so
+it stays true however long it waits; a read that fails says so, with Try
+again.
+**I have read this** (`POST /api/v1/restores/{id}/read`) puts it away,
+here and on the dashboard; on a mirror there is no button.
+
 - **Tax profile.** **Tax**, a choice: No tax, GST (India), GST
   composition scheme (India), VAT (UK), US sales tax. What it needs
   follows it:

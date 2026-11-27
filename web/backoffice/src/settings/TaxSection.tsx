@@ -4,6 +4,7 @@
 import { useCallback } from "react";
 import { EmptyState, InboxIcon } from "../../../shared/ui";
 import { NumberingCard } from "./NumberingCard";
+import { RestoreNotices } from "./RestoreNotice";
 import { problemOf } from "./settings-logic";
 import { TaxClassesCard } from "./TaxClassesCard";
 import { mrpOffered } from "./tax-logic";
@@ -44,6 +45,8 @@ export function TaxSection({ onDirty }: TaxSectionProps) {
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
+      {/* A restore's notice first: it is what the cards below it are changed for (ADR-690). */}
+      <RestoreNotices />
       <TaxProfileCard tax={tax.data} onSave={tax.save} onDirty={profileDirty} />
       <TaxClassesCard classes={tax.data.classes} ratesByPlace={tax.data.rates_by_place} mrp={mrpOffered(tax.data)} api={tax} />
       <NumberingCard numbering={numbering.data} api={numbering} onDirty={numberingDirty} />
