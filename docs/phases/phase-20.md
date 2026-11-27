@@ -2188,6 +2188,34 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       series or prefix a restore closed, or one whose numbers overlap its
       (42a1's second reader: going back to SLC could issue a lost bill's
       number again). Walked in a lab with a real restore.
+      Split in three (2026-11-27): the numbering card's refusal is the
+      settings service's own check and stands alone; the notice needs a
+      route, a read mark and a place on the dashboard and the card; the
+      Z-report is its own builder, and the walk needs all of them.
+      - [ ] **42a2a - The numbering card refuses a closed series.** A save
+        or preview whose invoice or credit series is one a restore closed,
+        in a financial year its lost numbers may be in, or whose numbers'
+        stem overlaps a closed series' stem, either way round and in any
+        case, is refused under the field with the restore's date and why;
+        the new series' prefix still changes freely before its first
+        number. Tests: back to SLC refused, SLC's code under another
+        prefix refused, a prefix that overlaps refused, SL2 changed to
+        SLR before the first sale, the closed code taken again the next
+        financial year.
+      - [ ] **42a2b - The back office says the venue was restored.** A
+        route for the restores not yet read and one to mark one read
+        (`settings.edit`); Needs attention says the venue was restored,
+        when, from which old numbers paper bills and credit notes may
+        exist and that they are the accountant's, opening Tax and
+        numbering, where the numbering card says it in full with the new
+        series and "I have read this". KNOWN.md says bills printed before
+        a failure are the accountant's, from their paper copies.
+      - [ ] **42a2c - The Z-report says so, walked.** The Z-report of a
+        shift a restore fell in says the venue was restored, when, and
+        that bills after the backup was last written are not in it, on
+        the screen and on paper. Walked in a lab with a real restore:
+        `mez restore` from a folder backup a few sales behind, the notice,
+        the card, the Z-report.
   - [ ] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone
