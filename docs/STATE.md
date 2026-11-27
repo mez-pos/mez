@@ -63,12 +63,14 @@ list below.
 
 ## Last completed task
 
-**Phase 20 Task 42b - The jobs from before the restore**, done 2026-11-27
-(ADR-692, EO-16). A restore holds every print job the backup has as not
-printed, which the dead server may have printed: none prints again by
-itself. On the till's print queue each reads "Held", may have printed,
-and Retry prints it again headed REPEAT or Cancel lets it go. Walked
-with two tickets failing in a backup and a real `mez restore`.
+**Phase 20 Task 42c1 - The restore's refusals**, done 2026-11-27
+(ADR-693, EO-17, EO-19), the first of 42c's two parts. A backup with a
+damaged file is refused whole, nothing restored, with the others at the
+destination listed and the command that restores the newest; a folder
+not there or one level off is said in an owner's words with the command
+for the backup near it; the spent setup token goes. The walk found an
+older backup taking a series a later restore had started: the new series
+now pass over one for each generation begun after it.
 **The owner chose on 2026-11-26 to build every remaining task
 toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
@@ -76,7 +78,7 @@ then the unassigned findings, then 41.
 
 ## Next task
 
-**Phase 20 Task 42c1 - The restore's refusals**, then 42c2, the restore keeping its backup's destination (42c split in two on 2026-11-27; 42a and 42b done, ADR-688 to ADR-692; a walk lab with a restored venue at `D:/tmp/lab-42a2`; the phase file: Task 42 is split in three; its recommended option, a new series after a restore, was changed on a second opinion, ADR-687, and the accountant's question is written there), then 42b, 42c, 2b and 7b, each on its recommended option (the owner's 2026-11-26 plan; the guest app has 1.0 KB of its budget left); **for the accountant, from 50b1**: ADR-683's question, whether an
+**Phase 20 Task 42c2 - The restore keeps its backup's destination** (EO-15; its recommended option is in the phase file: kept as an offer on the Backup page, not turned on, ADR-278's reason standing; 42c1 done, ADR-693; 42a and 42b done, ADR-688 to ADR-692; a walk lab with a restored venue at `D:/tmp/lab-42a2`; the phase file: Task 42 is split in three; its recommended option, a new series after a restore, was changed on a second opinion, ADR-687, and the accountant's question is written there), then 2b and 7b, each on its recommended option (the owner's 2026-11-26 plan; the guest app has 1.0 KB of its budget left); **for the accountant, from 50b1**: ADR-683's question, whether an
 MRP line is its MRP with the tax backed out at the goods' rate beside the
 restaurant's 5%. Then the unassigned findings (EC-12,
 EC-13, EC-15, EC-18, EO-11, EO-13, EO-21, ET-15), then 41. **For `mez-cloud`, from Task 39:** fill

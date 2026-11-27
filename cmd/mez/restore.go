@@ -17,6 +17,7 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/fsperm"
 	"github.com/mez-pos/mez/internal/restore"
+	"github.com/mez-pos/mez/internal/service/firstrun"
 	"github.com/mez-pos/mez/internal/service/restored"
 )
 
@@ -66,7 +67,7 @@ func runRestore(args []string, stdout io.Writer) error {
 	slog.SetDefault(quietLog())
 
 	if opts.List {
-		return listGenerations(ctx, stdout, from)
+		return restoreRefused(opts, from, listGenerations(ctx, stdout, opts, from))
 	}
 
 	var shared []string
@@ -94,9 +95,9 @@ func runRestore(args []string, stdout io.Writer) error {
 		return err
 	}
 
-	generation, err := chooseGeneration(ctx, from, opts.Generation)
+	generation, found, err := chooseGeneration(ctx, from, opts.Generation)
 	if err != nil {
-		return err
+		return restoreRefused(opts, from, err)
 	}
 
 	if err := replaceableDataDir("mez restore", cfg.DataDir, true); err != nil {
@@ -138,16 +139,23 @@ func runRestore(args []string, stdout io.Writer) error {
 	fmt.Fprintf(stdout, "  The backup begun %s, last written %s\n", localTime(generation.Began), localTime(generation.Last))
 	// Word that the venue owes new series, before it is written: a restore
 	// cut short from here on is finished by the next start (ADR-688).
-	if err := restore.OweSeries(cfg.DataDir, restore.SeriesOwed{Generation: generation.Name, Written: generation.Last}); err != nil {
+	later := laterThan(found, generation)
+	if err := restore.OweSeries(cfg.DataDir, restore.SeriesOwed{Generation: generation.Name, Written: generation.Last, Later: later}); err != nil {
 		return err
 	}
 	if err := backup.RestoreGeneration(ctx, from, generation.Name, dbPath); err != nil {
+		// Nothing was restored, so nothing is owed: a start before the next
+		// restore would start series for a venue that is not here.
+		_ = restore.SeriesStarted(cfg.DataDir)
+		if errors.Is(err, backup.ErrDamaged) {
+			return damagedRefusal(stdout, opts, from, generation, found, err, aside, cfg.DataDir)
+		}
 		if aside != "" {
 			// Said, because the next thing this computer does is start mez,
 			// which would make a new empty database and show the wizard.
 			return fmt.Errorf("restore: %w. Nothing was restored, and there is now no database in %s: run this again before starting mez", err, cfg.DataDir)
 		}
-		return fmt.Errorf("restore: %w", err)
+		return restoreRefused(opts, from, fmt.Errorf("restore: %w", err))
 	}
 	fmt.Fprintf(stdout, "  The database is restored and checked: %s\n", dbPath)
 
@@ -163,7 +171,8 @@ func runRestore(args []string, stdout io.Writer) error {
 		fmt.Fprintf(stdout, "  %d menu photos restored.\n", photos)
 	}
 
-	if err := summarise(ctx, stdout, dbPath); err != nil {
+	venues, err := summarise(ctx, stdout, dbPath)
+	if err != nil {
 		var newer *db.NewerError
 		if errors.As(err, &newer) {
 			return newerRestored(dbPath, newer)
@@ -174,12 +183,19 @@ func runRestore(args []string, stdout io.Writer) error {
 	// failure: new series, so none of their numbers is issued again. Not
 	// started here, they are at mez's next start, which refuses to serve
 	// the venue until they are.
-	if err := newSeries(ctx, stdout, dbPath, generation, time.Now()); err != nil {
+	if err := newSeries(ctx, stdout, dbPath, restored.From{Generation: generation.Name, Written: generation.Last, Later: later}, time.Now()); err != nil {
 		return fmt.Errorf("restore: the database is restored to %s, and new invoice and credit-note series could not be started: %w. "+
 			"mez tries again as it starts, and does not serve the venue until they are", dbPath, err)
 	}
 	if err := restore.SeriesStarted(cfg.DataDir); err != nil {
 		fmt.Fprintf(stdout, "  %v: mez starts another pair of series as it starts.\n", err)
+	}
+	// An unfinished setup here drew a token that opens nothing now that a
+	// venue is (EO-19). A backup made before its venue was still needs one.
+	if venues > 0 {
+		if err := firstrun.RemoveToken(cfg.DataDir); err != nil {
+			fmt.Fprintf(stdout, "  The link of the setup that was not finished here could not be removed (%v): mez removes it as it starts.\n", err)
+		}
 	}
 
 	fmt.Fprint(stdout, "\nStart mez and look at the last invoices before selling on it.\n\n")
@@ -254,34 +270,60 @@ func (o restoreOptions) destination(getenv func(string) string) (backup.Config, 
 // chooseGeneration is the generation named, or the newest that holds
 // anything. Which one is taken is always said: generations sort by the
 // clock of the machine that began them, and a clock can be wrong.
-func chooseGeneration(ctx context.Context, from backup.Config, name string) (backup.Generation, error) {
+//
+// It returns every generation at the destination too, newest first: a
+// restore refused for a damaged one lists the others (EO-17).
+func chooseGeneration(ctx context.Context, from backup.Config, name string) (backup.Generation, []backup.Generation, error) {
 	found, err := backup.Generations(ctx, from)
 	if err != nil {
-		return backup.Generation{}, fmt.Errorf("restore: %w", err)
+		return backup.Generation{}, nil, fmt.Errorf("restore: %w", err)
 	}
 	for _, g := range found {
 		switch {
 		case name != "" && g.Name == name && g.Empty():
-			return backup.Generation{}, fmt.Errorf("restore: the backup %s has nothing in it: it was begun and its first copy never arrived. `mez restore -list` shows the others", name)
+			return backup.Generation{}, found, fmt.Errorf("restore: the backup %s has nothing in it: %w. `mez restore -list` shows the others", name, errEmptyGeneration)
 		case name != "" && g.Name == name, name == "" && !g.Empty():
-			return g, nil
+			return g, found, nil
 		}
 	}
 	if name != "" {
-		return backup.Generation{}, fmt.Errorf("restore: %w: %s. `mez restore -list` shows what is there", backup.ErrNoSuchGeneration, name)
+		return backup.Generation{}, found, fmt.Errorf("restore: %w: %s. `mez restore -list` shows what is there", backup.ErrNoSuchGeneration, name)
 	}
-	return backup.Generation{}, fmt.Errorf("restore: %w: %s", backup.ErrNothingToRestore, from.Destination())
+	return backup.Generation{}, found, fmt.Errorf("restore: %w: %s", backup.ErrNothingToRestore, from.Destination())
+}
+
+// laterThan is how many generations in found, newest first, were begun after
+// taken: those before it in the list, nothing in them or not (Phase 20 Task
+// 42c1). Each may be a venue restored and backed up here again, whose series
+// the new ones pass over (restored.From.Later). By their names, which are
+// the clocks that began them: a clock set wrong can only count one too many
+// or too few, and too many costs a series name.
+func laterThan(found []backup.Generation, taken backup.Generation) int {
+	for i, g := range found {
+		if g.Name == taken.Name {
+			return i
+		}
+	}
+	return 0
 }
 
 // listGenerations prints what a destination holds, newest first.
-func listGenerations(ctx context.Context, stdout io.Writer, from backup.Config) error {
+func listGenerations(ctx context.Context, stdout io.Writer, o restoreOptions, from backup.Config) error {
 	found, err := backup.Generations(ctx, from)
 	if err != nil {
 		return fmt.Errorf("restore: %w", err)
 	}
 	fmt.Fprintf(stdout, "At %s\n", from.Destination())
 	if len(found) == 0 {
-		fmt.Fprintln(stdout, "  There is no backup here.")
+		near := ""
+		if from.Kind == backup.KindFolder {
+			near = nearWords(o, from.Folder)
+		}
+		if near == "" {
+			fmt.Fprintln(stdout, "  There is no backup here.")
+		} else {
+			fmt.Fprintf(stdout, "  There is no backup here, and %s.\n", near)
+		}
 		return nil
 	}
 	fmt.Fprintln(stdout, "  A backup is one unbroken run of backing up. A new one begins when the one")
@@ -332,11 +374,13 @@ func localTime(at time.Time) string {
 // summarise opens the restored database the way the server will, brings
 // its schema up to this binary's, and says what is in it: enough for an
 // owner to see it is their venue and how recent.
-func summarise(ctx context.Context, stdout io.Writer, dbPath string) error {
+//
+// It returns how many venues the database holds.
+func summarise(ctx context.Context, stdout io.Writer, dbPath string) (int, error) {
 	log := quietLog()
 	database, err := db.Open(ctx, db.Options{Path: dbPath, Log: log, Release: buildInfo().Version})
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer func() {
 		if err := database.Close(context.Background()); err != nil {
@@ -344,21 +388,21 @@ func summarise(ctx context.Context, stdout io.Writer, dbPath string) error {
 		}
 	}()
 	if err := database.Migrate(ctx); err != nil {
-		return err
+		return 0, err
 	}
 
 	venues, err := database.Queries().ListVenues(ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if len(venues) == 0 {
 		fmt.Fprintln(stdout, "  There is no venue in it yet: it was backed up before the setup wizard was finished.")
-		return nil
+		return 0, nil
 	}
 	for _, v := range venues {
 		invoices, err := database.Queries().InvoicesForVenue(ctx, v.ID)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		if len(invoices) == 0 {
 			fmt.Fprintf(stdout, "  %s: no invoices yet.\n", v.Name)
@@ -372,7 +416,7 @@ func summarise(ctx context.Context, stdout io.Writer, dbPath string) error {
 		}
 		fmt.Fprintf(stdout, "  %s: %d invoices, the last %s, issued %s.\n", v.Name, len(invoices), last.InvoiceNo, localTime(last.IssuedAt))
 	}
-	return nil
+	return len(venues), nil
 }
 
 // startOwedSeries starts the new series a restored venue owes, where word of
@@ -385,7 +429,7 @@ func startOwedSeries(ctx context.Context, dataDir string, database *db.DB, log *
 	if err != nil || owed == nil {
 		return err
 	}
-	restores, err := restored.NewSeries(ctx, database, time.Now(), restored.From{Generation: owed.Generation, Written: owed.Written})
+	restores, err := restored.NewSeries(ctx, database, time.Now(), restored.From{Generation: owed.Generation, Written: owed.Written, Later: owed.Later})
 	if err != nil {
 		return fmt.Errorf("the venue was restored from its backup, and its new invoice and credit-note series could not be started. "+
 			"It is not served on the old ones, whose next numbers may be on bills printed before the failure: %w", err)
@@ -404,7 +448,7 @@ func startOwedSeries(ctx context.Context, dataDir string, database *db.DB, log *
 // newSeries starts each venue's new invoice and credit-note series (Phase 20
 // Task 42a1, ADR-688), and says what they are and from which number bills
 // printed before the failure may exist on paper.
-func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from backup.Generation, now time.Time) error {
+func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from restored.From, now time.Time) error {
 	log := quietLog()
 	database, err := db.Open(ctx, db.Options{Path: dbPath, Log: log, Release: buildInfo().Version})
 	if err != nil {
@@ -415,7 +459,7 @@ func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from backup
 			log.Warn("closing the restored database", "error", err)
 		}
 	}()
-	restores, err := restored.NewSeries(ctx, database, now, restored.From{Generation: from.Name, Written: from.Last})
+	restores, err := restored.NewSeries(ctx, database, now, from)
 	if err != nil {
 		return err
 	}
@@ -431,8 +475,16 @@ func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from backup
 			}
 			fmt.Fprintf(stdout, "  %s: the last in the backup is %s; the next is %s.\n", s.what, s.was.No, s.next.No)
 		}
+		switch {
+		case from.Later == 1:
+			fmt.Fprintln(stdout, "  This is not the newest backup here: one was begun after it, by a restore perhaps, which may have\n"+
+				"  started series of its own. So one series is passed over, and none of its numbers is issued again.")
+		case from.Later > 1:
+			fmt.Fprintf(stdout, "  This is not the newest backup here: %d were begun after it, by restores perhaps, which may have\n"+
+				"  started series of their own. So %d series are passed over, and none of their numbers is issued again.\n", from.Later, from.Later)
+		}
 		fmt.Fprintf(stdout, "  Bills and credit notes issued after the backup was last written (%s) may be on paper, and are not in mez:\n"+
-			"  they keep their numbers, and are in no report or tax file here. Give the paper copies to your accountant.\n", localTime(from.Last))
+			"  they keep their numbers, and are in no report or tax file here. Give the paper copies to your accountant.\n", localTime(from.Written))
 		if r.TemplateReset {
 			fmt.Fprintf(stdout, "  The number format could not tell a new series from the old one: it is now %s.\n", r.Template)
 		}
@@ -482,6 +534,8 @@ with no venue in it. Stop mez first if it is running on that directory.
 
   mez restore -from D:\mez-backup
   mez restore -from D:\mez-backup -list
+  mez restore -from D:\mez-backup -generation 20261120T090000Z-a1b2c3
+      (a backup that is not the newest, by its name from -list)
   mez restore -bucket corner-cafe -endpoint https://ACCOUNT.r2.cloudflarestorage.com -access-key-id KEY
       (with `+restoreSecretEnv+` set to the secret)
 

@@ -1089,19 +1089,32 @@ that has a venue is never touched.
    MEZ_RESTORE_SECRET_ACCESS_KEY='the secret' mez restore -bucket corner-cafe -region ap-south-1 -access-key-id KEY
    ```
 
-   It restores the database, checks it, restores the photos, and tells you
-   whose venue it is and what its last invoice was:
+   It restores the database, checks it, restores the photos, tells you
+   whose venue it is and what its last invoice was, and starts new invoice
+   and credit-note series:
 
    ```
    Restoring from D:\mez-backup
-     The backup begun 7 Oct 2026 14:20, last written 7 Oct 2026 14:23
+     The backup begun 27 Nov 2026, 2:20 PM, last written 27 Nov 2026, 5:50 PM
      The database is restored and checked: C:\ProgramData\mez\mez.db
      1 menu photos restored.
-     Corner Cafe: 3 invoices, the last INV/26-27/000003, issued 7 Oct 2026 14:22.
+     Corner Cafe: 59 invoices, the last INV/26-27/000059, issued 27 Nov 2026, 5:49 PM.
+
+   Corner Cafe: new series start now, so that the numbers of bills printed before the failure are not issued again.
+     Invoices: the last in the backup is INV/26-27/000059; the next is INV2/26-27/000001.
+     Credit notes: the last in the backup is CN/26-27/000002; the next is CN2/26-27/000001.
    ```
 
 4. Start mez. Sign in and check the last invoices are the ones you expect
-   before selling on it. The next invoice carries on from the last.
+   before selling on it. A backup runs up to half a minute behind, so bills
+   printed in that time are on paper and not in mez: the next invoice is the first
+   of a new series (`INV2`), and no number already on a guest's bill is
+   issued again. Give those paper bills to your accountant; the back office
+   says so until you have read it, and the new prefix can be changed under
+   **Settings**, **Tax and numbering** before the first sale. Print jobs
+   that had not printed in the backup wait on the till's print queue as
+   **Held**, in case they had: **Retry** prints one again headed REPEAT,
+   **Cancel** lets it go.
 5. Turn the backup on again under **Settings**, **Backup**. A restored
    venue does not back up until you do: it begins a backup of its own
    beside the one it came from, which is left as it was.
@@ -1109,6 +1122,15 @@ that has a venue is never touched.
 `mez restore` never writes over a venue. If there is a database in the way
 it stops and says so; move the data directory aside first if you mean to
 replace it.
+
+When it refuses, it says why in a line, and what to do. A folder that is
+not there is said as that, and a drive letter that is not on the computer
+as a drive to plug in. Named a level above or below the backup (`D:\` for
+`D:\mez-backup`, or `D:\mez-backup\db`), it says where the backup is and
+the command that restores from it. A backup with a damaged file is
+refused whole and nothing is restored: the other backups at the
+destination are listed, with the command that restores the newest of
+them, which holds what was sold until it was last written.
 
 Tills and tablets that were paired stay paired, if the new computer has the
 same address as the old one: see [what the tablets

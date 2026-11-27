@@ -2254,7 +2254,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     restore already backs up again, its pairing setting the cloud's bucket
     (`cloudpair.backUp`); with backups off, Needs attention and the
     sidebar already say "Nothing is being backed up" (ADR-557, ADR-660).
-    - [ ] **42c1 - The restore's refusals (EO-17, EO-19).** A generation
+    - [x] **42c1 - The restore's refusals (EO-17, EO-19).** A generation
       that cannot be restored because a file of it is damaged is refused
       in words that say so, nothing restored, with the other backups at
       the destination listed (when each was last written, which are
@@ -2268,6 +2268,12 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       generation damaged and an older one whole, a damaged one alone, each
       one-level-off case, the token gone. Walked: a lab's backup with its
       newest generation damaged by hand.
+        Done 2026-11-27 (ADR-693): `backup.ErrDamaged`, told from the
+        destination's faults by `backup.Cause`; `backup.BackupsNear`; the
+        refusals said as plain lines. The walk found an older backup
+        taking a series a later restore had started (SL2 issued twice):
+        the new series pass over one for each generation begun after it.
+        Walked with two real generations of one venue, the newer cut short.
     - [ ] **42c2 - The restore keeps its backup's destination (EO-15).**
       Recommended: `mez restore` keeps the destination it restored from
       beside the venue, not turned on (ADR-278's reason stands), and the

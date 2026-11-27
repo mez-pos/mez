@@ -2555,6 +2555,18 @@
   (Phase 20 Task 42b, ADR-692). **Left:** a backup written while a printer
   was off for hours holds many jobs that never printed, and each takes its
   own Retry or Cancel on the till: there is no "print all".
+  A backup with a damaged file is refused whole, nothing restored, the
+  others at the destination listed with the command for the newest; a
+  folder not there or one level off is said in words with the command
+  that restores from the backup near it (Phase 20 Task 42c1, ADR-693).
+  An older backup than another at its destination passes over a series
+  for each begun after it, which may be a later restore's. **Left:** the
+  mez Cloud restore takes the newest whole and offers no older one when
+  it is damaged; a prefix passed over can be chosen back on the numbering
+  card before the first sale; a folder's name mistyped by a letter is not
+  suggested; a damaged backup is found by the restore, not by `-list`.
+  Walked on 2026-11-27 with two real generations of one venue in one
+  folder, the newer cut short by hand.
 
 - **The Backups section** (ADR-277; phase 12 Task 4e;
   `backoffice-settings.md`). Seen on 2026-10-07 in a browser against the

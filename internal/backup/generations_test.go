@@ -129,6 +129,56 @@ func TestGenerationsAreListedAndRestoredByName(t *testing.T) {
 	})
 }
 
+// TestARunWithAFileMissingIsDamaged (Phase 20 Task 42c1): a generation with
+// files in it, and none it can be restored from (its snapshot and its first
+// file gone, the later ones left), is ErrDamaged, by name and as the newest:
+// not "nothing here", and not passed by for an older one without a word.
+func TestARunWithAFileMissingIsDamaged(t *testing.T) {
+	ctx := context.Background()
+	v := newVenue(t)
+	monday := time.Date(2026, 10, 5, 9, 0, 0, 0, time.UTC)
+	day(t, v, monday, false, 1, 30)
+	day(t, v, monday.Add(time.Hour), false, 31, 20)
+
+	found, err := backup.Generations(ctx, v.cfg)
+	if err != nil || len(found) != 1 {
+		t.Fatalf("Generations = %v, %v; want one", names(found), err)
+	}
+	ltx := filepath.Join(v.cfg.Folder, "db", found[0].Name, "ltx")
+	levels, err := os.ReadDir(ltx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, level := range levels {
+		if level.Name() != "0" {
+			if err := os.RemoveAll(filepath.Join(ltx, level.Name())); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	firsts, err := os.ReadDir(filepath.Join(ltx, "0"))
+	if err != nil || len(firsts) < 2 {
+		t.Fatalf("level 0 holds %d files, %v; want two or more to take the first from", len(firsts), err)
+	}
+	if err := os.Remove(filepath.Join(ltx, "0", firsts[0].Name())); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := backup.Generations(ctx, v.cfg); err != nil || len(again) != 1 || again[0].Empty() {
+		t.Fatalf("Generations after = %+v, %v; want it listed with something in it", again, err)
+	}
+
+	out := filepath.Join(t.TempDir(), db.FileName)
+	if err := backup.RestoreGeneration(ctx, v.cfg, found[0].Name, out); !errors.Is(err, backup.ErrDamaged) {
+		t.Errorf("RestoreGeneration = %v, want ErrDamaged", err)
+	}
+	if err := backup.Restore(ctx, v.cfg, out); !errors.Is(err, backup.ErrDamaged) {
+		t.Errorf("Restore = %v, want ErrDamaged", err)
+	}
+	if _, err := os.Stat(out); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a database was left at %s: %v", out, err)
+	}
+}
+
 // TestAWrongClockOnlyPutsTidyingOff: a venue PC whose battery has died
 // starts in the wrong year. The generation begun that morning sorts
 // before every other by its name, and must not be taken for the oldest.

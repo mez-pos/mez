@@ -66,6 +66,11 @@ type Pending struct {
 	// backup's generations could not be listed.
 	Generation string    `json:"generation,omitempty"`
 	Written    time.Time `json:"written,omitzero"`
+	// Later is how many generations at the destination were begun after it:
+	// the newest with anything in it is taken, so these are ones begun and
+	// never written to, which the new series pass over all the same
+	// (restored.From.Later).
+	Later int `json:"later,omitempty"`
 }
 
 // String keeps the code out of an error or a %v that prints the whole.
@@ -143,9 +148,9 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 	found, err := backup.Generations(listCtx, o.From)
 	cancel()
 	if err == nil {
-		for _, g := range found {
+		for i, g := range found {
 			if !g.Empty() {
-				from = newest{name: g.Name, written: g.Last}
+				from = newest{name: g.Name, written: g.Last, later: i}
 				break
 			}
 		}
@@ -167,7 +172,7 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 
 	raw, err := json.MarshalIndent(Pending{
 		VenueID: out.VenueID, VenueName: out.VenueName, StagedAt: out.StagedAt, PairingCode: o.PairingCode, ClaimHash: o.ClaimHash,
-		Generation: from.name, Written: from.written.UTC(),
+		Generation: from.name, Written: from.written.UTC(), Later: from.later,
 	}, "", "  ")
 	if err != nil {
 		_ = clearStaged(o.DataDir)
@@ -184,10 +189,12 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 // holds, for the record alone: a staging never waits on it longer.
 const listGenerationsTimeout = 30 * time.Second
 
-// newest is the backup generation a staging takes.
+// newest is the backup generation a staging takes, and how many were begun
+// after it.
 type newest struct {
 	name    string
 	written time.Time
+	later   int
 }
 
 // venueIn reads the name of the one venue a staged database holds, which
@@ -310,7 +317,7 @@ func Adopt(ctx context.Context, dataDir string, now time.Time) (*Pending, error)
 	}
 	// Word that the venue owes new series, before it is in place: from then
 	// on every start starts them until it has (ADR-688).
-	if err := OweSeries(dataDir, SeriesOwed{Generation: p.Generation, Written: p.Written}); err != nil {
+	if err := OweSeries(dataDir, SeriesOwed{Generation: p.Generation, Written: p.Written, Later: p.Later}); err != nil {
 		return nil, err
 	}
 	if err := os.Rename(staged, dbPath); err != nil {

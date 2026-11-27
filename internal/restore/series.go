@@ -20,10 +20,12 @@ import (
 const SeriesFile = "restore-series.json"
 
 // SeriesOwed is what SeriesFile holds: the backup the venue came from, for
-// the restore's record.
+// the restore's record, and how many at its destination were begun after it,
+// whose series the new ones pass over (restored.From.Later).
 type SeriesOwed struct {
 	Generation string    `json:"generation,omitempty"`
 	Written    time.Time `json:"written,omitzero"`
+	Later      int       `json:"later,omitempty"`
 }
 
 // OweSeries leaves word that the venue in dataDir is to start new series.

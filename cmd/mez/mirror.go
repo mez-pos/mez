@@ -116,7 +116,7 @@ func serveMirror(ctx context.Context, args []string, stdout io.Writer, ready fun
 	// how to find the ones that are. The mirror chooses again, from the
 	// flag and not from this answer, so that with none it follows whatever
 	// backup is newest, a new one begun since included.
-	if _, err := chooseGeneration(ctx, from, opts.Generation); err != nil {
+	if _, _, err := chooseGeneration(ctx, from, opts.Generation); err != nil {
 		return err
 	}
 

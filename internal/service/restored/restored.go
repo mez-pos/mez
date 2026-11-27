@@ -33,6 +33,14 @@ import (
 type From struct {
 	Generation string    // the backup's generation, as `mez restore -list` names it
 	Written    time.Time // when it was last written
+	// Later is how many generations at the destination were begun after it
+	// (Phase 20 Task 42c1). Each may be a venue restored from this backup,
+	// or from one before it, that took a new invoice and credit-note series
+	// this database has no word of: restored again from here, its series
+	// would be taken a second time and its numbers issued again. So as many
+	// free prefixes are passed over. A prefix passed over is a series never
+	// used, which skips no number inside any series.
+	Later int
 }
 
 // Series is one series as a restore found or left it: its code, its prefix,
@@ -145,7 +153,7 @@ func restoreVenue(ctx context.Context, q *gen.Queries, v gen.Venue, at time.Time
 	for _, c := range earlier.codes {
 		codes = append(codes, c.code)
 	}
-	pick := picker{ctx: ctx, q: q, venueID: v.ID, fy: fy, rule: inv.FY, template: r.Template, maxLength: inv.MaxLength, avoid: avoid, codes: codes}
+	pick := picker{ctx: ctx, q: q, venueID: v.ID, fy: fy, rule: inv.FY, template: r.Template, maxLength: inv.MaxLength, avoid: avoid, codes: codes, skip: max(from.Later, 0)}
 	if r.Invoices.Code, err = pick.code(inv.Code, ""); err != nil {
 		return Restore{}, err
 	}
@@ -260,6 +268,8 @@ type picker struct {
 	// codes are the series codes a new one may not be: the old series' and
 	// those an earlier restore closed in the year, though they never counted.
 	codes []string
+	// skip is how many free prefixes are passed over (From.Later).
+	skip int
 }
 
 // root is a code or a prefix without the digits a restore added to it: a
@@ -315,6 +325,7 @@ func (p picker) prefix(code, was, other string) (string, string, error) {
 	if other != "" {
 		avoid = append(append([]string(nil), avoid...), tmpl.Stem(other, p.fy))
 	}
+	passed := 0
 	for n := 2; n <= maxTries; n++ {
 		suffix := strconv.Itoa(n)
 		for cut := min(len(base), 8-len(suffix)); cut >= 1; cut-- {
@@ -345,6 +356,11 @@ func (p picker) prefix(code, was, other string) (string, string, error) {
 			used, err := p.used(stem)
 			if err != nil {
 				return "", "", err
+			}
+			if !used && passed < p.skip {
+				// Free here, and a later restore's may be under it: the next.
+				passed++
+				break
 			}
 			if !used {
 				return candidate, first, nil

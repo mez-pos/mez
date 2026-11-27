@@ -171,6 +171,45 @@ func TestASecondRestore(t *testing.T) {
 	}
 }
 
+// TestAnOlderBackupPassesOverALaterRestoresSeries (Phase 20 Task 42c1): the
+// venue was restored once and took SL2, backed up to the same place again,
+// and that newer backup is damaged. Restored now from the older one, which
+// has no word of SL2, it must not take SL2 again: as many free prefixes as
+// generations were begun after it are passed over. A prefix issued under
+// already is no free one, and is not counted.
+func TestAnOlderBackupPassesOverALaterRestoresSeries(t *testing.T) {
+	tests := []struct {
+		name          string
+		later         int
+		issuedSL3     bool
+		invoice, cred string
+	}{
+		{"the newest", 0, false, "SL2", "CN2"},
+		{"one begun after it", 1, false, "SL3", "CN3"},
+		{"two begun after it", 2, false, "SL4", "CN4"},
+		{"one begun after it, and SL3 issued here once", 1, true, "SL4", "CN3"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := newDB(t)
+			venue(t, d, 1, "Saffron Lane Cafe", map[string]string{svcorder.SettingInvoiceSeries: "INV", svcorder.SettingInvoicePrefix: "SLC"})
+			issued(t, d, 1, "invoices", "INV", 60, "SLC/26-27/000060")
+			if tt.issuedSL3 {
+				issued(t, d, 1, "invoices", "OLD", 1, "SL3/26-27/000001")
+			}
+			from := backup
+			from.Later = tt.later
+			got, err := NewSeries(context.Background(), d, at, from)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if g := got[0]; g.Invoices.Prefix != tt.invoice || g.Credits.Prefix != tt.cred {
+				t.Errorf("took %s and %s, want %s and %s", g.Invoices.Prefix, g.Credits.Prefix, tt.invoice, tt.cred)
+			}
+		})
+	}
+}
+
 // TestANewSeriesTakesNoPrefixAlreadyIssued: numbers under SL2 were issued
 // once, by a series since renamed, so the new series takes SL3: none of its
 // numbers can be one of theirs.

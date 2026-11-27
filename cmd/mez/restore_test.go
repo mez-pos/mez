@@ -10,6 +10,7 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,6 +21,7 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/dirlock"
 	"github.com/mez-pos/mez/internal/domain/printjob"
+	"github.com/mez-pos/mez/internal/service/firstrun"
 )
 
 // backedUpVenue makes a venue the way an owner does (`mez setup`), runs the
@@ -181,10 +183,23 @@ func TestRestoreOntoANewInstall(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(fresh, db.FileName)); err != nil {
 		t.Fatalf("the new install made no database: %v", err)
 	}
+	// Its start drew a setup token for the wizard nobody finished.
+	if _, err := firstrun.ReadToken(fresh); err != nil {
+		t.Fatalf("the new install drew no setup token: %v", err)
+	}
 
 	var said bytes.Buffer
 	if err := runRestore([]string{"-data-dir", fresh, "-from", to.Folder}, &said); err != nil {
 		t.Fatalf("restore onto a new install: %v\n%s", err, said.String())
+	}
+	// That setup will not be finished: a venue is here (EO-19). Left, `mez
+	// setup-link` would print a link that opens nothing.
+	if _, err := os.Stat(filepath.Join(fresh, firstrun.TokenFile)); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("the spent setup token is still there after the restore: %v", err)
+	}
+	var link bytes.Buffer
+	if err := runSetupLink([]string{"-data-dir", fresh}, &link); err != nil || strings.Contains(link.String(), "#token=") {
+		t.Errorf("setup-link after the restore = %q, %v; want the plain address", link.String(), err)
 	}
 	out := said.String()
 	if !strings.Contains(out, "A new install with no venue was here") || !strings.Contains(out, "The Corner Cafe") {

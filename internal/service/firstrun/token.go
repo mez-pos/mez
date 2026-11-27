@@ -116,6 +116,15 @@ func (t *Token) Spend() error {
 	return t.remove()
 }
 
+// RemoveToken removes the token kept in dir, without a server: a venue was
+// brought there by `mez restore`, and the setup that drew it will not be
+// finished (Phase 20 Task 42c1, EO-19). Until the next start reads a venue
+// and removes it, `mez setup-link` would print a link that opens nothing.
+// None there is no error.
+func RemoveToken(dir string) error {
+	return (&Token{path: filepath.Join(dir, TokenFile)}).remove()
+}
+
 func (t *Token) remove() error {
 	if err := os.Remove(t.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return fmt.Errorf("firstrun: removing the setup token: %w", err)
