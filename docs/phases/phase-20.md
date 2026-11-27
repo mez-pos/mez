@@ -2423,6 +2423,25 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       which would not add up on a mixed bill), the guest's cart that says
       tax is added (`AddedOnTop`), the till's "incl." note, and the
       invoice's line, which carries no mark of its own yet.
+      Split in two (2026-11-27): the paper and the files are the server's
+      and the guest's receipt; the screens that add the bill up (the
+      till's rail, the guest's bill) and a mixed bill walked end to end are
+      their own part. Read before splitting: the printed receipt and the
+      guest's receipt already add up on a mixed bill (taxable value, each
+      tax, the total); the till's rail and the guest's bill print the
+      subtotal, which holds the MRP lines' tax, and would not.
+      - [ ] **50b3a - The paper and the files.** The invoice's line carries
+        the mark (`InvoiceLine`, from the engine's answer, so only where
+        the bill adds tax on top); the printed receipt and bill say "Price
+        includes tax" under such a line, and so does the guest's receipt;
+        the register, the HSN and B2C summaries and the Z-report shown, by
+        tests, to take the backed-out values of a mixed bill.
+      - [ ] **50b3b - The screens that add the bill up.** The till's rail
+        and the guest's bill say "Taxable value" where a line's price holds
+        its tax on a bill that adds tax on top, so the rows add up to the
+        total; the till's line says "in the price"; the cart's words looked
+        at again. Walked in a lab: a mixed bill rung, paid, printed, the
+        guest's receipt and the month's files.
 
 ### Close
 
