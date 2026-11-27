@@ -31,19 +31,25 @@ const maxClassName = 40
 // TaxClass is a rate items share. A price change on an item, or a rate
 // change here, is for lines rung up from then on: an open ticket keeps the
 // rate it was rung up at (docs/02-domain.md, the snapshot rule).
+//
+// IncludesTax is the class's word that its prices include tax on a bill
+// that adds tax on top: goods sold at a printed MRP (ADR-683, ADR-684). A
+// line rung from it carries the word, as it carries the rate.
 type TaxClass struct {
-	ID     int64    `json:"id"`
-	Name   string   `json:"name"`
-	Rate   tax.Rate `json:"rate"`
-	Exempt bool     `json:"exempt"`
-	Active bool     `json:"active"`
+	ID          int64    `json:"id"`
+	Name        string   `json:"name"`
+	Rate        tax.Rate `json:"rate"`
+	Exempt      bool     `json:"exempt"`
+	IncludesTax bool     `json:"includes_tax"`
+	Active      bool     `json:"active"`
 }
 
 // TaxClassInput is a tax class as the owner sets it.
 type TaxClassInput struct {
-	Name   string   `json:"name"`
-	Rate   tax.Rate `json:"rate"`
-	Exempt bool     `json:"exempt"`
+	Name        string   `json:"name"`
+	Rate        tax.Rate `json:"rate"`
+	Exempt      bool     `json:"exempt"`
+	IncludesTax bool     `json:"includes_tax"`
 }
 
 func (in TaxClassInput) clean() (TaxClassInput, error) {
@@ -57,6 +63,10 @@ func (in TaxClassInput) clean() (TaxClassInput, error) {
 		return in, &Invalid{"rate", "Enter a rate from 0% to 100%."}
 	case in.Exempt && in.Rate != 0:
 		return in, &Invalid{"rate", "An exempt class has no rate: set it to 0%, or untick exempt."}
+	case in.Exempt && in.IncludesTax:
+		return in, &Invalid{"includes_tax", "An exempt class has no tax in its prices: charge it at a rate, or untick prices include tax."}
+	case in.Rate == 0 && in.IncludesTax:
+		return in, &Invalid{"includes_tax", "A class at 0% has no tax in its prices: charge it at a rate, or untick prices include tax."}
 	}
 	return in, nil
 }
@@ -68,7 +78,7 @@ func (s *Service) taxClasses(ctx context.Context, q *gen.Queries, venueID int64)
 	}
 	out := make([]TaxClass, len(rows))
 	for i, r := range rows {
-		out[i] = TaxClass{ID: r.ID, Name: r.Name, Rate: tax.Rate(r.Rate), Exempt: r.Exempt, Active: r.Active}
+		out[i] = TaxClass{ID: r.ID, Name: r.Name, Rate: tax.Rate(r.Rate), Exempt: r.Exempt, IncludesTax: r.IncludesTax, Active: r.Active}
 	}
 	return out, nil
 }
@@ -115,7 +125,8 @@ func (s *Service) CreateTaxClass(ctx context.Context, venueID int64, in TaxClass
 		}
 		now := s.clock.Now().UTC()
 		id, err = q.CreateTaxClass(ctx, gen.CreateTaxClassParams{
-			VenueID: venueID, Name: in.Name, Rate: int64(in.Rate), Exempt: in.Exempt, CreatedAt: now, UpdatedAt: now,
+			VenueID: venueID, Name: in.Name, Rate: int64(in.Rate), Exempt: in.Exempt, IncludesTax: in.IncludesTax,
+			CreatedAt: now, UpdatedAt: now,
 		})
 		if err != nil {
 			return fmt.Errorf("creating a tax class: %w", err)
@@ -125,8 +136,8 @@ func (s *Service) CreateTaxClass(ctx context.Context, venueID int64, in TaxClass
 	return id, err
 }
 
-// UpdateTaxClass renames a class or changes its rate. Open tickets keep
-// the rate they were rung up at.
+// UpdateTaxClass renames a class or changes its rate, or whether its prices
+// include tax. Open tickets keep what they were rung up at.
 func (s *Service) UpdateTaxClass(ctx context.Context, venueID, id int64, in TaxClassInput) error {
 	in, err := in.clean()
 	if err != nil {
@@ -137,7 +148,8 @@ func (s *Service) UpdateTaxClass(ctx context.Context, venueID, id int64, in TaxC
 			return err
 		}
 		n, err := q.UpdateTaxClass(ctx, gen.UpdateTaxClassParams{
-			Name: in.Name, Rate: int64(in.Rate), Exempt: in.Exempt, Now: s.clock.Now().UTC(), VenueID: venueID, ID: id,
+			Name: in.Name, Rate: int64(in.Rate), Exempt: in.Exempt, IncludesTax: in.IncludesTax,
+			Now: s.clock.Now().UTC(), VenueID: venueID, ID: id,
 		})
 		if err != nil {
 			return fmt.Errorf("updating tax class %d: %w", id, err)

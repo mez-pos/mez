@@ -99,7 +99,7 @@ func (m *tillMenu) echoLine(body string) {
 	}
 	item := menu.Item{
 		ID: l.ItemID, Name: l.Name, Price: l.UnitPrice, Station: l.Station, Course: l.Course,
-		TaxRate: l.TaxRate, HSN: l.HSN, TaxExempt: l.TaxExempt,
+		TaxRate: l.TaxRate, HSN: l.HSN, TaxExempt: l.TaxExempt, PriceIncludesTax: l.PriceIncludesTax,
 	}
 	if len(l.Modifiers) == 0 {
 		m.stock(item)
@@ -236,6 +236,58 @@ func TestATillsLineIsPricedFromTheMenu(t *testing.T) {
 				t.Errorf("line.added = %+v", added)
 			}
 		})
+	}
+}
+
+// TestWhetherAPriceIncludesTaxIsTheMenus (ADR-684): a till that says the
+// opposite of the menu changes no money. Water at its MRP of 20.00 with 18%
+// inside is due 20.00 whatever the till says, and a soda at 20.00 and 18%
+// is due 23.60; the stored line says what the menu says. The menu the till
+// reads says it of the water, and nothing of the soda.
+func TestWhetherAPriceIncludesTaxIsTheMenus(t *testing.T) {
+	r := newRegister(t)
+	r.menu.stopEcho()
+	r.menu.stock(menu.Item{ID: 10, Name: "Water 1l", Price: inr(2000), HSN: "2201", TaxRate: 18000, PriceIncludesTax: true, Station: "bar"})
+	r.menu.stock(menu.Item{ID: 11, Name: "Soda", Price: inr(2000), HSN: "996331", TaxRate: 18000, Station: "bar"})
+
+	tests := []struct {
+		name     string
+		body     string
+		includes bool
+		due, tax int64
+	}{
+		{"the water, sent as if tax were added", `{"item_id":10,"qty":1,"price_includes_tax":false}`, true, 2000, 306},
+		{"the water, sent with nothing said", `{"item_id":10,"qty":1}`, true, 2000, 306},
+		{"the soda, sent as if at its MRP", `{"item_id":11,"qty":1,"price_includes_tax":true}`, false, 2360, 360},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			id := r.openOrder(t)
+			res := r.ok(t, http.MethodPost, "/api/v1/orders/"+id+"/lines", tt.body)
+			l := res.Order.Lines[0]
+			if l.Due != inr(tt.due) || l.Tax != inr(tt.tax) || res.Order.Totals.Total != inr(tt.due) {
+				t.Errorf("due %d, tax %d, total %d; want %d, %d, %d", l.Due.Minor, l.Tax.Minor, res.Order.Totals.Total.Minor, tt.due, tt.tax, tt.due)
+			}
+			if added, ok := res.Events[0].Payload.(order.LineAdded); !ok || added.PriceIncludesTax != tt.includes {
+				t.Errorf("line.added = %+v, want price_includes_tax %v", res.Events[0].Payload, tt.includes)
+			}
+		})
+	}
+
+	rec := send(r.handler, http.MethodGet, "/api/v1/menu", "", r.asDevice())
+	var got menuResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	said := map[string]bool{}
+	for _, it := range got.Items {
+		said[it.Name] = it.PriceIncludesTax
+	}
+	if !said["Water 1l"] || said["Soda"] {
+		t.Errorf("the menu says %v", said)
+	}
+	if strings.Count(rec.Body.String(), `"price_includes_tax"`) != 1 {
+		t.Errorf("the word is sent of an item whose price does not include tax: %s", rec.Body)
 	}
 }
 

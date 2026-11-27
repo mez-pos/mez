@@ -53,7 +53,7 @@ WHERE venue_id = ? AND active = 1
 ORDER BY number;
 
 -- name: TaxClassesForVenue :many
-SELECT id, name, rate, exempt, active
+SELECT id, name, rate, exempt, active, includes_tax
 FROM tax_classes
 WHERE venue_id = ?
 ORDER BY id;
@@ -106,8 +106,8 @@ VALUES (?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateTaxClass :one
-INSERT INTO tax_classes (venue_id, name, rate, exempt, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO tax_classes (venue_id, name, rate, exempt, includes_tax, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 RETURNING id;
 
 -- name: CreateCategory :one
@@ -356,7 +356,8 @@ WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: UpdateTaxClass :execrows
 UPDATE tax_classes
-SET name = sqlc.arg(name), rate = sqlc.arg(rate), exempt = sqlc.arg(exempt), updated_at = sqlc.arg(now)
+SET name = sqlc.arg(name), rate = sqlc.arg(rate), exempt = sqlc.arg(exempt), includes_tax = sqlc.arg(includes_tax),
+    updated_at = sqlc.arg(now)
 WHERE venue_id = sqlc.arg(venue_id) AND id = sqlc.arg(id);
 
 -- name: SetTaxClassActive :execrows

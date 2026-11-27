@@ -599,14 +599,15 @@ type TableCode struct {
 }
 
 type TaxClass struct {
-	ID        int64
-	VenueID   int64
-	Name      string
-	Rate      int64
-	Exempt    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Active    bool
+	ID          int64
+	VenueID     int64
+	Name        string
+	Rate        int64
+	Exempt      bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	Active      bool
+	IncludesTax bool
 }
 
 type TipPool struct {

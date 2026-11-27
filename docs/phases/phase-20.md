@@ -2407,10 +2407,14 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         US sales tax ignoring it; `price_includes_tax` on the line as rung;
         each line due its tax only where the bill adds it. Not walked:
         nothing marks a line until 50b2.
-    - [ ] **50b2 - The tax class says so.** A migration (`tax_classes`
+    - [x] **50b2 - The tax class says so.** A migration (`tax_classes`
       gains it), the settings API, the Tax classes card's switch ("Prices
       in this class include tax: for goods sold at a printed MRP"), and an
       item's price shown as it is wherever it is sold.
+        Done 2026-11-27 (ADR-684): `tax_classes.includes_tax`, through the
+        settings API and the menu to the line; the card's box where the
+        bill adds tax on top, "18%, in the price" on its row and in the
+        menu editor. Walked in a lab: Packaged goods marked.
     - [ ] **50b3 - The paper and the files.** The invoice says which lines'
       prices include tax; the register, the HSN and B2C summaries and the
       Z-report take the backed-out values they already read; walked in a

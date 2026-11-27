@@ -98,30 +98,36 @@ export function Choice<T extends string>({ label, value, options, onChange, erro
   );
 }
 
-/** A box to tick, with what it does in words. The whole row is the target: 48px. */
+/**
+ * A box to tick, with what it does in words. The whole row is the target: 48px.
+ * A refusal is said under it and heard with it, as a Field's is, and marks it
+ * refused, so a form moves focus to it.
+ */
 export function CheckField({
   label,
   hint,
   checked,
   disabled,
+  error = null,
   onChange,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
   disabled?: boolean;
+  error?: string | null;
   onChange: (checked: boolean) => void;
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col">
+    <div data-field className="flex flex-col">
       <label htmlFor={id} className="flex min-h-tap cursor-pointer items-center gap-3 text-base">
         <Checkbox
           id={id}
           checked={checked}
           disabled={disabled}
-          // What it is for is heard with the box, not only seen under it.
-          {...(hint ? { "aria-describedby": `${id}-hint` } : {})}
+          // What it is for, and a refusal, are heard with the box, not only seen under it.
+          {...fieldAria(id, Boolean(hint), Boolean(error))}
           onChange={(e) => onChange(e.target.checked)}
         />
         {label}
@@ -129,6 +135,11 @@ export function CheckField({
       {hint && (
         <p id={`${id}-hint`} className="ml-9 text-sm text-fg-muted">
           {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="ml-9 text-sm text-danger">
+          {error}
         </p>
       )}
     </div>

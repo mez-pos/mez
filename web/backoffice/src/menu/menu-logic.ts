@@ -63,10 +63,14 @@ export function rateText(rate: number): string {
  * "Food, 5%", or "Water, exempt". A name that already says its rate
  * ("Restaurant 5%") is left alone rather than said twice.
  */
-export function taxClassText(t: EditorTaxClass, ratesByPlace = false): string {
+export function taxClassText(t: EditorTaxClass, ratesByPlace = false, taxAddedOnTop = false): string {
   // Under US sales tax a class's own rate is not charged: the place's are (ADR-602).
   const rate = t.exempt ? "exempt" : ratesByPlace ? "at the venue's rates" : rateText(t.rate);
-  return t.name.toLowerCase().includes(rate) ? t.name : `${t.name}, ${rate}`;
+  const named = t.name.toLowerCase().includes(rate) ? t.name : `${t.name}, ${rate}`;
+  // Goods at a printed MRP, on a bill that adds tax to every other price: the
+  // item's price is what the guest pays, its tax inside (ADR-684). Where every
+  // price holds its tax, or US sales tax adds it, there is nothing to single out.
+  return t.includes_tax && !t.exempt && !ratesByPlace && taxAddedOnTop ? `${named}, in the price` : named;
 }
 
 /**
@@ -75,14 +79,16 @@ export function taxClassText(t: EditorTaxClass, ratesByPlace = false): string {
  * the list rather than one item at a time.
  */
 export function itemPlaceText(
-  menu: Pick<MenuEditor, "stations" | "tax_classes" | "rates_by_place">,
+  menu: Pick<MenuEditor, "stations" | "tax_classes" | "rates_by_place"> & Partial<Pick<MenuEditor, "tax_added_on_top">>,
   item: Pick<EditorItem, "station_id" | "tax_class_id">,
 ): string {
   // A retired one is said so, as the editor says it: the wrong station EB-9 is about.
   const retired = (r: { active: boolean }) => (r.active ? "" : " (retired)");
   const station = menu.stations.find((s) => s.id === item.station_id);
   const cls = menu.tax_classes.find((t) => t.id === item.tax_class_id);
-  return [station && station.name + retired(station), cls && taxClassText(cls, menu.rates_by_place) + retired(cls)].filter(Boolean).join(" · ");
+  return [station && station.name + retired(station), cls && taxClassText(cls, menu.rates_by_place, menu.tax_added_on_top === true) + retired(cls)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** "1 Mains". */

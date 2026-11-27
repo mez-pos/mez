@@ -6,7 +6,7 @@ import type { TaxClassResponse } from "../../../shared/api-types";
 import { OnAMirror } from "../../../shared/shell/OnAMirror";
 import { Button, Card, EmptyState, InboxIcon } from "../../../shared/ui";
 import { useOnMirror } from "../../../shared/use-mirror";
-import { Choice, Field, inputClass } from "../FormFields";
+import { CheckField, Choice, Field, inputClass } from "../FormFields";
 import { FormModal } from "../FormModal";
 import { classFormFrom, classProblem, classProblemOf, classRateText, emptyClassForm, toClassInput, type ClassField, type ClassForm } from "./tax-logic";
 import { problemWith } from "./problem";
@@ -14,7 +14,15 @@ import type { TaxApi } from "./use-tax";
 
 type Editing = { kind: "add" } | { kind: "edit"; cls: TaxClassResponse };
 
-export function TaxClassesCard({ classes, ratesByPlace, api }: { classes: TaxClassResponse[]; ratesByPlace: boolean; api: TaxApi }) {
+interface TaxClassesCardProps {
+  classes: TaxClassResponse[];
+  ratesByPlace: boolean;
+  /** The bill adds tax on top, so a class may say its prices include it (mrpOffered, ADR-684). */
+  mrp: boolean;
+  api: TaxApi;
+}
+
+export function TaxClassesCard({ classes, ratesByPlace, mrp, api }: TaxClassesCardProps) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -53,7 +61,7 @@ export function TaxClassesCard({ classes, ratesByPlace, api }: { classes: TaxCla
                 <p className={c.active ? "text-base font-semibold" : "text-base text-fg-muted line-through"}>{c.name}</p>
                 {!c.active && <p className="text-sm text-fg-muted">Retired</p>}
               </div>
-              <p className="text-base tabular-nums">{classRateText(c, ratesByPlace)}</p>
+              <p className="text-base tabular-nums">{classRateText(c, ratesByPlace, mrp)}</p>
               <div hidden={mirror} className="flex gap-2">
                 <Button size="sm" disabled={busy !== null} onClick={() => setEditing({ kind: "edit", cls: c })}>
                   Edit
@@ -83,6 +91,7 @@ export function TaxClassesCard({ classes, ratesByPlace, api }: { classes: TaxCla
         <ClassModal
           title={editing.kind === "add" ? "Add a tax class" : `Edit ${editing.cls.name}`}
           initial={editing.kind === "add" ? emptyClassForm() : classFormFrom(editing.cls)}
+          mrp={mrp}
           onSave={(form) => (editing.kind === "add" ? api.createClass(toClassInput(form)) : api.updateClass(editing.cls.id, toClassInput(form)))}
           onClose={() => setEditing(null)}
         />
@@ -94,25 +103,33 @@ export function TaxClassesCard({ classes, ratesByPlace, api }: { classes: TaxCla
 function ClassModal({
   title,
   initial,
+  mrp,
   onSave,
   onClose,
 }: {
   title: string;
   initial: ClassForm;
+  mrp: boolean;
   onSave: (form: ClassForm) => Promise<void>;
   onClose: () => void;
 }) {
   const [form, setForm] = useState(initial);
   const [problem, setProblem] = useState<{ field: ClassField | null; message: string } | null>(null);
+  // Each refusal moves focus to the field it is under (FormModal).
+  const [refusals, setRefusals] = useState(0);
   const [busy, setBusy] = useState(false);
   const set = (patch: Partial<ClassForm>) => {
     setForm((f) => ({ ...f, ...patch }));
     setProblem(null);
   };
+  const refuse = (p: { field: ClassField | null; message: string }) => {
+    setProblem(p);
+    setRefusals((n) => n + 1);
+  };
   const save = async () => {
     const refused = classProblem(form);
     if (refused) {
-      setProblem(refused);
+      refuse(refused);
       return;
     }
     setBusy(true);
@@ -120,7 +137,7 @@ function ClassModal({
       await onSave(form);
       onClose();
     } catch (err) {
-      setProblem(classProblemOf(err));
+      refuse(classProblemOf(err));
       setBusy(false);
     }
   };
@@ -134,6 +151,7 @@ function ClassModal({
       onSave={() => void save()}
       onClose={onClose}
       refusal={problem && problem.field === null ? problem.message : null}
+      refusals={refusals}
     >
       <Field label="Name" hint="Like Food, Drinks or Alcohol." error={on("name")}>
         {(id, aria) => (
@@ -167,6 +185,15 @@ function ClassModal({
             </div>
           )}
         </Field>
+      )}
+      {mrp && !form.exempt && (
+        <CheckField
+          label="Prices in this class include tax"
+          hint="For goods sold at a printed MRP, like bottled water: the bill backs the tax out of the price instead of adding it on top."
+          checked={form.includesTax}
+          error={on("includes_tax")}
+          onChange={(includesTax) => set({ includesTax })}
+        />
       )}
     </FormModal>
   );

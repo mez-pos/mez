@@ -62,6 +62,7 @@ const menu: MenuEditor = {
   currency: "INR",
   needs_hsn: false,
   rates_by_place: false,
+  tax_added_on_top: false,
   till_photos: false,
   stations: [
     { id: 1, code: "bar", name: "Bar", active: false, warn_minutes: 3, late_minutes: 6, skip_preparing: false, ready_when_done: false, kind: "prep" },
@@ -69,9 +70,9 @@ const menu: MenuEditor = {
   ],
   courses: [{ id: 1, number: 1, name: "Mains", active: true }],
   tax_classes: [
-    { id: 1, name: "Food", rate: 5000, exempt: false, active: true },
-    { id: 2, name: "Water", rate: 0, exempt: true, active: true },
-    { id: 3, name: "Old rate", rate: 12000, exempt: false, active: false },
+    { id: 1, name: "Food", rate: 5000, exempt: false, includes_tax: false, active: true },
+    { id: 2, name: "Water", rate: 0, exempt: true, includes_tax: false, active: true },
+    { id: 3, name: "Old rate", rate: 12000, exempt: false, includes_tax: false, active: false },
   ],
   categories: [
     { id: 10, name: "Coffee", active: true },
@@ -120,12 +121,26 @@ describe("rateText and taxClassText", () => {
   it("names a class with its rate, or as exempt", () => {
     expect(taxClassText(menu.tax_classes[0]!)).toBe("Food, 5%");
     expect(taxClassText(menu.tax_classes[1]!)).toBe("Water, exempt");
-    expect(taxClassText({ id: 3, name: "Restaurant 5%", rate: 5000, exempt: false, active: true })).toBe("Restaurant 5%");
-    expect(taxClassText({ id: 4, name: "Exempt", rate: 0, exempt: true, active: true })).toBe("Exempt");
-    expect(taxClassText({ id: 5, name: "Food 5%", rate: 18000, exempt: false, active: true })).toBe("Food 5%, 18%");
+    expect(taxClassText({ id: 3, name: "Restaurant 5%", rate: 5000, exempt: false, includes_tax: false, active: true })).toBe("Restaurant 5%");
+    expect(taxClassText({ id: 4, name: "Exempt", rate: 0, exempt: true, includes_tax: false, active: true })).toBe("Exempt");
+    expect(taxClassText({ id: 5, name: "Food 5%", rate: 18000, exempt: false, includes_tax: false, active: true })).toBe("Food 5%, 18%");
     // Under US sales tax a class's own rate is not charged (ADR-602).
-    expect(taxClassText({ id: 6, name: "Sales tax", rate: 0, exempt: false, active: true }, true)).toBe("Sales tax, at the venue's rates");
-    expect(taxClassText({ id: 7, name: "Groceries", rate: 0, exempt: true, active: true }, true)).toBe("Groceries, exempt");
+    expect(taxClassText({ id: 6, name: "Sales tax", rate: 0, exempt: false, includes_tax: false, active: true }, true)).toBe("Sales tax, at the venue's rates");
+    expect(taxClassText({ id: 7, name: "Groceries", rate: 0, exempt: true, includes_tax: false, active: true }, true)).toBe("Groceries, exempt");
+  });
+  it("says where a class's prices include its tax, on a bill that adds it to the rest (ADR-684)", () => {
+    const mrp = { id: 8, name: "Packaged goods", rate: 18000, exempt: false, includes_tax: true, active: true };
+    expect(taxClassText(mrp, false, true)).toBe("Packaged goods, 18%, in the price");
+    expect(taxClassText({ ...mrp, name: "MRP 18%" }, false, true)).toBe("MRP 18%, in the price");
+    // Where every price holds its tax, one class is not singled out.
+    expect(taxClassText(mrp, false, false)).toBe("Packaged goods, 18%");
+    // US sales tax is always added at the till: the word means nothing there.
+    expect(taxClassText(mrp, true, true)).toBe("Packaged goods, at the venue's rates");
+  });
+  it("says so on an item's row where the bill adds tax on top", () => {
+    const withMRP = { ...menu, tax_classes: [{ ...menu.tax_classes[0]!, rate: 18000, includes_tax: true }] };
+    expect(itemPlaceText({ ...withMRP, tax_added_on_top: true }, { station_id: 1, tax_class_id: 1 })).toContain("Food, 18%, in the price");
+    expect(itemPlaceText({ ...withMRP, tax_added_on_top: false }, { station_id: 1, tax_class_id: 1 })).not.toContain("in the price");
   });
 });
 

@@ -770,18 +770,19 @@ func (q *Queries) CreateStation(ctx context.Context, arg CreateStationParams) (i
 }
 
 const createTaxClass = `-- name: CreateTaxClass :one
-INSERT INTO tax_classes (venue_id, name, rate, exempt, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO tax_classes (venue_id, name, rate, exempt, includes_tax, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type CreateTaxClassParams struct {
-	VenueID   int64
-	Name      string
-	Rate      int64
-	Exempt    bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	VenueID     int64
+	Name        string
+	Rate        int64
+	Exempt      bool
+	IncludesTax bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (q *Queries) CreateTaxClass(ctx context.Context, arg CreateTaxClassParams) (int64, error) {
@@ -790,6 +791,7 @@ func (q *Queries) CreateTaxClass(ctx context.Context, arg CreateTaxClassParams) 
 		arg.Name,
 		arg.Rate,
 		arg.Exempt,
+		arg.IncludesTax,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -2271,18 +2273,19 @@ func (q *Queries) TaxClassForEdit(ctx context.Context, arg TaxClassForEditParams
 }
 
 const taxClassesForVenue = `-- name: TaxClassesForVenue :many
-SELECT id, name, rate, exempt, active
+SELECT id, name, rate, exempt, active, includes_tax
 FROM tax_classes
 WHERE venue_id = ?
 ORDER BY id
 `
 
 type TaxClassesForVenueRow struct {
-	ID     int64
-	Name   string
-	Rate   int64
-	Exempt bool
-	Active bool
+	ID          int64
+	Name        string
+	Rate        int64
+	Exempt      bool
+	Active      bool
+	IncludesTax bool
 }
 
 func (q *Queries) TaxClassesForVenue(ctx context.Context, venueID int64) ([]TaxClassesForVenueRow, error) {
@@ -2300,6 +2303,7 @@ func (q *Queries) TaxClassesForVenue(ctx context.Context, venueID int64) ([]TaxC
 			&i.Rate,
 			&i.Exempt,
 			&i.Active,
+			&i.IncludesTax,
 		); err != nil {
 			return nil, err
 		}
@@ -2447,17 +2451,19 @@ func (q *Queries) UpdateModifierGroup(ctx context.Context, arg UpdateModifierGro
 
 const updateTaxClass = `-- name: UpdateTaxClass :execrows
 UPDATE tax_classes
-SET name = ?1, rate = ?2, exempt = ?3, updated_at = ?4
-WHERE venue_id = ?5 AND id = ?6
+SET name = ?1, rate = ?2, exempt = ?3, includes_tax = ?4,
+    updated_at = ?5
+WHERE venue_id = ?6 AND id = ?7
 `
 
 type UpdateTaxClassParams struct {
-	Name    string
-	Rate    int64
-	Exempt  bool
-	Now     time.Time
-	VenueID int64
-	ID      int64
+	Name        string
+	Rate        int64
+	Exempt      bool
+	IncludesTax bool
+	Now         time.Time
+	VenueID     int64
+	ID          int64
 }
 
 func (q *Queries) UpdateTaxClass(ctx context.Context, arg UpdateTaxClassParams) (int64, error) {
@@ -2465,6 +2471,7 @@ func (q *Queries) UpdateTaxClass(ctx context.Context, arg UpdateTaxClassParams) 
 		arg.Name,
 		arg.Rate,
 		arg.Exempt,
+		arg.IncludesTax,
 		arg.Now,
 		arg.VenueID,
 		arg.ID,

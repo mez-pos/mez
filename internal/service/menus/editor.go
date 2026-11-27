@@ -26,12 +26,16 @@ type Editor struct {
 	// RatesByPlace: the venue's tax profile charges the rates of where it
 	// sells, not a class's own (US sales tax), so the editor names a taxed
 	// class "at the venue's rates", not by a rate it does not use (ADR-602).
-	RatesByPlace bool       `json:"rates_by_place"`
-	Stations     []Station  `json:"stations"`
-	Courses      []Course   `json:"courses"`
-	TaxClasses   []TaxClass `json:"tax_classes"`
-	Categories   []Category `json:"categories"`
-	Items        []Item     `json:"items"`
+	RatesByPlace bool `json:"rates_by_place"`
+	// TaxAddedOnTop: the venue's bills add tax to its prices (ADR-386), so
+	// a class whose prices include it says so where it is chosen, "in the
+	// price"; where prices hold their tax already, all of them do (ADR-684).
+	TaxAddedOnTop bool       `json:"tax_added_on_top"`
+	Stations      []Station  `json:"stations"`
+	Courses       []Course   `json:"courses"`
+	TaxClasses    []TaxClass `json:"tax_classes"`
+	Categories    []Category `json:"categories"`
+	Items         []Item     `json:"items"`
 	// Groups are every modifier group, retired ones included, by name.
 	Groups []Group `json:"modifier_groups"`
 	// TillPhotos is the venue's "Show photos on the till" (ADR-430): off, the
@@ -86,13 +90,15 @@ type Course struct {
 	Active bool   `json:"active"`
 }
 
-// TaxClass is a rate items share.
+// TaxClass is a rate items share. IncludesTax: its prices include tax on
+// a bill that adds it on top, goods at a printed MRP (ADR-684).
 type TaxClass struct {
-	ID     int64    `json:"id"`
-	Name   string   `json:"name"`
-	Rate   tax.Rate `json:"rate"`
-	Exempt bool     `json:"exempt"`
-	Active bool     `json:"active"`
+	ID          int64    `json:"id"`
+	Name        string   `json:"name"`
+	Rate        tax.Rate `json:"rate"`
+	Exempt      bool     `json:"exempt"`
+	IncludesTax bool     `json:"includes_tax"`
+	Active      bool     `json:"active"`
 }
 
 // Category is a tab on the register, in the order it shows.
@@ -151,14 +157,14 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 
 	out := Editor{
 		Version: rows.Version, Currency: venue.Currency, NeedsHSN: tax.NeedsHSN(taxes.Profile),
-		RatesByPlace: tax.RatesByPlace(venue.TaxProfile),
-		Stations:     make([]Station, len(rows.Stations)),
-		Courses:      make([]Course, len(rows.Courses)),
-		TaxClasses:   make([]TaxClass, len(rows.TaxClasses)),
-		Categories:   make([]Category, len(rows.Categories)),
-		Items:        make([]Item, len(rows.Items)),
-		Groups:       groupsOf(rows, venue.Currency),
-		TillPhotos:   rows.TillPhotos,
+		RatesByPlace: tax.RatesByPlace(venue.TaxProfile), TaxAddedOnTop: taxes.AddedOnTop(),
+		Stations:   make([]Station, len(rows.Stations)),
+		Courses:    make([]Course, len(rows.Courses)),
+		TaxClasses: make([]TaxClass, len(rows.TaxClasses)),
+		Categories: make([]Category, len(rows.Categories)),
+		Items:      make([]Item, len(rows.Items)),
+		Groups:     groupsOf(rows, venue.Currency),
+		TillPhotos: rows.TillPhotos,
 	}
 	for i, r := range rows.Stations {
 		out.Stations[i] = Station{
@@ -170,7 +176,7 @@ func (s *Service) Editor(ctx context.Context, venueID int64) (Editor, error) {
 		out.Courses[i] = Course{ID: r.ID, Number: r.Number, Name: r.Name, Active: r.Active}
 	}
 	for i, r := range rows.TaxClasses {
-		out.TaxClasses[i] = TaxClass{ID: r.ID, Name: r.Name, Rate: tax.Rate(r.Rate), Exempt: r.Exempt, Active: r.Active}
+		out.TaxClasses[i] = TaxClass{ID: r.ID, Name: r.Name, Rate: tax.Rate(r.Rate), Exempt: r.Exempt, IncludesTax: r.IncludesTax, Active: r.Active}
 	}
 	for i, r := range rows.Categories {
 		out.Categories[i] = Category{ID: r.ID, Name: r.Name, Active: r.Active}

@@ -22,6 +22,8 @@ import {
   taxProblemOf,
   toClassInput,
   toTaxInput,
+  mrpOffered,
+  type ClassForm,
   type TaxForm,
 } from "./tax-logic";
 
@@ -241,26 +243,51 @@ describe("when the items without an HSN are listed", () => {
 });
 
 describe("the tax class form", () => {
-  const food: TaxClassResponse = { id: 1, name: "Food", rate: 5000, exempt: false, active: true };
-  const water: TaxClassResponse = { id: 2, name: "Water", rate: 0, exempt: true, active: true };
+  const food: TaxClassResponse = { id: 1, name: "Food", rate: 5000, exempt: false, includes_tax: false, active: true };
+  const water: TaxClassResponse = { id: 2, name: "Water", rate: 0, exempt: true, includes_tax: false, active: true };
+  const packaged: TaxClassResponse = { id: 3, name: "Packaged goods", rate: 18000, exempt: false, includes_tax: true, active: true };
+  const form = (f: Omit<ClassForm, "includesTax"> & { includesTax?: boolean }): ClassForm => ({ includesTax: false, ...f });
 
   it("is what the server holds", () => {
-    expect(classFormFrom(food)).toEqual({ name: "Food", rate: "5", exempt: false });
-    expect(classFormFrom(water)).toEqual({ name: "Water", rate: "", exempt: true });
-    expect(emptyClassForm()).toEqual({ name: "", rate: "", exempt: false });
+    expect(classFormFrom(food)).toEqual({ name: "Food", rate: "5", exempt: false, includesTax: false });
+    expect(classFormFrom(water)).toEqual({ name: "Water", rate: "", exempt: true, includesTax: false });
+    expect(classFormFrom(packaged)).toEqual({ name: "Packaged goods", rate: "18", exempt: false, includesTax: true });
+    expect(emptyClassForm()).toEqual({ name: "", rate: "", exempt: false, includesTax: false });
   });
   it("sends a rate, or none at all when exempt", () => {
-    expect(toClassInput({ name: " Food ", rate: "2.5", exempt: false })).toEqual({ name: "Food", rate: 2500, exempt: false });
-    expect(toClassInput({ name: "Water", rate: "12", exempt: true })).toEqual({ name: "Water", rate: 0, exempt: true });
+    expect(toClassInput(form({ name: " Food ", rate: "2.5", exempt: false }))).toEqual({ name: "Food", rate: 2500, exempt: false });
+    expect(toClassInput(form({ name: "Water", rate: "12", exempt: true }))).toEqual({ name: "Water", rate: 0, exempt: true });
+  });
+  it("sends that its prices include tax only with a rate (ADR-684)", () => {
+    expect(toClassInput(classFormFrom(packaged))).toEqual({ name: "Packaged goods", rate: 18000, exempt: false, includes_tax: true });
+    // Ticked, then made exempt: an exempt class has no tax in its prices.
+    expect(toClassInput({ ...classFormFrom(packaged), exempt: true })).toEqual({ name: "Packaged goods", rate: 0, exempt: true });
+    // Unticked: the word is left out, and the server keeps it false.
+    expect(toClassInput({ ...classFormFrom(packaged), includesTax: false })).toEqual({ name: "Packaged goods", rate: 18000, exempt: false });
   });
   it("is refused for no name, a long one, or a rate that is not one", () => {
-    expect(classProblem({ name: " ", rate: "5", exempt: false })?.field).toBe("name");
-    expect(classProblem({ name: "a".repeat(41), rate: "5", exempt: false })?.field).toBe("name");
-    expect(classProblem({ name: "Food", rate: "", exempt: false })?.field).toBe("rate");
-    expect(classProblem({ name: "Food", rate: "abc", exempt: false })?.field).toBe("rate");
-    expect(classProblem({ name: "Food", rate: "0", exempt: false })).toBeNull();
-    expect(classProblem({ name: "Water", rate: "", exempt: true })).toBeNull(); // no rate asked of an exempt class
-    expect(classProblem({ name: "a".repeat(40), rate: "5", exempt: false })).toBeNull();
+    expect(classProblem(form({ name: " ", rate: "5", exempt: false }))?.field).toBe("name");
+    expect(classProblem(form({ name: "a".repeat(41), rate: "5", exempt: false }))?.field).toBe("name");
+    expect(classProblem(form({ name: "Food", rate: "", exempt: false }))?.field).toBe("rate");
+    expect(classProblem(form({ name: "Food", rate: "abc", exempt: false }))?.field).toBe("rate");
+    expect(classProblem(form({ name: "Food", rate: "0", exempt: false }))).toBeNull();
+    expect(classProblem(form({ name: "Water", rate: "", exempt: true }))).toBeNull(); // no rate asked of an exempt class
+    expect(classProblem(form({ name: "a".repeat(40), rate: "5", exempt: false }))).toBeNull();
+  });
+  it("refuses a class at 0% whose prices include tax, under its box", () => {
+    expect(classProblem(form({ name: "Zero-rated", rate: "0", exempt: false, includesTax: true }))?.field).toBe("includes_tax");
+    expect(classProblem(form({ name: "Packaged goods", rate: "18", exempt: false, includesTax: true }))).toBeNull();
+    // Exempt, the box is not offered and the word is not sent.
+    expect(classProblem(form({ name: "Milk", rate: "", exempt: true, includesTax: true }))).toBeNull();
+  });
+  it("offers that prices include tax only where the bill adds it on top", () => {
+    expect(mrpOffered({ profile: "gst_in", pricing: "exclusive" })).toBe(true);
+    expect(mrpOffered({ profile: "vat_uk", pricing: "exclusive" })).toBe(true);
+    expect(mrpOffered({ profile: "gst_in", pricing: "inclusive" })).toBe(false);
+    // US sales tax is always added; no tax, or the composition scheme, adds none.
+    expect(mrpOffered({ profile: "sales_tax_us", pricing: "exclusive" })).toBe(false);
+    expect(mrpOffered({ profile: "none", pricing: "" })).toBe(false);
+    expect(mrpOffered({ profile: "gst_in_composition", pricing: "" })).toBe(false);
   });
   it("reads a class as its rate or Exempt", () => {
     expect(classRateText(food)).toBe("5%");
@@ -270,6 +297,16 @@ describe("the tax class form", () => {
     expect(classRateText(water, true)).toBe("Exempt");
     expect(classRateText(food, false)).toBe("5%");
     expect(classRateText({ rate: 2500, exempt: false })).toBe("2.5%");
+  });
+  it("says a class's prices include its tax where the bill adds tax on top", () => {
+    expect(classRateText(packaged, false, true)).toBe("18%, in the price");
+    // Where prices hold their tax already, or the place's rates are charged, it is not said.
+    expect(classRateText(packaged, false, false)).toBe("18%");
+    expect(classRateText(packaged, true, true)).toBe("At the venue's rates");
+    expect(classRateText(food, false, true)).toBe("5%");
+  });
+  it("puts the server's refusal of prices that include tax under its box", () => {
+    expect(classProblemOf(new ApiError("invalid_setting", "An exempt class has no tax in its prices.", 422, "includes_tax")).field).toBe("includes_tax");
   });
   it("puts the server's words under name or rate", () => {
     expect(classProblemOf(new ApiError("tax_class_name_taken", "A tax class with that name already exists.", 409, "name")).field).toBe("name");

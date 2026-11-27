@@ -187,39 +187,64 @@ export interface ClassForm {
   /** Percent, as typed. Ignored when exempt. */
   rate: string;
   exempt: boolean;
+  /**
+   * Its prices include tax on a bill that adds tax on top: goods sold at a
+   * printed MRP (ADR-684). Kept as it is where the box is not offered, so
+   * renaming a class never drops it; ignored when exempt.
+   */
+  includesTax: boolean;
 }
 
-export const emptyClassForm = (): ClassForm => ({ name: "", rate: "", exempt: false });
+export const emptyClassForm = (): ClassForm => ({ name: "", rate: "", exempt: false, includesTax: false });
 
 export function classFormFrom(c: TaxClassResponse): ClassForm {
-  return { name: c.name, rate: c.exempt ? "" : percentInput(c.rate), exempt: c.exempt };
+  return { name: c.name, rate: c.exempt ? "" : percentInput(c.rate), exempt: c.exempt, includesTax: c.includes_tax };
 }
 
-export type ClassField = "name" | "rate";
-const classFields: readonly ClassField[] = ["name", "rate"];
+export type ClassField = "name" | "rate" | "includes_tax";
+const classFields: readonly ClassField[] = ["name", "rate", "includes_tax"];
+
+/**
+ * Whether a class may say its prices include tax (ADR-684): only where the
+ * bill adds tax on top, GST or VAT priced exclusive. Where prices hold
+ * their tax already there is nothing to say, and US sales tax is always
+ * added at the till.
+ */
+export function mrpOffered(t: Pick<TaxSettingsResponse, "profile" | "pricing">): boolean {
+  return (t.profile === "gst_in" || t.profile === "vat_uk") && t.pricing === "exclusive";
+}
 
 export const classProblemOf = (err: unknown): Problem<ClassField> => problemWith(err, classFields);
 
 export const MAX_CLASS_NAME = 40;
+
+/** The server's own words for a class with no tax that says its prices include some (ADR-684). */
+const CLASS_NO_TAX_INSIDE = "A class at 0% has no tax in its prices: charge it at a rate, or untick prices include tax.";
 
 export function classProblem(f: ClassForm): Problem<ClassField> | null {
   const name = f.name.trim();
   if (name === "") return { field: "name", message: "Give the tax class a name, like Food or Alcohol." };
   if ([...name].length > MAX_CLASS_NAME) return { field: "name", message: `Keep the name to ${MAX_CLASS_NAME} characters.` };
   if (!f.exempt && parsePercent(f.rate) === null) return { field: "rate", message: "Enter a rate from 0% to 100%." };
+  if (!f.exempt && f.includesTax && parsePercent(f.rate) === 0) return { field: "includes_tax", message: CLASS_NO_TAX_INSIDE };
   return null;
 }
 
 export function toClassInput(f: ClassForm): TaxClassRequest {
-  return { name: f.name.trim(), rate: f.exempt ? 0 : (parsePercent(f.rate) ?? 0), exempt: f.exempt };
+  const input: TaxClassRequest = { name: f.name.trim(), rate: f.exempt ? 0 : (parsePercent(f.rate) ?? 0), exempt: f.exempt };
+  // An exempt class has no tax in its prices: the word goes only with a rate.
+  return f.includesTax && !f.exempt ? { ...input, includes_tax: true } : input;
 }
 
 /**
  * A class's rate as its row says it: "5%", "Exempt", or where the server says
  * the place's rates are charged and not a class's own (US sales tax,
  * `rates_by_place`), "At the venue's rates", never a rate it does not charge.
+ * Where the bill adds tax on top (`mrp`, mrpOffered), a class whose prices
+ * include it says so: "18%, in the price".
  */
-export function classRateText(c: Pick<TaxClassResponse, "rate" | "exempt">, ratesByPlace = false): string {
+export function classRateText(c: Pick<TaxClassResponse, "rate" | "exempt"> & { includes_tax?: boolean }, ratesByPlace = false, mrp = false): string {
   if (c.exempt) return "Exempt";
-  return ratesByPlace ? "At the venue's rates" : percentText(c.rate);
+  if (ratesByPlace) return "At the venue's rates";
+  return mrp && c.includes_tax ? `${percentText(c.rate)}, in the price` : percentText(c.rate);
 }

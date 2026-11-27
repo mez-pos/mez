@@ -265,7 +265,7 @@ export function ItemEditor({ menu, item, state, soldOutUntil, initial, onSave, o
                     .filter((t) => t.active || t.id === form.taxClassId)
                     .map((t) => (
                       <option key={t.id} value={t.id}>
-                        {taxClassText(t, menu.rates_by_place)}
+                        {taxClassText(t, menu.rates_by_place, menu.tax_added_on_top)}
                       </option>
                     ))}
                 </Select>

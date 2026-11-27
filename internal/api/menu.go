@@ -126,16 +126,19 @@ type categoryResponse struct {
 // menuItemResponse is one item, carrying what a line snapshots when it is
 // rung up: station is a station's code, course a course's number.
 type menuItemResponse struct {
-	ID             int64        `json:"id"`
-	CategoryID     int64        `json:"category_id"`
-	Name           string       `json:"name"`
-	Price          money.Amount `json:"price"`
-	Station        string       `json:"station"`
-	Course         int64        `json:"course"`
-	TaxRate        tax.Rate     `json:"tax_rate"`
-	HSN            string       `json:"hsn,omitempty"`
-	TaxExempt      bool         `json:"tax_exempt,omitempty"`
-	ModifierGroups []int64      `json:"modifier_groups"`
+	ID         int64        `json:"id"`
+	CategoryID int64        `json:"category_id"`
+	Name       string       `json:"name"`
+	Price      money.Amount `json:"price"`
+	Station    string       `json:"station"`
+	Course     int64        `json:"course"`
+	TaxRate    tax.Rate     `json:"tax_rate"`
+	HSN        string       `json:"hsn,omitempty"`
+	TaxExempt  bool         `json:"tax_exempt,omitempty"`
+	// PriceIncludesTax: its price holds its tax on a bill that adds tax on
+	// top, goods at a printed MRP (ADR-684). Absent when not.
+	PriceIncludesTax bool    `json:"price_includes_tax,omitempty"`
+	ModifierGroups   []int64 `json:"modifier_groups"`
 	// Packing is what its packing costs, for one: in its price on a
 	// takeaway or a delivery, never dine-in (ADR-627). Absent when none.
 	Packing money.Amount `json:"packing,omitzero"`
@@ -228,7 +231,8 @@ func toMenuResponse(m menu.Menu) menuResponse {
 		out.Items[i] = menuItemResponse{
 			ID: it.ID, CategoryID: it.CategoryID, Name: it.Name, Price: it.Price, Packing: it.Packing,
 			Station: it.Station, Course: it.Course, TaxRate: it.TaxRate, HSN: it.HSN,
-			TaxExempt: it.TaxExempt, ModifierGroups: groups, SoldOutUntil: it.SoldOutUntil, Photo: it.Photo,
+			TaxExempt: it.TaxExempt, PriceIncludesTax: it.PriceIncludesTax,
+			ModifierGroups: groups, SoldOutUntil: it.SoldOutUntil, Photo: it.Photo,
 			Description: it.Description, Diet: it.Diet, GlutenFree: it.GlutenFree, Popular: it.Popular,
 			Shortcode: it.Shortcode, RunOut: it.RunOut, SoldOutByStock: it.SoldOutByStock,
 		}

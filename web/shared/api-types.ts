@@ -2318,6 +2318,7 @@ export interface TaxClassRequest {
   name: string;
   rate: number;
   exempt: boolean;
+  includes_tax?: boolean;
 }
 
 export interface TaxClassResponse {
@@ -2325,6 +2326,7 @@ export interface TaxClassResponse {
   name: string;
   rate: number;
   exempt: boolean;
+  includes_tax: boolean;
   active: boolean;
 }
 
@@ -2496,6 +2498,7 @@ export interface MenuEditor {
   currency: string;
   needs_hsn: boolean;
   rates_by_place: boolean;
+  tax_added_on_top: boolean;
   stations: EditorStation[];
   courses: EditorCourse[];
   tax_classes: EditorTaxClass[];
@@ -2529,6 +2532,7 @@ export interface EditorTaxClass {
   name: string;
   rate: number;
   exempt: boolean;
+  includes_tax: boolean;
   active: boolean;
 }
 
@@ -3826,6 +3830,7 @@ export interface MenuItemResponse {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  price_includes_tax?: boolean;
   modifier_groups: number[];
   packing?: Money;
   sold_out_until?: string;

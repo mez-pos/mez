@@ -190,6 +190,19 @@ func TestTaxSettingsOverHTTP(t *testing.T) {
 	if c := out.Classes[len(out.Classes)-1]; c.Name != "Food" || c.Rate != 5000 {
 		t.Fatalf("updated: %+v", c)
 	}
+	// Its prices include tax (ADR-684), and a save that leaves the word out
+	// says they do not: a PUT is the whole class.
+	if c := out.Classes[len(out.Classes)-1]; c.IncludesTax {
+		t.Fatalf("a class says its prices include tax unasked: %+v", c)
+	}
+	_, out, _ = call(http.MethodPut, path, `{"name":"Food","rate":18000,"includes_tax":true}`)
+	if c := out.Classes[len(out.Classes)-1]; !c.IncludesTax || c.Rate != 18000 {
+		t.Fatalf("marked: %+v", c)
+	}
+	_, out, _ = call(http.MethodPut, path, `{"name":"Food","rate":5000}`)
+	if c := out.Classes[len(out.Classes)-1]; c.IncludesTax {
+		t.Fatalf("unmarked: %+v", c)
+	}
 	_, out, _ = call(http.MethodPost, path+"/retire", "")
 	if out.Classes[len(out.Classes)-1].Active {
 		t.Fatal("retired, and still active")
@@ -209,6 +222,8 @@ func TestTaxSettingsOverHTTP(t *testing.T) {
 		{"gst with no gstin", http.MethodPut, "/api/v1/settings/tax", `{"profile":"gst_in"}`, 422, CodeInvalidSetting, "registration_id"},
 		{"a class with no name", http.MethodPost, "/api/v1/settings/tax-classes", `{"name":"","rate":0}`, 422, CodeInvalidSetting, "name"},
 		{"a class named twice", http.MethodPost, "/api/v1/settings/tax-classes", `{"name":"food","rate":0}`, 409, CodeTaxClassNameTaken, "name"},
+		{"an exempt class whose prices include tax", http.MethodPost, "/api/v1/settings/tax-classes",
+			`{"name":"Milk","rate":0,"exempt":true,"includes_tax":true}`, 422, CodeInvalidSetting, "includes_tax"},
 		{"no such class", http.MethodPut, "/api/v1/settings/tax-classes/999", `{"name":"X","rate":0}`, 404, CodeTaxClassNotFound, ""},
 		{"retiring no such class", http.MethodPost, "/api/v1/settings/tax-classes/999/retire", "", 404, CodeTaxClassNotFound, ""},
 	}

@@ -223,6 +223,13 @@ describe("addLineFor", () => {
     const line = addLineFor(item(2, "Water", { tax_exempt: true, tax_rate: 0 }), []);
     expect(line.tax_exempt).toBe(true);
     expect("hsn" in line).toBe(false);
+    expect("price_includes_tax" in line).toBe(false);
+  });
+
+  it("sends a price that includes its tax as the menu has it (ADR-684)", () => {
+    const line = addLineFor(item(3, "Water 1l", { tax_rate: 18000, hsn: "2201", price_includes_tax: true }), []);
+    expect(line.price_includes_tax).toBe(true);
+    expect(line.tax_rate).toBe(18000);
   });
 });
 

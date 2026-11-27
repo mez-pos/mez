@@ -6,6 +6,7 @@ import { EmptyState, InboxIcon } from "../../../shared/ui";
 import { NumberingCard } from "./NumberingCard";
 import { problemOf } from "./settings-logic";
 import { TaxClassesCard } from "./TaxClassesCard";
+import { mrpOffered } from "./tax-logic";
 import { TaxProfileCard } from "./TaxProfileCard";
 import { useNumbering, useTax } from "./use-tax";
 
@@ -44,7 +45,7 @@ export function TaxSection({ onDirty }: TaxSectionProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6">
       <TaxProfileCard tax={tax.data} onSave={tax.save} onDirty={profileDirty} />
-      <TaxClassesCard classes={tax.data.classes} ratesByPlace={tax.data.rates_by_place} api={tax} />
+      <TaxClassesCard classes={tax.data.classes} ratesByPlace={tax.data.rates_by_place} mrp={mrpOffered(tax.data)} api={tax} />
       <NumberingCard numbering={numbering.data} api={numbering} onDirty={numberingDirty} />
     </div>
   );

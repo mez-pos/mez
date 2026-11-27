@@ -184,6 +184,7 @@ export function addLineFor(
     tax_rate: item.tax_rate,
     ...(item.hsn ? { hsn: item.hsn } : {}),
     ...(item.tax_exempt ? { tax_exempt: true } : {}),
+    ...(item.price_includes_tax ? { price_includes_tax: true } : {}),
     ...(packing > 0 ? { packing: { minor: packing, currency: item.price.currency } } : {}),
   };
 }

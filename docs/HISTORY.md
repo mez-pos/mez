@@ -8,6 +8,18 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 50b1 - The engine and the line**, done 2026-11-27
+(ADR-683), the first of 50b's three parts, on the owner's word to build
+on the recommended option. A line can say its price includes its tax
+(goods at a printed MRP), and the engine backs the tax out of that line
+alone on a bill that adds tax on top: a coffee at 60.00 plus 5% and water
+at its MRP of 20.00 come to 83.00. **Not walked**: nothing marks a line
+until 50b2's tax class.
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 50a - Table codes on the venue's own Wi-Fi**, done
 2026-11-27 (ADR-682), the first of Task 50's two parts. With no public
 address a table's code leads to this computer on the venue's network, and

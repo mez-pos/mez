@@ -39,18 +39,23 @@ type taxSettingsRequest struct {
 	KeepGSTIN bool `json:"keep_gstin,omitempty"`
 }
 
+// taxClassRequest is a class as the owner sets it. includes_tax: its
+// prices include tax on a bill that adds it on top, for goods sold at a
+// printed MRP (ADR-684); left out, they do not.
 type taxClassRequest struct {
-	Name   string   `json:"name"`
-	Rate   tax.Rate `json:"rate"`
-	Exempt bool     `json:"exempt"`
+	Name        string   `json:"name"`
+	Rate        tax.Rate `json:"rate"`
+	Exempt      bool     `json:"exempt"`
+	IncludesTax bool     `json:"includes_tax,omitempty"`
 }
 
 type taxClassResponse struct {
-	ID     int64    `json:"id"`
-	Name   string   `json:"name"`
-	Rate   tax.Rate `json:"rate"`
-	Exempt bool     `json:"exempt"`
-	Active bool     `json:"active"`
+	ID          int64    `json:"id"`
+	Name        string   `json:"name"`
+	Rate        tax.Rate `json:"rate"`
+	Exempt      bool     `json:"exempt"`
+	IncludesTax bool     `json:"includes_tax"`
+	Active      bool     `json:"active"`
 }
 
 type itemRefResponse struct {
