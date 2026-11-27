@@ -158,6 +158,30 @@ func (t Template) Format(prefix string, fy FinancialYear, seq int64) (string, er
 	return b.String(), nil
 }
 
+// Stem is what every number of a series begins with in a year: the
+// template written up to its sequence, so "SL2/26-27/" for
+// {prefix}/{fy:short}/{seq:06d}. Empty where the sequence comes first. A
+// number issued that begins with a series' stem may be one the series
+// writes (ADR-688).
+func (t Template) Stem(prefix string, fy FinancialYear) string {
+	var b strings.Builder
+	for _, p := range t.parts {
+		switch p.kind {
+		case literal:
+			b.WriteString(p.text)
+		case tokPrefix:
+			b.WriteString(prefix)
+		case tokFY:
+			b.WriteString(fy.Label())
+		case tokFYShort:
+			b.WriteString(fy.ShortLabel())
+		case tokSeq:
+			return b.String()
+		}
+	}
+	return b.String()
+}
+
 // String is the template as written.
 func (t Template) String() string { return t.raw }
 

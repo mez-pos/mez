@@ -17,6 +17,7 @@ import (
 	"github.com/mez-pos/mez/internal/db"
 	"github.com/mez-pos/mez/internal/fsperm"
 	"github.com/mez-pos/mez/internal/restore"
+	"github.com/mez-pos/mez/internal/service/restored"
 )
 
 // restoreSecretEnv is where `mez restore` reads a bucket's secret from.
@@ -135,6 +136,11 @@ func runRestore(args []string, stdout io.Writer) error {
 
 	fmt.Fprintf(stdout, "Restoring from %s\n", from.Destination())
 	fmt.Fprintf(stdout, "  The backup begun %s, last written %s\n", localTime(generation.Began), localTime(generation.Last))
+	// Word that the venue owes new series, before it is written: a restore
+	// cut short from here on is finished by the next start (ADR-688).
+	if err := restore.OweSeries(cfg.DataDir, restore.SeriesOwed{Generation: generation.Name, Written: generation.Last}); err != nil {
+		return err
+	}
 	if err := backup.RestoreGeneration(ctx, from, generation.Name, dbPath); err != nil {
 		if aside != "" {
 			// Said, because the next thing this computer does is start mez,
@@ -163,6 +169,17 @@ func runRestore(args []string, stdout io.Writer) error {
 			return newerRestored(dbPath, newer)
 		}
 		return fmt.Errorf("restore: the database was restored to %s, and could not be opened to say what is in it: %w", dbPath, err)
+	}
+	// The backup may be seconds behind the bills printed before the
+	// failure: new series, so none of their numbers is issued again. Not
+	// started here, they are at mez's next start, which refuses to serve
+	// the venue until they are.
+	if err := newSeries(ctx, stdout, dbPath, generation, time.Now()); err != nil {
+		return fmt.Errorf("restore: the database is restored to %s, and new invoice and credit-note series could not be started: %w. "+
+			"mez tries again as it starts, and does not serve the venue until they are", dbPath, err)
+	}
+	if err := restore.SeriesStarted(cfg.DataDir); err != nil {
+		fmt.Fprintf(stdout, "  %v: mez starts another pair of series as it starts.\n", err)
 	}
 
 	fmt.Fprint(stdout, "\nStart mez and look at the last invoices before selling on it.\n\n")
@@ -354,6 +371,72 @@ func summarise(ctx context.Context, stdout io.Writer, dbPath string) error {
 			}
 		}
 		fmt.Fprintf(stdout, "  %s: %d invoices, the last %s, issued %s.\n", v.Name, len(invoices), last.InvoiceNo, localTime(last.IssuedAt))
+	}
+	return nil
+}
+
+// startOwedSeries starts the new series a restored venue owes, where word of
+// them is left in dataDir (ADR-688): what the start that adopts a staged
+// restore does, and what finishes a `mez restore` cut short. A venue that
+// cannot start them is not served: selling on from the old series could
+// issue the numbers of bills printed before the failure again.
+func startOwedSeries(ctx context.Context, dataDir string, database *db.DB, log *slog.Logger) error {
+	owed, err := restore.SeriesOwedIn(dataDir)
+	if err != nil || owed == nil {
+		return err
+	}
+	restores, err := restored.NewSeries(ctx, database, time.Now(), restored.From{Generation: owed.Generation, Written: owed.Written})
+	if err != nil {
+		return fmt.Errorf("the venue was restored from its backup, and its new invoice and credit-note series could not be started. "+
+			"It is not served on the old ones, whose next numbers may be on bills printed before the failure: %w", err)
+	}
+	for _, r := range restores {
+		log.Info("the restored venue issues from new series", "venue", r.Venue,
+			"last_invoice_in_backup", r.InvoicesWere.No, "next_invoice", r.Invoices.No, "next_credit_note", r.Credits.No)
+	}
+	if err := restore.SeriesStarted(dataDir); err != nil {
+		log.Warn("the restored venue's new series are started, and the word of them could not be removed: the next start starts another", "error", err)
+	}
+	return nil
+}
+
+// newSeries starts each venue's new invoice and credit-note series (Phase 20
+// Task 42a1, ADR-688), and says what they are and from which number bills
+// printed before the failure may exist on paper.
+func newSeries(ctx context.Context, stdout io.Writer, dbPath string, from backup.Generation, now time.Time) error {
+	log := quietLog()
+	database, err := db.Open(ctx, db.Options{Path: dbPath, Log: log, Release: buildInfo().Version})
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err := database.Close(context.Background()); err != nil {
+			log.Warn("closing the restored database", "error", err)
+		}
+	}()
+	restores, err := restored.NewSeries(ctx, database, now, restored.From{Generation: from.Name, Written: from.Last})
+	if err != nil {
+		return err
+	}
+	for _, r := range restores {
+		fmt.Fprintf(stdout, "\n%s: new series start now, so that the numbers of bills printed before the failure are not issued again.\n", r.Venue)
+		for _, s := range []struct {
+			what      string
+			was, next restored.Series
+		}{{"Invoices", r.InvoicesWere, r.Invoices}, {"Credit notes", r.CreditsWere, r.Credits}} {
+			if s.was.No == "" {
+				fmt.Fprintf(stdout, "  %s: none in the backup; the next is %s.\n", s.what, s.next.No)
+				continue
+			}
+			fmt.Fprintf(stdout, "  %s: the last in the backup is %s; the next is %s.\n", s.what, s.was.No, s.next.No)
+		}
+		fmt.Fprintf(stdout, "  Bills and credit notes issued after the backup was last written (%s) may be on paper, and are not in mez:\n"+
+			"  they keep their numbers, and are in no report or tax file here. Give the paper copies to your accountant.\n", localTime(from.Last))
+		if r.TemplateReset {
+			fmt.Fprintf(stdout, "  The number format could not tell a new series from the old one: it is now %s.\n", r.Template)
+		}
+		fmt.Fprintf(stdout, "  The new prefixes can be changed under Settings, Tax and numbering, before the first sale,\n"+
+			"  and never back to %s or %s: their next numbers may be on paper.\n", r.InvoicesWere.Prefix, r.CreditsWere.Prefix)
 	}
 	return nil
 }

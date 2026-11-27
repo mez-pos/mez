@@ -92,7 +92,12 @@ func TestRestoreBringsAVenueBack(t *testing.T) {
 		t.Fatalf("restore: %v\n%s", err, said.String())
 	}
 	out := said.String()
-	for _, want := range []string{"The database is restored and checked", "1 menu photos restored", "The Corner Cafe: no invoices yet", "Backups are off on this copy"} {
+	for _, want := range []string{
+		"The database is restored and checked", "1 menu photos restored", "The Corner Cafe: no invoices yet", "Backups are off on this copy",
+		// New series, so no number is issued twice (ADR-688): untaxed, no
+		// limit on a number's length, so INV2 and CN2.
+		"The Corner Cafe: new series start now", "Invoices: none in the backup; the next is INV2/", "Credit notes: none in the backup; the next is CN2/",
+	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("restore did not say %q; it said:\n%s", want, out)
 		}
@@ -131,6 +136,12 @@ func TestRestoreBringsAVenueBack(t *testing.T) {
 	}
 	if staff < 5 || items == 0 {
 		t.Errorf("the restored venue has %d staff and %d items, want the demo cafe's", staff, items)
+	}
+	var restores int
+	var series string
+	if err := restored.Reader().QueryRow(`SELECT (SELECT count(*) FROM restores),
+		(SELECT value FROM settings WHERE key = 'invoice.series')`).Scan(&restores, &series); err != nil || restores != 1 || series != "INV2" {
+		t.Errorf("the restore's record: %d, invoices in %q, %v; want one, INV2", restores, series, err)
 	}
 
 	t.Run("it does not write over a venue", func(t *testing.T) {

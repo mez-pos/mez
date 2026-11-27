@@ -405,6 +405,27 @@ type ReportDay struct {
 	SummedAt    time.Time
 }
 
+type Restore struct {
+	ID               int64
+	VenueID          int64
+	RestoredAt       time.Time
+	Generation       string
+	BackupWrittenAt  time.Time
+	InvoiceSeriesWas string
+	InvoicePrefixWas string
+	InvoiceLastNo    string
+	CreditSeriesWas  string
+	CreditPrefixWas  string
+	CreditLastNo     string
+	InvoiceSeries    string
+	InvoicePrefix    string
+	CreditSeries     string
+	CreditPrefix     string
+	TemplateWas      string
+	Template         string
+	ReadAt           sql.NullTime
+}
+
 type Role struct {
 	ID          int64
 	VenueID     int64

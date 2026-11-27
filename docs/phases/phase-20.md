@@ -2163,7 +2163,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     settings, and the numbering card already changes either with the
     check that the next number is not one issued; `mez restore` opens and
     migrates the restored database before it says what is in it.
-    - [ ] **42a1 - The restore starts new series.** A migration keeps a
+    - [x] **42a1 - The restore starts new series.** A migration keeps a
       record of each restore (when, from which generation and when it was
       last written, each series' code, prefix and last number in the
       backup, the new ones). `mez restore`, once the database is restored
@@ -2174,14 +2174,20 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       series and from which old number paper bills may exist. Tests in a
       temp database: both series, the 16-character fit, a second restore,
       a venue with no invoices, a template without `{prefix}`.
+        Done 2026-11-27 (ADR-688): `restores`, `restored.NewSeries`, from
+        `mez restore` and from the start that adopts a staged restore;
+        SLC to SL2 under GST, SL2 to SL3 restored again. Not walked: 42a2's
+        walk with a real restore.
     - [ ] **42a2 - The screens say so.** The back office says the venue was
       restored, from when, the new series and from which old number paper
       bills may exist, until the owner has read it; the prefix can be
       changed on the numbering card before the new series' first number;
       the Z-report of the shift open in the backup says the venue was
       restored; KNOWN.md says bills printed before a failure are the
-      accountant's, from their paper copies. Walked in a lab with a real
-      restore.
+      accountant's, from their paper copies. The numbering card refuses a
+      series or prefix a restore closed, or one whose numbers overlap its
+      (42a1's second reader: going back to SLC could issue a lost bill's
+      number again). Walked in a lab with a real restore.
   - [ ] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone
@@ -2192,7 +2198,9 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     owner's words, and a hint where it is one level off; the spent setup
     token of an unfinished setup removed; the restore keeps the backup's
     destination where it can, or the back office says backups are off until
-    they are turned on again.
+    they are turned on again. Keeping it closes a window 42a1 leaves: a
+    venue restored, selling with backups off, and restored again from the
+    same backup starts the same new series a second time.
 - [x] **Task 43 - A backup that says when it fails (EO-18).** A backup check
   in `/api/v1/health`; the failure in words an owner can act on ("the
   backup's folder is not there: is the drive plugged in?"); the till's

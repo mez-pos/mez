@@ -208,6 +208,7 @@ type Querier interface {
 	CreatePrintJob(ctx context.Context, arg CreatePrintJobParams) (int64, error)
 	// The print queue: printers and the jobs waiting for them (ADR-080).
 	CreatePrinter(ctx context.Context, arg CreatePrinterParams) (int64, error)
+	CreateRestore(ctx context.Context, arg CreateRestoreParams) (int64, error)
 	// Staff and the roles they hold. Roles are here rather than in a file of their
 	// own because a staff member cannot be created without one.
 	CreateRole(ctx context.Context, arg CreateRoleParams) (Role, error)
@@ -234,6 +235,8 @@ type Querier interface {
 	CreateZReport(ctx context.Context, arg CreateZReportParams) (int64, error)
 	CreditNoTaken(ctx context.Context, arg CreditNoTakenParams) (bool, error)
 	CreditNotesForVenue(ctx context.Context, venueID int64) ([]CreditNote, error)
+	// The same of credit notes.
+	CreditStemUsed(ctx context.Context, arg CreditStemUsedParams) (bool, error)
 	//
 	// Staff are deactivated, never deleted: their name is on every order they took
 	// and on every void they authorised, and a tax audit expects to find them.
@@ -383,6 +386,9 @@ type Querier interface {
 	// number has been issued.
 	InvoiceSeriesCount(ctx context.Context, venueID int64) (int64, error)
 	InvoiceSeriesLastSeq(ctx context.Context, arg InvoiceSeriesLastSeqParams) (int64, error)
+	// Whether an invoice already issued at the venue begins with stem, in any
+	// case: a new series' numbers must not (ADR-688).
+	InvoiceStemUsed(ctx context.Context, arg InvoiceStemUsedParams) (bool, error)
 	InvoicesForVenue(ctx context.Context, venueID int64) ([]InvoicesForVenueRow, error)
 	// The invoices issued after since.
 	InvoicesIssuedSince(ctx context.Context, arg InvoicesIssuedSinceParams) (int64, error)
@@ -418,6 +424,8 @@ type Querier interface {
 	// A venue has one shift open at a time, so the one closed last is the
 	// highest id closed.
 	LastClosedZReport(ctx context.Context, venueID int64) (LastClosedZReportRow, error)
+	LastCreditNoInSeries(ctx context.Context, arg LastCreditNoInSeriesParams) (string, error)
+	LastInvoiceNoInSeries(ctx context.Context, arg LastInvoiceNoInSeriesParams) (string, error)
 	// When a payment through a provider last landed on a bill at a venue.
 	LastPaidGatewayCharge(ctx context.Context, arg LastPaidGatewayChargeParams) (sql.NullTime, error)
 	//
@@ -685,6 +693,7 @@ type Querier interface {
 	// Pairing again brings the cloud's owner back as pairing made them: named
 	// for the account, in the role given, active.
 	RestoreCloudStaff(ctx context.Context, arg RestoreCloudStaffParams) error
+	RestoresForVenue(ctx context.Context, venueID int64) ([]RestoresForVenueRow, error)
 	// The guest says it again of a bill that has changed since (ADR-511): the
 	// open notice is of the bill as it is now. It keeps its time, and so its
 	// place on the staff's list: the table has waited since it first said so.
@@ -720,6 +729,9 @@ type Querier interface {
 	// out by (ADR-249). Only one still waiting, with no table, can be sent, so
 	// of two settles at once one writes nothing.
 	SendPickupRound(ctx context.Context, arg SendPickupRoundParams) (int64, error)
+	// A series code a venue has counted in, in any year: a new series after a
+	// restore takes one it never has (ADR-688).
+	SeriesCodeUsed(ctx context.Context, arg SeriesCodeUsedParams) (bool, error)
 	SetAreaActive(ctx context.Context, arg SetAreaActiveParams) (int64, error)
 	SetCategoryActive(ctx context.Context, arg SetCategoryActiveParams) (int64, error)
 	SetCategorySort(ctx context.Context, arg SetCategorySortParams) (int64, error)

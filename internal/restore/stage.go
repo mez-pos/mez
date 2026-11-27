@@ -60,6 +60,12 @@ type Pending struct {
 	// must show, after the start, to be told how it went (ADR-334). The
 	// claim itself is never written. Empty is nobody to tell.
 	ClaimHash string `json:"claim_hash,omitempty"`
+	// Generation is the backup the staged database came from, and Written
+	// when it was last written, for the record the start that adopts it
+	// keeps as it starts the venue's new series (ADR-688). Empty where the
+	// backup's generations could not be listed.
+	Generation string    `json:"generation,omitempty"`
+	Written    time.Time `json:"written,omitzero"`
 }
 
 // String keeps the code out of an error or a %v that prints the whole.
@@ -129,6 +135,21 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 	}
 
 	staged := dbPath + StagedSuffix
+	// Which backup is taken, for the restore's record (ADR-688): the newest
+	// with anything in it, as `mez restore` takes. Not knowing it stops
+	// nothing.
+	var from newest
+	listCtx, cancel := context.WithTimeout(ctx, listGenerationsTimeout)
+	found, err := backup.Generations(listCtx, o.From)
+	cancel()
+	if err == nil {
+		for _, g := range found {
+			if !g.Empty() {
+				from = newest{name: g.Name, written: g.Last}
+				break
+			}
+		}
+	}
 	if err := backup.Restore(ctx, o.From, staged); err != nil {
 		_ = clearStaged(o.DataDir)
 		return Staged{}, fmt.Errorf("restore: %w", err)
@@ -144,7 +165,10 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 	out := Staged{VenueID: o.VenueID, VenueName: name, StagedAt: o.Now().UTC().Truncate(time.Second)}
 	out.Photos, out.PhotosErr = backup.RestorePhotos(ctx, o.From, filepath.Join(o.DataDir, photosDir))
 
-	raw, err := json.MarshalIndent(Pending{VenueID: out.VenueID, VenueName: out.VenueName, StagedAt: out.StagedAt, PairingCode: o.PairingCode, ClaimHash: o.ClaimHash}, "", "  ")
+	raw, err := json.MarshalIndent(Pending{
+		VenueID: out.VenueID, VenueName: out.VenueName, StagedAt: out.StagedAt, PairingCode: o.PairingCode, ClaimHash: o.ClaimHash,
+		Generation: from.name, Written: from.written.UTC(),
+	}, "", "  ")
 	if err != nil {
 		_ = clearStaged(o.DataDir)
 		return Staged{}, fmt.Errorf("restore: %w", err)
@@ -154,6 +178,16 @@ func Stage(ctx context.Context, o StageOptions) (Staged, error) {
 		return Staged{}, fmt.Errorf("restore: leaving word of the staged database: %w", err)
 	}
 	return out, nil
+}
+
+// listGenerationsTimeout bounds asking the backup which generations it
+// holds, for the record alone: a staging never waits on it longer.
+const listGenerationsTimeout = 30 * time.Second
+
+// newest is the backup generation a staging takes.
+type newest struct {
+	name    string
+	written time.Time
 }
 
 // venueIn reads the name of the one venue a staged database holds, which
@@ -274,8 +308,15 @@ func Adopt(ctx context.Context, dataDir string, now time.Time) (*Pending, error)
 		// would be read as that database's own.
 		return nil, err
 	}
+	// Word that the venue owes new series, before it is in place: from then
+	// on every start starts them until it has (ADR-688).
+	if err := OweSeries(dataDir, SeriesOwed{Generation: p.Generation, Written: p.Written}); err != nil {
+		return nil, err
+	}
 	if err := os.Rename(staged, dbPath); err != nil {
-		// The word is left: the next start tries again.
+		// The word is left: the next start tries again. What is owed is
+		// not, yet: the database here is not the restored venue.
+		_ = SeriesStarted(dataDir)
 		return nil, fmt.Errorf("restore: putting the restored database in place: %w", err)
 	}
 	if err := os.Remove(pendingPath); err != nil {

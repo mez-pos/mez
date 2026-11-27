@@ -137,11 +137,26 @@ func TestARunningServerTakesARestoredVenueAtItsNextStart(t *testing.T) {
 	if strings.Contains(log, "has no venue yet") {
 		t.Errorf("the start still offers the setup wizard:\n%s", log)
 	}
+	if !strings.Contains(log, "the restored venue issues from new series") {
+		t.Errorf("the start did not say the venue issues from new series:\n%s", log)
+	}
 	stop()
 
 	if name := venueNameIn(t, fresh); name != "The Corner Cafe" {
 		t.Errorf("the venue in the database after the start: %q", name)
 	}
+	// The adopting start started new series, as `mez restore` does, and kept
+	// a record naming the backup it came from (ADR-688).
+	adopted, err := db.Open(context.Background(), db.Options{Path: dbPath})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var generation, series string
+	if err := adopted.Reader().QueryRow(`SELECT (SELECT generation FROM restores),
+		(SELECT value FROM settings WHERE key = 'invoice.series')`).Scan(&generation, &series); err != nil || generation == "" || series != "INV2" {
+		t.Errorf("the adopted venue's record: generation %q, invoices in %q, %v; want a generation, INV2", generation, series, err)
+	}
+	_ = adopted.Close(context.Background())
 	if exists(t, staged) || exists(t, pending) {
 		t.Error("the staged database or the word of it is still there after it was adopted")
 	}
@@ -155,6 +170,43 @@ func TestARunningServerTakesARestoredVenueAtItsNextStart(t *testing.T) {
 		t.Errorf("a later start speaks of a restore:\n%s", log)
 	}
 	stop()
+}
+
+// TestAStartFinishesARestoreCutShort (ADR-688): word that a venue owes new
+// series, left by a restore that stopped before it started them, is acted
+// on by the next start, which starts them before it serves, and removes it.
+func TestAStartFinishesARestoreCutShort(t *testing.T) {
+	dataDir, _, _ := backedUpVenue(t)
+	if err := restore.OweSeries(dataDir, restore.SeriesOwed{Generation: "5f2c9a1b3d4e6f70", Written: time.Now().Add(-time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	stop := serving(t, dataDir)
+	log := readLog(t, dataDir)
+	stop()
+	if !strings.Contains(log, "the restored venue issues from new series") {
+		t.Errorf("the start did not say it started the series:\n%s", log)
+	}
+	if exists(t, filepath.Join(dataDir, restore.SeriesFile)) {
+		t.Error("the word is still there after the series were started")
+	}
+	d, err := db.Open(context.Background(), db.Options{Path: filepath.Join(dataDir, db.FileName)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close(context.Background())
+	var generation, series string
+	if err := d.Reader().QueryRow(`SELECT (SELECT generation FROM restores),
+		(SELECT value FROM settings WHERE key = 'invoice.series')`).Scan(&generation, &series); err != nil || generation != "5f2c9a1b3d4e6f70" || series != "INV2" {
+		t.Errorf("record: generation %q, invoices in %q, %v", generation, series, err)
+	}
+
+	// And the start after that is an ordinary one: no second pair.
+	stop = serving(t, dataDir)
+	stop()
+	var restores int
+	if err := d.Reader().QueryRow(`SELECT count(*) FROM restores`).Scan(&restores); err != nil || restores != 1 {
+		t.Errorf("%d records after a second start, %v; want one", restores, err)
+	}
 }
 
 // TestStageRefuses: what is not staged, and that nothing is left behind.

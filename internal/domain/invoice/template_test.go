@@ -42,6 +42,38 @@ func TestTemplateFormat(t *testing.T) {
 	}
 }
 
+// TestTemplateStem: what a series' numbers begin with in a year, up to its
+// sequence (ADR-688); every number it writes begins with it.
+func TestTemplateStem(t *testing.T) {
+	india := FinancialYear{StartYear: 2026, Rule: IndiaFY}
+	tests := []struct {
+		template, prefix, want string
+	}{
+		{"{prefix}/{fy:short}/{seq:06d}", "SL2", "SL2/26-27/"},
+		{"{prefix}-{fy}-{seq:04d}", "INV", "INV-2026-27-"},
+		{"{fy:short}/{seq:06d}", "SLC", "26-27/"},
+		{"{seq:06d}/{prefix}", "SLC", ""},
+	}
+	for _, tt := range tests {
+		tmpl, err := ParseTemplate(tt.template)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := tmpl.Stem(tt.prefix, india); got != tt.want {
+			t.Errorf("%s with %s: stem %q, want %q", tt.template, tt.prefix, got, tt.want)
+		}
+		for _, seq := range []int64{1, 42, 999999} {
+			no, err := tmpl.Format(tt.prefix, india, seq)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(no) < len(tt.want) || no[:len(tt.want)] != tt.want {
+				t.Errorf("%s does not begin with its stem %q", no, tt.want)
+			}
+		}
+	}
+}
+
 func TestParseTemplateRefuses(t *testing.T) {
 	tests := []string{
 		"",                      // no seq

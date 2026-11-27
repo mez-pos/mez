@@ -386,6 +386,16 @@ func run(ctx context.Context, args []string, opts runOptions) (err error) {
 		return err
 	}
 
+	// A venue brought back from its backup issues from new series, so no
+	// number of a bill printed in the seconds the backup was behind is
+	// issued again (ADR-688). Word is left for it until they are started,
+	// by the start that adopts a staged restore or by `mez restore`, so one
+	// cut short is finished here. A venue that cannot start them does not
+	// sell on the old ones: the start stops, saying why.
+	if err := startOwedSeries(ctx, cfg.DataDir, database, log); err != nil {
+		return err
+	}
+
 	// A destination that cannot be reached does not stop the start, or a
 	// sale: the backup says it is failing and keeps trying.
 	if err := backups.Start(ctx); err != nil {
