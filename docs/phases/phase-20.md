@@ -2192,7 +2192,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       settings service's own check and stands alone; the notice needs a
       route, a read mark and a place on the dashboard and the card; the
       Z-report is its own builder, and the walk needs all of them.
-      - [ ] **42a2a - The numbering card refuses a closed series.** A save
+      - [x] **42a2a - The numbering card refuses a closed series.** A save
         or preview whose invoice or credit series is one a restore closed,
         in a financial year its lost numbers may be in, or whose numbers'
         stem overlaps a closed series' stem, either way round and in any
@@ -2202,6 +2202,10 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         prefix refused, a prefix that overlaps refused, SL2 changed to
         SLR before the first sale, the closed code taken again the next
         financial year.
+          Done 2026-11-27 (ADR-689): `restored.CheckSeries` from the
+          numbering save and preview, 409 `series_closed` under the field;
+          a restore never takes a series an earlier one closed. Not walked:
+          42a2c's walk sees the card.
       - [ ] **42a2b - The back office says the venue was restored.** A
         route for the restores not yet read and one to mark one read
         (`settings.edit`); Needs attention says the venue was restored,

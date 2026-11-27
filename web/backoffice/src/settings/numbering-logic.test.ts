@@ -129,6 +129,10 @@ describe("the numbering form", () => {
     expect(numberingProblemOf(new ApiError("invalid_setting", "No year.", 422, "template")).field).toBe("template");
     expect(numberingProblemOf(new ApiError("numbering_locked", "Locked.", 409, "financial_year_start_month")).field).toBe("financial_year_start_month");
     expect(numberingProblemOf(new ApiError("number_taken", "Taken.", 409, "invoice_prefix")).field).toBe("invoice_prefix");
+    // A series a restore closed (ADR-689): under the field, in the server's words.
+    const closed = "Numbers under SLC may be on bills printed before the restore on 20 Nov 2026. Choose another prefix.";
+    expect(numberingProblemOf(new ApiError("series_closed", closed, 409, "invoice_prefix"))).toEqual({ field: "invoice_prefix", message: closed });
+    expect(numberingProblemOf(new ApiError("series_closed", "Closed.", 409, "credit_series")).field).toBe("credit_series");
     expect(numberingProblemOf(new ApiError("invalid_setting", "x", 422, "currency")).field).toBeNull();
   });
 });

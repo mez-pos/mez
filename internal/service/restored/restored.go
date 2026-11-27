@@ -125,14 +125,22 @@ func restoreVenue(ctx context.Context, q *gen.Queries, v gen.Venue, at time.Time
 	}
 
 	// The old series' stems, in the old format: a lost bill's number begins
-	// with one of them, and a new stem may not overlap either.
-	var avoid []string
-	for _, prefix := range []string{inv.Prefix, credit.Prefix} {
-		if stem := inv.Template.Stem(prefix, fy); stem != "" {
-			avoid = append(avoid, stem)
-		}
+	// with one of them, and a new stem may not overlap either. So with what an
+	// earlier restore closed in this year, as the numbering card refuses it
+	// (CheckSeries): the new series never stand on a closed one.
+	earlier, err := closedIn(ctx, q, v.ID, fy, loc)
+	if err != nil {
+		return Restore{}, err
 	}
-	pick := picker{ctx: ctx, q: q, venueID: v.ID, fy: fy, rule: inv.FY, template: r.Template, maxLength: inv.MaxLength, avoid: avoid}
+	var avoid []string
+	for _, s := range append(stemsOf(inv.Template, fy, "", [2]string{inv.Prefix, ""}, [2]string{credit.Prefix, ""}), earlier.stems...) {
+		avoid = append(avoid, s.stem)
+	}
+	codes := []string{inv.Code, credit.Code}
+	for _, c := range earlier.codes {
+		codes = append(codes, c.code)
+	}
+	pick := picker{ctx: ctx, q: q, venueID: v.ID, fy: fy, rule: inv.FY, template: r.Template, maxLength: inv.MaxLength, avoid: avoid, codes: codes}
 	if r.Invoices.Code, err = pick.code(inv.Code, ""); err != nil {
 		return Restore{}, err
 	}
@@ -229,8 +237,12 @@ type picker struct {
 	template  string
 	maxLength int
 	// avoid are the stems a new one may not overlap: the old series', whose
-	// lost numbers are on paper and in no table here.
+	// lost numbers are on paper and in no table here, and an earlier
+	// restore's in the same year.
 	avoid []string
+	// codes are the series codes a new one may not be: the old series' and
+	// those an earlier restore closed in the year, though they never counted.
+	codes []string
 }
 
 // root is a code or a prefix without the digits a restore added to it: a
@@ -254,7 +266,7 @@ func (p picker) code(was, not string) (string, error) {
 			c = c[:8-len(suffix)]
 		}
 		c += suffix
-		if c == was || c == not {
+		if c == was || c == not || slices.Contains(p.codes, c) {
 			continue
 		}
 		used, err := p.q.SeriesCodeUsed(p.ctx, gen.SeriesCodeUsedParams{VenueID: p.venueID, Series: c})

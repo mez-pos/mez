@@ -167,7 +167,7 @@ var errorCodes = []ErrorCode{
 	CodeBackupUnusable, CodeBackupOff, CodeBackupFailed, CodeBackupUnavailable,
 	CodePairingCodeInvalid, CodePairingCodeRefused, CodeCloudUnreachable, CodeRelayInSettings, CodePairingNotKept, CodePairingUnavailable,
 	CodeTaxClassNotFound, CodeTaxClassNameTaken, CodeTaxClassInUse, CodeTicketsOpen,
-	CodeNumberingLocked, CodeNumberTaken, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired, CodePairingCodeGone,
+	CodeNumberingLocked, CodeNumberTaken, CodeSeriesClosed, CodeCourseNotFound, CodeDeviceNotFound, CodeCannotRevokeSelf, CodeDeviceUnpaired, CodePairingCodeGone,
 	CodeTableCodeUnknown, CodeGuestSessionRequired,
 	CodeDishUnavailable, CodeChoicesInvalid, CodeLineBelowZero, CodeTableNotOrdering, CodeRequestsWaiting, CodeNoteInvalid,
 	CodeRequestNotFound, CodeRequestDecided, CodeRequestLapsed, CodeNothingToPay, CodeNoticeNotFound, CodeGatewayUnavailable, CodeChargeNotFound, CodeChargeNotWaiting,

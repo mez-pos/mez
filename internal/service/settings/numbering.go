@@ -12,6 +12,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/invoice"
 	"github.com/mez-pos/mez/internal/domain/money"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
+	"github.com/mez-pos/mez/internal/service/restored"
 )
 
 // ErrNumberingLocked refuses a change of financial year start once a number
@@ -21,6 +22,11 @@ var ErrNumberingLocked = errors.New("numbers have been issued")
 
 // ErrNumberTaken refuses a series whose next number is one already issued.
 var ErrNumberTaken = errors.New("that number has already been issued")
+
+// ErrSeriesClosed refuses numbering that could issue again a number a
+// restore closed: one a bill printed before the failure may carry (Phase 20
+// Task 42a2a, ADR-689).
+var ErrSeriesClosed = errors.New("a restore closed that series")
 
 // NumberingInput is how invoices and credit notes are numbered, the
 // financial year they restart in, and how cash is rounded.
@@ -159,7 +165,7 @@ func (s *Service) PreviewNumbering(ctx context.Context, venueID int64, in Number
 	} else if err != nil {
 		return Numbering{}, err
 	}
-	if err := s.checkNextNumbers(ctx, q, v, inv, credit); err != nil {
+	if err := s.checkSeries(ctx, q, v, inv, credit); err != nil {
 		return Numbering{}, err
 	}
 	return s.numberingOf(ctx, q, v, stored)
@@ -286,10 +292,11 @@ func prefixAsKept(typed, kept string) string {
 // financial year start and the cash rounding step, or nothing.
 //
 // After the write, in the same transaction, it reads the series back as a
-// sale does and checks them together (invoice.CheckNumbering), and that the
-// next number is not one already issued: a series renamed but left with its
-// old prefix would otherwise write INV/26-27/000001 a second time, and the
-// invoices table would refuse it at the till.
+// sale does and checks them together (invoice.CheckNumbering), that neither
+// is a series a restore closed (ADR-689), and that the next number is not one
+// already issued: a series renamed but left with its old prefix would
+// otherwise write INV/26-27/000001 a second time, and the invoices table
+// would refuse it at the till.
 func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, typed NumberingInput) error {
 	now := s.clock.Now().UTC()
 	return s.db.WriteTx(ctx, func(q *gen.Queries) error {
@@ -339,8 +346,20 @@ func (s *Service) UpdateNumbering(ctx context.Context, venueID int64, typed Numb
 		} else if err != nil {
 			return err
 		}
-		return s.checkNextNumbers(ctx, q, v, inv, credit)
+		return s.checkSeries(ctx, q, v, inv, credit)
 	})
+}
+
+// checkSeries refuses series a restore closed (restored.CheckSeries), then
+// series whose next number has been issued already.
+func (s *Service) checkSeries(ctx context.Context, q *gen.Queries, v gen.Venue, inv, credit invoice.Series) error {
+	var ce *restored.ClosedError
+	if err := restored.CheckSeries(ctx, q, v, inv, credit, s.clock.Now()); errors.As(err, &ce) {
+		return fmt.Errorf("%w: %w", ErrSeriesClosed, &Invalid{ce.Field, ce.Words})
+	} else if err != nil {
+		return err
+	}
+	return s.checkNextNumbers(ctx, q, v, inv, credit)
 }
 
 // checkNextNumbers refuses a configuration whose next number, in either

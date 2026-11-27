@@ -179,6 +179,7 @@ export type ErrorCode =
   | 'tickets_open'
   | 'numbering_locked'
   | 'number_taken'
+  | 'series_closed'
   | 'course_not_found'
   | 'device_not_found'
   | 'cannot_revoke_self'

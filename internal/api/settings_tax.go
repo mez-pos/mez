@@ -19,6 +19,9 @@ const (
 	CodeTicketsOpen       ErrorCode = "tickets_open"
 	CodeNumberingLocked   ErrorCode = "numbering_locked"
 	CodeNumberTaken       ErrorCode = "number_taken"
+	// CodeSeriesClosed refuses numbering a restore closed (ADR-689): its
+	// next numbers may be on bills printed before the failure.
+	CodeSeriesClosed ErrorCode = "series_closed"
 )
 
 // jurisdictionRate is one authority's rate under US sales tax, in thousandths
@@ -199,6 +202,8 @@ func (s *Server) writeSettingsRefusal(w http.ResponseWriter, err error) bool {
 		writeFieldError(w, s.log, http.StatusConflict, CodeNumberingLocked, invalid.Message, invalid.Field)
 	case errors.Is(err, settings.ErrNumberTaken) && errors.As(err, &invalid):
 		writeFieldError(w, s.log, http.StatusConflict, CodeNumberTaken, invalid.Message, invalid.Field)
+	case errors.Is(err, settings.ErrSeriesClosed) && errors.As(err, &invalid):
+		writeFieldError(w, s.log, http.StatusConflict, CodeSeriesClosed, invalid.Message, invalid.Field)
 	case errors.Is(err, settings.ErrOpenOrders):
 		writeError(w, s.log, http.StatusConflict, CodeTicketsOpen,
 			"Orders are still open. Settle or void them before changing the tax profile.")

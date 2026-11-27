@@ -8,6 +8,19 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 42a1 - The restore starts new series**, done 2026-11-27
+(ADR-688), the first of 42a's two parts, on the owner's word to build on
+the recommended option as ADR-687 changed it. A venue brought back from
+its backup, by `mez restore` or through mez Cloud, issues from a new
+invoice series and a new credit-note series, so no number of a bill
+printed in the seconds the backup was behind is issued again; a record of
+the restore keeps the old series' last numbers. **Not walked**: 42a2's
+walk with a real restore.
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 50b3b - The screens that add the bill up**, done
 2026-11-27 (ADR-686), and with it **Task 50**. On a bill that adds tax on
 top and holds goods at their printed MRP, the till's rail, its Bills panel
