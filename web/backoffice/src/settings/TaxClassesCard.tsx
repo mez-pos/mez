@@ -189,7 +189,7 @@ function ClassModal({
       {mrp && !form.exempt && (
         <CheckField
           label="Prices in this class include tax"
-          hint="For goods sold at a printed MRP, like bottled water: the bill backs the tax out of the price instead of adding it on top."
+          hint="For goods sold over the counter at a printed MRP, like packaged snacks: the bill backs the tax out of the price instead of adding it on top."
           checked={form.includesTax}
           error={on("includes_tax")}
           onChange={(includesTax) => set({ includesTax })}

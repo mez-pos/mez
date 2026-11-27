@@ -22428,3 +22428,19 @@ Rejected:
 Cost:
 - On such a bill the rows read "Items 80.00, Taxable value 76.94, ..." where a guest might look for a subtotal; it is how the tax invoice reads. With a discount, "Items, Discount, Taxable value" does not subtract to the taxable value, short by the tax inside the MRP line; the taxable value and the tax still make the total, on the paper too.
 - The guest app is at 59.0 KB of its 60 KB budget.
+
+## ADR-687 - A second opinion on MRP goods and on the numbers after a restore
+
+**Status:** accepted, 2026-11-27, on the owner's word to follow what in it makes sense. Not an accountant's sign-off: the questions in ADR-683 and in Task 42 stay open for the owner's CA. Builds on ADR-342 (10), ADR-683, ADR-684 and ADR-686.
+
+Context: the owner put the two accountant's questions (an MRP line beside 5% restaurant items; invoice numbers after a restore) to another assistant and brought its answer back. It cites Rules 35, 46 and 53 of the CGST Rules, GSTR-1's documents-issued table and three advance rulings (Kundan Mishthan Bhandar, Uttarakhand AAAR; Riddhi Enterprise, Gujarat AAAR, 2025; Harjit Hotel & Shopping, Odisha AAR, 2025). The rules it quotes read as stated; the rulings were not checked here.
+
+Decided:
+  1. **MRP goods stay as built.** The answer agrees that tax is backed out of a price that includes it (Rule 35), that one invoice may carry several rates, and that the rate is the goods' own only where they are sold as goods: a tax class has its rate apart from its word that prices include tax (ADR-684), so a venue keeps packets sold over the counter in one class and, if its accountant says so, water served with a meal in another, at the restaurant's rate, its price still holding its tax. The Tax classes box's hint no longer names bottled water: "For goods sold over the counter at a printed MRP, like packaged snacks".
+  2. **The rounding stays as built.** The answer's 16.95 for a 20.00 bottle at 18% cannot stand beside CGST equal to SGST and a line of exactly 20.00 in paise: 16.94 + 1.53 + 1.53 is what mez prints, as it always has for a venue whose prices hold their tax, and it is a line for the accountant.
+  3. **A restore starts a new series instead of jumping ahead.** Rule 46 allows one or several series, each consecutive and unique for the year; a new series after a restore needs no guess of how many numbers the lost seconds used, and leaves no gap inside a series. Task 42's recommended option and 42a are rewritten so (the phase file).
+  4. **Numbers never issued are not cancelled**, and **bills printed before a failure keep their own numbers**, never issued again under new ones: the back office says from which number paper copies may exist, for the accountant's return.
+  5. **Not taken**: stopping all billing until those bills are entered again (a cafe restored at lunch must sell, and the new series alone prevents a clash); entering them back into mez under their own numbers, which is after 1.0; and input tax credit by purchase line, which is the accountant's books' and outside mez, which keeps no purchases in v1.
+
+Rejected:
+- **Taking the answer whole.** Its recovery mode would stop a till for paperwork the accountant can do from the paper copies, and its rulings are not a CA's reading of this cafe.

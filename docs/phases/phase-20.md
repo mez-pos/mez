@@ -2122,26 +2122,41 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   Split in three (2026-11-27), on the owner's word to build the
   accountant-gated tasks on their recommended options: the numbers after a
   restore, the jobs from before it, and the restore's own refusals and
-  backup. **The recommended option** (ADR-342, 10, left how far to the
-  building task): `mez restore` moves each invoice and credit-note series
-  on by 100 past the last number the backup holds, a gap and not a mark,
-  so the format and the series stay as the accountant knows them; the
-  audit records the gap ("SLC/26-27/000060 to 000159 not issued: the
-  venue was restored from a backup last written 20 Nov 17:07"). 100,
-  because a backup is at most seconds behind and a cafe does not sell a
-  hundred bills in that time, and a round margin reads as deliberate.
-  **For the accountant**, before 42a's numbering is built: is a gap of 100
-  in the series, explained by the audit's note, acceptable, and do the
-  skipped numbers go on the GST return's documents-issued count as
-  cancelled?
-  - [ ] **42a - The numbers after a restore (EO-14).** The restore moves
-    every series on by 100 past the backup's last number, and writes the
-    gap to the audit in one transaction with a record of the restore (when,
-    from which generation, last written when); the back office says the
-    venue was restored and from what time until the owner has read it; the
-    Z-report of the shift open in the backup says so. Tests: a series
-    moved on, a credit series too, the audit's gap, a restore of a venue
-    with no invoices yet.
+  backup. **The recommended option, changed the same day** on a second
+  opinion the owner brought, read against Rule 46 of the CGST Rules (a
+  consecutive serial number, in one or multiple series, unique for the
+  financial year, at most 16 characters): a restore does not jump a series
+  ahead by a guessed margin (the first option was 100). It closes the
+  invoice and credit-note series it restored, recording each one's last
+  number in the backup, and starts a new series of each, so no number can
+  be issued twice and none is skipped inside a series. The new series'
+  prefix keeps the number within 16 characters and unique for the year:
+  `SLC/26-27/000060` is 16 already, so a three-letter prefix such as
+  `SLR`, suggested by the restore and changeable in the back office before
+  the first sale. The old series' numbers after its last in the backup are
+  not cancelled invoices: the restored venue never issued them. Bills
+  printed before the failure and lost with it keep their own numbers and
+  are never issued again under new ones: the back office says from which
+  number paper copies may exist, and that they go to the accountant for
+  the return. Entering them back into mez under their own numbers is
+  after 1.0 (KNOWN.md). Billing is not stopped for it: the new series is
+  all a till needs to sell without a clash, and a cafe restored at lunch
+  must keep selling. **For the accountant**, before 42a is built: is a new
+  series after a restore, with the old one's last number recorded, what
+  you want; and will you take the bills printed before the failure from
+  their paper copies into the return?
+  - [ ] **42a - The numbers after a restore (EO-14).** The restore records
+    itself (when, from which generation, last written when, each series'
+    last number in the backup) and, in the same transaction, closes the
+    restored invoice and credit-note series and starts a new one of each
+    under a prefix that fits 16 characters and is unique for the year; the
+    back office says the venue was restored, from what time, the new
+    series and from which old number paper bills may exist, until the
+    owner has read it, and lets the new prefix be changed before its first
+    number; the Z-report of the shift open in the backup says so. Tests:
+    both series closed and started, the 16-character fit, a venue with no
+    invoices yet, a prefix changed before the first sale and refused after
+    it.
   - [ ] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone
