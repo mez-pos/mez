@@ -2430,12 +2430,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       guest's receipt already add up on a mixed bill (taxable value, each
       tax, the total); the till's rail and the guest's bill print the
       subtotal, which holds the MRP lines' tax, and would not.
-      - [ ] **50b3a - The paper and the files.** The invoice's line carries
+      - [x] **50b3a - The paper and the files.** The invoice's line carries
         the mark (`InvoiceLine`, from the engine's answer, so only where
         the bill adds tax on top); the printed receipt and bill say "Price
         includes tax" under such a line, and so does the guest's receipt;
         the register, the HSN and B2C summaries and the Z-report shown, by
         tests, to take the backed-out values of a mixed bill.
+          Done 2026-11-27 (ADR-685): `InvoiceLine.price_includes_tax` from
+          the engine's mark; "Price includes tax" under the line on the
+          paper and the guest's receipt; the files and the Z-report shown
+          on a mixed bill with a credit. Not walked: 50b3b's walk.
       - [ ] **50b3b - The screens that add the bill up.** The till's rail
         and the guest's bill say "Taxable value" where a line's price holds
         its tax on a bill that adds tax on top, so the rows add up to the

@@ -84,6 +84,10 @@ func (c CreditNote) Layout(p Paper) ([]byte, error) {
 		if l.Qty > 0 {
 			items[i].qty, items[i].name = strconv.FormatInt(l.Qty, 10), l.Name
 		}
+		// What is given back held its tax, as its invoice said (ADR-685).
+		if l.PriceIncludesTax {
+			items[i].notes = []string{priceIncludesTax}
+		}
 	}
 	cols := columnsFor(p, items, false)
 	cols.header(b)

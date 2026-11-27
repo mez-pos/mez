@@ -144,6 +144,10 @@ func TestCreditingTheMRPLine(t *testing.T) {
 	if !reflect.DeepEqual(water.Components, want) {
 		t.Errorf("the water's summary %+v, want %+v", water.Components, want)
 	}
+	// The note says what its invoice said of the line (ADR-685).
+	if !water.Lines[0].PriceIncludesTax {
+		t.Error("the water's credit does not say its price held its tax")
+	}
 
 	// 83.00 less 20.75 back, spread over 63.00 and 20.00: 15.75 and 5.00.
 	part := plan(t, s, amountOf(2075))
@@ -155,6 +159,9 @@ func TestCreditingTheMRPLine(t *testing.T) {
 	// SGST the same.
 	if part.Lines[1].Tax != inr(76) {
 		t.Errorf("a quarter of the water carries tax %d, want 76", part.Lines[1].Tax.Minor)
+	}
+	if part.Lines[0].PriceIncludesTax || !part.Lines[1].PriceIncludesTax {
+		t.Errorf("a part by amount marks %v and %v, want the water alone", part.Lines[0].PriceIncludesTax, part.Lines[1].PriceIncludesTax)
 	}
 }
 

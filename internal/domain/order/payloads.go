@@ -456,6 +456,11 @@ type InvoiceLine struct {
 	OrderDiscount money.Amount `json:"order_discount"`
 	Tax           money.Amount `json:"tax"`
 	Due           money.Amount `json:"due"`
+	// PriceIncludesTax: the line's price held its tax on a bill that added
+	// tax to the others, goods at a printed MRP (ADR-683): the engine's own
+	// mark, so never on a bill whose prices all hold their tax, nor under
+	// US sales tax. The paper says so under the line (ADR-685).
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 }
 
 // InvoiceReprinted records a copy of an issued invoice printed again. It

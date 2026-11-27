@@ -133,6 +133,19 @@ export function issuedText(receipt: Pick<GuestReceiptResponse, "issued_at" | "ti
   return Number.isNaN(at.getTime()) ? "" : clockText(at, receipt.time_zone || null);
 }
 
+/** What a printed MRP's line says under it, as the paper does (ADR-685). */
+export const PRICE_INCLUDES_TAX = "Price includes tax";
+
+/**
+ * What a line says under it: its choices, in one line, and where its price
+ * held its tax on a bill that added tax to the rest, goods at a printed MRP,
+ * that it did. The amount beside it is what was paid for it either way.
+ */
+export function lineNotes(line: Pick<GuestReceiptResponse["lines"][number], "choices" | "price_includes_tax">): string[] {
+  const notes = line.choices.length > 0 ? [line.choices.join(", ")] : [];
+  return line.price_includes_tax ? [...notes, PRICE_INCLUDES_TAX] : notes;
+}
+
 /** The rows between the lines and the total, as the bill has them. */
 export function receiptRows(receipt: GuestReceiptResponse): BillRow[] {
   const count = receipt.lines.reduce((sum, l) => sum + l.qty, 0);

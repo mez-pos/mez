@@ -8,6 +8,7 @@ import {
   billStorageKey,
   inSentence,
   issuedText,
+  lineNotes,
   mergeKept,
   paidRows,
   parseKeptBills,
@@ -184,6 +185,38 @@ describe("the receipt in words", () => {
   it("says when it was issued in the venue's time, whatever the phone's", () => {
     expect(issuedText(receipt)).toBe("Tue, 6 Oct 2026 · 1:00 PM");
     expect(issuedText({ issued_at: "not a time", time_zone: "Asia/Kolkata" })).toBe("");
+  });
+  it("says under a line at its printed MRP that its price includes tax (ADR-685)", () => {
+    expect(lineNotes({ choices: [], price_includes_tax: true })).toEqual(["Price includes tax"]);
+    expect(lineNotes({ choices: ["Chilled"], price_includes_tax: true })).toEqual(["Chilled", "Price includes tax"]);
+    expect(lineNotes({ choices: ["Oat milk", "Extra hot"] })).toEqual(["Oat milk, Extra hot"]);
+    expect(lineNotes({ choices: [] })).toEqual([]);
+  });
+  it("adds a bill with an MRP line up from its taxable value, as the paper does", () => {
+    // A coffee at 60.00 plus 5%, water at its MRP of 20.00 with 18% inside: 83.00.
+    const mixed: GuestReceiptResponse = {
+      ...receipt,
+      lines: [
+        { name: "Cappuccino", qty: 1, choices: [], amount: inr(6000) },
+        { name: "Water 1l", qty: 1, choices: [], amount: inr(2000), price_includes_tax: true },
+      ],
+      items: inr(8000),
+      taxable: inr(7694),
+      taxes: [
+        { name: "CGST", rate: 2500, amount: inr(150) },
+        { name: "SGST", rate: 2500, amount: inr(150) },
+        { name: "CGST", rate: 9000, amount: inr(153) },
+        { name: "SGST", rate: 9000, amount: inr(153) },
+      ],
+      tax_included: false,
+      total: inr(8300),
+    };
+    const rows = receiptRows(mixed);
+    const taxable = rows.find((r) => r.label === "Taxable value");
+    const taxes = rows.filter((r) => /GST/.test(r.label));
+    expect(taxable?.amount).toEqual(inr(7694));
+    expect(taxes.every((r) => !r.within)).toBe(true);
+    expect(taxable!.amount.minor + taxes.reduce((sum, r) => sum + r.amount.minor, 0)).toBe(mixed.total.minor);
   });
   it("lists what the dishes come to and each tax, as the bill does", () => {
     expect(receiptRows(receipt)).toEqual([

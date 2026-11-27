@@ -831,6 +831,7 @@ export interface InvoiceLine {
   order_discount: Money;
   tax: Money;
   due: Money;
+  price_includes_tax?: boolean;
 }
 
 export interface Buyer {
@@ -900,6 +901,7 @@ export interface CreditLine {
   tax: Money;
   amount: Money;
   components?: ComponentAmount[];
+  price_includes_tax?: boolean;
 }
 
 export interface ComponentAmount {
@@ -1487,6 +1489,7 @@ export interface GuestReceiptLineResponse {
   choices: string[];
   amount: Money;
   hsn?: string;
+  price_includes_tax?: boolean;
 }
 
 export interface GuestReceiptPaymentResponse {

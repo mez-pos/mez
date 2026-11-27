@@ -143,6 +143,46 @@ func TestReceipt(t *testing.T) {
 	}
 }
 
+// TestAReceiptSaysWhichPricesIncludeTax (ADR-685): on a bill that adds tax
+// on top, a bottle of water at its MRP says its price includes tax, under
+// it, and nothing else does; the paper adds up all the same, taxable value
+// and each tax to the total: 76.94 + 6.06 = 83.00.
+func TestAReceiptSaysWhichPricesIncludeTax(t *testing.T) {
+	r := receipt()
+	r.Prices.Lines = []order.InvoiceLine{
+		{LineID: 2, Name: "Cappuccino", Qty: 1, UnitPrice: inr(6000), HSN: "996331", Gross: inr(6000), Discount: inr(0), Tax: inr(300), Due: inr(6300)},
+		{LineID: 3, Name: "Water 1l", Qty: 1, UnitPrice: inr(2000), HSN: "2201", Gross: inr(2000), Discount: inr(0), Tax: inr(306), Due: inr(2000), PriceIncludesTax: true},
+	}
+	r.Prices.Gross, r.Prices.LineDiscounts, r.Prices.Subtotal = inr(8000), inr(0), inr(8000)
+	r.Prices.Taxable, r.Prices.Tax, r.Prices.Total = inr(7694), inr(606), inr(8300)
+	r.Taxes = []tax.ComponentTotal{
+		{Name: "CGST", Rate: 2500, Amount: inr(150)}, {Name: "SGST", Rate: 2500, Amount: inr(150)},
+		{Name: "CGST", Rate: 9000, Amount: inr(153)}, {Name: "SGST", Rate: 9000, Amount: inr(153)},
+	}
+	r.Tenders = []order.Tender{{Method: order.PaymentUPI, Amount: inr(8300), Tip: inr(0), Status: order.PaymentStatusCaptured}}
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		t.Run(fmt.Sprintf("%d columns", paper.Columns), func(t *testing.T) {
+			data, err := r.Layout(paper)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p := decode(t, data)
+			p.fits(t, paper)
+			p.has(t, "Water 1l", "HSN/SAC 2201", "  Price includes tax", "Taxable value", "76.94", "CGST 9%", "1.53", "TOTAL", "Rs.83.00")
+			text := p.text()
+			if strings.Count(text, "Price includes tax") != 1 {
+				t.Errorf("want the water alone marked:\n%s", text)
+			}
+			// The mark is the water's: under it, after its HSN, before the
+			// rule that closes the lines and the totals under it.
+			water, mark, totals := strings.Index(text, "HSN/SAC 2201"), strings.Index(text, "Price includes tax"), strings.Index(text, "Taxable value")
+			if mark < water || strings.Contains(text[water:mark], "Cappuccino") || totals < mark || !strings.Contains(text[mark:totals], strings.Repeat("-", 10)) {
+				t.Errorf("the mark is not under the water, among the lines:\n%s", text)
+			}
+		})
+	}
+}
+
 func TestReceiptCopyAndBill(t *testing.T) {
 	cp := receipt()
 	cp.Copy = true
@@ -453,6 +493,37 @@ func creditNote() CreditNote {
 		Components: []tax.ComponentTotal{{Name: "CGST", Rate: 2500, Taxable: inr(12952), Amount: inr(324)}, {Name: "SGST", Rate: 2500, Taxable: inr(12952), Amount: inr(324)}},
 		Refunds:    []CreditRefund{{Method: order.PaymentCash, Amount: inr(13600)}},
 		Kick:       true,
+	}
+}
+
+// TestACreditNoteSaysWhichPricesIncludeTax (ADR-685): a water given back at
+// its MRP says its price held its tax, under it, as its invoice did; the
+// note adds up from its taxable value all the same.
+func TestACreditNoteSaysWhichPricesIncludeTax(t *testing.T) {
+	c := creditNote()
+	c.Lines = []order.CreditLine{
+		{LineID: 3, Name: "Water 1l", Qty: 1, Taxable: inr(1696), Tax: inr(304), Amount: inr(2000), PriceIncludesTax: true},
+		{LineID: 2, Name: "Cappuccino", Qty: 1, Taxable: inr(6000), Tax: inr(300), Amount: inr(6300)},
+	}
+	c.Taxable, c.Tax, c.Total = inr(7696), inr(604), inr(8300)
+	c.Components = []tax.ComponentTotal{
+		{Name: "CGST", Rate: 9000, Taxable: inr(1696), Amount: inr(152)}, {Name: "SGST", Rate: 9000, Taxable: inr(1696), Amount: inr(152)},
+		{Name: "CGST", Rate: 2500, Taxable: inr(6000), Amount: inr(150)}, {Name: "SGST", Rate: 2500, Taxable: inr(6000), Amount: inr(150)},
+	}
+	c.Refunds = []CreditRefund{{Method: order.PaymentCash, Amount: inr(8300)}}
+	for _, paper := range []Paper{Paper80, Paper80x42, Paper58} {
+		data, err := c.Layout(paper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := decode(t, data)
+		p.fits(t, paper)
+		p.has(t, "Water 1l", "  Price includes tax", "Taxable value", "76.96")
+		text := p.text()
+		water, mark, coffee := strings.Index(text, "Water 1l"), strings.Index(text, "Price includes tax"), strings.Index(text, "Cappuccino")
+		if strings.Count(text, "Price includes tax") != 1 || mark < water || mark > coffee {
+			t.Errorf("%d columns: want the water alone marked, under it:\n%s", paper.Columns, text)
+		}
 	}
 }
 

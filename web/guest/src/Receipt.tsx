@@ -15,7 +15,7 @@ import type { BillRow } from "./bill-logic";
 import { tableLabel } from "./Landing";
 import { sellerContact } from "../../shared/seller-contact";
 import { declarationOf, invoiceTitle } from "../../shared/tax-words";
-import { inSentence, issuedText, paidRows, problemWords, receiptProblem, receiptRows, registrationName, type ReceiptProblem } from "./receipt-logic";
+import { inSentence, issuedText, lineNotes, paidRows, problemWords, receiptProblem, receiptRows, registrationName, type ReceiptProblem } from "./receipt-logic";
 import { useReceipt, useReceiptByLink } from "./use-receipt";
 
 interface ReceiptProps {
@@ -158,7 +158,11 @@ function Paper({ receipt, issuedFor }: { receipt: GuestReceiptResponse; issuedFo
               <p className="text-base">
                 {line.qty} × {line.name}
               </p>
-              {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
+              {lineNotes(line).map((note) => (
+                <p key={note} className="mt-0.5 text-sm text-fg-2">
+                  {note}
+                </p>
+              ))}
             </div>
             <p className="shrink-0 text-base">{formatMoney(line.amount)}</p>
           </li>

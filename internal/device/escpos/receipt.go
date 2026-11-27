@@ -261,9 +261,13 @@ func (r Receipt) footer(b *Builder, p Paper) {
 	b.Align(Left).Feed(2)
 }
 
+// priceIncludesTax is said under a line whose price held its tax on a bill
+// that added tax to the others: goods at a printed MRP (ADR-685).
+const priceIncludesTax = "Price includes tax"
+
 // items are the bill's lines in the column model: each line's count, name,
-// rate and amount, and under it its choices (unless the venue hides them)
-// and its HSN, which a guest reads second.
+// rate and amount, and under it its choices (unless the venue hides them),
+// its HSN, which a guest reads second, and whether its price held its tax.
 func (r Receipt) items() []item {
 	out := make([]item, len(r.Prices.Lines))
 	for i, l := range r.Prices.Lines {
@@ -277,6 +281,11 @@ func (r Receipt) items() []item {
 		}
 		if l.HSN != "" {
 			it.notes = append(it.notes, "HSN/SAC "+l.HSN)
+		}
+		// Goods at a printed MRP on a bill that adds tax to the rest: the
+		// amount beside it is what was paid, its tax inside (ADR-685).
+		if l.PriceIncludesTax {
+			it.notes = append(it.notes, priceIncludesTax)
 		}
 		out[i] = it
 	}

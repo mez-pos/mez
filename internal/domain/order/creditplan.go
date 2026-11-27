@@ -102,6 +102,9 @@ type left struct {
 	amount     money.Amount
 	tax        money.Amount
 	components []tax.ComponentAmount
+	// includesTax: the engine marked the line's price as holding its tax
+	// on a bill that added tax to the others (ADR-683).
+	includesTax bool
 }
 
 func leftOn(s State, id int64) (left, error) {
@@ -123,6 +126,7 @@ func leftOn(s State, id int64) (left, error) {
 		if lt.LineID != id {
 			continue
 		}
+		out.includesTax = lt.IncludesTax
 		for _, c := range lt.Components {
 			rest := c.Amount.Minor - done.Components[c.Name].Minor
 			out.components = append(out.components, tax.ComponentAmount{Name: c.Name, Rate: c.Rate, Amount: money.Amount{Minor: rest, Currency: s.Currency}})
@@ -285,7 +289,8 @@ func (l left) taxOf(share money.Amount) ([]tax.ComponentAmount, money.Amount, er
 func creditLine(l left, qty int64, amount, taxPart money.Amount, comps []tax.ComponentAmount) (CreditLine, error) {
 	cl := CreditLine{
 		LineID: l.line.ID, Name: l.line.Name, Qty: qty, Amount: amount, Tax: taxPart,
-		Taxable: money.Amount{Minor: amount.Minor - taxPart.Minor, Currency: amount.Currency},
+		Taxable:          money.Amount{Minor: amount.Minor - taxPart.Minor, Currency: amount.Currency},
+		PriceIncludesTax: l.includesTax,
 	}
 	if cl.Taxable.Minor < 0 {
 		return CreditLine{}, invalid("line %d: a credit of %d would carry tax %d, more than itself", l.line.ID, amount.Minor, taxPart.Minor)

@@ -81,6 +81,8 @@ export function InvoicePreview({ invoice }: { invoice: IssuedInvoiceResponse }) 
                 </div>
                 {l.modifiers && l.modifiers.length > 0 && <p className="text-sm text-fg-muted">{l.modifiers.map((m) => m.name).join(", ")}</p>}
                 {l.hsn && <p className="text-sm text-fg-muted">HSN/SAC {l.hsn}</p>}
+                {/* Goods at a printed MRP on a bill that adds tax to the rest, as the paper says (ADR-685). */}
+                {l.price_includes_tax && <p className="text-sm text-fg-muted">Price includes tax</p>}
                 {l.discount.minor > 0 && (
                   <p className="flex justify-between text-sm text-fg-muted">
                     Discount <Money amount={negate(l.discount)} />

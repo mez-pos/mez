@@ -36,6 +36,14 @@ func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 	if !st.Totals.Rounding.IsZero() {
 		p.Rounding = st.Totals.Rounding
 	}
+	// Which lines' prices held their tax, as the engine marked them: only
+	// on a bill that added tax to the others (ADR-683).
+	inside := map[int64]bool{}
+	for _, lt := range st.TaxDetail.Lines {
+		if lt.IncludesTax {
+			inside[lt.LineID] = true
+		}
+	}
 	for _, l := range st.Lines {
 		if l.Status != order.LineStatusActive {
 			continue
@@ -44,6 +52,7 @@ func pricesOf(st order.State, seller order.InvoiceSeller) *order.InvoicePrices {
 			LineID: l.ID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice, Modifiers: l.Modifiers, HSN: l.HSN,
 			Packing: l.PackingEach(),
 			Gross:   l.Gross, Discount: l.Discount, OrderDiscount: l.OrderDiscount, Tax: l.Tax, Due: l.Due,
+			PriceIncludesTax: inside[l.ID],
 		})
 	}
 	return p

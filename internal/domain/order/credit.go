@@ -71,6 +71,10 @@ type CreditLine struct {
 	Tax        money.Amount          `json:"tax"`
 	Amount     money.Amount          `json:"amount"` // Taxable + Tax
 	Components []tax.ComponentAmount `json:"components,omitempty"`
+	// PriceIncludesTax: the line credited was priced with its tax inside on
+	// a bill that added tax to the others, goods at a printed MRP, as its
+	// invoice marked it (ADR-685). The note's paper says so under it.
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 }
 
 // Credit is a credit note as issued on the order.

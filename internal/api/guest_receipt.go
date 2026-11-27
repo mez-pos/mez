@@ -53,6 +53,9 @@ type guestReceiptLineResponse struct {
 	// Amount is the dish and its choices, times how many, before discounts.
 	Amount money.Amount `json:"amount"`
 	HSN    string       `json:"hsn,omitempty"`
+	// PriceIncludesTax: its price held its tax on a bill that added tax to
+	// the others, goods at a printed MRP (ADR-685). Absent when not.
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 }
 
 // guestReceiptPaymentResponse is one payment: how, and how much.
@@ -160,7 +163,9 @@ func toGuestReceiptResponse(rc svcorder.Receipt) guestReceiptResponse {
 		for j, m := range l.Modifiers {
 			choices[j] = m.Name
 		}
-		out.Lines[i] = guestReceiptLineResponse{Name: l.Name, Qty: l.Qty, Choices: choices, Amount: l.Gross, HSN: l.HSN}
+		out.Lines[i] = guestReceiptLineResponse{
+			Name: l.Name, Qty: l.Qty, Choices: choices, Amount: l.Gross, HSN: l.HSN, PriceIncludesTax: l.PriceIncludesTax,
+		}
 	}
 	for i, c := range rc.Taxes {
 		out.Taxes[i] = guestBillTaxResponse{Name: c.Name, Rate: tax.Rate(c.Rate), Amount: c.Amount}

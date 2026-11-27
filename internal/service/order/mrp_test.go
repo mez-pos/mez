@@ -52,7 +52,7 @@ func TestAnMRPLineIsSoldAtItsMRP(t *testing.T) {
 	if snapshot.Total != inr(10400) || snapshot.Lines[0].IncludesTax || !snapshot.Lines[1].IncludesTax || snapshot.Lines[1].Taxable != inr(1694) {
 		t.Errorf("the invoice's tax: %+v", snapshot)
 	}
-	if p := issued.Prices; p == nil || p.Total != inr(10400) {
+	if p := issued.Prices; p == nil || p.Total != inr(10400) || p.Lines[0].PriceIncludesTax || !p.Lines[1].PriceIncludesTax {
 		t.Errorf("the invoice's prices: %+v", issued.Prices)
 	}
 
@@ -62,5 +62,28 @@ func TestAnMRPLineIsSoldAtItsMRP(t *testing.T) {
 	}
 	if !read.State.Lines[1].PriceIncludesTax {
 		t.Error("the stored line lost its word")
+	}
+}
+
+// TestAnInvoiceMarksNoLineWherePricesHoldTheirTax: under inclusive pricing
+// every price holds its tax, so the engine marks nothing and the paper says
+// nothing of the water (ADR-685).
+func TestAnInvoiceMarksNoLineWherePricesHoldTheirTax(t *testing.T) {
+	st := order.State{
+		Lines: []order.Line{
+			{ID: 2, Name: "Filter coffee", Qty: 1, Status: order.LineStatusActive, PriceIncludesTax: false},
+			{ID: 3, Name: "Water 1l", Qty: 1, Status: order.LineStatusActive, PriceIncludesTax: true},
+		},
+		TaxDetail: tax.TaxResult{Pricing: tax.Inclusive, Lines: []tax.LineTax{{LineID: 2}, {LineID: 3}}},
+	}
+	for _, l := range pricesOf(st, order.InvoiceSeller{}).Lines {
+		if l.PriceIncludesTax {
+			t.Errorf("line %d marked on a bill whose prices all hold their tax", l.LineID)
+		}
+	}
+	// Marked by the engine, it is said.
+	st.TaxDetail = tax.TaxResult{Pricing: tax.Exclusive, Lines: []tax.LineTax{{LineID: 2}, {LineID: 3, IncludesTax: true}}}
+	if got := pricesOf(st, order.InvoiceSeller{}).Lines; got[0].PriceIncludesTax || !got[1].PriceIncludesTax {
+		t.Errorf("marked %v and %v, want the water alone", got[0].PriceIncludesTax, got[1].PriceIncludesTax)
 	}
 }
