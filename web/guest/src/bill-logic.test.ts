@@ -28,6 +28,7 @@ const bill = (change: Partial<GuestBillResponse> = {}): GuestBillResponse => ({
   ],
   items: inr(50000),
   discounts: inr(0),
+  taxable: inr(50000),
   taxes: [
     { name: "CGST", rate: 2500, amount: inr(1250) },
     { name: "SGST", rate: 2500, amount: inr(1250) },
@@ -65,6 +66,32 @@ describe("summaryRows", () => {
   });
   it("has no tax rows for an untaxed venue", () => {
     expect(summaryRows(bill({ taxes: [] }))).toEqual([{ label: "Items (3)", amount: inr(50000) }]);
+  });
+  it("adds a bill with a line at its MRP up from its taxable value (ADR-686)", () => {
+    // A coffee at 60.00 plus 5%, water at its MRP of 20.00 with 18% inside: 83.00, not 86.06.
+    const mixed = bill({
+      lines: [
+        { name: "Cappuccino", qty: 1, choices: [], amount: inr(6000) },
+        { name: "Water 1l", qty: 1, choices: [], amount: inr(2000), price_includes_tax: true },
+      ],
+      items: inr(8000),
+      taxable: inr(7694),
+      taxes: [
+        { name: "CGST", rate: 2500, amount: inr(150) },
+        { name: "SGST", rate: 2500, amount: inr(150) },
+        { name: "CGST", rate: 9000, amount: inr(153) },
+        { name: "SGST", rate: 9000, amount: inr(153) },
+      ],
+      total: inr(8300),
+    });
+    const rows = summaryRows(mixed);
+    expect(rows.slice(0, 2)).toEqual([
+      { label: "Items (2)", amount: inr(8000) },
+      { label: "Taxable value", amount: inr(7694) },
+    ]);
+    expect(rows.slice(1).reduce((sum, r) => sum + r.amount.minor, 0)).toBe(mixed.total.minor);
+    // Without such a line the rows are as they were: no taxable value.
+    expect(summaryRows(bill()).some((r) => r.label === "Taxable value")).toBe(false);
   });
 });
 

@@ -13,7 +13,7 @@ import type { DiscountResponse, Money as Amount, OrderResponse } from "../../../
 import { Money } from "../../../shared/ui";
 import { cx } from "../../../shared/ui/cx";
 import { humanise } from "../../../shared/ui/timeline-entries";
-import { amountOwed, itemsText, summaryTax, taxRows } from "./rail-logic";
+import { amountOwed, itemsText, subtotalRow, summaryTax, taxRows } from "./rail-logic";
 import { focusButton } from "../../../shared/ui/focus";
 
 interface OrderTotalsProps {
@@ -31,10 +31,9 @@ const discountLabel = (d: DiscountResponse): string => humanise(d.reason) ?? d.r
 export function OrderTotals({ order, currency, onRemoveDiscount, fold = false }: OrderTotalsProps) {
   const [open, setOpen] = useState(false);
   const totals = order?.totals;
-  const zero: Amount = { minor: 0, currency };
   const orderDiscounts = order?.discounts.filter((d) => d.scope === "order") ?? [];
   const paid = totals !== undefined && totals.paid.minor > 0;
-  const subtotal = totals?.subtotal ?? zero;
+  const subtotal = subtotalRow(order, currency);
   const taxes = taxRows(order, currency);
   const tax = fold ? summaryTax(order, currency) : null;
 
@@ -54,14 +53,14 @@ export function OrderTotals({ order, currency, onRemoveDiscount, fold = false }:
         ))}
         {fold ? (
           <Summary items={itemsText(order?.lines)} tax={tax} open={open} onToggle={() => setOpen((o) => !o)}>
-            <TotalRow label="Subtotal" amount={subtotal} className="pl-4" />
+            <TotalRow label={subtotal.label} amount={subtotal.amount} className="pl-4" />
             {taxes.map((row) => (
               <TotalRow key={row.label} label={row.label} amount={row.amount} className="pl-4" />
             ))}
           </Summary>
         ) : (
           <>
-            <TotalRow label="Subtotal" amount={subtotal} />
+            <TotalRow label={subtotal.label} amount={subtotal.amount} />
             {taxes.map((row) => (
               <TotalRow key={row.label} label={row.label} amount={row.amount} />
             ))}

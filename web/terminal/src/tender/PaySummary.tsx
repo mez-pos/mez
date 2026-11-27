@@ -152,6 +152,8 @@ function Lines({ order }: { order: OrderResponse }) {
                 <span className="block text-sm text-fg-muted">{line.modifiers.map((m) => m.name).join(", ")}</span>
               )}
               {line.status === "comped" && <span className="block text-sm text-fg-muted">Comped</span>}
+              {/* Goods at a printed MRP: due at their price, no tax added (ADR-686). */}
+              {line.price_includes_tax && <span className="block text-sm text-fg-muted">Price includes tax</span>}
             </span>
             <span className="text-base tabular-nums text-fg-2">×{line.qty}</span>
             <Money amount={line.gross} className={cx("min-w-18 font-semibold", line.status === "active" ? "text-fg-heading" : "text-fg-muted")} />

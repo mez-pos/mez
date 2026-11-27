@@ -13,6 +13,20 @@ export interface TaxRow {
 }
 
 /**
+ * The row above the tax rows: the subtotal, which with the tax added makes
+ * the total, or holds the tax already where prices include it. Where a
+ * line's price holds its tax on a bill that adds tax to the rest (goods at a
+ * printed MRP, ADR-686), the subtotal holds some of the tax and not the
+ * rest, and no row of words could add it up: the taxable value, as the
+ * paper prints it, does, with the tax rows, to the total.
+ */
+export function subtotalRow(order: Pick<OrderResponse, "lines" | "totals"> | undefined, currency: string): TaxRow {
+  const zero = { minor: 0, currency };
+  if (order?.lines.some((l) => l.price_includes_tax)) return { label: "Taxable value", amount: order.totals.taxable };
+  return { label: "Subtotal", amount: order?.totals.subtotal ?? zero };
+}
+
+/**
  * The tax rows of an order's totals: each component the server worked out
  * ("CGST 2.5%", "SGST 2.5%"), or one row, "Tax", when it names none (an order
  * with nothing on it yet, a profile with a single tax). The amounts are the

@@ -36,7 +36,11 @@ export function BillLines({ order, collect, tip, from, working, busy, onBuyer }:
         {lines.map((line) => (
           <li key={line.id} className="flex items-baseline gap-3 py-1.5 text-base">
             <span className="w-7 shrink-0 tabular-nums text-fg-3">{line.qty}×</span>
-            <span className="min-w-0 flex-1 leading-tight">{line.name}</span>
+            <span className="min-w-0 flex-1 leading-tight">
+              {line.name}
+              {/* Goods at a printed MRP: due at their price, no tax added (ADR-686). */}
+              {line.price_includes_tax && <span className="block text-sm text-fg-muted">Price includes tax</span>}
+            </span>
             <Money amount={line.gross} className="shrink-0" />
           </li>
         ))}

@@ -271,6 +271,15 @@ func TestWhetherAPriceIncludesTaxIsTheMenus(t *testing.T) {
 			if added, ok := res.Events[0].Payload.(order.LineAdded); !ok || added.PriceIncludesTax != tt.includes {
 				t.Errorf("line.added = %+v, want price_includes_tax %v", res.Events[0].Payload, tt.includes)
 			}
+			// The till's line says what the engine marked (ADR-686), and the
+			// order's taxable value and tax add up to its total, which the
+			// till shows in place of the subtotal on such a bill.
+			if l.PriceIncludesTax != tt.includes {
+				t.Errorf("the order's line says price_includes_tax %v, want %v", l.PriceIncludesTax, tt.includes)
+			}
+			if tot := res.Order.Totals; tot.Taxable.Minor+tot.Tax.Minor != tot.Total.Minor {
+				t.Errorf("taxable %d + tax %d is not the total %d", tot.Taxable.Minor, tot.Tax.Minor, tot.Total.Minor)
+			}
 		})
 	}
 

@@ -64,11 +64,14 @@ export function itemsLabel(bill: Pick<GuestBillResponse, "lines">): string {
  * The rows between the lines and the total: what the dishes come to, what
  * was taken off, and each tax by its name and rate. With tax in the prices
  * the tax rows say "Includes", so nobody adds them to a total that already
- * holds them.
+ * holds them. Where a line's price holds its tax and the rest add it (goods
+ * at a printed MRP, ADR-686), the taxable value goes above the tax, as on
+ * the receipt, and the rows add up to the total.
  */
 export function summaryRows(bill: GuestBillResponse): BillRow[] {
   const rows: BillRow[] = [{ label: itemsLabel(bill), amount: bill.items }];
   if (bill.discounts.minor !== 0) rows.push({ label: "Discount", amount: bill.discounts, minus: true });
+  if (bill.lines.some((l) => l.price_includes_tax)) rows.push({ label: "Taxable value", amount: bill.taxable });
   for (const t of bill.taxes) {
     const name = `${t.name} (${rateText(t.rate)})`;
     rows.push(bill.tax_included ? { label: `Includes ${name}`, amount: t.amount, within: true } : { label: name, amount: t.amount });

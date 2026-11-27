@@ -212,6 +212,8 @@ function OrderLine({ line, state, course, notes, paid, open, onToggle, onNote, o
     ...mine.map((n) => `Note: ${n.text}`),
     course,
     line.discount.minor > 0 ? `Discount ${formatMoney(negate(line.discount))}` : null,
+    // Goods at a printed MRP: no tax is added to this one (ADR-686).
+    line.price_includes_tax ? "Price includes tax" : null,
   ].filter(Boolean);
 
   return (

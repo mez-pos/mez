@@ -25,7 +25,7 @@ import { printingWords } from "../print/print-queue";
 import { usePrintJobs } from "../print/use-print-jobs";
 import { HistorySheet } from "../register/HistorySheet";
 import { failureOf } from "../register/order-messages";
-import { taxRows } from "../register/rail-logic";
+import { subtotalRow, taxRows } from "../register/rail-logic";
 import { ReprintSheet } from "../tender/InvoicePanel";
 import { methodNames } from "../tender/tender-logic";
 import { anythingLeft, giveBackFrom, refundReasonText } from "./bills-logic";
@@ -191,6 +191,8 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
               <span className="min-w-0 flex-1">
                 <span className={cx("font-semibold", l.status === "voided" && "text-fg-muted line-through")}>{l.name}</span>
                 {l.modifiers && l.modifiers.length > 0 && <span className="block text-sm text-fg-muted">{l.modifiers.map((m) => m.name).join(", ")}</span>}
+                {/* Goods at a printed MRP: due at their price, no tax added (ADR-686). */}
+                {l.price_includes_tax && <span className="block text-sm text-fg-muted">Price includes tax</span>}
                 {l.status !== "active" && <span className="block text-sm text-fg-muted">{l.status === "voided" ? "Voided" : "On the house"}</span>}
                 {l.credited_qty > 0 && <span className="block text-sm text-danger">{l.credited_qty} refunded</span>}
               </span>
@@ -212,7 +214,7 @@ export function OrderPanel({ orderId, names, pickupCode, progress, onOpenOrder, 
 
         {/* A joined order has no bill: no subtotal, tax or "Paid" of nothing. */}
         <div className={cx("mt-4 grid gap-1.5 text-base", order.joined_into && "hidden")}>
-          <Row label="Subtotal" amount={totals.subtotal} />
+          <Row {...subtotalRow(order, order.currency)} />
           {taxRows(order, order.currency).map((row) => (
             <Row key={row.label} label={row.label} amount={row.amount} />
           ))}

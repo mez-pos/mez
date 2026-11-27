@@ -29,7 +29,7 @@ import { tableLabel } from "./Landing";
 import { problemOf } from "./menu-logic";
 import { chargeOpen, chargeWords, checkoutUrlOf } from "./charge-logic";
 import { askingOf, canSplit, peopleRange, restLabel, startingChoice, stepPeople, type SplitChoice, type SplitWay } from "./split-logic";
-import { billIdOf, receiptLabel, receiptsOffered } from "./receipt-logic";
+import { billIdOf, lineNotes, receiptLabel, receiptsOffered } from "./receipt-logic";
 import { useCharge, type ChargeApi } from "./use-charge";
 import { keepBill, keptBills, useReceipt } from "./use-receipt";
 import { needsSession } from "./session-logic";
@@ -116,7 +116,11 @@ export function Bill({ code, table, onBack, onReceipt }: BillProps) {
                       <p className="text-base">
                         {line.qty} × {line.name}
                       </p>
-                      {line.choices.length > 0 && <p className="mt-0.5 text-sm text-fg-2">{line.choices.join(", ")}</p>}
+                      {lineNotes(line).map((note) => (
+                        <p key={note} className="mt-0.5 text-sm text-fg-2">
+                          {note}
+                        </p>
+                      ))}
                     </div>
                     {/* Free is green, and says so (tokens.md: green is money in and good to go). */}
                     {line.comped ? (

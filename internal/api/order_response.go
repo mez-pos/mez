@@ -106,6 +106,10 @@ type lineResponse struct {
 	Discount money.Amount `json:"discount"`
 	Tax      money.Amount `json:"tax"`
 	Due      money.Amount `json:"due"`
+	// PriceIncludesTax: its price holds its tax on a bill that adds tax to
+	// the others, goods at a printed MRP, as the engine marked it (ADR-686).
+	// Absent when not, and on every line of a bill whose prices all hold it.
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 
 	// What credit notes have taken off the line so far (ADR-083): whole
 	// units, and value. The refund sheet steps up to Qty - CreditedQty.
@@ -283,9 +287,19 @@ func toOrderResponse(res svcorder.Result) orderResponse {
 		out.ClosedAt = &closed
 	}
 
+	// The lines whose prices held their tax on a bill that added it to the
+	// others, as the engine marked them (ADR-683): so the screens say so,
+	// and add the bill up from its taxable value as the paper does.
+	inside := map[int64]bool{}
+	for _, lt := range s.TaxDetail.Lines {
+		if lt.IncludesTax {
+			inside[lt.LineID] = true
+		}
+	}
 	out.Lines = make([]lineResponse, len(s.Lines))
 	for i, l := range s.Lines {
 		out.Lines[i] = toLineResponse(l)
+		out.Lines[i].PriceIncludesTax = inside[l.ID]
 		c := s.CreditedFor(l.ID)
 		out.Lines[i].CreditedQty, out.Lines[i].Credited = c.Qty, c.Amount
 	}

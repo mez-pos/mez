@@ -2362,7 +2362,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         payload's reason in the trail's queries; Download CSV on Audit; the
         pool's answer carries its shift's `trading_day`, "Shift of 16 Nov
         2026"; KNOWN.md's EB-12 to EB-19 mended. Walked in a lab.
-- [ ] **Task 50 - Table codes without mez Cloud, and prices that include
+- [x] **Task 50 - Table codes without mez Cloud, and prices that include
   tax by item.** ADR for each. A venue with no public address prints codes
   that open the PC's own address on its Wi-Fi (`mez.local` or the number),
   and says they work only inside. An item or a tax class may be marked
@@ -2382,7 +2382,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
       sheet; the card's Wi-Fi words and "First join our Wi-Fi." on each
       card. Walked in a lab with the local answer laid in; a real phone on
       real Wi-Fi not walked.
-  - [ ] **50b - A price that includes tax, by item (MRP).** The
+  - [x] **50b - A price that includes tax, by item (MRP).** The
     accountant's word first, then the recommended option.
     Split in three (2026-11-27): it reaches the tax engine, every line's
     snapshot, the tax classes and the paper. **The recommended option:**
@@ -2415,7 +2415,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         settings API and the menu to the line; the card's box where the
         bill adds tax on top, "18%, in the price" on its row and in the
         menu editor. Walked in a lab: Packaged goods marked.
-    - [ ] **50b3 - The paper and the files.** The invoice says which lines'
+    - [x] **50b3 - The paper and the files.** The invoice says which lines'
       prices include tax; the register, the HSN and B2C summaries and the
       Z-report take the backed-out values they already read; walked in a
       lab with a mixed bill. And the words that read the venue's pricing
@@ -2440,12 +2440,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           the engine's mark; "Price includes tax" under the line on the
           paper and the guest's receipt; the files and the Z-report shown
           on a mixed bill with a credit. Not walked: 50b3b's walk.
-      - [ ] **50b3b - The screens that add the bill up.** The till's rail
+      - [x] **50b3b - The screens that add the bill up.** The till's rail
         and the guest's bill say "Taxable value" where a line's price holds
         its tax on a bill that adds tax on top, so the rows add up to the
         total; the till's line says "in the price"; the cart's words looked
         at again. Walked in a lab: a mixed bill rung, paid, printed, the
         guest's receipt and the month's files.
+          Done 2026-11-27 (ADR-686): "Taxable value" in place of the
+          subtotal on such a bill, on the till's rail, its Bills panel and
+          the guest's bill; "Price includes tax" under the line on each.
+          Walked in a lab: a mixed bill rung, paid, printed, read on a
+          phone, and in the month's files.
 
 ### Close
 

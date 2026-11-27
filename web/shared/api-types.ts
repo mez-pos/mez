@@ -1383,6 +1383,7 @@ export interface GuestBillResponse {
   lines: GuestBillLineResponse[];
   items: Money;
   discounts: Money;
+  taxable: Money;
   taxes: GuestBillTaxResponse[];
   tax_included: boolean;
   total: Money;
@@ -1400,6 +1401,7 @@ export interface GuestBillLineResponse {
   choices: string[];
   amount: Money;
   comped?: boolean;
+  price_includes_tax?: boolean;
 }
 
 export interface GuestBillTaxResponse {
@@ -1958,6 +1960,7 @@ export interface LineResponse {
   discount: Money;
   tax: Money;
   due: Money;
+  price_includes_tax?: boolean;
   credited_qty: number;
   credited: Money;
   carried_from?: CarriedFromResponse;

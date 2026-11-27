@@ -8,6 +8,17 @@
 > When a task is done, its entry in `STATE.md` under "Last completed task" replaces
 > the one before it, and the one before it is put at the top of this file.
 
+**Phase 20 Task 50b3a - The paper and the files**, done 2026-11-27
+(ADR-685), the first of 50b3's two parts. The printed bill and receipt and
+the guest's receipt say "Price includes tax" under an MRP line on a bill
+that adds tax on top; tests show the register, the HSN and B2C summaries
+and the Z-report take its value with the tax backed out. **The guest app
+is at 59.0 KB of its 60 KB budget.**
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 50b2 - The tax class says so**, done 2026-11-27
 (ADR-684), the second of 50b's three parts. An owner marks a tax class
 "Prices in this class include tax" (goods at a printed MRP), where the

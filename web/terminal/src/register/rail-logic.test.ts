@@ -17,11 +17,26 @@ import {
   saveParks,
   serviceLocked,
   serviceOf,
+  subtotalRow,
   summaryTax,
   taxRows,
 } from "./rail-logic";
 
 const opening = (extra: Partial<OpenOrder> = {}): OpenOrder => ({ channel: "counter", covers: 0, ...extra });
+
+describe("subtotalRow", () => {
+  const inr = (minor: number) => ({ minor, currency: "INR" });
+  const totals = { subtotal: inr(8000), taxable: inr(7694) } as OrderResponse["totals"];
+  const line = (price_includes_tax?: boolean) => ({ ...(price_includes_tax ? { price_includes_tax } : {}) }) as OrderResponse["lines"][number];
+  it("is the subtotal, as ever, where every line's tax is added or every price holds it", () => {
+    expect(subtotalRow({ lines: [line(), line()], totals }, "INR")).toEqual({ label: "Subtotal", amount: inr(8000) });
+    expect(subtotalRow(undefined, "INR")).toEqual({ label: "Subtotal", amount: inr(0) });
+  });
+  it("is the taxable value where a line's price holds its tax and the rest add it (ADR-686)", () => {
+    // A coffee at 60.00 plus 5%, water at its MRP of 20.00: 76.94 and 6.06 of tax make the 83.00.
+    expect(subtotalRow({ lines: [line(), line(true)], totals }, "INR")).toEqual({ label: "Taxable value", amount: inr(7694) });
+  });
+});
 
 describe("taxRows", () => {
   const inr = (minor: number) => ({ minor, currency: "INR" });

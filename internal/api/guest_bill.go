@@ -28,6 +28,9 @@ type guestBillLineResponse struct {
 	Amount money.Amount `json:"amount"`
 	// Comped is a line the venue gave away: shown, and not charged.
 	Comped bool `json:"comped,omitempty"`
+	// PriceIncludesTax: its price holds its tax on a bill that adds tax to
+	// the others, goods at a printed MRP (ADR-686). Absent when not.
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 }
 
 // guestBillTaxResponse is one tax on the bill, by name and rate.
@@ -51,6 +54,10 @@ type guestBillResponse struct {
 	Items money.Amount `json:"items"`
 	// Discounts is everything taken off, line and order together.
 	Discounts money.Amount `json:"discounts"`
+	// Taxable is the bill's value without its tax: what the bill adds up
+	// from, as the paper does, where a line's price holds its tax on a bill
+	// that adds it to the rest (ADR-686).
+	Taxable money.Amount `json:"taxable"`
 	// Taxes is each tax by name. TaxIncluded says the prices already hold
 	// it, so the rows explain the total and do not add to it.
 	Taxes       []guestBillTaxResponse `json:"taxes"`
@@ -111,7 +118,7 @@ func (s *Server) guestBill(w http.ResponseWriter, r *http.Request) {
 		zero := money.Amount{Currency: table.Currency}
 		writeJSON(w, s.log, http.StatusOK, guestBillResponse{
 			Lines: []guestBillLineResponse{}, Taxes: []guestBillTaxResponse{},
-			Items: zero, Discounts: zero, Total: zero, Paid: zero, BalanceDue: zero,
+			Items: zero, Discounts: zero, Taxable: zero, Total: zero, Paid: zero, BalanceDue: zero,
 		})
 		return
 	}
@@ -163,9 +170,15 @@ func toGuestBillResponse(res svcorder.Result) (guestBillResponse, error) {
 	}
 	out := guestBillResponse{
 		Open: true, Bill: res.PublicID, Lines: []guestBillLineResponse{}, Taxes: []guestBillTaxResponse{},
-		Items: t.Gross, Discounts: discounts,
+		Items: t.Gross, Discounts: discounts, Taxable: t.Taxable,
 		TaxIncluded: st.TaxDetail.Pricing == tax.Inclusive,
 		Total:       t.Total, Paid: t.NetPaid, BalanceDue: t.BalanceDue,
+	}
+	inside := map[int64]bool{}
+	for _, lt := range st.TaxDetail.Lines {
+		if lt.IncludesTax {
+			inside[lt.LineID] = true
+		}
 	}
 	for _, l := range st.Lines {
 		if l.Status == order.LineStatusVoided {
@@ -177,6 +190,7 @@ func toGuestBillResponse(res svcorder.Result) (guestBillResponse, error) {
 		}
 		out.Lines = append(out.Lines, guestBillLineResponse{
 			Name: l.Name, Qty: l.Qty, Choices: choices, Amount: l.Gross, Comped: l.Status == order.LineStatusComped,
+			PriceIncludesTax: inside[l.ID],
 		})
 	}
 	for _, c := range st.TaxDetail.Components {
