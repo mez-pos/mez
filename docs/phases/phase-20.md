@@ -2119,6 +2119,40 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   damaged generation is refused with the older ones listed and how to pick
   one. The restore keeps the backup's destination, or says in the back
   office that it is off.
+  Split in three (2026-11-27), on the owner's word to build the
+  accountant-gated tasks on their recommended options: the numbers after a
+  restore, the jobs from before it, and the restore's own refusals and
+  backup. **The recommended option** (ADR-342, 10, left how far to the
+  building task): `mez restore` moves each invoice and credit-note series
+  on by 100 past the last number the backup holds, a gap and not a mark,
+  so the format and the series stay as the accountant knows them; the
+  audit records the gap ("SLC/26-27/000060 to 000159 not issued: the
+  venue was restored from a backup last written 20 Nov 17:07"). 100,
+  because a backup is at most seconds behind and a cafe does not sell a
+  hundred bills in that time, and a round margin reads as deliberate.
+  **For the accountant**, before 42a's numbering is built: is a gap of 100
+  in the series, explained by the audit's note, acceptable, and do the
+  skipped numbers go on the GST return's documents-issued count as
+  cancelled?
+  - [ ] **42a - The numbers after a restore (EO-14).** The restore moves
+    every series on by 100 past the backup's last number, and writes the
+    gap to the audit in one transaction with a record of the restore (when,
+    from which generation, last written when); the back office says the
+    venue was restored and from what time until the owner has read it; the
+    Z-report of the shift open in the backup says so. Tests: a series
+    moved on, a credit series too, the audit's gap, a restore of a venue
+    with no invoices yet.
+  - [ ] **42b - The jobs from before the restore (EO-16).** A print job
+    older than the restore that had not printed is held, not printed by
+    itself: it waits in the queue as "from before the restore" for someone
+    to print or let go. Tests and a lab walk with a job left in the queue.
+  - [ ] **42c - The restore's refusals and its backup (EO-15, EO-17,
+    EO-19).** A damaged generation is refused with the older ones listed and
+    how to pick one (`-list`, `-generation`); a missing folder said in an
+    owner's words, and a hint where it is one level off; the spent setup
+    token of an unfinished setup removed; the restore keeps the backup's
+    destination where it can, or the back office says backups are off until
+    they are turned on again.
 - [x] **Task 43 - A backup that says when it fails (EO-18).** A backup check
   in `/api/v1/health`; the failure in words an owner can act on ("the
   backup's folder is not there: is the drive plugged in?"); the till's
