@@ -15,6 +15,7 @@ import (
 	"github.com/mez-pos/mez/internal/domain/shift"
 	"github.com/mez-pos/mez/internal/domain/zreport"
 	svcorder "github.com/mez-pos/mez/internal/service/order"
+	"github.com/mez-pos/mez/internal/service/restored"
 )
 
 // The Z-report's refusals (ADR-098).
@@ -43,6 +44,12 @@ type ZDocument struct {
 	// slip prints under its name as a bill does (ET-22, Phase 20 Task 45c).
 	// A venue with none, and a report issued before it was kept, have none.
 	Seller *ZSeller `json:"seller,omitempty"`
+	// Restored is each time the venue was brought back from its backup
+	// during the shift, the first first (Phase 20 Task 42a2c, ADR-691):
+	// what was sold after the backup was last written is not in the report,
+	// nor its cash in what the drawer expected. Read from the restores'
+	// record, so a correction says the same. None for most shifts.
+	Restored []ZRestored `json:"restored,omitempty"`
 	// Names are the staff the report mentions, by ID, as they were named
 	// when it was issued.
 	Names map[int64]string `json:"names"`
@@ -56,6 +63,26 @@ type ZDocument struct {
 type ZSeller struct {
 	TaxProfile   string `json:"tax_profile"`
 	Registration string `json:"registration"`
+}
+
+// ZRestored is one restore during a shift, as the report says it.
+type ZRestored struct {
+	At time.Time `json:"at"`
+	// BackupWrittenAt is when the backup was last written; absent where it
+	// is not known.
+	BackupWrittenAt *time.Time `json:"backup_written_at,omitempty"`
+	// Invoices and Credits are where the numbers that may be on paper only
+	// begin, for the series the restore closed (restored.Paper).
+	Invoices ZLost `json:"invoices"`
+	Credits  ZLost `json:"credits"`
+}
+
+// ZLost is where one closed series' lost numbers begin: From, its next in
+// the restore's financial year, and Earlier, its last in a year before
+// where it had none in that year yet. Each absent where there is none.
+type ZLost struct {
+	From    string `json:"from,omitempty"`
+	Earlier string `json:"earlier,omitempty"`
 }
 
 // ZShift is the shift a report is of.
@@ -159,7 +186,50 @@ func documentFrom(ctx context.Context, q *gen.Queries, venueID int64, sh Shift, 
 		return ZDocument{}, err
 	}
 	doc.Seller = seller
+	if doc.Restored, err = restoresIn(ctx, q, venueID, sh.OpenedAt, sh.ClosedAt); err != nil {
+		return ZDocument{}, err
+	}
 	return doc, nil
+}
+
+// restoresIn is each restore of the venue from opened to closed, the first
+// first: a shift open in the backup is open in the venue it brings back, so
+// a restore falls inside the shift it cut across. A shift wholly lost, sold
+// after the backup and before the failure, is in no table here, and the
+// back office's notice is what says so (ADR-690).
+func restoresIn(ctx context.Context, q *gen.Queries, venueID int64, opened, closed time.Time) ([]ZRestored, error) {
+	rows, err := q.RestoresForVenue(ctx, venueID)
+	if err != nil {
+		return nil, fmt.Errorf("reading the restores of venue %d: %w", venueID, err)
+	}
+	var out []ZRestored
+	var v *gen.Venue
+	for i := len(rows) - 1; i >= 0; i-- { // the latest first, as read
+		r := rows[i]
+		if r.RestoredAt.Before(opened) || r.RestoredAt.After(closed) {
+			continue
+		}
+		if v == nil {
+			row, err := q.VenueByID(ctx, venueID)
+			if err != nil {
+				return nil, fmt.Errorf("reading venue %d: %w", venueID, err)
+			}
+			v = &row
+		}
+		z := ZRestored{At: r.RestoredAt.UTC()}
+		// Where the lost numbers begin, where it can be worked out: a venue
+		// whose numbering cannot be read now is told that the venue was
+		// restored all the same, and the close is never refused for it.
+		if inv, credit, _, err := restored.Paper(ctx, q, *v, r); err == nil {
+			z.Invoices, z.Credits = ZLost(inv), ZLost(credit)
+		}
+		if !r.BackupWrittenAt.IsZero() {
+			at := r.BackupWrittenAt.UTC()
+			z.BackupWrittenAt = &at
+		}
+		out = append(out, z)
+	}
+	return out, nil
 }
 
 // sellerOf is the venue's tax number now, or nil where it has none.

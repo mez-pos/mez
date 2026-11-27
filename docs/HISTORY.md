@@ -21,6 +21,19 @@ toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
 accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
 then the unassigned findings, then 41.
 
+**Phase 20 Task 42a2b - The back office says the venue was restored**,
+done 2026-11-27 (ADR-690), the second of 42a2's three parts. Until
+someone who may change the settings has read it, the dashboard's Needs
+attention and the top of Tax and numbering say the venue was restored,
+when, from which numbers bills and credit notes may exist on paper only
+(the server works it out from the counters), that they are the
+accountant's, and the series the restore started. **Not walked**: 42a2c's
+walk with a real restore sees the row and the notice.
+**The owner chose on 2026-11-26 to build every remaining task
+toward a 1.0.0**: 43, 45, 46, 44, 47, 48, 49, 40, 50, then the
+accountant-gated 42, 2b, 7b and 50's MRP on the recommended options,
+then the unassigned findings, then 41.
+
 **Phase 20 Task 42a2a - The numbering card refuses a closed series**,
 done 2026-11-27 (ADR-689), the first of 42a2's three parts. After a
 restore, Tax and numbering refuses going back to a series the restore

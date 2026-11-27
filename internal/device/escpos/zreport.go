@@ -2,6 +2,7 @@ package escpos
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
@@ -73,7 +74,10 @@ type ZReport struct {
 	Unbalanced *money.Amount // payments less sales, when not zero
 	// Carried is the orders still open at the close and what was still to
 	// pay on them, which go on into the next shift; nil to leave out.
-	Carried   *ZCount
+	Carried *ZCount
+	// Restored is each time the venue was brought back from its backup
+	// during the shift (ADR-691), said under the head.
+	Restored  []ZRestored
 	CashFloat *money.Amount // the drawer's make-up; nil to leave out
 	CashIn    money.Amount
 	CashOut   money.Amount
@@ -202,6 +206,46 @@ func (z ZReport) Layout(p Paper) ([]byte, error) {
 	return b.Cut(false).Bytes()
 }
 
+// ZRestored is one restore during a shift, in the venue's time: what was
+// sold after the backup was last written is not in the report.
+type ZRestored struct {
+	At      time.Time
+	Written time.Time // when the backup was last written; zero where not known
+	// InvoicesFrom and CreditsFrom are where each closed series' numbers
+	// that may be on paper only begin; InvoicesEarlier and CreditsEarlier
+	// the last of a year before, where they may run on from it too.
+	InvoicesFrom, InvoicesEarlier string
+	CreditsFrom, CreditsEarlier   string
+}
+
+// words is the restore said in full: when, what the report leaves out, and
+// which numbers may be on paper only.
+func (r ZRestored) words() string {
+	written := "Sales after the backup was last written are not in this report, nor their cash in Expected."
+	if !r.Written.IsZero() {
+		written = fmt.Sprintf("Sales after the backup was last written, at %s, are not in this report, nor their cash in Expected.", stamp(r.Written))
+	}
+	var parts []string
+	for _, p := range []struct{ many, from, earlier string }{
+		{"bills", r.InvoicesFrom, r.InvoicesEarlier}, {"credit notes", r.CreditsFrom, r.CreditsEarlier},
+	} {
+		if p.from == "" {
+			continue
+		}
+		s := p.many + " from " + p.from
+		if p.earlier != "" {
+			s = p.many + " after " + p.earlier + " or from " + p.from
+		}
+		parts = append(parts, s)
+	}
+	lost := "bills and credit notes printed before the restore"
+	if len(parts) > 0 {
+		lost = strings.Join(parts, " and ")
+	}
+	return fmt.Sprintf("At %s. %s %s%s may be on paper only: give them to the accountant.",
+		stamp(r.At), written, strings.ToUpper(lost[:1]), lost[1:])
+}
+
 func (z ZReport) header(b *Builder, w int) {
 	b.Align(Center).Bold(true).Size(2, 2)
 	if z.Final {
@@ -228,6 +272,13 @@ func (z ZReport) header(b *Builder, w int) {
 	b.Align(Left).Feed(1)
 	if z.Reason != "" {
 		for _, s := range wrap(Printable(z.Reason), w) {
+			b.Line(s)
+		}
+		b.Feed(1)
+	}
+	for _, r := range z.Restored {
+		b.Bold(true).Line("RESTORED FROM THE BACKUP").Bold(false)
+		for _, s := range wrap(Printable(r.words()), w) {
 			b.Line(s)
 		}
 		b.Feed(1)

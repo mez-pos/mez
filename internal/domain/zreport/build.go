@@ -1,6 +1,8 @@
 package zreport
 
 import (
+	"time"
+
 	"errors"
 	"fmt"
 	"strconv"
@@ -256,7 +258,7 @@ func (b *builder) settle(f flow) error {
 func (b *builder) event(e order.Event, before, after order.State) error {
 	switch p := e.Payload.(type) {
 	case order.InvoiceIssued:
-		return b.sale(p, after)
+		return b.sale(p, after, e.At)
 	case order.CreditNoteIssued:
 		return b.credit(p)
 	case order.InvoiceReprinted:
@@ -346,8 +348,8 @@ func (b *builder) credit(p order.CreditNoteIssued) error {
 // sale counts a bill as it stood when its invoice was issued. Every
 // heading is built from the same active lines, so each adds up to the
 // same sales.
-func (b *builder) sale(p order.InvoiceIssued, st order.State) error {
-	b.invoice(p.InvoiceNo)
+func (b *builder) sale(p order.InvoiceIssued, st order.State, at time.Time) error {
+	b.invoice(p.InvoiceNo, at)
 	bill := GroupSums{Qty: 1, Gross: b.zero, Discounts: b.zero, Tax: b.zero, Total: b.zero}
 	for _, l := range st.Lines {
 		if l.Status == order.LineStatusActive {

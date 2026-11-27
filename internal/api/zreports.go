@@ -45,6 +45,8 @@ type zReportResponse struct {
 	// Carried is the orders still open at the close and what was still to
 	// pay on them (ADR-384); absent on a report issued before it was counted.
 	Carried *zreport.Tally `json:"carried,omitempty"`
+	// Restored is each restore during the shift (ADR-691); absent for most.
+	Restored []svcshift.ZRestored `json:"restored,omitempty"`
 	// Registration is the venue's tax number as the report was issued, and
 	// RegistrationLabel what it is called ("GSTIN"): the slip's head, as
 	// the printed report has it (ET-22). Absent where there was none.
@@ -161,7 +163,7 @@ func (s *Server) writeZ(w http.ResponseWriter, r *http.Request, z svcshift.ZRepo
 	d := z.Document
 	out := zReportResponse{
 		Number: d.Number, Corrects: d.Corrects, Reason: d.Reason, ShiftID: z.ShiftID,
-		Shift: d.Shift, Report: d.Report, Drawer: d.Drawer, Carried: d.Carried, Names: []zNameResponse{},
+		Shift: d.Shift, Report: d.Report, Drawer: d.Drawer, Carried: d.Carried, Restored: d.Restored, Names: []zNameResponse{},
 		GeneratedBy: d.GeneratedBy, GeneratedAt: d.GeneratedAt.UTC(),
 		ReplacedBy: z.ReplacedBy, Changes: z.Changes,
 	}

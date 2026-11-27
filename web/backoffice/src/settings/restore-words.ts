@@ -13,12 +13,12 @@ export function unreadRestores(restores: readonly RestoreResponse[] | undefined)
 /**
  * Which numbers of one kind may be on paper only, from where the server
  * says they begin: "bills from SLC/26-27/000061", and in a financial year
- * begun since the backup's last number, "bills from SLC/27-28/000001 (and
- * after SLC/26-27/000060)". A server that did not say: after the last in
- * the backup, or any of a series that had issued none.
+ * begun since the backup's last number, "bills after SLC/26-27/000060 or
+ * from SLC/27-28/000001". A server that did not say: after the last in the
+ * backup, or any of a series that had issued none.
  */
 function onPaper(s: RestoredSeriesResponse, one: string, many: string): string {
-  if (s.lost_from) return `${many} from ${s.lost_from}${s.lost_earlier ? ` (and after ${s.lost_earlier})` : ""}`;
+  if (s.lost_from) return s.lost_earlier ? `${many} after ${s.lost_earlier} or from ${s.lost_from}` : `${many} from ${s.lost_from}`;
   return s.last_no ? `${many} after ${s.last_no}` : `any ${one} under ${s.closed_prefix}`;
 }
 

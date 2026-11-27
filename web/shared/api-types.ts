@@ -3146,6 +3146,8 @@ export interface Invoices {
   count: number;
   first?: string;
   last?: string;
+  first_at?: string;
+  last_at?: string;
 }
 
 export interface Group {
@@ -3484,6 +3486,7 @@ export interface ZReportResponse {
   report: Report;
   drawer: ZDrawer;
   carried?: Tally;
+  restored?: ZRestored[];
   registration?: string;
   registration_label?: string;
   replaced_by?: number;
@@ -3519,6 +3522,18 @@ export interface CashSales {
   taken: Money;
   voided: Money;
   refunded: Money;
+}
+
+export interface ZRestored {
+  at: string;
+  backup_written_at?: string;
+  invoices: ZLost;
+  credits: ZLost;
+}
+
+export interface ZLost {
+  from?: string;
+  earlier?: string;
 }
 
 export interface ZChange {

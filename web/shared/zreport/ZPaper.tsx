@@ -13,7 +13,19 @@ import { averageMoney, formatMoney } from "../money";
 import { Card } from "../ui";
 import { cx } from "../ui/cx";
 import { useVenueClock } from "../use-venue";
-import { carriedText, creditLines, differenceLine, methodName, packingSold, rateText, registrationText, staffName, stampText } from "./zreport-logic";
+import { venueDateTime } from "../venue-clock";
+import {
+  carriedText,
+  creditLines,
+  differenceLine,
+  methodName,
+  packingSold,
+  rateText,
+  registrationText,
+  restoredText,
+  staffName,
+  stampText,
+} from "./zreport-logic";
 
 interface ZPaperProps {
   z: ZReportResponse;
@@ -47,6 +59,14 @@ export function ZPaper({ z, venueName, className }: ZPaperProps) {
         {registration && <p className="mt-1 text-fg-muted">{registration}</p>}
         <p className="mt-1 text-fg-muted">{stampText(z.shift.trading_day, z.shift.closed_at, timezone)}</p>
       </div>
+
+      {/* As the slip says it, under the head (ADR-691). */}
+      {(z.restored ?? []).map((x) => (
+        <Block key={x.at}>
+          <p className="font-semibold uppercase tracking-widest">Restored from the backup</p>
+          <p>{restoredText(x, (iso) => venueDateTime(iso, timezone))}</p>
+        </Block>
+      ))}
 
       <Block>
         <Line label="Gross" value={formatMoney(r.sales.gross)} />

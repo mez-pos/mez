@@ -49,6 +49,15 @@ the report.
   counts all of the shift; the Sales report counts a bill on the trading
   day it was invoiced, so bills invoiced after 4:00 AM are on 19 Nov there,
   not 18 Nov." The hour is the venue's day start.
+- A shift the venue was restored from its backup in says so, in a warning
+  band for each restore (Phase 20 Task 42a2c, ADR-691): "**Restored from
+  the backup.** At 27 Nov 2026, 3:52 PM. Sales after the backup was last
+  written, at 27 Nov 2026, 3:52 PM, are not in this report, nor their cash
+  in Expected. Bills from
+  SLC/26-27/000065 and credit notes from CN/26-27/000006 may be on paper
+  only: give them to the accountant." The paper beside it, and the printed
+  slip under its head ("RESTORED FROM THE BACKUP"), say the same. A
+  correction says it too: it is read from the restores' record.
 - A correction carries a warning band: "Corrects Z-report 11." and its
   reason, **Open Z-report 11**, and under it what it changed against that
   report, figure by figure, "Coffee, by category ₹651.00 to ₹500.00"
@@ -62,7 +71,10 @@ the report.
   bills that had any, quiet, only where a bill did (ADR-632: it is inside
   Gross, and added to nothing), Discounts (with their count), Net, Taxable value,
   Tax, then **Total**; with credit notes, "Less credit notes" and **Net
-  sales**. Invoices issued, and "First to last" with the two numbers.
+  sales**. Invoices issued, and "First to last" with the two numbers: the
+  first and the last issued, by when, so a shift with two series (a
+  restore, or a prefix changed) reads "SLC/26-27/000059 to
+  SL2/26-27/000001" (ADR-691).
   Then **Open orders carried** (ADR-384): the orders still open when the
   shift closed, which went on into the next one, and what was still to pay
   on them, "2 · ₹250.00 to pay", or "None". A report issued before it was

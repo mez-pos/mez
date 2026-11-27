@@ -160,7 +160,8 @@ func TestAHandComputedDayBalancesToThePaisa(t *testing.T) {
 	if r.Reprints != 1 {
 		t.Errorf("reprints = %d, want 1", r.Reprints)
 	}
-	if r.Invoices != (Invoices{Count: 3, First: "INV/26-27/000001", Last: "INV/26-27/000003"}) {
+	// Each with the time its invoice event was issued at (ADR-691).
+	if inv := r.Invoices; inv.Count != 3 || inv.First != "INV/26-27/000001" || inv.Last != "INV/26-27/000003" || inv.FirstAt.IsZero() || inv.LastAt.IsZero() {
 		t.Errorf("invoices = %+v", r.Invoices)
 	}
 

@@ -13,6 +13,7 @@ import {
   packingSold,
   rateText,
   registrationText,
+  restoredText,
   reportProblem,
   staffName,
   serviceName,
@@ -230,5 +231,29 @@ describe("crossedDayText", () => {
     expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-19T00:15:00Z" }, halfFive)).toMatch(/ran past 5:30 AM/);
     // 4:45 AM IST: before a 5:30 start, still the 18th.
     expect(crossedDayText({ trading_day: "2026-11-18", closed_at: "2026-11-18T23:15:00Z" }, halfFive)).toBeNull();
+  });
+});
+
+describe("restoredText (ADR-691)", () => {
+  const when = (iso: string) => ({ "2026-11-20T12:00:00Z": "20 Nov 2026, 5:30 PM", "2026-11-20T11:59:00Z": "20 Nov 2026, 5:29 PM" })[iso] ?? iso;
+  const restore = {
+    at: "2026-11-20T12:00:00Z",
+    backup_written_at: "2026-11-20T11:59:00Z",
+    invoices: { from: "SLC/26-27/000061" },
+    credits: { from: "CN/26-27/000004" },
+  };
+  it("says when, what the report leaves out, and which numbers may be on paper only", () => {
+    expect(restoredText(restore, when)).toBe(
+      "At 20 Nov 2026, 5:30 PM. Sales after the backup was last written, at 20 Nov 2026, 5:29 PM, are not in this report, nor their cash in Expected. Bills from SLC/26-27/000061 and credit notes from CN/26-27/000004 may be on paper only: give them to the accountant.",
+    );
+  });
+  it("says it of a backup of unknown time, a year begun since, and numbers it could not work out", () => {
+    const { backup_written_at: _, ...unknown } = restore;
+    expect(restoredText({ ...unknown, invoices: { from: "SLC/27-28/000001", earlier: "SLC/26-27/000060" }, credits: {} }, when)).toBe(
+      "At 20 Nov 2026, 5:30 PM. Sales after the backup was last written are not in this report, nor their cash in Expected. Bills after SLC/26-27/000060 or from SLC/27-28/000001 may be on paper only: give them to the accountant.",
+    );
+    expect(restoredText({ ...restore, invoices: {}, credits: {} }, when)).toMatch(
+      / Bills and credit notes printed before the restore may be on paper only: give them to the accountant\.$/,
+    );
   });
 });

@@ -2145,7 +2145,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
   series after a restore, with the old one's last number recorded, what
   you want; and will you take the bills printed before the failure from
   their paper copies into the return?
-  - [ ] **42a - The numbers after a restore (EO-14).** The restore records
+  - [x] **42a - The numbers after a restore (EO-14).** The restore records
     itself (when, from which generation, last written when, each series'
     last number in the backup) and, in the same transaction, closes the
     restored invoice and credit-note series and starts a new one of each
@@ -2178,7 +2178,7 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
         `mez restore` and from the start that adopts a staged restore;
         SLC to SL2 under GST, SL2 to SL3 restored again. Not walked: 42a2's
         walk with a real restore.
-    - [ ] **42a2 - The screens say so.** The back office says the venue was
+    - [x] **42a2 - The screens say so.** The back office says the venue was
       restored, from when, the new series and from which old number paper
       bills may exist, until the owner has read it; the prefix can be
       changed on the numbering card before the new series' first number;
@@ -2218,12 +2218,16 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
           /api/v1/restores/{id}/read`; where the lost numbers begin worked
           out by the server (`restored.Paper`); the row and the notice above
           Tax and numbering's cards. Not walked: 42a2c's walk.
-      - [ ] **42a2c - The Z-report says so, walked.** The Z-report of a
+      - [x] **42a2c - The Z-report says so, walked.** The Z-report of a
         shift a restore fell in says the venue was restored, when, and
         that bills after the backup was last written are not in it, on
         the screen and on paper. Walked in a lab with a real restore:
         `mez restore` from a folder backup a few sales behind, the notice,
         the card, the Z-report.
+          Done 2026-11-27 (ADR-691): `ZDocument.Restored` on the slip and
+          the screen; a run of invoices by when they were issued, which the
+          walk found read across two series by text. Walked with a real
+          restore. **42a2 and 42a are done** (ADR-688 to ADR-691).
   - [ ] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone

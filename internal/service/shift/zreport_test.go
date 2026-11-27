@@ -71,6 +71,10 @@ func TestClosingIssuesTheZReport(t *testing.T) {
 	if r.Sales.Bills != 2 || r.Sales.Total != inr(75000) || r.Tips != inr(5000) || r.Balance.Difference != inr(0) {
 		t.Errorf("figures = %+v, tips %s, balance %+v", r.Sales, r.Tips, r.Balance)
 	}
+	// The run's times are kept with the report, read back from where it is stored (ADR-691).
+	if r.Invoices.Count != 2 || r.Invoices.FirstAt.IsZero() || r.Invoices.LastAt.Before(r.Invoices.FirstAt) {
+		t.Errorf("invoices = %+v", r.Invoices)
+	}
 	// 2000 float - 120.50 out + 500 cash (450 and a 50 tip) = 2379.50.
 	d := doc.Drawer
 	if d.Float != inr(200000) || d.CashOut != inr(12050) || d.CashIn != inr(0) || d.Sales.Taken != inr(50000) ||

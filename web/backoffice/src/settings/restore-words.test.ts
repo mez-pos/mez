@@ -27,7 +27,7 @@ describe("what may be on paper", () => {
       invoices: { ...restore.invoices, lost_from: "SLC/27-28/000001", lost_earlier: "SLC/26-27/000060" },
       credits: { ...restore.credits, lost_from: "CN/27-28/000001" },
     };
-    expect(paperText(begun)).toBe("Bills from SLC/27-28/000001 (and after SLC/26-27/000060) and credit notes from CN/27-28/000001");
+    expect(paperText(begun)).toBe("Bills after SLC/26-27/000060 or from SLC/27-28/000001 and credit notes from CN/27-28/000001");
   });
   it("says what it can where the server did not say where they begin", () => {
     const { lost_from: _a, ...inv } = restore.invoices;

@@ -1,7 +1,7 @@
 // Words for a Z-report on screen (docs/design/screens/zreport.md). Nothing
 // here adds money up: every figure is the stored report's.
 
-import type { Balance, Money, PaymentMethod, Tally, ZChange, ZNameResponse } from "../api-types";
+import type { Balance, Money, PaymentMethod, Tally, ZChange, ZLost, ZNameResponse, ZRestored } from "../api-types";
 import { formatMoney } from "../money";
 import { dayShort, dayStartText, dayText, tradingDay, venueDay, venueTime, type VenueClock } from "../venue-clock";
 
@@ -108,6 +108,29 @@ export function differenceLine(variance: Money): { label: string; amount: string
 export function registrationText(z: { registration?: string; registration_label?: string }): string | null {
   if (!z.registration) return null;
   return z.registration_label ? `${z.registration_label} ${z.registration}` : z.registration;
+}
+
+/** "bills from SLC/26-27/000061", "bills after SLC/26-27/000060 or from SLC/27-28/000001" where a year began since; null where the server could not say. */
+function lostText(many: string, lost: ZLost): string | null {
+  if (!lost.from) return null;
+  return lost.earlier ? `${many} after ${lost.earlier} or from ${lost.from}` : `${many} from ${lost.from}`;
+}
+
+/**
+ * A restore during the shift, as the printed report says it (ADR-691):
+ * when, that sales after the backup was last written are not in the report
+ * nor their cash in Expected, and which numbers may be on paper only. `when`
+ * writes an instant on the venue's clock with its date, "27 Nov 2026,
+ * 5:30 PM", as the slip does: a shift may run for days, and a backup may
+ * have stopped days before.
+ */
+export function restoredText(r: ZRestored, when: (iso: string) => string): string {
+  const written = r.backup_written_at
+    ? `Sales after the backup was last written, at ${when(r.backup_written_at)}, are not in this report, nor their cash in Expected.`
+    : "Sales after the backup was last written are not in this report, nor their cash in Expected.";
+  const parts = [lostText("bills", r.invoices), lostText("credit notes", r.credits)].filter((p): p is string => p !== null);
+  const lost = parts.length > 0 ? parts.join(" and ") : "bills and credit notes printed before the restore";
+  return `At ${when(r.at)}. ${written} ${lost.charAt(0).toUpperCase()}${lost.slice(1)} may be on paper only: give them to the accountant.`;
 }
 
 /** "6:02 PM" on the venue's clock, whatever zone the device showing it is in (ADR-385). */

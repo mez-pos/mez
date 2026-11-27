@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"time"
 
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
@@ -63,7 +64,11 @@ type Sums struct {
 //
 // 2: Packing, the packing in the gross and the bills that had any (Phase 20
 // Task 35b5, ADR-632). A day stored under 1 has none and is summed again.
-const SumsVersion = 2
+//
+// 3: the run of invoices by when they were issued, Invoices.FirstAt and
+// LastAt (Phase 20 Task 42a2c, ADR-691). A day stored under 2 has no times,
+// and a day of two series read its first and last by text: summed again.
+const SumsVersion = 3
 
 // SaleSums is Sales before Net and NetOfCredits are worked out.
 type SaleSums struct {
@@ -264,9 +269,11 @@ func addEach[K comparable, V any](x, y map[K]V, add func(V, V) V) map[K]V {
 	return out
 }
 
-// addInvoices is two runs of invoice numbers as one: numbers in one series
-// and year are zero-padded, so the first and last are the least and the
-// greatest, as the builder sorts them.
+// addInvoices is two runs of invoice numbers as one: the first issued and
+// the last, by when (ADR-691), and at one moment the least and the greatest
+// number, which in one series and year, its numbers zero-padded, is the
+// same thing. It is the least and the greatest under one order
+// (issuedBefore), so runs add up the same however they are grouped.
 func addInvoices(x, y Invoices) Invoices {
 	switch {
 	case x.Count == 0:
@@ -274,5 +281,24 @@ func addInvoices(x, y Invoices) Invoices {
 	case y.Count == 0:
 		return x
 	}
-	return Invoices{Count: x.Count + y.Count, First: min(x.First, y.First), Last: max(x.Last, y.Last)}
+	out := Invoices{Count: x.Count + y.Count, First: x.First, FirstAt: x.FirstAt, Last: x.Last, LastAt: x.LastAt}
+	if issuedBefore(y.First, y.FirstAt, x.First, x.FirstAt) {
+		out.First, out.FirstAt = y.First, y.FirstAt
+	}
+	if issuedBefore(x.Last, x.LastAt, y.Last, y.LastAt) {
+		out.Last, out.LastAt = y.Last, y.LastAt
+	}
+	return out
+}
+
+// issuedBefore reports whether number a, issued at atA, came before b,
+// issued at atB: by time, then by text. A time not known, as in a report
+// stored before times were kept, is the zero time and comes first; two such
+// runs are ordered by their text, as they always were. One order for all
+// three cases, so that adding runs is the same whichever way it is grouped.
+func issuedBefore(a string, atA time.Time, b string, atB time.Time) bool {
+	if !atA.Equal(atB) {
+		return atA.Before(atB)
+	}
+	return a < b
 }

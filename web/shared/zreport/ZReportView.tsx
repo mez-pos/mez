@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import type { Money as Amount, ZReportResponse } from "../api-types";
 import { Button, Meta, Money } from "../ui";
 import { useVenue, useVenueClock } from "../use-venue";
-import { dayText } from "../venue-clock";
+import { dayText, venueDateTime } from "../venue-clock";
 import { cx } from "../ui/cx";
 import { GroupTable, Pair, Row, Section } from "./ZTables";
 import { ZPaper } from "./ZPaper";
@@ -21,6 +21,7 @@ import {
   crossedDayText,
   channelName,
   clockText,
+  restoredText,
   differenceWords,
   methodName,
   rateText,
@@ -87,6 +88,12 @@ export function ZReportView({ z, actions, onOpen }: ZReportViewProps) {
             {crossed}
           </p>
         )}
+        {/* Restored from the backup during the shift: what it leaves out, and why the drawer may be over (ADR-691). */}
+        {(z.restored ?? []).map((x) => (
+          <p key={x.at} role="note" className="rounded border border-warning px-4 py-3 text-base">
+            <span className="font-semibold">Restored from the backup.</span> {restoredText(x, (iso) => venueDateTime(iso, timezone))}
+          </p>
+        ))}
         {/* Corrected since: the shift's figures stand in the newer report (EB-12, ADR-670). */}
         {replacedBy > 0 && (
           <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded border border-warning px-4 py-3 text-base">

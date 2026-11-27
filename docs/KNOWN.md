@@ -18,8 +18,12 @@
   return; mez's reports and tax files do not hold them. **Left out:**
   entering them back into mez under their own numbers, after 1.0. The
   back office says from which number they may exist until someone reads
-  it; the record stays after. **Not walked yet:** 42a2c's walk with a
-  real restore, which sees the notice, the card and the Z-report.
+  it; the record stays after, and the Z-report of the shift says it.
+  Walked in a lab on 2026-11-27 with a real `mez restore` from a folder
+  backup two bills behind, at 1920 wide (the notice, the card's refusal,
+  the Z-report on screen, on paper and corrected). **Not seen:** a restore
+  through mez Cloud (its tests only); a backup across 31 March; the
+  notice at a phone's width.
 - **"A newer mez is out"** (Phase 20 Task 39, ADR-659; the back office's
   Needs attention and Settings). Walked in a lab on 2026-11-26 as the
   owner at 1366, 1024 and 390 wide, health answered with a `newer` in its

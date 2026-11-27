@@ -19,6 +19,8 @@
 package zreport
 
 import (
+	"time"
+
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -89,11 +91,17 @@ type Sales struct {
 	Covers int64 `json:"covers"`
 }
 
-// Invoices is the run of invoice numbers issued in the shift.
+// Invoices is the run of invoice numbers issued in the shift: the first and
+// the last issued, by when. A shift a restore fell in, or whose prefix was
+// changed, has numbers of two series, and the text of a number says nothing
+// of which came first (ADR-691). FirstAt and LastAt are absent on a report
+// issued before they were kept.
 type Invoices struct {
-	Count int64  `json:"count"`
-	First string `json:"first,omitempty"`
-	Last  string `json:"last,omitempty"`
+	Count   int64     `json:"count"`
+	First   string    `json:"first,omitempty"`
+	Last    string    `json:"last,omitempty"`
+	FirstAt time.Time `json:"first_at,omitzero"`
+	LastAt  time.Time `json:"last_at,omitzero"`
 }
 
 // Group is sales under one heading: a category, an item, a channel, a way

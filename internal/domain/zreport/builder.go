@@ -1,6 +1,8 @@
 package zreport
 
 import (
+	"time"
+
 	"github.com/mez-pos/mez/internal/domain/money"
 	"github.com/mez-pos/mez/internal/domain/order"
 	"github.com/mez-pos/mez/internal/domain/tax"
@@ -113,9 +115,9 @@ func (b *builder) taxLine(name string, rate tax.Rate) *TaxLine {
 	return t
 }
 
-// invoice counts an invoice's number into the run.
-func (b *builder) invoice(no string) {
-	b.s.Invoices = addInvoices(b.s.Invoices, Invoices{Count: 1, First: no, Last: no})
+// invoice counts an invoice's number, issued at at, into the run.
+func (b *builder) invoice(no string, at time.Time) {
+	b.s.Invoices = addInvoices(b.s.Invoices, Invoices{Count: 1, First: no, Last: no, FirstAt: at, LastAt: at})
 }
 
 // sums is what the builder came to, as a value of its own: nothing in it

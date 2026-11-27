@@ -78,7 +78,7 @@ func (s *Service) Restores(ctx context.Context, venueID int64) ([]Restore, error
 		}
 		x.Invoices.LostFrom, x.Invoices.LostEarlier = inv.From, inv.Earlier
 		x.Credits.LostFrom, x.Credits.LostEarlier = credit.From, credit.Earlier
-		x.OpenAgain = openAgain
+		x.OpenAgain = openAgain.UTC() // as every time the API sends
 		out = append(out, x)
 	}
 	return out, nil

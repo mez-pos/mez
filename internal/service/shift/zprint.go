@@ -68,6 +68,17 @@ func layoutZ(doc ZDocument, venueName, device string, loc *time.Location, copy b
 		c := escpos.ZCount(*doc.Carried)
 		z.Carried = &c
 	}
+	for _, r := range doc.Restored {
+		x := escpos.ZRestored{
+			At:           r.At.In(loc),
+			InvoicesFrom: r.Invoices.From, InvoicesEarlier: r.Invoices.Earlier,
+			CreditsFrom: r.Credits.From, CreditsEarlier: r.Credits.Earlier,
+		}
+		if r.BackupWrittenAt != nil {
+			x.Written = r.BackupWrittenAt.In(loc)
+		}
+		z.Restored = append(z.Restored, x)
+	}
 	for _, t := range r.Taxes {
 		z.Taxes = append(z.Taxes, escpos.ZTax{Name: t.Name + " " + t.Rate.String(), Amount: t.Amount})
 	}
