@@ -2157,6 +2157,31 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     both series closed and started, the 16-character fit, a venue with no
     invoices yet, a prefix changed before the first sale and refused after
     it.
+    Split in two (2026-11-27): what the restore writes, and what the
+    screens say of it. Read before splitting: a series is a code (its
+    counter) and a prefix (what its numbers print), under the numbering
+    settings, and the numbering card already changes either with the
+    check that the next number is not one issued; `mez restore` opens and
+    migrates the restored database before it says what is in it.
+    - [ ] **42a1 - The restore starts new series.** A migration keeps a
+      record of each restore (when, from which generation and when it was
+      last written, each series' code, prefix and last number in the
+      backup, the new ones). `mez restore`, once the database is restored
+      and migrated, starts a new invoice and credit-note series for each
+      venue in one transaction with the record: a new code, and a prefix
+      that keeps the number within the profile's limit and that no number
+      already issued at the venue begins with; and it prints the new
+      series and from which old number paper bills may exist. Tests in a
+      temp database: both series, the 16-character fit, a second restore,
+      a venue with no invoices, a template without `{prefix}`.
+    - [ ] **42a2 - The screens say so.** The back office says the venue was
+      restored, from when, the new series and from which old number paper
+      bills may exist, until the owner has read it; the prefix can be
+      changed on the numbering card before the new series' first number;
+      the Z-report of the shift open in the backup says the venue was
+      restored; KNOWN.md says bills printed before a failure are the
+      accountant's, from their paper copies. Walked in a lab with a real
+      restore.
   - [ ] **42b - The jobs from before the restore (EO-16).** A print job
     older than the restore that had not printed is held, not printed by
     itself: it waits in the queue as "from before the restore" for someone
