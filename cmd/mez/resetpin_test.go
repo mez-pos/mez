@@ -145,7 +145,9 @@ func TestResetPINListsWhoThereIs(t *testing.T) {
 			t.Errorf("the list does not say %q:\n%s", want, list)
 		}
 	}
-	if regexp.MustCompile(`\d{6}`).MatchString(list) {
+	// The staff's ids are random and may hold six digits in a row
+	// (stf_N6588615): looked for outside them.
+	if regexp.MustCompile(`\d{6}`).MatchString(regexp.MustCompile(`stf_[0-9A-Za-z]+`).ReplaceAllString(list, "")) {
 		t.Errorf("the list prints something like a PIN:\n%s", list)
 	}
 	after := ""
