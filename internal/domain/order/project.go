@@ -311,20 +311,21 @@ func (p *projector) addLine(e Event, pl LineAdded) error {
 		packing = pl.Packing
 	}
 	p.s.Lines = append(p.s.Lines, Line{
-		ID:          e.Seq,
-		ItemID:      pl.ItemID,
-		Name:        pl.Name,
-		Qty:         pl.Qty,
-		UnitPrice:   pl.UnitPrice,
-		Modifiers:   slices.Clone(pl.Modifiers),
-		Course:      pl.Course,
-		Station:     pl.Station,
-		TaxRate:     pl.TaxRate,
-		HSN:         pl.HSN,
-		TaxExempt:   pl.TaxExempt,
-		Packing:     packing,
-		Status:      LineStatusActive,
-		CourseFired: slices.Contains(p.s.FiredCourses, pl.Course),
+		ID:               e.Seq,
+		ItemID:           pl.ItemID,
+		Name:             pl.Name,
+		Qty:              pl.Qty,
+		UnitPrice:        pl.UnitPrice,
+		Modifiers:        slices.Clone(pl.Modifiers),
+		Course:           pl.Course,
+		Station:          pl.Station,
+		TaxRate:          pl.TaxRate,
+		HSN:              pl.HSN,
+		TaxExempt:        pl.TaxExempt,
+		PriceIncludesTax: pl.PriceIncludesTax,
+		Packing:          packing,
+		Status:           LineStatusActive,
+		CourseFired:      slices.Contains(p.s.FiredCourses, pl.Course),
 	})
 	return nil
 }

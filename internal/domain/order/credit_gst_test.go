@@ -33,6 +33,12 @@ func gstBills() map[string]struct {
 		pct(ScopeOrder, 0, 750)}
 	inclusive := []Payload{opened(),
 		dish("Paneer tikka", 2, 31900), dish18("Cold coffee", 3, 18900), dish("Gulab jamun", 1, 9900), dish18("Lime soda", 1, 9000)}
+	// Goods at their MRP, 18% inside, beside dishes and a drink taxed on top
+	// at the same 18% (ADR-683); as large as the others, for the parts the
+	// tests credit.
+	mrpBeside := []Payload{opened(),
+		dish("Masala dosa", 4, 12000), mrp("Water 1l", 6, 2000), dish18("Mojito", 2, 23900), mrp("Juice", 3, 3500),
+		pct(ScopeOrder, 0, 500)}
 	out := map[string]struct {
 		taxes Taxes
 		bill  []Payload
@@ -40,7 +46,11 @@ func gstBills() map[string]struct {
 	for name, b := range map[string]struct {
 		taxes Taxes
 		bill  []Payload
-	}{"exclusive, two rates, 7.5% off": {gstCafe(tax.Exclusive), exclusive}, "inclusive, two rates": {gstCafe(tax.Inclusive), inclusive}} {
+	}{
+		"exclusive, two rates, 7.5% off": {gstCafe(tax.Exclusive), exclusive},
+		"inclusive, two rates":           {gstCafe(tax.Inclusive), inclusive},
+		"exclusive, MRP goods beside":    {gstCafe(tax.Exclusive), mrpBeside},
+	} {
 		s, err := Project(stream(b.bill...), b.taxes)
 		if err != nil {
 			panic(err)

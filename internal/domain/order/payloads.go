@@ -192,6 +192,10 @@ type LineAdded struct {
 	TaxRate   tax.Rate `json:"tax_rate"`             // GST and VAT; US sales tax takes the venue's jurisdiction
 	HSN       string   `json:"hsn,omitempty"`        // GST: the item's HSN or SAC code
 	TaxExempt bool     `json:"tax_exempt,omitempty"` // no tax, whatever the rate
+	// PriceIncludesTax is a price that holds its tax on a bill that adds
+	// tax on top: goods at a printed MRP, as their tax class had it when
+	// the line was added (ADR-683). False on every line from before.
+	PriceIncludesTax bool `json:"price_includes_tax,omitempty"`
 
 	// Packing is what the dish's packing costs, for one, as the menu had it
 	// when the line was added (ADR-627): carried whatever the service, and

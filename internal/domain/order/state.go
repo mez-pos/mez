@@ -156,6 +156,9 @@ type Line struct {
 	TaxRate   tax.Rate
 	HSN       string
 	TaxExempt bool
+	// PriceIncludesTax is the line's price holding its tax on a bill that
+	// adds tax on top (ADR-683), as it was added.
+	PriceIncludesTax bool
 	// Packing is the dish's packing for one, as the line was added, whatever
 	// the service (ADR-627). PackingCharged is what of it is in Gross: Qty
 	// times Packing while the order is takeaway or delivery, nothing while
@@ -193,8 +196,9 @@ type Line struct {
 	// the venue is untaxed or the line is not active.
 	Tax money.Amount
 	// Due is what the guest pays for the line: Net less OrderDiscount, plus
-	// Tax when the venue prices exclusive. The Due of the active lines sums
-	// to Totals.Total exactly, which is what splitting a bill by item needs.
+	// Tax when the venue prices exclusive and the line's price does not
+	// hold its tax already (ADR-683). The Due of the active lines sums to
+	// Totals.Total exactly, which is what splitting a bill by item needs.
 	Due money.Amount
 }
 
@@ -327,12 +331,14 @@ type Invoice struct {
 //	LineDiscounts  sum of line discounts over active lines
 //	OrderDiscounts order-scope discounts, taken off Gross - LineDiscounts
 //	Subtotal       Gross - LineDiscounts - OrderDiscounts, as priced: it
-//	               includes tax when the venue prices inclusive
+//	               includes tax when the venue prices inclusive, and
+//	               the tax inside the price of an MRP line (ADR-683)
 //	Taxable        the bill's value excluding tax
 //	Tax            the tax on it, from the venue's tax profile
 //	Total          Taxable + Tax: what the guest owes. Under inclusive
 //	               pricing this equals Subtotal; under exclusive pricing
-//	               it is Subtotal + Tax; untaxed, Subtotal
+//	               it is Subtotal + the tax of the lines whose prices do
+//	               not include it (ADR-683); untaxed, Subtotal
 //	Paid           tenders that are not voided
 //	Refunded       refunds issued
 //	NetPaid        Paid - Refunded: what the venue has kept

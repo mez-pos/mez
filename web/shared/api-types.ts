@@ -701,6 +701,7 @@ export interface LineAdded {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  price_includes_tax?: boolean;
   packing?: Money;
 }
 
@@ -962,6 +963,7 @@ export interface LineCarried {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  price_includes_tax?: boolean;
   packing?: Money;
   from_order: string;
   from_line: number;
@@ -1837,6 +1839,7 @@ export interface AddLine {
   tax_rate: number;
   hsn?: string;
   tax_exempt?: boolean;
+  price_includes_tax?: boolean;
   packing?: Money;
 }
 

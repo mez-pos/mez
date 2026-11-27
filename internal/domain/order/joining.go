@@ -155,6 +155,7 @@ func carriedLine(l Line, from string) LineCarried {
 		LineAdded: LineAdded{
 			ItemID: l.ItemID, Name: l.Name, Qty: l.Qty, UnitPrice: l.UnitPrice, Modifiers: slices.Clone(l.Modifiers),
 			Course: l.Course, Station: l.Station, TaxRate: l.TaxRate, HSN: l.HSN, TaxExempt: l.TaxExempt,
+			PriceIncludesTax: l.PriceIncludesTax,
 		},
 		FromOrder: from, FromLine: l.ID, CourseFired: l.CourseFired,
 	}

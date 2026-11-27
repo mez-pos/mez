@@ -2396,12 +2396,17 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     the bottle's line on the invoice its MRP with the tax backed out (as
     a venue that prices with tax inside prints today), and is it at its
     goods rate (18%) beside the restaurant's 5%?
-    - [ ] **50b1 - The engine and the line.** `tax.Line` and the line's
+    - [x] **50b1 - The engine and the line.** `tax.Line` and the line's
       snapshot carry "price includes tax"; `compute` backs the tax out of
       such a line alone, reconciling as today, its taxable value absorbing
       the rounding; the bill's totals, a split and a credit note follow.
       Table-driven tests in money: a mixed bill, a discount on it, a
       credit of the MRP line.
+        Done 2026-11-27 (ADR-683), on the owner's word to build on the
+        recommended option: `tax.Line.IncludesTax` and the result's mark,
+        US sales tax ignoring it; `price_includes_tax` on the line as rung;
+        each line due its tax only where the bill adds it. Not walked:
+        nothing marks a line until 50b2.
     - [ ] **50b2 - The tax class says so.** A migration (`tax_classes`
       gains it), the settings API, the Tax classes card's switch ("Prices
       in this class include tax: for goods sold at a printed MRP"), and an
@@ -2409,7 +2414,11 @@ ADR-543): `make sim`, `make sim-upgrade FROM=`, and a lab for a hand walk.
     - [ ] **50b3 - The paper and the files.** The invoice says which lines'
       prices include tax; the register, the HSN and B2C summaries and the
       Z-report take the backed-out values they already read; walked in a
-      lab with a mixed bill.
+      lab with a mixed bill. And the words that read the venue's pricing
+      alone (50b1's review): the guest's bill and receipt (`TaxIncluded`,
+      which would not add up on a mixed bill), the guest's cart that says
+      tax is added (`AddedOnTop`), the till's "incl." note, and the
+      invoice's line, which carries no mark of its own yet.
 
 ### Close
 

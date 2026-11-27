@@ -15,17 +15,20 @@ type componentsFunc func(Line) ([]Component, error)
 
 // work is one line in flight.
 type work struct {
-	line  Line
-	comps []Component
-	base  money.Amount // the value tax is charged on, before inclusive absorption
-	tax   []int64      // minor units per component
+	line      Line
+	comps     []Component
+	base      money.Amount // the value tax is charged on, before inclusive absorption
+	tax       []int64      // minor units per component
+	inclusive bool         // the line's Amount holds its tax: the venue's pricing, or the line's own
 }
 
 // compute is the engine every profile shares. The rules, in order:
 //
 //  1. Each line's taxable base: its Amount if prices exclude tax, or the
 //     Amount with tax backed out (Amount × 100% / (100% + rate), rounded
-//     half to even) if they include it.
+//     half to even) if they include it. A line whose price includes its
+//     tax (IncludesTax, ADR-683) is backed out whatever the venue's
+//     pricing, and the bill's other lines are not.
 //  2. Line-level rounding: each component on each line is base × rate,
 //     rounded half to even.
 //  3. Order-level reconciliation: for each group of lines sharing the same
@@ -33,8 +36,10 @@ type work struct {
 //     × rate, rounded once. Any difference is settled one minor unit at a
 //     time on the lines whose rounding was closest to the other way (largest
 //     remainder), earliest line first on a tie.
-//  4. Inclusive pricing: the line's taxable value absorbs whatever the
-//     rounding left, so taxable + tax is the menu price to the paisa.
+//  4. Inclusive pricing, or a line whose price includes its tax: the line's
+//     taxable value absorbs whatever the rounding left, so taxable + tax is
+//     the menu price to the paisa. Lines priced either way share a group
+//     when their components do, since the rule is on each base.
 //
 // Components with the same rate on the same lines, CGST and SGST, see the
 // same inputs and so always come out equal, line by line.
@@ -88,14 +93,15 @@ func prepare(l Line, ctx VenueContext, specs componentsFunc) (work, error) {
 	if err := total.Validate(); err != nil {
 		return work{}, err
 	}
+	inclusive := ctx.Pricing == Inclusive || l.IncludesTax
 	base := l.Amount
-	if ctx.Pricing == Inclusive && total > 0 {
+	if inclusive && total > 0 {
 		var err error
 		if base, err = l.Amount.Scale(RateScale, RateScale+int64(total)); err != nil {
 			return work{}, err
 		}
 	}
-	return work{line: l, comps: comps, base: base, tax: make([]int64, len(comps))}, nil
+	return work{line: l, comps: comps, base: base, tax: make([]int64, len(comps)), inclusive: inclusive}, nil
 }
 
 // groups collects lines taxed by the same components at the same rates, in

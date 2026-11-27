@@ -115,9 +115,13 @@ type Item struct {
 	HSN       string
 	TaxRate   tax.Rate
 	TaxExempt bool
-	Station   string // the station's code
-	Course    int64  // the course's number
-	Groups    []int64
+	// PriceIncludesTax is its tax class's word that the price holds its tax
+	// on a bill that adds tax on top: goods at a printed MRP (ADR-683). A
+	// line copies it.
+	PriceIncludesTax bool
+	Station          string // the station's code
+	Course           int64  // the course's number
+	Groups           []int64
 	// SoldOutUntil is when a sold-out item is back on sale: the start of the
 	// next trading day. Nil is on sale. The terminal compares it with its own
 	// clock, so the item comes back with no edit to the menu (ADR-109).

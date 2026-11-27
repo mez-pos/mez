@@ -57,8 +57,9 @@ func assemble(profile string, ctx VenueContext, ws []work) (TaxResult, error) {
 	return res, nil
 }
 
-// lineTax is one line's figures. Under inclusive pricing the taxable value
-// is whatever the price leaves after tax, so the line totals exactly.
+// lineTax is one line's figures. Under inclusive pricing, or on a line whose
+// price includes its tax, the taxable value is whatever the price leaves
+// after tax, so the line totals exactly.
 func lineTax(w work, ctx VenueContext) (LineTax, error) {
 	cur := ctx.Currency
 	lt := LineTax{LineID: w.line.ID, HSN: w.line.HSN, Components: make([]ComponentAmount, len(w.comps))}
@@ -69,9 +70,12 @@ func lineTax(w work, ctx VenueContext) (LineTax, error) {
 		tax += w.tax[j]
 	}
 	lt.Tax = money.Amount{Minor: tax, Currency: cur}
+	// Marked only where it says something: a taxed line on a bill that adds
+	// tax on top. An exempt or nil-rated line has no tax inside to speak of.
+	lt.IncludesTax = w.inclusive && ctx.Pricing != Inclusive && lt.Rate > 0
 
 	var err error
-	if ctx.Pricing == Inclusive {
+	if w.inclusive {
 		if lt.Taxable, err = w.line.Amount.Sub(lt.Tax); err != nil {
 			return LineTax{}, err
 		}

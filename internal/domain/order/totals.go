@@ -352,7 +352,7 @@ func (p *projector) taxFigures(t *Totals) error {
 	if p.taxes.Profile == nil {
 		t.Taxable, t.Tax, t.Total = t.Subtotal, p.zero(), t.Subtotal
 		p.s.TaxDetail = tax.TaxResult{}
-		return p.lineDues(active, t.Total)
+		return p.lineDues(active, nil, t.Total)
 	}
 	lines := make([]tax.Line, len(active))
 	for i, l := range active {
@@ -360,14 +360,21 @@ func (p *projector) taxFigures(t *Totals) error {
 		if err != nil {
 			return err
 		}
-		lines[i] = tax.Line{ID: l.ID, Name: l.Name, HSN: l.HSN, Amount: amount, Rate: l.TaxRate, Exempt: l.TaxExempt}
+		lines[i] = tax.Line{
+			ID: l.ID, Name: l.Name, HSN: l.HSN, Amount: amount, Rate: l.TaxRate, Exempt: l.TaxExempt,
+			IncludesTax: l.PriceIncludesTax,
+		}
 	}
 	res, err := p.taxes.Profile.Compute(lines, p.taxes.Venue)
 	if err != nil {
 		return fmt.Errorf("computing tax: %w", err)
 	}
+	// The profile says, line by line, which prices held their tax: a line
+	// whose class says so, unless the profile always adds it (ADR-683).
+	onTop := make([]bool, len(active))
 	for i, l := range active {
 		l.Tax = res.Lines[i].Tax
+		onTop[i] = res.Pricing == tax.Exclusive && !res.Lines[i].IncludesTax
 	}
 	// The profile sees exactly the subtotal, split by line, so one of these
 	// must hold. If neither does, the bill and its tax disagree.
@@ -376,19 +383,20 @@ func (p *projector) taxFigures(t *Totals) error {
 	}
 	t.Taxable, t.Tax, t.Total = res.Taxable, res.Tax, res.Total
 	p.s.TaxDetail = res
-	return p.lineDues(active, t.Total)
+	return p.lineDues(active, onTop, t.Total)
 }
 
 // lineDues sets what the guest pays for each active line and checks the
-// lines add up to the bill. Under inclusive pricing, or untaxed, a line's
-// tax is already inside its price.
-func (p *projector) lineDues(active []*Line, total money.Amount) error {
-	exclusive := p.taxes.Profile != nil && p.taxes.Venue.Pricing == tax.Exclusive
+// lines add up to the bill. onTop says, for each active line, whether the
+// bill adds the line's tax to its price: under exclusive pricing, on a line
+// whose price does not hold it already. Nil, untaxed: every price is due as
+// it is.
+func (p *projector) lineDues(active []*Line, onTop []bool, total money.Amount) error {
 	var sum summer
 	dues := p.zero()
-	for _, l := range active {
+	for i, l := range active {
 		l.Due = sum.sub(l.Net, l.OrderDiscount)
-		if exclusive {
+		if onTop != nil && onTop[i] {
 			l.Due = sum.add(l.Due, l.Tax)
 		}
 		dues = sum.add(dues, l.Due)

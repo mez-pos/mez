@@ -59,9 +59,14 @@ type Line struct {
 	ID     int64        // the order line it came from
 	Name   string       // for the invoice
 	HSN    string       // GST: HSN or SAC code; other profiles ignore it
-	Amount money.Amount // after line and order discounts; includes tax if pricing is inclusive
+	Amount money.Amount // after line and order discounts; includes tax if pricing is inclusive or IncludesTax
 	Rate   Rate         // GST and VAT: the item's rate. US sales tax uses the jurisdiction instead
 	Exempt bool         // no tax at all, whatever the rate
+	// IncludesTax is a price that holds its tax whatever the venue's
+	// pricing: goods sold at a printed MRP in a venue that adds tax on top
+	// (ADR-683). The tax is backed out of this line alone. US sales tax is
+	// always added, and ignores it.
+	IncludesTax bool
 }
 
 // VenueContext is the venue's side of the calculation. Each profile reads the
@@ -99,16 +104,22 @@ type ComponentAmount struct {
 
 // LineTax is the tax on one line. Taxable is the line's value excluding tax;
 // for an exempt or nil-rated line that is its whole value. Taxable plus Tax
-// is Total, exactly, and under inclusive pricing Total is the line's Amount,
-// to the paisa.
+// is Total, exactly, and under inclusive pricing, or on a line whose price
+// includes its tax, Total is the line's Amount, to the paisa.
+//
+// IncludesTax marks a line whose price held its tax on a bill that adds tax
+// on top (ADR-683): what an invoice says of the line, and what the bill
+// does not add to it. Under inclusive pricing every line holds its tax, and
+// none is marked.
 type LineTax struct {
-	LineID     int64             `json:"line_id"`
-	HSN        string            `json:"hsn,omitempty"`
-	Rate       Rate              `json:"rate"`
-	Taxable    money.Amount      `json:"taxable"`
-	Components []ComponentAmount `json:"components"`
-	Tax        money.Amount      `json:"tax"`
-	Total      money.Amount      `json:"total"`
+	LineID      int64             `json:"line_id"`
+	HSN         string            `json:"hsn,omitempty"`
+	Rate        Rate              `json:"rate"`
+	IncludesTax bool              `json:"includes_tax,omitempty"`
+	Taxable     money.Amount      `json:"taxable"`
+	Components  []ComponentAmount `json:"components"`
+	Tax         money.Amount      `json:"tax"`
+	Total       money.Amount      `json:"total"`
 }
 
 // ComponentTotal is one component summed over the order: the rate-wise

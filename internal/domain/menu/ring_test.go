@@ -111,6 +111,24 @@ func TestRingWithNoChoices(t *testing.T) {
 	}
 }
 
+// A line copies its class's word that the price includes tax, as it copies
+// the rate (ADR-683): goods at a printed MRP keep it whatever the class
+// says later.
+func TestRingCopiesAPriceThatIncludesTax(t *testing.T) {
+	m := cafe()
+	m.Items = append(m.Items, Item{ID: 4, Name: "Water 1l", Price: inr(2000), HSN: "2201", TaxRate: tax.RateFromBP(1800), PriceIncludesTax: true, Station: "bar"})
+	got, err := m.Ring(Pick{ItemID: 4, Qty: 1}, ringAt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.PriceIncludesTax || got.TaxRate != tax.RateFromBP(1800) || got.HSN != "2201" {
+		t.Errorf("line = %+v, want 18%% inside its price under 2201", got)
+	}
+	if plain, err := m.Ring(Pick{ItemID: 2, Qty: 1}, ringAt); err != nil || plain.PriceIncludesTax {
+		t.Errorf("a dish's line = %+v, %v: its price is as the venue prices", plain, err)
+	}
+}
+
 func TestRingANegativeChoice(t *testing.T) {
 	got, err := cafe().Ring(Pick{ItemID: 1, ModifierIDs: []int64{100, 112}, Qty: 3}, ringAt)
 	if err != nil {

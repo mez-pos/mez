@@ -435,7 +435,8 @@ func (s *Server) priceLine(w http.ResponseWriter, r *http.Request, req addLineRe
 		s.writePickError(w, r, err, "item_id")
 		return svcorder.AddLine{}, false
 	}
-	if req.UnitPrice != rung.UnitPrice || req.TaxRate != rung.TaxRate || req.TaxExempt != rung.TaxExempt {
+	if req.UnitPrice != rung.UnitPrice || req.TaxRate != rung.TaxRate || req.TaxExempt != rung.TaxExempt ||
+		req.PriceIncludesTax != rung.PriceIncludesTax {
 		s.log.Debug("a till's line was priced from the menu, not as sent",
 			"request_id", RequestID(r.Context()), "venue_id", Meta(r).VenueID, "item_id", rung.ItemID,
 			"sent_minor", req.UnitPrice.Minor, "menu_minor", rung.UnitPrice.Minor)

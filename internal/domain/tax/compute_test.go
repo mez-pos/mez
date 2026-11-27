@@ -15,16 +15,21 @@ import (
 // most of the engine every profile shares: several rates, split components,
 // exempt and nil-rated lines. For every bill:
 //
-//  1. every line: taxable + tax = total; inclusive: total = the price, and
-//     exclusive: taxable = the price;
+//  1. every line: taxable + tax = total; a price that holds its tax (the
+//     venue's inclusive pricing, or the line's own, ADR-683): total = the
+//     price, and one that does not: taxable = the price;
 //  2. the rate-wise summary is the sum of the lines;
-//  3. exclusive: each component's total is exactly its taxable × rate,
-//     rounded once, half to even;
+//  3. each component's total is exactly its lines' bases × rate, rounded
+//     once, half to even: on lines that add tax on top, its taxable value;
 //  4. each line's component is within one minor unit of that line's own
 //     rounding (reconciliation never moves a line further);
 //  5. CGST equals SGST on every line;
 //  6. the order totals are the sums of the lines;
-//  7. the same bill always gives the same result.
+//  7. the same bill always gives the same result;
+//  8. a line is marked as holding its tax only where it is taxed and the
+//     bill adds tax on top.
+//
+// A line here and there says its price includes tax, under either pricing.
 func TestEngineInvariants(t *testing.T) {
 	gstRates := []Rate{0, 250, 3000, 5000, 12000, 18000, 28000, 40000}
 	for seed := range uint64(500) {
@@ -42,6 +47,8 @@ func TestEngineInvariants(t *testing.T) {
 				Amount: inr(rng.Int64N(500000)),
 				Rate:   gstRates[rng.IntN(len(gstRates))],
 				Exempt: rng.IntN(10) == 0,
+				// Goods at their MRP: about one line in four.
+				IncludesTax: rng.IntN(4) == 0,
 			}
 		}
 		res, err := GST{}.Compute(lines, ctx)
@@ -60,20 +67,25 @@ func TestEngineInvariants(t *testing.T) {
 func checkInvariants(t *testing.T, seed uint64, lines []Line, ctx VenueContext, res TaxResult) {
 	t.Helper()
 	sums := map[Component]int64{}
+	bases := map[Component]int64{} // the bases tax was charged on, by component
 	var gross, taxable, tax, total int64
 	for i, lt := range res.Lines {
 		price := lines[i].Amount.Minor
+		inclusive := ctx.Pricing == Inclusive || lines[i].IncludesTax
 		if lt.Taxable.Minor+lt.Tax.Minor != lt.Total.Minor {
 			t.Fatalf("seed %d line %d: %d + %d != %d", seed, lt.LineID, lt.Taxable.Minor, lt.Tax.Minor, lt.Total.Minor)
 		}
-		if ctx.Pricing == Inclusive && lt.Total.Minor != price {
+		if inclusive && lt.Total.Minor != price {
 			t.Fatalf("seed %d line %d: inclusive total %d, price %d", seed, lt.LineID, lt.Total.Minor, price)
 		}
-		if ctx.Pricing == Exclusive && lt.Taxable.Minor != price {
+		if !inclusive && lt.Taxable.Minor != price {
 			t.Fatalf("seed %d line %d: exclusive taxable %d, price %d", seed, lt.LineID, lt.Taxable.Minor, price)
 		}
+		if want := ctx.Pricing == Exclusive && lines[i].IncludesTax && lt.Rate > 0; lt.IncludesTax != want {
+			t.Fatalf("seed %d line %d: marked as holding its tax %v, want %v", seed, lt.LineID, lt.IncludesTax, want)
+		}
 		base := lt.Taxable
-		if ctx.Pricing == Inclusive && lt.Rate > 0 {
+		if inclusive && lt.Rate > 0 {
 			base, _ = lines[i].Amount.Scale(RateScale, RateScale+int64(lt.Rate))
 		}
 		var lineTax int64
@@ -86,6 +98,7 @@ func checkInvariants(t *testing.T, seed uint64, lines []Line, ctx VenueContext, 
 				t.Fatalf("seed %d line %d: CGST %d, SGST %d", seed, lt.LineID, lt.Components[j-1].Amount.Minor, c.Amount.Minor)
 			}
 			sums[Component{Name: c.Name, Rate: c.Rate}] += c.Amount.Minor
+			bases[Component{Name: c.Name, Rate: c.Rate}] += base.Minor
 			lineTax += c.Amount.Minor
 		}
 		if lineTax != lt.Tax.Minor {
@@ -100,11 +113,13 @@ func checkInvariants(t *testing.T, seed uint64, lines []Line, ctx VenueContext, 
 		if sums[Component{Name: ct.Name, Rate: ct.Rate}] != ct.Amount.Minor {
 			t.Fatalf("seed %d: %s %s summary %d, lines %d", seed, ct.Name, ct.Rate, ct.Amount.Minor, sums[Component{Name: ct.Name, Rate: ct.Rate}])
 		}
-		if ctx.Pricing == Exclusive {
-			exact, _ := ct.Taxable.Scale(int64(ct.Rate), RateScale)
-			if exact != ct.Amount {
-				t.Fatalf("seed %d: %s %s is %d, taxable %d x rate is %d", seed, ct.Name, ct.Rate, ct.Amount.Minor, ct.Taxable.Minor, exact.Minor)
-			}
+		// The group rule: the component's total is its lines' bases x rate,
+		// rounded once, however each line was priced. Where every line
+		// added its tax on top the bases are the taxable values.
+		c := Component{Name: ct.Name, Rate: ct.Rate}
+		exact, _ := money.Amount{Minor: bases[c], Currency: ctx.Currency}.Scale(int64(ct.Rate), RateScale)
+		if exact != ct.Amount {
+			t.Fatalf("seed %d: %s %s is %d, its bases %d x rate is %d", seed, ct.Name, ct.Rate, ct.Amount.Minor, bases[c], exact.Minor)
 		}
 	}
 	if res.Gross.Minor != gross || res.Taxable.Minor != taxable || res.Tax.Minor != tax || res.Total.Minor != total {

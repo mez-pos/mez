@@ -161,6 +161,7 @@ func (m Menu) pick(p Pick, now time.Time) (order.LineAdded, error) {
 		ItemID: item.ID, Name: item.Name, Qty: p.Qty, UnitPrice: item.Price, Modifiers: modifiers,
 		Course: item.Course, Station: item.Station,
 		TaxRate: item.TaxRate, HSN: item.HSN, TaxExempt: item.TaxExempt,
+		PriceIncludesTax: item.PriceIncludesTax,
 	}
 	// The dish's packing, whatever the order's service: the order prices it
 	// or does not (ADR-627). A dish with none leaves the line's unset, as a

@@ -35,7 +35,14 @@ func (u USSalesTax) Compute(lines []Line, ctx VenueContext) (TaxResult, error) {
 		}
 	}
 	comps := append([]Component(nil), ctx.Jurisdiction...)
-	return compute(u.Name(), lines, ctx, func(Line) ([]Component, error) {
+	// Sales tax is added at the till, always: a line's own word that its
+	// price includes tax is ignored, as its rate is (ADR-683).
+	added := make([]Line, len(lines))
+	for i, l := range lines {
+		l.IncludesTax = false
+		added[i] = l
+	}
+	return compute(u.Name(), added, ctx, func(Line) ([]Component, error) {
 		return comps, nil
 	})
 }
